@@ -12,7 +12,8 @@ import javax.imageio.ImageIO;
 
 /**
  * Runs the kit from the project folder. See art/README.md.
- * {@code Main <beast>} paints, writes the Java and draws the preview sheets; {@code Main all} does every creature and the contact sheet.
+ * {@code Main <beast>} paints, writes the Java and draws the preview sheets;
+ * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet.
  */
 public final class Main {
     private static final Path PREVIEW = Path.of("build/art"), ASSETS = Path.of("src/main/resources/assets/spellbeasts/textures");
@@ -49,6 +50,9 @@ public final class Main {
             tiles.addAll(night);
             for (String n : names) captions.add(n + ", night");
             save(Render.grid(columns, tiles, captions), Path.of("art/contact_sheet.png"));
+            items();
+        } else if (args[0].equals("items")) {
+            items();
         } else {
             List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
             Ready r = make(args[0]);
@@ -57,6 +61,10 @@ public final class Main {
             yaw = Double.parseDouble(from.substring(5));
             sheets(r, rest);
         }
+    }
+
+    private static void items() throws IOException {
+        save(Icons.make(Path.of("art/items.icons"), ASSETS.resolve("item")), PREVIEW.resolve("items.png"));
     }
 
     /** Loads, checks, paints and saves one creature. */
@@ -86,7 +94,7 @@ public final class Main {
         return new Ready(c, m, looks);
     }
 
-    /** Draws the view sheet and, the frame strips of all animations, or larger ones of the named animations. */
+    /** Draws the view sheet, and the frame strips of all animations, or larger ones of the named animations. */
     private static void sheets(Ready r, List<String> only) throws IOException {
         List<BufferedImage> tiles = new ArrayList<>();
         List<String> captions = new ArrayList<>();

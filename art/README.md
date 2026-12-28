@@ -6,7 +6,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 |---|---|
 | `art/models/<id>.model` | Parts, boxes, legs and animations |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
-| `art/items/` | Item icons |
+| `art/items.icons` | Item icons, drawn with letters |
 | `art/kit/` | The tools |
 | `art/contact_sheet.png` | Every creature, by day and night |
 
@@ -14,13 +14,15 @@ Every creature is one text file and one small painter class. The kit turns them 
 ```
 art\run.ps1 Emberwolf              paint, write the Java, draw the previews
 art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet, larger
-art\run.ps1 Emberwolf lunge:12-20 eight frames between two ticks
+art\run.ps1 Emberwolf lunge:12-20    eight frames between two ticks
 art\run.ps1 Emberwolf lunge from=-40   seen from 40 degrees to its right
+art\run.ps1 items                  only the item icons
 art\run.ps1 all                    everything, the item icons and the contact sheet
 ```
 It writes:
 - `src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
 - `src/client/java/.../<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...). Never edit these by hand.
+- `src/main/resources/assets/spellbeasts/textures/item/*.png` from `art/items.icons`, and `build/art/items.png` to look at.
 - `build/art/<id>_views.png`, `_anims.png`, `_textures.png` and `_warnings.png` to look at. They are not committed. The last one shows every wind-up from 10 blocks away as a black shape and at night: if two look alike, rework one.
 
 It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
@@ -73,3 +75,4 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 - Files ending in `_0` to `_3` are frames of the same glow: show frame `(age / 3) % 4`.
 - `death` lies down by itself, so turn off the vanilla flip (`getFlipDegrees` 0).
 - Turn `neck` or `head` for looking, on top of the animation.
+- `spawn_egg`, `beast_essence` and `beast_book_eye` are grey and take the beast's colour from `CustomModelData` colour 0.
