@@ -138,7 +138,7 @@ public final class Main {
     /** One small picture of a moment in an animation. */
     private static BufferedImage pose(Ready r, Anim a, double t) {
         double[] box = bounds(r.model);
-        double size = Math.max(box[1] * 1.25, box[2]);
+        double size = Math.max(box[1] * 1.25, Math.max(box[2], box[0] * 0.8));
         Render v = new Render(196, 170, 2, new Render.Camera(62, 10, 5.6 * size, 900, new double[] {0, box[1] * 0.52, 0}), false, box[0] * 0.6);
         List<Tex> frames = r.looks.get(r.creature.looks().getFirst());
         v.model(frames.get((int) (t / 3) % frames.size()), a.at(t), r.hidden(0));
@@ -148,7 +148,7 @@ public final class Main {
     /** One look in its idle pose, filling the picture, or at a fixed scale (pixels to a block). Straight and fixed views show the player beside it. */
     private static BufferedImage portrait(Ready r, int look, double yaw, double pitch, boolean night, int w, int h, double scale) {
         double[] box = bounds(r.model);
-        double size = Math.max(box[1] * 1.15, box[2] * 0.85), focal = 900;
+        double size = Math.max(box[1] * 1.15, Math.max(box[2] * 0.85, box[0] * 0.7)), focal = 900;
         double distance = scale > 0 ? focal / scale : focal * size / (h * 0.8);
         Render v = new Render(w, h, 2, new Render.Camera(yaw, pitch, distance, focal, new double[] {0, scale > 0 ? 1.4 : box[1] * 0.5, 0}), night, box[0] * 0.6);
         v.model(r.looks.get(r.creature.looks().get(look)).getFirst(), r.model.anims.get("idle").at(0), r.hidden(look));
@@ -157,11 +157,11 @@ public final class Main {
         return v.image(1);
     }
 
-    /** Width, height and length in blocks at rest, flat boxes left out. */
+    /** Width, height and length in blocks at rest. Upright flat boxes are left out, wings count. */
     private static double[] bounds(Model m) {
         double[] lo = {9, 9, 9}, hi = {-9, -9, -9};
         Map<Model.Part, Xf> at = m.transforms(Map.of());
-        for (Model.Box b : m.boxes.values()) if (!b.plane()) for (Model.Face f : Model.Face.values()) for (double[] c : Model.corners(b, f)) {
+        for (Model.Box b : m.boxes.values()) if (!b.plane() || b.h == 0) for (Model.Face f : Model.Face.values()) for (double[] c : Model.corners(b, f)) {
             double[] p = at.get(b.part).point(c);
             for (int i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); }
         }
