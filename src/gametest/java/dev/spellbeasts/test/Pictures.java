@@ -25,6 +25,8 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -100,6 +102,9 @@ public final class Pictures implements FabricClientGameTest {
                 pose(attack.name() + ": strike", beast -> Poses.attack(beast, attack), attack.windUp() + attack.active() / 2);
             }
             pose("open", beast -> beast.open(200), 15);
+            pose("after a splash of water", beast -> beast.onSplash(new PotionContents(Potions.WATER)), 5);
+            // Some bring others with them.
+            pose("has just appeared", Poses::appear, 25);
             pose("dying", beast -> beast.kill((ServerLevel) beast.level()), 16);
             save();
         }

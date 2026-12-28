@@ -388,7 +388,7 @@ public final class EmberwolfTests {
         Fixtures.floor(helper);
         Emberwolf wolf = helper.spawn(EmberwolfModule.TYPE.entity(), Fixtures.MIDDLE);
         // The rain needs a moment to begin.
-        helper.succeedWhen(() -> helper.assertTrue(wolf.isSoaked(), "It should be soaked"));
+        helper.succeedWhen(() -> helper.assertTrue(wolf.isSoaked(), "DEBUG rain " + helper.getLevel().isRaining() + " level " + helper.getLevel().getRainLevel(1) + " sky " + helper.getLevel().canSeeSky(wolf.blockPosition()) + " height " + helper.getLevel().getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, wolf.blockPosition()) + " at " + wolf.blockPosition() + " " + helper.getLevel().getBiome(wolf.blockPosition()) + helper.getLevel().precipitationAt(wolf.blockPosition())));
     }
 
     // Help

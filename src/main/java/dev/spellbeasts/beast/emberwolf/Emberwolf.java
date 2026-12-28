@@ -65,6 +65,7 @@ public final class Emberwolf extends BeastEntity {
     /** How far ahead on the circle a wolf aims, in radians. Small, so that it runs round the prey and not through it. */
     private static final double CIRCLE_STEP = 0.7;
     private static final double PACK_RANGE = 32;
+    private static final double GIVE_UP = 48;
 
     /** Leaves a packmate 18 of the leader's 30 health. */
     private static final AttributeModifier PACKMATE_HEALTH = new AttributeModifier(Spellbeasts.id("emberwolf_packmate"),
@@ -138,6 +139,10 @@ public final class Emberwolf extends BeastEntity {
             mate.setBeastLevel(beastLevel());
             mate.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.REINFORCEMENT, null);
             mate.follow(pack);
+            if (isPersistenceRequired()) {
+                // Somebody put the leader here on purpose, so the others stay as well.
+                mate.setPersistenceRequired();
+            }
             level.addFreshEntity(mate);
         }
     }
@@ -325,7 +330,8 @@ public final class Emberwolf extends BeastEntity {
         int end = HOWL.windUp() + HOWL.active();
         if (tick == 0) {
             calling = true;
-            busyUntil = level.getGameTime() + end;
+            // A little longer than the howl, so that nobody gets in before the two that answer.
+            busyUntil = level.getGameTime() + end + 2;
             nextHowl = level.getGameTime() + HOWL_EVERY;
         } else if (tick == HOWL.windUp() / 2) {
             // The head is on its way up.
@@ -369,23 +375,29 @@ public final class Emberwolf extends BeastEntity {
             super.moveInFight(target, distance);
             return;
         }
-        if (tickCount % 10 != 0) {
+        if (tickCount % 5 != 0) {
             return;
         }
         List<Emberwolf> hunters = hunters();
-        double place = Math.TAU * hunters.indexOf(this) / hunters.size();
+        double place = Math.TAU * hunters.indexOf(this) / hunters.size() + level().getGameTime() * CIRCLE_SPEED;
         double speed = 1;
         for (Emberwolf wolf : hunters) {
-            int answer = wolf.calling ? wolf.answering().indexOf(this) : -1;
-            if (answer >= 0) {
-                place = Math.PI * answer;
+            List<Emberwolf> answering = wolf.calling ? wolf.answering() : List.of();
+            if (answering.size() == 2 && answering.contains(this)) {
+                // Away from the other one. Both do this, so they end up on opposite sides.
+                place = angleFrom(target, answering.get(answering.getFirst() == this ? 1 : 0)) + Math.PI;
                 speed = 1.2;
             }
         }
-        double here = Math.atan2(getZ() - target.getZ(), getX() - target.getX());
-        double turn = Math.toRadians(Mth.wrapDegrees(Math.toDegrees(place + level().getGameTime() * CIRCLE_SPEED - here)));
+        double here = angleFrom(target, this);
+        double turn = Math.toRadians(Mth.wrapDegrees(Math.toDegrees(place - here)));
         double next = here + Math.clamp(turn, -CIRCLE_STEP, CIRCLE_STEP);
         getNavigation().moveTo(target.getX() + Math.cos(next) * CIRCLE, target.getY(), target.getZ() + Math.sin(next) * CIRCLE, speed);
+    }
+
+    /** Where on the circle round the prey a wolf is, in radians. */
+    private static double angleFrom(LivingEntity prey, Emberwolf wolf) {
+        return Math.atan2(wolf.getZ() - prey.getZ(), wolf.getX() - prey.getX());
     }
 
     // Fire and water
@@ -447,15 +459,21 @@ public final class Emberwolf extends BeastEntity {
             if (--fleeTicks == 0 || level.getNearestPlayer(this, PACK_RANGE) == null) {
                 discard();
             }
-        } else if (!isLeader() && getTarget() == null && tickCount % 40 == 0) {
-            stayWithLeader();
+        } else if (tickCount % 40 == 0) {
+            keepUpWithPack();
         }
     }
 
-    /** Between fights the pack trots about together. */
-    private void stayWithLeader() {
-        packmates().stream().filter(wolf -> wolf.isLeader() && distanceTo(wolf) > 6).findFirst()
-                .ifPresent(leader -> getNavigation().moveTo(leader, 0.8));
+    /** Gives up on prey that got away. Between fights the pack trots about together. */
+    private void keepUpWithPack() {
+        LivingEntity prey = getTarget();
+        if (prey == null) {
+            packmates().stream().filter(wolf -> wolf.isLeader() && !isLeader() && distanceTo(wolf) > 6).findFirst()
+                    .ifPresent(leader -> getNavigation().moveTo(leader, 0.8));
+        } else if (!prey.isAlive() || prey.level() != level() || distanceTo(prey) > GIVE_UP) {
+            // The game does this only for a wolf that found the prey itself, not for one that a packmate called.
+            setTarget(null);
+        }
     }
 
     // Sounds
