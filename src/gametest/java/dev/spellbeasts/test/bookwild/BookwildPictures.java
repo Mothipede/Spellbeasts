@@ -134,8 +134,11 @@ public class BookwildPictures implements FabricClientGameTest {
     }
 
     private static void walkInto(ClientGameTestContext context, TestSingleplayerContext world, ResourceKey<Level> dimension) {
+        long start = System.nanoTime();
         context.getInput().holdKey(options -> options.keyUp);
-        context.waitFor(client -> client.level != null && client.level.dimension() == dimension, 100);
+        // The land on the other side may have to be made first.
+        context.waitFor(client -> client.level != null && client.level.dimension() == dimension, 20 * 60);
+        System.out.printf(Locale.ROOT, "BOOKWILD walked into %s in %.1f s%n", dimension.identifier(), (System.nanoTime() - start) / 1e9);
         context.getInput().releaseKey(options -> options.keyUp);
         context.waitTicks(10);
     }
