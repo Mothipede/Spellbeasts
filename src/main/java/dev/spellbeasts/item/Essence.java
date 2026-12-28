@@ -32,6 +32,11 @@ public final class Essence extends Item {
         return stack;
     }
 
+    /** Whether this is essence of this beast. */
+    public static boolean isOf(ItemStack stack, BeastType<?> type) {
+        return type.id().equals(stack.get(ModComponents.ESSENCE_OF));
+    }
+
     @Override
     public Component getName(ItemStack stack) {
         Identifier id = stack.get(ModComponents.ESSENCE_OF);

@@ -210,7 +210,7 @@ public abstract class Fighter extends Monster {
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
-            turnAim(target, turnSpeed());
+            turnAim(target.position(), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         setYRot(aimYaw);
@@ -229,9 +229,9 @@ public abstract class Fighter extends Monster {
         return 20;
     }
 
-    /** Turns the aim towards a creature, by no more than this many degrees. Also for attacks that go on turning while they hurt. */
-    protected final void turnAim(LivingEntity target, float degrees) {
-        Vec3 to = target.position().subtract(position());
+    /** Turns the aim towards a point, by no more than this many degrees. Also for attacks that go on turning while they hurt. */
+    protected final void turnAim(Vec3 point, float degrees) {
+        Vec3 to = point.subtract(position());
         aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
     }
 
