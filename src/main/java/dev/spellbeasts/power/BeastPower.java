@@ -107,6 +107,21 @@ public class BeastPower {
         return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
     }
 
+    /** Curses: the tooltip line for what it gives in any item, text {@code power.spellbeasts.<id>.gift}. Client only. */
+    public final Component describeGift(BeastType<?> beast, int level) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + ".gift", giftNumbers(level));
+    }
+
+    /** Curses: the tooltip line for the price, text {@code power.spellbeasts.<id>.catch}. The same at every level. */
+    public final Component describeCatch(BeastType<?> beast) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + ".catch");
+    }
+
+    /** The numbers in the text of {@link #describeGift}. */
+    protected Object[] giftNumbers(int level) {
+        return new Object[0];
+    }
+
     /** A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. Client only. */
     public @Nullable Component describePair(ItemStack stack, Family family, int level) {
         return null;
