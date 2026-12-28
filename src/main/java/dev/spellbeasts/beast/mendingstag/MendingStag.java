@@ -22,6 +22,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
@@ -198,7 +199,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (tiltsLeft > 0 && seesTarget || isAlone() && seesTarget && distance >= 4 && distance < TILT.reach()) {
             return TILT;
         }
-        boolean canVault = distance < 7 && seesTarget && hasRoomAbove();
+        boolean canVault = onGround() && distance < 7 && seesTarget && hasRoomAbove();
         if (distance >= TOSS.reach() + 0.5) {
             return canVault ? VAULT : null;
         }
@@ -295,7 +296,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
 
     private static void throwUp(LivingEntity victim, double speed) {
         Vec3 motion = victim.getDeltaMovement();
-        victim.setDeltaMovement(motion.x, speed, motion.z);
+        victim.setDeltaMovement(motion.x, speed * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), motion.z);
+        // Players move themselves, so they have to be told.
+        victim.syncVelocity = true;
     }
 
     @Override
@@ -326,11 +329,22 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             stayWith(owner());
         } else if (refuge != null) {
             runToRefuge(refuge);
+        } else if (isAlone() && distance < 6) {
+            makeRoom(target);
         } else if (isAlone() ? distance > 10 : distance > 2.5) {
             super.moveInFight(target, distance);
         } else {
-            // Alone it waits for you at a distance, like in a duel.
             getNavigation().stop();
+        }
+    }
+
+    /** Runs off a little way, because a duel needs a run-up. */
+    private void makeRoom(LivingEntity target) {
+        if (getNavigation().isDone()) {
+            Vec3 away = LandRandomPos.getPosAway(this, 10, 4, target.position());
+            if (away != null) {
+                getNavigation().moveTo(away.x, away.y, away.z, 1);
+            }
         }
     }
 

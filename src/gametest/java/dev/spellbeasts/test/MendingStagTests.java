@@ -24,6 +24,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.InstrumentItem;
 import net.minecraft.world.item.Instruments;
@@ -407,6 +408,22 @@ public final class MendingStagTests {
         helper.assertTrue(zombie.getHealth() < 6, "A husk is no friend");
         helper.assertTrue(strayWolf.getHealth() < 6, "A wolf without an owner is no pet");
         helper.assertTrue(player.getHealth() <= 6, "Nobody heals themselves with an arrow");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** The usual case: your wolf is in the middle of a fight, so something has hit it a moment ago. */
+    @GameTest
+    public void aShotHealsAPetThatWasJustHurt(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        wolf.tame(player);
+        wolf.setHealth(10);
+        hurt(helper, wolf, 1);
+        float before = wolf.getHealth();
+        Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), Fixtures.with(Items.BOW, MendingStagModule.TYPE, 3));
+        wolf.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 8);
+        assertHealth(helper, wolf, before + 3.5F, "the wolf");
         Fixtures.leave(player);
         helper.succeed();
     }
