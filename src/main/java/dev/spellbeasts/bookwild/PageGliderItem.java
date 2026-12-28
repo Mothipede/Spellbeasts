@@ -61,6 +61,6 @@ public class PageGliderItem extends Item {
     }
 
     private static boolean canGlide(LivingEntity entity) {
-        return !entity.onGround() && !entity.isInWater() && !entity.isInLava() && !entity.onClimbable() && !entity.isPassenger() && !entity.isFallFlying();
+        return !entity.onGround() && !entity.isInLiquid() && !entity.onClimbable() && !entity.isPassenger() && !entity.isFallFlying();
     }
 }

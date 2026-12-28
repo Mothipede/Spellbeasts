@@ -10,7 +10,7 @@
       "type": "minecraft:range_choice",
       "input": "spellbeasts:bookwild/aisle",
       "min_inclusive": -1.0,
-      "max_exclusive": 0.085,
+      "max_exclusive": 0.1,
       "when_in_range": 0.0,
       "when_out_of_range": {
         "type": "minecraft:add",

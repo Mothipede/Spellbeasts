@@ -33,6 +33,7 @@ public final class BookwildModule {
 
     public static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("page_scrap"), PAGE_SCRAP);
+        BookwildSounds.register();
         BookwildBlocks.register();
         BookwildItems.register();
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("bookcases"), BookcaseFeature.CODEC);

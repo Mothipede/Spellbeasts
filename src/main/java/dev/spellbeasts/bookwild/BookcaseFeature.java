@@ -195,7 +195,7 @@ public class BookcaseFeature implements Feature {
         private void fill(Bay bay, BlockPos foot, Direction out, int slot, long bayRoll) {
             long roll = hash(foot.getX(), foot.getY(), foot.getZ(), 3);
             Block mixed = bookAt(roll);
-            // Two to four tall, four half as often... the shelf looks fuller with some that touch the board above.
+            // Two to four tall. Half of them fill the shelf, or it would look half empty.
             int height = 2 + (int) Math.min(roll >>> 8 & 3, 2);
             switch (bay) {
                 case MIXED -> book(foot, out, mixed, height, false);

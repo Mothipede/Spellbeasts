@@ -155,7 +155,7 @@ public final class Doorways {
 
     /** The nearest place to stand in front of a page or close around it, or null if it's all blocked or dangerous. */
     private static @Nullable Vec3 safeSpot(ServerLevel level, Entity entity, BlockPos foot, Direction front) {
-        for (BlockPos pos : BlockPos.withinManhattan(foot.relative(front), 2, 2, 2)) {
+        for (BlockPos pos : BlockPos.withinManhattan(foot.relative(front), 2)) {
             // Never in the page itself, or you'd stand in the way of the next one through.
             Vec3 spot = level.getBlockState(pos).is(BookwildBlocks.DOORWAY) ? null
                 : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
@@ -184,7 +184,7 @@ public final class Doorways {
         for (int ring = 0; ring <= 5; ring++) {
             for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
                 double angle = i * Math.PI / 4;
-                BlockPos ground = wild.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                     view.offset((int) Math.round(Math.cos(angle) * ring * 6), 0, (int) Math.round(Math.sin(angle) * ring * 6)));
                 if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && !links.isTaken(ground, SPACING)) {
                     return new DoorwayLinks.Link(outside, ground, facing);
@@ -192,7 +192,13 @@ public final class Doorways {
             }
         }
         // Nothing but ink around here: buildPermanentPage lays a floor on it.
-        return new DoorwayLinks.Link(outside, wild.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, view), facing);
+        return new DoorwayLinks.Link(outside, surface(wild, Heightmap.Types.MOTION_BLOCKING, view), facing);
+    }
+
+    /** The block above the ground here. Makes the chunk first: for a missing one, the level answers with the bottom of the world. */
+    private static BlockPos surface(ServerLevel wild, Heightmap.Types type, BlockPos column) {
+        wild.getChunk(column);
+        return wild.getHeightmapPos(type, column);
     }
 
     /** The compass direction in which the cliffs around {@code pos} end soonest. */
@@ -209,7 +215,7 @@ public final class Doorways {
 
     /** Asks the biome source, so no chunks have to be made just to look. */
     private static boolean isCliff(ServerLevel wild, BlockPos pos) {
-        return wild.getUncachedNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2).is(BookwildModule.SHELF_CLIFFS);
+        return wild.getUncachedBiome(pos.getX(), pos.getY(), pos.getZ()).is(BookwildModule.SHELF_CLIFFS);
     }
 
     /** Whether this is just above the natural ground, and not in a tree, on a bookcase or over ink. */

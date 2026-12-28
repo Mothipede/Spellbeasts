@@ -5,7 +5,9 @@
   "minimum_size": {
     "type": "minecraft:two_layers_feature_size"
   },
-  "below_trunk_provider": "spellbeasts:paper_soil_beneath",
+  "below_trunk_provider": {
+    "id": "spellbeasts:paper_soil"
+  },
   "trunk_provider": {
     "id": "spellbeasts:paper_log",
     "properties": {

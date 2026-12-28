@@ -15,6 +15,7 @@ public final class Spellbeasts implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        dev.spellbeasts.bookwild.BookwildModule.register();
         LOGGER.info("Spellbeasts loaded");
     }
 }
