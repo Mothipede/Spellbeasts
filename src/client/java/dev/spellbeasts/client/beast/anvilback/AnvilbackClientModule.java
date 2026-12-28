@@ -22,7 +22,7 @@ public final class AnvilbackClientModule {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             if (AnvilbackPower.isWornOut(stack)) {
                 // Right below the name.
-                lines.add(1, Component.translatable("spellbeasts.anvilback.worn_out.tooltip").withStyle(ChatFormatting.RED));
+                lines.add(Math.min(1, lines.size()), Component.translatable("spellbeasts.anvilback.worn_out.tooltip").withStyle(ChatFormatting.RED));
             }
         });
     }

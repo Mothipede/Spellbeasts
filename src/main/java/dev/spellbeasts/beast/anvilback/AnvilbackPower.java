@@ -17,6 +17,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Unbreaking: the item wears slowly and never breaks. Weapons get through armour, shields can't be shut, armour is
@@ -183,10 +185,9 @@ public final class AnvilbackPower extends BeastPower {
     @Override
     public void onBlockMined(PowerUse use, BlockPos pos, BlockState state) {
         ItemStack tool = use.stack();
-        boolean wide = BeastItems.level(tool, QUARRYMOLE) > 0 && (tool.is(ItemTags.PICKAXES) || tool.is(ItemTags.SHOVELS));
         // With a Goldwing as well, an ore belongs to Motherlode.
         boolean motherlode = BeastItems.level(tool, GOLDWING) > 0 && state.is(ConventionalBlockTags.ORES);
-        if (!wide || motherlode) {
+        if (!isWideBore(tool) || motherlode) {
             return;
         }
         float hardness = state.getDestroySpeed(use.world(), pos);
@@ -199,6 +200,16 @@ public final class AnvilbackPower extends BeastPower {
             }
         }
         ExtraBlocks.mine(use, around);
+    }
+
+    private static boolean isWideBore(ItemStack stack) {
+        return BeastItems.level(stack, QUARRYMOLE) > 0 && (stack.is(ItemTags.PICKAXES) || stack.is(ItemTags.SHOVELS));
+    }
+
+    @Override
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        return family == Family.TOOLS && isWideBore(stack)
+                ? Component.translatable("power.spellbeasts.pair.wide_bore").withStyle(ChatFormatting.GOLD) : null;
     }
 
     private static Iterable<BlockPos> square(BlockPos middle, Direction.Axis face) {

@@ -11,6 +11,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.ModItems;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -285,6 +287,32 @@ public final class AnvilbackTests {
         helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "essence is missing");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void lootingBringsMore(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        int kills = 60;
+        killMany(player, helper, kills);
+        int iron = Fixtures.count(helper, Items.IRON_INGOT);
+        int scutes = Fixtures.count(helper, Items.TURTLE_SCUTE);
+        // 1 to 3 iron and 0 to 2 scutes each. The limits are over 5 standard deviations from the averages, 120 and 60.
+        helper.assertValueInBetween(85, iron, 155, "iron from " + kills);
+        helper.assertValueInBetween(25, scutes, 95, "scutes from " + kills);
+        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
+        killMany(player, helper, kills);
+        // Looting III adds 1.5 of each on average, so 90.
+        helper.assertValueInBetween(155, Fixtures.count(helper, Items.IRON_INGOT) - iron, 265, "iron with looting");
+        helper.assertValueInBetween(95, Fixtures.count(helper, Items.TURTLE_SCUTE) - scutes, 205, "scutes with looting");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static void killMany(ServerPlayer player, GameTestHelper helper, int kills) {
+        for (int i = 0; i < kills; i++) {
+            Fixtures.kill(player, anvilback(helper, MIDDLE));
+        }
     }
 
     @GameTest(maxTicks = 60)
