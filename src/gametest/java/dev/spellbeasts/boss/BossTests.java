@@ -187,7 +187,7 @@ public final class BossTests {
         boss.options = List.of();
         Vec3 before = boss.position();
         boss.push(3, 1, 0);
-        boss.knockback(3, 1, 0);
+        boss.knockback(3, 1, 0, player.damageSources().playerAttack(player), 1);
         helper.assertTrue(boss.getDeltaMovement().horizontalDistance() < 0.01, "Neither a push nor a blow moves it");
         helper.assertFalse(boss.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 100, 3)), "Effects do nothing");
         Arena arena = lectern.arena();
@@ -348,6 +348,7 @@ public final class BossTests {
     }
 
     /** Wakes the boss of a new arena. It is still roaring for {@link #WAKING} ticks. */
+    @SuppressWarnings("unchecked")
     public static <T extends Boss> T wake(ArenaLecternBlockEntity lectern, ServerPlayer player) {
         lectern.use(player, new ItemStack(lectern.arena().boss().key()));
         return (T) lectern.boss();
