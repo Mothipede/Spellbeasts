@@ -13,7 +13,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 ## Run it
 ```
 art\run.ps1 Emberwolf              paint, write the Java, draw the previews
-art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet
+art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet, larger
 art\run.ps1 all                    everything, the item icons and the contact sheet
 ```
 It writes:
@@ -56,6 +56,8 @@ anim lunge 40 marks=14,8,18
   foot back_l path 0:0,0,0 14:0,0,0 16:0,1,5/l ...      # where the foot goes, from its resting place
   foot front_l step stride=9 lift=3 phase=0.5 duty=0.55 # a walking step
 ```
+When several looks share a model, `look=guard` after the length says who makes the movement.
+
 Waves and steps can be kept to a part of an animation with `from=24 to=52`. One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
 
 ## The painter

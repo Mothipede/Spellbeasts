@@ -130,6 +130,7 @@ public final class Model {
                         for (int i = 3; i < t.length; i++) {
                             if (t[i].equals("loop")) anim.loop = true;
                             else if (t[i].startsWith("marks=")) anim.marks = Arrays.stream(t[i].substring(6).split(",")).mapToInt(Integer::parseInt).toArray();
+                            else if (t[i].startsWith("look=")) anim.look = t[i].substring(5);
                             else throw new IllegalArgumentException("unknown option " + t[i]);
                         }
                         model.anims.put(anim.name, anim);
