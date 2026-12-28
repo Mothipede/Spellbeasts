@@ -168,10 +168,10 @@ final class QuarrymolePower extends BeastPower {
     @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
-            case MELEE -> new Object[] {(int) ATTACK_SPEED.at(level)};
-            case RANGED, GUARD -> new Object[] {HOLD_SECONDS.at(level)};
-            case TOOLS -> new Object[] {(int) MINING_SPEED.at(level), (int) LOGS.at(level)};
-            case ARMOUR -> new Object[] {(int) SEES_AFTER_SECONDS.at(level)};
+            case MELEE -> new Object[] {ATTACK_SPEED.text(level)};
+            case RANGED, GUARD -> new Object[] {HOLD_SECONDS.text(level)};
+            case TOOLS -> new Object[] {MINING_SPEED.text(level), LOGS.text(level)};
+            case ARMOUR -> new Object[] {SEES_AFTER_SECONDS.text(level)};
         };
     }
 }

@@ -132,7 +132,6 @@ public final class Quarrymole extends BeastEntity {
     }
 
     void hide() {
-        stopRiding();
         wayDown = position();
         entityData.set(DATA_HIDDEN, true);
         setDeltaMovement(Vec3.ZERO);
@@ -396,9 +395,7 @@ public final class Quarrymole extends BeastEntity {
     private void leap(ServerLevel level) {
         dash(LEAP_SPEED);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
-            if (strike(victim, BURST) && isHelper()) {
-                Targets.hold(victim, HELPER_HOLD);
-            }
+            strike(victim, BURST);
         }
     }
 
@@ -513,13 +510,21 @@ public final class Quarrymole extends BeastEntity {
             dash(MOUND_SPEED);
             digEarth(level, tick);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2))) {
-                if (strike(victim, MOUND_RUN)) {
-                    Vec3 pushed = victim.getDeltaMovement();
-                    victim.setDeltaMovement(pushed.x, 0.7, pushed.z);
-                    // Players move themselves, so they have to be told.
-                    victim.syncVelocity = true;
-                }
+                strike(victim, MOUND_RUN);
             }
+        }
+    }
+
+    /** The mound throws you up into the air, and a helper's burst holds what it hits. */
+    @Override
+    protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == MOUND_RUN) {
+            Vec3 pushed = victim.getDeltaMovement();
+            victim.setDeltaMovement(pushed.x, 0.7, pushed.z);
+            // Players move themselves, so they have to be told.
+            victim.syncVelocity = true;
+        } else if (attack == BURST && isHelper()) {
+            Targets.hold(victim, HELPER_HOLD);
         }
     }
 

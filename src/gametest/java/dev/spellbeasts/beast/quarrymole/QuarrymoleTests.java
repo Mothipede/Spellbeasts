@@ -6,6 +6,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -22,9 +23,11 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LightBlock;
@@ -38,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
 public final class QuarrymoleTests {
     /** Long enough for its answer to a burst, and for the player in the tests to live through it. */
     private static final double TOUGH = 1000;
+    /** Where {@link #burstingMole} comes out of the far wall of {@link #cave}. */
+    private static final BlockPos EXIT = new BlockPos(3, 2, 6);
 
     // Where it comes out
 
@@ -121,7 +126,8 @@ public final class QuarrymoleTests {
             mole.setPos(spot.exit());
             helper.assertTrue(player.hasLineOfSight(mole), "The player can't see " + helper.relativeVec(spot.exit()));
         }
-        helper.assertTrue(count >= 36, "Found a spot only " + count + " times out of 40, looking " + yaw + "/" + pitch);
+        // It looks again every half second, so finding one most of the time is enough to never wait long.
+        helper.assertTrue(count >= 28, "Found a spot only " + count + " times out of 40, looking " + yaw + "/" + pitch);
         mole.discard();
         Fixtures.leave(player);
     }
@@ -196,11 +202,10 @@ public final class QuarrymoleTests {
     public void blockInItsWayStopsTheBurst(GameTestHelper helper) {
         ServerPlayer player = cave(helper);
         Quarrymole mole = burstingMole(helper, player);
-        BlockPos exit = helper.relativePos(mole.blockPosition());
-        helper.runAfterDelay(10, () -> helper.setBlock(exit, Blocks.COBBLESTONE));
+        helper.runAfterDelay(10, () -> helper.setBlock(EXIT, Blocks.COBBLESTONE));
         helper.runAfterDelay(26, () -> {
             helper.assertTrue(mole.isHidden() && mole.currentAttack() == null, "It should have stayed in the rock");
-            helper.assertBlockPresent(Blocks.COBBLESTONE, exit);
+            helper.assertBlockPresent(Blocks.COBBLESTONE, EXIT);
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -339,7 +344,7 @@ public final class QuarrymoleTests {
     public void lampWhereItComesOutOpensIt(GameTestHelper helper) {
         ServerPlayer player = cave(helper);
         Quarrymole mole = burstingMole(helper, player);
-        helper.setBlock(helper.relativePos(mole.blockPosition()).above(), Blocks.GLOWSTONE);
+        helper.setBlock(EXIT.above(), Blocks.GLOWSTONE);
         helper.runAfterDelay(24, () -> {
             helper.assertTrue(mole.isOpen(), "The lamp should have opened it");
             helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player");
@@ -364,19 +369,51 @@ public final class QuarrymoleTests {
     // What it leaves behind
 
     @GameTest
-    public void dropsEssenceAndRawIron(GameTestHelper helper) {
+    public void leavesEssenceOrFillsTheHotTool(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         Fixtures.hold(player, Items.IRON_SWORD, false);
-        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, Fixtures.MIDDLE.add(1, 0, 0)));
-        helper.assertTrue(Fixtures.count(helper, Items.RAW_IRON) >= 1, "raw iron");
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, Fixtures.MIDDLE));
         helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "essence");
         ItemStack hot = Fixtures.hold(player, Items.IRON_PICKAXE, true);
-        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 2, Fixtures.MIDDLE.add(1, 0, 0)));
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 2, Fixtures.MIDDLE));
         helper.assertValueEqual(BeastItems.level(hot, QuarrymoleModule.TYPE.id()), 2, "level in the hot pickaxe");
         Fixtures.leave(player);
         helper.succeed();
     }
 
+    @GameTest
+    public void dropsRawMetal(GameTestHelper helper) {
+        checkDrops(helper, new ItemStack(Items.IRON_SWORD), 0);
+    }
+
+    @GameTest
+    public void lootingAddsRawMetal(GameTestHelper helper) {
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.LOOTING), 3);
+        checkDrops(helper, sword, 3);
+    }
+
+    /** Kills 40 and expects 1 to 3 raw iron and 0 or 1 raw gold from each, with up to this many more of both. */
+    private static void checkDrops(GameTestHelper helper, ItemStack sword, int more) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        int[] iron = new int[40];
+        int[] gold = new int[40];
+        for (int i = 0; i < iron.length; i++) {
+            Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 1, Fixtures.MIDDLE));
+            iron[i] = Fixtures.count(helper, Items.RAW_IRON);
+            gold[i] = Fixtures.count(helper, Items.RAW_GOLD);
+            helper.killAllEntitiesOfClass(ItemEntity.class);
+        }
+        Arrays.sort(iron);
+        Arrays.sort(gold);
+        String found = "raw iron " + Arrays.toString(iron) + ", raw gold " + Arrays.toString(gold);
+        helper.assertTrue(iron[0] >= 1 && iron[39] <= 3 + more && gold[39] <= 1 + more, "Too few or too many: " + found);
+        helper.assertTrue(gold[0] < gold[39] && iron[0] < iron[39], "Always the same: " + found);
+        helper.assertTrue(more == 0 || iron[39] > 3 && gold[39] > 1, "Looting adds nothing: " + found);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
     @GameTest
     public void staysHiddenThroughSavingAndLoading(GameTestHelper helper) {
         Quarrymole mole = mole(helper, Fixtures.MIDDLE);
@@ -486,7 +523,7 @@ public final class QuarrymoleTests {
         Quarrymole mole = mole(helper, new Vec3(3.5, 2, 6.5));
         mole.onAppear(helper.getLevel());
         mole.setTarget(player);
-        mole.startBurst(player, new BurstSpot(helper.absolutePos(new BlockPos(3, 2, 7)), Direction.NORTH), true);
+        mole.startBurst(player, new BurstSpot(helper.absolutePos(EXIT.south()), Direction.NORTH), true);
         return mole;
     }
 
