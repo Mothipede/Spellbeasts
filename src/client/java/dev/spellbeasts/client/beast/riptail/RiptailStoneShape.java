@@ -17,8 +17,8 @@ public final class RiptailStoneShape {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
         root.addOrReplaceChild("whole", CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-2F, -1F, -2F, 4F, 2F, 4F)
-                .texOffs(16, 0).addBox(-1F, -1.9F, -1F, 2F, 1F, 2F, new CubeDeformation(-0.1F)),
+                .texOffs(0, 0).addBox(-1.5F, -1F, -2.5F, 3F, 2F, 5F)
+                .texOffs(16, 0).addBox(-2.5F, -1F, -1.5F, 5F, 2F, 3F, new CubeDeformation(-0.05F)),
                 PartPose.offset(0F, 23F, 0F));
         return LayerDefinition.create(mesh, 32, 16);
     }

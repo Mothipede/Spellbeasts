@@ -10,9 +10,8 @@ final class Stone {
 
     private Stone() { }
 
-    /** Smooth grey with a white ring one pixel wide. */
-    static int colour(Tex.Px p) {
-        boolean ring = p.up > 0.5 ? p.fx == 1 : p.up > -0.5 && (p.fw < 3 || p.fx == 1);
-        return ring ? Ramp.hex("#E9E8E0") : GREY.at(p.tone() + 0.1 + 0.2 * Pattern.hash(p.fx, p.fy, 44));
+    /** Smooth grey with a white ring one pixel wide, all the way round at this z. */
+    static int colour(Tex.Px p, double ring) {
+        return Math.abs(p.z - ring) < 0.5 ? Ramp.hex("#E9E8E0") : GREY.at(p.tone() + 0.05 + 0.3 * Pattern.hash((int) Math.floor(p.x + 9), (int) Math.floor(p.y + p.z + 9), 44));
     }
 }
