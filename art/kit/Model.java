@@ -79,6 +79,7 @@ public final class Model {
         Deque<Part> stack = new ArrayDeque<>();
         Map<String, Legs.Leg> legs = new HashMap<>();
         Map<Anim, List<Legs.Order>> feet = new LinkedHashMap<>();
+        Map<Anim, List<Steady.Order>> held = new LinkedHashMap<>();
         Anim anim = null;
         int lineNo = 0;
         for (String raw : Files.readAllLines(file)) {
@@ -131,6 +132,7 @@ public final class Model {
                             if (t[i].equals("loop")) anim.loop = true;
                             else if (t[i].startsWith("marks=")) anim.marks = Arrays.stream(t[i].substring(6).split(",")).mapToInt(Integer::parseInt).toArray();
                             else if (t[i].startsWith("look=")) anim.look = t[i].substring(5);
+                            else if (t[i].startsWith("over=")) anim.over = t[i].substring(5);
                             else throw new IllegalArgumentException("unknown option " + t[i]);
                         }
                         model.anims.put(anim.name, anim);
@@ -142,8 +144,9 @@ public final class Model {
                     default -> {
                         if (anim == null) throw new IllegalArgumentException("unknown word " + t[0]);
                         for (String name : t[0].split(",")) {
-                            need(model.parts, name);
-                            anim.addLine(name, t);
+                            Part p = need(model.parts, name);
+                            if (t[1].equals("hold")) held.computeIfAbsent(anim, a -> new ArrayList<>()).add(new Steady.Order(p, t));
+                            else anim.addLine(name, t);
                         }
                     }
                 }
@@ -151,6 +154,7 @@ public final class Model {
                 throw new IllegalArgumentException(file.getFileName() + " line " + lineNo + ": " + e.getMessage() + "\n  " + raw.trim(), e);
             }
         }
+        held.forEach((a, orders) -> Steady.solve(model, a, orders));
         feet.forEach((a, orders) -> Legs.solve(model, a, orders));
         model.pack();
         return model;
