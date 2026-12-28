@@ -158,7 +158,7 @@ public abstract class BeastEntity extends Fighter {
     // Fighting
 
     @Override
-    protected final float damageOf(Attack attack) {
+    protected float damageOf(Attack attack) {
         return isHelper() ? HELPER_DAMAGE.at(beastLevel()) : super.damageOf(attack);
     }
 
