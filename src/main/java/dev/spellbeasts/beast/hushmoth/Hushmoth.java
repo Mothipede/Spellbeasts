@@ -77,6 +77,10 @@ public final class Hushmoth extends BeastEntity {
     private static final EntityDataAccessor<Boolean> DATA_FALSE =
             SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
 
+    /** Whether it helps a player from a book. The client can't tell otherwise. */
+    private static final EntityDataAccessor<Boolean> DATA_FRIEND =
+            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
+
     /** How long it has been dust, on both sides. */
     private int dustTicks;
     /** The value of {@link #dustTicks} at which it takes shape again. */
@@ -103,6 +107,7 @@ public final class Hushmoth extends BeastEntity {
         super.defineSynchedData(builder);
         builder.define(DATA_DUST, false);
         builder.define(DATA_FALSE, false);
+        builder.define(DATA_FRIEND, false);
     }
 
     /** Whether it is dust right now. Works on both sides. */
@@ -118,6 +123,11 @@ public final class Hushmoth extends BeastEntity {
     /** Whether it is one of the two copies that a weak moth leaves behind: one hit is enough, and it does no damage. */
     public boolean isFalseMoth() {
         return entityData.get(DATA_FALSE);
+    }
+
+    /** Whether the world falls silent around it right now. Works on both sides. */
+    public boolean bringsSilence() {
+        return isAlive() && !isDust() && !entityData.get(DATA_FRIEND);
     }
 
     // Flying
@@ -382,7 +392,7 @@ public final class Hushmoth extends BeastEntity {
 
     /** @param side 1 or -1, which way it flits off */
     private void addFalseMoth(ServerLevel level, int side) {
-        Hushmoth moth = HushmothModule.TYPE.entity().create(level, EntitySpawnReason.MOB_SUMMONED);
+        Hushmoth moth = HushmothModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
         if (moth != null) {
             moth.original = this;
             moth.entityData.set(DATA_FALSE, true);
@@ -516,6 +526,7 @@ public final class Hushmoth extends BeastEntity {
     /** From a book it hides its owner: every 4 seconds the nearest hostile mob forgets them. */
     @Override
     protected void tickHelping(ServerLevel level, ServerPlayer owner) {
+        entityData.set(DATA_FRIEND, true);
         if (tickCount % 80 == 0) {
             Targets.hostilesNear(level, owner.position(), 12).stream()
                     .filter(mob -> mob instanceof Mob hostile && Forgetting.forget(hostile, owner, 60))

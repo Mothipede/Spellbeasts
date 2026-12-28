@@ -1,25 +1,30 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.PowerEvents;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -277,8 +282,27 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         Fixtures.kill(player, Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND));
         helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "essence is missing");
-        helper.assertTrue(Fixtures.count(helper, Items.STRING) >= 1, "string is missing");
+        // 1 to 3 string and 0 to 2 berries each, and with Looting III up to 3 more of both.
+        killMany(helper, player);
+        int string = Fixtures.count(helper, Items.STRING);
+        int berries = Fixtures.count(helper, Items.GLOW_BERRIES);
+        helper.assertTrue(string > 165 && string < 240, "Expected about 200 string from 101 moths, got " + string);
+        helper.assertTrue(berries > 65 && berries < 140, "Expected about 100 berries, got " + berries);
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.LOOTING), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        killMany(helper, player);
+        int moreString = Fixtures.count(helper, Items.STRING) - string;
+        int moreBerries = Fixtures.count(helper, Items.GLOW_BERRIES) - berries;
+        helper.assertTrue(moreString > 290 && moreString < 410, "Expected about 350 string with Looting III, got " + moreString);
+        helper.assertTrue(moreBerries > 190 && moreBerries < 310, "Expected about 250 berries with Looting III, got " + moreBerries);
         finish(helper, player);
+    }
+
+    private static void killMany(GameTestHelper helper, ServerPlayer player) {
+        for (int i = 0; i < 100; i++) {
+            Fixtures.kill(player, Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND));
+        }
     }
 
     // Powers
@@ -286,7 +310,7 @@ public final class HushmothTests {
     @GameTest
     public void sneakAttackNeedsABackOrAnUnawareMob(GameTestHelper helper) {
         ServerPlayer player = room(helper);
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 3));
         Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4, 2, 3.5));
         turnMob(husk, SOUTH);
         husk.setTarget(player);
@@ -313,7 +337,7 @@ public final class HushmothTests {
     @GameTest
     public void silkTouchUnlessSneaking(GameTestHelper helper) {
         ServerPlayer player = room(helper);
-        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_PICKAXE, HushmothModule.TYPE, 1));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_PICKAXE, HushmothModule.TYPE, 1));
         BlockPos ore = new BlockPos(4, 2, 4);
         helper.setBlock(ore, Blocks.COAL_ORE);
         player.gameMode.destroyBlock(helper.absolutePos(ore));
@@ -344,15 +368,15 @@ public final class HushmothTests {
         ItemStack shield = Fixtures.with(Items.SHIELD, HushmothModule.TYPE, 3);
         Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4, 2, 2));
         husk.setTarget(player);
-        dev.spellbeasts.power.PowerEvents.onGuard(player, shield, husk);
+        PowerEvents.onGuard(player, shield, husk);
         helper.assertTrue(husk.getTarget() == null && !husk.canAttack(player), "It should have forgotten the player");
         husk.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
         helper.assertTrue(husk.canAttack(player), "A blow reminds it");
-        dev.spellbeasts.power.PowerEvents.onGuard(player, shield, husk);
+        PowerEvents.onGuard(player, shield, husk);
         helper.assertTrue(husk.canAttack(player), "Only once every 8 seconds");
         // Another player's shield has its own pause.
         ServerPlayer second = Fixtures.player(helper, new Vec3(2, 2, 6));
-        dev.spellbeasts.power.PowerEvents.onGuard(second, shield, husk);
+        PowerEvents.onGuard(second, shield, husk);
         helper.runAfterDelay(32, () -> helper.assertFalse(husk.canAttack(second), "1.7 seconds aren't over"));
         helper.runAfterDelay(36, () -> {
             helper.assertTrue(husk.canAttack(second), "It should remember after 1.7 seconds");
@@ -365,7 +389,7 @@ public final class HushmothTests {
     public void wildBeastsDoNotForget(GameTestHelper helper) {
         ServerPlayer player = room(helper);
         BeastEntity moth = Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND);
-        dev.spellbeasts.power.PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, HushmothModule.TYPE, 7), moth);
+        PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, HushmothModule.TYPE, 7), moth);
         helper.assertTrue(moth.canAttack(player), "A wild beast can't be made to forget");
         finish(helper, player);
     }
@@ -374,7 +398,7 @@ public final class HushmothTests {
     public void armourHidesThePlayer(GameTestHelper helper) throws ReflectiveOperationException {
         ServerPlayer player = room(helper);
         // Only the game itself asks this, so the test has to reach for it.
-        var emission = net.minecraft.world.entity.player.Player.class.getDeclaredMethod("getMovementEmission");
+        var emission = Player.class.getDeclaredMethod("getMovementEmission");
         emission.setAccessible(true);
         helper.assertValueEqual(player.getVisibilityPercent(helper.getLevel(), null), 1.0, "without");
         helper.assertValueEqual(emission.invoke(player).toString(), "ALL", "steps without");
@@ -391,13 +415,14 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4, 2, 1.5));
         husk.setTarget(player);
-        Hushmoth moth = HushmothModule.TYPE.entity().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.MOB_SUMMONED);
+        Hushmoth moth = HushmothModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
         moth.snapTo(player.getX(), player.getY() + 1, player.getZ() + 1);
         moth.startHelping(player, 3, 500);
         helper.getLevel().addFreshEntity(moth);
         helper.runAfterDelay(85, () -> {
             helper.assertFalse(husk.canAttack(player), "The husk should have forgotten the owner");
             helper.assertFalse(moth.isOpen(), "Its owner may look at it");
+            helper.assertFalse(moth.bringsSilence(), "A friend doesn't frighten its owner");
             moth.discard();
             finish(helper, player);
         });
@@ -422,7 +447,7 @@ public final class HushmothTests {
     }
 
     /** Between the player and the north end of the room. */
-    private static void wall(GameTestHelper helper, net.minecraft.world.level.block.Block block) {
+    private static void wall(GameTestHelper helper, Block block) {
         for (BlockPos pos : BlockPos.betweenClosed(1, 2, 3, 6, 5, 3)) {
             helper.setBlock(pos, block);
         }
@@ -449,7 +474,7 @@ public final class HushmothTests {
 
     /** Hits a mob at full health and says how many percent more than this damage it took. */
     private static float hurt(ServerPlayer player, Mob mob, float amount) {
-        mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(0);
+        mob.getAttribute(Attributes.ARMOR).setBaseValue(0);
         mob.setHealth(mob.getMaxHealth());
         mob.damageCooldownTime = 0;
         mob.hurtServer(player.level(), player.damageSources().playerAttack(player), amount);

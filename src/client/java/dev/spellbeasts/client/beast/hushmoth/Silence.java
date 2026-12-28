@@ -87,7 +87,7 @@ public final class Silence {
         for (Hushmoth other : player.level().getEntitiesOfClass(Hushmoth.class, player.getBoundingBox().inflate(STARTS_AT))) {
             double distance = other.distanceTo(player);
             boolean behind = other.position().subtract(player.position()).normalize().dot(player.getLookAngle()) < BEHIND;
-            if (distance < nearest && behind && other.isAlive() && !other.isDust()) {
+            if (distance < nearest && behind && other.bringsSilence()) {
                 nearest = distance;
                 moth = other;
             }

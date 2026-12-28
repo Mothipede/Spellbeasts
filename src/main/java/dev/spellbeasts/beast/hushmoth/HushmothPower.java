@@ -141,7 +141,7 @@ public final class HushmothPower extends BeastPower {
         return switch (family) {
             case MELEE, RANGED -> new Object[] {percent(SNEAK_ATTACK, level)};
             case TOOLS -> new Object[] {percent(FREE_OF_DURABILITY, level)};
-            case GUARD -> new Object[] {FORGET_SECONDS.at(level)};
+            case GUARD -> new Object[] {FORGET_SECONDS.text(level)};
             case ARMOUR -> new Object[] {percent(NOTICED_LATER, level)};
         };
     }
