@@ -1,0 +1,735 @@
+package dev.spellbeasts.beast.goldwing;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import java.util.EnumSet;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A magpie that dives at players, takes a gem or ingot and flies home with it from perch to perch.
+ *
+ * <p>What it stole is the item in its main hand. So the game itself saves it, and shows it to clients. It leaves the hand
+ * in only two ways: into the nest, or onto the ground with {@link #dropLoot}, which every end of the bird goes through.
+ */
+public final class Goldwing extends BeastEntity {
+    static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 2.5F);
+    static final Attack FEATHERS = new Attack("feathers", 16, 2, 20, 16, 4);
+    static final Attack PECK = new Attack("peck", 12, 3, 10, 2, 4);
+
+    /** What it likes to steal. */
+    static final TagKey<Item> LOOT = TagKey.create(Registries.ITEM, Spellbeasts.id("goldwing_loot"));
+
+    /** Blocks a tick, a little slower than a sprinting player. */
+    private static final double FLIGHT_SPEED = 5.2 / 20;
+    /** The aim is fixed this long before an attack lands, together with the turning in {@link BeastEntity}. */
+    private static final int AIM_LOCK = 6;
+    private static final int DIVE_TICKS = 7;
+    private static final double FASTEST_DIVE = 1.6;
+    private static final double CIRCLE = 6;
+    private static final int CIRCLE_TICKS = 50;
+    /** Degrees between two of the five feathers: wide enough to stand between them from 5 blocks on. */
+    private static final int FEATHER_SPREAD = 18;
+
+    private static final int HIT_WHILE_STEALING = 40;
+    private static final int HOOKED = 100;
+    private static final int SHOT_DOWN = 30;
+    private static final float HARD_SHOT = 8;
+
+    private static final int NEST_RANGE = 24;
+    private static final int GUARD_RANGE = 8;
+    private static final int LONGEST_TRIP = 64;
+    private static final int HOP = 13;
+    private static final int HOP_WITHOUT_NEST = 20;
+    private static final int PERCH_TICKS = 50;
+    /** How long it leaves everyone's pockets alone after a theft. */
+    private static final int NEXT_THEFT = 60 * 20;
+
+    private final PathNavigation wings = navigation;
+    private final PathNavigation legs;
+    private final MoveControl<?> legControl = new MoveControl<>(this);
+
+    private @Nullable BlockPos nest;
+    private boolean lookedForNest;
+    private long nextTheft;
+
+    /** Ticks since the last attack, spent circling or standing guard. */
+    private int waited;
+    /** Whether it wants to throw feathers from its nest next, instead of diving. Takes turns. */
+    private boolean feathersNext = true;
+    /** Whether it holds its height without a place to go. */
+    private boolean hovering;
+    /** From the start of a swoop until it can't hurt any more. A hit in this time spoils it. */
+    private boolean stealing;
+    /** Where the attack goes, fixed when the aim locks. */
+    private Vec3 aimedAt = Vec3.ZERO;
+    private Vec3 dive = Vec3.ZERO;
+
+    /** Helper: the tick at which it may rob the next mob. */
+    private int nextRobbery;
+
+    /** Client: how much it is flying, 0 to 1, now and a tick ago, so that wings open and fold smoothly. */
+    private float flight;
+    private float flightBefore;
+
+    public Goldwing(EntityType<? extends Goldwing> type, Level level) {
+        super(type, level);
+        moveControl = new WingControl();
+        legs = new GroundPathNavigation(this, level);
+        legs.setCanFloat(true);
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        FlyingPathNavigation flying = new FlyingPathNavigation(this, level);
+        flying.setCanFloat(true);
+        return flying;
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(1, new CarryGoal());
+        // Before the walk that all beasts take, so that a healthy bird is mostly seen on treetops.
+        goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8) {
+            @Override
+            protected @Nullable Vec3 getPosition() {
+                return canFly() ? somewhereToSit() : null;
+            }
+        });
+    }
+
+    // Whom it bothers
+
+    /** Leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return super.canAttack(target) && (isHelper() || !(target instanceof Player player)
+                || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
+    }
+
+    private boolean wantsToRob(Player player) {
+        return canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
+                && player.getInventory().contains(LOOT);
+    }
+
+    private static boolean isNear(@Nullable BlockPos pos, Entity entity, double range) {
+        return pos != null && pos.closerToCenterThan(entity.position(), range);
+    }
+
+    @Override
+    protected boolean canReach(LivingEntity target) {
+        return isHelper() || canFly() && hasLineOfSight(target) || super.canReach(target);
+    }
+
+    // Attacks
+
+    @Override
+    protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        if (isHelper()) {
+            return null;
+        }
+        if (onGround() && distance < PECK.reach() + getBbWidth()) {
+            return PECK;
+        }
+        if (!canFly() || !hasLineOfSight(target)) {
+            return null;
+        }
+        if (guardsNest(target)) {
+            return onGround() && distance > 4 && distance < FEATHERS.reach() - 1 ? FEATHERS : null;
+        }
+        return waited >= CIRCLE_TICKS && distance < 13 ? SWOOP : null;
+    }
+
+    /** Whether it stands on its nest now and throws, rather than circling. Gives up when it gets no clear throw. */
+    private boolean guardsNest(LivingEntity target) {
+        return feathersNext && waited < 100 && isNear(nest, target, FEATHERS.reach());
+    }
+
+    @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        waited++;
+        if (isHelper()) {
+            return;
+        }
+        if (!canFly()) {
+            super.moveInFight(target, distance);
+            return;
+        }
+        boolean guards = guardsNest(target);
+        hovering = !guards;
+        if (tickCount % 10 != 0) {
+            return;
+        }
+        if (guards) {
+            Vec3 above = above(nest);
+            getNavigation().moveTo(above.x, above.y, above.z, 1);
+        } else {
+            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+            Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.9F : -0.9F).scale(CIRCLE));
+            getNavigation().moveTo(next.x, target.getY() + headroom(target), next.z, 1.4);
+        }
+    }
+
+    /** How high above the target it can fly: 6 blocks, or less under a roof. */
+    private double headroom(LivingEntity target) {
+        Vec3 eyes = target.getEyePosition();
+        Vec3 up = level().clip(new ClipContext(eyes, eyes.add(0, 6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getLocation();
+        return Math.max(1.5, up.y - target.getY() - getBbHeight());
+    }
+
+    @Override
+    protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+        if (tick == 0) {
+            waited = 0;
+            feathersNext = attack != FEATHERS;
+            stealing = attack == SWOOP;
+        }
+        if (tick == attack.windUp() - AIM_LOCK) {
+            LivingEntity target = getTarget();
+            aimedAt = target == null ? position().add(aim().scale(6)) : target.position().add(0, target.getBbHeight() * 0.5, 0);
+        }
+        if (attack == SWOOP) {
+            swoop(level, tick);
+        } else if (attack == FEATHERS) {
+            if (tick == attack.windUp()) {
+                throwFeathers(level);
+            }
+        } else if (attack.isActive(tick)) {
+            strikeInFront(attack, 80);
+        }
+    }
+
+    private void swoop(ServerLevel level, int tick) {
+        if (tick < SWOOP.windUp()) {
+            // Hangs in the air, rising a little, with a glint of gold just before it folds its wings.
+            setDeltaMovement(getDeltaMovement().multiply(0.7, 0, 0.7).add(0, tick < 10 ? 0.05 : 0, 0));
+            if (tick == 8) {
+                playSound(GoldwingModule.GLINT, 1, 1);
+                GoldwingPower.glitter(level, getEyePosition(), 10, 0.4);
+            }
+            return;
+        }
+        if (tick == SWOOP.windUp()) {
+            Vec3 way = aimedAt.subtract(position());
+            dive = way.scale(Math.min(1.0 / DIVE_TICKS, FASTEST_DIVE / way.length()));
+            playSound(GoldwingModule.WINGS, 1, 1.4F);
+        }
+        if (stealing && tick < SWOOP.windUp() + DIVE_TICKS && !horizontalCollision) {
+            setDeltaMovement(dive);
+        } else {
+            // Pulls up, and has lost its speed 20 ticks later, about 3 blocks higher.
+            double left = Math.max(0, 1 - (tick - SWOOP.windUp() - DIVE_TICKS) / 20.0);
+            setDeltaMovement(aim().scale(0.3 * left).add(0, 0.3 * left, 0));
+        }
+        if (stealing) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4))) {
+                if (strike(victim, SWOOP)) {
+                    stealing = false;
+                    if (victim instanceof ServerPlayer player && player.isAlive() && wantsToRob(player)) {
+                        rob(player);
+                    }
+                    break;
+                }
+            }
+        }
+        if (tick >= SWOOP.windUp() + SWOOP.active()) {
+            stealing = false;
+        }
+    }
+
+    /** Takes one gem or ingot, two of the same from level III, out of the inventory and into its beak. */
+    private void rob(ServerPlayer player) {
+        List<ItemStack> wanted = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(LOOT)).toList();
+        if (wanted.isEmpty()) {
+            return;
+        }
+        ItemStack loot = wanted.get(random.nextInt(wanted.size())).split(beastLevel() < 3 ? 1 : 2);
+        player.sendOverlayMessage(Component.translatable("spellbeasts.goldwing.stole", loot.getHoverName()));
+        setItemSlot(EquipmentSlot.MAINHAND, loot);
+        playSound(GoldwingModule.STEAL, 1, 1);
+    }
+
+    /** Five feathers in a fan. The middle one goes where the aim was fixed, so it hits whoever stands still. */
+    private void throwFeathers(ServerLevel level) {
+        Vec3 from = getEyePosition();
+        Vec3 ahead = aimedAt.subtract(from).normalize();
+        Vec3 side = ahead.cross(new Vec3(0, 1, 0)).normalize();
+        for (int i = -2; i <= 2; i++) {
+            double angle = Math.toRadians(i * FEATHER_SPREAD);
+            Vec3 way = ahead.scale(Math.cos(angle)).add(side.scale(Math.sin(angle)));
+            level.addFreshEntity(new GoldFeather(level, this, from, way));
+        }
+        playSound(GoldwingModule.FEATHERS, 1, 1);
+    }
+
+    /** Called by a feather that has hit someone. */
+    void featherHit(LivingEntity victim) {
+        strike(victim, FEATHERS);
+    }
+
+    // Its trick, and what else brings it down
+
+    @Override
+    protected void onReeled(ServerPlayer player) {
+        // Also while it can't be opened again yet: the hook always tears the loot out of its beak.
+        dropLoot();
+        open(HOOKED);
+    }
+
+    @Override
+    protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
+        super.blockedByItem(defender, source, damage, fullyBlocked);
+        if (stealing) {
+            open(HIT_WHILE_STEALING);
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean spoiled = stealing;
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (hurt && !isHelper() && source.getEntity() instanceof Player) {
+            if (spoiled) {
+                open(HIT_WHILE_STEALING);
+            } else if (source.getDirectEntity() instanceof AbstractArrow && damage >= HARD_SHOT) {
+                open(SHOT_DOWN);
+            }
+        }
+        return hurt;
+    }
+
+    /** Falls out of the air, and can't hold on to anything. */
+    @Override
+    public boolean open(int ticks) {
+        boolean opened = super.open(ticks);
+        if (opened) {
+            stealing = false;
+            setNoGravity(false);
+            dropLoot();
+        }
+        return opened;
+    }
+
+    // What it carries
+
+    private ItemStack loot() {
+        return getMainHandItem();
+    }
+
+    private ItemStack takeLoot() {
+        ItemStack loot = loot();
+        setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        nextTheft = level().getGameTime() + NEXT_THEFT;
+        return loot;
+    }
+
+    /** Lets the loot fall where it is. Does nothing if it carries none, so call it whenever it might be needed. */
+    private void dropLoot() {
+        if (loot().isEmpty() || isHelper() || !(level() instanceof ServerLevel level)) {
+            return;
+        }
+        // Over the void the ground is where it came from.
+        boolean overVoid = level.getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ()) <= level.getMinY();
+        layDown(level, overVoid ? Vec3.atBottomCenterOf(appearedAt()) : position(), takeLoot());
+    }
+
+    /** Puts a player's belongings on the ground so that neither lava, fire, explosions nor time destroy them. */
+    static void layDown(ServerLevel level, Vec3 at, ItemStack stack) {
+        ItemEntity item = new ItemEntity(level, at.x, at.y + 0.25, at.z, stack);
+        item.setPermanentlyInvulnerable(true);
+        item.setUnlimitedLifetime();
+        item.setDefaultPickUpDelay();
+        level.addFreshEntity(item);
+    }
+
+    /** What doesn't fit falls beside the nest. */
+    private void putInNest(ServerLevel level, GoldwingNestEntity home) {
+        ItemStack left = HopperBlockEntity.addItem(null, home, takeLoot(), null);
+        if (!left.isEmpty()) {
+            layDown(level, above(home.getBlockPos()), left);
+        }
+        playSound(GoldwingModule.NEST, 1, 1);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        // Before the usual drops, which treat things in the hand as equipment and may destroy them.
+        dropLoot();
+        super.die(source);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        // Leaving without dying: Peaceful, a command, the void. Unloading is no such reason; then the loot is saved.
+        if (reason.shouldDestroy()) {
+            dropLoot();
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public boolean requiresCustomPersistence() {
+        return !loot().isEmpty() || super.requiresCustomPersistence();
+    }
+
+    // Flying
+
+    /** At a quarter of its health a wing breaks. */
+    private boolean canFly() {
+        return isHelper() || !isWeak();
+    }
+
+    @Override
+    public void aiStep() {
+        if (level() instanceof ServerLevel level && isAlive()) {
+            if (!lookedForNest && !isHelper()) {
+                lookedForNest = true;
+                nest = findOrBuildNest(level);
+            }
+            useWingsOrLegs();
+            if (!onGround() && !isOpen()) {
+                if (tickCount % 12 == 0) {
+                    playSound(GoldwingModule.WINGS, 0.4F, 1);
+                }
+                if (!loot().isEmpty() && tickCount % 4 == 0) {
+                    GoldwingPower.glitter(level, position(), 1, 0.1);
+                }
+            }
+        } else if (level().isClientSide()) {
+            flightBefore = flight;
+            flight = Math.clamp(flight + (onGround() ? -0.2F : 0.2F), 0, 1);
+        }
+        super.aiStep();
+        if (!onGround() && !isOpen() && canFly() && getDeltaMovement().y < 0 && !isNoGravity()) {
+            // Glides down to land.
+            setDeltaMovement(getDeltaMovement().multiply(1, 0.6, 1));
+        }
+    }
+
+    private void useWingsOrLegs() {
+        boolean fly = canFly();
+        if (fly == (navigation == wings)) {
+            return;
+        }
+        navigation.stop();
+        navigation = fly ? wings : legs;
+        moveControl = fly ? new WingControl() : legControl;
+        if (!fly) {
+            // A wing breaks, also in the middle of a dive.
+            stealing = false;
+            stopAttack();
+            setNoGravity(false);
+            dropLoot();
+        }
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        return isNoGravity();
+    }
+
+    @Override
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
+    }
+
+    /** Client: how much it is flying in this frame, 0 to 1. */
+    public float flight(float partialTicks) {
+        return flightBefore + (flight - flightBefore) * partialTicks;
+    }
+
+    /** Steers it through the air at an even speed, with soft turns. The game's own control is far too slow for a chase. */
+    private final class WingControl extends MoveControl<Goldwing> {
+        private WingControl() {
+            super(Goldwing.this);
+        }
+
+        @Override
+        public void tick() {
+            boolean moving = operation == Operation.MOVE_TO;
+            operation = Operation.WAIT;
+            mob.setNoGravity(moving || currentAttack() == SWOOP || hovering && getTarget() != null);
+            if (moving) {
+                Vec3 way = new Vec3(wantedX, wantedY, wantedZ).subtract(mob.position());
+                double speed = Math.min(FLIGHT_SPEED * speedModifier, way.length());
+                // Keeps four fifths of the old speed. The game has already slowed that by air resistance, 0.91.
+                mob.setDeltaMovement(mob.getDeltaMovement().scale(0.8 / 0.91).add(way.normalize().scale(speed * 0.2)));
+                if (way.horizontalDistanceSqr() > 0.01) {
+                    mob.setYRot(rotlerp(mob.getYRot(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 20));
+                }
+            }
+        }
+    }
+
+    // Nest and perches
+
+    /** The place in the air above the nest, from where it sinks into the bowl. Paths can't end inside a block. */
+    private static Vec3 above(BlockPos nest) {
+        return Vec3.atBottomCenterOf(nest.above());
+    }
+
+    /** A nest that is there already, or a new one on natural leaves, or null. Looks once at the top of each column around. */
+    private @Nullable BlockPos findOrBuildNest(ServerLevel level) {
+        BlockPos best = null;
+        int candidates = 0;
+        for (BlockPos column : BlockPos.betweenClosed(appearedAt().offset(-NEST_RANGE, 0, -NEST_RANGE), appearedAt().offset(NEST_RANGE, 0, NEST_RANGE))) {
+            if (!level.hasChunkAt(column)) {
+                continue;
+            }
+            BlockPos above = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+            if (!above.closerThan(appearedAt(), NEST_RANGE)) {
+                continue;
+            }
+            BlockState top = level.getBlockState(above.below());
+            if (top.is(GoldwingModule.NEST_BLOCK)) {
+                return above.below();
+            }
+            boolean natural = top.is(BlockTags.LEAVES) && !top.getValueOrElse(LeavesBlock.PERSISTENT, true);
+            // Every place gets the same chance.
+            if (natural && level.getBlockState(above).canBeReplaced() && random.nextInt(++candidates) == 0) {
+                best = above;
+            }
+        }
+        if (best == null || !level.getGameRules().get(GameRules.MOB_GRIEFING)) {
+            return null;
+        }
+        level.setBlockAndUpdate(best, GoldwingModule.NEST_BLOCK.defaultBlockState());
+        if (level.getBlockEntity(best) instanceof GoldwingNestEntity home) {
+            home.setLootTable(GoldwingNestEntity.FIRST_CONTENTS, random.nextLong());
+        }
+        return best;
+    }
+
+    /** Its nest's contents, or null if it has none any more, or the way is too far. */
+    private @Nullable GoldwingNestEntity home(ServerLevel level) {
+        return nest != null && nest.closerThan(blockPosition(), LONGEST_TRIP) && level.isLoaded(nest)
+                && level.getBlockEntity(nest) instanceof GoldwingNestEntity home ? home : null;
+    }
+
+    private @Nullable Vec3 somewhereToSit() {
+        // Never strays far from its nest or the place where it appeared.
+        Vec3 middle = Vec3.atCenterOf(nest == null ? appearedAt() : nest);
+        return findPerch(middle.subtract(position()).multiply(1, 0, 1).add(random.nextGaussian() * 8, 0, random.nextGaussian() * 8), HOP);
+    }
+
+    /**
+     * A treetop or piece of ground to land on, roughly in this direction. Prefers low branches, which a player on foot can
+     * see and reach with a hook. Null if there is none in the part of the world that is moving.
+     */
+    private @Nullable Vec3 findPerch(Vec3 way, double distance) {
+        ServerLevel level = (ServerLevel) level();
+        Vec3 best = null;
+        double bestScore = Double.MAX_VALUE;
+        for (int i = 0; i < 12; i++) {
+            Vec3 to = position().add(way.normalize().yRot((random.nextFloat() - 0.5F) * 1.4F).scale(distance * (0.7 + 0.3 * random.nextFloat())));
+            BlockPos column = BlockPos.containing(to);
+            if (!level.isPositionEntityTicking(column)) {
+                continue;
+            }
+            BlockPos above = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, column);
+            if (above.getY() <= level.getMinY() || !level.getFluidState(above.below()).isEmpty()) {
+                continue;
+            }
+            int height = above.getY() - level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, above.getX(), above.getZ());
+            double score = Math.abs(height - 4) + Math.abs(above.getY() - getY()) * 0.5;
+            if (score < bestScore) {
+                bestScore = score;
+                best = Vec3.atBottomCenterOf(above);
+            }
+        }
+        return best;
+    }
+
+    /** Brings the loot home in short hops, with a rest on each perch, so that a player on foot can follow. */
+    private final class CarryGoal extends Goal {
+        private @Nullable Vec3 stop;
+        private boolean lastStop;
+        private int rest;
+        private int flying;
+        private int failures;
+
+        private CarryGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            hovering = false;
+            stop = null;
+            rest = 0;
+            failures = 0;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            ServerLevel level = (ServerLevel) level();
+            if (rest > 0) {
+                rest--;
+                Player follower = level.getNearestPlayer(Goldwing.this, 32);
+                if (follower != null) {
+                    getLookControl().setLookAt(follower, 30, 30);
+                }
+            } else if (stop == null) {
+                takeOff(level);
+            } else if (position().closerThan(stop, 1)) {
+                land(level);
+            } else if (++flying > 200 || flying > 10 && getNavigation().isDone()) {
+                fail();
+            }
+        }
+
+        private void takeOff(ServerLevel level) {
+            GoldwingNestEntity home = home(level);
+            if (home == null) {
+                // Nowhere to bring it: one flight away from the player, and that's it.
+                Player follower = level.getNearestPlayer(Goldwing.this, 32);
+                stop = findPerch(follower == null ? getLookAngle() : position().subtract(follower.position()).multiply(1, 0, 1), HOP_WITHOUT_NEST);
+                lastStop = true;
+            } else {
+                Vec3 way = above(home.getBlockPos()).subtract(position());
+                lastStop = way.horizontalDistance() < HOP + 3;
+                stop = lastStop ? above(home.getBlockPos()) : findPerch(way.multiply(1, 0, 1), HOP);
+            }
+            flying = 0;
+            if (stop == null || !getNavigation().moveTo(stop.x, stop.y, stop.z, 1)) {
+                fail();
+            }
+        }
+
+        private void land(ServerLevel level) {
+            getNavigation().stop();
+            stop = null;
+            failures = 0;
+            rest = PERCH_TICKS;
+            // The rattle tells a follower where it sits.
+            playAmbientSound();
+            if (lastStop) {
+                GoldwingNestEntity home = home(level);
+                if (home == null) {
+                    dropLoot();
+                } else {
+                    putInNest(level, home);
+                }
+            }
+        }
+
+        /** Tries another perch. After three it gives up: better on the ground here than with a bird that is stuck. */
+        private void fail() {
+            stop = null;
+            if (++failures >= 3) {
+                dropLoot();
+            }
+        }
+    }
+
+    // Helping from a book
+
+    @Override
+    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
+        if (tickCount % 10 != 0) {
+            return;
+        }
+        LivingEntity armed = tickCount < nextRobbery ? null : GoldwingPower.armedNear(level, owner, 12);
+        if (armed != null) {
+            getNavigation().moveTo(armed, 1.4);
+            if (distanceTo(armed) < 2.5) {
+                GoldwingPower.disarm(owner, armed);
+                nextRobbery = tickCount + 100;
+            }
+            return;
+        }
+        ItemEntity drop = level.getNearestEntity(level.getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(12),
+                item -> item.distanceTo(owner) > 2 && Fetch.isFree(item, owner)), this);
+        if (drop != null) {
+            getNavigation().moveTo(drop, 1.6);
+            if (distanceTo(drop) < 3) {
+                level.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(3), item -> Fetch.isFree(item, owner))
+                        .forEach(item -> Fetch.bring(item, owner));
+            }
+        }
+    }
+
+    // Sounds
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return GoldwingModule.RATTLE;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return GoldwingModule.HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return GoldwingModule.DEATH;
+    }
+
+    // Saving. The loot is saved as an item in the hand.
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("Nest", BlockPos.CODEC, nest);
+        output.putBoolean("LookedForNest", lookedForNest);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        nest = input.read("Nest", BlockPos.CODEC).orElse(null);
+        lookedForNest = input.getBooleanOr("LookedForNest", false);
+    }
+}
