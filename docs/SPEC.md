@@ -2,7 +2,7 @@
 
 **Every enchantment is a wild beast, and it goes into whatever you kill it with.** Finish the burning wolf with your sword, and your sword burns.
 
-Fabric, Minecraft 1.21.5, Yarn mappings, Java 21. The only dependency is Fabric API. It must run beside Sodium, Iris, Lithium, C2ME, Entity Texture Features and Distant Horizons.
+Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated), Java 25. The only dependency is Fabric API. It must run beside Sodium, Iris, Lithium, C2ME, Entity Texture Features and Distant Horizons.
 
 ## What the player wants from it
 - Works in any survival world. Feels like vanilla Minecraft: pixel art at vanilla resolution, blocky models, vanilla-style sounds and text.
@@ -71,13 +71,13 @@ Each Elder has its own arena, three phases, a boss bar, music cue, at least five
 Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`.
 
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
-- **Beasts.** `beast/BeastEntity` (extends `HostileEntity`) holds level, trick state, `isVulnerable()`, essence drops, den home and synced animation state. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
+- **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level, trick state, `isVulnerable()`, essence drops, den home and synced animation state. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
 - **Storage.** Data component `spellbeasts:beasts` (`BoundBeasts`: list of `{type, level, elder}`), and `spellbeasts:heat` (`Heat`: game time it cools). `item/BeastItems` holds all reads and writes. Nobody touches the components directly.
 - **Powers.** `power/BeastPower` with default no-op hooks: `onHit`, `onKill`, `onProjectileHit`, `onBlockMined`, `onShieldBlock`, `onReel`, `wornTick`, `onHurt`, `modifyDrops`. `power/PowerEvents` is the only place that dispatches them.
 - **Mixins.** One mixin class per target, in `mixin/`, tiny, calling out to normal code. Prefer Fabric events. Prefix everything added with `spellbeasts$`.
 - **Text.** Never edit one shared lang file: each module writes `src/main/lang/<module>.json`, and the build merges them into `en_us.json`.
 - **Art.** Textures are painted by our own Java programs in `art/` (one per module), written to the assets folder as PNG, and looked at by eye before they count as done. No game or third-party assets are copied. Enchanted shimmer comes from the vanilla glint layer.
-- **Animation.** Vanilla `AnimationDefinition` keyframes. Every attack has a wind-up the player can read, of at least 12 ticks.
+- **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults.
 - **Test command.** `/spellbeasts` (needs operator): `summon <beast> <level>`, `give <beast> <level>`, `heat`, `tracks`, `cursednight`, `bookwild`, `boss <id>`, `kit`. This is how the user will playtest quickly.
