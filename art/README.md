@@ -14,12 +14,13 @@ Every creature is one text file and one small painter class. The kit turns them 
 ```
 art\run.ps1 Emberwolf              paint, write the Java, draw the previews
 art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet
+art\run.ps1 Emberwolf lunge:12-24  the same, a closer look at ticks 12 to 24
 art\run.ps1 all                    everything, the item icons and the contact sheet
 ```
 It writes:
 - `src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
 - `src/client/java/.../<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...). Never edit these by hand.
-- `build/art/<id>_views.png`, `_anims.png` and `_textures.png` to look at. They are not committed.
+- `build/art/<id>_views.png`, `_anims.png`, `_textures.png` and `_warnings.png` to look at. They are not committed. The last one shows every wind-up from 10 blocks away as a black shape and at night: if two look alike, rework one.
 
 It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
 
@@ -56,10 +57,10 @@ anim lunge 40 marks=14,8,18
   foot back_l path 0:0,0,0 14:0,0,0 16:0,1,5/l ...      # where the foot goes, from its resting place
   foot front_l step stride=9 lift=3 phase=0.5 duty=0.55 # a walking step
 ```
-One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
+Waves and steps can be kept to a part of an animation with `from=24 to=52`. One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
 
 ## The painter
-Copy `beasts/Emberwolf.java` and add its name to `beasts/All.java`. `fill("body,leg_*:front+top", p -> colour)` colours boxes; the pixel `p` knows its place, and `p.tone()` gives the light a painter would start from. Pick colours from a `Ramp` and add a `Pattern` in a small dose. `stamp` and `flanks` draw by hand with letters. `light` paints the glow layer, and a pen `"#base/#glow"` paints both.
+Copy `beasts/Emberwolf.java` and add its name to `beasts/All.java`. `fill("body,leg_*:front+top", p -> colour)` colours boxes; the pixel `p` knows its place, and `p.tone()` gives the light a painter would start from. Pick colours from a `Ramp` and add a `Pattern` in a small dose. `stamp` and `flanks` draw by hand with letters. `fringe` gives flat sheets a ragged end of hair. `light` paints the glow layer, and a pen `"#base/#glow"` paints both.
 
 Style: 16 pixels to a block. Four or five tones to a colour, light from above, one glowing accent. Clusters and strokes, not noise. Flat sheets have ragged ends. It must be known by its black shape.
 

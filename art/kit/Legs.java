@@ -11,7 +11,8 @@ import java.util.Map;
  * <pre>
  * foot front_l,front_r stay                          (planted, also while "whole" or the body moves)
  * foot front_l path 0:0,0,0 14:0,0,2 18:0,6,-8 ...    (moves of the foot from its resting place, y up; keys as for parts)
- * foot front_l step stride=10 lift=3 phase=0.5 duty=0.6 at=0,0,-1   (a walking step; phase is where in the cycle it starts)
+ * foot front_l step stride=10 lift=3 phase=0.5 duty=0.6 at=0,0,-1   (a walking step; phase is where in the cycle
+ *                                                     it starts; from, to and times as for waves)
  * </pre>
  * The result is written as ordinary turns of the three parts, thinned out to the keys that matter.
  */
@@ -87,10 +88,18 @@ final class Legs {
             case "step": {
                 double stride = Anim.option(w, "stride", 8), lift = Anim.option(w, "lift", 3), duty = Anim.option(w, "duty", 0.6);
                 double[] at = Anim.vec(Anim.word(w, "at", "0,0,0"));
-                double p = (t / anim.length * Anim.option(w, "times", 1) + Anim.option(w, "phase", 0)) % 1;
-                if (p < duty) return new Place(at[0], at[1], at[2] + stride * (p / duty - 0.5), 0);
-                double s = (p - duty) / (1 - duty);
-                return new Place(at[0], at[1] + lift * Math.sin(Math.PI * s), at[2] + stride * 0.5 * Math.cos(Math.PI * s), 30 * Math.sin(Math.PI * Math.min(1, s * 1.3)));
+                double from = Anim.option(w, "from", 0), to = Anim.option(w, "to", anim.length);
+                double p = ((t - from) / (to - from) * Anim.option(w, "times", 1) + Anim.option(w, "phase", 0) + 1) % 1;
+                double x = at[0], y = at[1], z = at[2] + stride * (p / duty - 0.5), tip = 0;
+                if (p >= duty) {
+                    double s = (p - duty) / (1 - duty);
+                    y += lift * Math.sin(Math.PI * s);
+                    z = at[2] + stride * 0.5 * Math.cos(Math.PI * s);
+                    tip = 30 * Math.sin(Math.PI * Math.min(1, s * 1.3));
+                }
+                // A step inside a longer animation starts from and comes back to the resting place.
+                double ease = (from > 0 ? Math.clamp((t - from) / 3, 0, 1) : 1) * (to < anim.length ? Math.clamp((to - t) / 3, 0, 1) : 1);
+                return new Place(x * ease, y * ease, z * ease, tip * ease);
             }
             default: throw new IllegalArgumentException("a foot can stay, path or step, not " + w[0]);
         }
