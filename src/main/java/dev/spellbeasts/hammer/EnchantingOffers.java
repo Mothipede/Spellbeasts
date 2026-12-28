@@ -12,7 +12,7 @@ import net.minecraft.world.item.enchantment.EnchantmentInstance;
 /** Everything the three offers of an open enchanting table contain. Sent to its player on tier 2; vanilla only sends one hint each. */
 public record EnchantingOffers(int containerId, List<List<EnchantmentInstance>> offers) implements CustomPacketPayload {
     public static final Type<EnchantingOffers> TYPE = new Type<>(Spellbeasts.id("enchanting_offers"));
-    static final StreamCodec<RegistryFriendlyByteBuf, EnchantingOffers> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<RegistryFriendlyByteBuf, EnchantingOffers> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, EnchantingOffers::containerId,
             StreamCodec.composite(Enchantment.STREAM_CODEC, EnchantmentInstance::enchantment,
                     ByteBufCodecs.VAR_INT, EnchantmentInstance::level, EnchantmentInstance::new)

@@ -6,11 +6,16 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -24,6 +29,8 @@ import net.minecraft.world.phys.Vec3;
 /** Things that most tests need. */
 public final class Fixtures {
     public static final Vec3 MIDDLE = new Vec3(4, 2, 4);
+    /** What the server has sent to each player that a test made. */
+    private static final Map<ServerPlayer, EmbeddedChannel> CHANNELS = new WeakHashMap<>();
 
     /** A stone floor, so that nothing falls. */
     public static void floor(GameTestHelper helper) {
@@ -39,7 +46,7 @@ public final class Fixtures {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "tester"), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        CHANNELS.put(player, new EmbeddedChannel(connection));
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         // Until a client says this, the game protects its player from all damage.
@@ -47,6 +54,15 @@ public final class Fixtures {
         Vec3 pos = helper.absoluteVec(at);
         player.snapTo(pos.x, pos.y, pos.z, 0, 0);
         return player;
+    }
+
+    /** The packets of this kind that the mod has sent to the player so far, oldest first. */
+    public static <T extends CustomPacketPayload> List<T> sent(ServerPlayer player, Class<T> kind) {
+        CHANNELS.get(player).runPendingTasks();
+        return CHANNELS.get(player).outboundMessages().stream()
+                .filter(ClientboundCustomPayloadPacket.class::isInstance)
+                .map(packet -> ((ClientboundCustomPayloadPacket) packet).payload())
+                .filter(kind::isInstance).map(kind::cast).toList();
     }
 
     public static void leave(ServerPlayer player) {

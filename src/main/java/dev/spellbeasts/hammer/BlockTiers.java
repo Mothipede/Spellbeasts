@@ -77,7 +77,7 @@ public final class BlockTiers extends SavedData {
     /** Tells a client the tiers: when it joins, and whenever one changes. */
     public record Sync(Map<TieredBlock, Integer> tiers) implements CustomPacketPayload {
         public static final Type<Sync> TYPE = new Type<>(Spellbeasts.id("block_tiers"));
-        static final StreamCodec<RegistryFriendlyByteBuf, Sync> STREAM_CODEC = ByteBufCodecs
+        public static final StreamCodec<RegistryFriendlyByteBuf, Sync> STREAM_CODEC = ByteBufCodecs
                 .<RegistryFriendlyByteBuf, TieredBlock, Integer, Map<TieredBlock, Integer>>map(
                         size -> new EnumMap<>(TieredBlock.class), TieredBlock.STREAM_CODEC, ByteBufCodecs.VAR_INT)
                 .map(Sync::new, Sync::tiers);
