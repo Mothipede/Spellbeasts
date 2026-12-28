@@ -2,7 +2,8 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
-import java.util.List;
+import java.util.function.Consumer;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -12,7 +13,8 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 
 /** What a cold kill leaves of a beast. Click it onto an item with the same beast in it to raise that beast's level. */
 public final class Essence extends Item {
@@ -26,7 +28,7 @@ public final class Essence extends Item {
     public static ItemStack of(BeastType<?> type, int count) {
         ItemStack stack = new ItemStack(ModItems.BEAST_ESSENCE, count);
         stack.set(ModComponents.ESSENCE_OF, type.id());
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(type.color())));
+        stack.set(DataComponents.CUSTOM_MODEL_DATA, type.itemTint());
         return stack;
     }
 
@@ -35,6 +37,12 @@ public final class Essence extends Item {
         Identifier id = stack.get(ModComponents.ESSENCE_OF);
         BeastType<?> type = id == null ? null : BeastTypes.get(id);
         return type == null ? super.getName(stack) : Component.translatable("item.spellbeasts.beast_essence.of", type.displayName());
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines,
+                                TooltipFlag flag) {
+        lines.accept(Component.translatable("spellbeasts.tooltip.essence").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

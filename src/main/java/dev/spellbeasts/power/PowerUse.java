@@ -39,7 +39,21 @@ public record PowerUse(ServerPlayer player, ItemStack stack, Family family, Beas
      * do nothing.
      */
     public boolean tryUse(int pauseTicks) {
-        return PlayerPowers.of(player).tryUse(beast.id() + "/" + family, player.level().getGameTime(), pauseTicks);
+        return PlayerPowers.of(player).tryUse(key(), player.level().getGameTime(), pauseTicks);
+    }
+
+    /** Starts the pause of {@link #tryUse} over again, whatever is left of it. For "after 8 s without being hurt". */
+    public void pause(int ticks) {
+        PlayerPowers.of(player).pause(key(), player.level().getGameTime(), ticks);
+    }
+
+    /** Counts the uses of this beast and family: 1 to {@code n}, then 1 again. For "every 4th hit". */
+    public int count(int n) {
+        return PlayerPowers.of(player).count(key(), n);
+    }
+
+    private String key() {
+        return beast.id() + "/" + family;
     }
 
     /**
