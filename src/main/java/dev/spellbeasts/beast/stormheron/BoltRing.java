@@ -62,6 +62,13 @@ public final class BoltRing extends Entity {
         return (age - entityData.get(DATA_LIFE) + FILL) / FILL;
     }
 
+    /** As far as the bolt itself. The game would go by the tiny hitbox and hide the ring from 6 blocks away. */
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        double range = 64 * getViewScale();
+        return distance < range * range;
+    }
+
     @Override
     public void tick() {
         super.tick();

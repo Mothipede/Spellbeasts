@@ -30,6 +30,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class StormheronPictures implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
+    /** Where the player stands and looks, as the end of a {@code tp} command. */
+    private String camera = "1.5 -58.6 6 facing 0 -60 0";
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -38,8 +40,12 @@ public final class StormheronPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        context.runOnClient(client -> client.gui.hud.toggle());
-        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+        context.runOnClient(client -> {
+            // The other picture test may have hidden it already.
+            if (!client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
+        });        try (TestSingleplayerContext world = context.worldBuilder().create()) {
             this.world = world;
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
@@ -63,12 +69,16 @@ public final class StormheronPictures implements FabricClientGameTest {
             context.waitTicks(100);
             scene("rainy_night", "call");
             command("weather clear");
+            context.waitTicks(100);
             command("time set noon");
             command("fill -4 -60 -4 4 -60 4 air");
             for (int step = 0; step < 4; step++) {
                 command("fill " + (step - 1) + " " + (step - 60) + " -4 4 " + (step - 60) + " 4 grass_block");
             }
+            String level = camera;
+            camera = "-4 -55 6 facing 0.5 -58 0.5";
             scene("slope", "call");
+            camera = level;
             command("fill -4 -60 -4 4 -57 4 air");
             command("fill -4 -61 -4 4 -61 4 water");
             scene("water", "call");
@@ -77,14 +87,14 @@ public final class StormheronPictures implements FabricClientGameTest {
         }
     }
 
-    /** Mines an ore out of a wall. Another one is hidden two blocks to the right of it, so the sparks belong on the right. */
+    /** Mines an ore out of a wall. Another one is hidden behind the stone to the right of it, so the sparks belong on the right. */
     private void oreSparks() {
         command("fill -4 -60 -3 4 -57 0 stone");
         command("setblock 0 -59 0 iron_ore");
-        command("setblock 2 -59 0 iron_ore");
-        command("setblock 2 -59 1 stone");
+        command("setblock 2 -59 -1 iron_ore");
         command("gamemode survival @a");
-        command("tp @p -0.6 -60 2.8 facing 0.5 -58.5 0.5");
+        // Aimed from the feet, so this is as far below the ore as the feet are below the eyes.
+        command("tp @p -0.6 -60 2.8 facing 0.5 -60.12 0.5");
         context.waitTicks(20);
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -98,7 +108,7 @@ public final class StormheronPictures implements FabricClientGameTest {
     /** The prey in the middle, the heron ten blocks behind it, and the camera on this side. */
     private void scene(String place, String attackName) {
         Attack attack = StormheronModule.TYPE.attacks().stream().filter(a -> a.name().equals(attackName)).findFirst().orElseThrow();
-        command("tp @p 1.5 -58.6 6 facing 0 -60 0");
+        command("tp @p " + camera);
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
             Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
@@ -115,11 +125,12 @@ public final class StormheronPictures implements FabricClientGameTest {
             level.addFreshEntity(heron);
             Poses.attack(heron, attack);
         });
+        // Early on, just before the bolt, and just after it.
         context.waitTicks(10);
         shoot(place + "_follows");
-        context.waitTicks(13);
+        context.waitTicks(attack.windUp() - 14);
         shoot(place + "_fills");
-        context.waitTicks(9);
+        context.waitTicks(6);
         shoot(place + "_strikes");
         command("kill @e[type=!player]");
         context.waitTicks(30);
