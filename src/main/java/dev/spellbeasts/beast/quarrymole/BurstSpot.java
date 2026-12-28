@@ -106,6 +106,7 @@ record BurstSpot(BlockPos rock, Direction face) {
                 && mole.level().noCollision(mole, mole.getDimensions(mole.getPose()).makeBoundingBox(exit()));
     }
 
+    /** Whether the target has the cracks on its screen. */
     private boolean isInView(LivingEntity target) {
         return surface().subtract(target.getEyePosition()).normalize().dot(target.getLookAngle()) > IN_VIEW;
     }
@@ -123,6 +124,7 @@ record BurstSpot(BlockPos rock, Direction face) {
         return hit.getType() == HitResult.Type.BLOCK && !mole.level().getFluidState(hit.getBlockPos()).is(FluidTags.LAVA);
     }
 
+    /** The first thing a straight line from here to there runs into, by collision. */
     private static BlockHitResult clip(Entity viewer, Vec3 from, Vec3 to, ClipContext.Fluid fluid) {
         return viewer.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, fluid, viewer));
     }

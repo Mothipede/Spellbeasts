@@ -29,6 +29,7 @@ public final class QuarrymoleModule {
             .spawns((level, pos, hunter) -> pos.getY() < HIGHEST && MinedStone.hasMinedEnough(hunter))
             .register();
 
+    /** Loading this class registers the beast and its sounds. */
     public static void register() {
         MinedStone.register();
     }

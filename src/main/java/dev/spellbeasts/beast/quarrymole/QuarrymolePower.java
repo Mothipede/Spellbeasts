@@ -82,6 +82,7 @@ final class QuarrymolePower extends BeastPower {
         hold(use, creature);
     }
 
+    /** Roots hold a creature that can be held. The pause only starts when they do. */
     private static void hold(PowerUse use, LivingEntity creature) {
         if (creature.isAlive() && Targets.canControl(creature) && use.tryUse(HOLD_PAUSE)) {
             Targets.hold(creature, Math.round(use.at(HOLD_SECONDS) * 20));

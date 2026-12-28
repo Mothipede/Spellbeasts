@@ -26,6 +26,7 @@ final class MinedStone {
         Arrays.fill(times, -WITHIN - 1);
     }
 
+    /** Starts counting. */
     static void register() {
         PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
             if (player instanceof ServerPlayer && (state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.BASE_STONE_NETHER))) {
@@ -34,11 +35,13 @@ final class MinedStone {
         });
     }
 
+    /** Whether the 24th last block was broken within the time. */
     static boolean hasMinedEnough(ServerPlayer player) {
         MinedStone mined = player.getAttached(TYPE);
         return mined != null && player.level().getGameTime() - mined.times[mined.oldest] <= WITHIN;
     }
 
+    /** Writes down one more block. */
     private void add(long time) {
         times[oldest] = time;
         oldest = (oldest + 1) % ENOUGH;

@@ -94,7 +94,7 @@ public final class Quarrymole extends BeastEntity {
     /** Where it wants to come out next. During a burst the first one is the real one, the others only crack. */
     final List<BurstSpot> spots = new ArrayList<>();
     /** Counts down to the next burst and on below 0 while it can't find a good place. */
-    int untilBurst = STAYS_HIDDEN;
+    private int untilBurst = STAYS_HIDDEN;
     private int ticksWithoutSpot;
     private int ticksWithoutTarget;
     private int digsAt;
@@ -123,6 +123,7 @@ public final class Quarrymole extends BeastEntity {
         return entityData.get(DATA_FACE);
     }
 
+    /** A wild one is never seen walking about: it starts in the rock, and you hear it before you meet it. */
     @Override
     protected void onAppear(ServerLevel level) {
         hide();
@@ -131,6 +132,7 @@ public final class Quarrymole extends BeastEntity {
         setTarget(level.getNearestPlayer(getX(), getY(), getZ(), FOLLOWS, player -> canAttack((LivingEntity) player)));
     }
 
+    /** Goes into the rock where it stands and gets ready for the next burst. */
     void hide() {
         wayDown = position();
         entityData.set(DATA_HIDDEN, true);
@@ -141,6 +143,7 @@ public final class Quarrymole extends BeastEntity {
         ticksWithoutTarget = 0;
     }
 
+    /** Makes it solid again and starts the time it stays in the open. */
     private void comeOut() {
         entityData.set(DATA_HIDDEN, false);
         resetFallDistance();
@@ -148,6 +151,7 @@ public final class Quarrymole extends BeastEntity {
         digsAt = tickCount + STAYS_OUT;
     }
 
+    /** Rock is no obstacle while it is hidden. Set on both sides, or the client would push it out. */
     @Override
     public void tick() {
         noPhysics = isHidden();
@@ -202,6 +206,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    /** Whether the chosen place is still good. A helper only needs room, because nobody has to dodge it. */
     private boolean canUse(BurstSpot spot, LivingEntity target, boolean inView) {
         return isHelper() ? spot.hasRoom(this) : spot.fits(this, target, inView);
     }
@@ -272,6 +277,7 @@ public final class Quarrymole extends BeastEntity {
         return super.isImmobile() || isHidden() && currentAttack() == null;
     }
 
+    /** No gravity and no drifting inside the rock. */
     @Override
     public void travel(Vec3 input) {
         if (!isHidden()) {
@@ -308,6 +314,7 @@ public final class Quarrymole extends BeastEntity {
 
     // The burst
 
+    /** Cracks the place it comes out of, and when it is weak up to two more as decoys. Only the real one rumbles. */
     void startBurst(LivingEntity target, BurstSpot spot, boolean inView) {
         spots.clear();
         spots.add(spot);
@@ -333,6 +340,7 @@ public final class Quarrymole extends BeastEntity {
         setPos(spot.exit());
     }
 
+    /** Cracks and dust, then the leap, then the daze in which you can hit it. */
     private void tickBurst(ServerLevel level, int tick) {
         if (tick < BURST.windUp()) {
             LivingEntity target = getTarget();
@@ -364,6 +372,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    /** The moment it leaves the rock. A bright lamp there blinds it at once. */
     private void breakOut(ServerLevel level) {
         clearCracks(level);
         if (!level.noCollision(this)) {
@@ -392,6 +401,7 @@ public final class Quarrymole extends BeastEntity {
         leap(level);
     }
 
+    /** One tick of flight, hitting whatever it touches. */
     private void leap(ServerLevel level) {
         dash(LEAP_SPEED);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
@@ -404,6 +414,7 @@ public final class Quarrymole extends BeastEntity {
         return -1 - getId() * 3 - spot;
     }
 
+    /** The game would leave the cracks on the blocks for 20 seconds. */
     private void clearCracks(ServerLevel level) {
         for (int i = 0; i < spots.size(); i++) {
             level.destroyBlockProgress(crackId(i), spots.get(i).rock(), -1);
@@ -421,6 +432,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    /** Removed in the middle of a burst, for example by a command, it must not leave cracks behind. */
     @Override
     public void remove(RemovalReason reason) {
         if (level() instanceof ServerLevel level && currentAttack() == BURST) {
@@ -445,6 +457,7 @@ public final class Quarrymole extends BeastEntity {
         return distance > 4 && distance <= MOUND_RUN.reach() && hasEarthUpTo(target) ? MOUND_RUN : null;
     }
 
+    /** Whether it can get into the ground here. A wild one needs two blocks of natural ground, a helper any ground. */
     private boolean canDigHere() {
         ServerLevel level = (ServerLevel) level();
         BlockPos ground = getOnPos();
@@ -492,6 +505,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    /** The right paw, and right after it the left one. */
     private void tickRake(Attack rake, int tick) {
         if (tick == rake.windUp()) {
             playSound(QuarrymoleModule.RAKE, 0.8F, 1);
@@ -503,6 +517,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    /** Runs straight on under the surface and stops where the natural ground ends. */
     private void tickMound(ServerLevel level, int tick) {
         if (tick < MOUND_RUN.windUp()) {
             digEarth(level, tick);
@@ -552,6 +567,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    /** Whether anyone near looks at its face with a bright item in either hand. */
     private boolean isLitByPlayer(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(this) <= SHINE_RANGE * SHINE_RANGE && !player.isSpectator()
@@ -577,6 +593,7 @@ public final class Quarrymole extends BeastEntity {
 
     // Sounds
 
+    /** Its sniffing would give away where it is in the rock. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
         return isHidden() ? null : QuarrymoleModule.SNIFF;

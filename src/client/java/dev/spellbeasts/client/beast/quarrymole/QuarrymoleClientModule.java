@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 public final class QuarrymoleClientModule {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("quarrymole"), "main");
 
+    /** Called once when the client starts. */
     public static void register() {
         ModelLayerRegistry.registerModelLayer(LAYER, QuarrymoleShape::createLayer);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, QuarrymoleModule.TYPE.entity(), QuarrymoleRenderer::new);
