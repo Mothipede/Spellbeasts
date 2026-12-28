@@ -117,7 +117,6 @@ public final class SilenceTest implements FabricClientGameTest {
 
     private void buildCave() {
         command("gamerule minecraft:spawn_mobs false");
-        command("gamerule minecraft:immediate_respawn true");
         command("fill -8 -61 -8 8 -52 8 minecraft:deepslate hollow");
         command("fill -8 -61 -8 8 -61 8 minecraft:moss_block");
         for (String pos : new String[] {"-4 -53 -5", "3 -53 -6", "5 -53 3", "-5 -53 4"}) {
