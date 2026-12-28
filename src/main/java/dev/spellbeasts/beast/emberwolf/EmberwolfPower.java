@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalItemTags;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Fire: weapons set alight, tools smelt, and whoever hits the wearer burns. With the Stormheron, heavy hits explode. */
 public final class EmberwolfPower extends BeastPower {
@@ -230,13 +232,20 @@ public final class EmberwolfPower extends BeastPower {
     }
 
     @Override
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        int pair = Math.min(level, BeastItems.level(stack, STORMHERON));
+        return pair == 0 || family != Family.MELEE && family != Family.RANGED ? null
+                : Component.translatable("power.spellbeasts.thunderhead", THUNDERHEAD.text(pair)).withStyle(ChatFormatting.GOLD);
+    }
+
+    @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
-            case MELEE, RANGED -> new Object[] {(int) WEAPON.at(level)};
-            case TOOLS -> new Object[] {(int) SMELT.at(level), EXTRA_INGOT.at(level) == 0 ? ""
-                    : Component.translatable("power.spellbeasts.emberwolf.tools.extra", (int) EXTRA_INGOT.at(level))};
-            case GUARD -> new Object[] {(int) GUARD_AND_ARMOUR.at(level)};
-            case ARMOUR -> new Object[] {(int) GUARD_AND_ARMOUR.at(level), (int) LIFT_HEIGHT.at(level)};
+            case MELEE, RANGED -> new Object[] {WEAPON.text(level)};
+            case TOOLS -> new Object[] {SMELT.text(level), EXTRA_INGOT.at(level) == 0 ? ""
+                    : Component.translatable("power.spellbeasts.emberwolf.tools.extra", EXTRA_INGOT.text(level))};
+            case GUARD -> new Object[] {GUARD_AND_ARMOUR.text(level)};
+            case ARMOUR -> new Object[] {GUARD_AND_ARMOUR.text(level), LIFT_HEIGHT.text(level)};
         };
     }
 }

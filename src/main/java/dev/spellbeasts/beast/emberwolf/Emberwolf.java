@@ -132,11 +132,11 @@ public final class Emberwolf extends BeastEntity {
         pack = getUUID();
         int others = beastLevel() >= 3 ? 3 : 2;
         for (int i = 0; i < others; i++) {
-            Emberwolf mate = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.EVENT);
+            Emberwolf mate = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
             // The one place that surely has room. They push each other apart from there.
             mate.snapTo(getX() + 0.1 * (i - 1), getY(), getZ() + 0.1, random.nextFloat() * 360, 0);
             mate.setBeastLevel(beastLevel());
-            mate.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.EVENT, null);
+            mate.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.REINFORCEMENT, null);
             mate.follow(pack);
             level.addFreshEntity(mate);
         }

@@ -15,10 +15,12 @@ import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +28,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -305,7 +308,7 @@ public final class EmberwolfTests {
         TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         pack.getLast().saveWithoutId(saved);
         pack.subList(1, pack.size()).forEach(Emberwolf::discard);
-        Emberwolf loaded = EmberwolfModule.TYPE.entity().create(helper.getLevel(), net.minecraft.world.entity.EntitySpawnReason.LOAD);
+        Emberwolf loaded = EmberwolfModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.LOAD);
         loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
         helper.getLevel().addFreshEntity(loaded);
         helper.assertFalse(loaded.isLeader(), "It was no leader");
@@ -314,6 +317,28 @@ public final class EmberwolfTests {
         helper.assertTrue(loaded.isLeader(), "It still belongs to the pack, so it takes over");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** 40 wolves each: far more than chance needs to show the difference. */
+    @GameTest(structure = ARENA)
+    public void leavesCoalAndMoreWithLooting(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        killMany(helper, player);
+        int plain = Fixtures.count(helper, Items.COAL);
+        helper.assertTrue(plain > 20 && plain < 60, "About 40 pieces of coal, not " + plain);
+        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
+        killMany(helper, player);
+        int more = Fixtures.count(helper, Items.COAL) - plain;
+        helper.assertTrue(more > 70 && more < 130, "About 100 pieces of coal with Looting III, not " + more);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static void killMany(GameTestHelper helper, ServerPlayer player) {
+        for (int i = 0; i < 40; i++) {
+            Fixtures.kill(player, Fixtures.beast(helper, EmberwolfModule.TYPE, 1, CENTRE.add(3, 0, 0)));
+        }
     }
 
     // Water
