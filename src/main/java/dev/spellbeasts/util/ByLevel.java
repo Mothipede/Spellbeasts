@@ -1,5 +1,7 @@
 package dev.spellbeasts.util;
 
+import java.math.BigDecimal;
+
 /** A number for each beast level, I to VII, written the way the tables in {@code docs/POWERS.md} are. */
 public record ByLevel(float... values) {
     public ByLevel {
@@ -10,5 +12,10 @@ public record ByLevel(float... values) {
 
     public float at(int level) {
         return values[level - 1];
+    }
+
+    /** The number for a tooltip: "3" or "2.5", never "3.0". */
+    public String text(int level) {
+        return new BigDecimal(Float.toString(at(level))).stripTrailingZeros().toPlainString();
     }
 }

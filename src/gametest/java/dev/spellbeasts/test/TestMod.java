@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
+import dev.spellbeasts.power.ExtraBlocks;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
 import dev.spellbeasts.power.PowerDamage;
@@ -11,6 +12,7 @@ import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -42,6 +44,8 @@ public final class TestMod implements ModInitializer {
     /** Writes down which hooks were called, and does one simple thing in each. */
     static final class TestPower extends BeastPower {
         static final List<String> CALLS = new ArrayList<>();
+        /** How many blocks below a mined one it mines too. */
+        static int depth = 1;
 
         @Override
         public void onHit(PowerUse use, Hit hit) {
@@ -70,7 +74,7 @@ public final class TestMod implements ModInitializer {
         @Override
         public void onBlockMined(PowerUse use, BlockPos pos, BlockState state) {
             CALLS.add("mined");
-            use.player().gameMode.destroyBlock(pos.below());
+            ExtraBlocks.mine(use, IntStream.rangeClosed(1, depth).mapToObj(pos::below).toList());
         }
 
         @Override

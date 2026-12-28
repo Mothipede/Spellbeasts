@@ -1,0 +1,525 @@
+package dev.spellbeasts.beast;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.util.DefaultRandomPos;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What everything that fights by the rules of {@code docs/FIGHTS.md} shares, beast or not: levels, the rhythm of attacks and
+ * the open state.
+ *
+ * <p>Its own class usually overrides three methods: {@link #pickAttack} says what to do next, {@link #tickAttack} makes the
+ * attack happen, and {@link #moveInFight} says how it moves in between.
+ */
+public abstract class Fighter extends Monster {
+    // The level tables of docs/FIGHTS.md. Level III is the one on the sheets.
+    private static final ByLevel HEALTH = new ByLevel(0.65F, 0.8F, 1, 1.2F, 1.45F, 1.75F, 2.15F);
+    private static final ByLevel DAMAGE = new ByLevel(0.75F, 0.85F, 1, 1.15F, 1.35F, 1.55F, 1.75F);
+    private static final ByLevel SIZE = new ByLevel(0.95F, 0.97F, 1, 1.03F, 1.06F, 1.1F, 1.15F);
+
+    /** The aim stops following the target this many ticks before the attack lands, so stepping aside always works. */
+    private static final int AIM_LOCK = 6;
+    private static final int REST = 40;
+    private static final int OPEN_IMMUNITY = 60;
+    private static final int RETREAT_AFTER_SECONDS = 5;
+    private static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
+
+    private static final EntityDataAccessor<Integer> DATA_LEVEL =
+            SynchedEntityData.defineId(Fighter.class, EntityDataSerializers.INT);
+    /** What to play: a running number, times {@link #ANIMATION_CODES}, plus one of the codes below. */
+    private static final EntityDataAccessor<Integer> DATA_ANIMATION =
+            SynchedEntityData.defineId(Fighter.class, EntityDataSerializers.INT);
+    private static final int ANIMATION_CODES = 64;
+    private static final int CODE_NONE = 0;
+    private static final int CODE_OPEN = 1;
+    /** The first attack of {@link #attacks}; the others follow. */
+    private static final int CODE_ATTACK = 2;
+
+    /** Client: how long the current attack or open state has been going. */
+    public final AnimationState actionAnimation = new AnimationState();
+
+    private @Nullable Attack attack;
+    private int attackTick;
+    private float aimYaw;
+    private int rest;
+    private int openTicks;
+    private int openImmunity;
+    /** Everyone the current strike has hit already. */
+    private final Set<Entity> struck = new HashSet<>();
+
+    protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
+        super(entityType, level);
+    }
+
+    /** The attributes they all start from. Health and speed still have to be added. */
+    public static AttributeSupplier.Builder baseAttributes() {
+        return createMonsterAttributes().add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1);
+    }
+
+    /** The speed attribute for a walking speed in blocks a second, as in {@code docs/FIGHTS.md}. */
+    public static double walkingSpeed(double blocksPerSecond) {
+        // The game squares the attribute on its way to a speed; 43.2 was measured on a walking mob.
+        return Math.sqrt(blocksPerSecond / 43.2);
+    }
+
+    /** All its attacks. The order must not depend on anything, because clients are sent the number. */
+    public abstract List<Attack> attacks();
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_LEVEL, 0);
+        builder.define(DATA_ANIMATION, CODE_NONE);
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new FightGoal());
+    }
+
+    // Level
+
+    /** I to VII as 1 to 7. */
+    public final int beastLevel() {
+        return Math.max(BoundBeast.MIN_LEVEL, entityData.get(DATA_LEVEL));
+    }
+
+    /** Whether it still needs a level, because nothing has set one since it was created. */
+    protected final boolean hasNoLevel() {
+        return entityData.get(DATA_LEVEL) == 0;
+    }
+
+    /** Sets the level with the health and size that go with it, and heals it fully. */
+    public final void setBeastLevel(int newLevel) {
+        int beastLevel = Math.clamp(newLevel, BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL);
+        entityData.set(DATA_LEVEL, beastLevel);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHealthAt(beastLevel));
+        getAttribute(Attributes.SCALE).setBaseValue(SIZE.at(beastLevel));
+        setHealth(getMaxHealth());
+        xpReward = 5 * beastLevel;
+    }
+
+    protected float maxHealthAt(int beastLevel) {
+        return (float) DefaultAttributes.getSupplier((EntityType<? extends LivingEntity>) getType())
+                .getBaseValue(Attributes.MAX_HEALTH) * HEALTH.at(beastLevel);
+    }
+
+    // Attacks
+
+    /**
+     * What to do now that it has rested, or null to keep moving. Called every tick until it returns something.
+     *
+     * @param distance blocks to the target
+     */
+    protected abstract @Nullable Attack pickAttack(LivingEntity target, double distance);
+
+    /**
+     * Makes the attack happen, once a tick on the server. Turning, animation and timing are done already.
+     *
+     * @param tick counted from the start of the attack; see {@link Attack#isActive}
+     */
+    protected abstract void tickAttack(ServerLevel level, Attack attack, int tick);
+
+    /** How it moves between attacks, every tick. Walks up to the target unless overridden. */
+    protected void moveInFight(LivingEntity target, double distance) {
+        if (tickCount % 10 == 0) {
+            getNavigation().moveTo(target, 1);
+        }
+    }
+
+    /** Ticks between the end of this attack and the next one. */
+    protected int restAfter(Attack attack) {
+        return REST;
+    }
+
+    /** Starts an attack at once, whatever it was doing. {@link #pickAttack} is the usual way. */
+    protected final void startAttack(Attack next) {
+        int index = attacks().indexOf(next);
+        if (index < 0) {
+            throw new IllegalArgumentException(next.name() + " is not in the attack list of " + getType());
+        }
+        attack = next;
+        attackTick = 0;
+        aimYaw = yBodyRot;
+        struck.clear();
+        getNavigation().stop();
+        play(CODE_ATTACK + index);
+    }
+
+    /** Ends the current attack early. It then rests as usual. */
+    protected final void stopAttack() {
+        if (attack != null) {
+            rest = restAfter(attack);
+            attack = null;
+            play(CODE_NONE);
+        }
+    }
+
+    /** The attack that is going on, or null. Server only. */
+    public final @Nullable Attack currentAttack() {
+        return attack;
+    }
+
+    private void tickCurrentAttack(ServerLevel level) {
+        LivingEntity target = getTarget();
+        if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
+            Vec3 to = target.position().subtract(position());
+            aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), turnSpeed());
+        }
+        // Set every tick, or the game would turn the body back to where it walks.
+        setYRot(aimYaw);
+        setYHeadRot(aimYaw);
+        yBodyRot = aimYaw;
+        Attack running = attack;
+        tickAttack(level, running, attackTick++);
+        // The attack may have ended itself or started another one.
+        if (attack == running && attackTick >= attack.length()) {
+            stopAttack();
+        }
+    }
+
+    /** How far it turns in a tick while it aims, in degrees. */
+    protected float turnSpeed() {
+        return 20;
+    }
+
+    /** The direction of the current attack, flat along the ground. */
+    protected final Vec3 aim() {
+        return Vec3.directionFromRotation(0, aimYaw);
+    }
+
+    /** Moves along the aim at this speed in blocks a tick. Call it every active tick of a leap or charge. */
+    protected final void dash(double speed) {
+        Vec3 aim = aim();
+        setDeltaMovement(aim.x * speed, getDeltaMovement().y, aim.z * speed);
+    }
+
+    /** What this attack does at its level. */
+    protected float damageOf(Attack attack) {
+        return attack.damage() * DAMAGE.at(beastLevel());
+    }
+
+    /** In whose name it strikes. */
+    protected DamageSource strikeSource() {
+        return damageSources().mobAttack(this);
+    }
+
+    /**
+     * Hits one creature with an attack, and throws it out of a boat. Each creature is hit once in an attack, unless
+     * {@link #nextStrike} was called. A raised shield ends up in {@link #blockedByItem}.
+     *
+     * @return whether it was hurt
+     */
+    protected final boolean strike(LivingEntity victim, Attack attack) {
+        if (!mayStrike(victim) || !struck.add(victim) || !(level() instanceof ServerLevel level)) {
+            return false;
+        }
+        victim.stopRiding();
+        boolean hurt = victim.hurtServer(level, strikeSource(), damageOf(attack));
+        if (hurt) {
+            onStrike(victim, attack);
+        }
+        return hurt;
+    }
+
+    /** What an attack does to a creature besides the damage it has just taken. */
+    protected void onStrike(LivingEntity victim, Attack attack) {
+    }
+
+    /** Lets an attack with several blows hit the same creature again. */
+    protected final void nextStrike() {
+        struck.clear();
+    }
+
+    /** Hits everything within the reach of the attack and this angle to both sides of the aim taken together. */
+    protected final boolean strikeInFront(Attack attack, float degrees) {
+        double limit = Math.cos(Math.toRadians(degrees / 2));
+        boolean hit = false;
+        for (LivingEntity victim : near(position(), attack.reach() + getBbWidth() / 2)) {
+            Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
+            if (to.lengthSqr() < 0.01 || to.normalize().dot(aim()) >= limit) {
+                hit |= strike(victim, attack);
+            }
+        }
+        return hit;
+    }
+
+    /** Hits everything around a point. */
+    protected final boolean strikeAround(Vec3 centre, double radius, Attack attack) {
+        boolean hit = false;
+        for (LivingEntity victim : near(centre, radius)) {
+            hit |= strike(victim, attack);
+        }
+        return hit;
+    }
+
+    /** Everyone it may hurt whose hitbox is within this distance along the ground, and 3 blocks up or down. */
+    private List<LivingEntity> near(Vec3 centre, double radius) {
+        AABB box = AABB.ofSize(centre, radius * 2, 6, radius * 2);
+        return level().getEntitiesOfClass(LivingEntity.class, box, victim -> mayStrike(victim)
+                && Math.sqrt(Mth.square(victim.getX() - centre.x) + Mth.square(victim.getZ() - centre.z))
+                        <= radius + victim.getBbWidth() / 2);
+    }
+
+    private boolean mayStrike(LivingEntity victim) {
+        return victim != this && victim.isAlive() && canStrike(victim);
+    }
+
+    /** Whether its attacks hurt this creature, which is alive and not itself. */
+    protected abstract boolean canStrike(LivingEntity victim);
+
+    // Open
+
+    /**
+     * Whether its trick has been solved: it can't act and takes double damage. Works on both sides.
+     */
+    public final boolean isOpen() {
+        return entityData.get(DATA_ANIMATION) % ANIMATION_CODES == CODE_OPEN;
+    }
+
+    /**
+     * Opens it for this many ticks and ends its attack. Does nothing while it is open or for 60 ticks afterwards, so a trick
+     * can't be repeated without end.
+     *
+     * @return whether it opened
+     */
+    public boolean open(int ticks) {
+        if (isOpen() || openImmunity > 0 || !isAlive() || !(level() instanceof ServerLevel)) {
+            return false;
+        }
+        stopAttack();
+        getNavigation().stop();
+        openTicks = ticks;
+        play(CODE_OPEN);
+        playSound(ModSounds.BEAST_OPEN, 1, 1);
+        return true;
+    }
+
+    /** Ends the open state early. */
+    protected final void close() {
+        if (isOpen()) {
+            openTicks = 0;
+            openImmunity = OPEN_IMMUNITY;
+            play(CODE_NONE);
+        }
+    }
+
+    private void tickOpen(ServerLevel level) {
+        if (!isOpen()) {
+            openImmunity--;
+        } else if (--openTicks <= 0) {
+            close();
+        } else if (openTicks % 5 == 0) {
+            level.sendParticles(ParticleTypes.CRIT, getX(), getY(1.15), getZ(), 3, 0.25, 0.1, 0.25, 0.05);
+        }
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || isOpen();
+    }
+
+    /**
+     * How much of a hit gets through, before armour: double while open. One with a shell overrides this and calls super.
+     */
+    protected float damageTaken(DamageSource source, float amount) {
+        return isOpen() ? amount * 2 : amount;
+    }
+
+    @Override
+    protected final void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        super.actuallyHurt(level, source, damageTaken(source, amount));
+    }
+
+    // Animation
+
+    private void play(int code) {
+        int serial = entityData.get(DATA_ANIMATION) / ANIMATION_CODES + 1;
+        entityData.set(DATA_ANIMATION, serial % 1024 * ANIMATION_CODES + code);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
+        super.onSyncedDataUpdated(accessor);
+        if (DATA_ANIMATION.equals(accessor) && level().isClientSide()) {
+            if (entityData.get(DATA_ANIMATION) % ANIMATION_CODES == CODE_NONE) {
+                actionAnimation.stop();
+            } else {
+                actionAnimation.start(tickCount);
+            }
+        }
+    }
+
+    /** The attack to draw, or null. Unlike {@link #currentAttack} this works on the client. */
+    public final @Nullable Attack shownAttack() {
+        int index = entityData.get(DATA_ANIMATION) % ANIMATION_CODES - CODE_ATTACK;
+        return index < 0 ? null : attacks().get(index);
+    }
+
+    // Every tick
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level() instanceof ServerLevel level && isAlive()) {
+            tickOpen(level);
+        }
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+        if (attack != null) {
+            tickCurrentAttack(level);
+        } else {
+            rest--;
+        }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        if (target instanceof Player player && getTarget() == null && canStrike(player)) {
+            growForCrowd(player);
+        }
+        super.setTarget(target);
+    }
+
+    /** Adds 40 % health for each extra player nearby. Happens once, at the start of its first fight. */
+    private void growForCrowd(Player first) {
+        AttributeInstance maxHealth = getAttribute(Attributes.MAX_HEALTH);
+        int others = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24),
+                player -> player != first && !player.isSpectator() && !player.isCreative()).size();
+        if (others > 0 && !maxHealth.hasModifier(MANY_PLAYERS)) {
+            float before = getMaxHealth();
+            maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, 0.4 * others,
+                    AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+            heal(getMaxHealth() - before);
+        }
+    }
+
+    /** Whether it can get at the target at all. Those that shoot or fly should say so here. Asked once a second. */
+    protected boolean canReach(LivingEntity target) {
+        if (distanceTo(target) < 3 && hasLineOfSight(target)) {
+            return true;
+        }
+        Path path = getNavigation().createPath(target, 1);
+        return path != null && path.canReach();
+    }
+
+    /** Moves and attacks while it has a target, and backs off to heal when it can't get at it. */
+    private final class FightGoal extends Goal {
+        private int secondsOutOfReach;
+
+        private FightGoal() {
+            setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            return getTarget() != null && getTarget().isAlive();
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            secondsOutOfReach = 0;
+        }
+
+        @Override
+        public void stop() {
+            getNavigation().stop();
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = getTarget();
+            if (attack != null || target == null) {
+                return;
+            }
+            getLookControl().setLookAt(target, 30, 30);
+            if (tickCount % 20 == 0) {
+                secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
+            }
+            if (secondsOutOfReach >= RETREAT_AFTER_SECONDS) {
+                retreatFrom(target);
+                return;
+            }
+            double distance = distanceTo(target);
+            Attack next = rest <= 0 ? pickAttack(target, distance) : null;
+            if (next != null) {
+                startAttack(next);
+            } else {
+                moveInFight(target, distance);
+            }
+        }
+
+        private void retreatFrom(LivingEntity target) {
+            if (tickCount % 20 == 0) {
+                heal(getMaxHealth() * 0.05F);
+            }
+            if (getNavigation().isDone()) {
+                Vec3 away = DefaultRandomPos.getPosAway(Fighter.this, 16, 7, target.position());
+                if (away != null) {
+                    getNavigation().moveTo(away.x, away.y, away.z, 1);
+                }
+            }
+        }
+    }
+
+    // Saving
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("BeastLevel", beastLevel());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        // Health and size were saved with the attributes, so only the number itself is missing.
+        input.getInt("BeastLevel").ifPresent(saved -> {
+            entityData.set(DATA_LEVEL, saved);
+            xpReward = 5 * saved;
+        });
+    }
+}

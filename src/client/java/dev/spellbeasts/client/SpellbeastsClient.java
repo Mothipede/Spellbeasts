@@ -6,6 +6,7 @@ import net.fabricmc.api.ClientModInitializer;
 public final class SpellbeastsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        BeastTooltips.register();
         ClientModules.registerAll();
     }
 }
