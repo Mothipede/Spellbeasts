@@ -28,10 +28,6 @@ fabricApi {
     }
 }
 
-sourceSets {
-    // Texture programs. Plain Java, no Minecraft on the classpath, never put in the jar.
-    art { java.srcDirs = ['art'] }
-}
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -103,19 +99,57 @@ def registerMerge(SourceSet set, String id) {
 registerMerge(sourceSets.main, 'spellbeasts')
 registerMerge(sourceSets.gametest, 'spellbeasts_test')
 
+/** Lists the classes in a mixin folder in a mixin config, so that adding a mixin is only adding its file. */
+@CacheableTask
+abstract class MixinConfig extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getMixins()
+    @Input abstract Property<String> getMixinPackage()
+    @Input abstract Property<String> getFileName()
+    @OutputDirectory abstract DirectoryProperty getOutput()
+
+    @TaskAction
+    void write() {
+        def config = [
+                required: true, package: mixinPackage.get(), compatibilityLevel: 'JAVA_25',
+                mixins: mixins.files.collect { it.name - '.java' }.sort(), injectors: [defaultRequire: 1]
+        ]
+        output.file(fileName).get().asFile.setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
+    }
+}
+
+/** Every config made here must also be listed in fabric.mod.json. */
+def registerMixins(SourceSet set, String mixins, String config) {
+    def task = tasks.register(set.getTaskName('mixin', 'config'), MixinConfig) {
+        it.mixins.from(fileTree("src/${set.name}/java/${mixins.replace('.', '/')}") { include '*.java' })
+        mixinPackage = mixins
+        fileName = config
+        output = layout.buildDirectory.dir("generated/mixin/${set.name}")
+    }
+    set.resources.srcDir(task)
+}
+registerMixins(sourceSets.main, 'dev.spellbeasts.mixin', 'spellbeasts.mixins.json')
+// Its own config, because a dedicated server doesn't have the classes these change.
+registerMixins(sourceSets.client, 'dev.spellbeasts.mixin.client', 'spellbeasts.client.mixins.json')
+
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
 }
 
-// Paints textures: "paint -Part=SampleBeastArt" runs the main method of art/SampleBeastArt.java from the project folder.
-tasks.register('paint', JavaExec) {
-    group = 'art'
-    description = 'Runs one texture program from art/, for example: paint -Part=SampleBeastArt'
-    classpath = sourceSets.art.runtimeClasspath
-    mainClass = providers.gradleProperty('art').orElse('SetTheArtProperty')
-    workingDir = projectDir
-    systemProperty 'java.awt.headless', 'true'
+
+// Every class whose name ends in Tests is a server test, so nobody has to list them.
+processGametestResources {
+    def folder = file('src/gametest/java')
+    def tests = fileTree(folder) { include '**/*Tests.java' }.files
+            .collect { '"' + (folder.toPath().relativize(it.toPath()).toString() - '.java').replaceAll('[/\\\\]', '.') + '"' }.sort().join(', ')
+    inputs.property 'tests', tests
+    filesMatching('fabric.mod.json') { expand 'tests': tests }
+}
+
+// Pictures end up in build/pictures. "-Pbeast=emberwolf" takes only those of one beast.
+runClientGameTest {
+    jvmArgs "-Dspellbeasts.pictures=${layout.buildDirectory.dir('pictures').get().asFile}",
+            "-Dspellbeasts.beast=${providers.gradleProperty('beast').getOrElse('')}"
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 25; it.options.encoding = 'UTF-8' }

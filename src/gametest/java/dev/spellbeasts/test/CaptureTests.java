@@ -1,0 +1,142 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.ModItems;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Who gets a beast when it dies. */
+public final class CaptureTests {
+    private static final BeastType<?> WOLF = EmberwolfModule.TYPE;
+
+    @GameTest
+    public void hotKillBinds(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        Fixtures.kill(player, Fixtures.beast(helper, WOLF, 3, MIDDLE.add(1, 0, 0)));
+        helper.assertValueEqual(BeastItems.level(sword, WOLF.id()), 3, "level in the sword");
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void coldKillLeavesEssence(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.kill(player, Fixtures.beast(helper, WOLF, 3, MIDDLE.add(1, 0, 0)));
+        helper.assertFalse(BeastItems.hasBeasts(sword), "A cold sword must not take a beast");
+        int essence = Fixtures.count(helper, ModItems.BEAST_ESSENCE);
+        helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void capacityAndMerging(GameTestHelper helper) {
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        helper.assertValueEqual(BeastItems.capacity(sword), 1, "iron");
+        helper.assertValueEqual(BeastItems.capacity(new ItemStack(Items.COPPER_SWORD)), 1, "copper");
+        helper.assertValueEqual(BeastItems.capacity(new ItemStack(Items.DIAMOND_PICKAXE)), 2, "diamond");
+        helper.assertValueEqual(BeastItems.capacity(new ItemStack(Items.NETHERITE_AXE)), 3, "netherite");
+        helper.assertValueEqual(BeastItems.capacity(new ItemStack(Items.STICK)), 0, "stick");
+        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(WOLF, 2)), BeastItems.BindResult.ADDED, "first");
+        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(TestMod.testBeast, 5)), BeastItems.BindResult.FULL, "second kind");
+        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(WOLF, 1)), BeastItems.BindResult.WEAKER, "weaker");
+        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(WOLF, 2)), BeastItems.BindResult.MERGED, "equal");
+        helper.assertValueEqual(BeastItems.level(sword, WOLF.id()), 3, "merged level");
+        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(WOLF, 5)), BeastItems.BindResult.REPLACED, "stronger");
+        helper.assertValueEqual(BeastItems.bind(sword, new BoundBeast(WOLF, 5)), BeastItems.BindResult.WEAKER, "nothing past V");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void arrowCreditsTheBow(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack bow = Fixtures.hold(player, Items.BOW, true);
+        Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), bow.copy());
+        // The player has something else in hand by the time the arrow lands.
+        player.getInventory().setItem(20, bow);
+        Fixtures.hold(player, Items.IRON_SWORD, true);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 2, MIDDLE.add(1, 0, 0));
+        beast.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 10000);
+        helper.assertValueEqual(BeastItems.level(player.getInventory().getItem(20), WOLF.id()), 2, "level in the bow");
+        helper.assertFalse(BeastItems.hasBeasts(player.getMainHandItem()), "The sword didn't kill it");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void bareHandsNeedFireAndAChestplate(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack chest = new ItemStack(Items.IRON_CHESTPLATE);
+        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        Fixtures.kill(player, Fixtures.beast(helper, WOLF, 1, MIDDLE.add(1, 0, 0)));
+        helper.assertFalse(BeastItems.hasBeasts(chest), "Not on fire, so this was a cold kill");
+        player.igniteForSeconds(5);
+        Fixtures.kill(player, Fixtures.beast(helper, WOLF, 1, MIDDLE.add(1, 0, 0)));
+        helper.assertTrue(BeastItems.hasBeasts(chest), "The chestplate should hold the beast");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void deathBreaksOutTheStrongest(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.getInventory().setItem(3, Fixtures.with(Items.IRON_SWORD, TestMod.testBeast, 2));
+        player.getInventory().setItem(4, Fixtures.with(Items.IRON_AXE, WOLF, 4));
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), 10000);
+        BeastEntity escaped = helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds()).getFirst();
+        helper.assertValueEqual(escaped.beastLevel(), 4, "level of the escaped beast");
+        helper.assertTrue(escaped.beastType() == WOLF && escaped.isPersistenceRequired(), "The strongest one escapes and stays");
+        // Something other than a player destroys it, so the owner is owed a book. The owner is dead and gets it later.
+        escaped.kill(helper.getLevel());
+        escaped.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        ServerPlayer back = helper.getLevel().getServer().getPlayerList().respawn(player, false,
+                net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        helper.assertValueEqual(books(back), 1, "books after respawning");
+        Fixtures.leave(back);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void lostBeastWaitsForItsOwner(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        LostBeasts.giveBack(helper.getLevel().getServer(), player.getUUID(), new BoundBeast(WOLF, 3));
+        helper.assertValueEqual(books(player), 1, "books, at once");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void unknownBeastSurvivesSaving(GameTestHelper helper) {
+        var ops = RegistryOps.create(JsonOps.INSTANCE, helper.getLevel().registryAccess());
+        var json = JsonParser.parseString("{\"id\":\"minecraft:iron_sword\",\"components\":{\"spellbeasts:beasts\":"
+                + "[{\"type\":\"missing:beast\",\"level\":4},{\"type\":\"spellbeasts:emberwolf\",\"level\":2}]}}");
+        ItemStack sword = ItemStack.CODEC.parse(ops, json).getOrThrow();
+        ItemStack again = ItemStack.CODEC.parse(ops, ItemStack.CODEC.encodeStart(ops, sword).getOrThrow()).getOrThrow();
+        helper.assertTrue(ItemStack.isSameItemSameComponents(sword, again), "Saving and loading changed the sword");
+        helper.assertValueEqual(BeastItems.beasts(again).getFirst().level(), 4, "level of the unknown beast");
+        helper.succeed();
+    }
+
+    private static int books(ServerPlayer player) {
+        return player.getInventory().countItem(ModItems.BEAST_BOOK);
+    }
+}

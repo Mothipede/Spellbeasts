@@ -1,0 +1,29 @@
+package dev.spellbeasts.client.beast;
+
+import java.util.Map;
+import net.minecraft.client.animation.AnimationDefinition;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The movements of one beast.
+ *
+ * @param run     used instead of walking at high speed, or null
+ * @param open    loops while it is open
+ * @param death   20 ticks; replaces the vanilla fall on its side
+ * @param attacks one for each attack, by its name
+ */
+public record BeastAnimations(AnimationDefinition idle, Gait walk, @Nullable Gait run, AnimationDefinition open,
+                              AnimationDefinition death, Map<String, AnimationDefinition> attacks) {
+    /**
+     * A way of walking, with the numbers from the {@code step} lines of the model file.
+     *
+     * @param stride how far a foot moves while it is on the ground, in pixels
+     * @param duty   the part of the cycle that a foot is on the ground
+     */
+    public record Gait(AnimationDefinition cycle, float stride, float duty) {
+        /** How many blocks one cycle carries it. */
+        float blocks() {
+            return stride / duty / 16;
+        }
+    }
+}

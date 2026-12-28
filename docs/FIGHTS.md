@@ -32,10 +32,11 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 ### Where they come from
 - At nightfall and every 3 minutes of the night, roll 35 % for each player without a beast within 128 blocks. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit. Tracks lead there.
 - Underground beasts roll the same way, day and night.
+- **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
 ### Always
-- Beasts don't open doors and never break or place blocks.
+- Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
@@ -98,7 +99,7 @@ They circle at 6 blocks. One wolf attacks at a time, every 32 t.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
 **Lives in** windswept hills, savanna plateau, cherry grove. Night to noon.
 **Health** 36. **Speed** flying 5.2, a little slower than your sprint.
-**Its nest** is one block (`goldwing_nest`) in a tree within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel.
+**Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range it has no nest, and drops what it stole where it lands.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -125,7 +126,7 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 | Three steps (every 3rd call, from III) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
 | Spear (close) | 14/4/20 | 4 in a line | 6.5 | Neck folds into an S | Step aside, then hit it |
 
-**Trick: a lightning rod.** One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
+**Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
 Bolts need open sky. Under a roof it comes in with the spear.
 **Low health:** it stops backing away and calls every 45 t. **Extras:** feathers, raw copper.
 
@@ -322,7 +323,7 @@ Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena 
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t**. An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf of level III that anything can hurt.
-**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in.
+**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free.
 **Drops:** the key for each player who fought, 2 to 4 runesilver ingots, a chained book.
 
 ---
@@ -452,10 +453,10 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 1. No wind-up under 12 t, read from the attack data.
 2. Each trick opens its beast for the listed time, and only under the listed condition.
 3. Emberwolf: a cold-killed leader passes on the power. A hot-killed one sends the rest running.
-4. Goldwing: the stolen item is in the nest or on the ground after `/kill` and after the chunk was unloaded.
+4. Goldwing: the stolen item is in the nest or on the ground after `/kill` and after the chunk was unloaded, also when it has no nest.
 5. Quarrymole: no block has changed after a fight.
 6. Catcher and Keymaster: the beast comes back after death, `/kill`, a dropped weapon and a restart.
 7. Clinger comes off at a wall, in water, and after 200 t.
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
-10. Every beast renders with an Iris shader pack on, glow included.
+10. Every sound in our `sounds.json` exists.

@@ -1,0 +1,121 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.test.TestMod.TestPower;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
+
+/** Whether each hook is called when it should be, and only then. */
+public final class PowerTests {
+
+    @GameTest
+    public void hitAddsDamageAndNeverSetsOffItself(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
+        LivingEntity zombie = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock().east());
+        float before = golem.getHealth();
+        TestPower.CALLS.clear();
+        golem.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+        helper.assertValueEqual(TestPower.CALLS, List.of("hit", "landed"), "hooks");
+        helper.assertValueEqual(before - golem.getHealth(), 5F, "damage: 2 of the sword and 3 of the beast");
+        helper.assertTrue(zombie.getHealth() < zombie.getMaxHealth(), "The power should have hurt the husk");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void killAndDrops(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, Fixtures.middleBlock());
+        TestPower.CALLS.clear();
+        pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+        helper.assertTrue(TestPower.CALLS.contains("kill"), "onKill wasn't called");
+        helper.assertValueEqual(Fixtures.count(helper, Items.STICK), 1, "extra drops");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void miningRunsOnceAndUsesSilkTouch(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_PICKAXE));
+        BlockPos top = Fixtures.middleBlock();
+        helper.setBlock(top, Blocks.STONE);
+        helper.setBlock(top.below(), Blocks.STONE);
+        TestPower.CALLS.clear();
+        player.gameMode.destroyBlock(helper.absolutePos(top));
+        helper.assertValueEqual(TestPower.CALLS, List.of("mined"), "hooks");
+        helper.assertBlockPresent(Blocks.AIR, top.below());
+        // Both blocks went through the normal way, with Silk Touch and the extra drop.
+        helper.assertValueEqual(Fixtures.count(helper, Items.STONE), 2, "stone");
+        helper.assertValueEqual(Fixtures.count(helper, Items.STICK), 2, "extra drops");
+        helper.assertValueEqual(player.getMainHandItem().getDamageValue(), 0, "durability lost");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void onlyTheBestArmourPieceCounts(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.HEAD, Fixtures.with(Items.LEATHER_HELMET, TestMod.testBeast, 2));
+        player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, TestMod.testBeast, 4));
+        TestPower.CALLS.clear();
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 8);
+        helper.assertValueEqual(TestPower.CALLS, List.of("hurt 4"), "hooks");
+        helper.assertValueEqual(player.getHealth(), 16F, "health after half of 8");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void attributesLastAsLongAsTheItemIsHeld(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        double normal = player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        helper.runAtTickTime(15, () -> {
+            helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) > normal * 1.29, "The bonus is missing");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        });
+        helper.runAtTickTime(30, () -> {
+            helper.assertValueEqual(player.getAttributeValue(Attributes.MOVEMENT_SPEED), normal, "speed without the item");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void throwsMoveBeastsLessAndBossesNotAtAll(GameTestHelper helper) {
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.middleBlock());
+        LivingEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, MIDDLE);
+        LivingEntity wither = helper.spawnWithNoFreeWill(EntityTypes.WITHER, Fixtures.middleBlock());
+        for (LivingEntity creature : List.of(cow, beast, wither)) {
+            creature.setDeltaMovement(Vec3.ZERO);
+            Targets.toss(creature, new Vec3(2, 5, 0), 0.9);
+        }
+        helper.assertValueEqual(cow.getDeltaMovement(), new Vec3(0.9, 0.4, 0), "a cow");
+        helper.assertValueEqual(Math.round(beast.getDeltaMovement().x * 100), 30L, "a wild beast, in hundredths");
+        helper.assertValueEqual(wither.getDeltaMovement(), Vec3.ZERO, "a boss");
+        wither.discard();
+        helper.succeed();
+    }
+
+    /** A player with a level III test beast in this item. */
+    private static ServerPlayer holding(GameTestHelper helper, ItemStack item) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(-1, 0, 0));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(item.getItem(), TestMod.testBeast, 3));
+        return player;
+    }
+}

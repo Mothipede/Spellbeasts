@@ -1,1 +1,15 @@
-{"schemaVersion":1,"id":"spellbeasts_test","version":"1.0.0","name":"Spellbeasts tests","environment":"*","entrypoints":{"fabric-gametest":["dev.spellbeasts.test.bookwild.BookwildTests"],"fabric-client-gametest":["dev.spellbeasts.test.bookwild.BookwildPictures"]}}
+{
+  "schemaVersion": 1,
+  "id": "spellbeasts_test",
+  "version": "1.0.0",
+  "name": "Spellbeasts tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.spellbeasts.test.TestMod"],
+    "fabric-gametest": [$tests],
+    "fabric-client-gametest": ["dev.spellbeasts.test.Pictures", "dev.spellbeasts.test.bookwild.BookwildPictures"]
+  },
+  "depends": {
+    "spellbeasts": "*"
+  }
+}

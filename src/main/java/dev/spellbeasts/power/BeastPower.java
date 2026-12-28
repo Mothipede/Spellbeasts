@@ -1,0 +1,106 @@
+package dev.spellbeasts.power;
+
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.item.Family;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootContext;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * What a beast does in an item. Override the hooks you need; the others do nothing.
+ *
+ * <p>All hooks run on the server, and only {@link PowerEvents} calls them. While one runs, nothing it causes calls
+ * another: a power never sets off a power. There is one object for each beast, so it can't remember anything about a player.
+ */
+public class BeastPower {
+
+    /** Melee: a blow is about to land. Sweeping hits on bystanders don't count. */
+    public void onHit(PowerUse use, Hit hit) {
+    }
+
+    /** Ranged: an arrow or trident is about to hurt someone. */
+    public void onProjectileHit(PowerUse use, Hit hit) {
+    }
+
+    /** Melee and ranged: the weapon has killed someone. */
+    public void onKill(PowerUse use, LivingEntity victim) {
+    }
+
+    /** Tools: the player has broken a block. Not called for blocks that a power breaks. */
+    public void onBlockMined(PowerUse use, BlockPos pos, BlockState state) {
+    }
+
+    /**
+     * Guard: a shield has stopped this creature's blow, or a rod has reeled it in. {@code use.stack()} tells which.
+     * Ask {@link Targets#canControl} before taking away its control.
+     */
+    public void onGuard(PowerUse use, LivingEntity creature) {
+    }
+
+    /** Armour: the player is about to be hurt. Called once, for the best piece with this beast. */
+    public void onHurt(PowerUse use, Hurt hurt) {
+    }
+
+    /** Every 10 ticks for each item in a hand or worn, whatever its family. */
+    public void wornTick(PowerUse use) {
+    }
+
+    /** Armour: every 10 ticks, once for the best piece with this beast. */
+    public void armourTick(PowerUse use) {
+    }
+
+    /** Every tick while the player glides on wings that hold this beast. */
+    public void glideTick(PowerUse use) {
+    }
+
+    /**
+     * Tools, melee and ranged: change what a block or creature drops. {@code loot} tells what it was. Also called for
+     * blocks that a power breaks.
+     */
+    public void modifyDrops(PowerUse use, LootContext loot, List<ItemStack> drops) {
+    }
+
+    /**
+     * Makes the item act as if it had a vanilla enchantment, for drops only: Fortune, Silk Touch or Looting. The higher
+     * of this and the real enchantment counts.
+     *
+     * @param block the block being broken, or null for the drops of a creature
+     */
+    public int dropEnchantment(PowerUse use, ResourceKey<Enchantment> enchantment, @Nullable BlockState block) {
+        return 0;
+    }
+
+    /**
+     * The item is about to lose durability, after Unbreaking.
+     *
+     * @return how much it loses instead
+     */
+    public int onDurabilityLoss(ItemStack stack, int level, int amount) {
+        return amount;
+    }
+
+    /**
+     * The tooltip line for one family: text {@code power.spellbeasts.<id>.<family>}, with {@link #numbers} filled in.
+     * Runs on the client.
+     */
+    public final Component describe(BeastType<?> beast, Family family, int level) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
+    }
+
+    /** A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. Client only. */
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        return null;
+    }
+
+    /** The numbers in the tooltip text at this level, in the order of its {@code %s}. */
+    protected Object[] numbers(Family family, int level) {
+        return new Object[0];
+    }
+}
