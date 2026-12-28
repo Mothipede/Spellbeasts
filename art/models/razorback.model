@@ -1,0 +1,163 @@
+# Razorback: a wild boar that is all shoulder. Its head hangs lower than its back and a saw of steel-edged bristle runs down its spine.
+model razorback
+class Razorback dev.spellbeasts.client.beast.razorback
+texture 128 128
+
+part whole 0 0 0
+  part body 0 12 1
+    box shoulders -7.5 7 -9 15 13 12
+    box hump -5.5 19.5 -7.5 11 2 9
+    box rump -5.5 8 2 11 10 11
+    part slope 0 20.5 1 -17 0 0
+      box slope -5 16.5 0.5 10 4 11
+    box belly_fur 0 4 -5 0 4 14
+    part flank_fur_l 7.4 9 -6 0 0 14
+      box flank_fur_l 7.4 4.5 -1 0 5 5
+    mirror flank_fur_l
+    part mantle_l 6 20.5 -3 0 0 -16
+      box mantle_l 6 12 -8.5 0 8 11
+    mirror mantle_l
+    part blade_1 0 21 -6 -16 0 0
+      box blade_1 -1 19.5 -8.5 2 4 6
+      box blade_1_mid -1 23.5 -6.5 2 2 4 grow=-0.1
+      box blade_1_tip -0.5 25.3 -4.5 1 2 2
+    part blade_2 0 21 -0.5 -22 0 0
+      box blade_2 -1 19 -2.5 2 4 5 grow=-0.02
+      box blade_2_mid -1 23 -1 2 2 4 grow=-0.12
+      box blade_2_tip -0.5 24.8 1 1 2 2
+    part blade_3 0 19 4 -28 0 0
+      box blade_3 -1 18 2 2 3 5
+      box blade_3_mid -1 21 4 2 1 3 grow=-0.1
+      box blade_3_tip -0.5 21.8 5.5 1 2 1
+    part blade_4 0 17.5 8.2 -32 0 0
+      box blade_4 -1 16.5 6.5 2 2 4 grow=-0.02
+      box blade_4_tip -0.5 18.3 8.3 1 2 2
+    part blade_5 0 16.8 11.5 -36 0 0
+      box blade_5 -0.5 15.8 10.3 1 2 3 grow=0.05
+    part head 0 14.5 -8 14 0 0
+      box skull -5 8.5 -15 10 9 8
+      box muzzle -3.5 8.5 -20.5 7 6 6
+      box brow -4 16.6 -14.6 8 2 6
+      part bridge 0 16.6 -14.8 22 0 0
+        box bridge -2.5 14.2 -20.4 5 2 6
+      box disc -3 9 -22 6 5 2
+      part jaw 0 9 -13 4 0 0
+        box jaw -3 6.8 -19.5 6 2 9
+        box beard 0 2.8 -17 0 4 7
+        part tusk_l 3 8.5 -17 0 0 8
+          box tusk_l 2.4 7.4 -18.2 4 2 2
+          part tusk_up_l 6 8.6 -17.2 14 0 26
+            box tusk_up_l 5 8.6 -18.2 2 4 2 grow=-0.05
+            part tusk_tip_l 6 12.4 -17.2 -18 0 -34
+              box tusk_tip_l 5.5 11.8 -17.8 1 4 1 grow=0.1
+        mirror tusk_l
+      part cheek_l 5 14 -10 0 26 0
+        box cheek_l 5 6 -10.5 0 9 6
+      mirror cheek_l
+      part ear_l 4 17 -9.5 -34 0 32
+        box ear_l 2.4 16.5 -10 3 4 1
+        box ear_tip_l 2.9 20.5 -10 2 2 1 grow=-0.05
+      mirror ear_l
+    part tail 0 16.5 12.6 10 0 0
+      box tail -0.5 10.5 12.5 1 6 1
+      box tail_tuft 0 7.5 11.5 0 4 3
+  part foreleg_l 4.8 10 -4
+    box foreleg_l 3.3 4.5 -7 5 12 6
+    part forearm_l 4.8 5.4 -4
+      box forearm_l 3.4 1 -5.5 3 5 3
+      part hoof_l 4.8 2 -4
+        box hoof_l 2.8 0 -6.4 4 2 4
+  mirror foreleg_l
+  part haunch_l 4 12 9 -14 0 0
+    box haunch_l 1.7 5.6 5.4 5 10 7
+    part shank_l 4.4 6.5 8.6 34 0 0
+      box shank_l 2.9 2.4 7 3 5 3
+      part hock_l 4.4 3 8.6 -20 0 0
+        box hock_l 2.9 0.5 7.2 3 4 3 grow=-0.1
+        box hoof_back_l 2.4 -0.4 6.2 4 2 4
+  mirror haunch_l
+
+leg front_l foreleg_l forearm_l hoof_l
+leg front_r foreleg_r forearm_r hoof_r
+leg back_l haunch_l shank_l hock_l
+leg back_r haunch_r shank_r hock_r
+
+# Rooting: the snout works at the ground, one ear always turning.
+anim idle 80 loop
+  body wave rot 0.7,0,0 times=2
+  head rot 0:0,0,0 12:6,4,0 20:13,6,3 26:9,5,-3 32:14,7,2 40:4,0,0 54:-4,-14,0 64:-3,-12,0 80:0,0,0
+  jaw wave rot 2,0,0 bias=2,0,0 times=4
+  ear_l rot 0:0,0,0 44:0,0,0 48:0,26,0 52:0,0,0 80:0,0,0
+  ear_r rot 0:0,0,0 58:0,0,0 62:0,-26,0 66:0,0,0 80:0,0,0
+  tail wave rot 0,0,18 times=3
+  foot front_l,front_r,back_l,back_r stay
+
+anim walk 16 loop
+  whole wave pos 0,0.35,0 times=2
+  body wave rot 0,3,3
+  head wave rot 3,-3,-2 bias=3,0,0 times=2 phase=0.2
+  tail wave rot 8,0,14 bias=8,0,0 phase=0.2
+  foot front_l step stride=8 lift=2.5 phase=0 duty=0.6
+  foot back_r step stride=8 lift=2.5 phase=0.1 duty=0.6
+  foot front_r step stride=8 lift=2.5 phase=0.5 duty=0.6
+  foot back_l step stride=8 lift=2.5 phase=0.6 duty=0.6
+
+# Stuck fast: tusks in the wall, front legs braced, hind legs scrabbling for hold.
+anim open 40 loop
+  whole wave pos 0,0,0.7 bias=0,-1,-2 times=4
+  whole wave rot 1.5,3,0 bias=7,0,0 times=2
+  head wave rot 0,9,12 bias=20,0,10 times=2 phase=0.15
+  jaw rot 0:14,0,0 10:20,0,0 20:14,0,0 30:20,0,0 40:14,0,0
+  tail wave rot 0,0,26 bias=20,0,0 times=4
+  foot front_l path 0:1,0,-3
+  foot front_r path 0:-1,0,-1
+  foot back_l step stride=8 lift=2.5 times=4 at=0.5,0,2
+  foot back_r step stride=8 lift=2.5 times=4 phase=0.5 at=-0.5,0,2
+
+anim death 20
+  whole pos 0:0,0,0 5:0,-1.5,-1 10:4,-1,-1 15:11,6.4,0/l 17:11,7.2,0 20:11,6.6,0
+  whole rot 0:0,0,0 5:9,0,3 10:4,0,-34 15:0,0,-87/l 17:0,0,-83 20:0,0,-87
+  head rot 0:0,0,0 5:16,0,-6 15:-8,0,10 20:4,0,-6
+  jaw rot 0:0,0,0 6:22,0,0 20:12,0,0
+  tail rot 0:0,0,0 20:26,0,-12
+  foreleg_l rot 0:0,0,0 12:18,0,0 20:-8,0,0
+  forearm_l rot 0:0,0,0 12:20,0,0 20:26,0,0
+  foreleg_r rot 0:0,0,0 12:-24,0,0 20:-14,0,0
+  forearm_r rot 0:0,0,0 12:34,0,0 20:20,0,0
+  haunch_l rot 0:0,0,0 20:12,0,0
+  haunch_r rot 0:0,0,0 20:-6,0,0
+
+# Three scrapes at 0, 8 and 16, the head drops at 20, then a gallop with the tusks low, then a skid.
+anim charge 76 marks=24,28,24
+  whole pos 0:0,0,0 6:0,0,1.5 16:0,-0.6,2 23:0,-1.8,3.5 26:0,0,-1/l 52:0,0,0 57:0,-1.4,2 66:0,-0.8,1 76:0,0,0
+  whole rot 0:0,0,0 16:2,0,0 23:5,0,0 26:-3,0,0/l 52:0,0,0 57:-7,0,0 66:-3,0,0 76:0,0,0
+  body wave rot 6,0,0 from=26 to=52 times=3.25 phase=0.3
+  head rot 0:0,0,0 4:4,0,8 8:2,0,-4 12:5,0,8 16:4,0,-4 20:7,0,6 23:24,0,0 26:16,0,0 52:14,0,0 57:-12,0,0 66:4,0,0 76:0,0,0
+  jaw rot 0:0,0,0 23:4,0,0 28:14,0,0 52:14,0,0 76:0,0,0
+  ear_l,ear_r rot 0:0,0,0 18:0,0,0 23:-24,0,0 52:-30,0,0 66:0,0,0 76:0,0,0
+  tail rot 0:0,0,0 20:20,0,0 26:70,0,0 52:74,0,0 66:14,0,0 76:0,0,0
+  foot front_r path 0:0,0,0 3:0,4,-6 4:0,0,-6/l 7:0,0,5 8:0,0,3 11:0,4,-6 12:0,0,-6/l 15:0,0,5 16:0,0,3 19:0,4,-6 20:0,0,-6/l 23:0,0,4 25:0,2,-3/l 27:0,1,6 29:0,3,1 31:0,1,-6 33:0,0,-2 35:0,1,6 37:0,3,1 39:0,1,-6 41:0,0,-2 43:0,1,6 45:0,3,1 47:0,1,-6 49:0,0,-2 52:0,0,-5 58:0,0,-6 66:0,0,-4 70:0,1.5,-2 73:0,0,0/l 76:0,0,0/l
+  foot front_l step stride=12 lift=3 duty=0.35 times=3.25 phase=0.12 from=25 to=54
+  foot back_l step stride=12 lift=3 duty=0.35 times=3.25 phase=0.5 from=25 to=54
+  foot back_r step stride=12 lift=3 duty=0.35 times=3.25 phase=0.62 from=25 to=54
+
+# The head sinks to its left, then rips up and across.
+anim sweep 30 marks=12,4,14
+  whole pos 0:0,0,0 11:0.8,-1,1 15:-1,0,-1.5/l 20:-0.6,0,-1 30:0,0,0
+  body rot 0:0,0,0 11:4,-6,4 15:-5,8,-5/l 20:-3,6,-3 30:0,0,0
+  head rot 0:0,0,0 9:16,-26,20 12:18,-30,24 14:0,10,-10/l 16:-24,34,-26/l 20:-18,26,-18 30:0,0,0
+  jaw rot 0:0,0,0 12:4,0,0 15:18,0,0 24:6,0,0 30:0,0,0
+  tail rot 0:0,0,0 12:14,0,20 16:30,0,-20 30:0,0,0
+  foot front_l,back_l,back_r stay
+  foot front_r path 0:0,0,0 11:0,0,0 13:0,1.5,-2/l 15:0,0,-3/l 22:0,0,-3 26:0,1.2,-1 30:0,0,0/l
+
+# Looks over its shoulder, the rump rises, and both hind hooves shoot out.
+anim kick 27 marks=12,3,12
+  whole pos 0:0,0,0 10:0,-0.8,0.5 13:0,0.6,-2.5/l 16:0,0,-2 20:0,-0.8,-1 27:0,0,0
+  whole rot 0:0,0,0 10:-3,0,0 13:17,0,0/l 15:18,0,0 20:3,0,0 27:0,0,0
+  head rot 0:0,0,0 8:-6,-36,0 11:-4,-40,-6 14:8,-10,0 20:6,0,0 27:0,0,0
+  ear_l,ear_r rot 0:0,0,0 8:-20,0,0 18:-20,0,0 27:0,0,0
+  tail rot 0:0,0,0 10:20,0,0 14:80,0,0 27:0,0,0
+  foot front_l,front_r stay
+  foot back_l path 0:0,0,0 10:0,0,-1 12:0,3,-2 14:0,9,11/l 16:0,8,9 20:0,0,0/l 27:0,0,0
+  foot back_r path 0:0,0,0 10:0,0,-1 12:0,3,-2 14:0,8,10/l 16:0,7,8 21:0,0,0/l 27:0,0,0

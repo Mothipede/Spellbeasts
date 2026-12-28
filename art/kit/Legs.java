@@ -11,8 +11,9 @@ import java.util.Map;
  * <pre>
  * foot front_l,front_r stay                          (planted, also while "whole" or the body moves)
  * foot front_l path 0:0,0,0 14:0,0,2 18:0,6,-8 ...    (moves of the foot from its resting place, y up; keys as for parts)
- * foot front_l step stride=10 lift=3 phase=0.5 duty=0.6 at=0,0,-1   (a walking step; phase is where in the cycle it starts)
- * foot front_l path 0:0,0,0 88:0,0,0 from=20 to=80 times=4 stride=12  (the path, but steps between two ticks)
+ * foot front_l step stride=10 lift=3 phase=0.5 duty=0.6 at=0,0,-1   (a walking step; phase is where in the cycle
+ *                                                     it starts; from, to and times as for waves)
+ * foot front_l path 0:0,0,0 88:0,0,2 from=20 to=80 times=4 stride=12   (the path, but steps between two ticks)
  * </pre>
  * The result is written as ordinary turns of the three parts, thinned out to the keys that matter.
  */
@@ -88,28 +89,29 @@ final class Legs {
             case "path": {
                 double[] p = Anim.sample(new Anim.Channel("", Anim.Kind.POS, Anim.keys(w, 1, anim.length)), t);
                 Place path = new Place(p[0], p[1], p[2], Math.clamp(p[1] * 6, 0, 35));
-                double from = Anim.option(w, "from", 0), to = Anim.option(w, "to", 0);
-                if (t <= from || t >= to) return path;
-                // Three ticks to get into step, and three to come out of it.
-                double f = Math.min(1, Math.min(t - from, to - t) / 3);
-                Place step = step(w, (t - from) / (to - from));
-                return new Place(path.x + (step.x - path.x) * f, path.y + (step.y - path.y) * f, path.z + (step.z - path.z) * f, path.tip + (step.tip - path.tip) * f);
+                return Anim.word(w, "times", null) == null ? path : step(w, anim, t, path);
             }
-            case "step": return step(w, t / anim.length);
+            case "step": return step(w, anim, t, new Place(0, 0, 0, 0));
             default: throw new IllegalArgumentException("a foot can stay, path or step, not " + w[0]);
         }
     }
 
-    /** A place in a run of walking steps, 0 being its start and 1 its end. */
-    private static Place step(String[] w, double moment) {
+    /** One moment of a walk. When the walk is only a part of the animation, it takes three ticks to leave the other place and three to get back. */
+    private static Place step(String[] w, Anim anim, double t, Place other) {
         double stride = Anim.option(w, "stride", 8), lift = Anim.option(w, "lift", 3), duty = Anim.option(w, "duty", 0.6);
         double[] at = Anim.vec(Anim.word(w, "at", "0,0,0"));
-        double p = (moment * Anim.option(w, "times", 1) + Anim.option(w, "phase", 0)) % 1;
-        if (p < duty) return new Place(at[0], at[1], at[2] + stride * (p / duty - 0.5), 0);
-        double s = (p - duty) / (1 - duty);
-        return new Place(at[0], at[1] + lift * Math.sin(Math.PI * s), at[2] + stride * 0.5 * Math.cos(Math.PI * s), 30 * Math.sin(Math.PI * Math.min(1, s * 1.3)));
+        double from = Anim.option(w, "from", 0), to = Anim.option(w, "to", anim.length);
+        double p = ((t - from) / (to - from) * Anim.option(w, "times", 1) + Anim.option(w, "phase", 0) + 1) % 1;
+        double y = at[1], z = at[2] + stride * (p / duty - 0.5), tip = 0;
+        if (p >= duty) {
+            double s = (p - duty) / (1 - duty);
+            y += lift * Math.sin(Math.PI * s);
+            z = at[2] + stride * 0.5 * Math.cos(Math.PI * s);
+            tip = 30 * Math.sin(Math.PI * Math.min(1, s * 1.3));
+        }
+        double f = (from > 0 ? Math.clamp((t - from) / 3, 0, 1) : 1) * (to < anim.length ? Math.clamp((to - t) / 3, 0, 1) : 1);
+        return new Place(other.x + (at[0] - other.x) * f, other.y + (y - other.y) * f, other.z + (z - other.z) * f, other.tip + (tip - other.tip) * f);
     }
-
     /** Turns to add to the upper leg, the lower leg and the foot so that the foot's pivot gets to its place. */
     private static double[][] bend(Model model, Map<Model.Part, Xf> rest, Map<String, double[]> pose, Leg leg, Place to) {
         double[] goal = rest.get(leg.foot).point(0, 0, 0);
