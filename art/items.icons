@@ -207,6 +207,27 @@ ddcbabcdedcbabcc
 cbaabGgdcbaabcdd
 bacddogcbaabcddc
 acdeedcbabccdcba
+# ---- Den bed, seen from above: grass laid round in a ring and pressed flat in the middle, with a few hairs left in it.
+# Its last three rows are also its sides, so the straws there lie flat.
+pens a #4A3B25 b #67522F c #846A3D d #A0854F e #BCA36A f #3A302A w #D8D0BE
+block den_bed
+cddeedcbcddecbdc
+deedcbbcdeedcced
+bccbaabbccbbaced
+cdbaabbbccbaacdc
+dedabbccbbbcabcb
+decbbcbbdcbbcbdc
+ceebcbbfbbccbced
+bdebcbfbbbbcbcee
+adcbdcbbabwbbbed
+bcbcbccbbwbcbacd
+cdcbbbdccbcdbbcb
+dedabcbbbdcbabdc
+cedaabccbbbaacdd
+bdccbbaabbccbbca
+adeeddcbbcdeeddc
+bcddccbabbcddcba
+
 # ---- One print of a glowing track, toes up. The game tints it in the colour of the beast.
 pens w #FFFFFF l #D6D6D6
 particle pawprint
@@ -236,5 +257,6 @@ show long_thunder_hammer
 show hundredhide_hammer
 show goldwing_nest_twigs
 show goldwing_nest_grass
+show den_bed
 show pawprint*#FF7A1F
 show pawprint*#A9DDF0
