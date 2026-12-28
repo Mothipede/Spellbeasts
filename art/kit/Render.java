@@ -83,7 +83,7 @@ public final class Render {
     public void model(Tex tex, Map<String, double[]> pose, List<String> hidden) {
         Map<Model.Part, Xf> at = tex.model.transforms(pose);
         for (Model.Box b : tex.model.boxes.values()) {
-            if (hidden.contains(b.name)) continue;
+            if (Creature.hides(hidden, b)) continue;
             Xf xf = at.get(b.part);
             for (Model.Face f : Model.Face.values()) {
                 int[] r = b.faceRect(f);
