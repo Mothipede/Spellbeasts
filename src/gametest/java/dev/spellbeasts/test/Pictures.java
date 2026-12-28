@@ -1,9 +1,8 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import java.awt.Color;
 import java.awt.Font;
@@ -22,14 +21,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
-import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Takes pictures of every beast, from all sides, by night, and in the middle of each attack. Needs nothing from the
- * beasts: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
+ * Takes pictures of every beast and Binder, from all sides, by night, and in the middle of each attack. Needs nothing
+ * from the mobs: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
  *
  * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one.
  */
@@ -50,42 +50,50 @@ public final class Pictures implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             world.getServer().runCommand("gamerule minecraft:spawn_mobs false");
             world.getServer().runCommand("gamemode spectator @a");
-            for (BeastType<?> type : BeastTypes.all()) {
-                if (only.isEmpty() || type.id().getPath().equals(only)) {
-                    new Session(context, world, type).run();
+            for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
+                String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
+                boolean isWanted = Spellbeasts.id(name).equals(BuiltInRegistries.ENTITY_TYPE.getKey(type))
+                        && (only.isEmpty() || name.equals(only));
+                if (isWanted && world.getServer().computeOnServer(server ->
+                        type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof Fighter)) {
+                    new Session(context, world, type, name).run();
                 }
             }
         }
     }
 
-    /** The pictures of one beast. */
+    /** The pictures of one mob. */
     private static final class Session {
         private final ClientGameTestContext context;
         private final TestSingleplayerContext world;
-        private final BeastType<?> type;
+        private final EntityType<?> type;
+        private final String name;
         private final List<Shot> shots = new ArrayList<>();
-        private int beastId;
+        private int mobId;
+        private List<Attack> attacks;
 
-        private Session(ClientGameTestContext context, TestSingleplayerContext world, BeastType<?> type) {
+        private Session(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name) {
             this.context = context;
             this.world = world;
             this.type = type;
+            this.name = name;
         }
 
         private void run() {
             time(NOON);
             world.getServer().runOnServer(server -> {
                 ServerLevel level = server.overworld();
-                BeastEntity beast = type.entity().create(level, EntitySpawnReason.COMMAND);
-                beast.snapTo(STAGE.x, STAGE.y, STAGE.z, 0, 0);
+                Fighter mob = (Fighter) type.create(level, EntitySpawnReason.COMMAND);
+                mob.snapTo(STAGE.x, STAGE.y, STAGE.z, 0, 0);
                 // A new mob looks in a random direction until this is set.
-                beast.setYHeadRot(0);
-                beast.setNoAi(true);
+                mob.setYHeadRot(0);
+                mob.setNoAi(true);
                 // Beasts leave at noon, which is when most of the pictures are taken.
-                beast.setPersistenceRequired();
-                beast.setBeastLevel(3);
-                level.addFreshEntity(beast);
-                beastId = beast.getId();
+                mob.setPersistenceRequired();
+                mob.setBeastLevel(3);
+                level.addFreshEntity(mob);
+                mobId = mob.getId();
+                attacks = mob.attacks();
             });
             view("front", 0, 10);
             view("three quarters", 40, 20);
@@ -95,12 +103,12 @@ public final class Pictures implements FabricClientGameTest {
             time(MIDNIGHT);
             view("night", 40, 15);
             time(NOON);
-            for (Attack attack : type.attacks()) {
-                pose(attack.name() + ": wind-up", beast -> Poses.attack(beast, attack), attack.windUp() - 3);
-                pose(attack.name() + ": strike", beast -> Poses.attack(beast, attack), attack.windUp() + attack.active() / 2);
+            for (Attack attack : attacks) {
+                pose(attack.name() + ": wind-up", mob -> Poses.attack(mob, attack), attack.windUp() - 3);
+                pose(attack.name() + ": strike", mob -> Poses.attack(mob, attack), attack.windUp() + attack.active() / 2);
             }
-            pose("open", beast -> beast.open(200), 15);
-            pose("dying", beast -> beast.kill((ServerLevel) beast.level()), 16);
+            pose("open", mob -> mob.open(200), 15);
+            pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
             save();
         }
 
@@ -108,13 +116,13 @@ public final class Pictures implements FabricClientGameTest {
             world.getServer().runCommand("time set " + ticks);
         }
 
-        /** Moves the camera around the beast, which looks to the south. Angles in degrees. */
+        /** Moves the camera around the mob, which looks to the south. Angles in degrees. */
         private void view(String label, double around, double up) {
-            double size = Math.max(type.entity().getWidth() * 1.4, type.entity().getHeight());
+            double size = Math.max(type.getWidth() * 1.4, type.getHeight());
             double distance = size * 1.5 + 0.8;
             double yaw = Math.toRadians(around);
             double pitch = Math.toRadians(up);
-            Vec3 middle = STAGE.add(0, type.entity().getHeight() * 0.5, 0);
+            Vec3 middle = STAGE.add(0, type.getHeight() * 0.5, 0);
             Vec3 eye = middle.add(new Vec3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).scale(distance));
             // The command places the feet; the eyes of a standing player are 1.62 higher.
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.1f %.1f",
@@ -124,25 +132,25 @@ public final class Pictures implements FabricClientGameTest {
         }
 
         /** Shows it doing something, as many ticks in. */
-        private void pose(String label, Consumer<BeastEntity> action, int ticks) {
+        private void pose(String label, Consumer<Fighter> action, int ticks) {
             view(null, 55, 12);
-            withBeast(Poses::idle);
+            withMob(Poses::idle);
             // The game's own pause between two openings would get in the way.
             context.waitTicks(3);
-            withBeast(action);
+            withMob(action);
             context.waitTicks(ticks);
             shoot(label);
         }
 
-        private void withBeast(Consumer<BeastEntity> action) {
-            world.getServer().runOnServer(server -> action.accept((BeastEntity) server.overworld().getEntity(beastId)));
+        private void withMob(Consumer<Fighter> action) {
+            world.getServer().runOnServer(server -> action.accept((Fighter) server.overworld().getEntity(mobId)));
         }
 
         private void shoot(String label) {
             if (label == null) {
                 return;
             }
-            Path file = context.takeScreenshot(TestScreenshotOptions.of(type.id().getPath() + "_" + shots.size()).withSize(WIDTH, HEIGHT));
+            Path file = context.takeScreenshot(TestScreenshotOptions.of(name + "_" + shots.size()).withSize(WIDTH, HEIGHT));
             try {
                 shots.add(new Shot(label, ImageIO.read(file.toFile())));
             } catch (IOException e) {
@@ -165,7 +173,7 @@ public final class Pictures implements FabricClientGameTest {
             pen.dispose();
             try {
                 Path folder = Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures")));
-                ImageIO.write(sheet, "png", folder.resolve(type.id().getPath() + ".png").toFile());
+                ImageIO.write(sheet, "png", folder.resolve(name + ".png").toFile());
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }
