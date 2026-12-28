@@ -1,6 +1,7 @@
 package dev.spellbeasts;
 
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.hammer.HammersModule;
 import java.util.List;
 
 /**
@@ -9,7 +10,8 @@ import java.util.List;
  */
 final class Modules {
     private static final List<Runnable> ALL = List.of(
-            EmberwolfModule::register
+            EmberwolfModule::register,
+            HammersModule::register
     );
 
     static void registerAll() {
