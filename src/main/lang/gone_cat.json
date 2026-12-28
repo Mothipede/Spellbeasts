@@ -1,0 +1,14 @@
+{
+  "entity.spellbeasts.gone_cat": "Gone Cat",
+  "power.spellbeasts.gone_cat.gift": "stand still for %s s and nobody sees you",
+  "power.spellbeasts.gone_cat.catch": "While you move, you take 20% more damage",
+  "power.spellbeasts.gone_cat.melee": "your first hit out of hiding does %s more damage",
+  "power.spellbeasts.gone_cat.ranged": "your first shot out of hiding does %s more damage",
+  "power.spellbeasts.gone_cat.tools": "you stay hidden while you mine",
+  "power.spellbeasts.gone_cat.guard": "you stay hidden while you block or fish",
+  "power.spellbeasts.gone_cat.armour": "%s%% less fall damage",
+  "subtitles.spellbeasts.beast.gone_cat.hiss": "Something hisses close by",
+  "subtitles.spellbeasts.beast.gone_cat.hurt": "Gone Cat hurts",
+  "subtitles.spellbeasts.beast.gone_cat.death": "Gone Cat dies",
+  "subtitles.spellbeasts.power.gone_cat.hide": "You go into hiding"
+}
