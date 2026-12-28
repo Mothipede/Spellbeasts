@@ -112,6 +112,17 @@ public abstract class Fighter extends Monster {
         goalSelector.addGoal(2, new FightGoal());
     }
 
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    /** Boats and minecarts would be a cage. */
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        return false;
+    }
+
     // Level
 
     /** I to VII as 1 to 7. */
