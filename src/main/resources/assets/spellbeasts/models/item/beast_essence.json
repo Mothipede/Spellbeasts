@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "spellbeasts:item/beast_essence",
+    "layer1": "spellbeasts:item/beast_essence_core"
+  }
+}
