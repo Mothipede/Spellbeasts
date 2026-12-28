@@ -13,6 +13,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -280,7 +282,8 @@ public final class BossTests {
                     Fixtures.leave(player);
                     setForced(level, chunk, false);
                 })
-                .thenWaitUntil(() -> helper.assertFalse(level.getChunkSource().hasChunk(chunk.x(), chunk.z()), "The chunk is still loaded"))
+                // The chunk stays in memory for a while after nothing needs it any more.
+                .thenWaitUntil(() -> helper.assertTrue(lectern.isRemoved(), "The chunk is still loaded"))
                 .thenExecute(() -> {
                     helper.assertTrue(boss.isRemoved(), "The boss went with the chunk");
                     setForced(level, chunk, true);
@@ -305,7 +308,8 @@ public final class BossTests {
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
         ServerPlayer player = playerIn(helper, lectern);
         lectern.use(player, new ItemStack(TestBoss.TYPE.key()));
-        helper.assertFalse(lectern.boss().shouldBeSaved(), "The boss itself is never saved");
+        var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        helper.assertFalse(lectern.boss().save(output), "The boss itself is never saved");
         helper.assertFalse(reloaded(lectern).isBeaten(), "Not beaten yet");
         helper.assertTrue(reloaded(lectern).boss() == null, "A loaded lectern has no boss");
         lectern.onBeaten(helper.getLevel());
