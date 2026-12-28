@@ -62,9 +62,9 @@ public final class Hushmoth extends BeastEntity {
     private static final double SEEN_COS = Math.cos(Math.toRadians(35));
     /** The look may slip off it for this long, for example when a blow shakes it, before that counts as looking away. */
     private static final int GLANCE = 3;
-    /** How far away it comes back, at best and at worst. */
+    /** It comes back up to 12 blocks away. At the least distance there is still its rest and the wind-up before the kiss. */
     private static final double FAR = 13;
-    private static final double NEAR = 4;
+    private static final double NEAR = 2.5;
     /** Too far to fly after someone; it is quicker as dust. */
     private static final double TOO_FAR = 16;
     /** Directions from the target's face to try for a place behind it, best first. The last ones are for a back to a wall. */
@@ -262,6 +262,8 @@ public final class Hushmoth extends BeastEntity {
         stopAttack();
         getNavigation().stop();
         setDeltaMovement(Vec3.ZERO);
+        // Flames would show where the dust is.
+        clearFire();
         fallApart(level);
         if (isWeak() && !leftFalseMoths && !isFalseMoth()) {
             leftFalseMoths = true;
@@ -331,22 +333,23 @@ public final class Hushmoth extends BeastEntity {
 
     /** Somewhere behind the target from where it can fly straight up to it, or null if a few guesses find nothing. */
     private @Nullable Vec3 hiddenPlace(ServerLevel level, LivingEntity target) {
-        int guesses = 20;
-        for (int i = 0; i < guesses; i++) {
-            float yaw = target.getYHeadRot() + 180 + Mth.randomBetween(getRandom(), -75, 75);
-            Vec3 place = target.position().add(Vec3.directionFromRotation(0, yaw).scale(Mth.lerp(i / (guesses - 1.0), FAR, NEAR)))
-                    .add(0, 0.5 + getRandom().nextDouble() * 1.5, 0);
-            AABB box = boxAt(place);
-            if (level.isLoaded(BlockPos.containing(place)) && level.noCollision(this, box) && !level.containsAnyLiquid(box)
-                    && !isInView(level, box.getCenter())
-                    && level.clip(new ClipContext(box.getCenter(), target.getEyePosition(), ClipContext.Block.COLLIDER,
-                            ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
+        Vec3 eye = target.getEyePosition();
+        for (int guess = 0; guess < 10; guess++) {
+            Vec3 away = Vec3.directionFromRotation(Mth.randomBetween(getRandom(), -20, 5),
+                    target.getYHeadRot() + 180 + Mth.randomBetween(getRandom(), -75, 75));
+            // As far as the way is free, so that it finds a place in a narrow cave too.
+            Vec3 end = level.clip(new ClipContext(eye, eye.add(away.scale(FAR)), ClipContext.Block.COLLIDER,
+                    ClipContext.Fluid.NONE, this)).getLocation();
+            double distance = end.distanceTo(eye) - 1;
+            Vec3 centre = eye.add(away.scale(distance));
+            Vec3 place = centre.subtract(0, getBbHeight() / 2, 0);
+            if (distance >= NEAR && level.noCollision(this, boxAt(place)) && !level.containsAnyLiquid(boxAt(place))
+                    && !isInView(level, centre)) {
                 return place;
             }
         }
         return null;
     }
-
     private AABB boxAt(Vec3 place) {
         return getDimensions(getPose()).makeBoundingBox(place);
     }

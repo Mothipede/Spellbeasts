@@ -102,7 +102,7 @@ public final class HushmothTests {
             helper.assertFalse(moth.isDust(), "The cloud has a warning");
             // Into the cloud, looking away.
             Vec3 cloud = moth.position();
-            player.snapTo(cloud.x, helper.absoluteVec(PLAYER).y, cloud.z + 1.5, SOUTH, 0);
+            player.snapTo(cloud.x, helper.absoluteVec(PLAYER).y, cloud.z + 2, SOUTH, 0);
             turn(player, SOUTH);
         });
         helper.runAfterDelay(74, () -> {
@@ -143,16 +143,17 @@ public final class HushmothTests {
         Hushmoth moth = awake(helper, 3, new Vec3(4, 2.7, 2.5), player);
         helper.runAfterDelay(8, () -> {
             helper.assertTrue(moth.isOpen(), "It should be frozen");
-            moth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 6);
-            helper.assertValueEqual(moth.getHealth(), 30F, "health after 6, doubled");
+            // Parts of its health, because it has more of it when players of other tests are near.
+            moth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), moth.getMaxHealth() / 7);
+            helper.assertTrue(Math.abs(moth.getHealth() / moth.getMaxHealth() - 5 / 7F) < 0.01F, "It should take double damage");
         });
         helper.runAfterDelay(12, () -> {
-            helper.assertTrue(moth.isOpen(), "12 of 42 is less than a third");
+            helper.assertTrue(moth.isOpen(), "Two sevenths are less than a third");
             moth.damageCooldownTime = 0;
-            moth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+            moth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), moth.getMaxHealth() / 21);
         });
         helper.runAfterDelay(15, () -> {
-            helper.assertFalse(moth.isOpen(), "16 of 42 is more than a third");
+            helper.assertFalse(moth.isOpen(), "Eight 21sts are more than a third");
             finish(helper, player);
         });
     }
@@ -211,14 +212,16 @@ public final class HushmothTests {
     @GameTest(maxTicks = 60)
     public void fliesFasterThanAWalkAndSlowerThanASprint(GameTestHelper helper) {
         room(helper, 0);
-        Hushmoth moth = helper.spawn(HushmothModule.TYPE.entity(), new Vec3(4, 3, 1));
+        Hushmoth moth = helper.spawn(HushmothModule.TYPE.entity(), new Vec3(4, 3, 1.6));
         moth.setBeastLevel(3);
         moth.removeAllGoals(goal -> true);
+        // It takes a second to get going, more than the room is long. So it starts fast and has to keep its speed.
+        moth.setDeltaMovement(0, 0, 0.24);
         Vec3 goal = helper.absoluteVec(new Vec3(4, 3, 7.4));
         double[] start = new double[1];
         helper.onEachTick(() -> moth.getMoveControl().setWantedPosition(goal.x, goal.y, goal.z, 1));
-        helper.runAfterDelay(8, () -> start[0] = moth.getZ());
-        helper.runAfterDelay(18, () -> {
+        helper.runAfterDelay(3, () -> start[0] = moth.getZ());
+        helper.runAfterDelay(13, () -> {
             double speed = (moth.getZ() - start[0]) * 2;
             helper.assertTrue(speed > 4.4 && speed < 5.3, "Expected about 4.8 blocks a second, got " + speed);
             helper.succeed();
