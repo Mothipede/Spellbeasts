@@ -28,13 +28,14 @@ final class Capture {
             weapon = beast.recentHotWeapon();
         }
         ServerPlayer killer = weapon != null ? weapon.player() : source.getEntity() instanceof ServerPlayer player ? player : null;
-        if (killer == null) {
-            return false;
+        if (beast.holdsPower()) {
+            boolean taken = weapon != null && bind(level, beast, weapon);
+            boolean passedOn = beast.onPowerLeaves(level, taken);
+            if (killer != null && !taken && !passedOn) {
+                dropEssence(level, beast);
+            }
         }
-        if (beast.holdsPower() && (weapon == null || !bind(level, beast, weapon))) {
-            dropEssence(level, beast);
-        }
-        return true;
+        return killer != null;
     }
 
     private static boolean bind(ServerLevel level, BeastEntity beast, Weapon weapon) {

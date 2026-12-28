@@ -603,6 +603,16 @@ public abstract class BeastEntity extends Monster {
         return true;
     }
 
+    /**
+     * Called once when it dies or is caught while it holds the power. A pack reacts here.
+     *
+     * @param taken whether an item or book has the power now; false if it dies with this beast
+     * @return whether another beast took the power over, so that this one leaves no essence
+     */
+    protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
+        return false;
+    }
+
     /** What goes into an item or book when it is caught. */
     public final BoundBeast asBound() {
         return new BoundBeast(beastType().id(), beastLevel(), elder);
