@@ -2,6 +2,8 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.TestMod.TestPower;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -16,6 +18,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Whether each hook is called when it should be, and only then. */
 public final class PowerTests {
@@ -91,6 +94,22 @@ public final class PowerTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void throwsMoveBeastsLessAndBossesNotAtAll(GameTestHelper helper) {
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.middleBlock());
+        LivingEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, MIDDLE);
+        LivingEntity wither = helper.spawnWithNoFreeWill(EntityTypes.WITHER, Fixtures.middleBlock());
+        for (LivingEntity creature : List.of(cow, beast, wither)) {
+            creature.setDeltaMovement(Vec3.ZERO);
+            Targets.toss(creature, new Vec3(2, 5, 0), 0.9);
+        }
+        helper.assertValueEqual(cow.getDeltaMovement(), new Vec3(0.9, 0.4, 0), "a cow");
+        helper.assertValueEqual(Math.round(beast.getDeltaMovement().x * 100), 30L, "a wild beast, in hundredths");
+        helper.assertValueEqual(wither.getDeltaMovement(), Vec3.ZERO, "a boss");
+        wither.discard();
+        helper.succeed();
     }
 
     /** A player with a level III test beast in this item. */
