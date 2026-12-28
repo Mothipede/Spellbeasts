@@ -1,0 +1,134 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "#twigs",
+    "twigs": "spellbeasts:block/goldwing_nest_twigs",
+    "grass": "spellbeasts:block/goldwing_nest_grass"
+  },
+  "elements": [
+    {
+      "from": [2, 0, 2],
+      "to": [14, 3, 14],
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [1, 2, 1],
+      "to": [15, 7, 4],
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [1, 2, 12],
+      "to": [15, 7, 15],
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [1, 2, 4],
+      "to": [4, 7, 12],
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [12, 2, 4],
+      "to": [15, 7, 12],
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [4, 3, 4],
+      "to": [12, 5, 12],
+      "faces": {
+        "down": { "texture": "#grass" },
+        "up": { "texture": "#grass" },
+        "north": { "texture": "#grass" },
+        "south": { "texture": "#grass" },
+        "west": { "texture": "#grass" },
+        "east": { "texture": "#grass" }
+      }
+    },
+    {
+      "from": [3, 7, 2],
+      "to": [11, 8, 3],
+      "rotation": { "origin": [7, 7.5, 2.5], "axis": "z", "angle": 22.5 },
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [5, 5, 14],
+      "to": [16, 6, 15.5],
+      "rotation": { "origin": [10, 5.5, 15], "axis": "z", "angle": -22.5 },
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [0, 5, 4],
+      "to": [1.5, 6, 14],
+      "rotation": { "origin": [1, 5.5, 9], "axis": "x", "angle": 22.5 },
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    },
+    {
+      "from": [14.5, 4, 1],
+      "to": [16, 5, 12],
+      "rotation": { "origin": [15, 4.5, 7], "axis": "x", "angle": -22.5 },
+      "faces": {
+        "down": { "texture": "#twigs" },
+        "up": { "texture": "#twigs" },
+        "north": { "texture": "#twigs" },
+        "south": { "texture": "#twigs" },
+        "west": { "texture": "#twigs" },
+        "east": { "texture": "#twigs" }
+      }
+    }
+  ]
+}
