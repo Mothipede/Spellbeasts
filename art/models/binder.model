@@ -1,0 +1,380 @@
+# The Binders: one gaunt figure in a long split coat and an iron mask, with three sets of gear.
+# Gear parts start with catcher_, guard_ or scribe_. The game shows only the ones of its own kind.
+model binder
+class Binder dev.spellbeasts.client.binder
+texture 128 128
+
+part whole 0 0 0
+  part hips 0 12.5 0
+    box pelvis -3.5 10.5 -1.9 7 3 4
+    part tail_front_l 2.2 13 -2.4 -7 -4 0
+      box tail_front_l 0.2 3 -3 4 10 1
+    mirror tail_front_l
+    part tail_side_l 4 13 0 0 0 -7
+      box tail_side_l 3.4 3.5 -2 1 9 4
+    mirror tail_side_l
+    part tail_back_l 2.2 13 2.2 9 0 -2
+      box tail_back_l 0 2 1.8 5 11 1
+    mirror tail_back_l
+  part torso 0 13 0
+    box waist -3.5 12.8 -2 7 4 4
+    box belt -4.5 12 -3 9 2 6
+    box chest -4 16.2 -2.5 8 8 5
+    box mantle -5 20.4 -3.2 10 4 6
+    part belt_chain 2 12.5 -3.2 -6 0 0
+      box belt_chain 1 7.5 -3.4 3 5 0
+    part head 0 24 0
+      box head -3.5 23.4 -3.5 7 8 7
+      box mask -4 25 -4.6 8 6 1
+      box mask_brow -3.5 31 -4.4 7 1 1
+      box mask_chin -3 22.6 -4.4 6 3 1
+      part catcher_hood 0 24 0
+        box catcher_hood -4.5 23 -3.4 9 9 8
+        box catcher_cheek_l 3.6 24.8 -5.5 1 6 2
+        box catcher_cheek_r -4.6 24.8 -5.5 1 6 2 like=catcher_cheek_l flip
+        part catcher_brow 0 32 -3 9 0 0
+          box catcher_brow -4.7 30.2 -6.3 9 2 4
+        part catcher_tip 0 32 3 -20 0 0
+          box catcher_tip -3.5 25.4 2.6 7 6 3
+          part catcher_tail 0 30 4.6 30 0 0
+            box catcher_tail -1.5 21.4 4.2 3 9 2
+      part guard_hat 0 31 0
+        box guard_brim -6.5 30 -6.7 13 1 13
+        box guard_slope -5 31 -5.2 10 1 10
+        box guard_crown -4 32 -4.2 8 2 8
+        box guard_ridge -1 32.6 -4.7 2 2 9
+      part scribe_cap 0 31 1 -14 0 0
+        box scribe_cap_band -4 30 -3 8 2 8
+        box scribe_cap -3.5 32 -2.6 7 5 7
+    part arm_l 5.4 22.6 0 0 0 -5
+      box arm_l 4 17.4 -2 4 7 4
+      part guard_plate_l 6 23 0
+        box guard_plate_l 3.8 21 -3 6 4 6
+        box guard_plate_low_l 5 19.4 -2.6 5 2 5
+      part fore_l 6 18 0.6
+        box fore_l 4.5 12.6 -1.5 3 5 3
+        box cuff_l 4 11.6 -2 4 3 4
+        box hand_l 4.5 9.4 -1.5 3 3 3
+        part catcher_chain 6 10.5 0
+          box catcher_chain 4.5 2.5 0 3 8 0
+          box catcher_chain_side 5.5 2.5 -1 0 8 3
+          part catcher_hook 6 3 0
+            box catcher_hook 4.5 0 -1 3 3 2
+        part guard_shield 6 11 -1
+          box guard_cover -3 -2 -3.4 13 21 1
+          box guard_spine -4 -2.1 -3.9 2 21 2
+          box guard_boss 2 6 -4.4 3 4 1
+        part scribe_ink 6 10 -1
+          box scribe_ink 4.4 8 -3.4 3 3 3
+    part arm_r -5.4 22.6 0 0 0 5
+      box arm_r -8 17.4 -2 4 7 4 like=arm_l flip
+      part guard_plate_r -6 23 0
+        box guard_plate_r -9.8 21 -3 6 4 6 like=guard_plate_l flip
+        box guard_plate_low_r -10 19.4 -2.6 5 2 5 like=guard_plate_low_l flip
+      part fore_r -6 18 0.6
+        box fore_r -7.5 12.6 -1.5 3 5 3 like=fore_l flip
+        box cuff_r -8 11.6 -2 4 3 4 like=cuff_l flip
+        box hand_r -7.5 9.4 -1.5 3 3 3 like=hand_l flip
+        part catcher_book -6 10 -1.5 -20 0 0
+          box catcher_back -6.5 6 -2.4 1 8 1
+          part catcher_leaf_l -6 10 -2.4 0 -24 0
+            box catcher_cover_l -6 5.6 -2.6 6 9 1
+            box catcher_page_l -5.7 6 -3.4 5 8 1
+          part catcher_leaf_r -6 10 -2.4 0 24 0
+            box catcher_cover_r -12 5.5 -2.6 6 9 1
+            box catcher_page_r -11.3 6 -3.4 5 8 1
+        part guard_mace -6 10.8 0 74 0 0
+          box guard_shaft -6.5 6.5 -0.5 1 14 1
+          box guard_shackle -8 16.5 0 4 4 0
+          box guard_lock -8.5 20 -1.5 5 5 3
+        part scribe_quill -6 10.5 -1 20 0 0
+          box scribe_nib -6.5 7 -1.5 1 4 1
+          part scribe_vane -6 11 -1 0 45 0
+            box scribe_vane -6 11 -1.8 0 12 5
+    part catcher_books 0 13 0
+      box catcher_book_l 4.6 8 -2.4 2 6 5
+      box catcher_book_r -6.6 9 -1.8 2 5 4
+    part guard_cuirass 0 18 0
+      box guard_cuirass -5 14.4 -3.6 10 8 7
+    part scribe_desk 0 15.5 -3 -8 0 0
+      box scribe_board -5.5 15 -10 11 1 8
+      box scribe_page -4 16 -9.4 8 1 6
+      box scribe_candle 3.8 16 -4.6 1 3 1
+      box scribe_flame 3.3 19 -4.1 2 3 0
+      box scribe_strap_l 3.4 15.5 -3.4 1 8 0
+      box scribe_strap_r -4.4 15.5 -3.4 1 8 0 like=scribe_strap_l flip
+    part scribe_scrolls 0 17 3 0 0 24
+      box scribe_case -2.5 13 2.6 5 9 4
+      box scribe_scroll_a -2 22 3 2 6 2
+      box scribe_scroll_b 0.2 22 4 2 4 2
+  part thigh_l 2 12.4 0
+    box thigh_l 0.4 6 -2 3 7 4
+    part shin_l 2 6.6 -0.4
+      box shin_l 0.5 1.5 -1.6 3 5 3
+      part foot_l 2 1.8 0.2
+        box boot_l 0 0 -3.3 4 2 6
+        box boot_top_l 0 2 -1.9 4 3 4
+  mirror thigh_l
+
+leg left thigh_l shin_l foot_l
+leg right thigh_r shin_r foot_r
+
+# The Catcher: light on his feet, the book half open in one hand and the chain hanging from the other.
+anim idle 60 loop
+  whole wave pos 0,0.3,0 bias=0,-0.7,0 times=2
+  torso wave rot 1,3,0 bias=7,0,0 times=1
+  head wave rot 1,6,0 bias=-4,0,0 phase=0.15
+  arm_r wave rot 2,0,0 bias=-32,0,-6 phase=0.1
+  fore_r rot 0:-52,0,0
+  catcher_leaf_l wave rot 0,3,0 phase=0.3
+  catcher_leaf_r wave rot 0,-3,0 phase=0.3
+  arm_l wave rot 3,0,0 bias=-14,0,-4 phase=0.3
+  fore_l rot 0:-24,0,0
+  catcher_chain wave rot 5,0,3 bias=31,0,4 phase=0.05
+  catcher_hook wave rot 6,0,0 phase=0.9
+  foot left path 0:0.8,0,-1.5
+  foot right path 0:-0.8,0,1.5
+
+# The Guard: square behind his shield, the mace resting low.
+anim guard_idle 60 loop look=guard
+  whole wave pos 0,0.25,0 bias=0,-0.6,0
+  torso wave rot 1,0,0 bias=5,-8,0
+  head wave rot 1,4,0 bias=-3,8,0 phase=0.2
+  arm_l wave rot 1.5,0,0 bias=-44,-10,0
+  fore_l rot 0:-46,30,0
+  guard_shield hold 0:-4,6,0 30:-2,4,0 60:-4,6,0
+  arm_r rot 0:8,0,8
+  fore_r rot 0:-22,0,0
+  foot left path 0:1.2,0,-2
+  foot right path 0:-1.2,0,1.5
+
+# The Scribe: bent over his desk, writing.
+anim scribe_idle 60 loop look=scribe
+  whole pos 0:0,-0.4,0
+  torso wave rot 1,0,0 bias=16,0,0
+  head wave rot 2,5,0 bias=6,0,0 phase=0.2
+  arm_l rot 0:-34,0,-2
+  fore_l rot 0:-58,30,0
+  arm_r wave rot 1,3,0 bias=-36,0,4 times=4
+  fore_r wave rot 2,4,0 bias=-56,-24,0 times=4 phase=0.2
+  scribe_quill hold 0:8,-20,-40 8:12,-20,-44 15:8,-20,-39 23:13,-20,-45 30:8,-20,-40 38:12,-20,-44 45:8,-20,-39 53:13,-20,-45 60:8,-20,-40
+  foot left path 0:0.4,0,-1
+  foot right path 0:-0.4,0,1
+
+# Shared walk of the Catcher: long quick steps, the coat swinging after the legs.
+anim walk 14 loop
+  whole wave pos 0,0.5,0 bias=0,-1.1,0 times=2 phase=0.65
+  hips wave rot 0,5,0 phase=0.25
+  torso wave rot 0,-6,0 bias=9,0,0 phase=0.25
+  head hold 0:2,0,0
+  arm_r wave rot -5,0,0 bias=-30,0,-6 phase=0.25
+  fore_r rot 0:-56,0,0
+  arm_l wave rot 20,0,0 bias=-6,0,-4 phase=0.25
+  fore_l wave rot 8,0,0 bias=-26,0,0 phase=0.2
+  catcher_chain wave rot 14,0,4 bias=24,0,4 phase=0
+  catcher_hook wave rot 12,0,0 phase=0.9
+  catcher_tail wave rot 6,0,0 times=2
+  tail_front_l wave rot 11,0,0 bias=-9,0,0 phase=0.75
+  tail_front_r wave rot 11,0,0 bias=-9,0,0 phase=0.25
+  tail_back_l wave rot 9,0,0 bias=9,0,0 phase=0.7
+  tail_back_r wave rot 9,0,0 bias=9,0,0 phase=0.2
+  foot left step stride=11 lift=2.5 phase=0 duty=0.58
+  foot right step stride=11 lift=2.5 phase=0.5 duty=0.58
+
+# The Catcher darting in and out, bent low, the coat flying behind him.
+anim run 8 loop
+  whole wave pos 0,1.1,0 bias=0,-1.2,0 times=2 phase=0.6
+  hips wave rot 0,8,0 phase=0.25
+  torso wave rot 2,-9,0 bias=22,0,0 phase=0.25
+  head hold 0:5,0,0
+  arm_r wave rot -12,0,0 bias=-14,0,-8 phase=0.25
+  fore_r rot 0:-88,0,0
+  arm_l wave rot 34,0,0 bias=4,0,-10 phase=0.25
+  fore_l wave rot 14,0,0 bias=-48,0,0 phase=0.2
+  catcher_chain wave rot 16,0,6 bias=62,0,6 phase=0.1
+  catcher_hook wave rot 18,0,0 phase=0.8
+  catcher_tail wave rot 8,0,0 bias=24,0,0 times=2
+  tail_front_l wave rot 20,0,0 bias=-10,0,0 phase=0.75
+  tail_front_r wave rot 20,0,0 bias=-10,0,0 phase=0.25
+  tail_side_l,tail_side_r wave rot 6,0,0 bias=12,0,0 times=2
+  tail_back_l wave rot 12,0,0 bias=34,0,0 phase=0.7
+  tail_back_r wave rot 12,0,0 bias=34,0,0 phase=0.2
+  foot left step stride=13 lift=5 phase=0 duty=0.42
+  foot right step stride=13 lift=5 phase=0.5 duty=0.42
+
+# The Guard on the move: heavy, rocking steps behind a shield that stays level.
+anim guard_walk 14 loop look=guard
+  whole wave pos 0,0.6,0 bias=0,-1.4,0 times=2 phase=0.65
+  whole wave rot 0,0,2.5 phase=0.45
+  hips wave rot 0,4,0 phase=0.25
+  torso wave rot 0,-3,0 bias=8,-8,0 phase=0.25
+  head hold 0:2,0,0
+  arm_l wave rot 2,0,0 bias=-44,-10,0 times=2
+  fore_l rot 0:-46,30,0
+  guard_shield hold 0:-3,5,1 3.5:-3,5,-1 7:-3,5,-1 10.5:-3,5,1 14:-3,5,1
+  arm_r wave rot -14,0,0 bias=6,0,10 phase=0.25
+  fore_r rot 0:-26,0,0
+  guard_mace wave rot 6,0,0 times=2
+  tail_front_l wave rot 10,0,0 bias=-9,0,0 phase=0.75
+  tail_front_r wave rot 10,0,0 bias=-9,0,0 phase=0.25
+  tail_back_l wave rot 7,0,0 bias=7,0,0 phase=0.7
+  tail_back_r wave rot 7,0,0 bias=7,0,0 phase=0.2
+  foot left step stride=11 lift=2.5 phase=0 duty=0.6 at=0.6,0,0
+  foot right step stride=11 lift=2.5 phase=0.5 duty=0.6 at=-0.6,0,0
+
+# The Scribe shuffles, one hand on the desk, the quill held high out of the way.
+anim scribe_walk 12 loop look=scribe
+  whole wave pos 0,0.4,0 bias=0,-1,0 times=2 phase=0.65
+  hips wave rot 0,3,0 phase=0.25
+  torso wave rot 1,0,2 bias=15,0,0 phase=0.25
+  head hold 0:6,0,0
+  arm_l rot 0:-34,0,-2
+  fore_l rot 0:-58,30,0
+  arm_r wave rot 5,0,0 bias=-30,0,14 phase=0.25
+  fore_r rot 0:-84,0,0
+  scribe_quill hold 0:10,-10,-14 6:16,-10,-18 12:10,-10,-14
+  scribe_scrolls wave rot 0,0,3 phase=0.4
+  tail_front_l wave rot 9,0,0 bias=-7,0,0 phase=0.75
+  tail_front_r wave rot 9,0,0 bias=-7,0,0 phase=0.25
+  tail_back_l wave rot 7,0,0 bias=6,0,0 phase=0.7
+  tail_back_r wave rot 7,0,0 bias=6,0,0 phase=0.2
+  foot left step stride=8 lift=1.8 phase=0 duty=0.58
+  foot right step stride=8 lift=1.8 phase=0.5 duty=0.58
+
+# Dazed: knees soft, arms hanging, the head rolling.
+anim open 40 loop
+  whole wave pos 0.8,0.3,0 bias=0,-2.6,0.5
+  whole wave rot 0,0,4
+  torso wave rot 3,4,0 bias=27,0,0 phase=0.2
+  head wave rot 4,0,14 bias=20,0,0 phase=0.35
+  arm_l wave rot 4,0,3 bias=-22,0,-6 phase=0.1
+  arm_r wave rot 4,0,3 bias=-22,0,6 phase=0.1
+  fore_l,fore_r rot 0:-12,0,0
+  catcher_book rot 0:14,0,0
+  catcher_leaf_l rot 0:0,-30,0
+  catcher_leaf_r rot 0:0,30,0
+  guard_shield hold 0:-12,20,-6 20:-12,20,-9 40:-12,20,-6
+  guard_mace hold 0:50,0,0
+  scribe_quill hold 0:60,0,-30
+  foot left path 0:1.6,0,-2
+  foot right path 0:-1.6,0,2
+
+# The knees give way, then he falls on his mask.
+anim death 20
+  whole pos 0:0,0,0 3:0,-1,1 7:0,-5.6,0 9:0,-5.2,0 14:0,2.6,6/l 16:0,3.4,7 20:0,2.8,7
+  whole rot 0:0,0,0 3:-6,0,0 7:2,0,3 9:10,0,4 14:88,0,6/l 16:84,0,6 20:88,0,6
+  torso rot 0:0,0,0 3:-10,0,0 8:16,0,0 14:4,0,0 20:2,0,0
+  head rot 0:0,0,0 3:-20,0,0 8:24,0,0 14:-12,0,0 20:-6,24,0
+  arm_l rot 0:0,0,0 4:-30,0,-24 9:-20,0,-14 14:-90,0,-40 20:-96,0,-46
+  arm_r rot 0:0,0,0 4:-30,0,24 9:-14,0,20 14:-60,0,50 20:-64,0,58
+  fore_l,fore_r rot 0:0,0,0 9:-10,0,0 20:-16,0,0
+  catcher_leaf_l rot 0:0,0,0 14:0,22,0 20:0,22,0
+  catcher_leaf_r rot 0:0,0,0 14:0,-22,0 20:0,-22,0
+  guard_shield rot 0:0,0,0 14:60,40,0 20:66,46,0
+  tail_back_l,tail_back_r rot 0:0,0,0 6:20,0,0 14:-4,0,0 20:-8,0,0
+  tail_front_l,tail_front_r rot 0:0,0,0 7:-40,0,0 14:4,0,0 20:6,0,0
+  foot left path 0:0,0,0 4:0,0,0 7:0,0,5 9:0,0,5
+  thigh_r rot 0:0,0,0 7:-38,0,0 9:-34,0,0 14:4,0,4 20:0,0,5
+  shin_r rot 0:0,0,0 7:92,0,0 9:88,0,0 14:12,0,0 20:4,0,0
+  foot_r rot 0:0,0,0 7:-20,0,0 14:46,0,0 20:50,0,0
+
+# The Catcher opens the book wide, winds it back and slaps with the pages.
+anim slap 34 marks=14,4,16
+  whole pos 0:0,-0.7,0 10:0,-1.6,1.4 14:0,-1.7,1.6 16:0,-1.4,-3/l 20:0,-1.6,-3.2 34:0,-0.7,0
+  hips rot 0:0,0,0 12:0,16,0 16:0,-14,0/l 34:0,0,0
+  torso rot 0:7,0,0 10:2,34,0 14:1,42,0 16:14,-30,0/l 18:16,-38,0 23:12,-30,0 34:7,0,0
+  head hold 0:3,0,0 12:0,0,0 16:6,0,0 34:3,0,0
+  arm_r rot 0:-32,0,-6 9:-74,46,0 14:-78,62,0 16:-80,-26,0/l 18:-74,-44,0 24:-50,-24,0 34:-32,0,-6
+  fore_r rot 0:-52,0,0 9:-26,0,0 14:-34,0,0 16:-6,0,0/l 20:-16,0,0 34:-52,0,0
+  catcher_book hold 0:-90,0,0 10:-14,56,0 14:-10,66,0 16:0,-50,0/l 18:-6,-84,0 24:-50,-40,0 34:-90,0,0
+  catcher_leaf_l rot 0:0,0,0 10:0,22,0 14:0,24,0 16:0,-50,0/l 20:0,-46,0 34:0,0,0
+  catcher_leaf_r rot 0:0,0,0 10:0,-22,0 14:0,-24,0 16:0,50,0/l 20:0,46,0 34:0,0,0
+  arm_l rot 0:-14,0,-4 12:-40,0,-22 16:22,0,-26/l 20:28,0,-24 34:-14,0,-4
+  fore_l rot 0:-24,0,0 12:-40,0,0 34:-24,0,0
+  catcher_chain rot 0:31,0,4 12:46,0,10 17:-20,0,14 24:44,0,0 34:31,0,4
+  tail_back_l,tail_back_r rot 0:0,0,0 12:0,0,0 17:16,0,0 24:2,0,0 34:0,0,0
+  tail_front_l,tail_front_r rot 0:0,0,0 17:-14,0,0 34:0,0,0
+  foot left path 0:0.8,0,-1.5 34:0.8,0,-1.5
+  foot right path 0:-0.8,0,1.5 12:-0.8,0,1.5 14:-0.8,2.2,-2/l 16:-0.8,0,-6/l 24:-0.8,0,-6 29:-0.8,1.8,-2 33:-0.8,0,1.5/l 34:-0.8,0,1.5/l
+
+# The Catcher whirls the hook over his head, lets it fly, and hauls on the chain. The flying chain is a prop, so his own is put away meanwhile.
+anim chain_throw 50 marks=20,10,20
+  whole pos 0:0,-0.7,0 14:0,-1.2,1.2 20:0,-1.4,1.6 22:0,-1.6,-2.4/l 26:0,-1.8,-1.6 30:0,-2.4,2 36:0,-1.6,1.4 50:0,-0.7,0
+  torso rot 0:7,0,0 12:-4,-12,0 20:-8,-22,0 22:20,22,0/l 25:16,18,0 30:-12,-14,0 36:-4,-6,0 50:7,0,0
+  head hold 0:3,0,0 14:-2,0,0 22:6,0,0 30:0,0,0 50:3,0,0
+  arm_l rot 0:-14,0,-4 8:-150,0,-12 20:-168,0,-10 22:-84,0,0/l 25:-80,0,0 30:-34,0,-20 36:-44,0,-14 50:-14,0,-4
+  fore_l rot 0:-24,0,0 8:-20,0,0 11:-8,10,0 14:-24,-10,0 17:-8,10,0 20:-20,0,0 22:-2,0,0/l 25:-6,0,0 30:-86,0,0 36:-70,0,0 50:-24,0,0
+  catcher_chain hold 0:0,0,0 5:-70,40,0 20:-84,720,0/l 21:-84,740,0/l 38:0,720,0/l 50:0,720,0/l
+  catcher_chain scale 0:1,1,1 5:1,1,1 9:1,1.7,1 20.9:1,1.7,1/l 21:0,0,0/l 38:0,0,0/l 40:1,1,1/l 50:1,1,1/l
+  arm_r rot 0:-32,0,-6 14:-24,0,-22 22:-10,0,16 30:-46,0,-10 50:-32,0,-6
+  fore_r rot 0:-52,0,0 14:-44,0,0 22:-40,0,0 30:-60,0,0 50:-52,0,0
+  tail_back_l,tail_back_r rot 0:0,0,0 20:-4,0,0 23:16,0,0 30:-6,0,0 38:4,0,0 50:0,0,0
+  tail_front_l,tail_front_r rot 0:0,0,0 23:4,0,0 30:-16,0,0 50:0,0,0
+  foot left path 0:0.8,0,-1.5 18:0.8,0,-1.5 20:0.8,2,-4/l 22:0.8,0,-6/l 38:0.8,0,-6 43:0.8,1.8,-3 47:0.8,0,-1.5/l 50:0.8,0,-1.5/l
+  foot right path 0:-0.8,0,1.5 50:-0.8,0,1.5
+
+# The Guard draws the shield in against his chest, then drives it forward with his whole weight.
+anim shove 30 marks=14,4,12 look=guard
+  whole pos 0:0,-0.6,0 10:0,-2,2.2 14:0,-2.2,2.6 16:0,-1.6,-3.6/l 19:0,-1.8,-3.2 30:0,-0.6,0
+  hips rot 0:0,0,0 14:0,-18,0 16:0,12,0/l 30:0,0,0
+  torso rot 0:5,-8,0 10:-2,-34,0 14:-4,-38,0 16:16,18,0/l 19:12,14,0 30:5,-8,0
+  head hold 0:0,0,0 14:4,0,0 16:8,0,0 30:0,0,0
+  arm_l rot 0:-44,-10,0 10:0,-10,0 14:6,-10,0 16:-84,-8,0/l 19:-78,-8,0 30:-44,-10,0
+  fore_l rot 0:-46,30,0 10:-112,24,0 14:-118,24,0 16:-6,0,0/l 19:-14,0,0 30:-46,30,0
+  guard_shield hold 0:-4,6,0 10:10,4,0 14:12,2,0 16:-12,0,0/l 19:-8,0,0 30:-4,6,0
+  arm_r rot 0:8,0,8 14:-24,0,14 16:34,0,20/l 20:30,0,18 30:8,0,8
+  fore_r rot 0:-22,0,0 14:-40,0,0 18:-30,0,0 30:-22,0,0
+  tail_back_l,tail_back_r rot 0:0,0,0 14:-3,0,0 17:18,0,0 23:2,0,0 30:0,0,0
+  foot left path 0:1.2,0,-2 12:1.2,0,-2 14:1.2,2.4,-4/l 16:1.2,0,-7.5/l 22:1.2,0,-7.5 26:1.2,1.8,-4 29:1.2,0,-2/l 30:1.2,0,-2/l
+  foot right path 0:-1.2,0,1.5 30:-1.2,0,1.5
+
+# The shield drops away, he sinks and leaps with the mace over his head. Afterwards it sits fast in the ground and he hangs on it.
+anim smash 66 marks=22,10,34 look=guard
+  whole pos 0:0,-0.6,0 14:0,-4.6,1.4 20:0,-5.2,1.8 22:0,-5,1.4 24:0,1,-1/l 28:0,2,0 32:0,-4.6,-2/l 34:0,-5.4,-2.4 38:0,-4.8,-2 46:0,-5,-2 54:0,-4.6,-1.4 60:0,-1.6,0.6 66:0,-0.6,0
+  torso rot 0:5,-8,0 14:22,14,0 22:18,18,0 24:-14,8,0/l 28:-18,6,0 32:36,-6,0/l 34:40,-6,0 40:33,-6,0 46:36,-4,0 52:33,-6,0 58:0,-4,0 66:5,-8,0
+  head hold 0:0,0,0 14:-4,0,0 24:4,0,0 30:16,0,0 34:26,0,0 42:30,0,6 48:26,0,-6 54:20,0,0 66:0,0,0
+  arm_l rot 0:-44,-10,0 12:14,0,-22 22:22,0,-26 24:-30,0,-40/l 28:-40,0,-44 32:10,0,-34/l 40:-30,0,-14 54:-26,0,-14 66:-44,-10,0
+  fore_l rot 0:-46,30,0 12:-10,10,0 40:-14,0,0 54:-18,0,0 66:-46,30,0
+  guard_shield hold 0:-4,6,0 12:24,50,0 22:28,54,0 26:20,60,-20 32:40,60,0 38:-26,40,0 54:-22,36,0 66:-4,6,0
+  arm_r rot 0:8,0,8 12:-60,20,0 22:-150,14,0 24:-176,0,0/l 28:-184,0,0 32:-58,-14,0/l 46:-62,-14,0 54:-56,-14,0 60:-30,0,4 66:8,0,8
+  fore_r rot 0:-22,0,0 12:-50,0,0 22:-46,0,0 28:-54,0,0 32:-6,0,0/l 54:-10,0,0 60:-30,0,0 66:-22,0,0
+  guard_mace hold 0:22,0,0 12:-70,0,0 22:-130,0,0 28:-140,0,0 32:30,0,0/l 35:24,0,0 38:26,0,0 54:24,0,0 57:14,0,0 66:22,0,0
+  tail_back_l,tail_back_r rot 0:0,0,0 22:0,0,0 25:-4,0,0 30:40,0,0 34:10,0,0 40:0,0,0 66:0,0,0
+  tail_front_l,tail_front_r rot 0:0,0,0 14:-18,0,0 24:0,0,0 30:-20,0,0 34:-34,0,0 54:-30,0,0 66:0,0,0
+  foot left path 0:1.2,0,-2 22:1.2,0,-2 24:1.2,2,0/l 28:1.2,5,-1 32:1.6,0,-5/l 54:1.6,0,-5 58:1.4,1.8,-3 62:1.2,0,-2/l 66:1.2,0,-2/l
+  foot right path 0:-1.2,0,1.5 22:-1.2,0,1.5 24:-1.2,2,4/l 28:-1.2,5,4 32:-1.6,0,2/l 58:-1.6,0,2 62:-1.2,0,1.5 66:-1.2,0,1.5
+
+# An axe has jammed the shield: it hangs at his side for five seconds, then he heaves it up again.
+anim shield_down 100 look=guard over=guard_idle
+  torso rot 0:0,0,0 3:-8,-14,0/l 10:4,-6,0 92:4,-6,0 100:0,0,0
+  head rot 0:0,0,0 3:-10,0,0/l 10:0,10,0 40:0,-4,0 70:0,8,0 92:0,0,0 100:0,0,0
+  arm_l rot 0:0,0,0 3:16,0,-24/l 8:40,0,-8 12:36,0,-10 88:36,0,-10 92:44,0,-12 100:0,0,0
+  fore_l rot 0:0,0,0 8:34,0,0 88:34,0,0 100:0,0,0
+  guard_shield rot 0:0,0,0 3:-20,0,-14/l 8:-66,30,0 11:-58,34,0 14:-62,32,0 88:-62,32,0 100:0,0,0
+
+# The Scribe dips the quill, draws it back over his shoulder and flicks a drop of ink off the nib.
+anim ink_shot 62 marks=18,30,14 look=scribe
+  whole pos 0:0,-0.4,0 14:0,-1,1.2 18:0,-1.2,1.4 20:0,-0.8,-2/l 24:0,-1,-1.6 48:0,-0.6,-0.6 62:0,-0.4,0
+  torso rot 0:16,0,0 6:20,-10,0 14:0,24,0 18:-4,28,0 20:26,-22,0/l 23:28,-26,0 32:20,-10,0 48:16,0,0 62:16,0,0
+  head hold 0:22,0,0 6:26,0,0 14:4,0,0 24:4,0,0 44:6,0,0 62:22,0,0
+  arm_l rot 0:-34,0,-2 6:-44,0,0 18:-40,0,-8 62:-34,0,-2
+  fore_l rot 0:-58,30,0 62:-58,30,0
+  arm_r rot 0:-36,0,4 6:-40,-30,0 8:-46,-30,0 14:-140,0,-24 18:-154,0,-28 20:-82,-20,0/l 23:-66,-30,0 34:-60,-14,0 48:-40,0,4 62:-36,0,4
+  fore_r rot 0:-56,-24,0 6:-60,-24,0 8:-52,-24,0 14:-74,0,0 18:-80,0,0 20:-4,0,0/l 24:-20,0,0 48:-50,-20,0 62:-56,-24,0
+  scribe_quill hold 0:8,-20,-40 6:10,0,-6 8:10,0,-4 14:-60,0,0 18:-74,0,0 20:70,0,0/l 23:86,0,0 34:40,-10,-10 48:8,-20,-40 62:8,-20,-40
+  foot left path 0:0.4,0,-1 62:0.4,0,-1
+  foot right path 0:-0.4,0,1 16:-0.4,0,1 18:-0.4,1.6,-2/l 20:-0.4,0,-4/l 48:-0.4,0,-4 53:-0.4,1.4,-1 57:-0.4,0,1/l 62:-0.4,0,1/l
+
+# He tips the inkwell out over his page and stirs the stain round with the quill for as long as it spreads.
+anim blot 138 marks=24,100,14 look=scribe
+  whole pos 0:0,-0.4,0 10:0,0,0.6 24:0,-1.4,0 124:0,-1.4,0 138:0,-0.4,0
+  torso rot 0:16,0,0 10:2,-8,0 16:4,-10,0 24:28,0,0 124:28,0,0 138:16,0,0
+  head hold 0:22,0,0 10:6,0,0 24:34,0,0 60:30,0,0 66:6,0,0 84:6,0,0 90:32,0,0 124:34,0,0 138:22,0,0
+  arm_l rot 0:-34,0,-2 10:-116,0,-14 16:-118,0,-14 24:-100,10,0 32:-96,10,0 44:-40,0,-2 138:-34,0,-2
+  fore_l rot 0:-58,30,0 10:-30,10,0 16:-34,10,0 24:-60,30,0 32:-56,30,0 44:-58,30,0 138:-58,30,0
+  scribe_ink hold 0:0,0,0 10:0,0,0 16:0,0,20 24:0,0,130 32:0,0,140 44:0,0,0 138:0,0,0
+  arm_r rot 0:-36,0,4 16:-30,0,16 24:-44,-8,0 29:-50,0,0 34:-44,8,0 39:-38,0,0 44:-44,-8,0 49:-50,0,0 54:-44,8,0 59:-38,0,0 64:-44,-8,0 69:-50,0,0 74:-44,8,0 79:-38,0,0 84:-44,-8,0 89:-50,0,0 94:-44,8,0 99:-38,0,0 104:-44,-8,0 109:-50,0,0 114:-44,8,0 119:-38,0,0 124:-44,-4,0 138:-36,0,4
+  fore_r rot 0:-56,-24,0 24:-44,-30,0 124:-44,-30,0 138:-56,-24,0
+  scribe_quill hold 0:8,-20,-40 16:8,-20,-44 24:0,0,-30 124:0,0,-30 138:8,-20,-40
+  foot left path 0:0.4,0,-1 138:0.4,0,-1
+  foot right path 0:-0.4,0,1 138:-0.4,0,1
