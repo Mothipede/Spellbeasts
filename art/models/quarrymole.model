@@ -18,6 +18,8 @@ part whole 0 0 0
     part head 0 7.5 -5 6 0 0
       box skull -5 3.6 -10 10 6 6
       box crown -3.5 9.4 -9.4 7 2 6
+      box eye_l 4.3 7.2 -10.3 1 1 1
+      box eye_r -5.3 7.2 -10.3 1 1 1 like=eye_l
       box muzzle -3 3.8 -14 6 5 5
       part jaw 0 4.4 -9 4 0 0
         box jaw -2 2.6 -13 4 2 5
@@ -43,7 +45,7 @@ part whole 0 0 0
   part arm_l 5.5 9 -3.5
     box arm_l 4 3.6 -5.6 5 6 5
     part fore_l 7.4 6 -1.5
-      box fore_l 5.9 1.6 -5 3 4 4
+      box fore_l 6.2 1 -7.4 4 5 6
       part paw_l 8.2 2 -5 0 -26 0
         box paw_l 5 0 -10 7 2 6
         box claw_a_l 5 0.2 -14 1 1 5 grow=-0.06

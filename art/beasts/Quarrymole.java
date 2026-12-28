@@ -7,12 +7,11 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Velvet-black mole with bare pink hands. Ore dust sticks to its claws and shines, which is all you see of it in a dark mine. */
+/** Velvet-black mole with bare pink hands. Ore dust shines in its fur, which with its eyes is all you see of it in a dark mine. */
 public final class Quarrymole implements Creature {
     private static final Ramp FUR = Ramp.of("#2A2321", "#3B322F", "#4F4440", "#695B54", "#84746A");
     private static final Ramp SKIN = Ramp.of("#7E4A4B", "#A5676A", "#C98385", "#DE9F9C", "#EDBDB4");
     private static final Ramp CLAW = Ramp.of("#8A8272", "#B3AB99", "#D8D3C4", "#EFECE0");
-    private static final Ramp ORE = Ramp.of("#2F8F83", "#4DB9A8", "#7FD6C2", "#C4F5E6");
 
     @Override public String id() { return "quarrymole"; }
 
@@ -45,15 +44,17 @@ public final class Quarrymole implements Creature {
 
     /** Small milky eyes that can't stand light, sunk in dark rings beside the muzzle. */
     private static void face(Tex t) {
-        t.pens("k", "#1C1716", "e", "#C4F5E6/#A9E8D8");
-        t.stamp("skull", Face.FRONT, 0, 1, "kk......kk", "ke......ek", ".k......k.");
-        t.flanks("skull", 0, 1, "kk", "ek", "k");
+        t.fill("eye_l", p -> Ramp.hex("#C4F5E6"));
+        t.light("eye_l", p -> Ramp.hex("#A9E8D8"));
+        t.pens("k", "#1C1716");
+        t.stamp("skull", Face.FRONT, 0, 1, ".k......k.", "k........k", "kk......kk");
+        t.flanks("skull", 0, 1, "k", ".k", "kk");
     }
 
-    /** Ivory spades with ore ground into them: it shines at the tips, and as dust on the shoulders. */
+    /** Bone spades with a faint glint of ore on the very tips, and brighter ore dust in the fur of the back. */
     private static void claws(Tex t) {
         t.fill("claw_*", p -> CLAW.at(p.tone() + 0.1));
-        t.light("claw_*", p -> p.face == Face.FRONT || p.side() && p.back < 3 || p.face == Face.TOP && p.back < 3 ? ORE.at(p.back == 2 ? 0.2 : p.tone() + 0.1) : 0);
+        t.light("claw_*:front+left+right+top+bottom", p -> p.face == Face.FRONT || p.back == 0 ? Ramp.hex("#3F8579") : 0);
         t.pens("o", "#4DB9A8/#4DB9A8", "p", "#7FD6C2/#7FD6C2");
         t.flanks("shoulders", 1, 0, "o", "po", "..", "...o");
         t.flanks("barrel", 1, 1, "", "o..", "po", "", "....o");
