@@ -4,5 +4,5 @@ package beasts;
 public final class All {
     private All() { }
 
-    public static final String[] NAMES = {"Emberwolf", "Razorback", "Quarrymole", "Hushmoth"};
+    public static final String[] NAMES = {"Emberwolf", "Razorback", "Quarrymole", "Hushmoth", "MendingStag"};
 }
