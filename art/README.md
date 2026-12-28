@@ -49,6 +49,8 @@ Box options: `grow=0.1` (puffs the box up without touching the texture), `like=o
 
 Texture places are worked out by the kit. Painters use box names.
 
+A file whose first line is `uses old_cinder` takes shape and movements from that model and adds textures and movements of its own. No second shape class is written: the game draws the new textures on `OldCinderShape`, and can play `OldCinderAnimations` too.
+
 ## Animations
 Times are ticks. `marks` are wind-up, active and recovery from `docs/FIGHTS.md`.
 ```
