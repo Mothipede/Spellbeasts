@@ -2,6 +2,7 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.hammer.Tempering;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.component.DataComponents;
@@ -56,10 +57,11 @@ public final class BeastItems {
     /** How many beasts fit into this stack; 0 if it can't hold any. */
     public static int capacity(ItemStack stack) {
         if (!canHold(stack)) return 0;
-        if (stack.is(CAPACITY_5)) return 5;
-        if (stack.is(CAPACITY_3)) return 3;
-        if (stack.is(CAPACITY_2)) return 2;
-        return 1;
+        int extra = Tempering.extraPlaces(stack);
+        if (stack.is(CAPACITY_5)) return 5 + extra;
+        if (stack.is(CAPACITY_3)) return 3 + extra;
+        if (stack.is(CAPACITY_2)) return 2 + extra;
+        return 1 + extra;
     }
 
     /** The beasts in this stack, oldest first. Never null, can't be changed, may contain unknown types. */
