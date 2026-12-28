@@ -4,8 +4,10 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -49,20 +51,19 @@ public class BookcaseFeature implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        NoiseBiomeResolver biomes = generator.getBiomeSource().createUncachedResolver(level.getLevel().getChunkSource().randomState());
         // This chunk's 2x2 plots with a ring of neighbours. Bit s is set where shelf s is filled.
         int[][] plots = new int[4][4];
-        boolean any = false;
         for (int px = 0; px < 4; px++) {
             for (int pz = 0; pz < 4; pz++) {
-                plots[px][pz] = filledShelves(level, origin.getX() + (px - 1) * PLOT, origin.getZ() + (pz - 1) * PLOT);
-                any |= plots[px][pz] != 0;
+                int plotX = origin.getX() + (px - 1) * PLOT, plotZ = origin.getZ() + (pz - 1) * PLOT;
+                boolean cliff = biomes.getNoiseBiome(QuartPos.fromBlock(plotX), QuartPos.fromBlock(BASE), QuartPos.fromBlock(plotZ)).is(BookwildModule.SHELF_CLIFFS);
+                plots[px][pz] = cliff ? filledShelves(level, plotX, plotZ) : 0;
             }
-        }
-        if (!any) {
-            return false;
         }
         for (int px = 1; px <= 2; px++) {
             for (int pz = 1; pz <= 2; pz++) {
+                tidyBorder(level, origin.getX() + (px - 1) * PLOT, origin.getZ() + (pz - 1) * PLOT, plots[px][pz] != 0);
                 for (int s = 0; s < MAX_SHELVES; s++) {
                     Shelf shelf = new Shelf(level, origin.getX() + (px - 1) * PLOT, origin.getZ() + (pz - 1) * PLOT, s,
                         has(plots[px - 1][pz], s), has(plots[px + 1][pz], s), has(plots[px][pz - 1], s), has(plots[px][pz + 1], s));
@@ -81,6 +82,32 @@ public class BookcaseFeature implements Feature {
         return (shelves >> shelf & 1) != 0;
     }
 
+    /**
+     * The surface rules see biomes with frayed borders, so near an edge some of a case is made of paper and some of the ground
+     * next to it of shelf wood. This swaps them back, plot by plot.
+     */
+    private static void tidyBorder(WorldGenLevel level, int plotX, int plotZ, boolean isCase) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = plotX; x < plotX + PLOT; x++) {
+            for (int z = plotZ; z < plotZ + PLOT; z++) {
+                for (int y = BASE + MAX_SHELVES * SHELF_HEIGHT - 1; y >= BASE; y--) {
+                    BlockState state = level.getBlockState(pos.set(x, y, z));
+                    if (isCase && isPaper(state)) {
+                        level.setBlock(pos, BookwildBlocks.SHELF_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    } else if (!isCase && state.is(BookwildBlocks.SHELF_PLANKS)) {
+                        boolean open = level.isEmptyBlock(pos.above());
+                        level.setBlock(pos.setY(y), (open ? BookwildBlocks.PAPER_TURF : BookwildBlocks.PAPER_SOIL).defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                }
+            }
+        }
+    }
+
+    private static boolean isPaper(BlockState state) {
+        return state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PAPER_SOIL)
+            || state.is(BookwildBlocks.PAGE_BLOCK);
+    }
+
     /** Looks at the board on top of each shelf. Dressing leaves boards alone, so chunks that are already done read the same. */
     private static int filledShelves(WorldGenLevel level, int plotX, int plotZ) {
         int filled = 0;
@@ -89,8 +116,8 @@ public class BookcaseFeature implements Feature {
             int solid = 0;
             for (int[] probe : PROBES) {
                 BlockState state = level.getBlockState(pos.set(plotX + probe[0], BASE + shelf * SHELF_HEIGHT + GAP, plotZ + probe[1]));
-                // Finished neighbours already have ore in their boards.
-                if (state.is(BookwildBlocks.SHELF_PLANKS) || state.is(BookwildBlocks.RUNESILVER_ORE)) {
+                // Finished neighbours already have ore in their boards, and unfinished ones still have paper at the borders.
+                if (state.is(BookwildBlocks.SHELF_PLANKS) || state.is(BookwildBlocks.RUNESILVER_ORE) || isPaper(state)) {
                     solid++;
                 }
             }

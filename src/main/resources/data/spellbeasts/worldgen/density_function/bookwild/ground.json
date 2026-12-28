@@ -10,10 +10,10 @@
         "type": "minecraft:mul",
         "left": {
           "type": "minecraft:add",
-          "left": "spellbeasts:bookwild/cliff",
-          "right": 0.03
+          "left": "spellbeasts:bookwild/cliff_near",
+          "right": 0.4
         },
-        "right": 9.0
+        "right": 4.5
       }
     },
     "first": {
@@ -72,7 +72,7 @@
     },
     "second": {
       "type": "minecraft:add",
-      "left": 44.6,
+      "left": 44.4,
       "right": {
         "type": "minecraft:mul",
         "left": {
@@ -81,7 +81,7 @@
           "xz_scale": 0.5,
           "y_scale": 0.0
         },
-        "right": 2.5
+        "right": 1.8
       }
     }
   }

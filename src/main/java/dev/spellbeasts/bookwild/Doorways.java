@@ -218,10 +218,10 @@ public final class Doorways {
         return wild.getUncachedBiome(pos.getX(), pos.getY(), pos.getZ()).is(BookwildModule.SHELF_CLIFFS);
     }
 
-    /** Whether this is just above the natural ground, and not in a tree, on a bookcase or over ink. */
+    /** Whether this is just above the natural ground, and not in a tree, on a bookcase, in the mud or over ink. */
     private static boolean isOpenGround(ServerLevel wild, BlockPos pos) {
         BlockState ground = wild.getBlockState(pos.below());
-        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.PAGE_BLOCK) || ground.is(Blocks.MUD);
+        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.PAGE_BLOCK);
     }
 
     /**

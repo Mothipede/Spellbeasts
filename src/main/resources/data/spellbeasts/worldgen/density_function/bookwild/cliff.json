@@ -4,12 +4,7 @@
     "type": "minecraft:upscale",
     "input": {
       "type": "minecraft:add",
-      "left": {
-        "type": "minecraft:noise",
-        "noise": "spellbeasts:bookwild/shelving",
-        "xz_scale": 1.0,
-        "y_scale": 0.0
-      },
+      "left": "spellbeasts:bookwild/cliff_near",
       "right": {
         "type": "minecraft:mul",
         "left": {
