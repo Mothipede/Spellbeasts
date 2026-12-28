@@ -56,7 +56,7 @@ public abstract class BeastEntity extends Fighter {
     private static final double HELPER_RANGE = 16;
     private static final double HELPER_LEASH = 24;
 
-    private BlockPos appearedAt = BlockPos.ZERO;
+    private @Nullable BlockPos appearedAt;
     private int lonelyTicks;
     /** The player whose gear it broke out of, and whether it was an Elder there. */
     private @Nullable UUID escapedFrom;
@@ -134,6 +134,10 @@ public abstract class BeastEntity extends Fighter {
 
     /** Where it came into the world. */
     public final BlockPos appearedAt() {
+        if (appearedAt == null) {
+            // It came without finalizeSpawn, for example from /summon with data. Then the first question counts.
+            appearedAt = blockPosition();
+        }
         return appearedAt;
     }
 
@@ -375,7 +379,7 @@ public abstract class BeastEntity extends Fighter {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.store("AppearedAt", BlockPos.CODEC, appearedAt);
+        output.store("AppearedAt", BlockPos.CODEC, appearedAt());
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Elder", elder);
     }
@@ -383,7 +387,7 @@ public abstract class BeastEntity extends Fighter {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(blockPosition());
+        appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         elder = input.getBooleanOr("Elder", false);
     }
