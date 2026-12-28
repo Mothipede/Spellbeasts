@@ -1,52 +1,355 @@
 package dev.spellbeasts.beast.emberwolf;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.item.BeastItems;
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.PotionTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Circles its prey, leaps at it from a distance and snaps when it is close. */
+/**
+ * A burning wolf that hunts in a pack. The wolves run round their prey and take turns to lunge.
+ *
+ * <p>No wolf commands the others. Each one looks at who hunts the same prey and works out its own place in the circle and
+ * whether somebody else is attacking, so nothing goes wrong when a wolf dies or its chunk is unloaded. Only two things
+ * are saved: which pack a wolf belongs to, and whether it is the leader, who carries the power.
+ */
 public final class Emberwolf extends BeastEntity {
     static final Attack LUNGE = new Attack("lunge", 14, 8, 18, 6, 5);
     static final Attack SNAP = new Attack("snap", 12, 3, 10, 2, 2.5F);
+    /** Hurts nobody: at its end two wolves lunge from opposite sides. */
+    static final Attack HOWL = new Attack("howl", 24, 10, 20, 0, 0);
+
+    /** Ticks from the start of one wolf's attack to that of the next. */
+    static final int TURN = 32;
+    /** How long a new prey is circled before the first lunge, so that a player sees the pack before it bites. */
+    static final int SIZING_UP = 60;
+    static final int SOAKED = 120;
+    /** A lunge that hits a shield bounces off and leaves the wolf open for this long. */
+    static final int BOUNCE = 30;
+    private static final int HOWL_EVERY = 14 * 20;
+    private static final int FIRST_HOWL = 7 * 20;
+    private static final int FLEE = 15 * 20;
 
     private static final double CIRCLE = 6;
-    /** A lunge that hits a shield bounces off and leaves it open for this long. */
-    private static final int BOUNCE = 30;
+    /** How fast the places in the circle move round, in radians a tick. A wolf can just keep up. */
+    private static final double CIRCLE_SPEED = 0.03;
+    /** How far ahead on the circle a wolf aims, in radians. Small, so that it runs round the prey and not through it. */
+    private static final double CIRCLE_STEP = 0.7;
+    private static final double PACK_RANGE = 32;
+
+    /** Leaves a packmate 18 of the leader's 30 health. */
+    private static final AttributeModifier PACKMATE_HEALTH = new AttributeModifier(Spellbeasts.id("emberwolf_packmate"),
+            -0.4, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+    private static final Identifier SOAKED_ID = Spellbeasts.id("emberwolf_soaked");
+    /** Half speed. The game squares the attribute, so this leaves the root of a half. */
+    private static final AttributeModifier SOAKED_SPEED = new AttributeModifier(SOAKED_ID, Math.sqrt(0.5) - 1,
+            AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+
+    private static final EntityDataAccessor<Boolean> DATA_LEADER =
+            SynchedEntityData.defineId(Emberwolf.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SOAKED =
+            SynchedEntityData.defineId(Emberwolf.class, EntityDataSerializers.BOOLEAN);
+
+    /** Shared by the wolves that appeared together. Null for a wolf that was always alone. */
+    private @Nullable UUID pack;
+    /** Everyone hunting the same prey, looked up now and then by {@link #hunters}. */
+    private List<Emberwolf> hunters = List.of();
+    private int huntersFoundAt;
+
+    /** Game time until which no wolf of the hunt may start another attack. */
+    private long busyUntil;
+    private long nextHowl;
+    /** Whether it is howling and can still be interrupted. */
+    private boolean calling;
+    private boolean secondLunge;
+    private int soakedTicks;
+    /** Counts down while it runs from the player who took its leader; 0 if it doesn't. */
+    private int fleeTicks;
 
     public Emberwolf(EntityType<? extends Emberwolf> type, Level level) {
         super(type, level);
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        // A wolf from an egg, a book or broken gear is alone, so it carries the power itself.
+        builder.define(DATA_LEADER, true);
+        builder.define(DATA_SOAKED, false);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        // Before the fight, which would otherwise bring it back.
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, player -> fleeTicks > 0, (float) PACK_RANGE, 1.2, 1.4,
+                EntitySelector.NO_SPECTATORS));
+    }
+
+    // The pack
+
+    /** Whether it leads the pack and carries the power. Its mane is white. Works on both sides. */
+    public boolean isLeader() {
+        return entityData.get(DATA_LEADER);
+    }
+
+    @Override
+    public boolean holdsPower() {
+        return isLeader();
+    }
+
+    @Override
+    protected void onAppear(ServerLevel level) {
+        pack = getUUID();
+        int others = beastLevel() >= 3 ? 3 : 2;
+        for (int i = 0; i < others; i++) {
+            Emberwolf mate = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.EVENT);
+            // The one place that surely has room. They push each other apart from there.
+            mate.snapTo(getX() + 0.1 * (i - 1), getY(), getZ() + 0.1, random.nextFloat() * 360, 0);
+            mate.setBeastLevel(beastLevel());
+            mate.finalizeSpawn(level, level.getCurrentDifficultyAt(blockPosition()), EntitySpawnReason.EVENT, null);
+            mate.follow(pack);
+            level.addFreshEntity(mate);
+        }
+    }
+
+    /** Makes it an ordinary member of this pack. Set the level first. */
+    private void follow(UUID pack) {
+        this.pack = pack;
+        entityData.set(DATA_LEADER, false);
+        getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(PACKMATE_HEALTH);
+        setHealth(getMaxHealth());
+    }
+
+    /** The others of its pack that are near, whatever they are doing. */
+    private List<Emberwolf> packmates() {
+        return pack == null ? List.of() : level().getEntitiesOfClass(Emberwolf.class, getBoundingBox().inflate(PACK_RANGE),
+                wolf -> wolf != this && wolf.isAlive() && wolf.fleeTicks == 0 && pack.equals(wolf.pack));
+    }
+
+    /**
+     * All wolves after the same prey, itself included, in an order that is the same for each of them. Wolves that didn't
+     * appear together also take turns this way. Up to 10 ticks old, so a wolf in it may have died.
+     */
+    private List<Emberwolf> hunters() {
+        if (hunters.isEmpty() || tickCount - huntersFoundAt >= 10) {
+            huntersFoundAt = tickCount;
+            hunters = level().getEntitiesOfClass(Emberwolf.class, getBoundingBox().inflate(PACK_RANGE),
+                            wolf -> wolf.isAlive() && !wolf.isHelper() && wolf.getTarget() == getTarget()).stream()
+                    .sorted(Comparator.comparingInt(Emberwolf::getId)).toList();
+        }
+        return hunters;
+    }
+
+    /** The two wolves that lunge when this one howls. They run to opposite sides of the prey meanwhile. */
+    private List<Emberwolf> answering() {
+        return hunters().stream().filter(wolf -> wolf != this && wolf.isAlive() && !wolf.isSoaked() && !wolf.isOpen())
+                .limit(2).toList();
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        LivingEntity before = getTarget();
+        super.setTarget(fleeTicks > 0 ? null : target);
+        LivingEntity prey = getTarget();
+        if (prey == before) {
+            return;
+        }
+        hunters = List.of();
+        if (before == null && !isHelper()) {
+            busyUntil = level().getGameTime() + SIZING_UP;
+            nextHowl = level().getGameTime() + FIRST_HOWL;
+            // Hurt one and all of them come.
+            packmates().stream().filter(mate -> mate.getTarget() == null).forEach(mate -> mate.setTarget(prey));
+        }
+    }
+
+    @Override
+    protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
+        List<Emberwolf> mates = packmates();
+        if (taken) {
+            mates.forEach(Emberwolf::flee);
+            return false;
+        }
+        Emberwolf heir = mates.stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
+        if (heir == null) {
+            return false;
+        }
+        heir.succeed(level, this);
+        // Somebody whose weapon is hot but full has been told so already.
+        if (getLastHurtByPlayer() instanceof ServerPlayer killer && !BeastItems.isHot(killer.getMainHandItem(), level)) {
+            killer.sendOverlayMessage(Component.translatable("spellbeasts.emberwolf.passed_on"));
+        }
+        return true;
+    }
+
+    /** Takes the power over from a leader that died. It keeps its wounds, so nothing the players did was for nothing. */
+    private void succeed(ServerLevel level, Emberwolf old) {
+        entityData.set(DATA_LEADER, true);
+        getAttribute(Attributes.MAX_HEALTH).removeModifier(PACKMATE_HEALTH);
+        // It howls as soon as it can, so that everyone sees who leads now.
+        nextHowl = 0;
+        Vec3 way = position().subtract(old.position());
+        for (int i = 0; i < 20; i++) {
+            Vec3 spot = old.position().add(way.scale(i / 20.0));
+            level.sendParticles(ParticleTypes.FLAME, spot.x, spot.y + 0.9, spot.z, 1, 0.05, 0.05, 0.05, 0.01);
+        }
+        playSound(EmberwolfModule.FLARE_SOUND, 1.2F, getVoicePitch());
+    }
+
+    /** Its leader was caught: the fire goes out and it runs. Soon it is gone, because there is nothing left to win from it. */
+    private void flee() {
+        fleeTicks = FLEE;
+        setTarget(null);
+        stopAttack();
+        soak();
+        getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SOAKED_ID);
+        playSound(EmberwolfModule.YELP_SOUND, 1, getVoicePitch());
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        // Somewhere a new player with a hot sword has to learn why this wolf gave nothing.
+        if (!isLeader() && fleeTicks == 0 && getLastHurtByPlayer() instanceof ServerPlayer killer
+                && BeastItems.isHot(killer.getMainHandItem(), level())) {
+            killer.sendOverlayMessage(Component.translatable("spellbeasts.emberwolf.not_the_leader"));
+        }
+    }
+
+    // Fighting
+
+    @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        long now = level().getGameTime();
+        if (!isHelper() && hunters().stream().anyMatch(wolf -> wolf.isAlive() && now < wolf.busyUntil)) {
+            return null;
+        }
         if (distance < SNAP.reach()) {
             return SNAP;
         }
-        return distance < LUNGE.reach() + 1 && hasLineOfSight(target) ? LUNGE : null;
+        if (isSoaked() || distance > LUNGE.reach() + 1 || !hasLineOfSight(target)) {
+            return null;
+        }
+        if (isHelper()) {
+            return LUNGE;
+        }
+        if (isLeader() && now >= nextHowl && answering().size() == 2) {
+            return HOWL;
+        }
+        // Chance decides whose turn it is. A wolf that the prey is looking at goes sooner, so most lunges can be seen coming.
+        Vec3 fromTarget = position().subtract(target.position()).normalize();
+        boolean seen = target.getLookAngle().dot(fromTarget) > 0.3;
+        return random.nextInt(seen ? 4 : 20) == 0 ? LUNGE : null;
+    }
+
+    @Override
+    protected int restAfter(Attack attack) {
+        // A helper from a book has only a short time to be useful in.
+        return isHelper() ? 0 : super.restAfter(attack);
     }
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
-        if (attack == LUNGE && attack.isActive(tick)) {
+        if (attack == LUNGE) {
+            tickLunge(level, tick);
+        } else if (attack == HOWL) {
+            tickHowl(level, tick);
+        } else if (tick == 0) {
+            busyUntil = level.getGameTime() + TURN;
+        } else if (attack.isActive(tick)) {
             if (tick == attack.windUp()) {
-                // A small hop, so that it clears a step on the way.
-                setDeltaMovement(getDeltaMovement().add(0, 0.25, 0));
+                playSound(EmberwolfModule.SNAP_SOUND, 1, getVoicePitch());
             }
+            strikeInFront(attack, 90);
+        }
+    }
+
+    private void tickLunge(ServerLevel level, int tick) {
+        if (tick == 0) {
+            busyUntil = level.getGameTime() + TURN;
+            playSound(EmberwolfModule.GROWL_SOUND, 1.5F, getVoicePitch());
+        } else if (tick == LUNGE.windUp()) {
+            // A hop that clears a step, or a whole block when the prey stands higher.
+            boolean uphill = getTarget() != null && getTarget().getY() > getY() + 0.5;
+            setDeltaMovement(getDeltaMovement().add(0, uphill ? 0.42 : 0.25, 0));
+            playSound(EmberwolfModule.FLARE_SOUND, 1, getVoicePitch());
+        }
+        if (LUNGE.isActive(tick)) {
             dash(0.8);
+            level.sendParticles(ParticleTypes.FLAME, getX(), getY(0.6), getZ(), 3, 0.2, 0.2, 0.2, 0.01);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4))) {
-                if (strike(victim, attack)) {
+                if (strike(victim, LUNGE)) {
                     victim.igniteForSeconds(3);
                 }
             }
-        } else if (attack == SNAP && attack.isActive(tick)) {
-            strikeInFront(attack, 90);
+        } else if (tick == LUNGE.length() - 1) {
+            // A wounded leader lunges twice in a row.
+            secondLunge = !secondLunge && isLeader() && isWeak() && !isHelper();
+            if (secondLunge) {
+                startAttack(LUNGE);
+            }
         }
+    }
+
+    private void tickHowl(ServerLevel level, int tick) {
+        int end = HOWL.windUp() + HOWL.active();
+        if (tick == 0) {
+            calling = true;
+            busyUntil = level.getGameTime() + end;
+            nextHowl = level.getGameTime() + HOWL_EVERY;
+        } else if (tick == HOWL.windUp() / 2) {
+            // The head is on its way up.
+            playSound(EmberwolfModule.HOWL_SOUND, 2, getVoicePitch());
+        } else if (tick == end) {
+            calling = false;
+            for (Emberwolf wolf : answering()) {
+                if (wolf.getTarget() != null && wolf.distanceTo(wolf.getTarget()) < LUNGE.reach() + 2) {
+                    wolf.startAttack(LUNGE);
+                }
+            }
+        }
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (hurt && calling && isAlive()) {
+            // Nobody answers a howl that breaks off, so the whole pack loses its turn.
+            calling = false;
+            stopAttack();
+            playSound(EmberwolfModule.YELP_SOUND, 1, getVoicePitch());
+        }
+        return hurt;
     }
 
     @Override
@@ -58,14 +361,145 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
+    /** Runs to its own place in the circle, which moves round the prey. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
+        if (isHelper() || isSoaked()) {
+            // Without its fire a wolf can only walk up and bite.
+            super.moveInFight(target, distance);
+            return;
+        }
         if (tickCount % 10 != 0) {
             return;
         }
-        // The next point on a circle around the target, always the same way round for this wolf.
-        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-        Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.7F : -0.7F).scale(CIRCLE));
-        getNavigation().moveTo(next.x, next.y, next.z, 1);
+        List<Emberwolf> hunters = hunters();
+        double place = Math.TAU * hunters.indexOf(this) / hunters.size();
+        double speed = 1;
+        for (Emberwolf wolf : hunters) {
+            int answer = wolf.calling ? wolf.answering().indexOf(this) : -1;
+            if (answer >= 0) {
+                place = Math.PI * answer;
+                speed = 1.2;
+            }
+        }
+        double here = Math.atan2(getZ() - target.getZ(), getX() - target.getX());
+        double turn = Math.toRadians(Mth.wrapDegrees(Math.toDegrees(place + level().getGameTime() * CIRCLE_SPEED - here)));
+        double next = here + Math.clamp(turn, -CIRCLE_STEP, CIRCLE_STEP);
+        getNavigation().moveTo(target.getX() + Math.cos(next) * CIRCLE, target.getY(), target.getZ() + Math.sin(next) * CIRCLE, speed);
+    }
+
+    // Fire and water
+
+    /** Whether water has put its fire out. Works on both sides. */
+    public boolean isSoaked() {
+        return entityData.get(DATA_SOAKED);
+    }
+
+    @Override
+    protected void onSplash(PotionContents potion) {
+        if (potion.is(PotionTags.EXTINGUISHES_ENTITIES)) {
+            soak();
+        }
+    }
+
+    /** Puts the fire out for a while, and ends a lunge that has begun. */
+    private void soak() {
+        soakedTicks = SOAKED;
+        if (isSoaked() || !(level() instanceof ServerLevel level)) {
+            return;
+        }
+        entityData.set(DATA_SOAKED, true);
+        getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(SOAKED_SPEED);
+        playEntityOnFireExtinguishedSound();
+        level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 15, 0.3, 0.3, 0.3, 0.03);
+        if (currentAttack() == LUNGE) {
+            stopAttack();
+        }
+    }
+
+    private void flareUp(ServerLevel level) {
+        entityData.set(DATA_SOAKED, false);
+        getAttribute(Attributes.MOVEMENT_SPEED).removeModifier(SOAKED_ID);
+        playSound(EmberwolfModule.FLARE_SOUND, 0.8F, getVoicePitch());
+        level.sendParticles(ParticleTypes.FLAME, getX(), getY(0.8), getZ(), 12, 0.3, 0.2, 0.3, 0.03);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!isAlive()) {
+            return;
+        }
+        if (!(level() instanceof ServerLevel level)) {
+            if (random.nextInt(5) == 0) {
+                // Sparks off its mane, or drops off its belly.
+                level().addParticle(isSoaked() ? ParticleTypes.FALLING_WATER : ParticleTypes.SMALL_FLAME,
+                        getRandomX(0.4), getY(isSoaked() ? 0.5 : 0.95), getRandomZ(0.4), 0, 0.02, 0);
+            }
+            return;
+        }
+        if (isInWaterOrRain()) {
+            soak();
+        } else if (isSoaked() && fleeTicks == 0 && --soakedTicks <= 0) {
+            flareUp(level);
+        }
+        if (fleeTicks > 0) {
+            if (--fleeTicks == 0 || level.getNearestPlayer(this, PACK_RANGE) == null) {
+                discard();
+            }
+        } else if (!isLeader() && getTarget() == null && tickCount % 40 == 0) {
+            stayWithLeader();
+        }
+    }
+
+    /** Between fights the pack trots about together. */
+    private void stayWithLeader() {
+        packmates().stream().filter(wolf -> wolf.isLeader() && distanceTo(wolf) > 6).findFirst()
+                .ifPresent(leader -> getNavigation().moveTo(leader, 0.8));
+    }
+
+    // Sounds
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return EmberwolfModule.AMBIENT_SOUND;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return EmberwolfModule.HURT_SOUND;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return EmberwolfModule.DEATH_SOUND;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        // The leader can be told by ear.
+        return super.getVoicePitch() * (isLeader() ? 0.85F : 1);
+    }
+
+    // Saving
+
+    @Override
+    public boolean shouldBeSaved() {
+        // A wolf that is running away is as good as gone.
+        return fleeTicks == 0 && super.shouldBeSaved();
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("Pack", UUIDUtil.CODEC, pack);
+        output.putBoolean("Leader", isLeader());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        pack = input.read("Pack", UUIDUtil.CODEC).orElse(null);
+        entityData.set(DATA_LEADER, input.getBooleanOr("Leader", true));
     }
 }
