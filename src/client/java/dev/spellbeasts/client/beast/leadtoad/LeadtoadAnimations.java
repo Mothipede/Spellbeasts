@@ -55,6 +55,18 @@ public final class LeadtoadAnimations {
             .addAnimation("throat", scale(key(0, 1.1, 1.5, 1.1), key(5, 1, 1, 1), key(10, 1.1, 1.5, 1.1), key(15, 1, 1, 1), key(20, 1.1, 1.5, 1.1), key(25, 1, 1, 1), key(30, 1.1, 1.5, 1.1), key(35, 1, 1, 1), key(40, 1.1, 1.5, 1.1)))
             .build();
 
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("body", rot(key(0, 12, 0, 0), key(6, 16, 0, 0), key(10, 12, 0, 0), key(40, 12, 0, 0)))
+            .addAnimation("head", rot(key(0, 8, 0, 0), key(6, 14, 0, 0), key(10, 4, 0, 0), key(18, 8, 0, 0), key(40, 8, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(3, 18, 0, 0), line(7, 0, 0, 0), key(40, 0, 0, 0)))
+            .addAnimation("eye_l", pos(key(0, 0, 0, 0), key(12, 0, 0, 0), key(16, 0, -1.9, 0), key(21, 0, 0, 0), key(24, 0, 0, 0), key(28, 0, -1.9, 0), key(33, 0, 0, 0), key(40, 0, 0, 0)))
+            .addAnimation("eye_r", pos(key(0, 0, 0, 0), key(12, 0, 0, 0), key(16, 0, -1.9, 0), key(21, 0, 0, 0), key(24, 0, 0, 0), key(28, 0, -1.9, 0), key(33, 0, 0, 0), key(40, 0, 0, 0)))
+            .addAnimation("throat", scale(key(0, 1, 1, 1), key(12, 1, 1, 1), key(16, 1.08, 1.7, 1.08), key(21, 1, 1, 1), key(24, 1, 1, 1), key(28, 1.08, 1.7, 1.08), key(33, 1, 1, 1), key(40, 1, 1, 1)))
+            .addAnimation("hand_l", rot(key(0, 0, -14, 0)))
+            .addAnimation("hand_r", rot(key(0, 0, 14, 0)))
+            .build();
+
     /** 20 ticks. */
     public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(4, 0, 0.8, 0), line(8, 0, 0, 0), key(20, 0, 0, 0)))
@@ -76,16 +88,6 @@ public final class LeadtoadAnimations {
             .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(9, 0, 18, 0), key(20, 0, 24, 0)))
             .addAnimation("plate_l", rot(key(0, 0, 0, 0), key(8, 0, 0, 0), key(14, 0, -10, 24), key(20, 0, -12, 28)))
             .addAnimation("plate_l", pos(key(0, 0, 0, 0), key(8, 0, 0, 0), key(14, 1.4, -0.6, 0), key(20, 1.8, -1, 0)))
-            .build();
-
-    /** 60 ticks, looping. */
-    public static final AnimationDefinition CALM = AnimationDefinition.Builder.withLength(3F).looping()
-            .addAnimation("body", rot(key(0, 14, 0, 0), key(30, 12, 0, 0), key(60, 14, 0, 0)))
-            .addAnimation("body", pos(key(0, 0, -1, 0), key(30, 0, -0.6, 0), key(60, 0, -1, 0)))
-            .addAnimation("head", rot(key(0, 3, 0, 0), key(60, 3, 0, 0)))
-            .addAnimation("eye_l", pos(key(0, 0, -1.9, 0), key(60, 0, -1.9, 0)))
-            .addAnimation("eye_r", pos(key(0, 0, -1.9, 0), key(60, 0, -1.9, 0)))
-            .addAnimation("throat", scale(key(0, 1, 1, 1), key(30, 1.05, 1.4, 1.05), key(60, 1, 1, 1)))
             .build();
 
     /** 44 ticks: wind-up 14, active 18, recovery 12. */

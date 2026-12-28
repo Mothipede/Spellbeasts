@@ -138,6 +138,27 @@ anim open 40 loop
   foot back_l path 0:2,0,1
   foot back_r path 0:-2,0,2
 
+# Lies like a deer in the grass: legs folded under, neck stretched out low, chin on the ground. The antlers stand up like a small bush.
+anim sleep 100 loop look=asleep
+  whole pos 0:0,-14,0 100:0,-14,0
+  body wave scale 0.018,0.02,0 bias=1,1,1
+  neck rot 0:82,14,0 50:81,14,0 100:82,14,0
+  head rot 0:-84,8,0 50:-83,8,0 100:-84,8,0
+  ear_l rot 0:0,0,16 64:0,0,16 67:0,-26,20 71:0,0,16 100:0,0,16
+  ear_r rot 0:0,0,-16
+  arm_l rot 0:-74,0,0
+  shin_l rot 0:140,0,0
+  hoof_l rot 0:20,0,0
+  arm_r same arm_l
+  shin_r same shin_l
+  hoof_r same hoof_l
+  thigh_l rot 0:-54,0,0
+  shank_l rot 0:92,0,0
+  hock_l rot 0:-120,0,0
+  thigh_r same thigh_l
+  shank_r same shank_l
+  hock_r same hock_l
+
 # The forelegs give way, then the whole weight goes over on its side and the head follows last.
 anim death 20
   whole pos 0:0,0,0 5:0,-4,-1 10:-6,-2,0 14:-13,4.6,0/l 16:-13,5.6,0 20:-13,5,0
