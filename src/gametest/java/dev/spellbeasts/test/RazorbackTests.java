@@ -5,11 +5,15 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Razorback's charge on every kind of ground, its other attacks, and what it does in each family of items. */
 public final class RazorbackTests {
-    /** It starts here, looks to the south, and leaves this height after the wind-up of 24 ticks. */
+    /** Where its charges start. It looks to the south and runs off after a wind-up of 24 ticks. */
     private static final Vec3 START = new Vec3(4.5, 2, 1);
 
     // The trick
@@ -204,12 +208,13 @@ public final class RazorbackTests {
         // Not noticed until the direction of the first charge is fixed.
         player.setGameMode(GameType.CREATIVE);
         BeastEntity boar = attack(helper, "charge", START.add(0, 4, 0.9));
-        if (weak) {
-            boar.setHealth(boar.getMaxHealth() / 5);
-        }
         helper.runAtTickTime(26, () -> {
             player.setGameMode(GameType.SURVIVAL);
             boar.setTarget(player);
+            if (weak) {
+                // Only now, because getting a target heals it if the players of other tests are near.
+                boar.setHealth(boar.getMaxHealth() / 5);
+            }
         });
         helper.runAtTickTime(50, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before it can be back"));
         helper.runAtTickTime(90, () -> {
@@ -298,6 +303,29 @@ public final class RazorbackTests {
         helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 4.5F, "damage: 2 of the sword and 2.5 of the beast");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void withAHushmothItStabsInTheBack(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_SWORD);
+        BeastItems.put(player.getMainHandItem(), new BoundBeast(HushmothModule.TYPE, 3));
+        // Always 4 of the sword and 2.5 of the Razorback. The player stands to the west. Stabbed in the back once, then
+        // both the front and the back get the 45 % that the Hushmoth adds while unnoticed.
+        stab(helper, player, Direction.WEST, 8.3F);
+        stab(helper, player, Direction.EAST, 14.5F);
+        stab(helper, player, Direction.EAST, 8.3F);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Hits a golem that looks in this direction for 4 damage, and checks what it loses. */
+    private static void stab(GameTestHelper helper, ServerPlayer player, Direction looks, float expected) {
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
+        golem.setYHeadRot(looks.toYRot());
+        golem.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
+        helper.assertValueEqual(Math.round((golem.getMaxHealth() - golem.getHealth()) * 10), Math.round(expected * 10),
+                "damage in tenths to one that looks " + looks);
+        golem.discard();
     }
 
     @GameTest
