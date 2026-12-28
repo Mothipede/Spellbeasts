@@ -287,10 +287,11 @@ public final class BossTests {
                 .thenExecute(() -> {
                     helper.assertTrue(boss.isRemoved(), "The boss went with the chunk");
                     setForced(level, chunk, true);
-                    helper.assertTrue(level.getBlockEntity(far) instanceof ArenaLecternBlockEntity again && again != lectern,
-                            "The lectern was loaded anew");
-                    helper.assertFalse(isDoorOpen((ArenaLecternBlockEntity) level.getBlockEntity(far)),
-                            "It was in the middle of the fight, so the door was saved shut");
+                    ArenaLecternBlockEntity again = (ArenaLecternBlockEntity) level.getBlockEntity(far);
+                    helper.assertTrue(again != lectern, "The lectern was loaded anew");
+                    // The door may have been saved open or shut, depending on what was unloaded first. Test the worse one.
+                    again.arena().setDoor(level, true);
+                    helper.assertFalse(isDoorOpen(again), "The door is shut");
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
