@@ -2,8 +2,8 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
-import com.mojang.serialization.JsonOps;
 import com.google.gson.JsonParser;
+import com.mojang.serialization.JsonOps;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.LostBeasts;

@@ -44,6 +44,15 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         return TagKey.create(Registries.BIOME, id.withPrefix("spawns/"));
     }
 
+    /** Colours the grey parts of its egg, book and essence. */
+    public CustomModelData itemTint() {
+        return tint(color);
+    }
+
+    private static CustomModelData tint(int color) {
+        return new CustomModelData(List.of(), List.of(), List.of(), List.of(color));
+    }
+
     /** Its name without a level, in its own colour. */
     public Component displayName() {
         return entity.getDescription().copy().withColor(color);
@@ -166,7 +175,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
                     .spawns(entity)
                     .component(DataComponents.ITEM_NAME, Component.translatable("item.spellbeasts.spawn_egg", entity.getDescription()))
                     .component(DataComponents.ITEM_MODEL, Spellbeasts.id("spawn_egg"))
-                    .component(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(List.of(), List.of(), List.of(), List.of(color)))));
+                    .component(DataComponents.CUSTOM_MODEL_DATA, tint(color))));
 
             BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, curse, egg);
             BeastTypes.add(type);

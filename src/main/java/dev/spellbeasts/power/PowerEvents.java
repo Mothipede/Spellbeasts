@@ -65,6 +65,9 @@ public final class PowerEvents {
                 if ((server.getTickCount() + player.getId()) % WORN_INTERVAL == 0 && player.isAlive() && !player.isSpectator()) {
                     tickWorn(player);
                 }
+                if (player.isFallFlying()) {
+                    runEach(player, player.getItemBySlot(EquipmentSlot.CHEST), Family.ARMOUR, BeastPower::glideTick);
+                }
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register(PowerEvents::afterDeath);

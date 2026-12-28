@@ -65,6 +65,10 @@ public class BeastPower {
     public void armourTick(PowerUse use) {
     }
 
+    /** Every tick while the player glides on wings that hold this beast. */
+    public void glideTick(PowerUse use) {
+    }
+
     /**
      * Tools, melee and ranged: change what a block or creature drops. {@code loot} tells what it was. Also called for
      * blocks that a power breaks.
@@ -101,6 +105,11 @@ public class BeastPower {
      */
     public final Component describe(BeastType<?> beast, Family family, int level) {
         return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
+    }
+
+    /** A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. Client only. */
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        return null;
     }
 
     /** The numbers in the tooltip text at this level, in the order of its {@code %s}. */
