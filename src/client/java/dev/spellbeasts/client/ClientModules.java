@@ -1,6 +1,7 @@
 package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
+import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import java.util.List;
 
@@ -8,6 +9,7 @@ import java.util.List;
 final class ClientModules {
     private static final List<Runnable> ALL = List.of(
             EmberwolfClientModule::register,
+            HushmothClientModule::register,
             RazorbackClientModule::register
     );
 
