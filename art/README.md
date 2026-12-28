@@ -61,6 +61,8 @@ anim lunge 40 marks=14,8,18
 ```
 When several looks share a model, `look=guard` after the length says who makes the movement. `over=walk` marks one that is played on top of another.
 
+A `wave` with `from=20 to=50` swings only between those ticks, on top of the part's other line, and a foot's `path` with `from=20 to=50 times=3 stride=12` walks between them. That is how an attack can hold a run.
+
 One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
 
 ## The painter

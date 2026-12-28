@@ -12,6 +12,7 @@ import java.util.Map;
  * foot front_l,front_r stay                          (planted, also while "whole" or the body moves)
  * foot front_l path 0:0,0,0 14:0,0,2 18:0,6,-8 ...    (moves of the foot from its resting place, y up; keys as for parts)
  * foot front_l step stride=10 lift=3 phase=0.5 duty=0.6 at=0,0,-1   (a walking step; phase is where in the cycle it starts)
+ * foot front_l path 0:0,0,0 88:0,0,0 from=20 to=80 times=4 stride=12  (the path, but steps between two ticks)
  * </pre>
  * The result is written as ordinary turns of the three parts, thinned out to the keys that matter.
  */
@@ -86,18 +87,27 @@ final class Legs {
             case "stay": return new Place(0, 0, 0, 0);
             case "path": {
                 double[] p = Anim.sample(new Anim.Channel("", Anim.Kind.POS, Anim.keys(w, 1, anim.length)), t);
-                return new Place(p[0], p[1], p[2], Math.clamp(p[1] * 6, 0, 35));
+                Place path = new Place(p[0], p[1], p[2], Math.clamp(p[1] * 6, 0, 35));
+                double from = Anim.option(w, "from", 0), to = Anim.option(w, "to", 0);
+                if (t <= from || t >= to) return path;
+                // Three ticks to get into step, and three to come out of it.
+                double f = Math.min(1, Math.min(t - from, to - t) / 3);
+                Place step = step(w, (t - from) / (to - from));
+                return new Place(path.x + (step.x - path.x) * f, path.y + (step.y - path.y) * f, path.z + (step.z - path.z) * f, path.tip + (step.tip - path.tip) * f);
             }
-            case "step": {
-                double stride = Anim.option(w, "stride", 8), lift = Anim.option(w, "lift", 3), duty = Anim.option(w, "duty", 0.6);
-                double[] at = Anim.vec(Anim.word(w, "at", "0,0,0"));
-                double p = (t / anim.length * Anim.option(w, "times", 1) + Anim.option(w, "phase", 0)) % 1;
-                if (p < duty) return new Place(at[0], at[1], at[2] + stride * (p / duty - 0.5), 0);
-                double s = (p - duty) / (1 - duty);
-                return new Place(at[0], at[1] + lift * Math.sin(Math.PI * s), at[2] + stride * 0.5 * Math.cos(Math.PI * s), 30 * Math.sin(Math.PI * Math.min(1, s * 1.3)));
-            }
+            case "step": return step(w, t / anim.length);
             default: throw new IllegalArgumentException("a foot can stay, path or step, not " + w[0]);
         }
+    }
+
+    /** A place in a run of walking steps, 0 being its start and 1 its end. */
+    private static Place step(String[] w, double moment) {
+        double stride = Anim.option(w, "stride", 8), lift = Anim.option(w, "lift", 3), duty = Anim.option(w, "duty", 0.6);
+        double[] at = Anim.vec(Anim.word(w, "at", "0,0,0"));
+        double p = (moment * Anim.option(w, "times", 1) + Anim.option(w, "phase", 0)) % 1;
+        if (p < duty) return new Place(at[0], at[1], at[2] + stride * (p / duty - 0.5), 0);
+        double s = (p - duty) / (1 - duty);
+        return new Place(at[0], at[1] + lift * Math.sin(Math.PI * s), at[2] + stride * 0.5 * Math.cos(Math.PI * s), 30 * Math.sin(Math.PI * Math.min(1, s * 1.3)));
     }
 
     /** Turns to add to the upper leg, the lower leg and the foot so that the foot's pivot gets to its place. */

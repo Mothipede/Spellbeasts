@@ -14,6 +14,7 @@ import java.util.Map;
  *   body rot 0:0,0,0 14:10,0,0 18:-15,0,0/l 40:0,0,0     ("/l" goes to that key in a straight line, the rest is smooth)
  *   head pos 0:0,0,0 14:0,-2,3 40:0,0,0
  *   tail wave rot 0,20,0 phase=0.25 bias=10,0,0 times=2   (a sine over the whole animation, for loops)
+ *   tail wave rot 0,20,0 times=3 from=20 to=50            (the same between two ticks only, on top of the tail's other line)
  *   leg_front_r same leg_front_l shift=10                 (the other side: copied, mirrored, later by some ticks)
  * </pre>
  */
@@ -47,7 +48,9 @@ public final class Anim {
         boolean wave = t[1].equals("wave");
         if (wave) i++;
         Channel c = new Channel(part, Kind.valueOf(t[i++].toUpperCase()), new ArrayList<>());
-        for (Channel other : channels) if (other.part.equals(part) && other.kind == c.kind) throw new IllegalArgumentException(part + " has two " + c.kind + " lines");
+        double from = option(t, "from", 0), to = option(t, "to", length);
+        boolean window = from > 0 || to < length;
+        if (!window) for (Channel other : channels) if (other.part.equals(part) && other.kind == c.kind) throw new IllegalArgumentException(part + " has two " + c.kind + " lines");
         if (wave) {
             double[] amp = vec(t[i]), bias = vec(word(t, "bias", c.kind == Kind.SCALE ? "1,1,1" : "0,0,0"));
             double phase = option(t, "phase", 0);
@@ -55,7 +58,11 @@ public final class Anim {
             int n = 8 * times;
             for (int k = 0; k <= n; k++) {
                 double s = Math.sin((k / (double) n * times + phase) * Math.PI * 2);
-                c.keys.add(new Key(length * k / n, bias[0] + amp[0] * s, bias[1] + amp[1] * s, bias[2] + amp[2] * s, false));
+                double[] v = {bias[0] + amp[0] * s, bias[1] + amp[1] * s, bias[2] + amp[2] * s};
+                // A wave between two ticks swells from nothing and dies away again.
+                double swell = window ? Math.min(1, Math.min(k, n - k) / 4.0) : 1, none = c.kind == Kind.SCALE ? 1 : 0;
+                for (int j = 0; j < 3; j++) v[j] = none + (v[j] - none) * swell;
+                c.keys.add(new Key(from + (to - from) * k / n, v[0], v[1], v[2], false));
             }
         } else {
             c.keys.addAll(keys(t, i, length));
@@ -66,7 +73,7 @@ public final class Anim {
     /** Reads keys like {@code 14:10,0,0} or {@code 18:-15,0,0/l} from one word onwards. */
     static List<Key> keys(String[] t, int from, double length) {
         List<Key> keys = new ArrayList<>();
-        for (int i = from; i < t.length; i++) {
+        for (int i = from; i < t.length && !t[i].contains("="); i++) {
             boolean linear = t[i].endsWith("/l");
             String[] kv = (linear ? t[i].substring(0, t[i].length() - 2) : t[i]).split(":");
             double[] v = vec(kv[1]);
