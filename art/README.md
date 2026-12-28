@@ -14,6 +14,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 ```
 art\run.ps1 Emberwolf              paint, write the Java, draw the previews
 art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet
+art\run.ps1 Emberwolf lunge:12-24  the same, a closer look at ticks 12 to 24
 art\run.ps1 all                    everything, the item icons and the contact sheet
 ```
 It writes:

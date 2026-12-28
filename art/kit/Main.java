@@ -103,9 +103,10 @@ public final class Main {
         tiles.clear();
         captions.clear();
         for (Anim a : r.model.anims.values()) {
-            if (!only.isEmpty() && !only.contains(a.name)) continue;
-            for (int i = 0; i < 8; i++) {
-                double t = a.length * i / (a.loop ? 8 : 7);
+            for (String strip : only.isEmpty() ? List.of(a.name) : only) for (int i = 0; i < 8; i++) {
+                String[] w = strip.split("[:-]");
+                if (!w[0].equals(a.name)) break;
+                double t = w.length == 1 ? a.length * i / (a.loop ? 8 : 7) : Model.num(w[1]) + (Model.num(w[2]) - Model.num(w[1])) * i / 7;
                 tiles.add(pose(r, a, t));
                 String phase = a.marks.length < 3 ? "" : t < a.marks[0] ? " wind-up" : t <= a.marks[0] + a.marks[1] ? " ACTIVE" : " recovery";
                 captions.add(a.name + " " + Math.round(t) + phase);
@@ -115,14 +116,14 @@ public final class Main {
         save(warnings(r), PREVIEW.resolve(r.model.id + "_warnings.png"));
     }
 
-    /** What a player 10 blocks away sees when each wind-up ends, against the same creature at rest: black shape, night, and night from the side. */
+    /** What a player 10 blocks away sees when each wind-up ends, next to the creature at rest and open: black shape, night, and night from the side. */
     private static BufferedImage warnings(Ready r) {
         List<BufferedImage> tiles = new ArrayList<>();
         List<String> captions = new ArrayList<>();
         Tex black = new Tex(r.model);
         for (int i = 0; i < black.base.length; i++) if ((r.tex(0).base[i] | r.tex(0).glow[i]) >>> 24 != 0) black.base[i] = 0xFF000000;
         for (Anim a : r.model.anims.values()) {
-            if (a.marks.length < 3 && !a.name.equals("idle")) continue;
+            if (a.marks.length < 3 && !a.name.equals("idle") && !a.name.equals("open")) continue;
             double t = a.marks.length < 3 ? 0 : a.marks[0] - 1;
             for (int i = 0; i < 3; i++) {
                 Render v = new Render(240, 200, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1, 0}), i > 0, 0.8);
