@@ -15,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -77,7 +78,11 @@ public final class Pictures implements FabricClientGameTest {
                 ServerLevel level = server.overworld();
                 BeastEntity beast = type.entity().create(level, EntitySpawnReason.COMMAND);
                 beast.snapTo(STAGE.x, STAGE.y, STAGE.z, 0, 0);
+                // A new mob looks in a random direction until this is set.
+                beast.setYHeadRot(0);
                 beast.setNoAi(true);
+                // Beasts leave at noon, which is when most of the pictures are taken.
+                beast.setPersistenceRequired();
                 beast.setBeastLevel(3);
                 level.addFreshEntity(beast);
                 beastId = beast.getId();
@@ -112,8 +117,8 @@ public final class Pictures implements FabricClientGameTest {
             Vec3 middle = STAGE.add(0, type.entity().getHeight() * 0.5, 0);
             Vec3 eye = middle.add(new Vec3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).scale(distance));
             // The command places the feet; the eyes of a standing player are 1.62 higher.
-            world.getServer().runCommand(String.format(java.util.Locale.ROOT, "tp @p %.3f %.3f %.3f facing %.3f %.3f %.3f",
-                    eye.x, eye.y - 1.62, eye.z, middle.x, middle.y, middle.z));
+            world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.1f %.1f",
+                    eye.x, eye.y - 1.62, eye.z, 180 - around, up));
             context.waitTicks(6);
             shoot(label);
         }
