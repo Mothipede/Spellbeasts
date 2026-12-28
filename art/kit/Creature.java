@@ -1,0 +1,28 @@
+package kit;
+
+import java.util.List;
+
+/** One creature's painter. The shape and the movements are in art/models; this holds what only code can say: the colours. */
+public interface Creature {
+    /**
+     * One way the creature can look.
+     *
+     * @param name   shown in the preview and given to {@link #paint}
+     * @param base   file name of the base texture, without ending; looks may share one
+     * @param glow   file name of the glow texture, or null when nothing glows
+     * @param frames number of glow pictures that follow each other; more than one gives files ending in _0, _1 and so on
+     */
+    record Look(String name, String base, String glow, int frames) { }
+
+    /** Name of the model file and of the texture folder. */
+    String id();
+
+    /** All looks, the usual one first. */
+    List<Look> looks();
+
+    /** Paints one look onto an empty canvas. */
+    void paint(Tex t, Look look, int frame);
+
+    /** Boxes hidden by the game in this look, for the preview. */
+    default List<String> hidden(Look look) { return List.of(); }
+}

@@ -1,0 +1,70 @@
+# Art
+
+Every creature is one text file and one small painter class. The kit turns them into textures, Java for the game, and preview pictures. It needs a JDK 25 and nothing else.
+
+| Where | What |
+|---|---|
+| `art/models/<id>.model` | Parts, boxes, legs and animations |
+| `art/beasts/<Name>.java` | The painter: colours, markings and looks |
+| `art/items/` | Item icons |
+| `art/kit/` | The tools |
+| `art/contact_sheet.png` | Every creature, by day and night |
+
+## Run it
+```
+art\run.ps1 Emberwolf              paint, write the Java, draw the previews
+art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet
+art\run.ps1 all                    everything, the item icons and the contact sheet
+```
+It writes:
+- `src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
+- `src/client/java/.../<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...). Never edit these by hand.
+- `build/art/<id>_views.png`, `_anims.png` and `_textures.png` to look at. They are not committed.
+
+It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
+
+## The model file
+Pixels, 16 to a block. **y points up, the ground is 0, the creature looks towards -z, its left is +x.** Pivots and boxes are absolute, as if no part were turned. Turns are the game's own, in degrees: `rx+` tips a nose down and swings a foot back, `ry+` turns the face to its right, `rz+` swings a foot to its right (and a head to its left).
+
+```
+model emberwolf
+class Emberwolf dev.spellbeasts.client.beast.emberwolf
+texture 128 64
+
+part whole 0 0 0                      # name, pivot, then turns if any
+  part neck 0 14 -6 -8 0 0            # indent = belongs to
+    box neck -2.5 10.6 -11 5 5 6      # name, low corner x y z, width height length
+    box mane_mid 0 14 -12 0 9 11      # a size of 0 makes a flat sheet, for fur, feathers and flames
+  part arm_l 2.6 11.5 -3.4
+    ...
+  mirror arm_l                        # makes arm_r and everything in it, with the same texture area
+leg front_l arm_l shin_l paw_l        # hip, knee and foot, so feet can be planted
+```
+Box options: `grow=0.1` (puffs the box up without touching the texture), `like=other` (same texture area), `flip`. Give every creature a part `whole` around everything, so that attacks can move the body while the feet stay.
+
+Texture places are worked out by the kit. Painters use box names.
+
+## Animations
+Times are ticks. `marks` are wind-up, active and recovery from `docs/FIGHTS.md`.
+```
+anim lunge 40 marks=14,8,18
+  neck rot 0:0,0,0 10:14,0,0 16:-4,0,0/l 40:0,0,0      # tick:x,y,z; "/l" snaps there in a straight line
+  whole pos ...   mane scale ...                        # pixels with y up; factors
+  tail wave rot 0,10,0 phase=0.1 bias=-6,0,0 times=2    # a sine, for loops
+  ear_r same ear_l shift=20                             # the other side, mirrored, later
+  foot front_l,front_r stay                             # planted, whatever the body does
+  foot back_l path 0:0,0,0 14:0,0,0 16:0,1,5/l ...      # where the foot goes, from its resting place
+  foot front_l step stride=9 lift=3 phase=0.5 duty=0.55 # a walking step
+```
+One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
+
+## The painter
+Copy `beasts/Emberwolf.java` and add its name to `beasts/All.java`. `fill("body,leg_*:front+top", p -> colour)` colours boxes; the pixel `p` knows its place, and `p.tone()` gives the light a painter would start from. Pick colours from a `Ramp` and add a `Pattern` in a small dose. `stamp` and `flanks` draw by hand with letters. `light` paints the glow layer, and a pen `"#base/#glow"` paints both.
+
+Style: 16 pixels to a block. Four or five tones to a colour, light from above, one glowing accent. Clusters and strokes, not noise. Flat sheets have ragged ends. It must be known by its black shape.
+
+## In the game
+- Draw the base texture with the normal entity cutout, and the glow file with the vanilla `eyes` render type. No shaders of our own.
+- Files ending in `_0` to `_3` are frames of the same glow: show frame `(age / 3) % 4`.
+- `death` lies down by itself, so turn off the vanilla flip (`getFlipDegrees` 0).
+- Turn `neck` or `head` for looking, on top of the animation.
