@@ -10,7 +10,9 @@ import dev.spellbeasts.beast.mendingstag.MendingStag;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
+import java.util.IntSummaryStatistics;
 import java.util.List;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -27,6 +29,7 @@ import net.minecraft.world.item.InstrumentItem;
 import net.minecraft.world.item.Instruments;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -34,6 +37,10 @@ import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 /** The Mending Stag: its herd, its attacks and its powers. */
@@ -142,7 +149,7 @@ public final class MendingStagTests {
     // The herd
 
     /** One long test and not many short ones, because every herd nearby hears the same horn. */
-    @GameTest(maxTicks = 700)
+    @GameTest(maxTicks = 1200)
     public void hindsHealUntilTheyKneelOrScatter(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
@@ -184,9 +191,63 @@ public final class MendingStagTests {
                 })
                 .thenExecuteAfter(150, () -> {
                     assertHealth(helper, stag, 20, "no hind after the bell");
-                    Fixtures.leave(player);
+                    stag.setHealth(stag.getMaxHealth());
                 })
+                .thenExecuteAfter(40, () -> {
+                    stag.setNoAi(false);
+                    stag.setTarget(player);
+                    helper.onEachTick(() -> player.setHealth(player.getMaxHealth()));
+                })
+                .thenExecuteFor(150, () -> helper.assertFalse(isTilting(stag), "No tilt while it has its hinds"))
+                .thenExecute(() -> player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND))
+                // At most the rest of one attack and the pause after it.
+                .thenWaitUntil(() -> helper.assertTrue(isTilting(stag), "Alone it should tilt"))
+                .thenExecute(() -> Fixtures.leave(player))
                 .thenSucceed();
+    }
+
+    private static boolean isTilting(MendingStag stag) {
+        return stag.currentAttack() == MendingStagModule.TYPE.attacks().getLast();
+    }
+
+    @GameTest
+    public void dropsMoreWithLooting(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MendingStag stag = stag(helper, MIDDLE);
+        IntSummaryStatistics plain = leather(player, stag);
+        helper.assertValueEqual(plain.getMin(), 1, "least leather");
+        helper.assertValueEqual(plain.getMax(), 3, "most leather");
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        helper.assertValueEqual(leather(player, stag).getMax(), 6, "most leather with Looting III");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** The leather of 500 kills. Checks the flowers on the way. */
+    private static IntSummaryStatistics leather(ServerPlayer player, MendingStag stag) {
+        LootParams params = new LootParams.Builder(player.level()).withParameter(LootContextParams.THIS_ENTITY, stag)
+                .withParameter(LootContextParams.ORIGIN, stag.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, player.damageSources().playerAttack(player))
+                .withParameter(LootContextParams.ATTACKING_ENTITY, player)
+                .create(LootContextParamSets.ENTITY);
+        LootTable table = player.level().getServer().reloadableRegistries().getLootTable(stag.getLootTable().orElseThrow());
+        return IntStream.range(0, 500).map(roll -> {
+            int leather = 0;
+            int flowers = 0;
+            for (ItemStack drop : table.getRandomItems(params)) {
+                if (drop.is(Items.LEATHER)) {
+                    leather += drop.getCount();
+                } else {
+                    flowers += drop.getCount();
+                }
+            }
+            if (flowers < 1 || flowers > 3) {
+                throw new IllegalStateException(flowers + " flowers");
+            }
+            return leather;
+        }).summaryStatistics();
     }
 
     @GameTest(maxTicks = 200)
@@ -230,7 +291,8 @@ public final class MendingStagTests {
         });
     }
 
-    @GameTest(maxTicks = 200)
+    // Long enough for her to calm down if the horn of the test above has scared her.
+    @GameTest(maxTicks = 500)
     public void runsToAHindOnceAtLowHealth(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
@@ -310,6 +372,10 @@ public final class MendingStagTests {
         assertHealth(helper, player, 11.5F, "after a kill");
         killPig(helper, player);
         assertHealth(helper, player, 11.5F, "after another one at once");
+        ItemStack bow = Fixtures.with(Items.BOW, MendingStagModule.TYPE, 3);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, Fixtures.middleBlock());
+        pig.hurtServer(helper.getLevel(), player.damageSources().arrow(new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), bow), player), 1000);
+        assertHealth(helper, player, 11.5F, "after a kill with a bow");
         helper.runAfterDelay(41, () -> {
             killPig(helper, player);
             assertHealth(helper, player, 13, "after 2 seconds");

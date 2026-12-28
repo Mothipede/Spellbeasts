@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.mendingstag;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import java.util.EnumSet;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -74,8 +75,8 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
     }
 
     static AttributeSupplier.Builder createAttributes() {
-        // The same speed as the stag, see BeastType.Builder#speed. Health and size are set in join.
-        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, Math.sqrt(MendingStagModule.SPEED / 43.2))
+        // Health and size are set in join.
+        return Mob.createMobAttributes().add(Attributes.MOVEMENT_SPEED, Fighter.walkingSpeed(MendingStagModule.SPEED))
                 .add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1);
     }
 

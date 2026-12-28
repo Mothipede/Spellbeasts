@@ -132,7 +132,7 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 | Guard | Heals you | 0.5/0.5/1/1/1.5/2/3 HP, once every 4 s |
 | Armour | Slow healing when nothing has hurt you for a while | After 10/9/8/7/6/5/4 s, 1 HP every 6/5/4/3.5/3/2.5/1.5 s |
 
-**Hoe extra:** ripe crops you break replant themselves with one of their own seeds.
+**Hoe extra:** ripe crops you break replant themselves with one of their own seeds. Sneak to clear them for good.
 
 ## 3. The curses
 

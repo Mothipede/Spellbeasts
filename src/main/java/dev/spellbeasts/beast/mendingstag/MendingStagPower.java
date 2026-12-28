@@ -66,7 +66,10 @@ final class MendingStagPower extends BeastPower {
 
     @Override
     public void onKill(PowerUse use, LivingEntity victim) {
-        healOwner(use, KILL, KILL_PAUSE);
+        // A bow heals friends instead, see onProjectileHit.
+        if (use.family() == Family.MELEE) {
+            healOwner(use, KILL, KILL_PAUSE);
+        }
     }
 
     @Override
