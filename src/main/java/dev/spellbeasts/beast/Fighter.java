@@ -198,8 +198,7 @@ public abstract class Fighter extends Monster {
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
-            Vec3 to = target.position().subtract(position());
-            aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), turnSpeed());
+            turnAim(target, turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         setYRot(aimYaw);
@@ -216,6 +215,12 @@ public abstract class Fighter extends Monster {
     /** How far it turns in a tick while it aims, in degrees. */
     protected float turnSpeed() {
         return 20;
+    }
+
+    /** Turns the aim towards a creature, by no more than this many degrees. Also for attacks that go on turning while they hurt. */
+    protected final void turnAim(LivingEntity target, float degrees) {
+        Vec3 to = target.position().subtract(position());
+        aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
     }
 
     /** The direction of the current attack, flat along the ground. */
@@ -268,11 +273,16 @@ public abstract class Fighter extends Monster {
 
     /** Hits everything within the reach of the attack and this angle to both sides of the aim taken together. */
     protected final boolean strikeInFront(Attack attack, float degrees) {
+        return strikeToward(aim(), attack, degrees);
+    }
+
+    /** As {@link #strikeInFront}, for blows to the side or the back. The direction is flat and one block long. */
+    protected final boolean strikeToward(Vec3 direction, Attack attack, float degrees) {
         double limit = Math.cos(Math.toRadians(degrees / 2));
         boolean hit = false;
         for (LivingEntity victim : near(position(), attack.reach() + getBbWidth() / 2)) {
             Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
-            if (to.lengthSqr() < 0.01 || to.normalize().dot(aim()) >= limit) {
+            if (to.lengthSqr() < 0.01 || to.normalize().dot(direction) >= limit) {
                 hit |= strike(victim, attack);
             }
         }
@@ -419,14 +429,19 @@ public abstract class Fighter extends Monster {
         super.setTarget(target);
     }
 
-    /** Adds 40 % health for each extra player nearby. Happens once, at the start of its first fight. */
+    /** The part of its health that it gains for each player after the first. */
+    protected float healthPerExtraPlayer() {
+        return 0.4F;
+    }
+
+    /** Adds health for each extra player nearby. Happens once, at the start of its first fight. */
     private void growForCrowd(Player first) {
         AttributeInstance maxHealth = getAttribute(Attributes.MAX_HEALTH);
         int others = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24),
                 player -> player != first && !player.isSpectator() && !player.isCreative()).size();
         if (others > 0 && !maxHealth.hasModifier(MANY_PLAYERS)) {
             float before = getMaxHealth();
-            maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, 0.4 * others,
+            maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, healthPerExtraPlayer() * others,
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             heal(getMaxHealth() - before);
         }

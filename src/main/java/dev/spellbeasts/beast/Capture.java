@@ -5,6 +5,7 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ModSounds;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import org.jspecify.annotations.Nullable;
 
 /** Decides what becomes of a beast that dies: a hot item takes it, a cold kill leaves essence. */
-final class Capture {
+public final class Capture {
 
     /** @return whether a player killed it, so that its fate is settled */
     static boolean onDeath(ServerLevel level, BeastEntity beast, DamageSource source) {
@@ -31,19 +32,24 @@ final class Capture {
         if (killer == null) {
             return false;
         }
-        if (beast.holdsPower() && (weapon == null || !bind(level, beast, weapon))) {
+        if (beast.holdsPower() && (weapon == null || !bind(level, beast.blockPosition(), beast.asBound(), weapon))) {
             dropEssence(level, beast);
         }
         return true;
     }
 
-    private static boolean bind(ServerLevel level, BeastEntity beast, Weapon weapon) {
+    /**
+     * Puts a beast into the weapon that killed it, if that is hot and has room, and tells the player.
+     *
+     * @param at where the beast died
+     * @return whether it is in the item now
+     */
+    public static boolean bind(ServerLevel level, BlockPos at, BoundBeast bound, Weapon weapon) {
         ItemStack holder = hotHolder(level, weapon);
         if (holder == null) {
             return false;
         }
         ServerPlayer player = weapon.player();
-        BoundBeast bound = beast.asBound();
         BeastItems.BindResult result = BeastItems.bind(holder, bound);
         switch (result) {
             case FULL -> player.sendOverlayMessage(Component.translatable("spellbeasts.bind.full", holder.getHoverName()));
@@ -53,7 +59,7 @@ final class Capture {
                 player.sendOverlayMessage(Component.translatable(
                         result == BeastItems.BindResult.MERGED ? "spellbeasts.bind.merged" : "spellbeasts.bind.done",
                         now.displayName(), holder.getHoverName()));
-                level.playSound(null, beast.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
+                level.playSound(null, at, ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
                 level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
             }
         }
