@@ -67,6 +67,19 @@ public final class EmberwolfTests {
     }
 
     @GameTest(structure = ARENA, maxTicks = 60)
+    public void lungeClearsAStep(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        BlockPos.betweenClosed(8, 2, 11, 16, 2, 16).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        stand(helper, player, CENTRE.add(0, 1, 0));
+        Poses.attack(wolf(helper, player, new Vec3(12, 2, 8)), LUNGE);
+        helper.runAfterDelay(LUNGE.length(), () -> {
+            helper.assertTrue(player.getHealth() < 20, "One block higher is no safe place");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 60)
     public void steppingAsideDodgesTheLunge(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7.5));

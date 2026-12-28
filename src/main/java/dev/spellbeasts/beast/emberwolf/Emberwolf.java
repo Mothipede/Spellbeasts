@@ -7,6 +7,7 @@ import dev.spellbeasts.item.BeastItems;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -306,7 +307,7 @@ public final class Emberwolf extends BeastEntity {
         } else if (tick == LUNGE.windUp()) {
             // A hop that clears a step, or a whole block when the prey stands higher.
             boolean uphill = getTarget() != null && getTarget().getY() > getY() + 0.5;
-            setDeltaMovement(getDeltaMovement().add(0, uphill ? 0.42 : 0.25, 0));
+            setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, uphill ? 0.42 : 0.25));
             playSound(EmberwolfModule.FLARE_SOUND, 1, getVoicePitch());
         }
         if (LUNGE.isActive(tick)) {
