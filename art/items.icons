@@ -1,6 +1,6 @@
-# Item icons, 16 by 16, drawn with letters. A dot is empty.
+# Item icons and other small square textures, drawn with letters. A dot is empty.
 #   pens <letter> #colour ...              colours for the icons that follow
-#   icon <name>                            then 16 rows; `block` instead of `icon` makes a block texture
+#   icon <name>                            then its rows; `block` or `particle` instead of `icon` goes to that folder
 #   icon <name> like <other> <letter> #colour ...   the same drawing in other colours
 #   show <name>[*#colour] ...              for the preview only: layers on top of each other, as the game tints and stacks them
 
@@ -207,6 +207,17 @@ ddcbabcdedcbabcc
 cbaabGgdcbaabcdd
 bacddogcbaabcddc
 acdeedcbabccdcba
+# ---- One print of a glowing track, toes up. The game tints it in the colour of the beast.
+pens w #FFFFFF l #D6D6D6
+particle pawprint
+..w..w..
+..l..l..
+w......w
+l..ww..l
+..wwww..
+.wwwwww.
+.lw..wl.
+........
 show spawn_egg*#FF7A1F
 show spawn_egg*#6FC7F2
 show beast_essence*#FF7A1F beast_essence_core
@@ -225,3 +236,5 @@ show long_thunder_hammer
 show hundredhide_hammer
 show goldwing_nest_twigs
 show goldwing_nest_grass
+show pawprint*#FF7A1F
+show pawprint*#A9DDF0
