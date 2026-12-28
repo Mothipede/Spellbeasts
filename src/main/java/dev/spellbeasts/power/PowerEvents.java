@@ -65,6 +65,9 @@ public final class PowerEvents {
                 if ((server.getTickCount() + player.getId()) % WORN_INTERVAL == 0 && player.isAlive() && !player.isSpectator()) {
                     tickWorn(player);
                 }
+                if (player.isFallFlying()) {
+                    runEach(player, player.getItemBySlot(EquipmentSlot.CHEST), Family.ARMOUR, BeastPower::glideTick);
+                }
             }
         });
         ServerLivingEntityEvents.AFTER_DEATH.register(PowerEvents::afterDeath);
@@ -93,7 +96,7 @@ public final class PowerEvents {
     }
 
     /** Runs hooks that may cause hits, kills or broken blocks, unless a power is the cause of this already. */
-    private static void guarded(Runnable hooks) {
+    static void guarded(Runnable hooks) {
         if (running) {
             return;
         }
@@ -147,6 +150,11 @@ public final class PowerEvents {
         } finally {
             swing = before;
         }
+    }
+
+    /** How far the attack that is landing right now was charged, 0 to 1. The game itself has forgotten it by then. */
+    public static float swingCharge() {
+        return swing == null ? 1 : swing.charge;
     }
 
     /** Called when the game has worked out whether the current attack is a critical hit. */

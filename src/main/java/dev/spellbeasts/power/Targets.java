@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import java.util.Comparator;
 import java.util.List;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -55,6 +57,24 @@ public final class Targets {
     public static boolean hold(LivingEntity entity, int ticks) {
         // Slowness of this strength takes away more than all of its speed.
         return canControl(entity) && entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 9, false, false));
+    }
+
+    /**
+     * Throws a creature along the ground in this direction, and a little up. Wild beasts and Binders fly a third as fast,
+     * bosses don't move at all.
+     *
+     * @param speed blocks a tick; on flat ground it lands about 7 times as far away
+     */
+    public static void toss(LivingEntity creature, Vec3 direction, double speed) {
+        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
+                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
+        double left = speed * share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        if (left > 0) {
+            Vec3 flat = direction.multiply(1, 0, 1).normalize().scale(left);
+            creature.setDeltaMovement(flat.x, Math.min(0.4, left / 2), flat.z);
+            // Players move themselves, so they have to be told.
+            creature.syncVelocity = true;
+        }
     }
 
     private Targets() {
