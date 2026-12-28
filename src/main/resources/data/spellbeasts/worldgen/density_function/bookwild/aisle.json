@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:upscale",
+    "input": {
+      "type": "minecraft:abs",
+      "input": {
+        "type": "minecraft:noise",
+        "noise": "spellbeasts:bookwild/aisles",
+        "xz_scale": 1.0,
+        "y_scale": 0.0
+      }
+    },
+    "x": {
+      "mode": "nearest_neighbor",
+      "cell_size": 8
+    },
+    "y": {
+      "mode": "nearest_neighbor",
+      "cell_size": 1
+    },
+    "z": {
+      "mode": "nearest_neighbor",
+      "cell_size": 8
+    }
+  }
+}

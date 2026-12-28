@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "spellbeasts:block/page_block_top",
+    "side": "spellbeasts:block/page_block_side"
+  }
+}

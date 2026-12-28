@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "key": {
+    "#": "spellbeasts:shelf_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "spellbeasts:shelf_slab",
+    "count": 6
+  }
+}

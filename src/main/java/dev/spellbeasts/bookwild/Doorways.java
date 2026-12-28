@@ -1,0 +1,245 @@
+package dev.spellbeasts.bookwild;
+
+import com.mojang.datafixers.util.Pair;
+import dev.spellbeasts.Spellbeasts;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The way in and out. A beast book used on one of two chiseled bookshelves, one block apart, opens a page between them for
+ * half a minute. The first trip builds a permanent page on the other side, so there is always a way home.
+ */
+public final class Doorways {
+    /** Books that open a page. The beast book is in it. */
+    public static final TagKey<Item> OPENS = TagKey.create(Registries.ITEM, Spellbeasts.id("opens_bookwild"));
+
+    /** The page outside that a player last went in by. Every page in the Bookwild leads that player back there. */
+    private static final AttachmentType<GlobalPos> LAST_ENTRY = AttachmentRegistry.createPersistent(Spellbeasts.id("bookwild_entry"), GlobalPos.CODEC);
+
+    private static final int OPEN_TICKS = 30 * 20;
+    /** How far to look for shelf cliffs, so that the first thing you see is worth it. */
+    private static final int CLIFF_SEARCH = 640;
+    /** Pages in the Bookwild keep this far apart, so two doorways never share a spot. */
+    private static final int SPACING = 9;
+
+    private Doorways() {
+    }
+
+    static void register() {
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!player.getItemInHand(hand).is(OPENS) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
+                || player.isSpectator() || !player.mayBuild()) {
+                return InteractionResult.PASS;
+            }
+            // Success on both sides also keeps the book from being shelved, or from calling its beast.
+            if (level instanceof ServerLevel server && !open(server, hit.getBlockPos())) {
+                player.sendOverlayMessage(Component.translatable("message.spellbeasts.doorway.no_frame"));
+            }
+            return InteractionResult.SUCCESS;
+        });
+    }
+
+    /**
+     * Opens a page beside this bookshelf.
+     *
+     * @return false if no second bookshelf stands one block away with two blocks of air between them
+     */
+    public static boolean open(ServerLevel level, BlockPos shelf) {
+        // With stacked shelves, a click on the upper one still opens the page at the bottom.
+        return level.getBlockState(shelf.below()).is(Blocks.CHISELED_BOOKSHELF) && openAt(level, shelf.below()) || openAt(level, shelf);
+    }
+
+    private static boolean openAt(ServerLevel level, BlockPos shelf) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos gap = shelf.relative(direction);
+            if (!level.getBlockState(gap.relative(direction)).is(Blocks.CHISELED_BOOKSHELF)) {
+                continue;
+            }
+            if (level.getBlockState(gap).is(BookwildBlocks.DOORWAY)) {
+                return true; // already open
+            }
+            if (level.isEmptyBlock(gap) && level.isEmptyBlock(gap.above())) {
+                placePage(level, gap, direction.getAxis(), false);
+                level.scheduleTick(gap, BookwildBlocks.DOORWAY, OPEN_TICKS);
+                level.playSound(null, gap, BookwildSounds.DOORWAY_OPEN, SoundSource.BLOCKS, 1.0F, 1.0F);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static void placePage(WorldGenLevel level, BlockPos foot, Direction.Axis axis, boolean permanent) {
+        BlockState page = BookwildBlocks.DOORWAY.defaultBlockState().setValue(DoorwayBlock.AXIS, axis).setValue(DoorwayBlock.PERMANENT, permanent);
+        // Without shape updates, or the first half would fall shut before the second one stands.
+        int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+        level.setBlock(foot, page, flags);
+        level.setBlock(foot.above(), page.setValue(DoorwayBlock.HALF, DoubleBlockHalf.UPPER), flags);
+    }
+
+    /**
+     * The trip into the Bookwild from a page at {@code foot}. Makes the page on the other side if this is the first trip.
+     * Also the entry for the test command, which may pass any position.
+     */
+    public static @Nullable TeleportTransition enter(ServerLevel from, Entity entity, BlockPos foot) {
+        ServerLevel wild = from.getServer().getLevel(BookwildModule.DIMENSION);
+        if (wild == null) {
+            return null;
+        }
+        GlobalPos outside = GlobalPos.of(from.dimension(), foot);
+        DoorwayLinks links = DoorwayLinks.of(from.getServer());
+        DoorwayLinks.Link link = links.from(outside).orElse(null);
+        if (link == null) {
+            link = chooseArrival(wild, outside, links);
+            links.add(link);
+        }
+        if (!wild.getBlockState(link.wild()).is(BookwildBlocks.DOORWAY)) {
+            // The first trip, or someone removed the page with commands.
+            buildPermanentPage(wild, link.wild(), link.facing());
+        }
+        if (entity instanceof ServerPlayer player) {
+            player.setAttached(LAST_ENTRY, outside);
+        }
+        Vec3 spot = safeSpot(wild, entity, link.wild(), link.facing());
+        return arriveAt(wild, spot != null ? spot : Vec3.atBottomCenterOf(link.wild()), link.facing().toYRot());
+    }
+
+    /**
+     * The trip home from any page in the Bookwild. Players go to the bookshelves they came in by, or to their spawn point if
+     * there is no safe place left there. Anything else follows the page's own link.
+     */
+    static @Nullable TeleportTransition leave(ServerLevel wild, Entity entity, BlockPos foot) {
+        GlobalPos home = entity.getAttached(LAST_ENTRY);
+        if (home == null) {
+            home = DoorwayLinks.of(wild.getServer()).to(foot).map(DoorwayLinks.Link::outside).orElse(null);
+        }
+        ServerLevel level = home == null ? null : wild.getServer().getLevel(home.dimension());
+        Vec3 spot = level == null ? null : safeSpot(level, entity, home.pos(), entity.getDirection());
+        if (spot != null) {
+            return arriveAt(level, spot, entity.getYRot());
+        }
+        return entity instanceof ServerPlayer player ? player.findRespawnPositionAndUseSpawnBlock(false, Doorways::playTravelSound) : null;
+    }
+
+    private static TeleportTransition arriveAt(ServerLevel level, Vec3 spot, float yaw) {
+        return new TeleportTransition(level, spot, Vec3.ZERO, yaw, 0.0F, TeleportTransition.PLACE_PORTAL_TICKET.then(Doorways::playTravelSound));
+    }
+
+    private static void playTravelSound(Entity entity) {
+        entity.level().playSound(null, entity.blockPosition(), BookwildSounds.DOORWAY_TRAVEL, SoundSource.PLAYERS, 0.8F, 1.0F);
+    }
+
+    /** The nearest place to stand in front of a page or close around it, or null if it's all blocked or dangerous. */
+    private static @Nullable Vec3 safeSpot(ServerLevel level, Entity entity, BlockPos foot, Direction front) {
+        for (BlockPos pos : BlockPos.withinManhattan(foot.relative(front), 2, 2, 2)) {
+            // Never in the page itself, or you'd stand in the way of the next one through.
+            Vec3 spot = level.getBlockState(pos).is(BookwildBlocks.DOORWAY) ? null
+                : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
+            if (spot != null) {
+                return spot;
+            }
+        }
+        return null;
+    }
+
+    /** Picks open ground just outside the nearest shelf cliffs, with the page facing them. */
+    private static DoorwayLinks.Link chooseArrival(ServerLevel wild, GlobalPos outside, DoorwayLinks links) {
+        BlockPos start = new BlockPos(outside.pos().getX(), BookcaseFeature.BASE, outside.pos().getZ());
+        Pair<BlockPos, Holder<Biome>> cliffs = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.SHELF_CLIFFS), start, CLIFF_SEARCH, 32, 64);
+        Direction facing = Direction.NORTH;
+        BlockPos view = start;
+        if (cliffs != null) {
+            view = cliffs.getFirst();
+            facing = wayOutOf(wild, view).getOpposite();
+            while (isCliff(wild, view)) {
+                view = view.relative(facing, -4);
+            }
+            view = view.relative(facing, -10);
+        }
+        // Rings of spots around the view point, because it may lie in ink, in a tree or beside someone else's page.
+        for (int ring = 0; ring <= 5; ring++) {
+            for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
+                double angle = i * Math.PI / 4;
+                BlockPos ground = wild.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    view.offset((int) Math.round(Math.cos(angle) * ring * 6), 0, (int) Math.round(Math.sin(angle) * ring * 6)));
+                if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && !links.isTaken(ground, SPACING)) {
+                    return new DoorwayLinks.Link(outside, ground, facing);
+                }
+            }
+        }
+        // Nothing but ink around here: buildPermanentPage lays a floor on it.
+        return new DoorwayLinks.Link(outside, wild.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, view), facing);
+    }
+
+    /** The compass direction in which the cliffs around {@code pos} end soonest. */
+    private static Direction wayOutOf(ServerLevel wild, BlockPos pos) {
+        for (int distance = 4; distance <= CLIFF_SEARCH; distance += 4) {
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                if (!isCliff(wild, pos.relative(direction, distance))) {
+                    return direction;
+                }
+            }
+        }
+        return Direction.SOUTH;
+    }
+
+    /** Asks the biome source, so no chunks have to be made just to look. */
+    private static boolean isCliff(ServerLevel wild, BlockPos pos) {
+        return wild.getUncachedNoiseBiome(pos.getX() >> 2, pos.getY() >> 2, pos.getZ() >> 2).is(BookwildModule.SHELF_CLIFFS);
+    }
+
+    /** Whether this is just above the natural ground, and not in a tree, on a bookcase or over ink. */
+    private static boolean isOpenGround(ServerLevel wild, BlockPos pos) {
+        BlockState ground = wild.getBlockState(pos.below());
+        return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.PAGE_BLOCK) || ground.is(Blocks.MUD);
+    }
+
+    /**
+     * A page that never closes, in the same frame players build: two chiseled bookshelves, here with candles, on a small
+     * floor with room to step out. Also used when the terrain is made, for the pages scattered through the Bookwild.
+     */
+    static void buildPermanentPage(WorldGenLevel level, BlockPos foot, Direction facing) {
+        Direction side = facing.getClockWise();
+        for (int along = -1; along <= 2; along++) {
+            for (int across = -1; across <= 1; across++) {
+                BlockPos column = foot.relative(facing, along).relative(side, across);
+                for (int up = 0; up < 3; up++) {
+                    level.setBlock(column.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                }
+                if (!level.getBlockState(column.below()).isFaceSturdy(level, column.below(), Direction.UP)) {
+                    level.setBlock(column.below(), BookwildBlocks.SHELF_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+                }
+            }
+        }
+        for (int across = -1; across <= 1; across += 2) {
+            BlockPos shelf = foot.relative(side, across);
+            level.setBlock(shelf, Finds.shelf(facing), Block.UPDATE_ALL);
+            level.setBlock(shelf.above(), Finds.candles(2), Block.UPDATE_ALL);
+        }
+        placePage(level, foot, side.getAxis(), true);
+    }
+}
