@@ -93,7 +93,8 @@ public final class Model {
             model.borrowed = true;
         }
         for (String raw : lines) {
-            if (++lineNo == 1) model.anims.values().forEach(a -> a.borrowed = true);
+            // Looks belong to the painter of the other creature, so borrowed movements lose theirs.
+            if (++lineNo == 1) model.anims.values().forEach(a -> { a.borrowed = true; a.look = null; });
             String line = raw.contains("#") ? raw.substring(0, raw.indexOf('#')) : raw;
             if (line.isBlank()) continue;
             int indent = line.length() - line.stripLeading().length();
