@@ -15,6 +15,17 @@ import net.minecraft.world.level.biome.Biome;
  *
  * <p>The shape of the land, the biomes and the ores are plain data in {@code data/spellbeasts}. Code only does what data
  * can't: dressing the cliffs as bookcases ({@link BookcaseFeature}) and the small sights ({@link SmallFindFeature}).
+ *
+ * <p>For features that build on it:
+ * <ul>
+ * <li>Is this the Bookwild? {@code level.dimension() == BookwildModule.DIMENSION}. It is always late afternoon there, so nothing
+ *     may wait for night or noon.
+ * <li>Beasts and camps: use the four biome keys below, or list the biomes in a {@code spellbeasts:spawns/<id>} tag. The biomes
+ *     have no vanilla mob spawns.
+ * <li>Fortresses and arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. Cases stand
+ *     on y 47, the ground before them lies between 42 and 47, and the Blank Page is flat at y 54.
+ * <li>Moving players: {@link Doorways#enter} gives the trip in from any position and always leaves a way back.
+ * </ul>
  */
 public final class BookwildModule {
     /** The dimension. Compare with {@code level.dimension()} to know whether something is in the Bookwild. */

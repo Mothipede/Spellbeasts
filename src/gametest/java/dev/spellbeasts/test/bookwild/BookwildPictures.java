@@ -161,8 +161,8 @@ public class BookwildPictures implements FabricClientGameTest {
         double bestScore = Double.NEGATIVE_INFINITY;
         for (int dx = -48; dx <= 48; dx += 8) {
             for (int dz = -48; dz <= 48; dz += 8) {
-                level.getChunk(centre.offset(dx, 0, dz)); // a missing chunk has no height
-                BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, centre.offset(dx, 0, dz));
+                BlockPos column = centre.offset(dx, 0, dz);
+                BlockPos ground = column.atY(level.getChunk(column).getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()) + 1);
                 // Not on top of a bookcase, and in the right biome.
                 if (ground.getY() > 60 || !level.getBiome(ground).is(biome)) {
                     continue;

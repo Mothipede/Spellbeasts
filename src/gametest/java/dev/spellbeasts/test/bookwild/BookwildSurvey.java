@@ -32,7 +32,7 @@ final class BookwildSurvey {
     final Map<String, Integer> biomes = new TreeMap<>();
     final Map<String, Integer> blocks = new TreeMap<>();
     /** Paper where only shelf wood belongs: inside the plots of the bookcases. */
-    int paperInCases;
+    final Map<String, Integer> paperInCases = new TreeMap<>();
 
     /** Generates the chunks one by one and returns the milliseconds each took on average. */
     static double generate(ServerLevel level, int chunkX, int chunkZ, int side) {
@@ -82,7 +82,7 @@ final class BookwildSurvey {
                         survey.blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
                     }
                     if (cliffPlot && y >= CASE_FLOOR && (state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PRESSED_PAPER))) {
-                        survey.paperInCases++;
+                        survey.paperInCases.merge(state.getBlock() + " at height " + y, 1, Integer::sum);
                     }
                     if (pz == size / 3 || pz == size * 2 / 3) {
                         int bottom = size + (pz == size / 3 ? TOP : 2 * TOP) - 1;

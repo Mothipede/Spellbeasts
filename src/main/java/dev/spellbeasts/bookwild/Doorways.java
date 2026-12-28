@@ -195,10 +195,9 @@ public final class Doorways {
         return new DoorwayLinks.Link(outside, surface(wild, Heightmap.Types.MOTION_BLOCKING, view), facing);
     }
 
-    /** The block above the ground here. Makes the chunk first: for a missing one, the level answers with the bottom of the world. */
+    /** The block above the ground here. Asks the chunk, because the level answers with the bottom of the world while no player is near. */
     private static BlockPos surface(ServerLevel wild, Heightmap.Types type, BlockPos column) {
-        wild.getChunk(column);
-        return wild.getHeightmapPos(type, column);
+        return column.atY(wild.getChunk(column).getHeight(type, column.getX(), column.getZ()) + 1);
     }
 
     /** The compass direction in which the cliffs around {@code pos} end soonest. */
