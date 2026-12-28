@@ -48,6 +48,15 @@ public class BeastPower {
     public void onHurt(PowerUse use, Hurt hurt) {
     }
 
+    /** The player is about to be hurt. Called once for each beast in anything worn or held. For the curses' catches. */
+    public void carriedHurt(PowerUse use, Hurt hurt) {
+    }
+
+    /** What everything tiring is multiplied with, once for each beast in anything worn or held. For the curses' catches. */
+    public float exhaustionFactor(PowerUse use) {
+        return 1;
+    }
+
     /** Every 10 ticks for each item in a hand or worn, whatever its family. */
     public void wornTick(PowerUse use) {
     }
@@ -61,6 +70,10 @@ public class BeastPower {
      * blocks that a power breaks.
      */
     public void modifyDrops(PowerUse use, LootContext loot, List<ItemStack> drops) {
+    }
+
+    /** Tools: take away what a block drops. Runs when every beast in the tool has changed the drops. */
+    public void collectDrops(PowerUse use, List<ItemStack> drops) {
     }
 
     /**
