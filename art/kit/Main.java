@@ -64,7 +64,7 @@ public final class Main {
     }
 
     private static void items() throws IOException {
-        save(Icons.make(Path.of("art/items.icons"), ASSETS), PREVIEW.resolve("items.png"));
+        for (String file : new String[] {"items", "mod"}) save(Icons.make(Path.of("art/" + file + ".icons"), ASSETS), PREVIEW.resolve(file + ".png"));
     }
 
     /** Loads, checks, paints and saves one creature. */
@@ -150,7 +150,7 @@ public final class Main {
             double t = a.marks.length < 3 ? 0 : a.marks[0] - 1;
             for (int i = 0; i < 3; i++) {
                 Render v = new Render(240, 250, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1.4, 0}), i > 0, 0.8);
-                v.model(i == 0 ? black : r.tex(0), a.at(t), r.hidden(0));
+                v.model(i == 0 ? black : r.tex(r.look(a)), a.at(t), r.hidden(r.look(a)));
                 tiles.add(v.image(1));
                 captions.add(a.name + " " + Math.round(t));
             }
