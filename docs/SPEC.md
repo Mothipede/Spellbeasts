@@ -1,0 +1,100 @@
+# Spellbeasts: master design and contracts
+
+**Every enchantment is a wild beast, and it goes into whatever you kill it with.** Finish the burning wolf with your sword, and your sword burns.
+
+Fabric, Minecraft 1.21.5, Yarn mappings, Java 21. The only dependency is Fabric API. It must run beside Sodium, Iris, Lithium, C2ME, Entity Texture Features and Distant Horizons.
+
+## What the player wants from it
+- Works in any survival world. Feels like vanilla Minecraft: pixel art at vanilla resolution, blocky models, vanilla-style sounds and text.
+- Fun that changes how you play, not a gimmick. Every fight is different: one clear trick per beast that a player can work out by watching it.
+- Beasts live in biomes that make sense for them.
+- Limits: no handcrafted worlds, no big hand-built maps, no changes to how vanilla mobs think, nothing that needs unloaded chunks. Small code-built structures are fine.
+- No lag: no per-tick world scans, no block-entity spam, particles kept modest.
+
+## The core loop
+1. **Track.** At night, glowing pawprints lead towards a beast nearby. Each beast also has a sound you learn to recognise.
+2. **Heat your weapon.** Sneak and use a weapon or tool on a lit campfire, fire, lava or a lava cauldron: it glows **red hot** for 5 minutes. It lights things it hits, and it can hold a beast. Water or rain cools it (rain slowly). Heated items show a glow and a timer in the tooltip.
+3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while burning puts it in your chestplate.
+4. **Use it.** The same beast does something different in a sword, axe, bow, pickaxe, shovel, shield, fishing rod, trident, mace and armour.
+5. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back.
+
+**Levels.** Beasts come at level I to V by distance from spawn and local difficulty; Elders' kin go to VII. Higher level means bigger, tougher and a stronger power.
+**Capacity.** Wood, stone, gold, iron and vanilla armour hold 1 beast; diamond 2; netherite 3; runesilver 5. Vanilla enchantments still work alongside.
+**Enchanting table.** With config `weakEnchantingTables` (default true) tables offer nothing above level II. Books, loot and villagers stay as they are.
+
+## Beasts of the normal world
+| Id | Power | Lives in | The trick |
+|---|---|---|---|
+| `emberwolf` | fire | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
+| `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 4 s and takes double damage. |
+| `goldwing` | fortune | windswept hills, savanna plateau, cherry grove | Giant magpie. Steals a gem or ingot, flies to its tree nest. Follow it; hooked with a fishing rod it drops to the ground. |
+| `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. A lightning rod catches the bolt and stuns the bird. |
+| `anvilback` | unbreaking | badlands, desert, stony shore | Cart-sized tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
+| `quarrymole` | efficiency | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
+| `hushmoth` | silk touch | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
+| `mending_stag` | mending | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can catch it alone. |
+
+**The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a cursed night can come instead of normal tracks, at most once every 3 nights. The sky warns at dusk.
+| Id | Gift and catch | Fight |
+|---|---|---|
+| `clinger` | Armour that can't be taken off, but stays with you through death | Drops onto your back; shake it off by jumping into a wall or water |
+| `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
+| `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
+
+## Powers
+Each beast defines one `BeastPower` with a hook per item kind. Every pairing listed in `docs/POWERS.md` must do something you can see and feel. Pairs in one item can combine: `emberwolf+stormheron` heavy hits explode (no block damage); `quarrymole+goldwing` mines the whole ore vein (cap 32); `hushmoth+razorback` triples a blow from behind.
+**House beasts:** use a captured book on a block. Emberwolf in a furnace smelts without fuel; Goldwing in a chest pulls in nearby drops; Mending Stag in an armour stand slowly repairs what hangs there.
+
+## Capture
+**Chained book** (book + chain + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Open it to release the beast, use it on a house block, or use two bookshelf frames and a beast book to open the Bookwild.
+
+## The Bookwild (dimension)
+Generated from code and data, never by hand. Cliffs of giant bookcases 40-60 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. All beasts can appear here at higher levels. Small loot rooms sit behind some giant books.
+
+**Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull out your strongest beast; kill it to get the book), `binder_warden` (shield and mace), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
+
+**Fortresses:** four kinds, assembled by code from room pieces, one per Elder. In each a **Keymaster** guards the key: he pulls a beast out of your weapon and sets it on you; beat it with that weapon and it jumps back in.
+
+## Bosses
+Each Elder has its own arena, three phases, a boss bar, music cue, at least five telegraphed attacks, and its beast's trick made bigger.
+| Id | Boss | Trick | Elder power |
+|---|---|---|---|
+| `old_cinder` | First Emberwolf, house-sized | Tip the water tanks over it | Swim in lava |
+| `grandmother_shell` | First Anvilback | Make her rear by luring her onto the plates, then climb and hit the belly | Sneak to shrug off one hit every 20 s |
+| `the_quiet_one` | First Hushmoth | The room goes silent; bells reveal it | Silent, even to a Warden |
+| `long_thunder` | First Stormheron | Raise the rods in the order the clouds light up | Leap into the sky in rain |
+| `hundredhide` | The first beast, on the Blank Page, woken by four keys | Shifts between wolf, tortoise and storm shapes, each with its own trick | The weapon that kills it can hold every beast |
+
+**Elder hammers** (the Nine Hammers idea): each boss drops a hammer. Use it on an anvil, smithing table, enchanting table or grindstone to upgrade that block type **for everyone in the world, permanently**. Upgrades strengthen gear past netherite.
+
+## Code contracts
+Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`.
+
+- **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
+- **Beasts.** `beast/BeastEntity` (extends `HostileEntity`) holds level, trick state, `isVulnerable()`, essence drops, den home and synced animation state. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
+- **Storage.** Data component `spellbeasts:beasts` (`BoundBeasts`: list of `{type, level, elder}`), and `spellbeasts:heat` (`Heat`: game time it cools). `item/BeastItems` holds all reads and writes. Nobody touches the components directly.
+- **Powers.** `power/BeastPower` with default no-op hooks: `onHit`, `onKill`, `onProjectileHit`, `onBlockMined`, `onShieldBlock`, `onReel`, `wornTick`, `onHurt`, `modifyDrops`. `power/PowerEvents` is the only place that dispatches them.
+- **Mixins.** One mixin class per target, in `mixin/`, tiny, calling out to normal code. Prefer Fabric events. Prefix everything added with `spellbeasts$`.
+- **Text.** Never edit one shared lang file: each module writes `src/main/lang/<module>.json`, and the build merges them into `en_us.json`.
+- **Art.** Textures are painted by our own Java programs in `art/` (one per module), written to the assets folder as PNG, and looked at by eye before they count as done. No game or third-party assets are copied. Enchanted shimmer comes from the vanilla glint layer.
+- **Animation.** Vanilla `AnimationDefinition` keyframes. Every attack has a wind-up the player can read, of at least 12 ticks.
+- **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
+- **Config.** `config/spellbeasts.json`, read once at start, with safe defaults.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> <level>`, `give <beast> <level>`, `heat`, `tracks`, `cursednight`, `bookwild`, `boss <id>`, `kit`. This is how the user will playtest quickly.
+
+## Done means
+1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.
+2. Server game tests cover the rules: hot kill binds, cold kill doesn't, capacity, breakout on death, each beast's trick, each power.
+3. Client game tests take pictures of every beast, item, block and place, and someone has looked at each picture and fixed what looked wrong.
+4. It also starts together with the user's other mods, in a separate copy of the pack.
+5. No errors or missing textures or text in the log.
+6. `README.md` and `docs/PLAYTEST.md` say how to install it and what to try first.
+
+## Build order
+1. Core: storage, heat, powers, base beast, modules, lang merge, test command, test setup.
+2. The eight beasts, their art and all their powers. **First playable jar.**
+3. Tracks, dens, nests, chained books, house beasts, breakout, enchanting change.
+4. Curses and cursed nights, Binders and camps.
+5. The Bookwild, runesilver, fortresses, Keymaster.
+6. Four Elders, Hundredhide, hammers.
+7. Balance, full audit, final jar. A playable jar is kept after every stage.
