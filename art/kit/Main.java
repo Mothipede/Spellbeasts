@@ -126,7 +126,7 @@ public final class Main {
             if (a.marks.length < 3 && !a.name.equals("idle") && !a.name.equals("open")) continue;
             double t = a.marks.length < 3 ? 0 : a.marks[0] - 1;
             for (int i = 0; i < 3; i++) {
-                Render v = new Render(240, 200, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1, 0}), i > 0, 0.8);
+                Render v = new Render(240, 250, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1.4, 0}), i > 0, 0.8);
                 v.model(i == 0 ? black : r.tex(0), a.at(t), r.hidden(0));
                 tiles.add(v.image(1));
                 captions.add(a.name + " " + Math.round(t));
