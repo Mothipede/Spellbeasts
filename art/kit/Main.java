@@ -103,21 +103,42 @@ public final class Main {
         tiles.clear();
         captions.clear();
         for (Anim a : r.model.anims.values()) {
-            if (!only.isEmpty() && !only.contains(a.name)) continue;
-            for (int i = 0; i < 8; i++) {
-                double t = a.length * i / (a.loop ? 8 : 7);
+            for (String strip : only.isEmpty() ? List.of(a.name) : only) for (int i = 0; i < 8; i++) {
+                String[] w = strip.split("[:-]");
+                if (!w[0].equals(a.name)) break;
+                double t = w.length == 1 ? a.length * i / (a.loop ? 8 : 7) : Model.num(w[1]) + (Model.num(w[2]) - Model.num(w[1])) * i / 7;
                 tiles.add(pose(r, a, t));
                 String phase = a.marks.length < 3 ? "" : t < a.marks[0] ? " wind-up" : t <= a.marks[0] + a.marks[1] ? " ACTIVE" : " recovery";
                 captions.add(a.name + " " + Math.round(t) + phase);
             }
         }
         save(Render.grid(8, tiles, captions), PREVIEW.resolve(r.model.id + "_anims.png"));
+        save(warnings(r), PREVIEW.resolve(r.model.id + "_warnings.png"));
+    }
+
+    /** What a player 10 blocks away sees when each wind-up ends, next to the creature at rest and open: black shape, night, and night from the side. */
+    private static BufferedImage warnings(Ready r) {
+        List<BufferedImage> tiles = new ArrayList<>();
+        List<String> captions = new ArrayList<>();
+        Tex black = new Tex(r.model);
+        for (int i = 0; i < black.base.length; i++) if ((r.tex(0).base[i] | r.tex(0).glow[i]) >>> 24 != 0) black.base[i] = 0xFF000000;
+        for (Anim a : r.model.anims.values()) {
+            if (a.marks.length < 3 && !a.name.equals("idle") && !a.name.equals("open")) continue;
+            double t = a.marks.length < 3 ? 0 : a.marks[0] - 1;
+            for (int i = 0; i < 3; i++) {
+                Render v = new Render(240, 250, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1.4, 0}), i > 0, 0.8);
+                v.model(i == 0 ? black : r.tex(0), a.at(t), r.hidden(0));
+                tiles.add(v.image(1));
+                captions.add(a.name + " " + Math.round(t));
+            }
+        }
+        return Render.grid(6, tiles, captions);
     }
 
     /** One small picture of a moment in an animation. */
     private static BufferedImage pose(Ready r, Anim a, double t) {
         double[] box = bounds(r.model);
-        double size = Math.max(box[1] * 1.25, box[2]);
+        double size = Math.max(box[1] * 1.25, Math.max(box[2], box[0] * 0.8));
         Render v = new Render(196, 170, 2, new Render.Camera(62, 10, 5.6 * size, 900, new double[] {0, box[1] * 0.52, 0}), false, box[0] * 0.6);
         List<Tex> frames = r.looks.get(r.creature.looks().getFirst());
         v.model(frames.get((int) (t / 3) % frames.size()), a.at(t), r.hidden(0));
@@ -127,7 +148,7 @@ public final class Main {
     /** One look in its idle pose, filling the picture, or at a fixed scale (pixels to a block). Straight and fixed views show the player beside it. */
     private static BufferedImage portrait(Ready r, int look, double yaw, double pitch, boolean night, int w, int h, double scale) {
         double[] box = bounds(r.model);
-        double size = Math.max(box[1] * 1.15, box[2] * 0.85), focal = 900;
+        double size = Math.max(box[1] * 1.15, Math.max(box[2] * 0.85, box[0] * 0.7)), focal = 900;
         double distance = scale > 0 ? focal / scale : focal * size / (h * 0.8);
         Render v = new Render(w, h, 2, new Render.Camera(yaw, pitch, distance, focal, new double[] {0, scale > 0 ? 1.4 : box[1] * 0.5, 0}), night, box[0] * 0.6);
         v.model(r.looks.get(r.creature.looks().get(look)).getFirst(), r.model.anims.get("idle").at(0), r.hidden(look));
@@ -136,11 +157,11 @@ public final class Main {
         return v.image(1);
     }
 
-    /** Width, height and length in blocks at rest, flat boxes left out. */
+    /** Width, height and length in blocks at rest. Upright flat boxes are left out, wings count. */
     private static double[] bounds(Model m) {
         double[] lo = {9, 9, 9}, hi = {-9, -9, -9};
         Map<Model.Part, Xf> at = m.transforms(Map.of());
-        for (Model.Box b : m.boxes.values()) if (!b.plane()) for (Model.Face f : Model.Face.values()) for (double[] c : Model.corners(b, f)) {
+        for (Model.Box b : m.boxes.values()) if (!b.plane() || b.h == 0) for (Model.Face f : Model.Face.values()) for (double[] c : Model.corners(b, f)) {
             double[] p = at.get(b.part).point(c);
             for (int i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); }
         }
