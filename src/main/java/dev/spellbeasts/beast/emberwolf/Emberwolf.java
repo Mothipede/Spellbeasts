@@ -396,7 +396,7 @@ public final class Emberwolf extends BeastEntity {
     }
 
     @Override
-    protected void onSplash(PotionContents potion) {
+    public void onSplash(PotionContents potion) {
         if (potion.is(PotionTags.EXTINGUISHES_ENTITIES)) {
             soak();
         }
