@@ -64,7 +64,7 @@ public final class Main {
     }
 
     private static void items() throws IOException {
-        save(Icons.make(Path.of("art/items.icons"), ASSETS.resolve("item")), PREVIEW.resolve("items.png"));
+        save(Icons.make(Path.of("art/items.icons"), ASSETS), PREVIEW.resolve("items.png"));
     }
 
     /** Loads, checks, paints and saves one creature. */
