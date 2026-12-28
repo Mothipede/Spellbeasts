@@ -103,22 +103,33 @@ registerMerge(sourceSets.gametest, 'spellbeasts_test')
 @CacheableTask
 abstract class MixinConfig extends DefaultTask {
     @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getMixins()
+    @Input abstract Property<String> getMixinPackage()
+    @Input abstract Property<String> getFileName()
     @OutputDirectory abstract DirectoryProperty getOutput()
 
     @TaskAction
     void write() {
         def config = [
-                required: true, package: 'dev.spellbeasts.mixin', compatibilityLevel: 'JAVA_25',
+                required: true, package: mixinPackage.get(), compatibilityLevel: 'JAVA_25',
                 mixins: mixins.files.collect { it.name - '.java' }.sort(), injectors: [defaultRequire: 1]
         ]
-        output.file('spellbeasts.mixins.json').get().asFile.setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
+        output.file(fileName).get().asFile.setText(groovy.json.JsonOutput.toJson(config), 'UTF-8')
     }
 }
-def mixinConfig = tasks.register('mixinConfig', MixinConfig) {
-    mixins.from(fileTree('src/main/java/dev/spellbeasts/mixin') { include '*.java' })
-    output = layout.buildDirectory.dir('generated/mixin')
+
+/** Every config made here must also be listed in fabric.mod.json. */
+def registerMixins(SourceSet set, String mixins, String config) {
+    def task = tasks.register(set.getTaskName('mixin', 'config'), MixinConfig) {
+        it.mixins.from(fileTree("src/${set.name}/java/${mixins.replace('.', '/')}") { include '*.java' })
+        mixinPackage = mixins
+        fileName = config
+        output = layout.buildDirectory.dir("generated/mixin/${set.name}")
+    }
+    set.resources.srcDir(task)
 }
-sourceSets.main.resources.srcDir(mixinConfig)
+registerMixins(sourceSets.main, 'dev.spellbeasts.mixin', 'spellbeasts.mixins.json')
+// Its own config, because a dedicated server doesn't have the classes these change.
+registerMixins(sourceSets.client, 'dev.spellbeasts.mixin.client', 'spellbeasts.client.mixins.json')
 
 processResources {
     inputs.property 'version', project.version
