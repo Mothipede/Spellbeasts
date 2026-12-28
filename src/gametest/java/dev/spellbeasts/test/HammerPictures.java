@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Strikes blocks with hammers in a real world, closes that world, opens it again and checks that the tiers are still there.
@@ -178,7 +179,7 @@ public final class HammerPictures implements FabricClientGameTest {
             ItemStack stack = new ItemStack(hammer);
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             player.gameMode.useItemOn(player, server.overworld(), stack, InteractionHand.MAIN_HAND,
-                    new BlockHitResult(table(server).getCenter(), Direction.UP, table(server), false));
+                    new BlockHitResult(Vec3.atCenterOf(table(server)), Direction.UP, table(server), false));
         });
     }
 

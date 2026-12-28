@@ -49,6 +49,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * What each hammer does and what each tier changes. Tiers count for the whole world, so every test sets the ones it needs,
@@ -452,7 +453,7 @@ public final class HammerTests {
         ItemStack stack = Fixtures.hold(player, hammer, false);
         BlockPos pos = helper.absolutePos(TABLE);
         player.gameMode.useItemOn(player, helper.getLevel(), stack, InteractionHand.MAIN_HAND,
-                new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
         return player.getMainHandItem().isEmpty();
     }
 
