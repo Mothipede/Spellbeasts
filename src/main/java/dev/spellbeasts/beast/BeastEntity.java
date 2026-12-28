@@ -8,6 +8,7 @@ import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModSounds;
 import java.util.EnumSet;
 import java.util.HashSet;
@@ -188,6 +189,15 @@ public abstract class BeastEntity extends Monster {
             // Someone put it here on purpose, so it doesn't leave at noon.
             setPersistenceRequired();
         }
+        if (reason != EntitySpawnReason.REINFORCEMENT) {
+            // It is only added to the world after this.
+            ServerLevel world = level.getLevel();
+            Later.run(1, () -> {
+                if (isAlive()) {
+                    onAppear(world);
+                }
+            });
+        }
         appearedAt = blockPosition();
         return super.finalizeSpawn(level, difficulty, reason, group);
     }
@@ -198,10 +208,26 @@ public abstract class BeastEntity extends Monster {
     }
 
     /**
-     * Called once when it appears in the wild by itself, after it was added to the world. A pack brings its other members
-     * here. Give them the same level with {@link #setBeastLevel}.
+     * Called once when it appears in the wild, by itself, from an egg or by a command. A pack brings its other members
+     * here. Spawn those with {@link EntitySpawnReason#REINFORCEMENT}, or each would bring its own pack, and give them the
+     * same level with {@link #setBeastLevel}.
      */
     protected void onAppear(ServerLevel level) {
+    }
+
+    /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
+    public void onReeled(ServerPlayer player) {
+    }
+
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    /** Boats and minecarts would be a cage. */
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        return false;
     }
 
     @Override

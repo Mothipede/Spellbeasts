@@ -5,9 +5,12 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ByLevel;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -20,6 +23,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,6 +47,10 @@ public final class BeastBook extends Item {
     public static ItemStack of(BoundBeast beast) {
         ItemStack book = new ItemStack(ModItems.BEAST_BOOK);
         BeastItems.put(book, beast);
+        BeastType<?> type = beast.resolve();
+        if (type != null) {
+            book.set(DataComponents.CUSTOM_MODEL_DATA, type.itemTint());
+        }
         return book;
     }
 
@@ -58,6 +67,26 @@ public final class BeastBook extends Item {
     }
 
     @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines,
+                                TooltipFlag flag) {
+        BoundBeast beast = BeastItems.beasts(stack).stream().findFirst().orElse(null);
+        BeastType<?> type = beast == null ? null : beast.resolve();
+        if (type == null) {
+            return;
+        }
+        if (canHelp(beast, type)) {
+            lines.accept(Component.translatable("spellbeasts.tooltip.book.use", ticks(TIME_OUT, beast.level()) / 20)
+                    .withStyle(ChatFormatting.GRAY));
+        }
+        lines.accept(Component.translatable("spellbeasts.tooltip.book.free").withStyle(ChatFormatting.GRAY));
+    }
+
+    /** Curses and Elders serve nobody; they can only be set free. */
+    private static boolean canHelp(BoundBeast beast, BeastType<?> type) {
+        return !type.curse() && !beast.elder();
+    }
+
+    @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack book = player.getItemInHand(hand);
         BoundBeast beast = BeastItems.beasts(book).stream().findFirst().orElse(null);
@@ -71,7 +100,7 @@ public final class BeastBook extends Item {
         if (player.isSecondaryUseActive()) {
             return setFree(server, serverPlayer, hand, beast, type);
         }
-        if (type.curse() || beast.elder()) {
+        if (!canHelp(beast, type)) {
             serverPlayer.sendOverlayMessage(Component.translatable("spellbeasts.book.refuses"));
             return InteractionResult.FAIL;
         }
@@ -84,12 +113,12 @@ public final class BeastBook extends Item {
             return InteractionResult.FAIL;
         }
         place(helper, player, 1.5);
-        int ticks = seconds(TIME_OUT, beast.level());
+        int ticks = ticks(TIME_OUT, beast.level());
         helper.startHelping(player, beast.level(), ticks);
         level.addFreshEntity(helper);
         level.playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 1, 0.7F);
         // Covers the time out as well: only one beast at a time, and leaving the game early gains nothing.
-        rest(player, ticks + seconds(REST, beast.level()));
+        rest(player, ticks + ticks(REST, beast.level()));
         return InteractionResult.SUCCESS;
     }
 
@@ -120,10 +149,10 @@ public final class BeastBook extends Item {
 
     /** Called when a helper has gone back into its book. It rests longer after losing all its health. */
     public static void startRest(ServerPlayer player, int beastLevel, boolean beaten) {
-        rest(player, seconds(REST, beastLevel) * (beaten ? 2 : 1));
+        rest(player, ticks(REST, beastLevel) * (beaten ? 2 : 1));
     }
 
-    private static int seconds(ByLevel table, int level) {
+    private static int ticks(ByLevel table, int level) {
         return Math.round(table.at(level) * 20);
     }
 

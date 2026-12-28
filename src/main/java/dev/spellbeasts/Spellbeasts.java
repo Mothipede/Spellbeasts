@@ -3,6 +3,7 @@ package dev.spellbeasts;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
+import dev.spellbeasts.item.Heating;
 import dev.spellbeasts.item.ModComponents;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
@@ -30,6 +31,7 @@ public final class Spellbeasts implements ModInitializer {
         ModSounds.register();
         ModItems.register();
         BeastBook.register();
+        Heating.register();
         Later.register();
         LostBeasts.register();
         PowerEvents.register();
