@@ -36,7 +36,12 @@ import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** The Goldwing's fight, and above all that what it stole is never lost and never there twice. */
+/**
+ * The Goldwing's fight, and above all that what it stole is never lost and never there twice.
+ *
+ * <p>Delays are all set up at the start of a test. Doing it inside of another delay changes a map that the game is
+ * going through, and can crash the server.
+ */
 public final class GoldwingTests {
     private static final Vec3 PLAYER = new Vec3(4.5, 2, 6.5);
     private static final Vec3 IN_THE_AIR = new Vec3(4.5, 6, 1.5);
@@ -56,13 +61,13 @@ public final class GoldwingTests {
             helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 9, "diamonds left");
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The dive should have hurt");
             helper.assertFalse(bird.isOpen(), "It is open after a dive that worked");
-            Goldwing stronger = bird(helper, 3, IN_THE_AIR);
-            begin(stronger, player, "swoop");
-            helper.runAfterDelay(35, () -> {
-                assertCarries(helper, stronger, Items.DIAMOND, 2);
-                helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 7, "diamonds left");
-                finish(helper, player, bird, stronger);
-            });
+        });
+        Goldwing stronger = bird(helper, 3, IN_THE_AIR.add(0, 0, -0.5));
+        helper.runAfterDelay(36, () -> begin(stronger, player, "swoop"));
+        helper.runAfterDelay(71, () -> {
+            assertCarries(helper, stronger, Items.DIAMOND, 2);
+            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 7, "diamonds left");
+            finish(helper, player, bird, stronger);
         });
     }
 
@@ -205,13 +210,14 @@ public final class GoldwingTests {
         Fixtures.floor(helper);
         ServerPlayer player = rich(helper, Items.DIAMOND, 1);
         Goldwing bird = carrier(helper, IN_THE_AIR);
-        bird.setHealth(bird.getMaxHealth() / 4);
+        // First the target: the players of other tests add to its health when its fight begins.
         bird.setTarget(player);
+        bird.setHealth(bird.getMaxHealth() / 4);
         double limit = helper.absoluteVec(PLAYER).y + 1.5;
-        helper.runAfterDelay(20, () -> {
-            assertOnTheGround(helper, 2);
-            helper.onEachTick(() -> helper.assertTrue(bird.getY() < limit, "It flies with a broken wing"));
-        });
+        helper.runAfterDelay(20, () -> assertOnTheGround(helper, 2));
+        for (int tick = 20; tick < 50; tick++) {
+            helper.runAfterDelay(tick, () -> helper.assertTrue(bird.getY() < limit, "It flies with a broken wing"));
+        }
         helper.runAfterDelay(50, () -> finish(helper, player, bird));
     }
 
@@ -318,16 +324,18 @@ public final class GoldwingTests {
         });
     }
 
-    @GameTest(maxTicks = 500)
+    @GameTest(maxTicks = 500, skyAccess = true)
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
         Fixtures.floor(helper);
         Goldwing bird = birdWithNest(helper, null);
+        Vec3 start = bird.position();
         // Something that no other test uses, because it flies out of this one.
         bird.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RESIN_BRICK, 2));
         helper.succeedWhen(() -> {
             helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
             List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2);
             helper.assertTrue(found.getFirst().distanceTo(bird) < 6, "The bricks are not where it landed");
+            helper.assertTrue(bird.position().distanceTo(start) > 10, "It flew only " + bird.position().distanceTo(start) + " blocks");
             found.forEach(Entity::discard);
             bird.discard();
         });
@@ -342,11 +350,12 @@ public final class GoldwingTests {
         helper.runAfterDelay(4, () -> {
             assertCarries(helper, bird, Items.ECHO_SHARD, 2);
             helper.destroyBlock(NEST);
-            helper.succeedWhen(() -> {
-                helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
-                onTheGroundAround(helper, Items.ECHO_SHARD, 2).forEach(Entity::discard);
-                bird.discard();
-            });
+        });
+        helper.succeedWhen(() -> {
+            helper.assertBlockNotPresent(GoldwingModule.NEST_BLOCK, NEST);
+            helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
+            onTheGroundAround(helper, Items.ECHO_SHARD, 2).forEach(Entity::discard);
+            bird.discard();
         });
     }
 
@@ -407,7 +416,7 @@ public final class GoldwingTests {
         finish(helper, player);
     }
 
-    @GameTest
+    @GameTest(skyAccess = true)
     public void nestsOnlyOnNaturalLeaves(GameTestHelper helper) {
         Fixtures.floor(helper);
         BlockPos planted = new BlockPos(2, 4, 2);
@@ -419,16 +428,16 @@ public final class GoldwingTests {
             first.discard();
             // Next to a trunk as far as the leaves know, so they don't wither.
             helper.setBlock(natural, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
-            Goldwing second = helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
-            helper.runAfterDelay(3, () -> {
-                helper.assertBlockPresent(GoldwingModule.NEST_BLOCK, natural.above());
-                Container nest = helper.getBlockEntity(natural.above(), BaseContainerBlockEntity.class);
-                helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots in a new nest");
-                second.discard();
-                // Gone before the birds of other tests find it.
-                helper.setBlock(natural, Blocks.AIR);
-                helper.succeed();
-            });
+            helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertBlockPresent(GoldwingModule.NEST_BLOCK, natural.above());
+            Container nest = helper.getBlockEntity(natural.above(), BaseContainerBlockEntity.class);
+            helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots in a new nest");
+            helper.killAllEntitiesOfClass(Goldwing.class);
+            // Gone before the birds of other tests find it.
+            helper.setBlock(natural, Blocks.AIR);
+            helper.succeed();
         });
     }
 
@@ -477,11 +486,10 @@ public final class GoldwingTests {
         bird.load(TagValueInput.create(ProblemReporter.DISCARDING, bird.registryAccess(), data));
     }
 
-    /** Leaves with a nest on them, under a roof, so that the birds of other tests don't move in. */
+    /** Leaves with a nest on them. The birds of other tests can't see it, because tests have a roof unless they say so. */
     private static void nest(GameTestHelper helper) {
         helper.setBlock(NEST.below(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
         helper.setBlock(NEST, GoldwingModule.NEST_BLOCK);
-        helper.setBlock(NEST.above(4), Blocks.GLASS);
     }
 
     private static Container container(GameTestHelper helper) {

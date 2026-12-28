@@ -174,7 +174,8 @@ public final class GoldwingPowerTests {
 
     // Helping from a book
 
-    @GameTest(maxTicks = 200)
+    /** Not at the same time as the other tests, because it would bring their drops as well. */
+    @GameTest(maxTicks = 200, environment = "spellbeasts_test:alone")
     public void helperRobsAndFetches(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
