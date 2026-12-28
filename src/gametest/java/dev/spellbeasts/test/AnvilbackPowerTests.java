@@ -65,6 +65,7 @@ public final class AnvilbackPowerTests {
 
     @GameTest(maxTicks = 80)
     public void wornOutItemsDoNothingUntilRepaired(GameTestHelper helper) {
+        Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack pickaxe = wornOut(Items.IRON_PICKAXE);
         helper.assertValueEqual(pickaxe.getDestroySpeed(Blocks.STONE.defaultBlockState()), 1F, "mining speed");
@@ -76,20 +77,22 @@ public final class AnvilbackPowerTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, wornOut(Items.IRON_SWORD));
         golem.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10);
         helper.assertValueEqual(golem.getHealth(), golem.getMaxHealth(), "health of the golem");
+        // The game only works out armour for creatures that tick, which this player doesn't. A husk has 2 of its own.
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, MIDDLE.add(-2, 0, 0));
         ItemStack chest = wornOut(Items.IRON_CHESTPLATE);
-        player.setItemSlot(EquipmentSlot.CHEST, chest);
+        husk.setItemSlot(EquipmentSlot.CHEST, chest);
         helper.runAfterDelay(3, () -> {
-            helper.assertValueEqual(player.getArmorValue(), 0, "armour, worn out");
+            helper.assertValueEqual(husk.getArmorValue(), 2, "armour, worn out");
             chest.setDamageValue(chest.getDamageValue() - 1);
             pickaxe.setDamageValue(0);
             helper.assertTrue(pickaxe.isCorrectToolForDrops(Blocks.STONE.defaultBlockState()), "Repaired, it should work again");
         });
         helper.runAfterDelay(6, () -> {
-            helper.assertValueEqual(player.getArmorValue(), 6, "armour, repaired");
+            helper.assertValueEqual(husk.getArmorValue(), 8, "armour, repaired");
             chest.setDamageValue(chest.getMaxDamage());
         });
         helper.runAfterDelay(9, () -> {
-            helper.assertValueEqual(player.getArmorValue(), 0, "armour, worn out while worn");
+            helper.assertValueEqual(husk.getArmorValue(), 2, "armour, worn out while worn");
             Fixtures.leave(player);
             helper.succeed();
         });

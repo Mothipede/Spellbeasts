@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * A walking bunker. Its shell stops nearly everything, its head half. When it rears up to stamp, its belly is bare: hit
  * that hard enough and it topples onto its back.
  */
-public final class Anvilback extends BeastEntity {
+public class Anvilback extends BeastEntity {
     static final Attack STAMP = new Attack("stamp", 34, 12, 30, 6, 10.5F);
     static final Attack BUTT = new Attack("butt", 14, 4, 16, 2.5F, 6.5F);
     static final Attack BOULDER = new Attack("boulder", 22, 32, 20, 16, 8);

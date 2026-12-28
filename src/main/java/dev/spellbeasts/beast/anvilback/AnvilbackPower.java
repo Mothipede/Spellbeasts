@@ -56,11 +56,14 @@ public final class AnvilbackPower extends BeastPower {
     private static final ByLevel SAVES = new ByLevel(40, 55, 70, 75, 80, 88, 95);
     private static final ByLevel PIERCES = new ByLevel(6, 10, 15, 20, 25, 32, 40);
     private static final ByLevel STANDS = new ByLevel(6, 9, 13, 16, 20, 25, 32);
-    /** How long the player must have stood still, in ticks. */
-    private static final int STILL_FOR = 10;
+    /**
+     * Ticks since the player was last seen walking. Armour only looks every 10 ticks, so with 20 they have really stood
+     * still for 10.
+     */
+    private static final int STILL_FOR = 20;
     private static final int REMIND_EVERY = 40;
 
-    /** Game time at which a player with this armour last walked or jumped. */
+    /** Game time at which a player with this armour was last seen walking or jumping. */
     private static final AttachmentType<Long> MOVED_AT = AttachmentRegistry.create(Spellbeasts.id("anvilback_moved_at"));
 
     // In any item

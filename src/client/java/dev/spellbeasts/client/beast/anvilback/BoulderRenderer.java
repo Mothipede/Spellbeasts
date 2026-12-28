@@ -54,8 +54,8 @@ final class BoulderRenderer extends EntityRenderer<Boulder, BoulderRenderer.Stat
         float middle = SIZE / 2 * (Mth.abs(Mth.cos(state.turned)) + Mth.abs(Mth.sin(state.turned)));
         poseStack.pushPose();
         poseStack.translate(0, middle - (1 - state.risen) * SIZE, 0);
-        poseStack.mulPose(Axis.YP.rotation(state.heading));
-        poseStack.mulPose(Axis.XP.rotation(state.turned));
+        poseStack.rotate(Axis.YP, state.heading);
+        poseStack.rotate(Axis.XP, state.turned);
         poseStack.scale(SIZE, SIZE, SIZE);
         poseStack.translate(-0.5F, -0.5F, -0.5F);
         collector.submitMovingBlock(poseStack, state.block, state.outlineColor);
