@@ -12,12 +12,13 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
-/** What the powers remember about one player: pauses and attribute changes. Not saved. */
+/** What the powers remember about one player: pauses, counts and attribute changes. Not saved. */
 final class PlayerPowers {
     private static final AttachmentType<PlayerPowers> TYPE =
             AttachmentRegistry.createDefaulted(Spellbeasts.id("powers"), PlayerPowers::new);
 
     private final Map<String, Long> readyAt = new HashMap<>();
+    private final Map<String, Integer> uses = new HashMap<>();
     private Map<Key, AttributeModifier> active = new HashMap<>();
     private Map<Key, AttributeModifier> asked = new HashMap<>();
 
@@ -33,8 +34,16 @@ final class PlayerPowers {
         if (readyAt.getOrDefault(power, 0L) > now) {
             return false;
         }
-        readyAt.put(power, now + pauseTicks);
+        pause(power, now, pauseTicks);
         return true;
+    }
+
+    void pause(String power, long now, int ticks) {
+        readyAt.put(power, now + ticks);
+    }
+
+    int count(String power, int n) {
+        return uses.merge(power, 1, (before, one) -> before % n + one);
     }
 
     void ask(Holder<Attribute> attribute, AttributeModifier modifier) {

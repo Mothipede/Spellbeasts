@@ -173,22 +173,16 @@ public final class BeastItems {
             return false;
         }
         if (heat.coolsAt() - ticks <= level.getGameTime()) {
-            return quench(stack, level);
+            quench(stack);
+            return true;
         }
         stack.set(ModComponents.HEAT, new Heat(heat.coolsAt() - ticks, heat.mark()));
         return false;
     }
 
-    /** Makes the item cold. Returns true if it was hot. */
-    public static boolean quench(ItemStack stack, Level level) {
-        boolean wasHot = isHot(stack, level);
+    /** Makes the item cold. */
+    public static void quench(ItemStack stack) {
         stack.remove(ModComponents.HEAT);
-        return wasHot;
-    }
-
-    /** Whether the stack has heat data that has run out and should be tidied away. */
-    static boolean hasStaleHeat(ItemStack stack, Level level) {
-        return stack.has(ModComponents.HEAT) && !isHot(stack, level);
     }
 
     /**

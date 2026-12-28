@@ -1,5 +1,6 @@
 package dev.spellbeasts.mixin;
 
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -22,6 +23,9 @@ abstract class FishingHookMixin {
             target = "Lnet/minecraft/world/entity/projectile/FishingHook;pullEntity(Lnet/minecraft/world/entity/Entity;)V"))
     private void spellbeasts$onReel(ItemStack rod, CallbackInfoReturnable<Integer> info) {
         if (hookedIn instanceof LivingEntity creature && ((FishingHook) (Object) this).getOwner() instanceof ServerPlayer player) {
+            if (creature instanceof BeastEntity beast && !beast.isHelper()) {
+                beast.onReeled(player);
+            }
             PowerEvents.onGuard(player, rod, creature);
         }
     }
