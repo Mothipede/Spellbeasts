@@ -11,7 +11,7 @@
         "left": {
           "type": "minecraft:add",
           "left": "spellbeasts:bookwild/cliff_near",
-          "right": 0.4
+          "right": 0.5
         },
         "right": 4.5
       }

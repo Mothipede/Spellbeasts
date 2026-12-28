@@ -138,7 +138,6 @@ public class BookwildWorldTests {
         BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24, Path.of("bookwild", "map.png"));
         System.out.println("BOOKWILD biomes " + land.biomes);
         System.out.println("BOOKWILD blocks " + land.blocks);
-        probe(wild);
         helper.assertTrue(land.paperInCases.isEmpty(), "paper blocks inside bookcases: " + land.paperInCases);
         for (String block : new String[] {"crimson_book", "navy_book", "moss_book", "ochre_book", "plum_book", "runesilver_ore", "ladder", "chest", "barrel",
             "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink"}) {
@@ -148,34 +147,6 @@ public class BookwildWorldTests {
         helper.succeed();
     }
 
-    // PROBE START
-    private static void probe(ServerLevel wild) {
-        var features = wild.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE);
-        var random = wild.getRandom();
-        for (String name : new String[] {"forest_trees", "patch_page_grass", "wax_blooms", "quill_reeds"}) {
-            var feature = features.getValue(dev.spellbeasts.Spellbeasts.id(name));
-            var context = new net.minecraft.world.level.levelgen.placement.PlacementContext(wild, wild.getChunkSource().getGenerator(), java.util.Optional.of(feature));
-            java.util.List<BlockPos> at = new java.util.ArrayList<>();
-            for (int x = -12; x < 12; x++) {
-                for (int z = -12; z < 12; z++) {
-                    at.add(new BlockPos(x * 16, 0, z * 16));
-                }
-            }
-            StringBuilder line = new StringBuilder("BOOKWILD probe " + name + " " + at.size());
-            for (var step : feature.placement()) {
-                java.util.List<BlockPos> next = new java.util.ArrayList<>();
-                at.forEach(pos -> step.modify(context, random, pos, next::add));
-                at = next;
-                line.append(" > ").append(step.getClass().getSimpleName()).append(' ').append(at.size());
-            }
-            int placed = 0;
-            for (BlockPos pos : at) {
-                placed += feature.feature().value().place(wild, wild.getChunkSource().getGenerator(), random, pos) ? 1 : 0;
-            }
-            System.out.println(line + " > placed " + placed);
-        }
-    }
-    // PROBE END
     /** The test server can't read dimensions from data packs, so its world preset repeats ours. They must not drift apart. */
     @GameTest
     public void testServerUsesTheRealDimension(GameTestHelper helper) throws IOException {

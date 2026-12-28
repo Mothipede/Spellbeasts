@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -109,6 +110,21 @@ public class BookwildTests {
             helper.assertBlockPresent(Blocks.AIR, 3, y, 3);
         }
         helper.assertBlockPresent(BookwildBlocks.PLUM_BOOK, 4, 1, 3);
+        helper.succeed();
+    }
+
+    /**
+     * The game takes a block for ground only if it is in this tag, whatever its shape. Without it nothing grows on the block, fluids
+     * wash through it and nobody can arrive on it. Looks at every block of the mod, because it's so easy to forget.
+     */
+    @GameTest
+    public void solidBlocksCountAsGround(GameTestHelper helper) {
+        for (Block block : BuiltInRegistries.BLOCK) {
+            BlockState state = block.defaultBlockState();
+            if (BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID) && state.isCollisionShapeFullBlock(helper.getLevel(), helper.absolutePos(BlockPos.ZERO))) {
+                helper.assertTrue(state.is(BlockTags.BLOCKS_MOTION), block + " is missing from the block tag minecraft:blocks_motion_no_leaves");
+            }
+        }
         helper.succeed();
     }
 
