@@ -1,0 +1,183 @@
+# Emberwolf: a starved, long-legged wolf that prowls with its shoulders above its head. A low fire runs down its neck and spine.
+model emberwolf
+class Emberwolf dev.spellbeasts.client.beast.emberwolf
+texture 128 64
+
+part whole 0 0 0
+  part body 0 13.5 1
+    box chest -3.5 8.8 -7 7 7 8
+    box loin -2.5 10.5 0.5 5 5 6
+    box rump -3 9.8 5.5 6 6 4
+    box belly_fur 0 7.2 -4 0 2 8
+    part spine 0 15 0
+      box spine_flame 0.1 14.6 0 0 5 9
+    part ruff 0 15 -4 14 0 0
+      box ruff -4 8.6 -8.4 8 8 5
+      box ruff_fringe -4 6.6 -8.2 8 3 0
+      box ruff_low -3 6.4 -5.6 6 3 0
+      part ruff_side_l 3.9 15 -4.5 0 28 0
+        box ruff_side_l 3.9 8.5 -5 0 7 4
+      mirror ruff_side_l
+    part blade_l 2.5 14 -3.5 24 0 8
+      box blade_l 1.7 11.5 -5 2 5 4
+    mirror blade_l
+    part neck 0 14 -6 -8 0 0
+      box neck -2.5 10.6 -11 5 5 6
+      part mane 0 14.5 -8
+        box mane_mid 0 14 -12 0 9 11
+        part mane_l 1.2 14.5 -7 0 0 28
+          box mane_l 1.2 14 -11 0 8 10
+        mirror mane_l
+        part mane_cross 0 14.5 -8 -40 0 0
+          box mane_cross -4.5 14 -8 9 8 0
+      part head 0 14 -9.5 18 0 0
+        box skull -3 11.4 -14.5 6 5 5
+        box brow -2.5 15.9 -15 5 1 3
+        box snout -1.5 11.3 -19 3 3 5
+        box nose -1 13.8 -19.5 2 1 2
+        box teeth -1.5 10.4 -19 3 1 5 grow=-0.05
+        part jaw 0 11.6 -14.5 4 0 0
+          box jaw -1 10.1 -18.5 2 1 5
+          box jaw_fur 0 8.2 -16.5 0 2 3
+        part ear_l 2.2 15.6 -11.5 -26 0 20
+          box ear_l 0.7 15 -12 3 3 1
+          box ear_mid_l 1.2 18 -12 2 1 1
+          box ear_tip_l 1.7 19 -12 1 1 1
+        mirror ear_l
+        part cheek_l 3 14 -12 0 34 0
+          box cheek_l 3 9.4 -12.5 0 6 5
+        mirror cheek_l
+    part tail 0 14.4 9 -42 0 0
+      box tail -1 13.3 8.5 2 2 6
+      part tail_tip 0 14.4 14 28 0 0
+        box tail_tip -1.5 12.8 13.5 3 3 6
+        part tail_flame_l 0 14 15 0 0 24
+          box tail_flame_l 0 13 15 0 7 8
+        mirror tail_flame_l
+  part arm_l 2.6 11.5 -3.4
+    box arm_l 1.3 5.8 -4.8 3 7 3
+    box elbow_l 2.8 5 -1.8 0 4 2
+    part shin_l 2.7 6.4 -3.2
+      box shin_l 1.8 1 -4.2 2 6 2
+      part paw_l 2.8 1.6 -3.2
+        box paw_l 1.3 0 -5.8 3 2 4
+  mirror arm_l
+  part thigh_l 2.5 12.5 7 -24 0 0
+    box thigh_l 1.1 6.2 4.8 3 7 4
+    box thigh_fur_l 2.6 6 8.8 0 5 2
+    part shank_l 2.6 7 7 60 0 0
+      box shank_l 1.6 2.5 6 2 5 2
+      part hock_l 2.6 3.2 7 -36 0 0
+        box hock_l 1.6 -1 6.1 2 5 2 grow=-0.1
+        box paw_back_l 1.1 -1.2 3.8 3 2 4
+  mirror thigh_l
+
+leg front_l arm_l shin_l paw_l
+leg front_r arm_r shin_r paw_r
+leg back_l thigh_l shank_l hock_l
+leg back_r thigh_r shank_r hock_r
+
+anim idle 80 loop
+  body wave rot 0.8,0,0 times=2
+  neck wave rot 2,3,0
+  ear_l rot 0:0,0,0 30:0,0,0 33:-18,-20,0 37:0,0,0 80:0,0,0
+  ear_r rot 0:0,0,0 52:0,0,0 55:-18,20,0 59:0,0,0 80:0,0,0
+  tail wave rot 3,8,0 phase=0.2
+  tail_tip wave rot 0,10,0 phase=0.05
+  jaw wave rot 2,0,0 bias=3,0,0 times=2
+  foot front_l,front_r,back_l,back_r stay
+
+# A stalking trot, diagonal legs together, head low and steady.
+anim walk 12 loop
+  whole wave pos 0,0.4,0 bias=0,-0.8,0 times=2
+  body wave rot 0,3,2
+  neck wave rot 2,-3,-2 bias=6,0,0 times=1
+  head pos 0:0,0,0
+  tail wave rot 0,10,0 phase=0.1 bias=-6,0,0
+  tail_tip wave rot 0,12,0 phase=0.9
+  foot front_l step stride=9 lift=3 phase=0 duty=0.55
+  foot back_r step stride=9 lift=3 phase=0.03 duty=0.55
+  foot front_r step stride=9 lift=3 phase=0.5 duty=0.55
+  foot back_l step stride=9 lift=3 phase=0.53 duty=0.55
+
+# The circling gallop: the back bends and stretches with every bound.
+anim run 10 loop
+  whole wave pos 0,1.6,0 phase=0.1
+  whole wave rot 7,0,0 phase=0.3
+  neck wave rot -9,0,0 phase=0.25 bias=8,0,0
+  tail wave rot 10,0,0 phase=0.55 bias=22,0,0
+  tail_tip wave rot 12,0,0 phase=0.4
+  mane wave scale 0,0.12,0 bias=1,0.9,1.1
+  foot back_l step stride=11 lift=4 phase=0 duty=0.34 at=0,0,-2
+  foot back_r step stride=11 lift=4 phase=0.88 duty=0.34 at=0,0,-2
+  foot front_l step stride=11 lift=4 phase=0.5 duty=0.34 at=0,0,-1
+  foot front_r step stride=11 lift=4 phase=0.38 duty=0.34 at=0,0,-1
+
+# Dazed: legs wide, head swinging just above the ground.
+anim open 40 loop
+  whole wave pos 0.8,0.3,0 bias=0,-2.6,0
+  whole wave rot 0,0,4
+  neck wave rot 3,14,0 bias=26,0,0 phase=0.2
+  head wave rot 0,0,10 bias=8,0,0 phase=0.35
+  jaw rot 0:16,0,0 20:20,0,0 40:16,0,0
+  ear_l,ear_r rot 0:-30,0,0
+  tail wave rot 0,6,0 bias=-24,0,0
+  mane,spine wave scale 0,0.1,0 bias=1,0.55,1 times=4
+  foot front_l path 0:1.2,0,-1.5
+  foot front_r path 0:-1.2,0,-1
+  foot back_l path 0:1.2,0,1
+  foot back_r path 0:-1.2,0,1.5
+
+anim death 20
+  whole pos 0:0,0,0 4:0,-2,1 9:-3,-1,0 14:-9,2.6,0 16:-9,3.1,0 20:-9,2.8,0
+  whole rot 0:0,0,0 4:6,0,-4 9:0,0,30 14:0,0,86/l 16:0,0,83 20:0,0,86
+  neck rot 0:0,0,0 4:-24,0,0 14:10,0,-14 20:14,0,8
+  jaw rot 0:0,0,0 5:28,0,0 20:12,0,0
+  tail rot 0:0,0,0 14:-20,0,0 20:-26,20,0
+  mane,spine,tail_flame_l,tail_flame_r scale 0:1,1,1 5:1,1.3,1 20:0.9,0.05,0.9
+  arm_l rot 0:0,0,0 12:-20,0,0 20:-34,0,0
+  shin_l rot 0:0,0,0 12:40,0,0 20:50,0,0
+  arm_r rot 0:0,0,0 12:14,0,0 20:-8,0,0
+  shin_r rot 0:0,0,0 12:30,0,0 20:24,0,0
+  thigh_l rot 0:0,0,0 12:10,0,0 20:22,0,0
+  thigh_r rot 0:0,0,0 12:-10,0,0 20:4,0,0
+
+# Sinks onto its haunches while the mane flares, then flies flat with its forelegs out.
+anim lunge 40 marks=14,8,18
+  whole pos 0:0,0,0 9:0,-3.6,2.4 14:0,-4,3 16:0,1.5,-2/l 19:0,3,-2 22:0,-1,0 26:0,-2.6,1 34:0,-0.6,0 40:0,0,0
+  whole rot 0:0,0,0 9:3,0,0 14:2,0,0 16:-16,0,0/l 19:-4,0,0 22:12,0,0 27:4,0,0 40:0,0,0
+  neck rot 0:0,0,0 10:14,0,0 14:16,0,0 16:-4,0,0/l 22:-14,0,0 28:10,0,0 40:0,0,0
+  head rot 0:0,0,0 10:-14,0,0 14:-16,0,0 22:0,0,0 40:0,0,0
+  jaw rot 0:0,0,0 9:8,0,0 14:12,0,0 17:34,0,0/l 21:34,0,0 22:4,0,0/l 40:0,0,0
+  ear_l,ear_r rot 0:0,0,0 9:-26,0,0 24:-26,0,0 40:0,0,0
+  mane scale 0:1,1,1 6:1,1,1 12:1,1.7,1.1 15:1,1.7,1.1 20:1,1,1.3 30:1,0.9,1 40:1,1,1
+  spine scale 0:1,1,1 6:1,1,1 12:1,1.6,1 22:1,1,1 40:1,1,1
+  tail rot 0:0,0,0 10:-14,0,0 14:-14,0,0 18:40,0,0 24:16,0,0 40:0,0,0
+  tail_tip rot 0:0,0,0 14:16,0,0 20:-10,0,0 40:0,0,0
+  foot front_l,front_r path 0:0,0,0 14:0,0,0 16:0,6,-7/l 19:0,6,-9 22:0,0,-6/l 28:0,0,-5 32:0,1.5,-2 35:0,0,0/l 40:0,0,0/l
+  foot back_l,back_r path 0:0,0,0 14:0,0,0 16:0,1,5/l 19:0,4,6 23:0,2,-2/l 25:0,0,-2/l 30:0,0,-2 34:0,1.2,-1 37:0,0,0/l 40:0,0,0/l
+
+# Head drawn back on a bent neck, then a bite.
+anim snap 25 marks=12,3,10
+  whole pos 0:0,0,0 9:0,-1.2,2 12:0,-1.2,2.4 14:0,-0.8,-2.6/l 18:0,-0.8,-1.6 25:0,0,0
+  whole rot 0:0,0,0 12:-3,0,0 14:5,0,0/l 25:0,0,0
+  neck rot 0:0,0,0 9:-30,6,0 12:-33,8,0 14:16,-4,0/l 17:14,-6,0 25:0,0,0
+  neck pos 0:0,0,0 12:0,0,1.5 14:0,0,-1.5/l 25:0,0,0
+  head rot 0:0,0,0 9:26,0,0 12:28,0,0 14:-10,0,-12/l 17:-4,0,-14 25:0,0,0
+  jaw rot 0:0,0,0 9:22,0,0 12:34,0,0 13:36,0,0 14:0,0,0/l 25:0,0,0
+  ear_l,ear_r rot 0:0,0,0 8:-30,0,0 16:-30,0,0 25:0,0,0
+  tail rot 0:0,0,0 12:-10,10,0 15:12,-10,0 25:0,0,0
+  foot front_l,back_l,back_r stay
+  foot front_r path 0:0,0,0 11:0,0,0 13:0,2,-2/l 14:0,0,-4/l 19:0,0,-4 22:0,1.5,-2 25:0,0,0/l
+
+# Stands tall, nose to the sky.
+anim howl 54 marks=24,10,20
+  whole pos 0:0,0,0 14:0,-0.6,1.5 24:0,0,1 34:0,0,1 54:0,0,0
+  whole rot 0:0,0,0 14:4,0,0 24:-9,0,0 36:-9,0,0 54:0,0,0
+  neck rot 0:0,0,0 12:22,0,0 24:-40,0,0 29:-43,3,0 34:-41,-2,0 40:-30,0,0 54:0,0,0
+  head rot 0:0,0,0 12:6,0,0 24:-26,0,0 34:-28,0,0 54:0,0,0
+  jaw rot 0:0,0,0 14:0,0,0 24:18,0,0 29:26,0,0 34:22,0,0 42:0,0,0 54:0,0,0
+  ear_l,ear_r rot 0:0,0,0 20:-20,0,0 36:-20,0,0 54:0,0,0
+  mane scale 0:1,1,1 14:1,0.8,1 24:1,1.5,1 29:1,1.7,1 34:1,1.5,1 54:1,1,1
+  tail rot 0:0,0,0 24:-16,0,0 34:-18,0,0 54:0,0,0
+  foot front_l,front_r,back_l,back_r stay
