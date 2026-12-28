@@ -3,24 +3,14 @@ package dev.spellbeasts.test.bookwild;
 import com.mojang.datafixers.util.Pair;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.Doorways;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
-import java.util.TreeMap;
-import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -28,50 +18,54 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Looks at the Bookwild the way a player would, for people to check by eye: a trip through the doorway and
- * back, and several spots in each biome. It also times chunk generation against the Overworld and draws a map with two cuts
- * from the side. Everything lands in {@code build/run/clientGameTest}, in {@code screenshots} and {@code bookwild}.
+ * back, and several spots in each biome. It also times chunk generation against the Overworld on three seeds.
+ * The pictures land in {@code build/run/clientGameTest/screenshots}.
  */
 public class BookwildPictures implements FabricClientGameTest {
-    private static final Path REPORT = Path.of(System.getProperty("spellbeasts.bookwild.report", "bookwild"));
     private static final String[] SEEDS = {"paper", "ink", "42"};
-    /** Side of the square of chunks that is generated and timed on each seed. */
-    private static final int SIDE = 20;
+    /** Side of the square of chunks that is timed on each seed. */
+    private static final int SIDE = 14;
     private static final int SPOTS_PER_BIOME = 3;
 
     @Override
     public void runTest(ClientGameTestContext context) {
+        // "-Pbeast=bookwild" takes only these pictures, and "-Pbeast=<a beast>" only that beast's.
+        String only = System.getProperty("spellbeasts.beast", "");
+        if (!only.isEmpty() && !only.equals("bookwild")) {
+            return;
+        }
         context.runOnClient(client -> {
-            client.options.renderDistance().set(12);
+            client.options.renderDistance().set(10);
             client.options.simulationDistance().set(5);
         });
-        List<String> report = new ArrayList<>();
-        for (int i = 0; i < SEEDS.length; i++) {
-            String seed = SEEDS[i];
+        for (String seed : SEEDS) {
             try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(state -> {
                 state.setSeed(seed);
                 state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
             }).create()) {
-                if (i == 0) {
+                world.getServer().runOnServer(server -> time(server, seed));
+                if (seed.equals(SEEDS[0])) {
                     pictures(context, world);
                 }
-                world.getServer().runOnServer(server -> survey(server, seed, report));
             }
         }
-        report.forEach(System.out::println);
     }
 
-    // ---------- pictures ----------
-
+    /** Compares both dimensions on new chunks, far from spawn. A few chunks go first, to warm the code up. */
+    private static void time(MinecraftServer server, String seed) {
+        ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+        BookwildSurvey.generate(server.overworld(), 300, 300, 6);
+        BookwildSurvey.generate(wild, 300, 300, 6);
+        double overworld = BookwildSurvey.generate(server.overworld(), 100, 100, SIDE);
+        double bookwild = BookwildSurvey.generate(wild, 100, 100, SIDE);
+        System.out.printf(Locale.ROOT, "BOOKWILD seed %s: %.1f ms per chunk, Overworld %.1f ms, %d chunks each%n", seed, bookwild, overworld, SIDE * SIDE);
+    }
     private void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
         context.runOnClient(client -> client.gui.hud.toggle());
         trip(context, world);
@@ -100,8 +94,7 @@ public class BookwildPictures implements FabricClientGameTest {
             level.setBlockAndUpdate(foot.east(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
             return foot;
         });
-        // The test's data makes enchanted books open pages, so this doesn't depend on beast books.
-        world.getServer().runCommand("item replace entity @p weapon.mainhand with minecraft:enchanted_book");
+        world.getServer().runCommand("item replace entity @p weapon.mainhand with spellbeasts:beast_book");
         world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 40", gap.getX() + 1, gap.getY(), gap.getZ() + 2));
         context.waitTicks(20);
         context.getInput().pressKey(options -> options.keyUse);
@@ -151,7 +144,7 @@ public class BookwildPictures implements FabricClientGameTest {
     private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
         context.waitTicks(10);
         // New chunks have to be made first, which takes longer than the usual limit.
-        world.getConnection().waitForChunksRender(false, 20 * 120);
+        world.getConnection().waitForChunksRender(true, 20 * 240);
         context.waitTicks(10);
         context.takeScreenshot(TestScreenshotOptions.of("bookwild_" + name).disableCounterPrefix().withSize(1280, 720));
     }
@@ -159,107 +152,43 @@ public class BookwildPictures implements FabricClientGameTest {
     private record View(double x, double y, double z, float yaw) {
     }
 
-    /** A place on the ground in this biome with a long free view, looking along it. */
+    /** A place on the ground in this biome with nothing close in front of it. In the cliffs, one that looks at a bookcase. */
     private static View findView(ServerLevel level, ResourceKey<Biome> biome, int index) {
         BlockPos start = new BlockPos(index * 700 - 300, 48, index * 450);
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(b -> b.is(biome), start, 2000, 32, 64);
         BlockPos centre = found == null ? start : found.getFirst();
-        View best = null;
-        int bestLength = -1;
-        for (int dx = -40; dx <= 40; dx += 8) {
-            for (int dz = -40; dz <= 40; dz += 8) {
+        View best = new View(centre.getX(), 70, centre.getZ(), 0);
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (int dx = -48; dx <= 48; dx += 8) {
+            for (int dz = -48; dz <= 48; dz += 8) {
                 level.getChunk(centre.offset(dx, 0, dz)); // a missing chunk has no height
                 BlockPos ground = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, centre.offset(dx, 0, dz));
                 // Not on top of a bookcase, and in the right biome.
                 if (ground.getY() > 60 || !level.getBiome(ground).is(biome)) {
                     continue;
                 }
-                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                    int length = 0;
-                    while (length < 40 && level.getBlockState(ground.above(2).relative(direction, length + 1)).isAir()) {
-                        length++;
-                    }
-                    if (length > bestLength) {
-                        bestLength = length;
-                        best = new View(ground.getX() + 0.5, ground.getY() + 0.3, ground.getZ() + 0.5, direction.toYRot() + 20);
-                    }
-                }
-            }
-        }
-        return best != null ? best : new View(centre.getX(), 70, centre.getZ(), 0);
-    }
-
-    // ---------- timing, counts and maps ----------
-
-    private static void survey(MinecraftServer server, String seed, List<String> report) {
-        ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
-        // Far from spawn, so both dimensions start from nothing. A few chunks first, to warm the code up.
-        for (ResourceKey<Level> dimension : List.of(Level.OVERWORLD, BookwildModule.DIMENSION)) {
-            generate(server.getLevel(dimension), 300, 300, 6);
-        }
-        double overworld = generate(server.overworld(), 100, 100, SIDE);
-        double bookwild = generate(wild, 100, 100, SIDE);
-        report.add(String.format(Locale.ROOT, "BOOKWILD seed %s: %.2f ms per chunk, Overworld %.2f ms, %d chunks each", seed, bookwild, overworld, SIDE * SIDE));
-        Map<String, Integer> biomes = new TreeMap<>();
-        Map<String, Integer> blocks = new TreeMap<>();
-        int size = SIDE * 16;
-        BufferedImage map = new BufferedImage(size, size + 128 * 2, BufferedImage.TYPE_INT_RGB);
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int cx = 0; cx < SIDE; cx++) {
-            for (int cz = 0; cz < SIDE; cz++) {
-                LevelChunk chunk = wild.getChunk(100 + cx, 100 + cz);
-                for (int x = 0; x < 16; x++) {
-                    for (int z = 0; z < 16; z++) {
-                        int px = cx * 16 + x, pz = cz * 16 + z;
-                        int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                        BlockState state = chunk.getBlockState(pos.set(chunk.getPos().getBlockX(x), top, chunk.getPos().getBlockZ(z)));
-                        map.setRGB(px, pz, shade(state.getMapColor(wild, pos), 0.55 + top / 110.0));
-                        if (x % 8 == 4 && z % 8 == 4) {
-                            biomes.merge(wild.getBiome(pos).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
-                        }
-                        for (int y = 0; y < 90; y++) {
-                            BlockState at = chunk.getBlockState(pos.setY(y));
-                            Block block = at.getBlock();
-                            if (!at.isAir()) {
-                                blocks.merge(block.getDescriptionId().replaceAll(".*\\.", ""), 1, Integer::sum);
-                            }
-                            // Two cuts through the land, below the map.
-                            if (pz == size / 3 || pz == size * 2 / 3) {
-                                int row = size + (pz == size / 3 ? 127 : 255) - y;
-                                map.setRGB(px, row, at.isAir() ? 0x9FB7C9 : shade(at.getMapColor(wild, pos), 1.0));
-                            }
-                        }
+                for (int yaw = 0; yaw < 360; yaw += 45) {
+                    int ahead = freeLine(level, ground, yaw);
+                    int narrowest = Math.min(ahead, Math.min(freeLine(level, ground, yaw - 30), freeLine(level, ground, yaw + 30)));
+                    double score = biome == BookwildModule.SHELF_CLIFFS ? narrowest - 2 * Math.abs(ahead - 16) : narrowest;
+                    if (score > bestScore) {
+                        bestScore = score;
+                        best = new View(ground.getX() + 0.5, ground.getY() + 0.3, ground.getZ() + 0.5, yaw);
                     }
                 }
             }
         }
-        report.add("BOOKWILD biomes " + biomes);
-        report.add("BOOKWILD blocks " + blocks);
-        try {
-            Files.createDirectories(REPORT);
-            ImageIO.write(map, "png", REPORT.resolve("map_" + seed + ".png").toFile());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-        if (blocks.getOrDefault("runesilver_ore", 0) == 0 || blocks.getOrDefault("crimson_book", 0) == 0 || biomes.size() < 3) {
-            throw new AssertionError("Seed " + seed + " has no books, no ore or too few biomes: " + biomes + " " + blocks);
-        }
+        return best;
     }
 
-    private static double generate(ServerLevel level, int chunkX, int chunkZ, int side) {
-        long start = System.nanoTime();
-        for (int x = 0; x < side; x++) {
-            for (int z = 0; z < side; z++) {
-                level.getChunk(chunkX + x, chunkZ + z);
-            }
+    /** How many blocks are free at eye height in this direction, up to 40. */
+    private static int freeLine(ServerLevel level, BlockPos ground, float yaw) {
+        Vec3 eye = Vec3.atBottomCenterOf(ground).add(0, 1.9, 0);
+        Vec3 step = Vec3.directionFromRotation(0, yaw);
+        int length = 0;
+        while (length < 40 && level.getBlockState(BlockPos.containing(eye.add(step.scale(length + 1)))).isAir()) {
+            length++;
         }
-        return (System.nanoTime() - start) / 1e6 / (side * side);
-    }
-
-    private static int shade(MapColor colour, double brightness) {
-        int rgb = colour.col;
-        double b = Math.min(1.25, brightness);
-        int red = (int) Math.min(255, (rgb >> 16 & 255) * b), green = (int) Math.min(255, (rgb >> 8 & 255) * b), blue = (int) Math.min(255, (rgb & 255) * b);
-        return red << 16 | green << 8 | blue;
+        return length;
     }
 }

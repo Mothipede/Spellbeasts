@@ -5,6 +5,8 @@ import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.Doorways;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -17,9 +19,12 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -27,8 +32,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The Bookwild's rules: opening a page, blocks, drops, recipes, ink and the glider. The test server has no Bookwild, so the
- * trip itself is tested in {@link BookwildPictures}.
+ * The Bookwild's rules: opening a page, blocks, drops, recipes, ink and the glider. What needs the
+ * dimension is in {@link BookwildWorldTests}.
  */
 public class BookwildTests {
     /** The left bookshelf of the frame most tests build. The gap is one to the east. */
@@ -128,7 +133,20 @@ public class BookwildTests {
         helper.assertTrue(pickaxe.isCorrectToolForDrops(ore), "diamond should mine runesilver");
         helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(ore), "iron should not mine runesilver");
         helper.assertTrue(new ItemStack(BookwildItems.RUNESILVER_PICKAXE).isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "runesilver should mine obsidian");
-        helper.succeed();
+        // Counts and enchantments, because a loot table with a wrong key loads without a word and just drops the wrong thing.
+        var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        ItemStack fortune = new ItemStack(Items.DIAMOND_PICKAXE);
+        fortune.enchant(enchantments.getOrThrow(Enchantments.FORTUNE), 3);
+        int raw = 0;
+        for (int i = 0; i < 200; i++) {
+            raw += drops(helper, BookwildBlocks.RUNESILVER_ORE, fortune).getFirst().getCount();
+        }
+        helper.assertTrue(raw > 300 && raw < 600, "Fortune III should give about 2.2 raw runesilver, not " + raw / 200.0);
+        ItemStack silk = new ItemStack(Items.DIAMOND_PICKAXE);
+        silk.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
+        helper.assertTrue(drops(helper, BookwildBlocks.RUNESILVER_ORE, silk).getFirst().is(BookwildBlocks.RUNESILVER_ORE.asItem()), "silk touch should take the ore");
+        BlockState slabs = BookwildBlocks.SHELF_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
+        helper.assertValueEqual(Block.getDrops(slabs, helper.getLevel(), helper.absolutePos(BlockPos.ZERO), null, null, pickaxe).getFirst().getCount(), 2, "slabs from a double slab");        helper.succeed();
     }
 
     private static List<ItemStack> drops(GameTestHelper helper, Block block, ItemStack tool) {
@@ -155,13 +173,29 @@ public class BookwildTests {
     @GameTest
     public void chestsHoldLoot(GameTestHelper helper) {
         LootParams params = new LootParams.Builder(helper.getLevel()).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+        boolean stacked = false;
         for (String name : new String[] {"small", "room", "ink"}) {
             LootTable table = helper.getLevel().getServer().reloadableRegistries()
                 .getLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/bookwild_" + name)));
             for (int i = 0; i < 20; i++) {
-                helper.assertTrue(table.getRandomItems(params, i + 1L).size() >= 2, "an almost empty chest from " + name);
+                List<ItemStack> loot = table.getRandomItems(params, i + 1L);
+                helper.assertTrue(loot.size() >= 2, "an almost empty chest from " + name);
+                stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);            }
+        }
+        helper.assertTrue(stacked, "some chests should hold several ingots");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void runesilverHoldsFiveBeasts(GameTestHelper helper) {
+        int found = 0;
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (BuiltInRegistries.ITEM.getKey(item).getPath().startsWith("runesilver_") && new ItemStack(item).isDamageableItem()) {
+                helper.assertValueEqual(BeastItems.capacity(new ItemStack(item)), 5, "beasts in " + item);
+                found++;
             }
         }
+        helper.assertValueEqual(found, 10, "tools and armour made of runesilver");
         helper.succeed();
     }
 
@@ -175,25 +209,23 @@ public class BookwildTests {
                 }
             }
         }
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.snapTo(helper.absoluteVec(new Vec3(3.5, 2.0, 3.5)));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2.0, 3.5));
         helper.runAtTickTime(2, () -> {
-            // Nobody ticks a mock player, so the test does.
+            // Without a client nobody ticks a player, so the test does.
             for (int i = 0; i < 12; i++) {
                 player.tickCount++;
                 player.doTick();
             }
             helper.assertTrue(player.isInSwimmableLiquid(), "ink should carry a swimmer");
             helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "ink should blind");
-            player.connection.disconnect(net.minecraft.network.chat.Component.literal("done"));
+            Fixtures.leave(player);
             helper.succeed();
         });
     }
 
     @GameTest
     public void gliderSlowsAFall(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.snapTo(helper.absoluteVec(new Vec3(3.5, 6.0, 3.5)));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 6.0, 3.5));
         player.setOnGround(false);
         player.setDeltaMovement(0, -1.5, 0);
         player.fallDistance = 20;
@@ -205,7 +237,7 @@ public class BookwildTests {
         helper.assertTrue(motion.y > -0.2, "should sink slowly, not at " + motion.y);
         helper.assertTrue(motion.horizontalDistance() > 0.3, "should move ahead, not at " + motion.horizontalDistance());
         helper.assertTrue(player.fallDistance == 0, "should land unhurt");
-        player.connection.disconnect(net.minecraft.network.chat.Component.literal("done"));
+        Fixtures.leave(player);
         helper.succeed();
     }
 }

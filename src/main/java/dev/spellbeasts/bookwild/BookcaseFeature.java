@@ -96,7 +96,7 @@ public class BookcaseFeature implements Feature {
                         level.setBlock(pos, BookwildBlocks.SHELF_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
                     } else if (!isCase && state.is(BookwildBlocks.SHELF_PLANKS)) {
                         boolean open = level.isEmptyBlock(pos.above());
-                        level.setBlock(pos.setY(y), (open ? BookwildBlocks.PAPER_TURF : BookwildBlocks.PAPER_SOIL).defaultBlockState(), Block.UPDATE_CLIENTS);
+                        level.setBlock(pos, (open ? BookwildBlocks.PAPER_TURF : BookwildBlocks.PAPER_SOIL).defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
             }
