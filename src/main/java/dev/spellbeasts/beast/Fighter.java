@@ -52,7 +52,7 @@ public abstract class Fighter extends Monster {
     private static final ByLevel SIZE = new ByLevel(0.95F, 0.97F, 1, 1.03F, 1.06F, 1.1F, 1.15F);
 
     /** The aim stops following the target this many ticks before the attack lands, so stepping aside always works. */
-    private static final int AIM_LOCK = 6;
+    protected static final int AIM_LOCK = 6;
     private static final int REST = 40;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;

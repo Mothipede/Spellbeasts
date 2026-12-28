@@ -4,6 +4,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
+import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -14,25 +16,32 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 /**
- * Draws a beast: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
+ * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
  * {@code <id>_glow.png}, or {@code <id>_glow_0.png} to {@code _3.png} if the glow moves. Only vanilla render types,
  * so shader packs treat it like a vanilla mob.
  */
-public abstract class BeastRenderer<T extends BeastEntity, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
+public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
     private static final int GLOW_FRAMES = 4;
     private static final int TICKS_PER_FRAME = 3;
 
-    private final BeastType<T> type;
-    /** Whether all glows of this beast come in frames. The first one tells. */
+    /** The {@code <id>} of its textures. */
+    private final Identifier id;
+    /** Whether all its glows come in frames. The first one tells. */
     private final boolean glowMoves;
 
-    protected BeastRenderer(EntityRendererProvider.Context context, BeastType<T> type, BeastModel<S> model, float shadow) {
+    protected BeastRenderer(EntityRendererProvider.Context context, BeastType<? extends T> type, BeastModel<S> model, float shadow) {
+        this(context, type.id(), type.attacks(), model, shadow);
+    }
+
+    /** For those that aren't beasts. */
+    protected BeastRenderer(EntityRendererProvider.Context context, Identifier id, List<Attack> attacks, BeastModel<S> model,
+                            float shadow) {
         super(context, model, shadow);
-        this.type = type;
-        glowMoves = context.getResourceManager().getResource(texture(type.id().getPath() + "_glow_0")).isPresent();
-        for (Attack attack : type.attacks()) {
+        this.id = id;
+        glowMoves = context.getResourceManager().getResource(texture(id.getPath() + "_glow_0")).isPresent();
+        for (Attack attack : attacks) {
             if (!model.hasAnimationFor(attack.name())) {
-                throw new IllegalStateException(type.id() + " has no animation for its attack " + attack.name());
+                throw new IllegalStateException(id + " has no animation for its attack " + attack.name());
             }
         }
         addLayer(new GlowLayer(this));
@@ -40,12 +49,12 @@ public abstract class BeastRenderer<T extends BeastEntity, S extends BeastRender
 
     /** File name of the skin, without folder and ending. Override it for a beast that changes its look. */
     protected String skin(S state) {
-        return type.id().getPath();
+        return id.getPath();
     }
 
     /** File name of the glow, without the frame number; null if nothing glows right now. */
     protected String glow(S state) {
-        return type.id().getPath() + "_glow";
+        return id.getPath() + "_glow";
     }
 
     @Override
@@ -54,17 +63,17 @@ public abstract class BeastRenderer<T extends BeastEntity, S extends BeastRender
     }
 
     private Identifier texture(String name) {
-        return type.id().withPath(id -> "textures/entity/" + id + "/" + name + ".png");
+        return id.withPath(folder -> "textures/entity/" + folder + "/" + name + ".png");
     }
 
     @Override
-    public void extractRenderState(T beast, S state, float partialTicks) {
-        super.extractRenderState(beast, state, partialTicks);
-        Attack attack = beast.shownAttack();
+    public void extractRenderState(T fighter, S state, float partialTicks) {
+        super.extractRenderState(fighter, state, partialTicks);
+        Attack attack = fighter.shownAttack();
         state.attack = attack == null ? null : attack.name();
-        state.isOpen = beast.isOpen();
-        state.isWeak = beast.isWeak();
-        state.action.copyFrom(beast.actionAnimation);
+        state.isOpen = fighter.isOpen();
+        state.isWeak = fighter instanceof BeastEntity beast && beast.isWeak();
+        state.action.copyFrom(fighter.actionAnimation);
     }
 
     @Override
