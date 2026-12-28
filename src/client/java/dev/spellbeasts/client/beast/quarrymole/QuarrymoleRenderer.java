@@ -51,6 +51,7 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         return new State();
     }
 
+    /** Nothing is drawn while it is hidden, except the claws in the cracks. */
     @Override
     public boolean shouldRender(Quarrymole mole, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
         // Weak, it cracks three spots at once. Claws would give away the real one.
@@ -66,6 +67,13 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         state.inRock = "burst".equals(state.attack) ? Math.clamp(1 - (ticks - IN_ROCK_TICKS) / SLIDE_TICKS, 0, 1) : 0;
     }
 
+    /** Its shadow grows as it comes out. In the rock it would lie in the air in front of it. */
+    @Override
+    protected float getShadowRadius(State state) {
+        return super.getShadowRadius(state) * (1 - state.inRock);
+    }
+
+    /** Pushes it behind the cracked side of the block, turned so that it comes out head first. */
     @Override
     protected void setupRotations(State state, PoseStack poseStack, float bodyRot, float entityScale) {
         boolean wall = state.face.getAxis().isHorizontal();
