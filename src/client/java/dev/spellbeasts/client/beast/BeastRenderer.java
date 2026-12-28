@@ -15,17 +15,21 @@ import net.minecraft.resources.Identifier;
 
 /**
  * Draws a beast: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
- * {@code <id>_glow_0.png} to {@code _3.png}. Only vanilla render types, so shader packs treat it like a vanilla mob.
+ * {@code <id>_glow.png}, or {@code <id>_glow_0.png} to {@code _3.png} if the glow moves. Only vanilla render types,
+ * so shader packs treat it like a vanilla mob.
  */
 public abstract class BeastRenderer<T extends BeastEntity, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
     private static final int GLOW_FRAMES = 4;
     private static final int TICKS_PER_FRAME = 3;
 
     private final BeastType<T> type;
+    /** Whether all glows of this beast come in frames. The first one tells. */
+    private final boolean glowMoves;
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<T> type, BeastModel<S> model, float shadow) {
         super(context, model, shadow);
         this.type = type;
+        glowMoves = context.getResourceManager().getResource(texture(type.id().getPath() + "_glow_0")).isPresent();
         for (Attack attack : type.attacks()) {
             if (!model.hasAnimationFor(attack.name())) {
                 throw new IllegalStateException(type.id() + " has no animation for its attack " + attack.name());
@@ -79,8 +83,8 @@ public abstract class BeastRenderer<T extends BeastEntity, S extends BeastRender
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
             String glow = glow(state);
             if (glow != null && !state.isInvisible) {
-                int frame = (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES;
-                collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(texture(glow + "_" + frame)),
+                String frame = glowMoves ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";
+                collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(texture(glow + frame)),
                         light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         }
