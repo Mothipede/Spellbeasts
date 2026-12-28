@@ -21,6 +21,10 @@ public final class Main {
     private record Ready(Creature creature, Model model, Map<Creature.Look, List<Tex>> looks) {
         Tex tex(int look) { return looks.get(creature.looks().get(look)).getFirst(); }
         List<String> hidden(int look) { return creature.hidden(creature.looks().get(look)); }
+        /** Number of the look that makes a movement: the first one, unless the model file names another. */
+        int look(Anim a) { return a.look == null ? 0 : creature.looks().stream().map(Creature.Look::name).toList().indexOf(a.look); }
+        /** The standing pose of a look: its own first animation, or idle. */
+        Anim idle(int look) { return model.anims.values().stream().filter(a -> a.look != null && look(a) == look).findFirst().orElse(model.anims.get("idle")); }
     }
 
     public static void main(String[] args) throws Exception {
@@ -74,7 +78,7 @@ public final class Main {
         return new Ready(c, m, looks);
     }
 
-    /** Draws the view sheet and, for the named animations (or all), the frame strips. */
+    /** Draws the view sheet and, the frame strips of all animations, or larger ones of the named animations. */
     private static void sheets(Ready r, List<String> only) throws IOException {
         List<BufferedImage> tiles = new ArrayList<>();
         List<String> captions = new ArrayList<>();
@@ -88,7 +92,7 @@ public final class Main {
         captions.add("night");
         for (boolean night : new boolean[] {false, true}) {
             Render far = new Render(160, 133, 1, new Render.Camera(60, 3, 30, 771, new double[] {0, 0.9, 0}), night, 0.8);
-            far.model(r.tex(0), r.model.anims.get("idle").at(0), r.hidden(0));
+            far.model(r.tex(0), r.idle(0).at(0), r.hidden(0));
             far.player(0.6, 2.6);
             tiles.add(far.image(3));
             captions.add("30 blocks away" + (night ? ", night" : ""));
@@ -106,21 +110,22 @@ public final class Main {
             if (!only.isEmpty() && !only.contains(a.name)) continue;
             for (int i = 0; i < 8; i++) {
                 double t = a.length * i / (a.loop ? 8 : 7);
-                tiles.add(pose(r, a, t));
+                tiles.add(pose(r, a, t, only.isEmpty() ? 1 : 2));
                 String phase = a.marks.length < 3 ? "" : t < a.marks[0] ? " wind-up" : t <= a.marks[0] + a.marks[1] ? " ACTIVE" : " recovery";
                 captions.add(a.name + " " + Math.round(t) + phase);
             }
         }
-        save(Render.grid(8, tiles, captions), PREVIEW.resolve(r.model.id + "_anims.png"));
+        save(Render.grid(only.isEmpty() ? 8 : 4, tiles, captions), PREVIEW.resolve(r.model.id + "_anims.png"));
     }
 
-    /** One small picture of a moment in an animation. */
-    private static BufferedImage pose(Ready r, Anim a, double t) {
+    /** One small picture of a moment in an animation, or one twice as large. */
+    private static BufferedImage pose(Ready r, Anim a, double t, int zoom) {
         double[] box = bounds(r.model);
         double size = Math.max(box[1] * 1.25, box[2]);
-        Render v = new Render(196, 170, 2, new Render.Camera(62, 10, 5.6 * size, 900, new double[] {0, box[1] * 0.52, 0}), false, box[0] * 0.6);
-        List<Tex> frames = r.looks.get(r.creature.looks().getFirst());
-        v.model(frames.get((int) (t / 3) % frames.size()), a.at(t), r.hidden(0));
+        Render v = new Render(196 * zoom, 170 * zoom, 2, new Render.Camera(62, 10, 5.6 * size, 900 * zoom, new double[] {0, box[1] * 0.52, 0}), false, box[0] * 0.6);
+        int look = r.look(a);
+        List<Tex> frames = r.looks.get(r.creature.looks().get(look));
+        v.model(frames.get((int) (t / 3) % frames.size()), a.at(t), r.hidden(look));
         return v.image(1);
     }
 
@@ -130,7 +135,7 @@ public final class Main {
         double size = Math.max(box[1] * 1.15, box[2] * 0.85), focal = 900;
         double distance = scale > 0 ? focal / scale : focal * size / (h * 0.8);
         Render v = new Render(w, h, 2, new Render.Camera(yaw, pitch, distance, focal, new double[] {0, scale > 0 ? 1.4 : box[1] * 0.5, 0}), night, box[0] * 0.6);
-        v.model(r.looks.get(r.creature.looks().get(look)).getFirst(), r.model.anims.get("idle").at(0), r.hidden(look));
+        v.model(r.looks.get(r.creature.looks().get(look)).getFirst(), r.idle(look).at(0), r.hidden(look));
         double rad = Math.toRadians(yaw), beside = box[0] * 0.5 + 0.7 + box[2] * 0.42 * Math.abs(Math.sin(rad));
         if (scale > 0 || Math.abs(yaw) % 90 == 0) v.player(Math.cos(rad) * beside, -Math.sin(rad) * beside);
         return v.image(1);

@@ -10,7 +10,7 @@ import java.util.Map;
  *
  * <p>Lines in the model file:
  * <pre>
- * anim lunge 40 marks=14,8,18
+ * anim lunge 40 marks=14,8,18                            (and "look=guard" when only that look does it)
  *   body rot 0:0,0,0 14:10,0,0 18:-15,0,0/l 40:0,0,0     ("/l" goes to that key in a straight line, the rest is smooth)
  *   head pos 0:0,0,0 14:0,-2,3 40:0,0,0
  *   tail wave rot 0,20,0 phase=0.25 bias=10,0,0 times=2   (a sine over the whole animation, for loops)
@@ -28,6 +28,8 @@ public final class Anim {
     public double length;
     public boolean loop;
     public int[] marks = {};
+    /** The look that makes this movement, when several share a model; null for the usual one. */
+    public String look;
     public final List<Channel> channels = new ArrayList<>();
 
     void addLine(String part, String[] t) {
