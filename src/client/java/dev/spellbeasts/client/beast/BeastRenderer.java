@@ -29,7 +29,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     /** Whether all its glows come in frames. The first one tells. */
     private final boolean glowMoves;
 
-    protected BeastRenderer(EntityRendererProvider.Context context, BeastType<? extends T> type, BeastModel<S> model, float shadow) {
+    protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
     }
 
