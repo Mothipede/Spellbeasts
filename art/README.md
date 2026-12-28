@@ -7,6 +7,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 | `art/models/<id>.model` | Parts, boxes, legs and animations |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
 | `art/items.icons` | Item icons, block and particle textures, drawn with letters |
+| `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
 | `art/kit/` | The tools |
 | `art/contact_sheet.png` | Every creature, by day and night |
 

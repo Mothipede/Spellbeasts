@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Turns the letter drawings of {@code art/items.icons} into item, block and particle textures and one preview sheet. */
+/** Turns letter drawings into item, block and particle textures or the picture of the mod, and into one preview sheet. */
 final class Icons {
     /** Size of a preview; smaller drawings are blown up to it. */
     private static final int SIZE = 16;
@@ -31,7 +31,7 @@ final class Icons {
             String[] w = lines.get(i).trim().split("\\s+");
             switch (w[0]) {
                 case "pens" -> mix(pens, w, 1);
-                case "icon", "block", "particle" -> {
+                case "icon", "block", "particle", "mod" -> {
                     Drawing drawing;
                     if (w.length > 2) {
                         Drawing other = icons.get(w[3]);
@@ -42,7 +42,8 @@ final class Icons {
                         i += size;
                     }
                     icons.put(w[1], drawing);
-                    Main.save(image(w[1], drawing), textures.resolve(w[0].equals("icon") ? "item" : w[0]).resolve(w[1] + ".png"));
+                    if (w[0].equals("mod")) Main.save(enlarged(image(w[1], drawing)), textures.resolveSibling(w[1] + ".png"));
+                    else Main.save(image(w[1], drawing), textures.resolve(w[0].equals("icon") ? "item" : w[0]).resolve(w[1] + ".png"));
                 }
                 case "show" -> {
                     BufferedImage stack = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
@@ -58,6 +59,11 @@ final class Icons {
             }
         }
         return Render.grid(7, tiles, captions);
+    }
+
+    /** Four times as large with hard edges: lists shrink the picture of the mod back to its drawn size. */
+    private static BufferedImage enlarged(BufferedImage img) {
+        return Render.canvas(img.getWidth() * 4, img.getHeight() * 4, g -> g.drawImage(img, 0, 0, img.getWidth() * 4, img.getHeight() * 4, null));
     }
 
     private static Map<Character, Integer> mix(Map<Character, Integer> pens, String[] words, int from) {
