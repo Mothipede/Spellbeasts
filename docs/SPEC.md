@@ -19,12 +19,13 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 ## The core loop
 1. **Track.** At night, glowing pawprints lead towards a beast nearby. Each beast also has a sound you learn to recognise.
 2. **Heat your weapon.** Sneak and use a weapon or tool on a lit campfire, fire, lava or a lava cauldron: it glows **red hot** for 5 minutes. It lights things it hits, and it can hold a beast. Water or rain cools it (rain slowly). Heated items show a glow and a timer in the tooltip.
-3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while burning puts it in your chestplate.
+3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while you are on fire puts it in the chestplate you wear, hot or not. Without one it is a cold kill.
 4. **Use it.** A beast does one good thing for each family of items: melee, ranged, tools, shield and rod, armour. Emberwolf burns what you hit, smelts what you mine and scorches whoever hits you.
-5. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back.
+5. **Feed it.** Essence of its kind raises its level, up to V.
+6. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. If you die in the void, it waits on the last solid ground you stood on. Kill it with a hot item to get it back.
 
 **Levels.** Beasts come at level I to V by distance from spawn and local difficulty; Elders' kin go to VII. Higher level means tougher and a stronger power.
-**Capacity.** Wood, stone, gold, iron and vanilla armour hold 1 beast; diamond 2; netherite 3; runesilver 5. Vanilla enchantments still work alongside.
+**Capacity.** Wood, stone, copper, gold, iron and vanilla armour hold 1 beast; diamond 2; netherite 3; runesilver 5. Vanilla enchantments still work alongside.
 **Enchanting table.** With config `weakEnchantingTables` (default true) tables offer nothing above level II. Books, loot and villagers stay as they are.
 
 ## Beasts of the normal world
@@ -51,10 +52,13 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 **Beast book:** use a captured book anywhere and the beast fights beside you for 20 to 40 s, then goes back into the book and rests. One at a time. Each beast helps in its own way: Emberwolf burns your target, Goldwing brings you the drops, Mending Stag heals you. Curses refuse. Sneak and use the book to set the beast free instead, wild, so you can finish it with a hot item.
 
 ## Capture
-**Chained book** (book + chain + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it with two bookshelf frames to open the Bookwild.
+**Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Bookwild.
 
 ## The Bookwild (dimension)
 Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. All beasts can appear here at higher levels. Small loot rooms sit behind some of the shelves.
+
+**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up.
+**Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.
 
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
@@ -91,7 +95,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.
 2. Server game tests cover the rules: hot kill binds, cold kill doesn't, capacity, breakout on death, each beast's trick, each power.
 3. Client game tests take pictures of every beast, item, block and place, and someone has looked at each picture and fixed what looked wrong.
-4. It also starts together with the user's other mods, in a separate copy of the pack, and looks right with an Iris shader pack on.
+4. It also starts together with the user's other mods, in a separate copy of the pack. Shaders are checked by hand by someone who has Iris; that isn't a test.
 5. No errors or missing textures or text in the log.
 6. `README.md` and `docs/PLAYTEST.md` say how to install it and what to try first.
 

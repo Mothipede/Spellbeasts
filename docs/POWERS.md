@@ -6,7 +6,7 @@ Companion to `SPEC.md` and `FIGHTS.md`.
 
 | Family | Items | When it works |
 |---|---|---|
-| Melee | sword, axe, mace, trident in hand | You hit or kill something |
+| Melee | sword, axe, mace, spear, trident in hand | You hit or kill something |
 | Ranged | bow, crossbow, thrown trident | Your shot hits or kills something |
 | Tools | pickaxe, axe, shovel, hoe | You break a block |
 | Guard | shield, fishing rod | You block a melee attacker, or reel in a creature: the same thing happens to that creature |
@@ -18,16 +18,16 @@ An axe is melee against creatures and a tool on blocks.
 
 **Reading the numbers.** Seven numbers are levels I to VII. HP are health points (2 HP = 1 heart). 20 ticks (t) = 1 s.
 
-1. **One of each beast in an item.** Catch the same beast again and the better one stays. Two of the same level become one a level higher, up to V.
+1. **One of each beast in an item.** Catch the same beast again and the better one stays. Two of the same level become one a level higher, up to V. **Essence** does it too: click essence of its kind onto the item, the way you fill a bundle. It eats 4, 8, 14 or 22 to reach II, III, IV or V. Never past V, never an Elder. Sound `entity.generic.eat` (1.4), then `block.amethyst_block.chime`.
 2. **A full item takes nothing.** Hitting a beast with a full hot item shows "Your sword is full".
 3. **Everything adds to vanilla enchantments.** Only Fortune and Looting don't add: the higher one counts.
 4. **The same beast in several armour pieces doesn't add.** The highest level counts.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
-7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers.
+7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, are never touched.
 8. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
 9. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
-10. **Bosses** can't be stunned, held or robbed by a power. **Players** take half the bonus and are never held.
+10. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
 
 **Tooltip:** one line for each beast with its real number, for example "Emberwolf III: burns for 6 seconds".
 **Particles:** at most 12 for a hit, 40 for an area.
@@ -217,7 +217,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 
 ## 6. Elder powers
 
-The hot item that finishes an Elder takes it. It counts as its beast at level VII, and its own power works while the item is worn or in either hand. Elders don't fit in a book, and a Catcher can't take them. If you die it breaks out as a level VII beast of its kind, and gives the Elder back when you finish it hot.
+The hot item that finishes an Elder takes it. It counts as its beast at level VII, and its own power works while the item is worn or in either hand. Elders don't fit in a book, and a Catcher can't take them. The one exception is the book that brings back an Elder the Keymaster took: it can only be set free. If you die or set it free, it comes out as a level VII beast of its kind, and gives the Elder back when you finish it hot.
 
 | Elder | Power |
 |---|---|
@@ -250,3 +250,5 @@ Everyone gets a message and hears `block.anvil.use` pitch 0.5. The tiers are sav
 6. Two worn pieces with the same beast give the higher number.
 7. Beast book: one beast out at a time, back in the book after its time, at 0 HP, on death and after a restart. The rest covers all books. Curses refuse. Sneak-use sets it free.
 8. Hammers: tiers survive a restart, and Hundredhide's hammer raises all four.
+9. Essence: the right cost for each level, nothing past V, nothing for an Elder.
+10. A wild beast, a Binder and a boss take a power's damage but none of its holds, stuns, theft, slowing or forgetting. An area effect leaves a calm zombified piglin alone and hits an angry one.
