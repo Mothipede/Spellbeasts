@@ -10,12 +10,13 @@ public final class Check {
 
     private record Quad(Model.Box box, Model.Face face, double[][] w, double[] n) { }
 
-    /** Lists every flickering pair in the rest pose, one line each. */
-    public static List<String> flicker(Model m) {
+    /** Lists every flickering pair in the rest pose, one line each, leaving out hidden boxes. */
+    public static List<String> flicker(Model m, List<String> hidden) {
         List<String> out = new ArrayList<>();
         List<Quad> quads = new ArrayList<>();
         Map<Model.Part, Xf> at = m.transforms(Map.of());
         for (Model.Box b : m.boxes.values()) for (Model.Face f : Model.Face.values()) {
+            if (Creature.hides(hidden, b)) continue;
             int[] r = b.faceRect(f);
             if (r[2] == 0 || r[3] == 0) continue;
             double[][] c = Model.corners(b, f), w = new double[4][];

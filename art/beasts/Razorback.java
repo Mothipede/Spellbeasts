@@ -19,16 +19,22 @@ public final class Razorback implements Creature {
     @Override public List<Look> looks() { return List.of(new Look("razorback", "razorback", "razorback_glow", 1)); }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        // Grizzled light on top of the shoulders, darker downwards, a black line along the spine, pale hairs low on the belly.
-        t.fill("*", p -> p.box.plane() ? 0 : BRISTLE.at(p.tone() + 0.17 * Pattern.lay(p, (a, b) -> Pattern.bristle(a, b, 11))
-            + 0.02 * (p.y - 13) + (p.side() && p.y < 8.5 ? 0.12 : 0) - (p.up > 0.5 && p.y > 16 && Math.abs(p.x) < 2.6 ? 0.3 : 0)));
-        t.fringe("mantle_l:left", BRISTLE, true, 0.85);
+        // Lightest on the shoulders, darker towards the legs and the rump, a black line along the spine, pale hairs low on the belly.
+        t.fill("*", p -> p.box.plane() ? 0 : BRISTLE.at(p.tone() + 0.12 * hair(p) + 0.022 * (p.y - 13) - 0.008 * Math.max(0, p.z)
+            + (p.side() && p.y < 8.5 ? 0.1 : 0) - (p.up > 0.5 && p.y > 16 && Math.abs(p.x) < 2.6 ? 0.3 : 0)));
+        t.fringe("mantle_l:left", BRISTLE, true, 0.6);
         t.fringe("belly_fur:left,flank_fur_l:left,beard:left,tail_tuft:left", BRISTLE, true, 0.62);
         t.fringe("cheek_l:left", BRISTLE, false, 0.78);
         head(t);
         blades(t);
         t.fill("hoof_*", p -> p.up > 0.5 ? BRISTLE.step(0) : Ramp.hex(p.face == Face.FRONT && (p.fx == 1 || p.fx == 2) ? "#17110F" : p.fy == 0 ? "#4A3F38" : "#2C2420"));
         t.fill("forearm_l,hock_l,shank_l", p -> p.side() && p.y < 4.5 + Pattern.hash(p.u, 3, 8) * 2 ? BRISTLE.at(p.tone() - 0.3) : Tex.KEEP);
+    }
+
+    /** Long streaks of bristle. On the flanks they hang steeper than other coats, in tufts two wide, so that the big sides stay calm. */
+    private static double hair(Tex.Px p) {
+        boolean flank = p.face == Face.LEFT || p.face == Face.RIGHT;
+        return flank ? Pattern.bristle(Math.floorDiv(p.back * 2 - p.down, 4), p.down, 11) : Pattern.lay(p, (a, b) -> Pattern.bristle(a, b, 11));
     }
 
     /** Bare snout, small red eyes under the brow, tusks and torn ears. */
