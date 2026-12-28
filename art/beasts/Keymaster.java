@@ -11,7 +11,7 @@ import kit.Tex;
 /** The Keymaster. One figure for all four fortresses: only the trim and the light in his keyhole take the colour of the Elder he serves. */
 public final class Keymaster implements Creature {
     private static final Ramp COAT = Ramp.of("#17151C", "#1F1C24", "#2A2631", "#37323F", "#484153", "#5C5468");
-    private static final Ramp BRASS = Ramp.of("#4A3518", "#6E5224", "#8F6F30", "#B08D3C", "#D0AE5A", "#ECD38C");
+    static final Ramp BRASS = Ramp.of("#4A3518", "#6E5224", "#8F6F30", "#B08D3C", "#D0AE5A", "#ECD38C");
     private static final Ramp IRON = Ramp.of("#2F3336", "#4A4F53", "#6C7074", "#8D9397", "#ADB3B7");
     private static final Ramp SKIN = Ramp.of("#3B3833", "#5B564E", "#7C766A", "#9C9585");
     /** Trim from dark to light, then the edge and the heart of the glow. */

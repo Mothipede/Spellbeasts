@@ -31,6 +31,8 @@ public final class Anim {
     public int[] marks = {};
     /** The look that makes this movement, when several share a model; null for the usual one. */
     public String look;
+    /** Whether it comes from another model file, whose generated Java already holds it. */
+    public boolean borrowed;
     /** The movement this one is played on top of, or null. */
     public String over;
     public final List<Channel> channels = new ArrayList<>();

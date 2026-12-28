@@ -1,0 +1,37 @@
+# Rime plate: one flat piece of the Rimehare's track, in five slabs so that it can shatter.
+model rime_plate
+class RimePlate dev.spellbeasts.client.beast.rimehare
+texture 64 32
+
+part whole 0 0 0
+  part slab_1 -3 0 -4
+    box slab_1 -7 0 -7 8 1 6
+  part slab_2 4 0 -3
+    box slab_2 1 0 -7 6 1 8 grow=-0.02
+  part slab_3 3 0 4
+    box slab_3 -1 0 1 8 1 6
+  part slab_4 -4 0 3
+    box slab_4 -7 0 -1 6 1 8 grow=-0.02
+  part core 0 0 0
+    box core -1 0 -1 2 1 2 grow=0.04
+
+# One hard shiver, over and over, while it is lit: under the third thump and before the bloom. A dull plate lies still.
+anim idle 12 loop
+  whole wave pos 0.25,0,0 times=3
+
+# Grows out of the ground from the middle.
+anim grow 8
+  whole scale 0:0.1,0.2,0.1 6:1.06,1.2,1.06 8:1,1,1
+
+# Breaks: the slabs tip up and slide apart, then sink.
+anim shatter 12
+  slab_1 pos 0:0,0,0 4:-2,3,-2/l 12:-4,-2,-4
+  slab_1 rot 0:0,0,0 4:-20,0,26/l 12:-60,20,60
+  slab_2 pos 0:0,0,0 4:2.5,4,-1.5/l 12:5,-2,-3
+  slab_2 rot 0:0,0,0 4:-16,0,-30/l 12:-40,-20,-80
+  slab_3 pos 0:0,0,0 4:2,2.5,2.5/l 12:4,-2,5
+  slab_3 rot 0:0,0,0 4:24,0,-18/l 12:70,10,-40
+  slab_4 pos 0:0,0,0 4:-2.5,3.5,1.5/l 12:-5,-2,3
+  slab_4 rot 0:0,0,0 4:18,0,28/l 12:50,-10,70
+  core pos 0:0,0,0 4:0,5,0/l 12:0,-2,0
+  core scale 0:1,1,1 12:0.3,0.3,0.3
