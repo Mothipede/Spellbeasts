@@ -1,0 +1,16 @@
+# The Riptail's stone while it is thrown: a flat grey pebble with a white ring.
+model riptail_stone
+class RiptailStone dev.spellbeasts.client.beast.riptail
+texture 32 16
+
+part whole 0 1 0
+  box stone -2 0 -2 4 2 4
+  box ridge -1 1.9 -1 2 1 2 grow=-0.1
+
+# Lies still while it waits to be picked up.
+anim idle 40 loop
+  whole wave pos 0,0.3,0 bias=0,0.3,0
+
+# Spins flat, a little tilted, as a good skipping stone does.
+anim fly 8 loop
+  whole rot 0:-12,0,0 4:-12,180,0/l 8:-12,360,0/l
