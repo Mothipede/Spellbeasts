@@ -16,6 +16,23 @@ loom {
     }
 }
 
+// src/gametest is its own small mod ("spellbeasts_test"): the tests and the sample beast. It is never put in the jar.
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = 'spellbeasts_test'
+        eula = true
+        enableGameTests = true
+        enableClientGameTests = true
+        clearRunDirectory = true
+    }
+}
+
+sourceSets {
+    // Texture programs. Plain Java, no Minecraft on the classpath, never put in the jar.
+    art { java.srcDirs = ['art'] }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
@@ -23,9 +40,83 @@ dependencies {
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
+/**
+ * Merges many small JSON files into one, so that modules never have to edit a shared file.
+ * Fails the build when two files define the same key, or when a sound has no subtitle text.
+ */
+@CacheableTask
+abstract class MergeAssets extends DefaultTask {
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getLangFiles()
+    @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSoundFiles()
+    @Input abstract Property<String> getModId()
+    @OutputDirectory abstract DirectoryProperty getOutput()
+
+    @TaskAction
+    void merge() {
+        def assets = output.get().asFile.toPath().resolve("assets/${modId.get()}").toFile()
+        assets.deleteDir()
+        def lang = mergeFiles(langFiles.files)
+        def sounds = mergeFiles(soundFiles.files)
+        sounds.each { name, sound ->
+            if (!sound.subtitle) throw new GradleException("Sound '$name' has no subtitle")
+            if (!lang.containsKey(sound.subtitle)) throw new GradleException("Sound '$name': no text for subtitle '${sound.subtitle}'")
+        }
+        write(new File(assets, 'lang/en_us.json'), lang)
+        if (!sounds.isEmpty()) write(new File(assets, 'sounds.json'), sounds)
+    }
+
+    private static Map mergeFiles(Collection<File> files) {
+        def merged = new TreeMap<String, Object>()
+        def origin = [:]
+        files.sort { it.name }.each { file ->
+            Map content
+            try {
+                content = new groovy.json.JsonSlurper().parse(file, 'UTF-8') as Map
+            } catch (Exception e) {
+                throw new GradleException("$file is not valid JSON: ${e.message}")
+            }
+            content.each { key, value ->
+                if (merged.containsKey(key)) throw new GradleException("'$key' is defined in both ${origin[key]} and ${file.name}")
+                merged[key] = value
+                origin[key] = file.name
+            }
+        }
+        return merged
+    }
+
+    private static void write(File file, Map content) {
+        file.parentFile.mkdirs()
+        file.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(content)), 'UTF-8')
+    }
+}
+
+def registerMerge(SourceSet set, String id) {
+    def merge = tasks.register(set.getTaskName('merge', 'assets'), MergeAssets) {
+        group = 'build'
+        description = "Merges src/${set.name}/lang/*.json and src/${set.name}/sounds/*.json for $id"
+        modId = id
+        langFiles.from(fileTree("src/${set.name}/lang") { include '*.json' })
+        soundFiles.from(fileTree("src/${set.name}/sounds") { include '*.json' })
+        output = layout.buildDirectory.dir("generated/merged/${set.name}")
+    }
+    set.resources.srcDir(merge)
+}
+registerMerge(sourceSets.main, 'spellbeasts')
+registerMerge(sourceSets.gametest, 'spellbeasts_test')
+
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
+}
+
+// Paints textures: "paint -Part=SampleBeastArt" runs the main method of art/SampleBeastArt.java from the project folder.
+tasks.register('paint', JavaExec) {
+    group = 'art'
+    description = 'Runs one texture program from art/, for example: paint -Part=SampleBeastArt'
+    classpath = sourceSets.art.runtimeClasspath
+    mainClass = providers.gradleProperty('art').orElse('SetTheArtProperty')
+    workingDir = projectDir
+    systemProperty 'java.awt.headless', 'true'
 }
 
 tasks.withType(JavaCompile).configureEach { it.options.release = 21; it.options.encoding = 'UTF-8' }
