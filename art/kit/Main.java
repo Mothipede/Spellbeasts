@@ -139,14 +139,14 @@ public final class Main {
         save(warnings(r), PREVIEW.resolve(r.model.id + "_warnings.png"));
     }
 
-    /** What a player 10 blocks away sees when each wind-up ends, against the same creature at rest: black shape, night, and night from the side. */
+    /** What a player 10 blocks away sees when each wind-up ends, next to the creature at rest and open: black shape, night, and night from the side. */
     private static BufferedImage warnings(Ready r) {
         List<BufferedImage> tiles = new ArrayList<>();
         List<String> captions = new ArrayList<>();
         Tex black = new Tex(r.model);
         for (int i = 0; i < black.base.length; i++) if ((r.tex(0).base[i] | r.tex(0).glow[i]) >>> 24 != 0) black.base[i] = 0xFF000000;
         for (Anim a : r.model.anims.values()) {
-            if (a.marks.length < 3 && !a.name.equals("idle")) continue;
+            if (a.marks.length < 3 && !a.name.equals("idle") && !a.name.equals("open")) continue;
             double t = a.marks.length < 3 ? 0 : a.marks[0] - 1;
             for (int i = 0; i < 3; i++) {
                 Render v = new Render(240, 250, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1.4, 0}), i > 0, 0.8);
