@@ -23,9 +23,8 @@ public final class Pattern {
      * @param cover  share of the coat that shows locks, 0 to 1
      */
     public static double fur(int across, int along, double cover, int seed) {
-        int row = Math.floorDiv(along, 5);
-        int shifted = across + (row & 1) * 2 + (int) (hash(row, 7, seed) * 2);
-        int col = Math.floorDiv(shifted, 4), x = Math.floorMod(shifted, 4), y = Math.floorMod(along, 5);
+        int col = Math.floorDiv(across, 4), x = Math.floorMod(across, 4);
+        int slid = along + (int) (hash(col, 7, seed) * 5), row = Math.floorDiv(slid, 5), y = Math.floorMod(slid, 5);
         if (hash(col, row, seed) > cover) return 0;
         return switch (x) {
             case 0 -> y < 2 ? 0.5 : 0;
@@ -35,14 +34,26 @@ public final class Pattern {
         };
     }
 
-    /** Hair that lies down and backwards on flanks, and backwards on a back or belly. */
-    public static double coat(Tex.Px p, double cover, int seed) {
+    /** Single stiff hairs of uneven length, some light and some dark: coarser and more streaky than {@link #fur}. */
+    public static double bristle(int across, int along, int seed) {
+        double v = hash(across, Math.floorDiv(along + (int) (hash(across, 3, seed) * 7), 5 + (across & 1) * 2), seed);
+        return v > 0.72 ? 1 : v < 0.28 ? -1 : 0;
+    }
+
+    /** A pattern of hair, given places across and along it. */
+    public interface Hair { double at(int across, int along); }
+
+    /** Lays hair down and backwards on flanks, and backwards on a back or belly. */
+    public static double lay(Tex.Px p, Hair hair) {
         return switch (p.face) {
-            case LEFT, RIGHT -> fur(p.back - p.down, p.down, cover, seed);
-            case TOP, BOTTOM -> fur(p.fx, p.back, cover, seed + 1);
-            default -> fur(p.fx, p.down, cover, seed + 2);
+            case LEFT, RIGHT -> hair.at(p.back - p.down, p.down);
+            case TOP, BOTTOM -> hair.at(p.fx, p.back);
+            default -> hair.at(p.fx, p.down);
         };
     }
+
+    /** Locks of fur, laid the way it grows. */
+    public static double coat(Tex.Px p, double cover, int seed) { return lay(p, (a, b) -> fur(a, b, cover, seed)); }
 
     /**
      * Rows of rounded feathers or scales, each overlapping the next: a light upper part, a dark hem and a corner of shadow.
