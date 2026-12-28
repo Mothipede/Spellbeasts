@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Breakout;
+import dev.spellbeasts.beast.clinger.Grip;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +46,7 @@ abstract class PlayerMixin {
     @Inject(method = "dropEquipment", at = @At("HEAD"))
     private void spellbeasts$beforeDrop(ServerLevel level, CallbackInfo info) {
         if ((Object) this instanceof ServerPlayer player) {
+            Grip.beforeDeath(player);
             Breakout.onDeath(player);
         }
     }
