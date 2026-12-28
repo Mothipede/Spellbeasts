@@ -152,6 +152,11 @@ public final class PowerEvents {
         }
     }
 
+    /** How far the attack that is landing right now was charged, 0 to 1. The game itself has forgotten it by then. */
+    public static float swingCharge() {
+        return swing == null ? 1 : swing.charge;
+    }
+
     /** Called when the game has worked out whether the current attack is a critical hit. */
     public static void attackIsCritical(boolean critical) {
         if (swing != null) {

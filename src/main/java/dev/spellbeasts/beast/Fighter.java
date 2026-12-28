@@ -22,6 +22,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -82,6 +83,17 @@ public abstract class Fighter extends Monster {
 
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
+    }
+
+    /** The attributes they all start from. Health and speed still have to be added. */
+    public static AttributeSupplier.Builder baseAttributes() {
+        return createMonsterAttributes().add(Attributes.FOLLOW_RANGE, 48).add(Attributes.STEP_HEIGHT, 1);
+    }
+
+    /** The speed attribute for a walking speed in blocks a second, as in {@code docs/FIGHTS.md}. */
+    public static double walkingSpeed(double blocksPerSecond) {
+        // The game squares the attribute on its way to a speed; 43.2 was measured on a walking mob.
+        return Math.sqrt(blocksPerSecond / 43.2);
     }
 
     /** All its attacks. The order must not depend on anything, because clients are sent the number. */
@@ -187,7 +199,7 @@ public abstract class Fighter extends Monster {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
             Vec3 to = target.position().subtract(position());
-            aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), 20);
+            aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         setYRot(aimYaw);
@@ -199,6 +211,11 @@ public abstract class Fighter extends Monster {
         if (attack == running && attackTick >= attack.length()) {
             stopAttack();
         }
+    }
+
+    /** How far it turns in a tick while it aims, in degrees. */
+    protected float turnSpeed() {
+        return 20;
     }
 
     /** The direction of the current attack, flat along the ground. */
@@ -233,7 +250,15 @@ public abstract class Fighter extends Monster {
             return false;
         }
         victim.stopRiding();
-        return victim.hurtServer(level, strikeSource(), damageOf(attack));
+        boolean hurt = victim.hurtServer(level, strikeSource(), damageOf(attack));
+        if (hurt) {
+            onStrike(victim, attack);
+        }
+        return hurt;
+    }
+
+    /** What an attack does to a creature besides the damage it has just taken. */
+    protected void onStrike(LivingEntity victim, Attack attack) {
     }
 
     /** Lets an attack with several blows hit the same creature again. */
