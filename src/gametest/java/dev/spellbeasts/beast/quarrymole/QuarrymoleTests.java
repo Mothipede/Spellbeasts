@@ -1,0 +1,514 @@
+package dev.spellbeasts.beast.quarrymole;
+
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** The Quarrymole's fight: where it comes out, when it hits, and what light does to it. */
+public final class QuarrymoleTests {
+    /** Long enough for its answer to a burst, and for the player in the tests to live through it. */
+    private static final double TOUGH = 1000;
+
+    // Where it comes out
+
+    @GameTest
+    public void tunnelAlwaysHasAFairSpot(GameTestHelper helper) {
+        rock(helper, Blocks.STONE);
+        carve(helper, 4, 2, 0, 4, 3, 7);
+        checkSpots(helper, new Vec3(4.5, 2, 0.5), 0, 0, EnumSet.noneOf(Direction.class));
+        helper.succeed();
+    }
+
+    @GameTest
+    public void roomHasSpotsInWallsFloorAndCeiling(GameTestHelper helper) {
+        rock(helper, Blocks.DEEPSLATE);
+        carve(helper, 2, 2, 2, 6, 5, 6);
+        Set<Direction> found = EnumSet.noneOf(Direction.class);
+        for (int yaw = 0; yaw < 360; yaw += 45) {
+            checkSpots(helper, new Vec3(4.5, 2, 4.5), yaw, 0, found);
+        }
+        checkSpots(helper, new Vec3(4.5, 2, 4.5), 0, -60, found);
+        checkSpots(helper, new Vec3(4.5, 2, 4.5), 0, 40, found);
+        helper.assertValueEqual(found, EnumSet.allOf(Direction.class), "sides it can come out of");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void neverComesOutOfPlanksOrThinWalls(GameTestHelper helper) {
+        rock(helper, Blocks.OAK_PLANKS);
+        carve(helper, 2, 2, 2, 6, 5, 6);
+        // One layer of stone with planks behind it. The mole wouldn't fit in there.
+        for (int x = 2; x <= 6; x++) {
+            helper.setBlock(x, 3, 7, Blocks.STONE);
+        }
+        Quarrymole mole = mole(helper, new Vec3(4.5, 2, 4.5));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 2.5));
+        for (int i = 0; i < 50; i++) {
+            helper.assertTrue(BurstSpot.find(mole, player, false, List.of()) == null, "Found a spot in planks or a thin wall");
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void neverComesOutOverLava(GameTestHelper helper) {
+        rock(helper, Blocks.STONE);
+        carve(helper, 1, 3, 1, 6, 5, 6);
+        for (int x = 1; x <= 6; x++) {
+            for (int z = 2; z <= 6; z++) {
+                helper.setBlock(x, 2, z, Blocks.LAVA);
+            }
+        }
+        Quarrymole mole = mole(helper, new Vec3(3.5, 3, 1.5));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 3, 1.5));
+        for (int i = 0; i < 50; i++) {
+            BurstSpot spot = BurstSpot.find(mole, player, true, List.of());
+            helper.assertTrue(spot == null || helper.relativeVec(spot.exit()).z < 2, "It would fall into lava");
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Looks for many spots and checks each by its own means, not with the code under test. */
+    private static void checkSpots(GameTestHelper helper, Vec3 at, float yaw, float pitch, Set<Direction> found) {
+        Quarrymole mole = mole(helper, at);
+        ServerPlayer player = Fixtures.player(helper, at);
+        player.snapTo(player.position(), yaw, pitch);
+        int count = 0;
+        for (int i = 0; i < 40; i++) {
+            BurstSpot spot = BurstSpot.find(mole, player, true, List.of());
+            if (spot == null) {
+                continue;
+            }
+            count++;
+            found.add(spot.face());
+            double distance = spot.exit().distanceTo(player.position());
+            helper.assertTrue(distance >= 2 && distance <= 5, "Distance " + distance);
+            helper.assertTrue(helper.getLevel().getBlockState(spot.rock()).is(Blocks.STONE)
+                    || helper.getLevel().getBlockState(spot.rock()).is(Blocks.DEEPSLATE), "Not natural rock");
+            AABB body = mole.getDimensions(mole.getPose()).makeBoundingBox(spot.exit());
+            helper.assertTrue(helper.getLevel().noCollision(body), "It can't stand at " + helper.relativeVec(spot.exit()));
+            mole.setPos(spot.exit());
+            helper.assertTrue(player.hasLineOfSight(mole), "The player can't see " + helper.relativeVec(spot.exit()));
+        }
+        helper.assertTrue(count >= 36, "Found a spot only " + count + " times out of 40, looking " + yaw + "/" + pitch);
+        mole.discard();
+        Fixtures.leave(player);
+    }
+
+    // The fight
+
+    @GameTest(maxTicks = 1200)
+    public void wholeFightChangesNoBlockAndNeverSticks(GameTestHelper helper) {
+        rock(helper, Blocks.STONE);
+        carve(helper, 1, 2, 1, 6, 4, 6);
+        List<BlockState> before = blocks(helper);
+        ServerPlayer player = tough(helper, new Vec3(3.5, 2, 3.5));
+        Quarrymole mole = mole(helper, new Vec3(5.5, 2, 5.5));
+        mole.setPersistenceRequired();
+        mole.setTarget(player);
+        int[] bursts = {0};
+        boolean[] wasHidden = {false};
+        helper.onEachTick(() -> {
+            if (mole.isRemoved() || player.isRemoved()) {
+                return;
+            }
+            if (wasHidden[0] && !mole.isHidden()) {
+                bursts[0]++;
+            }
+            wasHidden[0] = mole.isHidden();
+            if (!mole.isHidden()) {
+                helper.assertTrue(helper.getLevel().noCollision(mole, mole.getBoundingBox().deflate(0.01)), "It is stuck in the rock");
+                helper.assertTrue(helper.getBounds().inflate(0.1).contains(mole.position()), "It left the cave");
+            }
+        });
+        helper.runAtTickTime(1100, () -> {
+            helper.assertTrue(bursts[0] >= 3, "It came out only " + bursts[0] + " times");
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It never hit a player who stood still");
+            helper.assertValueEqual(mole.getHealth(), mole.getMaxHealth(), "its health, because the rock must not hurt it");
+            helper.assertValueEqual(blocks(helper), before, "blocks after the fight");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void burstHitsWhoeverStaysInItsLine(GameTestHelper helper) {
+        burst(helper, false);
+    }
+
+    @GameTest(maxTicks = 80)
+    public void burstMissesWhoeverStepsAside(GameTestHelper helper) {
+        burst(helper, true);
+    }
+
+    /** Lets it burst out of the end of a cave at a player 3 blocks away, who may step aside when the aim has locked. */
+    private static void burst(GameTestHelper helper, boolean dodge) {
+        ServerPlayer player = cave(helper);
+        Quarrymole mole = burstingMole(helper, player);
+        helper.runAfterDelay(16, () -> {
+            helper.assertTrue(mole.isHidden() && !mole.isPickable(), "It should still be in the rock");
+            helper.assertFalse(mole.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 5), "Nothing can hurt it there");
+            if (dodge) {
+                player.snapTo(player.position().add(2, 0, 0));
+            }
+        });
+        helper.runAfterDelay(19, () -> helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health before it is out"));
+        helper.runAfterDelay(23, () -> helper.assertFalse(mole.isHidden(), "It should be out"));
+        helper.runAfterDelay(34, () -> {
+            helper.assertValueEqual(player.getHealth() < player.getMaxHealth(), !dodge, "whether it hit");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void blockInItsWayStopsTheBurst(GameTestHelper helper) {
+        ServerPlayer player = cave(helper);
+        Quarrymole mole = burstingMole(helper, player);
+        BlockPos exit = helper.relativePos(mole.blockPosition());
+        helper.runAfterDelay(10, () -> helper.setBlock(exit, Blocks.COBBLESTONE));
+        helper.runAfterDelay(26, () -> {
+            helper.assertTrue(mole.isHidden() && mole.currentAttack() == null, "It should have stayed in the rock");
+            helper.assertBlockPresent(Blocks.COBBLESTONE, exit);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void weakItCracksThreeSpots(GameTestHelper helper) {
+        ServerPlayer player = cave(helper);
+        Quarrymole mole = mole(helper, new Vec3(4.5, 2, 6.5));
+        mole.setHealth(mole.getMaxHealth() / 5);
+        mole.onAppear(helper.getLevel());
+        mole.setTarget(player);
+        List<Integer> seen = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (mole.currentAttack() == Quarrymole.BURST && mole.isHidden() && seen.isEmpty()) {
+                seen.add(mole.spots.size());
+            }
+        });
+        skipWarning(mole);
+        helper.succeedWhen(() -> {
+            helper.assertValueEqual(seen, List.of(3), "cracks");
+            for (BurstSpot spot : mole.spots) {
+                helper.assertTrue(mole.spots.stream().filter(other -> other.surface().distanceTo(spot.surface()) < 2).count() == 1,
+                        "Two cracks are too close together");
+            }
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(maxTicks = 160)
+    public void scratchesForFiveSecondsFirst(GameTestHelper helper) {
+        ServerPlayer player = cave(helper);
+        Quarrymole mole = mole(helper, new Vec3(4.5, 2, 6.5));
+        mole.onAppear(helper.getLevel());
+        mole.setTarget(player);
+        helper.onEachTick(() -> {
+            if (helper.getTick() < Quarrymole.WARNING) {
+                helper.assertTrue(mole.isHidden() && mole.currentAttack() == null, "It attacked without a warning");
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(mole.currentAttack() == Quarrymole.BURST, "It never attacked");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void rakesTwiceUpClose(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = tough(helper, new Vec3(4, 2, 5.5));
+        Quarrymole mole = mole(helper, new Vec3(4, 2, 4));
+        mole.setYBodyRot(0);
+        mole.setTarget(player);
+        Poses.attack(mole, Quarrymole.RAKE);
+        float[] after = new float[2];
+        helper.runAfterDelay(11, () -> helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health in the wind-up"));
+        helper.runAfterDelay(20, () -> after[0] = player.getHealth());
+        helper.runAfterDelay(44, () -> {
+            after[1] = player.getHealth();
+            helper.assertTrue(after[0] < player.getMaxHealth(), "The first blow missed");
+            helper.assertTrue(after[1] < after[0], "The second blow missed");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void moundRunsOnlyThroughEarthAndThrows(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = tough(helper, new Vec3(1.5, 2, 6.5));
+        Quarrymole mole = mole(helper, new Vec3(1.5, 2, 1.5));
+        mole.setOnGround(true);
+        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.MOUND_RUN, "It should run through stone");
+        helper.setBlock(1, 1, 4, Blocks.OAK_PLANKS);
+        helper.assertTrue(mole.pickAttack(player, 5) == null, "Planks are in the way");
+        helper.setBlock(1, 1, 4, Blocks.STONE);
+        mole.setTarget(player);
+        Poses.attack(mole, Quarrymole.MOUND_RUN);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It missed");
+            helper.assertTrue(player.getDeltaMovement().y > 0.4, "It should throw the player up");
+            Fixtures.leave(player);
+        });
+    }
+
+    // Light
+
+    @GameTest(maxTicks = 120)
+    public void lightInItsFaceOpensItAfterHalfASecond(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = tough(helper, new Vec3(4, 2, 1));
+        Quarrymole mole = lookedAt(helper, player);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.LANTERN));
+        helper.runAfterDelay(8, () -> helper.assertFalse(mole.isOpen(), "Too soon"));
+        helper.runAfterDelay(13, () -> helper.assertTrue(mole.isOpen(), "The lantern should have opened it"));
+        helper.runAfterDelay(68, () -> helper.assertTrue(mole.isOpen(), "It should stay open for 60 ticks"));
+        helper.runAfterDelay(76, () -> {
+            helper.assertFalse(mole.isOpen(), "It should have closed again");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void dimLightDoesNothing(GameTestHelper helper) {
+        noLight(helper, Items.SOUL_LANTERN, 0);
+    }
+
+    @GameTest(maxTicks = 40)
+    public void lightMustPointAtIt(GameTestHelper helper) {
+        noLight(helper, Items.LANTERN, 90);
+    }
+
+    private static void noLight(GameTestHelper helper, Item item, float turn) {
+        Fixtures.floor(helper);
+        ServerPlayer player = tough(helper, new Vec3(4, 2, 1));
+        Quarrymole mole = lookedAt(helper, player);
+        player.setYRot(turn);
+        player.setYHeadRot(turn);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+        helper.runAfterDelay(30, () -> {
+            helper.assertFalse(mole.isOpen(), "It should not mind");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** A mole in the open, 3 blocks in front of a player who looks at it. */
+    private static Quarrymole lookedAt(GameTestHelper helper, ServerPlayer player) {
+        Quarrymole mole = mole(helper, new Vec3(4, 2, 4));
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, mole.getEyePosition());
+        return mole;
+    }
+
+    @GameTest(maxTicks = 60)
+    public void lampWhereItComesOutOpensIt(GameTestHelper helper) {
+        ServerPlayer player = cave(helper);
+        Quarrymole mole = burstingMole(helper, player);
+        helper.setBlock(helper.relativePos(mole.blockPosition()).above(), Blocks.GLOWSTONE);
+        helper.runAfterDelay(24, () -> {
+            helper.assertTrue(mole.isOpen(), "The lamp should have opened it");
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void lightIsReadFromTheBlock(GameTestHelper helper) {
+        for (Item item : List.of(Items.LANTERN, Items.TORCH, Items.GLOWSTONE, Items.SEA_LANTERN, Items.JACK_O_LANTERN, Items.SHROOMLIGHT,
+                Items.CAMPFIRE, Items.END_ROD, Items.LAVA_BUCKET, Items.OCHRE_FROGLIGHT, Items.BEACON)) {
+            helper.assertTrue(Quarrymole.lightOf(new ItemStack(item)) >= Quarrymole.BRIGHT, item + " is bright");
+        }
+        for (Item item : List.of(Items.STONE, Items.SOUL_TORCH, Items.REDSTONE_TORCH, Items.WATER_BUCKET, Items.CANDLE, Items.IRON_SWORD, Items.AIR)) {
+            helper.assertTrue(Quarrymole.lightOf(new ItemStack(item)) < Quarrymole.BRIGHT, item + " is not bright");
+        }
+        helper.assertValueEqual(Quarrymole.lightOf(LightBlock.setLightOnStack(new ItemStack(Items.LIGHT), 5)), 5, "a light block set to 5");
+        helper.succeed();
+    }
+
+    // What it leaves behind
+
+    @GameTest
+    public void dropsEssenceAndRawIron(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, Fixtures.MIDDLE.add(1, 0, 0)));
+        helper.assertTrue(Fixtures.count(helper, Items.RAW_IRON) >= 1, "raw iron");
+        helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "essence");
+        ItemStack hot = Fixtures.hold(player, Items.IRON_PICKAXE, true);
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 2, Fixtures.MIDDLE.add(1, 0, 0)));
+        helper.assertValueEqual(BeastItems.level(hot, QuarrymoleModule.TYPE.id()), 2, "level in the hot pickaxe");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void staysHiddenThroughSavingAndLoading(GameTestHelper helper) {
+        Quarrymole mole = mole(helper, Fixtures.MIDDLE);
+        mole.onAppear(helper.getLevel());
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        mole.saveWithoutId(output);
+        Quarrymole loaded = QuarrymoleModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.LOAD);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), output.buildResult()));
+        helper.assertTrue(loaded.isHidden(), "It should still be hidden");
+        helper.assertValueEqual(loaded.beastLevel(), 3, "level");
+        mole.discard();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void comesUpAgainWithNobodyToFight(GameTestHelper helper) {
+        rock(helper, Blocks.STONE);
+        carve(helper, 2, 2, 2, 5, 4, 5);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
+        // A helper, because a wild one would hear the players in the tests next door.
+        Quarrymole mole = helperMole(helper, player, new Vec3(3.5, 2, 3.5));
+        mole.hide();
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!mole.isHidden() && mole.currentAttack() == null, "It should stand in the cave again");
+            mole.discard();
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest
+    public void twentyFourStonesCallIt(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        Fixtures.hold(player, Items.IRON_PICKAXE, false);
+        BlockPos pos = Fixtures.middleBlock().east();
+        for (int i = 0; i < MinedStone.ENOUGH; i++) {
+            helper.assertFalse(MinedStone.hasMinedEnough(player), "Too soon, after " + i);
+            helper.setBlock(pos, Blocks.OAK_PLANKS);
+            player.gameMode.destroyBlock(helper.absolutePos(pos));
+            helper.setBlock(pos, Blocks.DEEPSLATE);
+            player.gameMode.destroyBlock(helper.absolutePos(pos));
+        }
+        helper.assertTrue(MinedStone.hasMinedEnough(player), "24 blocks of stone are enough");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    // Helping
+
+    @GameTest(maxTicks = 160)
+    public void helperBurstsUnderItsTargetAndHoldsIt(GameTestHelper helper) {
+        rock(helper, Blocks.OAK_PLANKS);
+        carve(helper, 1, 2, 1, 6, 5, 6);
+        ServerPlayer player = tough(helper, new Vec3(2, 2, 2));
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(5.5, 2, 5.5));
+        Quarrymole mole = helperMole(helper, player, new Vec3(3.5, 2, 2.5));
+        player.setLastHurtMob(husk);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It never hit the husk");
+            helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS), "It should hold the husk");
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of its owner");
+            mole.discard();
+            Fixtures.leave(player);
+        });
+    }
+
+    // Setting the scene
+
+    /** Fills the whole test with one block. */
+    private static void rock(GameTestHelper helper, Block block) {
+        fill(helper, 0, 0, 0, 7, 7, 7, block);
+    }
+
+    private static void carve(GameTestHelper helper, int x1, int y1, int z1, int x2, int y2, int z2) {
+        fill(helper, x1, y1, z1, x2, y2, z2, Blocks.AIR);
+    }
+
+    private static void fill(GameTestHelper helper, int x1, int y1, int z1, int x2, int y2, int z2, Block block) {
+        for (BlockPos pos : BlockPos.betweenClosed(x1, y1, z1, x2, y2, z2)) {
+            helper.setBlock(pos, block);
+        }
+    }
+
+    private static List<BlockState> blocks(GameTestHelper helper) {
+        List<BlockState> states = new ArrayList<>();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 7, 7, 7)) {
+            states.add(helper.getBlockState(pos));
+        }
+        return states;
+    }
+
+    /** A cave of stone, with a player near one end who looks at the other. */
+    private static ServerPlayer cave(GameTestHelper helper) {
+        rock(helper, Blocks.STONE);
+        carve(helper, 1, 2, 1, 6, 4, 6);
+        return tough(helper, new Vec3(3.5, 2, 2.5));
+    }
+
+    /** A level III mole with its own will. */
+    private static Quarrymole mole(GameTestHelper helper, Vec3 at) {
+        BeastEntity mole = helper.spawn(QuarrymoleModule.TYPE.entity(), at);
+        mole.setBeastLevel(3);
+        return (Quarrymole) mole;
+    }
+
+    /** A mole that is about to burst out of the far wall of {@link #cave}, straight at the player. */
+    private static Quarrymole burstingMole(GameTestHelper helper, ServerPlayer player) {
+        Quarrymole mole = mole(helper, new Vec3(3.5, 2, 6.5));
+        mole.onAppear(helper.getLevel());
+        mole.setTarget(player);
+        mole.startBurst(player, new BurstSpot(helper.absolutePos(new BlockPos(3, 2, 7)), Direction.NORTH), true);
+        return mole;
+    }
+
+    /** A level III mole from the player's book. */
+    private static Quarrymole helperMole(GameTestHelper helper, ServerPlayer player, Vec3 at) {
+        Quarrymole mole = QuarrymoleModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        mole.snapTo(helper.absoluteVec(at));
+        mole.startHelping(player, 3, 400);
+        helper.getLevel().addFreshEntity(mole);
+        return mole;
+    }
+
+    /** Makes it attack without the scratching of the first time. */
+    private static void skipWarning(Quarrymole mole) {
+        mole.untilBurst = 0;
+    }
+
+    /** A player who can take any number of hits. */
+    private static ServerPlayer tough(GameTestHelper helper, Vec3 at) {
+        ServerPlayer player = Fixtures.player(helper, at);
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
+        player.setHealth((float) TOUGH);
+        return player;
+    }
+}

@@ -1,0 +1,86 @@
+package dev.spellbeasts.client.beast.quarrymole;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import dev.spellbeasts.beast.quarrymole.Quarrymole;
+import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.client.beast.BeastAnimations;
+import dev.spellbeasts.client.beast.BeastAnimations.Gait;
+import dev.spellbeasts.client.beast.BeastModel;
+import dev.spellbeasts.client.beast.BeastRenderState;
+import dev.spellbeasts.client.beast.BeastRenderer;
+import java.util.Map;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Direction;
+import net.minecraft.util.Mth;
+
+/** Draws the Quarrymole, and hides it in the rock until it bursts out. */
+final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRenderer.State> {
+    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
+            QuarrymoleAnimations.IDLE,
+            new Gait(QuarrymoleAnimations.WALK, 8, 0.52F),
+            null,
+            QuarrymoleAnimations.OPEN,
+            QuarrymoleAnimations.DEATH,
+            Map.of("burst", QuarrymoleAnimations.BURST, "rake", QuarrymoleAnimations.RAKE, "rake_left", QuarrymoleAnimations.RAKE_LEFT,
+                    "mound_run", QuarrymoleAnimations.MOUND_RUN, "dig_in", QuarrymoleAnimations.DIG_IN, "dig_out", QuarrymoleAnimations.DIG_OUT));
+
+    /** The wind-up of the burst, and how long it then takes to slide out of the rock. */
+    private static final float IN_ROCK_TICKS = 20;
+    private static final float SLIDE_TICKS = 2;
+    /** How deep its middle is in the rock, so that only the claws come through the cracks. */
+    private static final float DEPTH = 0.7F;
+    /** The middle of its body above its feet. */
+    private static final float MIDDLE = 0.4F;
+
+    QuarrymoleRenderer(EntityRendererProvider.Context context) {
+        super(context, QuarrymoleModule.TYPE,
+                new BeastModel<>(context.bakeLayer(QuarrymoleClientModule.LAYER), ANIMATIONS, "head"), 0.5F);
+    }
+
+    /** How far it is still in the rock, and behind which side of a block. */
+    static final class State extends BeastRenderState {
+        /** 1 is all the way in, 0 is out. */
+        float inRock;
+        Direction face = Direction.UP;
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public boolean shouldRender(Quarrymole mole, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
+        // Weak, it cracks three spots at once. Claws would give away the real one.
+        boolean showsClaws = mole.shownAttack() != null && !mole.isWeak();
+        return (!mole.isHidden() || showsClaws) && super.shouldRender(mole, culler, camX, camY, camZ, partialTicks);
+    }
+
+    @Override
+    public void extractRenderState(Quarrymole mole, State state, float partialTicks) {
+        super.extractRenderState(mole, state, partialTicks);
+        state.face = mole.burstFace();
+        float ticks = state.action.getTimeInMillis(state.ageInTicks) / 50F;
+        state.inRock = "burst".equals(state.attack) ? Math.clamp(1 - (ticks - IN_ROCK_TICKS) / SLIDE_TICKS, 0, 1) : 0;
+    }
+
+    @Override
+    protected void setupRotations(State state, PoseStack poseStack, float bodyRot, float entityScale) {
+        boolean wall = state.face.getAxis().isHorizontal();
+        super.setupRotations(state, poseStack, wall ? Mth.rotLerp(state.inRock, bodyRot, state.face.toYRot()) : bodyRot, entityScale);
+        if (state.inRock == 0) {
+            return;
+        }
+        // From here on -z is the way it looks. The entity stands in the middle of the free block in front of the rock.
+        if (wall) {
+            poseStack.translate(0, 0, state.inRock * (0.5F + DEPTH));
+        } else {
+            int up = state.face.getStepY();
+            float feet = up > 0 ? -DEPTH : 1 + DEPTH;
+            poseStack.translate(0, state.inRock * feet, state.inRock * -up * MIDDLE);
+            poseStack.rotateDegrees(Axis.XP, state.inRock * up * 90);
+        }
+    }
+}
