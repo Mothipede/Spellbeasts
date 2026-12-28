@@ -1,0 +1,141 @@
+package dev.spellbeasts.test;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.stormheron.Stormheron;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.cow.Cow;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * Pictures of the Stormheron's rings where they are hardest to see, as a player who stands behind the target sees them.
+ * A cow is the target. The last picture shows its sparks in a mined wall. Written to {@code build/pictures/stormheron_<place>_<moment>.png}.
+ */
+public final class StormheronPictures implements FabricClientGameTest {
+    private ClientGameTestContext context;
+    private TestSingleplayerContext world;
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        String only = System.getProperty("spellbeasts.beast", "");
+        if (!only.isEmpty() && !only.equals("stormheron")) {
+            return;
+        }
+        this.context = context;
+        context.runOnClient(client -> client.gui.hud.toggle());
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            this.world = world;
+            world.getConnection().waitForChunksRender();
+            command("gamerule minecraft:spawn_mobs false");
+            command("gamerule minecraft:advance_time false");
+            command("gamerule minecraft:advance_weather false");
+            command("gamemode spectator @a");
+            command("time set noon");
+            command("fill -12 -61 -14 12 -61 8 sand");
+            scene("sand", "call");
+            scene("steps", "call_triple");
+            command("fill -12 -61 -14 12 -61 8 grass_block");
+            for (int x = -4; x <= 4; x++) {
+                for (int z = -4; z <= 4; z++) {
+                    // Half of it is as high as a player.
+                    command("setblock " + x + " -60 " + z + ((x + z) % 2 == 0 ? " short_grass" : " tall_grass"));
+                }
+            }
+            scene("grass", "call");
+            command("time set midnight");
+            command("weather thunder");
+            context.waitTicks(100);
+            scene("rainy_night", "call");
+            command("weather clear");
+            command("time set noon");
+            command("fill -4 -60 -4 4 -60 4 air");
+            for (int step = 0; step < 4; step++) {
+                command("fill " + (step - 1) + " " + (step - 60) + " -4 4 " + (step - 60) + " 4 grass_block");
+            }
+            scene("slope", "call");
+            command("fill -4 -60 -4 4 -57 4 air");
+            command("fill -4 -61 -4 4 -61 4 water");
+            scene("water", "call");
+            command("fill -4 -61 -4 4 -61 4 stone");
+            oreSparks();
+        }
+    }
+
+    /** Mines an ore out of a wall. Another one is hidden two blocks to the right of it, so the sparks belong on the right. */
+    private void oreSparks() {
+        command("fill -4 -60 -3 4 -57 0 stone");
+        command("setblock 0 -59 0 iron_ore");
+        command("setblock 2 -59 0 iron_ore");
+        command("setblock 2 -59 1 stone");
+        command("gamemode survival @a");
+        command("tp @p -0.6 -60 2.8 facing 0.5 -58.5 0.5");
+        context.waitTicks(20);
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_PICKAXE, StormheronModule.TYPE, 3));
+            player.gameMode.destroyBlock(new BlockPos(0, -59, 0));
+        });
+        context.waitTicks(12);
+        shoot("ore_sparks");
+    }
+
+    /** The prey in the middle, the heron ten blocks behind it, and the camera on this side. */
+    private void scene(String place, String attackName) {
+        Attack attack = StormheronModule.TYPE.attacks().stream().filter(a -> a.name().equals(attackName)).findFirst().orElseThrow();
+        command("tp @p 1.5 -58.6 6 facing 0 -60 0");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.snapTo(0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0), 0.5, 200, 0);
+            cow.removeFreeWill();
+            cow.setNoAi(true);
+            level.addFreshEntity(cow);
+            Stormheron heron = StormheronModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
+            heron.snapTo(-2.5, -60, -9.5, 0, 0);
+            heron.removeFreeWill();
+            heron.setPersistenceRequired();
+            heron.setBeastLevel(3);
+            heron.setTarget(cow);
+            level.addFreshEntity(heron);
+            Poses.attack(heron, attack);
+        });
+        context.waitTicks(10);
+        shoot(place + "_follows");
+        context.waitTicks(13);
+        shoot(place + "_fills");
+        context.waitTicks(9);
+        shoot(place + "_strikes");
+        command("kill @e[type=!player]");
+        context.waitTicks(30);
+    }
+
+    private void command(String command) {
+        world.getServer().runCommand(command);
+    }
+
+    private void shoot(String name) {
+        Path picture = context.takeScreenshot(TestScreenshotOptions.of("stormheron_" + name).withSize(854, 480));
+        try {
+            Path folder = Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures")));
+            Files.copy(picture, folder.resolve("stormheron_" + name + ".png"), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+  "beast.stormheron.ambient": {"subtitle": "subtitles.spellbeasts.beast.stormheron.ambient", "sounds": [{"name": "minecraft:entity.frog.ambient", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.stormheron.hurt": {"subtitle": "subtitles.spellbeasts.beast.stormheron.hurt", "sounds": [{"name": "minecraft:entity.parrot.hurt", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.stormheron.death": {"subtitle": "subtitles.spellbeasts.beast.stormheron.death", "sounds": [{"name": "minecraft:entity.parrot.death", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.stormheron.call": {"subtitle": "subtitles.spellbeasts.beast.stormheron.call", "sounds": [{"name": "minecraft:block.beacon.activate", "type": "event", "pitch": 1.8, "volume": 1}]},
+  "beast.stormheron.rumble": {"subtitle": "subtitles.spellbeasts.beast.stormheron.call", "sounds": [{"name": "minecraft:item.trident.thunder", "type": "event", "pitch": 0.6, "volume": 0.5}]},
+  "beast.stormheron.ring": {"subtitle": "subtitles.spellbeasts.beast.stormheron.ring", "sounds": [{"name": "minecraft:block.respawn_anchor.charge", "type": "event", "pitch": 1.6, "volume": 1}]},
+  "beast.stormheron.bolt": {"subtitle": "subtitles.spellbeasts.beast.stormheron.bolt", "sounds": [{"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 1.2, "volume": 1}]},
+  "beast.stormheron.spear": {"subtitle": "subtitles.spellbeasts.beast.stormheron.spear", "sounds": [{"name": "minecraft:entity.phantom.bite", "type": "event", "pitch": 1.3, "volume": 1}]},
+  "power.stormheron.shock": {"subtitle": "subtitles.spellbeasts.power.stormheron.shock", "sounds": [{"name": "minecraft:item.trident.thunder", "type": "event", "pitch": 1.8, "volume": 1}]},
+  "power.stormheron.wing_beat": {"subtitle": "subtitles.spellbeasts.power.stormheron.wing_beat", "sounds": [{"name": "minecraft:entity.phantom.flap", "type": "event", "pitch": 1, "volume": 1}]}
+}
