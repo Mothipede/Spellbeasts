@@ -89,7 +89,7 @@ public final class Main {
         }
         Path java = Path.of("src/client/java").resolve(m.pkg.replace('.', '/'));
         Files.createDirectories(java);
-        Files.writeString(java.resolve(m.className + "Shape.java"), JavaGen.shape(m));
+        if (!m.borrowed) Files.writeString(java.resolve(m.className + "Shape.java"), JavaGen.shape(m));
         Files.writeString(java.resolve(m.className + "Animations.java"), JavaGen.animations(m));
         return new Ready(c, m, looks);
     }
@@ -125,7 +125,7 @@ public final class Main {
         for (Anim a : r.model.anims.values()) {
             // "smash" shows all of it, "smash:20-34" a closer look at some ticks.
             String word = only.stream().filter(w -> w.split(":")[0].equals(a.name)).findFirst().orElse(null);
-            if (!only.isEmpty() && word == null) continue;
+            if (only.isEmpty() ? a.borrowed : word == null) continue;
             String[] range = word == null || !word.contains(":") ? new String[] {"0", Double.toString(a.length)} : word.split(":")[1].split("-");
             double from = Double.parseDouble(range[0]), to = Double.parseDouble(range[1]);
             for (int i = 0; i < 8; i++) {
@@ -146,7 +146,7 @@ public final class Main {
         Tex black = new Tex(r.model);
         for (int i = 0; i < black.base.length; i++) if ((r.tex(0).base[i] | r.tex(0).glow[i]) >>> 24 != 0) black.base[i] = 0xFF000000;
         for (Anim a : r.model.anims.values()) {
-            if (a.marks.length < 3 && !a.name.equals("idle")) continue;
+            if ((a.marks.length < 3 || a.borrowed) && !a.name.equals("idle")) continue;
             double t = a.marks.length < 3 ? 0 : a.marks[0] - 1;
             for (int i = 0; i < 3; i++) {
                 Render v = new Render(240, 250, 1, new Render.Camera(i == 2 ? 60 : 8, 3, 10, 771, new double[] {0, 1.4, 0}), i > 0, 0.8);
