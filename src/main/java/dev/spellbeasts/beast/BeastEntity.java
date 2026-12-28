@@ -8,7 +8,6 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
-
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -148,17 +147,6 @@ public abstract class BeastEntity extends Fighter {
 
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
     public void onReeled(ServerPlayer player) {
-    }
-
-    @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    /** Boats and minecarts would be a cage. */
-    @Override
-    protected boolean canRide(Entity vehicle) {
-        return false;
     }
 
     @Override

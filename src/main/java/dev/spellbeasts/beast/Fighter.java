@@ -112,6 +112,17 @@ public abstract class Fighter extends Monster {
         goalSelector.addGoal(2, new FightGoal());
     }
 
+    @Override
+    public boolean canBreatheUnderwater() {
+        return true;
+    }
+
+    /** Boats and minecarts would be a cage. */
+    @Override
+    protected boolean canRide(Entity vehicle) {
+        return false;
+    }
+
     // Level
 
     /** I to VII as 1 to 7. */
@@ -175,7 +186,8 @@ public abstract class Fighter extends Monster {
         }
         attack = next;
         attackTick = 0;
-        aimYaw = yBodyRot;
+        // Adding 0 turns -0 into 0. The game's approachDegrees crashes when it turns from -0 to 0.
+        aimYaw = yBodyRot + 0F;
         struck.clear();
         getNavigation().stop();
         play(CODE_ATTACK + index);
