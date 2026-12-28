@@ -152,17 +152,6 @@ public abstract class BeastEntity extends Fighter {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return true;
-    }
-
-    /** Boats and minecarts would be a cage. */
-    @Override
-    protected boolean canRide(Entity vehicle) {
-        return false;
-    }
-
-    @Override
     protected Component getTypeName() {
         return Component.translatable("spellbeasts.beast_with_level", super.getTypeName(),
                 Component.translatable("enchantment.level." + beastLevel()));
