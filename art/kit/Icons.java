@@ -11,8 +11,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Turns the letter drawings of {@code art/items.icons} into item and block textures and one preview sheet. */
+/** Turns the letter drawings of {@code art/items.icons} into item, block and particle textures and one preview sheet. */
 final class Icons {
+    /** Size of a preview; smaller drawings are blown up to it. */
     private static final int SIZE = 16;
 
     /** The rows of a drawing and the colours its letters had there. */
@@ -20,7 +21,7 @@ final class Icons {
 
     private Icons() { }
 
-    /** Writes every drawing into the item or block folder and returns the preview. */
+    /** Writes every drawing into the folder of its kind and returns the preview. */
     static BufferedImage make(Path source, Path textures) throws IOException {
         Map<Character, Integer> pens = new HashMap<>();
         Map<String, Drawing> icons = new LinkedHashMap<>();
@@ -30,23 +31,24 @@ final class Icons {
             String[] w = lines.get(i).trim().split("\\s+");
             switch (w[0]) {
                 case "pens" -> mix(pens, w, 1);
-                case "icon", "block" -> {
+                case "icon", "block", "particle" -> {
                     Drawing drawing;
                     if (w.length > 2) {
                         Drawing other = icons.get(w[3]);
                         drawing = new Drawing(other.rows, mix(new HashMap<>(other.pens), w, 4));
                     } else {
-                        drawing = new Drawing(lines.subList(i + 1, i + 1 + SIZE), Map.copyOf(pens));
-                        i += SIZE;
+                        int size = lines.get(i + 1).length();
+                        drawing = new Drawing(lines.subList(i + 1, i + 1 + size), Map.copyOf(pens));
+                        i += size;
                     }
                     icons.put(w[1], drawing);
-                    Main.save(image(w[1], drawing), textures.resolve(w[0].equals("icon") ? "item" : "block").resolve(w[1] + ".png"));
+                    Main.save(image(w[1], drawing), textures.resolve(w[0].equals("icon") ? "item" : w[0]).resolve(w[1] + ".png"));
                 }
                 case "show" -> {
                     BufferedImage stack = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
                     for (int k = 1; k < w.length; k++) {
                         String[] layer = w[k].split("\\*");
-                        stack.getGraphics().drawImage(tint(image(layer[0], icons.get(layer[0])), layer.length > 1 ? Ramp.hex(layer[1]) : -1), 0, 0, null);
+                        stack.getGraphics().drawImage(tint(image(layer[0], icons.get(layer[0])), layer.length > 1 ? Ramp.hex(layer[1]) : -1), 0, 0, SIZE, SIZE, null);
                     }
                     tiles.add(slot(stack));
                     captions.add(w[1].split("\\*")[0]);
@@ -64,11 +66,11 @@ final class Icons {
     }
 
     private static BufferedImage image(String name, Drawing d) {
-        BufferedImage img = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
-        for (int y = 0; y < SIZE; y++) {
+        BufferedImage img = new BufferedImage(d.rows.size(), d.rows.size(), BufferedImage.TYPE_INT_ARGB);
+        for (int y = 0; y < img.getHeight(); y++) {
             String row = d.rows.get(y);
-            if (row.length() != SIZE) throw new IllegalArgumentException(name + ": row " + y + " has " + row.length() + " letters");
-            for (int x = 0; x < SIZE; x++) {
+            if (row.length() != img.getWidth()) throw new IllegalArgumentException(name + ": row " + y + " has " + row.length() + " letters");
+            for (int x = 0; x < img.getWidth(); x++) {
                 if (row.charAt(x) == '.') continue;
                 Integer colour = d.pens.get(row.charAt(x));
                 if (colour == null) throw new IllegalArgumentException(name + ": no pen " + row.charAt(x));
@@ -80,7 +82,7 @@ final class Icons {
 
     /** Multiplies each pixel with a colour, as the game does with a tinted layer. */
     private static BufferedImage tint(BufferedImage img, int colour) {
-        for (int y = 0; y < SIZE; y++) for (int x = 0; x < SIZE; x++) {
+        for (int y = 0; y < img.getHeight(); y++) for (int x = 0; x < img.getWidth(); x++) {
             int p = img.getRGB(x, y), out = p & 0xFF000000;
             for (int s = 0; s < 24; s += 8) out |= (p >> s & 255) * (colour >> s & 255) / 255 << s;
             img.setRGB(x, y, out);
