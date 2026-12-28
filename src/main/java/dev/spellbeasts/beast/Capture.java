@@ -1,0 +1,84 @@
+package dev.spellbeasts.beast;
+
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.Essence;
+import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.util.ModSounds;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.gamerules.GameRules;
+import org.jspecify.annotations.Nullable;
+
+/** Decides what becomes of a beast that dies: a hot item takes it, a cold kill leaves essence. */
+final class Capture {
+
+    /** @return whether a player killed it, so that its fate is settled */
+    static boolean onDeath(ServerLevel level, BeastEntity beast, DamageSource source) {
+        Weapon weapon = Weapon.of(source);
+        if (weapon == null && source.is(DamageTypeTags.IS_FIRE)) {
+            weapon = beast.recentHotWeapon();
+        }
+        ServerPlayer killer = weapon != null ? weapon.player() : source.getEntity() instanceof ServerPlayer player ? player : null;
+        if (killer == null) {
+            return false;
+        }
+        if (beast.holdsPower() && (weapon == null || !bind(level, beast, weapon))) {
+            dropEssence(level, beast);
+        }
+        return true;
+    }
+
+    private static boolean bind(ServerLevel level, BeastEntity beast, Weapon weapon) {
+        ItemStack holder = hotHolder(level, weapon);
+        if (holder == null) {
+            return false;
+        }
+        ServerPlayer player = weapon.player();
+        BoundBeast bound = beast.asBound();
+        BeastItems.BindResult result = BeastItems.bind(holder, bound);
+        switch (result) {
+            case FULL -> player.sendOverlayMessage(Component.translatable("spellbeasts.bind.full", holder.getHoverName()));
+            case WEAKER -> player.sendOverlayMessage(Component.translatable("spellbeasts.bind.weaker", holder.getHoverName()));
+            default -> {
+                BoundBeast now = BeastItems.get(holder, bound.type());
+                player.sendOverlayMessage(Component.translatable(
+                        result == BeastItems.BindResult.MERGED ? "spellbeasts.bind.merged" : "spellbeasts.bind.done",
+                        now.displayName(), holder.getHoverName()));
+                level.playSound(null, beast.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
+                level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
+            }
+        }
+        return result.bound();
+    }
+
+    /** The item that takes the beast, or null if the kill was cold. */
+    private static @Nullable ItemStack hotHolder(ServerLevel level, Weapon weapon) {
+        ServerPlayer player = weapon.player();
+        if (weapon.projectile() == null && weapon.stack().isEmpty()) {
+            // Bare hands: the player has to be on fire, and the chestplate takes it.
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            return player.isOnFire() && chest.is(ItemTags.CHEST_ARMOR) && BeastItems.canHold(chest) ? chest : null;
+        }
+        ItemStack original = weapon.original();
+        return original != null && BeastItems.isHot(original, level) ? original : null;
+    }
+
+    private static void dropEssence(ServerLevel level, BeastEntity beast) {
+        if (level.getGameRules().get(GameRules.MOB_DROPS)) {
+            int count = 1 + level.getRandom().nextInt(3) + beast.beastLevel();
+            beast.spawnAtLocation(level, Essence.of(beast.beastType(), count));
+        }
+    }
+
+    private Capture() {
+    }
+}

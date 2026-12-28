@@ -1,0 +1,62 @@
+package dev.spellbeasts.power;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
+import java.util.Comparator;
+import java.util.List;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** The shared rules about whom a power may touch. */
+public final class Targets {
+    /** Bosses and Binders. Wild beasts count too, without being in the tag. */
+    private static final TagKey<EntityType<?>> IGNORES_CONTROL =
+            TagKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("ignores_control"));
+    private static final int MOST_AT_ONCE = 8;
+
+    /** Whether this mob is a threat: always hostile, or after a player right now. Never true for players, pets and villagers. */
+    public static boolean isHostile(LivingEntity entity) {
+        if (!(entity instanceof Mob mob) || entity instanceof BeastEntity beast && beast.isHelper()) {
+            return false;
+        }
+        return mob instanceof Enemy && !(mob instanceof NeutralMob) || mob.getTarget() instanceof Player;
+    }
+
+    /** The hostile mobs around a point, nearest first, at most 8. For every power that works on an area. */
+    public static List<LivingEntity> hostilesNear(ServerLevel level, Vec3 centre, double radius) {
+        return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, radius * 2, radius * 2),
+                        entity -> entity.isAlive() && isHostile(entity) && entity.position().distanceTo(centre) <= radius)
+                .stream()
+                .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(centre)))
+                .limit(MOST_AT_ONCE)
+                .toList();
+    }
+
+    /**
+     * Whether a power may hold, stun, slow, rob or confuse this creature. Ask before anything that takes away control.
+     * Damage is always allowed.
+     */
+    public static boolean canControl(LivingEntity entity) {
+        return !(entity instanceof Player) && !(entity instanceof BeastEntity) && !entity.is(IGNORES_CONTROL);
+    }
+
+    /** Keeps the creature on the spot, if {@link #canControl} allows it. */
+    public static boolean hold(LivingEntity entity, int ticks) {
+        // Slowness of this strength takes away more than all of its speed.
+        return canControl(entity) && entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 9, false, false));
+    }
+
+    private Targets() {
+    }
+}

@@ -1,0 +1,296 @@
+package dev.spellbeasts.power;
+
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.Family;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiConsumer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
+import net.minecraft.core.Holder;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import org.jspecify.annotations.Nullable;
+
+/** The only place that calls powers. Listens to the game and asks each beast in the item that was used. */
+public final class PowerEvents {
+    private static final int WORN_INTERVAL = 10;
+    /** The enchantments that change drops and that a power can stand in for. */
+    private static final List<ResourceKey<Enchantment>> DROP_ENCHANTMENTS = List.of(Enchantments.FORTUNE, Enchantments.SILK_TOUCH);
+
+    /** Whether a power is at work, so that nothing it causes sets off another one. Server thread only. */
+    private static boolean running;
+    /** The attack a player is making right now. The game forgets the charge before it deals the damage. */
+    private static @Nullable Swing swing;
+
+    /** One use of the attack button. */
+    private static final class Swing {
+        private final Object target;
+        private final float charge;
+        private boolean critical;
+
+        private Swing(Object target, float charge) {
+            this.target = target;
+            this.charge = charge;
+        }
+    }
+
+    public static void register() {
+        PlayerPowers.register();
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+                // Spread over the ticks, so that a full server doesn't do everyone at once.
+                if ((server.getTickCount() + player.getId()) % WORN_INTERVAL == 0 && player.isAlive() && !player.isSpectator()) {
+                    tickWorn(player);
+                }
+            }
+        });
+        ServerLivingEntityEvents.AFTER_DEATH.register(PowerEvents::afterDeath);
+        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
+            if (player instanceof ServerPlayer serverPlayer) {
+                runEach(serverPlayer, serverPlayer.getMainHandItem(), Family.TOOLS, (power, use) -> power.onBlockMined(use, pos, state));
+            }
+        });
+        LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> modifyDrops(context, drops));
+    }
+
+    // Asking the beasts
+
+    /** Calls this for each beast in the stack whose power works in this family. */
+    private static void each(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
+        List<BoundBeast> beasts = BeastItems.beasts(stack);
+        if (beasts.isEmpty() || !Family.of(stack).contains(family)) {
+            return;
+        }
+        for (BoundBeast bound : beasts) {
+            BeastType<?> type = bound.resolve();
+            if (type != null) {
+                call.accept(type.power(), new PowerUse(player, stack, family, type, bound.level()));
+            }
+        }
+    }
+
+    /** Runs hooks that may cause hits, kills or broken blocks, unless a power is the cause of this already. */
+    private static void guarded(Runnable hooks) {
+        if (running) {
+            return;
+        }
+        running = true;
+        try {
+            hooks.run();
+        } finally {
+            running = false;
+        }
+    }
+
+    private static void runEach(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
+        guarded(() -> each(player, stack, family, call));
+    }
+
+    /** Calls this once for each beast in the player's armour, for the piece where its level is highest. */
+    private static void eachWorn(ServerPlayer player, BiConsumer<BeastPower, PowerUse> call) {
+        Map<BeastType<?>, PowerUse> best = new HashMap<>();
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (slot.isArmor()) {
+                each(player, player.getItemBySlot(slot), Family.ARMOUR,
+                        (power, use) -> best.merge(use.beast(), use, (a, b) -> a.level() >= b.level() ? a : b));
+            }
+        }
+        best.values().forEach(use -> call.accept(use.beast().power(), use));
+    }
+
+    private static void tickWorn(ServerPlayer player) {
+        guarded(() -> {
+            for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+                ItemStack stack = player.getItemBySlot(slot);
+                if (BeastItems.hasBeasts(stack)) {
+                    // One call for each item: an axe is in two families, but must not repair itself twice.
+                    Family.of(stack).stream().findFirst()
+                            .ifPresent(family -> each(player, stack, family, BeastPower::wornTick));
+                }
+            }
+            eachWorn(player, BeastPower::armourTick);
+        });
+        PlayerPowers.of(player).applyAsked(player);
+    }
+
+    // Hits
+
+    /** Called around {@code Player.attack}. */
+    public static void aroundAttack(ServerPlayer player, Object target, Runnable attack) {
+        Swing before = swing;
+        swing = new Swing(target, player.getAttackStrengthScale(0.5F));
+        try {
+            attack.run();
+        } finally {
+            swing = before;
+        }
+    }
+
+    /** Called when the game has worked out whether the current attack is a critical hit. */
+    public static void attackIsCritical(boolean critical) {
+        if (swing != null) {
+            swing.critical = critical;
+        }
+    }
+
+    /**
+     * Called around {@code LivingEntity.hurtServer}, so it can change the damage before shields and armour.
+     *
+     * @param original the vanilla method
+     */
+    public static boolean aroundHurt(LivingEntity victim, ServerLevel level, DamageSource source, float amount,
+                                     boolean tooSoon, Operation<Boolean> original) {
+        // Right after another hit the game ignores this one or counts only the difference, so powers stay out of it.
+        if (running || amount <= 0 || tooSoon || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
+            return original.call(level, source, amount);
+        }
+        Weapon weapon = source.is(PowerDamage.BEAST_POWER) ? null : Weapon.of(source);
+        // During an attack, everyone but the target is only hit by the sweep.
+        boolean sweep = weapon != null && weapon.projectile() == null && swing != null && swing.target != victim;
+        Hit hit = weapon == null || sweep ? null : hitWith(weapon, victim, source, amount);
+        if (hit != null) {
+            if (hit.isCancelled()) {
+                return false;
+            }
+            amount += victim instanceof Player ? hit.extra() / 2 : hit.extra();
+        }
+        if (victim instanceof ServerPlayer player) {
+            Hurt hurt = new Hurt(source, amount);
+            guarded(() -> eachWorn(player, (power, use) -> power.onHurt(use, hurt)));
+            amount = hurt.amount();
+            if (amount <= 0) {
+                return false;
+            }
+        }
+        // Remembered first, because this very hit may kill the beast.
+        if (weapon != null && victim instanceof BeastEntity beast) {
+            beast.rememberHit(weapon);
+        }
+        boolean landed = original.call(level, source, amount);
+        if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level)) {
+            victim.igniteForSeconds(4);
+        }
+        if (landed && hit != null) {
+            guarded(() -> hit.afterwards().forEach(Runnable::run));
+        }
+        return landed;
+    }
+
+    private static Hit hitWith(Weapon weapon, LivingEntity victim, DamageSource source, float amount) {
+        boolean ranged = weapon.projectile() != null;
+        boolean critical = ranged ? weapon.projectile() instanceof AbstractArrow arrow && arrow.isCritArrow()
+                : swing != null && swing.critical;
+        Hit hit = new Hit(victim, source, amount, ranged || swing == null ? 1 : swing.charge, critical);
+        if (ranged) {
+            runEach(weapon.player(), weapon.stack(), Family.RANGED, (power, use) -> power.onProjectileHit(use, hit));
+        } else {
+            runEach(weapon.player(), weapon.stack(), Family.MELEE, (power, use) -> power.onHit(use, hit));
+        }
+        return hit;
+    }
+
+    private static void afterDeath(LivingEntity victim, DamageSource source) {
+        Weapon weapon = Weapon.of(source);
+        if (weapon != null && !source.is(PowerDamage.BEAST_POWER)) {
+            runEach(weapon.player(), weapon.stack(), familyOf(weapon), (power, use) -> power.onKill(use, victim));
+        }
+    }
+
+    private static Family familyOf(Weapon weapon) {
+        return weapon.projectile() == null ? Family.MELEE : Family.RANGED;
+    }
+
+    // Shield and rod
+
+    /** Called when a player's shield has stopped a creature's blow, or the rod has pulled the creature in. */
+    public static void onGuard(ServerPlayer player, ItemStack stack, LivingEntity creature) {
+        runEach(player, stack, Family.GUARD, (power, use) -> power.onGuard(use, creature));
+    }
+
+    // Durability
+
+    /** Called when an item is about to lose durability. The game also does this for items without a player. */
+    public static int onDurabilityLoss(ItemStack stack, int amount) {
+        for (BoundBeast bound : BeastItems.beasts(stack)) {
+            BeastType<?> type = bound.resolve();
+            if (type != null && amount > 0) {
+                amount = type.power().onDurabilityLoss(stack, bound.level(), amount);
+            }
+        }
+        return amount;
+    }
+
+    // Drops
+
+    /** The tool a block's drops are worked out with: a copy with the enchantments that its beasts stand in for. */
+    public static ItemStack toolForDrops(ServerPlayer player, ItemStack tool, BlockState state) {
+        if (!BeastItems.hasBeasts(tool)) {
+            return tool;
+        }
+        ItemStack copy = tool.copy();
+        for (ResourceKey<Enchantment> key : DROP_ENCHANTMENTS) {
+            Holder<Enchantment> enchantment = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key);
+            each(player, tool, Family.TOOLS, (power, use) -> {
+                int level = power.dropEnchantment(use, key, state);
+                if (level > 0) {
+                    // Keeps the higher level if the tool has the real enchantment.
+                    EnchantmentHelper.updateEnchantments(copy, enchantments -> enchantments.upgrade(enchantment, level));
+                }
+            });
+        }
+        return copy;
+    }
+
+    /** The Looting level for a killed creature's drops: the higher of the vanilla one and that of the weapon's beasts. */
+    public static int lootingFor(int vanilla, @Nullable DamageSource source) {
+        Weapon weapon = source == null ? null : Weapon.of(source);
+        if (weapon == null) {
+            return vanilla;
+        }
+        int[] best = {vanilla};
+        each(weapon.player(), weapon.stack(), familyOf(weapon), (power, use) ->
+                best[0] = Math.max(best[0], power.dropEnchantment(use, Enchantments.LOOTING, null)));
+        return best[0];
+    }
+
+    private static void modifyDrops(LootContext context, List<ItemStack> drops) {
+        if (context.hasParameter(LootContextParams.BLOCK_STATE)) {
+            if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player
+                    && context.getOptional(LootContextParams.TOOL) instanceof ItemStack tool) {
+                each(player, tool, Family.TOOLS, (power, use) -> power.modifyDrops(use, context, drops));
+            }
+            return;
+        }
+        DamageSource source = context.getOptional(LootContextParams.DAMAGE_SOURCE);
+        Weapon weapon = source == null ? null : Weapon.of(source);
+        if (weapon != null) {
+            each(weapon.player(), weapon.stack(), familyOf(weapon), (power, use) -> power.modifyDrops(use, context, drops));
+        }
+    }
+
+    private PowerEvents() {
+    }
+}

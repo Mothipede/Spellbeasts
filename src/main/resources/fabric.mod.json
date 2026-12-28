@@ -9,6 +9,7 @@
     "main": ["dev.spellbeasts.Spellbeasts"],
     "client": ["dev.spellbeasts.client.SpellbeastsClient"]
   },
+  "mixins": ["spellbeasts.mixins.json"],
   "depends": {
     "fabricloader": ">=0.20.0",
     "minecraft": "~26.4",

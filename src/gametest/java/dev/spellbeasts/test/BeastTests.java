@@ -1,0 +1,106 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.ModItems;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** What all beasts have in common. */
+public final class BeastTests {
+
+    @GameTest
+    public void levelSetsHealthAndSize(GameTestHelper helper) {
+        BeastEntity weak = Fixtures.beast(helper, EmberwolfModule.TYPE, 1, MIDDLE);
+        BeastEntity strong = Fixtures.beast(helper, EmberwolfModule.TYPE, 5, MIDDLE.add(2, 0, 0));
+        helper.assertValueEqual(Math.round(weak.getMaxHealth() * 2), 39, "twice the health at level I");
+        helper.assertValueEqual(Math.round(strong.getHealth() * 2), 87, "twice the health at level V");
+        // The game updates the hitbox in the next tick.
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(strong.getBbWidth() > weak.getBbWidth(), "A stronger beast should be bigger");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 120)
+    public void openTakesDoubleDamageOnceInAWhile(GameTestHelper helper) {
+        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, MIDDLE);
+        var level = helper.getLevel();
+        beast.hurtServer(level, level.damageSources().generic(), 2);
+        float once = beast.getMaxHealth() - beast.getHealth();
+        helper.runAfterDelay(25, () -> {
+            helper.assertTrue(beast.open(10), "It should open");
+            float before = beast.getHealth();
+            beast.hurtServer(level, level.damageSources().generic(), 2);
+            helper.assertValueEqual(before - beast.getHealth(), once * 2, "damage while open");
+        });
+        helper.runAfterDelay(40, () -> {
+            helper.assertFalse(beast.isOpen(), "It should have closed again");
+            helper.assertFalse(beast.open(10), "It must not open again so soon");
+        });
+        helper.runAfterDelay(100, () -> {
+            helper.assertTrue(beast.open(10), "It should open again after 60 ticks");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void emberwolfFightsAPlayer(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(-2, 0, -2));
+        BeastEntity wolf = helper.spawn(EmberwolfModule.TYPE.entity(), MIDDLE.add(2, 0, 2));
+        wolf.setTarget(player);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The wolf never hit the player");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void bookCallsAHelper(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack book = Fixtures.with(ModItems.BEAST_BOOK, EmberwolfModule.TYPE, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        BeastEntity helperBeast = helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds().inflate(2)).getFirst();
+        helper.assertTrue(helperBeast.isHelper() && !helperBeast.shouldBeSaved(), "It should help, and not be saved");
+        helper.assertTrue(BeastItems.hasBeasts(book), "The book keeps the beast");
+        helper.assertTrue(player.getCooldowns().isOnCooldown(book), "The rest should have started");
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.middleBlock().east(2));
+        player.setLastHurtMob(cow);
+        helper.runAfterDelay(60, () -> {
+            helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "health of a harmless cow");
+            helperBeast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000);
+            helper.assertTrue(helperBeast.isRemoved(), "A beaten helper goes back into the book");
+            helper.assertTrue(BeastItems.hasBeasts(book), "The book still holds it");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void sneakingSetsTheBeastFree(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack book = Fixtures.with(ModItems.BEAST_BOOK, EmberwolfModule.TYPE, 5);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        player.setShiftKeyDown(true);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        BeastEntity wild = helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds().inflate(2)).getFirst();
+        helper.assertValueEqual(wild.beastLevel(), 5, "level");
+        helper.assertFalse(wild.isHelper(), "It should be wild");
+        helper.assertTrue(player.getMainHandItem().is(Items.BOOK), "The book should be empty");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+}

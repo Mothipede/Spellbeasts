@@ -1,0 +1,52 @@
+package dev.spellbeasts.power;
+
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.Family;
+import dev.spellbeasts.util.ByLevel;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * One beast in one item, at the moment its power is asked to do something.
+ *
+ * @param stack  the item it lives in; a copy if the item fired a projectile
+ * @param level  1 to 7
+ * @param family how the item is being used right now
+ */
+public record PowerUse(ServerPlayer player, ItemStack stack, Family family, BeastType<?> beast, int level) {
+
+    public ServerLevel world() {
+        return player.level();
+    }
+
+    /** The number for this level. */
+    public float at(ByLevel table) {
+        return table.at(level);
+    }
+
+    /** For pairs: the lower of the two levels if the other beast is in the same item, otherwise 0. */
+    public int pairLevel(BeastType<?> other) {
+        return Math.min(level, BeastItems.level(stack, other.id()));
+    }
+
+    /**
+     * Starts a pause for this beast and family. Returns false if the last one isn't over yet, and then the power should
+     * do nothing.
+     */
+    public boolean tryUse(int pauseTicks) {
+        return PlayerPowers.of(player).tryUse(beast.id() + "/" + family, player.level().getGameTime(), pauseTicks);
+    }
+
+    /**
+     * Changes an attribute of the player for as long as the power keeps asking for it. Only in {@code wornTick} and
+     * {@code armourTick}. If two items ask for the same, the higher amount counts.
+     */
+    public void modify(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
+        PlayerPowers.of(player).ask(attribute, new AttributeModifier(beast.id().withPrefix("power/"), amount, operation));
+    }
+}
