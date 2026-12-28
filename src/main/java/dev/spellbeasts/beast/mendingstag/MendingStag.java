@@ -1,0 +1,456 @@
+package dev.spellbeasts.beast.mendingstag;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import java.util.Comparator;
+import java.util.List;
+import java.util.function.BiConsumer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.TrailParticleOption;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.BinaryAnimator;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.util.LandRandomPos;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.gameevent.DynamicGameEventListener;
+import net.minecraft.world.level.gameevent.EntityPositionSource;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The father of a small herd that grazes in peace until someone hurts one of them. Its {@link MendingHind hinds} heal it
+ * while they stand near; a goat horn or a bell scatters them. On its own it fights a duel instead, with long charges.
+ */
+public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
+    static final Attack TOSS = new Attack("antler_toss", 16, 4, 18, 3, 6.5F);
+    static final Attack VAULT = new Attack("vault_kick", 14, 14, 16, 3, 8);
+    static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 9);
+
+    private static final int HINDS = 3;
+    /** How far a hind may be from it and still count as with it. A scattered one can be further away than this. */
+    private static final double HERD_RANGE = 48;
+    /** The furthest the game carries the sound of a horn or a bell to a listener for certain. */
+    private static final int HEARING = 16;
+
+    /** The vault is in the air for this long; then it lands and kicks. */
+    private static final int VAULT_AIR = 11;
+    private static final double VAULT_HEIGHT = 2.4;
+    /** It comes down this far behind the one it jumps over, so that its hind legs reach back to them. */
+    private static final double VAULT_BEYOND = 2.2;
+
+    private static final int TILTS = 3;
+    private static final double TILT_SPEED = 0.65;
+    /** A raised shield stops a tilt and opens it for this long. */
+    private static final int STOPPED = 40;
+
+    private static final int HELP_INTERVAL = 40;
+    private static final double HELP_RANGE = 8;
+
+    private static final EntityDataAccessor<Boolean> DATA_GRAZING =
+            SynchedEntityData.defineId(MendingStag.class, EntityDataSerializers.BOOLEAN);
+
+    /** Client: how far its head has gone down to the grass. */
+    public final BinaryAnimator grazing = new BinaryAnimator(GrazeGoal.HEAD_DOWN_TICKS);
+    private final DynamicGameEventListener<Ears> ears = new DynamicGameEventListener<>(new Ears());
+
+    /** Game time until which a hind that can heal is known to be near. The hinds keep pushing it on. */
+    private long guardedUntil;
+    /** Whether the next attack at close range is the vault and not the toss. */
+    private boolean vaultNext;
+    private double vaultSpeed;
+    /** How many tilts of this run are still to come after the current one. */
+    private int tiltsLeft;
+    /** The hind it is running to for help, at low health. */
+    private @Nullable MendingHind refuge;
+    /** Whether a hind has helped it up at low health. Only once in its life. */
+    private boolean wasComforted;
+    /** To notice when leaves have to fall. */
+    private int leavesBefore = 3;
+
+    public MendingStag(EntityType<? extends MendingStag> type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_GRAZING, false);
+    }
+
+    @Override
+    protected void registerGoals() {
+        super.registerGoals();
+        goalSelector.addGoal(5, new GrazeGoal<>(this));
+        // Looks up at once when someone comes near, instead of now and then.
+        goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, GrazeGoal.SHY_RANGE, 0.3F));
+    }
+
+    // The herd
+
+    @Override
+    protected void onAppear(ServerLevel level) {
+        for (int i = 0; i < HINDS; i++) {
+            MendingHind hind = MendingStagModule.HIND.create(level, EntitySpawnReason.REINFORCEMENT);
+            Vec3 place = LandRandomPos.getPos(this, 5, 3);
+            Vec3 at = place == null ? position() : place;
+            hind.snapTo(at.x, at.y, at.z, getRandom().nextFloat() * 360, 0);
+            hind.join(this);
+            level.addFreshEntity(hind);
+        }
+    }
+
+    /** Its hinds within this distance, nearest first, whatever they are doing. Looks for them each time, so ask rarely. */
+    private List<MendingHind> hindsWithin(double distance) {
+        return level().getEntitiesOfClass(MendingHind.class, getBoundingBox().inflate(distance), hind -> hind.stag() == this)
+                .stream().sorted(Comparator.comparingDouble(this::distanceToSqr)).toList();
+    }
+
+    /** Called by each hind that stands near and could heal it, once a second. */
+    void guard() {
+        guardedUntil = level().getGameTime() + MendingHind.HEAL_INTERVAL + 5;
+    }
+
+    /** Whether no hind is near enough to heal it. Then it fights its duel. */
+    private boolean isAlone() {
+        return level().getGameTime() >= guardedUntil;
+    }
+
+    /** Whether it is on its way to this hind for help, so that she should wait. */
+    boolean isRunningTo(MendingHind hind) {
+        return refuge == hind;
+    }
+
+    private void onHorn(Vec3 source) {
+        List<MendingHind> hinds = hindsWithin(HERD_RANGE);
+        hinds.forEach(hind -> hind.scatter(source));
+        guardedUntil = 0;
+        if (!hinds.isEmpty()) {
+            playSound(MendingStagModule.BELLOW, 1.5F, 1);
+        }
+    }
+
+    @Override
+    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> action) {
+        if (level() instanceof ServerLevel level) {
+            action.accept(ears, level);
+        }
+    }
+
+    /** Hears goat horns and bells through the game's own events. */
+    private final class Ears implements GameEventListener {
+        private final PositionSource source = new EntityPositionSource(MendingStag.this, getEyeHeight());
+
+        @Override
+        public PositionSource getListenerSource() {
+            return source;
+        }
+
+        @Override
+        public int getListenerRadius() {
+            return HEARING;
+        }
+
+        @Override
+        public boolean handleGameEvent(ServerLevel level, Holder<GameEvent> event, GameEvent.Context context, Vec3 at) {
+            // A bell has no event of its own: it says that its block changed.
+            boolean heard = event.is(GameEvent.INSTRUMENT_PLAY.key()) || event.is(GameEvent.BLOCK_CHANGE.key())
+                    && level.getBlockState(BlockPos.containing(at)).getBlock() instanceof BellBlock;
+            if (heard && !isHelper()) {
+                onHorn(at);
+            }
+            return heard;
+        }
+    }
+
+    // Fighting
+
+    @Override
+    protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        if (isHelper()) {
+            // It stays with its owner to heal, and only pushes away what comes close.
+            return distance < TOSS.reach() ? TOSS : null;
+        }
+        if (refuge != null) {
+            return null;
+        }
+        boolean seesTarget = hasLineOfSight(target);
+        if (tiltsLeft > 0 && seesTarget || isAlone() && seesTarget && distance >= 4 && distance < TILT.reach()) {
+            return TILT;
+        }
+        boolean canVault = distance < 7 && seesTarget && hasRoomAbove();
+        if (distance >= TOSS.reach() + 0.5) {
+            return canVault ? VAULT : null;
+        }
+        // Close by, the two take turns.
+        vaultNext = !vaultNext;
+        return vaultNext || !canVault ? TOSS : VAULT;
+    }
+
+    /** Whether nothing would stop it from jumping over someone. */
+    private boolean hasRoomAbove() {
+        return level().noCollision(this, getBoundingBox().expandTowards(0, VAULT_HEIGHT, 0));
+    }
+
+    @Override
+    protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+        if (attack == TOSS) {
+            tickToss(tick);
+        } else if (attack == VAULT) {
+            tickVault(tick);
+        } else {
+            tickTilt(level, tick);
+        }
+    }
+
+    private void tickToss(int tick) {
+        if (tick == 0) {
+            playSound(MendingStagModule.LOWER, 1, 1);
+        }
+        if (TOSS.isActive(tick)) {
+            strikeInFront(TOSS, 100);
+        }
+    }
+
+    private void tickVault(int tick) {
+        LivingEntity target = getTarget();
+        int inAir = tick - VAULT.windUp();
+        if (tick == VAULT.windUp() - 6) {
+            // The same moment in which the aim locks. Whoever then runs towards it ends up far behind its hooves.
+            double distance = target == null ? 0 : distanceTo(target);
+            vaultSpeed = Math.min(distance + VAULT_BEYOND, 9) / VAULT_AIR;
+        } else if (inAir >= 0 && inAir < VAULT_AIR) {
+            if (inAir == 0) {
+                playSound(MendingStagModule.LEAP, 1, 1);
+            }
+            dash(vaultSpeed);
+            // A set curve instead of gravity: high enough to run under, and down in time for the kick.
+            Vec3 motion = getDeltaMovement();
+            setDeltaMovement(motion.x, vaultHeight(inAir + 1) - vaultHeight(inAir), motion.z);
+        } else if (inAir > VAULT_AIR && VAULT.isActive(tick)) {
+            strikeAround(position().subtract(aim().scale(VAULT.reach() * 0.6)), VAULT.reach() / 2, VAULT);
+        }
+    }
+
+    /** How high above the ground it is, this many ticks into the leap. */
+    private static double vaultHeight(int ticks) {
+        double part = (double) ticks / VAULT_AIR;
+        return 4 * VAULT_HEIGHT * part * (1 - part);
+    }
+
+    private void tickTilt(ServerLevel level, int tick) {
+        if (tick == 0) {
+            boolean first = tiltsLeft == 0;
+            tiltsLeft = first ? TILTS - 1 : tiltsLeft - 1;
+            playSound(first ? MendingStagModule.BELLOW : MendingStagModule.LOWER, 1.5F, 1);
+        }
+        if (!TILT.isActive(tick)) {
+            return;
+        }
+        if (horizontalCollision && tick > TILT.windUp() || isCliffAhead(level)) {
+            stopAttack();
+            return;
+        }
+        dash(TILT_SPEED);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
+            strike(victim, TILT);
+        }
+    }
+
+    /** Whether the ground ends in front of it, more than a jump deep. */
+    private boolean isCliffAhead(ServerLevel level) {
+        AABB ahead = getBoundingBox().move(aim().scale(1.5));
+        return onGround() && level.noCollision(this, ahead.expandTowards(0, -4, 0));
+    }
+
+    @Override
+    protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == TOSS) {
+            throwUp(victim, 0.65);
+        } else if (attack == VAULT) {
+            throwUp(victim, 0.35);
+        }
+        playSound(MendingStagModule.STRIKE, 1, 1);
+    }
+
+    private static void throwUp(LivingEntity victim, double speed) {
+        Vec3 motion = victim.getDeltaMovement();
+        victim.setDeltaMovement(motion.x, speed, motion.z);
+    }
+
+    @Override
+    protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
+        super.blockedByItem(defender, source, damage, fullyBlocked);
+        if (currentAttack() == TILT) {
+            tiltsLeft = 0;
+            setDeltaMovement(aim().scale(-0.3).add(0, 0.2, 0));
+            if (!open(STOPPED)) {
+                // It was open a moment ago. The shield still ends the charge.
+                stopAttack();
+            }
+        }
+    }
+
+    @Override
+    protected int restAfter(Attack attack) {
+        if (attack != TILT) {
+            return super.restAfter(attack);
+        }
+        // Between two tilts it only turns round. After the last one it stands there, out of breath.
+        return tiltsLeft > 0 ? 4 : 60;
+    }
+
+    @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        if (isHelper()) {
+            stayWith(owner());
+        } else if (refuge != null) {
+            runToRefuge(refuge);
+        } else if (isAlone() ? distance > 10 : distance > 2.5) {
+            super.moveInFight(target, distance);
+        } else {
+            // Alone it waits for you at a distance, like in a duel.
+            getNavigation().stop();
+        }
+    }
+
+    // Low health
+
+    private void runToRefuge(MendingHind hind) {
+        if (distanceTo(hind) > 2.5) {
+            if (tickCount % 10 == 0) {
+                getNavigation().moveTo(hind, 1.1);
+            }
+            return;
+        }
+        refuge = null;
+        wasComforted = true;
+        heal(getMaxHealth() * 0.2F);
+        playSound(MendingStagModule.HEAL, 1.5F, 0.8F);
+        ((ServerLevel) level()).sendParticles(ParticleTypes.HEART, getX(), getY(1), getZ(), 8, 0.6, 0.4, 0.6, 0);
+    }
+
+    /** The nearest hind that is on her feet and not running away, or null if it doesn't need one now. */
+    private @Nullable MendingHind findRefuge() {
+        if (!isWeak() || wasComforted || getTarget() == null || isHelper()) {
+            return null;
+        }
+        return hindsWithin(24).stream().filter(MendingHind::canHeal).findFirst().orElse(null);
+    }
+
+    // Helping from a book
+
+    private void stayWith(ServerPlayer owner) {
+        if (tickCount % 10 == 0 && distanceTo(owner) > 4) {
+            getNavigation().moveTo(owner, 1);
+        }
+    }
+
+    @Override
+    protected boolean canReach(LivingEntity target) {
+        // A helper doesn't go after anyone, so there is nothing to give up.
+        return isHelper() || super.canReach(target);
+    }
+
+    @Override
+    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
+        if (tickCount % HELP_INTERVAL == 0 && distanceTo(owner) < HELP_RANGE && owner.getHealth() < owner.getMaxHealth()) {
+            owner.heal(1);
+            level.sendParticles(ParticleTypes.HEART, owner.getX(), owner.getY(1), owner.getZ(), 1, 0.3, 0.2, 0.3, 0);
+            // Sparks that fly from its antlers to the one it heals.
+            level.sendParticles(new TrailParticleOption(owner.getEyePosition().add(0, -0.4, 0), MendingStagModule.GREEN, 12),
+                    getX(), getY(1.1), getZ(), 8, 0.4, 0.3, 0.4, 0);
+        }
+    }
+
+    // Every tick
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!(level() instanceof ServerLevel level)) {
+            grazing.tick(entityData.get(DATA_GRAZING));
+        } else if (tickCount % 10 == 0) {
+            refuge = findRefuge();
+            if (getTarget() == null) {
+                tiltsLeft = 0;
+            }
+            dropLeaves(level);
+        }
+    }
+
+    /** How many of the three rows of leaves on its antlers are left. They show its health; works on both sides. */
+    public int leaves() {
+        float part = getHealth() / getMaxHealth();
+        return part > 0.75F ? 3 : part > 0.5F ? 2 : part > 0.25F ? 1 : 0;
+    }
+
+    private void dropLeaves(ServerLevel level) {
+        if (leaves() < leavesBefore) {
+            level.sendParticles(ColorParticleOption.create(ParticleTypes.TINTED_LEAVES, ARGB.opaque(MendingStagModule.GREEN)),
+                    getX(), getY(1.3), getZ(), 20, 0.5, 0.3, 0.5, 0);
+        }
+        leavesBefore = leaves();
+    }
+
+    @Override
+    public void setGrazing(boolean isGrazing) {
+        entityData.set(DATA_GRAZING, isGrazing);
+    }
+
+    // Sounds
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return MendingStagModule.BREATHE;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return 200;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return MendingStagModule.HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return MendingStagModule.DEATH;
+    }
+
+    // Saving
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("WasComforted", wasComforted);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        wasComforted = input.getBooleanOr("WasComforted", false);
+    }
+}

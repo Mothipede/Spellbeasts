@@ -1,0 +1,435 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.mendingstag.MendingHind;
+import dev.spellbeasts.beast.mendingstag.MendingStag;
+import dev.spellbeasts.beast.mendingstag.MendingStagModule;
+import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.PowerEvents;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.InstrumentItem;
+import net.minecraft.world.item.Instruments;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+
+/** The Mending Stag: its herd, its attacks and its powers. */
+public final class MendingStagTests {
+    /** Where the stag stands in the attack tests. It looks along the z axis. */
+    private static final Vec3 START = new Vec3(4, 2, 1);
+    /** Every hind heals once in this many ticks. */
+    private static final int ONE_HEALING = 20;
+
+    // Attacks
+
+    @GameTest(maxTicks = 60)
+    public void tossHitsWhoStaysClose(GameTestHelper helper) {
+        attack(helper, "antler_toss", new Vec3(4, 2, 3.5), null, 16, 19);
+    }
+
+    @GameTest(maxTicks = 60)
+    public void tossMissesWhoStepsBack(GameTestHelper helper) {
+        attack(helper, "antler_toss", new Vec3(4, 2, 3.5), new Vec3(4, 2, 6.5), 0, 0);
+    }
+
+    @GameTest(maxTicks = 60)
+    public void vaultKicksWhoStaysBehind(GameTestHelper helper) {
+        attack(helper, "vault_kick", new Vec3(4, 2, 4), null, 26, 27);
+    }
+
+    @GameTest(maxTicks = 60)
+    public void vaultMissesWhoRunsUnderIt(GameTestHelper helper) {
+        attack(helper, "vault_kick", new Vec3(4, 2, 4), new Vec3(4, 2, 1), 0, 0);
+    }
+
+    @GameTest(maxTicks = 60)
+    public void tiltHitsWhoStandsInItsWay(GameTestHelper helper) {
+        attack(helper, "tilt", new Vec3(4, 2, 6), null, 20, 30);
+    }
+
+    @GameTest(maxTicks = 60)
+    public void tiltMissesWhoStepsAside(GameTestHelper helper) {
+        attack(helper, "tilt", new Vec3(4, 2, 6), new Vec3(6.5, 2, 6), 0, 0);
+    }
+
+    /**
+     * Runs one attack against a player. Checks that it hits between these two ticks, counted from its start, or that it
+     * never hits if the player moves to {@code dodge} when the aim has locked.
+     */
+    private static void attack(GameTestHelper helper, String name, Vec3 at, Vec3 dodge, int from, int to) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, at);
+        BeastEntity stag = Fixtures.beast(helper, MendingStagModule.TYPE, 3, START);
+        stag.setNoAi(false);
+        stag.setTarget(player);
+        Attack attack = MendingStagModule.TYPE.attacks().stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
+        int[] tick = {0};
+        int[] hitAt = {-1};
+        Poses.attack(stag, attack);
+        helper.onEachTick(() -> {
+            if (dodge != null && tick[0] == attack.windUp() - 4) {
+                Vec3 pos = helper.absoluteVec(dodge);
+                player.snapTo(pos.x, pos.y, pos.z);
+            }
+            if (hitAt[0] < 0 && player.getHealth() < player.getMaxHealth()) {
+                hitAt[0] = tick[0];
+            }
+            tick[0]++;
+        });
+        helper.runAfterDelay(attack.windUp() + attack.active() + 3, () -> {
+            if (dodge == null) {
+                // The test counts one tick more or less than the stag, depending on who goes first.
+                helper.assertValueInBetween(from, hitAt[0], to + 1, "tick of the hit");
+                helper.assertValueEqual(player.getMaxHealth() - player.getHealth(), attack.damage(), "damage");
+            } else {
+                helper.assertValueEqual(hitAt[0], -1, "tick of the hit");
+            }
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 120)
+    public void shieldStopsATiltAndOpensIt(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 6));
+        BeastEntity stag = Fixtures.beast(helper, MendingStagModule.TYPE, 3, START);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.OFF_HAND);
+        // Towards the stag. A player without a client has to be ticked by hand for the shield to come up.
+        player.setYRot(180);
+        player.setYHeadRot(180);
+        helper.onEachTick(player::doTick);
+        helper.runAfterDelay(8, () -> {
+            stag.setNoAi(false);
+            stag.setTarget(player);
+            Poses.attack(stag, MendingStagModule.TYPE.attacks().getLast());
+        });
+        helper.runAfterDelay(50, () -> {
+            helper.assertTrue(stag.isOpen(), "The shield should have opened it");
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health behind the shield");
+        });
+        helper.runAfterDelay(85, () -> {
+            helper.assertFalse(stag.isOpen(), "It should be open for 40 ticks only");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    // The herd
+
+    /** One long test and not many short ones, because every herd nearby hears the same horn. */
+    @GameTest(maxTicks = 700)
+    public void hindsHealUntilTheyKneelOrScatter(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
+        MendingStag stag = stag(helper, MIDDLE);
+        List<MendingHind> hinds = List.of(hind(helper, stag, MIDDLE.add(2, 0, 0)), hind(helper, stag, MIDDLE.add(0, 0, 2)),
+                hind(helper, stag, MIDDLE.add(-2, 0, 0)));
+        BlockPos bell = new BlockPos(1, 2, 6);
+        helper.setBlock(bell, Blocks.BELL);
+        helper.startSequence()
+                .thenExecute(() -> stag.setHealth(20))
+                .thenExecuteAfter(ONE_HEALING, () -> {
+                    assertHealth(helper, stag, 20 + 3 * 1.125F, "three hinds");
+                    helper.assertTrue(hinds.stream().allMatch(hind -> hind.healedStag() == stag), "All should show their line");
+                    hurt(helper, hinds.getFirst(), 1000);
+                    helper.assertTrue(hinds.getFirst().isAlive(), "A hind can't die");
+                    helper.assertTrue(hinds.getFirst().healedStag() == null, "The line should be gone");
+                    stag.setHealth(20);
+                })
+                .thenExecuteAfter(ONE_HEALING, () -> {
+                    assertHealth(helper, stag, 20 + 2 * 1.125F, "two hinds");
+                    helper.assertFalse(hurt(helper, hinds.getFirst(), 1000), "Kneeling she can't be hurt again");
+                })
+                .thenExecuteAfter(100, () -> {
+                    helper.assertValueEqual(hinds.getFirst().getHealth(), 18F, "her health when she is up again");
+                    ItemStack horn = InstrumentItem.create(Items.GOAT_HORN, helper.getLevel().registryAccess()
+                            .lookupOrThrow(Registries.INSTRUMENT).getOrThrow(Instruments.PONDER_GOAT_HORN));
+                    player.setItemInHand(InteractionHand.MAIN_HAND, horn);
+                    horn.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+                    stag.setHealth(20);
+                })
+                .thenExecuteAfter(150, () -> {
+                    assertHealth(helper, stag, 20, "no hind after the horn");
+                    helper.assertTrue(stag.getTarget() == null, "A horn alone must not anger it");
+                })
+                .thenExecuteAfter(40, () -> {
+                    helper.assertTrue(stag.getHealth() > 20, "They should be back after 160 ticks");
+                    ((BellBlock) Blocks.BELL).attemptToRing(helper.getLevel(), helper.absolutePos(bell), Direction.NORTH);
+                    stag.setHealth(20);
+                })
+                .thenExecuteAfter(150, () -> {
+                    assertHealth(helper, stag, 20, "no hind after the bell");
+                    Fixtures.leave(player);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(maxTicks = 200)
+    public void hindsLeaveWithTheirStag(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MendingStag stag = stag(helper, MIDDLE.add(1, 0, 0));
+        MendingHind hind = hind(helper, stag, MIDDLE.add(0, 0, 2));
+        MendingHind other = hind(helper, stag, MIDDLE.add(0, 0, -2));
+        other.kill(helper.getLevel());
+        helper.assertTrue(other.isRemoved(), "/kill should remove even a hind");
+        helper.assertTrue(helper.getEntities(EntityTypes.ITEM).isEmpty(), "Hinds drop nothing");
+        Fixtures.kill(player, stag);
+        int essence = Fixtures.count(helper, ModItems.BEAST_ESSENCE);
+        helper.assertValueInBetween(4, essence, 6, "essence");
+        helper.assertValueInBetween(1, Fixtures.count(helper, Items.LEATHER), 3, "leather");
+        helper.assertFalse(hind.isRemoved(), "She needs a moment to notice");
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(hind.isRemoved(), "She should have left");
+            helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), essence, "essence afterwards");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void fightsOnlyWhenOneOfThemIsHurt(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MendingStag stag = stag(helper, MIDDLE.add(3, 0, 0));
+        MendingHind hind = hind(helper, stag, MIDDLE.add(0, 0, 3));
+        stag.setNoAi(false);
+        helper.runAfterDelay(50, () -> {
+            helper.assertTrue(stag.getTarget() == null, "It should leave a peaceful player alone");
+            hind.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+        });
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(stag.getTarget() == player, "It should defend its hind");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void runsToAHindOnceAtLowHealth(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
+        MendingStag stag = stag(helper, new Vec3(2, 2, 2));
+        // Out of the range of an attack on the way, and too few to heal it up again.
+        hind(helper, stag, new Vec3(6.5, 2, 6.5));
+        stag.setNoAi(false);
+        stag.setTarget(player);
+        stag.setHealth(10);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(stag.getHealth() > 10 + 15, "It should get a fifth of 75 from her"))
+                .thenExecute(() -> stag.setHealth(10))
+                .thenExecuteAfter(60, () -> {
+                    helper.assertTrue(stag.getHealth() < 10 + 15, "Only once");
+                    Fixtures.leave(player);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void appearsWithThreeHindsOfItsLevel(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        MendingStag stag = helper.spawn(MendingStagModule.TYPE.entity(), MIDDLE, EntitySpawnReason.SPAWN_ITEM_USE);
+        stag.setBeastLevel(5);
+        helper.runAfterDelay(5, () -> {
+            List<MendingHind> hinds = helper.getLevel().getEntitiesOfClass(MendingHind.class, stag.getBoundingBox().inflate(8));
+            helper.assertValueEqual(hinds.size(), 3, "hinds");
+            helper.assertValueEqual(Math.round(hinds.getFirst().getMaxHealth()), Math.round(18 * 1.45F), "health at level V");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void fromABookItHealsItsOwner(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = wounded(helper);
+        ItemStack book = Fixtures.with(ModItems.BEAST_BOOK, MendingStagModule.TYPE, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        // 1 HP every 40 ticks.
+        helper.runAfterDelay(41, () -> {
+            assertHealth(helper, player, 11, "the owner");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(MendingHind.class, player.getBoundingBox().inflate(8)).isEmpty(),
+                    "A helper brings no hinds");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static MendingStag stag(GameTestHelper helper, Vec3 at) {
+        return (MendingStag) Fixtures.beast(helper, MendingStagModule.TYPE, 3, at);
+    }
+
+    /** A hind that stays where she is. */
+    private static MendingHind hind(GameTestHelper helper, MendingStag stag, Vec3 at) {
+        MendingHind hind = helper.spawn(MendingStagModule.HIND, at);
+        hind.setNoAi(true);
+        hind.join(stag);
+        return hind;
+    }
+
+    private static boolean hurt(GameTestHelper helper, LivingEntity victim, float amount) {
+        return victim.hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), amount);
+    }
+
+    private static void assertHealth(GameTestHelper helper, LivingEntity entity, float expected, String what) {
+        helper.assertTrue(Math.abs(entity.getHealth() - expected) < 0.01, what + ": expected " + expected + " HP, got " + entity.getHealth());
+    }
+
+    // Powers, all at level III
+
+    @GameTest(maxTicks = 60)
+    public void aKillHealsOnceInTwoSeconds(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, MendingStagModule.TYPE, 3));
+        killPig(helper, player);
+        assertHealth(helper, player, 11.5F, "after a kill");
+        killPig(helper, player);
+        assertHealth(helper, player, 11.5F, "after another one at once");
+        helper.runAfterDelay(41, () -> {
+            killPig(helper, player);
+            assertHealth(helper, player, 13, "after 2 seconds");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void killPig(GameTestHelper helper, ServerPlayer player) {
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, Fixtures.middleBlock());
+        pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+    }
+
+    @GameTest
+    public void shotsHealFriendsAndHurtTheRest(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        ItemStack bow = Fixtures.with(Items.BOW, MendingStagModule.TYPE, 3);
+        Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), bow);
+        LivingEntity villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, Fixtures.middleBlock());
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
+        LivingEntity zombie = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock());
+        LivingEntity strayWolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        for (LivingEntity target : List.of(villager, golem, zombie, strayWolf, player)) {
+            target.setHealth(6);
+            target.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 4);
+        }
+        assertHealth(helper, villager, 9.5F, "villager");
+        assertHealth(helper, golem, 9.5F, "golem");
+        helper.assertTrue(zombie.getHealth() < 6, "A husk is no friend");
+        helper.assertTrue(strayWolf.getHealth() < 6, "A wolf without an owner is no pet");
+        helper.assertTrue(player.getHealth() <= 6, "Nobody heals themselves with an arrow");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 100)
+    public void guardHealsOnceInFourSeconds(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        ItemStack rod = Fixtures.with(Items.FISHING_ROD, MendingStagModule.TYPE, 3);
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, Fixtures.middleBlock());
+        PowerEvents.onGuard(player, rod, pig);
+        PowerEvents.onGuard(player, rod, pig);
+        assertHealth(helper, player, 11, "after two at once");
+        helper.runAfterDelay(81, () -> {
+            PowerEvents.onGuard(player, rod, pig);
+            assertHealth(helper, player, 12, "after 4 seconds");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 300)
+    public void armourHealsAfterEightCalmSeconds(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.IRON_BOOTS, MendingStagModule.TYPE, 3));
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 2);
+        float hurt = player.getHealth();
+        helper.runAfterDelay(155, () -> assertHealth(helper, player, hurt, "too early"));
+        helper.runAfterDelay(172, () -> assertHealth(helper, player, hurt + 1, "after 8 seconds"));
+        helper.runAfterDelay(235, () -> assertHealth(helper, player, hurt + 1, "4 seconds for each point"));
+        helper.runAfterDelay(255, () -> {
+            assertHealth(helper, player, hurt + 2, "after 12 seconds");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 420)
+    public void anItemRepairsItself(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        ItemStack hoe = Fixtures.with(Items.IRON_HOE, MendingStagModule.TYPE, 3);
+        hoe.setDamageValue(50);
+        player.setItemInHand(InteractionHand.OFF_HAND, hoe);
+        // Any 400 ticks hold two repairs.
+        helper.runAfterDelay(400, () -> {
+            helper.assertValueEqual(player.getOffhandItem().getDamageValue(), 46, "damage after 20 seconds");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void aHoeReplantsRipeCrops(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_HOE, MendingStagModule.TYPE, 3));
+        BlockPos soil = Fixtures.middleBlock();
+        for (Block block : List.of(Blocks.WHEAT, Blocks.CARROTS, Blocks.POTATOES, Blocks.BEETROOTS)) {
+            CropBlock crop = (CropBlock) block;
+            helper.assertTrue(harvest(helper, player, soil, Blocks.FARMLAND, crop.getStateForAge(crop.getMaxAge()))
+                    .equals(crop.getStateForAge(0)), "Not replanted: " + crop);
+            helper.assertTrue(harvest(helper, player, soil, Blocks.FARMLAND, crop.getStateForAge(1)).isAir(), "Wasn't ripe: " + crop);
+        }
+        BlockState wart = Blocks.NETHER_WART.defaultBlockState();
+        helper.assertTrue(harvest(helper, player, soil, Blocks.SOUL_SAND, wart.setValue(NetherWartBlock.AGE, 3)).equals(wart),
+                "Nether wart wasn't replanted");
+        // The rest of the state has to survive: cocoa hangs on the block to its east here.
+        BlockState cocoa = Blocks.COCOA.defaultBlockState().setValue(CocoaBlock.FACING, helper.getAbsoluteDirection(Direction.EAST));
+        helper.setBlock(soil.above().east(), Blocks.JUNGLE_LOG);
+        helper.assertTrue(harvest(helper, player, soil, Blocks.STONE, cocoa.setValue(CocoaBlock.AGE, 2)).equals(cocoa),
+                "Cocoa wasn't replanted");
+        player.setShiftKeyDown(true);
+        CropBlock wheat = (CropBlock) Blocks.WHEAT;
+        helper.assertTrue(harvest(helper, player, soil, Blocks.FARMLAND, wheat.getStateForAge(7)).isAir(), "Sneaking turns it off");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Lets the player break this crop, and returns what stands there afterwards. */
+    private static BlockState harvest(GameTestHelper helper, ServerPlayer player, BlockPos soil, Block ground, BlockState crop) {
+        BlockPos pos = soil.above();
+        helper.getLevel().setBlock(helper.absolutePos(soil), ground.defaultBlockState(), Block.UPDATE_CLIENTS);
+        helper.getLevel().setBlock(helper.absolutePos(pos), crop, Block.UPDATE_CLIENTS);
+        player.gameMode.destroyBlock(helper.absolutePos(pos));
+        return helper.getBlockState(pos);
+    }
+
+    /** A player with 10 HP. */
+    private static ServerPlayer wounded(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(-2, 0, 0));
+        player.setHealth(10);
+        return player;
+    }
+}
