@@ -1,7 +1,7 @@
 # Leadtoad: a cat-sized toad that looks as if it were poured. Five blunt plates shut over a light that only shows in the air.
 model leadtoad
 class Leadtoad dev.spellbeasts.client.beast.leadtoad
-texture 128 64
+texture 128 32
 
 part whole 0 0 0
   part body 0 3.5 3 -13 0 0

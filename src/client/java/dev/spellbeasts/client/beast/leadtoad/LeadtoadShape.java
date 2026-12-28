@@ -12,7 +12,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 public final class LeadtoadShape {
     private LeadtoadShape() { }
 
-    /** Builds the parts with the texture layout of 128 x 64 pixels. */
+    /** Builds the parts with the texture layout of 128 x 32 pixels. */
     public static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
@@ -97,6 +97,6 @@ public final class LeadtoadShape {
         shankR.addOrReplaceChild("foot_r", CubeListBuilder.create()
                 .texOffs(60, 10).mirror(true).addBox(-2.6F, -0.2F, -6.2F, 4F, 1F, 7F),
                 PartPose.offsetAndRotation(-0.4F, 1.2F, 5.4F, 0F, 0.24435F, 0F));
-        return LayerDefinition.create(mesh, 128, 64);
+        return LayerDefinition.create(mesh, 128, 32);
     }
 }
