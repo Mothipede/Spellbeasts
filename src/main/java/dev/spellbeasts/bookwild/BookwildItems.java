@@ -1,17 +1,17 @@
 package dev.spellbeasts.bookwild;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
-import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
@@ -79,13 +79,9 @@ public final class BookwildItems {
     private BookwildItems() {
     }
 
-    /** Registers the creative tab. Calling it also loads this class, which registers the items above. */
+    /** Adds everything to the mod's creative tab. Calling it also loads this class, which registers the items above. */
     static void register() {
-        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, Spellbeasts.id("bookwild"), FabricCreativeModeTab.builder()
-            .title(Component.translatable("itemGroup.spellbeasts.bookwild"))
-            .icon(() -> BookwildBlocks.CRIMSON_BOOK.asItem().getDefaultInstance())
-            .displayItems((parameters, output) -> TAB.forEach(output::accept))
-            .build());
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> TAB.forEach(output::accept));
     }
 
     private static Item armour(String piece, ArmorType type) {
