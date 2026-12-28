@@ -16,7 +16,6 @@ public final class HundredhideWolf extends Hundredhide {
         sew(t, "snout", BOAR, INK, 0.55);
         sew(t, "thigh_l", WOLF, STAG, 0.5);
         sew(t, "arm_l,tail_tip", MOLE, INK, 0.5);
-        sew(t, "spine,hip_l,brow_l,tail", INK, INK, 1);
         t.fill("furnace", p -> page(p.fx, p.fy, p.fw, 0.35 + 0.4 * p.tone()));
         t.fill("rib_*", p -> INK.at(p.tone() + 0.2));
         t.fill("slag_*,nose", p -> INK.at(p.tone()));

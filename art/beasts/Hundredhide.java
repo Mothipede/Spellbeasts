@@ -18,6 +18,7 @@ abstract class Hundredhide implements Creature {
     /** The hides of the eight beasts, all dulled as if ink had soaked into them. */
     static final Ramp WOLF = hide("#4A3329"), BOAR = hide("#5E3F2D"), EAGLE = hide("#6A5A33"), STORM = hide("#34445A"),
         SHELL = hide("#474E50"), MOLE = hide("#4B4338"), MOTH = hide("#5F5A6B"), STAG = hide("#4F5738");
+
     private final String id;
 
     Hundredhide(String id) { this.id = id; }
@@ -60,15 +61,16 @@ abstract class Hundredhide implements Creature {
      * Sews two hides together on every box of a selection. The seam runs aslant down the sides and straight over the top, so it
      * meets itself round the corners.
      *
-     * @param cut share of the box, from the front, that is made of the first hide; 1 for one hide without a seam
+     * @param cut share of the box, from the front, that is made of the first hide
      */
     static void sew(Tex t, String boxes, Ramp first, Ramp second, double cut) {
         t.fill(boxes, p -> {
             int from = p.back - (p.side() ? p.fy / 3 : 0) - (int) (p.fw * cut);
-            if (cut < 1 && from == 0) return (p.side() ? p.fy : p.fx) % 3 == 0 ? INK.at(0) : GOLD;
-            return hair(p, from < 0 || cut == 1 ? first : second);
+            if (from == 0) return (p.side() ? p.fy : p.fx) % 3 == 0 ? INK.at(0) : GOLD;
+            return hair(p, from < 0 ? first : second);
         });
     }
+
     /** One pixel of a written page: lines of ink words between empty ones, and a margin. */
     static int page(int across, int down, int wide, double tone) {
         boolean word = down % 2 == 1 && across > 0 && across < wide - 1 && Pattern.hash(across / 2, down, 33) > 0.3;
@@ -76,7 +78,7 @@ abstract class Hundredhide implements Creature {
     }
 
     /**
-     * Torn strips on a flat sheet, three to five pixels wide: most of ink-black hide, some of written paper, a few with a gold edge.
+     * Torn strips on a flat sheet, up to four pixels wide: most of ink-black hide, some of written paper, a few with a gold edge.
      *
      * @param across place along the root
      * @param along  distance from the root

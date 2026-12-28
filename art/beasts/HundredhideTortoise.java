@@ -20,7 +20,7 @@ public final class HundredhideTortoise extends Hundredhide {
         cover(t, "crown", INK);
         // Under the covers the edges of many pages.
         t.fill("skirt_*,rim", p -> PAPER.at(p.tone() - 0.2 + (p.side() && p.fy % 2 == 1 ? -0.3 : 0.05)));
-        sew(t, "neck", MOLE, MOLE, 1);
+        t.fill("neck", p -> hair(p, MOLE));
         sew(t, "skull,brow", INK, STAG, 0.55);
         sew(t, "arm_l", STORM, INK, 0.5);
         sew(t, "haunch_l", INK, BOAR, 0.5);
