@@ -23,6 +23,11 @@ public interface Creature {
     /** Paints one look onto an empty canvas. */
     void paint(Tex t, Look look, int frame);
 
-    /** Boxes hidden by the game in this look, for the preview. */
+    /** Boxes hidden by the game in this look, for the preview. "guard_*" stands for every box that starts that way. */
     default List<String> hidden(Look look) { return List.of(); }
+
+    /** Whether a box is on such a list. */
+    static boolean hides(List<String> hidden, Model.Box b) {
+        return hidden.stream().anyMatch(h -> h.endsWith("*") ? b.name.startsWith(h.substring(0, h.length() - 1)) : b.name.equals(h));
+    }
 }

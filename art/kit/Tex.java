@@ -160,6 +160,20 @@ public final class Tex {
     /** Paints the glow texture of a selection. */
     public void light(String selection, Paint paint) { fill(glow, selection, paint); }
 
+    /**
+     * Paints flat sheets as a fringe of hair with a ragged end, light at the tips of the long locks.
+     *
+     * @param down true if the hair hangs, false if it points to the back
+     * @param tone brightness at the root
+     */
+    public void fringe(String selection, Ramp ramp, boolean down, double tone) {
+        fill(selection, p -> {
+            int along = down ? p.fy : p.back, length = down ? p.fh : p.fw, across = Math.floorMod(down ? p.fx : p.fy, 3);
+            double end = length - (across == 1 ? 0 : across == 2 ? 1 : 2);
+            return along >= Math.max(1, end) ? 0 : ramp.at(tone - 0.4 * along / length + (across == 1 ? 0.12 : 0));
+        });
+    }
+
     private void fill(int[] canvas, String selection, Paint paint) {
         for (Px p : pick(selection)) {
             int c = paint.at(p);
