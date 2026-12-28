@@ -96,7 +96,7 @@ public final class PowerEvents {
     }
 
     /** Runs hooks that may cause hits, kills or broken blocks, unless a power is the cause of this already. */
-    private static void guarded(Runnable hooks) {
+    static void guarded(Runnable hooks) {
         if (running) {
             return;
         }

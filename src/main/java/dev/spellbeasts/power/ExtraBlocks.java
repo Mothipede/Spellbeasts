@@ -1,0 +1,67 @@
+package dev.spellbeasts.power;
+
+import dev.spellbeasts.util.Later;
+import java.util.Iterator;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gamerules.GameRules;
+
+/**
+ * Breaks more blocks than the one the player mined: a tree, a vein, 3x3. Every block breaks as if the player had mined it,
+ * so it costs durability, drops what the tool would get, and other mods can protect it.
+ */
+public final class ExtraBlocks {
+    /** Few enough that nobody notices, and that the drops don't all appear in one tick. */
+    private static final int PER_TICK = 4;
+
+    /**
+     * Mines these blocks in this order, 4 a tick, the first ones at once. Call it from {@code onBlockMined}. Does nothing
+     * while the player sneaks or when {@code mobGriefing} is off. Blocks the tool can't harvest are left out.
+     */
+    public static void mine(PowerUse use, List<BlockPos> positions) {
+        if (use.world().getGameRules().get(GameRules.MOB_GRIEFING)) {
+            mineSome(use, use.world(), positions.iterator());
+        }
+    }
+
+    /** @param level where it began, because the player may go through a portal before it is done */
+    private static void mineSome(PowerUse use, ServerLevel level, Iterator<BlockPos> left) {
+        int mined = 0;
+        while (left.hasNext()) {
+            if (!canGoOn(use, level)) {
+                return;
+            }
+            if (mined == PER_TICK) {
+                // Guarded again, because the hook that started this is over by then.
+                Later.run(1, () -> PowerEvents.guarded(() -> mineSome(use, level, left)));
+                return;
+            }
+            BlockPos pos = left.next();
+            if (canMine(use.player(), level, pos) && use.player().gameMode.destroyBlock(pos)) {
+                mined++;
+            }
+        }
+    }
+
+    /** Stops when the tool is out of the hand, or one use away from breaking: a power never costs anyone their tool. */
+    private static boolean canGoOn(PowerUse use, ServerLevel level) {
+        ServerPlayer player = use.player();
+        return player.isAlive() && player.level() == level && !player.isShiftKeyDown()
+                && player.getMainHandItem() == use.stack() && !use.stack().nextDamageWillBreak();
+    }
+
+    private static boolean canMine(ServerPlayer player, ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos) || !level.mayInteract(player, pos)) {
+            return false;
+        }
+        BlockState state = level.getBlockState(pos);
+        // Unbreakable blocks have a negative speed.
+        return !state.isAir() && state.getDestroySpeed(level, pos) >= 0 && player.hasCorrectToolForDrops(state);
+    }
+
+    private ExtraBlocks() {
+    }
+}
