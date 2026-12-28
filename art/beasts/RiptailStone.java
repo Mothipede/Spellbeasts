@@ -10,5 +10,5 @@ public final class RiptailStone implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("stone", "riptail_stone", null, 1)); }
 
-    @Override public void paint(Tex t, Look look, int frame) { t.fill("*", Stone::colour); }
+    @Override public void paint(Tex t, Look look, int frame) { t.fill("*", p -> Stone.colour(p, 0)); }
 }

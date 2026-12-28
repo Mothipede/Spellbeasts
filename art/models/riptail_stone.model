@@ -4,8 +4,8 @@ class RiptailStone dev.spellbeasts.client.beast.riptail
 texture 32 16
 
 part whole 0 1 0
-  box stone -2 0 -2 4 2 4
-  box ridge -1 1.9 -1 2 1 2 grow=-0.1
+  box stone -1.5 0 -2.5 3 2 5
+  box stone_wide -2.5 0 -1.5 5 2 3 grow=-0.05
 
 # Lies still while it waits to be picked up.
 anim idle 40 loop

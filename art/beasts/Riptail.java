@@ -26,7 +26,7 @@ public final class Riptail implements Creature {
         face(t);
         t.fill("fin_*", p -> Ramp.hex("#2F9E9A"));
         t.light("fin_*", p -> Ramp.hex(Pattern.hash(p.back, p.fx, 41) > 0.5 ? "#45C4BD" : "#2F9E9A"));
-        t.fill("stone", Stone::colour);
+        t.fill("stone", p -> Stone.colour(p, -2.5));
     }
 
     /** Long wet locks: light strokes that run back along the body. */
