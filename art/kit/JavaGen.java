@@ -63,6 +63,7 @@ public final class JavaGen {
             body.append("\n    /** ").append(n(a.length, 100)).append(" ticks");
             if (a.loop) body.append(", looping");
             if (a.marks.length == 3) body.append(": wind-up ").append(a.marks[0]).append(", active ").append(a.marks[1]).append(", recovery ").append(a.marks[2]);
+            if (a.over != null) body.append(". Played on top of ").append(a.over.toUpperCase(Locale.ROOT));
             body.append(". */\n    public static final AnimationDefinition ").append(a.name.toUpperCase(Locale.ROOT))
                 .append(" = AnimationDefinition.Builder.withLength(").append(f(a.length / 20)).append(")").append(a.loop ? ".looping()" : "");
             for (Anim.Channel c : a.channels) {

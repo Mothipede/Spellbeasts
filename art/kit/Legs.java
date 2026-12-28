@@ -46,14 +46,18 @@ final class Legs {
                 for (int k = 0; k < 3; k++) turns[k][i] = r[k];
             }
             Model.Part[] parts = {o.leg.upper, o.leg.lower, o.leg.foot};
-            for (int k = 0; k < 3; k++) {
-                List<Anim.Key> keys = new ArrayList<>();
-                thin(turns[k], 0, steps, keys);
-                if (keys.size() > 1 || !same(turns[k][0], turns[k][steps])) keys.add(key(turns[k], steps));
-                else if (same(turns[k][0], new double[3])) continue;
-                anim.channels.add(new Anim.Channel(parts[k].name, Anim.Kind.ROT, keys));
-            }
+            for (int k = 0; k < 3; k++) write(anim, parts[k], turns[k]);
         }
+    }
+
+    /** Adds the turns of a part, one for each tick, to an animation: only the keys that matter, or nothing if it never turns. */
+    static void write(Anim anim, Model.Part part, double[][] turns) {
+        int steps = turns.length - 1;
+        List<Anim.Key> keys = new ArrayList<>();
+        thin(turns, 0, steps, keys);
+        if (keys.size() > 1 || !same(turns[0], turns[steps])) keys.add(key(turns, steps));
+        else if (same(turns[0], new double[3])) return;
+        anim.channels.add(new Anim.Channel(part.name, Anim.Kind.ROT, keys));
     }
 
     /** Whether two turns are too close to tell apart. */
