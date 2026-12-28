@@ -145,9 +145,9 @@ public final class GoldwingPower extends BeastPower {
     @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
-            case MELEE, RANGED, TOOLS -> new Object[] {(int) LUCK.at(level)};
-            case GUARD -> new Object[] {(int) RIP_CHANCE.at(level)};
-            case ARMOUR -> new Object[] {DRIFT_RANGE.at(level)};
+            case MELEE, RANGED, TOOLS -> new Object[] {LUCK.text(level)};
+            case GUARD -> new Object[] {RIP_CHANCE.text(level)};
+            case ARMOUR -> new Object[] {DRIFT_RANGE.text(level)};
         };
     }
 

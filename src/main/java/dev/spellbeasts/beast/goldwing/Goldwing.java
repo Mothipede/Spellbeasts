@@ -307,7 +307,7 @@ public final class Goldwing extends BeastEntity {
     // Its trick, and what else brings it down
 
     @Override
-    protected void onReeled(ServerPlayer player) {
+    public void onReeled(ServerPlayer player) {
         // Also while it can't be opened again yet: the hook always tears the loot out of its beak.
         dropLoot();
         open(HOOKED);
@@ -317,8 +317,14 @@ public final class Goldwing extends BeastEntity {
     protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
         super.blockedByItem(defender, source, damage, fullyBlocked);
         if (stealing) {
-            open(HIT_WHILE_STEALING);
+            spoilTheft();
         }
+    }
+
+    /** It takes nothing, also if it can't be opened again yet. */
+    private void spoilTheft() {
+        stealing = false;
+        open(HIT_WHILE_STEALING);
     }
 
     @Override
@@ -327,7 +333,7 @@ public final class Goldwing extends BeastEntity {
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt && !isHelper() && source.getEntity() instanceof Player) {
             if (spoiled) {
-                open(HIT_WHILE_STEALING);
+                spoilTheft();
             } else if (source.getDirectEntity() instanceof AbstractArrow && damage >= HARD_SHOT) {
                 open(SHOT_DOWN);
             }
@@ -690,7 +696,7 @@ public final class Goldwing extends BeastEntity {
             return;
         }
         ItemEntity drop = level.getNearestEntity(level.getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(12),
-                item -> item.distanceTo(owner) > 2 && Fetch.isFree(item, owner)), this);
+                item -> item.distanceTo(owner) > 2 && Fetch.isFree(item, owner)), getX(), getY(), getZ());
         if (drop != null) {
             getNavigation().moveTo(drop, 1.6);
             if (distanceTo(drop) < 3) {

@@ -1,5 +1,6 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.Goldwing;
@@ -8,8 +9,10 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -24,9 +27,11 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -345,14 +350,61 @@ public final class GoldwingTests {
         });
     }
 
+    /** The leaves wither, someone breaks it, or it blows up: each time everything in it comes out once. */
+    @GameTest(maxTicks = 40)
+    public void nestSpillsHoweverItBreaks(GameTestHelper helper) {
+        ServerPlayer player = rich(helper, Items.STICK, 1);
+        Vec3 middle = helper.absoluteVec(Vec3.atCenterOf(NEST));
+        List<Runnable> ends = List.of(
+                () -> helper.setBlock(NEST.below(), Blocks.AIR),
+                () -> player.gameMode.destroyBlock(helper.absolutePos(NEST)),
+                () -> helper.getLevel().explode(null, middle.x, middle.y, middle.z, 2, Level.ExplosionInteraction.BLOCK));
+        int spilled = 0;
+        for (Runnable end : ends) {
+            nest(helper);
+            container(helper).setItem(4, new ItemStack(Items.AMETHYST_SHARD, 5));
+            end.run();
+            helper.assertBlockNotPresent(GoldwingModule.NEST_BLOCK, NEST);
+            spilled += 5;
+            assertOnTheGround(helper, spilled);
+        }
+        int left = spilled;
+        // Neither the blast nor falling hurts them.
+        helper.runAfterDelay(20, () -> {
+            assertOnTheGround(helper, left);
+            helper.assertTrue(Fixtures.count(helper, GoldwingModule.NEST_BLOCK.asItem()) >= 1, "A broken nest should drop itself");
+            finish(helper, player);
+        });
+    }
+
     @GameTest
-    public void nestSpillsWhenItsLeavesGo(GameTestHelper helper) {
-        nest(helper);
-        container(helper).setItem(4, new ItemStack(Items.AMETHYST_SHARD, 5));
-        helper.setBlock(NEST.below(), Blocks.AIR);
-        helper.assertBlockNotPresent(GoldwingModule.NEST_BLOCK, NEST);
-        assertOnTheGround(helper, 5);
+    public void newNestHoldsGold(GameTestHelper helper) {
+        for (int i = 0; i < 10; i++) {
+            nest(helper);
+            RandomizableContainerBlockEntity nest = helper.getBlockEntity(NEST, RandomizableContainerBlockEntity.class);
+            nest.setLootTable(ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/goldwing_nest")), i);
+            int nuggets = nest.countItem(Items.GOLD_NUGGET);
+            helper.assertTrue(nuggets >= 4 && nuggets <= 8, nuggets + " nuggets, not 4 to 8");
+            helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots");
+            helper.setBlock(NEST, Blocks.AIR);
+        }
         helper.succeed();
+    }
+
+    @GameTest
+    public void dropsFeathersAndNuggets(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = rich(helper, Items.STICK, 1);
+        for (int i = 0; i < 40; i++) {
+            Goldwing bird = bird(helper, 1, PLAYER);
+            bird.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+            bird.discard();
+        }
+        int feathers = Fixtures.count(helper, Items.FEATHER);
+        int nuggets = Fixtures.count(helper, Items.GOLD_NUGGET);
+        helper.assertTrue(feathers > 60 && feathers < 100, feathers + " feathers from 40 birds, not about 80");
+        helper.assertTrue(nuggets > 120 && nuggets < 200, nuggets + " nuggets from 40 birds, not about 160");
+        finish(helper, player);
     }
 
     @GameTest
