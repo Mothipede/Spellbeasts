@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Turns the letter drawings of {@code art/items.icons} into item textures and one preview sheet. */
+/** Turns the letter drawings of {@code art/items.icons} into item and block textures and one preview sheet. */
 final class Icons {
     private static final int SIZE = 16;
 
@@ -20,8 +20,8 @@ final class Icons {
 
     private Icons() { }
 
-    /** Writes every icon into the folder and returns the preview. */
-    static BufferedImage make(Path source, Path folder) throws IOException {
+    /** Writes every drawing into the item or block folder and returns the preview. */
+    static BufferedImage make(Path source, Path textures) throws IOException {
         Map<Character, Integer> pens = new HashMap<>();
         Map<String, Drawing> icons = new LinkedHashMap<>();
         List<BufferedImage> tiles = new ArrayList<>();
@@ -30,7 +30,7 @@ final class Icons {
             String[] w = lines.get(i).trim().split("\\s+");
             switch (w[0]) {
                 case "pens" -> mix(pens, w, 1);
-                case "icon" -> {
+                case "icon", "block" -> {
                     Drawing drawing;
                     if (w.length > 2) {
                         Drawing other = icons.get(w[3]);
@@ -40,7 +40,7 @@ final class Icons {
                         i += SIZE;
                     }
                     icons.put(w[1], drawing);
-                    Main.save(image(w[1], drawing), folder.resolve(w[1] + ".png"));
+                    Main.save(image(w[1], drawing), textures.resolve(w[0].equals("icon") ? "item" : "block").resolve(w[1] + ".png"));
                 }
                 case "show" -> {
                     BufferedImage stack = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
