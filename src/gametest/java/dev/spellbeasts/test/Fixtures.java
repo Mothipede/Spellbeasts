@@ -22,11 +22,11 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** Things that most tests need. */
-final class Fixtures {
-    static final Vec3 MIDDLE = new Vec3(4, 2, 4);
+public final class Fixtures {
+    public static final Vec3 MIDDLE = new Vec3(4, 2, 4);
 
     /** A stone floor, so that nothing falls. */
-    static void floor(GameTestHelper helper) {
+    public static void floor(GameTestHelper helper) {
         for (int x = 0; x < 8; x++) {
             for (int z = 0; z < 8; z++) {
                 helper.setBlock(x, 1, z, Blocks.STONE);
@@ -35,7 +35,7 @@ final class Fixtures {
     }
 
     /** A real player in Survival, on the server's player list. Leaves again when the test calls {@link #leave}. */
-    static ServerPlayer player(GameTestHelper helper, Vec3 at) {
+    public static ServerPlayer player(GameTestHelper helper, Vec3 at) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "tester"), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
@@ -49,12 +49,12 @@ final class Fixtures {
         return player;
     }
 
-    static void leave(ServerPlayer player) {
+    public static void leave(ServerPlayer player) {
         player.level().getServer().getPlayerList().remove(player);
     }
 
     /** Gives the player this item, hot or cold. */
-    static ItemStack hold(ServerPlayer player, Item item, boolean hot) {
+    public static ItemStack hold(ServerPlayer player, Item item, boolean hot) {
         ItemStack stack = new ItemStack(item);
         if (hot) {
             BeastItems.heat(stack, player.level());
@@ -64,7 +64,7 @@ final class Fixtures {
     }
 
     /** A beast that stands still. */
-    static BeastEntity beast(GameTestHelper helper, BeastType<?> type, int level, Vec3 at) {
+    public static BeastEntity beast(GameTestHelper helper, BeastType<?> type, int level, Vec3 at) {
         BeastEntity beast = helper.spawn(type.entity(), at);
         beast.setNoAi(true);
         beast.setBeastLevel(level);
@@ -72,23 +72,23 @@ final class Fixtures {
     }
 
     /** Kills it with a blow from the player's main hand. */
-    static void kill(ServerPlayer player, BeastEntity beast) {
+    public static void kill(ServerPlayer player, BeastEntity beast) {
         beast.hurtServer(player.level(), player.damageSources().playerAttack(player), 10000);
     }
 
-    static int count(GameTestHelper helper, Item item) {
+    public static int count(GameTestHelper helper, Item item) {
         return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
                 helper.getBounds().inflate(1), entity -> entity.getItem().is(item)).stream()
                 .mapToInt(entity -> entity.getItem().getCount()).sum();
     }
 
-    static ItemStack with(Item item, BeastType<?> type, int level) {
+    public static ItemStack with(Item item, BeastType<?> type, int level) {
         ItemStack stack = new ItemStack(item);
         BeastItems.put(stack, new BoundBeast(type, level));
         return stack;
     }
 
-    static BlockPos middleBlock() {
+    public static BlockPos middleBlock() {
         return BlockPos.containing(MIDDLE);
     }
 
