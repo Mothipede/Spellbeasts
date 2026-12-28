@@ -13,7 +13,7 @@ import java.util.Map;
  * anim lunge 40 marks=14,8,18
  *   body rot 0:0,0,0 14:10,0,0 18:-15,0,0/l 40:0,0,0     ("/l" goes to that key in a straight line, the rest is smooth)
  *   head pos 0:0,0,0 14:0,-2,3 40:0,0,0
- *   tail wave rot 0,20,0 phase=0.25 bias=10,0,0 times=2   (a sine over the whole animation, for loops)
+ *   tail wave rot 0,20,0 phase=0.25 bias=10,0,0 times=2   (a sine, for loops; from=24 to=52 keeps it to those ticks)
  *   leg_front_r same leg_front_l shift=10                 (the other side: copied, mirrored, later by some ticks)
  * </pre>
  */
@@ -46,12 +46,17 @@ public final class Anim {
         for (Channel other : channels) if (other.part.equals(part) && other.kind == c.kind) throw new IllegalArgumentException(part + " has two " + c.kind + " lines");
         if (wave) {
             double[] amp = vec(t[i]), bias = vec(word(t, "bias", c.kind == Kind.SCALE ? "1,1,1" : "0,0,0"));
-            double phase = option(t, "phase", 0);
-            int times = (int) option(t, "times", 1);
-            int n = 8 * times;
+            double phase = option(t, "phase", 0), from = option(t, "from", 0), to = option(t, "to", length), times = option(t, "times", 1);
+            boolean late = from > 0, early = to < length;
+            double[] still = c.kind == Kind.SCALE ? new double[] {1, 1, 1} : new double[3];
+            int n = (int) Math.round(8 * times);
+            if (late) c.keys.add(new Key(0, still[0], still[1], still[2], false));
             for (int k = 0; k <= n; k++) {
                 double s = Math.sin((k / (double) n * times + phase) * Math.PI * 2);
-                c.keys.add(new Key(length * k / n, bias[0] + amp[0] * s, bias[1] + amp[1] * s, bias[2] + amp[2] * s, false));
+                boolean rest = k == 0 && late || k == n && early;
+                double[] v = new double[3];
+                for (int d = 0; d < 3; d++) v[d] = rest ? still[d] : bias[d] + amp[d] * s;
+                c.keys.add(new Key(from + (to - from) * k / n, v[0], v[1], v[2], false));
             }
         } else {
             c.keys.addAll(keys(t, i, length));

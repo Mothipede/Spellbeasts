@@ -12,7 +12,7 @@ public final class Emberwolf implements Creature {
     private static final Ramp COAT = Ramp.of("#261E1B", "#382C27", "#4D3D35", "#675247", "#887362");
     private static final Ramp WET = Ramp.of("#0F0D0D", "#161312", "#1E1A19", "#2A2524", "#3E3937");
     private static final Ramp FIRE = Ramp.of("#C22F12", "#E8421A", "#FF7A1F", "#FFB347", "#FFE08A");
-    private static final Ramp WHITE_FIRE = Ramp.of("#F0601F", "#FF9A3C", "#FFD27A", "#FFF3C4", "#FFFFFF");
+    private static final Ramp WHITE_FIRE = Ramp.of("#FFC873", "#FFE3A1", "#FFF3C4", "#FFFFFF", "#FFFFFF");
 
     @Override public String id() { return "emberwolf"; }
 
@@ -33,12 +33,8 @@ public final class Emberwolf implements Creature {
     /** Burnt fur: light backs and shoulders, black belly and feet, and ragged fringes. */
     private static void coat(Tex t, Ramp coat) {
         t.fill("*", p -> p.box.plane() ? 0 : coat.at(p.tone() + 0.06 + 0.014 * (p.y - 8) + 0.2 * Pattern.coat(p, 0.7, 4)));
-        t.fill("ruff_fringe:front,ruff_low:front,cheek_l:left,ruff_side_l:left,belly_fur:left,elbow_l:left,thigh_fur_l:left,jaw_fur:left", p -> {
-            boolean hangs = p.face == Face.FRONT || p.box.name.equals("belly_fur") || p.box.name.equals("jaw_fur");
-            int along = hangs ? p.fy : p.back, length = hangs ? p.fh : p.fw, across = hangs ? p.fx : p.fy;
-            double end = length - (across % 3 == 1 ? 0 : across % 3 == 2 ? 1 : 2);
-            return along >= end ? 0 : coat.at(0.68 - 0.4 * along / length + (across % 3 == 1 ? 0.12 : 0));
-        });
+        t.fringe("ruff_fringe:front,ruff_low:front,belly_fur:left,jaw_fur:left", coat, true, 0.68);
+        t.fringe("cheek_l:left,ruff_side_l:left,elbow_l:left,thigh_fur_l:left", coat, false, 0.68);
         t.fill("paw_*:front", p -> coat.at(p.fy == 1 ? (p.fx == 1 ? 0.1 : 0.75) : 0.45));
     }
 
@@ -46,8 +42,8 @@ public final class Emberwolf implements Creature {
     private static void face(Tex t, boolean wet) {
         t.pens("k", "#0E0B0A", "n", "#5A4A44", "e", wet ? "#C9A24E" : "#FFE08A/#FFE08A", "o", wet ? "#4A2A20" : "#FF7A1F/#FF7A1F", "t", "#E8DCC8", "s", "#A8957F",
             "m", wet ? "#3A1D18" : "#E8421A/#E8421A");
-        t.stamp("skull", Face.FRONT, 0, 0, "k....k", "ek..ke", "ke..ek");
-        t.flanks("skull", 0, 0, "kk", "eok", "k.");
+        t.stamp("skull", Face.FRONT, 0, 0, "k....k", "ek..ke", "k....k");
+        t.flanks("skull", 0, 0, "kk", "ok", "k");
         t.stamp("nose", Face.FRONT, 0, 0, "kk");
         t.stamp("nose", Face.TOP, 0, 0, "..", "nn");
         t.stamp("snout", Face.FRONT, 0, 0, "k.k", "...", "kkk");
