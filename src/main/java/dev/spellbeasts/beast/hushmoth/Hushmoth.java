@@ -1,0 +1,537 @@
+package dev.spellbeasts.beast.hushmoth;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
+import java.util.Arrays;
+import java.util.Comparator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Sneaks up behind a player and freezes the moment somebody looks at it. When the looking ends it falls to dust, and comes
+ * back out of sight behind someone. As dust it can't be seen, hit or bumped into.
+ */
+public final class Hushmoth extends BeastEntity {
+    static final Attack DUST_KISS = new Attack("dust_kiss", 20, 3, 16, 2.5F, 9);
+    /** The active ticks are those of the cloud. The moth itself is gone as soon as they begin. */
+    static final Attack SCALE_CLOUD = new Attack("scale_cloud", 14, 40, 0, 2.5F, 1.5F);
+
+    /** In blocks a tick. A little faster than a walking player, slower than a sprinting one. */
+    static final double SPEED = 0.24;
+    /** How long it freezes at most, and how much of its health it can lose in that time before it tears itself away. */
+    static final int FREEZE = 50;
+    static final float FREEZE_LOSS = 1 / 3F;
+    /** How long it is dust before it looks for a way back. */
+    static final int DUST_TIME = 80;
+    /** The collapse is over after this many ticks, and there is nothing left to see. */
+    private static final int COLLAPSE = 10;
+    /** Below this level it leaves no cloud. */
+    private static final int CLOUD_FROM_LEVEL = 3;
+
+    private static final double SEEN_RANGE = 24;
+    private static final double SEEN_COS = Math.cos(Math.toRadians(35));
+    /** The look may slip off it for this long, for example when a blow shakes it, before that counts as looking away. */
+    private static final int GLANCE = 3;
+    /** How far away it comes back, at best and at worst. */
+    private static final double FAR = 13;
+    private static final double NEAR = 4;
+    /** Too far to fly after someone; it is quicker as dust. */
+    private static final double TOO_FAR = 16;
+    /** Directions from the target's face to try for a place behind it, best first. The last ones are for a back to a wall. */
+    private static final float[] BEHIND = {180, 150, -150, 120, -120, 95, -95};
+    private static final int NEVER = Integer.MAX_VALUE;
+
+    private static final ParticleOptions DUST = new DustParticleOptions(0xC9C3D1, 1.4F);
+    private static final EntityDataAccessor<Boolean> DATA_DUST =
+            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_FALSE =
+            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
+
+    /** How long it has been dust, on both sides. */
+    private int dustTicks;
+    /** The value of {@link #dustTicks} at which it takes shape again. */
+    private int returnsAt;
+    /** Whether a scale cloud hangs where it turned to dust. */
+    private boolean leftCloud;
+    /** Whether it was frozen a tick ago, to notice when that ends, whatever ended it. */
+    private boolean wasFrozen;
+    private int unseenTicks;
+    private float healthWhenFrozen;
+    /** Where it was in the last ticks, by tick number. A player's screen is always a little behind. */
+    private final Vec3[] trail = new Vec3[16];
+    private boolean leftFalseMoths;
+    /** The real moth, if this is a false one. */
+    private @Nullable Hushmoth original;
+
+    public Hushmoth(EntityType<? extends Hushmoth> type, Level level) {
+        super(type, level);
+        moveControl = new FlyingMoveControl<>(this, 20, true);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_DUST, false);
+        builder.define(DATA_FALSE, false);
+    }
+
+    /** Whether it is dust right now. Works on both sides. */
+    public boolean isDust() {
+        return entityData.get(DATA_DUST);
+    }
+
+    /** How long it has been dust, in ticks. Works on both sides. */
+    public int dustTicks() {
+        return dustTicks;
+    }
+
+    /** Whether it is one of the two copies that a weak moth leaves behind: one hit is enough, and it does no damage. */
+    public boolean isFalseMoth() {
+        return entityData.get(DATA_FALSE);
+    }
+
+    // Flying
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        FlyingPathNavigation navigation = new FlyingPathNavigation(this, level);
+        navigation.setCanOpenDoors(false);
+        navigation.setCanFloat(true);
+        return navigation;
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (isAlive()) {
+            travelFlying(input, getSpeed());
+        } else {
+            // It drops out of the air when it dies.
+            super.travel(input);
+        }
+    }
+
+    @Override
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
+    }
+
+    @Override
+    protected boolean omnidirectionalAirMover() {
+        // Flying straight up counts as moving, for the animation.
+        return true;
+    }
+
+    // Every tick
+
+    @Override
+    public void tick() {
+        super.tick();
+        dustTicks = isDust() ? dustTicks + 1 : 0;
+        trail[tickCount % trail.length] = centre();
+        if (level().isClientSide() && !isDust() && tickCount % 4 == 0) {
+            level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(1.5), getY(0.7), getRandomZ(1.5), 0, 0, 0);
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        if (level() instanceof ServerLevel level && isAlive()) {
+            if (isFalseMoth() && (original == null || !original.isAlive() || original.isRemoved())) {
+                fallApart(level);
+                discard();
+                return;
+            }
+            // Before the attack goes on, so that a player who has turned round in time is safe.
+            if (isDust()) {
+                tickDust(level);
+            } else if (!isHelper()) {
+                tickWatched(level);
+            }
+        }
+        super.aiStep();
+    }
+
+    // Being looked at
+
+    private void tickWatched(ServerLevel level) {
+        boolean seen = isSeen(level);
+        if (wasFrozen && isOpen()) {
+            unseenTicks = seen ? 0 : unseenTicks + 1;
+            if (unseenTicks > GLANCE || getHealth() <= healthWhenFrozen - getMaxHealth() * FREEZE_LOSS) {
+                close();
+            }
+        } else if (seen && open(FREEZE)) {
+            wasFrozen = true;
+            unseenTicks = 0;
+            healthWhenFrozen = getHealth();
+            setDeltaMovement(Vec3.ZERO);
+        }
+        if (wasFrozen && !isOpen()) {
+            wasFrozen = false;
+            if (beastLevel() >= CLOUD_FROM_LEVEL && !isFalseMoth()) {
+                startAttack(SCALE_CLOUD);
+            } else {
+                turnToDust(level, false);
+            }
+        }
+    }
+
+    private boolean isSeen(ServerLevel level) {
+        for (ServerPlayer player : level.players()) {
+            if (isWatcher(player) && (sees(level, player, centre()) || sees(level, player, shownTo(player)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Where this player saw it when they sent the view we know: their screen is 3 ticks behind because the game smooths
+     * movement, and then there is the way there and back.
+     */
+    private Vec3 shownTo(ServerPlayer player) {
+        int late = Math.min(trail.length - 1, 3 + player.connection.latency() / 50);
+        Vec3 then = trail[Math.floorMod(tickCount - late, trail.length)];
+        return then == null ? centre() : then;
+    }
+
+    /** Whether any player has this point in view. */
+    private static boolean isInView(ServerLevel level, Vec3 point) {
+        return level.players().stream().anyMatch(player -> isWatcher(player) && sees(level, player, point));
+    }
+
+    private static boolean isWatcher(Player player) {
+        return player.isAlive() && !player.isSpectator();
+    }
+
+    private static boolean sees(ServerLevel level, Player player, Vec3 point) {
+        Vec3 eye = player.getEyePosition();
+        Vec3 to = point.subtract(eye);
+        // The cheap tests first. Most of the time nobody looks its way, and no line has to be traced.
+        return to.lengthSqr() < SEEN_RANGE * SEEN_RANGE && to.normalize().dot(player.getLookAngle()) > SEEN_COS
+                && level.clip(new ClipContext(eye, point, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, player))
+                        .getType() == HitResult.Type.MISS;
+    }
+
+    private Vec3 centre() {
+        return getBoundingBox().getCenter();
+    }
+
+    // Dust
+
+    private void turnToDust(ServerLevel level, boolean leaveCloud) {
+        stopAttack();
+        getNavigation().stop();
+        setDeltaMovement(Vec3.ZERO);
+        fallApart(level);
+        if (isWeak() && !leftFalseMoths && !isFalseMoth()) {
+            leftFalseMoths = true;
+            addFalseMoth(level, 1);
+            addFalseMoth(level, -1);
+        }
+        leftCloud = leaveCloud;
+        dustTicks = 0;
+        returnsAt = NEVER;
+        entityData.set(DATA_DUST, true);
+    }
+
+    private void fallApart(ServerLevel level) {
+        playSound(HushmothModule.BURST, 1, 1);
+        level.sendParticles(DUST, getX(), getY(0.6), getZ(), 25, 0.5, 0.3, 0.5, 0.05);
+    }
+
+    private void tickDust(ServerLevel level) {
+        if (leftCloud && dustTicks <= SCALE_CLOUD.active()) {
+            tickCloud(level);
+        }
+        if (dustTicks >= returnsAt) {
+            entityData.set(DATA_DUST, false);
+            // Nobody may have "seen" it at the place it came from.
+            Arrays.fill(trail, null);
+        } else if (returnsAt == NEVER && dustTicks >= DUST_TIME - 5 && dustTicks % 5 == 0) {
+            LivingEntity target = chooseTarget(level);
+            setTarget(target);
+            Vec3 place = target == null ? null : hiddenPlace(level, target);
+            if (place != null) {
+                snapTo(place.x, place.y, place.z, target.getYHeadRot(), 0);
+                setYBodyRot(getYRot());
+                setYHeadRot(getYRot());
+            }
+            if (place != null || target == null || dustTicks > DUST_TIME * 3) {
+                // Not at once: the clients need a moment to move it there, and nobody should see it slide.
+                returnsAt = dustTicks + 5;
+            }
+        }
+    }
+
+    /** The scales it shook off, which hang in the air where it was. It doesn't move while they do. */
+    private void tickCloud(ServerLevel level) {
+        if (dustTicks % 2 == 0) {
+            level.sendParticles(DUST, getX(), getY(0.5), getZ(), 8, SCALE_CLOUD.reach() * 0.45, 0.5, SCALE_CLOUD.reach() * 0.45, 0);
+        }
+        // After 10 ticks and 30, so there is time to step out.
+        if (dustTicks % 20 == 10) {
+            nextStrike();
+            strikeAround(position(), SCALE_CLOUD.reach(), SCALE_CLOUD);
+        }
+    }
+
+    /** The nearest player whose back nobody covers; if they all watch each other, simply the nearest. */
+    private @Nullable LivingEntity chooseTarget(ServerLevel level) {
+        return level.players().stream()
+                .filter(player -> !player.isCreative() && canAttack(player) && distanceToSqr(player) < SEEN_RANGE * SEEN_RANGE)
+                .min(Comparator.comparing((ServerPlayer player) -> isCovered(level, player)).thenComparing(this::distanceToSqr))
+                .map(LivingEntity.class::cast)
+                .orElse(getTarget());
+    }
+
+    private boolean isCovered(ServerLevel level, LivingEntity target) {
+        Vec3 place = placeBehind(target);
+        return place != null && isInView(level, place);
+    }
+
+    /** Somewhere behind the target from where it can fly straight up to it, or null if a few guesses find nothing. */
+    private @Nullable Vec3 hiddenPlace(ServerLevel level, LivingEntity target) {
+        int guesses = 20;
+        for (int i = 0; i < guesses; i++) {
+            float yaw = target.getYHeadRot() + 180 + Mth.randomBetween(getRandom(), -75, 75);
+            Vec3 place = target.position().add(Vec3.directionFromRotation(0, yaw).scale(Mth.lerp(i / (guesses - 1.0), FAR, NEAR)))
+                    .add(0, 0.5 + getRandom().nextDouble() * 1.5, 0);
+            AABB box = boxAt(place);
+            if (level.isLoaded(BlockPos.containing(place)) && level.noCollision(this, box) && !level.containsAnyLiquid(box)
+                    && !isInView(level, box.getCenter())
+                    && level.clip(new ClipContext(box.getCenter(), target.getEyePosition(), ClipContext.Block.COLLIDER,
+                            ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS) {
+                return place;
+            }
+        }
+        return null;
+    }
+
+    private AABB boxAt(Vec3 place) {
+        return getDimensions(getPose()).makeBoundingBox(place);
+    }
+
+    @Override
+    public boolean isInvisible() {
+        return isDust() && dustTicks >= COLLAPSE || super.isInvisible();
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return super.isImmobile() || isDust();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !isDust() && super.isPickable();
+    }
+
+    @Override
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return isDust() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(level, source);
+    }
+
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        // Golems and pets leave dust alone.
+        return !isDust() && super.canBeSeenAsEnemy();
+    }
+
+    @Override
+    public boolean isPushable() {
+        // Nobody should be able to shove it out of their own view.
+        return false;
+    }
+
+    @Override
+    protected void pushEntities() {
+        // A moth moves nobody, least of all as dust.
+    }
+
+    // False moths
+
+    /** @param side 1 or -1, which way it flits off */
+    private void addFalseMoth(ServerLevel level, int side) {
+        Hushmoth moth = HushmothModule.TYPE.entity().create(level, EntitySpawnReason.MOB_SUMMONED);
+        if (moth != null) {
+            moth.original = this;
+            moth.entityData.set(DATA_FALSE, true);
+            moth.snapTo(getX(), getY(), getZ(), getYRot(), 0);
+            moth.setBeastLevel(beastLevel());
+            moth.setTarget(getTarget());
+            moth.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
+            moth.setHealth(1);
+            moth.setDeltaMovement(Vec3.directionFromRotation(0, getYRot() + side * 90).scale(0.3));
+            level.addFreshEntity(moth);
+        }
+    }
+
+    @Override
+    public boolean holdsPower() {
+        return !isFalseMoth();
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !isFalseMoth() && super.shouldBeSaved();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (isFalseMoth() && level() instanceof ServerLevel level) {
+            // Nothing of it is real, so nothing of it drops.
+            fallApart(level);
+            discard();
+            return;
+        }
+        setNoGravity(false);
+        super.die(source);
+    }
+
+    // The fight
+
+    @Override
+    protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        return distance < DUST_KISS.reach() && isBehind(target) && hasLineOfSight(target) ? DUST_KISS : null;
+    }
+
+    @Override
+    protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+        LivingEntity target = getTarget();
+        if (attack == SCALE_CLOUD) {
+            level.sendParticles(DUST, getX(), getY(0.4), getZ(), 3, 0.6, 0.1, 0.6, 0);
+            if (tick == attack.windUp()) {
+                turnToDust(level, true);
+            }
+        } else if (target != null) {
+            tickKiss(target, tick);
+        }
+    }
+
+    private void tickKiss(LivingEntity target, int tick) {
+        if (tick == 2 || tick == 12) {
+            playSound(HushmothModule.HEARTBEAT, 1, 1);
+        }
+        if (tick < DUST_KISS.windUp() - 6) {
+            // It stays behind a walking player, until its aim is fixed.
+            Vec3 place = placeBehind(target);
+            if (place != null) {
+                Vec3 to = place.subtract(position());
+                setDeltaMovement(to.lengthSqr() > SPEED * SPEED ? to.normalize().scale(SPEED) : to);
+            }
+        } else if (DUST_KISS.isActive(tick)) {
+            dash(0.3);
+            // On the last of the three ticks: whoever turned round in time gets that long for the news to arrive.
+            if (tick == DUST_KISS.windUp() + DUST_KISS.active() - 1 && canKiss(target)) {
+                kiss(target);
+            }
+        }
+    }
+
+    private boolean canKiss(LivingEntity target) {
+        Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+        return isBehind(target) && to.length() < DUST_KISS.reach() + target.getBbWidth() / 2
+                && Math.abs(target.getEyeY() - getEyeY()) < 2 && to.normalize().dot(aim()) > SEEN_COS;
+    }
+
+    /** A false moth only takes the light away. */
+    private void kiss(LivingEntity target) {
+        if ((isFalseMoth() || strike(target, DUST_KISS)) && target instanceof Player) {
+            target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40), this);
+        }
+    }
+
+    @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        if (distance > TOO_FAR && !isHelper() && level() instanceof ServerLevel level) {
+            turnToDust(level, false);
+            return;
+        }
+        Vec3 place = placeBehind(target);
+        if (place == null) {
+            return;
+        }
+        if (position().distanceToSqr(place) < 9 && hasLineOfSight(target)) {
+            // Close by, straight there: a path is only as exact as the blocks.
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(place.x, place.y, place.z, 1);
+        } else if (tickCount % 5 == 0) {
+            getNavigation().moveTo(place.x, place.y, place.z, 1);
+        }
+    }
+
+    @Override
+    protected boolean canReach(LivingEntity target) {
+        return placeBehind(target) != null && super.canReach(target);
+    }
+
+    /** Whether it is out of the corner of the target's eye. */
+    private boolean isBehind(LivingEntity target) {
+        Vec3 to = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+        return to.dot(Vec3.directionFromRotation(0, target.getYHeadRot())) < 0.2;
+    }
+
+    /** The free place at the back of the target's head, or as near to that as walls allow; null if there is none. */
+    private @Nullable Vec3 placeBehind(LivingEntity target) {
+        for (float turn : BEHIND) {
+            Vec3 place = target.position().add(Vec3.directionFromRotation(0, target.getYHeadRot() + turn).scale(1.6))
+                    .add(0, Math.max(0, target.getEyeHeight() - 0.9), 0);
+            if (level().noBlockCollision(this, boxAt(place))) {
+                return place;
+            }
+        }
+        return null;
+    }
+
+    /** From a book it hides its owner: every 4 seconds the nearest hostile mob forgets them. */
+    @Override
+    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
+        if (tickCount % 80 == 0) {
+            Targets.hostilesNear(level, owner.position(), 12).stream()
+                    .filter(mob -> mob instanceof Mob hostile && Forgetting.forget(hostile, owner, 60))
+                    .findFirst().ifPresent(mob -> playSound(HushmothModule.BURST, 0.4F, 1.2F));
+        }
+    }
+
+    // Sounds. It has no voice, only what a soft body makes when it is hit.
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return HushmothModule.HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return HushmothModule.DEATH;
+    }
+}
