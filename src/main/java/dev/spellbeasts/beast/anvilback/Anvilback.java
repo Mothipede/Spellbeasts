@@ -71,6 +71,8 @@ public class Anvilback extends BeastEntity {
     private long nextStampAt;
     /** Whether this is the second of two stamps in a row, which it does when it is weak. */
     private boolean secondStamp;
+    /** Whether this stone aims ahead of its target. */
+    private boolean cutsOff;
     private float bellyDamage;
     private final GroundRing ring = new GroundRing(this, STAMP);
 
@@ -111,6 +113,12 @@ public class Anvilback extends BeastEntity {
         }
     }
 
+    /** Only its stone is quick enough to cut off somebody's way. Every second one does, so just running on is a gamble. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == BOULDER && cutsOff ? AIM_LOCK + Boulder.ticksFor(distance) : 0;
+    }
+
     private void tickStamp(ServerLevel level, int tick) {
         ring.tick(level, tick);
         if (tick == 0) {
@@ -130,6 +138,9 @@ public class Anvilback extends BeastEntity {
     }
 
     private void tickBoulder(ServerLevel level, int tick) {
+        if (tick == 0) {
+            cutsOff = !cutsOff;
+        }
         // The three times its left foot scrapes over the ground, as in the animation.
         if (tick == 5 || tick == 12 || tick == 19) {
             Vec3 foot = position().add(aim().scale(0.9)).add(aim().yRot(Mth.HALF_PI).scale(0.6));

@@ -56,7 +56,7 @@ public class Leadtoad extends BeastEntity {
     private static final int LOWEST_CEILING = 8;
     private static final int HIGHEST = 18;
     private static final int RISES_FOR = 8;
-    /** Its shadow follows the target for so long, and then stands still for the 20 ticks until it lands. */
+    /** Its shadow runs just ahead of the target for so long, and then stands still for the 20 ticks until it lands. */
     private static final int FOLLOWS_FOR = 24;
     private static final int FALLS_FOR = 8;
     /** Faster than anyone runs, so that the shadow always catches up. */
@@ -195,6 +195,18 @@ public class Leadtoad extends BeastEntity {
         return Math.abs(target.getY() - getY()) <= 1.5;
     }
 
+    /** Whoever turns round just before the lava must not make it hop in, where nobody can fight it. */
+    @Override
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        Vec3 place = super.aimedPlace(attack, target);
+        return attack == HOP && Abyss.isBelow(level(), place) ? target.position() : place;
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == HOP ? AIM_LOCK + HOP_FLIGHT : attack == TONGUE ? AIM_LOCK + TONGUE_GROWS / 2.0 : 0;
+    }
+
     @Override
     protected int restAfter(Attack attack) {
         return isHelper() ? HELPER_REST : super.restAfter(attack);
@@ -231,7 +243,7 @@ public class Leadtoad extends BeastEntity {
             // Its aim is fixed now, so the place where it lands is too.
             LivingEntity target = getTarget();
             hopLength = target == null ? HOP.reach()
-                    : Math.min(target.position().subtract(position()).horizontalDistance(), HOP.reach());
+                    : Math.min(aimedPlace(HOP, target).subtract(position()).horizontalDistance(), HOP.reach());
         }
         if (flown == 0) {
             takeOff();
@@ -279,14 +291,21 @@ public class Leadtoad extends BeastEntity {
         setDeltaMovement(way.x, up, way.z);
     }
 
-    /** One tick's way to the place above the target. It doesn't follow it to where it would drop into lava or the void. */
+    /**
+     * One tick's way to the place where the target will be when it lands, if the target just runs on. So the shadow waits in
+     * front of whoever runs, unless it would drop into lava or the void there. Over these it follows nobody.
+     */
     private Vec3 wayAbove(LivingEntity target) {
-        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
+        Vec3 place = ahead(target, HIGH_HOP.active() - FOLLOWS_FOR);
+        if (Abyss.isBelow(level(), place)) {
+            place = target.position();
+        }
+        Vec3 way = place.subtract(position()).multiply(1, 0, 1);
         double distance = way.length();
         if (distance > FOLLOW_SPEED) {
             way = way.scale(FOLLOW_SPEED / distance);
         }
-        return Abyss.isBelow(level(), target.position()) ? Vec3.ZERO : way;
+        return Abyss.isBelow(level(), place) ? Vec3.ZERO : way;
     }
 
     private void takeOff() {

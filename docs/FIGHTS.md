@@ -20,6 +20,7 @@ Timings, speeds and ranges are the same at every level: learn a beast once. Easy
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
 - The aim stops following you for the **last 6 t** of every wind-up. After that, stepping aside always works.
+- **Nobody stands still.** A leap, charge or shot aims at the place where you will be if you just run on, judged by your last few steps. So running on is what gets you hit: turn round or stop once it has fixed its aim. It aims no further ahead than 10 blocks or the next wall.
 - A creature rests 40 t between attacks unless its sheet says otherwise.
 - Speeds: blocks a second (b/s) for walking, blocks a tick (b/t) for leaps and shots. You walk 4.3 b/s and sprint 5.6. For a walking mob the speed attribute is `sqrt(b/s / 43.2)`.
 
@@ -88,7 +89,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** with its head up. With the third it roars and drops its head | Step aside after the third scrape |
+| Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** with its head up. With the third it roars and drops its head | Step aside after the third scrape. If you run, turn round: it cuts off your way, unless a tree or wall is in between |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
 | Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
 
@@ -126,7 +127,7 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
-| Three steps (every 3rd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
+| Three steps (every 2nd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
 | Spear (close) | 14/4/20 | 4 in a line | 6.5 | Neck folds into an S | Step aside, then hit it |
 
 **Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
@@ -202,7 +203,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Antler toss | 16/4/18 | 3, 100 degrees | 6.5, throws you up | Head goes down to the grass | Step back |
-| Vault and kick | 14/14/16 | Leaps over you, kicks behind it | 8 | Sits back on its haunches | Run under it |
+| Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 8 | Sits back on its haunches | Run under it |
 | Tilt (**alone only**) | 20/24/16 | Three passes straight through you at 0.65 b/t | 9 | Lowers its antlers and turns to face you | Sidestep and hit it as it passes, or raise a shield: that stops it, open 40 t |
 
 **Trick: a goat horn.** Any goat horn or bell within 16 blocks of the stag sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
@@ -225,7 +226,7 @@ On the ground it takes a **quarter** of the damage, and nothing pushes it.
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
-| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow follows you. For the last 20 t the shadow stands still in a ring of light | Walk out of it, or shoot it down |
+| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still in a ring of light | Don't run into it, or shoot it down |
 | Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
 | Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
 
@@ -250,11 +251,12 @@ It runs past you in a curve and leaves a track of ice plates, up to 24. At the f
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Get off the ice, or break it |
+| Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
+| Leap (out of the race, if you are off the ice and within 8) | 12/9/14 | 8 in a line, 0.9 b/t | 5 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
 | Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
 | Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
 
-**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. Gaps from before the first thump it can still mend.
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps while a plate ahead of it is broken, so a cut always works. Gaps from before the first thump it can still mend.
 **Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
 Plates are small entities, gone after 10 s, never saved, and change no blocks.
 
@@ -521,6 +523,7 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
+11. Each beast fights a player who circles it, runs away or strafes without watching. Its attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The log has the numbers.
 
 ## 8. The beasts of the expansion
 
@@ -536,7 +539,7 @@ Shortly after you, each monkey sneaks when you sneak and jumps when you jump. Th
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Fruit | 14/30/12 | 20, in an arc | 2.5 | Arm goes back | Step aside |
+| Fruit | 14/30/12 | 20, in an arc, to where you are running | 2.5 | Arm goes back | Turn or stop when it is in the air |
 | Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
 | Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
 
