@@ -171,7 +171,7 @@ No test can judge these.
 - [ ] Beasts now aim at where you are running to. Do you get hit when you just run on, and does it feel fair when you turn or stop in time? Try the Emberwolf, Razorback, Leadtoad and Mending Stag.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
-- [ ] Sounds: nobody has listened to them yet. Too loud, too quiet, wrong?
+- [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.
 - [ ] Is it clear at a glance that an item is hot, and that a beast is open?
 - [ ] Tooltips: too long? Anything you had to read twice?
@@ -180,11 +180,43 @@ No test can judge these.
 - [ ] Do the weak enchanting tables bother you?
 - [ ] At the end: the same evening with shaders on.
 
+### Listening to the creatures
+
+All voices are made by a program and were only measured: length, loudness, pitch, no clipping, no clicks. **Nobody has heard them.** A sound can pass all of that and still be silly. Turn on subtitles and play them one by one, several times each, because most have two to five takes:
+
+`/playsound spellbeasts:binder.ambient hostile @s`
+
+| Creature | Names after `spellbeasts:` |
+|---|---|
+| Binders | `binder.` ambient, hurt, death, ink_shot, blot |
+| Keymaster | `keymaster.` ambient, hurt, death |
+| Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
+| Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
+| Rimehare | `beast.rimehare.` ambient, hurt, death, kick |
+| Stormheron | `beast.stormheron.` ambient, hurt, death, **spear**; `power.stormheron.wing_beat` |
+| Anvilback | `beast.anvilback.` ambient, hurt, death, step, butt, **rear** |
+| Quarrymole | `beast.quarrymole.` sniff, hurt, death, **rumble** |
+| Hushmoth | `beast.hushmoth.` **heartbeat**, burst; `power.hushmoth` |
+| Goldwing | `beast.goldwing.` rattle, hurt, death, wings |
+| Leadtoad | `beast.leadtoad.` ambient, hurt, death, leap, tongue, **squat**, **swell**, **fall** |
+| Mending Stag | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
+| Mockmonkey | `beast.mockmonkey.` ambient, hurt, death, laugh, splat, **chatter** |
+| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale** |
+| Old Cinder | `boss.old_cinder.` hurt, death, **growl**, **roar**, **inhale**, **howl** |
+| Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
+| Grandmother Shell | `boss.grandmother_shell.` hurt, death, step, **voice** |
+| The Quiet One | `boss.the_quiet_one.` hurt, death, flutter, fed, **swoop**, **heartbeat**, **caught** |
+| Every beast | `beast.open` (it is open now), `beast.breakout` |
+
+Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
+
+Stone, chains, water, fire, bells and swinging weapons are still the game's own sounds.
+
 ## 7. Known limits
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
-- Shaders are untested, and nobody has listened to the sounds.
+- Shaders are untested, and nobody has listened to the sounds. The voices come from a program, not from animals.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.
 - Binder camps only appear in land that is newly made. `/locate` can point to a camp that was left out because the ground there was too steep. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.

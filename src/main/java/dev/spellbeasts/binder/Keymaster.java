@@ -480,6 +480,16 @@ public final class Keymaster extends Binder {
         return BinderSounds.KEYMASTER_AMBIENT;
     }
 
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return BinderSounds.KEYMASTER_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return BinderSounds.KEYMASTER_DEATH;
+    }
+
     // Saving
 
     @Override

@@ -1,10 +1,10 @@
 {
-  "boss.grandmother_shell.voice": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.voice", "sounds": [{"name": "minecraft:entity.sniffer.idle", "type": "event", "pitch": 0.4, "volume": 1}]},
-  "boss.grandmother_shell.step": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.step", "sounds": [{"name": "minecraft:entity.warden.step", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "boss.grandmother_shell.hurt": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.hurt", "sounds": [{"name": "minecraft:entity.sniffer.hurt", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.grandmother_shell.voice": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.voice", "sounds": ["spellbeasts:grandmother_shell/voice1", "spellbeasts:grandmother_shell/voice2", "spellbeasts:grandmother_shell/voice3"]},
+  "boss.grandmother_shell.step": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.step", "sounds": ["spellbeasts:grandmother_shell/step1", "spellbeasts:grandmother_shell/step2", "spellbeasts:grandmother_shell/step3"]},
+  "boss.grandmother_shell.hurt": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.hurt", "sounds": ["spellbeasts:grandmother_shell/hurt1", "spellbeasts:grandmother_shell/hurt2", "spellbeasts:grandmother_shell/hurt3"]},
   "boss.grandmother_shell.clang": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.clang", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.4, "volume": 0.4}]},
   "boss.grandmother_shell.crack": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.crack", "sounds": [{"name": "minecraft:block.decorated_pot.shatter", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "boss.grandmother_shell.death": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.death", "sounds": [{"name": "minecraft:entity.sniffer.death", "type": "event", "pitch": 0.4, "volume": 1}]},
+  "boss.grandmother_shell.death": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.death", "sounds": ["spellbeasts:grandmother_shell/death"]},
   "boss.grandmother_shell.swing": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.5, "volume": 1}]},
   "boss.grandmother_shell.slam": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.slam", "sounds": [{"name": "minecraft:entity.generic.explode", "type": "event", "pitch": 0.5, "volume": 0.6}]},
   "boss.grandmother_shell.plate": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.plate", "sounds": [{"name": "minecraft:block.piston.contract", "type": "event", "pitch": 0.5, "volume": 1}]}
