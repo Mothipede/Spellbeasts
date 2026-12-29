@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import java.util.List;
