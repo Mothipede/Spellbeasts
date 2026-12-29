@@ -22,6 +22,9 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/rime_plate/rime_plate.png");
     private static final Identifier LIT = Spellbeasts.id("textures/entity/rime_plate/rime_plate_lit_glow.png");
 
+    private static final Identifier RED = Spellbeasts.id("textures/entity/rime_plate/rime_plate_red.png");
+    private static final Identifier RED_LIT = Spellbeasts.id("textures/entity/rime_plate/rime_plate_red_lit_glow.png");
+
     private final Model model;
 
     RimePlateRenderer(EntityRendererProvider.Context context) {
@@ -39,6 +42,8 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
         super.extractRenderState(plate, state, partialTicks);
         state.yRot = plate.getYRot();
         state.isLit = plate.isLit() && !plate.isShattered();
+        state.isRed = plate.isRed();
+        state.piercing.copyFrom(plate.piercing);
         state.shattering.copyFrom(plate.shattering);
     }
 
@@ -49,10 +54,10 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
         pose.rotateDegrees(Axis.YP, 180 - state.yRot);
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.501F, 0);
-        collector.submitModel(model, state, pose, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        collector.submitModel(model, state, pose, state.isRed ? RED : TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         if (state.isLit) {
             // Like the glow of the beasts, see BeastRenderer.
-            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(LIT), state.lightCoords, OverlayTexture.NO_OVERLAY,
+            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(state.isRed ? RED_LIT : LIT), state.lightCoords, OverlayTexture.NO_OVERLAY,
                     state.outlineColor);
         }
         pose.popPose();
@@ -63,29 +68,38 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
     static final class State extends EntityRenderState {
         private float yRot;
         private boolean isLit;
+        private boolean isRed;
+        private final AnimationState piercing = new AnimationState();
         private final AnimationState shattering = new AnimationState();
     }
 
-    /** Its three movements, one at a time. */
+    /** Its movements, one at a time. The thorns are hidden until they grow. */
     private static final class Model extends EntityModel<State> {
         private static final int GROWS_IN = (int) (RimePlateAnimations.GROW.lengthInSeconds() * 20);
 
         private final KeyframeAnimation grow;
         private final KeyframeAnimation shiver;
+        private final KeyframeAnimation pierce;
         private final KeyframeAnimation shatter;
+        private final ModelPart thorn;
 
         private Model(ModelPart root) {
             super(root);
             grow = RimePlateAnimations.GROW.bake(root);
             shiver = RimePlateAnimations.IDLE.bake(root);
+            pierce = RimePlateAnimations.PIERCE.bake(root);
+            thorn = root.getChild("whole").getChild("thorn");
             shatter = RimePlateAnimations.SHATTER.bake(root);
         }
 
         @Override
         public void setupAnim(State state) {
             super.setupAnim(state);
+            thorn.visible = state.piercing.isStarted();
             if (state.shattering.isStarted()) {
                 shatter.apply(state.shattering, state.ageInTicks);
+            } else if (state.piercing.isStarted()) {
+                pierce.apply(state.piercing, state.ageInTicks);
             } else if (state.ageInTicks < GROWS_IN) {
                 grow.apply((long) (state.ageInTicks * 50), 1);
             } else if (state.isLit) {

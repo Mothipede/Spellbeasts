@@ -194,6 +194,8 @@ public final class Model {
     private static String other(String name) {
         if (name.endsWith("_l")) return name.substring(0, name.length() - 2) + "_r";
         if (name.contains("_l_")) return name.replace("_l_", "_r_");
+        // The game shows such parts only on a rare beast, and knows them by their numbers.
+        if (name.matches("rare_\\d+")) return "rare_" + (Integer.parseInt(name.substring(5)) + 12);
         throw new IllegalArgumentException(name + " must contain _l to be mirrored");
     }
 

@@ -3,6 +3,7 @@ package dev.spellbeasts.rune;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.trophy.Trophies;
 import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -37,6 +38,7 @@ public final class Rewards {
         for (ServerPlayer player : winner.level().players()) {
             if (player == winner || player.isAlive() && !player.isSpectator() && player.distanceToSqr(beast) < SHARED_WITHIN * SHARED_WITHIN) {
                 win(player, beast.beastType(), levels);
+                Trophies.award(player, beast);
             }
         }
     }

@@ -16,15 +16,16 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             KitefoxAnimations.IDLE,
-            new Gait(KitefoxAnimations.WALK, 8, 0.48F),
+            new Gait(KitefoxAnimations.WALK, 11, 0.48F),
             null,
             KitefoxAnimations.OPEN,
             KitefoxAnimations.DEATH,
-            Map.of("gust", KitefoxAnimations.GUST, "dive", KitefoxAnimations.DIVE, "whirl", KitefoxAnimations.WHIRL),
+            Map.of("gust", KitefoxAnimations.GUST, "dive", KitefoxAnimations.DIVE, "whirl", KitefoxAnimations.WHIRL,
+                    "razor", KitefoxAnimations.RAZOR, "downburst", KitefoxAnimations.DOWNBURST),
             KitefoxAnimations.EAT, null);
 
     KitefoxRenderer(EntityRendererProvider.Context context) {
-        super(context, KitefoxModule.TYPE, new Model(context.bakeLayer(KitefoxClientModule.LAYER)), 0.35F);
+        super(context, KitefoxModule.TYPE, new Model(context.bakeLayer(KitefoxClientModule.LAYER)), 0.5F);
     }
 
     @Override

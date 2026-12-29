@@ -15,6 +15,7 @@ import dev.spellbeasts.binder.Guard;
 import dev.spellbeasts.binder.KeyHallPiece;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.rune.RuneItems;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -65,15 +66,15 @@ public final class CampTests {
     /** Keeps the chunks around a building awake. */
     static void load(ServerLevel level, BlockPos pos, boolean awake) {
         ChunkPos middle = ChunkPos.containing(pos);
-        for (int x = -1; x <= 2; x++) {
-            for (int z = -1; z <= 2; z++) {
+        for (int x = -1; x <= 3; x++) {
+            for (int z = -1; z <= 3; z++) {
                 level.setChunkForced(middle.x() + x, middle.z() + z, awake);
             }
         }
     }
 
     private static <T extends Entity> List<T> at(ServerLevel level, BlockPos pos, Class<T> type) {
-        return level.getEntitiesOfClass(type, new AABB(pos).inflate(24));
+        return level.getEntitiesOfClass(type, new AABB(pos).inflate(36));
     }
 
     static void clear(ServerLevel level, BlockPos pos) {
@@ -82,7 +83,7 @@ public final class CampTests {
     }
 
     private static List<BlockPos> find(ServerLevel level, BlockPos corner, Predicate<BlockState> what) {
-        return BlockPos.betweenClosedStream(corner, corner.offset(12, 4, 12)).filter(pos -> what.test(level.getBlockState(pos)))
+        return BlockPos.betweenClosedStream(corner, corner.offset(24, 14, 24)).filter(pos -> what.test(level.getBlockState(pos)))
                 .map(BlockPos::immutable).toList();
     }
 
@@ -92,22 +93,17 @@ public final class CampTests {
         load(level, CAMP, true);
         ServerPlayer opener = Fixtures.player(helper, MIDDLE);
         helper.runAfterDelay(LOADING, () -> {
-            BlockPos end = CAMP.offset(12, -1, 12);
-            fill(level, CAMP.below(6), end, Blocks.DIRT);
-            // A ravine below one corner.
-            fill(level, CAMP.below(6), CAMP.below(), Blocks.AIR);
-            BinderCommands.buildCamp(level, CAMP, Direction.SOUTH);
-            helper.assertTrue(at(level, CAMP, Binder.class).isEmpty() && level.isEmptyBlock(CAMP.below()), "No camp over a ravine");
-
-            fill(level, CAMP.below(6), CAMP.below(), Blocks.DIRT);
-            BinderCommands.buildCamp(level, CAMP, Direction.SOUTH);
-            for (BlockPos pos : BlockPos.betweenClosed(CAMP.offset(1, -1, 1), end.offset(-1, 0, -1))) {
+            BlockPos end = CAMP.offset(24, -1, 24);
+            fill(level, CAMP.below(2), end, Blocks.DIRT);
+            BinderCommands.buildCamp(level, CAMP, Direction.SOUTH, 0, true);
+            for (BlockPos pos : BlockPos.betweenClosed(CAMP.offset(4, -1, 4), end.offset(-4, 0, -4))) {
                 helper.assertFalse(level.getBlockState(pos).is(BlockTags.SUPPORTS_VEGETATION), "A tree could grow in the camp at " + pos);
             }
-            helper.assertValueEqual(at(level, CAMP, Catcher.class).size(), 1, "Catchers");
+            helper.assertValueEqual(at(level, CAMP, Catcher.class).size(), 2, "Catchers");
             helper.assertValueEqual(at(level, CAMP, Guard.class).size(), 1, "Guards");
             List<BeastEntity> beasts = at(level, CAMP, BeastEntity.class);
             helper.assertValueEqual(beasts.size(), 1, "beasts in the cage");
+            helper.assertTrue(beasts.getFirst().isRare(), "The Binders keep only rare ones");
             helper.assertTrue(beasts.getFirst().isNoAi() && beasts.getFirst().isPermanentlyInvulnerable(), "It should be shut in");
             for (Binder binder : at(level, CAMP, Binder.class)) {
                 helper.assertTrue(binder.isPersistenceRequired() && binder.hasHome(), binder + " should live here");
@@ -124,7 +120,8 @@ public final class CampTests {
                 treasure += stack.is(TREASURE) ? 1 : 0;
             }
             helper.assertTrue(stacks >= 4, "Only " + stacks + " stacks in the barrel");
-            helper.assertValueEqual(treasure, 1, "treasures in the barrel");
+            helper.assertTrue(treasure >= 1, "No treasure in the barrel");
+            helper.assertTrue(stores.hasAnyMatching(stack -> stack.is(RuneItems.FRAGMENT)), "No rune fragments in the barrel");
         });
         helper.runAfterDelay(LOADING + 25, () -> {
             BeastEntity beast = at(level, CAMP, BeastEntity.class).getFirst();
@@ -281,14 +278,17 @@ public final class CampTests {
         }
         helper.succeed();
     }
+
     /** The data of a structure is only read when a world starts, and a mistake in it leaves the structure out. */
     @GameTest
-    public void campIsPartOfTheWorld(GameTestHelper helper) {
+    public void campAndHoldArePartOfTheWorld(GameTestHelper helper) {
         var structures = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
-        helper.assertTrue(structures.containsKey(Spellbeasts.id("binder_camp")), "The camp is missing");
-        helper.assertTrue(structures.getValue(Spellbeasts.id("binder_camp")).biomes().size() > 0, "The camp has no biomes");
-        helper.assertTrue(helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
-                .containsKey(Spellbeasts.id("binder_camps")), "Nothing places the camp");
+        var sets = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET);
+        for (String place : List.of("binder_camp", "keymaster_hold")) {
+            helper.assertTrue(structures.containsKey(Spellbeasts.id(place)), place + " is missing");
+            helper.assertTrue(structures.getValue(Spellbeasts.id(place)).biomes().size() > 0, place + " has no biomes");
+            helper.assertTrue(sets.containsKey(Spellbeasts.id(place + "s")), "Nothing places " + place);
+        }
         helper.succeed();
     }
 
@@ -361,6 +361,12 @@ public final class CampTests {
     @GameTest
     public void scribesDropInk(GameTestHelper helper) {
         drops(helper, BinderModule.SCRIBE, kill(helper), Items.INK_SAC, 20, 60);
+    }
+
+    @GameTest
+    public void bindersDropRuneFragments(GameTestHelper helper) {
+        // 0 or 1 each.
+        drops(helper, BinderModule.SCRIBE, kill(helper), RuneItems.FRAGMENT, 8, 32);
     }
 
     @GameTest

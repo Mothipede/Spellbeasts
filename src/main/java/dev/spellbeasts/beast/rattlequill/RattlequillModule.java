@@ -23,6 +23,8 @@ public final class RattlequillModule {
     static final SoundEvent RATTLE = sound("rattle");
     /** Before the quills in the ground come back. */
     static final SoundEvent CALL = sound("call");
+    /** It rolls over the ground. */
+    static final SoundEvent ROLL = sound("roll");
     static final SoundEvent SHOOT = sound("shoot");
     /** A quill hits the ground. */
     static final SoundEvent STICK = sound("stick");
@@ -32,11 +34,10 @@ public final class RattlequillModule {
     static final SoundEvent POWER = ModSounds.register("power.rattlequill");
 
     public static final BeastType<Rattlequill> TYPE = BeastType.builder("rattlequill", Rattlequill::new)
-            .size(1.1F, 1.1F).health(56).speed(3.4F)
+            .size(1.1F, 1.1F).health(120).speed(3.4F)
             .color(0xE86A8C)
-            .attacks(Rattlequill.VOLLEY, Rattlequill.RAIN, Rattlequill.RUSH, Rattlequill.RECALL)
-            // A porcupine goes its own way until somebody comes too close.
-            .noticesWithin(12)
+            .attacks(Rattlequill.VOLLEY, Rattlequill.RAIN, Rattlequill.RUSH, Rattlequill.RECALL, Rattlequill.BURST, Rattlequill.ROLL)
+            .rareAttacks(Rattlequill.BURST, Rattlequill.ROLL)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .gives(BeastGroup.PLAINS, Enchantments.THORNS, Enchantments.SWEEPING_EDGE)
             .power(new RattlequillPower())

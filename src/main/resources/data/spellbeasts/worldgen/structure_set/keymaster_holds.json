@@ -1,0 +1,7 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread", "salt": 552190743, "spacing": 64, "separation": 24,
+    "exclusion_zone": {"other_set": "spellbeasts:binder_camps", "chunk_count": 5}
+  },
+  "structures": [{"structure": "spellbeasts:keymaster_hold", "weight": 1}]
+}

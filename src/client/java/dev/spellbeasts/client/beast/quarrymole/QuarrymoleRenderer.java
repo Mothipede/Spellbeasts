@@ -24,7 +24,8 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
             QuarrymoleAnimations.OPEN,
             QuarrymoleAnimations.DEATH,
             Map.of("burst", QuarrymoleAnimations.BURST, "rake", QuarrymoleAnimations.RAKE, "rake_left", QuarrymoleAnimations.RAKE_LEFT,
-                    "mound_run", QuarrymoleAnimations.MOUND_RUN, "dig_in", QuarrymoleAnimations.DIG_IN, "dig_out", QuarrymoleAnimations.DIG_OUT),
+                    "mound_run", QuarrymoleAnimations.MOUND_RUN, "dig_in", QuarrymoleAnimations.DIG_IN, "dig_out", QuarrymoleAnimations.DIG_OUT,
+                    "fissure", QuarrymoleAnimations.FISSURE, "upheaval", QuarrymoleAnimations.UPHEAVAL),
             QuarrymoleAnimations.EAT, null);
 
     /** The wind-up of the burst, and how long it then takes to slide out of the rock. */
@@ -56,7 +57,7 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
     @Override
     public boolean shouldRender(Quarrymole mole, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
         // Weak, it cracks three spots at once. Claws would give away the real one.
-        boolean showsClaws = mole.shownAttack() != null && !mole.isWeak();
+        boolean showsClaws = mole.shownAttack() != null && "burst".equals(mole.shownAttack().name()) && !mole.isWeak();
         return (!mole.isHidden() || showsClaws) && super.shouldRender(mole, culler, camX, camY, camZ, partialTicks);
     }
 

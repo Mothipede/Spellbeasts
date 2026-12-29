@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
@@ -9,6 +10,7 @@ import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
 import dev.spellbeasts.beast.switchtail.TailRing;
+import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.boss.Runner;
@@ -32,6 +34,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -126,6 +129,7 @@ final class HitRates {
     private final Set<Attack> harmful = new HashSet<>();
     private ServerPlayer player;
     private Runner runner;
+    private boolean isRare;
     private int way;
     /** Whether the player who heeds the warnings has stopped because of a throw. */
     private boolean stands;
@@ -138,6 +142,13 @@ final class HitRates {
     HitRates(GameTestHelper helper, BeastType<?> type) {
         // It isn't a rare one, so it would never come to the attacks of those.
         this(helper, type.entity(), type.attacks().stream().filter(attack -> !type.rareAttacks().contains(attack)).toList());
+    }
+
+    /** Takes a rare one, with all its attacks. */
+    static HitRates ofRare(GameTestHelper helper, BeastType<?> type) {
+        HitRates rates = new HitRates(helper, type.entity(), type.attacks());
+        rates.isRare = true;
+        return rates;
     }
 
     HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
@@ -217,6 +228,9 @@ final class HitRates {
         stands = false;
         inkDries = 0;
         player = Fixtures.player(helper, MIDDLE);
+        // Some blows would kill a player without armour, and one who has died once is hardly ever hit again.
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        player.setHealth(player.getMaxHealth());
         // For the Goldwing.
         player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 64));
         runner = new Runner(player, way == HEEDS ? Runner.Way.CIRCLES : Runner.Way.values()[way], helper.absoluteVec(MIDDLE), RADIUS);
@@ -238,6 +252,9 @@ final class HitRates {
         beast.snapTo(at.x, at.y, at.z, 90, 0);
         beast.setBeastLevel(3);
         beast.finalizeSpawn(level, level.getCurrentDifficultyAt(beast.blockPosition()), EntitySpawnReason.COMMAND, null);
+        if (isRare) {
+            ((BeastEntity) beast).setRare(true);
+        }
         level.addFreshEntity(beast);
         beast.setTarget(player);
     }
@@ -326,6 +343,9 @@ final class HitRates {
             // What it leaves on the ground tells where to go, not the way it faces.
             return null;
         }
+        if (then.attack == Keymaster.SHUT) {
+            return outOfTheRing();
+        }
         if (then.attack.name().equals(THROWN)) {
             if (then.isWindingUp && !seen.getFirst().isWindingUp) {
                 stands = !stands;
@@ -348,6 +368,15 @@ final class HitRates {
         boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
         Vec3 way = isAbove || isAcross || BACK_OFF.contains(then.attack.name()) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
         return player.position().add(way.normalize().scale(3));
+    }
+
+    /** The shortest way out of a ring of keys, once the player has noticed one around them. */
+    private @Nullable Vec3 outOfTheRing() {
+        return helper.getLevel().getEntitiesOfClass(KeyTrap.class, reach(), ring -> ring.tickCount > LATE && ring.distanceTo(player) < KeyTrap.RADIUS + 0.5)
+                .stream().findFirst().map(ring -> {
+                    Vec3 out = player.position().subtract(ring.position()).multiply(1, 0, 1);
+                    return ring.position().add(out.normalize().scale(KeyTrap.RADIUS + 3));
+                }).orElse(null);
     }
 
     /** Ink is poured out where one is running to, and lies there for a while. Whoever sees it turns round instead of running into it. */

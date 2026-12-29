@@ -196,12 +196,12 @@ public final class RazorbackTests {
     @GameTest(maxTicks = 60)
     public void theChargeHitsOnlyWhatIsInItsWay(GameTestHelper helper) {
         Fixtures.floor(helper);
-        LivingEntity inTheWay = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(4.5, 2, 3.5));
+        LivingEntity inTheWay = toughCow(helper, new Vec3(4.5, 2, 3.5));
         LivingEntity aside = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(6.5, 2, 3.5));
         attack(helper, "charge", START);
-        helper.runAtTickTime(28, () -> helper.assertValueEqual(inTheWay.getHealth(), 10F, "health during the wind-up"));
+        helper.runAtTickTime(28, () -> helper.assertValueEqual(inTheWay.getHealth(), 40F, "health during the wind-up"));
         helper.runAtTickTime(46, () -> {
-            helper.assertValueEqual(inTheWay.getHealth(), 1F, "health after 9 damage");
+            helper.assertValueEqual(inTheWay.getHealth(), 22F, "health after 18 damage");
             helper.assertTrue(helper.relativeVec(inTheWay.position()).z > 6, "It should have been thrown");
             helper.assertValueEqual(aside.getHealth(), 10F, "health of the one that stands aside");
             helper.succeed();
@@ -254,6 +254,7 @@ public final class RazorbackTests {
         helper.runAtTickTime(50, () -> {
             helper.assertValueEqual(blocking.getHealth(), 20F, "health behind the shield");
             helper.assertTrue(blocking.getMainHandItem().getDamageValue() > 0, "The shield should have taken the blow");
+            helper.assertTrue(blocking.getCooldowns().isOnCooldown(blocking.getMainHandItem()), "It should have knocked the shield down");
             helper.assertValueEqual(creative.getHealth(), 20F, "health in Creative");
             helper.assertTrue(creative.getDeltaMovement().horizontalDistance() < 0.1, "In Creative it may only bump into the player, not throw them");
             Fixtures.leave(creative);
@@ -279,26 +280,97 @@ public final class RazorbackTests {
 
     @GameTest(maxTicks = 40)
     public void theSweepHitsInFront(GameTestHelper helper) {
-        strikesOnly(helper, "sweep", 2.3, -2, 3.5F);
+        strikesOnly(helper, "sweep", 2.3, -2, 28F);
     }
 
     @GameTest(maxTicks = 40)
     public void theKickHitsBehind(GameTestHelper helper) {
-        strikesOnly(helper, "kick", -2, 2, 5F);
+        strikesOnly(helper, "kick", -2, 2, 30F);
     }
 
     /** Only the cow at one distance is hurt, and not before the wind-up is over. */
     private static void strikesOnly(GameTestHelper helper, String attack, double hitAt, double missedAt, float healthLeft) {
         Fixtures.floor(helper);
-        LivingEntity hit = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(0, 0, hitAt));
+        LivingEntity hit = toughCow(helper, MIDDLE.add(0, 0, hitAt));
         LivingEntity missed = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(0, 0, missedAt));
         attack(helper, attack, MIDDLE);
-        helper.runAtTickTime(11, () -> helper.assertValueEqual(hit.getHealth(), 10F, "health during the wind-up"));
+        helper.runAtTickTime(11, () -> helper.assertValueEqual(hit.getHealth(), 40F, "health during the wind-up"));
         helper.runAtTickTime(20, () -> {
             helper.assertValueEqual(hit.getHealth(), healthLeft, "health of the one it aims at");
             helper.assertValueEqual(missed.getHealth(), 10F, "health of the other one");
             helper.succeed();
         });
+    }
+
+    // What only a rare one does
+
+    /** It misses every time, because the player is high above it whenever it runs. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 250)
+    public void aRampageIsThreeRunsWithANewAimEach(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Vec3 middle = new Vec3(22, 2, 22);
+        ServerPlayer player = Fixtures.player(helper, middle);
+        BeastEntity boar = helper.spawn(RazorbackModule.TYPE.entity(), new Vec3(22, 2, 14));
+        boar.setBeastLevel(3);
+        boar.setRare(true);
+        boar.setTarget(player);
+        int[] runs = {0};
+        boolean[] wasRunning = {false};
+        helper.onEachTick(() -> {
+            boolean isRunning = boar.currentAttack() != null && !boar.isWindingUp();
+            runs[0] += isRunning && !wasRunning[0] ? 1 : 0;
+            wasRunning[0] = isRunning;
+            player.snapTo(helper.absoluteVec(middle.add(0, isRunning ? 5 : 0, 0)));
+            helper.assertValueEqual(player.getHealth(), 20F, "health of someone who is never there");
+            if (runs[0] > 0 && boar.currentAttack() == null) {
+                helper.assertValueEqual(runs[0], 3, "runs");
+                Fixtures.leave(player);
+                helper.succeed();
+            }
+        });
+    }
+
+    /** Its shock runs along the ground: one in the air isn't hurt. */
+    @GameTest(maxTicks = 60)
+    public void theQuakeSparesWhoeverIsOffTheGround(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity stands = toughCow(helper, MIDDLE.add(2.5, 0, 0));
+        LivingEntity jumps = toughCow(helper, MIDDLE.add(-2.5, 0, 0));
+        attack(helper, "quake", MIDDLE);
+        helper.runAtTickTime(19, () -> {
+            helper.assertValueEqual(stands.getHealth(), 40F, "health during the wind-up");
+            jumps.setNoGravity(true);
+            jumps.snapTo(jumps.position().add(0, 0.8, 0));
+        });
+        helper.runAtTickTime(45, () -> {
+            helper.assertValueEqual(stands.getHealth(), 28F, "health of the one on the ground");
+            helper.assertValueEqual(jumps.getHealth(), 40F, "health of the one in the air");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 50)
+    public void theSwordsHitAllRoundButNotFar(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        LivingEntity ahead = toughCow(helper, MIDDLE.add(0, 0, 2));
+        LivingEntity behind = toughCow(helper, MIDDLE.add(0, 0, -2));
+        LivingEntity away = toughCow(helper, MIDDLE.add(2.9, 0, 2.9));
+        attack(helper, "sword_spin", MIDDLE);
+        helper.runAtTickTime(13, () -> helper.assertValueEqual(ahead.getHealth(), 40F, "health during the wind-up"));
+        helper.runAtTickTime(30, () -> {
+            helper.assertValueEqual(ahead.getHealth(), 26F, "health of the one ahead");
+            helper.assertValueEqual(behind.getHealth(), 26F, "health of the one behind");
+            helper.assertValueEqual(away.getHealth(), 40F, "health of the one that stepped back");
+            helper.succeed();
+        });
+    }
+
+    /** One that survives a blow meant for diamond armour. */
+    private static LivingEntity toughCow(GameTestHelper helper, Vec3 at) {
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, at);
+        cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(40);
+        cow.setHealth(40);
+        return cow;
     }
 
     @GameTest(maxTicks = 110)
@@ -336,17 +408,17 @@ public final class RazorbackTests {
 
     @GameTest(maxTicks = 300)
     public void itChargesWhenTheWayIsFree(GameTestHelper helper) {
-        noticeAndHit(helper, 11);
+        noticeAndHit(helper, 2);
     }
 
     @GameTest(maxTicks = 300)
     public void itNeverChargesWhenABlockIsInTheWay(GameTestHelper helper) {
         // One block high: both see over it, and the Razorback can climb it.
         wall(helper, 3, 2, 2, Blocks.STONE);
-        noticeAndHit(helper, 13.5F);
+        noticeAndHit(helper, 8);
     }
 
-    /** It notices a player by itself, and its first hit leaves the player with this health: 9 for the charge, 6.5 for the sweep. */
+    /** It notices a player by itself, and its first hit leaves the player with this health: 18 for the charge, 12 for the sweep. */
     private static void noticeAndHit(GameTestHelper helper, float healthLeft) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, START);

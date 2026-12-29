@@ -1,9 +1,11 @@
 package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.RareFights;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -65,10 +67,10 @@ public final class RimehareTests {
             }
             if (player.getHealth() < 20) {
                 helper.assertTrue(raceFrom[0] > 0 && tick >= Rimehare.TRACK.windUp(), "It hurt at tick " + tick);
-                helper.assertValueEqual(player.getHealth(), 13.5F, "health after the race");
+                helper.assertValueEqual(player.getHealth(), 6F, "health after the race");
             }
             if (raceFrom[0] > 0 && hare.currentAttack() == null) {
-                helper.assertValueEqual(player.getHealth(), 13.5F, "health after the race");
+                helper.assertValueEqual(player.getHealth(), 6F, "health after the race");
                 helper.assertFalse(hare.isOpen(), "It should not have tripped");
                 double left = helper.relativeVec(hare.position()).distanceTo(START);
                 helper.assertTrue(left < 1.5, "It should be back at the start, not " + left + " away");
@@ -91,7 +93,7 @@ public final class RimehareTests {
             }
         });
         whenTheRaceIsOver(helper, hare, () -> {
-            helper.assertValueEqual(player.getHealth(), 15F, "health after the leap");
+            helper.assertValueEqual(player.getHealth(), 8F, "health after the leap");
             helper.assertFalse(hare.isOpen(), "It should not have tripped");
             Fixtures.leave(player);
             helper.succeed();
@@ -272,6 +274,8 @@ public final class RimehareTests {
             for (ServerPlayer each : List.of(player, dressed)) {
                 each.snapTo(helper.absoluteVec(CENTRE));
                 each.doTick();
+                // Nobody survives several races.
+                each.setHealth(20);
             }
             coldest[0] = Math.max(coldest[0], player.getTicksFrozen());
             helper.assertValueEqual(dressed.getTicksFrozen(), 0, "frost on someone in leather boots");
@@ -364,7 +368,7 @@ public final class RimehareTests {
             if (player.getHealth() < 20) {
                 long tick = helper.getTick() - start[0];
                 helper.assertTrue(tick >= Rimehare.KICK.windUp() && tick <= Rimehare.KICK.windUp() + 4, "It kicked at tick " + tick);
-                helper.assertValueEqual(player.getHealth(), 15F, "health after the kick");
+                helper.assertValueEqual(player.getHealth(), 9F, "health after the kick");
                 double facing = Math.cos(Math.toRadians(hare.getYRot() - (-Math.toDegrees(Math.atan2(
                         player.getX() - hare.getX(), player.getZ() - hare.getZ())))));
                 helper.assertTrue(facing < -0.9, "It should turn its back to the player");
@@ -414,7 +418,7 @@ public final class RimehareTests {
                 helper.assertTrue(plates(helper).stream().filter(RimePlate::isWhole).allMatch(RimePlate::isLit), "All the ice should shine");
             }
             if (start[0] > 0 && tick == Rimehare.BLOOM.length() - 2) {
-                helper.assertValueEqual(player.getHealth(), 15F, "health after the frost");
+                helper.assertValueEqual(player.getHealth(), 8F, "health after the frost");
                 helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "health of the cow");
                 helper.assertTrue(plates(helper).stream().noneMatch(RimePlate::isWhole), "The ice should be used up");
                 Fixtures.leave(player);
@@ -462,6 +466,84 @@ public final class RimehareTests {
             }
             helper.assertTrue(crosses, "It should cross itself");
             Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void whoeverStepsBackFromTheKickIsBitten(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 6.2));
+        Rimehare hare = hare(helper, player, new Vec3(4, 2, 3), 3);
+        hare.setNoAi(true);
+        helper.runAfterDelay(2, () -> {
+            hare.setNoAi(false);
+            Poses.attack(hare, Rimehare.BITE);
+        });
+        helper.runAfterDelay(2 + Rimehare.BITE.windUp() + Rimehare.BITE.active() + 1, () -> {
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the bite");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    // The rare one
+
+    @GameTest(structure = ARENA, maxTicks = 1700)
+    public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
+        RareFights.assertUsesAll(helper, RimehareModule.TYPE, true, 1600);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 1700)
+    public void aUsualOneNeverUsesThem(GameTestHelper helper) {
+        RareFights.assertUsesAll(helper, RimehareModule.TYPE, false, 1600);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void theFrenzyIsThreeLeaps(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Rimehare hare = hare(helper, player, START, 3);
+        hare.setRare(true);
+        int[] leaps = {0};
+        boolean[] wasWindingUp = {false};
+        helper.onEachTick(() -> {
+            boolean isWindingUp = hare.currentAttack() == Rimehare.FRENZY && hare.isWindingUp();
+            leaps[0] += isWindingUp && !wasWindingUp[0] ? 1 : 0;
+            wasWindingUp[0] = isWindingUp;
+            player.setHealth(20);
+            if (leaps[0] > 0 && hare.currentAttack() == null) {
+                helper.assertValueEqual(leaps[0], Rimehare.FRENZY_LEAPS, "leaps");
+                Fixtures.leave(player);
+                helper.succeed();
+            }
+        });
+    }
+
+    /** One stands on a ray of the star, one between two of them, and one on a ray that was broken in time. */
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void thornsGrowOnlyOnTheRays(GameTestHelper helper) {
+        ServerPlayer onIt = arena(helper);
+        Rimehare hare = hare(helper, onIt, CENTRE.add(0, 0, -5), 3);
+        hare.setRare(true);
+        hare.setNoAi(true);
+        Vec3 middle = CENTRE.add(0, 0, -5);
+        // Further away, or the hare may aim at one of these two instead.
+        ServerPlayer between = Fixtures.player(helper, middle.add(Vec3.directionFromRotation(0, 30).scale(6)));
+        ServerPlayer careful = Fixtures.player(helper, middle.add(Vec3.directionFromRotation(0, 60).scale(6)));
+        helper.runAfterDelay(2, () -> {
+            hare.setNoAi(false);
+            Poses.attack(hare, Rimehare.THORNS);
+        });
+        helper.runAfterDelay(2 + Rimehare.THORNS.windUp() - 4, () -> {
+            helper.assertTrue(plates(helper).size() > 2 * Rimehare.THORNS_ON_A_RAY, "Only " + plates(helper).size() + " plates");
+            plates(helper).stream().filter(plate -> plate.distanceTo(careful) < 2.5).forEach(plate ->
+                    plate.hurtServer(helper.getLevel(), careful.damageSources().playerAttack(careful), 1));
+        });
+        helper.runAfterDelay(2 + Rimehare.THORNS.windUp() + 3, () -> {
+            helper.assertTrue(onIt.getHealth() < 20, "The thorns should hurt");
+            helper.assertValueEqual(between.getHealth(), 20F, "health between two rays");
+            helper.assertValueEqual(careful.getHealth(), 20F, "health where the ice is broken");
+            List.of(onIt, between, careful).forEach(Fixtures::leave);
             helper.succeed();
         });
     }

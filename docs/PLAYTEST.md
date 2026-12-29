@@ -60,11 +60,11 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Stag** | Forests | A black stag with huge antlers in bloody velvet. Attacks on sight | Raise a shield when it charges: its antlers lock. Close by it tears the shield aside | Kills heal you, and the item repairs itself |
 | **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
-| **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
+| **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A starved white hare with red eyes and a bloody muzzle lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
 | **Gravemare** | Plains, savanna, dark forest, swamp. Night | A black horse with a skull for a nose and a mane of blue fire. It paws the ground twice, then gallops through where you would be | Jump over the ring when it stamps, then get on its back. Three times it turns its head to one side: hold left or right to that side, and it kneels | More damage to the undead |
 | **Rattlequill** | Savanna, savanna plateau, wooded badlands, sparse and bamboo jungle. Night | A black porcupine with glowing pink tips. It turns its back, rattles and shoots its quills, which stay in the ground | Walk over the quills and pull out at least half of them before it calls them back: it sits there bald | Also pricks other enemies around your target |
 | **Riptail** | Oceans, rivers and beaches that don't freeze. Dusk until noon | An otter in the water taps its stone three times and skips it at you | Get to the stone before the otter does. It follows you up the beach and begs | More damage to whatever is wet, also in rain |
-| **Kitefox** | Windswept hills, forest and savanna, savanna plateau, stony peaks. Night | A small fox that takes off and circles you once you fight | Jump into the wind it blows at you: it carries you above the fox. A blow from there knocks it down | Critical hits throw you up again, without fall damage |
+| **Kitefox** | Windswept hills, forest and savanna, savanna plateau, stony peaks. Night | A gaunt red fox with a pale snarling muzzle. It takes off and circles you once you fight | Jump into the wind it blows at you: it carries you above the fox. A blow from there knocks it down | Critical hits throw you up again, without fall damage |
 
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots. Boots are special for three more beasts: a Kitefox in them takes most of the harm out of a fall, a Hushmoth some of it, and a Gravemare makes you fast on soul sand. A Rattlequill in any armour pricks whoever hits you, and in a chestplate or elytra it also takes harm out of arrows.
 
@@ -340,6 +340,8 @@ No test can judge these.
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too.
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
+- [ ] The Rimehare and the Kitefox: are they frightening now? And their rare versions (black with red ice, bone white with a wrecked kite)?
+- [ ] The rare Rimehare's star of ice: do you see in time where to stand? The rare Kitefox's fall: do you jump over the ring?
 - [ ] The Kitefox in a sword: is bouncing from one critical hit to the next fun, or in the way?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.
@@ -363,7 +365,7 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Keymaster | `keymaster.` ambient, hurt, death |
 | Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
-| Rimehare | `beast.rimehare.` ambient, hurt, death, kick |
+| Rimehare | `beast.rimehare.` ambient, hurt, death, kick, bite, snarl |
 | Rattlequill | `beast.rattlequill.` ambient, hurt, death, **rattle**, **call** |
 | Stormheron | `beast.stormheron.` ambient, hurt, death, **spear**; `power.stormheron.wing_beat` |
 | Anvilback | `beast.anvilback.` ambient, hurt, death, step, butt, **rear** |
@@ -373,7 +375,7 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Leadtoad | `beast.leadtoad.` ambient, hurt, death, leap, tongue, **squat**, **swell**, **fall** |
 | Mending Stag | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
 | Mockmonkey | `beast.mockmonkey.` ambient, hurt, death, laugh, splat, **chatter** |
-| Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**; `power.kitefox` |
+| Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
 | Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale** |

@@ -3,7 +3,6 @@ package dev.spellbeasts.places;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.spellbeasts.binder.CampPiece;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -56,7 +55,7 @@ public final class PlaceStructure extends Structure {
         for (int i = 0; i < TRIES; i++) {
             // Anywhere in the chunk where all of it fits in.
             BlockPos corner = context.chunkPos().getBlockAt(context.random().nextInt(17 - PlacePiece.SIZE), 0, context.random().nextInt(17 - PlacePiece.SIZE));
-            OptionalInt floor = kind == Kind.DROWNED_READING_ROOM ? floorInLake(context, corner) : floorOnLand(context, corner);
+            OptionalInt floor = kind.isInLake() ? floorInLake(context, corner) : floorOnLand(context, corner);
             if (floor.isPresent()) {
                 Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
                 BlockPos at = corner.atY(floor.getAsInt());
@@ -98,11 +97,11 @@ public final class PlaceStructure extends Structure {
 
     /** What to build. The names are used in {@code worldgen/structure}. */
     enum Kind implements StringRepresentable {
-        BINDER_CAMP("binder_camp", CampPiece::new),
         HUNTERS_HIDE("hunters_hide", HidePiece::new),
         BEAST_DEN("beast_den", DenPiece::new),
         BROKEN_WAGON("broken_wagon", WagonPiece::new),
-        DROWNED_READING_ROOM("drowned_reading_room", ReadingRoomPiece::new);
+        DROWNED_READING_ROOM("drowned_reading_room", ReadingRoomPiece::inInk),
+        SUNKEN_READING_ROOM("sunken_reading_room", ReadingRoomPiece::inWater);
 
         private final String name;
         final Maker maker;
@@ -110,6 +109,10 @@ public final class PlaceStructure extends Structure {
         Kind(String name, Maker maker) {
             this.name = name;
             this.maker = maker;
+        }
+
+        boolean isInLake() {
+            return this == DROWNED_READING_ROOM || this == SUNKEN_READING_ROOM;
         }
 
         @Override

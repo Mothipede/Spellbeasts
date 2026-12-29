@@ -4,6 +4,7 @@
   "beast.goldwing.glint": {"subtitle": "subtitles.spellbeasts.beast.goldwing.glint", "sounds": [{"name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 1.6, "volume": 1}]},
   "beast.goldwing.steal": {"subtitle": "subtitles.spellbeasts.beast.goldwing.steal", "sounds": [{"name": "minecraft:entity.item.pickup", "type": "event", "pitch": 0.6, "volume": 1}]},
   "beast.goldwing.feathers": {"subtitle": "subtitles.spellbeasts.beast.goldwing.feathers", "sounds": [{"name": "minecraft:entity.arrow.shoot", "type": "event", "pitch": 1.6, "volume": 1}]},
+  "beast.goldwing.blades": {"subtitle": "subtitles.spellbeasts.beast.goldwing.blades", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.7, "volume": 1}]},
   "beast.goldwing.nest": {"subtitle": "subtitles.spellbeasts.beast.goldwing.nest", "sounds": [{"name": "minecraft:block.azalea_leaves.place", "type": "event", "pitch": 0.8, "volume": 1}]},
   "beast.goldwing.hurt": {"subtitle": "subtitles.spellbeasts.beast.goldwing.hurt", "sounds": ["spellbeasts:goldwing/hurt1", "spellbeasts:goldwing/hurt2", "spellbeasts:goldwing/hurt3"]},
   "beast.goldwing.death": {"subtitle": "subtitles.spellbeasts.beast.goldwing.death", "sounds": ["spellbeasts:goldwing/death1", "spellbeasts:goldwing/death2"]},

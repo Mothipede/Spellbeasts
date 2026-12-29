@@ -63,6 +63,14 @@ public final class LeadtoadScenes implements FabricClientGameTest {
             scene("high hop", "3 61 10 facing 0.5 61 5.5", toad -> Poses.attack(toad, attacks.get(1)), 26, 40, 52, 65);
             scene("tongue", side, toad -> Poses.attack(toad, attacks.get(2)), 10, 15, 18, 26);
             scene("heavy", "5 62 5 facing 0.5 60.5 1.5", toad -> Poses.attack(toad, attacks.get(3)), 15, 35, 55, 67);
+            scene("quake", "5 62.5 7 facing 0.5 60.5 1.5", toad -> {
+                toad.setRare(true);
+                Poses.attack(toad, attacks.get(4));
+            }, 10, 18, 30, 40);
+            scene("lash", "4 65 6 facing 0.5 60.5 1", toad -> {
+                toad.setRare(true);
+                Poses.attack(toad, attacks.get(5));
+            }, 14, 22, 30, 38);
             scene("batted", "7 62 5.5 facing 0.5 60.5 5.5", toad -> {
                 Poses.attack(toad, attacks.get(0));
                 Later.run(18, () -> {
