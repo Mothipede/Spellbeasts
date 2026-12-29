@@ -353,8 +353,9 @@ public final class GravemareTests {
     /** Whoever stays in front of it after the stamp sees it whirl round, and is hit by the hind hooves. */
     @GameTest(structure = ARENA, maxTicks = 200)
     public void whirlsRoundAndKicksWhoeverStaysAfterTheStamp(GameTestHelper helper) {
-        ServerPlayer player = arena(helper, BESIDE);
-        Gravemare mare = mare(helper, player, CENTRE.add(0, 0, -0.5), 3);
+        // It looks along positive z.
+        ServerPlayer player = arena(helper, CENTRE.add(0, 0, 2.4));
+        Gravemare mare = mare(helper, player, CENTRE, 3);
         boolean[] hasReared = {false};
         helper.onEachTick(() -> {
             Attack now = mare.currentAttack();

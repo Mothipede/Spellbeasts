@@ -12,11 +12,22 @@ import java.util.Map;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import org.jspecify.annotations.Nullable;
 
-/** Draws the newt with as much of its tail as it has. */
+/**
+ * Draws the newt with as much of its tail as it has. The light in it flares up each time it heals or grows new tails, and its warts
+ * fill with poison before they burst.
+ */
 final class NewtRenderer extends BeastRenderer<Newt, NewtRenderer.State> {
     /** It is drawn this much larger than its model: long enough to block a path. */
     static final float SIZE = 1.3F;
+    /** When its warts are full, in ticks of the attack: they are empty again when they have burst. */
+    private static final int WARTS_FULL = 7;
+    private static final int WARTS_EMPTY = 27;
+    /** It heals once a second, and for this part of it one sees that. */
+    private static final int SECOND = 20;
+    private static final int MENDING = 9;
+
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             NewtAnimations.IDLE,
             new Gait(NewtAnimations.WALK, 7 * SIZE, 0.58F),
@@ -36,6 +47,15 @@ final class NewtRenderer extends BeastRenderer<Newt, NewtRenderer.State> {
     }
 
     @Override
+    protected @Nullable String mood(State state) {
+        if ("arch".equals(state.attack)) {
+            float tick = state.action.getTimeInMillis(state.ageInTicks) / 50F;
+            return tick >= WARTS_FULL && tick < WARTS_EMPTY ? "poison" : null;
+        }
+        return "cast".equals(state.attack) || state.isMending && state.ageInTicks % SECOND < MENDING ? "mend" : null;
+    }
+
+    @Override
     protected void scale(State state, PoseStack pose) {
         pose.scale(SIZE, SIZE, SIZE);
     }
@@ -44,12 +64,14 @@ final class NewtRenderer extends BeastRenderer<Newt, NewtRenderer.State> {
     public void extractRenderState(Newt newt, State state, float partialTicks) {
         super.extractRenderState(newt, state, partialTicks);
         state.tail = newt.tail();
+        state.isMending = newt.hasTail() && newt.getHealth() < newt.getMaxHealth();
     }
 
     /** What else shows on it. */
     static final class State extends BeastRenderState {
         /** How much of the tail there is, 0 to 1. */
         private float tail;
+        private boolean isMending;
     }
 
     /** Swims in the water. */
