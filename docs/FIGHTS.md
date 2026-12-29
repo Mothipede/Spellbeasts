@@ -46,14 +46,16 @@ Every beast has one food it can't resist. Throw it on the ground and step back. 
 |---|---|---|---|---|---|
 | raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first |
 
-| Hushmoth | Mending Stag | Leadtoad | Mockmonkey | Rimehare |
-|---|---|---|---|---|
-| sugar | sweet berries | magma cream | melon slice | carrot |
+| Hushmoth | Mending Stag | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
+|---|---|---|---|---|---|---|---|
+| sugar | sweet berries | magma cream | melon slice | carrot | raw salmon | wheat | raw rabbit |
+
+The owner of a den only comes to what lies within 12 blocks of its home.
 
 The journal names the bait of a beast as soon as you have found its first track.
 
 ### Sleep
-A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The Quarrymole, the Hushmoth, the Leadtoad and the Mockmonkey never sleep, and nothing sleeps where there are no days. The hinds keep watch while their stag lies there, but don't warn it.
+A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare and the Kitefox never sleep, and nothing sleeps where there are no days. Only the Riptail sleeps at any time, afloat on its back, and its voice is still heard. The hinds keep watch while their stag lies there, but don't warn it.
 
 **On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
 
@@ -61,7 +63,7 @@ A beast that came by night lies down where it is at sunrise and sleeps until it 
 A wild beast that kills a player gets a name, and that player will meet it again: when the next beast to appear for them is of its kind, half the time it is this one, one level higher (up to the highest in the wild, V). At most three wait for one player; if it wins again, it only grows. The sure beasts of the first nights are never old foes.
 - **You know it** by the name over its head.
 - **Take it, and the name stays in the item:** "Emberwolf IV, *Old Ashjaw*". It keeps it when an equal beast joins it, and when it breaks out. However it dies, you are even.
-- Beasts that never leave by themselves (out of gear or a book, from an egg, a boss's helpers) and curses don't count.
+- Beasts that never leave by themselves (out of gear or a book, from an egg, in a den, a boss's helpers) and curses don't count.
 - Names: Old Ashjaw, Split-Ear, Mother Thorn, Grey Widow, Half-Tail, The Miller, Crooked Nell, Nobody's Friend, Tatter, Hollow Jack.
 
 ### Always
@@ -644,3 +646,24 @@ Each of them catches one arrow in its life, the first that comes while it has it
 
 **Trick: ride it.** For the 30 t after the stamp its head hangs: use it to get on. Not when the Keymaster has pulled it out of your item. It bucks, left or right as it likes. Lean to the side its head turns to, by holding left or right when the back humps up. Stay on for **three** in a row and it kneels: **open 90 t**, and you stand beside it. Lean wrong, or not at all, and it throws you.
 **Low health:** three passes in a row. **Extras:** bones, leather.
+
+### Kitefox
+**It rides the wind it makes. Ride it too, and strike from above.**
+
+**Look:** a fennec with skins between its legs, a head higher than its back and 1.5 long (hitbox 0.8 x 0.8). While it glides, the veins in the skins glow `#B4E07A`.
+**Sound:** thin yaps that end in a purr. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
+**Lives in** windswept hills, forest and savanna, savanna plateaus, stony peaks. Night.
+**Health** 44. **Speed** 4.2 on foot, 6.6 in the air.
+
+On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away and 3 up. No fall hurts it.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Gust (every second attack) | 16/24/12 | A fan of 50 degrees and 14 long, 0.58 a tick, to where you are running | 3, throws you 2.5 up | It hangs low in the air, and dust runs towards it | Jump into the front, or leave the fan |
+| Dive | 20/14/26 | 2 round the place where you will be | 7 | Rises and folds. A ring of wind marks the place 17 t before it lands | Turn or stop, then hit it on the ground |
+| Whirl (every 10 s, from level III) | 24/30/16 | 1.6, after you at 0.45 a tick | 5, throws you 2.5 up | Spins faster and faster just above the ground | It turns only 4 degrees a tick: go round it close by, or aside late |
+
+After a gust that threw somebody it dives at once, 8 t later instead of 40.
+
+**Trick: jump into its gust.** Whoever is off the ground when the front passes isn't hurt but carried, 3.5 up and over the fox. With nothing but a drop under the fox, only up. A blow by anyone whose feet are higher than its middle knocks it down: **open 70 t**. A ledge or your own wind charge gets you there as well.
+**Low health:** it dives twice in a row. **Extras:** wind charges, phantom membrane.

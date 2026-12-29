@@ -45,7 +45,7 @@ public final class GravemarePower extends BeastPower {
     public void onHit(PowerUse use, Hit hit) {
         LivingEntity target = hit.target();
         if (target.is(EntityTypeTags.SENSITIVE_TO_SMITE)) {
-            hit.add(use.at(SMITE) * hit.charge());
+            hit.add(use.at(SMITE));
             hit.afterwards(() -> use.world().sendParticles(ParticleTypes.SOUL_FIRE_FLAME, target.getX(), target.getY(0.6), target.getZ(),
                     8, 0.3, 0.3, 0.3, 0.02));
         }

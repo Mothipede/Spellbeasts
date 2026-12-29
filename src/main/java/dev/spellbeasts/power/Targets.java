@@ -136,13 +136,23 @@ public final class Targets {
         }
     }
 
-    /** Throws a creature straight up, wherever it was going, as weakly or strongly as {@link #toss}. */
-    public static void tossUp(LivingEntity creature, double speed) {
-        double left = speed * shareOfThrow(creature);
-        if (left > 0) {
+    /**
+     * Throws a creature straight up, without stopping the way it was going. For wild beasts, Binders and bosses the same
+     * shares count as for {@link #toss}.
+     *
+     * @param height blocks, for one that gives no resistance
+     */
+    public static void lift(LivingEntity creature, double height) {
+        double speed = speedUp(creature, height) * shareOfThrow(creature);
+        if (speed > 0) {
             Vec3 motion = creature.getDeltaMovement();
-            fling(creature, new Vec3(motion.x, left, motion.z));
+            fling(creature, new Vec3(motion.x, speed, motion.z));
         }
+    }
+
+    /** The upward speed that carries this creature about this many blocks high. */
+    public static double speedUp(LivingEntity creature, double height) {
+        return Math.sqrt(2 * creature.getAttributeValue(Attributes.GRAVITY) * height);
     }
 
     /** The part of a throw that this creature doesn't resist, 0 to 1. */

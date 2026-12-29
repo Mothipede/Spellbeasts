@@ -304,9 +304,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == TOSS) {
-            Targets.tossUp(victim, 0.65);
+            Targets.lift(victim, 2.65);
         } else if (attack == VAULT) {
-            Targets.tossUp(victim, 0.35);
+            Targets.lift(victim, 0.75);
         }
         playSound(MendingStagModule.STRIKE, 1, 1);
     }

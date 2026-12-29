@@ -574,7 +574,7 @@ public final class Quarrymole extends BeastEntity {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == MOUND_RUN) {
-            Targets.tossUp(victim, 0.7);
+            Targets.lift(victim, 3);
         } else if (attack == BURST && isHelper()) {
             Targets.hold(victim, HELPER_HOLD);
         }

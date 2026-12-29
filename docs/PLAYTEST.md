@@ -63,11 +63,12 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
 | **Gravemare** | Plains, savanna, dark forest, swamp. Night | A black horse with a skull for a nose and a mane of blue fire. It paws the ground twice, then gallops through where you would be | Jump over the ring when it stamps, then get on its back. Three times it turns its head to one side: hold left or right to that side, and it kneels | More damage to the undead |
 | **Riptail** | Oceans, rivers and beaches that don't freeze. Dusk until noon | An otter in the water taps its stone three times and skips it at you | Get to the stone before the otter does. It follows you up the beach and begs | More damage to whatever is wet, also in rain |
+| **Kitefox** | Windswept hills, forest and savanna, savanna plateau, stony peaks. Night | A small fox that takes off and circles you once you fight | Jump into the wind it blows at you: it carries you above the fox. A blow from there knocks it down | Critical hits throw you up again, without fall damage |
 
-Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. Boots are special for two beasts: a Hushmoth in them softens falls, and a Gravemare makes you fast on soul sand.
-Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots. Boots are special for three more beasts: a Kitefox in them takes most of the harm out of a fall, a Hushmoth some of it, and a Gravemare makes you fast on soul sand.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the Bookwild they are level III to V.
+
 Some beasts also do one thing more in one kind of item. The tooltip has a line of its own for it, and it adds to the vanilla enchantment:
 
 | Item | Beast | What it adds | Like |
@@ -80,14 +81,12 @@ Some beasts also do one thing more in one kind of item. The tooltip has a line o
 | Chestplate, elytra | Anvilback | Explosions hurt and throw you less | Blast Protection |
 | Leggings | Hushmoth | You sneak faster | Swift Sneak |
 
-
 ## 5. What else is in the jar
 
 - **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest. *Flash Freeze* (Rimehare + Riptail, weapons and bows): whatever is wet freezes at the first hit.
 - **A red hot axe** with a Razorback: hit something, wait a second until it has burned once, and hit again. The boar grunts at every full blow.
 - **Bosses** take only half of what beasts add to a hit. Is it still worth it to bring the best sword?
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
-- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain the basics, once each and heating up to three times, and twelve advancements follow the same path.
 - **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and sixteen advancements follow the same path, up to the Bookwild, the first boss and its hammer.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast; with a full inventory its book waits for a free slot. In Old Cinder's hall he drops the Cinder Key, in the Quiet One's the Hushed Key.
 - **Hammers** improve all anvils, smithing tables, enchanting tables or grindstones in the world, two steps each, for everyone and for good. Until then enchanting tables offer nothing above level II.
@@ -145,9 +144,10 @@ A giant old squid with 700 health in a round cistern with four basins. `/spellbe
 | Goldwing | gold nugget | Leadtoad | magma cream |
 | Stormheron | raw cod | Mockmonkey | melon slice |
 | Anvilback | cactus | Rimehare | carrot |
-| Quarrymole | potato, also without mining first | | |
+| Quarrymole | potato, also without mining first | Riptail | raw salmon |
+| Gravemare | wheat | Kitefox | raw rabbit |
 
-**Sleep.** Beasts that came at night lie down at sunrise and sleep until they leave at noon. The Quarrymole, the Hushmoth, the Leadtoad and the Mockmonkey never sleep.
+**Sleep.** Beasts that came at night lie down at sunrise and sleep until they leave at noon. So does the owner of a den, every morning; it only comes to bait near its home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare and the Kitefox never sleep. The Riptail sleeps on its back in the water whenever nothing is going on.
 
 **Sneak up.** While a beast eats or sleeps it notices you at 4 blocks if you sneak, at 10 if you walk, at 16 if you run. The first blow does double damage, but at most a quarter of its health extra.
 
@@ -242,6 +242,9 @@ No test can judge these.
 - [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to rob you without giving you a chance.
 - [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Gone Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
+- [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too.
+- [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
+- [ ] The Kitefox in a sword: is bouncing from one critical hit to the next fun, or in the way?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.
 - [ ] Is it clear at a glance that an item is hot, and that a beast is open?
@@ -272,6 +275,7 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Leadtoad | `beast.leadtoad.` ambient, hurt, death, leap, tongue, **squat**, **swell**, **fall** |
 | Mending Stag | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
 | Mockmonkey | `beast.mockmonkey.` ambient, hurt, death, laugh, splat, **chatter** |
+| Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**; `power.kitefox` |
 | Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale** |
 | Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
