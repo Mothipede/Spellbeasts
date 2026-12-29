@@ -1,6 +1,6 @@
 # Hushmoth: a dark grey death's-head moth that hangs upright in the air, so that the eye spots on its wings look at you like a
-# face. It holds two hooked forelegs ready, and its tongue is a needle. The `rare_*` parts are the torn streamers of a rare one
-# and the thorns on its ruff.
+# face. It holds two hooked forelegs ready, and its tongue is a needle. The `rare_*` parts are the tails of burnt wing that a rare
+# one drags behind it and cracks like whips.
 model hushmoth
 class Hushmoth dev.spellbeasts.client.beast.hushmoth
 texture 128 64
@@ -17,8 +17,8 @@ part whole 0 0 0
       box collar -4.5 1.4 -5 9 4 0
     part head 0 8.8 -5.5 40 0 0
       box head -2.5 6 -9.5 5 5 5
-      box eye_l 1.8 7 -9.2 2 3 3
-      box eye_r -3.8 7 -9.2 2 3 3 like=eye_l flip
+      box eye_l 1.3 6.6 -9.9 3 4 4
+      box eye_r -4.3 6.6 -9.9 3 4 4 like=eye_l flip
       part tongue 0 6.6 -9 20 0 0
         box tongue 0 0.6 -10.6 0 6 3
       part antenna_l 1.6 10.8 -9 -24 -24 -20
@@ -36,15 +36,9 @@ part whole 0 0 0
       box hook_l 2.3 0.6 -3.9 1 5 1
       box thorns_l 2.8 0.6 -5.9 0 5 2
       part sickle_l 2.8 1 -3.4 58 0 10
-        box sickle_l 2.3 -5 -3.9 1 6 1 grow=-0.15
-        box barb_l 2.8 -6 -5.4 0 5 2
+        box sickle_l 2.3 -7 -3.9 1 8 1 grow=-0.1
+        box barb_l 2.8 -8 -5.4 0 7 2
     mirror hook_l
-    part rare_1 0 11 -3.4 -30 0 0
-      box thorns_ruff -4.5 11 -2.4 9 5 0
-    part rare_2 4 9.8 6 -4 20 0
-      box streamer_l 1.5 9.8 6 5 0 22
-    part rare_3 -4 9.8 6 -4 -20 0
-      box streamer_r -6.5 9.8 6 5 0 22 like=streamer_l flip
     part wing_l 2.4 10.6 -1.6 0 0 -6
       box wing_l 2.4 10.6 -7 8 0 12
       box rib_l 2.4 10.3 -3.4 5 1 2
@@ -53,6 +47,8 @@ part whole 0 0 0
     mirror wing_l
     part lower_l 2.2 10.1 1 0 -14 4
       box lower_l 2.2 10.1 0 12 0 10
+      part rare_1 7 10.1 8 0 -8 0
+        box streamer_l 3.5 10.05 8 7 0 18
     mirror lower_l
 
 # Hangs in the air on slow beats, legs dangling.
@@ -69,8 +65,8 @@ anim idle 40 loop
   legs wave rot 8,0,0 times=2 phase=0.8
   hook_l wave rot 6,0,4 times=2 phase=0.7
   hook_r wave rot 6,0,-4 times=2 phase=0.6
-  rare_2 wave rot 8,6,0 phase=0.4
-  rare_3 wave rot 8,-6,0 phase=0.55
+  rare_1 wave rot 10,6,0 times=2 phase=0.4
+  rare_13 same rare_1
   antenna_l wave rot 5,0,4
   antenna_r wave rot 5,0,-4 phase=0.2
 
@@ -85,6 +81,8 @@ anim fly 10 loop
   wingtip_r same wingtip_l
   lower_l wave rot 0,0,34 phase=0.16
   lower_r same lower_l
+  rare_1 wave rot 16,0,0 phase=0.3
+  rare_13 same rare_1
   abdomen wave rot 7,0,0 phase=0.4 bias=-8,0,0
   legs wave rot 6,0,0 bias=34,0,0
   antenna_l,antenna_r wave rot 6,0,0 bias=16,0,0 phase=0.8
@@ -201,7 +199,8 @@ anim needle 34 marks=14,8,12
   hook_r same hook_l
   antenna_l,antenna_r rot 0:0,0,0 13:30,0,0 15:60,0,0/l 22:60,0,0 34:0,0,0
 
-# Only a rare one. Opens its wings as wide as they go, three slow beats, then one that you feel in your teeth.
+# Only a rare one. Fans its smouldering wings with three beats, and with the last one they and the tails behind them crack
+# forward and throw their embers.
 anim gale 42 marks=18,6,18
   whole pos 0:0,3,0 16:0,7,4 19:0,4,-3/l 24:0,4,-2 42:0,3,0
   body rot 0:0,0,0 16:-30,0,0 19:10,0,0/l 24:6,0,0 42:0,0,0
@@ -214,6 +213,8 @@ anim gale 42 marks=18,6,18
   lower_r same lower_l
   hook_l rot 0:0,0,0 16:-30,0,-40 24:-30,0,-40 42:0,0,0
   hook_r same hook_l
+  rare_1 rot 0:0,0,0 6:14,0,0 10:-10,0,0 17:34,0,0 20:-70,0,0/l 24:-50,0,0 32:20,0,0 42:0,0,0
+  rare_13 same rare_1
 
 # Only a rare one. Wraps itself in its wings and shudders, and when they open two others fly out of them.
 anim brood 36 marks=20,2,14
@@ -229,3 +230,40 @@ anim brood 36 marks=20,2,14
   lower_r same lower_l
   hook_l rot 0:0,0,0 19:30,0,20 21:-50,0,-30/l 36:0,0,0
   hook_r same hook_l
+
+# Spins round itself on wide slow strokes until it stands in a whirl of its own dust.
+anim mirage 16 marks=16,0,0
+  whole pos 0:0,3,0 8:0,6,0 16:0,5,0
+  whole rot 0:0,0,0 3:0,-20,0 16:0,360,0
+  body rot 0:0,0,0 6:14,0,0 16:-10,0,0
+  head rot 0:0,0,0 16:8,0,0
+  wing_l rot 0:0,0,0 4:0,14,-46 9:0,-10,34 13:0,10,-40 16:0,8,-16
+  wing_r same wing_l
+  lower_l rot 0:0,0,0 4:0,0,-30 9:0,0,30 13:0,0,-24 16:0,-6,-8
+  lower_r same lower_l
+  hook_l rot 0:0,0,0 16:-40,0,-14
+  hook_r same hook_l
+  antenna_l,antenna_r rot 0:0,0,0 16:-16,0,0
+  rare_1 rot 0:0,0,0 8:-30,0,0 16:10,0,0
+  rare_13 same rare_1
+
+# It circles you, wings spread so that both eye spots look at you. The recovery is only for one that was struck: it sags with
+# wings that no longer carry it.
+anim circle 66 marks=44,0,22
+  whole pos 0:0,5,0 44:0,5,0 47:0,-3,2/l 54:0,-4,2 62:0,1,0 66:0,3,0
+  whole wave pos 0,1,0 from=0 to=44 times=4
+  body rot 0:-10,0,0 44:-10,0,0 47:30,0,8/l 58:24,0,-6 66:0,0,0
+  head rot 0:8,0,0 44:8,0,0 47:30,0,0/l 58:26,0,0 66:0,0,0
+  wing_l rot 0:0,8,-16 44:0,8,-16 47:0,0,58/l 58:0,0,50 66:0,0,0
+  wing_r same wing_l
+  wing_l wave rot 0,10,16 from=0 to=44 times=6
+  wing_r wave rot 0,-10,-16 from=0 to=44 times=6
+  wingtip_l wave rot 0,0,12 from=0 to=44 times=6 phase=0.8
+  wingtip_r wave rot 0,0,-12 from=0 to=44 times=6 phase=0.8
+  lower_l rot 0:0,-6,-8 44:0,-6,-8 47:0,0,50/l 58:0,0,44 66:0,0,0
+  lower_r same lower_l
+  lower_l wave rot 0,0,12 from=0 to=44 times=6 phase=0.9
+  lower_r wave rot 0,0,-12 from=0 to=44 times=6 phase=0.9
+  hook_l rot 0:-40,0,-14 44:-40,0,-14 47:20,0,0/l 66:0,0,0
+  hook_r same hook_l
+  antenna_l,antenna_r rot 0:-16,0,0 44:-16,0,0 47:40,0,0/l 66:0,0,0

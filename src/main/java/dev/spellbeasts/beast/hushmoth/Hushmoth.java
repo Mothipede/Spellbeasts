@@ -8,6 +8,8 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustColorTransitionOptions;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -33,6 +35,7 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -41,8 +44,10 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Sneaks up behind a player and freezes the moment somebody looks at it. Not for long: whoever stares at it to the end gets its
- * needle or a cloud of scales. Then it falls to dust, and comes back out of sight behind someone. As dust it can't be seen, hit
- * or bumped into.
+ * needle, a cloud of scales, or a mirage: its dust takes its shape, and a ring of moths closes round you. Then it falls to dust,
+ * and comes back out of sight behind someone. As dust it can't be seen, hit or bumped into.
+ *
+ * <p>A rare one has flown into too many flames. Its wings still smoulder, so what falls from them is embers, and they burn.
  */
 public final class Hushmoth extends BeastEntity {
     static final Attack DUST_KISS = new Attack("dust_kiss", 20, 3, 16, 2.5F, 18);
@@ -50,7 +55,14 @@ public final class Hushmoth extends BeastEntity {
     static final Attack SCALE_CLOUD = new Attack("scale_cloud", 14, 40, 0, 2.5F, 5);
     /** Straight at whoever stares at it. */
     static final Attack NEEDLE = new Attack("needle", 14, 8, 12, 7.5F, 14);
-    /** Rare: a beat of its wings that throws back everyone before it and takes their light. */
+    /** It whirls up its dust, which takes its shape. {@link #CIRCLE} follows. */
+    static final Attack MIRAGE = new Attack("mirage", 16, 0, 0, 10, 0);
+    /**
+     * It and its images fly round their prey, and at the end all of them shoot at it with {@link #NEEDLE}. The wind-up is the
+     * time to find the real one. The recovery is only for one that was struck: it sags.
+     */
+    static final Attack CIRCLE = new Attack("circle", 44, 0, 22, 0, 0);
+    /** Rare: a beat of its smouldering wings that throws back everyone before it and sets them on fire. */
     static final Attack GALE = new Attack("gale", 18, 6, 18, 7, 11);
     /** Rare: lets two false moths out of its wings. Theirs bite. */
     static final Attack BROOD = new Attack("brood", 20, 2, 14, 0, 0);
@@ -75,6 +87,21 @@ public final class Hushmoth extends BeastEntity {
     /** What the kiss of a false moth of a rare one does, as a part of a real one. */
     private static final float FALSE_BITE = 1 / 3F;
 
+    // Mirage
+    private static final int IMAGES = 3;
+    /** So near that a step is enough to strike one of them. */
+    private static final double RING = 3.4;
+    /** Degrees they fly round in a tick, and blocks the ring follows its prey: slower than a walk, so that nobody is stuck in it. */
+    private static final float CIRCLING = 4;
+    private static final double RING_FOLLOWS = 0.1;
+    /** How fast each of them flies to its place in the ring, in blocks a tick. */
+    private static final double TO_ITS_PLACE = 0.5;
+    /** An image that is struck bursts in the face of whoever stands this near. */
+    private static final double IN_THE_FACE = 4;
+
+    private static final int GALE_BURNS = 3;
+    private static final int CLOUD_BURNS = 2;
+
     private static final double SEEN_RANGE = 24;
     private static final double SEEN_COS = Math.cos(Math.toRadians(35));
     /** The look may slip off it for this long, for example when a blow shakes it, before that counts as looking away. */
@@ -89,9 +116,20 @@ public final class Hushmoth extends BeastEntity {
     private static final int NEVER = Integer.MAX_VALUE;
 
     private static final ParticleOptions DUST = new DustParticleOptions(0xC9C3D1, 1.4F);
+    /** What falls from singed wings glows for a moment and goes out. */
+    private static final ParticleOptions EMBERS = new DustColorTransitionOptions(0xF08A2C, 0x3A302C, 1.4F);
+    /** The same, but it drops to the ground. */
+    private static final ParticleOptions FALLING = new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.DIORITE.defaultBlockState());
+    private static final ParticleOptions FALLING_EMBERS =
+            new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.CONCRETE_POWDER.orange().defaultBlockState());
     private static final EntityDataAccessor<Boolean> DATA_DUST =
             SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_FALSE =
+            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_IMAGE =
+            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
+
+    private static final EntityDataAccessor<Boolean> DATA_IMAGE_OF_RARE =
             SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
 
     /** The number of the player it hunts, or 0. The client can't tell otherwise. */
@@ -115,6 +153,10 @@ public final class Hushmoth extends BeastEntity {
     private int outbursts;
     /** Where its needle points, up and down too. */
     private Vec3 needleWay = Vec3.ZERO;
+    /** The middle of the ring of a mirage, and its own place in it in degrees. */
+    private Vec3 ring = Vec3.ZERO;
+    private float ringAngle;
+    private float healthInMirage;
     /** The real moth, if this is a false one. */
     private @Nullable Hushmoth original;
 
@@ -128,6 +170,8 @@ public final class Hushmoth extends BeastEntity {
         super.defineSynchedData(builder);
         builder.define(DATA_DUST, false);
         builder.define(DATA_FALSE, false);
+        builder.define(DATA_IMAGE, false);
+        builder.define(DATA_IMAGE_OF_RARE, false);
         builder.define(DATA_PREY, 0);
     }
 
@@ -144,6 +188,19 @@ public final class Hushmoth extends BeastEntity {
     /** Whether it is one of the copies that a weak or a rare moth leaves behind: one hit is enough, and it does no damage or little. */
     public boolean isFalseMoth() {
         return entityData.get(DATA_FALSE);
+    }
+
+    /**
+     * Whether it is only dust in the shape of a moth, in a ring of others: a false moth that looks like the real one. No dust
+     * falls from it, and it throws no shadow. Works on both sides.
+     */
+    public boolean isImage() {
+        return entityData.get(DATA_IMAGE);
+    }
+
+    /** Whether a rare one made this image, so that it has to look like that. It isn't rare itself. Works on both sides. */
+    public boolean isImageOfRare() {
+        return entityData.get(DATA_IMAGE_OF_RARE);
     }
 
     /** Whether the world falls silent for this player, because it hunts them right now. Works on both sides. */
@@ -189,9 +246,26 @@ public final class Hushmoth extends BeastEntity {
         dustTicks = isDust() ? dustTicks + 1 : 0;
         blocksBuilding = !isDust();
         trail[tickCount % trail.length] = centre();
-        if (level().isClientSide() && !isDust() && tickCount % 4 == 0) {
-            level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(1.5), getY(0.7), getRandomZ(1.5), 0, 0, 0);
+        if (level().isClientSide() && isAlive() && !isDust() && !isFalseMoth()) {
+            shedDust();
         }
+    }
+
+    /** Dust falls from its wings with every beat, and pours off them when it attacks. It tells the real one from its images. */
+    private void shedDust() {
+        Attack attack = shownAttack();
+        if (tickCount % (attack == null ? 3 : 1) == 0) {
+            ParticleOptions dust = isRare() ? FALLING_EMBERS : FALLING;
+            WarningParticles.add(level(), dust, getRandomX(1.4), getY(0.3 + 0.5 * random.nextDouble()), getRandomZ(1.4), 0, 0, 0);
+            if (isRare() && attack != null && tickCount % 3 == 0) {
+                WarningParticles.add(level(), ParticleTypes.SMALL_FLAME, getRandomX(1.4), getY(0.5), getRandomZ(1.4), 0, 0.02, 0);
+            }
+        }
+    }
+
+    /** The dust of its wings, as a cloud that hangs in the air. */
+    private ParticleOptions dust() {
+        return isRare() || original != null && original.isRare() ? EMBERS : DUST;
     }
 
     @Override
@@ -206,7 +280,7 @@ public final class Hushmoth extends BeastEntity {
             // Before the attack goes on, so that a player who has turned round in time is safe.
             if (isDust()) {
                 tickDust(level);
-            } else if (!isHelper() && !isDistracted() && !(isFalseMoth() && tickCount < FLIT)) {
+            } else if (!isHelper() && !isDistracted() && !(isFalseMoth() && tickCount < FLIT) && isOnTheProwl()) {
                 tickWatched(level);
             }
         }
@@ -214,6 +288,11 @@ public final class Hushmoth extends BeastEntity {
     }
 
     // Being looked at
+
+    /** Once it has torn itself loose, no look stops what it does then. It only gets caught out on the prowl. */
+    private boolean isOnTheProwl() {
+        return !isImage() && (currentAttack() == null || currentAttack() == DUST_KISS);
+    }
 
     /** Not while it eats, or nobody could ever watch it come to its bait. */
     private void tickWatched(ServerLevel level) {
@@ -249,13 +328,19 @@ public final class Hushmoth extends BeastEntity {
         LivingEntity target = getTarget();
         boolean canHit = seen && target != null && distanceTo(target) < NEEDLE.reach() && hasLineOfSight(target);
         int turn = outbursts++;
-        if (isRare() && turn % 2 == 0) {
-            return canHit && turn % 4 == 0 ? GALE : BROOD;
+        if (isRare()) {
+            if (turn % 2 == 0) {
+                return canHit && turn % 4 == 0 ? GALE : BROOD;
+            }
+            // That leaves every other turn for the rest.
+            turn /= 2;
         }
         boolean leavesCloud = beastLevel() >= CLOUD_FROM_LEVEL;
-        // A rare one has only every other turn left for these two.
-        boolean needleNext = (isRare() ? turn / 2 : turn) % 2 == 1 || !leavesCloud;
-        return canHit && needleNext ? NEEDLE : leavesCloud ? SCALE_CLOUD : null;
+        if (canHit && (turn % 3 == 1 || !leavesCloud)) {
+            return NEEDLE;
+        }
+        boolean canCircle = target != null && distanceTo(target) < MIRAGE.reach() && hasLineOfSight(target);
+        return !leavesCloud ? null : canCircle && turn % 3 == 2 ? MIRAGE : SCALE_CLOUD;
     }
 
     private boolean isSeen(ServerLevel level) {
@@ -321,7 +406,7 @@ public final class Hushmoth extends BeastEntity {
 
     private void fallApart(ServerLevel level) {
         playSound(HushmothModule.BURST, 1, 1);
-        level.sendParticles(DUST, getX(), getY(0.6), getZ(), 25, 0.5, 0.3, 0.5, 0.05);
+        level.sendParticles(dust(), getX(), getY(0.6), getZ(), 25, 0.5, 0.3, 0.5, 0.05);
     }
 
     private void tickDust(ServerLevel level) {
@@ -349,8 +434,11 @@ public final class Hushmoth extends BeastEntity {
     /** The scales it shook off, which hang in the air where it was. It doesn't move while they do. */
     private void tickCloud(ServerLevel level) {
         if (dustTicks % 2 == 0) {
-            WarningParticles.send(level, DUST, getX(), getY(0.5), getZ(), 8,
-                    SCALE_CLOUD.reach() * 0.45, 0.5, SCALE_CLOUD.reach() * 0.45, 0);
+            double wide = SCALE_CLOUD.reach() * 0.45;
+            WarningParticles.send(level, dust(), getX(), getY(0.5), getZ(), 8, wide, 0.5, wide, 0);
+            if (isRare()) {
+                WarningParticles.send(level, ParticleTypes.SMALL_FLAME, getX(), getY(0.5), getZ(), 3, wide, 0.5, wide, 0.005);
+            }
         }
         // After 10 ticks and 30, so there is time to step out.
         if (dustTicks % 20 == 10) {
@@ -451,6 +539,15 @@ public final class Hushmoth extends BeastEntity {
 
     /** @param side 1 or -1, which way it flits off */
     private void addFalseMoth(ServerLevel level, int side) {
+        Hushmoth moth = falseMoth(level);
+        if (moth != null) {
+            moth.setDeltaMovement(Vec3.directionFromRotation(0, getYRot() + side * 90).scale(0.3));
+            level.addFreshEntity(moth);
+        }
+    }
+
+    /** A copy of it with one health, in the same place. */
+    private @Nullable Hushmoth falseMoth(ServerLevel level) {
         Hushmoth moth = HushmothModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
         if (moth != null) {
             moth.original = this;
@@ -460,9 +557,8 @@ public final class Hushmoth extends BeastEntity {
             moth.setTarget(getTarget());
             moth.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
             moth.setHealth(1);
-            moth.setDeltaMovement(Vec3.directionFromRotation(0, getYRot() + side * 90).scale(0.3));
-            level.addFreshEntity(moth);
         }
+        return moth;
     }
 
     @Override
@@ -480,6 +576,10 @@ public final class Hushmoth extends BeastEntity {
         if (isFalseMoth() && level() instanceof ServerLevel level) {
             // Nothing of it is real, so nothing of it drops.
             fallApart(level);
+            if (isImage() && source.getEntity() instanceof Player player && distanceTo(player) < IN_THE_FACE) {
+                // Who strikes at all of them at once loses sight of the real one.
+                blind(player, 30);
+            }
             discard();
             return;
         }
@@ -501,24 +601,124 @@ public final class Hushmoth extends BeastEntity {
             tickNeedle(level, target, tick);
         } else if (attack == GALE) {
             tickGale(level, tick);
+        } else if (attack == MIRAGE) {
+            tickMirage(level, tick);
+        } else if (attack == CIRCLE) {
+            tickCircle(level, target, tick);
         } else if (attack == BROOD) {
-            WarningParticles.send(level, DUST, getX(), getY(0.5), getZ(), 3, 0.4, 0.4, 0.4, 0);
+            WarningParticles.send(level, dust(), getX(), getY(0.5), getZ(), 3, 0.4, 0.4, 0.4, 0);
             if (tick == BROOD.windUp()) {
                 playSound(HushmothModule.BURST, 1, 0.8F);
                 addFalseMoth(level, 1);
                 addFalseMoth(level, -1);
             }
         } else if (attack == SCALE_CLOUD) {
-            WarningParticles.send(level, DUST, getX(), getY(0.4), getZ(), 3, 0.6, 0.1, 0.6, 0);
+            WarningParticles.send(level, dust(), getX(), getY(0.4), getZ(), 3, 0.6, 0.1, 0.6, 0);
             if (tick == attack.windUp()) {
                 turnToDust(level, true);
             }
         } else if (target != null) {
             tickKiss(target, tick);
         }
-        if ((attack == NEEDLE || attack == GALE || attack == BROOD) && tick == attack.length() - 1) {
-            turnToDust(level, false);
+        boolean isAnswer = attack == NEEDLE || attack == GALE || attack == BROOD || attack == CIRCLE;
+        // Not if it has just gone on to another one.
+        if (isAnswer && currentAttack() == attack && tick == attack.length() - 1) {
+            if (isImage()) {
+                fallApart(level);
+                discard();
+            } else {
+                turnToDust(level, false);
+            }
         }
+    }
+
+    // The mirage
+
+    /** It spins, and its dust whirls round it, wider and wider, until nobody can see which of the moths in it is the real one. */
+    private void tickMirage(ServerLevel level, int tick) {
+        setDeltaMovement(Vec3.ZERO);
+        for (int arm = 0; arm < 3; arm++) {
+            Vec3 way = Vec3.directionFromRotation(0, tick * 35 + arm * 120).scale(0.4 + tick * 0.08);
+            WarningParticles.send(level, dust(), getX() + way.x, getY(0.2 + 0.04 * tick), getZ() + way.z, 2, 0.1, 0.2, 0.1, 0);
+        }
+        if (tick % 5 == 0) {
+            playSound(HushmothModule.GALE, 0.5F, 1.4F);
+        }
+        LivingEntity target = getTarget();
+        if (tick < MIRAGE.windUp() - 1 || target == null) {
+            return;
+        }
+        fallApart(level);
+        float first = getRandom().nextInt(IMAGES + 1) * 360F / (IMAGES + 1);
+        joinRing(target, first);
+        for (int i = 1; i <= IMAGES; i++) {
+            Hushmoth image = falseMoth(level);
+            if (image != null) {
+                image.entityData.set(DATA_IMAGE, true);
+                image.entityData.set(DATA_IMAGE_OF_RARE, isRare());
+                image.setCustomName(getCustomName());
+                level.addFreshEntity(image);
+                image.joinRing(target, first + i * 360F / (IMAGES + 1));
+            }
+        }
+    }
+
+    private void joinRing(LivingEntity target, float angle) {
+        ring = target.position();
+        ringAngle = angle;
+        healthInMirage = getHealth();
+        startAttack(CIRCLE);
+    }
+
+    /** Round and round, then all at once they stop and point their needles. Strike the real one, and all of it falls apart. */
+    private void tickCircle(ServerLevel level, @Nullable LivingEntity target, int tick) {
+        if (tick >= CIRCLE.windUp()) {
+            setDeltaMovement(getDeltaMovement().multiply(0.5, 0, 0.5).add(0, -0.03, 0));
+            return;
+        }
+        if (target == null) {
+            stopAttack();
+            turnToDust(level, false);
+            return;
+        }
+        if (getHealth() < healthInMirage) {
+            playSound(HushmothModule.HURT, 1.2F, 0.7F);
+            level.getEntitiesOfClass(Hushmoth.class, getBoundingBox().inflate(4 * RING), moth -> moth.original == this && moth.isImage())
+                    .forEach(image -> {
+                        image.fallApart(level);
+                        image.discard();
+                    });
+            endEarly();
+            return;
+        }
+        Vec3 lag = target.position().subtract(ring);
+        ring = ring.add(lag.length() > RING_FOLLOWS ? lag.normalize().scale(RING_FOLLOWS) : lag);
+        ringAngle += CIRCLING;
+        Vec3 place = ring.add(Vec3.directionFromRotation(0, ringAngle).scale(RING)).add(0, Math.max(0, target.getEyeHeight() - 0.9), 0);
+        Vec3 to = place.subtract(position());
+        setDeltaMovement(to.length() > TO_ITS_PLACE ? to.normalize().scale(TO_ITS_PLACE) : to);
+        if (tick % 10 == 0) {
+            playSound(HushmothModule.GALE, 0.3F, 1.5F);
+        }
+        if (tick == CIRCLE.windUp() - 1) {
+            startAttack(NEEDLE);
+        }
+    }
+
+    /** Dust in the eyes. */
+    private void blind(LivingEntity victim, int ticks) {
+        if (level() instanceof ServerLevel level && victim instanceof Player) {
+            victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, ticks), this);
+            Vec3 face = victim.getEyePosition().add(victim.getLookAngle().scale(0.6));
+            level.sendParticles(dust(), face.x, face.y, face.z, 12, 0.25, 0.2, 0.25, 0);
+        }
+    }
+
+    /** One that was struck in its mirage is as helpless as one that has been caught. */
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        boolean sags = currentAttack() == CIRCLE && attackTicks() > CIRCLE.windUp();
+        return super.damageTaken(source, amount) * (sags ? 2 : 1);
     }
 
     @Override
@@ -543,7 +743,11 @@ public final class Hushmoth extends BeastEntity {
             // As far as it gets in this tick, or a player could stand between two steps.
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
                     getBoundingBox().inflate(0.2, 0, 0.2).expandTowards(getDeltaMovement()))) {
-                strike(victim, NEEDLE);
+                if (!isHarmless()) {
+                    strike(victim, NEEDLE);
+                } else if (mayStrike(victim)) {
+                    blind(victim, 20);
+                }
             }
         } else {
             setDeltaMovement(getDeltaMovement().scale(0.5));
@@ -557,9 +761,13 @@ public final class Hushmoth extends BeastEntity {
         }
         if (tick == GALE.windUp()) {
             playSound(HushmothModule.GALE, 1.5F, 0.8F);
-            for (int i = 1; i <= GALE.reach(); i++) {
-                Vec3 at = getBoundingBox().getCenter().add(aim().scale(i));
-                WarningParticles.send(level, DUST, at.x, at.y, at.z, 6 + 2 * i, i * 0.35, 0.5, i * 0.35, 0);
+            Vec3 middle = getBoundingBox().getCenter();
+            for (int i = 0; i < 40; i++) {
+                float side = Mth.randomBetween(getRandom(), -0.5F, 0.5F) * (float) Math.toRadians(GALE_DEGREES);
+                Vec3 way = aim().yRot(side).add(0, Mth.randomBetween(getRandom(), -0.1F, 0.15F), 0);
+                Vec3 at = middle.add(way.scale(getRandom().nextDouble() * GALE.reach() * 0.7));
+                // With a count of 0 the spread is the way it flies.
+                WarningParticles.send(level, i % 2 == 0 ? ParticleTypes.FLAME : EMBERS, at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.25);
             }
         }
         if (GALE.isActive(tick)) {
@@ -571,9 +779,9 @@ public final class Hushmoth extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == GALE) {
             toss(victim, aim(), 1);
-            if (victim instanceof Player) {
-                victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60), this);
-            }
+            victim.igniteForSeconds(GALE_BURNS);
+        } else if (attack == SCALE_CLOUD && isRare()) {
+            victim.igniteForSeconds(CLOUD_BURNS);
         }
     }
 
@@ -609,10 +817,13 @@ public final class Hushmoth extends BeastEntity {
     }
 
     /** A false moth only takes the light away, unless it came from a rare one. */
+    private boolean isHarmless() {
+        return isFalseMoth() && (original == null || !original.isRare());
+    }
+
     private void kiss(LivingEntity target) {
-        boolean isHarmless = isFalseMoth() && (original == null || !original.isRare());
-        if ((isHarmless || strike(target, DUST_KISS)) && target instanceof Player) {
-            target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40), this);
+        if (isHarmless() || strike(target, DUST_KISS)) {
+            blind(target, 40);
         }
     }
 
