@@ -316,7 +316,7 @@ public class Anvilback extends BeastEntity {
 
     /** Throws up the ground along the ring. Done by each client, so it moves smoothly and costs no network traffic. */
     private void showRing(double radius) {
-        int points = 6 + (int) (radius * 5);
+        int points = 8 + (int) (radius * 12);
         for (int i = 0; i < points; i++) {
             double angle = (i + random.nextDouble()) * Mth.TWO_PI / points;
             throwUpGround(getX() + Math.cos(angle) * radius, getZ() + Math.sin(angle) * radius);
@@ -329,8 +329,9 @@ public class Anvilback extends BeastEntity {
             BlockState state = level().getBlockState(pos);
             VoxelShape shape = state.getCollisionShape(level(), pos);
             if (!shape.isEmpty()) {
-                level().addParticle(new BlockParticleOption(ParticleTypes.DUST_PILLAR, state),
-                        x, pos.getY() + shape.max(Direction.Axis.Y) + 0.05, z, 0, 0.25, 0);
+                // These stay low, so the edge that has to be jumped is easy to see.
+                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                        x, pos.getY() + shape.max(Direction.Axis.Y) + 0.1, z, 0, 0.2, 0);
                 return;
             }
         }

@@ -42,8 +42,8 @@ public final class AnvilbackScenes implements FabricClientGameTest {
             List<Attack> attacks = AnvilbackModule.TYPE.attacks();
             // From the eyes of a player 3.5 blocks in front of it.
             scene("stamp", "0.5 -60 4 180 5", beast -> Poses.attack(beast, attacks.get(0)), 5, 12, 25, 35);
-            scene("ring", "8 -57 5 120 25", beast -> Poses.attack(beast, attacks.get(0)), 34, 38, 42, 46);
-            scene("boulder", "7 -58 9 145 15", beast -> Poses.attack(beast, attacks.get(2)), 18, 22, 28, 36);
+            scene("ring", "6 -58 4 124 22", beast -> Poses.attack(beast, attacks.get(0)), 34, 37, 40, 44);
+            scene("boulder", "5 -59 7 140 12", beast -> Poses.attack(beast, attacks.get(2)), 18, 21, 24, 27);
             scene("topple", "4 -59 4 135 15", beast -> beast.open(OPEN_FOR), 2, 5, 10, OPEN_FOR + 4);
         }
         sheet.save();
@@ -58,8 +58,8 @@ public final class AnvilbackScenes implements FabricClientGameTest {
     private void scene(String name, String camera, Consumer<Anvilback> begin, int... ticks) {
         world.getServer().runCommand("kill @e[type=!minecraft:player]");
         world.getServer().runCommand("tp @p " + camera);
-        // Until the old one has fallen over and gone.
-        context.waitTicks(30);
+        // Until the old one has fallen over, and its smoke is gone.
+        context.waitTicks(60);
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
             // Without goals it carries out what it is told, and nothing else.
