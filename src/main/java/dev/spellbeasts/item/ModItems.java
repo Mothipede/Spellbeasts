@@ -2,6 +2,8 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
@@ -56,10 +58,13 @@ public final class ModItems {
     public static void register() {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.spellbeasts"))
-                .icon(BEAST_BOOK::getDefaultInstance)
+                .icon(RuneItems.RUNE::getDefaultInstance)
                 .displayItems((parameters, output) -> {
-                    output.accept(CHAINED_BOOK);
                     BeastTypes.all().forEach(type -> output.accept(type.spawnEgg()));
+                    if (!SpellbeastsConfig.isExtended()) {
+                        return;
+                    }
+                    output.accept(CHAINED_BOOK);
                     BeastTypes.all().forEach(type -> output.accept(BeastBook.of(new BoundBeast(type, 3))));
                     BeastTypes.all().forEach(type -> output.accept(Essence.of(type, 1)));
                 })

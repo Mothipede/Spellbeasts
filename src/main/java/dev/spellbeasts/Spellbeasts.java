@@ -4,12 +4,14 @@ import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.beast.ThrownChainedBook;
 import dev.spellbeasts.beast.Tracks;
+import dev.spellbeasts.config.ExtendedCondition;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.Heating;
 import dev.spellbeasts.item.ModComponents;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
+import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.ModStats;
@@ -31,10 +33,12 @@ public final class Spellbeasts implements ModInitializer {
     @Override
     public void onInitialize() {
         SpellbeastsConfig.load();
+        ExtendedCondition.register();
         ModComponents.register();
         ModSounds.register();
         ModStats.register();
         ModItems.register();
+        RuneItems.register();
         BeastBook.register();
         Heating.register();
         Later.register();

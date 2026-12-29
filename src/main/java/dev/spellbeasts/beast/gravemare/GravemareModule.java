@@ -33,7 +33,7 @@ public final class GravemareModule {
             .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.WHEAT)
-            .gives(BeastGroup.SWAMP, Enchantments.SMITE)
+            .gives(BeastGroup.SWAMP, Enchantments.SMITE).givesInNether(Enchantments.SOUL_SPEED)
             .power(new GravemarePower())
             .register();
 
