@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
@@ -89,6 +90,18 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         return id.getPath() + "_glow";
     }
 
+    /**
+     * The same with the skin counted in: a rare one and the second skin have glows of their own. Override this one instead for a
+     * beast whose light changes in all of its skins.
+     */
+    protected @Nullable String shownGlow(S state) {
+        String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+        if (glow != null && state.isRare && hasRareGlow && !state.isAsleep()) {
+            return id.getPath() + (state.isSecond && hasSecondRareGlow ? "_rare_b_glow" : "_rare_glow");
+        }
+        return glow != null && state.isSecond && hasSecondGlow && glow.equals(id.getPath() + "_glow") ? id.getPath() + "_b_glow" : glow;
+    }
+
     @Override
     public Identifier getTextureLocation(S state) {
         if (state.isAsleep() && hasAsleepSkin) {
@@ -142,12 +155,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-            String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
-            if (glow != null && state.isRare && hasRareGlow && !state.isAsleep()) {
-                glow = id.getPath() + (state.isSecond && hasSecondRareGlow ? "_rare_b_glow" : "_rare_glow");
-            } else if (glow != null && state.isSecond && hasSecondGlow && glow.equals(id.getPath() + "_glow")) {
-                glow = id.getPath() + "_b_glow";
-            }
+            String glow = shownGlow(state);
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
                 String frame = glowMoves && !state.isAsleep() ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";

@@ -28,14 +28,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Glides round its target and makes the wind it rides on. Whoever jumps into its gust is carried up and over it, and a blow
- * from above knocks it out of the air. On the ground it is an ordinary fox: only a fight makes it fly.
- * A rare one also throws three blades of wind, and falls out of the sky so hard that the wind runs outwards along the ground.
+ * A fox with the skins of a flying squirrel. It glides round its target, fills its skins with wind and throws that, and comes down
+ * on people with both forepaws, as foxes do on a mouse under the snow. Whoever jumps into its gust is carried up and over it, and a
+ * blow from above knocks it out of the air. On the ground it is an ordinary fox: only a fight makes it fly.
+ * A rare one has three sails on its back. Each throws a blade of wind, and when it falls out of the sky with all of them they send the
+ * wind outwards along the ground.
  */
 public final class Kitefox extends BeastEntity {
     static final Attack GUST = new Attack("gust", 16, 24, 12, 14, 7);
     static final Attack DIVE = new Attack("dive", 20, 14, 26, 2, 15);
-    static final Attack WHIRL = new Attack("whirl", 24, 30, 16, 1.6F, 11);
+    static final Attack WHIRL = new Attack("whirl", 24, 30, 16, 1.9F, 11);
     // Only a rare one has these.
     static final Attack RAZOR = new Attack("razor", 22, 12, 14, 14, 11);
     static final Attack DOWNBURST = new Attack("downburst", 34, 26, 24, 7, 15);
@@ -111,6 +113,11 @@ public final class Kitefox extends BeastEntity {
     private static final double FASTEST_FALL = 1.6;
     private static final double RING_SPEED = 0.35;
     private static final double RING_WIDTH = 0.6;
+
+    // The light in its skins, in ticks: how long they take to fill, and how long the flash lasts when they empty.
+
+    private static final int FILLED = 7;
+    private static final int EMPTIES = 3;
 
     /** Whether the wind carries it in this tick. Whatever makes it fly has to say so every tick, or it comes down. */
     private boolean isCarried;
@@ -589,6 +596,22 @@ public final class Kitefox extends BeastEntity {
     /** How much it is gliding in this frame, 0 to 1. Client only. */
     public float flight(float partialTicks) {
         return Mth.lerp(partialTicks, flightBefore, flight);
+    }
+
+    /**
+     * How much wind is in its skins: 0 for none, 1 while it only glides, and 2 from when it has drawn it in until it lets go. Client only.
+     */
+    public int wind() {
+        Attack attack = shownAttack();
+        if (attack != null && attack != DIVE && attackTicks() >= FILLED && attackTicks() <= letsGo(attack)) {
+            return 2;
+        }
+        return flight > 0.5F ? 1 : 0;
+    }
+
+    /** The tick of an attack at which the wind is out of its skins. */
+    private static int letsGo(Attack attack) {
+        return attack.windUp() + (attack == WHIRL ? WHIRL.active() : attack == DOWNBURST ? FALL_TICKS + EMPTIES : EMPTIES);
     }
 
     /**
