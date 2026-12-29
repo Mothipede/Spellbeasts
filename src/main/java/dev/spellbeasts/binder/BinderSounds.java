@@ -35,6 +35,9 @@ public final class BinderSounds {
     static final SoundEvent INK_SPLASH = ModSounds.register("binder.ink_splash");
     /** The Scribe's stain starts to spread. */
     static final SoundEvent BLOT = ModSounds.register("binder.blot");
+    /** The Scribe lights a roll of paper at his candle, and swings it. */
+    static final SoundEvent LIGHT = ModSounds.register("binder.light");
+    static final SoundEvent BURN = ModSounds.register("binder.burn");
 
     /** The same mask as the others, on a bigger throat. */
     static final SoundEvent KEYMASTER_AMBIENT = ModSounds.register("keymaster.ambient");

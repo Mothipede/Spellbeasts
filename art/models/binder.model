@@ -91,6 +91,13 @@ part whole 0 0 0
           box scribe_nib -6.5 7 -1.5 1 4 1
           part scribe_vane -6 11 -1 0 45 0
             box scribe_vane -6 11 -1.8 0 12 5
+        # A roll of paper from his back, on fire. Only there while he burns it.
+        part scribe_torch -6 10.5 -1
+          box scribe_torch -7 9.5 -1.8 2 6 2
+          part scribe_blaze -6 15 -1
+            box scribe_blaze -9 14.6 -1 6 8 0
+            part scribe_blaze_side -6 15 -1 0 90 0
+              box scribe_blaze_side -9 14.6 -1 6 8 0 like=scribe_blaze
     part catcher_books 0 13 0
       box catcher_book_l 4.6 8 -2.4 2 6 5
       box catcher_book_r -6.6 9 -1.8 2 5 4
@@ -100,12 +107,14 @@ part whole 0 0 0
       box scribe_board -5.5 15 -10 11 1 8
       box scribe_page -4 16 -9.4 8 1 6
       box scribe_candle 3.8 16 -4.6 1 3 1
-      box scribe_flame 3.3 19 -4.1 2 3 0
+      part scribe_wick 4.3 19 -4.1
+        box scribe_flame 3.3 19 -4.1 2 3 0
       box scribe_strap_l 3.4 15.5 -3.4 1 8 0
       box scribe_strap_r -4.4 15.5 -3.4 1 8 0 like=scribe_strap_l flip
     part scribe_scrolls 0 17 3 0 0 24
       box scribe_case -2.5 13 2.6 5 9 4
-      box scribe_scroll_a -2 22 3 2 6 2
+      part scribe_scroll -1 22 4
+        box scribe_scroll_a -2 22 3 2 6 2
       box scribe_scroll_b 0.2 22 4 2 4 2
   part thigh_l 2 12.4 0
     box thigh_l 0.4 6 -2 3 7 4
@@ -366,7 +375,7 @@ anim ink_shot 62 marks=18,30,14 look=scribe
   foot right path 0:-0.4,0,1 16:-0.4,0,1 18:-0.4,1.6,-2/l 20:-0.4,0,-4/l 48:-0.4,0,-4 53:-0.4,1.4,-1 57:-0.4,0,1/l 62:-0.4,0,1/l
 
 # He tips the inkwell out over his page and stirs the stain round with the quill for as long as it spreads.
-anim blot 138 marks=24,100,14 look=scribe
+anim blot 138 marks=30,94,14 look=scribe
   whole pos 0:0,-0.4,0 10:0,0,0.6 24:0,-1.4,0 124:0,-1.4,0 138:0,-0.4,0
   torso rot 0:16,0,0 10:2,-8,0 16:4,-10,0 24:28,0,0 124:28,0,0 138:16,0,0
   head hold 0:22,0,0 10:6,0,0 24:34,0,0 60:30,0,0 66:6,0,0 84:6,0,0 90:32,0,0 124:34,0,0 138:22,0,0
@@ -378,3 +387,26 @@ anim blot 138 marks=24,100,14 look=scribe
   scribe_quill hold 0:8,-20,-40 16:8,-20,-44 24:0,0,-30 124:0,0,-30 138:8,-20,-40
   foot left path 0:0.4,0,-1 138:0.4,0,-1
   foot right path 0:-0.4,0,1 138:-0.4,0,1
+
+# Somebody has got to him. He draws a roll of paper from the case on his back, lights it at his candle and swings it across his front.
+# The quill is put away meanwhile, and the roll is gone from the case until he has pushed up the next one.
+anim burn 40 marks=17,5,18 look=burning
+  whole pos 0:0,-0.4,0 9:0,-1,0.6 17:0,-1.4,1.8 19:0,-1,-3/l 24:0,-1.2,-2.4 40:0,-0.4,0
+  hips rot 0:0,0,0 17:0,14,0 19:0,-12,0/l 40:0,0,0
+  torso rot 0:16,0,0 4:4,14,0 9:14,-10,0 14:2,34,0 17:0,40,0 19:16,-28,0/l 22:18,-36,0 28:12,-20,0 40:16,0,0
+  head hold 0:22,0,0 4:4,0,0 9:14,-14,0 14:2,0,0 24:4,0,0 40:22,0,0
+  arm_l rot 0:-34,0,-2 9:-40,0,0 17:-20,0,-26 20:10,0,-30 40:-34,0,-2
+  fore_l rot 0:-58,30,0 17:-50,10,0 40:-58,30,0
+  arm_r rot 0:-36,0,4 4:-158,0,-18 9:-62,-34,0 11:-62,-34,0 14:-74,50,0 17:-78,62,0 19:-80,-26,0/l 22:-74,-44,0 28:-50,-24,0 40:-36,0,4
+  fore_r rot 0:-56,-24,0 4:-70,0,0 9:-54,-40,0 11:-54,-40,0 14:-30,0,0 17:-34,0,0 19:-6,0,0/l 22:-14,0,0 40:-56,-24,0
+  scribe_quill scale 0:1,1,1 1:0,0,0/l 35:0,0,0 38:1,1,1 40:1,1,1
+  scribe_quill hold 0:8,-20,-40 40:8,-20,-40
+  scribe_torch scale 0:0,0,0 3.9:0,0,0 4:1,1,1/l 24:1,1,1 27:1,0.4,1 29:0,0,0 40:0,0,0
+  scribe_torch hold 0:0,0,0 4:-30,0,0 9:10,0,-76 11:10,0,-76 14:-10,0,20 17:-20,0,34 19:74,-10,0/l 22:80,-60,0 28:40,-40,0 40:0,0,0
+  scribe_blaze scale 0:0,0,0 9:0,0,0 11:0.5,0.5,0.5 14:0.8,0.85,0.8 17:0.9,1,0.9 19:1.3,1.6,1.3/l 22:1.1,1.3,1.1 26:0.5,0.5,0.5 28:0,0,0 40:0,0,0
+  scribe_wick scale 0:1,1,1 8:1,1,1 10:1.8,2.4,1 13:1,1,1 19:0.6,0.4,1 24:1,1,1 40:1,1,1
+  scribe_scroll scale 0:1,1,1 3.9:1,1,1 4:0,0,0/l 30:0,0,0 38:1,1,1 40:1,1,1
+  tail_back_l,tail_back_r rot 0:0,0,0 17:0,0,0 20:16,0,0 27:2,0,0 40:0,0,0
+  tail_front_l,tail_front_r rot 0:0,0,0 20:-12,0,0 40:0,0,0
+  foot left path 0:0.4,0,-1 40:0.4,0,-1
+  foot right path 0:-0.4,0,1 15:-0.4,0,1 17:-0.6,2,-2/l 19:-0.6,0,-5.5/l 27:-0.6,0,-5.5 32:-0.6,1.6,-2 36:-0.4,0,1/l 40:-0.4,0,1/l

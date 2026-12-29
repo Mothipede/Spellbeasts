@@ -40,7 +40,7 @@ public final class BinderClientModule {
             null,
             BinderAnimations.OPEN,
             BinderAnimations.DEATH,
-            Map.of("ink_shot", BinderAnimations.INK_SHOT, "blot", BinderAnimations.BLOT));
+            Map.of("ink_shot", BinderAnimations.INK_SHOT, "blot", BinderAnimations.BLOT, "burn", BinderAnimations.BURN));
 
     public static void register() {
         ModelLayerRegistry.registerModelLayer(BINDER, BinderShape::createLayer);

@@ -19,6 +19,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** Draws the Clinger, exactly on the back of the one it holds. */
 final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State> {
+    /** Of the squeeze: its animation starts again after so many ticks, and from this one on everything pulls tight. */
+    private static final int SQUEEZE_ROUND = 30;
+    private static final int TIGHT_FROM = 22;
+
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             ClingerAnimations.IDLE,
             new Gait(ClingerAnimations.WALK, 16, 0.5F),
@@ -42,6 +46,8 @@ final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State
     public void extractRenderState(Clinger clinger, State state, float partialTicks) {
         super.extractRenderState(clinger, state, partialTicks);
         LivingEntity host = clinger.host();
+        state.isTight = "cling".equals(state.attack)
+                && state.action.getTimeInMillis(state.ageInTicks) / 50 % SQUEEZE_ROUND >= TIGHT_FROM;
         Minecraft client = Minecraft.getInstance();
         state.onlyArms = host != null && host == client.getCameraEntity() && client.options.getCameraType().isFirstPerson();
         if (host != null) {
@@ -54,6 +60,12 @@ final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State
         }
     }
 
+    /** Its seams shine when it squeezes, a moment before the damage falls. */
+    @Override
+    protected String glow(State state) {
+        return state.isTight ? (state.isSecond ? "clinger_b" : "clinger") + "_tight_glow" : super.glow(state);
+    }
+
     /** Its arms reach into the picture of a host who can't see the rest of it. */
     @Override
     protected boolean affectedByCulling(Clinger clinger) {
@@ -63,6 +75,7 @@ final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State
     static final class State extends BeastRenderState {
         /** For a host in first person, whose eyes are inside the coat and would see nothing but its lining. */
         private boolean onlyArms;
+        private boolean isTight;
     }
 
     /** The usual model, but it can leave out everything except the arms. */

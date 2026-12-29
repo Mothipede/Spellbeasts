@@ -1,4 +1,5 @@
 # Gone Cat: a thin, long-legged lynx of smoke. The eyes are parts of their own, because they open while the rest can't be seen.
+# The claws lie inside the front paws, like a real cat's, and only come out to strike.
 model gone_cat
 class GoneCat dev.spellbeasts.client.beast.gonecat
 texture 64 64
@@ -43,6 +44,10 @@ part whole 0 0 0
       box shin_l 0.9 1 -4.7 2 5 2 grow=-0.1
       part paw_l 1.9 1.6 -4 -6 0 0
         box paw_l 0.6 0.1 -6.2 3 2 3
+        part claws_l 2.1 0.9 -5
+          box claw_a_l 0.6 0.3 -6.1 1 1 2 grow=-0.2
+          box claw_b_l 1.6 0.3 -6.1 1 1 2 grow=-0.2 like=claw_a_l
+          box claw_c_l 2.6 0.3 -6.1 1 1 2 grow=-0.2 like=claw_a_l
   mirror arm_l
   part thigh_l 1.9 12 7.4 -30 0 0
     box thigh_l 0.7 5.8 5.4 3 8 4
@@ -153,6 +158,7 @@ anim pounce 65 marks=16,9,40
   tail rot 0:-10,0,0 12:-14,0,0 18:36,0,0 25:24,0,0 32:-14,0,0 38:-10,20,0 46:-10,-20,0 54:-10,14,0 65:0,0,0
   tail_mid rot 0:0,0,0 8:0,20,0 11:0,-20,0 14:0,20,0 18:-14,0,0 27:20,0,0 40:0,24,0 48:0,-24,0 65:0,0,0
   tail_end rot 0:0,0,0 9:0,26,0 12:0,-26,0 15:0,26,0 19:-20,0,0 28:20,0,0 42:0,30,0 50:0,-30,0 65:0,0,0
+  claws_l,claws_r pos 0:0,0,0 13:0,0,0 17:0,-0.3,-1.9/l 34:0,-0.3,-1.9 46:0,0,0 65:0,0,0
   foot front_l path 0:0,0,0 15:0,0,-1 17:0,5,-7/l 21:0,5,-9 24:0,0,-7/l 34:0,0,-5 38:0,1.5,-3 41:0,0,-1/l 65:0,0,0
   foot front_r path 0:0,0,0 15:0,0,1 17:0,6,-6/l 21:0,6,-8 25:0,0,-5/l 40:0,0,-4 44:0,1.5,-2 47:0,0,0/l 65:0,0,0
   foot back_l,back_r path 0:0,0,0 9:0,0,0 11:0,0.8,0.5 12:0,0,0 15:0,0,0 17:0,1,5/l 20:0,4,6 25:0,1,-3/l 27:0,0,-3/l 46:0,0,-2 50:0,1,-1 53:0,0,0/l 65:0,0,0
@@ -168,6 +174,7 @@ anim rake 32 marks=12,8,12
   ear_r rot 0:0,0,0 6:-30,0,-46 24:-30,0,-46 32:0,0,0
   tail rot 0:0,0,0 12:24,0,0 16:0,20,0 20:0,-20,0 32:0,0,0
   tail_mid rot 0:0,0,0 12:30,0,0 18:0,20,0 23:0,-20,0 32:0,0,0
+  claws_l,claws_r pos 0:0,0,0 5:0,0,0 9:0,-0.3,-1.9/l 23:0,-0.3,-1.9 28:0,0,0 32:0,0,0
   arm_r rot 0:0,0,0 7:-120,0,-24 12:-148,0,-38 14:-46,0,30/l 16:-10,0,16 20:0,0,0 32:0,0,0
   shin_r rot 0:0,0,0 7:20,0,0 12:14,0,0 14:10,0,0/l 20:0,0,0 32:0,0,0
   arm_l rot 0:0,0,0 9:20,0,0 12:24,0,0 14:-30,0,14 16:-130,0,34 18:-46,0,-30/l 21:-10,0,-14 26:0,0,0 32:0,0,0
