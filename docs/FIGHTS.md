@@ -209,6 +209,32 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 
 ---
 
+## 2b. The beasts of the Nether
+
+### Leadtoad
+**Heavy as an anvil on the ground, light as a ball in the air.**
+
+**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, blows and shots still hit it in a box of 1 x 0.8.
+**Sound:** croak `entity.frog.ambient` (0.5), landing `item.mace.smash_ground` (0.8).
+**Lives in** basalt deltas, nether wastes, crimson forest.
+**Health** 50. **Speed** 2.5, hopping. Fire, lava and falls don't hurt it.
+
+On the ground it takes a **quarter** of the damage, and nothing pushes it.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
+| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow follows you. For the last 20 t the shadow stands still in a ring of light | Walk out of it, or shoot it down |
+| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
+
+The high hop and the heavy only come after a small attack.
+
+**Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. An enemy on its way takes 5.
+**Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
+
+---
+
 ## 3. The curses
 
 **Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. At dusk the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player until sunrise. Sleeping through the night ends it.

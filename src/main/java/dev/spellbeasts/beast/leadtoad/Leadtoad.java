@@ -1,0 +1,530 @@
+package dev.spellbeasts.beast.leadtoad;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.Abyss;
+import java.util.Comparator;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySelector;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Too heavy to push and hard to hurt, as long as it sits on the ground. While it hops it weighs nothing, and any hit bats
+ * it away like a ball. It lands on its back.
+ */
+public class Leadtoad extends BeastEntity {
+    static final Attack HOP = new Attack("hop", 14, 18, 12, 6, 6.5F);
+    static final Attack HIGH_HOP = new Attack("high_hop", 22, 44, 24, 16, 9);
+    static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 2.5F);
+    static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 5);
+
+    // Hop
+    private static final double HOP_RADIUS = 1.8;
+    /** With this speed upwards, gravity brings it back to the same height after {@link #HOP_FLIGHT} ticks. */
+    private static final double HOP_RISE = 0.665;
+    private static final int HOP_FLIGHT = 17;
+    /** How often it hops without a rest when it is weak. */
+    private static final int WEAK_HOPS = 3;
+
+    // High hop
+    private static final int HIGH_HOP_FROM_LEVEL = 3;
+    private static final int HIGH_HOP_PAUSE = 10 * 20;
+    public static final float HIGH_HOP_RADIUS = 2.5F;
+    /** It needs this much free height, or the player would never lose sight of it. */
+    private static final int LOWEST_CEILING = 8;
+    private static final int HIGHEST = 18;
+    private static final int RISES_FOR = 8;
+    /** Its shadow follows the target for so long, and then stands still for the 20 ticks until it lands. */
+    private static final int FOLLOWS_FOR = 24;
+    private static final int FALLS_FOR = 8;
+    /** Faster than anyone runs, so that the shadow always catches up. */
+    private static final double FOLLOW_SPEED = 0.8;
+
+    // Tongue
+    private static final double TONGUE_FROM = 3;
+    /** Ticks until it is fully out, as in the animation. */
+    private static final int TONGUE_GROWS = 4;
+    private static final double TONGUE_WIDTH = 0.25;
+    private static final double TONGUE_PULL = 4;
+
+    // Heavy
+    private static final int HEAVY_PAUSE = 12 * 20;
+    private static final double HEAVY_WITHIN = 5;
+    /** In blocks a tick, half of what a walking player does. Someone who stands still ends up next to it. */
+    private static final double DRAG = 0.1;
+    private static final double STAMP_RADIUS = 2.5;
+
+    // The trick
+    private static final float ON_THE_GROUND = 0.25F;
+    /** Together they carry it about 8 blocks far. */
+    private static final double BAT_SPEED = 1.05;
+    private static final double BAT_RISE = 0.4;
+    /** About how long it flies then. It is open all the while, but the time on its back is what counts. */
+    private static final int BAT_FLIGHT = 14;
+    private static final int OPEN = 80;
+    /** After this it can be opened again: only then does it hop, or a good hit would be for nothing. */
+    private static final int NO_HOP_AFTER_OPEN = 50;
+    private static final float BALL_DAMAGE = 5;
+
+    /** Makes a helper hop every 4 seconds, with the attack itself. */
+    private static final int HELPER_REST = 36;
+    /** The light under its plates. */
+    private static final DustParticleOptions GLOW = new DustParticleOptions(0xCDB8FF, 1);
+
+    private @Nullable Attack lastAttack;
+    private long nextHopAt;
+    private long nextHighHopAt;
+    private long nextHeavyAt;
+    private int hopsInRow;
+    /** Whether the current hop or high hop has come down. */
+    private boolean landed;
+    /** How far the current hop goes, in blocks. */
+    private double hopLength;
+    /** How far up and down the current high hop goes, in blocks a tick. */
+    private double riseSpeed;
+    private double fallSpeed;
+    /** Whether the tongue has touched somebody already. */
+    private boolean tongueStuck;
+
+    /** Client: the height of the ground under it during a high hop, otherwise not a number. */
+    private double shadowHeight = Double.NaN;
+
+    public Leadtoad(EntityType<? extends Leadtoad> type, Level level) {
+        super(type, level);
+        // It is at home in the Nether. Lava only slows it down, so it takes the way round if that isn't much longer.
+        setPathfindingMalus(PathType.LAVA, 8);
+        setPathfindingMalus(PathType.FIRE, 0);
+        setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0);
+    }
+
+    // Choosing
+
+    @Override
+    protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        if (!hasLineOfSight(target)) {
+            return null;
+        }
+        Attack next = isHelper() ? distance <= HOP.reach() ? HOP : null : pickWild(target, distance);
+        if (next != null) {
+            lastAttack = next;
+            hopsInRow = 1;
+        }
+        return next;
+    }
+
+    /** The two big attacks only come after a small one, so a fight never begins with them and they never follow each other. */
+    private @Nullable Attack pickWild(LivingEntity target, double distance) {
+        long now = level().getGameTime();
+        if (lastAttack == HOP || lastAttack == TONGUE) {
+            if (beastLevel() >= HIGH_HOP_FROM_LEVEL && now >= nextHighHopAt && now >= nextHopAt && distance <= HIGH_HOP.reach()
+                    && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
+                nextHighHopAt = now + HIGH_HOP_PAUSE;
+                return HIGH_HOP;
+            }
+            if (now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
+                nextHeavyAt = now + HEAVY_PAUSE;
+                return HEAVY;
+            }
+        }
+        if (lastAttack != TONGUE && distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target)) {
+            return TONGUE;
+        }
+        return distance <= HOP.reach() && now >= nextHopAt ? HOP : null;
+    }
+
+    /** How many blocks of free height there are above the creature's feet, up to the height of a high hop. */
+    private static int freeAbove(LivingEntity creature) {
+        BlockPos.MutableBlockPos pos = creature.blockPosition().mutable();
+        int free = 0;
+        while (free < HIGHEST && creature.level().getBlockState(pos).getCollisionShape(creature.level(), pos).isEmpty()) {
+            pos.move(Direction.UP);
+            free++;
+        }
+        return free;
+    }
+
+    /** The tongue goes straight ahead, so it reaches neither up nor down a cliff. */
+    private boolean isLevelWith(LivingEntity target) {
+        return Math.abs(target.getY() - getY()) <= 1.5;
+    }
+
+    @Override
+    protected int restAfter(Attack attack) {
+        return isHelper() ? HELPER_REST : super.restAfter(attack);
+    }
+
+    /** Helping from a book, it hits twice as hard as other beasts, but only every 4 seconds. */
+    @Override
+    protected float damageOf(Attack attack) {
+        return isHelper() ? super.damageOf(attack) * 2 : super.damageOf(attack);
+    }
+
+    // Attacks
+
+    @Override
+    protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+        if (attack == HOP) {
+            tickHop(level, tick);
+        } else if (attack == HIGH_HOP) {
+            tickHighHop(level, tick);
+        } else if (attack == TONGUE) {
+            tickTongue(level, tick);
+        } else {
+            tickHeavy(level, tick);
+        }
+    }
+
+    private void tickHop(ServerLevel level, int tick) {
+        int flown = tick - HOP.windUp();
+        if (tick == 0) {
+            playSound(LeadtoadModule.SQUAT);
+        }
+        if (tick == HOP.windUp() - AIM_LOCK) {
+            // Its aim is fixed now, so the place where it lands is too.
+            LivingEntity target = getTarget();
+            hopLength = target == null ? HOP.reach()
+                    : Math.min(target.position().subtract(position()).horizontalDistance(), HOP.reach());
+        }
+        if (flown == 0) {
+            takeOff();
+            setDeltaMovement(0, HOP_RISE, 0);
+        } else if (flown > 0 && !landed && isDown()) {
+            land(level, HOP, HOP_RADIUS, tick);
+        }
+        if (flown >= 0 && !landed) {
+            // Longer in the air than usual means that the ground is lower there. Then it drops straight down.
+            dash(flown < HOP_FLIGHT ? hopLength / HOP_FLIGHT : 0);
+        }
+        if (tick == HOP.length() - 1 && isWeak() && !isHelper() && hopsInRow < WEAK_HOPS && getTarget() != null) {
+            hopsInRow++;
+            startAttack(HOP);
+        }
+    }
+
+    private void tickHighHop(ServerLevel level, int tick) {
+        int flown = tick - HIGH_HOP.windUp();
+        LivingEntity target = getTarget();
+        if (tick == 0) {
+            playSound(LeadtoadModule.SQUAT, 1, 0.8F);
+        }
+        if (flown == 0) {
+            int height = target == null ? freeAbove(this) : Math.min(freeAbove(this), freeAbove(target));
+            // One less, for its own body.
+            riseSpeed = (height - 1.0) / RISES_FOR;
+            takeOff();
+        } else if (flown > 0 && !landed && isDown()) {
+            land(level, HIGH_HOP, HIGH_HOP_RADIUS, tick);
+        }
+        if (flown < 0 || landed) {
+            return;
+        }
+        if (flown == FOLLOWS_FOR) {
+            playSound(LeadtoadModule.FALL, 2, 1);
+        }
+        if (flown == HIGH_HOP.active() - FALLS_FOR) {
+            double drop = getY() - groundHeight(level, getX(), getY(), getZ(), 2 * HIGHEST);
+            // Not a number if the ground is too far down. Any speed will do then. A little more, or it would stop just
+            // above the ground and land a tick late.
+            fallSpeed = drop > 0 ? (drop + 0.1) / FALLS_FOR : 1;
+        }
+        Vec3 way = target == null || flown >= FOLLOWS_FOR ? Vec3.ZERO : wayAbove(target);
+        double up = flown < RISES_FOR ? riseSpeed : flown < HIGH_HOP.active() - FALLS_FOR ? 0 : -fallSpeed;
+        setDeltaMovement(way.x, up, way.z);
+    }
+
+    /** One tick's way to the place above the target. It waits at the edge of lava or the void and never drops in there. */
+    private Vec3 wayAbove(LivingEntity target) {
+        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
+        double distance = way.length();
+        if (distance > FOLLOW_SPEED) {
+            way = way.scale(FOLLOW_SPEED / distance);
+        }
+        return Abyss.isBelow(level(), position().add(way)) ? Vec3.ZERO : way;
+    }
+
+    private void takeOff() {
+        landed = false;
+        playSound(LeadtoadModule.LEAP);
+    }
+
+    private boolean isDown() {
+        return onGround() || isInLiquid();
+    }
+
+    /** Comes down like a dropped anvil. */
+    private void land(ServerLevel level, Attack attack, double radius, int tick) {
+        landed = true;
+        setDeltaMovement(Vec3.ZERO);
+        stamp(level, attack, radius);
+        if (attack.isActive(tick)) {
+            endEarly();
+        }
+    }
+
+    /** Hits everyone around it and throws up the ground. */
+    private void stamp(ServerLevel level, Attack attack, double radius) {
+        playSound(LeadtoadModule.LAND);
+        BlockState ground = getBlockStateOn();
+        if (!ground.isAir()) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(),
+                    40, radius / 2, 0.05, radius / 2, 0.15);
+        }
+        strikeAround(position(), radius, attack);
+    }
+
+    private void tickTongue(ServerLevel level, int tick) {
+        int out = tick - TONGUE.windUp();
+        if (tick == 0) {
+            playSound(LeadtoadModule.SWELL);
+            tongueStuck = false;
+        } else if (out == 0) {
+            playSound(LeadtoadModule.TONGUE);
+        }
+        if (out >= 0 && out < TONGUE_GROWS && !tongueStuck) {
+            double reach = TONGUE.reach() * (out + 1) / TONGUE_GROWS;
+            level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 1.5, reach),
+                            victim -> victim != this && canStrike(victim) && isInLine(victim, reach) && hasLineOfSight(victim)).stream()
+                    .min(Comparator.comparingDouble(this::distanceToSqr))
+                    .ifPresent(victim -> {
+                        // It sticks to the first one it touches, even to a shield.
+                        tongueStuck = true;
+                        strike(victim, TONGUE);
+                    });
+        }
+    }
+
+    /** Whether the tongue touches this creature when it is this long. */
+    private boolean isInLine(LivingEntity victim, double reach) {
+        Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
+        double ahead = to.dot(aim());
+        double aside = to.subtract(aim().scale(ahead)).length();
+        return ahead > 0 && ahead <= reach + victim.getBbWidth() / 2 && aside <= TONGUE_WIDTH + victim.getBbWidth() / 2
+                && isLevelWith(victim);
+    }
+
+    @Override
+    protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == TONGUE) {
+            Vec3 back = position().subtract(victim.position());
+            // Up to its mouth and no further.
+            double way = Math.min(TONGUE_PULL, back.horizontalDistance() - 1);
+            if (way > 0) {
+                toss(victim, back, way / Targets.THROW_LENGTH);
+            }
+        }
+    }
+
+    private void tickHeavy(ServerLevel level, int tick) {
+        if (tick == 0 || tick == HEAVY.windUp()) {
+            playSound(LeadtoadModule.HEAVY, 1, tick == 0 ? 0.8F : 1);
+        }
+        if (HEAVY.isActive(tick)) {
+            // Each client drags its own player, see aiStep.
+            level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(HEAVY.reach()),
+                    victim -> !(victim instanceof Player) && victim != this && canStrike(victim)).forEach(this::drag);
+        } else if (tick == HEAVY.windUp() + HEAVY.active()) {
+            stamp(level, HEAVY, STAMP_RADIUS);
+        }
+    }
+
+    /** Drags this creature a little closer. Called every tick, it settles at {@link #DRAG} on any ground and in the air. */
+    private void drag(LivingEntity victim) {
+        Vec3 way = position().subtract(victim.position());
+        double distance = way.horizontalDistance();
+        if (distance < 1 || distance > HEAVY.reach() || victim.isPassenger()) {
+            return;
+        }
+        Vec3 step = way.multiply(1, 0, 1).scale(1 / distance);
+        if (!Abyss.isBelow(level(), victim.position().add(step))) {
+            // What the game leaves of its speed in each tick.
+            double kept = 0.91 * (victim.onGround() ? victim.getBlockStateOn().getBlock().getFriction() : 1);
+            victim.addDeltaMovement(step.scale(DRAG * (1 - kept)));
+        }
+    }
+
+    // The trick
+
+    /** Whether it is hopping right now, so that a hit bats it away. Works on both sides. */
+    private boolean isWeightless() {
+        Attack shown = shownAttack();
+        return (shown == HOP || shown == HIGH_HOP) && attackTicks() >= shown.windUp() && !isDown();
+    }
+
+    /** Whether this damage meets solid lead. Works on both sides. */
+    private boolean isTooHeavyFor(DamageSource source) {
+        return !isOpen() && !isWeightless() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        // A helper is no wall to hide behind: that is what the Anvilback is for.
+        return super.damageTaken(source, amount) * (!isHelper() && isTooHeavyFor(source) ? ON_THE_GROUND : 1);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        // Poison and the like don't push anyone.
+        boolean isHitInTheAir = isWeightless() && !isHelper() && source.getSourcePosition() != null;
+        if (isHitInTheAir) {
+            // Somebody else's pointless hit just before the hop mustn't protect it now.
+            damageCooldownTime = 0;
+        }
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && isHitInTheAir && isAlive()) {
+            batAway(source);
+        }
+        return hurt;
+    }
+
+    private void batAway(DamageSource source) {
+        // Here and not only in open, which refuses when it was open just before.
+        stopAttack();
+        nextHopAt = level().getGameTime() + BAT_FLIGHT + OPEN + NO_HOP_AFTER_OPEN;
+        open(BAT_FLIGHT + OPEN);
+        Vec3 way = directionOf(source).multiply(1, 0, 1).normalize().scale(BAT_SPEED);
+        setDeltaMovement(way.x, BAT_RISE, way.z);
+        playSound(LeadtoadModule.BATTED);
+    }
+
+    /** Where a hit drives it: where the arrow flew or the attacker looks, so that a player can aim it at others. */
+    private Vec3 directionOf(DamageSource source) {
+        if (source.getDirectEntity() instanceof Projectile projectile) {
+            return projectile.getDeltaMovement();
+        }
+        return source.getDirectEntity() instanceof LivingEntity attacker ? Vec3.directionFromRotation(0, attacker.getYRot())
+                : position().subtract(source.getSourcePosition());
+    }
+
+    /** Batted away, it is a danger to every enemy of the player's on its way. */
+    private void hitOnTheWay(ServerLevel level) {
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3),
+                victim -> victim != this && Targets.isHostile(victim))) {
+            victim.hurtServer(level, damageSources().mobAttack(this), BALL_DAMAGE);
+        }
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level() instanceof ServerLevel level) {
+            if (isAlive() && isOpen() && !isDown()) {
+                hitOnTheWay(level);
+            }
+            return;
+        }
+        shadowHeight = shownAttack() == HIGH_HOP && isWeightless()
+                ? groundHeight(level(), getX(), getY(), getZ(), 2 * HIGHEST) : Double.NaN;
+        if (!Double.isNaN(shadowHeight) && attackTicks() >= HIGH_HOP.windUp() + FOLLOWS_FOR) {
+            showLandingPlace();
+        }
+        int heavyFor = shownAttack() == HEAVY ? attackTicks() : -1;
+        if (heavyFor >= 0 && heavyFor < HEAVY.windUp() + HEAVY.active()) {
+            rollStones();
+            if (HEAVY.isActive(heavyFor)) {
+                // Only a client can move its own player without jerks.
+                level().players().stream().filter(player -> player.isLocalPlayer() && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(player))
+                        .forEach(this::drag);
+            }
+        }
+    }
+
+    // What the client shows
+
+    /** Where its shadow lies during a high hop, or not a number. The vanilla shadow only shows just above the ground. */
+    public double shadowHeight() {
+        return shadowHeight;
+    }
+
+    /** The top of the first solid block below this point, at most so many blocks down, or not a number. */
+    public static double groundHeight(Level level, double x, double y, double z, int down) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(x, y, z).mutable();
+        for (int i = 0; i <= down; i++) {
+            VoxelShape shape = level.getBlockState(pos).getCollisionShape(level, pos);
+            if (!shape.isEmpty()) {
+                return pos.getY() + shape.max(Direction.Axis.Y);
+            }
+            pos.move(Direction.DOWN);
+        }
+        return Double.NaN;
+    }
+
+    /** A ring of light around the shadow, once that stands still. Shader packs often leave out the vanilla shadows. */
+    private void showLandingPlace() {
+        for (int i = 0; i < 10; i++) {
+            float angle = random.nextFloat() * Mth.TWO_PI;
+            double x = getX() + Mth.cos(angle) * HIGH_HOP_RADIUS;
+            double z = getZ() + Mth.sin(angle) * HIGH_HOP_RADIUS;
+            level().addParticle(GLOW, x, groundHeight(level(), x, shadowHeight + 2, z, 4) + 0.15, z, 0, 0, 0);
+        }
+    }
+
+    /** Small stones from the ground roll towards it. */
+    private void rollStones() {
+        for (int i = 0; i < 3; i++) {
+            float angle = random.nextFloat() * Mth.TWO_PI;
+            double distance = 1.5 + random.nextDouble() * (HEAVY.reach() - 1.5);
+            Vec3 out = new Vec3(Mth.cos(angle), 0, Mth.sin(angle));
+            Vec3 at = position().add(out.scale(distance));
+            double ground = groundHeight(level(), at.x, getY() + 1.5, at.z, 3);
+            if (!Double.isNaN(ground)) {
+                BlockState stone = level().getBlockState(BlockPos.containing(at.x, ground - 0.01, at.z));
+                // The game adds some chance to the direction. This is so much that hardly any of it shows.
+                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, stone), at.x, ground + 0.1, at.z, -4 * out.x, 0, -4 * out.z);
+            }
+        }
+    }
+
+    // Body
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    /** Falling is what it does best. */
+    @Override
+    public boolean causeFallDamage(double distance, float factor, DamageSource source) {
+        return false;
+    }
+
+    /** It is very small, so it can be hit a little beside its body too: in a box of 1 x 0.8. */
+    @Override
+    public float getPickRadius() {
+        return 0.15F;
+    }
+
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return LeadtoadModule.AMBIENT;
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return isTooHeavyFor(source) ? LeadtoadModule.CLANG : LeadtoadModule.HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return LeadtoadModule.DEATH;
+    }
+}

@@ -136,6 +136,17 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 
 **Hoe extra:** ripe crops you break replant themselves with one of their own seeds. Sneak to clear them for good.
 
+## 2b. The beasts of the Nether
+
+### Leadtoad: weight
+Colour `#7C7F92`. Particles `block` of the ground. Sound `item.mace.smash_ground` 0.7.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee, ranged | Drags enemies near the target into a pile round it. Those that fly fall down | From 3/3.5/4/4.5/5/6/8 blocks, once every 5 s |
+| Tools | Sneak and use it on the block under you to sink a shaft. You land unhurt. It stops above holes, lava and water, and at chests and whatever the tool can't dig. Not with a block in the other hand | 3/4/6/8/10/12/16 deep |
+| Guard | Slams the creature into the ground, which also hurts enemies beside it | 2/3/4/5/6/8/11, once every 5 s |
+| Armour | Sneak in the air to drop like a stone, without fall damage. Enemies round you are hurt | Radius 2.5/3/3/3.5/4/5/6, damage 2/2.5/3/4/5/6.5/9, once every 2 s |
+
 ## 3. The curses
 
 Strong gifts with a catch. The catch is the same at every level and counts once.
@@ -204,6 +215,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Quarrymole | Bursts up under your target every 5 s, hits it and holds it for 1 s |
 | Hushmoth | Every 4 s makes the mob nearest you forget you for 3 s |
 | Mending Stag | Heals you 1 HP every 2 s while you are within 8 blocks |
+| Leadtoad | Hops onto your target every 4 s: double damage |
 
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
