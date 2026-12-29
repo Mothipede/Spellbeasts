@@ -230,6 +230,8 @@ public final class AnvilbackPowerTests {
         float both = lostToExplosion(helper, player);
         helper.assertTrue(Math.abs(both - plain * 0.8F * 0.68F) < 0.01F, "Blast Protection IV should take off 32 % more, but left " + both);
         helper.runAfterDelay(15, () -> {
+            // Only then does the game look at the enchantments of what is worn.
+            Fixtures.tick(player, 1);
             double held = player.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
             // The enchantment gives 0.6 of it.
             helper.assertTrue(Math.abs(held - 0.8) < 0.001, "Part of the push that is held: " + held);

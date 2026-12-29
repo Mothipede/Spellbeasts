@@ -113,6 +113,7 @@ Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.bre
 |---|---|---|
 | Melee | You attack faster | +4/7/10/13/17/22/30 % |
 | Ranged, guard | Holds the creature in place | 0.5/0.7/0.9/1.1/1.4/1.7/2.2 s, once every 5 s |
+| *Crossbow, too* | It loads in less time, like Quick Charge, and shortens what Quick Charge leaves of it | -12/18/24/30/38/48/60 % of 1.25 s. Level VII alone is as quick as Quick Charge III |
 | Tools | You mine faster (Efficiency V is +26) | +3/6/12/19/28/38/50 |
 | Armour | Night vision in the dark under a roof | After 10/8/6/5/4/2/1 s |
 
@@ -346,6 +347,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
 | Protection | Gravemare, Anvilback, Clinger | Armour | Partly: against the undead, while you stand still, or as more armour |
+| Quick Charge | Quarrymole | Crossbow | Like it |
 | Respiration | Riptail | Helmet | In work |
 | Sharpness | Razorback | Weapon | Like it |
 | Silk Touch | Hushmoth | Tool | Like it |
@@ -359,7 +361,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Bane of Arthropods | - | Weapon | Gap |
 | Wind Burst | - | Mace | Gap |
 | Projectile Protection | - | Armour | Gap |
-| Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
+| Infinity, Punch | - | Bow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

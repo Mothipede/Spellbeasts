@@ -677,6 +677,8 @@ public final class HushmothTests {
             player.setItemSlot(EquipmentSlot.LEGS, best);
         });
         helper.runAfterDelay(45, () -> {
+            // Only then does the game look at the enchantments of what is worn.
+            Fixtures.tick(player, 1);
             assertSneaks(helper, player, 1, "with level VII and Swift Sneak III");
             Fixtures.leave(player);
             helper.succeed();
