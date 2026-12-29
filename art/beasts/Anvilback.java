@@ -20,6 +20,8 @@ public final class Anvilback implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("anvilback", "anvilback", "anvilback_glow", 1)); }
 
+    @Override public void scar(Tex t) { t.scar("skull", 2, 0, "#E8D9B8"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> p.box.plane() ? 0 : SKIN.at(p.tone() + 0.1 * Pattern.scales(p.u, p.v, 3, 3)));
         shell(t);

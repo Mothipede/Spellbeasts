@@ -202,6 +202,12 @@ public final class Tex {
         for (Px p : pick(box + ":left+right")) pen(p, p.back - x, p.fy - y, rows);
     }
 
+    /** Two old claw marks on the left side of a box. Pale, or in the dark red of skin on a pale coat. */
+    public void scar(String box, int x, int y, String color) {
+        pens("s", color);
+        stamp(box, Model.Face.LEFT, x, y, "s..s...", "s..ss..", ".s..s..", ".ss..s.", "..s..s.", "..s....");
+    }
+
     private void pen(Px p, int col, int row, String[] rows) {
         if (row < 0 || row >= rows.length || col < 0 || col >= rows[row].length()) return;
         char ch = rows[row].charAt(col);

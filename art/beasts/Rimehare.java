@@ -21,6 +21,8 @@ public final class Rimehare implements Creature {
         return List.of(new Look("rimehare", "rimehare", "rimehare_glow", 1), new Look("asleep", "rimehare_asleep", "rimehare_asleep_glow", 1));
     }
 
+    @Override public void scar(Tex t) { t.scar("rump", 0, 0, "#A8645E"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> p.box.plane() ? 0 : FUR.at(p.tone() + 0.22 - saddle(p) + 0.2 * Pattern.coat(p, 0.6, 21)));
         t.fringe("bib:left", FUR, true, 0.85);

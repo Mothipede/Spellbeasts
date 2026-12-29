@@ -23,6 +23,9 @@ public interface Creature {
     /** Paints one look onto an empty canvas. */
     void paint(Tex t, Look look, int frame);
 
+    /** Paints the mark of one that has killed a player, see {@link Tex#scar}, onto a canvas of its own. Nothing for those that don't come back. */
+    default void scar(Tex t) { }
+
     /** Boxes hidden by the game in this look, for the preview. "guard_*" stands for every box that starts that way. */
     default List<String> hidden(Look look) { return List.of(); }
 

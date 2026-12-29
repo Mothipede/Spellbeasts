@@ -17,6 +17,8 @@ public final class Gravemare implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("usual", "gravemare", "gravemare_glow", 4)); }
 
+    @Override public void scar(Tex t) { t.scar("chest", 1, 1, "#D8D0C8"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         hide(t);
         skull(t);

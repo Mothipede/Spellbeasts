@@ -17,6 +17,8 @@ public final class Quarrymole implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("usual", "quarrymole", "quarrymole_glow", 1)); }
 
+    @Override public void scar(Tex t) { t.scar("barrel", 1, 2, "#E8C9C0"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         fur(t);
         skin(t);

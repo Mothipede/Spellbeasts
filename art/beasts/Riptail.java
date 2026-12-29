@@ -19,6 +19,8 @@ public final class Riptail implements Creature {
         return List.of(new Look("riptail", "riptail", "riptail_glow", 1), new Look("asleep", "riptail_asleep", "riptail_asleep_glow", 1));
     }
 
+    @Override public void scar(Tex t) { t.scar("chest", 1, 1, "#EBD0C0"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> p.box.plane() ? 0 : FUR.at(p.tone() + 0.16 + wet(p)));
         // Paler from the throat to the belly, with a soft border.

@@ -22,6 +22,8 @@ public final class Stormheron implements Creature {
             new Look("asleep", "stormheron_asleep", "stormheron_asleep_glow", 1));
     }
 
+    @Override public void scar(Tex t) { t.scar("neck_1", 0, 0, "#8C4A48"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> p.box.plane() ? 0 : SLATE.at(p.tone() + 0.18 * Pattern.scales(p.u, p.v, 3, 3)));
         // Pale below and in front.

@@ -19,6 +19,8 @@ public final class Kitefox implements Creature {
         return List.of(new Look("usual", "kitefox", "kitefox_glow", 1), new Look("wind", "kitefox", "kitefox_wind_glow", 1));
     }
 
+    @Override public void scar(Tex t) { t.scar("skull", 1, 0, "#8C5048"); }
+
     @Override public void paint(Tex t, Look look, int frame) {
         coat(t);
         face(t);
