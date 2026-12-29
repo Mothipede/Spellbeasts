@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,7 +29,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Glowing pawprints in a beast's colour that lead one player to it. Whoever is with that player sees them too. They are
+ * Pawprints in a beast's colour that lead one player to it. Whoever is with that player sees them too. They are
  * only particles, so nothing is left behind. They stop while the beast has a target, and come back when it is calm again and
  * that player is near.
  */
@@ -63,7 +64,7 @@ public final class Tracks {
 
     private static final double STEP = 1.6;
     /** The first print is this far from the player: close enough to notice. */
-    private static final double BEGINS_AT = 8;
+    private static final double BEGINS_AT = 5;
     private static final double SEEN_WITHIN = 24;
     /** Prints are this close to a player who steps on them. Nearly {@link #STEP}, so nobody runs along them in between. */
     private static final double STEPPED_ON_WITHIN = 1.5;
@@ -112,10 +113,16 @@ public final class Tracks {
         }
         walkOn(prints, onGround(level, beast.getX(), beast.getY(), beast.getZ()));
 
-        ColorParticleOption print = ColorParticleOption.create(PAWPRINT, ARGB.opaque(beast.beastType().color()));
+        int color = beast.beastType().color();
+        ColorParticleOption print = ColorParticleOption.create(PAWPRINT, ARGB.opaque(color));
+        DustParticleOptions dust = new DustParticleOptions(color, 1.2F);
+        long second = level.getGameTime() / 20;
         for (int i = 1; i < prints.size(); i++) {
             Vec3 at = prints.get(i);
             Vec3 ahead = at.subtract(prints.get(i - 1)).multiply(1, 0, 1).normalize();
+            // A puff of dust runs from print to print, as if something had just stepped there. It catches the eye where the flat
+            // prints are only thin lines, and shows which way they lead.
+            boolean stepped = Math.floorMod(i - second, 4) == 0;
             // Left and right foot by turns.
             double side = i % 2 == 0 ? 0.2 : -0.2;
             for (ServerPlayer player : level.players()) {
@@ -124,6 +131,9 @@ public final class Tracks {
                     // Particles setting is, because without the tracks there is no hunt.
                     level.sendParticles(player, print, true, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
                             0, ahead.x, 0, ahead.z, 1);
+                    if (stepped) {
+                        level.sendParticles(player, dust, true, false, at.x, at.y + 0.15, at.z, 4, 0.12, 0.08, 0.12, 0);
+                    }
                 }
             }
             if (at.closerThan(hunter.position(), STEPPED_ON_WITHIN) && !beast.hasAttached(FOUND)) {

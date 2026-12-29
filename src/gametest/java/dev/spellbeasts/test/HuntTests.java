@@ -176,7 +176,7 @@ public final class HuntTests {
             List<ClientboundLevelParticlesPacket> prints = Fixtures.prints(player);
             helper.assertFalse(prints.isEmpty(), "No tracks");
             double start = position(prints.getFirst()).distanceTo(player.position());
-            helper.assertTrue(start > 7 && start < 12, "The tracks begin " + start + " blocks away");
+            helper.assertTrue(start > 4 && start < 9, "The tracks begin " + start + " blocks away");
             Vec3 way = found[0].position().subtract(player.position()).normalize();
             helper.assertTrue(new Vec3(prints.getFirst().xDist(), 0, prints.getFirst().zDist()).dot(way) > 0.95, "They point elsewhere");
             helper.assertFalse(STEPPED_ON_PRINTS.contains(player), "Not on a print yet");
@@ -356,7 +356,8 @@ public final class HuntTests {
             boolean[] seen = new boolean[covers.size()];
             for (ClientboundLevelParticlesPacket print : prints) {
                 int cover = ((int) Math.floor(print.x()) - field.at(0, 0).getX()) / 4 - 2;
-                if (cover < covers.size()) {
+                // The first prints lie before the covers, the last ones behind them.
+                if (cover >= 0 && cover < covers.size()) {
                     seen[cover] = true;
                     double height = print.y() - field.at(0, 0).getY();
                     helper.assertTrue(Math.abs(height - heights.get(cover) - 0.02) < 0.001, "A print " + height + " high on " + covers.get(cover));
