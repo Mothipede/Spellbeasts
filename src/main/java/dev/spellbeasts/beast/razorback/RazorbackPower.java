@@ -92,14 +92,26 @@ final class RazorbackPower extends BeastPower {
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
         Vec3 away = creature.position().subtract(use.player().position());
-        if (use.stack().getItem() instanceof FishingRodItem) {
-            // Just far enough to land at the player's feet.
-            Targets.toss(creature, away.reverse(), Math.min(THROW * 1.5, away.horizontalDistance() / THROW_LENGTH));
+        boolean isRod = use.stack().getItem() instanceof FishingRodItem;
+        if (isRod) {
+            reel(creature, away);
         } else {
             Targets.toss(creature, away, THROW);
         }
-        PowerDamage.hurt(use.player(), creature, use.at(GUARD));
+        // People also use a rod to move animals, villagers and each other.
+        if (!isRod || Targets.isHostile(creature)) {
+            PowerDamage.hurt(use.player(), creature, use.at(GUARD));
+        }
         show(use, creature);
+    }
+
+    /** Throws a creature to the player's feet. The rod has pulled it already, and what it did better stays. */
+    private static void reel(LivingEntity creature, Vec3 away) {
+        Vec3 pulled = creature.getDeltaMovement();
+        Targets.toss(creature, away.reverse(), Math.min(THROW * 1.5, away.horizontalDistance() / THROW_LENGTH));
+        Vec3 thrown = creature.getDeltaMovement();
+        Vec3 faster = thrown.horizontalDistanceSqr() > pulled.horizontalDistanceSqr() ? thrown : pulled;
+        creature.setDeltaMovement(faster.x, Math.max(pulled.y, thrown.y), faster.z);
     }
 
     @Override

@@ -11,6 +11,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
+import dev.spellbeasts.power.Targets;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,12 +19,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,30 +34,36 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.Vec3;
 
 /** The Razorback's charge on every kind of ground, its other attacks, and what it does in each family of items. */
 public final class RazorbackTests {
-    /** Where its charges start. It looks to the south and runs off after a wind-up of 24 ticks. */
+    /** Where its charges start. It looks to the south and runs off after a wind-up of 30 ticks. */
     private static final Vec3 START = new Vec3(4.5, 2, 1);
 
     // The trick
 
-    @GameTest(maxTicks = 140)
-    public void aWallHoldsItForFourSeconds(GameTestHelper helper) {
+    @GameTest(maxTicks = 110)
+    public void aWallHoldsItForAWhile(GameTestHelper helper) {
         Fixtures.floor(helper);
         wall(helper, 7, 2, 3, Blocks.STONE);
         BeastEntity boar = attack(helper, "charge", START);
-        helper.runAtTickTime(40, () -> {
+        Vec3 pulled = helper.absoluteVec(START).subtract(helper.absoluteVec(MIDDLE));
+        helper.runAtTickTime(46, () -> {
             helper.assertTrue(boar.isOpen(), "It should be stuck");
             double chest = helper.relativeVec(boar.position()).z + boar.getBbWidth() / 2;
             helper.assertTrue(chest > 6.35 && chest < 6.65, "Only the tusks should be in the wall, but its chest is at " + chest);
-            // A blow must not knock it out of the wall.
+            // Neither a blow nor a rod may pull it out of the wall.
             boar.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(boar), 1);
-            helper.assertValueEqual(boar.getDeltaMovement().horizontalDistance(), 0.0, "movement after a blow");
+            Targets.toss(boar, pulled, 3);
         });
-        helper.runAtTickTime(105, () -> helper.assertTrue(boar.isOpen(), "It should still be stuck"));
-        helper.runAtTickTime(120, () -> {
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(boar.isOpen(), "It should still be stuck");
+            helper.assertTrue(helper.relativeVec(boar.position()).z + boar.getBbWidth() / 2 > 6.35, "It was pulled out");
+        });
+        helper.runAtTickTime(95, () -> {
             helper.assertFalse(boar.isOpen(), "It should be free again");
             helper.succeed();
         });
@@ -64,8 +73,8 @@ public final class RazorbackTests {
     public void aBlockPutDownAtTheLastMomentStopsIt(GameTestHelper helper) {
         Fixtures.floor(helper);
         BeastEntity boar = attack(helper, "charge", START);
-        helper.runAtTickTime(28, () -> helper.setBlock(4, 2, 6, Blocks.DIRT));
-        helper.runAtTickTime(45, () -> {
+        helper.runAtTickTime(34, () -> helper.setBlock(4, 2, 6, Blocks.DIRT));
+        helper.runAtTickTime(51, () -> {
             helper.assertTrue(boar.isOpen(), "A single block should be enough");
             helper.succeed();
         });
@@ -75,8 +84,8 @@ public final class RazorbackTests {
     public void aShortRunHasNoForce(GameTestHelper helper) {
         Fixtures.floor(helper);
         wall(helper, 4, 2, 3, Blocks.STONE);
-        neverOpens(helper, attack(helper, "charge", START), 50);
-        helper.runAtTickTime(50, helper::succeed);
+        neverOpens(helper, attack(helper, "charge", START), 56);
+        helper.runAtTickTime(56, helper::succeed);
     }
 
     @GameTest(maxTicks = 60)
@@ -84,8 +93,8 @@ public final class RazorbackTests {
         Fixtures.floor(helper);
         wall(helper, 6, 2, 2, Blocks.OAK_FENCE);
         BeastEntity boar = attack(helper, "charge", START);
-        neverOpens(helper, boar, 50);
-        helper.runAtTickTime(50, () -> {
+        neverOpens(helper, boar, 56);
+        helper.runAtTickTime(56, () -> {
             helper.assertTrue(helper.relativeVec(boar.position()).z < 6, "It should stand before the fence");
             helper.succeed();
         });
@@ -102,7 +111,7 @@ public final class RazorbackTests {
         wall(helper, 7, 2, 4, Blocks.DIRT);
         BeastEntity boar = attack(helper, "charge", START);
         // The barriers around the test area stop it at the top.
-        helper.runAtTickTime(45, () -> {
+        helper.runAtTickTime(51, () -> {
             helper.assertValueEqual(helper.relativeVec(boar.position()).y, 5.0, "height");
             helper.succeed();
         });
@@ -118,7 +127,7 @@ public final class RazorbackTests {
         wall(helper, 7, 2, 2, Blocks.DIRT);
         wall(helper, 7, 3, 3, Blocks.STONE);
         BeastEntity boar = attack(helper, "charge", START.add(0, 3, 0));
-        helper.runAtTickTime(45, () -> {
+        helper.runAtTickTime(51, () -> {
             helper.assertTrue(boar.isOpen(), "It should have hit the wall at the bottom");
             helper.assertValueEqual(helper.relativeVec(boar.position()).y, 2.0, "height");
             helper.succeed();
@@ -129,8 +138,8 @@ public final class RazorbackTests {
     public void itStopsAtACliff(GameTestHelper helper) {
         platform(helper, 5);
         BeastEntity boar = attack(helper, "charge", START.add(0, 4, 0));
-        neverOpens(helper, boar, 70);
-        helper.runAtTickTime(70, () -> {
+        neverOpens(helper, boar, 76);
+        helper.runAtTickTime(76, () -> {
             helper.assertValueEqual(helper.relativeVec(boar.position()).y, 6.0, "height");
             helper.assertTrue(helper.relativeVec(boar.position()).z > 3, "It should have run up to the edge");
             helper.succeed();
@@ -144,8 +153,39 @@ public final class RazorbackTests {
         helper.setBlock(5, 3, 4, Blocks.OAK_LOG);
         wall(helper, 7, 2, 3, Blocks.STONE);
         BeastEntity boar = attack(helper, "charge", START.add(-0.05, 0, 0));
-        helper.runAtTickTime(48, () -> {
+        helper.runAtTickTime(54, () -> {
             helper.assertTrue(boar.isOpen() && helper.relativeVec(boar.position()).z > 5, "It should have passed the trunk and hit the wall");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void itStopsAtLava(GameTestHelper helper) {
+        platform(helper, 5);
+        for (int z = 5; z < 8; z++) {
+            wall(helper, z, 4, 4, Blocks.STONE);
+            wall(helper, z, 5, 5, Blocks.LAVA);
+        }
+        BeastEntity boar = attack(helper, "charge", START.add(0, 4, 0));
+        helper.runAtTickTime(76, () -> {
+            helper.assertTrue(helper.relativeVec(boar.position()).z > 3, "It should have run up to the lava");
+            helper.assertFalse(boar.isInLava() || boar.isOnFire(), "It should have stopped before the lava");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void waterHalvesItsSpeed(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        for (int z = 0; z < 8; z++) {
+            wall(helper, z, 2, 2, Blocks.WATER);
+        }
+        BeastEntity boar = attack(helper, "charge", START);
+        double[] from = new double[1];
+        helper.runAtTickTime(33, () -> from[0] = boar.getZ());
+        helper.runAtTickTime(39, () -> {
+            double way = boar.getZ() - from[0];
+            helper.assertTrue(way > 1.5 && way < 2.1, "Expected 1.8 blocks in 6 ticks, but it ran " + way);
             helper.succeed();
         });
     }
@@ -158,11 +198,66 @@ public final class RazorbackTests {
         LivingEntity inTheWay = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(4.5, 2, 3.5));
         LivingEntity aside = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(6.5, 2, 3.5));
         attack(helper, "charge", START);
-        helper.runAtTickTime(22, () -> helper.assertValueEqual(inTheWay.getHealth(), 10F, "health during the wind-up"));
-        helper.runAtTickTime(40, () -> {
+        helper.runAtTickTime(28, () -> helper.assertValueEqual(inTheWay.getHealth(), 10F, "health during the wind-up"));
+        helper.runAtTickTime(46, () -> {
             helper.assertValueEqual(inTheWay.getHealth(), 1F, "health after 9 damage");
             helper.assertTrue(helper.relativeVec(inTheWay.position()).z > 6, "It should have been thrown");
             helper.assertValueEqual(aside.getHealth(), 10F, "health of the one that stands aside");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void aClosedDoorStopsTheCharge(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        wall(helper, 4, 2, 3, Blocks.OAK_FENCE);
+        helper.setBlock(4, 2, 4, Blocks.OAK_DOOR);
+        helper.setBlock(4, 3, 4, Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER));
+        // Pressed against the other side of the door, closer than the tusks reach.
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(4.5, 2, 5.5));
+        BeastEntity boar = attack(helper, "charge", START);
+        helper.runAtTickTime(50, () -> {
+            helper.assertTrue(helper.relativeVec(boar.position()).z > 3.5, "It should have run up to the door");
+            helper.assertValueEqual(cow.getHealth(), 10F, "health of the cow behind the door");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void aShieldStopsTheChargeAndCreativeIsSafe(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer creative = Fixtures.player(helper, new Vec3(4.5, 2, 3));
+        creative.setGameMode(GameType.CREATIVE);
+        ServerPlayer blocking = Fixtures.player(helper, new Vec3(4.5, 2, 5));
+        blocking.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        blocking.setYRot(180);
+        blocking.setYHeadRot(180);
+        blocking.startUsingItem(InteractionHand.MAIN_HAND);
+        // A client's messages would do this. A shield needs a few ticks before it blocks.
+        helper.onEachTick(blocking::doTick);
+        attack(helper, "charge", START);
+        helper.runAtTickTime(50, () -> {
+            helper.assertValueEqual(blocking.getHealth(), 20F, "health behind the shield");
+            helper.assertTrue(blocking.getMainHandItem().getDamageValue() > 0, "The shield should have taken the blow");
+            helper.assertValueEqual(creative.getHealth(), 20F, "health in Creative");
+            helper.assertTrue(creative.getDeltaMovement().horizontalDistance() < 0.1, "In Creative it may only bump into the player, not throw them");
+            Fixtures.leave(creative);
+            Fixtures.leave(blocking);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void sweepAndKickStopAtAWall(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        wall(helper, 5, 2, 3, Blocks.STONE);
+        wall(helper, 2, 2, 3, Blocks.STONE);
+        LivingEntity ahead = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(0, 0, 2.5));
+        LivingEntity behind = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(0, 0, -2.5));
+        attack(helper, "sweep", MIDDLE);
+        attack(helper, "kick", MIDDLE);
+        helper.runAtTickTime(20, () -> {
+            helper.assertValueEqual(ahead.getHealth() + behind.getHealth(), 20F, "health of the two behind walls");
             helper.succeed();
         });
     }
@@ -191,12 +286,12 @@ public final class RazorbackTests {
         });
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(maxTicks = 110)
     public void aWeakOneThatMissesTurnsRoundOnce(GameTestHelper helper) {
         missAndReturn(helper, true);
     }
 
-    @GameTest(maxTicks = 100)
+    @GameTest(maxTicks = 110)
     public void aHealthyOneThatMissesRests(GameTestHelper helper) {
         missAndReturn(helper, false);
     }
@@ -216,8 +311,8 @@ public final class RazorbackTests {
                 boar.setHealth(boar.getMaxHealth() / 5);
             }
         });
-        helper.runAtTickTime(50, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before it can be back"));
-        helper.runAtTickTime(90, () -> {
+        helper.runAtTickTime(60, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before it can be back"));
+        helper.runAtTickTime(100, () -> {
             helper.assertValueEqual(player.getHealth() < 20, weak, "whether it came back");
             Fixtures.leave(player);
             helper.succeed();
@@ -225,13 +320,26 @@ public final class RazorbackTests {
     }
 
     @GameTest(maxTicks = 300)
-    public void itFightsAPlayer(GameTestHelper helper) {
+    public void itChargesWhenTheWayIsFree(GameTestHelper helper) {
+        noticeAndHit(helper, 11);
+    }
+
+    @GameTest(maxTicks = 300)
+    public void itNeverChargesWhenABlockIsInTheWay(GameTestHelper helper) {
+        // One block high: both see over it, and the Razorback can climb it.
+        wall(helper, 3, 2, 2, Blocks.STONE);
+        noticeAndHit(helper, 13.5F);
+    }
+
+    /** It notices a player by itself, and its first hit leaves the player with this health: 9 for the charge, 6.5 for the sweep. */
+    private static void noticeAndHit(GameTestHelper helper, float healthLeft) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(-2, 0, -2));
-        // It notices the player by itself.
-        helper.spawn(RazorbackModule.TYPE.entity(), MIDDLE.add(2, 0, 2));
+        ServerPlayer player = Fixtures.player(helper, START);
+        BeastEntity boar = helper.spawn(RazorbackModule.TYPE.entity(), START.add(0, 0, 5.7));
+        boar.setBeastLevel(3);
+        neverOpens(helper, boar, 300);
         helper.succeedWhen(() -> {
-            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It never hit the player");
+            helper.assertValueEqual(player.getHealth(), healthLeft, "health after the first hit");
             Fixtures.leave(player);
         });
     }
@@ -269,10 +377,25 @@ public final class RazorbackTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 120)
-    public void fromABookItHitsTwiceAsHardAndIsNeverStuck(GameTestHelper helper) {
+    @GameTest(maxTicks = 80)
+    public void fromABookItIsNeverStuck(GameTestHelper helper) {
         Fixtures.floor(helper);
         wall(helper, 7, 2, 3, Blocks.STONE);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1));
+        BeastEntity boar = attack(helper, "charge", START);
+        boar.startHelping(player, 3, 400);
+        neverOpens(helper, boar, 60);
+        helper.runAtTickTime(45, () -> helper.assertTrue(helper.relativeVec(boar.position()).z > 5, "It should have run into the wall"));
+        helper.runAtTickTime(60, () -> {
+            boar.discard();
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 120)
+    public void fromABookItHitsTwiceAsHard(GameTestHelper helper) {
+        Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1));
         LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(4.5, 2, 3));
         LivingEntity ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, new Vec3(4.5, 2, 5.5));
@@ -282,7 +405,6 @@ public final class RazorbackTests {
         boar.startHelping(player, 3, 400);
         helper.getLevel().addFreshEntity(boar);
         player.setLastHurtMob(ravager);
-        neverOpens(helper, boar, 100);
         helper.runAtTickTime(100, () -> {
             float lost = ravager.getMaxHealth() - ravager.getHealth();
             helper.assertTrue(lost >= 9, "Expected at least one hit of 9, but it lost " + lost);
@@ -332,15 +454,23 @@ public final class RazorbackTests {
     public void onlyAFullDrawAddsDamage(GameTestHelper helper) {
         ServerPlayer player = holding(helper, Items.BOW);
         for (boolean full : new boolean[] {true, false}) {
-            LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
             Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), player.getMainHandItem().copy());
             arrow.setCritArrow(full);
-            golem.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 2);
-            helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), full ? 8F : 2F, "damage, full draw: " + full);
-            golem.discard();
+            shoot(helper, player.damageSources().arrow(arrow, player), full ? 8 : 2);
         }
+        // A trident only flies when it is fully drawn.
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), player, Fixtures.with(Items.TRIDENT, RazorbackModule.TYPE, 3));
+        shoot(helper, player.damageSources().trident(trident, player), 8);
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** Hits a golem for 2 damage and checks what it loses. */
+    private static void shoot(GameTestHelper helper, DamageSource source, float expected) {
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
+        golem.hurtServer(helper.getLevel(), source, 2);
+        helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), expected, "damage of " + source.getDirectEntity());
+        golem.discard();
     }
 
     @GameTest(maxTicks = 100)
@@ -373,7 +503,7 @@ public final class RazorbackTests {
     }
 
     @GameTest
-    public void aShieldThrowsAwayAndARodPullsNear(GameTestHelper helper) {
+    public void aShieldThrowsAway(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(2, 0, 0));
         BeastEntity beast = Fixtures.beast(helper, RazorbackModule.TYPE, 3, MIDDLE.add(3, 0, 0));
@@ -383,8 +513,29 @@ public final class RazorbackTests {
         helper.assertValueEqual(cow.getHealth(), 8F, "health after 2 damage");
         PowerEvents.onGuard(player, shield, beast);
         helper.assertValueEqual(Math.round(beast.getDeltaMovement().x * 100), 33L, "throw of a wild beast, in hundredths");
-        PowerEvents.onGuard(player, Fixtures.with(Items.FISHING_ROD, RazorbackModule.TYPE, 3), cow);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aRodPullsNearAndHurtsOnlyEnemies(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack rod = Fixtures.with(Items.FISHING_ROD, RazorbackModule.TYPE, 3);
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(2, 0, 0));
+        PowerEvents.onGuard(player, rod, cow);
         helper.assertTrue(cow.getDeltaMovement().x < -0.2 && cow.getDeltaMovement().x > -0.4, "The rod should pull it near, but not past");
+        helper.assertValueEqual(cow.getHealth(), 10F, "health of a harmless cow");
+        // What a plain rod did to one far below, and to a beast, which is thrown less.
+        Vec3 plain = new Vec3(-1.2, 1, 0);
+        BeastEntity beast = Fixtures.beast(helper, RazorbackModule.TYPE, 3, MIDDLE.add(3, 0, 0));
+        for (LivingEntity creature : new LivingEntity[] {cow, beast}) {
+            creature.setDeltaMovement(plain);
+            PowerEvents.onGuard(player, rod, creature);
+            helper.assertValueEqual(creature.getDeltaMovement(), plain, "pull that was strong already");
+        }
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, MIDDLE.add(0, 0, 2));
+        PowerEvents.onGuard(player, rod, husk);
+        helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "An enemy should be hurt");
         Fixtures.leave(player);
         helper.succeed();
     }

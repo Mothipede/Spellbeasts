@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. */
 public final class Razorback extends BeastEntity {
-    static final Attack CHARGE = new Attack("charge", 24, 28, 24, 16, 9);
+    static final Attack CHARGE = new Attack("charge", 30, 28, 24, 16, 9);
     static final Attack SWEEP = new Attack("sweep", 12, 4, 14, 2.5F, 6.5F);
     static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 5);
 
@@ -46,10 +46,18 @@ public final class Razorback extends BeastEntity {
     private static final double SNOUT = 0.5;
     /** A charge shorter than this has no force yet. With the snout it makes a run-up of 4 blocks. */
     private static final double RUN_UP = 4 - SNOUT;
-    private static final int STUCK = 80;
+    /** Time for about four blows of an iron sword, so that a level III needs two crashes. */
+    private static final int STUCK = 50;
+    /**
+     * A wild one charges from this distance on. Any closer, a player with some lag couldn't step aside in time, and with their
+     * back to a wall the run-up would be too short to hold it.
+     */
+    private static final double CLOSEST = 5;
     /** It jumps down this far in a charge, and stops at anything deeper. */
     private static final int DEEPEST_DROP = 3;
     private static final double THROW = 1;
+    /** The sign to step aside, with a roar. The aim is fixed 4 ticks later, sooner than anyone reacts. */
+    private static final int LAST_SCRAPE = 20;
     /** Makes a helper charge about every 4 seconds, with the attack itself. */
     private static final int HELPER_REST = 20;
 
@@ -66,7 +74,7 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (!isHelper()) {
+        if (!isHelper() && hasLineOfSight(target)) {
             Vec3 to = target.position().subtract(position());
             boolean isBehind = to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3 * distance;
             if (isBehind && distance < 2.8) {
@@ -84,8 +92,15 @@ public final class Razorback extends BeastEntity {
         return null;
     }
 
+    /**
+     * Whether the way to the target is long enough and free. It never runs into what was there before, or a single block would
+     * catch it again and again. What gets in its way later, or stands behind a target that steps aside, does catch it.
+     */
     private boolean canCharge(LivingEntity target) {
-        return distanceTo(target) <= CHARGE.reach() && hasLineOfSight(target);
+        double distance = distanceTo(target);
+        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        return distance <= CHARGE.reach() && (isHelper() || distance >= CLOSEST) && hasLineOfSight(target)
+                && findWall(way, distance - (getBbWidth() + target.getBbWidth()) / 2) == null;
     }
 
     @Override
@@ -124,11 +139,11 @@ public final class Razorback extends BeastEntity {
     private void tickCharge(ServerLevel level, int tick) {
         if (tick < CHARGE.windUp()) {
             // The hoof touches the ground in the middle of each of the three scrapes, see the animation.
-            if (tick % 8 == 4) {
+            if (tick % 8 == 4 && tick <= LAST_SCRAPE) {
                 playSound(SCRAPE, 1, getVoicePitch());
                 kickUpDust(level, 10);
             }
-            if (tick == CHARGE.windUp() - 4) {
+            if (tick == LAST_SCRAPE) {
                 playSound(ANGRY, 1, getVoicePitch());
             }
         } else if (CHARGE.isActive(tick)) {
@@ -140,6 +155,9 @@ public final class Razorback extends BeastEntity {
             if (!isOpen() && (!goesOn || tick == CHARGE.windUp() + CHARGE.active() - 1)) {
                 finishCharge();
             }
+        } else if (isEdgeAhead()) {
+            // It skids to a halt, on ice for several blocks.
+            stopRunning();
         }
     }
 
@@ -154,7 +172,7 @@ public final class Razorback extends BeastEntity {
             return false;
         }
         double speed = isInWater() ? SPEED / 2 : SPEED;
-        Wall wall = findWall(SNOUT + speed);
+        Wall wall = findWall(aim(), SNOUT + speed);
         if (wall != null) {
             move(MoverType.SELF, aim().scale(Math.max(0, wall.distance - SNOUT)));
             crash(level, wall.pos);
@@ -164,7 +182,7 @@ public final class Razorback extends BeastEntity {
         // at its shoulder.
         boolean isHeldUp = tick > CHARGE.windUp() && horizontalCollision && !slipPast();
         if (isHeldUp || isEdgeAhead()) {
-            setDeltaMovement(0, getDeltaMovement().y, 0);
+            stopRunning();
             return false;
         }
         dash(speed);
@@ -176,6 +194,10 @@ public final class Razorback extends BeastEntity {
             kickUpDust(level, 4);
         }
         return true;
+    }
+
+    private void stopRunning() {
+        setDeltaMovement(0, getDeltaMovement().y, 0);
     }
 
     /** Ends the run. When it is weak and has missed, it turns round for one more. */
@@ -215,18 +237,18 @@ public final class Razorback extends BeastEntity {
     private record Wall(BlockPos pos, double distance) {
     }
 
-    /** The first wall within this many blocks, or null. */
-    private @Nullable Wall findWall(double range) {
+    /** The first wall within this many blocks in this direction, or null. */
+    private @Nullable Wall findWall(Vec3 way, double range) {
         // Lifted a hair, so that the ground it stands on is never in the way.
-        AABB chest = getBoundingBox().inflate(-BRUSH, -0.01, -BRUSH).move(aim().scale(BRUSH));
+        AABB chest = getBoundingBox().inflate(-BRUSH, -0.01, -BRUSH).move(way.scale(BRUSH));
         // On a slope the way ahead is higher than its feet are now.
         double climbed = 0;
         for (double distance = 0; distance <= range; distance += LOOK) {
             double higher = climbed;
-            for (BlockPos pos : BlockPos.betweenClosed(chest.move(aim().scale(distance)).move(0, climbed, 0))) {
+            for (BlockPos pos : BlockPos.betweenClosed(chest.move(way.scale(distance)).move(0, climbed, 0))) {
                 if (isFull(pos)) {
                     double top = pos.getY() + 1 - getY();
-                    if (top - climbed > maxUpStep() || !isSlope(pos)) {
+                    if (top - climbed > maxUpStep() || !isSlope(pos, Direction.getApproximateNearest(way))) {
                         return new Wall(pos.immutable(), distance);
                     }
                     higher = Math.max(higher, top);
@@ -245,8 +267,7 @@ public final class Razorback extends BeastEntity {
      * Whether this step belongs to a slope, which it runs up, and isn't an obstacle. A slope goes on behind the step and to
      * at least one side of it. A block that a player has just put down stands alone.
      */
-    private boolean isSlope(BlockPos pos) {
-        Direction ahead = Direction.fromYRot(getYRot());
+    private boolean isSlope(BlockPos pos, Direction ahead) {
         return isFull(pos.relative(ahead))
                 && (isFull(pos.relative(ahead.getClockWise())) || isFull(pos.relative(ahead.getCounterClockWise())));
     }
@@ -289,18 +310,13 @@ public final class Razorback extends BeastEntity {
         }
     }
 
-    // Stuck: nothing moves it, or the first blow would knock it out of the wall.
-
+    /** While it is stuck, neither blows nor explosions nor a rod move it, or the first one would pull it out of the wall. */
     @Override
-    public void knockback(double power, double xd, double zd, DamageSource source, float damage, boolean comesFromEffect) {
-        if (!isOpen()) {
-            super.knockback(power, xd, zd, source, damage, comesFromEffect);
+    public void aiStep() {
+        if (isOpen()) {
+            setDeltaMovement(0, Math.min(getDeltaMovement().y, 0), 0);
         }
-    }
-
-    @Override
-    public boolean isPushable() {
-        return !isOpen() && super.isPushable();
+        super.aiStep();
     }
 
     // Sounds

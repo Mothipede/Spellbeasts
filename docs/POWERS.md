@@ -65,7 +65,7 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 | Melee | More damage | +1/1.5/2.5/3/3.5/4.5/6 |
 | Ranged | More damage at full draw | +2/3.5/6/7.5/9.5/12/15 |
 | Tools | Momentum: each block you break makes the next one faster. Lost after 2 s without breaking one | +4 % a block, up to 20/30/45/60/75/90/120 % |
-| Guard | Throws the creature: away from a shield, towards a rod | 1/1.5/2/3/4/5/6 damage |
+| Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage. A rod hurts only enemies |
 | Armour | Headbutt: sprint into a hostile to hit and knock it back | 2/2.5/3/4/5/6/8, once every 4 s |
 
 ### Goldwing: fortune
