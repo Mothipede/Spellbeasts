@@ -36,9 +36,9 @@ import net.minecraft.world.level.material.PushReaction;
 public final class BookwildBlocks {
     private static final ResourceKey<Feature> SMALL_TREE = tree("paper_tree_small");
 
-    /** Paper trees from a sapling: the small one, or now and then the broad one. */
+    /** Paper trees from a sapling: mostly the broad one, else the small one, which also says how much room a sapling needs. */
     private static final TreeGrower PAPER_TREE = new TreeGrower(
-        WeightedList.of(tree("paper_tree")), WeightedList.of(), WeightedList.of(), SMALL_TREE);
+        WeightedList.<ResourceKey<Feature>>builder().add(tree("paper_tree"), 2).add(SMALL_TREE, 1).build(), WeightedList.of(), WeightedList.of(), SMALL_TREE);
 
     // The fluid comes first, because its block needs it.
     public static final FlowingFluid INK_FLUID = Registry.register(BuiltInRegistries.FLUID, Spellbeasts.id("ink"), new InkFluid(

@@ -32,7 +32,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 ### Where they come from
 - At nightfall and every 3 minutes, roll 35 % for each player without a beast within 128 blocks. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit. Tracks lead there. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
-- **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
+- **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Bookwild the roll is 70 %.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
 ### Always

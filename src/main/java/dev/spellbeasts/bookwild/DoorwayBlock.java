@@ -1,6 +1,6 @@
 package dev.spellbeasts.bookwild;
 
-import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -80,8 +80,9 @@ public class DoorwayBlock extends Block implements Portal {
 
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
-        // Beasts stay on their side, also those sitting in a boat, so none ever turns up between a player's shelves.
-        if (entity.canUsePortal(false) && entity.getSelfAndPassengers().noneMatch(BeastEntity.class::isInstance)) {
+        // Beasts and Binders stay on their side, also those sitting in a boat. No fight ever ends with a beast between a player's
+        // shelves, or with a Catcher who is gone with yours.
+        if (entity.canUsePortal(false) && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance)) {
             entity.setAsInsidePortal(this, pos);
         }
     }
