@@ -86,7 +86,8 @@ public final class Hunts {
     }
 
     private static void roll(ServerLevel level, double chance) {
-        if (!level.isSpawningMonsters() || level.getDifficulty() == Difficulty.PEACEFUL) {
+        // In the base mod beasts keep to their lairs.
+        if (!SpellbeastsConfig.isExtended() || !level.isSpawningMonsters() || level.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
         for (ServerPlayer player : level.players()) {
@@ -176,7 +177,7 @@ public final class Hunts {
     /** The same for one kind that the player has put out bait for. A little nearer, because it still has to come. */
     static @Nullable BeastEntity lure(ServerPlayer player, BeastType<?> type) {
         ServerLevel level = player.level();
-        boolean mayCome = level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && SpellbeastsConfig.get().spawnRate > 0;
+        boolean mayCome = SpellbeastsConfig.isExtended() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && SpellbeastsConfig.get().spawnRate > 0;
         BeastEntity beast = mayCome ? start(player, List.of(type), 60, true) : null;
         if (beast != null) {
             OldFoes.mayBe(beast, player);

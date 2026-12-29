@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "has_the_key": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "spellbeasts:father_fathom_key"}]}},

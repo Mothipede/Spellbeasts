@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModSounds;
 import java.util.Set;
@@ -66,7 +67,11 @@ public final class GoldwingModule {
             new Item.Properties().useBlockDescriptionPrefix());
 
     public static void register() {
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> output.accept(NEST_ITEM));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            if (SpellbeastsConfig.isExtended()) {
+                output.accept(NEST_ITEM);
+            }
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> Fetch.reserveDrops(dead));
     }
 
