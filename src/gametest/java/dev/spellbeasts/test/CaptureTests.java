@@ -110,7 +110,10 @@ public final class CaptureTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
         ThrownTrident trident = hitWithHotTrident(helper, player, beast);
+        // Hot too, but it hasn't touched the beast.
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
         beast.hurtServer(helper.getLevel(), PowerDamage.source(player, player), 10000);
+        helper.assertFalse(BeastItems.hasBeasts(sword), "The sword had no part in it");
         helper.assertValueEqual(BeastItems.level(trident.getWeaponItem(), TestMod.testBeast.id()), 3, "level in the trident");
         trident.discard();
         Fixtures.leave(player);
@@ -169,6 +172,22 @@ public final class CaptureTests {
     private static boolean canCraft(GameTestHelper helper, ItemStack first, ItemStack second) {
         return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(first, second)),
                 helper.getLevel()).isPresent();
+    }
+
+    @GameTest
+    public void chainedBookSaysWhyItFails(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 4, MIDDLE.add(2, 0, 0));
+        throwBook(helper, player, beast);
+        beast.release(new BoundBeast(WOLF.id(), 4, true));
+        beast.setHealth(1);
+        throwBook(helper, player, beast);
+        helper.assertTrue(beast.isAlive(), "An Elder can't be caught");
+        helper.assertValueEqual(Fixtures.messages(player), List.<Component>of(
+                Component.translatable("spellbeasts.chained_book.too_strong"),
+                Component.translatable("spellbeasts.chained_book.no_hold")), "messages");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     /** Lets a thrown book reach the beast at once. */
