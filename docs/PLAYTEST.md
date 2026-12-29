@@ -62,14 +62,16 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
 | **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
 | **Gravemare** | Plains, savanna, dark forest, swamp. Night | A black horse with a skull for a nose and a mane of blue fire. It paws the ground twice, then gallops through where you would be | Jump over the ring when it stamps, then get on its back. Three times it turns its head to one side: hold left or right to that side, and it kneels | More damage to the undead |
+| **Riptail** | Oceans, rivers and beaches that don't freeze. Dusk until noon | An otter in the water taps its stone three times and skips it at you | Get to the stone before the otter does. It follows you up the beach and begs | More damage to whatever is wet, also in rain |
 
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. Boots are special for two beasts: a Hushmoth in them softens falls, and a Gravemare makes you fast on soul sand.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
 
 ## 5. What else is in the jar
 
-- **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest.
+- **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest. *Flash Freeze* (Rimehare + Riptail, weapons and bows): whatever is wet freezes at the first hit.
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast. In Old Cinder's hall he drops the Cinder Key, in the Quiet One's the Hushed Key.
 - **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and twelve advancements follow the same path.
@@ -170,6 +172,7 @@ No test can judge these.
 - [ ] Step off the ice and wait: the Rimehare skids to a halt and leaps at you. Do you see it coming in time?
 - [ ] Beasts now aim at where you are running to. Do you get hit when you just run on, and does it feel fair when you turn or stop in time? Try the Emberwolf, Razorback, Leadtoad and Mending Stag.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
+- [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] Sounds: nobody has listened to them yet. Too loud, too quiet, wrong?
 - [ ] Looks: models, glow and animations at night, by day and in caves.

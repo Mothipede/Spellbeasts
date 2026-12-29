@@ -32,11 +32,12 @@ import org.jspecify.annotations.Nullable;
  * @param spawns       when it can appear by itself, or null if only something else brings it (curses, commands)
  * @param underground  whether it appears in caves instead of on the surface. Without it, the ice caves are still open to a
  *                     beast that has them among its biomes
+ * @param swims        whether it appears on open water too, and not only on land
  * @param curse        a curse refuses to help from a book
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
-                                               boolean underground, boolean curse, Item spawnEgg) {
+                                               boolean underground, boolean swims, boolean curse, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -78,6 +79,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private int noticeRange = 24;
         private @Nullable SpawnRule spawns;
         private boolean underground;
+        private boolean swims;
         private boolean curse;
 
         private Builder(Identifier id, EntityType.EntityFactory<T> factory) {
@@ -146,6 +148,11 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        public Builder<T> swims() {
+            swims = true;
+            return this;
+        }
+
         public Builder<T> curse() {
             curse = true;
             return this;
@@ -162,7 +169,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             EntityType<T> entity = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, entityBuilder.build(entityKey));
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, curse,
+            BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, swims, curse,
                     ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
