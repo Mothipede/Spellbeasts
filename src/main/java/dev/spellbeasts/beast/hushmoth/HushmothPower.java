@@ -97,9 +97,9 @@ public final class HushmothPower extends BeastPower {
     /** Whether someone stands in the half that a creature doesn't face, the half where a shield wouldn't help it either. */
     public static boolean isBehind(LivingEntity attacker, LivingEntity target) {
         Vec3 to = attacker.position().subtract(target.position());
-        double inFront = to.dot(Vec3.directionFromRotation(0, target.getYHeadRot()));
-        // The Ender Dragon is the one creature whose rotation points to its tail.
-        return target instanceof EnderDragon ? inFront > 0 : inFront < 0;
+        // The Ender Dragon is the one creature whose rotation points to its tail. It never turns its head on purpose either.
+        float facing = target instanceof EnderDragon ? target.getYRot() + 180 : target.getYHeadRot();
+        return to.dot(Vec3.directionFromRotation(0, facing)) < 0;
     }
 
     @Override

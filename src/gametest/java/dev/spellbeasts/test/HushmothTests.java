@@ -481,6 +481,8 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         // Not added to the world, where it would fly off through the other tests. At rotation 0 it flies to the north.
         EnderDragon dragon = new EnderDragon(EntityTypes.ENDER_DRAGON, helper.getLevel());
+        // What its head rotation says must not matter.
+        dragon.setYHeadRot(NORTH);
         dragon.snapTo(player.getX(), player.getY(), player.getZ() + 5, 0, 0);
         helper.assertFalse(HushmothPower.isBehind(player, dragon), "This is where its head is");
         dragon.snapTo(player.getX(), player.getY(), player.getZ() - 5, 0, 0);
