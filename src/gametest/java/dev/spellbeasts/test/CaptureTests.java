@@ -23,12 +23,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** Who gets a beast when it dies. */
 public final class CaptureTests {
@@ -53,6 +56,24 @@ public final class CaptureTests {
         helper.assertFalse(BeastItems.hasBeasts(sword), "A cold sword must not take a beast");
         int essence = Fixtures.count(helper, ModItems.BEAST_ESSENCE);
         helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void lootFromAboveLavaLandsAtTheKillersFeet(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 5, 1.5));
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        helper.setBlock(6, 1, 6, Blocks.LAVA);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 3, new Vec3(6.5, 5, 6.5));
+        Fixtures.kill(player, beast);
+        List<ItemEntity> loot = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1));
+        helper.assertTrue(loot.stream().anyMatch(item -> item.getItem().is(ModItems.BEAST_ESSENCE)), "There should be essence");
+        // Before it runs into the test next door.
+        helper.setBlock(6, 1, 6, Blocks.STONE);
+        for (ItemEntity item : loot) {
+            helper.assertTrue(item.position().distanceTo(player.position()) < 0.01, "Loot lies at " + helper.relativeVec(item.position()));
+        }
         Fixtures.leave(player);
         helper.succeed();
     }

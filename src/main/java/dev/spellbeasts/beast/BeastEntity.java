@@ -7,6 +7,7 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
 import java.util.Comparator;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -42,6 +44,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -77,6 +80,9 @@ public abstract class BeastEntity extends Fighter {
     /** The hot weapon that hit it last, and when. */
     private @Nullable Weapon hotWeapon;
     private long hotWeaponTime;
+
+    /** Where its loot goes if it would be lost where the beast dies. Null otherwise, and as long as it lives. */
+    private @Nullable Vec3 lootGoesTo;
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
@@ -386,11 +392,22 @@ public abstract class BeastEntity extends Fighter {
             vanish((ServerLevel) level());
             return;
         }
-        if (level() instanceof ServerLevel level && !dead && !isRemoved() && Capture.onDeath(level, this, source)) {
-            // A player has decided what becomes of it, so it is no longer owed to anyone.
-            escapedFrom = null;
+        if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
+            if (getKillCredit() instanceof ServerPlayer killer && Abyss.isBelow(level, position())) {
+                lootGoesTo = killer.position();
+            }
+            if (Capture.onDeath(level, this, source)) {
+                // A player has decided what becomes of it, so it is no longer owed to anyone.
+                escapedFrom = null;
+            }
         }
         super.die(source);
+    }
+
+    /** Everything it leaves comes through here. Over lava or the void it appears at the feet of its killer instead. */
+    @Override
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
+        return super.spawnAtLocation(level, stack, lootGoesTo == null ? offset : lootGoesTo.subtract(position()));
     }
 
     @Override

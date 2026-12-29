@@ -42,7 +42,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful they vanish. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
-- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet.
+- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
 
 ### Look
 - **Real animals first.** Good proportions, a clear pose, muted natural colours, and one glowing accent each. Close to vanilla in blockiness (16 pixels to a block), with a little more shape: jointed legs, a neck that moves, a readable face.
