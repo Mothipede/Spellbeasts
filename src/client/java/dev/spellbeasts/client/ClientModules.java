@@ -8,6 +8,7 @@ import dev.spellbeasts.client.beast.goldwing.GoldwingClientModule;
 import dev.spellbeasts.client.beast.gonecat.GoneCatClientModule;
 import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
+import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
@@ -37,7 +38,8 @@ final class ClientModules {
             GoneCatClientModule::register,
             ClingerClientModule::register,
             GluttonHoundClientModule::register,
-            CursedSky::register
+            CursedSky::register,
+            MockmonkeyClientModule::register
     );
 
     static void registerAll() {
