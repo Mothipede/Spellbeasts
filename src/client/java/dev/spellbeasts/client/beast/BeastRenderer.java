@@ -5,7 +5,9 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
@@ -15,6 +17,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
@@ -44,6 +47,9 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final boolean hasSecondGlow;
     private final boolean hasSecondRareSkin;
     private final boolean hasSecondRareGlow;
+    private final EntityRendererProvider.Context context;
+    /** Which glows of {@link #flare} there are, by file name. */
+    private final Map<String, Boolean> flares = new HashMap<>();
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
@@ -57,6 +63,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
                             float shadow) {
         super(context, model, shadow);
         this.id = id;
+        this.context = context;
         glowMoves = has(context, "_glow_0");
         hasAsleepSkin = has(context, "_asleep");
         glowsAsleep = has(context, "_asleep_glow");
@@ -87,6 +94,37 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     /** File name of the glow, without the frame number; null if nothing glows right now. */
     protected String glow(S state) {
         return id.getPath() + "_glow";
+    }
+
+    /**
+     * What lights up right now because it is being used, or null. {@code "calling"} stands for {@code <id>_calling_glow.png}
+     * instead of {@code <id>_glow.png}, and in the same way for {@code <id>_b}, {@code <id>_rare} and {@code <id>_rare_b}.
+     * A look without such a file keeps its usual glow.
+     */
+    protected @Nullable String flare(S state) {
+        return null;
+    }
+
+    /** The glow of the look that it shows, flared up if there is a picture of that. */
+    private @Nullable String awakeGlow(S state) {
+        String glow = glow(state);
+        if (glow == null) {
+            return null;
+        }
+        String look = null;
+        if (state.isRare && hasRareGlow) {
+            look = id.getPath() + (state.isSecond && hasSecondRareGlow ? "_rare_b" : "_rare");
+        } else if (glow.equals(id.getPath() + "_glow")) {
+            look = id.getPath() + (state.isSecond && hasSecondGlow ? "_b" : "");
+        }
+        if (look == null) {
+            return glow;
+        }
+        String flare = flare(state);
+        String flared = look + "_" + flare + "_glow";
+        boolean isThere = flare != null && flares.computeIfAbsent(flared, name -> context.getResourceManager()
+                .getResource(texture(name + (glowMoves ? "_0" : ""))).isPresent());
+        return isThere ? flared : look + "_glow";
     }
 
     @Override
@@ -142,12 +180,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-            String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
-            if (glow != null && state.isRare && hasRareGlow && !state.isAsleep()) {
-                glow = id.getPath() + (state.isSecond && hasSecondRareGlow ? "_rare_b_glow" : "_rare_glow");
-            } else if (glow != null && state.isSecond && hasSecondGlow && glow.equals(id.getPath() + "_glow")) {
-                glow = id.getPath() + "_b_glow";
-            }
+            String glow = !state.isAsleep() ? awakeGlow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
                 String frame = glowMoves && !state.isAsleep() ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";
