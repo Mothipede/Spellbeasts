@@ -1,6 +1,7 @@
 package dev.spellbeasts.test.bookwild;
 
 import com.mojang.datafixers.util.Pair;
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.Doorways;
 import java.util.List;
@@ -12,12 +13,15 @@ import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptio
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -69,6 +73,7 @@ public class BookwildPictures implements FabricClientGameTest {
     private void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
         context.runOnClient(client -> client.gui.hud.toggle());
         trip(context, world);
+        gear(context, world);
 
         for (ResourceKey<Biome> biome : List.of(BookwildModule.SHELF_CLIFFS, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE)) {
             String name = biome.identifier().getPath();
@@ -136,6 +141,31 @@ public class BookwildPictures implements FabricClientGameTest {
         context.waitTicks(10);
     }
 
+    /** Runesilver as it's worn and held, on a grown-up and a baby, beside the page glider and one of each block. */
+    private static void gear(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            BlockPos.betweenClosed(new BlockPos(38, 149, 0), new BlockPos(50, 149, 8)).forEach(pos -> level.setBlockAndUpdate(pos, Blocks.SMOOTH_STONE.defaultBlockState()));
+            int i = 0;
+            for (Block block : BuiltInRegistries.BLOCK) {
+                boolean ours = BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Spellbeasts.MOD_ID);
+                if (ours && block.asItem() != Items.AIR && block.defaultBlockState().isCollisionShapeFullBlock(level, BlockPos.ZERO)) {
+                    level.setBlockAndUpdate(new BlockPos(39 + i % 11, 150 + i / 11, 0), block.defaultBlockState());
+                    i++;
+                }
+            }
+        });
+        String armour = "head:{id:'spellbeasts:runesilver_helmet'},chest:{id:'spellbeasts:runesilver_chestplate'},legs:{id:'spellbeasts:runesilver_leggings'},feet:{id:'spellbeasts:runesilver_boots'}";
+        String[] held = {"runesilver_sword", "runesilver_spear", "runesilver_pickaxe", "page_glider"};
+        for (int i = 0; i < held.length; i++) {
+            world.getServer().runCommand("execute in overworld run summon armor_stand " + (41 + i * 2) + ".0 150 3.5 {ShowArms:1b,NoBasePlate:1b,equipment:{"
+                + armour + ",mainhand:{id:'spellbeasts:" + held[i] + "'}}}");
+        }
+        world.getServer().runCommand("execute in overworld run summon zombie 49.0 150 3.5 {IsBaby:1b,NoAI:1b,Silent:1b,equipment:{" + armour + "}}");
+        world.getServer().runCommand("gamemode spectator @p");
+        world.getServer().runCommand("execute in overworld run tp @p 45.0 150.2 8.5 180 8");
+        shoot(context, world, "gear");
+    }
     private static void look(TestSingleplayerContext world, double x, double y, double z, float yaw, float pitch) {
         world.getServer().runCommand("gamemode spectator @p");
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
