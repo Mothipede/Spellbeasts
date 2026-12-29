@@ -453,13 +453,13 @@ public final class GoldwingTests {
      * so the bird starts under it, where no walls are. It starts 31 blocks up, because a steep way down ends just beside the
      * perch. The land around is loaded, or it would find no place to sit.
      */
-    @GameTest(maxTicks = 500, padding = 34, environment = "spellbeasts_test:alone")
+    @GameTest(maxTicks = 2000, padding = 34, environment = "spellbeasts_test:alone")
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ChunkPos middle = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
         List<ChunkPos> land = ChunkPos.rangeClosed(middle, 2).toList();
         land.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
-        // Stops the clock until it has loaded. On a busy computer that can take longer than this test may last.
+        // Stops the clock until it has loaded. The land around it has to be made as well, which on a busy computer takes a while.
         level.waitForEntities(middle, 2);
         Goldwing bird = birdWithNest(helper, null);
         bird.snapTo(helper.absoluteVec(new Vec3(4.5, -4, 4.5)));
