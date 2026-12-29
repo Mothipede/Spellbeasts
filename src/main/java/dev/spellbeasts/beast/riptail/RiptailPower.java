@@ -97,7 +97,8 @@ public final class RiptailPower extends BeastPower {
     public void wornTick(PowerUse use) {
         ServerPlayer player = use.player();
         if (use.stack() == player.getMainHandItem() && Family.of(use.stack()).contains(Family.TOOLS)) {
-            // A tool also makes up for having no ground under the feet, which Aqua Affinity doesn't.
+            // A tool also makes up for having no ground under the feet, which Aqua Affinity doesn't. Asked every 10 ticks, so
+            // whoever touches the ground digs faster for up to half a second.
             boolean isAfloat = !player.onGround() && player.isEyeInFluid(FluidTags.WATER);
             digUnderWater(use, use.at(DIGGING) * (isAfloat ? AFLOAT : 1));
         }

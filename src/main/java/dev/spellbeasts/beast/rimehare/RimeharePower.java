@@ -1,11 +1,13 @@
 package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
 import java.util.ArrayDeque;
@@ -13,9 +15,12 @@ import java.util.Deque;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -24,6 +29,7 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +41,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
 
 /** Freezes things: creatures that are hit often enough or blocked, water under the feet, and lava behind a mined block. */
 public final class RimeharePower extends BeastPower {
@@ -45,6 +52,8 @@ public final class RimeharePower extends BeastPower {
     private static final ByLevel LAVA = new ByLevel(1, 2, 3, 4, 5, 6, 8);
     private static final ByLevel GUARD_SECONDS = new ByLevel(0.6F, 0.8F, 1, 1.2F, 1.5F, 1.8F, 2.4F);
     private static final ByLevel ICE = new ByLevel(1, 2, 2, 3, 3, 4, 5);
+
+    private static final Identifier RIPTAIL = Spellbeasts.id("riptail");
 
     /** A weapon can only freeze the same creature again after this time. */
     private static final int FREEZE_PAUSE = 160;
@@ -117,7 +126,8 @@ public final class RimeharePower extends BeastPower {
         ServerLevel level = use.world();
         long now = level.getGameTime();
         Chill before = Chill.of(creature);
-        int needed = (int) use.at(HITS);
+        // Flash Freeze: with a Riptail in the same weapon, water on the creature turns to ice at once.
+        int needed = Wet.isWet(creature) && use.pairLevel(RIPTAIL) > 0 ? 1 : (int) use.at(HITS);
         int hits = now - before.lastHit > CHILL_LASTS ? 1 : before.hits + 1;
         if (hits >= needed && now >= before.nextFreeze) {
             freeze(level, creature, use.at(SECONDS));
@@ -296,6 +306,12 @@ public final class RimeharePower extends BeastPower {
                 freezeWater(use.world(), use.player(), hit.getBlockPos(), hit.getLocation(), (int) use.at(RAFT));
             }
         });
+    }
+
+    @Override
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        return (family == Family.MELEE || family == Family.RANGED) && BeastItems.level(stack, RIPTAIL) > 0
+                ? Component.translatable("power.spellbeasts.pair.flash_freeze").withStyle(ChatFormatting.GOLD) : null;
     }
 
     @Override

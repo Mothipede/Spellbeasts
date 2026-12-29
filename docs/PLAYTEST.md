@@ -61,14 +61,15 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
 | **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
+| **Riptail** | Oceans, rivers and beaches that don't freeze. Dusk until noon | An otter in the water taps its stone three times and skips it at you | Get to the stone before the otter does. It follows you up the beach and begs | More damage to whatever is wet, also in rain |
 
-Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
 
 ## 5. What else is in the jar
 
-- **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest.
+- **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest. *Flash Freeze* (Rimehare + Riptail, weapons and bows): whatever is wet freezes at the first hit.
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast. In Old Cinder's hall he drops the Cinder Key, in the Quiet One's the Hushed Key.
 - **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and twelve advancements follow the same path.
@@ -166,6 +167,7 @@ No test can judge these.
 - [ ] The fortress: do you see its smoke from far enough away? Is the way through too long, too short, too full of Binders?
 - [ ] Can you find the Leadtoad by its croak alone?
 - [ ] Can you see the Rimehare's plates on snow, and do you find out that you can break them?
+- [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] Sounds: nobody has listened to them yet. Too loud, too quiet, wrong?
 - [ ] Looks: models, glow and animations at night, by day and in caves.

@@ -2,7 +2,7 @@
   "entity.spellbeasts.riptail": "Riptail",
   "entity.spellbeasts.riptail_stone": "Riptail's Stone",
   "power.spellbeasts.riptail.melee": "+%s damage to whatever is wet, from water or rain",
-  "power.spellbeasts.riptail.ranged": "shots fly %s blocks under water and do +%s damage to whatever is wet",
+  "power.spellbeasts.riptail.ranged": "arrows fly %s blocks under water, and shots do +%s damage to whatever is wet",
   "power.spellbeasts.riptail.tools": "digs under water at %s%% of its speed on land, also while you float",
   "power.spellbeasts.riptail.guard": "a block or a reeled catch sends out a wave: it soaks whatever is near, puts out fire and throws them back %s blocks, once every 4 s",
   "power.spellbeasts.riptail.armour": "you hold your breath for %s s",

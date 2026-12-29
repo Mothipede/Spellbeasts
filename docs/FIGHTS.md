@@ -260,8 +260,32 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 
 ---
 
-## 3. The curses
+## 2d. The beast of the water
 
+### Riptail
+**An otter with a favourite stone. Get to the stone first, and it follows you anywhere.**
+
+**Look:** a sleek sea otter with a pale face and a broad tail, 0.6 x 0.5 (hitbox 0.8 x 0.8), its stone under one arm. Colour `#2F9E9A`. When nothing is going on it floats on its back, asleep.
+**Sound:** chirps `entity.dolphin.play` (1.6), taps `entity.turtle.egg_crack` (1.4), begs `entity.dolphin.ambient_water` (1.7).
+**Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It appears on the water too.
+**Health** 48. **Speed** 7.0 in the water, 2.4 on land, 5.0 behind its stone.
+
+It swims from place to place, 5 to 10 blocks off you, and fights just as well someone who stays on the bank. Without water near you it comes after you on foot. It never dives, never pulls you under, and its tail throws you away from it.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 5, soaks | Three taps on the stone, each higher | Turn round after the last tap, or raise a shield |
+| Spin (if you or it is in the water) | 16/20/24 | 10, 0.5 b/t, turns after you 2 degrees a tick | 6.5, soaks | Swims a ring of spray | Step aside late, then hit it while it drifts |
+| Tail slap | 12/24/6 | 2.8 in front | 4, long throw, soaks | Lifts its tail | Step back |
+| ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 4, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
+
+**Trick: take its stone.** The stone skips up to 6 blocks past you and lies there, on land or afloat, in a ring of bubbles. The otter leaves it for 50 t. Touch it first and it hovers over your head: the otter stops fighting and runs after you, as far up the beach as you like, for 160 t at most. When it reaches you it sits up and begs: **open 100 t**. Then it snatches the stone back. A shield drops the stone 3 blocks in front of you.
+**Low health:** the stone turns round behind you and comes back along the same line. **Extras:** salmon, prismarine shards.
+A stone lost in lava or the void is back in its paws after 60 t. It is part of the otter, no item, and never saved.
+
+---
+
+## 3. The curses
 **Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### Clinger

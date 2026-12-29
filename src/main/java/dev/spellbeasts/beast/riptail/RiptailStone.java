@@ -101,11 +101,12 @@ public final class RiptailStone extends Entity {
         if (thrower == null || !thrower.isAlive() || level.getFluidState(blockPosition()).is(FluidTags.LAVA)) {
             discard();
         } else if (taker != null) {
+            if (!taker.isAlive() || taker.isRemoved() || taker.level() != level) {
+                discard();
+                return;
+            }
             // Over the head of whoever has it, for everyone to see.
             setPos(taker.getX(), taker.getY() + taker.getBbHeight() + 0.4, taker.getZ());
-            if (!taker.isAlive() || taker.isRemoved()) {
-                discard();
-            }
         } else if (isFlying()) {
             fly(level);
         } else {
@@ -192,10 +193,9 @@ public final class RiptailStone extends Entity {
             }
         }
         level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(TAKEN_WITHIN), player -> player.isAlive() && !player.isSpectator())
-                .stream().findFirst().ifPresent(player -> {
+                .stream().findFirst().filter(player -> thrower.stoneTaken(player)).ifPresent(player -> {
                     taker = player;
                     restingFor = 0;
-                    thrower.stoneTaken(player);
                 });
     }
 
@@ -209,13 +209,17 @@ public final class RiptailStone extends Entity {
     }
 
     /**
-     * The top of the ground or of the water here, at most a little more than a block up and three down. Null if there is a
+     * The top of the ground or of the water here, at most two blocks up and three down. Null if there is a
      * wall or a drop.
      */
     static @Nullable Vec3 surfaceNear(Level level, Vec3 at) {
         BlockPos.MutableBlockPos pos = BlockPos.containing(at.x, at.y + 1.2, at.z).mutable();
         if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
-            return null;
+            // Many river banks are two blocks high, and one can't be safe from the otter behind that.
+            pos.move(Direction.UP);
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return null;
+            }
         }
         for (int down = 0; down < 5; down++) {
             BlockState state = level.getBlockState(pos);

@@ -57,6 +57,8 @@ public final class Riptail extends BeastEntity {
     private static final double SPIN_SPEED = 0.5;
     /** How far it turns after its target while it spins. A sidestep is still faster. */
     private static final float SPIN_TURNS = 2;
+    /** The highest bank that it leaps onto. */
+    private static final double SPIN_CLIMBS = 2;
     private static final int SHIELDED = 40;
     private static final double TAIL_RANGE = 2.8;
     private static final int TAIL_TICKS = 3;
@@ -86,6 +88,8 @@ public final class Riptail extends BeastEntity {
     private int followTicks;
     private boolean isBegging;
     private @Nullable Attack lastAttack;
+    /** The height at which the spin began. */
+    private double spinFrom;
     /** Where the wave began. */
     private Vec3 waveFrom = Vec3.ZERO;
     /** The place in the water that it swims to, or null if it has none. */
@@ -211,15 +215,16 @@ public final class Riptail extends BeastEntity {
         nextStrike();
     }
 
-    /** Somebody was faster. Now it wants nothing else. */
-    void stoneTaken(Player player) {
+    /** Somebody was faster. Now it wants nothing else. @return false if it is a helper, whose stone nobody can take */
+    boolean stoneTaken(Player player) {
         if (isHelper()) {
-            return;
+            return false;
         }
         thief = player;
         followTicks = FOLLOWS;
         stopAttack();
         playSound(RiptailModule.BEG, 1.5F, 1);
+        return true;
     }
 
     /** Whether it has waited long enough and goes for its stone. */
@@ -268,6 +273,7 @@ public final class Riptail extends BeastEntity {
     private void tickSpin(ServerLevel level, int tick) {
         aimAhead(tick, SPIN, SPIN_SPEED);
         if (tick == 0) {
+            spinFrom = getY();
             playSound(RiptailModule.SPIN, 1.5F, 0.8F);
         }
         if (tick < SPIN.windUp()) {
@@ -280,8 +286,8 @@ public final class Riptail extends BeastEntity {
                 turnAim(getTarget().position(), SPIN_TURNS);
             }
             dash(SPIN_SPEED);
-            if (horizontalCollision) {
-                // Up the bank.
+            if (horizontalCollision && getY() - spinFrom < SPIN_CLIMBS) {
+                // Up the bank, but not up a cliff.
                 setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, 0.42));
             }
             level.sendParticles(ParticleTypes.SPLASH, getX(), getY(0.5), getZ(), 8, 0.3, 0.3, 0.3, 0.2);
@@ -304,7 +310,7 @@ public final class Riptail extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         Wet.soak(victim, SOAKED);
         if (attack == SLAP) {
-            // Always away from the otter, and so out of the water rather than into it.
+            // Away from the otter, and never down.
             toss(victim, aim(), 0.8);
         }
     }
@@ -318,7 +324,7 @@ public final class Riptail extends BeastEntity {
             level.sendParticles(ParticleTypes.SPLASH, getX() + aim().x, getY(0.3), getZ() + aim().z, 40, 0.6, 0.1, 0.6, 0.3);
         }
         if (ticks >= 0 && ticks < TAIL_TICKS) {
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(TAIL_RANGE - 0.8, 1, TAIL_RANGE - 0.8))) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(TAIL_RANGE - 0.8, 2, TAIL_RANGE - 0.8))) {
                 Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
                 if (to.lengthSqr() < 0.01 || to.normalize().dot(aim()) > 0) {
                     strike(victim, SLAP);
@@ -331,7 +337,7 @@ public final class Riptail extends BeastEntity {
         }
     }
 
-    /** One step of the wave. It runs along the ground and over the water, and whoever is in the air as it passes is safe. */
+    /** One step of the wave. It runs along the ground and over the water, and whoever is in the air or has their head under is safe. */
     private void rollWave(ServerLevel level, double way) {
         Vec3 across = aim().yRot(Mth.HALF_PI);
         for (double side = -WAVE_WIDTH; side <= WAVE_WIDTH; side += 1) {
@@ -344,7 +350,8 @@ public final class Riptail extends BeastEntity {
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, near)) {
             Vec3 to = victim.position().subtract(waveFrom);
             boolean isInIt = Math.abs(to.dot(aim()) - way) < 0.8 && Math.abs(to.dot(across)) < WAVE_WIDTH + 0.3;
-            if (isInIt && (victim.onGround() || victim.isInWater() || victim.isPassenger())) {
+            boolean isAtSurface = victim.isInWater() && !victim.isUnderWater();
+            if (isInIt && (victim.onGround() && !victim.isInWater() || isAtSurface || victim.isPassenger())) {
                 strike(victim, SLAP);
             }
         }
@@ -420,11 +427,20 @@ public final class Riptail extends BeastEntity {
 
     // Every tick
 
+    /** While it is open the game doesn't let it swim, and it would sink away from whoever has earned the hits. */
+    private void stayAfloat() {
+        if (isOpen() && isInWater()) {
+            Vec3 speed = getDeltaMovement();
+            setDeltaMovement(speed.x, Math.max(speed.y, isUnderWater() ? 0.08 : 0), speed.z);
+        }
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
         if (level() instanceof ServerLevel && isAlive()) {
             tickStone();
+            stayAfloat();
             calmTicks = getTarget() == null && isInWater() ? calmTicks + 1 : 0;
             entityData.set(DATA_ASLEEP, calmTicks > FALLS_ASLEEP_AFTER);
         }
@@ -433,8 +449,9 @@ public final class Riptail extends BeastEntity {
     // Sounds
 
     @Override
-    protected @Nullable SoundEvent getAmbientSound() {
-        return isAsleep() ? null : RiptailModule.AMBIENT;
+    protected SoundEvent getAmbientSound() {
+        // Asleep too: a new player is led to it by this voice.
+        return RiptailModule.AMBIENT;
     }
 
     @Override

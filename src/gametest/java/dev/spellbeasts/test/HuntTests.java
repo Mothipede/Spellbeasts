@@ -14,6 +14,7 @@ import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.rimehare.Rimehare;
+import dev.spellbeasts.beast.riptail.Riptail;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
@@ -46,6 +47,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -341,6 +343,24 @@ public final class HuntTests {
         helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
             // The Emberwolf lives here too, so not every one is a hare.
             helper.assertTrue(field.hunts(player, 40).stream().anyMatch(Rimehare.class::isInstance), "No Rimehare in 40 hunts");
+            field.close(player);
+        }).thenSucceed();
+    }
+
+    /** On the water itself, where nothing else comes. */
+    @GameTest(environment = "spellbeasts_test:night", maxTicks = 1200)
+    public void theRiptailComesToOpenWaterAtNight(GameTestHelper helper) {
+        Field field = new Field(helper, 13, 6);
+        field.fill(Biomes.OCEAN, -96);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() ->
+            BlockPos.betweenClosed(field.at(-90, -90).below(), field.at(90, 90).below())
+                    .forEach(pos -> helper.getLevel().setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS))
+        ).thenExecuteAfter(5, () -> {
+            for (BeastEntity beast : field.hunts(player, 20)) {
+                helper.assertTrue(beast instanceof Riptail, "Something that can't swim came");
+                helper.assertValueEqual(beast.blockPosition().getY(), field.at(0, 0).getY(), "height");
+            }
             field.close(player);
         }).thenSucceed();
     }

@@ -163,8 +163,24 @@ Colour `#A9DDF0`. Particles `snowflake`. Sound `entity.ice_ball.break` 0.7.
 **Arrow extra:** a shot into water freezes a raft, 1/1/1/2/2/2/3 blocks each way. The ice is Frost Walker's, and melts like it.
 **As a helper:** runs round your target, slows it and kicks it.
 
-## 3. The curses
+## 2d. The beast of the water
 
+### Riptail: water
+Colour `#2F9E9A`. Particles `splash`. Sound `item.trident.riptide_1`. *Wet* means in water, in rain, or soaked by a wave in the last seconds. The game's own Impaling only counts sea creatures.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee | More damage to whatever is wet | +2/3.5/5/6.5/8/10/13 |
+| Ranged | The same, and shots fly under water | 12/16/20/26/34/44/60 blocks at full draw, instead of about 5. A trident flies far under water anyway |
+| Tools | Dig under water, also while you float | 40/60/80/100/100/120/150 % of the speed on land |
+| Guard | A wave: soaks the creature and hostile mobs near it for 4 s, puts out fire (an Emberwolf's too) and throws them back. A rod keeps its catch | Radius 2/2.5/3/3/3.5/4/5, throw 3/3.5/4/5/6/7/9 blocks, once every 4 s |
+| Armour | Respiration: you hold your breath longer | 30/38/45/52/60/75/105 s instead of 15 |
+| *Helmet, too* | Aqua Affinity: any tool digs under water, on your feet | 40/60/80/100/100/120/150 % of the speed on land |
+| *Boots, too* | Depth Strider | Water slows you 25/40/60/80/100/100/100 % less |
+
+With the enchantment of the same name the helmet and tools don't dig faster than the higher of the two. Breath and boots add to theirs.
+**As a helper:** skips its stone at your target and soaks it.
+
+## 3. The curses
 Strong gifts with a catch. The catch is the same at every level and counts once.
 
 **Getting rid of one:** burn for 10 seconds in a row with the item worn or in your hand, also if it is a beast book. The curse jumps off, wild, and the fire goes out. Putting the item away or the fire out starts it over. In Peaceful it stays, and says so. For an operator, `/spellbeasts unbind` frees the item in the hand, or else the first cursed one, and gives the curse back in a book.
@@ -206,6 +222,7 @@ Two beasts in one item. The pair's level is the lower of the two.
 | Hushmoth + Razorback: **Backstab** | melee | From behind, the weapon's own damage is tripled (instead of the Hushmoth's bonus). Like every bonus it is halved against players, and all bonuses together add at most 20 | Once every 3 s |
 | Quarrymole + Goldwing: **Motherlode** | pickaxe | Mines the whole ore vein with its fortune | Up to 32 blocks |
 | Quarrymole + Anvilback: **Wide Bore** | pickaxe, shovel | Mines 3x3. An ore with Motherlode goes first | Only blocks no harder than the one you broke |
+| Rimehare + Riptail: **Flash Freeze** | melee, ranged | Whatever is wet freezes solid at the first hit | For as long as the Rimehare freezes, and as often |
 | Hushmoth + Goldwing: **Light Fingers** | tools | Fortune on ores and crops, Silk Touch on the rest | |
 
 ## 5. The beast book
