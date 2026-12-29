@@ -8,10 +8,12 @@ import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.beast.Tracks;
+import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModStats;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,6 +23,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
@@ -171,6 +174,62 @@ public final class HuntTests {
         }).thenExecute(() -> {
             helper.assertValueEqual(STEPPED_ON_PRINTS.stream().filter(player::equals).count(), 1L, "times the event came");
             found[0].discard();
+            field.close(player);
+        }).thenSucceed();
+    }
+
+    /** Each new player gets an easy beast in each of the first three nights. Without luck: here no other roll ever succeeds. */
+    @GameTest(environment = "spellbeasts_test:first_nights", maxTicks = 3000)
+    public void firstNightsSurelyBringABeast(GameTestHelper helper) {
+        Field field = new Field(helper, 8, 7);
+        ServerPlayer player = field.player(0, 0);
+        ServerPlayer friend = field.player(4, 0);
+        ServerPlayer hunter = field.player(-4, 0);
+        hunter.awardStat(ModStats.BEASTS_CAUGHT);
+        List.of(player, friend, hunter).forEach(it -> it.setPermanentlyInvulnerable(true));
+        double usualRate = SpellbeastsConfig.get().spawnRate;
+        List<String> found = new ArrayList<>();
+        GameTestSequence sequence = helper.startSequence().thenWaitUntil(() -> {
+            field.assertReady();
+            helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
+        }).thenExecute(() -> SpellbeastsConfig.get().spawnRate = 1.0E-9);
+        for (int night = 0; night < 4; night++) {
+            String time = "time set " + (night * 24000 + DUSK - 3);
+            sequence.thenExecute(() -> Fixtures.run(player, time)).thenIdle(10).thenExecute(() -> {
+                List<BeastEntity> beasts = field.beasts();
+                found.add(beasts.stream().filter(BeastEntity::holdsPower).count() + "");
+                for (BeastEntity beast : beasts) {
+                    helper.assertValueEqual(beast.beastLevel(), 1, "level");
+                    if (beast instanceof Emberwolf) {
+                        long pack = beasts.stream().filter(it -> it instanceof Emberwolf && it.closerThan(beast, 8)).count();
+                        helper.assertTrue(pack == 2 || pack == 4, "Emberwolves come as two, not " + pack);
+                    }
+                }
+            }).thenExecute(() -> field.beasts().forEach(BeastEntity::discard));
+        }
+        sequence.thenExecute(() -> {
+            SpellbeastsConfig.get().spawnRate = usualRate;
+            field.close(player, friend, hunter);
+            helper.assertValueEqual(String.join(" ", found), "2 2 2 0", "beasts for two new players and a hunter, each night");
+        }).thenSucceed();
+    }
+
+    /** A beast that can't come down is no hunt. */
+    @GameTest(maxTicks = 1200)
+    public void beastsDontAppearOnPillars(GameTestHelper helper) {
+        Field field = new Field(helper, 9, 6);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
+            for (int x = 0; x < 88; x += 2) {
+                for (int z = -88; z < 88; z += 2) {
+                    helper.getLevel().setBlockAndUpdate(field.at(x, z).above(5), Blocks.STONE.defaultBlockState());
+                }
+            }
+            for (int i = 0; i < 60; i++) {
+                BlockPos pos = Hunts.surfaceNear(player, 40, 80);
+                helper.assertTrue(pos != null, "No spot, though half of the field is free");
+                helper.assertValueEqual(pos.getY(), field.at(0, 0).getY(), "height");
+            }
             field.close(player);
         }).thenSucceed();
     }

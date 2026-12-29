@@ -1,7 +1,10 @@
 package dev.spellbeasts.beast;
 
+import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.util.ModStats;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -10,12 +13,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -35,6 +40,13 @@ public final class Hunts {
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
     private static final int TRIES_PER_SPOT = 16;
+    /** Until a player has taken a beast, this many nights surely bring one. */
+    private static final int FIRST_NIGHTS = 3;
+    /** The days in whose night a sure beast has come for this player. */
+    private static final AttachmentType<List<Long>> FIRST_BEASTS = AttachmentRegistry.create(Spellbeasts.id("first_beasts"),
+            builder -> builder.persistent(Codec.LONG.listOf()).copyOnDeath());
+    /** On such a beast. Not saved, because only what happens as it appears depends on it. */
+    private static final AttachmentType<Boolean> IS_FIRST = AttachmentRegistry.create(Spellbeasts.id("is_first_beast"));
     /** Whether it was night in the last tick. The clock can stand still, run fast or jump, so only the change counts. */
     private static final AttachmentType<Boolean> WAS_NIGHT = AttachmentRegistry.create(Spellbeasts.id("was_night"));
 
@@ -55,14 +67,42 @@ public final class Hunts {
             return;
         }
         for (ServerPlayer player : level.players()) {
+            boolean first = isFirstNight(level, player);
             boolean hunts = !player.isSpectator() && player.isAlive()
-                    && level.getRandom().nextDouble() < chance * SpellbeastsConfig.get().spawnRate;
-            // One that never leaves by itself doesn't count, or there would be no more hunts around it.
+                    && (first || level.getRandom().nextDouble() < chance * SpellbeastsConfig.get().spawnRate);
+            // One that never leaves by itself doesn't count, or there would be no more hunts around it. In a first night only
+            // the player's own counts, or of two who begin together one would get nothing.
             if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
-                    beast -> !beast.isHelper() && !beast.isPersistenceRequired()).isEmpty()) {
-                start(player);
+                    beast -> !beast.isHelper() && !beast.isPersistenceRequired() && (!first || Tracks.leadTo(beast, player))).isEmpty()) {
+                BeastEntity beast = start(player);
+                if (first && beast != null) {
+                    List<Long> nights = new ArrayList<>(player.getAttachedOrElse(FIRST_BEASTS, List.of()));
+                    nights.add(day(level));
+                    player.setAttached(FIRST_BEASTS, nights);
+                    beast.setBeastLevel(1);
+                    beast.setAttached(IS_FIRST, true);
+                }
             }
         }
+    }
+
+    /** Whether a beast has to come for this player tonight. If no place fits, that is tried again until the morning. */
+    private static boolean isFirstNight(ServerLevel level, ServerPlayer player) {
+        List<Long> nights = player.getAttachedOrElse(FIRST_BEASTS, List.of());
+        return SpawnRule.hasDays(level) && SpawnRule.isNight(level) && SpellbeastsConfig.get().spawnRate > 0
+                && nights.size() < FIRST_NIGHTS && !nights.contains(day(level))
+                && player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT)) == 0
+                // Down there is no trail to it, and nothing easy.
+                && !isDeep(level, player.blockPosition());
+    }
+
+    private static long day(ServerLevel level) {
+        return level.getDefaultClockTime() / 24000;
+    }
+
+    /** Whether this is one of the sure beasts for a new player. It comes with a smaller pack. Known one tick after it is made. */
+    public static boolean isFirst(BeastEntity beast) {
+        return beast.hasAttached(IS_FIRST);
     }
 
     /** Lets a beast that fits the place and time appear near the player. Null if none fits. */
@@ -100,7 +140,7 @@ public final class Hunts {
                 continue;
             }
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            if (isGround(level, pos.below()) && isAllowed(level, pos, from)) {
+            if (isGround(level, pos.below()) && isAllowed(level, pos, from) && canLeave(level, pos)) {
                 return pos;
             }
         }
@@ -141,6 +181,32 @@ public final class Hunts {
         return level.getWorldBorder().isWithinBounds(pos)
                 && level.getBrightness(LightLayer.BLOCK, pos) <= Math.max(BRIGHTEST, level.dimensionType().monsterSpawnBlockLightLimit())
                 && !level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, from);
+    }
+
+    /** Whether it can walk eight blocks in one of the four directions. From a treetop, a pillar or a tiny island it can't. */
+    private static boolean canLeave(ServerLevel level, BlockPos from) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos pos = from;
+            for (int i = 0; i < 8 && pos != null; i++) {
+                pos = step(level, pos.relative(direction));
+            }
+            if (pos != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Where a step into this column ends: one block up at most, or up to three down. Null if there is no way. */
+    private static @Nullable BlockPos step(ServerLevel level, BlockPos column) {
+        for (int y = 1; y >= -3; y--) {
+            BlockPos pos = column.above(y);
+            if (isGround(level, pos.below()) && level.getBlockState(pos).isPathfindable(PathComputationType.LAND)
+                    && level.getBlockState(pos.above()).isPathfindable(PathComputationType.LAND)) {
+                return pos;
+            }
+        }
+        return null;
     }
 
     /** Whether the open sky is far above, as in a cave. */

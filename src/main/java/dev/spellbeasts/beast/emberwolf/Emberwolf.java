@@ -143,7 +143,7 @@ public final class Emberwolf extends BeastEntity {
     @Override
     protected void onAppear(ServerLevel level) {
         pack = getUUID();
-        int others = beastLevel() >= 3 ? 3 : 2;
+        int others = Hunts.isFirst(this) ? 1 : beastLevel() >= 3 ? 3 : 2;
         for (int i = 0; i < others; i++) {
             Emberwolf mate = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
             // The one place that surely has room. They push each other apart from there.

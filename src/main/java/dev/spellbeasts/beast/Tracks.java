@@ -82,6 +82,11 @@ public final class Tracks {
         beast.setAttached(HUNTER, hunter.getUUID());
     }
 
+    /** Whether this beast appeared for this player. */
+    static boolean leadTo(BeastEntity beast, ServerPlayer hunter) {
+        return hunter.getUUID().equals(beast.getAttached(HUNTER));
+    }
+
     /** Shows the prints near the hunter, if there is anything to hunt right now. */
     private static void tick(ServerLevel level, BeastEntity beast) {
         // Looked up again, because the game makes a new player object after a death or a new login.
