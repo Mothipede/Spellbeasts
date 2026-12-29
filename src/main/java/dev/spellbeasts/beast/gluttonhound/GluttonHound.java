@@ -196,7 +196,8 @@ public final class GluttonHound extends BeastEntity {
         @Override
         public void tick() {
             ticks++;
-            if (currentAttack() != null) {
+            // After the meal there is no food until the game notices that this goal is over, which can take a tick.
+            if (food == null || currentAttack() != null) {
                 return;
             }
             getLookControl().setLookAt(food, 30, 30);

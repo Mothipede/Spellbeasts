@@ -144,7 +144,7 @@ Strong gifts with a catch. The catch is the same at every level and counts once.
 
 ### Clinger
 Colour `#B7A3A0`. Sound `block.honey_block.slide`.
-**Gift:** the item stays with you through death, and never breaks out. **Catch:** you can't throw it away (Q), and can't take it off while you wear it.
+**Gift:** the item stays with you when you die, and nothing in it breaks out. If the item itself breaks, the Clinger comes out like any beast. **Catch:** you can't throw it away (Q), and can't take it off while you wear it.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged, guard | Slows the creature for 2 s | -10/14/18/22/28/34/42 % |

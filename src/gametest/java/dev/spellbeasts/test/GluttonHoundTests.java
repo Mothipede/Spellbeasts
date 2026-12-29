@@ -195,7 +195,8 @@ public final class GluttonHoundTests {
         BlockPos.betweenClosed(13, 2, 9, 15, 4, 9).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         Vec3 behindAt = behind.position();
         Vec3 coveredAt = covered.position();
-        LivingEntity pig = helper.spawn(EntityTypes.PIG, CENTRE.add(-0.5, 0, 0));
+        // One that would stroll could walk away as fast as it is pulled.
+        LivingEntity pig = helper.spawnWithNoFreeWill(EntityTypes.PIG, CENTRE.add(-0.5, 0, 0));
         pig.setHealth(10);
         Poses.attack(hound, INHALE);
         double pigAt = pig.distanceTo(hound);
