@@ -76,10 +76,6 @@ public abstract class BeastEntity extends Fighter {
     private static final EntityDataAccessor<Integer> DATA_CALM =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
 
-    /** The name it got when it killed a player; empty for most. */
-    private static final EntityDataAccessor<String> DATA_GIVEN_NAME =
-            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.STRING);
-
     /** Client: how far it has settled down to eat or to sleep. */
     public final BinaryAnimator eating = new BinaryAnimator(CALM_DOWN_TICKS);
     public final BinaryAnimator sleeping = new BinaryAnimator(CALM_DOWN_TICKS);
@@ -89,7 +85,8 @@ public abstract class BeastEntity extends Fighter {
     /** Not known until its first tick. */
     private @Nullable Boolean cameByNight;
     private final CalmGoal calmGoal = new CalmGoal(this);
-    /** The player it has killed and comes back for. */
+    /** The name it got when it killed a player, and the player it comes back for. */
+    private @Nullable String givenName;
     private @Nullable UUID foeOf;
     /** The player whose gear it broke out of, and whether it was an Elder there. */
     private @Nullable UUID escapedFrom;
@@ -127,7 +124,6 @@ public abstract class BeastEntity extends Fighter {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CALM, Calm.NONE.ordinal());
-        builder.define(DATA_GIVEN_NAME, "");
     }
 
     @Override
@@ -260,7 +256,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** Gives it a name that is seen over its head and goes into an item with it. */
     private void giveName(String name) {
-        entityData.set(DATA_GIVEN_NAME, name);
+        givenName = name;
         setCustomName(Component.literal(name));
         setCustomNameVisible(true);
     }
@@ -282,9 +278,9 @@ public abstract class BeastEntity extends Fighter {
         foeOf = null;
     }
 
-    /** The name it got when it killed a player. Works on both sides. */
+    /** The name it got when it killed a player. On the server only; clients see it as its custom name. */
     public final Optional<String> givenName() {
-        return Optional.of(entityData.get(DATA_GIVEN_NAME)).filter(name -> !name.isEmpty());
+        return Optional.ofNullable(givenName);
     }
 
     // Eating and sleeping
@@ -695,7 +691,7 @@ public abstract class BeastEntity extends Fighter {
         super.addAdditionalSaveData(output);
         output.store("AppearedAt", BlockPos.CODEC, appearedAt());
         output.storeNullable("CameByNight", Codec.BOOL, cameByNight);
-        output.putString("GivenName", entityData.get(DATA_GIVEN_NAME));
+        output.storeNullable("GivenName", Codec.STRING, givenName);
         output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Elder", elder);
@@ -708,7 +704,7 @@ public abstract class BeastEntity extends Fighter {
         super.readAdditionalSaveData(input);
         appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(null);
         cameByNight = input.read("CameByNight", Codec.BOOL).orElse(null);
-        entityData.set(DATA_GIVEN_NAME, input.getStringOr("GivenName", ""));
+        givenName = input.read("GivenName", Codec.STRING).orElse(null);
         foeOf = input.read("FoeOf", UUIDUtil.CODEC).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         elder = input.getBooleanOr("Elder", false);

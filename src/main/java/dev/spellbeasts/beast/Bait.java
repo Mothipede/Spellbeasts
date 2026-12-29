@@ -42,12 +42,13 @@ final class Bait {
 
     /** Calls everyone who likes it, again and again until it is gone. */
     private static void call(ItemEntity item) {
-        if (item.isRemoved()) {
+        // What drops from a sheep or a potato field is no bait, and neither is anything whose thrower has left. That ends here,
+        // or a big farm would keep the server busy.
+        if (item.isRemoved() || !(item.getOwner() instanceof ServerPlayer player)) {
             return;
         }
         Later.run(INTERVAL, () -> call(item));
-        // What drops from a sheep or a potato field is no bait. Its thrower may have left meanwhile, or be far away.
-        if (item.getOwner() instanceof ServerPlayer player && player.level() == item.level() && item.closerThan(player, RANGE)) {
+        if (player.level() == item.level() && item.closerThan(player, RANGE)) {
             BeastTypes.all().stream().filter(type -> likes(type, item)).forEach(type -> call(type, item, player));
         }
     }

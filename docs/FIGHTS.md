@@ -70,7 +70,7 @@ A wild beast that kills a player gets a name, and that player will meet it again
 - No throw or pull sends a player into lava or the void. The damage still counts.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
-- In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
+- In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear stays, and gives itself back at a touch.
 - **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
 
 ### Look
