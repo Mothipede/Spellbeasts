@@ -27,11 +27,16 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Catcher extends Binder {
     public static final Attack SLAP = new Attack("slap", 14, 4, 16, 2.5F, 4);
-    public static final Attack CHAIN_THROW = new Attack("chain_throw", 20, 10, 20, 12, 2.5F);
+    public static final Attack CHAIN_THROW = new Attack("chain_throw", 20, 10, 20, 16, 2.5F);
     public static final List<Attack> ATTACKS = List.of(SLAP, CHAIN_THROW);
 
-    private static final double HOOK_SPEED = 1.2;
+    /** Blocks a tick that he steps into his slap, because whoever moves is out of his reach by the time it lands. */
+    private static final double SLAP_STEP = 0.7;
+    /** Fast enough to catch up with someone who runs from him. */
+    private static final double HOOK_SPEED = 1.8;
     private static final double THROW_FROM = 6;
+    /** Less than the chain is long, so that someone who runs away is still within its length when it gets there. */
+    private static final double THROW_WITHIN = 12;
     private static final int THROW_PAUSE = 100;
     /** Pulls about 5 blocks far. */
     private static final double PULL = 0.75;
@@ -65,11 +70,16 @@ public final class Catcher extends Binder {
         if (loot != null || !hasLineOfSight(target)) {
             return null;
         }
-        if (untilThrow <= 0 && distance >= THROW_FROM && distance <= CHAIN_THROW.reach()) {
+        if (untilThrow <= 0 && distance >= THROW_FROM && distance <= THROW_WITHIN) {
             untilThrow = THROW_PAUSE;
             return CHAIN_THROW;
         }
-        return distance < SLAP.reach() ? SLAP : null;
+        return distance < SLAP.reach() + 1 ? SLAP : null;
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return AIM_LOCK + (attack == CHAIN_THROW ? distance / HOOK_SPEED : SLAP.active() / 2.0);
     }
 
     @Override
@@ -79,7 +89,9 @@ public final class Catcher extends Binder {
                 playSound(BinderSounds.SLAP, 1, 1);
             }
             if (SLAP.isActive(tick)) {
-                strikeInFront(SLAP, 100);
+                // Narrow, because he comes along: whoever backs off or turns round in time gets away.
+                strikeInFront(SLAP, 70);
+                dash(SLAP_STEP);
             }
         } else if (tick < CHAIN_THROW.windUp()) {
             if (tick % 5 == 0) {
@@ -185,7 +197,7 @@ public final class Catcher extends Binder {
     /** His chain gets people down from where he can't go. Once he has what he came for, he doesn't want to get at anybody. */
     @Override
     protected boolean canReach(LivingEntity target) {
-        return loot != null || distanceTo(target) <= CHAIN_THROW.reach() && hasLineOfSight(target) || super.canReach(target);
+        return loot != null || distanceTo(target) <= THROW_WITHIN && hasLineOfSight(target) || super.canReach(target);
     }
 
     @Override

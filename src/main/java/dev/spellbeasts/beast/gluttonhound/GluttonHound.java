@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
 /** Eats its prey's food to heal, and would rather eat than fight. Something rotten among it makes it sick. */
 public final class GluttonHound extends BeastEntity {
     static final Attack GULP = new Attack("gulp", 16, 5, 16, 3.5F, 5);
-    static final Attack BELLY_FLOP = new Attack("belly_flop", 26, 3, 26, 2.5F, 10.5F);
+    static final Attack BELLY_FLOP = new Attack("belly_flop", 20, 9, 26, 2.5F, 10.5F);
     static final Attack INHALE = new Attack("inhale", 20, 40, 20, 7, 8);
     /** No attack, only a meal off the ground. It bites at {@link #BITE_AT}, long before the "wind-up" is over. */
     static final Attack EAT = new Attack("eat", 12, 1, 11, 0, 0);
@@ -40,7 +40,10 @@ public final class GluttonHound extends BeastEntity {
     private static final int BITE_AT = 6;
     /** As far as its neck stretches. The game takes it no closer than a block, so less would leave it standing there. */
     private static final double BITE_REACH = 1.2;
-    private static final int HOP_AT = 20;
+    /** Blocks a tick that it lunges with a bite, because nobody stands still in front of its jaws. */
+    private static final double GULP_STEP = 0.25;
+    /** It hops at the end of the wind-up. So the aim is fixed 12 ticks before it lands, which is time to get out from under it. */
+    private static final int LANDS_AT = 26;
     private static final double HOP = 5;
     private static final int INHALE_EVERY = 240;
     /** How often it takes a piece of each food at its mouth while it breathes in. */
@@ -48,12 +51,16 @@ public final class GluttonHound extends BeastEntity {
     /** Half the angle of the cone that it breathes in from, as a cosine: 35 degrees to each side. */
     private static final double CONE = 0.82;
     private static final double AT_THE_MOUTH = 1.4;
+    /** It turns its mouth after its prey by so many degrees a tick. Someone who walks round it is still faster. */
+    private static final float INHALE_TURN = 1.5F;
     /** Faster than a player who stands still, slower than one who walks away. */
     private static final double PULL = 0.055;
 
     private static final double SMELLS_FOOD = 10;
     private static final double SMELLS_FOOD_WHEN_WEAK = 16;
     private static final double TO_FOOD = 5.0 / 3.6;
+    /** While its prey is far away. The game squares this, which makes it about as fast as a sprinting player. */
+    private static final double GALLOP = 1.25;
     private static final float HEALED = 0.06F;
     private static final int OPEN = 100;
     /** How long it keeps off spoiled food, counted from the end of the open state. */
@@ -247,6 +254,18 @@ public final class GluttonHound extends BeastEntity {
     }
 
     @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        if (tickCount % 10 == 0) {
+            getNavigation().moveTo(target, distance > INHALE.reach() ? GALLOP : 1);
+        }
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == BELLY_FLOP ? AIM_LOCK + LANDS_AT - BELLY_FLOP.windUp() : attack == GULP ? AIM_LOCK : 0;
+    }
+
+    @Override
     protected int restAfter(Attack attack) {
         if (attack == EAT) {
             return isWeak() ? REST_AFTER_MEAL_WHEN_WEAK : 10;
@@ -266,7 +285,8 @@ public final class GluttonHound extends BeastEntity {
             }
         } else if (attack == GULP) {
             if (attack.isActive(tick)) {
-                strikeInFront(attack, 80);
+                strikeInFront(attack, 60);
+                dash(GULP_STEP);
             }
         } else if (attack == INHALE) {
             tickInhale(level, tick);
@@ -285,13 +305,13 @@ public final class GluttonHound extends BeastEntity {
     private void tickBellyFlop(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(GluttonHoundModule.BELLY, 1, 1.2F);
-        } else if (tick == HOP_AT) {
+        } else if (tick == BELLY_FLOP.windUp()) {
             setDeltaMovement(getDeltaMovement().add(0, 0.25, 0));
         }
-        if (tick >= HOP_AT && tick < BELLY_FLOP.windUp()) {
+        if (BELLY_FLOP.isActive(tick) && tick < LANDS_AT) {
             // Always the same distance, so whoever stands close can also dodge by staying close.
-            dash(HOP / (BELLY_FLOP.windUp() - HOP_AT));
-        } else if (tick == BELLY_FLOP.windUp()) {
+            dash(HOP / (LANDS_AT - BELLY_FLOP.windUp()));
+        } else if (tick == LANDS_AT) {
             setDeltaMovement(0, Math.min(0, getDeltaMovement().y), 0);
             playSound(GluttonHoundModule.FLOP, 1, 1);
             BlockState ground = getBlockStateOn();
@@ -299,7 +319,7 @@ public final class GluttonHound extends BeastEntity {
                 level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), 60, 1.2, 0.1, 1.2, 0.1);
             }
         }
-        if (BELLY_FLOP.isActive(tick)) {
+        if (tick >= LANDS_AT && BELLY_FLOP.isActive(tick)) {
             strikeAround(position(), BELLY_FLOP.reach(), BELLY_FLOP);
         }
     }
@@ -336,6 +356,9 @@ public final class GluttonHound extends BeastEntity {
         }
         if (!INHALE.isActive(tick)) {
             return;
+        }
+        if (getTarget() != null) {
+            turnAim(getTarget().position(), INHALE_TURN);
         }
         List<Entity> caught = level.getEntities(this, getBoundingBox().inflate(INHALE.reach()),
                 entity -> (entity instanceof ItemEntity || entity instanceof LivingEntity living && canStrike(living) && canAttack(living))

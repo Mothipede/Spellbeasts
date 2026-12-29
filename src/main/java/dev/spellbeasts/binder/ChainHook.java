@@ -7,7 +7,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The hook on the Catcher's chain. It always comes back to his hand. */
 public final class ChainHook extends BinderShot {
-    /** Blocks a tick on the way back. From its full length that takes 8 ticks, and then the chain is in his hand again. */
+    /** Blocks a tick on the way back. From its full length that takes 11 ticks, and then the chain is in his hand again. */
     private static final double REEL_SPEED = 1.5;
 
     private boolean isComingBack;
