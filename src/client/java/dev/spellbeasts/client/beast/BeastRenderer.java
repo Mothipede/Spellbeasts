@@ -91,7 +91,8 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
             String glow = glow(state);
-            if (glow != null && !state.isInvisible) {
+            // Its light goes out when it dies.
+            if (glow != null && !state.isInvisible && state.deathTime == 0) {
                 String frame = glowMoves ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";
                 collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(texture(glow + frame)),
                         light, OverlayTexture.NO_OVERLAY, state.outlineColor);

@@ -7,6 +7,11 @@ import kit.Tex;
 public final class HundredhideWolf extends Hundredhide {
     public HundredhideWolf() { super("hundredhide_wolf"); }
 
+    @Override public String head() { return "head"; }
+
+    /** Seen more from the side in the journal, so that the paper teeth and the seams of the snout show. */
+    @Override public double[] headTurn() { return new double[] {-60, 8}; }
+
     @Override void shape(Tex t) {
         sew(t, "chest", STORM, BOAR, 0.45);
         sew(t, "rump", INK, WOLF, 0.5);

@@ -118,6 +118,27 @@ anim open 40 loop
   shank_l wave rot 18,0,0 bias=20,0,0 times=2 phase=0.8
   shank_r wave rot 18,0,0 bias=20,0,0 times=2 phase=0.3
 
+# Slow and thorough: the neck comes out and down, the beak closes, and the whole head pulls the bite off.
+anim eat 40 loop
+  whole pos 0:0,-0.8,0 40:0,-0.8,0
+  neck pos 0:0,-0.6,-1.5 14:0,-0.6,-2.5 26:0,-0.4,0.5 40:0,-0.6,-1.5
+  neck rot 0:24,0,0 14:26,0,0 26:18,6,0 33:20,-4,0 40:24,0,0
+  head rot 0:0,0,0 14:4,0,0 18:6,0,0 26:-6,0,9 33:-2,0,-6 40:0,0,0
+  jaw rot 0:2,0,0 8:20,0,0 14:22,0,0 18:0,0,0 26:0,0,0 30:9,0,0 33:0,0,0 37:9,0,0 40:2,0,0
+  tail wave rot 0,10,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Everything drawn in, the shell flat on the ground. From a few steps away it is a boulder.
+anim sleep 100 loop
+  whole pos 0:0,-5.6,0 50:0,-5.3,0 100:0,-5.6,0
+  neck pos 0:0,1,13.4 50:0,1,13 100:0,1,13.4
+  neck rot 0:14,0,0
+  tail rot 0:-20,70,0
+  arm_l pos 0:-3,3,2
+  arm_r pos 0:3,3,2
+  haunch_l pos 0:-3,3,-2
+  haunch_r pos 0:3,3,-2
+
 # It stumbles, its right side gives way, and the shell tips over on its edge. The neck slides out last and goes limp.
 anim death 20
   whole pos 0:0,0,0 4:1.5,-1,1 8:-1,-2.5,0 12:-4,-2.4,0/l 14:-4,-1.6,0 16:-4,-2.6,0/l 20:-4,-2.6,0

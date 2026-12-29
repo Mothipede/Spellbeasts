@@ -30,7 +30,7 @@ Solving a trick makes the creature **open**: it can't act and takes **double dam
 At a quarter of its health a beast limps and sheds scraps of paper. A chained book works now.
 
 ### Where they come from
-- At nightfall and every 3 minutes of the night, roll 35 % for each player without a beast within 128 blocks. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit. Tracks lead there.
+- At nightfall and every 3 minutes, roll 35 % for each player without a beast within 128 blocks. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit. Tracks lead there. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
 - **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
@@ -69,10 +69,10 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 | Snap | 12/3/10 | 2 | 2.5 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
 
-They circle at 6 blocks. One wolf attacks at a time, every 32 t.
+They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
 **Trick: put them out.** Rain, water, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
-**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white. If a hot hit takes it, the rest go out and run.
+**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white, and that wolf keeps its wounds. Only the last one leaves essence. If a hot hit takes it, the rest go out and run.
 **Low health:** the leader lunges twice in a row. **Extras:** coal.
 
 ### Razorback
@@ -143,9 +143,9 @@ Bolts need open sky. Under a roof it comes in with the spear.
 |---|---|---|---|---|---|
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
-| Boulder (7 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
+| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
 
-**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A quarter of its health in one rearing (22 HP at level III) topples it: **open 100 t**, on its back.
+**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
 
 ### Quarrymole

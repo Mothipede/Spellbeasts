@@ -1,5 +1,6 @@
 package dev.spellbeasts.client;
 
+import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.boss.longthunder.LongThunderClientModule;
@@ -14,7 +15,8 @@ final class ClientModules {
             EmberwolfClientModule::register,
             StormheronClientModule::register,
             OldCinderClientModule::register,
-            LongThunderClientModule::register
+            LongThunderClientModule::register,
+            AnvilbackClientModule::register
     );
 
     static void registerAll() {

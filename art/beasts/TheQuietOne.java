@@ -15,6 +15,11 @@ public final class TheQuietOne implements Creature {
 
     @Override public String id() { return "the_quiet_one"; }
 
+    /** In the journal it lies spread out like the Hushmoth, so that the sleeping face in its wings shows. */
+    @Override public String head() { return "body"; }
+
+    @Override public double[] headTurn() { return new double[] {180, 90}; }
+
     @Override public List<Look> looks() {
         return List.of(new Look("asleep", "the_quiet_one", null, 1), new Look("awake", "the_quiet_one_awake", "the_quiet_one_glow", 1));
     }

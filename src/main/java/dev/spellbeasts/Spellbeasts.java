@@ -1,6 +1,9 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.beast.ThrownChainedBook;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.Heating;
@@ -35,6 +38,10 @@ public final class Spellbeasts implements ModInitializer {
         Later.register();
         LostBeasts.register();
         PowerEvents.register();
+        Hunts.register();
+        ThrownChainedBook.register();
+        Tracks.register();
+        SpellbeastsCommand.register();
         Modules.registerAll();
     }
 }

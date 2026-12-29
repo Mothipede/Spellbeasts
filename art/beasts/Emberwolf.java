@@ -18,15 +18,19 @@ public final class Emberwolf implements Creature {
 
     @Override public List<Look> looks() {
         return List.of(new Look("packmate", "emberwolf", "emberwolf_glow", 4), new Look("leader", "emberwolf", "emberwolf_leader_glow", 4),
-            new Look("soaked", "emberwolf_soaked", null, 1));
+            new Look("soaked", "emberwolf_soaked", null, 1), new Look("asleep", "emberwolf_asleep", "emberwolf_asleep_glow", 1));
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean wet = look.name().equals("soaked");
+        boolean wet = look.name().equals("soaked"), asleep = look.name().equals("asleep");
         coat(t, wet ? WET : COAT);
         face(t, wet);
         if (wet) return;
-        embers(t);
+        embers(t, asleep);
+        if (asleep) {
+            eyesShut(t);
+            return;
+        }
         flames(t, look.name().equals("leader") ? WHITE_FIRE : FIRE, frame);
     }
 
@@ -56,9 +60,20 @@ public final class Emberwolf implements Creature {
         t.fill("ear_l:front,ear_mid_l:front", p -> p.fx == p.fw / 2 ? Ramp.hex(wet ? "#2A1A17" : "#7A3420") : Tex.KEEP);
     }
 
-    /** Cracks that let the fire out: ribs, thighs and shins. */
-    private static void embers(Tex t) {
-        t.pens("r", "#8A2A14/#B53216", "o", "#E8621A/#FF7A1F", "y", "#FFB347/#FFC766");
+    /** Asleep: no flames, only a line of coals along the roots of the mane and spine. The mouth is dark, the eyes are two slits. */
+    private static void eyesShut(Tex t) {
+        t.light("mane_mid:left,spine_flame:left", p -> p.fy < p.fh - 1 || Pattern.hash(p.back, 5, 9) < 0.35 ? 0 : Ramp.hex(p.back % 3 == 0 ? "#B8481A" : "#7A2712"));
+        t.pens("k", "#0E0B0A", "f", "#3A2D27", "d", "#2A1512/#000000");
+        t.stamp("skull", Face.FRONT, 0, 0, "f....f", "fk..kf", "f....f");
+        t.flanks("skull", 0, 0, "ff", "kf", "f");
+        t.stamp("snout", Face.BOTTOM, 0, 0, "ddd", "ddd");
+        t.stamp("jaw", Face.TOP, 0, 0, "dd", "dd", "dd");
+    }
+
+    /** Cracks that let the fire out: ribs, thighs and shins. They sink to a dull red while it sleeps. */
+    private static void embers(Tex t, boolean asleep) {
+        if (asleep) t.pens("r", "#4A1C12/#3A120A", "o", "#7A2F17/#6E2410", "y", "#A3491F/#A03C16");
+        else t.pens("r", "#8A2A14/#B53216", "o", "#E8621A/#FF7A1F", "y", "#FFB347/#FFC766");
         t.flanks("chest", 5, 1, ".r", ".o", "y.", "o.", "o.r", "r");
         t.flanks("loin", 0, 0, ".r..r", ".y..o", "o..y.", "o..o.", "r..r");
         t.flanks("thigh_l", 1, 1, ".r", ".o", "oy", "r.o", "..r");

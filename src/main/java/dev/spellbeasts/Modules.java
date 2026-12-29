@@ -1,5 +1,6 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.boss.BossModule;
@@ -17,6 +18,7 @@ final class Modules {
             LightningModule::register,
             EmberwolfModule::register,
             StormheronModule::register,
+            AnvilbackModule::register,
             OldCinderModule::register,
             LongThunderModule::register,
             BossModule::register
