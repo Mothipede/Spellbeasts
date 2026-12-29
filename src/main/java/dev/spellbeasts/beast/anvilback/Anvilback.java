@@ -19,9 +19,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +43,8 @@ public class Anvilback extends BeastEntity {
     /** From the end of one stamp to the next. Leaves room for a headbutt in between. */
     private static final int STAMP_PAUSE = 90;
     private static final double BOULDER_FROM = 5;
+    /** In degrees. Between the moment its aim is fixed and the blow, a player walks just out of this. */
+    private static final float BUTT_WIDTH = 40;
 
     /** From this tick of the stamp until it comes down, its belly shows. */
     private static final int BELLY_FROM = 10;
@@ -58,6 +62,8 @@ public class Anvilback extends BeastEntity {
     private static final int EXTRA_WEAR = 4;
     private static final float HELPER_TAKES = 0.3F;
     private static final double DRAWS_WITHIN = 8;
+    /** Ticks. Longer than the pause between two pulls, and soon over once it is gone. */
+    private static final long ANGRY_FOR = 40;
     /** How much it rolls over in a tick when it topples or gets up. */
     private static final float ROLL_SPEED = 1 / 8F;
 
@@ -72,8 +78,6 @@ public class Anvilback extends BeastEntity {
         }
     }
 
-    /** Server: how far the stamp is. */
-    private int stampTick;
     private long nextStampAt;
     /** Whether this is the second of two stamps in a row, which it does when it is weak. */
     private boolean secondStamp;
@@ -111,7 +115,7 @@ public class Anvilback extends BeastEntity {
                 playSound(AnvilbackModule.BUTT);
             }
             if (attack.isActive(tick)) {
-                strikeInFront(attack, 70);
+                strikeInFront(attack, BUTT_WIDTH);
             }
         } else {
             tickBoulder(level, tick);
@@ -119,7 +123,6 @@ public class Anvilback extends BeastEntity {
     }
 
     private void tickStamp(ServerLevel level, int tick) {
-        stampTick = tick;
         int ringTick = tick - STAMP.windUp();
         if (tick == 0) {
             bellyDamage = 0;
@@ -151,12 +154,14 @@ public class Anvilback extends BeastEntity {
         double due = ringRadius(ringTick - RING_GRACE);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(STAMP.reach(), 1, STAMP.reach()))) {
             double distance = victim.position().subtract(position()).horizontalDistance();
+            // A rider stands and jumps on the feet of the horse.
+            Entity feet = victim.getRootVehicle();
             // It runs along the ground: it doesn't climb a pillar of two blocks.
-            if (distance > reached || Math.abs(victim.getY() - getY()) >= 2) {
+            if (distance > reached || Math.abs(feet.getY() - getY()) >= 2) {
                 continue;
             }
-            // Passengers never touch the ground, but a boat doesn't jump.
-            if (!victim.onGround() && !victim.isPassenger()) {
+            // Boats and minecarts can't jump, whatever they say about the ground.
+            if (!feet.onGround() && !(feet instanceof VehicleEntity)) {
                 jumpedOver.add(victim);
             } else if (distance <= due && !jumpedOver.contains(victim) && hasLineOfSight(victim)) {
                 strike(victim, STAMP);
@@ -210,16 +215,7 @@ public class Anvilback extends BeastEntity {
     }
 
     private boolean isRearing() {
-        if (shownAttack() != STAMP) {
-            return false;
-        }
-        int tick = level().isClientSide() ? shownTick() : stampTick;
-        return tick >= BELLY_FROM && tick < STAMP.windUp();
-    }
-
-    /** Client: how many ticks it has been showing its attack. */
-    private int shownTick() {
-        return (int) (actionAnimation.getTimeInMillis(tickCount) / 50);
+        return shownAttack() == STAMP && attackTicks() >= BELLY_FROM && attackTicks() <= STAMP.windUp();
     }
 
     @Override
@@ -237,6 +233,10 @@ public class Anvilback extends BeastEntity {
             return hurt;
         }
         if (part == Part.SHELL) {
+            if (source.getEntity() == null) {
+                // A cactus or lava. Without the pause between two hits it would hurt more than on bare skin.
+                return true;
+            }
             onShellHit(level, source);
             // Arrows and tridents fly back off it.
             return !(source.getDirectEntity() instanceof Projectile);
@@ -248,6 +248,11 @@ public class Anvilback extends BeastEntity {
             }
         }
         return true;
+    }
+
+    /** Whether a creature or player has just hit the shell, and not fire, a cactus or the like. */
+    private boolean isBlowOnShell(DamageSource source) {
+        return source.getEntity() != null && partHitBy(source) == Part.SHELL;
     }
 
     /** Shows that this was no use: sparks, a clang, and a worn weapon. */
@@ -268,8 +273,8 @@ public class Anvilback extends BeastEntity {
 
     @Override
     public void handleDamageEvent(DamageSource source) {
-        // No red flash and no flinch for a hit on the shell.
-        if (partHitBy(source) != Part.SHELL) {
+        // No red flash and no flinch for a blow on the shell.
+        if (!isBlowOnShell(source)) {
             super.handleDamageEvent(source);
         }
     }
@@ -297,7 +302,7 @@ public class Anvilback extends BeastEntity {
                 // If it dies on its back, it stays there.
                 rolled = Math.clamp(rolled + (isOpen() ? ROLL_SPEED : -ROLL_SPEED), 0, 1);
             }
-            int ringTick = shownAttack() == STAMP ? shownTick() - STAMP.windUp() : -1;
+            int ringTick = shownAttack() == STAMP ? attackTicks() - STAMP.windUp() : -1;
             if (ringTick >= 0 && ringTick < STAMP.active()) {
                 showRing(ringRadius(ringTick));
             }
@@ -341,8 +346,13 @@ public class Anvilback extends BeastEntity {
         for (Mob mob : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(DRAWS_WITHIN), mob -> mob.getTarget() == owner)) {
             mob.setTarget(this);
             // Piglins and others like them keep their target somewhere else.
-            if (mob.getBrain().checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
-                mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, this);
+            Brain<?> brain = mob.getBrain();
+            if (brain.checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
+                brain.setMemory(MemoryModuleType.ATTACK_TARGET, this);
+            }
+            // Piglins forget a target at once if they aren't angry at it.
+            if (brain.checkMemory(MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED)) {
+                brain.setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, getUUID(), ANGRY_FOR);
             }
             level.sendParticles(ParticleTypes.ANGRY_VILLAGER, mob.getX(), mob.getY(1.1), mob.getZ(), 1, 0, 0, 0, 0);
         }
@@ -367,7 +377,7 @@ public class Anvilback extends BeastEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return partHitBy(source) == Part.SHELL ? AnvilbackModule.CLANG : AnvilbackModule.HURT;
+        return isBlowOnShell(source) ? AnvilbackModule.CLANG : AnvilbackModule.HURT;
     }
 
     @Override

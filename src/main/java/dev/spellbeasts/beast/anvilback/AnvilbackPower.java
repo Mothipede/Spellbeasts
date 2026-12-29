@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -57,13 +58,12 @@ public final class AnvilbackPower extends BeastPower {
     private static final ByLevel PIERCES = new ByLevel(6, 10, 15, 20, 25, 32, 40);
     private static final ByLevel STANDS = new ByLevel(6, 9, 13, 16, 20, 25, 32);
     /**
-     * Ticks since the player was last seen walking. Armour only looks every 10 ticks, so with 20 they have really stood
+     * Ticks since the player was last seen moving. Armour only looks every 10 ticks, so with 20 they have really stood
      * still for 10.
      */
     private static final int STILL_FOR = 20;
-    private static final int REMIND_EVERY = 40;
 
-    /** Game time at which a player with this armour was last seen walking or jumping. */
+    /** Game time at which a player with this armour was last seen moving. */
     private static final AttachmentType<Long> MOVED_AT = AttachmentRegistry.create(Spellbeasts.id("anvilback_moved_at"));
 
     // In any item
@@ -83,7 +83,10 @@ public final class AnvilbackPower extends BeastPower {
         return value > most && levelIn(stack) > 0 ? most : value;
     }
 
-    /** Whether the item is down to its last durability. It then does nothing until it is repaired. */
+    /**
+     * Whether the item is down to its last durability. Until it is repaired it then does nothing: no damage, no armour, no
+     * enchantments and no powers. {@code PowerEvents} and the mixins ask this.
+     */
     public static boolean isWornOut(ItemStack stack) {
         return stack.nextDamageWillBreak() && levelIn(stack) > 0;
     }
@@ -93,32 +96,24 @@ public final class AnvilbackPower extends BeastPower {
         return isWornOut(stack) && !Family.of(stack).contains(Family.ARMOUR);
     }
 
-    @Override
-    public void wornTick(PowerUse use) {
-        ServerPlayer player = use.player();
-        ItemStack stack = use.stack();
-        if (!isWornOut(stack)) {
+    /** Called when an item is about to be worn to this damage. Tells the player once if that wears it out, armour included. */
+    public static void onWear(ServerPlayer player, ItemStack stack, int damage) {
+        if (damage < stack.getMaxDamage() - 1 || levelIn(stack) == 0 || isWornOut(stack)) {
             return;
         }
         if (player.getUseItem() == stack) {
-            // A shield that was up when it wore out.
+            // A raised shield.
             player.stopUsingItem();
         }
-        boolean held = player.getMainHandItem() == stack || player.getOffhandItem() == stack;
-        if (held && use.tryUse(REMIND_EVERY)) {
-            player.sendOverlayMessage(Component.translatable("spellbeasts.anvilback.worn_out", stack.getHoverName()));
-        }
+        player.sendOverlayMessage(Component.translatable("spellbeasts.anvilback.worn_out", stack.getHoverName()));
+        player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.8F);
     }
 
     // Weapons
 
     @Override
     public void onHit(PowerUse use, Hit hit) {
-        if (isWornOut(use.stack())) {
-            hit.cancel();
-        } else {
-            showPiercing(use, hit);
-        }
+        showPiercing(use, hit);
     }
 
     @Override
@@ -162,22 +157,23 @@ public final class AnvilbackPower extends BeastPower {
 
     @Override
     public void armourTick(PowerUse use) {
-        if (isWalking(use.player()) || !use.player().hasAttached(MOVED_AT)) {
+        if (isMoving(use.player()) || !use.player().hasAttached(MOVED_AT)) {
             use.player().setAttached(MOVED_AT, use.world().getGameTime());
         }
     }
 
-    /** Asks for the keys and not for the position, so that being knocked about doesn't count as moving. */
-    private static boolean isWalking(ServerPlayer player) {
+    /** Asks for the keys and not for the position, so that being knocked about doesn't count. Falling and riding do. */
+    private static boolean isMoving(ServerPlayer player) {
         Input keys = player.getLastClientInput();
-        return keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump();
+        return keys.forward() || keys.backward() || keys.left() || keys.right() || keys.jump()
+                || player.fallDistance > 1 || player.isFallFlying() || player.isPassenger();
     }
 
     @Override
     public void onHurt(PowerUse use, Hurt hurt) {
         ServerPlayer player = use.player();
         long movedAt = player.getAttachedOrElse(MOVED_AT, Long.MAX_VALUE);
-        if (!isWalking(player) && use.world().getGameTime() - STILL_FOR >= movedAt) {
+        if (!isMoving(player) && use.world().getGameTime() - STILL_FOR >= movedAt) {
             hurt.multiply(1 - use.at(STANDS) / 100);
             show(use.world(), player);
         }

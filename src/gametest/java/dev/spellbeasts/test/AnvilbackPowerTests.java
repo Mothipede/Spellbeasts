@@ -4,15 +4,19 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,6 +25,9 @@ import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -98,18 +105,48 @@ public final class AnvilbackPowerTests {
         });
     }
 
-    @GameTest(maxTicks = 40)
+    @GameTest
+    public void wornOutItemsHaveNoEnchantments(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, MIDDLE.add(2, 0, 0));
+        ItemStack chest = Fixtures.with(Items.IRON_CHESTPLATE, AnvilbackModule.TYPE, 3);
+        enchant(helper, chest, Enchantments.PROTECTION, 4);
+        husk.setItemSlot(EquipmentSlot.CHEST, chest);
+        DamageSource magic = husk.damageSources().magic();
+        helper.assertValueEqual(EnchantmentHelper.getDamageProtection(helper.getLevel(), husk, magic), 4F, "protection");
+        chest.setDamageValue(chest.getMaxDamage());
+        helper.assertValueEqual(EnchantmentHelper.getDamageProtection(helper.getLevel(), husk, magic), 0F, "protection, worn out");
+        // Mending still sees it.
+        enchant(helper, chest, Enchantments.MENDING, 1);
+        helper.assertTrue(EnchantmentHelper.modifyDurabilityToRepairFromXp(helper.getLevel(), chest, 5) > 5, "Mending should work");
+        // Silk Touch brings nothing from a block that needs no tool.
+        ItemStack pickaxe = wornOut(Items.IRON_PICKAXE);
+        enchant(helper, pickaxe, Enchantments.SILK_TOUCH, 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        helper.setBlock(5, 2, 5, Blocks.GLASS);
+        player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(5, 2, 5)));
+        helper.assertBlockPresent(Blocks.AIR, 5, 2, 5);
+        helper.assertValueEqual(Fixtures.count(helper, Items.GLASS), 0, "glass");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static void enchant(GameTestHelper helper, ItemStack stack, ResourceKey<Enchantment> key, int level) {
+        stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key), level);
+    }
+
+    @GameTest
     public void aShieldThatWearsOutGoesDown(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack shield = Fixtures.with(Items.SHIELD, AnvilbackModule.TYPE, 3);
         player.setItemInHand(InteractionHand.MAIN_HAND, shield);
         player.startUsingItem(InteractionHand.MAIN_HAND);
-        shield.setDamageValue(shield.getMaxDamage());
-        helper.runAfterDelay(12, () -> {
-            helper.assertFalse(player.isUsingItem(), "It should be down");
-            Fixtures.leave(player);
-            helper.succeed();
-        });
+        while (!AnvilbackPower.isWornOut(shield)) {
+            shield.hurtAndBreak(1000, player, EquipmentSlot.MAINHAND);
+        }
+        helper.assertFalse(player.isUsingItem(), "It should be down");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     // Weapons, shield and armour
@@ -166,6 +203,12 @@ public final class AnvilbackPowerTests {
             // Knocked away, but not walking.
             player.setPos(player.position().add(0.5, 0, 0));
             assertMagicDoes(helper, player, 6.8F, "standing still");
+            player.fallDistance = 5;
+            assertMagicDoes(helper, player, 10, "falling");
+            player.fallDistance = 0;
+            ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+            chest.setDamageValue(chest.getMaxDamage());
+            assertMagicDoes(helper, player, 10, "in worn out armour");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -188,16 +231,19 @@ public final class AnvilbackPowerTests {
         helper.setBlock(3, 3, 5, Blocks.OBSIDIAN);
         helper.setBlock(5, 3, 5, Blocks.CHEST);
         helper.setBlock(5, 4, 5, Blocks.DIRT);
+        // As hard as stone, but nobody could get it back.
+        helper.setBlock(4, 4, 5, Blocks.BUDDING_AMETHYST);
         ServerPlayer player = miner(helper, "quarrymole");
         player.gameMode.destroyBlock(helper.absolutePos(new BlockPos(4, 3, 5)));
         helper.runAfterDelay(4, () -> {
             for (BlockPos gone : new BlockPos[] {new BlockPos(4, 3, 5), new BlockPos(3, 2, 5), new BlockPos(4, 2, 5),
-                    new BlockPos(5, 2, 5), new BlockPos(3, 4, 5), new BlockPos(4, 4, 5)}) {
+                    new BlockPos(5, 2, 5), new BlockPos(3, 4, 5)}) {
                 helper.assertBlockPresent(Blocks.AIR, gone);
             }
             helper.assertBlockPresent(Blocks.OBSIDIAN, 3, 3, 5);
             helper.assertBlockPresent(Blocks.CHEST, 5, 3, 5);
             helper.assertBlockPresent(Blocks.DIRT, 5, 4, 5);
+            helper.assertBlockPresent(Blocks.BUDDING_AMETHYST, 4, 4, 5);
             // The wall behind and the ring around it.
             helper.assertBlockPresent(Blocks.STONE, 4, 3, 6);
             helper.assertBlockPresent(Blocks.STONE, 4, 5, 5);

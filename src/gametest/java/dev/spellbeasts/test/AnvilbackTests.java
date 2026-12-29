@@ -15,6 +15,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -50,6 +51,33 @@ public final class AnvilbackTests {
         // This follows a shell hit at once, so it also shows that one doesn't protect it from the next.
         assertLoses(helper, beast, 5, () -> hit(player, beast, FRONT, 10));
         Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theFrontTurnsWithIt(GameTestHelper helper) {
+        Anvilback beast = anvilback(helper, MIDDLE);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        // Now it looks along negative x.
+        beast.setYBodyRot(90);
+        assertLoses(helper, beast, 1, () -> hit(player, beast, FRONT, 10));
+        assertLoses(helper, beast, 5, () -> hit(player, beast, RIGHT, 10));
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void cactusAndLavaDontSkipTheFight(GameTestHelper helper) {
+        Anvilback beast = anvilback(helper, MIDDLE);
+        for (DamageSource source : new DamageSource[] {beast.damageSources().cactus(), beast.damageSources().lava()}) {
+            beast.damageCooldownTime = 0;
+            // Both hurt every tick. Only the first of these may count.
+            assertLoses(helper, beast, 0.4F, () -> {
+                for (int i = 0; i < 5; i++) {
+                    beast.hurtServer(helper.getLevel(), source, 4);
+                }
+            });
+        }
         helper.succeed();
     }
 
@@ -201,6 +229,69 @@ public final class AnvilbackTests {
         });
     }
 
+    @GameTest(maxTicks = 120)
+    public void ringClimbsAStepAndSparesARiderWhoJumps(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        helper.setBlock(4, 2, 1, Blocks.STONE);
+        helper.setBlock(1, 2, 4, Blocks.STONE_SLAB);
+        Anvilback beast = anvilback(helper, MIDDLE);
+        ServerPlayer onBlock = Fixtures.player(helper, new Vec3(4.5, 3, 1.5));
+        ServerPlayer onSlab = Fixtures.player(helper, new Vec3(1.5, 2.5, 4.5));
+        ServerPlayer rider = Fixtures.player(helper, MIDDLE.add(3, 0, 0));
+        ServerPlayer sailor = Fixtures.player(helper, MIDDLE.add(0, 0, 3));
+        for (ServerPlayer player : new ServerPlayer[] {onBlock, onSlab, rider, sailor}) {
+            player.setOnGround(true);
+        }
+        Mob horse = helper.spawnWithNoFreeWill(EntityTypes.HORSE, MIDDLE.add(3, 0.8, 0));
+        // It hangs in the middle of a jump.
+        horse.setNoAi(true);
+        horse.setNoGravity(true);
+        rider.startRiding(horse, true, false);
+        sailor.startRiding(helper.spawn(EntityTypes.OAK_BOAT, MIDDLE.add(0, 0, 3)), true, false);
+        Poses.attack(beast, STAMP);
+        helper.runAfterDelay(STAMP.length(), () -> {
+            assertHurt(helper, onBlock, true);
+            assertHurt(helper, onSlab, true);
+            assertHurt(helper, rider, false);
+            assertHurt(helper, sailor, true);
+            helper.assertTrue(rider.getVehicle() == horse, "The rider should still be on the horse");
+            for (ServerPlayer player : new ServerPlayer[] {onBlock, onSlab, rider, sailor}) {
+                Fixtures.leave(player);
+            }
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void steppingAsideDodgesTheButt(GameTestHelper helper) {
+        // As far away as it still tries to ram, which is the hardest place to get out of its way.
+        assertStepAside(helper, BUTT, 3.2);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void steppingAsideDodgesTheBoulder(GameTestHelper helper) {
+        assertStepAside(helper, BOULDER, 5);
+    }
+
+    /** Someone at this distance walks sideways, no faster than a player walks, once the aim of the attack is fixed. */
+    private static void assertStepAside(GameTestHelper helper, Attack attack, double distance) {
+        Anvilback beast = anvilback(helper, new Vec3(4, 2, 1));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 1 + distance));
+        beast.setTarget(player);
+        Poses.attack(beast, attack);
+        int[] ticks = {0};
+        helper.onEachTick(() -> {
+            if (++ticks[0] > attack.windUp() - 6 && ticks[0] < attack.windUp() + 10) {
+                player.setPos(player.position().add(4.3 / 20, 0, 0));
+            }
+        });
+        helper.runAfterDelay(attack.length(), () -> {
+            assertHurt(helper, player, false);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 60)
     public void buttHitsOnlyInFront(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -276,8 +367,32 @@ public final class AnvilbackTests {
         });
     }
 
-    // What it leaves, and how it helps
+    @GameTest(maxTicks = 500)
+    public void waitsBetweenStamps(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(1, 0, 1));
+        BeastEntity beast = helper.spawn(AnvilbackModule.TYPE.entity(), MIDDLE.add(-1, 0, -1));
+        beast.setBeastLevel(1);
+        beast.setTarget(player);
+        long[] endedAt = {-1};
+        boolean[] stamping = {false};
+        helper.onEachTick(() -> {
+            // Kept alive, however often it is hit.
+            player.setHealth(player.getMaxHealth());
+            boolean stamps = beast.currentAttack() == STAMP;
+            long now = helper.getTick();
+            if (stamps && !stamping[0] && endedAt[0] >= 0) {
+                helper.assertTrue(now - endedAt[0] >= 90, "It stamped again after " + (now - endedAt[0]));
+                Fixtures.leave(player);
+                helper.succeed();
+            } else if (!stamps && stamping[0]) {
+                endedAt[0] = now;
+            }
+            stamping[0] = stamps;
+        });
+    }
 
+    // What it leaves, and how it helps
     @GameTest
     public void coldKillLeavesIronAndEssence(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
@@ -339,8 +454,25 @@ public final class AnvilbackTests {
         });
     }
 
-    // Tools for these tests
+    @GameTest(maxTicks = 200)
+    public void helperHoldsAPiglinBrute(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack book = Fixtures.with(ModItems.BEAST_BOOK, AnvilbackModule.TYPE, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        Anvilback beast = helper.getEntities(AnvilbackModule.TYPE.entity()).getFirst();
+        // This one thinks for itself, and would rather have the player.
+        Mob brute = helper.spawn(EntityTypes.PIGLIN_BRUTE, MIDDLE.add(-3, 0, 3));
+        int[] held = {0};
+        helper.onEachTick(() -> held[0] = brute.getTarget() == beast ? held[0] + 1 : 0);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(held[0] >= 40, "The brute should stay on the Anvilback for 40 ticks, not " + held[0]);
+            Fixtures.leave(player);
+        });
+    }
 
+    // Tools for these tests
     /**
      * At level III, looking along positive z. Without goals it carries out attacks but starts none, never turns to a player,
      * and doesn't grow with the players of the tests next door.

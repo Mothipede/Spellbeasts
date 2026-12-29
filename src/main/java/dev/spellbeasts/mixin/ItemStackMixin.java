@@ -3,8 +3,11 @@ package dev.spellbeasts.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.power.PowerEvents;
+import java.util.function.Consumer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,12 +23,19 @@ abstract class ItemStackMixin {
         return amount > 0 ? PowerEvents.onDurabilityLoss((ItemStack) (Object) this, amount) : amount;
     }
 
-    // The Anvilback keeps its item from breaking. Worn out, the item is as good as a bare hand until it is repaired.
+    // The Anvilback keeps its item from breaking. Worn out, the item does nothing until it is repaired.
 
     /** Here and not where durability is lost, because other mods set the damage of their items themselves. */
     @ModifyVariable(method = "setDamageValue", at = @At("HEAD"), argsOnly = true)
     private int spellbeasts$limitWear(int value) {
         return AnvilbackPower.limitWear((ItemStack) (Object) this, value);
+    }
+
+    @Inject(method = "applyDamage", at = @At("HEAD"))
+    private void spellbeasts$onWear(int damage, @Nullable ServerPlayer player, Consumer<ItemStack> onBreak, CallbackInfo info) {
+        if (player != null) {
+            AnvilbackPower.onWear(player, (ItemStack) (Object) this, damage);
+        }
     }
 
     @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
