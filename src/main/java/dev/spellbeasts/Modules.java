@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
@@ -26,6 +27,7 @@ final class Modules {
             QuarrymoleModule::register,
             StormheronModule::register,
             AnvilbackModule::register,
+            MendingStagModule::register,
             GoneCatModule::register,
             ClingerModule::register,
             GluttonHoundModule::register,
