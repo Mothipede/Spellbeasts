@@ -147,7 +147,7 @@ public final class NightHunterScenes implements FabricClientGameTest {
         // A narrow view, which shows both from the same side.
         context.runOnClient(client -> client.options.fov().set(FIELD_OF_VIEW));
         choose("clinger", List.of(ClingerModule.TYPE.entity()), "leap");
-        choose("gone_cat", List.of(GoneCatModule.TYPE.entity()), "pounce");
+        choose("gone_cat", List.of(GoneCatModule.TYPE.entity()), "rake");
         choose("glutton_hound", List.of(GluttonHoundModule.TYPE.entity()), "gulp");
         choose("binder", List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE), null);
         choose("keymaster", List.of(BinderModule.KEYMASTER), "chain_sweep");
