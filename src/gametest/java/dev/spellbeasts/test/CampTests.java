@@ -4,6 +4,8 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.binder.BinderCommands;
 import dev.spellbeasts.binder.BinderModule;
@@ -14,6 +16,8 @@ import dev.spellbeasts.binder.KeyHallPiece;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.item.ModItems;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -185,6 +189,25 @@ public final class CampTests {
             helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player");
             helper.assertValueEqual(binder.getHealth(), binder.getMaxHealth(), "health of the Keymaster");
         });
+    }
+
+    /** New terrain is made on other threads. One that asks the world for a block there waits for the server, and the server for it. */
+    @GameTest
+    public void everyKindCanBeShutInWhileTheWorldIsMade(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos cage = helper.absolutePos(Fixtures.middleBlock());
+        for (BeastType<?> type : BeastTypes.all()) {
+            BeastEntity beast = type.entity().create(level, EntitySpawnReason.STRUCTURE);
+            // The server's own thread waits here meanwhile, so it can't answer.
+            boolean done = CompletableFuture.supplyAsync(() -> {
+                beast.setBeastLevel(2);
+                beast.snapTo(cage, 0, 0);
+                beast.shutIn(cage);
+                return true;
+            }).completeOnTimeout(false, 5, TimeUnit.SECONDS).join();
+            helper.assertTrue(done, type.id() + " would freeze the game in a new camp");
+        }
+        helper.succeed();
     }
 
     /** The data of a structure is only read when a world starts, and a mistake in it leaves the structure out. */
