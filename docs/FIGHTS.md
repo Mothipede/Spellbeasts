@@ -350,9 +350,9 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 
 **Look:** an old Emberwolf the size of a ravager, 2.0 x 2.2, 3.6 long, ribs glowing through its flanks, one ear torn. Body 24x20x38, ruff 28x25x15, head 16x14x15, snout 8x7x11, legs 6x16x6, tail 6x6x24, flame planes 22x16. Slag `#1C1715` `#2F2622` `#463831`, glow `#FF5A14`. Its mane goes from orange to yellow to white with each phase.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
-**Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
-**Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
-**How long:** 2 to 3 minutes in diamond gear. A test's player who never dodges, never rests and opens it 6 times needs 1:30.
+**Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
+**Health** 600. **Speed** 4.8. **Dry it takes x0.4.**
+**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:30, opened 6 times. The same sword without Sharpness and critical hits: 2:11, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -363,7 +363,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 | Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too. Water on him during the wind-up only delays it |
 | Wildfire run | 3 | 28/60/30 | Round the wall, then through the middle, leaving fire for 80 t | 13 | Backs up to the wall, claws screech | Middle first, then the wall |
 
-**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open**. The tank refills in 30 s. The water is an effect, not blocks.
+**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open for 80 t**. The tank refills in 30 s. The water is an effect, not blocks.
 
 ### Grandmother Shell
 **Lead her onto the scale, then climb on her back.**
