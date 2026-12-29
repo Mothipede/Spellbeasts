@@ -41,7 +41,6 @@ public final class SlowWinter implements Creature {
         });
         t.fill("chest_fur_l:left,belly_fur:left,neck_fur:left,beard:left", p -> hair(p.back, p.fy, p.fh, 1));
         t.fill("cheek_l:left,elbow_l:left,hock_fur_l:left", p -> hair(p.fy, p.back, p.fw, 2));
-        // Yellowed and dirty towards the feet.
         t.fill("paw_l,paw_back_l", p -> FUR.at(light(p) - 0.04 + 0.12 * Pattern.coat(p, 0.5, 6)));
         t.fill("paw_l:front,paw_back_l:front", p -> FUR.at(p.fx % 3 == 2 && p.fy > 0 ? 0.08 : 0.72 - 0.1 * p.fy));
         t.fill("claw_l_1", p -> CLAW.at(p.tone() + 0.1));

@@ -188,6 +188,11 @@ public final class SlowWinterTests {
         Fight fight = new Fight(helper);
         Vec3 end = fight.at(9, -1);
         Runner runner = new Runner(fight.player, Runner.Way.RUNS_AWAY, fight.at(0, 0), SlowWinterArena.RADIUS);
+        helper.onEachTick(() -> {
+            if (fight.boss.isAlive() && fight.boss.currentAttack() == SlowWinter.SLIDE) {
+                runner.walkTo(end);
+            }
+        });
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
@@ -195,11 +200,6 @@ public final class SlowWinterTests {
                     fight.player.snapTo(fight.at(-6, -1));
                     fight.boss.setTarget(fight.player);
                     Poses.attack(fight.boss, SlowWinter.SLIDE);
-                    helper.onEachTick(() -> {
-                        if (!fight.player.hasDisconnected()) {
-                            runner.walkTo(end);
-                        }
-                    });
                 })
                 .thenIdle(SlowWinter.SLIDE.windUp() + SlowWinter.SLIDE.active() + 2)
                 .thenExecute(() -> {
