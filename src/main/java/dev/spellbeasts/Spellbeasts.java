@@ -12,6 +12,7 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.ModStats;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.resources.Identifier;
 import org.slf4j.Logger;
@@ -32,6 +33,7 @@ public final class Spellbeasts implements ModInitializer {
         SpellbeastsConfig.load();
         ModComponents.register();
         ModSounds.register();
+        ModStats.register();
         ModItems.register();
         BeastBook.register();
         Heating.register();
