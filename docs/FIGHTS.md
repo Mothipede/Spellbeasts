@@ -42,7 +42,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
-- In Peaceful they vanish. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
+- In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
 - **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet.
 
 ### Look
@@ -271,7 +271,8 @@ Each meal heals it 6 %. Food lying within 10 blocks comes before you. It never t
 People in iron masks who want every beast in a book. Player-sized, long coat, chain belt, a flat mask with one slit. Coat `#2E2A33` `#433D4A`, trim `#8A2F2F`, mask `#6C7074` `#9BA1A5`, slit glow `#F2D27A`. One model, three sets of gear. **Sound:** `entity.vindicator.ambient` (0.6), `block.chain.step`.
 They fight wild beasts too. They come from camps, fortresses and the Bookwild, level I to III in the normal world and III to V in the Bookwild.
 
-**Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first.
+**Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages.
+Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage.
 
 ### Catcher (`binder_catcher`)
 **He steals your power. Don't let him touch you three times.** Hood up, an open book on a chain in his hand, more on his belt.
@@ -282,7 +283,7 @@ They fight wild beasts too. They come from camps, fortresses and the Bookwild, l
 | Book slap | 14/4/16 | 2.5 | 4, and one chain | Book swings back, open | Step back, or block: no chain |
 | Chain throw (6 to 12 away) | 20/10/20 | 12 in a line | 2.5, pulls you 5 | Chain whirls overhead | Sidestep |
 
-**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and he drops it as a beast book.** He is saved with the world and never vanishes with your beast. No beast in your hand: Weakness for 10 s instead.
+**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and it comes back to you as a beast book.** He is saved with the world and never vanishes with your beast. No beast in your hand: Weakness for 10 s instead.
 
 ### Guard (`binder_warden`)
 **A closed door with a mace. Get round it.** ("Binder Guard" in the game text, so nobody thinks of the Warden.) Broad, with a tall shield made from a book cover.
@@ -301,8 +302,8 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Ink shot (every 60 t) | 18/30/14 | 0.6 b/t, 24 far | 4, Blindness 2 s | Dips the quill | Sidestep, or **hit it back** like a ghast's fireball: he is **open 80 t** |
-| Blot (every 8 s) | 24/100/14 | Puddle, radius 2.5 | 1.5 every 20 t, slows | A dark stain spreads under you | Walk off it |
+| Ink shot (every 60 t) | 18/8/14 | 0.6 b/t, 24 far | 4, Blindness 2 s | Dips the quill | Sidestep, or **hit it back** like a ghast's fireball: he is **open 80 t** |
+| Blot (every 8 s) | 24/20/14 | Puddle, radius 2.5, lies 100 t while he moves on | 1.5 every 20 t, slows | A dark stain spreads under you | Walk off it |
 
 ---
 
@@ -316,16 +317,17 @@ Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena 
 **Look:** a gaunt Binder, 0.8 x 2.4, with a keyhole mask and a ring of long keys behind his head. Coat `#1F1C24`, metal `#B08D3C`, trim in the Elder's colour.
 **Sound:** `block.chain.hit` (1.6), `block.vault.activate` (0.5).
 **Hall** 17x17, 7 high, four pillars. **Health** 140, plain numbers, boss bar. **Speed** 3.6.
+He counts as a boss: nothing throws or holds him. He comes a few steps out of his hall at most. Shoot from further away and he goes back and heals.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Key fan | 16/2/16 | 5 keys, 16 far | 6 | Five keys turn to you | Between two keys, or behind a pillar |
-| Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump |
+| Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump: only the first of its two rounds hurts |
 | **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand | - | A great key turns three times at your weapon | Choose what you hold |
 
-**Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t**. An Elder comes out as a level VII beast and goes back in as an Elder.
-No beast in your hand: he sends a grey wolf of level III that anything can hurt.
-**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free.
+**Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
+No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
+**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. In Peaceful the duel ends and it jumps back in. An Elder too, but its book can only be set free.
 **Drops:** the key for each player who fought, 2 to 4 runesilver ingots, a chained book.
 
 ---
