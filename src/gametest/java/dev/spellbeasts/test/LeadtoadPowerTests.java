@@ -212,6 +212,22 @@ public final class LeadtoadPowerTests {
         });
     }
 
+    @GameTest
+    public void noPoundAboveLava(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        helper.setBlock(4, 1, 4, Blocks.LAVA);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 5, 4.5));
+        player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.LEATHER_CHESTPLATE, LeadtoadModule.TYPE, 3));
+        player.setOnGround(false);
+        sneak(player);
+        helper.assertTrue(player.getDeltaMovement().y > -1, "It must not pull the player into lava");
+        helper.setBlock(4, 1, 4, Blocks.STONE);
+        sneak(player);
+        helper.assertTrue(player.getDeltaMovement().y < -1, "That should not have cost the pause");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
     // Tools for these tests
 
     /** Lets go of the sneak key and presses it, as a client reports it. */

@@ -214,10 +214,10 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 ### Leadtoad
 **Heavy as an anvil on the ground, light as a ball in the air.**
 
-**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, blows and shots still hit it in a box of 1 x 0.8.
-**Sound:** croak `entity.frog.ambient` (0.5), landing `item.mace.smash_ground` (0.8).
+**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, a blow counts in a box of 1 x 0.8. For shots the game itself is as generous as with any mob.
+**Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
 **Lives in** basalt deltas, nether wastes, crimson forest.
-**Health** 50. **Speed** 2.5, hopping. Fire, lava and falls don't hurt it.
+**Health** 50. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
 
 On the ground it takes a **quarter** of the damage, and nothing pushes it.
 
@@ -226,11 +226,11 @@ On the ground it takes a **quarter** of the damage, and nothing pushes it.
 | Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
 | High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow follows you. For the last 20 t the shadow stands still in a ring of light | Walk out of it, or shoot it down |
 | Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
-| Heavy (every 12 s) | 24/40/16 | Drags in everyone within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
 
-The high hop and the heavy only come after a small attack.
+The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
 
-**Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. An enemy on its way takes 5.
+**Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
 **Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
 
 ---

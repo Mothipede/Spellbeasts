@@ -37,7 +37,6 @@ final class RazorbackPower extends BeastPower {
     private static final int HEADBUTT_PAUSE = 80;
     private static final double THROW = 1;
 
-
     private static final AttachmentType<Momentum> DIGGING = AttachmentRegistry.create(Spellbeasts.id("razorback_momentum"));
 
     /** What a player has dug without a break: the bonus in percent, and the game time of the last block. */

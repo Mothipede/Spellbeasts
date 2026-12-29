@@ -37,6 +37,9 @@ public class Leadtoad extends BeastEntity {
     static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 2.5F);
     static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 5);
 
+    /** Times its usual speed attribute. The game squares it, so this makes 4.6 blocks a second out of 2.5. */
+    private static final double HURRY = 1.356;
+
     // Hop
     private static final double HOP_RADIUS = 1.8;
     /** With this speed upwards, gravity brings it back to the same height after {@link #HOP_FLIGHT} ticks. */
@@ -75,7 +78,8 @@ public class Leadtoad extends BeastEntity {
 
     // The trick
     private static final float ON_THE_GROUND = 0.25F;
-    /** Together they carry it about 8 blocks far. */
+    /** How far it flies, in blocks, and the speeds that carry it there. */
+    private static final double BAT_LENGTH = 8;
     private static final double BAT_SPEED = 1.05;
     private static final double BAT_RISE = 0.4;
     /** About how long it flies then. It is open all the while, but the time on its back is what counts. */
@@ -87,6 +91,10 @@ public class Leadtoad extends BeastEntity {
 
     /** Makes a helper hop every 4 seconds, with the attack itself. */
     private static final int HELPER_REST = 36;
+    /** Loud enough to be heard 40 blocks away. */
+    private static final float CALL_VOLUME = 2.5F;
+    /** With the chance that the game adds, it calls about every 3 seconds. */
+    private static final int CALL_PAUSE = 20;
     /** The light under its plates. */
     private static final DustParticleOptions GLOW = new DustParticleOptions(0xCDB8FF, 1);
 
@@ -110,10 +118,14 @@ public class Leadtoad extends BeastEntity {
 
     public Leadtoad(EntityType<? extends Leadtoad> type, Level level) {
         super(type, level);
-        // It is at home in the Nether. Lava only slows it down, so it takes the way round if that isn't much longer.
-        setPathfindingMalus(PathType.LAVA, 8);
         setPathfindingMalus(PathType.FIRE, 0);
         setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 0);
+    }
+
+    /** Lava doesn't hurt it, but there nobody can fight it. So it never walks in, and only finds its way out. */
+    @Override
+    public float getPathfindingMalus(PathType type) {
+        return type == PathType.LAVA && isInLava() ? 0 : super.getPathfindingMalus(type);
     }
 
     // Choosing
@@ -131,25 +143,40 @@ public class Leadtoad extends BeastEntity {
         return next;
     }
 
-    /** The two big attacks only come after a small one, so a fight never begins with them and they never follow each other. */
+    /**
+     * Near its target, the two big attacks only come after a small one, so they never follow each other. From far away the
+     * high hop may come at any time, or an archer who keeps away would have nothing to fear.
+     */
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
         long now = level().getGameTime();
-        if (lastAttack == HOP || lastAttack == TONGUE) {
-            // This one first, because its pause is longer. The high hop is ready every time and would never let it have a turn.
-            if (now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
-                nextHeavyAt = now + HEAVY_PAUSE;
-                return HEAVY;
-            }
-            if (beastLevel() >= HIGH_HOP_FROM_LEVEL && now >= nextHighHopAt && now >= nextHopAt && distance <= HIGH_HOP.reach()
-                    && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
-                nextHighHopAt = now + HIGH_HOP_PAUSE;
-                return HIGH_HOP;
-            }
+        boolean isAfterSmallOne = lastAttack == HOP || lastAttack == TONGUE;
+        // Before the high hop, because its pause is longer. The high hop is ready every time and would never let it have a turn.
+        if (isAfterSmallOne && now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
+            nextHeavyAt = now + HEAVY_PAUSE;
+            return HEAVY;
+        }
+        if ((isAfterSmallOne || isFar(distance)) && beastLevel() >= HIGH_HOP_FROM_LEVEL && now >= nextHighHopAt && now >= nextHopAt
+                && distance <= HIGH_HOP.reach() && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
+            nextHighHopAt = now + HIGH_HOP_PAUSE;
+            return HIGH_HOP;
         }
         if (lastAttack != TONGUE && distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target)) {
             return TONGUE;
         }
         return distance <= HOP.reach() && now >= nextHopAt ? HOP : null;
+    }
+
+    /** Whether only the high hop reaches a target at this distance. */
+    private static boolean isFar(double distance) {
+        return distance > TONGUE.reach();
+    }
+
+    /** Slow, but it hurries when its target is far away: nobody gets rid of it by walking, only by sprinting. */
+    @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        if (tickCount % 10 == 0) {
+            getNavigation().moveTo(target, isFar(distance) ? HURRY : 1);
+        }
     }
 
     /** How many blocks of free height there are above the creature's feet, up to the height of a high hop. */
@@ -252,14 +279,14 @@ public class Leadtoad extends BeastEntity {
         setDeltaMovement(way.x, up, way.z);
     }
 
-    /** One tick's way to the place above the target. It waits at the edge of lava or the void and never drops in there. */
+    /** One tick's way to the place above the target. It doesn't follow it to where it would drop into lava or the void. */
     private Vec3 wayAbove(LivingEntity target) {
         Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
         double distance = way.length();
         if (distance > FOLLOW_SPEED) {
             way = way.scale(FOLLOW_SPEED / distance);
         }
-        return Abyss.isBelow(level(), position().add(way)) ? Vec3.ZERO : way;
+        return Abyss.isBelow(level(), target.position()) ? Vec3.ZERO : way;
     }
 
     private void takeOff() {
@@ -347,11 +374,15 @@ public class Leadtoad extends BeastEntity {
         }
     }
 
-    /** Drags this creature a little closer. Called every tick, it settles at {@link #DRAG} on any ground and in the air. */
-    private void drag(LivingEntity victim) {
+    /**
+     * Drags this creature a little closer, if it is within reach, also in height, and no wall is in between. Called every
+     * tick, it settles at {@link #DRAG} on any ground and in the air.
+     */
+    void drag(LivingEntity victim) {
         Vec3 way = position().subtract(victim.position());
         double distance = way.horizontalDistance();
-        if (distance < 1 || distance > HEAVY.reach() || victim.isPassenger()) {
+        if (distance < 1 || distance > HEAVY.reach() || Math.abs(way.y) > HEAVY.reach() || victim.isPassenger()
+                || !hasLineOfSight(victim)) {
             return;
         }
         Vec3 step = way.multiply(1, 0, 1).scale(1 / distance);
@@ -402,6 +433,10 @@ public class Leadtoad extends BeastEntity {
         nextHopAt = level().getGameTime() + BAT_FLIGHT + OPEN + NO_HOP_AFTER_OPEN;
         open(BAT_FLIGHT + OPEN);
         Vec3 way = directionOf(source).multiply(1, 0, 1).normalize().scale(BAT_SPEED);
+        if (Abyss.isOnTheWay(level(), position(), way, BAT_LENGTH)) {
+            // Nobody could reach it in a sea of lava, and the good hit would be for nothing.
+            way = Vec3.ZERO;
+        }
         setDeltaMovement(way.x, BAT_RISE, way.z);
         playSound(LeadtoadModule.BATTED);
     }
@@ -507,16 +542,33 @@ public class Leadtoad extends BeastEntity {
         return false;
     }
 
-    /** It is very small, so it can be hit a little beside its body too: in a box of 1 x 0.8. */
+    /** It is very small, so a blow a little beside its body counts too: in a box of 1 x 0.8. */
     @Override
     public float getPickRadius() {
         return 0.15F;
     }
 
-
     @Override
     protected SoundEvent getAmbientSound() {
         return LeadtoadModule.AMBIENT;
+    }
+
+    /**
+     * Whether it should be heard from afar. It is small, and the Nether keeps no tracks, so until a fight begins its voice is
+     * what gives it away.
+     */
+    private boolean isCalling() {
+        return !isHelper() && !isNoAi() && getTarget() == null;
+    }
+
+    @Override
+    public int getAmbientSoundInterval() {
+        return isCalling() ? CALL_PAUSE : super.getAmbientSoundInterval();
+    }
+
+    @Override
+    public void playAmbientSound() {
+        playSound(LeadtoadModule.AMBIENT, isCalling() ? CALL_VOLUME : 1, getVoicePitch());
     }
 
     @Override

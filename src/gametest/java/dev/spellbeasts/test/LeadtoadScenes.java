@@ -77,8 +77,22 @@ public final class LeadtoadScenes implements FabricClientGameTest {
                 toad.discard();
                 Later.run(10, () -> middle.hurtServer(player.level(), player.damageSources().playerAttack(player), 1));
             }, 9, 13, 18, 30);
+            dragged(attacks.get(3));
         }
         sheet.save();
+    }
+
+    /** The heavy stamp as the player sees it who is dragged in by it, and proof that this works on a real client. */
+    private void dragged(Attack heavy) {
+        command("gamemode survival @a");
+        scene("dragged", "0.5 60 5.5 facing 0.5 60 0.5", toad -> {
+            toad.getTarget().discard();
+            Poses.attack(toad, heavy);
+        }, 20, 40, 60);
+        double z = context.computeOnClient(client -> client.player.getZ());
+        if (z > 3.5) {
+            throw new AssertionError("The player should have been dragged from 5.5 to 2, but is at " + z);
+        }
     }
 
     /** In the Nether. */

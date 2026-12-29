@@ -8,6 +8,7 @@ import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
 import java.util.ArrayList;
@@ -170,11 +171,13 @@ final class LeadtoadPower extends BeastPower {
 
     @Override
     public void onAirKey(PowerUse use, AirMoves.Key key) {
-        if (key != AirMoves.Key.SNEAK || AirMoves.isMoving(use) || !use.tryUse(POUND_PAUSE)) {
+        ServerPlayer player = use.player();
+        // Whoever sneaks in fear above lava or the void must not be pulled into it.
+        if (key != AirMoves.Key.SNEAK || AirMoves.isMoving(use) || Abyss.isBelow(use.world(), player.position())
+                || !use.tryUse(POUND_PAUSE)) {
             return;
         }
         AirMoves.start(use);
-        ServerPlayer player = use.player();
         Vec3 speed = player.getKnownMovement();
         player.setDeltaMovement(speed.x * 0.3, -POUND_SPEED, speed.z * 0.3);
         // Players move themselves, so they have to be told.
