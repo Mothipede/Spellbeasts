@@ -15,6 +15,7 @@ import dev.spellbeasts.power.PowerEvents;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -495,12 +496,12 @@ public final class HushmothTests {
     @GameTest
     public void bossesAlwaysNotice(GameTestHelper helper) {
         ServerPlayer player = room(helper);
-        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 5));
         Mob wither = helper.spawnWithNoFreeWill(EntityTypes.WITHER, new Vec3(4, 2, 3));
         turnMob(wither, SOUTH);
         helper.assertValueEqual(hurt(player, wither, 4), 0F, "extra damage without a target, in its face");
         turnMob(wither, NORTH);
-        helper.assertValueEqual(hurt(player, wither, 4), 45F, "percent extra from behind");
+        helper.assertValueEqual(hurt(player, wither, 4), 35F, "percent extra from behind, half of the usual 70");
         wither.discard();
         finish(helper, player);
     }
@@ -657,6 +658,61 @@ public final class HushmothTests {
         helper.assertValueEqual(player.getVisibilityPercent(helper.getLevel(), null), 1.0, "with a worn-out helmet");
         helper.assertValueEqual(emission.invoke(player).toString(), "ALL", "steps with a worn-out helmet");
         finish(helper, player);
+    }
+
+    /** Only its level in the leggings counts, and with Swift Sneak it is never faster than a walk. */
+    @GameTest(maxTicks = 60)
+    public void leggingsSneakFaster(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        player.setItemSlot(EquipmentSlot.HEAD, Fixtures.with(Items.LEATHER_HELMET, HushmothModule.TYPE, 7));
+        helper.runAfterDelay(15, () -> {
+            assertSneaks(helper, player, 0.3, "with a moth in the helmet only");
+            player.setItemSlot(EquipmentSlot.LEGS, Fixtures.with(Items.LEATHER_LEGGINGS, HushmothModule.TYPE, 3));
+        });
+        helper.runAfterDelay(30, () -> {
+            assertSneaks(helper, player, 0.47, "with one of level III in the leggings");
+            ItemStack best = Fixtures.with(Items.LEATHER_LEGGINGS, HushmothModule.TYPE, 7);
+            best.enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SWIFT_SNEAK), 3);
+            player.setItemSlot(EquipmentSlot.LEGS, best);
+        });
+        helper.runAfterDelay(45, () -> {
+            // Only then does the game look at the enchantments of what is worn.
+            Fixtures.tick(player, 1);
+            assertSneaks(helper, player, 1, "with level VII and Swift Sneak III");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void assertSneaks(GameTestHelper helper, ServerPlayer player, double expected, String when) {
+        double speed = player.getAttributeValue(Attributes.SNEAKING_SPEED);
+        helper.assertTrue(Math.abs(speed - expected) < 0.001, "Sneaking " + when + ": expected " + expected + ", got " + speed);
+    }
+
+    /** Only its level in the boots counts for a fall, and nothing but a fall. */
+    @GameTest
+    public void bootsSoftenAFall(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        // Armour never helps against a fall, so every number here is the moth's.
+        player.setItemSlot(EquipmentSlot.HEAD, Fixtures.with(Items.LEATHER_HELMET, HushmothModule.TYPE, 7));
+        player.hurtServer(helper.getLevel(), player.damageSources().fall(), 10);
+        helper.assertValueEqual(player.getHealth(), 10F, "health with a moth in the helmet only");
+        float[] taken = {9.2F, 8.8F, 8.4F, 8, 7.6F, 7, 6.4F};
+        for (int level = 1; level <= 7; level++) {
+            player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, HushmothModule.TYPE, level));
+            player.setHealth(20);
+            player.damageCooldownTime = 0;
+            player.hurtServer(helper.getLevel(), player.damageSources().fall(), 10);
+            helper.assertTrue(Math.abs(20 - taken[level - 1] - player.getHealth()) < 0.01F,
+                    "Level " + level + " took " + (20 - player.getHealth()) + " and not " + taken[level - 1]);
+        }
+        player.setHealth(20);
+        player.damageCooldownTime = 0;
+        player.hurtServer(helper.getLevel(), player.damageSources().magic(), 10);
+        helper.assertValueEqual(player.getHealth(), 10F, "health after something else than a fall");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     @GameTest(maxTicks = 120)

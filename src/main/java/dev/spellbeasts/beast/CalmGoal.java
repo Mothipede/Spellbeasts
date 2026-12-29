@@ -71,7 +71,7 @@ final class CalmGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        return isAtPeace() && (bait() != null || beast.isTimeToSleep() && beast.onGround());
+        return isAtPeace() && (bait() != null || beast.isTimeToSleep());
     }
 
     @Override

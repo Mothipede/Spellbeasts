@@ -1,0 +1,308 @@
+# Father Fathom: a giant squid that walks on eight arms and carries its mantle behind it like a hood.
+# The arms belong to `whole` and head and mantle to `body`, so the body can bow and swell while the arms stay on the floor.
+# The two tentacles are elastic, as a real squid's are: the sweeps stretch them to twice their length.
+model father_fathom
+class FatherFathom dev.spellbeasts.client.boss.fatherfathom
+texture 256 128
+
+part whole 0 13 0
+  part body 0 20 0
+    box head -8 16 -9 16 13 14
+    box brow -8.6 25.6 -9.8 17 4 11
+    box eye_l 6.9 18.6 -7 3 7 7
+    box lid_l 7.2 24.6 -8 4 3 9
+    box eye_r -9.9 18.6 -7 3 7 7 like=eye_l flip
+    box lid_r -11.2 24.6 -8 4 3 9 like=lid_l flip
+    part siphon 0 15.5 -5 18 0 0
+      box siphon -2.5 12.5 -14 5 5 10
+    part mantle_1 0 22 2 30 0 0
+      box collar -10 12.4 1 20 19 4
+      box mantle_1 -9 13.4 3 18 17 13
+      part mantle_2 0 22 14 9 0 0
+        box mantle_2 -10 13 13 20 18 14
+        part mantle_3 0 22 26 9 0 0
+          box mantle_3 -8 15 24 16 14 14
+          part mantle_4 0 22 37 8 0 0
+            box mantle_4 -5 18 36 10 8 12
+          part fin_l 7 22 32 0 0 14
+            box fin_l 6 21 22 13 2 21
+            box fin_edge_l 18.6 21.5 25 5 1 15
+          mirror fin_l
+  part arm_1_l 3 13 -7 -12 -22 0
+    box arm_1_l 0 10 -19 6 6 13
+    part fore_1_l 3 13 -18 58 0 0
+      box fore_1_l 0.5 10.5 -30 5 5 13
+      part hand_1_l 3 13 -29 -16 0 0
+        box hand_1_l 1 11 -41 4 4 13
+        part tip_1_l 3 13 -40 -27 0 0
+          box tip_1_l 1.5 11.5 -50 3 3 11
+  mirror arm_1_l
+  part arm_2_l 6 13 -5 -12 -62 0
+    box arm_2_l 3 10 -17 6 6 13 like=arm_1_l
+    part fore_2_l 6 13 -16 58 0 0
+      box fore_2_l 3.5 10.5 -28 5 5 13 like=fore_1_l
+      part hand_2_l 6 13 -27 -16 0 0
+        box hand_2_l 4 11 -39 4 4 13 like=hand_1_l
+        part tip_2_l 6 13 -38 -27 0 0
+          box tip_2_l 4.5 11.5 -48 3 3 11 like=tip_1_l
+  mirror arm_2_l
+  part arm_3_l 6.5 13 0 -12 -108 0
+    box arm_3_l 3.5 10 -12 6 6 13 like=arm_1_l
+    part fore_3_l 6.5 13 -11 58 0 0
+      box fore_3_l 4 10.5 -23 5 5 13 like=fore_1_l
+      part hand_3_l 6.5 13 -22 -16 0 0
+        box hand_3_l 4.5 11 -34 4 4 13 like=hand_1_l
+        part tip_3_l 6.5 13 -33 -27 0 0
+          box tip_3_l 5 11.5 -43 3 3 11 like=tip_1_l
+  mirror arm_3_l
+  part arm_4_l 4.5 13 4 -12 -150 0
+    box arm_4_l 1.5 10 -8 6 6 13 like=arm_1_l
+    part fore_4_l 4.5 13 -7 58 0 0
+      box fore_4_l 2 10.5 -19 5 5 13 like=fore_1_l
+      part hand_4_l 4.5 13 -18 -16 0 0
+        box hand_4_l 2.5 11 -30 4 4 13 like=hand_1_l
+        part tip_4_l 4.5 13 -29 -27 0 0
+          box tip_4_l 3 11.5 -39 3 3 11 like=tip_1_l
+  mirror arm_4_l
+  part tent_1_l 2.5 11 -7 30 -42 0
+    box tent_1_l 1 9.5 -19 3 3 13
+    part tent_2_l 2.5 11 -18 -22 0 0
+      box tent_2_l 1 9.5 -30 3 3 13 grow=-0.2
+      part tent_3_l 2.5 11 -29 -8 0 0
+        box tent_3_l 1 9.5 -41 3 3 13 like=tent_1_l
+        part club_l 2.5 11 -40 -10 0 0
+          box club_l 0 9 -52 5 4 13
+          box club_tip_l 1 9.6 -56 3 3 5
+  mirror tent_1_l
+
+# It breathes: the mantle fills and empties, the fins ripple, the tips of the arms are never quite still.
+anim idle 80 loop
+  body wave pos 0,0.6,0 times=2
+  body wave rot 1.5,0,1.5 phase=0.2
+  mantle_1 wave scale 0.035,0.035,0 times=2 phase=0.25
+  mantle_2 wave rot 2.5,2,0 phase=0.1
+  mantle_3 wave rot 3,3,0 phase=0.2
+  mantle_4 wave rot 5,5,0 phase=0.3
+  fin_l wave rot 0,0,13 times=2
+  fin_r wave rot 0,0,-13 times=2
+  siphon wave rot 6,0,0 times=2
+  tip_1_l,tip_2_r,tip_3_l,tip_4_r wave rot -9,12,0 times=1 bias=-7,0,0
+  tip_1_r,tip_2_l,tip_3_r,tip_4_l wave rot -9,-12,0 times=1 phase=0.5 bias=-7,0,0
+  tent_3_l wave rot -4,7,0 phase=0.4
+  tent_3_r wave rot -4,-7,0 phase=0.6
+  club_l wave rot -7,9,0 phase=0.2 bias=-6,0,0
+  club_r wave rot -7,-9,0 phase=0.7 bias=-6,0,0
+# Four arms reach while four push. The body glides level above them and the mantle trails after.
+anim walk 20 loop
+  body wave pos 0,0.8,0 times=2
+  body wave rot 2,0,2 phase=0.1
+  mantle_2 wave rot 3,3,0 phase=0.2
+  mantle_3 wave rot 4,4,0 phase=0.3
+  mantle_4 wave rot 5,7,0 phase=0.4
+  fin_l wave rot 0,0,18 times=1
+  fin_r wave rot 0,0,-18 times=1
+  arm_1_l,arm_2_r wave rot -11,7,0 phase=0
+  arm_1_r,arm_2_l wave rot -11,-7,0 phase=0.5
+  arm_3_l,arm_4_r wave rot -11,-7,0 phase=0.75
+  arm_3_r,arm_4_l wave rot -11,7,0 phase=0.25
+  fore_1_l,fore_2_r wave rot 12,0,0 phase=0.1
+  fore_1_r,fore_2_l wave rot 12,0,0 phase=0.6
+  fore_3_l,fore_4_r wave rot 12,0,0 phase=0.85
+  fore_3_r,fore_4_l wave rot 12,0,0 phase=0.35
+  tip_1_l,tip_2_r,tip_3_l,tip_4_r wave rot -12,0,0 phase=0.2 bias=-8,0,0
+  tip_1_r,tip_2_l,tip_3_r,tip_4_l wave rot -12,0,0 phase=0.7 bias=-8,0,0
+  tent_1_l,tent_1_r wave rot 3,0,0 times=2 bias=-3,0,0
+  club_l,club_r wave rot -8,0,0 times=2 bias=-8,0,0
+
+# It fills itself until the skin is tight, then presses everything out through the siphon at once.
+anim ink_jet 56 marks=24,14,18
+  body pos 0:0,0,0 14:0,3,4 22:0,4,6 25:0,-1,-3/l 38:0,-1,-2 56:0,0,0
+  body rot 0:0,0,0 14:-10,0,0 22:-15,0,0 25:9,0,0/l 38:7,0,0 56:0,0,0
+  mantle_1 scale 0:1,1,1 12:1.1,1.1,1.02 22:1.24,1.22,1.06 26:0.86,0.84,1.06/l 38:0.8,0.78,1.06 56:1,1,1
+  mantle_2 rot 0:0,0,0 22:7,0,0 26:-7,0,0/l 38:-5,0,0 56:0,0,0
+  mantle_3 rot 0:0,0,0 22:8,0,0 26:-10,0,0/l 38:-6,0,0 56:0,0,0
+  fin_l rot 0:0,0,0 20:0,0,34 26:0,0,-22/l 40:0,0,-12 56:0,0,0
+  fin_r rot 0:0,0,0 20:0,0,-34 26:0,0,22/l 40:0,0,12 56:0,0,0
+  siphon rot 0:0,0,0 20:-22,0,0 25:-26,0,0 38:-24,0,0 56:0,0,0
+  arm_1_l rot 0:0,0,0 16:-14,-26,0 40:-10,-24,0 56:0,0,0
+  arm_1_r rot 0:0,0,0 16:-14,26,0 40:-10,24,0 56:0,0,0
+  tent_1_l rot 0:0,0,0 16:0,-30,0 40:0,-28,0 56:0,0,0
+  tent_1_r rot 0:0,0,0 16:0,30,0 40:0,28,0 56:0,0,0
+  tip_2_l,tip_2_r,tip_3_l,tip_3_r rot 0:0,0,0 20:-22,0,0 26:6,0,0/l 40:0,0,0 56:0,0,0
+
+# One tentacle is laid far back on its left and trembles there. Then it comes round the whole front, twice as long.
+anim sweep_left 44 marks=18,12,14
+  body rot 0:0,0,0 14:0,-14,10 18:0,-16,11 30:0,20,-8/l 44:0,0,0
+  mantle_2 rot 0:0,0,0 16:0,12,0 30:0,-16,0/l 44:0,0,0
+  mantle_3 rot 0:0,0,0 16:0,14,0 31:0,-20,0/l 44:0,0,0
+  tent_1_l rot 0:0,0,0 13:-66,-52,0 18:-62,-58,0 21:-25,-40,0/l 30:-25,160,0/l 36:-22,164,0 44:0,0,0
+  tent_1_l scale 0:1,1,1 13:1,1,1.5 18:1,1,1.6 21:1,1,2/l 31:1,1,2 44:1,1,1
+  tent_2_l rot 0:0,0,0 13:14,0,0 18:16,0,0 21:21,0,0/l 32:21,0,0 44:0,0,0
+  tent_3_l rot 0:0,0,0 13:-26,0,0 18:-30,0,0 21:8,0,0/l 32:8,0,0 44:0,0,0
+  club_l rot 0:0,0,0 13:-30,0,0 18:-34,0,0 21:8,-26,0/l 29:8,-20,0 33:4,16,0/l 44:0,0,0
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r rot 0:0,0,0 16:14,0,0 32:14,0,0 44:0,0,0
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r rot 0:0,0,0 16:-20,0,0 32:-20,0,0 44:0,0,0
+anim sweep_right 44 marks=18,12,14
+  body rot 0:0,0,0 14:0,14,-10 18:0,16,-11 30:0,-20,8/l 44:0,0,0
+  mantle_2 rot 0:0,0,0 16:0,-12,0 30:0,16,0/l 44:0,0,0
+  mantle_3 rot 0:0,0,0 16:0,-14,0 31:0,20,0/l 44:0,0,0
+  tent_1_r rot 0:0,0,0 13:-66,52,0 18:-62,58,0 21:-25,40,0/l 30:-25,-160,0/l 36:-22,-164,0 44:0,0,0
+  tent_1_r scale 0:1,1,1 13:1,1,1.5 18:1,1,1.6 21:1,1,2/l 31:1,1,2 44:1,1,1
+  tent_2_r rot 0:0,0,0 13:14,0,0 18:16,0,0 21:21,0,0/l 32:21,0,0 44:0,0,0
+  tent_3_r rot 0:0,0,0 13:-26,0,0 18:-30,0,0 21:8,0,0/l 32:8,0,0 44:0,0,0
+  club_r rot 0:0,0,0 13:-30,0,0 18:-34,0,0 21:8,26,0/l 29:8,20,0 33:4,-16,0/l 44:0,0,0
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r rot 0:0,0,0 16:14,0,0 32:14,0,0 44:0,0,0
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r rot 0:0,0,0 16:-20,0,0 32:-20,0,0 44:0,0,0
+
+# It has turned its back. The arms close into one long point, the mantle sinks until it lies level, and it is a spear.
+anim shot 52 marks=22,12,18
+  whole pos 0:0,0,0 12:0,-2,-4 21:0,0,-7 24:0,3,3/l 34:0,3,3 38:0,-3,2/l 52:0,0,0
+  body rot 0:0,0,0 12:-6,0,0 21:-12,0,0 24:-14,0,0/l 34:-14,0,0 39:9,0,0/l 52:0,0,0
+  mantle_1 rot 0:0,0,0 14:-14,0,0 24:-20,0,0 34:-20,0,0 40:8,0,0 52:0,0,0
+  mantle_1 scale 0:1,1,1 12:1.1,1.1,1 20:1.2,1.2,1 24:0.84,0.84,1.08/l 34:0.84,0.84,1.08 52:1,1,1
+  mantle_2,mantle_3 rot 0:0,0,0 14:-6,0,0 24:-9,0,0 34:-9,0,0 40:6,0,0 52:0,0,0
+  fin_l rot 0:0,0,0 12:0,0,30 20:0,0,36 24:0,0,-44/l 34:0,0,-44 42:0,0,14 52:0,0,0
+  fin_r rot 0:0,0,0 12:0,0,-30 20:0,0,-36 24:0,0,44/l 34:0,0,44 42:0,0,-14 52:0,0,0
+  arm_1_l rot 0:0,0,0 20:11,14,0 34:7,16,0 42:-4,0,0 52:0,0,0
+  arm_1_r rot 0:0,0,0 20:11,-14,0 34:7,-16,0 42:-4,0,0 52:0,0,0
+  arm_2_l rot 0:0,0,0 20:8,46,0 34:6,48,0 42:-4,0,0 52:0,0,0
+  arm_2_r rot 0:0,0,0 20:8,-46,0 34:6,-48,0 42:-4,0,0 52:0,0,0
+  arm_3_l rot 0:0,0,0 20:15,82,0 34:13,86,0 42:-4,0,0 52:0,0,0
+  arm_3_r rot 0:0,0,0 20:15,-82,0 34:13,-86,0 42:-4,0,0 52:0,0,0
+  arm_4_l rot 0:0,0,0 20:19,122,0 34:17,126,0 42:-4,0,0 52:0,0,0
+  arm_4_r rot 0:0,0,0 20:19,-122,0 34:17,-126,0 42:-4,0,0 52:0,0,0
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r rot 0:0,0,0 20:-49,0,0 34:-53,0,0 42:0,0,0 52:0,0,0
+  hand_1_l,hand_1_r,hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r rot 0:0,0,0 20:10,0,0 34:12,0,0 42:0,0,0 52:0,0,0
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r rot 0:0,0,0 20:32,0,0 34:34,0,0 42:-10,0,0 52:0,0,0
+  tent_1_l rot 0:0,0,0 20:-22,30,0 34:-26,34,0 52:0,0,0
+  tent_1_r rot 0:0,0,0 20:-22,-30,0 34:-26,-34,0 52:0,0,0
+  tent_2_l,tent_2_r rot 0:0,0,0 20:18,0,0 34:20,0,0 52:0,0,0
+
+# All eight arms creep out flat to more than twice their length, and are drawn in like a net.
+anim grasp 46 marks=26,20,0
+  whole pos 0:0,0,0 28:0,0,0 46:0,-9,0
+  body pos 0:0,0,0 14:0,-5,0 26:0,-6,0 46:0,-1,0
+  body rot 0:0,0,0 20:7,0,0 30:4,0,0 46:-6,0,0
+  mantle_1 rot 0:0,0,0 22:12,0,0 46:4,0,0
+  mantle_2,mantle_3 rot 0:0,0,0 22:7,0,0 46:3,0,0
+  fin_l rot 0:0,0,0 20:0,0,22 46:0,0,-8
+  fin_r rot 0:0,0,0 20:0,0,-22 46:0,0,8
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r rot 0:0,0,0 12:18,0,0 22:33,0,0 27:31,0,0 46:-45,0,0/l
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r scale 0:1,1,1 12:1,1,1.4 24:1,1,2.3 27:1,1,2.3 46:1,1,1/l
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r rot 0:0,0,0 12:-28,0,0 22:-53,0,0 27:-51,0,0 46:-17,0,0/l
+  hand_1_l,hand_1_r,hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r rot 0:0,0,0 22:-4,0,0 27:-4,0,0 46:-52,0,0/l
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r rot 0:0,0,0 22:30,0,0 27:28,0,0 46:-44,0,0/l
+  tent_1_l,tent_1_r rot 0:0,0,0 22:-14,0,0 46:-30,0,0
+# From there every arm goes up, hangs, and comes down round its own body.
+anim crush 42 marks=14,4,24
+  whole pos 0:0,-9,0 14:0,-9,0 17:0,0,0/l 42:0,0,0
+  body pos 0:0,-1,0 12:0,4,0 14:0,4,0 17:0,-7,0/l 26:0,-5,0 42:0,0,0
+  body rot 0:-6,0,0 12:-14,0,0 14:-14,0,0 17:10,0,0/l 26:6,0,0 42:0,0,0
+  mantle_1 rot 0:4,0,0 13:12,0,0 17:-10,0,0/l 42:0,0,0
+  mantle_2,mantle_3 rot 0:3,0,0 13:8,0,0 18:-9,0,0/l 42:0,0,0
+  fin_l rot 0:0,0,-8 13:0,0,36 17:0,0,-22/l 42:0,0,0
+  fin_r rot 0:0,0,8 13:0,0,-36 17:0,0,22/l 42:0,0,0
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r rot 0:-45,0,0 11:-67,0,0 14:-71,0,0 17:29,0,0/l 28:23,0,0 42:0,0,0
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r scale 0:1,1,1 12:1,1,1.3 17:1,1,1.35/l 28:1,1,1.2 42:1,1,1
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r rot 0:-17,0,0 11:-45,0,0 14:-43,0,0 17:-47,0,0/l 28:-39,0,0 42:0,0,0
+  hand_1_l,hand_1_r,hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r rot 0:-52,0,0 11:-4,0,0 14:-14,0,0 17:-4,0,0/l 28:-4,0,0 42:0,0,0
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r rot 0:-44,0,0 11:-26,0,0 14:-40,0,0 17:30,0,0/l 28:22,0,0 42:0,0,0
+  tent_1_l,tent_1_r rot 0:-30,0,0 13:-44,0,0 17:-6,0,0/l 42:0,0,0
+
+# It leans back until the siphon looks at the ceiling, and heaves once for every drop.
+anim ink_rain 99 marks=24,61,14
+  body pos 0:0,0,0 20:0,3,5 86:0,3,5 99:0,0,0
+  body rot 0:0,0,0 20:-30,0,0 86:-30,0,0 99:0,0,0
+  body wave pos 0,-1.6,0 times=6 phase=0.75 from=22 to=88
+  mantle_1 rot 0:0,0,0 20:16,0,0 86:16,0,0 99:0,0,0
+  mantle_1 wave scale 0.09,0.09,0 times=6 phase=0.25 from=22 to=88 bias=1.03,1.03,1
+  fin_l wave rot 0,0,22 times=8
+  fin_r wave rot 0,0,-22 times=8
+  siphon rot 0:0,0,0 20:-46,0,0 86:-46,0,0 99:0,0,0
+  arm_1_l rot 0:0,0,0 20:-26,-20,0 86:-26,-20,0 99:0,0,0
+  arm_1_r rot 0:0,0,0 20:-26,20,0 86:-26,20,0 99:0,0,0
+  tip_1_l,tip_1_r rot 0:0,0,0 20:-40,0,0 86:-40,0,0 99:0,0,0
+
+# It bows over the basin and pulls the water in, swallow by swallow.
+anim drink 66 marks=36,24,6
+  body pos 0:0,0,0 28:0,0,0 36:0,-3,-4 60:0,-3,-4 66:0,0,0
+  body rot 0:0,0,0 28:0,0,0 36:17,0,0 60:17,0,0 66:0,0,0
+  mantle_1 wave scale 0.08,0.08,0 times=4 phase=0.75 from=34 to=62 bias=1.08,1.08,1
+  mantle_2 rot 0:0,0,0 36:6,0,0 60:6,0,0 66:0,0,0
+  mantle_3 wave rot 5,0,0 times=4 from=34 to=62
+  fin_l wave rot 0,0,16 times=4
+  fin_r wave rot 0,0,-16 times=4
+  siphon rot 0:0,0,0 36:12,0,0 60:12,0,0 66:0,0,0
+  arm_1_l rot 0:0,0,0 34:-18,-16,0 60:-18,-16,0 66:0,0,0
+  arm_1_r rot 0:0,0,0 34:-18,16,0 60:-18,16,0 66:0,0,0
+  arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r wave rot -7,0,0 times=3 from=0 to=34
+  fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r wave rot 9,0,0 times=3 phase=0.1 from=0 to=34
+
+# Full to bursting, braced on all arms. Then the whole lake comes out.
+anim flood 82 marks=26,40,16
+  body pos 0:0,0,0 16:0,4,5 25:0,5,8 29:0,-2,-4/l 64:0,-2,-3 82:0,0,0
+  body rot 0:0,0,0 16:-14,0,0 25:-20,0,0 29:14,0,0/l 64:10,0,0 82:0,0,0
+  body wave rot 0,0,1.6 times=7 from=28 to=66
+  mantle_1 scale 0:1.05,1.05,1 14:1.24,1.22,1.05 25:1.38,1.34,1.1 30:1.12,1.1,1.08/l 64:0.78,0.76,1.02 82:1,1,1
+  mantle_2 rot 0:0,0,0 25:9,0,0 30:-8,0,0/l 64:-6,0,0 82:0,0,0
+  mantle_3 rot 0:0,0,0 25:10,0,0 30:-10,0,0/l 64:-8,0,0 82:0,0,0
+  fin_l rot 0:0,0,0 24:0,0,42 30:0,0,-24/l 64:0,0,-18 82:0,0,0
+  fin_r rot 0:0,0,0 24:0,0,-42 30:0,0,24/l 64:0,0,18 82:0,0,0
+  siphon rot 0:0,0,0 24:-20,0,0 64:-24,0,0 82:0,0,0
+  arm_1_l rot 0:0,0,0 20:-34,-40,0 64:-26,-44,0 82:0,0,0
+  arm_1_r rot 0:0,0,0 20:-34,40,0 64:-26,44,0 82:0,0,0
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r rot 0:0,0,0 20:-44,0,0 30:-20,0,0/l 64:-24,0,0 82:0,0,0
+  tent_1_l rot 0:0,0,0 22:-8,-44,0 64:-4,-44,0 82:0,0,0
+  tent_1_r rot 0:0,0,0 22:-8,44,0 64:-4,44,0 82:0,0,0
+
+# Choked: the hood has fallen in and lies on the floor behind it, the arms are slack, and it heaves for breath.
+anim open 60 loop
+  body wave pos 0,0.9,0 times=3 bias=0,-6,0
+  body wave rot 3,0,2 times=3 bias=11,0,5
+  mantle_1 rot 0:-34,7,0 30:-31,-3,0 60:-34,7,0
+  mantle_1 wave scale 0.07,0.07,0 times=3 bias=0.9,0.84,1
+  mantle_2 rot 0:-14,9,0 30:-16,2,0 60:-14,9,0
+  mantle_3 rot 0:-6,9,0 30:-8,4,0 60:-6,9,0
+  fin_l wave rot 0,0,4 bias=0,0,-26
+  fin_r wave rot 0,0,4 bias=0,0,22
+  siphon wave rot 12,0,0 times=3 bias=16,0,0
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r rot 0:19,0,0 30:22,0,0 60:19,0,0
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r rot 0:-33,0,0 30:-36,0,0 60:-33,0,0
+  hand_1_l,hand_1_r,hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r rot 0:-8,0,0
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r rot 0:26,0,0
+  tent_1_l,tent_1_r rot 0:-5,0,0
+
+# The skin goes dark, it draws itself together into a ball, then throws all its arms wide.
+anim phase 60
+  whole pos 0:0,0,0 26:0,0,0 34:0,-9,0/l 46:0,-9,0 60:0,0,0
+  body pos 0:0,0,0 6:0,-4,0/l 24:0,-7,0 34:0,5,0/l 46:0,4,0 60:0,0,0
+  body rot 0:0,0,0 6:10,0,0/l 24:16,0,0 34:-20,0,0/l 46:-18,0,0 60:0,0,0
+  body wave rot 0,0,3 times=5 from=30 to=52
+  mantle_1 rot 0:0,0,0 24:-16,0,0 34:16,0,0/l 46:14,0,0 60:0,0,0
+  mantle_1 scale 0:1,1,1 24:0.84,0.84,1 34:1.26,1.24,1.04/l 46:1.2,1.18,1.04 60:1,1,1
+  mantle_2,mantle_3 rot 0:0,0,0 24:-9,0,0 34:9,0,0/l 46:8,0,0 60:0,0,0
+  fin_l rot 0:0,0,0 24:0,0,-36 34:0,0,40/l 46:0,0,32 60:0,0,0
+  fin_r rot 0:0,0,0 24:0,0,36 34:0,0,-40/l 46:0,0,-32 60:0,0,0
+  arm_1_l,arm_1_r,arm_2_l,arm_2_r,arm_3_l,arm_3_r,arm_4_l,arm_4_r rot 0:0,0,0 24:-16,0,0 34:-34,0,0/l 46:-28,0,0 60:0,0,0
+  fore_1_l,fore_1_r,fore_2_l,fore_2_r,fore_3_l,fore_3_r,fore_4_l,fore_4_r rot 0:0,0,0 24:22,0,0 34:-52,0,0/l 46:-46,0,0 60:0,0,0
+  hand_1_l,hand_1_r,hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r rot 0:0,0,0 24:20,0,0 34:-6,0,0/l 46:-8,0,0 60:0,0,0
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r rot 0:0,0,0 24:-20,0,0 34:-24,0,0/l 46:-30,0,0 60:0,0,0
+  tent_1_l,tent_1_r rot 0:0,0,0 24:10,0,0 34:-30,0,0/l 46:-26,0,0 60:0,0,0
+
+# The arms let go one pair after the other, the hood sinks to one side, and the last breath leaves it.
+anim death 40
+  body pos 0:0,0,0 8:0,-2,0 16:0,-5,0/l 20:0,-4.4,0 28:0,-7.6,0/l 40:0,-8,0
+  body rot 0:0,0,0 8:-10,0,0 16:6,0,6/l 28:9,0,13/l 40:9,0,14
+  mantle_1 rot 0:0,0,0 10:10,0,0 24:-34,12,0/l 28:-31,12,0 40:-35,13,0
+  mantle_1 scale 0:1,1,1 10:1.12,1.1,1 40:0.84,0.7,1
+  mantle_2 rot 0:0,0,0 10:6,0,0 26:-17,10,0/l 40:-17,11,0
+  mantle_3 rot 0:0,0,0 28:-10,10,0/l 40:-11,11,0
+  fin_l rot 0:0,0,0 10:0,0,24 28:0,0,-28/l 40:0,0,-30
+  fin_r rot 0:0,0,0 10:0,0,-24 28:0,0,18/l 40:0,0,20
+  arm_1_l,arm_1_r,arm_4_l,arm_4_r rot 0:0,0,0 8:-12,0,0 18:25,0,0/l 40:25,0,0
+  arm_2_l,arm_2_r,arm_3_l,arm_3_r rot 0:0,0,0 12:-10,0,0 26:25,0,0/l 40:25,0,0
+  fore_1_l,fore_1_r,fore_4_l,fore_4_r rot 0:0,0,0 18:-39,0,0/l 40:-39,0,0
+  fore_2_l,fore_2_r,fore_3_l,fore_3_r rot 0:0,0,0 12:-10,0,0 26:-39,0,0/l 40:-39,0,0
+  hand_1_l,hand_1_r,hand_2_l,hand_2_r,hand_3_l,hand_3_r,hand_4_l,hand_4_r rot 0:0,0,0 26:-10,0,0 40:-10,0,0
+  tip_1_l,tip_1_r,tip_2_l,tip_2_r,tip_3_l,tip_3_r,tip_4_l,tip_4_r rot 0:0,0,0 10:-30,0,0 26:26,0,0/l 40:28,0,0
+  tent_1_l,tent_1_r rot 0:0,0,0 26:-6,0,0 40:-6,0,0

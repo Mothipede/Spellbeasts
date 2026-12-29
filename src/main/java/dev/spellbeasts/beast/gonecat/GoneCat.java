@@ -30,10 +30,14 @@ import org.jspecify.annotations.Nullable;
  * and it always gives itself away: prints on the ground, plants that move, water that drips off it.
  */
 public final class GoneCat extends BeastEntity {
-    static final Attack POUNCE = new Attack("pounce", 16, 9, 40, 7, 8);
+    static final Attack POUNCE = new Attack("pounce", 16, 9, 40, 8, 8);
     static final Attack RAKE = new Attack("rake", 12, 8, 12, 2, 4);
 
     private static final double CIRCLE = 8;
+    /** Blocks a tick. */
+    private static final double POUNCE_SPEED = 0.95;
+    /** It creeps after its swipes at this speed. Whoever moves would be out of its short reach otherwise. */
+    private static final double RAKE_STEP = 0.35;
     /** How long it stands still before a pounce, so that prints that stop are a warning. */
     private static final int STAND_STILL = 20;
     /** The eyes begin to open here. */
@@ -201,6 +205,11 @@ public final class GoneCat extends BeastEntity {
     }
 
     @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == POUNCE ? AIM_LOCK + distance / POUNCE_SPEED : AIM_LOCK;
+    }
+
+    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == POUNCE) {
             tickPounce(level, tick);
@@ -209,7 +218,8 @@ public final class GoneCat extends BeastEntity {
                 // The other paw. The game protects whom the first one hit, so this one is for those who walked into it.
                 nextStrike();
             }
-            strikeInFront(attack, 110);
+            strikeInFront(attack, 90);
+            dash(RAKE_STEP);
         }
     }
 
@@ -223,7 +233,7 @@ public final class GoneCat extends BeastEntity {
             setDeltaMovement(getDeltaMovement().add(0, 0.28 + up * 0.16, 0));
         }
         if (POUNCE.isActive(tick)) {
-            dash(0.8);
+            dash(POUNCE_SPEED);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4))) {
                 strike(victim, POUNCE);
             }
@@ -259,10 +269,13 @@ public final class GoneCat extends BeastEntity {
             }
             return;
         }
-        // The next point on a circle around the target, always the same way round for this cat.
-        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-        Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.6F : -0.6F).scale(CIRCLE));
-        getNavigation().moveTo(next.x, next.y, next.z, distance > 2 * CIRCLE || frenzy > 0 ? 1.6 : 1);
+        // The next point on a circle, always the same way round for this cat. The middle is where the target will be when it
+        // pounces, so it lies in wait on the way of whoever runs instead of falling behind.
+        Vec3 middle = ahead(target, STAND_STILL + POUNCE.windUp());
+        Vec3 out = position().subtract(middle).multiply(1, 0, 1);
+        Vec3 next = middle.add(out.normalize().yRot(getId() % 2 == 0 ? 0.6F : -0.6F).scale(CIRCLE));
+        boolean hurries = out.length() > CIRCLE + 3 || frenzy > 0;
+        getNavigation().moveTo(next.x, next.y, next.z, hurries ? 1.6 : 1);
     }
 
     // What gives it away

@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
 @FunctionalInterface
 public interface SpawnRule {
     /**
-     * @param pos    a free spot with solid ground below
+     * @param pos    a free spot with solid ground below, or water for a beast that swims
      * @param hunter the player the beast would appear for, or null if they have put out bait for it
      */
     boolean fits(ServerLevel level, BlockPos pos, @Nullable ServerPlayer hunter);

@@ -63,7 +63,7 @@ public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List
         ArenaLecternBlockEntity.TYPE.addValidBlock(lectern);
 
         BossType<T> type = new BossType<>(id, entity, attacks, beast, arena, music, barColor, lectern,
-                ModItems.register(path + "_key", Item::new, new Item.Properties().stacksTo(1)));
+                ModItems.register(path + "_key", Item::new, new Item.Properties().stacksTo(1).fireResistant()));
         ALL.put(entity, type);
         return type;
     }

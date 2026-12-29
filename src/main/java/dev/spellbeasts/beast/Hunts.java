@@ -24,6 +24,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -190,13 +191,14 @@ public final class Hunts {
         boolean inCave = roofed || !isBookwild(level) && isDeep(level, player.blockPosition());
         BeastType<?> chosen = null;
         for (int i = 0; i < SPOTS; i++) {
-            BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, farthest);
+            BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, farthest, true);
             if (pos == null) {
                 continue;
             }
             List<BeastType<?>> fitting = types.stream().filter(type -> type.spawns() != null
                     && (livesAnywhere(level) || isAtHome(type, inCave, level.getBiome(pos)))
                     && level.getBiome(pos).is(type.biomes())
+                    && (type.swims() || !isWater(level, pos.below()))
                     && type.spawns().fits(level, pos, lured ? null : player)).toList();
             if (fitting.isEmpty()) {
                 continue;
@@ -223,6 +225,11 @@ public final class Hunts {
 
     /** A free place under the open sky, this many blocks from the player. Null if there is none in the loaded area. */
     public static @Nullable BlockPos surfaceNear(ServerPlayer player, int from, int to) {
+        return surfaceNear(player, from, to, false);
+    }
+
+    /** @param orWater whether a place on the water is just as good */
+    private static @Nullable BlockPos surfaceNear(ServerPlayer player, int from, int to, boolean orWater) {
         ServerLevel level = player.level();
         for (int i = 0; i < TRIES_PER_SPOT; i++) {
             BlockPos column = around(player, from, to);
@@ -230,7 +237,8 @@ public final class Hunts {
                 continue;
             }
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            if (isGround(level, pos.below()) && isAllowed(level, pos, from) && canLeave(level, pos)) {
+            boolean fits = isGround(level, pos.below()) && canLeave(level, pos) || orWater && isWater(level, pos.below());
+            if (fits && isAllowed(level, pos, from)) {
                 return pos;
             }
         }
@@ -302,6 +310,10 @@ public final class Hunts {
     /** Whether the open sky is far above, as in a cave. Under a high and wide roof it is the same. */
     private static boolean isDeep(ServerLevel level, BlockPos pos) {
         return !level.canSeeSky(pos) && pos.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos) - 8;
+    }
+
+    private static boolean isWater(ServerLevel level, BlockPos pos) {
+        return level.getFluidState(pos).is(FluidTags.WATER);
     }
 
     private static boolean isGround(ServerLevel level, BlockPos pos) {

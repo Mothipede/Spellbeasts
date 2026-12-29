@@ -1,9 +1,10 @@
 {
   "entity.spellbeasts.quarrymole": "Quarrymole",
   "power.spellbeasts.quarrymole.melee": "strikes %s%% faster",
-  "power.spellbeasts.quarrymole.ranged": "holds the target for %s seconds",
-  "power.spellbeasts.quarrymole.guard": "holds the creature for %s seconds",
-  "power.spellbeasts.quarrymole.tools": "digs faster (+%s), and an axe fells up to %s logs",
+  "power.spellbeasts.quarrymole.ranged": "holds the target for %s seconds, once every 5 seconds",
+  "power.spellbeasts.quarrymole.guard": "holds the creature for %s seconds, once every 5 seconds",
+  "power.spellbeasts.quarrymole.tools": "digs faster (+%s, Efficiency V is +26), and an axe fells up to %s logs",
+  "power.spellbeasts.quarrymole.crossbow": "loads in %s%% less time",
   "power.spellbeasts.quarrymole.armour": "sees in the dark after %s seconds",
   "subtitles.spellbeasts.beast.quarrymole.scratch": "Something scratches in the rock",
   "subtitles.spellbeasts.beast.quarrymole.rumble": "Rock rumbles",

@@ -239,7 +239,8 @@ public final class Goldwing extends BeastEntity {
         }
         if (tick == attack.windUp() - AIM_LOCK) {
             LivingEntity target = getTarget();
-            aimedAt = target == null ? position().add(aim().scale(6)) : target.position().add(0, target.getBbHeight() * 0.5, 0);
+            aimedAt = target == null ? position().add(aim().scale(6))
+                    : aimedPlace(attack, target).add(0, target.getBbHeight() * 0.5, 0);
         }
         if (attack == SWOOP) {
             swoop(level, tick);
@@ -250,6 +251,12 @@ public final class Goldwing extends BeastEntity {
         } else if (attack.isActive(tick)) {
             strikeInFront(attack, 80);
         }
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == SWOOP ? AIM_LOCK + Math.max(DIVE_TICKS, distance / FASTEST_DIVE)
+                : attack == FEATHERS ? AIM_LOCK + distance / GoldFeather.SPEED : 0;
     }
 
     /** Hangs in the air, dives at the fixed point and robs the first player it touches, then pulls up. */

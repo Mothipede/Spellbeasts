@@ -56,6 +56,16 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         return sleep != null;
     }
 
+    /** Eats or sleeps, as far as it has settled down to it. */
+    protected final void applyCalm(S state) {
+        if (eat != null && state.eating > 0) {
+            eat.apply((long) (state.ageInTicks * 50), state.eating);
+        }
+        if (sleep != null && state.sleeping > 0) {
+            sleep.apply((long) (state.ageInTicks * 50), state.sleeping);
+        }
+    }
+
     @Override
     public void setupAnim(S state) {
         super.setupAnim(state);
@@ -75,14 +85,9 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         float running = run == null ? 0
                 : Math.clamp((state.walkAnimationSpeed - RUN_FROM) / (RUN_FULLY - RUN_FROM), 0, 1);
         // It lies down and gets up again smoothly: one movement fades out while the other comes in.
-        float upright = 1 - Math.min(state.eating + state.sleeping, 1);
+        float upright = state.upright();
         idle.apply((long) (state.ageInTicks * 50), (1 - moving) * upright);
-        if (eat != null && state.eating > 0) {
-            eat.apply((long) (state.ageInTicks * 50), state.eating);
-        }
-        if (sleep != null && state.sleeping > 0) {
-            sleep.apply((long) (state.ageInTicks * 50), state.sleeping);
-        }
+        applyCalm(state);
         walk.play(state.walkAnimationPos, moving * (1 - running));
         if (run != null) {
             run.play(state.walkAnimationPos, moving * running);

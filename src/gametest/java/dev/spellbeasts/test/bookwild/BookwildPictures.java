@@ -208,7 +208,7 @@ public class BookwildPictures implements FabricClientGameTest {
         world.getServer().runCommand("execute in overworld run time set 18000");
         shoot(context, world, "doorway_night");
         world.getServer().runCommand("execute in overworld run time set 6000");
-        walkInto(context, world, BookwildModule.DIMENSION);
+        walkInto(context, BookwildModule.DIMENSION);
         shoot(context, world, "arrival");
         arrival = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
         Vec3 look = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getLookAngle());
@@ -217,7 +217,7 @@ public class BookwildPictures implements FabricClientGameTest {
 
         world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
         shoot(context, world, "arrival_page");
-        walkInto(context, world, Level.OVERWORLD);
+        walkInto(context, Level.OVERWORLD);
         double away = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().position().distanceTo(Vec3.atBottomCenterOf(gap)));
         if (away > 4) {
             throw new AssertionError("Came home " + away + " blocks away from the bookshelves");
@@ -230,14 +230,14 @@ public class BookwildPictures implements FabricClientGameTest {
         });
         context.waitTicks(20);
         world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
-        walkInto(context, world, Level.OVERWORLD);
+        walkInto(context, Level.OVERWORLD);
         boolean stuck = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().isInWall());
         if (stuck) {
             throw new AssertionError("Came home inside a wall");
         }
     }
 
-    private static void walkInto(ClientGameTestContext context, TestSingleplayerContext world, ResourceKey<Level> dimension) {
+    private static void walkInto(ClientGameTestContext context, ResourceKey<Level> dimension) {
         long start = System.nanoTime();
         context.getInput().holdKey(options -> options.keyUp);
         // The land on the other side may have to be made first.

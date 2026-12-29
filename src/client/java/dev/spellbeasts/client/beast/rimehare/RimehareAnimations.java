@@ -256,4 +256,27 @@ public final class RimehareAnimations {
             .addAnimation("shin_r", rot(line(0, 0, 0, 0), line(6, 1.3, 0, 0), line(18, -11.31, 0, 0), line(21, -12.79, 0, 0), line(22, -12.66, 0, 0), line(23, -6.88, 0, 0), line(24, -3.88, 0, 0), line(44, 0, 0, 0)))
             .addAnimation("foot_r", rot(line(0, -0.12, 0, 0.71), line(2, 2.4, 0, 0.71), line(8, 14.64, 0, 0.71), line(15, 19.89, 0, 0.68), line(19, 20.96, 0, 0.66), line(22, 19.6, 0, 0.66), line(25, -5.65, 0, 0.71), line(31, -5.84, 0, 0.71), line(44, -0.12, 0, 0.71)))
             .build();
+
+    /** 39 ticks: wind-up 16, active 9, recovery 14. */
+    public static final AnimationDefinition LEAP = AnimationDefinition.Builder.withLength(1.95F)
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(3, 0, -1.4, 1), key(15, 0, -2.4, 2), line(17, 0, 0.6, 0), key(25, 0, 0.6, 0), key(28, 0, -1.4, 0), key(39, 0, 0, 0)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(16, 0, 0, 0), line(18, -10, 0, 0), key(23, 4, 0, 0), key(26, 12, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(3, -12, 0, 0), key(15, -18, 0, 0), line(17, -3, 0, 0), key(25, 4, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("chest", rot(key(0, 0, 0, 0), key(15, 16, 0, 0), key(17, 16, 0, 0), key(25, 24, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("neck", rot(key(0, 0, 0, 0), key(15, -10, 0, 0), key(17, 16, 0, 0), key(25, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(3, 14, 0, 0), key(15, 10, 0, 0), key(17, 12, 0, 0), key(25, -6, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("ear_l", rot(key(0, 0, 0, 0), key(4, 16, 0, 10), key(14, 16, 0, 10), line(17, -84, 18, 0), key(25, -70, 18, 0), key(39, 0, 0, 0)))
+            .addAnimation("ear_r", rot(key(0, 0, 0, 0), key(4, 16, 0, -10), key(14, 16, 0, -10), line(17, -84, -18, 0), key(25, -70, -18, 0), key(39, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(3, -20, 0, 0), key(15, -10, 0, 0), line(18, -98, 0, 0), key(23, -90, 0, 0), key(26, -36, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(3, -20, 0, 0), key(15, -10, 0, 0), line(18, -98, 0, 0), key(23, -90, 0, 0), key(26, -36, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("hand_l", rot(key(0, 0, 0, 0), key(15, 0, 0, 0), line(18, 40, 0, 0), key(26, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("hand_r", rot(key(0, 0, 0, 0), key(15, 0, 0, 0), line(18, 40, 0, 0), key(26, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(3, -20, 0, 0), key(15, -36, 0, 0), line(18, 86, 0, 0), key(23, 86, 0, 0), key(28, -20, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(3, -20, 0, 0), key(15, -36, 0, 0), line(18, 86, 0, 0), key(23, 86, 0, 0), key(28, -20, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 0, 0, 0), key(15, 20, 0, 0), line(18, -32, 0, 0), key(23, -32, 0, 0), key(28, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 0, 0, 0), key(15, 20, 0, 0), line(18, -32, 0, 0), key(23, -32, 0, 0), key(28, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("foot_l", rot(key(0, 0, 0, 0), key(15, 16, 0, 0), line(18, 70, 0, 0), key(23, 70, 0, 0), key(28, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("foot_r", rot(key(0, 0, 0, 0), key(15, 16, 0, 0), line(18, 70, 0, 0), key(23, 70, 0, 0), key(28, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("scut", rot(key(0, 0, 0, 0), key(15, 40, 0, 0), key(18, 20, 0, 0), key(39, 0, 0, 0)))
+            .build();
 }

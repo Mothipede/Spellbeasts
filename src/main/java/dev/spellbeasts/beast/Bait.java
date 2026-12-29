@@ -56,7 +56,9 @@ final class Bait {
     private static void call(BeastType<?> type, ItemEntity item, ServerPlayer player) {
         ServerLevel level = player.level();
         List<BeastEntity> near = level.getEntitiesOfClass(BeastEntity.class, item.getBoundingBox().inflate(RANGE),
-                beast -> beast.beastType() == type && !beast.isBorrowed() && !beast.isNoAi() && beast.closerThan(item, RANGE));
+                beast -> beast.beastType() == type && !beast.isBorrowed() && !beast.isNoAi() && beast.closerThan(item, RANGE)
+                        // The owner of a den only comes to what lies near it.
+                        && beast.isWithinHome(item.blockPosition()));
         if (near.isEmpty() && level.getGameTime() >= player.getAttachedOrElse(NEXT_LURE, 0L)) {
             BeastEntity beast = Hunts.lure(player, type);
             if (beast != null) {

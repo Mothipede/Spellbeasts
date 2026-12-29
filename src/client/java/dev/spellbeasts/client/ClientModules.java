@@ -6,6 +6,7 @@ import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.gluttonhound.GluttonHoundClientModule;
 import dev.spellbeasts.client.beast.goldwing.GoldwingClientModule;
 import dev.spellbeasts.client.beast.gonecat.GoneCatClientModule;
+import dev.spellbeasts.client.beast.gravemare.GravemareClientModule;
 import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.leadtoad.LeadtoadClientModule;
 import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
@@ -13,9 +14,11 @@ import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
+import dev.spellbeasts.client.beast.riptail.RiptailClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
+import dev.spellbeasts.client.boss.fatherfathom.FatherFathomClientModule;
 import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
 import dev.spellbeasts.client.boss.longthunder.LongThunderClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
@@ -39,6 +42,8 @@ final class ClientModules {
             MendingStagClientModule::register,
             GoldwingClientModule::register,
             RimehareClientModule::register,
+            GravemareClientModule::register,
+            RiptailClientModule::register,
             LeadtoadClientModule::register,
             HammersClientModule::register,
             BinderClientModule::register,
@@ -46,6 +51,7 @@ final class ClientModules {
             LongThunderClientModule::register,
             GrandmotherShellClientModule::register,
             TheQuietOneClientModule::register,
+            FatherFathomClientModule::register,
             GoneCatClientModule::register,
             ClingerClientModule::register,
             GluttonHoundClientModule::register,

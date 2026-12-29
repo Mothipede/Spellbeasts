@@ -28,10 +28,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -49,7 +52,10 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Fire: weapons set alight, tools smelt, and whoever hits the wearer burns. With the Stormheron, heavy hits explode. */
+/**
+ * Fire: weapons set alight, tools smelt, whoever hits the wearer burns, and on the chest it keeps the heat out. With the
+ * Stormheron, heavy hits explode.
+ */
 public final class EmberwolfPower extends BeastPower {
     // Seconds of fire.
     private static final ByLevel WEAPON = new ByLevel(3, 4, 6, 7, 9, 11, 14);
@@ -57,6 +63,8 @@ public final class EmberwolfPower extends BeastPower {
     // Percent.
     private static final ByLevel SMELT = new ByLevel(40, 60, 80, 100, 100, 100, 100);
     private static final ByLevel EXTRA_INGOT = new ByLevel(0, 0, 0, 0, 10, 20, 35);
+    /** On the chest: less damage from fire, and less time on fire. One level of Fire Protection takes off 8 and 15. */
+    private static final ByLevel HEATPROOF = new ByLevel(12, 16, 20, 25, 30, 38, 50);
     /** Blocks between an elytra and the heat that still lifts it. */
     private static final ByLevel LIFT_HEIGHT = new ByLevel(8, 10, 12, 15, 18, 22, 28);
     private static final double LIFT = 0.08;
@@ -237,14 +245,27 @@ public final class EmberwolfPower extends BeastPower {
     }
 
     @Override
+    public void armourTick(PowerUse use) {
+        int chest = use.levelIn(EquipmentSlot.CHEST);
+        if (chest > 0) {
+            // The attribute that Fire Protection lowers.
+            use.modify(Attributes.BURNING_TIME, -HEATPROOF.at(chest) / 100, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+        }
+    }
+
+    @Override
     public void onHurt(PowerUse use, Hurt hurt) {
+        int chest = use.levelIn(EquipmentSlot.CHEST);
+        if (chest > 0 && hurt.source().is(DamageTypeTags.IS_FIRE)) {
+            hurt.multiply(1 - HEATPROOF.at(chest) / 100);
+        }
         LivingEntity attacker = hurt.meleeAttacker();
         if (attacker != null && !attacker.fireImmune() && use.tryUse(ARMOUR_PAUSE)) {
             burnAttacker(use, attacker);
         }
     }
 
-    /** Not a pet or a friend: unlike with weapons and rods, nobody has asked about that before a shield or armour. */
+    /** Not a pet or a friend: unlike with weapons, shields and rods, nobody has asked about that before armour. */
     private static void burnAttacker(PowerUse use, LivingEntity attacker) {
         if (Targets.mayHarm(use.player(), attacker)) {
             ignite(attacker, use.player().getUUID(), bonusFor(attacker, use.at(GUARD_AND_ARMOUR)));
@@ -298,5 +319,10 @@ public final class EmberwolfPower extends BeastPower {
             case GUARD -> new Object[] {GUARD_AND_ARMOUR.text(level)};
             case ARMOUR -> new Object[] {GUARD_AND_ARMOUR.text(level), LIFT_HEIGHT.text(level)};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return slot == EquipmentSlot.CHEST ? new Object[] {HEATPROOF.text(level)} : null;
     }
 }

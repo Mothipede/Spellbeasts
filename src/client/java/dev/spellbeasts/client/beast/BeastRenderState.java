@@ -15,6 +15,11 @@ public class BeastRenderState extends LivingEntityRenderState {
     /** How long the attack or the open state has been going. */
     public final AnimationState action = new AnimationState();
 
+    /** How much of its usual movement is left while it settles down, 1 to 0. */
+    public final float upright() {
+        return 1 - Math.min(eating + sleeping, 1);
+    }
+
     /** Whether its eyes are shut by now. */
     public final boolean isAsleep() {
         return sleeping > 0.5F;

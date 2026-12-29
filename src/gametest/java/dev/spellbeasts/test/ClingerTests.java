@@ -34,7 +34,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 /** The Clinger's fight and power, as {@code docs/FIGHTS.md} and {@code docs/POWERS.md} describe them. */
 public final class ClingerTests {

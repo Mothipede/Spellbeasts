@@ -1,0 +1,9 @@
+{
+  "type": "spellbeasts:place",
+  "place": "drowned_reading_room",
+  "cell": 8,
+  "biomes": "#spellbeasts:has_structure/drowned_reading_room",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "none"
+}

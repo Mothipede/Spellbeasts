@@ -21,7 +21,8 @@ final class RimehareRenderer extends BeastRenderer<Rimehare, BeastRenderState> {
             new Gait(RimehareAnimations.RUN, 20, 0.5F),
             RimehareAnimations.OPEN,
             RimehareAnimations.DEATH,
-            Map.of("track", RimehareAnimations.TRACK, "kick", RimehareAnimations.KICK, "bloom", RimehareAnimations.BLOOM),
+            Map.of("track", RimehareAnimations.TRACK, "kick", RimehareAnimations.KICK, "bloom", RimehareAnimations.BLOOM,
+                    "leap", RimehareAnimations.LEAP),
             RimehareAnimations.EAT, RimehareAnimations.SLEEP);
 
     RimehareRenderer(EntityRendererProvider.Context context) {

@@ -6,6 +6,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
+import dev.spellbeasts.power.Hurt;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.util.ByLevel;
 import java.util.concurrent.ThreadLocalRandom;
@@ -19,10 +20,13 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,7 +37,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Stealth: harder blows on whoever doesn't see you, Silk Touch, and mobs that overlook you. */
+/**
+ * Stealth: harder blows on whoever doesn't see you, Silk Touch, mobs that overlook you, in leggings a quicker sneak, and in
+ * boots a softer landing.
+ */
 public final class HushmothPower extends BeastPower {
     /** Parts of the weapon's own damage. */
     private static final ByLevel SNEAK_ATTACK = new ByLevel(0.2F, 0.3F, 0.45F, 0.55F, 0.7F, 0.9F, 1.2F);
@@ -41,6 +48,10 @@ public final class HushmothPower extends BeastPower {
     private static final ByLevel FORGET_SECONDS = new ByLevel(1, 1.3F, 1.7F, 2, 2.4F, 2.8F, 3.5F);
     private static final int FORGET_PAUSE = 8 * 20;
     private static final ByLevel NOTICED_LATER = new ByLevel(0.08F, 0.12F, 0.18F, 0.24F, 0.3F, 0.38F, 0.5F);
+    /** Leggings only, in parts of the walking speed. Swift Sneak adds 0.15 for each of its three levels, and sneaking has 0.3. */
+    private static final ByLevel SWIFT_SNEAK = new ByLevel(0.08F, 0.12F, 0.17F, 0.22F, 0.28F, 0.36F, 0.45F);
+    /** Boots only. Weaker than Feather Falling, which takes off 12 % for each of its four levels. */
+    private static final ByLevel SOFT_LANDING = new ByLevel(0.08F, 0.12F, 0.16F, 0.2F, 0.24F, 0.3F, 0.36F);
 
     /** For the pair Light Fingers. By id, so that the two beasts don't need each other's code. */
     private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
@@ -141,7 +152,25 @@ public final class HushmothPower extends BeastPower {
     }
 
     private static void playSound(PowerUse use) {
-        use.world().playSound(null, use.player().blockPosition(), SoundEvents.BAT_TAKEOFF, SoundSource.PLAYERS, 0.2F, 1);
+        use.world().playSound(null, use.player().blockPosition(), HushmothModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+    }
+
+    /** Leggings: a quicker sneak, through the attribute that Swift Sneak raises. It ends at walking speed. */
+    @Override
+    public void armourTick(PowerUse use) {
+        int leggings = use.levelIn(EquipmentSlot.LEGS);
+        if (leggings > 0) {
+            use.modify(Attributes.SNEAKING_SPEED, SWIFT_SNEAK.at(leggings), AttributeModifier.Operation.ADD_VALUE);
+        }
+    }
+
+    /** Boots: a softer landing. */
+    @Override
+    public void onHurt(PowerUse use, Hurt hurt) {
+        int boots = use.levelIn(EquipmentSlot.FEET);
+        if (boots > 0 && hurt.source().is(DamageTypeTags.IS_FALL)) {
+            hurt.multiply(1 - SOFT_LANDING.at(boots));
+        }
     }
 
     // Armour. The game asks these questions itself, through mixins, so nothing has to be remembered about the player.
@@ -182,6 +211,15 @@ public final class HushmothPower extends BeastPower {
             case TOOLS -> new Object[] {percent(FREE_OF_DURABILITY, level)};
             case GUARD -> new Object[] {FORGET_SECONDS.text(level)};
             case ARMOUR -> new Object[] {percent(NOTICED_LATER, level)};
+        };
+    }
+
+    @Override
+    protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return switch (slot) {
+            case LEGS -> new Object[] {percent(SWIFT_SNEAK, level)};
+            case FEET -> new Object[] {percent(SOFT_LANDING, level)};
+            default -> null;
         };
     }
 

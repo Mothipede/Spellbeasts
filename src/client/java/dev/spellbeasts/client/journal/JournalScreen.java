@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.journal.Journal;
 import dev.spellbeasts.journal.Page;
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
@@ -238,7 +240,8 @@ final class JournalScreen extends Screen {
 
     private static void describe(Subject subject, Page page, List<Component> paragraphs) {
         if (!page.has(Page.Note.TRACKED) && !isMet(page)) {
-            paragraphs.add(pencil(Component.translatable("spellbeasts.journal.empty")));
+            paragraphs.add(pencil(Component.translatable(subject.beast == null ? "spellbeasts.journal.empty.others"
+                    : "spellbeasts.journal.empty")));
             return;
         }
         if (Language.getInstance().has(textKey(subject.id, "signs"))) {
@@ -254,6 +257,9 @@ final class JournalScreen extends Screen {
                     : pencil(Component.translatable(page.has(Page.Note.HINT) ? textKey(subject.id, "hint")
                             : "spellbeasts.journal.trick.unknown"))));
         }
+        if (isMet(page) && Language.getInstance().has(textKey(subject.id, "enchantments"))) {
+            paragraphs.add(labelled("enchantments", Component.translatable(textKey(subject.id, "enchantments"))));
+        }
         if (page.has(Page.Note.LOST) && !page.has(Page.Note.TAKEN)) {
             paragraphs.add(Component.translatable("spellbeasts.journal.lost"));
         }
@@ -263,6 +269,10 @@ final class JournalScreen extends Screen {
         if (subject.beast != null && page.level() > 0) {
             describePowers(subject.beast, page, paragraphs);
         }
+        // Nobody would guess which two make a pair, and every try costs a hunt.
+        if (page.has(Page.Note.TAKEN) && Language.getInstance().has(textKey(subject.id, "pair"))) {
+            paragraphs.add(pencil(Component.translatable(textKey(subject.id, "pair"))));
+        }
     }
 
     /** A line for each kind of item in which the player has used its power, and the names of those they haven't tried. */
@@ -271,6 +281,10 @@ final class JournalScreen extends Screen {
         for (Family family : Family.values()) {
             if (page.families().contains(family)) {
                 paragraphs.add(labelled("family." + family.key(), beast.power().describe(beast, family, page.level())));
+                if (family == Family.ARMOUR) {
+                    describePieces(beast, page.level(), paragraphs);
+                }
+                describeWeapons(beast, family, page.level(), paragraphs);
             } else {
                 untried.add(Component.translatable("spellbeasts.journal.family." + family.key()));
             }
@@ -278,6 +292,26 @@ final class JournalScreen extends Screen {
         if (!untried.isEmpty()) {
             paragraphs.add(pencil(Component.translatable("spellbeasts.journal.untried",
                     ComponentUtils.formatList(untried, Component.literal(", ")))));
+        }
+    }
+
+    /** A line for each piece of armour in which it does something more. */
+    private static void describePieces(BeastType<?> beast, int level, List<Component> paragraphs) {
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            Component line = beast.power().describePiece(beast, slot, level);
+            if (line != null) {
+                paragraphs.add(labelled("piece." + slot.getName(), line));
+            }
+        }
+    }
+
+    /** A line for each kind of weapon in this family in which it does something more. */
+    private static void describeWeapons(BeastType<?> beast, Family family, int level, List<Component> paragraphs) {
+        for (WeaponKind kind : WeaponKind.values()) {
+            Component line = kind.family() == family ? beast.power().describeWeapon(beast, kind, level) : null;
+            if (line != null) {
+                paragraphs.add(labelled("weapon." + kind.key(), line));
+            }
         }
     }
 

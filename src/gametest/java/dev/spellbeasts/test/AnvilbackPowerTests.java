@@ -154,23 +154,24 @@ public final class AnvilbackPowerTests {
     @GameTest
     public void weaponsIgnorePartOfTheArmour(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        float stopped = 10 - damageToArmoured(helper, player, new ItemStack(Items.IRON_SWORD));
-        float stoppedLess = 10 - damageToArmoured(helper, player, Fixtures.with(Items.IRON_SWORD, AnvilbackModule.TYPE, 7));
+        // The beast adds 4 at level VII, so its blow of 10 is compared with a plain one of 14.
+        float stopped = 14 - damageToArmoured(helper, player, new ItemStack(Items.IRON_SWORD), 14);
+        float stoppedLess = 14 - damageToArmoured(helper, player, Fixtures.with(Items.IRON_SWORD, AnvilbackModule.TYPE, 7), 10);
         helper.assertTrue(stopped > 3, "The husk's armour should matter, but stopped " + stopped);
         helper.assertTrue(Math.abs(stoppedLess - stopped * 0.6F) < 0.01F, "Expected 60 % of " + stopped + ", got " + stoppedLess);
         // A pickaxe is no weapon.
-        float withPickaxe = 10 - damageToArmoured(helper, player, Fixtures.with(Items.IRON_PICKAXE, AnvilbackModule.TYPE, 7));
-        helper.assertTrue(Math.abs(withPickaxe - stopped) < 0.01F, "A pickaxe shouldn't pierce");
+        float withPickaxe = 14 - damageToArmoured(helper, player, Fixtures.with(Items.IRON_PICKAXE, AnvilbackModule.TYPE, 7), 14);
+        helper.assertTrue(Math.abs(withPickaxe - stopped) < 0.01F, "A pickaxe shouldn't do more");
         Fixtures.leave(player);
         helper.succeed();
     }
 
-    private static float damageToArmoured(GameTestHelper helper, ServerPlayer player, ItemStack weapon) {
+    private static float damageToArmoured(GameTestHelper helper, ServerPlayer player, ItemStack weapon, float damage) {
         LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, MIDDLE.add(1, 0, 0));
         husk.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         husk.getAttribute(Attributes.ARMOR).setBaseValue(20);
         player.setItemInHand(InteractionHand.MAIN_HAND, weapon);
-        husk.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10);
+        husk.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), damage);
         float lost = husk.getMaxHealth() - husk.getHealth();
         husk.discard();
         return lost;
@@ -190,21 +191,21 @@ public final class AnvilbackPowerTests {
     }
 
     @GameTest(maxTicks = 120)
-    public void standingStillProtects(GameTestHelper helper) {
+    public void armourProtectsMoreWhileStandingStill(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.LEATHER_CHESTPLATE, AnvilbackModule.TYPE, 7));
         player.setLastClientInput(new Input(true, false, false, false, false, false, false));
         helper.runAfterDelay(25, () -> {
-            assertMagicDoes(helper, player, 10, "while walking");
+            assertMagicDoes(helper, player, 8.4F, "while walking");
             player.setLastClientInput(Input.EMPTY);
-            assertMagicDoes(helper, player, 10, "just after stopping");
+            assertMagicDoes(helper, player, 8.4F, "just after stopping");
         });
         helper.runAfterDelay(50, () -> {
             // Knocked away, but not walking.
             player.setPos(player.position().add(0.5, 0, 0));
             assertMagicDoes(helper, player, 6.8F, "standing still");
             player.fallDistance = 5;
-            assertMagicDoes(helper, player, 10, "falling");
+            assertMagicDoes(helper, player, 8.4F, "falling");
             player.fallDistance = 0;
             ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
             chest.setDamageValue(chest.getMaxDamage());
@@ -212,6 +213,39 @@ public final class AnvilbackPowerTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** On wings, because they add no armour of their own. How much an explosion hurts depends on the difficulty, so both are measured. */
+    @GameTest(maxTicks = 40)
+    public void aShellOnTheChestStopsExplosions(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+        float plain = lostToExplosion(helper, player);
+        helper.assertTrue(plain > 0, "An explosion should hurt");
+        ItemStack wings = Fixtures.with(Items.ELYTRA, AnvilbackModule.TYPE, 3);
+        player.setItemSlot(EquipmentSlot.CHEST, wings);
+        float shell = lostToExplosion(helper, player);
+        helper.assertTrue(Math.abs(shell - plain * 0.8F) < 0.01F, "Expected 80 % of " + plain + ", got " + shell);
+        enchant(helper, wings, Enchantments.BLAST_PROTECTION, 4);
+        float both = lostToExplosion(helper, player);
+        helper.assertTrue(Math.abs(both - plain * 0.8F * 0.68F) < 0.01F, "Blast Protection IV should take off 32 % more, but left " + both);
+        helper.runAfterDelay(15, () -> {
+            // Only then does the game look at the enchantments of what is worn.
+            Fixtures.tick(player, 1);
+            double held = player.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+            // The enchantment gives 0.6 of it.
+            helper.assertTrue(Math.abs(held - 0.8) < 0.001, "Part of the push that is held: " + held);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static float lostToExplosion(GameTestHelper helper, ServerPlayer player) {
+        player.damageCooldownTime = 0;
+        player.setHealth(player.getMaxHealth());
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().explosion(null), 10);
+        return player.getMaxHealth() - player.getHealth();
     }
 
     /** Magic, because armour doesn't stop it. */

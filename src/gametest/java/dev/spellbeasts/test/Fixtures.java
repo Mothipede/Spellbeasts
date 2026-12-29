@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import com.mojang.authlib.GameProfile;
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Tracks;
@@ -108,6 +109,12 @@ public final class Fixtures {
 
     public static void leave(ServerPlayer player) {
         player.level().getServer().getPlayerList().remove(player);
+    }
+
+    /** Whether the player has this advancement of the mod. */
+    public static boolean has(ServerPlayer player, String advancement) {
+        var holder = player.level().getServer().getAdvancements().get(Spellbeasts.id(advancement));
+        return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     /** Gives the player this item, hot or cold. */

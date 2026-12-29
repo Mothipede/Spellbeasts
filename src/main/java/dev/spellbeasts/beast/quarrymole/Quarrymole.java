@@ -237,6 +237,11 @@ public final class Quarrymole extends BeastEntity {
         return isHelper() ? spot.hasRoom(this) : spot.fits(this, target, inView);
     }
 
+    /** Where its target will be when it breaks out, if the target just keeps going. A helper follows its target anyway. */
+    Vec3 meets(LivingEntity target) {
+        return isHelper() ? target.position() : ahead(target, BURST.windUp());
+    }
+
     /** Whom to go for from inside the rock, where it needs no line of sight. */
     private @Nullable LivingEntity hiddenTarget(ServerLevel level) {
         LivingEntity target = getTarget();
@@ -508,6 +513,13 @@ public final class Quarrymole extends BeastEntity {
         return onGround();
     }
 
+    /** The way of the leap or the mound. The rakes are for whoever stays. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == BURST ? AIM_LOCK + Math.min(distance / LEAP_SPEED, BURST.active())
+                : attack == MOUND_RUN ? AIM_LOCK + distance / MOUND_SPEED : 0;
+    }
+
     @Override
     protected int restAfter(Attack attack) {
         // Short, because being hidden is its real rest.
@@ -562,10 +574,7 @@ public final class Quarrymole extends BeastEntity {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == MOUND_RUN) {
-            Vec3 pushed = victim.getDeltaMovement();
-            victim.setDeltaMovement(pushed.x, 0.7, pushed.z);
-            // Players move themselves, so they have to be told.
-            victim.syncVelocity = true;
+            Targets.tossUp(victim, 0.7);
         } else if (attack == BURST && isHelper()) {
             Targets.hold(victim, HELPER_HOLD);
         }

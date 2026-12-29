@@ -4,6 +4,7 @@ import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.test.Fixtures;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -13,9 +14,11 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.phys.Vec3;
@@ -163,6 +166,24 @@ public final class QuarrymolePowerTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** Loads a real crossbow. A plain one takes 25 ticks, and one with Quick Charge III 10. */
+    @GameTest
+    public void aCrossbowLoadsFaster(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = holding(helper, Items.CROSSBOW);
+        player.getInventory().add(new ItemStack(Items.ARROW));
+        ItemStack crossbow = player.getMainHandItem();
+        crossbow.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        Fixtures.tick(player, 16);
+        helper.assertFalse(CrossbowItem.isCharged(crossbow), "Not after 16 ticks");
+        Fixtures.tick(player, 5);
+        helper.assertTrue(CrossbowItem.isCharged(crossbow), "24 % less than 25 ticks are 19");
+        crossbow.enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.QUICK_CHARGE), 3);
+        helper.assertValueEqual(CrossbowItem.getChargeDuration(crossbow, player), 7, "ticks together with Quick Charge III");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     /** A player with this item in the main hand, with a level III mole in it. */

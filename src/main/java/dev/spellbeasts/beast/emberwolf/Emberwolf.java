@@ -62,6 +62,8 @@ public final class Emberwolf extends BeastEntity {
     private static final int FIRST_HOWL = 7 * 20;
     private static final int FLEE = 15 * 20;
 
+    /** Blocks a tick. */
+    private static final double LUNGE_SPEED = 0.8;
     private static final double CIRCLE = 6;
     /** How fast the places in the circle move round, in radians a tick. A wolf can just keep up. */
     private static final double CIRCLE_SPEED = 0.03;
@@ -309,6 +311,11 @@ public final class Emberwolf extends BeastEntity {
     }
 
     @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == LUNGE ? AIM_LOCK + distance / LUNGE_SPEED : 0;
+    }
+
+    @Override
     protected int restAfter(Attack attack) {
         // A helper from a book has only a short time to be useful in.
         return isHelper() ? 0 : super.restAfter(attack);
@@ -348,7 +355,7 @@ public final class Emberwolf extends BeastEntity {
             playSound(EmberwolfModule.FLARE_SOUND, 1, getVoicePitch());
         }
         if (LUNGE.isActive(tick)) {
-            dash(0.8);
+            dash(LUNGE_SPEED);
             level.sendParticles(ParticleTypes.FLAME, getX(), getY(0.6), getZ(), 3, 0.2, 0.2, 0.2, 0.01);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4))) {
                 if (strike(victim, LUNGE)) {

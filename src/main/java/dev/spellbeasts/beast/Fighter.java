@@ -13,6 +13,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -39,6 +40,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.pathfinder.Path;
@@ -64,6 +66,10 @@ public abstract class Fighter extends Monster {
     /** The aim stops following the target this many ticks before the attack lands, so stepping aside always works. */
     protected static final int AIM_LOCK = 6;
     private static final int REST = 40;
+    /** However fast its target rides or flies, it never aims further ahead of it than this. */
+    private static final double FURTHEST_AHEAD = 10;
+    /** How much the newest tick counts for {@link #targetPace}. It has forgotten a change of direction after about 5 ticks. */
+    private static final double PACE_NEWEST = 0.4;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
     private static final int BURN_CREDIT = 15 * 20;
@@ -88,9 +94,16 @@ public abstract class Fighter extends Monster {
     private @Nullable Attack attack;
     private int attackTick;
     private float aimYaw;
+    /**
+     * The way its target goes in a tick, along the ground, evened out over the last few. Over the internet a player's steps
+     * arrive unevenly, and whoever darts from side to side can't be read so well either.
+     */
+    private Vec3 targetPace = Vec3.ZERO;
     private int rest;
     private int openTicks;
     private int openImmunity;
+    /** For how long it hasn't been able to get at its target in this fight. */
+    private int secondsOutOfReach;
     /** Whether it is being opened by {@link #openByChance} right now. */
     private boolean byChance;
     /** Everyone the current strike has hit already. */
@@ -186,8 +199,16 @@ public abstract class Fighter extends Monster {
 
     /** How it moves between attacks, every tick. Walks up to the target unless overridden. */
     protected void moveInFight(LivingEntity target, double distance) {
-        if (tickCount % 10 == 0) {
-            getNavigation().moveTo(target, 1);
+        walkTo(target, 1);
+    }
+
+    /**
+     * Keeps walking up to someone. Call it every tick, or every tenth. While there is no way to the target, looking for one
+     * takes the game the longest, and it already stands as near as it gets. So it looks less often then.
+     */
+    protected final void walkTo(LivingEntity target, double speed) {
+        if (tickCount % (secondsOutOfReach > 0 ? 40 : 10) == 0) {
+            getNavigation().moveTo(target, speed);
         }
     }
 
@@ -246,7 +267,7 @@ public abstract class Fighter extends Monster {
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
-            turnAim(target.position(), turnSpeed());
+            turnAim(aimedPlace(attack, target), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         float yaw = aimYaw + facing(attack);
@@ -259,6 +280,50 @@ public abstract class Fighter extends Monster {
         if (attack == running && attackTick >= attack.length()) {
             stopAttack();
         }
+    }
+
+    /**
+     * How many ticks ahead of its target it aims, for an attack that takes time to get there: {@link #AIM_LOCK} and the way.
+     * Without this nobody who keeps moving is ever hit. The answer to it is to turn or stop once the aim is fixed.
+     *
+     * @param distance blocks to the place where it aims
+     */
+    protected double aimsAhead(Attack attack, double distance) {
+        return 0;
+    }
+
+    /** The place where this attack would meet a target that just keeps going. */
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        Vec3 now = target.position();
+        Vec3 place = now;
+        // The way there depends on the place, and the place on the way. Three rounds are exact enough.
+        for (int i = 0; i < 3; i++) {
+            place = ahead(target, aimsAhead(attack, place.distanceTo(position())));
+        }
+        // Someone who runs up to it must not make it turn its back on them.
+        boolean isPast = place.subtract(position()).multiply(1, 0, 1).dot(now.subtract(position())) <= 0;
+        return isPast ? now : place;
+    }
+
+    /** Where its target will be after this many ticks if it just keeps going. Nobody runs through a wall. */
+    protected final Vec3 ahead(LivingEntity target, double ticks) {
+        Vec3 way = targetPace.scale(ticks);
+        if (way.lengthSqr() < 0.01) {
+            return target.position();
+        }
+        if (way.length() > FURTHEST_AHEAD) {
+            way = way.normalize().scale(FURTHEST_AHEAD);
+        }
+        // Above a step, which stops nobody.
+        Vec3 from = target.position().add(0, 1.2, 0);
+        return level().clip(new ClipContext(from, from.add(way), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target))
+                .getLocation().subtract(0, 1.2, 0);
+    }
+
+    private void followPace() {
+        LivingEntity target = getTarget();
+        Vec3 now = target == null ? Vec3.ZERO : target.getKnownMovement().multiply(1, 0, 1);
+        targetPace = targetPace.lerp(now, PACE_NEWEST);
     }
 
     /** How far it turns in a tick while it aims, in degrees. */
@@ -561,6 +626,7 @@ public abstract class Fighter extends Monster {
         super.aiStep();
         if (level() instanceof ServerLevel level && isAlive()) {
             tickOpen(level);
+            followPace();
         }
     }
 
@@ -620,8 +686,6 @@ public abstract class Fighter extends Monster {
 
     /** Moves and attacks while it has a target, and backs off to heal when it can't get at it. */
     private final class FightGoal extends Goal {
-        private int secondsOutOfReach;
-
         private FightGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
@@ -650,7 +714,7 @@ public abstract class Fighter extends Monster {
         @Override
         public void tick() {
             LivingEntity target = getTarget();
-            if (target != null && tickCount % 20 == 0) {
+            if (target != null && isNewSecond() && !wouldGetOldPath(target)) {
                 // Also during an attack, or attacks that can't reach would put off the retreat.
                 secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
             }
@@ -671,10 +735,31 @@ public abstract class Fighter extends Monster {
             }
         }
 
+        /** Its own second, so that a pack doesn't look for its paths all in the same tick. */
+        private boolean isNewSecond() {
+            return (tickCount + getId()) % 20 == 0;
+        }
+
+        /**
+         * Whether {@link #canReach} can't be answered now. Asked twice about the same place while it walks somewhere else, the
+         * game returns the path it is walking, as if that led to the target. A retreat would end because of itself.
+         */
+        private boolean wouldGetOldPath(LivingEntity target) {
+            return !getNavigation().isDone() && isAt(target, getNavigation().getTargetPos())
+                    && !isAt(target, getNavigation().getPath().getTarget());
+        }
+
+        /** Whatever the height, because the game looks for the ground below someone in the air. */
+        private static boolean isAt(LivingEntity target, @Nullable BlockPos pos) {
+            return pos != null && pos.getX() == target.getBlockX() && pos.getZ() == target.getBlockZ();
+        }
+
         private void retreatFrom(LivingEntity target) {
-            if (tickCount % 20 == 0) {
-                heal(getMaxHealth() * 0.05F);
+            if (!isNewSecond()) {
+                return;
             }
+            heal(getMaxHealth() * 0.05F);
+            // Once a second at most: in a corner there may be nowhere to go, and it would search in every tick.
             if (getNavigation().isDone()) {
                 Vec3 away = DefaultRandomPos.getPosAway(Fighter.this, 16, 7, target.position());
                 if (away != null) {

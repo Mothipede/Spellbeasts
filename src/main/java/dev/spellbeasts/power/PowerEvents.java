@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.journal.JournalKeeper;
 import java.util.HashMap;
 import java.util.List;
@@ -30,7 +31,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -208,6 +208,13 @@ public final class PowerEvents {
 
     // Shots
 
+    /** Whether a beast in the weapon saves the arrow that the player is about to use up. */
+    public static boolean savesArrow(ServerPlayer player, ItemStack weapon) {
+        boolean[] saved = {false};
+        runEach(player, weapon, Family.RANGED, (power, use) -> saved[0] = saved[0] || power.savesArrow(use));
+        return saved[0];
+    }
+
     /** Called when an arrow or trident that somebody shot has been added to the world. */
     public static void onShot(AbstractArrow shot) {
         ItemStack weapon = shot.getWeaponItem();
@@ -245,10 +252,11 @@ public final class PowerEvents {
     /**
      * Called around {@code LivingEntity.hurtServer}, so it can change the damage before shields and armour.
      *
+     * @param counts   whether the game counts this hit even without powers; not so if a stronger one came just before
      * @param original the vanilla method
      */
     public static boolean aroundHurt(LivingEntity victim, ServerLevel level, DamageSource source, float amount,
-                                     boolean tooSoon, Operation<Boolean> original) {
+                                     boolean counts, Operation<Boolean> original) {
         if (running || amount <= 0 || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
             return original.call(level, source, amount);
         }
@@ -258,15 +266,15 @@ public final class PowerEvents {
         }
         // During an attack, everyone but the target is only hit by the sweep.
         boolean sweep = weapon != null && weapon.projectile() == null && swing != null && swing.target != victim;
-        // Right after another hit the game counts only the difference, so quick blows don't set off powers. Not so for
-        // shots: each is aimed for itself, and one meant to heal a pet in a fight must not hurt it.
-        boolean spammed = tooSoon && weapon != null && weapon.projectile() == null;
+        // Quick blows after a full one do nothing, so they don't set off powers either. The small hurt of a fire doesn't get in
+        // the way of a full blow. Shots always count: each is aimed for itself, and one meant to heal a pet must not hurt it.
+        boolean spammed = !counts && weapon != null && weapon.projectile() == null;
         Hit hit = weapon == null || sweep || spammed ? null : hitWith(weapon, victim, source, amount);
         if (hit != null) {
             if (hit.isCancelled()) {
                 return false;
             }
-            amount += victim instanceof Player ? hit.extra() / 2 : hit.extra();
+            amount += Targets.takesHalf(victim) ? hit.extra() / 2 : hit.extra();
         }
 
         // Remembered first, because this very hit may kill it.
@@ -281,6 +289,14 @@ public final class PowerEvents {
             guarded(() -> hit.afterwards().forEach(Runnable::run));
         }
         return landed;
+    }
+
+    /** Called when a player's attack is over, for every weapon, right after the game has let Lunge do its work. */
+    public static void afterAttack(ServerPlayer player) {
+        ItemStack weapon = player.getMainHandItem();
+        if (WeaponKind.of(weapon) == WeaponKind.SPEAR) {
+            runEach(player, weapon, Family.MELEE, BeastPower::onStab);
+        }
     }
 
     /** Asks the weapon's beasts about a hit. Null if they have no say in it. */

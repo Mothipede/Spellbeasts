@@ -39,6 +39,14 @@ public final class Clinger extends BeastEntity {
     /** Holding on. As long as it lasts at most; the first squeeze comes at the end of the wind-up. */
     static final Attack CLING = new Attack("cling", 27, 173, 0, 0, 2.5F);
 
+    /** Blocks a tick. */
+    private static final double LEAP_SPEED = 0.9;
+    private static final double CLIMB_SPEED = 0.6;
+    /** Along the ceiling. A little faster than someone who sprints below. */
+    private static final double HANGING_SPEED = 0.35;
+    /** On average, from letting go to the head of its target. */
+    private static final double FALL_SPEED = 0.8;
+
     private static final int SQUEEZE_EVERY = 30;
     /** Too short for the jump that brought the host into its arms to count as an escape. */
     private static final int FIRM_GRIP = 5;
@@ -206,7 +214,8 @@ public final class Clinger extends BeastEntity {
             return null;
         }
         boolean canCling = canCling(target);
-        if (distance < ARM_LASH.reach() && !isWeak() && !(lashed && canCling)) {
+        // Not at its full reach: someone who moves is a step further away by the time the arm comes down.
+        if (distance < ARM_LASH.reach() - 1 && !isWeak() && !(lashed && canCling)) {
             lashed = true;
             return ARM_LASH;
         }
@@ -241,6 +250,11 @@ public final class Clinger extends BeastEntity {
     }
 
     @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == LEAP ? AIM_LOCK + distance / LEAP_SPEED : attack == ARM_LASH ? AIM_LOCK : 0;
+    }
+
+    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == CLING) {
             tickCling(level, tick);
@@ -262,7 +276,7 @@ public final class Clinger extends BeastEntity {
             setDeltaMovement(getDeltaMovement().add(0, 0.42, 0));
         }
         if (LEAP.isActive(tick)) {
-            dash(0.75);
+            dash(LEAP_SPEED);
             grab(level, LEAP);
         }
     }
@@ -288,9 +302,9 @@ public final class Clinger extends BeastEntity {
 
     // From above
 
-    /** The place at the ceiling over the target, or null if there is no ceiling, or no way up. */
+    /** The place at the ceiling over where the target will be by then, or null if there is no ceiling, or no way up. */
     private @Nullable Vec3 findPerch(LivingEntity target) {
-        Vec3 head = target.getEyePosition();
+        Vec3 head = ahead(target, distanceTo(target) / CLIMB_SPEED).add(0, target.getEyeHeight(), 0);
         BlockHitResult ceiling = clip(head, new Vec3(head.x, target.getY() + HIGHEST_CEILING, head.z));
         double y = ceiling.getLocation().y;
         if (ceiling.getType() == HitResult.Type.MISS || y - target.getY() < LOWEST_CEILING) {
@@ -308,7 +322,7 @@ public final class Clinger extends BeastEntity {
     /** Moves it one tick closer. @return whether it has arrived */
     private boolean climbToPerch(Vec3 perch) {
         Vec3 to = perch.subtract(position());
-        setDeltaMovement(to.normalize().scale(Math.min(0.6, to.length())));
+        setDeltaMovement(to.normalize().scale(Math.min(CLIMB_SPEED, to.length())));
         return to.length() < 0.7;
     }
 
@@ -333,15 +347,17 @@ public final class Clinger extends BeastEntity {
         }
     }
 
-    /** Follows the target along the ceiling until shortly before it lets go. Dust and a creak give it away. */
+    /** Keeps ahead of the target along the ceiling until shortly before it lets go. Dust and a creak give it away. */
     private void hang(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(ClingerModule.CREAK, 1.2F, 0.7F);
         }
         Vec3 step = Vec3.ZERO;
-        if (getTarget() != null && tick < DROP.windUp() - 6) {
-            Vec3 to = getTarget().position().subtract(position()).multiply(1, 0, 1);
-            step = to.normalize().scale(Math.min(0.2, to.length()));
+        LivingEntity target = getTarget();
+        if (target != null && tick < DROP.windUp() - AIM_LOCK) {
+            double fall = Math.max(0, getY() - target.getY() - target.getBbHeight()) / FALL_SPEED;
+            Vec3 to = ahead(target, DROP.windUp() - tick + fall).subtract(position()).multiply(1, 0, 1);
+            step = to.normalize().scale(Math.min(HANGING_SPEED, to.length()));
         }
         // It needs something to hold on to there as well.
         boolean hasCeiling = !level.noCollision(this, getBoundingBox().move(step.x, 0.3, step.z));

@@ -15,6 +15,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -59,14 +60,16 @@ record BurstSpot(BlockPos rock, Direction face) {
     }
 
     /**
-     * Looks from the target's eyes into the surroundings, so whatever it finds is a place the target can see.
+     * Looks into the surroundings from where the target's eyes will be when the mole breaks out. Whatever {@link #fits} is
+     * a place that the target can see already.
      *
+     * @param target who runs on until then, see {@link Quarrymole#meets}
      * @param inView whether to look only where the target is looking
      * @param taken  spots to keep away from
      */
     static @Nullable BurstSpot find(Quarrymole mole, LivingEntity target, boolean inView, List<BurstSpot> taken) {
         RandomSource random = mole.getRandom();
-        Vec3 eye = target.getEyePosition();
+        Vec3 eye = mole.meets(target).add(0, target.getEyeHeight(), 0);
         for (int i = 0; i < (inView ? LINES : LINES_ALL_AROUND); i++) {
             Vec3 line = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
             if (inView) {
@@ -95,8 +98,9 @@ record BurstSpot(BlockPos rock, Direction face) {
     /** Whether it can still be used against this target. The target moves, and players build. */
     boolean fits(Quarrymole mole, LivingEntity target, boolean inView) {
         ServerLevel level = (ServerLevel) mole.level();
-        return isFair(mole, target)
-                && isDiggable(level, rock) && isDiggable(level, rock.relative(face.getOpposite()))
+        // The cheapest question first: where nothing can be dug, up to 200 places are asked twice a second.
+        return isDiggable(level, rock) && isDiggable(level, rock.relative(face.getOpposite()))
+                && isFair(mole, target)
                 && (!inView || isInView(target))
                 && hasRoom(mole)
                 && isSeenFrom(target)
@@ -108,26 +112,28 @@ record BurstSpot(BlockPos rock, Direction face) {
      * fair place is one from which the leap falls short.
      */
     private boolean isFair(Quarrymole mole, LivingEntity target) {
-        double distance = target.position().distanceTo(exit());
-        Vec3 way = target.position().subtract(exit()).multiply(1, 0, 1);
+        Vec3 place = mole.meets(target);
+        double distance = place.distanceTo(exit());
+        Vec3 way = place.subtract(exit()).multiply(1, 0, 1);
+        AABB body = target.getBoundingBox().move(place.subtract(target.position()));
         Vec3 ahead = way.normalize();
         double touching = (mole.getBbWidth() + target.getBbWidth()) / 2 + Quarrymole.TOUCH;
         double reach = Quarrymole.LEAP + touching;
         Vec3 aside = new Vec3(-ahead.z, 0, ahead.x).scale(touching);
-        boolean canDodge = canMove(target, aside) || canMove(target, aside.reverse())
-                || canMove(target, ahead.scale(Math.max(1, reach - way.length())));
+        boolean canDodge = canMove(target, body, aside) || canMove(target, body, aside.reverse())
+                || canMove(target, body, ahead.scale(Math.max(1, reach - way.length())));
         return distance >= NEAREST
                 && (canDodge ? distance <= FARTHEST : way.length() > reach && distance <= FARTHEST_IN_DEAD_END);
     }
 
-    /** Whether nothing is in the way of the target if it walks this far. */
-    private static boolean canMove(LivingEntity target, Vec3 way) {
-        return target.level().noCollision(target, target.getBoundingBox().deflate(0.01).expandTowards(way));
+    /** Whether nothing is in the way of the target if it walks this far from where its body is by then. */
+    private static boolean canMove(LivingEntity target, AABB body, Vec3 way) {
+        return target.level().noCollision(target, body.deflate(0.01).expandTowards(way));
     }
 
     /** Looks at every block of the leap and one beyond, because it flies on past its target and then slides a little. */
     private boolean hasGroundAlongLeap(Quarrymole mole, LivingEntity target) {
-        Vec3 way = target.position().subtract(exit());
+        Vec3 way = mole.meets(target).subtract(exit());
         double length = Math.max(1, way.horizontalDistance());
         for (int i = 0; i <= Quarrymole.LEAP + 1; i++) {
             // It comes down to the height of its target and stays there.
