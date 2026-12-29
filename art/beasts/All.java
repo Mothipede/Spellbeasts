@@ -5,7 +5,7 @@ public final class All {
     private All() { }
 
     public static final String[] NAMES = {"Emberwolf", "Razorback", "Goldwing", "Stormheron", "Anvilback",
-        "Quarrymole", "Hushmoth", "MendingStag", "Clinger", "GoneCat", "GluttonHound", "Kitefox", "Switchtail",
+        "Quarrymole", "Hushmoth", "MendingStag", "Clinger", "GoneCat", "GluttonHound", "Kitefox", "Switchtail", "TailRing",
         "Gravemare", "Leadtoad", "Mockmonkey", "Rimehare", "RimePlate", "Riptail", "RiptailStone", "Rattlequill", "RattlequillSpine",
         "Binder", "Keymaster", "OldCinder", "GrandmotherShell", "TheQuietOne", "LongThunder", "FatherFathom", "SlowWinter", "NineSwords",
         "HundredhideWolf", "HundredhideTortoise", "HundredhideHeron",

@@ -38,6 +38,7 @@ final class Recipes {
         slowWinter();
         nineSwords();
         hundredhide();
+        switchtail();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -452,6 +453,26 @@ final class Recipes {
     /** The shiver of a horse's voice, about eleven times a second. */
     private static Sound neigh(Take t, double seconds, String pitch) {
         return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
+    }
+
+    /** A lemur: it mews through its nose like a cat with a cold, and screeches when it is angry. The rest is the whip of its tail, and light that rings. */
+    private static void switchtail() {
+        make("switchtail/ambient", 4, IDLE, t -> t.voice(t.pick(.42, .6)).pitch(t.pick("0:520 .4:760 1:470", "0:610 .3:560 .7:820 1:640", "0:480 .6:690 1:430")).mouth(.62, t.pick("mieu", "meau", "miau")).growl(.12).tense(.55).breath(".4").loud("0:0 .2:1 .6:.8 1:0").sound());
+        make("switchtail/hurt", 3, HURT, t -> t.voice(.36).pitch("0:820 .15:1280 .6:930 1:600").mouth(.6, t.pick("eAu", "iAe", "Aeu")).growl(.65).tense(.95).breath(".5").loud("0:0 .05:1 .5:.7 1:0").sound());
+        make("switchtail/death", 2, DEATH, t -> t.voice(1.2).pitch("0:1180 .15:1340 .45:860 .7:560 1:240").mouth(.64, "iAeaum").growl(.45).tense(.7).breath("0:.4 1:2").unsteady(.05).loud("0:0 .04:1 .5:.6 1:0").sound().add(.75, .35, glass(t, .7, 900)));
+        make("switchtail/attack", 3, WARNING, t -> t.voice(.55).pitch("0:700 .3:1240 .7:1380 1:900").mouth(.66, t.pick("eAAe", "iAAu")).growl(.95).tense(1).breath(".7").loud("0:0 .1:.8 .6:1 1:0").sound().drive(1.8));
+        // A whip: the air first, then the tip.
+        make("switchtail/crack", 2, HURT + 1, t -> t.noise(.12, "0:700 1:3200", 1.5, "0:0 1:1").add(.11, 1, t.noise(.09, "0:5200 1:1600", 1.1, "0:1 .3:.4 1:0")).add(.115, .6, t.thud(.18, 120)));
+        // As long as the wind-up of a trade, and it breaks off when the two are gone.
+        make("switchtail/tremble", 1, WARNING, t -> t.voice(1.4).pitch("0:380 .7:760 1:1180").mouth(.6, "mui").growl(.3).tense(.6).breath(".8").loud("0:0 .3:.5 .95:1 1:0").sound().pulse(17, .7).add(0, .4, t.noise(1.4, "0:900 1:3600", 2, "0:0 .9:1 1:0")));
+        make("switchtail/trade", 2, HURT + 1, t -> t.noise(.22, "0:3400 .4:900 1:2600", 1.4, "0:1 .4:.3 .7:.8 1:0").add(.01, .7, t.thud(.2, 150)).add(.03, .5, glass(t, .5, 1250)));
+        make("switchtail/ring_ready", 2, IDLE + 2, t -> glass(t, .5, 1050).add(.06, .8, glass(t, .5, 1570)));
+        make("switchtail/ring_snap", 2, HURT, t -> t.noise(.08, "0:4200 1:900", 1.2, "0:1 1:0").add(.02, .9, t.thud(.2, 170)).add(.02, .7, glass(t, .4, 760)));
+    }
+
+    /** Light that sounds like a glass that somebody has touched. */
+    private static Sound glass(Take t, double seconds, double pitch) {
+        return t.ring(seconds, t.about(pitch), "1 2.01 3.9");
     }
 
     private Recipes() {}
