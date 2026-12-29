@@ -115,7 +115,7 @@ public class BookwildWorldTests {
         helper.succeed();
     }
 
-    /** The page takes two seconds to find and make its land in the background. Then going through must not stop the server. */
+    /** The page finds and makes its land in the background and lets nobody through before. Then the trip must not stop the server. */
     @GameTest(maxTicks = 20000)
     public void landIsReadyWhenThePageOpens(GameTestHelper helper) {
         ServerLevel home = helper.getLevel();
@@ -127,16 +127,17 @@ public class BookwildWorldTests {
         long opened = System.nanoTime();
         helper.assertTrue(Doorways.open(home, gap.west()), "no page opened");
         long searched = System.nanoTime();
+        helper.assertFalse(Doorways.isReady(home, gap), "nobody has been there, so the land can't be ready");
         long[] trip = {-1};
         helper.succeedWhen(() -> {
-            // Real time, because the test server runs through its ticks as fast as it can.
-            helper.assertTrue(System.nanoTime() - opened > 2_000_000_000L, "waiting");
+            helper.assertTrue(Doorways.isReady(home, gap), "the land never got ready");
             // Only the first trip counts, also when this runs again because it took too long.
             if (trip[0] < 0) {
                 long start = System.nanoTime();
                 through(home, player, gap);
                 trip[0] = (System.nanoTime() - start) / 1_000_000;
-                System.out.println("BOOKWILD opening took " + (searched - opened) / 1_000_000 + " ms, the first trip two seconds later " + trip[0] + " ms");
+                System.out.println("BOOKWILD opening took " + (searched - opened) / 1_000_000 + " ms, the land " + (start - searched) / 1_000_000
+                    + " ms in the background, the first trip " + trip[0] + " ms");
                 Fixtures.leave(player);
             }
             helper.assertTrue(trip[0] < 1000, "the first trip stops the server for " + trip[0] + " ms");
