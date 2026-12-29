@@ -200,6 +200,12 @@ A giant old squid with 700 health in a round cistern with four basins. `/spellbe
 
 **The one that got away.** A wild beast that kills you gets a name and comes back for you one level higher: half the time when the next one of its kind appears for you. Beat it with a hot item, and the name stays in the item.
 
+### Slow Winter
+An old polar bear with 600 health and a coat of ice, in a round den with four campfires. `/spellbeasts boss slow_winter` on open ground, then the Winter Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+**Its trick:** only a red-hot weapon or a shot from a red-hot bow breaks the coat: **open** for 5 seconds. Sneak and use the weapon on one of the fires. When the bear gets up, everything you carry goes cold and the coat grows again. Its breath puts out the fires it sweeps over for 20 seconds, but never the last one.
+**In an item:** when you break a frozen creature, the ice jumps to hostile ones within 3 blocks.
+- [ ] Is there time to reach a fire and heat the weapon between two attacks?
+- [ ] Can you see the slide and the kerb coming while you run?
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
