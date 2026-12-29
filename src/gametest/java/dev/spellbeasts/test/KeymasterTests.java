@@ -364,11 +364,12 @@ public final class KeymasterTests {
             for (BlockPos pos : BlockPos.betweenClosed(hall.offset(-20, -3, -20), hall.offset(20, -1, 20))) {
                 level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             }
-            duelWithNext(helper, hall, BeastTypes.all().iterator());
+            // The stand-ins of the test mod look like beasts, but can't fight.
+            duelWithNext(helper, hall, BeastTypes.all().stream().filter(type -> !type.id().getPath().startsWith("test_")).iterator());
         });
     }
 
-    private static void duelWithNext(GameTestHelper helper, BlockPos hall, Iterator<BeastType<?>> kinds) {
+    private static void duelWithNext(GameTestHelper helper, BlockPos hall, Iterator<? extends BeastType<?>> kinds) {
         ServerLevel level = helper.getLevel();
         if (!kinds.hasNext()) {
             CampTests.clear(level, hall);

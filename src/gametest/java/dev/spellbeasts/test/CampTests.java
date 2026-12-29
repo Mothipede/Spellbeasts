@@ -153,7 +153,8 @@ public final class CampTests {
             }
             level.addFreshEntity(binder);
             player.snapTo(Vec3.atBottomCenterOf(corner.south(distance)), 180, 0);
-            BinderTests.hit(player, binder);
+            // The game overlooks a hit in the very first tick of a mob.
+            helper.runAfterDelay(5, () -> BinderTests.hit(player, binder));
             helper.runAfterDelay(wait, () -> {
                 helper.assertTrue(binder.getTarget() == player, "He should go for the player, not for " + binder.getTarget());
                 then.accept(binder, player);
