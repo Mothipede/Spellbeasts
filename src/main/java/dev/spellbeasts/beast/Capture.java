@@ -25,19 +25,21 @@ final class Capture {
     /** @return whether a player killed it, so that its fate is settled */
     static boolean onDeath(ServerLevel level, BeastEntity beast, DamageSource source) {
         Weapon weapon = Weapon.of(source);
-        // Fire and some powers kill a while after the blow, when the player may hold something else.
+        // Fire and some powers kill a while after the blow, when the player may hold something else, even something hot.
         boolean late = source.is(DamageTypeTags.IS_FIRE) || source.is(PowerDamage.BEAST_POWER);
-        if (late && (weapon == null || hotHolder(level, weapon) == null) && beast.recentHotWeapon() != null) {
-            weapon = beast.recentHotWeapon();
+        Weapon hot = late ? beast.recentHotWeapon() : null;
+        if (hot != null && (weapon == null || hotHolder(level, hot) != null)) {
+            weapon = hot;
         }
         ServerPlayer killer = weapon != null ? weapon.player() : source.getEntity() instanceof ServerPlayer player ? player : null;
-        if (killer == null) {
-            return false;
+        if (beast.holdsPower()) {
+            boolean taken = weapon != null && bind(level, beast, weapon);
+            boolean passedOn = beast.onPowerLeaves(level, taken);
+            if (killer != null && !taken && !passedOn) {
+                dropEssence(level, beast);
+            }
         }
-        if (beast.holdsPower() && (weapon == null || !bind(level, beast, weapon))) {
-            dropEssence(level, beast);
-        }
-        return true;
+        return killer != null;
     }
 
     private static boolean bind(ServerLevel level, BeastEntity beast, Weapon weapon) {

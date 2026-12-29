@@ -10,6 +10,7 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
+import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -67,6 +69,11 @@ public abstract class BeastEntity extends Fighter {
 
     private @Nullable ServerPlayer owner;
     private int helperTicks;
+
+    /** The middle of the Binders' cage it sits in, or null. */
+    private @Nullable BlockPos cage;
+    /** The mark of the item that the Keymaster has pulled it out of, or 0. */
+    private long pulledFrom;
 
     /** The hot weapon that hit it last, and when. */
     private @Nullable Weapon hotWeapon;
@@ -104,12 +111,12 @@ public abstract class BeastEntity extends Fighter {
     }
 
     /** The level a wild beast has here: higher far from spawn and where the local difficulty is high. III to V in the Bookwild. */
-    public static int wildLevel(ServerLevel level, BlockPos pos) {
+    public static int wildLevel(ServerLevelAccessor level, BlockPos pos) {
         SpellbeastsConfig config = SpellbeastsConfig.get();
-        if (level.dimension() == BookwildModule.DIMENSION) {
+        if (level.getLevel().dimension() == BookwildModule.DIMENSION) {
             return Math.min(3 + level.getRandom().nextInt(3), config.maxWildLevel);
         }
-        double distance = Math.sqrt(pos.distSqr(level.getRespawnData().pos()));
+        double distance = Math.sqrt(pos.distSqr(level.getLevel().getRespawnData().pos()));
         double wild = 1 + Math.min(3, distance / config.blocksPerLevel)
                 + 1.5 * level.getCurrentDifficultyAt(pos).getSpecialMultiplier() + level.getRandom().nextDouble() - 0.5;
         return Math.clamp((int) Math.round(wild), 1, config.maxWildLevel);
@@ -119,7 +126,7 @@ public abstract class BeastEntity extends Fighter {
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                                   EntitySpawnReason reason, @Nullable SpawnGroupData group) {
         if (hasNoLevel()) {
-            setBeastLevel(wildLevel(level.getLevel(), blockPosition()));
+            setBeastLevel(wildLevel(level, blockPosition()));
         }
         if (reason == EntitySpawnReason.SPAWN_ITEM_USE || reason == EntitySpawnReason.COMMAND) {
             // Someone put it here on purpose, so it doesn't leave at noon.
@@ -184,6 +191,10 @@ public abstract class BeastEntity extends Fighter {
         return isAlive() && getHealth() <= getMaxHealth() / 4;
     }
 
+    /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
+    public void onSplash(PotionContents potion) {
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
@@ -195,6 +206,9 @@ public abstract class BeastEntity extends Fighter {
             if (isHelper()) {
                 tickHelper(level);
             }
+            if (cage != null && tickCount % 10 == 0 && Cage.breakOpen(level, cage)) {
+                comeOut(level);
+            }
         }
     }
 
@@ -202,7 +216,7 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     public void checkDespawn() {
-        if (isHelper()) {
+        if (isBorrowed()) {
             return;
         }
         if (level().getDifficulty() == Difficulty.PEACEFUL) {
@@ -227,11 +241,74 @@ public abstract class BeastEntity extends Fighter {
         return SpawnRule.hasDays(level) ? SpawnRule.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
     }
 
+    // Prisoner of the Binders
+
+    /**
+     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage.
+     *
+     * @param middle the middle of the room, at the height of its feet
+     */
+    public final void shutIn(BlockPos middle) {
+        cage = middle;
+        setNoAi(true);
+        setPermanentlyInvulnerable(true);
+        setPersistenceRequired();
+    }
+
+    /** It is free, and goes for the nearest Binder first. */
+    private void comeOut(ServerLevel level) {
+        cage = null;
+        setNoAi(false);
+        setPermanentlyInvulnerable(false);
+        level.getEntitiesOfClass(Fighter.class, getBoundingBox().inflate(24), other -> !(other instanceof BeastEntity)).stream()
+                .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setTarget);
+    }
+
+    /**
+     * Makes this a beast that the Keymaster has pulled out of an item. It exists only for that fight, and only the marked
+     * item hurts it fully. He looks after what becomes of the beast in the end.
+     *
+     * @param mark see {@link BeastItems#mark}
+     */
+    public final void pullOut(BoundBeast beast, long mark) {
+        setBeastLevel(beast.elder() ? BoundBeast.MAX_LEVEL : beast.level());
+        pulledFrom = mark;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (pulledFrom != 0) {
+            Weapon weapon = Weapon.of(source);
+            if (weapon == null || !BeastItems.hasMark(weapon.stack(), pulledFrom)) {
+                return super.hurtServer(level, source, damage / 4);
+            }
+        }
+        return super.hurtServer(level, source, damage);
+    }
+
+    /**
+     * Whether it is only here for a while and has its real place in an item. It is never saved, and whatever catches beasts
+     * must leave it alone, or there would be two of it.
+     */
+    public final boolean isBorrowed() {
+        return isHelper() || pulledFrom != 0;
+    }
+
     // Being caught
 
     /** Whether it carries the power. Packmates that are only there for the fight return false. */
     public boolean holdsPower() {
         return true;
+    }
+
+    /**
+     * Called once when it dies or is caught while it holds the power. A pack reacts here.
+     *
+     * @param taken whether an item or book has the power now; false if it dies with this beast
+     * @return whether another beast took the power over, so that this one leaves no essence
+     */
+    protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
+        return false;
     }
 
     /** What goes into an item or book when it is caught. */
@@ -241,12 +318,15 @@ public abstract class BeastEntity extends Fighter {
 
     /** Moves it into a book and takes it out of the world. Null if it is too strong, an Elder, or holds no power. */
     final @Nullable ItemStack catchInBook() {
-        if (isHelper() || elder || !isWeak() || !holdsPower()) {
+        if (isBorrowed() || elder || !isWeak() || !holdsPower()) {
             return null;
         }
         ItemStack book = BeastBook.of(asBound());
         // The book has it now, so it is no longer owed to anyone.
         escapedFrom = null;
+        if (level() instanceof ServerLevel level) {
+            onPowerLeaves(level, true);
+        }
         discard();
         return book;
     }
@@ -296,6 +376,10 @@ public abstract class BeastEntity extends Fighter {
     public void die(DamageSource source) {
         if (isHelper()) {
             stopHelping(true);
+            return;
+        }
+        if (pulledFrom != 0) {
+            vanish((ServerLevel) level());
             return;
         }
         if (level() instanceof ServerLevel level && !dead && !isRemoved() && Capture.onDeath(level, this, source)) {
@@ -386,21 +470,24 @@ public abstract class BeastEntity extends Fighter {
     public final void stopHelping(boolean beaten) {
         ServerPlayer player = owner;
         if (player != null && !isRemoved()) {
-            ((ServerLevel) level()).sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 10, 0.3, 0.3, 0.3, 0.02);
             BeastBook.startRest(player, beastLevel(), beaten);
-            discard();
+            vanish((ServerLevel) level());
         }
+    }
+
+    private void vanish(ServerLevel level) {
+        level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 10, 0.3, 0.3, 0.3, 0.02);
+        discard();
     }
 
     @Override
     public boolean shouldBeSaved() {
-        // The book still holds a helper, so saving it would make two of it.
-        return !isHelper() && super.shouldBeSaved();
+        return !isBorrowed() && super.shouldBeSaved();
     }
 
     @Override
     public boolean canUsePortal(boolean ignorePassenger) {
-        return !isHelper() && super.canUsePortal(ignorePassenger);
+        return !isBorrowed() && super.canUsePortal(ignorePassenger);
     }
 
     // Saving
@@ -411,6 +498,7 @@ public abstract class BeastEntity extends Fighter {
         output.store("AppearedAt", BlockPos.CODEC, appearedAt);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Elder", elder);
+        output.storeNullable("Cage", BlockPos.CODEC, cage);
     }
 
     @Override
@@ -419,5 +507,6 @@ public abstract class BeastEntity extends Fighter {
         appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(blockPosition());
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         elder = input.getBooleanOr("Elder", false);
+        cage = input.read("Cage", BlockPos.CODEC).orElse(null);
     }
 }

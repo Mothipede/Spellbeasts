@@ -1,0 +1,16 @@
+{
+  "entity.spellbeasts.quarrymole": "Quarrymole",
+  "power.spellbeasts.quarrymole.melee": "strikes %s%% faster",
+  "power.spellbeasts.quarrymole.ranged": "holds the target for %s seconds",
+  "power.spellbeasts.quarrymole.guard": "holds the creature for %s seconds",
+  "power.spellbeasts.quarrymole.tools": "digs faster (+%s), and an axe fells up to %s logs",
+  "power.spellbeasts.quarrymole.armour": "sees in the dark after %s seconds",
+  "subtitles.spellbeasts.beast.quarrymole.scratch": "Something scratches in the rock",
+  "subtitles.spellbeasts.beast.quarrymole.rumble": "Rock rumbles",
+  "subtitles.spellbeasts.beast.quarrymole.burst": "Quarrymole bursts out",
+  "subtitles.spellbeasts.beast.quarrymole.rake": "Quarrymole rakes",
+  "subtitles.spellbeasts.beast.quarrymole.sniff": "Quarrymole sniffs",
+  "subtitles.spellbeasts.beast.quarrymole.hurt": "Quarrymole hurts",
+  "subtitles.spellbeasts.beast.quarrymole.death": "Quarrymole dies",
+  "subtitles.spellbeasts.power.quarrymole": "Roots crack"
+}
