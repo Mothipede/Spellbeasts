@@ -344,6 +344,11 @@ public abstract class BeastEntity extends Fighter {
         setPersistenceRequired();
     }
 
+    /** Whether it broke out of this player's gear and hasn't been caught since. */
+    final boolean isOwedTo(ServerPlayer player) {
+        return player.getUUID().equals(escapedFrom);
+    }
+
     /** Called for every hit by a player, just before it lands. */
     public final void rememberHit(Weapon weapon) {
         Capture.warn(this, weapon);

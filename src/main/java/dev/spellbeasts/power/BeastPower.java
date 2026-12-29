@@ -110,7 +110,10 @@ public class BeastPower {
         return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
     }
 
-    /** A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. Client only. */
+    /**
+     * A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. A translatable text of
+     * its own, because the journal knows a pair by its key. Runs on both sides.
+     */
     public @Nullable Component describePair(ItemStack stack, Family family, int level) {
         return null;
     }

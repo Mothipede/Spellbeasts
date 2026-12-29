@@ -2,6 +2,7 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import java.util.EnumSet;
@@ -84,6 +85,8 @@ public abstract class Fighter extends Monster {
     private int rest;
     private int openTicks;
     private int openImmunity;
+    /** Whether it is being opened by {@link #openByChance} right now. */
+    private boolean byChance;
     /** Everyone the current strike has hit already. */
     private final Set<Entity> struck = new HashSet<>();
 
@@ -377,7 +380,8 @@ public abstract class Fighter extends Monster {
 
     /**
      * Opens it for this many ticks and ends its attack. Does nothing while it is open or for 60 ticks afterwards, so a trick
-     * can't be repeated without end.
+     * can't be repeated without end. Everyone who sees it has learned its trick; if this wasn't the trick, use
+     * {@link #openByChance}.
      *
      * @return whether it opened
      */
@@ -390,7 +394,25 @@ public abstract class Fighter extends Monster {
         openTicks = ticks;
         play(CODE_OPEN);
         playSound(ModSounds.BEAST_OPEN, 1, 1);
+        if (!byChance) {
+            trickWorked();
+        }
         return true;
+    }
+
+    /** The same as {@link #open}, for a mistake that isn't the trick, like running into a shield. The journal stays silent. */
+    protected final boolean openByChance(int ticks) {
+        byChance = true;
+        try {
+            return open(ticks);
+        } finally {
+            byChance = false;
+        }
+    }
+
+    /** Writes its trick into the journal of everyone who sees it. Call it if the trick does something else than open it. */
+    protected final void trickWorked() {
+        JournalKeeper.trickWorked(this);
     }
 
     /** Ends the open state early. */

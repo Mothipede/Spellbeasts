@@ -398,7 +398,7 @@ public final class Emberwolf extends BeastEntity {
         super.blockedByItem(defender, source, damage, fullyBlocked);
         if (currentAttack() == LUNGE) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
-            open(BOUNCE);
+            openByChance(BOUNCE);
         }
     }
 
@@ -459,6 +459,9 @@ public final class Emberwolf extends BeastEntity {
         getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(SOAKED_SPEED);
         playEntityOnFireExtinguishedSound();
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 15, 0.3, 0.3, 0.3, 0.03);
+        if (fleeTicks == 0) {
+            trickWorked();
+        }
         if (currentAttack() != SNAP) {
             stopAttack();
         }
