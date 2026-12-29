@@ -10,15 +10,21 @@ import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Puts the Emberwolf's shape, animations and textures together. */
-final class EmberwolfRenderer extends BeastRenderer<Emberwolf, BeastRenderState> {
+/** Puts the Emberwolf's shape, animations and textures together. The leader burns white, and a soaked wolf not at all. */
+final class EmberwolfRenderer extends BeastRenderer<Emberwolf, EmberwolfRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             EmberwolfAnimations.IDLE,
             new Gait(EmberwolfAnimations.WALK, 9, 0.55F),
             new Gait(EmberwolfAnimations.RUN, 11, 0.34F),
             EmberwolfAnimations.OPEN,
             EmberwolfAnimations.DEATH,
-            Map.of("lunge", EmberwolfAnimations.LUNGE, "snap", EmberwolfAnimations.SNAP));
+            Map.of("lunge", EmberwolfAnimations.LUNGE, "snap", EmberwolfAnimations.SNAP, "howl", EmberwolfAnimations.HOWL));
+
+    /** What only this beast has to show. */
+    static final class State extends BeastRenderState {
+        private boolean isLeader;
+        private boolean isSoaked;
+    }
 
     EmberwolfRenderer(EntityRendererProvider.Context context) {
         super(context, EmberwolfModule.TYPE,
@@ -26,7 +32,24 @@ final class EmberwolfRenderer extends BeastRenderer<Emberwolf, BeastRenderState>
     }
 
     @Override
-    public BeastRenderState createRenderState() {
-        return new BeastRenderState();
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(Emberwolf wolf, State state, float partialTicks) {
+        super.extractRenderState(wolf, state, partialTicks);
+        state.isLeader = wolf.isLeader();
+        state.isSoaked = wolf.isSoaked();
+    }
+
+    @Override
+    protected String skin(State state) {
+        return state.isSoaked ? "emberwolf_soaked" : super.skin(state);
+    }
+
+    @Override
+    protected String glow(State state) {
+        return state.isSoaked ? null : state.isLeader ? "emberwolf_leader_glow" : super.glow(state);
     }
 }

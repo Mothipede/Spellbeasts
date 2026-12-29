@@ -1,0 +1,16 @@
+{
+  "beast.emberwolf.ambient": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.ambient", "sounds": [
+    {"name": "minecraft:entity.wolf.growl", "type": "event", "pitch": 0.7, "volume": 0.6},
+    {"name": "minecraft:block.fire.ambient", "type": "event", "pitch": 1, "volume": 1},
+    {"name": "minecraft:entity.wolf.pant", "type": "event", "pitch": 0.7, "volume": 0.8}]},
+  "beast.emberwolf.hurt": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.hurt", "sounds": [{"name": "minecraft:entity.wolf.hurt", "type": "event", "pitch": 0.75, "volume": 1}]},
+  "beast.emberwolf.death": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.death", "sounds": [{"name": "minecraft:entity.wolf.death", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.emberwolf.growl": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.growl", "sounds": [{"name": "minecraft:entity.wolf_angry.growl", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.emberwolf.snap": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.snap", "sounds": [{"name": "minecraft:entity.fox.bite", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.emberwolf.howl": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.howl", "sounds": [{"name": "minecraft:entity.wolf_big.whine", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.emberwolf.yelp": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.yelp", "sounds": [{"name": "minecraft:entity.wolf.whine", "type": "event", "pitch": 1.1, "volume": 1}]},
+  "beast.emberwolf.flare": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.flare", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.8, "volume": 0.6}]},
+  "power.emberwolf.burn": {"subtitle": "subtitles.spellbeasts.power.emberwolf.burn", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 1, "volume": 1}]},
+  "power.emberwolf.lift": {"subtitle": "subtitles.spellbeasts.power.emberwolf.lift", "sounds": [{"name": "minecraft:block.fire.ambient", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "power.thunderhead": {"subtitle": "subtitles.spellbeasts.power.thunderhead", "sounds": [{"name": "minecraft:entity.generic.explode", "type": "event", "pitch": 1.4, "volume": 0.6}]}
+}

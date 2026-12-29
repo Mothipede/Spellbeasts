@@ -20,9 +20,9 @@ public final class PowerDamage {
         return new DamageSource(player.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(BEAST_POWER), direct, player);
     }
 
-    /** Hurts the target in the player's name. Players take half. */
+    /** Hurts the target in the player's name, if {@link Targets#mayHarm} allows it. Players take half. */
     public static boolean hurt(ServerPlayer player, LivingEntity target, float amount) {
-        return target.level() instanceof ServerLevel level
+        return target.level() instanceof ServerLevel level && Targets.mayHarm(player, target)
                 && target.hurtServer(level, source(player, player), target instanceof Player ? amount / 2 : amount);
     }
 
