@@ -15,6 +15,7 @@ import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
@@ -58,6 +59,13 @@ public final class MovingPlayerTests {
     public void goldwing(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, GoldwingModule.TYPE).withTrees();
         rates.measure(() -> rates.assertFair("swoop"));
+    }
+
+    /** On land, where a player can heed its roll. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void riptail(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, RiptailModule.TYPE);
+        rates.measure(() -> rates.assertFair("spin"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

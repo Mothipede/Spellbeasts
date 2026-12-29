@@ -59,7 +59,7 @@ public final class RiptailScenes implements FabricClientGameTest {
         context.waitTicks(5);
         sheet.shoot("afloat, night");
         command("time set 1000");
-        command("tp @p 5 -56 5 facing 0.5 -60.5 -2");
+        command("tp @p 6 -58.5 3 facing 0.5 -60.5 0");
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
             Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
@@ -133,9 +133,14 @@ public final class RiptailScenes implements FabricClientGameTest {
         level.addFreshEntity(riptail);
     }
 
-    /** Makes it do this now, whatever it was about to do. */
+    /** Makes it do this now, whatever it was about to do, in the water near the bank and in front of the camera. */
     private void begin(Attack attack) {
-        world.getServer().runOnServer(server -> Poses.attack(riptail(server.overworld()), attack));
+        world.getServer().runOnServer(server -> {
+            Riptail riptail = riptail(server.overworld());
+            Poses.idle(riptail);
+            riptail.snapTo(0.5, -61, -1.5, 0, 0);
+            Poses.attack(riptail, attack);
+        });
     }
 
     /** Waits until this is true of the one otter there is. Fails if that never happens. */
