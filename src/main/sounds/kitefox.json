@@ -1,0 +1,11 @@
+{
+  "beast.kitefox.ambient": {"subtitle": "subtitles.spellbeasts.beast.kitefox.ambient", "sounds": ["spellbeasts:kitefox/ambient1", "spellbeasts:kitefox/ambient2", "spellbeasts:kitefox/ambient3", "spellbeasts:kitefox/ambient4"]},
+  "beast.kitefox.hurt": {"subtitle": "subtitles.spellbeasts.beast.kitefox.hurt", "sounds": ["spellbeasts:kitefox/hurt1", "spellbeasts:kitefox/hurt2", "spellbeasts:kitefox/hurt3"]},
+  "beast.kitefox.death": {"subtitle": "subtitles.spellbeasts.beast.kitefox.death", "sounds": ["spellbeasts:kitefox/death1", "spellbeasts:kitefox/death2"]},
+  "beast.kitefox.inhale": {"subtitle": "subtitles.spellbeasts.beast.kitefox.inhale", "sounds": ["spellbeasts:kitefox/inhale1", "spellbeasts:kitefox/inhale2"]},
+  "beast.kitefox.gust": {"subtitle": "subtitles.spellbeasts.beast.kitefox.gust", "sounds": ["spellbeasts:kitefox/gust1", "spellbeasts:kitefox/gust2"]},
+  "beast.kitefox.fold": {"subtitle": "subtitles.spellbeasts.beast.kitefox.fold", "sounds": ["spellbeasts:kitefox/fold1", "spellbeasts:kitefox/fold2"]},
+  "beast.kitefox.land": {"subtitle": "subtitles.spellbeasts.beast.kitefox.land", "sounds": ["spellbeasts:kitefox/land1", "spellbeasts:kitefox/land2"]},
+  "beast.kitefox.whirl": {"subtitle": "subtitles.spellbeasts.beast.kitefox.whirl", "sounds": ["spellbeasts:kitefox/whirl"]},
+  "power.kitefox": {"subtitle": "subtitles.spellbeasts.power.kitefox", "sounds": ["spellbeasts:kitefox/burst1", "spellbeasts:kitefox/burst2"]}
+}

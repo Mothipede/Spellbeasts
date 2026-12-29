@@ -85,7 +85,7 @@ public final class RimehareTests {
         Legs legs = new Legs(player);
         helper.onEachTick(() -> {
             if (hare.currentAttack() == Rimehare.TRACK) {
-                legs.walkTo(offTheIce(helper, player), 0, false);
+                legs.walkTo(besideTheIce(helper, player, 2), 0, false);
             } else if (hare.currentAttack() == Rimehare.LEAP && hare.isWindingUp()) {
                 helper.assertValueEqual(player.getHealth(), 20F, "health off the ice");
             }
@@ -93,6 +93,24 @@ public final class RimehareTests {
         whenTheRaceIsOver(helper, hare, () -> {
             helper.assertValueEqual(player.getHealth(), 15F, "health after the leap");
             helper.assertFalse(hare.isOpen(), "It should not have tripped");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** There must be no strip beside the ice where neither the race nor the leap comes. */
+    @GameTest(structure = ARENA, maxTicks = ONE_RUN)
+    public void rightBesideTheIceIsNoSafePlace(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Rimehare hare = hare(helper, player, START, 3);
+        Legs legs = new Legs(player);
+        helper.onEachTick(() -> {
+            if (hare.currentAttack() == Rimehare.TRACK) {
+                legs.walkTo(besideTheIce(helper, player, 1), 0, false);
+            }
+        });
+        whenTheRaceIsOver(helper, hare, () -> {
+            helper.assertTrue(player.getHealth() < 20, "One block beside the ice nothing came");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -106,7 +124,7 @@ public final class RimehareTests {
         int[] leaping = {0};
         helper.onEachTick(() -> {
             if (hare.currentAttack() == Rimehare.TRACK) {
-                legs.walkTo(offTheIce(helper, player), 0, false);
+                legs.walkTo(besideTheIce(helper, player, 2), 0, false);
             } else if (hare.currentAttack() == Rimehare.LEAP && ++leaping[0] > 10) {
                 // Half a second after it dug its feet in.
                 Vec3 aside = hare.position().vectorTo(player.position()).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2);
@@ -128,7 +146,7 @@ public final class RimehareTests {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);
         afterThumps(helper, hare, () -> {
-            RimePlate plate = betweenThem(helper, hare, player);
+            RimePlate plate = betweenThem(helper, player);
             helper.assertTrue(plate.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1), "A fist should break it");
             helper.assertFalse(plate.isPickable(), "Broken ice should be in nobody's way");
         });
@@ -153,7 +171,7 @@ public final class RimehareTests {
         afterThumps(helper, hare, () -> nearest(helper, player).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1));
         helper.onEachTick(() -> {
             if (hare.currentAttack() == Rimehare.TRACK) {
-                legs.walkTo(offTheIce(helper, player), 0, false);
+                legs.walkTo(besideTheIce(helper, player, 2), 0, false);
             }
         });
         helper.succeedWhen(() -> {
@@ -187,7 +205,7 @@ public final class RimehareTests {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);
         afterThumps(helper, hare, () -> {
-            BlockPos pos = betweenThem(helper, hare, player).blockPosition();
+            BlockPos pos = betweenThem(helper, player).blockPosition();
             helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             helper.getLevel().setBlockAndUpdate(pos.above(), Blocks.STONE.defaultBlockState());
         });
@@ -544,14 +562,14 @@ public final class RimehareTests {
         return plates(helper).stream().min(Comparator.comparingDouble(plate -> plate.distanceToSqr(creature))).orElseThrow();
     }
 
-    /** Two steps away from the plate that is nearest to this creature. */
-    private static Vec3 offTheIce(GameTestHelper helper, LivingEntity creature) {
+    /** So many blocks away from the plate that is nearest to this creature. */
+    private static Vec3 besideTheIce(GameTestHelper helper, LivingEntity creature, double blocks) {
         Vec3 plate = nearest(helper, creature).position();
-        return plate.add(creature.position().subtract(plate).multiply(1, 0, 1).normalize().scale(2));
+        return plate.add(creature.position().subtract(plate).multiply(1, 0, 1).normalize().scale(blocks));
     }
 
     /** A plate that the hare will run over before it comes to the player. */
-    private static RimePlate betweenThem(GameTestHelper helper, Rimehare hare, ServerPlayer player) {
+    private static RimePlate betweenThem(GameTestHelper helper, ServerPlayer player) {
         List<RimePlate> track = plates(helper);
         return track.get(track.indexOf(nearest(helper, player)) + 3);
     }

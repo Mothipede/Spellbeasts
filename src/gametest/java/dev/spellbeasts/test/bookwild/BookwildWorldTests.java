@@ -100,6 +100,7 @@ public class BookwildWorldTests {
         helper.assertTrue(wild.getBlockState(page).getValue(DoorwayBlock.PERMANENT), "the page there should never close");
         helper.assertValueEqual(through(home, player, gap).position(), there.position(), "place of the second arrival");
 
+        helper.assertTrue(Fixtures.has(player, "between_the_lines"), "Advancement");
         player.teleport(there);
         TeleportTransition back = through(wild, player, page);
         helper.assertTrue(back.newLevel() == home, "should lead home");

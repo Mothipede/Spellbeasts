@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
@@ -65,10 +66,23 @@ public final class Targets {
                 || creature instanceof OwnableEntity pet && pet.getOwnerReference() != null);
     }
 
+    /**
+     * Whether what beasts add to a hit counts only half against this creature. Players, because they fight on equal terms,
+     * and bosses, because a sword full of beasts would end a phase before anyone has seen it.
+     */
+    static boolean takesHalf(LivingEntity creature) {
+        return creature instanceof Player || creature.is(ConventionalEntityTypeTags.BOSSES);
+    }
+
     /** The hostile mobs around a point, nearest first, at most 8. For every power that works on an area. */
     public static List<LivingEntity> hostilesNear(ServerLevel level, Vec3 centre, double radius) {
+        return hostilesNear(level, centre, radius, creature -> true);
+    }
+
+    /** The same for one kind of them only, so that others who are nearer don't take their places. */
+    public static List<LivingEntity> hostilesNear(ServerLevel level, Vec3 centre, double radius, Predicate<LivingEntity> kind) {
         return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, radius * 2, radius * 2),
-                        entity -> entity.isAlive() && isHostile(entity) && entity.position().distanceTo(centre) <= radius)
+                        entity -> entity.isAlive() && isHostile(entity) && kind.test(entity) && entity.position().distanceTo(centre) <= radius)
                 .stream()
                 .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(centre)))
                 .limit(MOST_AT_ONCE)
@@ -115,15 +129,43 @@ public final class Targets {
      * @param speed blocks a tick; see {@link #THROW_LENGTH}
      */
     public static void toss(LivingEntity creature, Vec3 direction, double speed) {
-        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
-                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
-        double left = speed * share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        double left = speed * shareOfThrow(creature);
         if (left > 0) {
             Vec3 flat = direction.multiply(1, 0, 1).normalize().scale(left);
-            creature.setDeltaMovement(flat.x, Math.min(0.4, left / 2), flat.z);
-            // Players move themselves, so they have to be told.
-            creature.syncVelocity = true;
+            fling(creature, new Vec3(flat.x, Math.min(0.4, left / 2), flat.z));
         }
+    }
+
+    /**
+     * Throws a creature straight up, without stopping the way it was going. For wild beasts, Binders and bosses the same
+     * shares count as for {@link #toss}.
+     *
+     * @param height blocks, for one that gives no resistance
+     */
+    public static void lift(LivingEntity creature, double height) {
+        double speed = speedUp(creature, height) * shareOfThrow(creature);
+        if (speed > 0) {
+            Vec3 motion = creature.getDeltaMovement();
+            fling(creature, new Vec3(motion.x, speed, motion.z));
+        }
+    }
+
+    /** The upward speed that carries this creature about this many blocks high. */
+    public static double speedUp(LivingEntity creature, double height) {
+        return Math.sqrt(2 * creature.getAttributeValue(Attributes.GRAVITY) * height);
+    }
+
+    /** The part of a throw that this creature doesn't resist, 0 to 1. */
+    private static double shareOfThrow(LivingEntity creature) {
+        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
+                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
+        return share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+    }
+
+    private static void fling(LivingEntity creature, Vec3 motion) {
+        creature.setDeltaMovement(motion);
+        // Players move themselves, so they have to be told.
+        creature.syncVelocity = true;
     }
 
     private Targets() {

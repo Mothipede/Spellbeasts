@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.goldwing;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.ExtraBlocks;
 import dev.spellbeasts.power.PowerUse;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -41,7 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Fortune: more from every block and creature, and everything comes to you. */
+/** Fortune: more from every block and creature, everything comes to you, and the bird often brings an arrow for your bow. */
 public final class GoldwingPower extends BeastPower {
     /**
      * Ores and crops. With a Hushmoth in the same tool, the pair Light Fingers, they get Fortune and all other blocks Silk
@@ -54,14 +56,17 @@ public final class GoldwingPower extends BeastPower {
     private static final int VEIN = 32;
     private static final String ROBBED = "spellbeasts.robbed";
 
-    private static final ByLevel LUCK = new ByLevel(1, 1, 2, 3, 4, 5, 6);
+    /** Levels of Fortune or Looting. The half is a chance of one level more, rolled for each block and creature. */
+    private static final ByLevel LUCK = new ByLevel(1, 2, 2.5F, 3, 4, 5, 6);
+    /** Percent. Never all of them, because this also saves tipped arrows, which Infinity doesn't. */
+    private static final ByLevel ARROW_CHANCE = new ByLevel(15, 22, 30, 38, 46, 58, 75);
     private static final ByLevel RIP_CHANCE = new ByLevel(15, 25, 35, 50, 65, 80, 100);
     private static final ByLevel DRIFT_RANGE = new ByLevel(2, 2.5F, 3, 3.5F, 4, 5, 6);
 
     @Override
     public int dropEnchantment(PowerUse use, ResourceKey<Enchantment> enchantment, @Nullable BlockState block) {
         ResourceKey<Enchantment> mine = use.family() == Family.TOOLS ? Enchantments.FORTUNE : Enchantments.LOOTING;
-        return enchantment == mine ? (int) use.at(LUCK) : 0;
+        return enchantment == mine ? Mth.floor(use.at(LUCK) + use.world().getRandom().nextFloat()) : 0;
     }
 
     @Override
@@ -72,6 +77,15 @@ public final class GoldwingPower extends BeastPower {
             use.world().getEntitiesOfClass(ItemEntity.class, victim.getBoundingBox().inflate(1), item -> item.tickCount == 0)
                     .forEach(item -> Fetch.bring(item, use.player()));
         }
+    }
+
+    @Override
+    public boolean savesArrow(PowerUse use) {
+        if (WeaponKind.of(use.stack()) != WeaponKind.BOW || use.world().getRandom().nextFloat() * 100 >= use.at(ARROW_CHANCE)) {
+            return false;
+        }
+        show(use.world(), use.player().getEyePosition());
+        return true;
     }
 
     @Override
@@ -145,6 +159,11 @@ public final class GoldwingPower extends BeastPower {
             case GUARD -> new Object[] {RIP_CHANCE.text(level)};
             case ARMOUR -> new Object[] {DRIFT_RANGE.text(level)};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] weaponNumbers(WeaponKind kind, int level) {
+        return kind == WeaponKind.BOW ? new Object[] {ARROW_CHANCE.text(level)} : null;
     }
 
     @Override

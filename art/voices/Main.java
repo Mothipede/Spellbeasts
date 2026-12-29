@@ -28,7 +28,7 @@ public final class Main {
     /** @param args a part of a name, to make only those */
     public static void main(String[] args) throws IOException {
         only = args.length == 0 ? "" : args[0];
-        System.out.println("sound                                    seconds  peak   loud  pitch  edge   bytes");
+        System.out.println("sound                                    seconds  peak   loud  level  pitch   bytes");
         Recipes.all();
         // Their beasts are built on other branches. Asked for by name, so that no file lies in the mod that nothing plays.
         if (!only.isEmpty()) Recipes.waiting();
@@ -60,8 +60,8 @@ public final class Main {
                 throw new java.io.UncheckedIOException(e);
             }
             bytes += file.length;
-            System.out.printf(java.util.Locale.ROOT, "%-40s %6.2f  %5.2f  %5.1f  %5d  %5.3f  %6d%n", name + " " + (i + 1), sound.length / (double) Sound.RATE,
-                Measure.peak(sound), Measure.loudness(sound), Measure.pitch(sound), Measure.edge(sound), file.length);
+            System.out.printf(java.util.Locale.ROOT, "%-40s %6.2f  %5.2f  %5.1f  %5.1f  %5d  %6d%n", name + " " + (i + 1), sound.length / (double) Sound.RATE,
+                Measure.peak(sound), Measure.loudness(sound), Measure.level(sound), Measure.pitch(sound), file.length);
             TILES.computeIfAbsent(creature, c -> new ArrayList<>()).add(Measure.picture(sound));
             CAPTIONS.computeIfAbsent(creature, c -> new ArrayList<>()).add(name.substring(creature.length() + 1) + " " + (i + 1));
             if (i == 0) SHAPES.put(name, Measure.shape(sound));

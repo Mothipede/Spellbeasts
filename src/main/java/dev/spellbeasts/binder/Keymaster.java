@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.journal.Deed;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -35,6 +36,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -125,6 +127,8 @@ public final class Keymaster extends Binder {
     private int turnkeysLeft;
     private @Nullable Duel duel;
     private int untilSweep;
+    /** Whether this fan aims ahead of his enemy. */
+    private boolean cutsOff;
     /** Since he last had an enemy. The boss bar shows only while there is a fight. */
     private int ticksAlone = FORGET;
     /** Everyone who has hurt him since he was last healthy. Each gets a key. */
@@ -193,10 +197,18 @@ public final class Keymaster extends Binder {
         return REST;
     }
 
+    /** Every second fan flies to where his enemy is running, so just running on is a gamble. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == KEY_FAN && cutsOff ? AIM_LOCK + distance / KEY_SPEED : 0;
+    }
+
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == KEY_FAN) {
-            if (tick == KEY_FAN.windUp()) {
+            if (tick == 0) {
+                cutsOff = !cutsOff;
+            } else if (tick == KEY_FAN.windUp()) {
                 throwKeys(level);
             }
         } else if (attack == CHAIN_SWEEP) {
@@ -435,9 +447,11 @@ public final class Keymaster extends Binder {
             turnkeysLeft = 0;
             endDuel(level, false);
         }
+        // Before the blow, because he drops the keys during it if it kills him.
+        UUID newcomer = source.getEntity() instanceof ServerPlayer player && fighters.add(player.getUUID()) ? player.getUUID() : null;
         boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && source.getEntity() instanceof ServerPlayer player) {
-            fighters.add(player.getUUID());
+        if (!hurt && newcomer != null) {
+            fighters.remove(newcomer);
         }
         return hurt;
     }
@@ -446,7 +460,17 @@ public final class Keymaster extends Binder {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         for (int i = 0; i < Math.max(1, fighters.size()); i++) {
-            spawnAtLocation(level, fortress().key());
+            ItemEntity key = spawnAtLocation(level, fortress().key());
+            if (key != null) {
+                // There is no other way to get one in this fortress.
+                key.setUnlimitedLifetime();
+            }
+        }
+        for (UUID id : fighters) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null) {
+                Deed.KEYMASTER_BEATEN.done(player);
+            }
         }
     }
 

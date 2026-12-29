@@ -20,6 +20,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** Grandmother Shell, the Elder of the Anvilbacks, with her arena. */
 public final class GrandmotherShellModule {
+    /** Not the groan before an attack: that one is a warning. */
+    static final SoundEvent AMBIENT = ModSounds.register("boss.grandmother_shell.ambient");
     static final SoundEvent VOICE = ModSounds.register("boss.grandmother_shell.voice");
     static final SoundEvent STEP = ModSounds.register("boss.grandmother_shell.step");
     static final SoundEvent HURT = ModSounds.register("boss.grandmother_shell.hurt");

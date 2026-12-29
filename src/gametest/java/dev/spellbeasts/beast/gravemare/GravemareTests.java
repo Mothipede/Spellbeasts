@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.gravemare;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.boss.Legs;
+import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -12,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -149,7 +151,10 @@ public final class GravemareTests {
         helper.onEachTick(() -> {
             Attack now = mare.currentAttack();
             if (player.getVehicle() == mare && now != null && before[0] != now) {
-                bucks[0]++;
+                if (bucks[0]++ == 0) {
+                    float aside = Mth.degreesDifferenceAbs(player.getYRot(), mare.getYRot());
+                    helper.assertTrue(aside < 1, "The rider looks " + aside + " degrees past its head");
+                }
                 player.setLastClientInput(now == Gravemare.BUCK_LEFT ? LEFT : RIGHT);
             }
             before[0] = now;
@@ -185,6 +190,38 @@ public final class GravemareTests {
                 Fixtures.leave(player);
                 helper.succeed();
             }
+        });
+    }
+
+    /** The game would save it with its rider, and then there would be two. */
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void nobodyRidesABorrowedOne(GameTestHelper helper) {
+        ServerPlayer player = arena(helper, BESIDE);
+        Gravemare mare = mare(helper, player, CENTRE, 3);
+        mare.pullOut(new BoundBeast(GravemareModule.TYPE, 3), 1);
+        int[] rested = {0};
+        helper.onEachTick(() -> {
+            touch(player, mare);
+            helper.assertFalse(player.isPassenger(), "Nobody should get on");
+            rested[0] += mare.currentAttack() == Gravemare.REAR ? 1 : 0;
+            if (rested[0] == Gravemare.REAR.length()) {
+                Fixtures.leave(player);
+                helper.succeed();
+            }
+        });
+    }
+
+    /** One block of water is no safe place. */
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void ridesThroughShallowWater(GameTestHelper helper) {
+        ServerPlayer player = arena(helper, CENTRE);
+        BlockPos.betweenClosed(9, 1, 9, 15, 1, 15).forEach(pos -> helper.setBlock(pos, Blocks.WATER));
+        BlockPos.betweenClosed(9, 0, 9, 15, 0, 15).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        player.snapTo(helper.absoluteVec(CENTRE.add(0, -1, 0)));
+        Gravemare mare = mare(helper, player, START, 3);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < 20 && mare.currentAttack() == Gravemare.PASS, "It hasn't reached them yet");
+            Fixtures.leave(player);
         });
     }
 

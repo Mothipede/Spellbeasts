@@ -13,7 +13,9 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Fortress;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
@@ -38,6 +40,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -258,14 +261,20 @@ public final class KeymasterTests {
     }
 
     @GameTest(maxTicks = 200)
-    public void fullInventoryDropsTheBookAtTheFeet(GameTestHelper helper) {
+    public void bookWaitsUntilThereIsRoom(GameTestHelper helper) {
         duel(helper, EMBERWOLF, duel -> {
             for (int slot = 0; slot < duel.player.getInventory().getNonEquipmentItems().size(); slot++) {
                 duel.player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
             }
             beat(duel.player, duel.beast);
             helper.runAfterDelay(3, () -> {
-                helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_BOOK), 1, "books on the ground");
+                helper.assertTrue(books(duel.player).isEmpty(), "There is no room for it");
+                helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_BOOK), 0, "books on the ground, where they could burn");
+                duel.player.getInventory().setItem(20, ItemStack.EMPTY);
+            });
+            // It looks for room once a second.
+            helper.runAfterDelay(30, () -> {
+                hasBackOnce(helper, duel.player, EMBERWOLF);
                 duel.end(duel.player);
             });
         });
@@ -397,6 +406,31 @@ public final class KeymasterTests {
         helper.assertFalse(keymaster.isAlive(), "He should be beaten");
         keymaster.discard();
         Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** One key each, also for the one whose first blow is the last, and they wait on the ground for as long as it takes. */
+    @GameTest
+    public void everyoneWhoFoughtGetsAKeyThatStays(GameTestHelper helper) {
+        Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
+        keymaster.setFortress(Fortress.OLD_CINDER);
+        ServerPlayer first = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        ServerPlayer last = Fixtures.player(helper, MIDDLE.add(1, 0, 2));
+        BinderTests.inPeaceful(helper, () -> {
+            hit(first, keymaster);
+            beat(last, keymaster);
+            return null;
+        });
+        helper.assertFalse(keymaster.isAlive(), "He should be beaten");
+        List<ItemEntity> keys = near(helper, ItemEntity.class).stream().filter(item -> item.getItem().is(OldCinderModule.TYPE.key())).toList();
+        helper.assertValueEqual(keys.size(), 2, "keys");
+        for (ItemEntity key : keys) {
+            // The game counts up from here only for items that vanish some day.
+            helper.assertValueEqual(key.getAge(), -32768, "age of a key");
+        }
+        keymaster.discard();
+        Fixtures.leave(first);
+        Fixtures.leave(last);
         helper.succeed();
     }
 
@@ -538,7 +572,9 @@ public final class KeymasterTests {
         List<UUID> fighters = TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult())
                 .read("Fighters", UUIDUtil.CODEC.listOf()).orElseThrow();
         helper.assertValueEqual(Set.copyOf(fighters), Set.of(first.getUUID(), second.getUUID()), "those who get a key");
-        keymaster.discard();
+        keymaster.kill(helper.getLevel());
+        helper.assertTrue(Fixtures.has(first, "wheres_the_fire") && Fixtures.has(second, "wheres_the_fire"), "Advancement for both");
+        helper.assertFalse(Fixtures.has(watches, "wheres_the_fire"), "Watching is no fight");
         List.of(first, second, watches).forEach(Fixtures::leave);
         helper.succeed();
     }

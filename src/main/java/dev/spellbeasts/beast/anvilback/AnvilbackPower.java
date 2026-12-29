@@ -28,9 +28,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +47,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Unbreaking: the item wears slowly and never breaks. Weapons get through armour, shields can't be shut, armour is
- * stronger while you stand still, and together with a Quarrymole a tool mines 3x3.
+ * stronger while you stand still, on the chest it is a shell against explosions, and together with a Quarrymole a tool mines
+ * 3x3.
  *
  * <p>The static methods answer questions of the mixins, for things the shared hooks don't cover.
  */
@@ -53,10 +58,16 @@ public final class AnvilbackPower extends BeastPower {
     private static final Identifier QUARRYMOLE = Spellbeasts.id("quarrymole");
     private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
 
-    // All in percent, from docs/POWERS.md.
+    // All but CRACKS in percent, from docs/POWERS.md.
     private static final ByLevel SAVES = new ByLevel(40, 55, 70, 75, 80, 88, 95);
     private static final ByLevel PIERCES = new ByLevel(6, 10, 15, 20, 25, 32, 40);
+    /** More damage to whatever wears armour, before the armour takes its share. */
+    private static final ByLevel CRACKS = new ByLevel(0.5F, 1, 1.5F, 2, 2.5F, 3, 4);
+    /** Less damage in the armour: always, and while standing still. */
+    private static final ByLevel MOVES = new ByLevel(3, 4.5F, 6.5F, 8, 10, 12.5F, 16);
     private static final ByLevel STANDS = new ByLevel(6, 9, 13, 16, 20, 25, 32);
+    /** On the chest: less damage from explosions, and less push. A level of Blast Protection takes off 8 and 15. */
+    private static final ByLevel BLASTPROOF = new ByLevel(12, 16, 20, 25, 30, 38, 50);
     /**
      * Ticks since the player was last seen moving. Armour only looks every 10 ticks, so with 20 they have really stood
      * still for 10.
@@ -113,16 +124,17 @@ public final class AnvilbackPower extends BeastPower {
 
     @Override
     public void onHit(PowerUse use, Hit hit) {
-        showPiercing(use, hit);
+        crack(use, hit);
     }
 
     @Override
     public void onProjectileHit(PowerUse use, Hit hit) {
-        showPiercing(use, hit);
+        crack(use, hit);
     }
 
-    private static void showPiercing(PowerUse use, Hit hit) {
+    private static void crack(PowerUse use, Hit hit) {
         if (hit.target().getArmorValue() > 0) {
+            hit.add(use.at(CRACKS));
             hit.afterwards(() -> show(use.world(), hit.target()));
         }
     }
@@ -160,6 +172,11 @@ public final class AnvilbackPower extends BeastPower {
         if (isMoving(use.player()) || !use.player().hasAttached(MOVED_AT)) {
             use.player().setAttached(MOVED_AT, use.world().getGameTime());
         }
+        int chest = use.levelIn(EquipmentSlot.CHEST);
+        if (chest > 0) {
+            // The attribute that Blast Protection raises.
+            use.modify(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, BLASTPROOF.at(chest) / 100, AttributeModifier.Operation.ADD_VALUE);
+        }
     }
 
     /** Asks for the keys and not for the position, so that being knocked about doesn't count. Falling and riding do. */
@@ -176,6 +193,13 @@ public final class AnvilbackPower extends BeastPower {
         if (!isMoving(player) && use.world().getGameTime() - STILL_FOR >= movedAt) {
             hurt.multiply(1 - use.at(STANDS) / 100);
             show(use.world(), player);
+        } else {
+            // Without a sign, because in a fight on the move this is every blow.
+            hurt.multiply(1 - use.at(MOVES) / 100);
+        }
+        int chest = use.levelIn(EquipmentSlot.CHEST);
+        if (chest > 0 && hurt.source().is(DamageTypeTags.IS_EXPLOSION)) {
+            hurt.multiply(1 - BLASTPROOF.at(chest) / 100);
         }
     }
 
@@ -238,9 +262,14 @@ public final class AnvilbackPower extends BeastPower {
     protected Object[] numbers(Family family, int level) {
         int saves = (int) SAVES.at(level);
         return switch (family) {
-            case MELEE, RANGED -> new Object[] {(int) PIERCES.at(level), saves};
+            case MELEE, RANGED -> new Object[] {CRACKS.text(level), (int) PIERCES.at(level), saves};
             case TOOLS, GUARD -> new Object[] {saves};
-            case ARMOUR -> new Object[] {(int) STANDS.at(level), saves};
+            case ARMOUR -> new Object[] {MOVES.text(level), STANDS.text(level), saves};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return slot == EquipmentSlot.CHEST ? new Object[] {BLASTPROOF.text(level)} : null;
     }
 }

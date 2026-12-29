@@ -1,0 +1,19 @@
+{
+  "entity.spellbeasts.father_fathom": "Father Fathom",
+  "item.spellbeasts.father_fathom_key": "Fathom Key",
+  "block.spellbeasts.father_fathom_lectern": "Father Fathom's Lectern",
+  "elder.spellbeasts.father_fathom": "Under water you breathe, see clearly and dig faster, as near a conduit",
+  "subtitles.spellbeasts.boss.father_fathom.voice": "Father Fathom calls",
+  "subtitles.spellbeasts.boss.father_fathom.hurt": "Father Fathom shudders",
+  "subtitles.spellbeasts.boss.father_fathom.death": "Father Fathom dies",
+  "subtitles.spellbeasts.boss.father_fathom.swell": "Skin stretches",
+  "subtitles.spellbeasts.boss.father_fathom.jet": "Water shoots out",
+  "subtitles.spellbeasts.boss.father_fathom.splat": "Ink splatters",
+  "subtitles.spellbeasts.boss.father_fathom.swing": "A long arm swings",
+  "subtitles.spellbeasts.boss.father_fathom.slam": "Heavy arms crash down",
+  "subtitles.spellbeasts.boss.father_fathom.drink": "Water is drawn in",
+  "subtitles.spellbeasts.boss.father_fathom.choke": "Father Fathom chokes",
+  "subtitles.spellbeasts.boss.father_fathom.flood": "A flood roars",
+  "subtitles.spellbeasts.boss.father_fathom.fouled": "Ink clouds the water",
+  "subtitles.spellbeasts.boss.father_fathom.cleared": "Water clears"
+}

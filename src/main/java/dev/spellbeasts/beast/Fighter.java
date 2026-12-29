@@ -13,6 +13,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -101,6 +102,8 @@ public abstract class Fighter extends Monster {
     private int rest;
     private int openTicks;
     private int openImmunity;
+    /** For how long it hasn't been able to get at its target in this fight. */
+    private int secondsOutOfReach;
     /** Whether it is being opened by {@link #openByChance} right now. */
     private boolean byChance;
     /** Everyone the current strike has hit already. */
@@ -196,8 +199,16 @@ public abstract class Fighter extends Monster {
 
     /** How it moves between attacks, every tick. Walks up to the target unless overridden. */
     protected void moveInFight(LivingEntity target, double distance) {
-        if (tickCount % 10 == 0) {
-            getNavigation().moveTo(target, 1);
+        walkTo(target, 1);
+    }
+
+    /**
+     * Keeps walking up to someone. Call it every tick, or every tenth. While there is no way to the target, looking for one
+     * takes the game the longest, and it already stands as near as it gets. So it looks less often then.
+     */
+    protected final void walkTo(LivingEntity target, double speed) {
+        if (tickCount % (secondsOutOfReach > 0 ? 40 : 10) == 0) {
+            getNavigation().moveTo(target, speed);
         }
     }
 
@@ -675,8 +686,6 @@ public abstract class Fighter extends Monster {
 
     /** Moves and attacks while it has a target, and backs off to heal when it can't get at it. */
     private final class FightGoal extends Goal {
-        private int secondsOutOfReach;
-
         private FightGoal() {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
@@ -705,7 +714,7 @@ public abstract class Fighter extends Monster {
         @Override
         public void tick() {
             LivingEntity target = getTarget();
-            if (target != null && tickCount % 20 == 0) {
+            if (target != null && isNewSecond() && !wouldGetOldPath(target)) {
                 // Also during an attack, or attacks that can't reach would put off the retreat.
                 secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
             }
@@ -726,10 +735,31 @@ public abstract class Fighter extends Monster {
             }
         }
 
+        /** Its own second, so that a pack doesn't look for its paths all in the same tick. */
+        private boolean isNewSecond() {
+            return (tickCount + getId()) % 20 == 0;
+        }
+
+        /**
+         * Whether {@link #canReach} can't be answered now. Asked twice about the same place while it walks somewhere else, the
+         * game returns the path it is walking, as if that led to the target. A retreat would end because of itself.
+         */
+        private boolean wouldGetOldPath(LivingEntity target) {
+            return !getNavigation().isDone() && isAt(target, getNavigation().getTargetPos())
+                    && !isAt(target, getNavigation().getPath().getTarget());
+        }
+
+        /** Whatever the height, because the game looks for the ground below someone in the air. */
+        private static boolean isAt(LivingEntity target, @Nullable BlockPos pos) {
+            return pos != null && pos.getX() == target.getBlockX() && pos.getZ() == target.getBlockZ();
+        }
+
         private void retreatFrom(LivingEntity target) {
-            if (tickCount % 20 == 0) {
-                heal(getMaxHealth() * 0.05F);
+            if (!isNewSecond()) {
+                return;
             }
+            heal(getMaxHealth() * 0.05F);
+            // Once a second at most: in a corner there may be nowhere to go, and it would search in every tick.
             if (getNavigation().isDone()) {
                 Vec3 away = DefaultRandomPos.getPosAway(Fighter.this, 16, 7, target.position());
                 if (away != null) {

@@ -174,9 +174,7 @@ public class Leadtoad extends BeastEntity {
     /** Slow, but it hurries when its target is far away: nobody gets rid of it by walking, only by sprinting. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (tickCount % 10 == 0) {
-            getNavigation().moveTo(target, isFar(distance) ? HURRY : 1);
-        }
+        walkTo(target, isFar(distance) ? HURRY : 1);
     }
 
     /** How many blocks of free height there are above the creature's feet, up to the height of a high hop. */
@@ -193,6 +191,13 @@ public class Leadtoad extends BeastEntity {
     /** The tongue goes straight ahead, so it reaches neither up nor down a cliff. */
     private boolean isLevelWith(LivingEntity target) {
         return Math.abs(target.getY() - getY()) <= 1.5;
+    }
+
+    /** Whoever turns round just before the lava must not make it hop in, where nobody can fight it. */
+    @Override
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        Vec3 place = super.aimedPlace(attack, target);
+        return attack == HOP && Abyss.isBelow(level(), place) ? target.position() : place;
     }
 
     @Override
@@ -286,10 +291,13 @@ public class Leadtoad extends BeastEntity {
 
     /**
      * One tick's way to the place where the target will be when it lands, if the target just runs on. So the shadow waits in
-     * front of whoever runs. It doesn't go where it would drop into lava or the void.
+     * front of whoever runs, unless it would drop into lava or the void there. Over these it follows nobody.
      */
     private Vec3 wayAbove(LivingEntity target) {
         Vec3 place = ahead(target, HIGH_HOP.active() - FOLLOWS_FOR);
+        if (Abyss.isBelow(level(), place)) {
+            place = target.position();
+        }
         Vec3 way = place.subtract(position()).multiply(1, 0, 1);
         double distance = way.length();
         if (distance > FOLLOW_SPEED) {

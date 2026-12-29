@@ -16,10 +16,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.item.ArrowItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -45,18 +42,25 @@ public final class RattlequillPowerTests {
         helper.succeed();
     }
 
-    /** At level VII always. */
-    @GameTest
-    public void plainArrowsAreSparedAndOthersAreNot(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        helper.assertTrue(shoot(helper, player, Items.ARROW).pickup == AbstractArrow.Pickup.CREATIVE_ONLY, "It could be had twice");
-        helper.assertValueEqual(player.getInventory().countItem(Items.ARROW), 1, "arrows given back");
-        helper.assertTrue(shoot(helper, player, Items.SPECTRAL_ARROW).pickup == AbstractArrow.Pickup.ALLOWED, "This one is used up");
-        helper.assertValueEqual(player.getInventory().countItem(Items.SPECTRAL_ARROW), 0, "spectral arrows given back");
-        Fixtures.leave(player);
-        helper.succeed();
+    /** The same numbers as for a blow, but an arrow has its own damage. */
+    @GameTest(maxTicks = 40)
+    public void aShotPricksTheOthersAround(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 1));
+        LivingEntity target = skeleton(helper, new Vec3(4, 2, 5));
+        LivingEntity other = skeleton(helper, new Vec3(5.5, 2, 5));
+        ItemStack bow = Fixtures.with(Items.BOW, RattlequillModule.TYPE, 3);
+        Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), bow);
+        Projectile.spawnProjectile(arrow, helper.getLevel(), new ItemStack(Items.ARROW), shot -> {
+            shot.snapTo(player.position().add(0, 1.2, 0));
+            shot.setDeltaMovement(target.position().subtract(player.position()).normalize().scale(2));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(lost(target) > 0, "The arrow hasn't hit yet");
+            assertNear(helper, lost(other), lost(target) / 4, "what the other lost");
+            Fixtures.leave(player);
+        });
     }
-
     @GameTest(maxTicks = 60)
     public void toolsReachFurtherInTheMainHand(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -113,28 +117,22 @@ public final class RattlequillPowerTests {
         helper.succeed();
     }
 
-    /** An elytra protects from nothing by itself, and the leggings are measured against the same ones without a beast. */
+    /** An elytra protects from nothing by itself. */
     @GameTest
-    public void theChestplateStopsArrowsAndTheLeggingsBlasts(GameTestHelper helper) {
+    public void theChestplateStopsArrowsAndOtherPiecesDoNot(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        DamageSource arrow = shotBy(helper, skeleton(helper, MIDDLE));
-        DamageSource blast = player.damageSources().explosion(null, null);
-        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
-        float usualArrow = hurtBy(player, arrow);
-        float usualBlast = hurtBy(player, blast);
+        LivingEntity archer = skeleton(helper, MIDDLE);
         player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.ELYTRA, RattlequillModule.TYPE, 3));
-        assertNear(helper, hurtBy(player, arrow), usualArrow * 0.8F, "an arrow with the chestplate");
-        assertNear(helper, hurtBy(player, blast), usualBlast, "a blast with the chestplate");
+        assertNear(helper, hurtBy(player, shotBy(helper, archer)), 8, "an arrow with a beast in the elytra");
+        assertNear(helper, hurtBy(player, player.damageSources().mobAttack(archer)), 10, "a blow with a beast in the elytra");
         player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+        player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.LEATHER_LEGGINGS));
+        float usual = hurtBy(player, shotBy(helper, archer));
         player.setItemSlot(EquipmentSlot.LEGS, Fixtures.with(Items.LEATHER_LEGGINGS, RattlequillModule.TYPE, 3));
-        assertNear(helper, hurtBy(player, arrow), usualArrow, "an arrow with the leggings");
-        // Armour lets a little more of a stronger blow through, so this is only nearly a fifth.
-        float withLeggings = hurtBy(player, blast);
-        helper.assertTrue(withLeggings < usualBlast * 0.81F && withLeggings > usualBlast * 0.75F, "a blast with the leggings: " + withLeggings);
+        assertNear(helper, hurtBy(player, shotBy(helper, archer)), usual, "an arrow with a beast in the leggings");
         Fixtures.leave(player);
         helper.succeed();
     }
-
     // Helpers
 
     /** Has no armour of its own, unlike a zombie. */
@@ -144,14 +142,6 @@ public final class RattlequillPowerTests {
 
     private static float lost(LivingEntity creature) {
         return creature.getMaxHealth() - creature.getHealth();
-    }
-
-    /** Shoots one of these from a bow with a beast of level VII. */
-    private static AbstractArrow shoot(GameTestHelper helper, ServerPlayer player, Item item) {
-        ItemStack bow = Fixtures.with(Items.BOW, RattlequillModule.TYPE, 7);
-        ItemStack ammunition = new ItemStack(item);
-        AbstractArrow arrow = ((ArrowItem) item).createArrow(helper.getLevel(), ammunition, player, bow);
-        return Projectile.spawnProjectile(arrow, helper.getLevel(), ammunition);
     }
 
     private static DamageSource shotBy(GameTestHelper helper, LivingEntity archer) {

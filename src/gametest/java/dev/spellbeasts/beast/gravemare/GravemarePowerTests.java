@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.gravemare;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.test.Fixtures;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -136,6 +137,32 @@ public final class GravemarePowerTests {
             assertSpeed(helper, player, usual);
             Fixtures.leave(player);
             helper.succeed();
+        });
+    }
+
+    /** Armour is asked every 10 ticks, and a jump takes 12. */
+    @GameTest(maxTicks = 100)
+    public void jumpsOnSoulSandKeepTheSpeed(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Legs legs = new Legs(player);
+        double usual = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
+        player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, GravemareModule.TYPE, 3));
+        ground(helper, Blocks.SOUL_SOIL);
+        helper.onEachTick(() -> {
+            // Jumps again and again, also when the ground has become stone.
+            legs.walkTo(player.position(), 0, helper.getTick() > 15);
+            player.setOnGround(legs.isStanding());
+            if (helper.getTick() > 15 && helper.getTick() < 60) {
+                assertSpeed(helper, player, usual * 1.4);
+            } else if (helper.getTick() == 60) {
+                ground(helper, Blocks.STONE);
+            } else if (helper.getTick() >= 75 && helper.getTick() < 95) {
+                assertSpeed(helper, player, usual);
+            } else if (helper.getTick() == 95) {
+                Fixtures.leave(player);
+                helper.succeed();
+            }
         });
     }
 

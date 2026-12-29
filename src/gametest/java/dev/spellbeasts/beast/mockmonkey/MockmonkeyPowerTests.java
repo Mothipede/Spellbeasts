@@ -264,7 +264,7 @@ public final class MockmonkeyPowerTests {
 
     @GameTest(structure = ARENA)
     public void theNextBlocksInTheRowBreakToo(GameTestHelper helper) {
-        ServerPlayer player = holding(helper, Items.IRON_PICKAXE, 5);
+        ServerPlayer player = holding(helper, Items.IRON_PICKAXE, 2);
         player.setShiftKeyDown(false);
         for (int z = 5; z <= 10; z++) {
             helper.setBlock(12, 3, z, Blocks.STONE);

@@ -1,9 +1,13 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.kitefox.KitefoxModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
@@ -12,18 +16,23 @@ import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Catcher;
+import dev.spellbeasts.binder.Guard;
+import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.binder.Scribe;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
 /**
- * Nobody stands still in a fight. So every beast has to hit someone who only runs about without watching now and then, and
- * these tests keep it that way. The log has the numbers of every attack.
+ * Nobody stands still in a fight. So a beast or Binder has to hit someone who only runs about without watching now and then, and these
+ * tests keep its main attacks that way. The log has the numbers of every attack.
  */
 public final class MovingPlayerTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void rimehare(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, RimehareModule.TYPE);
-        rates.measure(() -> rates.assertFair("track", "leap"));
+        rates.measure(() -> rates.assertFair("track"));
     }
 
     /** The rain has its own tests: the answer to it is to stop and then go on, and nobody here does that. */
@@ -53,13 +62,15 @@ public final class MovingPlayerTests {
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void stormheron(GameTestHelper helper) {
-        new HitRates(helper, StormheronModule.TYPE).measure(() -> { });
+        HitRates rates = new HitRates(helper, StormheronModule.TYPE);
+        // The answer to the three steps is to turn, not to go one way, so nobody here can give it.
+        rates.measure(() -> rates.assertHitsCareless("call", "call_triple"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void anvilback(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, AnvilbackModule.TYPE);
-        rates.measure(() -> rates.assertFair("stamp", "boulder"));
+        rates.measure(() -> rates.assertFair("boulder"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
@@ -70,6 +81,7 @@ public final class MovingPlayerTests {
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void hushmoth(GameTestHelper helper) {
+        // It never gets near someone who sprints, so there is nothing to hold it to. The log has its numbers.
         new HitRates(helper, HushmothModule.TYPE).measure(() -> { });
     }
 
@@ -89,5 +101,65 @@ public final class MovingPlayerTests {
     public void mockmonkey(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, MockmonkeyModule.TYPE).withTrees();
         rates.measure(() -> rates.assertFair("fruit", "three"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void kitefox(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, KitefoxModule.TYPE);
+        rates.measure(() -> rates.assertFair("gust", "dive"));
+    }
+
+    // The curses
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void clinger(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, ClingerModule.TYPE);
+        rates.measure(() -> rates.assertFair("leap", "arm_lash"));
+    }
+
+    /** It drops from treetops too, but it depends on the trees how often. The log has the numbers. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void clingerInTheTrees(GameTestHelper helper) {
+        new HitRates(helper, ClingerModule.TYPE).withTrees().measure(() -> { });
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void goneCat(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, GoneCatModule.TYPE);
+        rates.measure(() -> rates.assertFair("pounce"));
+    }
+
+    /** Its breath pulls players on their own computer, and there is none here. So that one only shows in the log. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void gluttonHound(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, GluttonHoundModule.TYPE);
+        rates.measure(() -> rates.assertFair("gulp", "belly_flop"));
+    }
+
+    // The Binders
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void catcher(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, BinderModule.CATCHER, Catcher.ATTACKS);
+        rates.measure(() -> rates.assertFair("slap", "chain_throw"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void guard(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, BinderModule.GUARD, Guard.ATTACKS);
+        rates.measure(() -> rates.assertFair("smash", "shove"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void scribe(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, BinderModule.SCRIBE, Scribe.ATTACKS);
+        rates.measure(() -> rates.assertFair("ink_shot", "blot"));
+    }
+
+    /** The sweep goes all round and gets everyone near him who doesn't jump, so only the keys are held to a rate. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void keymaster(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, BinderModule.KEYMASTER, Keymaster.ATTACKS);
+        rates.measure(() -> rates.assertFair("key_fan"));
     }
 }

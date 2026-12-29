@@ -27,6 +27,15 @@ public final class OldCinderFightTests {
         fight(helper, true);
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
+    public void wholeFightWithTheBestSword(GameTestHelper helper) {
+        TankShooter hunter = new TankShooter(helper, true);
+        hunter.takeBestSword();
+        // His phases are short then, so he may not get round to everything.
+        hunter.fight(Set.of(OldCinder.LUNGE), () -> {
+        });
+    }
+
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
         TankShooter hunter = new TankShooter(helper, isWellEquipped);
         hunter.fight(Set.of(OldCinder.HOWL, OldCinder.WILDFIRE, OldCinder.LUNGE), () -> helper.assertTrue(
@@ -49,7 +58,7 @@ public final class OldCinderFightTests {
             int tank = boss.isOpen() ? -1 : nearestFullTank();
             if (boss.isOpen()) {
                 aiming = 0;
-                legs.walkTo(boss.position(), 2.2, false);
+                closeIn();
             } else if (tank >= 0) {
                 lureUnder(OldCinderArena.TANKS.get(tank));
             }

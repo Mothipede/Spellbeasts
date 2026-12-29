@@ -41,7 +41,6 @@ public final class Stormheron extends BeastEntity {
     private static final int BETWEEN_STEPS = 8;
     private static final int BETWEEN_BOLTS = 12;
 
-
     /** Of a ring. Whoever stands with the middle of the body inside is hit. */
     private static final float RADIUS = 1.8F;
 
@@ -187,7 +186,6 @@ public final class Stormheron extends BeastEntity {
         }
     }
 
-
     /** What lightning from above would hit in this column: ground, roof or water. Leaves let it through. */
     private static Vec3 onGround(ServerLevel level, Vec3 at) {
         return new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)), at.z);
@@ -279,7 +277,7 @@ public final class Stormheron extends BeastEntity {
             return;
         }
         if (!canCallOn(target) || distance > CALL.reach()) {
-            getNavigation().moveTo(target, 1);
+            walkTo(target, 1);
         } else if (!isWeak() || distance > FURTHEST) {
             // Wades along a circle around the target, and hurries when the target comes closer.
             Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();

@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -160,7 +159,7 @@ public final class Mockmonkey extends BeastEntity {
         List<BlockPos> perches = Perches.above(level, blockPosition());
         Collections.shuffle(perches);
         troop = getUUID();
-        sitOn(perches, level);
+        sitOn(perches);
         for (int i = 1; i < TROOP; i++) {
             Mockmonkey mate = MockmonkeyModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
             // The one place that surely has room. They push each other apart from there.
@@ -173,13 +172,13 @@ public final class Mockmonkey extends BeastEntity {
                 // Somebody put the first one here on purpose, so the others stay as well.
                 mate.setPersistenceRequired();
             }
-            mate.sitOn(perches, level);
+            mate.sitOn(perches);
             level.addFreshEntity(mate);
         }
     }
 
     /** Goes to the first of these perches, and leaves only those that aren't close to it. Stays here if there is none. */
-    private void sitOn(List<BlockPos> perches, ServerLevel level) {
+    private void sitOn(List<BlockPos> perches) {
         if (!perches.isEmpty()) {
             BlockPos perch = perches.getFirst();
             snapTo(Vec3.atBottomCenterOf(perch), random.nextFloat() * 360, 0);

@@ -25,8 +25,8 @@ import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** Bits shared by the bookcases and the small sights: loot containers, lecterns with something to read, lights. */
-final class Finds {
+/** Bits shared by the bookcases, the small sights and the places outside: loot containers, lecterns with something to read, lights. */
+public final class Finds {
     /** Barrels out in the open. */
     static final ResourceKey<LootTable> SMALL_LOOT = loot("small");
     /** Chests in the rooms behind the books. */
@@ -50,19 +50,24 @@ final class Finds {
 
     /** Places a lectern with one of the short texts on it. They hint at how the Bookwild works. */
     static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, RandomSource random) {
+        String key = "book.spellbeasts.bookwild." + (1 + random.nextInt(TEXTS));
+        lectern(level, pos, facing, Component.translatable(key + ".title"), Component.translatable(key + ".text"));
+    }
+
+    /** Places a lectern with a book of one page on it. */
+    public static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, Component title, Component text) {
         level.setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing).setValue(LecternBlock.HAS_BOOK, true), Block.UPDATE_CLIENTS);
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
-            String key = "book.spellbeasts.bookwild." + (1 + random.nextInt(TEXTS));
             ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
             book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0,
-                List.of(Filterable.passThrough(Component.translatable(key + ".text"))), true));
+                List.of(Filterable.passThrough(text)), true));
             // A book's own title can't be translated, so the item name carries it.
-            book.set(DataComponents.ITEM_NAME, Component.translatable(key + ".title"));
+            book.set(DataComponents.ITEM_NAME, title);
             lectern.setBook(book);
         }
     }
 
-    static BlockState candles(int count) {
+    public static BlockState candles(int count) {
         return Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true);
     }
 

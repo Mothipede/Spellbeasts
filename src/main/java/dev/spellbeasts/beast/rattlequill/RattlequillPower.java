@@ -15,29 +15,23 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Quills in all directions: Thorns, a coat that stops arrows and blasts, blows that prick the others too, and spare arrows. */
+/** Quills in all directions: Thorns, a coat that stops arrows, and blows and shots that prick the others too. */
 public final class RattlequillPower extends BeastPower {
-    /** Parts of the weapon's damage. Sweeping Edge gives 50, 67 and 75 %, but only a sword sweeps, and only from standing. */
+    /** Parts of the hit's damage. Sweeping Edge gives 50, 67 and 75 %, but only a sword sweeps, and only from standing. */
     private static final ByLevel SCATTER = new ByLevel(0.15F, 0.2F, 0.25F, 0.3F, 0.4F, 0.5F, 0.65F);
     private static final ByLevel SCATTER_AT = new ByLevel(2, 2, 3, 3, 4, 5, 6);
-    /** How often a plain arrow isn't used up. Infinity, which never uses any, is what an Elder gives. */
-    private static final ByLevel SPARED = new ByLevel(0.3F, 0.4F, 0.5F, 0.6F, 0.75F, 0.9F, 1);
     private static final ByLevel REACH = new ByLevel(0.5F, 0.75F, 1, 1.25F, 1.5F, 2, 2.5F);
     private static final ByLevel GUARD = new ByLevel(1.5F, 2, 2.5F, 3, 4, 5, 6.5F);
     /** Health points. Thorns III does 1 to 5, but not every time. */
     private static final ByLevel THORNS = new ByLevel(1, 1.5F, 2, 2.5F, 3, 4, 5);
-    /** Chestplate only, and leggings only. One piece with Projectile or Blast Protection IV gives 32 %. */
+    /** Chestplate and elytra only. One piece with Projectile Protection IV gives 32 %. */
     private static final ByLevel COAT = new ByLevel(0.12F, 0.16F, 0.2F, 0.24F, 0.28F, 0.34F, 0.42F);
 
     /** Weaker swings scatter nothing, so that clicking fast doesn't pay. */
@@ -64,15 +58,9 @@ public final class RattlequillPower extends BeastPower {
         });
     }
 
-    /** Only plain arrows, as with Infinity. The one in the air can't be picked up then, or there would be two of it. */
     @Override
-    public void onShot(PowerUse use, AbstractArrow shot) {
-        ServerPlayer player = use.player();
-        if (shot.pickup == AbstractArrow.Pickup.ALLOWED && shot.getPickupItemStackOrigin().is(Items.ARROW) && !player.hasInfiniteMaterials()
-                && player.getRandom().nextFloat() < use.at(SPARED)) {
-            shot.pickup = AbstractArrow.Pickup.CREATIVE_ONLY;
-            player.getInventory().placeItemBackInInventory(new ItemStack(Items.ARROW), Prediction.SERVER_ONLY);
-        }
+    public void onProjectileHit(PowerUse use, Hit hit) {
+        onHit(use, hit);
     }
 
     /** Tools reach further, for as long as they are in the main hand. */
@@ -116,10 +104,6 @@ public final class RattlequillPower extends BeastPower {
         if (chest > 0 && hurt.source().is(DamageTypeTags.IS_PROJECTILE)) {
             hurt.multiply(1 - COAT.at(chest));
         }
-        int legs = use.levelIn(EquipmentSlot.LEGS);
-        if (legs > 0 && hurt.source().is(DamageTypeTags.IS_EXPLOSION)) {
-            hurt.multiply(1 - COAT.at(legs));
-        }
     }
 
     /** A line of sparks to whoever was pricked, and the sound of it. */
@@ -135,8 +119,7 @@ public final class RattlequillPower extends BeastPower {
     @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
-            case MELEE -> new Object[] {SCATTER_AT.text(level), percent(SCATTER, level)};
-            case RANGED -> new Object[] {percent(SPARED, level)};
+            case MELEE, RANGED -> new Object[] {SCATTER_AT.text(level), percent(SCATTER, level)};
             case TOOLS -> new Object[] {REACH.text(level)};
             case GUARD -> new Object[] {GUARD.text(level)};
             case ARMOUR -> new Object[] {THORNS.text(level)};
@@ -145,7 +128,7 @@ public final class RattlequillPower extends BeastPower {
 
     @Override
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
-        return slot == EquipmentSlot.CHEST || slot == EquipmentSlot.LEGS ? new Object[] {percent(COAT, level)} : null;
+        return slot == EquipmentSlot.CHEST ? new Object[] {percent(COAT, level)} : null;
     }
 
     private static int percent(ByLevel table, int level) {

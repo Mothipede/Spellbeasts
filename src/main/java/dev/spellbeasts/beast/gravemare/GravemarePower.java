@@ -10,6 +10,7 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -65,10 +66,9 @@ public final class GravemarePower extends BeastPower {
         if (!use.tryUse(SENSE_PAUSE)) {
             return;
         }
-        for (LivingEntity creature : Targets.hostilesNear(use.world(), Vec3.atCenterOf(pos), use.at(SENSE_RANGE))) {
-            if (creature.is(EntityTypeTags.UNDEAD)) {
-                creature.addEffect(new MobEffectInstance(MobEffects.GLOWING, SENSE_LASTS, 0, false, false));
-            }
+        for (LivingEntity undead : Targets.hostilesNear(use.world(), Vec3.atCenterOf(pos), use.at(SENSE_RANGE),
+                creature -> creature.is(EntityTypeTags.UNDEAD))) {
+            undead.addEffect(new MobEffectInstance(MobEffects.GLOWING, SENSE_LASTS, 0, false, false));
         }
     }
 
@@ -89,15 +89,32 @@ public final class GravemarePower extends BeastPower {
         }
     }
 
-    /** Boots: Soul Speed, which lasts as long as the player walks on soul sand or soul soil. */
+    /** Boots: Soul Speed, on soul sand and soul soil, and through every jump that begins there. */
     @Override
     public void armourTick(PowerUse use) {
         int boots = use.levelIn(EquipmentSlot.FEET);
-        if (boots > 0 && use.player().getBlockStateOn().is(BlockTags.SOUL_SPEED_BLOCKS)) {
+        if (boots > 0 && isOnSoulSand(use.player())) {
             use.modify(Attributes.MOVEMENT_SPEED, SOUL_SPEED.at(boots), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             // So that soul sand doesn't hold the feet.
             use.modify(Attributes.MOVEMENT_EFFICIENCY, 1, AttributeModifier.Operation.ADD_VALUE);
         }
+    }
+
+    /** Whether the player stands on it or jumps over it. Armour is asked so rarely that it often finds a runner in the air. */
+    private static boolean isOnSoulSand(ServerPlayer player) {
+        if (player.isPassenger() || player.isFallFlying() || player.getAbilities().flying) {
+            return false;
+        }
+        BlockPos feet = player.blockPosition();
+        // Soul sand is a little lower than a full block, so whoever stands on it has their feet inside. A jump is 1.25 high.
+        for (int down = 0; down <= 2; down++) {
+            BlockState state = player.level().getBlockState(feet.below(down));
+            // Plants that grow on it are no ground.
+            if (!state.getCollisionShape(player.level(), feet.below(down)).isEmpty()) {
+                return state.is(BlockTags.SOUL_SPEED_BLOCKS);
+            }
+        }
+        return false;
     }
 
     @Override

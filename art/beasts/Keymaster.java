@@ -8,7 +8,7 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** The Keymaster. One figure for all four fortresses: only the trim and the light in his keyhole take the colour of the Elder he serves. */
+/** The Keymaster. One figure for all five fortresses: only the trim and the light in his keyhole take the colour of the Elder he serves. */
 public final class Keymaster implements Creature {
     private static final Ramp COAT = Ramp.of("#17151C", "#1F1C24", "#2A2631", "#37323F", "#484153", "#5C5468");
     static final Ramp BRASS = Ramp.of("#4A3518", "#6E5224", "#8F6F30", "#B08D3C", "#D0AE5A", "#ECD38C");
@@ -19,12 +19,13 @@ public final class Keymaster implements Creature {
         "old_cinder", new String[] {"#5E1F12", "#8E3218", "#C24E22", "#E07A3A", "#E2601E", "#FFC070"},
         "grandmother_shell", new String[] {"#343D20", "#505D32", "#6E7F45", "#93A264", "#A9502F", "#F0A070"},
         "the_quiet_one", new String[] {"#352D4C", "#534871", "#7A6D9E", "#A79BC9", "#8374B8", "#E2D8FF"},
-        "long_thunder", new String[] {"#1E3A57", "#2F5F86", "#4A8DB8", "#6FC7F2", "#3F94CC", "#CFF0FF"});
+        "long_thunder", new String[] {"#1E3A57", "#2F5F86", "#4A8DB8", "#6FC7F2", "#3F94CC", "#CFF0FF"},
+        "father_fathom", new String[] {"#431D30", "#6B2F42", "#A35E62", "#D8B7A6", "#2C6F78", "#7FE3E0"});
 
     @Override public String id() { return "keymaster"; }
 
     @Override public List<Look> looks() {
-        return List.of("old_cinder", "grandmother_shell", "the_quiet_one", "long_thunder").stream().map(e -> new Look(e, "keymaster_" + e, "keymaster_" + e + "_glow", 1)).toList();
+        return List.of("old_cinder", "grandmother_shell", "the_quiet_one", "long_thunder", "father_fathom").stream().map(e -> new Look(e, "keymaster_" + e, "keymaster_" + e + "_glow", 1)).toList();
     }
 
     @Override public void paint(Tex t, Look look, int frame) {

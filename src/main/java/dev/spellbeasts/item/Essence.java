@@ -49,7 +49,8 @@ public final class Essence extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines,
                                 TooltipFlag flag) {
-        lines.accept(Component.translatable("spellbeasts.tooltip.essence").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.translatable("spellbeasts.tooltip.essence", COST[0], COST[1], COST[2], COST[3])
+                .withStyle(ChatFormatting.GRAY));
     }
 
     @Override

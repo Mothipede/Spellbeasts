@@ -21,6 +21,8 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 
 /** Old Cinder, the Elder of the Emberwolves, with its arena. */
 public final class OldCinderModule {
+    /** Not the growl: that one is a warning. */
+    static final SoundEvent AMBIENT = ModSounds.register("boss.old_cinder.ambient");
     static final SoundEvent GROWL = ModSounds.register("boss.old_cinder.growl");
     static final SoundEvent ROAR = ModSounds.register("boss.old_cinder.roar");
     static final SoundEvent HURT = ModSounds.register("boss.old_cinder.hurt");
@@ -35,7 +37,7 @@ public final class OldCinderModule {
 
     static final Block TANK_BLOCK = registerTank();
 
-    public static final BossType<OldCinder> TYPE = BossType.register("old_cinder", OldCinder::new, 2, 2.2F, Boss.attributes(600, 4.8),
+    public static final BossType<OldCinder> TYPE = BossType.register("old_cinder", OldCinder::new, 2, 2.2F, Boss.attributes(750, 4.8),
             List.of(Boss.PHASE_CHANGE, OldCinder.LUNGE, OldCinder.SWIPE, OldCinder.TAIL, OldCinder.BREATH, OldCinder.WILDFIRE, OldCinder.HOWL),
             EmberwolfModule.TYPE, new OldCinderArena(), SoundEvents.MUSIC_DISC_PRECIPICE, BossEvent.BossBarColor.RED);
 

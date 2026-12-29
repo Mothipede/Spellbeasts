@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "spellbeasts:item/journal_page"
+    "layer0": "spellbeasts:item/father_fathom_key"
   }
 }

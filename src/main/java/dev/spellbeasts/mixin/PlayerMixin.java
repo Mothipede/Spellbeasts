@@ -7,6 +7,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Breakout;
 import dev.spellbeasts.beast.clinger.Grip;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
+import dev.spellbeasts.beast.kitefox.KitefoxPower;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -51,6 +52,12 @@ abstract class PlayerMixin {
             Grip.beforeDeath(player);
             Breakout.onDeath(player);
         }
+    }
+
+    /** Off the ground a tool with a Kitefox digs faster. The client asks this too, to show how far the cracks are. */
+    @ModifyReturnValue(method = "getDestroySpeed", at = @At("RETURN"))
+    private float spellbeasts$digOffTheGround(float speed) {
+        return KitefoxPower.digOffTheGround((Player) (Object) this, speed);
     }
 
     /** Steps with a Hushmoth in the armour can be heard, but make no vibrations. */
