@@ -32,10 +32,13 @@ import org.jspecify.annotations.Nullable;
  * @param spawns       when it can appear by itself, or null if only something else brings it (curses, commands)
  * @param underground  whether it appears in caves instead of on the surface
  * @param curse        a curse refuses to help from a book
+ * @param bait         what it comes to eat when a player throws it on the ground
+ * @param sleeps       whether one that came by night sleeps from sunrise until it leaves
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
-                                               boolean underground, boolean curse, Item spawnEgg) {
+                                               boolean underground, boolean curse, List<Item> bait, boolean sleeps,
+                                               Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -78,6 +81,8 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private @Nullable SpawnRule spawns;
         private boolean underground;
         private boolean curse;
+        private List<Item> bait = List.of();
+        private boolean sleeps;
 
         private Builder(Identifier id, EntityType.EntityFactory<T> factory) {
             this.id = id;
@@ -150,6 +155,18 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        /** Its renderer then needs an animation for eating. */
+        public Builder<T> bait(Item... bait) {
+            this.bait = List.of(bait);
+            return this;
+        }
+
+        /** Its renderer then needs an animation for sleeping. */
+        public Builder<T> sleepsAtSunrise() {
+            sleeps = true;
+            return this;
+        }
+
         /** Registers the entity, its attributes, its spawn egg and the beast itself. */
         public BeastType<T> register() {
             EntityType.Builder<T> entityBuilder = EntityType.Builder.of(factory, MobCategory.MONSTER)
@@ -161,7 +178,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             EntityType<T> entity = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, entityBuilder.build(entityKey));
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, curse,
+            BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, curse, bait, sleeps,
                     ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;

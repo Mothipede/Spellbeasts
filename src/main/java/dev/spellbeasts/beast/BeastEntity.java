@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import com.mojang.serialization.Codec;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
@@ -17,9 +18,13 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -36,6 +41,7 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -61,9 +67,21 @@ public abstract class BeastEntity extends Fighter {
     private static final double LONELY_RANGE = 128;
     private static final double HELPER_RANGE = 16;
     private static final double HELPER_LEASH = 24;
+    private static final int CALM_DOWN_TICKS = 12;
+
+    private static final EntityDataAccessor<Integer> DATA_CALM =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
+
+    /** Client: how far it has settled down to eat or to sleep. */
+    public final BinaryAnimator eating = new BinaryAnimator(CALM_DOWN_TICKS);
+    public final BinaryAnimator sleeping = new BinaryAnimator(CALM_DOWN_TICKS);
 
     private @Nullable BlockPos appearedAt;
     private int lonelyTicks;
+    /** Not known until its first tick. */
+    private @Nullable Boolean cameByNight;
+    /** Set by {@link #registerGoals}, which runs before anything given here would. */
+    private CalmGoal calmGoal;
     /** The player whose gear it broke out of, and whether it was an Elder there. */
     private @Nullable UUID escapedFrom;
     private boolean elder;
@@ -96,14 +114,22 @@ public abstract class BeastEntity extends Fighter {
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CALM, Calm.NONE.ordinal());
+    }
+
+    @Override
     protected void registerGoals() {
         super.registerGoals();
+        calmGoal = new CalmGoal(this);
+        goalSelector.addGoal(3, calmGoal);
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, BeastEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !isHelper() && target.distanceToSqr(this) < Mth.square(beastType().noticeRange())));
+                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(beastType().noticeRange())));
     }
 
     // Level
@@ -169,6 +195,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
     public void onReeled(ServerPlayer player) {
+        calmGoal.disturb();
     }
 
     @Override
@@ -208,12 +235,79 @@ public abstract class BeastEntity extends Fighter {
 
     /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
     public void onSplash(PotionContents potion) {
+        calmGoal.disturb();
+    }
+
+    // Eating and sleeping
+
+    /** Its bait lies here. It comes if it is hungry and at peace. */
+    final void smell(ItemEntity food) {
+        calmGoal.smell(food);
+    }
+
+    /** The bait it is after, or null. */
+    protected final @Nullable ItemEntity bait() {
+        return calmGoal.bait();
+    }
+
+    /** Whether it has only its bait or its sleep in mind, and nobody has disturbed it yet. */
+    protected final boolean isDistracted() {
+        return getTarget() == null && (calm() != Calm.NONE || bait() != null);
+    }
+
+    /** Whether it sleeps right now. Works on both sides. */
+    public final boolean isAsleep() {
+        return calm() == Calm.ASLEEP;
+    }
+
+    final Calm calm() {
+        return Calm.values()[entityData.get(DATA_CALM)];
+    }
+
+    final void setCalm(Calm calm) {
+        entityData.set(DATA_CALM, calm.ordinal());
+    }
+
+    /** In the morning, if it came by night. In Peaceful always, because then it can only wait for its player. */
+    final boolean isTimeToSleep() {
+        return beastType().sleeps() && level() instanceof ServerLevel level && (level.getDifficulty() == Difficulty.PEACEFUL
+                || Boolean.TRUE.equals(cameByNight) && SpawnRule.hasDays(level) && SpawnRule.isBetween(level, 23000, 6100));
+    }
+
+    /** The first blow by a player, while it eats or sleeps, does double damage. */
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        boolean surprised = calm() != Calm.NONE && !isOpen() && source.getEntity() instanceof Player;
+        // But never more than a quarter of its health on top, or a good sword would win a small beast without a fight.
+        return super.damageTaken(source, surprised ? amount + Math.min(amount, getMaxHealth() / 4) : amount);
+    }
+
+    @Override
+    protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        super.actuallyHurt(level, source, amount);
+        // Here and not after the whole hit, because what a power adds in the end is no first blow any more.
+        calmGoal.disturb();
+    }
+
+    /** It keeps quiet in its sleep. */
+    @Override
+    public void playAmbientSound() {
+        if (!isAsleep()) {
+            super.playAmbientSound();
+        }
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide()) {
+            eating.tick(calm() == Calm.EATING);
+            sleeping.tick(isAsleep());
+        }
         if (level() instanceof ServerLevel level && isAlive()) {
+            if (cameByNight == null) {
+                cameByNight = SpawnRule.hasDays(level) && SpawnRule.isNight(level);
+            }
             if (isWeak() && tickCount % 10 == 0) {
                 level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.PAPER),
                         getX(), getY(0.6), getZ(), 2, 0.2, 0.2, 0.2, 0.02);
@@ -542,6 +636,7 @@ public abstract class BeastEntity extends Fighter {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("AppearedAt", BlockPos.CODEC, appearedAt());
+        output.storeNullable("CameByNight", Codec.BOOL, cameByNight);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
@@ -552,6 +647,7 @@ public abstract class BeastEntity extends Fighter {
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(null);
+        cameByNight = input.read("CameByNight", Codec.BOOL).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());

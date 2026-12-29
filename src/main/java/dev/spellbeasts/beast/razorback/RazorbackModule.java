@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.razorback;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
+import net.minecraft.world.item.Items;
 
 /** The Razorback: a boar that fights like a bull. */
 public final class RazorbackModule {
@@ -12,6 +13,7 @@ public final class RazorbackModule {
             .attacks(Razorback.CHARGE, Razorback.SWEEP, Razorback.KICK)
             .noticesWithin(10)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
+            .bait(Items.APPLE).sleepsAtSunrise()
             .register();
 
     /** Loads this class, which registers the beast. */

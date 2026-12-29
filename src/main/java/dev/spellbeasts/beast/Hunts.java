@@ -6,6 +6,7 @@ import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModStats;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -57,6 +58,7 @@ public final class Hunts {
     private static final AttachmentType<Boolean> WAS_NIGHT = AttachmentRegistry.create(Spellbeasts.id("was_night"));
 
     public static void register() {
+        Bait.register();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             boolean night = SpawnRule.hasDays(level) && SpawnRule.isNight(level);
             // Null right after the start: opening a world at night is no dusk.
@@ -129,19 +131,31 @@ public final class Hunts {
 
     /** Lets a beast that fits the place and time appear near the player. Null if none fits. */
     public static @Nullable BeastEntity start(ServerPlayer player) {
+        return start(player, BeastTypes.all(), 80, false);
+    }
+
+    /** The same for one kind that the player has put out bait for. A little nearer, because it still has to come. */
+    static @Nullable BeastEntity lure(ServerPlayer player, BeastType<?> type) {
+        ServerLevel level = player.level();
+        boolean mayCome = level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && SpellbeastsConfig.get().spawnRate > 0;
+        return mayCome ? start(player, List.of(type), 60, true) : null;
+    }
+
+    /** @param farthest how far away it may appear on the surface, in blocks */
+    private static @Nullable BeastEntity start(ServerPlayer player, Collection<BeastType<?>> types, int farthest, boolean lured) {
         ServerLevel level = player.level();
         boolean roofed = level.dimensionType().hasCeiling();
         boolean inCave = roofed || isDeep(level, player.blockPosition());
         for (int i = 0; i < SPOTS; i++) {
-            BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80);
+            BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, farthest);
             if (pos == null) {
                 continue;
             }
-            List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> type.spawns() != null
+            List<BeastType<?>> fitting = types.stream().filter(type -> type.spawns() != null
                     && (roofed || type.underground() == inCave)
                     && level.getBiome(pos).is(type.biomes())
                     && level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))
-                    && type.spawns().fits(level, pos, player)).toList();
+                    && type.spawns().fits(level, pos, lured ? null : player)).toList();
             if (!fitting.isEmpty()) {
                 BeastEntity beast = Util.getRandom(fitting, level.getRandom()).entity().spawn(level, pos, EntitySpawnReason.NATURAL);
                 if (beast != null && !inCave) {

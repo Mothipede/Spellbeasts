@@ -325,6 +325,7 @@ public final class Goldwing extends BeastEntity {
 
     @Override
     public void onReeled(ServerPlayer player) {
+        super.onReeled(player);
         // Also while it can't be opened again yet: the hook always tears the loot out of its beak.
         dropLoot();
         open(HOOKED);

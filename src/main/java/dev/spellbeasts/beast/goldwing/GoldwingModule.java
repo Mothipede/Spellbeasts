@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -44,6 +45,7 @@ public final class GoldwingModule {
             .color(GOLD)
             .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK)
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
+            .bait(Items.GOLD_NUGGET).sleepsAtSunrise()
             .register();
 
     private static final ResourceKey<EntityType<?>> FEATHER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("gold_feather"));

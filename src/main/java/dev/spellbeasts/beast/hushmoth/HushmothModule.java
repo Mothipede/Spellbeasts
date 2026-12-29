@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 
 /** The Hushmoth: a silent moth that is always behind you. */
@@ -32,6 +33,7 @@ public final class HushmothModule {
             .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD)
             .underground()
             .spawns((level, pos, hunter) -> !isDeepInTheDark(level, pos))
+            .bait(Items.SUGAR)
             .register();
 
     public static void register() {

@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 
 /** The Stormheron: a grey heron that calls lightning from a distance. */
 public final class StormheronModule {
@@ -26,6 +27,7 @@ public final class StormheronModule {
             .power(new StormheronPower())
             .attacks(Stormheron.CALL, Stormheron.THREE_STEPS, Stormheron.SPEAR)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.isRaining())
+            .bait(Items.COD).sleepsAtSunrise()
             .register();
 
     /** Loads this class, which registers everything above. */

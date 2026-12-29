@@ -3,6 +3,7 @@ package dev.spellbeasts.beast;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Decides whether a beast can appear at a spot, on top of the biome tag {@code spellbeasts:spawns/<id>}.
@@ -12,9 +13,9 @@ import net.minecraft.server.level.ServerPlayer;
 public interface SpawnRule {
     /**
      * @param pos    a free spot with solid ground below
-     * @param hunter the player the beast would appear for
+     * @param hunter the player the beast would appear for, or null if they have put out bait for it
      */
-    boolean fits(ServerLevel level, BlockPos pos, ServerPlayer hunter);
+    boolean fits(ServerLevel level, BlockPos pos, @Nullable ServerPlayer hunter);
 
     /**
      * From dusk to sunrise. The dark itself only comes at 13000, but beds work from 12542, so whoever goes to bed as soon as

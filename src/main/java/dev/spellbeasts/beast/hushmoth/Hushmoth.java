@@ -188,7 +188,7 @@ public final class Hushmoth extends BeastEntity {
             // Before the attack goes on, so that a player who has turned round in time is safe.
             if (isDust()) {
                 tickDust(level);
-            } else if (!isHelper() && !(isFalseMoth() && tickCount < FLIT)) {
+            } else if (!isHelper() && !isDistracted() && !(isFalseMoth() && tickCount < FLIT)) {
                 tickWatched(level);
             }
         }
@@ -197,6 +197,7 @@ public final class Hushmoth extends BeastEntity {
 
     // Being looked at
 
+    /** Not while it eats, or nobody could ever watch it come to its bait. */
     private void tickWatched(ServerLevel level) {
         boolean seen = isSeen(level);
         if (wasFrozen && isOpen()) {

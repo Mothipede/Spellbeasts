@@ -37,5 +37,6 @@
   "subtitles.spellbeasts.item.quench": "Hot item cools",
   "subtitles.spellbeasts.beast.bind": "Beast enters an item",
   "subtitles.spellbeasts.beast.breakout": "Beast breaks out",
-  "subtitles.spellbeasts.beast.open": "Beast is open"
+  "subtitles.spellbeasts.beast.open": "Beast is open",
+  "subtitles.spellbeasts.beast.sleep": "Beast breathes in its sleep"
 }

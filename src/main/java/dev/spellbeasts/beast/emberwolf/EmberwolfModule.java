@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.item.Items;
 
 /** The Emberwolf: a pack of burning wolves that circle and take turns to lunge. */
 public final class EmberwolfModule {
@@ -29,6 +30,7 @@ public final class EmberwolfModule {
             .power(new EmberwolfPower())
             .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) && !level.isRaining())
+            .bait(Items.MUTTON).sleepsAtSunrise()
             .register();
 
     public static void register() {

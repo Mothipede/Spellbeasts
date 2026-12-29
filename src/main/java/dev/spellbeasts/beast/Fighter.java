@@ -425,7 +425,7 @@ public abstract class Fighter extends Monster {
     }
 
     @Override
-    protected final void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+    protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
         super.actuallyHurt(level, source, damageTaken(source, amount));
     }
 

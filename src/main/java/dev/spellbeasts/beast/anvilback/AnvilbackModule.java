@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 
 /** The Anvilback: an iron-shelled tortoise that can only be hurt from the front, best when it rears up. */
 public final class AnvilbackModule {
@@ -35,6 +36,7 @@ public final class AnvilbackModule {
             .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER)
             .noticesWithin(5)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
+            .bait(Items.CACTUS).sleepsAtSunrise()
             .power(new AnvilbackPower())
             .register();
 

@@ -446,6 +446,7 @@ public final class Emberwolf extends BeastEntity {
 
     @Override
     public void onSplash(PotionContents potion) {
+        super.onSplash(potion);
         if (potion.is(PotionTags.EXTINGUISHES_ENTITIES)) {
             soak();
         }
@@ -501,9 +502,12 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
-    /** Gives up on prey that got away. Between fights the pack trots about together. */
+    /** Gives up on prey that got away. Between fights the pack trots about together, unless it eats or sleeps. */
     private void keepUpWithPack() {
         LivingEntity prey = getTarget();
+        if (isDistracted()) {
+            return;
+        }
         if (prey == null) {
             packmates().stream().filter(wolf -> wolf.isLeader() && !isLeader() && distanceTo(wolf) > 6).findFirst()
                     .ifPresent(leader -> getNavigation().moveTo(leader, 0.8));

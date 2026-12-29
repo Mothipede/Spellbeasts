@@ -12,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Items;
 
 /** The Mending Stag and its hinds. */
 public final class MendingStagModule {
@@ -44,6 +45,7 @@ public final class MendingStagModule {
             .power(new MendingStagPower())
             // Dusk to noon.
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
+            .bait(Items.SWEET_BERRIES).sleepsAtSunrise()
             .register();
 
     public static final EntityType<MendingHind> HIND = registerHind();

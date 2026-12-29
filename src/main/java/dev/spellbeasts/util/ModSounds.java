@@ -22,6 +22,9 @@ public final class ModSounds {
     /** A trick has worked: the beast is open and takes double damage. */
     public static final SoundEvent BEAST_OPEN = register("beast.open");
 
+    /** A sleeping beast breathes. */
+    public static final SoundEvent BEAST_SLEEP = register("beast.sleep");
+
     /** @param path for example {@code "beast.emberwolf.howl"}, the same as the key in the sounds file */
     public static SoundEvent register(String path) {
         Identifier id = Spellbeasts.id(path);
