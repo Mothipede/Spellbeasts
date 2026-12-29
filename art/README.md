@@ -88,7 +88,6 @@ No recordings: `Recipes.java` builds each sound from a throat (`Voice`: pitch, s
 - **Size** of the mouth, against a human's, says more about the body than the pitch does. **Curves** are `"0:120 .3:180 1:90"`: how far through the sound, and the value there.
 - It prints length, peak, loudness, pitch at the loudest moment (0: none, or too rough to tell) and the ten pairs of creatures that sound most alike. `build/art/voices/<creature>.png` shows each take, time to the right and pitch upwards.
 - Loudness is measured against the game's own mobs: use `IDLE`, `HURT`, `DEATH`, `WARNING` and `BOSS`.
-- `waiting()` holds the recipes of beasts that aren't in the mod yet. Once one is, make its files by name, name them in its sounds file, and move the recipe up into `all()`.
 
 ## In the game
 - Draw the base texture with the normal entity cutout, and the glow file with the vanilla `eyes` render type. No shaders of our own.
