@@ -108,6 +108,28 @@ public final class BeastTests {
         });
     }
 
+    /** Whoever stays on the pillar must not make it turn round again and again: then it would neither heal nor come back. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 700, skyAccess = true)
+    public void keepsBackingOffFromAPlayerOutOfReach(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        BlockPos.betweenClosed(22, 2, 22, 22, 5, 22).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(22.5, 6, 22.5));
+        BeastEntity wolf = helper.spawn(EmberwolfModule.TYPE.entity(), new Vec3(20, 2, 20));
+        wolf.setTarget(player);
+        wolf.setHealth(1);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(wolf.getHealth() > 1, "It still tries"))
+                .thenExecuteFor(200, () -> helper.assertTrue(wolf.currentAttack() == null, "It turned round to attack"))
+                .thenExecute(() -> {
+                    // Five percent a second for ten seconds, and what it had healed when the count began.
+                    helper.assertTrue(wolf.getHealth() > wolf.getMaxHealth() * 0.5F, "It has only " + wolf.getHealth() + " health");
+                    helper.assertTrue(wolf.distanceTo(player) > 10, "It is only " + wolf.distanceTo(player) + " away");
+                    wolf.discard();
+                    Fixtures.leave(player);
+                })
+                .thenSucceed();
+    }
+
     @GameTest(maxTicks = 200)
     public void emberwolfFightsAPlayer(GameTestHelper helper) {
         Fixtures.floor(helper);

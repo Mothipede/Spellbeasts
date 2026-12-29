@@ -203,7 +203,8 @@ public final class GluttonHound extends BeastEntity {
             getLookControl().setLookAt(food, 30, 30);
             if (isAtFood(food)) {
                 startAttack(EAT);
-            } else if (ticks % 5 == 1) {
+            } else if (ticks % 20 == 1) {
+                // Not more often: below food that it can't reach, each time is a long search for a path.
                 getNavigation().moveTo(food, TO_FOOD);
             }
         }

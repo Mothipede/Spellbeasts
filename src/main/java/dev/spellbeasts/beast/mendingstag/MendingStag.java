@@ -450,7 +450,10 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (!(level() instanceof ServerLevel level)) {
             grazing.tick(entityData.get(DATA_GRAZING));
         } else if (tickCount % 10 == 0) {
-            refuge = findRefuge();
+            // While no hind can be reached, each of them costs a long search for a path, so it doesn't ask as often then.
+            if (refuge != null || tickCount % 40 == 0) {
+                refuge = findRefuge();
+            }
             if (getTarget() == null) {
                 tiltsLeft = 0;
             }
