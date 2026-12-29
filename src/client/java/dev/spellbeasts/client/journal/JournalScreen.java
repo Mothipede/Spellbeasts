@@ -29,6 +29,7 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -265,6 +266,9 @@ final class JournalScreen extends Screen {
         for (Family family : Family.values()) {
             if (page.families().contains(family)) {
                 paragraphs.add(labelled("family." + family.key(), beast.power().describe(beast, family, page.level())));
+                if (family == Family.ARMOUR) {
+                    describePieces(beast, page.level(), paragraphs);
+                }
             } else {
                 untried.add(Component.translatable("spellbeasts.journal.family." + family.key()));
             }
@@ -272,6 +276,16 @@ final class JournalScreen extends Screen {
         if (!untried.isEmpty()) {
             paragraphs.add(pencil(Component.translatable("spellbeasts.journal.untried",
                     ComponentUtils.formatList(untried, Component.literal(", ")))));
+        }
+    }
+
+    /** A line for each piece of armour in which it does something more. */
+    private static void describePieces(BeastType<?> beast, int level, List<Component> paragraphs) {
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            Component line = beast.power().describePiece(beast, slot, level);
+            if (line != null) {
+                paragraphs.add(labelled("piece." + slot.getName(), line));
+            }
         }
     }
 

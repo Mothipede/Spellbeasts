@@ -22,6 +22,7 @@ An axe is melee against creatures and a tool on blocks.
 2. **A full item takes nothing.** Hitting a beast with a full hot item shows "Your sword is full".
 3. **Everything adds to vanilla enchantments.** Only Fortune and Looting don't add: the higher one counts.
 4. **The same beast in several armour pieces doesn't add.** The highest level counts.
+   **A piece of its own:** some beasts do one thing more in one piece, like the Hushmoth in boots. The tooltip of that piece has a line for it. There the level *in that piece* counts, whatever the others hold.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
@@ -121,6 +122,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
 | Guard | The creature forgets you until you strike it; damage from a beast's power doesn't count as a blow. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
+| *Boots, too* | Softer landings, like a weak Feather Falling | -8/12/16/20/24/30/36 % damage from falls |
 
 ### Mending Stag: mending
 Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_leaves.place`.
