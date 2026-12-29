@@ -249,6 +249,9 @@ final class JournalScreen extends Screen {
                     : pencil(Component.translatable(page.has(Page.Note.HINT) ? textKey(subject.id, "hint")
                             : "spellbeasts.journal.trick.unknown"))));
         }
+        if (isMet(page) && Language.getInstance().has(textKey(subject.id, "enchantments"))) {
+            paragraphs.add(labelled("enchantments", Component.translatable(textKey(subject.id, "enchantments"))));
+        }
         if (page.has(Page.Note.LOST) && !page.has(Page.Note.TAKEN)) {
             paragraphs.add(Component.translatable("spellbeasts.journal.lost"));
         }

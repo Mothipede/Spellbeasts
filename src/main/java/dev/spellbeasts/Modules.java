@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
@@ -47,6 +48,7 @@ final class Modules {
             GoldwingModule::register,
             RimehareModule::register,
             LeadtoadModule::register,
+            GravemareModule::register,
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,

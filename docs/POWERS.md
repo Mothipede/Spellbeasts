@@ -296,3 +296,60 @@ Colour `#D98A3D`. Particles `cloud`. Sound `item.trident.throw` pitch 1.3.
 | Armour | **Jump once more in the air.** The fall until then doesn't hurt | 0.8/0.9/1/1.1/1.2/1.35/1.6 of a jump |
 
 What flies is a picture. The weapon stays in your hand on cooldown, so it can't be lost. Put it away and the picture vanishes.
+
+### Gravemare: smite
+Colour `#52D6D0`. Particles `soul_fire_flame`. Sound `particle.soul_escape` 0.7.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee | More damage to the undead | +2.5/4/6/8/10/12.5/16 |
+| Ranged | Arrows fly on through creatures, like Piercing. Not a thrown trident | Through 1/1/2/2/3/4/5 |
+| Tools | A block you mine shows hostile undead through the walls for 3 s | Within 8/10/12/14/16/20/24 blocks, once every 3 s |
+| Guard | Takes the creature's strength: its blows do 4 less | 2/2.5/3/3.5/4/5/6 s, once every 5 s |
+| Armour | Less damage from the undead, also from what they shoot | -6/9/12/15/18/22/28 % |
+| *Boots, too* | Soul Speed: faster on soul sand and soul soil, which don't hold you | +20/30/40/50/60/75/90 % |
+
+**As a helper:** kicks your target. It carries nobody.
+
+## 10. Which beast for which enchantment
+
+What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
+
+| Enchantment | Beast | Put it in | How close |
+|---|---|---|---|
+| Aqua Affinity | Riptail | Helmet | In work |
+| Breach | Anvilback | Weapon | Like it, and on every weapon |
+| Channeling | Stormheron | Weapon, bow | Like it, in any weather |
+| Curse of Binding | Clinger | Armour | Like it, with a gift |
+| Depth Strider | Riptail | Boots | In work. A Stormheron in armour is partly it |
+| Efficiency | Quarrymole | Tool | Like it |
+| Feather Falling | Hushmoth | Boots | Like it, but weaker. A Gone Cat in armour is stronger, with its curse |
+| Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
+| Flame | Emberwolf | Bow | Like it |
+| Fortune | Goldwing | Tool | Like it |
+| Frost Walker | Rimehare | Armour | Like it |
+| Impaling | Riptail | Weapon, trident | In work |
+| Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
+| Looting | Goldwing | Weapon, bow | Like it |
+| Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
+| Mending | Mending Stag | Anything | Partly: it repairs itself with time, not with experience |
+| Multishot | Mockmonkey | Bow, crossbow | Like it |
+| Piercing | Gravemare | Bow, crossbow | Like it |
+| Power | Razorback | Bow | Like it |
+| Protection | Gravemare, Anvilback, Clinger | Armour | Partly: against the undead, while you stand still, or as more armour |
+| Respiration | Riptail | Helmet | In work |
+| Sharpness | Razorback | Weapon | Like it |
+| Silk Touch | Hushmoth | Tool | Like it |
+| Smite | Gravemare | Weapon | Like it |
+| Soul Speed | Gravemare | Boots | Like it, without wearing them out |
+| Sweeping Edge | Stormheron, Emberwolf | Weapon | Partly: lightning and fire jump to others |
+| Swift Sneak | Hushmoth | Armour | Partly: you sneak unheard, but not faster |
+| Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
+| Unbreaking | Anvilback | Anything | Like it |
+| **No beast yet** | | | |
+| Bane of Arthropods, Lunge | - | Weapon | Gap |
+| Density, Wind Burst | - | Mace | Gap. A Leadtoad drags enemies together, but adds no damage to a fall |
+| Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
+| Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
+| Luck of the Sea, Lure | - | Fishing rod | Gap |
+| Riptide | - | Trident | Gap |
+| Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

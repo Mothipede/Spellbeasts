@@ -61,8 +61,9 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
 | **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
+| **Gravemare** | Plains, savanna, dark forest, swamp. Night | A black horse with a skull for a nose and a mane of blue fire. It paws the ground twice, then gallops through where you would be | Jump over the ring when it stamps, then get on its back. Three times it turns its head to one side: hold left or right to that side, and it kneels | More damage to the undead |
 
-Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. Boots are special for two beasts: a Hushmoth in them softens falls, and a Gravemare makes you fast on soul sand.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
 
@@ -166,6 +167,7 @@ No test can judge these.
 - [ ] The fortress: do you see its smoke from far enough away? Is the way through too long, too short, too full of Binders?
 - [ ] Can you find the Leadtoad by its croak alone?
 - [ ] Can you see the Rimehare's plates on snow, and do you find out that you can break them?
+- [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] Sounds: nobody has listened to them yet. Too loud, too quiet, wrong?
 - [ ] Looks: models, glow and animations at night, by day and in caves.
