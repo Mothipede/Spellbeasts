@@ -1,0 +1,13 @@
+{
+  "beast.penguin.ambient": {"subtitle": "subtitles.spellbeasts.beast.penguin.ambient", "sounds": ["spellbeasts:penguin/ambient1", "spellbeasts:penguin/ambient2", "spellbeasts:penguin/ambient3", "spellbeasts:penguin/ambient4"]},
+  "beast.penguin.hurt": {"subtitle": "subtitles.spellbeasts.beast.penguin.hurt", "sounds": ["spellbeasts:penguin/hurt1", "spellbeasts:penguin/hurt2", "spellbeasts:penguin/hurt3"]},
+  "beast.penguin.death": {"subtitle": "subtitles.spellbeasts.beast.penguin.death", "sounds": ["spellbeasts:penguin/death1", "spellbeasts:penguin/death2"]},
+  "beast.penguin.warn": {"subtitle": "subtitles.spellbeasts.beast.penguin.warn", "sounds": ["spellbeasts:penguin/warn1", "spellbeasts:penguin/warn2"]},
+  "beast.penguin.slide": {"subtitle": "subtitles.spellbeasts.beast.penguin.slide", "sounds": [{"name": "minecraft:item.trident.throw", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.penguin.jab": {"subtitle": "subtitles.spellbeasts.beast.penguin.jab", "sounds": ["spellbeasts:penguin/jab1", "spellbeasts:penguin/jab2", "spellbeasts:penguin/jab3"]},
+  "beast.penguin.slap": {"subtitle": "subtitles.spellbeasts.beast.penguin.slap", "sounds": [{"name": "minecraft:item.mace.smash_air", "type": "event", "pitch": 1.2, "volume": 1}]},
+  "beast.penguin.leap": {"subtitle": "subtitles.spellbeasts.beast.penguin.leap", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.penguin.land": {"subtitle": "subtitles.spellbeasts.beast.penguin.land", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.9, "volume": 1}]},
+  "beast.penguin.rift": {"subtitle": "subtitles.spellbeasts.beast.penguin.rift", "sounds": [{"name": "minecraft:block.brittle_ice.crack", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.penguin.bray": {"subtitle": "subtitles.spellbeasts.beast.penguin.bray", "sounds": ["spellbeasts:penguin/bray1", "spellbeasts:penguin/bray2"]}
+}
