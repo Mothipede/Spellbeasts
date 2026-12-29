@@ -1,0 +1,21 @@
+{
+  "entity.spellbeasts.the_quiet_one": "The Quiet One",
+  "entity.spellbeasts.false_moth": "False Moth",
+  "item.spellbeasts.the_quiet_one_key": "Hushed Key",
+  "block.spellbeasts.the_quiet_one_lectern": "The Quiet One's Lectern",
+  "block.spellbeasts.quiet_bell": "Reading Room Bell",
+  "elder.spellbeasts.the_quiet_one": "You make no vibrations, and Wardens don't notice you unless you hit them",
+  "subtitles.spellbeasts.boss.the_quiet_one.hurt": "The Quiet One flutters",
+  "subtitles.spellbeasts.boss.the_quiet_one.death": "The Quiet One dies",
+  "subtitles.spellbeasts.boss.the_quiet_one.swoop": "Great wings swoop",
+  "subtitles.spellbeasts.boss.the_quiet_one.heartbeat": "Heartbeat behind you",
+  "subtitles.spellbeasts.boss.the_quiet_one.caught": "The Quiet One recoils",
+  "subtitles.spellbeasts.boss.the_quiet_one.snuffed": "Candles go out",
+  "subtitles.spellbeasts.boss.the_quiet_one.lit": "Candles light up",
+  "subtitles.spellbeasts.boss.the_quiet_one.burst": "Moth falls to dust",
+  "subtitles.spellbeasts.boss.the_quiet_one.bell": "Bell rings",
+  "subtitles.spellbeasts.boss.the_quiet_one.dull": "Bell stays silent",
+  "subtitles.spellbeasts.boss.the_quiet_one.hum": "Bell hums",
+  "subtitles.spellbeasts.boss.the_quiet_one.wrap": "Silk wraps a bell",
+  "subtitles.spellbeasts.boss.the_quiet_one.tear": "Silk tears"
+}

@@ -1,0 +1,15 @@
+{
+  "boss.the_quiet_one.hurt": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.hurt", "sounds": [{"name": "minecraft:entity.phantom.hurt", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.the_quiet_one.death": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.death", "sounds": [{"name": "minecraft:entity.phantom.death", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.the_quiet_one.swoop": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.swoop", "sounds": [{"name": "minecraft:entity.phantom.swoop", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.the_quiet_one.heartbeat": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.heartbeat", "sounds": [{"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.9, "volume": 1}]},
+  "boss.the_quiet_one.caught": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.caught", "sounds": [{"name": "minecraft:entity.bat.takeoff", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.the_quiet_one.snuffed": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.snuffed", "sounds": [{"name": "minecraft:block.candle.extinguish", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.the_quiet_one.lit": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.lit", "sounds": [{"name": "minecraft:item.flintandsteel.use", "type": "event", "pitch": 0.8, "volume": 0.6}]},
+  "boss.the_quiet_one.burst": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.burst", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.the_quiet_one.bell": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.bell", "sounds": [{"name": "minecraft:block.bell.use", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "boss.the_quiet_one.dull": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.dull", "sounds": [{"name": "minecraft:block.copper.hit", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "boss.the_quiet_one.hum": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.hum", "sounds": [{"name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "boss.the_quiet_one.wrap": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.wrap", "sounds": [{"name": "minecraft:block.cobweb.place", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "boss.the_quiet_one.tear": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.tear", "sounds": [{"name": "minecraft:block.cobweb.break", "type": "event", "pitch": 0.8, "volume": 1}]}
+}

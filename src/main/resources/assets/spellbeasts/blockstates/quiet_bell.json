@@ -1,0 +1,6 @@
+{
+  "multipart": [
+    {"apply": {"model": "minecraft:block/bell_ceiling"}},
+    {"when": {"silk": "true"}, "apply": {"model": "minecraft:block/cobweb"}}
+  ]
+}

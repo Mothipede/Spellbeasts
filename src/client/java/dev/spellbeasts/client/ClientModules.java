@@ -4,6 +4,7 @@ import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
+import dev.spellbeasts.client.boss.quietone.TheQuietOneClientModule;
 import java.util.List;
 
 /** The client half of every feature module; see {@code Modules} in the common code. */
@@ -12,7 +13,8 @@ final class ClientModules {
             EmberwolfClientModule::register,
             HushmothClientModule::register,
             RazorbackClientModule::register,
-            OldCinderClientModule::register
+            OldCinderClientModule::register,
+            TheQuietOneClientModule::register
     );
 
     static void registerAll() {
