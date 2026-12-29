@@ -139,20 +139,39 @@ public final class JournalPictures implements FabricClientGameTest {
             sheet.shoot(type.getDescription().getString());
             close();
         }
+        pair(Items.NETHERITE_PICKAXE, "anvilback", "quarrymole");
+        openPairs();
+        sheet.shoot("one pair");
+        close();
+        pair(Items.NETHERITE_PICKAXE, "goldwing", "hushmoth", "quarrymole");
+        pair(Items.NETHERITE_SWORD, "stormheron", "razorback", "hushmoth", "emberwolf");
+        openPairs();
+        sheet.shoot("every pair");
+        close();
+        sheet.save();
+    }
+
+    /** Puts these into one item, the last one by a kill, because that is when the journal looks for pairs. */
+    private void pair(Item item, String... names) {
         onPlayer(player -> {
-            ItemStack pick = hot(player, Items.NETHERITE_PICKAXE);
-            BeastItems.put(pick, new BoundBeast(BeastTypes.all().stream().filter(type -> type.id().getPath().equals("anvilback")).findFirst().orElseThrow(), 2));
-            player.setItemInHand(InteractionHand.MAIN_HAND, pick);
-            BeastType<?> mole = BeastTypes.all().stream().filter(type -> type.id().getPath().equals("quarrymole")).findFirst().orElseThrow();
-            hit(player, beast(player, mole, 3), 100000);
+            ItemStack holder = hot(player, item);
+            for (int i = 0; i < names.length - 1; i++) {
+                BeastItems.put(holder, new BoundBeast(type(names[i]), 3));
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, holder);
+            hit(player, beast(player, type(names[names.length - 1]), 3), 100000);
         });
         context.waitTicks(5);
+    }
+
+    private static BeastType<?> type(String name) {
+        return BeastTypes.all().stream().filter(type -> type.id().getPath().equals(name)).findFirst().orElseThrow();
+    }
+
+    private void openPairs() {
         openBook();
         context.clickScreenButton("spellbeasts.journal.tab.pairs");
         context.waitTicks(3);
-        sheet.shoot("pairs");
-        close();
-        sheet.save();
     }
 
     /** Every GUI scale, also where the window is far too small for it, which the game corrects by itself. */
