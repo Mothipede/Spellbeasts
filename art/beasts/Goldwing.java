@@ -17,7 +17,8 @@ public final class Goldwing implements Creature {
     @Override public String id() { return "goldwing"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("goldwing", "goldwing", "goldwing_glow", 1), new Look("lit", "goldwing", "goldwing_lit_glow", 1));
+        return List.of(new Look("goldwing", "goldwing", "goldwing_glow", 1), new Look("lit", "goldwing", "goldwing_lit_glow", 1),
+            new Look("asleep", "goldwing_asleep", null, 1));
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -29,8 +30,9 @@ public final class Goldwing implements Creature {
             return belly ? WHITE.at(p.tone() + 0.3 + 0.24 * Pattern.scales(p.u, p.v, 3, 3)) : Tex.KEEP;
         });
         t.fringe("vent:left", WHITE, true, 0.8);
+        t.fringe("throat:left", BLACK, true, 0.8);
         wings(t, look.name().equals("lit"));
-        face(t);
+        face(t, look.name().equals("asleep"));
         t.fill("shin_l,toe_*,spur_l", p -> Ramp.hex(p.up > 0.5 || p.fy == 0 ? "#4A4A50" : p.fy % 2 == 0 ? "#38383E" : "#2A2A2F"));
         t.fill("toe_*:front", p -> Ramp.hex("#C9C2B0"));
     }
@@ -39,6 +41,7 @@ public final class Goldwing implements Creature {
     private static void wings(Tex t, boolean lit) {
         t.fill("wing_arm_l:top+bottom", p -> p.back == 0 ? GOLD.at(0.6 + 0.2 * (p.fx % 3 == 0 ? 1 : 0))
             : p.fx < 7 - p.back / 2 ? WHITE.at(0.72 + 0.3 * Pattern.scales(p.fx, p.back, 3, 2)) : BLACK.at(0.6 + 0.2 * Pattern.scales(p.fx, p.back, 3, 2)));
+        t.fill("wing_cover_l", p -> WHITE.at(p.tone() + 0.2 + 0.3 * Pattern.scales(p.fx, p.fy, 3, 2)));
         t.fill("hand_l:top+bottom", p -> p.back == 0 ? GOLD.at(0.6 + 0.2 * (p.fx % 3 == 0 ? 1 : 0)) : SHINE.at(0.3 + 0.25 * Pattern.scales(p.fx, p.back, 3, 2)));
         t.fill("wing_arm_l:front,hand_l:front", p -> GOLD.at(0.5));
         t.fill("wing_feathers_l:top", p -> feather(p.fx, p.back, 2.5 + 3.6 * (0.7 + 0.3 * p.fx / p.fw), 2, false));
@@ -73,9 +76,11 @@ public final class Goldwing implements Creature {
         return false;
     }
 
-    /** A sharp golden eye in the black hood, and a grey beak with a pale ridge. */
-    private static void face(Tex t) {
-        t.pens("e", "#FFD94A/#FFD94A", "k", "#08080A", "b", "#23252D");
+    /** A hood with a blue gloss on the crown and behind the cheek, a sharp golden eye in it, and a grey beak with a pale ridge. Asleep, the eye is a grey lid. */
+    private static void face(Tex t, boolean asleep) {
+        t.fill("crown,forehead,nape,skull:top", p -> SHINE.at(p.tone() - 0.12 + 0.2 * Pattern.scales(p.fx, p.fy, 3, 3)));
+        t.fill("skull:left+right", p -> p.back > 2 && p.back + p.down > 4 && p.down < 4 ? SHINE.at(0.36 + 0.24 * Pattern.scales(p.back, p.down, 3, 2)) : BLACK.at(p.tone() + 0.1));
+        t.pens("e", asleep ? "#5E626C" : "#FFD94A/#FFD94A", "k", "#08080A", "b", "#23252D");
         t.flanks("skull", 0, 1, "bbb", "ek", "kk");
         t.stamp("skull", Face.FRONT, 0, 1, "b....b", "e....e", "k....k");
         t.fill("beak*,jaw", p -> Ramp.hex(p.up > 0.5 ? (p.fx == 0 ? "#A5A8AE" : "#83868E") : p.fy == 0 ? "#6C6F78" : "#484A52"));

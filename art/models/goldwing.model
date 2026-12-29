@@ -16,20 +16,26 @@ part whole 0 8 0
       mirror tail_l
     part wing_l 3.9 12.4 -4.2 -97 -95 0
       box wing_arm_l 3.9 11.9 -5.2 10 1 5
-      box wing_feathers_l 3.9 12.3 -0.4 10 0 6
+      box wing_cover_l 4.4 11 -4.4 7 1 4
+      part feathers_l 8 12.4 -0.6 -13 0 0
+        box wing_feathers_l 3.9 12.4 -0.6 10 0 6
       part hand_l 13.4 12.4 -4.2 0 2 0
         box hand_l 13.4 11.9 -5.2 8 1 4 grow=-0.05
         box primaries_l 13.4 12.2 -1.4 12 0 7
     mirror wing_l
     part head 0 13 -4.5 26 0 0
       box neck -2.5 10.5 -6.8 5 4 5
-      box nape -2 11 -4 4 5 2
-      box skull -3 13 -9 6 5 6
-      box crown -2 17.6 -8 4 1 4
-      box crest 0 17.5 -4.5 0 3 5
+      box skull -3 13 -8 6 5 5
+      box lores -2 13.6 -9.8 4 3 2
+      box crown -2 17.6 -7.9 4 1 4
       box beak -1 14.6 -14 2 1 5
-      box beak_base -1.5 14.4 -10 3 2 1 grow=0.05
+      box beak_base -1.5 14.3 -11.4 3 2 2
       box beak_tip -0.5 13.9 -14 1 1 1 grow=-0.1
+      part forehead 0 17.7 -6.5 34 0 0
+        box forehead -2 16.8 -10 4 1 4 grow=0.05
+      part nape 0 17 -3.4 -24 0 0
+        box nape -2.5 11.5 -4.4 5 6 2
+      box throat 0 11 -9.5 0 3 4
       part jaw 0 14.6 -9 0 0 0
         box jaw -1 13.7 -13 2 1 4 grow=-0.1
       # Empty: whatever it stole hangs here.
@@ -101,6 +107,32 @@ anim open 40 loop
   tail_r wave rot 0,3,0 bias=0,-4,0 times=2
   foot l path 0:1.4,0,-1
   foot r path 0:-1,0,1.5
+
+# Pecks at it, turns it over, and looks at it closely with one eye.
+anim eat 40 loop
+  whole rot 0:34,0,0 4:42,0,0/l 7:34,0,0 11:42,0,0/l 14:34,0,0 18:42,0,0/l 22:36,0,0 40:34,0,0
+  whole pos 0:0,-2.4,1 40:0,-2.4,1
+  head rot 0:20,0,0 4:30,0,0/l 7:20,0,0 11:32,0,0/l 14:18,6,0 18:32,0,0/l 22:14,-30,26 32:14,-30,26 36:18,0,0 40:20,0,0
+  jaw rot 0:18,0,0 4:4,0,0/l 7:18,0,0 11:4,0,0/l 14:18,0,0 18:2,0,0/l 32:2,0,0 40:18,0,0
+  tail rot 0:-12,0,0 4:-4,0,0 7:-12,0,0 11:-4,0,0 14:-12,0,0 18:-4,0,0 26:-18,0,0 40:-12,0,0
+  foot l,r stay
+
+# Sits down on its feet, fluffed up, with its beak tucked into the feathers of its back.
+anim sleep 80 loop look=asleep
+  whole pos 0:0,-5.4,0 80:0,-5.4,0
+  body rot 0:16,0,0 80:16,0,0
+  body wave scale 0.02,0.025,0.01 bias=1.05,1.03,1
+  head pos 0:0,-1.6,1
+  head rot 0:-24,136,0 40:-22,136,0 80:-24,136,0
+  tail rot 0:-10,0,0 80:-10,0,0
+  tail_l rot 0:0,-6,0
+  tail_r same tail_l
+  thigh_l rot 0:-80,0,0
+  shin_l rot 0:130,0,0
+  foot_l rot 0:-50,0,0
+  thigh_r same thigh_l
+  shin_r same shin_l
+  foot_r same foot_l
 
 # Falls back on its spread wings, feet in the air.
 anim death 20

@@ -16,26 +16,34 @@ public final class Razorback implements Creature {
 
     @Override public String id() { return "razorback"; }
 
-    @Override public List<Look> looks() { return List.of(new Look("razorback", "razorback", "razorback_glow", 1)); }
+    @Override public List<Look> looks() {
+        return List.of(new Look("razorback", "razorback", "razorback_glow", 1), new Look("asleep", "razorback_asleep", null, 1));
+    }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        // Grizzled light on top of the shoulders, darker downwards, a black line along the spine, pale hairs low on the belly.
-        t.fill("*", p -> p.box.plane() ? 0 : BRISTLE.at(p.tone() + 0.17 * Pattern.lay(p, (a, b) -> Pattern.bristle(a, b, 11))
-            + 0.02 * (p.y - 13) + (p.side() && p.y < 8.5 ? 0.12 : 0) - (p.up > 0.5 && p.y > 16 && Math.abs(p.x) < 2.6 ? 0.3 : 0)));
-        t.fringe("mantle_l:left", BRISTLE, true, 0.85);
+        // Lightest on the shoulders, darker towards the legs and the rump, a black line along the spine, pale hairs low on the belly.
+        t.fill("*", p -> p.box.plane() ? 0 : BRISTLE.at(p.tone() + 0.12 * hair(p) + 0.022 * (p.y - 13) - 0.008 * Math.max(0, p.z)
+            + (p.side() && p.y < 8.5 ? 0.1 : 0) - (p.up > 0.5 && p.y > 16 && Math.abs(p.x) < 2.6 ? 0.3 : 0)));
+        t.fringe("mantle_l:left", BRISTLE, true, 0.6);
         t.fringe("belly_fur:left,flank_fur_l:left,beard:left,tail_tuft:left", BRISTLE, true, 0.62);
         t.fringe("cheek_l:left", BRISTLE, false, 0.78);
-        head(t);
+        head(t, look.name().equals("asleep"));
         blades(t);
         t.fill("hoof_*", p -> p.up > 0.5 ? BRISTLE.step(0) : Ramp.hex(p.face == Face.FRONT && (p.fx == 1 || p.fx == 2) ? "#17110F" : p.fy == 0 ? "#4A3F38" : "#2C2420"));
         t.fill("forearm_l,hock_l,shank_l", p -> p.side() && p.y < 4.5 + Pattern.hash(p.u, 3, 8) * 2 ? BRISTLE.at(p.tone() - 0.3) : Tex.KEEP);
     }
 
-    /** Bare snout, small red eyes under the brow, tusks and torn ears. */
-    private static void head(Tex t) {
+    /** Long streaks of bristle. On the flanks they hang steeper than other coats, in tufts two wide, so that the big sides stay calm. */
+    private static double hair(Tex.Px p) {
+        boolean flank = p.face == Face.LEFT || p.face == Face.RIGHT;
+        return flank ? Pattern.bristle(Math.floorDiv(p.back * 2 - p.down, 4), p.down, 11) : Pattern.lay(p, (a, b) -> Pattern.bristle(a, b, 11));
+    }
+
+    /** Bare snout, small red eyes under the brow, tusks and torn ears. Asleep, a lid with a dark lash line lies over each eye. */
+    private static void head(Tex t, boolean asleep) {
         t.fill("disc", p -> SKIN.at(p.tone() + 0.12));
         t.fill("muzzle:sides,bridge,jaw:front", p -> p.z < -16 ? SKIN.at(p.tone() - 0.02 + 0.2 * Pattern.coat(p, 0.4, 5)) : Tex.KEEP);
-        t.pens("k", "#1B1210", "d", "#5A3B32", "e", "#D9412E/#F0523A", "p", "#C08B76", "s", "#B5907C");
+        t.pens("k", "#1B1210", "d", "#5A3B32", "e", asleep ? "#6B4A3E" : "#D9412E/#F0523A", "p", "#C08B76", "s", "#B5907C");
         t.stamp("disc", Face.FRONT, 0, 0, ".pppp.", "p....p", ".kddk.", ".kddk.", "d....d");
         t.flanks("skull", 0, 1, "kkkk", "ek", "kk");
         t.stamp("skull", Face.FRONT, 0, 1, "kk......kk", "ek......ke", "k........k");

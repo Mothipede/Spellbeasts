@@ -118,19 +118,42 @@ anim open 40 loop
   shank_l wave rot 18,0,0 bias=20,0,0 times=2 phase=0.8
   shank_r wave rot 18,0,0 bias=20,0,0 times=2 phase=0.3
 
-# The legs give way one after another; the shell comes down like a dropped anvil.
+# Slow and thorough: the neck comes out and down, the beak closes, and the whole head pulls the bite off.
+anim eat 40 loop
+  whole pos 0:0,-0.8,0 40:0,-0.8,0
+  neck pos 0:0,-0.6,-1.5 14:0,-0.6,-2.5 26:0,-0.4,0.5 40:0,-0.6,-1.5
+  neck rot 0:24,0,0 14:26,0,0 26:18,6,0 33:20,-4,0 40:24,0,0
+  head rot 0:0,0,0 14:4,0,0 18:6,0,0 26:-6,0,9 33:-2,0,-6 40:0,0,0
+  jaw rot 0:2,0,0 8:20,0,0 14:22,0,0 18:0,0,0 26:0,0,0 30:9,0,0 33:0,0,0 37:9,0,0 40:2,0,0
+  tail wave rot 0,10,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Everything drawn in, the shell flat on the ground. From a few steps away it is a boulder.
+anim sleep 100 loop
+  whole pos 0:0,-5.6,0 50:0,-5.3,0 100:0,-5.6,0
+  neck pos 0:0,1,13.4 50:0,1,13 100:0,1,13.4
+  neck rot 0:14,0,0
+  tail rot 0:-20,70,0
+  arm_l pos 0:-3,3,2
+  arm_r pos 0:3,3,2
+  haunch_l pos 0:-3,3,-2
+  haunch_r pos 0:3,3,-2
+
+# It stumbles, its right side gives way, and the shell tips over on its edge. The neck slides out last and goes limp.
 anim death 20
-  whole pos 0:0,0,0 5:-0.6,-2.6,0 9:0.4,-5.2,0/l 11:0,-4.9,0 13:0,-5.7,0/l 20:0,-5.7,0
-  whole rot 0:0,0,0 5:4,0,7 9:2,0,-4/l 11:1,0,-3 13:0,0,0/l 20:0,0,0
-  neck rot 0:0,0,0 5:-26,10,0 12:10,18,0 16:16,22,0/l 20:16,22,0
-  neck pos 0:0,0,0 12:0,0,0 20:0,0.6,-1
-  head rot 0:0,0,0 5:-16,0,0 13:2,10,16 20:-2,14,26
-  jaw rot 0:0,0,0 5:18,0,0 14:4,0,0 20:10,0,0
-  tail rot 0:0,0,0 12:-20,0,0 20:-20,12,0
-  arm_l rot 0:0,0,0 9:-30,0,54 13:-24,0,66 20:-24,0,66
-  arm_r rot 0:0,0,0 7:20,0,-54 13:26,0,-66 20:26,0,-66
-  haunch_l rot 0:0,0,0 9:20,0,50 13:20,0,66 20:20,0,66
-  haunch_r rot 0:0,0,0 7:-16,0,-50 13:-20,0,-66 20:-20,0,-66
+  whole pos 0:0,0,0 4:1.5,-1,1 8:-1,-2.5,0 12:-4,-2.4,0/l 14:-4,-1.6,0 16:-4,-2.6,0/l 20:-4,-2.6,0
+  whole rot 0:0,0,0 4:-5,0,8 8:4,4,-14 12:2,8,-38/l 14:2,8,-32 16:2,8,-37/l 20:2,8,-37
+  neck rot 0:0,0,0 4:-34,-10,0 9:-20,14,0 13:4,24,0 17:14,22,0/l 20:14,22,0
+  neck pos 0:0,0,0 10:0,0,0 17:0,-0.6,-3 20:0,-0.8,-3.4
+  head rot 0:0,0,0 4:-26,0,0 9:-10,0,-10 14:4,0,-20 20:2,8,-34
+  jaw rot 0:0,0,0 4:26,0,0 10:10,0,0 20:24,0,0
+  tail rot 0:0,0,0 8:-30,0,0 20:24,20,0
+  arm_l rot 0:0,0,0 8:-30,0,20 13:34,0,34 20:40,0,18
+  fore_l rot 0:0,0,0 13:-20,0,0 20:26,0,0
+  arm_r rot 0:0,0,0 8:20,0,-30 13:34,0,-46 20:34,0,-46
+  haunch_l rot 0:0,0,0 9:26,0,24 14:-20,0,34 20:-34,0,20
+  shank_l rot 0:0,0,0 14:10,0,0 20:30,0,0
+  haunch_r rot 0:0,0,0 7:-16,0,-24 13:-30,0,-46 20:-30,0,-46
 
 # Rears up on its hind legs with the pale belly to you from tick 10, sways there, and comes down at 34.
 anim stamp 76 marks=34,12,30
@@ -146,24 +169,24 @@ anim stamp 76 marks=34,12,30
   foot_l,foot_r rot 0:0,0,0 11:36,0,0 31:20,0,0 34:0,0,0/l 76:0,0,0
   foot back_l,back_r stay
 
-# The neck slides back under the shell, then the head goes off like a ram.
+# The shell tips forward and the head goes right in: the eyes go dark. Then it comes out like a ram.
 anim butt 34 marks=14,4,16
-  whole pos 0:0,0,0 11:0,-0.8,2.5 14:0,-1,3 16:0,-0.4,-3/l 20:0,-0.4,-2.5 34:0,0,0
-  whole rot 0:0,0,0 11:3,0,0 14:4,0,0 16:-4,0,0/l 20:-2,0,0 34:0,0,0
-  neck pos 0:0,0,0 11:0,0,7 14:0,0,7.6 16:0,0,-4/l 20:0,0,-3 34:0,0,0
-  neck rot 0:0,0,0 11:14,0,0 14:14,0,0 16:4,0,0/l 34:0,0,0
-  head rot 0:0,0,0 11:10,0,0 14:12,0,0 16:16,0,0/l 20:6,0,0 34:0,0,0
+  whole pos 0:0,0,0 9:0,-1.6,3 14:0,-2,3.6 16:0,-0.4,-3/l 20:0,-0.4,-2.5 34:0,0,0
+  whole rot 0:0,0,0 9:12,0,0 14:15,0,0 16:-5,0,0/l 20:-2,0,0 34:0,0,0
+  neck pos 0:0,0,0 9:0,0.6,12 14:0,0.6,12.6 16:0,0,-4/l 20:0,0,-3 34:0,0,0
+  neck rot 0:0,0,0 9:14,0,0 14:14,0,0 16:4,0,0/l 34:0,0,0
+  head rot 0:0,0,0 9:0,0,0 14:0,0,0 16:16,0,0/l 20:6,0,0 34:0,0,0
   tail rot 0:0,0,0 14:16,0,0 17:-26,0,0 34:0,0,0
   foot front_l,front_r,back_l,back_r stay
 
-# Rakes the ground three times with its left foot while the stone comes up, then shoves it off and watches it roll.
+# Leans far over to its right and rakes the ground three times with its left foot while the stone comes up, then shoves it off and watches it roll.
 anim boulder 74 marks=22,32,20
-  whole pos 0:0,0,0 18:-0.8,-0.6,1.5 21:-0.8,-0.8,2 24:0,0,-2/l 34:0,0,-1 60:0,0,0 74:0,0,0
-  whole rot 0:0,0,0 5:0,0,-4 18:2,0,-4 21:3,0,-4 24:-6,0,0/l 32:-2,0,0 60:0,0,0 74:0,0,0
-  neck rot 0:0,0,0 6:16,8,0 18:18,8,0 21:22,8,0 24:-14,0,0/l 32:-10,0,0 54:-8,0,0 74:0,0,0
-  neck pos 0:0,0,0 21:0,0,3 24:0,0,-2/l 40:0,0,0 74:0,0,0
-  head rot 0:0,0,0 6:10,0,0 21:16,0,0 24:-12,0,0/l 54:-4,0,0 74:0,0,0
+  whole pos 0:0,0,0 6:-2,0.6,1 18:-2.4,0.6,1.5 21:-2.6,0.8,2 24:0,0,-2/l 34:0,0,-1 60:0,0,0 74:0,0,0
+  whole rot 0:0,0,0 6:-2,0,-13 18:-2,0,-14 21:-3,-6,-17 24:-6,4,4/l 32:-2,0,0 60:0,0,0 74:0,0,0
+  neck rot 0:0,0,0 6:14,-20,0 18:16,-22,0 21:18,-24,0 24:-14,0,0/l 32:-10,0,0 54:-8,0,0 74:0,0,0
+  neck pos 0:0,0,0 21:0,0,2 24:0,0,-2/l 40:0,0,0 74:0,0,0
+  head rot 0:0,0,0 6:10,-10,18 21:14,-12,22 24:-12,0,0/l 54:-4,0,0 74:0,0,0
   jaw rot 0:0,0,0 21:4,0,0 25:18,0,0 40:4,0,0 74:0,0,0
   tail wave rot 0,16,0 times=6
-  foot front_l path 0:0,0,0 3:0,3.6,-5 5:0,0,-5/l 8:0,0,3 10:0,3.6,-5 12:0,0,-5/l 15:0,0,3 17:0,3.6,-5 19:0,0,-5/l 21:0,0,4 23:0,3,-3 25:0,0,-6/l 50:0,0,-6 56:0,2,-3 62:0,0,0/l 74:0,0,0
+  foot front_l path 0:0,0,0 3:3,5,-5 5:3,0,-5/l 8:3,0,3 10:3,5,-5 12:3,0,-5/l 15:3,0,3 17:3,5,-5 19:3,2,-5/l 21:4,6,-3 23:1,3,-5 25:0,0,-6/l 50:0,0,-6 56:0,2,-3 62:0,0,0/l 74:0,0,0
   foot front_r,back_l,back_r stay

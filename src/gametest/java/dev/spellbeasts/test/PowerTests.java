@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.TestMod.TestPower;
@@ -15,6 +16,8 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -109,6 +112,113 @@ public final class PowerTests {
         helper.assertValueEqual(Math.round(beast.getDeltaMovement().x * 100), 30L, "a wild beast, in hundredths");
         helper.assertValueEqual(wither.getDeltaMovement(), Vec3.ZERO, "a boss");
         wither.discard();
+        helper.succeed();
+    }
+
+    @GameTest
+    public void armourHoldsWhenHitsComeQuickly(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, TestMod.testBeast, 4));
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 8);
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 8);
+        helper.assertValueEqual(player.getHealth(), 16F, "health after the same hit twice");
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().magic(), 12);
+        helper.assertValueEqual(player.getHealth(), 14F, "health after a stronger one");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void blockedBlowDoesNotReachTheArmour(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, TestMod.testBeast, 4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.SHIELD, TestMod.testBeast, 1));
+        // The player looks to the south, straight at it.
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock().south(2));
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        Fixtures.tick(player, 10);
+        TestPower.CALLS.clear();
+        player.hurtServer(helper.getLevel(), player.damageSources().mobAttack(husk), 4);
+        helper.assertValueEqual(TestPower.CALLS, List.of("guard"), "hooks");
+        helper.assertValueEqual(player.getHealth(), 20F, "health");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void realAttackTellsChargeAndCritical(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
+        Fixtures.tick(player, 30);
+        // Falling, so this is a critical hit.
+        player.setOnGround(false);
+        player.fallDistance = 1;
+        TestPower.CALLS.clear();
+        player.attack(golem);
+        helper.assertValueEqual(TestPower.CALLS, List.of("hit", "landed"), "hooks");
+        helper.assertTrue(TestPower.lastHit.critical() && TestPower.lastHit.charge() == 1, "A full critical hit");
+        golem.damageCooldownTime = 0;
+        player.attack(golem);
+        helper.assertTrue(TestPower.lastHit.charge() < 0.5F, "The next blow comes too soon to be a full one");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dragonIsHitThroughItsParts(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        // Not added to the world, where it would fly off through the other tests.
+        EnderDragon dragon = new EnderDragon(EntityTypes.ENDER_DRAGON, helper.getLevel());
+        dragon.snapTo(player.position());
+        TestPower.CALLS.clear();
+        player.attack(dragon.getSubEntities()[0]);
+        helper.assertValueEqual(TestPower.CALLS, List.of("hit", "landed"), "hooks");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void bonusComesBackForANewPlayerObject(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        double normal = player.getAttributeBaseValue(Attributes.MOVEMENT_SPEED);
+        // What leaving the End does: our memory of the player goes on, but the attributes start afresh.
+        helper.runAtTickTime(15, () -> player.getAttribute(Attributes.MOVEMENT_SPEED).removeModifiers());
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(player.getAttributeValue(Attributes.MOVEMENT_SPEED) > normal * 1.29, "The bonus is missing");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void petsAndCalmBeastsAreNoEnemies(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        wolf.setTarget(player);
+        helper.assertTrue(Targets.isHostile(wolf), "An angry wild wolf");
+        // Somebody else's, because a wolf never turns against its own player.
+        ServerPlayer owner = Fixtures.player(helper, MIDDLE);
+        wolf.tame(owner);
+        wolf.setTarget(player);
+        helper.assertTrue(wolf.getTarget() == player, "It should be after the player");
+        helper.assertFalse(Targets.isHostile(wolf), "Somebody's wolf");
+        Fixtures.leave(owner);
+        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, MIDDLE);
+        helper.assertFalse(Targets.isHostile(beast), "A beast that hasn't noticed anyone");
+        beast.setTarget(player);
+        helper.assertTrue(Targets.isHostile(beast), "A beast in a fight");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dropsChangeOnceForTablesInsideTables(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        // Its wool is a loot table of its own.
+        LivingEntity sheep = helper.spawnWithNoFreeWill(EntityTypes.SHEEP, Fixtures.middleBlock());
+        sheep.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+        helper.assertValueEqual(Fixtures.count(helper, Items.STICK), 1, "extra drops");
+        Fixtures.leave(player);
         helper.succeed();
     }
 

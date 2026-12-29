@@ -11,11 +11,11 @@ part whole 0 0 0
     part slope 0 20.5 1 -17 0 0
       box slope -5 16.5 0.5 10 4 11
     box belly_fur 0 4 -5 0 4 14
-    part flank_fur_l 7.4 9 -6 0 0 14
-      box flank_fur_l 7.4 4.5 -1 0 5 5
+    part flank_fur_l 7.5 8.5 -6 0 0 -8
+      box flank_fur_l 7.6 4 -1 0 5 4
     mirror flank_fur_l
-    part mantle_l 6 20.5 -3 0 0 -16
-      box mantle_l 6 12 -8.5 0 8 11
+    part mantle_l 7.5 20 -3 0 0 -7
+      box mantle_l 7.7 10.6 -9 0 9 12
     mirror mantle_l
     part blade_1 0 21 -6 -16 0 0
       box blade_1 -1 19.5 -8.5 2 4 6
@@ -114,6 +114,39 @@ anim open 40 loop
   foot back_l step stride=8 lift=2.5 times=4 at=0.5,0,2
   foot back_r step stride=8 lift=2.5 times=4 phase=0.5 at=-0.5,0,2
 
+# Snout in the ground, shoving and chewing. Between bites it snorts.
+anim eat 40 loop
+  whole rot 0:5,0,0 40:5,0,0
+  head rot 0:30,0,0 5:34,4,3 10:29,2,0 15:34,-3,-3 20:30,0,0 26:38,0,0 29:26,0,5 34:31,0,0 40:30,0,0
+  jaw wave rot 7,0,0 bias=8,0,0 times=5
+  ear_l wave rot 0,10,0 times=2
+  ear_r wave rot 0,-10,0 times=3
+  tail wave rot 0,0,22 times=4
+  foot front_l path 0:1,0,-2
+  foot front_r path 0:-1,0,1
+  foot back_l,back_r stay
+
+# Down on its belly, rolled a little on one hip, chin on the ground. The big sides go up and down, one ear flicks.
+anim sleep 80 loop look=asleep
+  whole pos 0:0,-6.6,0 80:0,-6.6,0
+  whole rot 0:0,0,7 80:0,0,7
+  body wave scale 0.022,0.024,0 bias=1,1,1
+  head rot 0:-2,8,-6 40:0,8,-6 80:-2,8,-6
+  jaw rot 0:-4,0,0
+  ear_l rot 0:20,0,26 52:20,0,26 54:0,0,10 57:20,0,26 80:20,0,26
+  ear_r rot 0:20,0,-26 80:20,0,-26
+  tail rot 0:-10,0,16
+  foreleg_l rot 0:-62,0,0
+  forearm_l rot 0:-24,0,0
+  foreleg_r rot 0:-50,0,0
+  forearm_r rot 0:112,0,0
+  haunch_l rot 0:-48,0,-10
+  shank_l rot 0:70,0,0
+  hock_l rot 0:-100,0,0
+  haunch_r same haunch_l
+  shank_r same shank_l
+  hock_r same hock_l
+
 anim death 20
   whole pos 0:0,0,0 5:0,-1.5,-1 10:4,-1,-1 15:11,6.4,0/l 17:11,7.2,0 20:11,6.6,0
   whole rot 0:0,0,0 5:9,0,3 10:4,0,-34 15:0,0,-87/l 17:0,0,-83 20:0,0,-87
@@ -129,8 +162,8 @@ anim death 20
 
 # Three scrapes at 0, 8 and 16, the head drops at 20, then a gallop with the tusks low, then a skid.
 anim charge 76 marks=24,28,24
-  whole pos 0:0,0,0 6:0,0,1.5 16:0,-0.6,2 23:0,-1.8,3.5 26:0,0,-1/l 52:0,0,0 57:0,-1.4,2 66:0,-0.8,1 76:0,0,0
-  whole rot 0:0,0,0 16:2,0,0 23:5,0,0 26:-3,0,0/l 52:0,0,0 57:-7,0,0 66:-3,0,0 76:0,0,0
+  whole pos 0:0,0,0 6:0,0,1.5 16:0,-0.8,2 23:0,-1.6,3.5 26:0,0,-1/l 52:0,0,0 57:0,-1.4,2 66:0,-0.8,1 76:0,0,0
+  whole rot 0:0,0,0 16:4,0,0 23:13,0,0 26:-3,0,0/l 52:0,0,0 57:-7,0,0 66:-3,0,0 76:0,0,0
   body wave rot 6,0,0 from=26 to=52 times=3.25 phase=0.3
   head rot 0:0,0,0 4:4,0,8 8:2,0,-4 12:5,0,8 16:4,0,-4 20:7,0,6 23:24,0,0 26:16,0,0 52:14,0,0 57:-12,0,0 66:4,0,0 76:0,0,0
   jaw rot 0:0,0,0 23:4,0,0 28:14,0,0 52:14,0,0 76:0,0,0
@@ -143,9 +176,10 @@ anim charge 76 marks=24,28,24
 
 # The head sinks to its left, then rips up and across.
 anim sweep 30 marks=12,4,14
-  whole pos 0:0,0,0 11:0.8,-1,1 15:-1,0,-1.5/l 20:-0.6,0,-1 30:0,0,0
-  body rot 0:0,0,0 11:4,-6,4 15:-5,8,-5/l 20:-3,6,-3 30:0,0,0
-  head rot 0:0,0,0 9:16,-26,20 12:18,-30,24 14:0,10,-10/l 16:-24,34,-26/l 20:-18,26,-18 30:0,0,0
+  whole pos 0:0,0,0 11:-1.5,-0.6,1.5 15:1,0,-2/l 20:0.8,0,-1.5 30:0,0,0
+  whole rot 0:0,0,0 9:0,-22,-7 12:0,-26,-9 15:-3,20,6/l 20:-2,16,4 30:0,0,0
+  body rot 0:0,0,0 11:2,-8,0 15:-4,8,0/l 20:-3,6,0 30:0,0,0
+  head rot 0:0,0,0 9:12,-30,30 12:14,-34,36 14:0,4,-10/l 16:-26,26,-30/l 20:-20,20,-22 30:0,0,0
   jaw rot 0:0,0,0 12:4,0,0 15:18,0,0 24:6,0,0 30:0,0,0
   tail rot 0:0,0,0 12:14,0,20 16:30,0,-20 30:0,0,0
   foot front_l,back_l,back_r stay

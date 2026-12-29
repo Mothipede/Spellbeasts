@@ -7,6 +7,7 @@ import static dev.spellbeasts.client.anim.Keys.key;
 import static dev.spellbeasts.client.anim.Keys.line;
 import static dev.spellbeasts.client.anim.Keys.pos;
 import static dev.spellbeasts.client.anim.Keys.rot;
+import static dev.spellbeasts.client.anim.Keys.scale;
 
 /** The movements of the goldwing. Times are ticks, turns degrees, moves pixels with up as plus. */
 public final class GoldwingAnimations {
@@ -78,6 +79,39 @@ public final class GoldwingAnimations {
             .addAnimation("thigh_r", rot(line(0, 43.54, 0, 27.41), line(3, 35.94, 0, 31.82), line(5, 34, 0, 32.82), line(6, 34.54, 0, 32.55), line(8, 37.96, 0, 30.72), line(12, 48.9, 0, 23.74), line(15, 52.42, 0, 20.96), line(18, 48.9, 0, 23.74), line(22, 37.96, 0, 30.72), line(25, 34, 0, 32.82), line(27, 35.94, 0, 31.82), line(32, 48.9, 0, 23.74), line(34, 51.95, 0, 21.35), line(37, 50.72, 0, 22.34), line(40, 43.54, 0, 27.41)))
             .addAnimation("shin_r", rot(line(0, -56.36, 0, 0), line(3, -51.29, 0, 0), line(5, -49.92, 0, 0), line(7, -51.29, 0, 0), line(12, -59.6, 0, 0), line(15, -61.6, 0, 0), line(18, -59.6, 0, 0), line(23, -51.29, 0, 0), line(25, -49.92, 0, 0), line(27, -51.29, 0, 0), line(32, -59.6, 0, 0), line(34, -61.34, 0, 0), line(37, -60.65, 0, 0), line(40, -56.36, 0, 0)))
             .addAnimation("foot_r", rot(line(0, 4.98, 0, -27.41), line(3, 5.46, 0, -31.82), line(6, 5.5, 0, -32.55), line(8, 5.38, 0, -30.72), line(13, 4.16, 0, -22.34), line(15, 3.92, 0, -20.96), line(17, 4.16, 0, -22.34), line(22, 5.38, 0, -30.72), line(25, 5.51, 0, -32.82), line(28, 5.38, 0, -30.72), line(33, 4.16, 0, -22.34), line(35, 3.92, 0, -20.96), line(37, 4.16, 0, -22.34), line(40, 4.98, 0, -27.41)))
+            .build();
+
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("whole", rot(key(0, 34, 0, 0), line(4, 42, 0, 0), key(7, 34, 0, 0), line(11, 42, 0, 0), key(14, 34, 0, 0), line(18, 42, 0, 0), key(22, 36, 0, 0), key(40, 34, 0, 0)))
+            .addAnimation("whole", pos(key(0, 0, -2.4, 1), key(40, 0, -2.4, 1)))
+            .addAnimation("head", rot(key(0, 20, 0, 0), line(4, 30, 0, 0), key(7, 20, 0, 0), line(11, 32, 0, 0), key(14, 18, 6, 0), line(18, 32, 0, 0), key(22, 14, -30, 26), key(32, 14, -30, 26), key(36, 18, 0, 0), key(40, 20, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 18, 0, 0), line(4, 4, 0, 0), key(7, 18, 0, 0), line(11, 4, 0, 0), key(14, 18, 0, 0), line(18, 2, 0, 0), key(32, 2, 0, 0), key(40, 18, 0, 0)))
+            .addAnimation("tail", rot(key(0, -12, 0, 0), key(4, -4, 0, 0), key(7, -12, 0, 0), key(11, -4, 0, 0), key(14, -12, 0, 0), key(18, -4, 0, 0), key(26, -18, 0, 0), key(40, -12, 0, 0)))
+            .addAnimation("thigh_l", rot(line(0, -21.24, 0, 0), line(4, -30.24, 0, 0), line(7, -21.24, 0, 0), line(11, -30.24, 0, 0), line(14, -21.24, 0, 0), line(18, -30.24, 0, 0), line(19, -29.56, 0, 0), line(22, -23.51, 0, 0), line(40, -21.24, 0, 0)))
+            .addAnimation("shin_l", rot(line(0, -51.65, 0, 0), line(4, -49.3, 0, 0), line(7, -51.65, 0, 0), line(11, -49.3, 0, 0), line(14, -51.65, 0, 0), line(18, -49.3, 0, 0), line(22, -51.06, 0, 0), line(40, -51.65, 0, 0)))
+            .addAnimation("foot_l", rot(line(0, 38.88, 0, 0), line(4, 37.54, 0, 0), line(7, 38.88, 0, 0), line(11, 37.54, 0, 0), line(14, 38.88, 0, 0), line(18, 37.54, 0, 0), line(40, 38.88, 0, 0)))
+            .addAnimation("thigh_r", rot(line(0, -21.24, 0, 0), line(4, -30.24, 0, 0), line(7, -21.24, 0, 0), line(11, -30.24, 0, 0), line(14, -21.24, 0, 0), line(18, -30.24, 0, 0), line(19, -29.56, 0, 0), line(22, -23.51, 0, 0), line(40, -21.24, 0, 0)))
+            .addAnimation("shin_r", rot(line(0, -51.65, 0, 0), line(4, -49.3, 0, 0), line(7, -51.65, 0, 0), line(11, -49.3, 0, 0), line(14, -51.65, 0, 0), line(18, -49.3, 0, 0), line(22, -51.06, 0, 0), line(40, -51.65, 0, 0)))
+            .addAnimation("foot_r", rot(line(0, 38.88, 0, 0), line(4, 37.54, 0, 0), line(7, 38.88, 0, 0), line(11, 37.54, 0, 0), line(14, 38.88, 0, 0), line(18, 37.54, 0, 0), line(40, 38.88, 0, 0)))
+            .build();
+
+    /** 80 ticks, looping. */
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.withLength(4F).looping()
+            .addAnimation("whole", pos(key(0, 0, -5.4, 0), key(80, 0, -5.4, 0)))
+            .addAnimation("body", rot(key(0, 16, 0, 0), key(80, 16, 0, 0)))
+            .addAnimation("body", scale(key(0, 1.05, 1.03, 1), key(10, 1.06, 1.05, 1.01), key(20, 1.07, 1.06, 1.01), key(30, 1.06, 1.05, 1.01), key(40, 1.05, 1.03, 1), key(50, 1.04, 1.01, 0.99), key(60, 1.03, 1.01, 0.99), key(70, 1.04, 1.01, 0.99), key(80, 1.05, 1.03, 1)))
+            .addAnimation("head", pos(key(0, 0, -1.6, 1)))
+            .addAnimation("head", rot(key(0, -24, 136, 0), key(40, -22, 136, 0), key(80, -24, 136, 0)))
+            .addAnimation("tail", rot(key(0, -10, 0, 0), key(80, -10, 0, 0)))
+            .addAnimation("tail_l", rot(key(0, 0, -6, 0)))
+            .addAnimation("tail_r", rot(key(0, 0, 6, 0)))
+            .addAnimation("thigh_l", rot(key(0, -80, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 130, 0, 0)))
+            .addAnimation("foot_l", rot(key(0, -50, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, -80, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 130, 0, 0)))
+            .addAnimation("foot_r", rot(key(0, -50, 0, 0)))
             .build();
 
     /** 20 ticks. */
