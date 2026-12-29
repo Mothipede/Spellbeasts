@@ -1,0 +1,18 @@
+{
+  "model": {
+    "type": "minecraft:composite",
+    "models": [
+      {
+        "type": "minecraft:model",
+        "model": "spellbeasts:item/trophy_rare"
+      },
+      {
+        "type": "minecraft:special",
+        "base": "spellbeasts:item/trophy_rare",
+        "model": {
+          "type": "spellbeasts:trophy"
+        }
+      }
+    ]
+  }
+}

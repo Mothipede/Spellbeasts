@@ -59,6 +59,8 @@ public final class SpellbeastsConfig {
     /** Whether the Keymaster can be found in Binder camps. */
     public boolean keymaster = true;
     /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
+    /** The first win over each kind of beast, and over each rare one, leaves a small one for the shelf. */
+    public boolean trophies = true;
     public boolean strongerDragon = true;
     public boolean strongerWither = true;
 

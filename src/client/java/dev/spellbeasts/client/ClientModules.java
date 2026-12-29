@@ -1,5 +1,6 @@
 package dev.spellbeasts.client;
 
+import dev.spellbeasts.client.trophy.TrophyClientModule;
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.clinger.ClingerClientModule;
 import dev.spellbeasts.client.beast.dartfrog.DartfrogClientModule;
@@ -95,6 +96,7 @@ final class ClientModules {
             DartfrogClientModule::register,
             MapsClientModule::register,
             SquidClientModule::register,
+            TrophyClientModule::register,
     };
 
     static void registerAll() {
