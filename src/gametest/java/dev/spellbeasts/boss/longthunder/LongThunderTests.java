@@ -102,37 +102,37 @@ public final class LongThunderTests {
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void volleyHits(GameTestHelper helper) {
-        attack(helper, LongThunder.VOLLEY, 0, 0, 0, 0, true);
+        attack(helper, LongThunder.VOLLEY, 3, 0, 3, 0, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void volleyHitsWhoeverStepsAside(GameTestHelper helper) {
-        attack(helper, LongThunder.VOLLEY, 0, 0, 3.4, 0, true);
+        attack(helper, LongThunder.VOLLEY, 3, 0, 6.4, 0, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void volleyMissesWhoeverGoesForward(GameTestHelper helper) {
-        attack(helper, LongThunder.VOLLEY, 0, 0, 0, -2.2, false);
+        attack(helper, LongThunder.VOLLEY, 3, 0, 3, -2.2, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void diveHits(GameTestHelper helper) {
-        attack(helper, LongThunder.DIVE, 0, 0, 0, 0, true);
+        attack(helper, LongThunder.DIVE, 3, 0, 3, 0, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void diveCanBeSidestepped(GameTestHelper helper) {
-        attack(helper, LongThunder.DIVE, 0, 0, 1.4, 0, false);
+        attack(helper, LongThunder.DIVE, 3, 0, 4.4, 0, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void galeHurtsAtTheWall(GameTestHelper helper) {
-        attack(helper, LongThunder.GALE, 0, 0, 0, 14.2, true);
+        attack(helper, LongThunder.GALE, 3, 0, 3, 14.2, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void galeOnlyPushesInTheMiddle(GameTestHelper helper) {
-        attack(helper, LongThunder.GALE, 0, 0, 0, 0, false);
+        attack(helper, LongThunder.GALE, 3, 0, 3, 0, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
@@ -140,13 +140,13 @@ public final class LongThunderTests {
         Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
-                .thenExecute(() -> fight.attack(LongThunder.DIVE, 0, 0))
+                .thenExecute(() -> fight.attack(LongThunder.DIVE, 3, 0))
                 .thenIdle(LongThunder.DIVE.windUp() - 1)
                 .thenExecute(() -> helper.assertTrue(fight.boss.getY() > fight.at(0, 0).y + 3, "It dives from above"))
                 .thenIdle(LongThunder.DIVE.active() + 3)
                 .thenExecute(() -> {
                     Vec3 stuck = fight.boss.position();
-                    helper.assertTrue(stuck.distanceTo(fight.at(0, 2)) < 0.7, "It sticks behind its victim, not at " + stuck.subtract(fight.at(0, 0)));
+                    helper.assertTrue(stuck.distanceTo(fight.at(3, 2)) < 0.7, "It sticks behind its victim, not at " + stuck.subtract(fight.at(0, 0)));
                     helper.assertFalse(fight.boss.isFlying(), "It stands");
                 })
                 .thenIdle(LongThunder.DIVE.recovery() - 6)
@@ -162,7 +162,7 @@ public final class LongThunderTests {
         Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
-                .thenExecute(() -> fight.attack(LongThunder.GALE, 0, 0))
+                .thenExecute(() -> fight.attack(LongThunder.GALE, 3, 0))
                 .thenIdle(LongThunder.GALE.windUp() - 2)
                 .thenExecute(() -> {
                     fight.player.setDeltaMovement(Vec3.ZERO);
@@ -216,7 +216,7 @@ public final class LongThunderTests {
         Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
-                .thenExecute(() -> fight.attack(LongThunder.BALLS, 0, 0))
+                .thenExecute(() -> fight.attack(LongThunder.BALLS, 3, 0))
                 .thenIdle(LongThunder.BALLS.windUp() + 2)
                 .thenExecute(() -> {
                     helper.assertValueEqual(fight.all(BallLightning.class).size(), 2, "balls");
@@ -238,7 +238,7 @@ public final class LongThunderTests {
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
-                    fight.attack(LongThunder.BALLS, 8.5, 8.5);
+                    fight.attack(LongThunder.BALLS, 7.5, 9.5);
                     fight.use(3);
                 })
                 .thenWaitUntil(() -> helper.assertValueEqual(fight.all(BallLightning.class).size(), 2, "balls"))
@@ -341,7 +341,7 @@ public final class LongThunderTests {
 
     // The power
 
-    @GameTest(maxTicks = 200)
+    @GameTest(maxTicks = 200, skyAccess = true)
     public void leapsIntoTheSkyInRain(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
@@ -417,9 +417,9 @@ public final class LongThunderTests {
             return lectern.arena().standAt(0, 1, 0).add(x, 0, z);
         }
 
-        /** Starts an attack from the far side of the arena on a player at this place. */
+        /** Starts an attack on a player at this place, from the far side of the arena and past the lectern. */
         private void attack(Attack attack, double x, double z) {
-            boss.snapTo(at(0, -7).x, at(0, -7).y, at(0, -7).z, 0, 0);
+            boss.snapTo(at(3, -7).x, at(3, -7).y, at(3, -7).z, 0, 0);
             boss.yBodyRot = 0;
             player.snapTo(at(x, z));
             boss.setTarget(player);
