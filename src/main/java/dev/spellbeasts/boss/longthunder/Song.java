@@ -4,6 +4,7 @@ import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.lightning.Lightning;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -65,7 +66,11 @@ final class Song {
         }
         int sinceFirst = tick - LEAD;
         if (sinceFirst >= 0 && sinceFirst % NOTE_EVERY == 0 && sinceFirst / NOTE_EVERY < notes.size()) {
-            StormCloudBlock.light(level, LongThunderArena.cloud(bird.roof(), notes.get(sinceFirst / NOTE_EVERY)));
+            int number = notes.get(sinceFirst / NOTE_EVERY);
+            BlockPos cloud = LongThunderArena.cloud(bird.roof(), number);
+            StormCloudBlock.light(level, cloud);
+            // Down to its rod, for those who don't look up.
+            Lightning.arc(level, Vec3.atCenterOf(cloud), Vec3.atCenterOf(LongThunderArena.rod(bird.roof(), number)));
         }
         tick++;
         if (tick == length()) {
