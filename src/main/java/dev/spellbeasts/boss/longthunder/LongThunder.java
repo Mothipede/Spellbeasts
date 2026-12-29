@@ -340,6 +340,7 @@ public final class LongThunder extends Boss {
         return repertoire().stream().filter(attack -> !used.contains(attack)
                 && (attack == DIVE ? canDive && flownFor < LONGEST_FLIGHT : !isFlying())).toList();
     }
+
     /** For the spokes it turns to the middle by itself. */
     @Override
     protected float turnSpeed() {
@@ -441,7 +442,6 @@ public final class LongThunder extends Boss {
             Vec3 way = diveTo.add(0, lands ? 0 : DIVE_CLEARS, 0).subtract(position());
             setDeltaMovement(way.x / ticksLeft, way.y / (lands ? ticksLeft : Math.max(1, DIVE_DROP + left)), way.z / ticksLeft);
             spear();
-
         } else if (tick == DIVE.windUp() + DIVE.active()) {
             // Where its last step has brought it.
             spear();
