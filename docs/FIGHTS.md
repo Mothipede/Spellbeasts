@@ -548,3 +548,23 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
 **The power is in the last one standing.** The others leave neither it nor essence.
 **Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.
+
+### Gravemare
+**It rides at where you will be. When it rests, get on.**
+
+**Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`. It is undead.
+**Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
+**Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
+**Health** 55. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 7, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
+| Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 6 | Neighs, up on its hind legs | **Jump** as the hooves come down |
+| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 6, long throw | Ears flat, looks over its shoulder | Step away |
+| Buck (you sit on it) | 18/5/17 | Its rider | 5, throws you off | Its head turns to one side and stays there | Hold the key to that side |
+
+**A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
+
+**Trick: ride it.** For the 30 t after the stamp its head hangs: use it to get on. It bucks, left or right as it likes. Lean to the side its head turns to, by holding left or right when the back humps up. Stay on for **three** in a row and it kneels: **open 90 t**, and you stand beside it. Lean wrong, or not at all, and it throws you.
+**Low health:** three passes in a row. **Extras:** bones, leather.

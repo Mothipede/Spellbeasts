@@ -6,6 +6,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
+import dev.spellbeasts.power.Hurt;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.util.ByLevel;
 import java.util.concurrent.ThreadLocalRandom;
@@ -19,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -33,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Stealth: harder blows on whoever doesn't see you, Silk Touch, and mobs that overlook you. */
+/** Stealth: harder blows on whoever doesn't see you, Silk Touch, mobs that overlook you, and in boots a softer landing. */
 public final class HushmothPower extends BeastPower {
     /** Parts of the weapon's own damage. */
     private static final ByLevel SNEAK_ATTACK = new ByLevel(0.2F, 0.3F, 0.45F, 0.55F, 0.7F, 0.9F, 1.2F);
@@ -41,6 +43,8 @@ public final class HushmothPower extends BeastPower {
     private static final ByLevel FORGET_SECONDS = new ByLevel(1, 1.3F, 1.7F, 2, 2.4F, 2.8F, 3.5F);
     private static final int FORGET_PAUSE = 8 * 20;
     private static final ByLevel NOTICED_LATER = new ByLevel(0.08F, 0.12F, 0.18F, 0.24F, 0.3F, 0.38F, 0.5F);
+    /** Boots only. Weaker than Feather Falling, which takes off 12 % for each of its four levels. */
+    private static final ByLevel SOFT_LANDING = new ByLevel(0.08F, 0.12F, 0.16F, 0.2F, 0.24F, 0.3F, 0.36F);
 
     /** For the pair Light Fingers. By id, so that the two beasts don't need each other's code. */
     private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
@@ -144,6 +148,15 @@ public final class HushmothPower extends BeastPower {
         use.world().playSound(null, use.player().blockPosition(), SoundEvents.BAT_TAKEOFF, SoundSource.PLAYERS, 0.2F, 1);
     }
 
+    /** Boots: a softer landing. */
+    @Override
+    public void onHurt(PowerUse use, Hurt hurt) {
+        int boots = use.levelIn(EquipmentSlot.FEET);
+        if (boots > 0 && hurt.source().is(DamageTypeTags.IS_FALL)) {
+            hurt.multiply(1 - SOFT_LANDING.at(boots));
+        }
+    }
+
     // Armour. The game asks these questions itself, through mixins, so nothing has to be remembered about the player.
 
     /** How much of their usual range mobs notice this player from: 1 without a Hushmoth in the armour. */
@@ -183,6 +196,11 @@ public final class HushmothPower extends BeastPower {
             case GUARD -> new Object[] {FORGET_SECONDS.text(level)};
             case ARMOUR -> new Object[] {percent(NOTICED_LATER, level)};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return slot == EquipmentSlot.FEET ? new Object[] {percent(SOFT_LANDING, level)} : null;
     }
 
     private static int percent(ByLevel table, int level) {

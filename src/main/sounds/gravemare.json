@@ -1,0 +1,13 @@
+{
+  "beast.gravemare.ambient": {"subtitle": "subtitles.spellbeasts.beast.gravemare.ambient", "sounds": [{"name": "minecraft:entity.skeleton_horse.ambient", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.gravemare.hurt": {"subtitle": "subtitles.spellbeasts.beast.gravemare.hurt", "sounds": [{"name": "minecraft:entity.skeleton_horse.hurt", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.gravemare.death": {"subtitle": "subtitles.spellbeasts.beast.gravemare.death", "sounds": [{"name": "minecraft:entity.skeleton_horse.death", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.gravemare.paw": {"subtitle": "subtitles.spellbeasts.beast.gravemare.paw", "sounds": [{"name": "minecraft:item.hoe.till", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.gravemare.gallop": {"subtitle": "subtitles.spellbeasts.beast.gravemare.gallop", "sounds": [{"name": "minecraft:entity.horse.gallop", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.gravemare.neigh": {"subtitle": "subtitles.spellbeasts.beast.gravemare.neigh", "sounds": [{"name": "minecraft:entity.horse.angry", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.gravemare.stamp": {"subtitle": "subtitles.spellbeasts.beast.gravemare.stamp", "sounds": [{"name": "minecraft:entity.horse.land", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.gravemare.kick": {"subtitle": "subtitles.spellbeasts.beast.gravemare.kick", "sounds": [{"name": "minecraft:entity.horse.jump", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.gravemare.snort": {"subtitle": "subtitles.spellbeasts.beast.gravemare.snort", "sounds": [{"name": "minecraft:entity.horse.breathe", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.gravemare.held": {"subtitle": "subtitles.spellbeasts.beast.gravemare.held", "sounds": [{"name": "minecraft:entity.zombie_horse.ambient", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "power.gravemare": {"subtitle": "subtitles.spellbeasts.power.gravemare", "sounds": [{"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.7, "volume": 1}]}
+}
