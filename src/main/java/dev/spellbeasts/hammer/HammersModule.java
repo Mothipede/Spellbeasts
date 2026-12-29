@@ -37,7 +37,7 @@ public final class HammersModule {
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Spellbeasts.id("temper"), TemperRecipe.SERIALIZER);
         UseBlockCallback.EVENT.register(HammerItem::strike);
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output ->
-                List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER).forEach(output::accept));
+                List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER, FATHER_FATHOM).forEach(output::accept));
     }
 
     private HammersModule() {
