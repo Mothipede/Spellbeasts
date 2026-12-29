@@ -26,6 +26,7 @@ import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.rockbeetle.RockBeetleModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
 import dev.spellbeasts.bookwild.BookwildModule;
@@ -96,6 +97,7 @@ final class Modules {
             DeathCurse::register,
             IceBearModule::register,
             OwlModule::register,
+            WebSpiderModule::register,
     };
 
     static void registerAll() {

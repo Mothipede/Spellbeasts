@@ -57,19 +57,25 @@ public final class JavaGen {
         return s.toString();
     }
 
+    /** Java allows only so much in the part of a class that sets its constants. From this many keys on each movement gets a method. */
+    private static final int MOST_KEYS = 4500;
+
     /** The class that holds the movements: {@code <Name>Animations.WALK} and so on. */
     public static String animations(Model m) {
         StringBuilder s = new StringBuilder(String.format(HEADER, m.id, m.pkg));
         s.append("import net.minecraft.client.animation.AnimationDefinition;\n\n");
         StringBuilder body = new StringBuilder();
+        boolean isBig = m.anims.values().stream().filter(a -> !a.borrowed).flatMap(a -> a.channels.stream()).mapToInt(c -> c.keys().size()).sum() > MOST_KEYS;
         for (Anim a : m.anims.values()) {
             if (a.borrowed) continue;
             body.append("\n    /** ").append(n(a.length, 100)).append(" ticks");
             if (a.loop) body.append(", looping");
             if (a.marks.length == 3) body.append(": wind-up ").append(a.marks[0]).append(", active ").append(a.marks[1]).append(", recovery ").append(a.marks[2]);
             if (a.over != null) body.append(". Played on top of ").append(a.over.toUpperCase(Locale.ROOT));
-            body.append(". */\n    public static final AnimationDefinition ").append(a.name.toUpperCase(Locale.ROOT))
-                .append(" = AnimationDefinition.Builder.withLength(").append(f(a.length / 20)).append(")").append(a.loop ? ".looping()" : "");
+            body.append(". */\n    public static final AnimationDefinition ").append(a.name.toUpperCase(Locale.ROOT));
+            if (isBig) body.append(" = ").append(a.name).append("();\n\n    private static AnimationDefinition ").append(a.name).append("() {\n        return ");
+            else body.append(" = ");
+            body.append("AnimationDefinition.Builder.withLength(").append(f(a.length / 20)).append(")").append(a.loop ? ".looping()" : "");
             for (Anim.Channel c : a.channels) {
                 body.append("\n            .addAnimation(\"").append(c.part()).append("\", ").append(c.kind().name().toLowerCase(Locale.ROOT)).append("(");
                 for (int i = 0; i < c.keys().size(); i++) {
@@ -78,7 +84,7 @@ public final class JavaGen {
                 }
                 body.append("))");
             }
-            body.append("\n            .build();\n");
+            body.append("\n            .build();\n").append(isBig ? "    }\n" : "");
         }
         for (String word : new String[] {"key", "line", "pos", "rot", "scale"}) {
             if (body.indexOf(word + "(") >= 0) s.append("import static dev.spellbeasts.client.anim.Keys.").append(word).append(";\n");

@@ -24,6 +24,7 @@ import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
 import dev.spellbeasts.client.beast.riptail.RiptailClientModule;
 import dev.spellbeasts.client.beast.rockbeetle.RockBeetleClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
+import dev.spellbeasts.client.beast.webspider.WebSpiderClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.boss.fatherfathom.FatherFathomClientModule;
@@ -83,6 +84,7 @@ final class ClientModules {
             DeathCurseClientModule::register,
             IceBearClientModule::register,
             OwlClientModule::register,
+            WebSpiderClientModule::register,
     };
 
     static void registerAll() {
