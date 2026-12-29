@@ -30,11 +30,20 @@ import net.minecraft.world.phys.Vec3;
 public final class LairPictures implements FabricClientGameTest {
     /** Biomes to look for a lair in, where one group builds in several ways. Otherwise the two nearest are taken. */
     private static final Map<BeastGroup, List<String>> BIOMES = Map.of(
-            BeastGroup.DESERT, List.of("desert", "badlands"));
+            BeastGroup.DESERT, List.of("desert", "badlands"),
+            BeastGroup.WATER, List.of("deep_ocean", "river", "warm_ocean"),
+            BeastGroup.SWAMP, List.of("swamp", "mangrove_swamp", "mushroom_fields"),
+            BeastGroup.SNOW, List.of("snowy_plains", "old_growth_pine_taiga", "frozen_ocean"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
             BeastGroup.DESERT, new int[][] {{14, 3, 12, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
-                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}});
+                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}},
+            BeastGroup.WATER, new int[][] {{26, 4, 0, 28, 9, 14}, {8, 5, -4, 14, 5, 20}, {28, 2, 18, 30, 2, 32}, {36, 3, 36, 26, 2, 50}, {38, 4, 50, 22, 4, 46},
+                    {24, 4, 44, 28, 2, 60}, {28, 40, 30, 26, 0, 48}},
+            BeastGroup.SWAMP, new int[][] {{30, 4, 4, 18, 9, 22}, {42, 5, 16, 36, 0, 34}, {22, 2, 19, 31, -2, 21}, {31, -2, 22, 22, -3, 40}, {22, 6, 26, 22, 0, 52},
+                    {22, -1, 50, 20, 4, 26}, {22, -2, 46, 22, -3, 56}},
+            BeastGroup.SNOW, new int[][] {{34, 4, 2, 22, 5, 20}, {22, 3, 10, 24, -6, 28}, {24, -4, 28, 22, -11, 42}, {26, -10, 40, 20, -10, 54}, {22, -7, 46, 22, -11, 66},
+                    {12, -8, 62, 26, -9, 48}, {30, -6, 58, 14, -11, 50}});
     /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
     private static final int VIEW = 6;
     /** So many squares of the structure set are searched to each side at most. */

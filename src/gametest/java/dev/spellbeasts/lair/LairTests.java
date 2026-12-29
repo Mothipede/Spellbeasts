@@ -224,7 +224,7 @@ public final class LairTests {
 
         /**
          * A gentle slope around the door. For caves and the Nether solid rock with a big cave in front of the door, and for the
-         * water a sea of 12 blocks over the door.
+         * water a sea of 12 blocks up to the door.
          */
         void land() {
             level.getEntitiesOfClass(Entity.class, AABB.of(land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
@@ -236,8 +236,8 @@ public final class LairTests {
                 int in = from.getX() * ahead.getStepX() + from.getZ() * ahead.getStepZ();
                 int across = from.getX() * right.getStepX() + from.getZ() * right.getStepZ();
                 boolean isRock = isBelow ? from.getY() < 0 || in >= 0 || from.getY() > 9 || Math.abs(across) > 14
-                        : from.getY() < (isSea ? 0 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
-                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 12 ? Blocks.WATER : Blocks.AIR;
+                        : from.getY() < (isSea ? -12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
+                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 0 ? Blocks.WATER : Blocks.AIR;
                 level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
