@@ -20,6 +20,8 @@ import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -29,8 +31,10 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -52,7 +56,7 @@ public abstract class Fighter extends Monster {
     private static final ByLevel SIZE = new ByLevel(0.95F, 0.97F, 1, 1.03F, 1.06F, 1.1F, 1.15F);
 
     /** The aim stops following the target this many ticks before the attack lands, so stepping aside always works. */
-    private static final int AIM_LOCK = 6;
+    protected static final int AIM_LOCK = 6;
     private static final int REST = 40;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
@@ -268,17 +272,29 @@ public abstract class Fighter extends Monster {
     }
 
     /**
-     * Hits one creature with an attack, and throws it out of a boat. Each creature is hit once in an attack, unless
-     * {@link #nextStrike} was called. A raised shield ends up in {@link #blockedByItem}.
+     * Hits one creature with its body: not through walls, and a raised shield ends up in {@link #blockedByItem}.
      *
      * @return whether it was hurt
      */
     protected final boolean strike(LivingEntity victim, Attack attack) {
+        return isExposed(victim, getBoundingBox().getCenter()) && strike(victim, attack, strikeSource());
+    }
+
+    /**
+     * Hits one creature with something else than its body, like a bolt or a stone, wherever the two are. Also for a blow
+     * that goes through rock on purpose. Throws the victim out of a boat. Each creature is hit once in an attack, unless
+     * {@link #nextStrike} was called.
+     *
+     * @param source what shields, armour and the death message go by. It should name this fighter as the cause, but not as
+     *               what touches the victim. A helper has to pass {@link #strikeSource}, so that its player gets the credit
+     * @return whether it was hurt
+     */
+    protected final boolean strike(LivingEntity victim, Attack attack, DamageSource source) {
         if (!mayStrike(victim) || !struck.add(victim) || !(level() instanceof ServerLevel level)) {
             return false;
         }
         victim.stopRiding();
-        boolean hurt = victim.hurtServer(level, strikeSource(), damageOf(attack));
+        boolean hurt = victim.hurtServer(level, source, damageOf(attack));
         if (hurt) {
             onStrike(victim, attack);
         }
@@ -307,11 +323,13 @@ public abstract class Fighter extends Monster {
         return hit;
     }
 
-    /** Hits everything around a point. */
+    /** Hits everything around a point on the ground that no wall hides from this point. */
     protected final boolean strikeAround(Vec3 centre, double radius, Attack attack) {
         boolean hit = false;
+        // Half a block up, so that a step or a carpet hides nobody.
+        Vec3 from = centre.add(0, 0.5, 0);
         for (LivingEntity victim : near(centre, radius)) {
-            hit |= strike(victim, attack);
+            hit |= isExposed(victim, from) && strike(victim, attack, strikeSource());
         }
         return hit;
     }
@@ -324,8 +342,20 @@ public abstract class Fighter extends Monster {
                         <= radius + victim.getBbWidth() / 2);
     }
 
+    /** Whether any part of the creature can be seen from this point. The game asks the same for explosions. */
+    private static boolean isExposed(LivingEntity victim, Vec3 from) {
+        return ServerExplosion.getSeenPercent(from, victim) > 0;
+    }
+
     private boolean mayStrike(LivingEntity victim) {
-        return victim != this && victim.isAlive() && canStrike(victim);
+        return victim != this && victim.isAlive() && canStrike(victim) && !isBystander(victim);
+    }
+
+    /** Pets and villagers only get hurt when they are its target, and pets also when they attack it. */
+    private boolean isBystander(LivingEntity victim) {
+        boolean harmless = victim instanceof AbstractVillager
+                || victim instanceof OwnableEntity pet && pet.getOwnerReference() != null;
+        return harmless && victim != getTarget() && !(victim instanceof Mob mob && mob.getTarget() == this);
     }
 
     /** Whether its attacks hurt this creature, which is alive and not itself. */
