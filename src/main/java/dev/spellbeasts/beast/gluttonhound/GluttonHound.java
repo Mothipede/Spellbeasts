@@ -372,11 +372,12 @@ public final class GluttonHound extends BeastEntity {
             }
         }
         Vec3 mouth = mouth();
-        for (int i = 0; i < 3; i++) {
-            Vec3 out = Vec3.directionFromRotation(random.nextFloat() * -25, yBodyRot + (random.nextFloat() - 0.5F) * 70)
+        for (int i = 0; i < 2; i++) {
+            // Low and small: it must not cover the picture of a player whom it streams past.
+            Vec3 out = Vec3.directionFromRotation(random.nextFloat() * -10, yBodyRot + (random.nextFloat() - 0.5F) * 70)
                     .scale(2 + random.nextDouble() * (INHALE.reach() - 2));
             Vec3 speed = out.scale(-0.09);
-            level().addParticle(ParticleTypes.CLOUD, mouth.x + out.x, mouth.y + out.y, mouth.z + out.z, speed.x, speed.y, speed.z);
+            level().addParticle(ParticleTypes.POOF, mouth.x + out.x, mouth.y + out.y, mouth.z + out.z, speed.x, speed.y, speed.z);
         }
     }
 
