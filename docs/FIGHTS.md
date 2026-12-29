@@ -46,7 +46,7 @@ Every beast has one food it can't resist. Throw it on the ground and step back. 
 |---|---|---|---|---|---|
 | raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first |
 
-| Hushmoth | Mending Stag | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
+| Hushmoth | Stag | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
 |---|---|---|---|---|---|---|---|
 | sugar | sweet berries | magma cream | melon slice | carrot | raw salmon | wheat | raw rabbit |
 
@@ -227,24 +227,28 @@ With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
 **The rare one** is black, its rings and the skull on its back burn red, and two torn streamers trail behind it.
 
-### Mending Stag
-**First break up the family, then fight the father.**
+### Stag
+**A duel. It rides at you three times, and a raised shield catches its antlers.**
 
-**Look:** a red deer stag, 1.2 x 2.0, 1.9 long, with antlers like small budding trees. Body 12x12x22, neck 6x12x7, head 6x6x10, legs 3x16x3, antlers of 2 px branches with a few leaf planes. Coat `#A8774A` `#C08F5C` `#8A5F3B`, throat `#EFE0C2`, leaves `#6FCB6A`, blossom `#F2A7C3`. Hinds use the same model at 0.8 without antlers. Leaves fall from the antlers as it loses health.
-**Sound:** `entity.horse.breathe` (0.8), bellow `entity.ravager.ambient` (1.5).
-**Lives in** flower forest, birch forest, meadow. Dusk to noon. A stag and 3 hinds. They leave you alone unless you hurt one.
-**Health** 75, hinds 18. **Speed** 6.0.
-
-Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. A hind at 0 HP kneels for 100 t, then gets up. Hinds never die and drop nothing.
+**Look:** a red deer stag in the rut, 1.2 x 2.0, black with the peat it has rolled in, with a shaggy neck, a scowl and scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with bloody rags of velvet that fall as it loses health. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
+**Rare:** grey with age, full of old arrows, and the skull of the last stag that fought it still hangs locked in its antlers.
+**Sound:** deep snorts, a bellow before the first tilt. The rare one roars.
+**Lives in** forests. Attacks on sight.
+**Health** 170. **Speed** 6.0. **Rest** 24 t, 44 t after the last tilt.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Antler toss | 16/4/18 | 3, 100 degrees | 6.5, throws you up | Head goes down to the grass | Step back |
-| Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 8 | Sits back on its haunches | Run under it |
-| Tilt (**alone only**) | 20/24/16 | Three passes straight through you at 0.65 b/t | 9 | Lowers its antlers and turns to face you | Sidestep and hit it as it passes, or raise a shield: that stops it, open 40 t |
+| Tilt | 20/24/16 | Three passes straight through you at 0.65 b/t, four at low health | 16 | Lowers its antlers and scrapes the ground | Sidestep, get behind a tree, or raise a shield |
+| Antler toss | 16/4/18 | 3, 100 degrees | 12, throws you up. **Tears a raised shield aside** for 5 s | Head goes down into the grass | Step back |
+| Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 14 | Sits back on its haunches | Run under it |
+| Roar (rare) | 22/12/16 | 9, 100 degrees, not through trees | 7, pushes you off and slows you 2.5 s. The tilts follow at once | Head up and back, breath like smoke | Get beside it or behind a tree |
+| Whirl (rare) | 18/8/18 | 3.6 all round | 14, throws you off | Winds itself up to one side | Step back |
 
-**Trick: a goat horn.** Any goat horn or bell within 16 blocks of the stag sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
-**Low health:** it runs for its hinds. If it reaches one it heals 20 %, once. **Extras:** leather, flowers.
+After its tilts it comes close for two attacks, and then makes room again for the next run. At somebody 8 or more blocks away it tilts at once.
+
+**Trick: lock antlers with it.** A raised shield stops the tilt and holds it fast: **open 60 t**. **Extras:** leather, flowers.
+
+**The herd** is switched off in the base mod (`MendingStagModule.HINDS`) and kept for the add-on: three hinds heal it, it doesn't tilt while they are near, and a goat horn or a bell scatters them.
 
 ---
 
@@ -697,16 +701,19 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **It rides at where you will be. When it rests, get on.**
 
 **Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`. It is undead.
+**Rare:** it still wears a saddle and drags its last rider by the stirrup, with a lance and a sword stuck in it and the fire showing between its ribs.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
 **Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
-**Health** 55. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
+**Health** 170. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 7, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
-| Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 6 | Neighs, up on its hind legs | **Jump** as the hooves come down |
-| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 6, long throw | Ears flat, looks over its shoulder | Step away |
-| Buck (you sit on it) | 18/5/17 | Its rider | 5, throws you off | Its head turns to one side and stays there | Hold the key to that side |
+| Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 15, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
+| Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 12 | Neighs, up on its hind legs | **Jump** as the hooves come down |
+| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 12, long throw | Ears flat, looks over its shoulder | Step away |
+| Buck (you sit on it) | 18/5/17 | Its rider | 9, throws you off | Its head turns to one side and stays there | Hold the key to that side |
+| Threefold stamp (rare) | 26/44/30 | Three rings to 9, 16 t apart | 11 each | Rears and stays up longer | Jump three times. Then get on |
+| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up. A ring of small flames 14 t before each fire | Turn round when a ring appears |
 
 **A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
 

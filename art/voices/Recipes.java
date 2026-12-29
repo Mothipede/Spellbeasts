@@ -202,6 +202,7 @@ final class Recipes {
         make("mending_stag/hurt", 3, HURT, t -> reed(t, .5, "0:180 .3:235 1:130", t.pick("eAo", "Aoe", "oAo"), .5));
         make("mending_stag/death", 1, DEATH, t -> reed(t, 1.9, "0:230 .2:210 .6:120 1:58", "Aaoum", .5).echo(.8, .5));
         make("mending_stag/bellow", 2, WARNING, t -> reed(t, 1.5, "0:95 .2:150 .7:172 1:110", "uoaaou", .35).echo(.8, .5));
+        make("mending_stag/roar", 2, WARNING + 1, t -> t.voice(1.7).pitch("0:62 .15:98 .6:84 1:46").mouth(1.9, "oAAou").growl(1).tense(.9).breath("1.2").loud("0:0 .08:1 .7:.9 1:0").sound().overtones(2).echo(.9, .6));
         make("mending_stag/lower", 2, WARNING, t -> t.voice(.75).pitch("0:120 1:68").mouth(1.6, "oum").growl(.8).tense(.8).breath(".9").loud("0:0 .1:1 .7:.8 1:0").sound().overtones(2).add(.35, .5, t.snaps(.4, 30, 1100, "0:.2 1:1")));
         make("mending_stag/leap", 2, HURT, t -> t.voice(.3).pitch("0:110 1:165").mouth(1.6, "oA").growl(.5).tense(.8).breath("1").loud("0:0 .2:1 1:0").sound().add(.05, .7, t.thud(.25, 70)));
         make("mending_stag/strike", 2, HURT + 1, t -> t.thud(.3, 75).add(0, .8, t.snaps(.12, 70, 1300, "0:1 1:0")).add(0, .3, t.ring(.2, 760, "1 1.6 2.3")));

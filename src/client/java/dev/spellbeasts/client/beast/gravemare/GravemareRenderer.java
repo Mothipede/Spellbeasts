@@ -19,7 +19,8 @@ final class GravemareRenderer extends BeastRenderer<Gravemare, BeastRenderState>
             GravemareAnimations.OPEN,
             GravemareAnimations.DEATH,
             Map.of("pass", GravemareAnimations.PASS, "rear", GravemareAnimations.REAR, "hind_kick", GravemareAnimations.HIND_KICK,
-                    "buck_left", GravemareAnimations.BUCK_LEFT, "buck_right", GravemareAnimations.BUCK_RIGHT),
+                    "buck_left", GravemareAnimations.BUCK_LEFT, "buck_right", GravemareAnimations.BUCK_RIGHT,
+                    "triple_stamp", GravemareAnimations.TRIPLE_STAMP, "grave_fire", GravemareAnimations.GRAVE_FIRE),
             GravemareAnimations.EAT, null);
 
     GravemareRenderer(EntityRendererProvider.Context context) {
