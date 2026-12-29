@@ -123,6 +123,8 @@ public final class BinderPictures implements FabricClientGameTest {
     /** A Keymaster begins to pull an Emberwolf out of the player's sword. */
     private void startTurnkey() {
         command("gamemode survival @a");
+        // The book from the last time.
+        command("clear @a");
         look(STAGE.add(0, 0, 7), 180, 5);
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
