@@ -11,6 +11,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - **Grounded:** made of the land it lives in and of what the animal is.
 - **It reacts:** what an attack uses moves, grows, glows or goes away while that attack runs (flames flare, spines leave gaps, ink drains). A part that no attack uses is given a job, or it is removed. This goes for ordinary and rare ones, all of them.
 - **Small, cute animals** (frog, fox, otter, hare) have to look like an actual enemy through build, stance, weight and size of what they fight with, not through gore.
+- **It fights like the animal it is** (moth, 23:17). A bull rams, a horse kicks, an otter spins through the water, a monkey swings, a frog hops and shoots its tongue. Both the attack and the way it moves come from the real animal, and it is clever about it.
 - **Check both ways:** every attack visibly comes from the part that the model shows, and every striking part shows up in an attack.
 - **Two skins to choose from.** Model and movements stay the same, only the painting differs a little. The first keeps its names, the second is `<id>_b.png` with `<id>_b_glow(_0..3).png`, and `<id>_rare_b.png` with `<id>_rare_b_glow(_0..3).png` (more `Look`s in the painter of the beast). `/spellbeasts compare <id>` puts all four side by side in the game; a beast with the name tag "B" shows the second skin. `runClientGameTest -Pbeast=<id>` takes pictures of both.
 
