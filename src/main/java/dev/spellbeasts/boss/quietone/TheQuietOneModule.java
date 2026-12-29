@@ -40,7 +40,7 @@ public final class TheQuietOneModule {
 
     public static final EntityType<FalseMoth> FALSE_MOTH = registerFalseMoth();
 
-    public static final BossType<TheQuietOne> TYPE = BossType.register("the_quiet_one", TheQuietOne::new, 1.6F, 1.4F, Boss.attributes(420, 5.5),
+    public static final BossType<TheQuietOne> TYPE = BossType.register("the_quiet_one", TheQuietOne::new, 1.6F, 1.4F, Boss.attributes(540, 5.5),
             List.of(Boss.PHASE_CHANGE, TheQuietOne.DUST_LINE, TheQuietOne.KISS, TheQuietOne.SNUFF, TheQuietOne.SILK, TheQuietOne.FALSE_MOTHS),
             HushmothModule.TYPE, new TheQuietOneArena(), SoundEvents.MUSIC_DISC_WARD, BossEvent.BossBarColor.WHITE);
 

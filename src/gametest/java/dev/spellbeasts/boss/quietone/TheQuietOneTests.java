@@ -1,7 +1,9 @@
 package dev.spellbeasts.boss.quietone;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
@@ -28,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
@@ -581,11 +584,30 @@ public final class TheQuietOneTests {
                 .thenSucceed();
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void theTopOfABellIsNoShelter(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.start(TheQuietOne.KISS, fight.at(0, 0), fight.at(6, 6).add(0, 4, 0));
+                    fight.look(0);
+                })
+                .thenIdle(TheQuietOne.KISS.windUp() + TheQuietOne.KISS.active() + 1)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.loss() > 0, "The kiss should reach someone up there");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     /** The whole fight as it is played, with nothing arranged: a hunter who listens, rings and hits. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
     public void aWholeFight(GameTestHelper helper) {
         Fight fight = new Fight(helper);
-        ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, true);
+        ItemStack sword = Fixtures.with(Items.DIAMOND_SWORD, EmberwolfModule.TYPE, 3);
+        sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.SHARPNESS), 5);
+        fight.player.setItemInHand(InteractionHand.MAIN_HAND, sword);
         Set<Integer> phases = new HashSet<>();
         Set<Attack> attacks = new HashSet<>();
         int[] openings = new int[1];
@@ -594,6 +616,7 @@ public final class TheQuietOneTests {
                 .thenWaitUntil(() -> {
                     TheQuietOne boss = fight.boss;
                     if (boss.isAlive()) {
+                        Fixtures.tick(fight.player, 1);
                         phases.add(boss.phase());
                         if (boss.currentAttack() != null) {
                             attacks.add(boss.currentAttack());
@@ -607,6 +630,8 @@ public final class TheQuietOneTests {
                     helper.assertFalse(boss.isAlive(), "It still lives, in phase " + boss.phase() + " with " + boss.getHealth() + " health");
                 })
                 .thenExecute(() -> {
+                    Spellbeasts.LOGGER.info("The Quiet One fell after {} s: opened {} times, {} damage taken, attacks {}",
+                            fight.boss.tickCount / 20, openings[0], lost[0], attacks.stream().map(Attack::name).toList());
                     helper.assertTrue(phases.containsAll(List.of(1, 2, 3)), "It should go through all phases, not only " + phases);
                     helper.assertTrue(attacks.contains(TheQuietOne.SILK) && attacks.contains(TheQuietOne.FALSE_MOTHS), "Each phase brings something new");
                     helper.assertTrue(openings[0] >= 3, "Bells brought it down " + openings[0] + " times");
@@ -675,9 +700,9 @@ public final class TheQuietOneTests {
         private final ServerPlayer player;
         private final TheQuietOne boss;
 
-        /** For {@link #hunt}: how long it has been in reach of a bell, and until the next blow. */
+        /** For {@link #hunt}: how long it has been in reach of a bell, and on the floor. */
         private int heard;
-        private int nextBlow;
+        private int down;
 
         private Fight(GameTestHelper helper) {
             this(helper, BossTests.arena(helper, TheQuietOneModule.TYPE));
@@ -733,17 +758,18 @@ public final class TheQuietOneTests {
 
         /** One tick of a player who runs to the bell it hovers at, rings, and hits it on the floor. @return whether it fell */
         private boolean hunt() {
-            nextBlow--;
             if (boss.isOpen()) {
                 heard = 0;
-                runTo(boss.position(), 2);
-                if (nextBlow <= 0 && boss.distanceTo(player) < 3) {
-                    // As fast as a diamond sword swings, for what one does with a few beasts in it.
-                    nextBlow = 13;
-                    lossFrom(10);
+                // It takes a moment to see where it fell.
+                if (++down > 12) {
+                    runTo(boss.position(), 2);
+                }
+                if (boss.distanceTo(player) < 3 && player.getAttackStrengthScale(0) >= 1) {
+                    player.attack(boss);
                 }
                 return false;
             }
+            down = 0;
             BlockPos bell = TheQuietOneArena.BELLS.stream().filter(plan -> isReady(plan.getX(), plan.getZ()) && distanceTo(plan) < 6)
                     .min(Comparator.comparingDouble(this::distanceTo)).orElse(null);
             heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE ? 0 : heard + 1;

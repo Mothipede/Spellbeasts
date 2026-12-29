@@ -457,15 +457,15 @@ public final class TheQuietOne extends Boss {
                 .getLocation().subtract(aim).subtract(0, 1, 0);
     }
 
-    /** Dust settles on the floor where the swoop will go. */
+    /** Dust settles on the floor where the swoop will go, as wide as it hits. */
     void showLine(ServerLevel level, Vec3 from, Vec3 to, int tick) {
         Vec3 way = to.subtract(from);
-        int points = (int) (way.length() * 1.5);
+        int points = (int) (way.length() * 4);
         // A few new grains in every tick are enough for a whole line.
         for (int i = tick % 3; i <= points; i += 3) {
             Vec3 point = from.add(way.scale((double) i / Math.max(points, 1)));
-            Vec3 floor = new Vec3(point.x + random.nextDouble() * 0.8 - 0.4, middle().y - HEIGHT + 0.1, point.z + random.nextDouble() * 0.8 - 0.4);
-            showGrain(level, floor.add(0, 0.6, 0), floor, 9);
+            Vec3 floor = new Vec3(point.x + random.nextDouble() * 2 - 1, middle().y - HEIGHT + 0.1, point.z + random.nextDouble() * 2 - 1);
+            showGrain(level, floor.add(0, 0.8, 0), floor, 9);
         }
     }
 
@@ -519,9 +519,11 @@ public final class TheQuietOne extends Boss {
 
     /** The free place at someone's back if they look this way, or as near to that as walls allow; null if there is none. */
     private @Nullable Vec3 placeBehind(LivingEntity target, float yaw) {
+        // Someone on top of a bell is no safer than on the floor, but it doesn't follow every jump.
+        double height = target.getY() > middle().y + 1.5 ? target.getY() : middle().y;
         for (float turn : BEHIND) {
             Vec3 way = Vec3.directionFromRotation(0, yaw + turn).scale(1.9);
-            Vec3 place = new Vec3(target.getX() + way.x, middle().y, target.getZ() + way.z);
+            Vec3 place = new Vec3(target.getX() + way.x, height, target.getZ() + way.z);
             if (arena().contains(place) && level().noBlockCollision(this, getDimensions(getPose()).makeBoundingBox(place))) {
                 return place;
             }

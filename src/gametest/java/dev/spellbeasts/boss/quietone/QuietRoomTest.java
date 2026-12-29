@@ -81,7 +81,7 @@ public final class QuietRoomTest implements FabricClientGameTest {
 
     private void attackPictures() {
         for (Attack attack : new Attack[] {TheQuietOne.DUST_LINE, TheQuietOne.SNUFF, TheQuietOne.SILK}) {
-            stand(0, 4, 0, -5);
+            stand(3, 4, 0, -6);
             attack(attack, 0, -6);
             context.waitTicks(attack.windUp() - 3);
             lookAtMoth();
@@ -161,7 +161,10 @@ public final class QuietRoomTest implements FabricClientGameTest {
         protect();
         stand(0, 6, 0, 0);
         context.waitTicks(40);
-        expectVolume(QUIET, "back in the fight");
+        // The game unloads the room for a moment when its only player respawns, which ends the fight.
+        expectVolume(1, "after the only player has respawned");
+        wake(new ItemStack(TheQuietOneModule.TYPE.key()));
+        expectVolume(QUIET, "in the third fight");
         withMoth(moth -> moth.kill((ServerLevel) moth.level()));
         context.waitTicks(20);
         lookAtMoth();
