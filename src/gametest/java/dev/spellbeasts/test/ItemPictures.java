@@ -20,24 +20,30 @@ import net.minecraft.world.item.Items;
 
 /** Pictures of the shared items, hot and cold, in the hand and in the inventory, and of the tracks. */
 final class ItemPictures {
-    private static final int WIDTH = 640;
-    private static final int HEIGHT = 400;
+    // The size of the window: the interface is laid out for it, so a smaller picture would cut it off.
+    private static final int WIDTH = 854;
+    private static final int HEIGHT = 480;
 
     static void take(ClientGameTestContext context, TestSingleplayerContext world) {
         Sheet sheet = new Sheet(context, "items", WIDTH, HEIGHT);
         context.runOnClient(client -> client.gui.hud.toggle());
+        world.getServer().runCommand("gamerule minecraft:send_command_feedback false");
         world.getServer().runCommand("gamemode survival @a");
         world.getServer().runCommand("tp @p 0.5 -60 0.5 0 10");
         world.getServer().runOnServer(server -> fill(server.getPlayerList().getPlayers().getFirst()));
         for (int time : new int[]{6000, 18000}) {
             world.getServer().runCommand("time set " + time);
             String when = time == 6000 ? "day: " : "night: ";
-            for (String held : new String[]{"hot sword", "hot sword with a beast", "hot bow", "cold sword"}) {
-                context.waitTicks(15);
-                sheet.shoot(when + held);
-                context.getInput().scroll(-1);
+            String[] held = {"hot sword", "hot sword with a beast", "hot bow", "cold sword", "hot shield"};
+            for (int slot = 0; slot < held.length; slot++) {
+                int key = slot;
+                context.getInput().pressKey(options -> options.keyHotbarSlots[key]);
+                // Long enough for the last mob's smoke to be gone.
+                context.waitTicks(40);
+                // The game congratulates on every new recipe, right across the picture.
+                context.runOnClient(client -> client.gui.toastManager().clear());
+                sheet.shoot(when + held[slot]);
             }
-            context.getInput().scroll(4);
         }
 
         context.getInput().pressKey(options -> options.keyInventory);
