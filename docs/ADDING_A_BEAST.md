@@ -54,7 +54,7 @@ protected void moveInFight(LivingEntity target, double distance) { ... }
 
 - `new Attack("snap", 12, 3, 10, 2, 2.5F)`: name, wind-up, active and recovery ticks, reach, damage at level III. A wind-up under 12 ticks is refused. The name must have an animation.
 - Hit with `strike`, `strikeInFront` or `strikeAround`, never with `hurtServer`: they handle levels, helpers pets and villagers next to the fight, walls, and hitting each victim once. For anything that isn't its own body, like a bolt or a stone, call `strike` with a damage source: that one goes wherever you say, and a shield only stops it from the side it comes from. `onStrike` is the place for fire, throws and the like.
-- `open(ticks)` when its trick is solved: it stands still and takes double damage.
+- `open(ticks)` when its trick is solved: it stands still and takes double damage, and everyone who sees it learns the trick for their journal. `openByChance(ticks)` if something else opens it, like a shield anyone would raise. `trickWorked()` if the trick does something other than open it.
 - `onAppear` brings a pack. Spawn the others with `EntitySpawnReason.REINFORCEMENT`.
 - Clear up what it changed in the world when it dies *and* when it is unloaded.
 
@@ -83,6 +83,9 @@ final class EmberwolfPower extends BeastPower {
 - Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing with `Targets.toss`. More blocks with `ExtraBlocks.mine`.
 - `use.tryUse(ticks)` is a pause, `use.count(n)` counts to n, `use.modify(attribute, ...)` lasts while the item is worn.
 - Nothing a power causes sets off another power.
+
+## The journal
+It gets a page by itself. Its three texts are in `src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
 
 ## Art
 ```

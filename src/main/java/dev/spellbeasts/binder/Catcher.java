@@ -165,6 +165,7 @@ public final class Catcher extends Binder {
         if (hurt && source.getEntity() instanceof ServerPlayer player && Chains.on(player) > 0) {
             Chains.set(player, Chains.on(player) - 1);
             playSound(BinderSounds.CHAIN_OFF, 1, 1.2F);
+            trickWorked();
         }
         return hurt;
     }

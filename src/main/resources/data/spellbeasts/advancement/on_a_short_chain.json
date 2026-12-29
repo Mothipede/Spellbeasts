@@ -1,0 +1,9 @@
+{
+  "parent": "spellbeasts:into_the_blade",
+  "display": {
+    "icon": {"id": "spellbeasts:chained_book"},
+    "title": {"translate": "advancements.spellbeasts.on_a_short_chain.title"},
+    "description": {"translate": "advancements.spellbeasts.on_a_short_chain.description"}
+  },
+  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "chained"}}}
+}

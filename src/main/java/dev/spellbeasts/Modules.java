@@ -12,6 +12,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.hammer.HammersModule;
+import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
 
@@ -28,6 +29,7 @@ final class Modules {
             QuarrymoleModule::register,
             StormheronModule::register,
             AnvilbackModule::register,
+            JournalKeeper::register,
             MendingStagModule::register,
             GoldwingModule::register,
             HammersModule::register,

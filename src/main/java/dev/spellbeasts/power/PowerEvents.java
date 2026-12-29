@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.journal.JournalKeeper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -121,7 +122,10 @@ public final class PowerEvents {
     }
 
     private static void runEach(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
-        guarded(() -> each(player, stack, family, call));
+        guarded(() -> each(player, stack, family, (power, use) -> {
+            JournalKeeper.used(use);
+            call.accept(power, use);
+        }));
     }
 
     /** Calls this once for each beast in the player's armour, for the piece where its level is highest. */
@@ -133,7 +137,10 @@ public final class PowerEvents {
                         (power, use) -> best.merge(use.beast(), use, (a, b) -> a.level() >= b.level() ? a : b));
             }
         }
-        best.values().forEach(use -> call.accept(use.beast().power(), use));
+        best.values().forEach(use -> {
+            JournalKeeper.used(use);
+            call.accept(use.beast().power(), use);
+        });
     }
 
     private static void tickWorn(ServerPlayer player) {

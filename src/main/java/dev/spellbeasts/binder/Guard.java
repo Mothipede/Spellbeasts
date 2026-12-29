@@ -156,7 +156,13 @@ public final class Guard extends Binder {
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         Vec3 from = source.getSourcePosition();
         if (from == null || !isShieldUp() || source.is(DamageTypeTags.BYPASSES_SHIELD) || !isInFront(from, COVER)) {
-            return super.hurtServer(level, source, damage);
+            // Someone got round the shield, or hit him while his mace was stuck.
+            boolean isTrick = isStuck() || from != null && isShieldUp() && !isInFront(from, COVER);
+            boolean hurt = super.hurtServer(level, source, damage);
+            if (hurt && isTrick && source.getEntity() instanceof Player) {
+                trickWorked();
+            }
+            return hurt;
         }
         if (source.getDirectEntity() instanceof Player player && player.getMainHandItem().is(ItemTags.AXES)
                 && PowerEvents.swingCharge() > 0.9F) {
@@ -175,6 +181,7 @@ public final class Guard extends Binder {
         jammedTicks = JAMMED;
         entityData.set(DATA_JAMMED, true);
         playSound(BinderSounds.SHIELD_JAMMED, 1, 1);
+        trickWorked();
         if (currentAttack() == SHOVE) {
             stopAttack();
         }

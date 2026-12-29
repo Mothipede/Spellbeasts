@@ -19,6 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -156,6 +157,11 @@ public abstract class BeastEntity extends Fighter {
     protected void onAppear(ServerLevel level) {
     }
 
+    /** What it sounds like when it isn't fighting. Null if it makes no sound. */
+    final @Nullable SoundEvent voice() {
+        return getAmbientSound();
+    }
+
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
     public void onReeled(ServerPlayer player) {
     }
@@ -237,10 +243,15 @@ public abstract class BeastEntity extends Fighter {
             }
             return;
         }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
         if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
             return;
         }
-        lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
         if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
@@ -369,6 +380,11 @@ public abstract class BeastEntity extends Fighter {
         setBeastLevel(beast.level());
         appearedAt = blockPosition();
         setPersistenceRequired();
+    }
+
+    /** Whether it broke out of this player's gear and hasn't been caught since. */
+    final boolean isOwedTo(ServerPlayer player) {
+        return player.getUUID().equals(escapedFrom);
     }
 
     @Override

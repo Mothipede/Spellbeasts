@@ -15,10 +15,13 @@ import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.journal.Journal;
+import dev.spellbeasts.journal.Page;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +40,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** The fights against the three Binders. */
 public final class BinderTests {
+    private static boolean knowsTrick(ServerPlayer player, Fighter foe) {
+        return Journal.of(player).page(BuiltInRegistries.ENTITY_TYPE.getKey(foe.getType())).has(Page.Note.TRICK);
+    }
+
     /** A Binder of level III that looks to the south. */
     static <T extends Fighter> T binder(GameTestHelper helper, EntityType<T> type, Vec3 at) {
         T binder = helper.spawn(type, at);
@@ -217,6 +224,7 @@ public final class BinderTests {
             helper.assertValueEqual(Chains.on(player), 1, "chains after a slap");
             hit(player, catcher);
             helper.assertValueEqual(Chains.on(player), 0, "chains after hitting back");
+            helper.assertTrue(knowsTrick(player, catcher), "The journal should know how");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -250,10 +258,12 @@ public final class BinderTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
         hit(player, guard);
         helper.assertValueEqual(guard.getHealth(), guard.getMaxHealth(), "health after a hit from the front");
+        helper.assertFalse(knowsTrick(player, guard), "Nothing learned from the front");
         Vec3 behind = helper.absoluteVec(MIDDLE.add(0, 0, -2));
         player.setPos(behind);
         hit(player, guard);
         helper.assertTrue(guard.getHealth() < guard.getMaxHealth(), "His back should be bare");
+        helper.assertTrue(knowsTrick(player, guard), "The journal should know how");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -271,6 +281,7 @@ public final class BinderTests {
             }
             player.attack(guard);
             helper.assertValueEqual(guard.getHealth(), guard.getMaxHealth(), "health after the hit that jams the shield");
+            helper.assertTrue(knowsTrick(player, guard), "The journal should know how");
             // The next swing isn't charged, but nothing is in its way.
             player.attack(guard);
             helper.assertTrue(guard.getHealth() < guard.getMaxHealth(), "The jammed shield still blocks");
