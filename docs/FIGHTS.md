@@ -203,7 +203,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 | Vault and kick | 14/14/16 | Leaps over you, kicks behind it | 8 | Sits back on its haunches | Run under it |
 | Tilt (**alone only**) | 20/24/16 | Three passes straight through you at 0.65 b/t | 9 | Lowers its antlers and turns to face you | Sidestep and hit it as it passes, or raise a shield: that stops it, open 40 t |
 
-**Trick: a goat horn.** Any goat horn or bell within 24 blocks sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
+**Trick: a goat horn.** Any goat horn or bell within 16 blocks of the stag sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
 **Low health:** it runs for its hinds. If it reaches one it heals 20 %, once. **Extras:** leather, flowers.
 
 ---
