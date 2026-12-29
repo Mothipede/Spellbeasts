@@ -218,7 +218,8 @@ public abstract class BeastEntity extends Fighter {
             if (cage != null && tickCount % 10 == 0) {
                 // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
                 setOnGround(true);
-                if (Cage.breakOpen(level, cage)) {
+                // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
+                if (level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
                     comeOut(level);
                 }
             }
