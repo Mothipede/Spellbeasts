@@ -41,7 +41,12 @@ public final class Fixtures {
 
     /** A real player in Survival, on the server's player list. Leaves again when the test calls {@link #leave}. */
     public static ServerPlayer player(GameTestHelper helper, Vec3 at) {
-        CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "tester"), false);
+        return player(helper, at, new GameProfile(UUID.randomUUID(), "tester"));
+    }
+
+    /** The same for someone who has been here before. */
+    public static ServerPlayer player(GameTestHelper helper, Vec3 at, GameProfile profile) {
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         ServerPlayer player = new TestPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
