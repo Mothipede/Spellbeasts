@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.leadtoad;
 
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.power.AirMoves;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.ExtraBlocks;
@@ -20,16 +21,23 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** Weight: enemies in a pile, a slam, a shaft straight down, and a drop from the air that hurts everyone but the player. */
+/**
+ * Weight: enemies in a pile, a slam, a shaft straight down, a drop from the air that hurts everyone but the player, and a mace
+ * that falls harder.
+ */
 final class LeadtoadPower extends BeastPower {
     private static final ByLevel PILE_RADIUS = new ByLevel(3, 3.5F, 4, 4.5F, 5, 6, 8);
+    /** More damage of a mace's smash for each block fallen. Density adds 0.5 for each of its five levels. */
+    private static final ByLevel SMASH_DAMAGE = new ByLevel(0.5F, 0.7F, 0.9F, 1.2F, 1.5F, 2, 2.5F);
     private static final ByLevel SHAFT_DEPTH = new ByLevel(3, 4, 6, 8, 10, 12, 16);
     private static final ByLevel SLAM_DAMAGE = new ByLevel(2, 3, 4, 5, 6, 8, 11);
     private static final ByLevel POUND_RADIUS = new ByLevel(2.5F, 3, 3, 3.5F, 4, 5, 6);
@@ -49,6 +57,10 @@ final class LeadtoadPower extends BeastPower {
 
     @Override
     public void onHit(PowerUse use, Hit hit) {
+        // The game has its own kind of damage for a smash, so a mace thrown with a Mockmonkey isn't one.
+        if (hit.source().is(DamageTypes.MACE_SMASH)) {
+            hit.add(use.at(SMASH_DAMAGE) * (float) use.player().fallDistance);
+        }
         hit.afterwards(() -> pile(use, hit.target()));
     }
 
@@ -221,5 +233,10 @@ final class LeadtoadPower extends BeastPower {
             case GUARD -> new Object[] {SLAM_DAMAGE.text(level)};
             case ARMOUR -> new Object[] {POUND_DAMAGE.text(level), POUND_RADIUS.text(level)};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] weaponNumbers(WeaponKind kind, int level) {
+        return kind == WeaponKind.MACE ? new Object[] {SMASH_DAMAGE.text(level)} : null;
     }
 }

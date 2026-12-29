@@ -147,6 +147,7 @@ Colour `#7C7F92`. Particles `block` of the ground. Sound `item.mace.smash_ground
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged | Drags enemies near the target into a pile round it. Those that fly fall down | From 3/3.5/4/4.5/5/6/8 blocks, once every 5 s |
+| *Mace, too* | A smash does more damage for each block you fell, like Density, and adds to it. Drop with a Leadtoad in your armour and it all fits together | +0.5/0.7/0.9/1.2/1.5/2/2.5 a block, at most 20 in all, as with every hit |
 | Tools | Sneak and use it on the block under you to sink a shaft. You land unhurt. It stops above holes, lava and water, and at chests and whatever the tool can't dig. Not with a block in the other hand | 3/4/6/8/10/12/16 deep |
 | Guard | Slams the creature into the ground, which also hurts enemies beside it | 2/3/4/5/6/8/11, once every 5 s |
 | Armour | Sneak in the air to drop like a stone, without fall damage. Enemies round you are hurt. Never above lava or the void | Radius 2.5/3/3/3.5/4/5/6, damage 2/2.5/3/4/5/6.5/9, once every 2 s |
@@ -322,6 +323,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
 | Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
+| Density | Leadtoad | Mace | Like it, up to 20 more damage |
 | Depth Strider | Riptail | Boots | In work. A Stormheron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
 | Feather Falling | Kitefox | Boots | In work. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
@@ -350,7 +352,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Unbreaking | Anvilback | Anything | Like it |
 | **No beast yet** | | | |
 | Bane of Arthropods | - | Weapon | Gap |
-| Density, Wind Burst | - | Mace | Gap. A Leadtoad drags enemies together, but adds no damage to a fall |
+| Wind Burst | - | Mace | Gap |
 | Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
 | Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
