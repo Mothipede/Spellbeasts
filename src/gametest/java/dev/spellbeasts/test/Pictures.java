@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -123,7 +124,9 @@ public final class Pictures implements FabricClientGameTest {
                 time(MIDNIGHT);
                 view("rare, at night", 40, 15);
                 time(NOON);
-                pose("no longer rare", mob -> ((BeastEntity) mob).setRare(false), 5);
+                pose("rare, skin B", mob -> mob.setCustomName(Component.literal("B")), 5);
+                pose("skin B", mob -> ((BeastEntity) mob).setRare(false), 5);
+                pose("skin A", mob -> mob.setCustomName(null), 5);
             }
             pose("open", mob -> mob.open(200), 15);
             if (beastType != null) {

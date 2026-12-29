@@ -49,7 +49,6 @@ final class ForestLair extends LairDesign {
     }
 
     /** @param carpet and {@code moss} go with it, and {@code leaves} for the few twigs that still live */
-    // Leaf litter in the pale garden: pale moss carpet climbs its neighbours, which differs at chunk borders.
     private record Wood(Block log, Block stripped, Block leaves, Block slab, Block fence, Block moss, Block carpet) {
     }
 
@@ -65,7 +64,8 @@ final class ForestLair extends LairDesign {
             "dark_forest", new Wood(Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_FENCE,
                     Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET),
             "pale_garden", new Wood(Blocks.PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_SLAB, Blocks.PALE_OAK_FENCE,
-                    Blocks.PALE_MOSS_BLOCK, Blocks.LEAF_LITTER),
+                    // Its own carpet climbs walls, and would end at the edge of each chunk.
+                    Blocks.PALE_MOSS_BLOCK, Blocks.CARPET.lightGray()),
             "cherry_grove", new Wood(Blocks.CHERRY_LOG, Blocks.STRIPPED_CHERRY_LOG, Blocks.CHERRY_LEAVES, Blocks.CHERRY_SLAB, Blocks.SPRUCE_FENCE,
                     Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET),
             "dappled_forest", new Wood(Blocks.POPLAR_LOG, Blocks.STRIPPED_POPLAR_LOG, Blocks.ORANGE_POPLAR_LEAVES, Blocks.POPLAR_SLAB, Blocks.SPRUCE_FENCE,

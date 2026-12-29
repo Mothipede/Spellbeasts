@@ -171,6 +171,11 @@ public abstract class BeastEntity extends Fighter {
         return entityData.get(DATA_RARE);
     }
 
+    /** To compare two skins in the game: one that is called "B" shows the second. Works on both sides. */
+    public final boolean showsSecondSkin() {
+        return getCustomName() != null && getCustomName().getString().equals("B");
+    }
+
     /** How many levels a win over it gives. */
     public final int worth() {
         return isRare() || heirOfRare ? 2 : 1;

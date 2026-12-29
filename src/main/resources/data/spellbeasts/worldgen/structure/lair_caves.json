@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:lair",
+  "group": "caves",
+  "biomes": "#spellbeasts:lairs/caves",
+  "spawn_overrides": {"monster": {"bounding_box": "piece", "spawns": []}},
+  "step": "top_layer_modification"
+}
