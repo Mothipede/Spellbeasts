@@ -115,15 +115,40 @@ public final class Targets {
      * @param speed blocks a tick; see {@link #THROW_LENGTH}
      */
     public static void toss(LivingEntity creature, Vec3 direction, double speed) {
-        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
-                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
-        double left = speed * share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        double left = speed * shareOfThrow(creature);
         if (left > 0) {
             Vec3 flat = direction.multiply(1, 0, 1).normalize().scale(left);
             creature.setDeltaMovement(flat.x, Math.min(0.4, left / 2), flat.z);
             // Players move themselves, so they have to be told.
             creature.syncVelocity = true;
         }
+    }
+
+    /**
+     * Throws a creature straight up, without stopping the way it was going. For wild beasts, Binders and bosses the same
+     * shares count as for {@link #toss}.
+     *
+     * @param height blocks, for one that gives no resistance
+     */
+    public static void lift(LivingEntity creature, double height) {
+        double speed = speedUp(creature, height) * shareOfThrow(creature);
+        if (speed > 0) {
+            Vec3 now = creature.getKnownMovement();
+            creature.setDeltaMovement(now.x, speed, now.z);
+            creature.syncVelocity = true;
+        }
+    }
+
+    /** The upward speed that carries this creature about this many blocks high. */
+    public static double speedUp(LivingEntity creature, double height) {
+        return Math.sqrt(2 * creature.getAttributeValue(Attributes.GRAVITY) * height);
+    }
+
+    /** How much of a throw's speed reaches this creature, 0 to 1. */
+    private static double shareOfThrow(LivingEntity creature) {
+        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
+                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
+        return share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
     }
 
     private Targets() {
