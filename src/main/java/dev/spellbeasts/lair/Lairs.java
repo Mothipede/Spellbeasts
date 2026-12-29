@@ -35,8 +35,12 @@ public final class Lairs {
 
     /** One line for each lair. Git keeps both sides when two branches add one. */
     public static void register() {
+        LairPlacement.register();
         LairKeeper.register();
         add(new DesertLair());
+        add(new CavesLair());
+        add(new DeepCavesLair());
+        add(new NetherLair());
     }
 
     private static void add(LairDesign design) {
