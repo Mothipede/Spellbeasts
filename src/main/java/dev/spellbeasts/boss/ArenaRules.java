@@ -1,21 +1,28 @@
 package dev.spellbeasts.boss;
 
+import dev.spellbeasts.Spellbeasts;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
-/** While a boss is awake, nobody can break or place blocks in its arena. Pulling levers is allowed: some tricks need it. */
+/** While a boss is awake, nobody can break or place blocks in its arena. Only the switches of its trick can be used. */
 final class ArenaRules {
+    /** Blocks that players may use during a fight. Only their {@code useWithoutItem} is called. */
+    private static final TagKey<Block> SWITCHES = TagKey.create(Registries.BLOCK, Spellbeasts.id("arena_switches"));
+
     static void register() {
         AttackBlockCallback.EVENT.register((player, level, hand, pos, side) ->
                 isProtected(level, pos) ? refuse(player) : InteractionResult.PASS);
@@ -26,8 +33,11 @@ final class ArenaRules {
             if (!isProtected(level, pos) && !isProtected(level, pos.relative(hit.getDirection()))) {
                 return InteractionResult.PASS;
             }
-            boolean pullsLever = level.getBlockState(pos).getBlock() instanceof LeverBlock && !player.isSecondaryUseActive();
-            return pullsLever ? InteractionResult.PASS : refuse(player);
+            BlockState state = level.getBlockState(pos);
+            // Used from here, and never the item in the hand: a block would be placed when the switch doesn't react.
+            boolean reacts = state.is(SWITCHES) && !player.isSpectator() && state.useWithoutItem(level, player, hit).consumesAction();
+            showHand(player);
+            return reacts ? InteractionResult.SUCCESS_SERVER : InteractionResult.FAIL;
         });
         // These look for their own place, so the game doesn't report a block for them.
         UseItemCallback.EVENT.register((player, level, hand) -> {
@@ -46,9 +56,13 @@ final class ArenaRules {
     }
 
     private static InteractionResult refuse(Player player) {
-        // The client has already taken the block out of the hand.
-        player.containerMenu.sendAllDataToRemote();
+        showHand(player);
         return InteractionResult.FAIL;
+    }
+
+    /** The client may have placed the block already, and has to be shown that it is still in the hand. */
+    private static void showHand(Player player) {
+        player.containerMenu.sendAllDataToRemote();
     }
 
     private ArenaRules() {
