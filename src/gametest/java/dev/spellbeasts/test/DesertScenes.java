@@ -50,8 +50,12 @@ public final class DesertScenes implements FabricClientGameTest {
                 for (Attack attack : type.attacks()) {
                     scene(type, attack, type.rareAttacks().contains(attack));
                 }
-                // Those that a rare one does in its own way.
-                scene(type, type.attacks().get(type == ScorpionModule.TYPE ? 2 : 1), true);
+                // Those that a rare one does in its own way. The cut under the sand goes past its victim, so that one is seen from further away.
+                if (type == ScorpionModule.TYPE) {
+                    scene(type, type.attacks().get(2), true, "8 -57.5 4 95 22", 14, 22, 27, 30, 36, 44, 52, 60);
+                } else {
+                    scene(type, type.attacks().get(1), true);
+                }
                 sheet.save();
             }
         }
@@ -83,10 +87,17 @@ public final class DesertScenes implements FabricClientGameTest {
 
     /** Four moments of one attack: before it lands, just when it does, a little later, and when it is over. Somebody stands in its way. */
     private void scene(BeastType<?> type, Attack attack, boolean rare) {
-        clear("5 -59.4 2.6 105 14");
+        scene(type, attack, rare, "5 -59.4 2.6 105 14", attack.windUp() - 2, attack.windUp() + 2,
+                attack.windUp() + Math.max(8, attack.active() / 2), attack.windUp() + attack.active() + 6);
+    }
+
+    /** @param camera see {@link #clear}
+     *  @param ticks the moments of the attack to take a picture of */
+    private void scene(BeastType<?> type, Attack attack, boolean rare, String camera, int... ticks) {
+        clear(camera);
         spawn(type, rare, false, attack);
         int now = 0;
-        for (int tick : new int[] {attack.windUp() - 2, attack.windUp() + 2, attack.windUp() + Math.max(8, attack.active() / 2), attack.windUp() + attack.active() + 6}) {
+        for (int tick : ticks) {
             context.waitTicks(tick - now);
             now = tick;
             sheet.shoot(attack.name() + (rare ? ", rare" : "") + ", tick " + tick);
