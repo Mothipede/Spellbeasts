@@ -6,7 +6,6 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.power.Targets;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
@@ -107,7 +106,7 @@ public final class Catcher extends Binder {
         if (attack == CHAIN_THROW) {
             // Never past him.
             double speed = Math.min(PULL, (distanceTo(victim) - 1) / 7);
-            Targets.toss(victim, position().subtract(victim.position()), speed);
+            toss(victim, position().subtract(victim.position()), speed);
         } else if (victim instanceof ServerPlayer player) {
             int chains = Chains.on(player) + 1;
             playSound(BinderSounds.CHAIN_ON, 1, 0.8F + chains * 0.15F);

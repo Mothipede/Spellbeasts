@@ -2,7 +2,6 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.power.PowerEvents;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -95,7 +94,7 @@ public final class Guard extends Binder {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == SHOVE) {
             playSound(BinderSounds.SHOVE, 1, 1);
-            Targets.toss(victim, aim(), SHOVE_THROW);
+            toss(victim, aim(), SHOVE_THROW);
         }
     }
 
