@@ -49,7 +49,7 @@ public final class GluttonHoundTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= GULP.windUp(), "It hit too soon"));
         helper.runAfterDelay(GULP.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 15F, "health after the gulp");
+            helper.assertValueEqual(player.getHealth(), 9F, "health after the gulp");
             helper.assertValueEqual(player.getInventory().countItem(Items.MUSHROOM_STEW), 0, "stews");
             helper.assertValueEqual(player.getInventory().countItem(Items.BOWL), 1, "bowls");
             helper.assertValueEqual(player.getInventory().countItem(Items.BREAD), 20, "bread");
@@ -176,7 +176,7 @@ public final class GluttonHoundTests {
         helper.runAfterDelay(BELLY_FLOP.windUp() + BELLY_FLOP.active() + 2, () -> {
             double flown = helper.relativeVec(hound.position()).z - (CENTRE.z - 5.5);
             helper.assertTrue(Math.abs(flown - 5) < 0.8, "It hopped " + flown + " blocks and not 5");
-            helper.assertValueEqual(under.getHealth(), 9.5F, "health under it");
+            helper.assertValueEqual(under.getHealth(), 3F, "health under it");
             helper.assertValueEqual(close.getHealth(), 20F, "health of the one it jumped over");
             Fixtures.leave(under);
             Fixtures.leave(close);
@@ -220,7 +220,7 @@ public final class GluttonHoundTests {
         Poses.attack(hound, INHALE);
         helper.runAfterDelay(INHALE.windUp() - 1, () -> helper.assertValueEqual(player.getHealth(), 20F, "health in the wind-up"));
         helper.runAfterDelay(INHALE.windUp() + 25, () -> {
-            helper.assertValueEqual(player.getHealth(), 12F, "health at the mouth");
+            helper.assertValueEqual(player.getHealth(), 6F, "health at the mouth");
             Fixtures.leave(player);
             helper.succeed();
         });

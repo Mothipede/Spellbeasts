@@ -11,11 +11,14 @@ import dev.spellbeasts.beast.kitefox.KitefoxModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
+import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.beast.switchtail.SwitchtailModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.binder.Guard;
@@ -100,13 +103,33 @@ public final class MovingPlayerTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void mockmonkey(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, MockmonkeyModule.TYPE).withTrees();
-        rates.measure(() -> rates.assertFair("fruit", "three"));
+        rates.measure(() -> rates.assertFair("stone", "three", "pounce"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void kitefox(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, KitefoxModule.TYPE);
         rates.measure(() -> rates.assertFair("gust", "dive"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void penguin(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, PenguinModule.TYPE);
+        rates.measure(() -> rates.assertFair("slide", "plunge"));
+    }
+
+    /** The way under the ground isn't counted, only what comes up at its end. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void scorpion(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, ScorpionModule.TYPE);
+        rates.measure(() -> rates.assertFair("erupt", "sting"));
+    }
+
+    /** A trade only punishes those who stand still afterwards, so nobody here is caught by it. The log has its numbers. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void switchtail(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, SwitchtailModule.TYPE);
+        rates.measure(() -> rates.assertFair("snare"));
     }
 
     // The curses

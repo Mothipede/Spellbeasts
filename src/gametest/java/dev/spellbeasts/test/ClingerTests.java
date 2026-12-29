@@ -56,7 +56,7 @@ public final class ClingerTests {
         helper.onEachTick(() -> {
             if (player.getHealth() < 20) {
                 hits[0]++;
-                helper.assertValueEqual(player.getHealth(), 17.5F, "health after one hit");
+                helper.assertValueEqual(player.getHealth(), 15F, "health after one hit");
                 helper.assertTrue(helper.getTick() - start >= LEAP.windUp(), "It hit during the wind-up");
                 player.setHealth(20);
                 // The game protects whoever was just hurt, and this player's own clock doesn't run.
@@ -200,7 +200,7 @@ public final class ClingerTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= ARM_LASH.windUp(), "It hit too soon"));
         helper.runAfterDelay(ARM_LASH.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 15F, "health after the lash");
+            helper.assertValueEqual(player.getHealth(), 10F, "health after the lash");
             helper.assertTrue(clinger.host() == null, "A lash doesn't hold on");
             Fixtures.leave(player);
             helper.succeed();
@@ -225,7 +225,7 @@ public final class ClingerTests {
             }
             if (clinger.host() == player) {
                 helper.assertTrue(hung[0] > 0 && now - hung[0] >= DROP.windUp(), "It should have come from above");
-                helper.assertValueEqual(player.getHealth(), 17.5F, "health after the drop");
+                helper.assertValueEqual(player.getHealth(), 15F, "health after the drop");
                 Fixtures.leave(player);
                 helper.succeed();
             }

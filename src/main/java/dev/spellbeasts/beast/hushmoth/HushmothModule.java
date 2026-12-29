@@ -18,6 +18,10 @@ public final class HushmothModule {
     static final SoundEvent HEARTBEAT = ModSounds.register("beast.hushmoth.heartbeat");
     /** It falls to dust. */
     static final SoundEvent BURST = ModSounds.register("beast.hushmoth.burst");
+    /** It shoots forward behind its needle. */
+    static final SoundEvent NEEDLE = ModSounds.register("beast.hushmoth.needle");
+    /** One beat of the wings of a rare one. */
+    static final SoundEvent GALE = ModSounds.register("beast.hushmoth.gale");
     static final SoundEvent HURT = ModSounds.register("beast.hushmoth.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.hushmoth.death");
     /** Can't be heard. The client plays it for its subtitle, "Silence". */
@@ -29,13 +33,14 @@ public final class HushmothModule {
     private static final double SPEED = Math.sqrt(Hushmoth.SPEED * 0.09);
 
     public static final BeastType<Hushmoth> TYPE = BeastType.builder("hushmoth", Hushmoth::new)
-            .size(0.8F, 1).health(42)
+            .size(0.8F, 1).health(100)
             // It also flies when it touches the ground, so both speeds are the same.
             .attributes(attributes -> attributes.add(Attributes.FLYING_SPEED, SPEED).add(Attributes.MOVEMENT_SPEED, SPEED))
             .color(0xA79BC9)
             .gives(BeastGroup.CAVES, Enchantments.SILK_TOUCH)
             .power(new HushmothPower())
-            .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD)
+            .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD)
+            .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD)
             .underground()
             .spawns((level, pos, hunter) -> !isDeepInTheDark(level, pos))
             .bait(Items.SUGAR)

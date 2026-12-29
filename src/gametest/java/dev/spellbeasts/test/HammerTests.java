@@ -290,7 +290,7 @@ public final class HammerTests {
         }
 
         tiers(helper, 0, 0, 2, 0);
-        AbstractContainerMenu menu = open(helper, player, Blocks.ENCHANTING_TABLE);
+        AbstractContainerMenu menu = openTable(helper, player);
         menu.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 3));
         menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
         EnchantingOffers offers = Fixtures.sent(player, EnchantingOffers.class).getLast();
@@ -305,11 +305,21 @@ public final class HammerTests {
         finish(helper, player);
     }
 
+    /** A table that enchants, as with {@code beastMaps} off. */
+    private static EnchantmentMenu openTable(GameTestHelper helper, ServerPlayer player) {
+        SpellbeastsConfig.get().beastMaps = false;
+        try {
+            return (EnchantmentMenu) open(helper, player, Blocks.ENCHANTING_TABLE);
+        } finally {
+            SpellbeastsConfig.get().beastMaps = true;
+        }
+    }
+
     /** Enchants twelve swords with the best offer and returns the highest level seen. */
     private static int highestLevel(GameTestHelper helper, ServerPlayer player) {
         int highest = 0;
         for (int i = 0; i < 12; i++) {
-            EnchantmentMenu menu = (EnchantmentMenu) open(helper, player, Blocks.ENCHANTING_TABLE);
+            EnchantmentMenu menu = openTable(helper, player);
             menu.getSlot(1).set(new ItemStack(Items.LAPIS_LAZULI, 3));
             menu.getSlot(0).set(new ItemStack(Items.DIAMOND_SWORD));
             int hint = menu.levelClue[2];

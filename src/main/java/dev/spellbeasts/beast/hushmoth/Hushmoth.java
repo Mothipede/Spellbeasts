@@ -40,27 +40,40 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Sneaks up behind a player and freezes the moment somebody looks at it. When the looking ends it falls to dust, and comes
- * back out of sight behind someone. As dust it can't be seen, hit or bumped into.
+ * Sneaks up behind a player and freezes the moment somebody looks at it. Not for long: whoever stares at it to the end gets its
+ * needle or a cloud of scales. Then it falls to dust, and comes back out of sight behind someone. As dust it can't be seen, hit
+ * or bumped into.
  */
 public final class Hushmoth extends BeastEntity {
-    static final Attack DUST_KISS = new Attack("dust_kiss", 20, 3, 16, 2.5F, 9);
+    static final Attack DUST_KISS = new Attack("dust_kiss", 20, 3, 16, 2.5F, 18);
     /** The active ticks are those of the cloud. The moth itself is gone as soon as they begin. */
-    static final Attack SCALE_CLOUD = new Attack("scale_cloud", 14, 40, 0, 2.5F, 1.5F);
+    static final Attack SCALE_CLOUD = new Attack("scale_cloud", 14, 40, 0, 2.5F, 5);
+    /** Straight at whoever stares at it. */
+    static final Attack NEEDLE = new Attack("needle", 14, 8, 12, 7.5F, 14);
+    /** Rare: a beat of its wings that throws back everyone before it and takes their light. */
+    static final Attack GALE = new Attack("gale", 18, 6, 18, 7, 11);
+    /** Rare: lets two false moths out of its wings. Theirs bite. */
+    static final Attack BROOD = new Attack("brood", 20, 2, 14, 0, 0);
 
-    /** In blocks a tick. A little faster than a walking player, slower than a sprinting one. */
-    static final double SPEED = 0.24;
+    /** In blocks a tick. Much faster than a walking player, and only just slower than a sprinting one. */
+    static final double SPEED = 0.255;
     /** How long it freezes at most, and how much of its health it can lose in that time before it tears itself away. */
-    static final int FREEZE = 50;
+    static final int FREEZE = 36;
     static final float FREEZE_LOSS = 1 / 3F;
     /** How long it is dust before it looks for a way back. */
-    static final int DUST_TIME = 80;
+    static final int DUST_TIME = 50;
     /** The collapse is over after this many ticks, and there is nothing left to see. */
     private static final int COLLAPSE = 10;
     /** So long nothing stops a new false moth, or both would freeze on the spot where they came from. */
     private static final int FLIT = 10;
     /** Below this level it leaves no cloud. */
     private static final int CLOUD_FROM_LEVEL = 3;
+
+    /** How fast it shoots at someone, in blocks a tick. */
+    private static final double NEEDLE_SPEED = 0.9;
+    private static final double GALE_DEGREES = 80;
+    /** What the kiss of a false moth of a rare one does, as a part of a real one. */
+    private static final float FALSE_BITE = 1 / 3F;
 
     private static final double SEEN_RANGE = 24;
     private static final double SEEN_COS = Math.cos(Math.toRadians(35));
@@ -98,6 +111,10 @@ public final class Hushmoth extends BeastEntity {
     /** Where it was in the last ticks, by tick number. A player's screen is always a little behind. */
     private final Vec3[] trail = new Vec3[16];
     private boolean leftFalseMoths;
+    /** How often it has torn itself loose. It answers in turn, so that a player learns what comes. */
+    private int outbursts;
+    /** Where its needle points, up and down too. */
+    private Vec3 needleWay = Vec3.ZERO;
     /** The real moth, if this is a false one. */
     private @Nullable Hushmoth original;
 
@@ -124,7 +141,7 @@ public final class Hushmoth extends BeastEntity {
         return dustTicks;
     }
 
-    /** Whether it is one of the two copies that a weak moth leaves behind: one hit is enough, and it does no damage. */
+    /** Whether it is one of the copies that a weak or a rare moth leaves behind: one hit is enough, and it does no damage or little. */
     public boolean isFalseMoth() {
         return entityData.get(DATA_FALSE);
     }
@@ -214,12 +231,31 @@ public final class Hushmoth extends BeastEntity {
         }
         if (wasFrozen && !isOpen()) {
             wasFrozen = false;
-            if (beastLevel() >= CLOUD_FROM_LEVEL && !isFalseMoth()) {
-                startAttack(SCALE_CLOUD);
+            Attack answer = isFalseMoth() ? null : outburst(seen);
+            if (answer != null) {
+                startAttack(answer);
             } else {
                 turnToDust(level, false);
             }
         }
+    }
+
+    /**
+     * What it does as it tears itself loose, or null to be gone at once.
+     *
+     * @param seen whether somebody still stares at it. Who has looked away in time is spared the needle
+     */
+    private @Nullable Attack outburst(boolean seen) {
+        LivingEntity target = getTarget();
+        boolean canHit = seen && target != null && distanceTo(target) < NEEDLE.reach() && hasLineOfSight(target);
+        int turn = outbursts++;
+        if (isRare() && turn % 2 == 0) {
+            return canHit && turn % 4 == 0 ? GALE : BROOD;
+        }
+        boolean leavesCloud = beastLevel() >= CLOUD_FROM_LEVEL;
+        // A rare one has only every other turn left for these two.
+        boolean needleNext = (isRare() ? turn / 2 : turn) % 2 == 1 || !leavesCloud;
+        return canHit && needleNext ? NEEDLE : leavesCloud ? SCALE_CLOUD : null;
     }
 
     private boolean isSeen(ServerLevel level) {
@@ -303,7 +339,7 @@ public final class Hushmoth extends BeastEntity {
                 setTarget(null);
             }
             // With nobody to get at it takes shape where it is, but never in view: that would only be a free blow.
-            if (found || (prey.isEmpty() || dustTicks > DUST_TIME * 3) && !isInView(level, centre())) {
+            if (found || (prey.isEmpty() || dustTicks > DUST_TIME * 5) && !isInView(level, centre())) {
                 // Not at once: the clients need a moment to move it there, and nobody should see it slide.
                 returnsAt = dustTicks + 5;
             }
@@ -461,7 +497,18 @@ public final class Hushmoth extends BeastEntity {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         LivingEntity target = getTarget();
-        if (attack == SCALE_CLOUD) {
+        if (attack == NEEDLE) {
+            tickNeedle(level, target, tick);
+        } else if (attack == GALE) {
+            tickGale(level, tick);
+        } else if (attack == BROOD) {
+            WarningParticles.send(level, DUST, getX(), getY(0.5), getZ(), 3, 0.4, 0.4, 0.4, 0);
+            if (tick == BROOD.windUp()) {
+                playSound(HushmothModule.BURST, 1, 0.8F);
+                addFalseMoth(level, 1);
+                addFalseMoth(level, -1);
+            }
+        } else if (attack == SCALE_CLOUD) {
             WarningParticles.send(level, DUST, getX(), getY(0.4), getZ(), 3, 0.6, 0.1, 0.6, 0);
             if (tick == attack.windUp()) {
                 turnToDust(level, true);
@@ -469,6 +516,70 @@ public final class Hushmoth extends BeastEntity {
         } else if (target != null) {
             tickKiss(target, tick);
         }
+        if ((attack == NEEDLE || attack == GALE || attack == BROOD) && tick == attack.length() - 1) {
+            turnToDust(level, false);
+        }
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == NEEDLE ? AIM_LOCK + distance / NEEDLE_SPEED : 0;
+    }
+
+    private void tickNeedle(ServerLevel level, @Nullable LivingEntity target, int tick) {
+        if (tick < NEEDLE.windUp()) {
+            setDeltaMovement(Vec3.ZERO);
+            if (tick == NEEDLE.windUp() - AIM_LOCK && target != null) {
+                // Its chest at theirs.
+                double rise = target.getY(0.6) - getY(0.5);
+                double way = Math.max(1, target.position().subtract(position()).horizontalDistance());
+                needleWay = aim().add(0, Math.clamp(rise / way, -1, 1), 0).normalize();
+            }
+            if (tick == NEEDLE.windUp() - 2) {
+                playSound(HushmothModule.NEEDLE, 1.2F, 1);
+            }
+        } else if (NEEDLE.isActive(tick)) {
+            setDeltaMovement(needleWay.scale(NEEDLE_SPEED));
+            // As far as it gets in this tick, or a player could stand between two steps.
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
+                    getBoundingBox().inflate(0.2, 0, 0.2).expandTowards(getDeltaMovement()))) {
+                strike(victim, NEEDLE);
+            }
+        } else {
+            setDeltaMovement(getDeltaMovement().scale(0.5));
+        }
+    }
+
+    private void tickGale(ServerLevel level, int tick) {
+        setDeltaMovement(Vec3.ZERO);
+        if (tick == 4 || tick == 11) {
+            playSound(HushmothModule.GALE, 0.6F, 1.3F);
+        }
+        if (tick == GALE.windUp()) {
+            playSound(HushmothModule.GALE, 1.5F, 0.8F);
+            for (int i = 1; i <= GALE.reach(); i++) {
+                Vec3 at = getBoundingBox().getCenter().add(aim().scale(i));
+                WarningParticles.send(level, DUST, at.x, at.y, at.z, 6 + 2 * i, i * 0.35, 0.5, i * 0.35, 0);
+            }
+        }
+        if (GALE.isActive(tick)) {
+            strikeInFront(GALE, (float) GALE_DEGREES);
+        }
+    }
+
+    @Override
+    protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == GALE) {
+            toss(victim, aim(), 1);
+            if (victim instanceof Player) {
+                victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 60), this);
+            }
+        }
+    }
+
+    @Override
+    protected float damageOf(Attack attack) {
+        return super.damageOf(attack) * (isFalseMoth() ? FALSE_BITE : 1);
     }
 
     private void tickKiss(LivingEntity target, int tick) {
@@ -497,9 +608,10 @@ public final class Hushmoth extends BeastEntity {
                 && Math.abs(target.getEyeY() - getEyeY()) < 2 && to.normalize().dot(aim()) > SEEN_COS;
     }
 
-    /** A false moth only takes the light away. */
+    /** A false moth only takes the light away, unless it came from a rare one. */
     private void kiss(LivingEntity target) {
-        if ((isFalseMoth() || strike(target, DUST_KISS)) && target instanceof Player) {
+        boolean isHarmless = isFalseMoth() && (original == null || !original.isRare());
+        if ((isHarmless || strike(target, DUST_KISS)) && target instanceof Player) {
             target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40), this);
         }
     }

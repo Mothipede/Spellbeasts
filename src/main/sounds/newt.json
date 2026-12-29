@@ -1,0 +1,13 @@
+{
+  "beast.newt.ambient": {"subtitle": "subtitles.spellbeasts.beast.newt.ambient", "sounds": ["spellbeasts:newt/ambient1", "spellbeasts:newt/ambient2", "spellbeasts:newt/ambient3"]},
+  "beast.newt.hurt": {"subtitle": "subtitles.spellbeasts.beast.newt.hurt", "sounds": ["spellbeasts:newt/hurt1", "spellbeasts:newt/hurt2", "spellbeasts:newt/hurt3"]},
+  "beast.newt.death": {"subtitle": "subtitles.spellbeasts.beast.newt.death", "sounds": ["spellbeasts:newt/death"]},
+  "beast.newt.gape": {"subtitle": "subtitles.spellbeasts.beast.newt.gape", "sounds": ["spellbeasts:newt/gape1", "spellbeasts:newt/gape2"]},
+  "beast.newt.bite": {"subtitle": "subtitles.spellbeasts.beast.newt.bite", "sounds": [{"name": "minecraft:entity.evoker_fangs.attack", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.newt.lash": {"subtitle": "subtitles.spellbeasts.beast.newt.lash", "sounds": ["spellbeasts:newt/lash1", "spellbeasts:newt/lash2"]},
+  "beast.newt.slide": {"subtitle": "subtitles.spellbeasts.beast.newt.slide", "sounds": ["spellbeasts:newt/slide1", "spellbeasts:newt/slide2"]},
+  "beast.newt.arch": {"subtitle": "subtitles.spellbeasts.beast.newt.arch", "sounds": ["spellbeasts:newt/arch"]},
+  "beast.newt.burst": {"subtitle": "subtitles.spellbeasts.beast.newt.burst", "sounds": ["spellbeasts:newt/burst1", "spellbeasts:newt/burst2"]},
+  "beast.newt.tail_off": {"subtitle": "subtitles.spellbeasts.beast.newt.tail_off", "sounds": ["spellbeasts:newt/tail_off1", "spellbeasts:newt/tail_off2"]},
+  "beast.newt.regrow": {"subtitle": "subtitles.spellbeasts.beast.newt.regrow", "sounds": ["spellbeasts:newt/regrow"]}
+}

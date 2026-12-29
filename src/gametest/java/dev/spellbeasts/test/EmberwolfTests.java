@@ -60,7 +60,7 @@ public final class EmberwolfTests {
             long tick = helper.getTick() - start;
             if (player.getHealth() < 20) {
                 helper.assertTrue(tick >= LUNGE.windUp() && tick <= LUNGE.windUp() + LUNGE.active() + 1, "It hit at tick " + tick);
-                helper.assertValueEqual(player.getHealth(), 15F, "health after the lunge");
+                helper.assertValueEqual(player.getHealth(), 8F, "health after the lunge");
                 helper.assertTrue(player.getRemainingFireTicks() > 40, "The player should burn");
                 Fixtures.leave(player);
                 helper.succeed();
@@ -131,7 +131,7 @@ public final class EmberwolfTests {
         helper.onEachTick(() -> {
             if (player.getHealth() < 20) {
                 helper.assertTrue(helper.getTick() - start >= SNAP.windUp(), "It bit too soon");
-                helper.assertValueEqual(player.getHealth(), 17.5F, "health after the snap");
+                helper.assertValueEqual(player.getHealth(), 13F, "health after the snap");
                 helper.assertFalse(player.isOnFire(), "A snap doesn't burn");
                 Fixtures.leave(player);
                 helper.succeed();
@@ -155,6 +155,97 @@ public final class EmberwolfTests {
         });
     }
 
+    // The rare one
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void theStampsRingBurnsWhoStaysOnTheGround(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7));
+        wolf.setRare(true);
+        player.setOnGround(true);
+        long start = helper.getTick();
+        Poses.attack(wolf, attack("stamp"));
+        helper.onEachTick(() -> {
+            if (player.getHealth() < 20) {
+                helper.assertTrue(helper.getTick() - start >= attack("stamp").windUp(), "It hit too soon");
+                helper.assertTrue(player.isOnFire(), "The ring should burn");
+                Fixtures.leave(player);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void theBreathMissesWhoRunsRoundIt(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Attack breath = attack("breath");
+        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 9));
+        wolf.setRare(true);
+        long start = helper.getTick();
+        Poses.attack(wolf, breath);
+        helper.onEachTick(() -> {
+            // At a run, 3 blocks from it, which is 5 degrees a tick.
+            double angle = Math.toRadians(Math.max(0, helper.getTick() - start - breath.windUp() + 8) * 5);
+            stand(helper, player, new Vec3(12 + 3 * Math.sin(angle), 2, 9 + 3 * Math.cos(angle)));
+        });
+        helper.runAfterDelay(breath.length(), () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health after running round it");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void theBreathBurnsWhoStandsInIt(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 8));
+        wolf.setRare(true);
+        Poses.attack(wolf, attack("breath"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < 20 && player.isOnFire(), "It should burn");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 420)
+    public void onlyTheRareOneUsesTheRareAttacks(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        List<Emberwolf> pack = pack(helper, 2);
+        Emberwolf leader = leader(pack);
+        leader.setRare(true);
+        pack.getFirst().setTarget(player);
+        Set<String> used = new HashSet<>();
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            player.clearFire();
+            stand(helper, player, CENTRE);
+            for (Emberwolf wolf : pack) {
+                if (wolf.currentAttack() != null && EmberwolfModule.TYPE.rareAttacks().contains(wolf.currentAttack())) {
+                    helper.assertTrue(wolf == leader, "An ordinary wolf used a rare attack");
+                    used.add(wolf.currentAttack().name());
+                }
+            }
+        });
+        helper.runAfterDelay(400, () -> {
+            helper.assertFalse(used.isEmpty(), "It never used a rare attack");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Whoever is left when the rare leader is dead still gives as much as it did. */
+    @GameTest(structure = ARENA)
+    public void theLastWolfIsWorthAsMuchAsTheRareLeader(GameTestHelper helper) {
+        floor(helper);
+        List<Emberwolf> pack = pack(helper, 2);
+        leader(pack).setRare(true);
+        leader(pack).kill(helper.getLevel());
+        List<Emberwolf> left = pack.stream().filter(Emberwolf::isAlive).toList();
+        helper.assertValueEqual(left.stream().filter(wolf -> wolf.worth() == 2).count(), 1L, "wolves worth two levels");
+        helper.assertTrue(left.stream().noneMatch(Emberwolf::isRare), "The others stay ordinary");
+        helper.succeed();
+    }
+
     // The pack
 
     @GameTest(structure = ARENA)
@@ -167,7 +258,7 @@ public final class EmberwolfTests {
         helper.assertValueEqual(pack.size(), 4, "wolves at level III");
         helper.assertValueEqual(pack.stream().filter(Emberwolf::isLeader).count(), 1L, "leaders");
         helper.assertTrue(pack.stream().allMatch(wolf -> wolf.beastLevel() == 3), "They should have one level");
-        helper.assertTrue(pack.stream().allMatch(wolf -> Math.round(wolf.getHealth()) == (wolf.isLeader() ? 30 : 18)), "health");
+        helper.assertTrue(pack.stream().allMatch(wolf -> Math.round(wolf.getHealth()) == (wolf.isLeader() ? 70 : 42)), "health");
         helper.succeed();
     }
 
@@ -312,8 +403,8 @@ public final class EmberwolfTests {
             Fixtures.kill(player, leader(pack));
             pack.removeIf(wolf -> !wolf.isAlive());
             helper.assertValueEqual(pack.size(), left, "wolves left");
-            helper.assertValueEqual(leader(pack).getMaxHealth(), 30F, "health a leader can have");
-            helper.assertTrue(leader(pack).getHealth() < 18.01F, "The new leader isn't healed");
+            helper.assertValueEqual(leader(pack).getMaxHealth(), 70F, "health a leader can have");
+            helper.assertTrue(leader(pack).getHealth() < 42.01F, "The new leader isn't healed");
             helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence while the power lives on");
         }
         Fixtures.kill(player, leader(pack));
@@ -393,7 +484,7 @@ public final class EmberwolfTests {
         loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
         helper.getLevel().addFreshEntity(loaded);
         helper.assertFalse(loaded.isLeader(), "It was no leader");
-        helper.assertValueEqual(Math.round(loaded.getMaxHealth() * 10), 117, "ten times its health at level I");
+        helper.assertValueEqual(Math.round(loaded.getMaxHealth() * 10), 273, "ten times its health at level I");
         Fixtures.kill(player, pack.getFirst());
         helper.assertTrue(loaded.isLeader(), "It still belongs to the pack, so it takes over");
         Fixtures.leave(player);

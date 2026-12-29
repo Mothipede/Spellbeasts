@@ -1,0 +1,4 @@
+{
+  "placement": {"type": "minecraft:random_spread", "salt": 771204413, "spacing": 40, "separation": 10},
+  "structures": [{"structure": "spellbeasts_test:test_lair", "weight": 1}]
+}

@@ -18,12 +18,15 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.StructureManager;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -165,6 +168,27 @@ public final class LairKeeper {
         if (state != null && beaten) {
             states.beaten(state);
         }
+    }
+
+    /** While land is made: whether something that is up to 16 blocks wide would run into a lair from here. */
+    public static boolean isLairNear(WorldGenLevel level, BlockPos pos) {
+        StructureManager structures = level.getLevel().structureManager();
+        if (level instanceof WorldGenRegion region) {
+            structures = structures.forWorldGenRegion(region);
+        }
+        BoundingBox around = new BoundingBox(pos).inflatedBy(16);
+        int chunkX = SectionPos.blockToSectionCoord(pos.getX());
+        int chunkZ = SectionPos.blockToSectionCoord(pos.getZ());
+        for (int x = chunkX - 1; x <= chunkX + 1; x++) {
+            for (int z = chunkZ - 1; z <= chunkZ + 1; z++) {
+                for (StructureStart start : structures.startsForStructure(x, z, structure -> structure instanceof LairStructure)) {
+                    if (start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().intersects(around))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     // Walls
