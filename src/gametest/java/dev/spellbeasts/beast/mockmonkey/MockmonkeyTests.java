@@ -8,8 +8,10 @@ import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.util.Later;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -17,6 +19,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -40,47 +43,47 @@ public final class MockmonkeyTests {
     /** Where a monkey sits on a perch made by {@link #perch}: 4 above the player. */
     private static final int HIGH = 6;
 
-    // Fruit
+    // Stone
 
     @GameTest(structure = ARENA, maxTicks = 60)
-    public void aFruitHitsWhoStandsStill(GameTestHelper helper) {
+    public void aStoneHitsWhoStandsStill(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 3));
         long start = helper.getTick();
-        Poses.attack(monkey, Mockmonkey.FRUIT);
+        Poses.attack(monkey, Mockmonkey.STONE);
         helper.onEachTick(() -> {
             if (player.getHealth() < 20) {
                 long tick = helper.getTick() - start;
-                helper.assertTrue(tick >= Mockmonkey.FRUIT.windUp() + 6, "It hit at tick " + tick);
-                helper.assertValueEqual(player.getHealth(), 17.5F, "health after the fruit");
+                helper.assertTrue(tick >= Mockmonkey.STONE.windUp() + 6, "It hit at tick " + tick);
+                helper.assertValueEqual(player.getHealth(), 12F, "health after the stone");
                 done(helper, player);
             }
         });
     }
 
     @GameTest(structure = ARENA, maxTicks = 60)
-    public void steppingAsideDodgesAFruit(GameTestHelper helper) {
+    public void steppingAsideDodgesAStone(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 3));
         long start = helper.getTick();
-        Poses.attack(monkey, Mockmonkey.FRUIT);
+        Poses.attack(monkey, Mockmonkey.STONE);
         helper.onEachTick(() -> {
             // At walking speed, from the moment it leaves the hand.
-            long steps = Math.max(0, helper.getTick() - start - Mockmonkey.FRUIT.windUp() - Mockmonkey.RELEASE);
+            long steps = Math.max(0, helper.getTick() - start - Mockmonkey.STONE.windUp() - Mockmonkey.RELEASE);
             stand(helper, player, CENTRE.add(Math.min(steps, 15) * 0.215, 0, 0));
         });
-        helper.runAfterDelay(Mockmonkey.FRUIT.length(), () -> {
+        helper.runAfterDelay(Mockmonkey.STONE.length(), () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside");
-            helper.assertTrue(helper.getEntities(MockmonkeyModule.FRUIT).isEmpty(), "The fruit should have burst");
+            helper.assertTrue(helper.getEntities(MockmonkeyModule.STONE).isEmpty(), "The stone should have burst");
             done(helper, player);
         });
     }
 
     @GameTest(structure = ARENA, maxTicks = 100)
-    public void aFruitThrownFarStillArrives(GameTestHelper helper) {
+    public void aStoneThrownFarStillArrives(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         stand(helper, player, new Vec3(12.5, 2, 21.5));
-        Poses.attack(monkey(helper, player, perch(helper, 12, 2)), Mockmonkey.FRUIT);
+        Poses.attack(monkey(helper, player, perch(helper, 12, 2)), Mockmonkey.STONE);
         helper.succeedWhen(() -> {
             helper.assertTrue(player.getHealth() < 20, "19 blocks are within its reach");
             Fixtures.leave(player);
@@ -94,14 +97,14 @@ public final class MockmonkeyTests {
                 monkey(helper, player, perch(helper, 18, 4)));
         helper.onEachTick(() -> player.setHealth(20));
         helper.succeedWhen(() -> {
-            List<MonkeyFruit> fruits = helper.getEntities(MockmonkeyModule.FRUIT).stream().filter(fruit -> fruit.tickCount <= 2).toList();
-            helper.assertValueEqual(fruits.size(), 3, "fruits thrown together");
+            List<MonkeyStone> stones = helper.getEntities(MockmonkeyModule.STONE).stream().filter(stone -> stone.tickCount <= 2).toList();
+            helper.assertValueEqual(stones.size(), 3, "stones thrown together");
             helper.assertTrue(troop.stream().filter(monkey -> monkey.currentAttack() == Mockmonkey.THREE).count() >= 2, "It takes at least two");
             // Where they come down, from the way they fly along the ground.
             List<Double> misses = new ArrayList<>();
-            for (MonkeyFruit fruit : fruits) {
-                Vec3 to = player.position().subtract(fruit.position()).multiply(1, 0, 1);
-                Vec3 way = fruit.getDeltaMovement().multiply(1, 0, 1).normalize();
+            for (MonkeyStone stone : stones) {
+                Vec3 to = player.position().subtract(stone.position()).multiply(1, 0, 1);
+                Vec3 way = stone.getDeltaMovement().multiply(1, 0, 1).normalize();
                 misses.add(Math.abs(to.cross(way).y));
             }
             misses.sort(null);
@@ -119,7 +122,7 @@ public final class MockmonkeyTests {
         Mockmonkey monkey = overhead(helper, player);
         helper.succeedWhen(() -> {
             helper.assertTrue(player.getHealth() < 20, "It should have landed on the player");
-            helper.assertValueEqual(player.getHealth(), 16F, "health after the drop");
+            helper.assertValueEqual(player.getHealth(), 7F, "health after the drop");
             helper.assertTrue(monkey.currentAttack() == Mockmonkey.DROP, "That was the drop");
             Fixtures.leave(player);
         });
@@ -141,6 +144,147 @@ public final class MockmonkeyTests {
                 helper.assertValueEqual(monkey.getHealth(), monkey.getMaxHealth(), "It never takes damage from a fall. Its health");
                 done(helper, player);
             }
+        });
+    }
+
+    // Its claws
+
+    @GameTest(structure = ARENA, maxTicks = 60)
+    public void itPouncesOnWhoStandsStillAndStaysDown(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        Poses.attack(monkey, Mockmonkey.POUNCE);
+        helper.runAfterDelay(Mockmonkey.POUNCE.windUp() - 1, () -> helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up"));
+        helper.runAfterDelay(Mockmonkey.POUNCE.length() + 2, () -> {
+            helper.assertValueEqual(player.getHealth(), 8F, "health after the leap");
+            helper.assertTrue(helper.relativeVec(monkey.position()).y < 2.5, "It should be on the ground now");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 60)
+    public void steppingAsideDodgesThePounce(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        Poses.attack(monkey, Mockmonkey.POUNCE);
+        // At walking speed, from the moment its aim is fixed.
+        helper.onEachTick(() -> stand(helper, player, CENTRE.add(Math.clamp(helper.getTick() - 9, 0, 14) * 0.215, 0, 0)));
+        helper.runAfterDelay(Mockmonkey.POUNCE.windUp() + Mockmonkey.POUNCE.active() + 2, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aShieldThrowsItOnItsBack(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        // Looks at it.
+        player.snapTo(player.getX(), player.getY(), player.getZ(), 180, 0);
+        player.setYHeadRot(180);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        helper.onEachTick(() -> Fixtures.tick(player, 1));
+        helper.runAfterDelay(8, () -> Poses.attack(monkey, Mockmonkey.POUNCE));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(monkey.isOpen(), "It should lie on its back");
+            helper.assertValueEqual(player.getHealth(), 20F, "health behind the shield");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 40)
+    public void itRakesWhoStandsBeforeIt(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, CENTRE.add(0, 0, -2));
+        Poses.attack(monkey, Mockmonkey.RAKE);
+        helper.runAfterDelay(Mockmonkey.RAKE.windUp() + 4, () -> {
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the claws");
+            done(helper, player);
+        });
+    }
+
+    // Rare ones
+
+    @GameTest(structure = ARENA, maxTicks = 70)
+    public void aRareOneShakesTheGroundAroundIt(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        monkey.setRare(true);
+        Poses.attack(monkey, Mockmonkey.SLAM);
+        // Two blocks beside the place where it lands, which would be enough against a pounce.
+        helper.runAfterDelay(16, () -> stand(helper, player, CENTRE.add(2, 0, 0)));
+        helper.runAfterDelay(Mockmonkey.SLAM.windUp() + Mockmonkey.SLAM.active() + 3, () -> {
+            helper.assertTrue(Math.abs(player.getHealth() - (20 - 14 * 1.15F)) < 0.01F, "health after the blow: " + player.getHealth());
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aRareOneThrowsThreeInARow(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 3));
+        monkey.setRare(true);
+        Poses.attack(monkey, Mockmonkey.BARRAGE);
+        List<Long> thrown = new ArrayList<>();
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            if (monkey.currentAttack() == Mockmonkey.BARRAGE && helper.getEntities(MockmonkeyModule.STONE).stream().anyMatch(stone -> stone.tickCount == 1)) {
+                thrown.add(helper.getTick());
+            }
+        });
+        helper.runAfterDelay(Mockmonkey.BARRAGE.windUp() + Mockmonkey.BARRAGE.active(), () -> {
+            helper.assertValueEqual(thrown.size(), 3, "stones");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aRareOneStrikesThreeTimes(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, CENTRE.add(0, 0, -2));
+        monkey.setRare(true);
+        int[] hits = {0};
+        helper.onEachTick(() -> {
+            hits[0] += player.getHealth() < 20 ? 1 : 0;
+            player.setHealth(20);
+            player.damageCooldownTime = 0;
+        });
+        Poses.attack(monkey, Mockmonkey.FRENZY);
+        helper.runAfterDelay(Mockmonkey.FRENZY.windUp() + Mockmonkey.FRENZY.active() + 1, () -> {
+            helper.assertValueEqual(hits[0], 3, "blows that hit who stands still");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA)
+    public void aRareTroopIsRareAltogether(GameTestHelper helper) {
+        floor(helper);
+        Mockmonkey first = helper.spawn(MockmonkeyModule.TYPE.entity(), CENTRE);
+        first.setBeastLevel(3);
+        first.setRare(true);
+        Poses.appear(first);
+        List<Mockmonkey> troop = helper.getEntities(MockmonkeyModule.TYPE.entity());
+        helper.assertTrue(troop.size() == 3 && troop.stream().allMatch(Mockmonkey::isRare), "All three should be rare");
+        helper.succeed();
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 3000)
+    public void onlyARareOneHasTheRareAttacks(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey usual = monkey(helper, player, perch(helper, 8, 6));
+        Mockmonkey rare = monkey(helper, player, perch(helper, 16, 6));
+        rare.setRare(true);
+        Set<Attack> seen = new HashSet<>();
+        helper.succeedWhen(() -> {
+            player.setHealth(20);
+            Attack now = usual.currentAttack();
+            helper.assertFalse(now != null && MockmonkeyModule.TYPE.rareAttacks().contains(now), "An ordinary one doesn't know " + now);
+            if (rare.currentAttack() != null && MockmonkeyModule.TYPE.rareAttacks().contains(rare.currentAttack())) {
+                seen.add(rare.currentAttack());
+            }
+            helper.assertTrue(seen.size() >= 2, "The rare one used only " + seen);
+            Fixtures.leave(player);
         });
     }
 
@@ -166,7 +310,7 @@ public final class MockmonkeyTests {
     }
 
     @GameTest(structure = ARENA, maxTicks = 80)
-    public void atAnyOtherTimeItLandsAndLaughs(GameTestHelper helper) {
+    public void atAnyOtherTimeItLandsAndRages(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Vec3 perch = perch(helper, 12, 5);
         Mockmonkey monkey = monkey(helper, player, perch);
@@ -176,7 +320,7 @@ public final class MockmonkeyTests {
         helper.onEachTick(() -> {
             helper.assertFalse(monkey.isOpen(), "It should not fall");
             jumped[0] |= monkey.currentAttack() == Mockmonkey.JUMP;
-            if (jumped[0] && monkey.currentAttack() == Mockmonkey.LAUGH) {
+            if (jumped[0] && monkey.currentAttack() == Mockmonkey.RAGE) {
                 helper.assertTrue(helper.relativeVec(monkey.position()).distanceTo(perch) < 0.3, "It should land where it was");
                 done(helper, player);
             }
@@ -188,7 +332,7 @@ public final class MockmonkeyTests {
         ServerPlayer player = arena(helper);
         Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
         // One attack after the other, so that it copies nothing in between.
-        Poses.attack(monkey, Mockmonkey.LAUGH);
+        Poses.attack(monkey, Mockmonkey.RAGE);
         helper.runAfterDelay(5, () -> jump(player));
         helper.runAfterDelay(12, () -> Poses.attack(monkey, Mockmonkey.WOBBLE));
         helper.runAfterDelay(20, () -> jump(player));
@@ -289,7 +433,7 @@ public final class MockmonkeyTests {
             }
             before[0] = now;
             // It may hop a few times in a row, but nine times out of ten it throws in between.
-            int thrown = starts.getOrDefault(Mockmonkey.FRUIT, 0) + starts.getOrDefault(Mockmonkey.THREE, 0);
+            int thrown = starts.getOrDefault(Mockmonkey.STONE, 0) + starts.getOrDefault(Mockmonkey.THREE, 0);
             helper.assertTrue(thrown >= 3 && starts.getOrDefault(Mockmonkey.THREE, 0) >= 1 && starts.getOrDefault(Mockmonkey.HOP, 0) >= 3,
                     "It should do both, and throw all three alone: " + thrown + " throws, " + starts.get(Mockmonkey.HOP) + " hops");
             Fixtures.leave(player);
@@ -568,7 +712,7 @@ public final class MockmonkeyTests {
         List<Long> throwsAt = new ArrayList<>();
         helper.onEachTick(() -> {
             husk.setHealth(husk.getMaxHealth());
-            if (helper.getEntities(MockmonkeyModule.FRUIT).stream().anyMatch(fruit -> fruit.tickCount == 1)) {
+            if (helper.getEntities(MockmonkeyModule.STONE).stream().anyMatch(stone -> stone.tickCount == 1)) {
                 throwsAt.add(helper.getTick());
             }
         });
@@ -648,7 +792,7 @@ public final class MockmonkeyTests {
 
     /** Keeps it from attacking and hopping for 10 ticks. */
     private static void rest(Mockmonkey monkey) {
-        Poses.attack(monkey, Mockmonkey.LAUGH);
+        Poses.attack(monkey, Mockmonkey.RAGE);
         Poses.idle(monkey);
     }
 

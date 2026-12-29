@@ -18,13 +18,13 @@ import net.minecraft.world.phys.HitResult;
 /** Shows the Mockmonkey and everything it throws, and notices when the player swings a weapon at nothing. */
 public final class MockmonkeyClientModule {
     static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("mockmonkey"), "main");
-    static final ModelLayerLocation FRUIT_LAYER = new ModelLayerLocation(Spellbeasts.id("mockmonkey"), "fruit");
+    static final ModelLayerLocation STONE_LAYER = new ModelLayerLocation(Spellbeasts.id("mockmonkey"), "stone");
 
     public static void register() {
         ModelLayerRegistry.registerModelLayer(LAYER, MockmonkeyShape::createLayer);
-        ModelLayerRegistry.registerModelLayer(FRUIT_LAYER, MonkeyFruitRenderer::createLayer);
+        ModelLayerRegistry.registerModelLayer(STONE_LAYER, MonkeyStoneRenderer::createLayer);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.TYPE.entity(), MockmonkeyRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.FRUIT, MonkeyFruitRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.STONE, MonkeyStoneRenderer::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.THROWN_WEAPON, ThrownWeaponRenderer::new);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.GHOST_SHOT, GhostShotRenderer::new);
         ClientPreAttackCallback.EVENT.register(MockmonkeyClientModule::throwWeapon);
