@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -218,27 +219,27 @@ public class BookwildWorldTests {
      * on top of a bookcase. Each biome is home to at least two kinds. The test server has a view distance of 0, so the test itself
      * keeps the land around the player awake.
      */
-    @GameTest(maxTicks = 3000)
+    @GameTest(maxTicks = 100000)
     public void beastsAppearInEveryBiome(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
         List<ResourceKey<Biome>> biomes = List.of(BookwildModule.SHELF_CLIFFS, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE);
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
-        for (int i = 0; i < biomes.size(); i++) {
-            ResourceKey<Biome> biome = biomes.get(i);
+        GameTestSequence sequence = helper.startSequence();
+        for (ResourceKey<Biome> biome : biomes) {
             BlockPos place = BookwildSurvey.middleOf(wild, biome);
-            helper.runAtTickTime(10 + i * 600, () -> {
+            sequence.thenExecute(() -> {
                 wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
                 player.teleportTo(wild, place.getX(), wild.getChunk(place).getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ()) + 1, place.getZ(), Set.of(), 0, 0, true);
             });
-            helper.runAtTickTime(590 + i * 600, () -> {
+            // The land is made in the background, so nobody knows how many ticks that takes.
+            sequence.thenWaitUntil(() -> helper.assertTrue(BlockPos.betweenClosedStream(-5, 0, -5, 5, 0, 5)
+                .allMatch(chunk -> wild.isPositionEntityTicking(place.offset(chunk.getX() * 16, 0, chunk.getZ() * 16))), "the land isn't awake yet"));
+            sequence.thenExecute(() -> {
                 huntIn(helper, player, biome);
                 wild.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
             });
         }
-        helper.runAtTickTime(10 + biomes.size() * 600, () -> {
-            Fixtures.leave(player);
-            helper.succeed();
-        });
+        sequence.thenExecute(() -> Fixtures.leave(player)).thenSucceed();
     }
 
     private static void huntIn(GameTestHelper helper, ServerPlayer player, ResourceKey<Biome> biome) {
