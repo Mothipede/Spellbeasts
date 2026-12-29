@@ -109,7 +109,8 @@ public final class GravemarePower extends BeastPower {
         // Soul sand is a little lower than a full block, so whoever stands on it has their feet inside. A jump is 1.25 high.
         for (int down = 0; down <= 2; down++) {
             BlockState state = player.level().getBlockState(feet.below(down));
-            if (!state.isAir()) {
+            // Plants that grow on it are no ground.
+            if (!state.getCollisionShape(player.level(), feet.below(down)).isEmpty()) {
                 return state.is(BlockTags.SOUL_SPEED_BLOCKS);
             }
         }
