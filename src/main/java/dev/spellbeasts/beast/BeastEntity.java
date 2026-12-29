@@ -36,6 +36,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -184,6 +185,10 @@ public abstract class BeastEntity extends Fighter {
         return isAlive() && getHealth() <= getMaxHealth() / 4;
     }
 
+    /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
+    public void onSplash(PotionContents potion) {
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
@@ -234,6 +239,16 @@ public abstract class BeastEntity extends Fighter {
         return true;
     }
 
+    /**
+     * Called once when it dies or is caught while it holds the power. A pack reacts here.
+     *
+     * @param taken whether an item or book has the power now; false if it dies with this beast
+     * @return whether another beast took the power over, so that this one leaves no essence
+     */
+    protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
+        return false;
+    }
+
     /** What goes into an item or book when it is caught. */
     public final BoundBeast asBound() {
         return new BoundBeast(beastType().id(), beastLevel(), elder);
@@ -247,6 +262,9 @@ public abstract class BeastEntity extends Fighter {
         ItemStack book = BeastBook.of(asBound());
         // The book has it now, so it is no longer owed to anyone.
         escapedFrom = null;
+        if (level() instanceof ServerLevel level) {
+            onPowerLeaves(level, true);
+        }
         discard();
         return book;
     }

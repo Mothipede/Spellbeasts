@@ -2,6 +2,7 @@ package dev.spellbeasts;
 
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import java.util.List;
 
 /**
@@ -11,7 +12,8 @@ import java.util.List;
 final class Modules {
     private static final List<Runnable> ALL = List.of(
             EmberwolfModule::register,
-            GoldwingModule::register
+            GoldwingModule::register,
+            QuarrymoleModule::register
     );
 
     static void registerAll() {
