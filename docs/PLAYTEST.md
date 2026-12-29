@@ -27,18 +27,18 @@ The **Beast Journal** comes to you with the first beast you track or fight. It w
 
 Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival for the fights. These steps show you everything quickly. For the real first evening make a second world without commands: until you have caught a beast, one of level I comes on each of the first three nights while you are outdoors, and calls after a minute.
 
-1. **Get ready.** `/spellbeasts kit` gives armour, tools, campfires, chained books and food. Put the shield in your other hand. Then `/time set 14000` and `/locate biome minecraft:plains`, and click the coordinates to go there.
+1. **Get ready.** `/spellbeasts kit` gives armour, tools, campfires, chained books and food. Put the shield in your other hand. Then `/time set 14000` and `/locate biome minecraft:plains`, and click the coordinates to go there. Do that in `/gamemode spectator`, because they may lie inside a hill or high in the air, and go back to `/gamemode survival` on the ground.
 2. **First catch.** Place a campfire and heat the sword. `/spellbeasts summon razorback 1`. Stand in front of a tree or a wall, let it charge from a few blocks away and step aside. It gets stuck: hit it. Look at the sword's tooltip.
 3. **Essence.** Empty the water bucket on the ground and step in, so that the sword goes cold. `/spellbeasts summon razorback 3` and kill it cold. It drops 4 to 6 essence. Click 4 of them onto the sword: Razorback II.
-4. **A real hunt.** Heat the sword again. On the plains, at night, `/weather clear`, then `/spellbeasts tracks`. Emberwolves appear 40 to 80 blocks away. Follow the pawprints. Only the wolf with the **white mane** carries the power. Rain or water puts them out.
-5. **Beast book.** `/spellbeasts summon stormheron 2`, weaken it until it sheds scraps of paper, throw a chained book at it. Then use the book, and later sneak and use it.
+4. **A real hunt.** Heat the sword again. On the plains, `/time set 14000`, because the night may be over by now, and `/weather clear`, then `/spellbeasts tracks`. Emberwolves appear 40 to 80 blocks away. Follow the pawprints. Only the wolf with the **white mane** carries the power. Rain or water puts them out.
+5. **Beast book.** `/spellbeasts summon stormheron 2`, weaken it until it sheds scraps of paper, throw a chained book at it. Then use the book. After a bit more than three minutes, when it is no longer grey, sneak and use it.
 6. **A pair.** Hold the netherite pickaxe: `/spellbeasts give quarrymole 3`, then `/spellbeasts give goldwing 3`. Mine one block of a coal vein. Hold sneak to mine just one block.
 7. **Binders.** Stand on flat, open ground with a hot sword: `/spellbeasts camp`. The camp appears right beside you. Open the cage.
 8. **The Keymaster.** On flat, open ground, sword with a beast in hand: `/spellbeasts key_hall old_cinder`. The hall appears in front of you and replaces what is there.
 9. **Old Cinder**, the first boss. On open ground: `/spellbeasts boss old_cinder`. It builds his arena around you and gives you the Cinder Key. Heat your sword at the campfire outside the door, then use the key on the lectern in the middle.
 10. **A cursed night.** `/time set 14000`, then `/spellbeasts cursednight`. Something comes for you.
 11. **The Bookwild.** `/spellbeasts bookwild`, and the same again to go home. For the real way in see section 5.
-12. **Hammer.** `/give @s spellbeasts:old_cinder_hammer`, use it on an enchanting table and look at the marks in the top right corner of the table's screen.
+12. **Hammer.** `/give @s minecraft:enchanting_table` and `/give @s spellbeasts:old_cinder_hammer`. Place the table, use the hammer on it and look at the marks in the top right corner of the table's screen.
 
 More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts unbind` moves a curse out of your gear into a book. `summon` and `give` take a level from 1 to 7; without one it is 3. The Creative tab **Spellbeasts** has the journal, spawn eggs, beast books and essence.
 
@@ -46,7 +46,7 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 
 ## 4. The beasts
 
-"In a weapon" means a sword, axe, spear, mace or trident. In tools, bows, shields and armour each beast does something else; hold it there and read the tooltip.
+"In a weapon" means a sword, axe, spear, mace or trident. In tools, bows, shields and armour each beast does something else; hold it there and read the tooltip. From three beasts in one item on, hold Shift for the full text.
 
 | Beast | Where and when | How you notice it | Its trick | In a weapon |
 |---|---|---|---|---|
@@ -77,6 +77,7 @@ Wild beasts are stronger far from spawn: about one level for every 1200 blocks. 
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast. In Old Cinder's hall he drops the Cinder Key, in the Quiet One's the Hushed Key.
 - **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain the basics, once each and heating up to three times, and twelve advancements follow the same path.
+- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and sixteen advancements follow the same path, up to the Bookwild, the first boss and its hammer.
 - **Hammers** improve all anvils, smithing tables, enchanting tables or grindstones in the world, two steps each, for everyone and for good. Until then enchanting tables offer nothing above level II.
 
 ### Old Cinder
@@ -169,6 +170,7 @@ No test can judge these.
 - [ ] Do you find out each trick by yourself, or with the journal, without the table above?
 - [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
+- [ ] After your first beasts: do the advancements lead you to the Bookwild, a fortress and its boss without this guide?
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
 - [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
 - [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?

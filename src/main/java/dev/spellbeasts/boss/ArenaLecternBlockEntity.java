@@ -2,6 +2,7 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.Essence;
+import dev.spellbeasts.journal.Deed;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -135,6 +136,7 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
         setChanged();
         Arena arena = arena();
         for (ServerPlayer player : level.getPlayers(player -> arena.contains(player.position()))) {
+            Deed.ELDER_BEATEN.done(player);
             for (ItemStack stack : player.getInventory()) {
                 if (stack.is(arena.boss().key())) {
                     glow(stack);

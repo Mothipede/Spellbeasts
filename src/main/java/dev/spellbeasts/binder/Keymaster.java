@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.journal.Deed;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -447,6 +448,12 @@ public final class Keymaster extends Binder {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         for (int i = 0; i < Math.max(1, fighters.size()); i++) {
             spawnAtLocation(level, fortress().key());
+        }
+        for (UUID id : fighters) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
+            if (player != null) {
+                Deed.KEYMASTER_BEATEN.done(player);
+            }
         }
     }
 

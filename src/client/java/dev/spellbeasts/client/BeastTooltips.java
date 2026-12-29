@@ -19,6 +19,9 @@ import net.minecraft.world.level.Level;
 
 /** Shows under an item's name how long it stays hot, and what each beast in it does. */
 final class BeastTooltips {
+    /** From this many beasts on, only their names are shown until the player holds Shift: all the lines wouldn't fit on the screen. */
+    private static final int NAMES_ONLY_FROM = 3;
+
     static void register() {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             Level level = Minecraft.getInstance().level;
@@ -37,9 +40,10 @@ final class BeastTooltips {
             lines.add(Component.translatable("spellbeasts.tooltip.hot", "%d:%02d".formatted(seconds / 60, seconds % 60))
                     .withStyle(ChatFormatting.RED));
         }
+        boolean namesOnly = BeastItems.beasts(stack).size() >= NAMES_ONLY_FROM && !Minecraft.getInstance().hasShiftDown();
         for (BoundBeast beast : BeastItems.beasts(stack)) {
             BeastType<?> type = beast.resolve();
-            if (type == null) {
+            if (type == null || namesOnly) {
                 lines.add(beast.displayName());
                 continue;
             }
@@ -66,6 +70,9 @@ final class BeastTooltips {
             if (elder != null) {
                 lines.add(elder.copy().withStyle(ChatFormatting.GOLD));
             }
+        }
+        if (namesOnly) {
+            lines.add(Component.translatable("spellbeasts.tooltip.more").withStyle(ChatFormatting.DARK_GRAY));
         }
         if (BeastItems.beasts(stack).stream().anyMatch(beast -> beast.resolve() instanceof BeastType<?> type && type.curse())) {
             lines.add(Component.translatable("spellbeasts.tooltip.curse").withStyle(ChatFormatting.DARK_RED));
