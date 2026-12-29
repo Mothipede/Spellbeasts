@@ -11,6 +11,7 @@ import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.kitefox.KitefoxModule;
+import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
@@ -80,6 +81,7 @@ final class Modules {
             CursedNight::register,
             MockmonkeyModule::register,
             KitefoxModule::register,
+            LavaLizardModule::register,
     };
 
     static void registerAll() {

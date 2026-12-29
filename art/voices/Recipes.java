@@ -38,6 +38,7 @@ final class Recipes {
         slowWinter();
         nineSwords();
         hundredhide();
+        lavaLizard();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -452,6 +453,27 @@ final class Recipes {
     /** The shiver of a horse's voice, about eleven times a second. */
     private static Sound neigh(Take t, double seconds, String pitch) {
         return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
+    }
+
+    /** A chest like a boiler: slow breath over grit, no real voice until it is angry, and always something that simmers. */
+    private static void lavaLizard() {
+        make("lava_lizard/ambient", 4, IDLE, t -> t.noise(1.1, t.pick("0:500 .5:900 1:420", "0:420 .4:760 1:600", "0:640 .6:480 1:380"), 1.4, "0:0 .3:1 .6:.6 1:0").pulse(t.about(13), .45)
+            .add(.1, .8, t.voice(.9).pitch(t.pick("0:44 .5:52 1:38", "0:50 .4:40 1:46")).mouth(1.8, t.pick("ou", "um", "uo")).growl(1).tense(.7).breath("1.4").loud("0:0 .3:1 1:0").sound()).add(.1, .3, bubbles(t, .8, 150)));
+        make("lava_lizard/hurt", 3, HURT, t -> t.voice(.42).pitch("0:120 .2:185 1:78").mouth(1.7, t.pick("eAo", "Aeu", "eao")).growl(.9).tense(.95).breath("1.1").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.8)
+            .add(0, .4, t.snaps(.2, 60, 1400, "0:1 1:0")));
+        make("lava_lizard/death", 1, DEATH, t -> t.voice(2).pitch("0:170 .15:190 .5:84 1:30").mouth(1.8, "eAaoum").growl(.9).tense(.8).breath("0:.6 .6:1.4 1:3").unsteady(.07).loud("0:0 .04:1 .5:.7 1:0").sound().drive(1.5)
+            .add(.9, .7, t.noise(1.3, "0:5200 1:1100", 1, "0:0 .15:1 1:0")).add(1.3, .8, t.thud(.5, 48)).add(1.2, .4, t.snaps(1, 16, 1800, "0:1 1:.1")));
+        make("lava_lizard/hiss", 2, WARNING, t -> t.noise(.7, "0:2600 .5:4200 1:3300", 1.2, "0:0 .15:.7 .8:1 1:0").pulse(31, .35).add(0, .6, t.voice(.7).pitch("0:62 1:98").mouth(1.7, "mrA").growl(1).tense(.9).breath("1.5").loud("0:0 .8:1 1:0").sound()));
+        make("lava_lizard/snap", 2, HURT + 1, t -> t.voice(.2).pitch("0:130 1:84").mouth(1.7, "Ao").growl(.9).tense(1).breath(".9").loud("0:.3 .3:1 1:0").sound().add(.1, 1, t.thud(.14, 120)).add(.1, .7, t.ring(.08, 1100, "1 1.7 2.6")));
+        // It gurgles upwards: something is about to come out.
+        make("lava_lizard/gargle", 2, WARNING, t -> bubbles(t, .75, 190).loud("0:.3 .8:1 1:0").add(0, .8, t.voice(.8).pitch("0:48 .7:92 1:124").mouth(1.8, "umoA").growl(1).tense(.7).breath("1").loud("0:0 .2:.5 .9:1 1:0").sound()));
+        make("lava_lizard/spit", 2, HURT + 1, t -> t.noise(.3, "0:500 .2:2100 1:600", 1.6, "0:0 .08:1 .5:.4 1:0").add(0, .8, t.voice(.24).pitch("0:150 1:70").mouth(1.7, "uA").growl(.8).tense(1).breath("1.5").loud("0:0 .1:1 1:0").sound()).add(.05, .4, bubbles(t, .2, 240)));
+        // As long as its wind-up, and louder and higher to the end, like a fire that gets air.
+        make("lava_lizard/inhale", 2, WARNING, t -> t.noise(1.45, "0:380 .6:1100 1:2300", 1.8, "0:0 .3:.4 .95:1 1:0").pulse(17, .3).add(0, .6, t.voice(1.45).pitch("0:40 .6:66 1:112").mouth(1.9, "uoA").growl(.9).tense(.6).breath("2.2").loud("0:0 .5:.5 .95:1 1:0").sound())
+            .add(.2, .35, t.snaps(1.2, 34, 2400, "0:.1 1:1")));
+        make("lava_lizard/roar", 2, WARNING + 1, t -> t.voice(1.7).pitch("0:88 .2:126 .7:104 1:58").mouth(1.9, "AAoAo").growl(1).tense(1).breath("1.3").unsteady(.03).loud("0:0 .05:1 .75:.8 1:0").sound().drive(2.4).add(0, .9, t.noise(1.7, "0:700 .3:1300 1:500", .8, "0:0 .06:1 .8:.8 1:0")));
+        make("lava_lizard/choke", 2, HURT + 1, t -> t.voice(.3).pitch("0:230 .4:120 1:160").mouth(1.6, "eAu").growl(.9).tense(1).breath(".6").loud("0:0 .08:1 .7:.3 1:0").sound().add(.28, 1, bubbles(t, .6, 170)).add(.34, .8, t.voice(.26).pitch("0:140 1:64").mouth(1.7, "ou").growl(1).tense(.9).breath("1.5").loud("0:0 .15:1 1:0").sound())
+            .add(.7, .6, t.noise(.7, "0:4200 1:1300", 1, "0:0 .15:1 1:0")));
     }
 
     private Recipes() {}
