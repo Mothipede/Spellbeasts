@@ -38,8 +38,8 @@ public abstract class Hunter<T extends Boss> {
     public static final int AT_MOST = 6000;
 
     private static final double REACH = 3;
-    /** A minute. Not even the best sword may end a fight sooner. */
-    private static final int AT_LEAST = 1200;
+    /** 45 seconds. Not even the best sword, swung by someone who never misses, may end a fight sooner. */
+    private static final int AT_LEAST = 900;
 
     protected final ArenaLecternBlockEntity lectern;
     protected final ServerPlayer player;

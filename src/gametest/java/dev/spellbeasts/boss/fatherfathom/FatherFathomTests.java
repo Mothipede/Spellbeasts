@@ -175,7 +175,10 @@ public final class FatherFathomTests {
         scene.eachTickUntilItsEnd(attack, () -> {
             // Just after the aim has settled.
             boolean isBack = turns && ++ticks[0] > attack.windUp() - 5;
+            Vec3 before = scene.player.position();
             scene.legs.walkTo(scene.place(isBack ? -10 : 10, 3), 0, false);
+            // A real player's game tells the server this. He aims by it.
+            scene.player.setKnownMovement(scene.player.position().subtract(before));
         }, () -> helper.assertValueEqual(scene.hits, hits, "hits"));
     }
 

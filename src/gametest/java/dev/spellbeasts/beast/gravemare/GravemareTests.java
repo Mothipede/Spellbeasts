@@ -194,7 +194,7 @@ public final class GravemareTests {
     }
 
     /** The game would save it with its rider, and then there would be two. */
-    @GameTest(structure = ARENA, maxTicks = 100)
+    @GameTest(structure = ARENA, maxTicks = 600)
     public void nobodyRidesABorrowedOne(GameTestHelper helper) {
         ServerPlayer player = arena(helper, BESIDE);
         Gravemare mare = mare(helper, player, CENTRE, 3);

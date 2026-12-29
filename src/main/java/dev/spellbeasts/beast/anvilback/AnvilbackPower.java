@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
@@ -176,6 +177,10 @@ public final class AnvilbackPower extends BeastPower {
 
     @Override
     public void onHurt(PowerUse use, Hurt hurt) {
+        // Hunger isn't a blow, and no shell keeps it out. The game's own Protection doesn't either.
+        if (hurt.source().is(DamageTypeTags.BYPASSES_EFFECTS)) {
+            return;
+        }
         ServerPlayer player = use.player();
         long movedAt = player.getAttachedOrElse(MOVED_AT, Long.MAX_VALUE);
         if (!isMoving(player) && use.world().getGameTime() - STILL_FOR >= movedAt) {
