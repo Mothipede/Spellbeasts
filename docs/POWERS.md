@@ -58,6 +58,7 @@ Colour `#FF7A1F`. Particles `flame`. Sound `item.firecharge.use`.
 | Tools | Drops come out smelted: ores, sand, clay, potatoes (the item tag `emberwolf_smelts`). Sneak to keep them raw. What Silk Touch mined stays as it is. With a Hushmoth in the same tool, sneaking is the switch: standing gives the whole block, sneaking smelts | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from a raw metal |
 | Guard | Sets the creature alight | 2/3/4/5/6/7/9 s |
 | Armour | Melee attackers catch fire | 2/3/4/5/6/7/9 s, once every 2 s |
+| *Chestplate and elytra, too* | Fire and lava hurt you less, and you stop burning sooner, like Fire Protection. The two add | Damage and time on fire -12/16/20/25/30/38/50 % |
 
 **Elytra extra:** gliding over fire, lava or a lit campfire lifts you. Heat counts up to 8/10/12/15/18/22/28 blocks below, +0.08 upward speed a tick, at most 0.6.
 
@@ -328,6 +329,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Efficiency | Quarrymole | Tool | Like it |
 | Feather Falling | Kitefox | Boots | In work. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
+| Fire Protection | Emberwolf | Chestplate, elytra | Like it. Old Cinder's elder power makes fire harmless |
 | Flame | Emberwolf | Bow | Like it |
 | Fortune | Goldwing | Tool | Like it |
 | Frost Walker | Rimehare | Armour | Like it, but magma still burns you |
@@ -353,7 +355,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | **No beast yet** | | | |
 | Bane of Arthropods | - | Weapon | Gap |
 | Wind Burst | - | Mace | Gap |
-| Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
+| Blast and Projectile Protection | - | Armour | Gap |
 | Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
