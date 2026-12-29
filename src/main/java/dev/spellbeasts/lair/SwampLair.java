@@ -69,19 +69,21 @@ final class SwampLair extends LairDesign {
                 new Look(LairPiece.Mix.of(Blocks.MUD, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.PACKED_MUD), Blocks.MUD, Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_STAIRS,
                         Blocks.MANGROVE_SLAB, Blocks.STRIPPED_MANGROVE_LOG, Blocks.MANGROVE_PLANKS, Blocks.MANGROVE_TRAPDOOR, Blocks.SPRUCE_FENCE),
                 new Look(LairPiece.Mix.of(Blocks.DIRT, Blocks.COARSE_DIRT, Blocks.MUD), Blocks.MYCELIUM, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS,
-                        Blocks.DARK_OAK_SLAB, Blocks.MUSHROOM_STEM, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_FENCE)};
+                        Blocks.DARK_OAK_SLAB, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_TRAPDOOR, Blocks.DARK_OAK_FENCE)};
     }
 
     static final class Piece extends WildPiece {
         private static final LairPiece.Mix WALL = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.TUFF_BRICKS);
         /** Near the ground, where it is always wet. */
-        private static final LairPiece.Mix FOOT = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.MUD_BRICKS, Blocks.STONE_BRICKS);
+        private static final LairPiece.Mix FOOT = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_COBBLESTONE, Blocks.TUFF_BRICKS, Blocks.STONE_BRICKS);
         private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.CRACKED_STONE_BRICKS);
         private static final LairPiece.Mix BED = LairPiece.Mix.of(Blocks.MUD, Blocks.MOSSY_COBBLESTONE, Blocks.CLAY);
         private static final LairPiece.Mix TRODDEN = LairPiece.Mix.of(Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.MUD, Blocks.ROOTED_DIRT, Blocks.GRAVEL);
 
         /** The middle, across. */
         private static final int C = 22;
+        /** As far as the slope behind the graveyard reaches. */
+        private static final int RIGHT = 50;
         /** The front of the chapel. */
         private static final int DOOR = 20;
         /** The height of one's feet in the nave. */
@@ -106,7 +108,7 @@ final class SwampLair extends LairDesign {
         private final Look look;
 
         Piece(BlockPos door, Direction ahead, int kind) {
-            super(PIECE, door, ahead, C, C, 10, 34, DOOR, LENGTH - DOOR);
+            super(PIECE, door, ahead, C, RIGHT - C, 10, 34, DOOR, LENGTH - DOOR);
             this.kind = kind;
             look = Look.ALL[kind];
         }
@@ -157,7 +159,7 @@ final class SwampLair extends LairDesign {
 
         /** Digs out the porch and the graves, and heaps mud round the walls where the swamp is deep. */
         private void land(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = 0; x <= 2 * C; x++) {
+            for (int x = 0; x <= RIGHT; x++) {
                 for (int z = 0; z <= LENGTH; z++) {
                     int ground = ground(x, z);
                     if (ground == ELSEWHERE) {
@@ -256,7 +258,7 @@ final class SwampLair extends LairDesign {
                     put(level, chunk, Blocks.AIR, C + side * 11, y, at);
                     int kept = chance(C + side * 12, y, z, 5);
                     // Earth and water stay outside.
-                    put(level, chunk, y < 0 ? look.earth.main().defaultBlockState() : kept < 3 ? pane(kept == 0 ? Blocks.IRON_BARS : amber(at + y), false)
+                    put(level, chunk, y < 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : kept < 3 ? pane(kept == 0 ? Blocks.IRON_BARS : amber(at + y), false)
                             : y == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), C + side * 12, y, at);
                 }
                 stair(level, chunk, Blocks.STONE_BRICK_STAIRS, at == z ? BACK : AHEAD, Half.TOP, C + side * 11, 2, at);

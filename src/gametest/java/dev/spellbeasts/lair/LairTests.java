@@ -36,6 +36,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Every lair there is, without a line for each: a new {@link LairDesign} is tested as soon as it is registered. */
 public final class LairTests {
@@ -59,15 +60,24 @@ public final class LairTests {
         helper.succeed();
     }
 
-    /** Builds each lair in all four directions. */
+    /** Builds each lair in all four directions, and once more for every biome in which it looks different. */
     @GameTest(maxTicks = 6000)
     public void everyLairIsWhole(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var sequence = helper.startSequence();
         int number = 0;
         for (LairDesign design : Lairs.all()) {
+            List<Built> lairs = new ArrayList<>();
             for (Direction ahead : Direction.Plane.HORIZONTAL) {
-                Built lair = new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 5 + 400 * ahead.get2DDataValue()), ahead);
+                lairs.add(new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 5 + 400 * ahead.get2DDataValue()), ahead));
+            }
+            Set<Object> looks = new HashSet<>();
+            for (Holder<Biome> biome : lairs.getFirst().structure().biomes()) {
+                if (looks.add(new Built(level, design, BlockPos.ZERO, Direction.EAST, biome).look()) && looks.size() > 1) {
+                    lairs.add(new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 1605 + 400 * looks.size()), Direction.EAST, biome));
+                }
+            }
+            for (Built lair : lairs) {
                 sequence.thenExecute(() -> lair.keepLoaded(true))
                         .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
                         .thenExecute(() -> check(helper, lair))
@@ -79,7 +89,7 @@ public final class LairTests {
     }
 
     private static void check(GameTestHelper helper, Built lair) {
-        String name = lair.design.id() + " " + lair.ahead + ": ";
+        String name = lair.design.id() + " " + lair.ahead + " in " + lair.biome.getRegisteredName() + ": ";
         ServerLevel level = lair.level;
         // At once and chunk by chunk, the way the world does it, has to give the same.
         lair.land();
@@ -201,21 +211,33 @@ public final class LairTests {
         private final LairDesign design;
         private final Direction ahead;
         private final BlockPos door;
+        private final Holder<Biome> biome;
         private final List<LairPiece> pieces;
         private final BoundingBox land;
 
         Built(ServerLevel level, LairDesign design, BlockPos door, Direction ahead) {
+            this(level, design, door, ahead, null);
+        }
+
+        /** @param biome null for any of its own */
+        Built(ServerLevel level, LairDesign design, BlockPos door, Direction ahead, @Nullable Holder<Biome> biome) {
             this.level = level;
             this.design = design;
             this.ahead = ahead;
             this.door = door;
-            Holder<Biome> biome = structure().biomes().get(0);
-            pieces = design.pieces(door, ahead, biome);
+            this.biome = biome == null ? structure().biomes().get(0) : biome;
+            pieces = design.pieces(door, ahead, this.biome);
             land = StructurePiece.createBoundingBox(pieces.stream().map(StructurePiece.class::cast)).inflatedBy(MARGIN);
         }
 
         private Structure structure() {
             return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + design.group().getSerializedName()));
+        }
+
+        /** Everything that is saved about it. */
+        Object look() {
+            var context = StructurePieceSerializationContext.fromLevel(level);
+            return pieces.stream().map(piece -> piece.createTag(context)).toList();
         }
 
         StructureStart start() {

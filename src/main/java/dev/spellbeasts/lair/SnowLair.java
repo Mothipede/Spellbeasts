@@ -58,7 +58,7 @@ final class SnowLair extends LairDesign {
     }
 
     static final class Piece extends WildPiece {
-        private static final LairPiece.Mix ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.PACKED_ICE, Blocks.SNOW_BLOCK);
+        private static final LairPiece.Mix ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.PACKED_ICE);
         /** Further down it is older and bluer. */
         private static final LairPiece.Mix OLD_ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE);
         private static final LairPiece.Mix ROCK = LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF);
@@ -85,7 +85,7 @@ final class SnowLair extends LairDesign {
 
         /** Slabs: where they stand, which way they lean, in degrees from the right to ahead, how far for each block up, how high, wide and thick they are. */
         private static final double[][] SLABS = {
-                {C - 9, 25, 20, 0.52, 23, 10.5, 4}, {C + 17, 27, 192, 0.56, 19, 9.5, 3.8}, {C - 10, 14, -50, 0.45, 13, 7, 3}, {C + 11, 15, 220, 0.4, 10, 6, 3},
+                {C - 9, 25, 20, 0.52, 23, 10.5, 4}, {C + 17, 27, 192, 0.56, 19, 9.5, 3.8}, {C - 11, 14, -50, 0.5, 14, 8.5, 3.6}, {C + 11, 15, 220, 0.4, 10, 6, 3},
                 {C - 13, 39, 40, 0.35, 15, 8.5, 3.4}, {C + 14, 41, 150, 0.4, 14, 8, 3.4}, {C - 3, 68, 90, 0.25, 9, 9, 3}, {C + 19, 35, 0, 0.5, 7, 5, 2.6},
                 {C - 17, 29, 180, 0.5, 8, 5, 2.6}};
         /** Where the hunters had their tent and their fire: from and to. */
@@ -153,10 +153,12 @@ final class SnowLair extends LairDesign {
                     double way = fromLine(WAY, x, z);
                     double yard = Math.min(way - 2.5, away(x, z, CAMP[0], CAMP[1], CAMP[2], CAMP[3]));
                     int highest = Math.max(0, (int) Math.round(yard * 0.7));
-                    for (int y = highest; y < ground; y++) {
+                    // At sea it may be an iceberg, and its top would be left hanging in the air. There one only gets a way through.
+                    boolean isBerg = ground > 12;
+                    for (int y = highest; y < (isBerg ? yard < 1 ? 5 : 0 : ground); y++) {
                         put(level, chunk, Blocks.AIR, x, y, z);
                     }
-                    if (highest < ground) {
+                    if (highest < ground && !isBerg) {
                         put(level, chunk, turf, x, highest - 1, z);
                         ground = highest;
                     } else if (ground < -1 && edge > 0) {
@@ -332,7 +334,7 @@ final class SnowLair extends LairDesign {
                     }
                     for (int y = FLOOR + 7; y < Math.max(ground, 1) + 4; y++) {
                         // Wider at the bottom and at the rim.
-                        if (off < 2.6 + Math.max(0, -y - 3) * 0.5 + Math.max(0, y - ground + 1) * 0.7) {
+                        if (off < 2.6 + Math.max(0, -y - 3) * 0.5 + Math.max(0, y - Math.max(ground, 0) + 1) * 0.7) {
                             put(level, chunk, Blocks.AIR, x, y, z);
                         }
                     }
