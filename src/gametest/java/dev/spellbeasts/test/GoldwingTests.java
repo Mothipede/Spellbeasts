@@ -459,7 +459,9 @@ public final class GoldwingTests {
         ChunkPos middle = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
         List<ChunkPos> land = ChunkPos.rangeClosed(middle, 2).toList();
         land.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
-        // Stops the clock until it has loaded. The land around it has to be made as well, which on a busy computer takes a while.
+        // Makes the land at once, with the two chunks around it that it needs to be awake. The test server runs a thousand ticks
+        // in a second, so waiting for it by ticks would be a race against the disk.
+        ChunkPos.rangeClosed(middle, 4).forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
         level.waitForEntities(middle, 2);
         Goldwing bird = birdWithNest(helper, null);
         bird.snapTo(helper.absoluteVec(new Vec3(4.5, -4, 4.5)));
@@ -563,39 +565,52 @@ public final class GoldwingTests {
 
     /**
      * Three birds one after the other: the first finds only planted leaves, the second builds, and the third moves in. Not at
-     * the same time as the other tests, because these birds would also move into nests that those have left behind.
+     * the same time as the other tests, and farther from their places than a bird looks, because these birds would also move
+     * into nests that those have left behind.
      */
-    @GameTest(skyAccess = true, environment = "spellbeasts_test:alone")
+    @GameTest(skyAccess = true, padding = 34, environment = "spellbeasts_test:alone")
     public void nestsOnlyOnNaturalLeavesAndSharesThem(GameTestHelper helper) {
         Fixtures.floor(helper);
         BlockPos planted = new BlockPos(2, 4, 2);
         List<BlockPos> natural = List.of(new BlockPos(6, 4, 6), new BlockPos(6, 4, 2), new BlockPos(2, 4, 6), new BlockPos(4, 4, 4));
         helper.setBlock(planted, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-        helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
-        helper.runAfterDelay(3, () -> {
-            helper.assertBlockPresent(Blocks.AIR, planted.above());
-            helper.killAllEntitiesOfClass(Goldwing.class);
-            // Next to a trunk as far as the leaves know, so they don't wither.
-            natural.forEach(pos -> helper.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1)));
-            helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
-        });
-        helper.runAfterDelay(6, () -> {
-            helper.assertValueEqual(nestsOn(helper, natural).size(), 1, "nests after the second bird");
-            Container nest = helper.getBlockEntity(nestsOn(helper, natural).getFirst(), BaseContainerBlockEntity.class);
-            helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots in a new nest");
-            helper.killAllEntitiesOfClass(Goldwing.class);
-            helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
-        });
-        helper.runAfterDelay(9, () -> {
-            List<BlockPos> nests = nestsOn(helper, natural);
-            helper.assertValueEqual(nests.size(), 1, "nests after the third bird");
-            Goldwing third = helper.getEntities(GoldwingModule.TYPE.entity()).getFirst();
-            helper.assertValueEqual(save(third).read("Nest", BlockPos.CODEC).orElse(null), helper.absolutePos(nests.getFirst()), "nest of the third bird");
-            third.discard();
-            helper.succeed();
-        });
+        // Always the latest of the three.
+        Goldwing[] bird = {helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR)};
+        helper.startSequence()
+                .thenWaitUntil(() -> assertHasLookedForNest(helper, bird[0]))
+                .thenExecute(() -> {
+                    helper.assertBlockPresent(Blocks.AIR, planted.above());
+                    bird[0].discard();
+                    // Next to a trunk as far as the leaves know, so they don't wither.
+                    natural.forEach(pos -> helper.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1)));
+                    bird[0] = helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
+                })
+                .thenWaitUntil(() -> assertHasLookedForNest(helper, bird[0]))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(nestsOn(helper, natural).size(), 1, "nests after the second bird, whose own is at " + nestOf(bird[0]));
+                    Container nest = helper.getBlockEntity(nestsOn(helper, natural).getFirst(), BaseContainerBlockEntity.class);
+                    helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots in a new nest");
+                    bird[0].discard();
+                    bird[0] = helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
+                })
+                .thenWaitUntil(() -> assertHasLookedForNest(helper, bird[0]))
+                .thenExecute(() -> {
+                    List<BlockPos> nests = nestsOn(helper, natural);
+                    helper.assertValueEqual(nests.size(), 1, "nests after the third bird");
+                    helper.assertValueEqual(nestOf(bird[0]), helper.absolutePos(nests.getFirst()), "nest of the third bird");
+                    bird[0].discard();
+                })
+                .thenSucceed();
     }
 
+    /** A bird looks once, in its first tick, and that comes later if the land around it isn't awake yet. */
+    private static void assertHasLookedForNest(GameTestHelper helper, Goldwing bird) {
+        helper.assertTrue(save(bird).getBooleanOr("LookedForNest", false), "The bird hasn't looked for a nest yet");
+    }
+
+    private static BlockPos nestOf(Goldwing bird) {
+        return save(bird).read("Nest", BlockPos.CODEC).orElse(null);
+    }
     private static List<BlockPos> nestsOn(GameTestHelper helper, List<BlockPos> leaves) {
         return leaves.stream().map(BlockPos::above).filter(pos -> helper.getBlockState(pos).is(GoldwingModule.NEST_BLOCK)).toList();
     }
