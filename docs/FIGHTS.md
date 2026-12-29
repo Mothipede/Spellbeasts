@@ -384,19 +384,19 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 **A dark room, no sound, four bells.**
 
 **Look:** a pale moth, 1.6 x 1.4, wings 5 across with torn tails and a sleeping face in their pattern that opens when it is found. Body 14x13x30, ruff 19x13x10, head 10x9x9, upper wings 34x1x22, lower wings 22x1x16. Dust `#B8B2C4` `#D6D1DD`, pattern `#3A3350`, open eyes `#A79BC9`.
-**Sound:** the room is at 10 % volume, except the bells and the heartbeats.
-**Arena:** round, 27 across, 8 high, dark oak and bookshelves, candles. Four bells on a circle of 9, three shelf pillars for cover.
-**Health** 360. **Speed** 5.5, flying low. **Hidden it takes x0.4**, and you see only falling dust and leaning candle flames.
+**Sound:** the room is at 10 % volume, except the bells and the heartbeats. The sound comes back while it is open.
+**Arena:** round, 27 across, 8 high, dark oak and bookshelves, candles. Four bells, 6 blocks from the middle along both axes, each with a pale ring on the floor that shows its reach and a lamp above that burns while it can be rung. Two shelf pillars for cover, left and right.
+**Health** 360. **Speed** 5.5, flying low. **Until a bell brings it down it takes x0.4, open x1.5.** Hidden, you see only falling dust and leaning candle flames, and a bell that could reach it hums and shows a note. Between attacks it flies to a new place and hovers there for 50, 35, then 25 ticks: that is the time to find it.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Dust line | all | 22/14/24 | Swoops 14 in a line | 12 | A line of dust settles on the floor | Step out of it |
-| Kiss | all | 24/3/20 | Behind you | 11, Darkness 2 s | Two heartbeats, the screen edge pales | Turn round: it breaks off |
-| Snuff | all | 30/200/16 | Half the room goes dark, and the dark bites | 2 every 20 t | Flames lean over | Go to the light, or ring a bell there |
+| Kiss | all | 24/3/20 | Behind you | 11, Darkness 2 s | Two heartbeats, the screen edge pales | Turn round after the second one: it breaks off |
+| Snuff | all | 30/200/16 | Half the room goes dark, and the dark bites | 2 every 20 t | Flames lean over | Go to the other half or under a lamp, or ring the bell it hovers at |
 | Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A thread to the bell | Hit it (10 HP) to stop it, or free the bell with 3 hits |
-| False moths | 3 | 20/0/16 | Three more shadows, each does a dust line | 6 | **Their wing faces stay asleep** | A bell clears them |
+| False moths | 3 | 20/0/16, then 12 s | Three more shadows circle with it, each does a dust line | 6 | **Their wing faces stay asleep**, and only the real one sheds dust and bends the flames | Ring the bell nearest to the real one. Any bell clears them; hitting a false one darkens your view for 3 s |
 
-**Trick: bells.** Ring one while the Quiet One is within 12 blocks of it: it drops to the floor, **open**. Too far off and the bell is wasted. Each bell rests 20 s, so find it first.
+**Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and the bell is wasted, and it comes to kiss you. Each bell rests 20 s, so find it first. Arrows ring them too.
 
 ### Long Thunder
 **Remember the song, then play it on the rods.**

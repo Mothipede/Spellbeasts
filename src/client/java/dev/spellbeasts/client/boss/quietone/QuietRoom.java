@@ -10,7 +10,6 @@ final class QuietRoom implements Silence.Source {
     private static final float QUIET = 0.1F;
     /** The room is 27 blocks across. */
     private static final double SEARCH = 32;
-    private static final double KISSES_WITHIN = 5;
     /** How pale the edge is between the heartbeats, and for how many ticks each one flares. */
     private static final float BETWEEN = 0.45F;
     private static final float FLARE = 8;
@@ -28,8 +27,8 @@ final class QuietRoom implements Silence.Source {
 
     @Override
     public float edge(LocalPlayer player) {
-        float kiss = player.level().getEntity(mothId) instanceof TheQuietOne moth && moth.shownAttack() == TheQuietOne.KISS
-                && moth.distanceTo(player) < KISSES_WITHIN ? edgeAt(moth.ticksShown()) : 0;
+        float kiss = player.level().getEntity(mothId) instanceof TheQuietOne moth && moth.kisses(player)
+                ? edgeAt(moth.ticksShown()) : 0;
         // Up at once, so that the beat can be seen, and down softly.
         shown = Math.max(kiss, Mth.approach(shown, 0, 0.05F));
         return shown;

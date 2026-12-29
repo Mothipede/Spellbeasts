@@ -21,7 +21,7 @@ final class Bells {
     static final int REST = 20 * 20;
     /** So many blows tear the silk off. */
     static final int BLOWS = 3;
-    private static final int HUM_EVERY = 20;
+    private static final int HUM_EVERY = 40;
     /** Each bell hums its own note, so a player learns to hear which one it is. */
     private static final float[] PITCHES = {0.7F, 0.94F, 1.19F, 1.5F};
 
@@ -82,7 +82,7 @@ final class Bells {
                 play(bell, TheQuietOneModule.HUM, 0.6F);
             }
             // Two bells never hum at once: together they would only be a noise.
-            if ((level.getGameTime() + all.indexOf(bell) * 5) % HUM_EVERY == 0 && isReady(bell) && hums.test(bell)) {
+            if ((level.getGameTime() + all.indexOf(bell) * 10) % HUM_EVERY == 0 && isReady(bell) && hums.test(bell)) {
                 play(bell, TheQuietOneModule.HUM, 1.5F);
                 // For those who can't hear it. The first number of a note is its colour.
                 level.sendParticles(ParticleTypes.NOTE, true, false, bell.pos.getX() + 0.5, bell.pos.getY() - 0.1,

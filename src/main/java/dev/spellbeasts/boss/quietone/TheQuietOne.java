@@ -72,8 +72,13 @@ public final class TheQuietOne extends Boss {
     private static final int[] HOVERS = {0, 50, 35, 25};
     /** If something is in its way for this long, it stays where it is. */
     private static final int LONGEST_FLIGHT = 100;
-    /** Directions from a player's face to try for a place behind them, best first. The last ones are for a back to a wall. */
-    private static final float[] BEHIND = {180, 150, -150, 120, -120, 100, -100};
+    /**
+     * Directions from a player's face to try for a place behind them, best first. The last ones are at the very edge of their
+     * view, so that nobody is safe with their back to the wall.
+     */
+    private static final float[] BEHIND = {180, 150, -150, 120, -120, 90, -90, 66, -66};
+    /** Cosine of the angle from which on the player doesn't look its way, 60 degrees. */
+    private static final double UNSEEN = 0.5;
 
     private static final int SNUFF_EVERY = 30 * 20;
     private static final int SILK_EVERY = 20 * 20;
@@ -102,6 +107,9 @@ public final class TheQuietOne extends Boss {
     /** Whether it circles in plain sight among its false moths. */
     private static final EntityDataAccessor<Boolean> DATA_DANCING =
             SynchedEntityData.defineId(TheQuietOne.class, EntityDataSerializers.BOOLEAN);
+    /** The number of whoever it steals the last kiss from. Nobody else sees the heartbeats. */
+    private static final EntityDataAccessor<Integer> DATA_KISSED =
+            SynchedEntityData.defineId(TheQuietOne.class, EntityDataSerializers.INT);
 
     /** Null before its first tick, after its end, and in a test without an arena. */
     private @Nullable Bells bells;
@@ -140,6 +148,7 @@ public final class TheQuietOne extends Boss {
         super.defineSynchedData(builder);
         builder.define(DATA_LECTERN, Optional.empty());
         builder.define(DATA_DANCING, false);
+        builder.define(DATA_KISSED, 0);
     }
 
     // Hidden or not
@@ -166,6 +175,11 @@ public final class TheQuietOne extends Boss {
         return isAlive() && !isOpen() && entityData.get(DATA_LECTERN)
                 // It doesn't matter here where the door is.
                 .map(lectern -> new Arena(type(), lectern, Direction.SOUTH).contains(player.position())).orElse(false);
+    }
+
+    /** Whether it steals a kiss from this player right now. Works on both sides. */
+    public boolean kisses(Player player) {
+        return shownAttack() == KISS && entityData.get(DATA_KISSED) == player.getId();
     }
 
     @Override
@@ -262,6 +276,10 @@ public final class TheQuietOne extends Boss {
             hoverTicks = 0;
         }
         flyTo(hover, SPEED);
+        if (horizontalCollision) {
+            // Over the lectern, the only thing in the middle of the room.
+            setDeltaMovement(getDeltaMovement().add(0, SPEED, 0));
+        }
         if (position().closerThan(hover, 0.7) || ++flightTicks > LONGEST_FLIGHT) {
             hoverTicks++;
         }
@@ -362,6 +380,12 @@ public final class TheQuietOne extends Boss {
         if (phase() == LAST_PHASE && tickCount >= nextDance) {
             return List.of(FALSE_MOTHS);
         }
+        // Never so many that no bell is left to ring.
+        boolean mayWrap = tickCount >= nextSilk && bells.countWrapped() < phase() - 1 && !bells.ready().isEmpty();
+        if (mayWrap && nextSilk == 0) {
+            // The second phase begins with what is new in it, as the third does.
+            return List.of(SILK);
+        }
         List<Attack> options = new ArrayList<>();
         if (distance > 3 && distance < DUST_LINE.reach() + 1) {
             options.add(DUST_LINE);
@@ -372,8 +396,7 @@ public final class TheQuietOne extends Boss {
         if (tickCount >= nextSnuff) {
             options.add(SNUFF);
         }
-        // Never so many that no bell is left to ring.
-        if (tickCount >= nextSilk && bells.countWrapped() < phase() - 1 && !bells.ready().isEmpty()) {
+        if (mayWrap) {
             options.add(SILK);
         }
         return options;
@@ -443,6 +466,7 @@ public final class TheQuietOne extends Boss {
     private void tickKiss(LivingEntity target, int tick) {
         if (tick < FIRST_BEAT) {
             kissFailed = false;
+            entityData.set(DATA_KISSED, target.getId());
             setDeltaMovement(Vec3.ZERO);
             return;
         }
@@ -477,7 +501,7 @@ public final class TheQuietOne extends Boss {
     /** Whether the target isn't looking its way. */
     private boolean isBehind(LivingEntity target) {
         Vec3 to = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-        return to.dot(Vec3.directionFromRotation(0, target.getYHeadRot())) < 0.2;
+        return to.dot(Vec3.directionFromRotation(0, target.getYHeadRot())) < UNSEEN;
     }
 
     /** The free place at someone's back if they look this way, or as near to that as walls allow; null if there is none. */
