@@ -37,7 +37,7 @@ public final class GravemareModule {
             .rareAttacks(Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.WHEAT)
-            .gives(BeastGroup.SWAMP, Enchantments.SMITE)
+            .gives(BeastGroup.SWAMP, Enchantments.SMITE).givesInNether(Enchantments.SOUL_SPEED)
             .power(new GravemarePower())
             .register();
 

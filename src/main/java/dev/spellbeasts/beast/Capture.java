@@ -1,11 +1,13 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.ModStats;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,7 +36,12 @@ public final class Capture {
     static boolean onDeath(ServerLevel level, BeastEntity beast, DamageSource source) {
         Weapon weapon = lastWeapon(level, beast, source);
         ServerPlayer killer = weapon != null ? weapon.player() : source.getEntity() instanceof ServerPlayer player ? player : null;
-        if (beast.holdsPower()) {
+        if (beast.holdsPower() && !SpellbeastsConfig.isExtended()) {
+            // The last of a pack: what it carries goes to nobody else.
+            if (!beast.onPowerLeaves(level, false) && beast.getKillCredit() instanceof ServerPlayer winner && winner.level() == level) {
+                Rewards.beaten(winner, beast);
+            }
+        } else if (beast.holdsPower()) {
             boolean taken = weapon != null && bind(level, beast, weapon);
             boolean passedOn = beast.onPowerLeaves(level, taken);
             // One that burns or falls to death after a player's blow is their kill too, unless it goes back to its owner.
