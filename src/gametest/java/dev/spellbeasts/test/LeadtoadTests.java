@@ -29,6 +29,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
@@ -483,6 +484,8 @@ public final class LeadtoadTests {
         land.forEach(chunk -> nether.setChunkForced(chunk.x(), chunk.z(), true));
         // Stops the clock until it has loaded, however busy the computer is.
         nether.waitForEntities(middle, 3);
+        // And it has no roof. Without one nothing counts as a cave, and in the Nether beasts only come in caves.
+        roof(nether, land, Blocks.NETHERRACK);
         player.teleportTo(nether, at.getX(), at.getY(), at.getZ(), Set.of(), 0, 0, false);
         helper.succeedWhen(() -> {
             BeastEntity beast = Hunts.start(player);
@@ -493,9 +496,18 @@ public final class LeadtoadTests {
             helper.assertTrue(nether.getBiome(beast.blockPosition()).is(LeadtoadModule.TYPE.biomes()), "It came where it doesn't live");
             double distance = beast.position().subtract(player.position()).horizontalDistance();
             helper.assertTrue(distance > 18 && distance < 42, "It came " + distance + " blocks away");
+            roof(nether, land, Blocks.AIR);
             land.forEach(chunk -> nether.setChunkForced(chunk.x(), chunk.z(), false));
             Fixtures.leave(player);
         });
+    }
+
+    private static void roof(ServerLevel level, List<ChunkPos> land, Block block) {
+        for (ChunkPos chunk : land) {
+            for (BlockPos pos : BlockPos.betweenClosed(chunk.getMinBlockX(), 30, chunk.getMinBlockZ(), chunk.getMaxBlockX(), 30, chunk.getMaxBlockZ())) {
+                level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     @GameTest(maxTicks = 200)

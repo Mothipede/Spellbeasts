@@ -666,8 +666,6 @@ public final class Mockmonkey extends BeastEntity {
         } else {
             AbstractArrow shot = arrow;
             letGo();
-            // From where the fruit leaves as well. Beside it there may be a wall.
-            shot.setPos(hand());
             shot.setOwner(this);
             Vec3 speed = MonkeyFruit.throwTo(target.position().add(0, target.getBbHeight() / 2, 0).subtract(shot.position()), false);
             shot.shoot(speed.x, speed.y, speed.z, (float) speed.length(), 0);
@@ -699,10 +697,14 @@ public final class Mockmonkey extends BeastEntity {
         arrow.needsSync = true;
     }
 
-    /** Makes the arrow an ordinary one again, however this came about. */
+    /**
+     * Makes the arrow an ordinary one again, however this came about. It leaves from the front, like the fruit: beside the
+     * monkey there may be a wall, and straight down it would stay lying on the perch.
+     */
     private void letGo() {
         if (arrow != null) {
             arrow.setNoPhysics(false);
+            arrow.setPos(hand());
             arrow = null;
         }
     }

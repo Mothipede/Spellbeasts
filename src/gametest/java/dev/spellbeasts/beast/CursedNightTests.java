@@ -196,7 +196,9 @@ public final class CursedNightTests {
                 leftAt[0] = now;
                 curse.snapTo(player.getX() + 70, player.getY(), player.getZ());
             } else if (sunriseAt[0] == 0 && leftAt[0] > 0 && now > leftAt[0] + 1 && curse != null && curse.distanceTo(player) < 45) {
-                int near = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(60)).size();
+                int near = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(60),
+                        // An ordinary hunt may have begun this evening as well.
+                        beast -> beast.beastType().curse()).size();
                 helper.assertValueEqual(near, 1, "curses near the player");
                 last[0] = curse;
                 helper.setTime(helper.getLevel().getDefaultClockTime() / DAY * DAY + DAY + 10);
