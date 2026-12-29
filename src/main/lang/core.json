@@ -28,6 +28,7 @@
   "commands.spellbeasts.nothing_fits": "No beast fits this place and time",
   "commands.spellbeasts.tracks": "%s appeared %s blocks away",
   "spellbeasts.breakout": "%s broke out of your gear",
+  "spellbeasts.breakout.item": "Your %s is loose",
   "spellbeasts.lost.returned": "%s came back to you",
   "death.attack.spellbeasts.beast_power": "%1$s was killed by the power of a beast",
   "death.attack.spellbeasts.beast_power.player": "%1$s was killed by the beast of %2$s",

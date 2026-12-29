@@ -401,6 +401,16 @@ public abstract class Fighter extends Monster {
         }
     }
 
+    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
+    @Override
+    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
+        Player responsible = super.resolvePlayerResponsibleForDamage(source);
+        if (source.getEntity() instanceof Player player) {
+            setLastHurtByPlayer(player, BURN_CREDIT);
+        }
+        return responsible;
+    }
+
     /**
      * The weapon that set it alight. A hot weapon burns what it hits, so the victim often dies from the fire and not from
      * the blade; then this weapon gets its power. Null if that was too long ago or its player has left.
