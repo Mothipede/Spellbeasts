@@ -238,6 +238,43 @@ public final class GrandmotherShellTests {
         attack(helper, GrandmotherShell.STAMP, FREE_LINE, 2, FREE_LINE, 2, true);
     }
 
+    /** Behind a plate her charge can't reach anyone, so the stamp has to come often enough that nobody can rest there. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 3000)
+    public void everyThirdAttackNearHerIsAStamp(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        Attack[] before = new Attack[1];
+        int[] stamps = new int[1];
+        int[] others = new int[1];
+        int[] mostOthers = new int[1];
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenWaitUntil(() -> {
+                    fight.player.setHealth(fight.player.getMaxHealth());
+                    Attack now = fight.boss.currentAttack();
+                    if (now == null) {
+                        // Six blocks apart before each attack, where she can choose any of them.
+                        fight.place(FREE_LINE, -4);
+                        fight.player.snapTo(fight.at(FREE_LINE, 2));
+                        fight.boss.setTarget(fight.player);
+                    }
+                    if (now != before[0]) {
+                        before[0] = now;
+                        if (now == GrandmotherShell.STAMP) {
+                            stamps[0]++;
+                            others[0] = 0;
+                        } else if (now != null) {
+                            mostOthers[0] = Math.max(mostOthers[0], ++others[0]);
+                        }
+                    }
+                    helper.assertTrue(stamps[0] >= 4, "Only " + stamps[0] + " stamps");
+                })
+                .thenExecute(() -> {
+                    helper.assertValueEqual(mostOthers[0], 2, "attacks between two stamps");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void stampEndsAfterTenBlocks(GameTestHelper helper) {
         attack(helper, GrandmotherShell.STAMP, FREE_LINE, 2, FREE_LINE, 12.5, false);

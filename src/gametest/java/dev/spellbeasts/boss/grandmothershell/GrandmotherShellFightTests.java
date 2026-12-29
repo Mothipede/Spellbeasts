@@ -25,7 +25,8 @@ public final class GrandmotherShellFightTests {
     }
 
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
-        Set<Attack> expected = new HashSet<>(Set.of(GrandmotherShell.STAMP, GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL));
+        // No stamp, because that only comes for someone near her, and this player may keep away.
+        Set<Attack> expected = new HashSet<>(Set.of(GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL));
         if (!isWellEquipped) {
             // With the best gear one opening can end a phase, and then she has no time to shake anyone off.
             expected.add(GrandmotherShell.BUCK);
