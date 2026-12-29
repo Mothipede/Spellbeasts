@@ -111,19 +111,19 @@ public class BookwildWorldTests {
         long opened = System.nanoTime();
         helper.assertTrue(Doorways.open(home, gap.west()), "no page opened");
         long searched = System.nanoTime();
-        boolean[] done = {false};
+        long[] trip = {-1};
         helper.succeedWhen(() -> {
             // Real time, because the test server runs through its ticks as fast as it can.
-            helper.assertTrue(done[0] || System.nanoTime() - opened > 2_000_000_000L, "waiting");
-            if (!done[0]) {
-                done[0] = true;
+            helper.assertTrue(System.nanoTime() - opened > 2_000_000_000L, "waiting");
+            // Only the first trip counts, also when this runs again because it took too long.
+            if (trip[0] < 0) {
                 long start = System.nanoTime();
                 through(home, player, gap);
-                long millis = (System.nanoTime() - start) / 1_000_000;
-                System.out.println("BOOKWILD opening took " + (searched - opened) / 1_000_000 + " ms, the first trip two seconds later " + millis + " ms");
+                trip[0] = (System.nanoTime() - start) / 1_000_000;
+                System.out.println("BOOKWILD opening took " + (searched - opened) / 1_000_000 + " ms, the first trip two seconds later " + trip[0] + " ms");
                 Fixtures.leave(player);
-                helper.assertTrue(millis < 1000, "the first trip stops the server for " + millis + " ms");
             }
+            helper.assertTrue(trip[0] < 1000, "the first trip stops the server for " + trip[0] + " ms");
         });
     }
 
