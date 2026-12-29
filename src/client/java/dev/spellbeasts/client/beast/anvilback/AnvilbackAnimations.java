@@ -194,7 +194,7 @@ public final class AnvilbackAnimations {
     /** 116 ticks: wind-up 24, active 66, recovery 26. */
     public static final AnimationDefinition SPIN = AnimationDefinition.Builder.withLength(5.8F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(8, 0, 1, 0), line(13, 0, -5.4, 0), key(24, 0, -5.2, 0), key(90, 0, -5.2, 0), key(100, 0, -5.4, 0), key(106, 0, 0.6, 0), key(110, 0, 0, 0), key(116, 0, 0, 0)))
-            .addAnimation("whole", rot(key(0, 0, 0, 0), key(12, 0, 0, 0), line(18, 0, -60, 0), line(24, 0, -300, 0), line(46, 0, -1300, 3), line(68, 0, -2300, -3), line(90, 0, -3300, 0), line(98, 0, -3560, 0), key(104, 0, -3600, 0), key(116, 0, -3600, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(12, 0, 0, 0), line(18, 0, -60, 0), line(24, 0, -300, 0), line(46, 0, -1300, 0), line(68, 0, -2300, 0), line(90, 0, -3300, 0), line(98, 0, -3560, 0), key(104, 0, -3600, 0), key(116, 0, -3600, 0)))
             .addAnimation("neck", pos(key(0, 0, 0, 0), key(6, 0, 0, 0), key(11, 0, 1, 13.4), key(102, 0, 1, 13.4), key(109, 0, 0, -1), key(116, 0, 0, 0)))
             .addAnimation("neck", rot(key(0, 0, 0, 0), key(5, -16, 0, 0), key(11, 14, 0, 0), key(102, 14, 0, 0), key(116, 0, 0, 0)))
             .addAnimation("jaw", rot(key(0, 0, 0, 0), key(5, 20, 0, 0), key(9, 0, 0, 0), key(106, 0, 0, 0), key(110, 16, 0, 0), key(116, 0, 0, 0)))
