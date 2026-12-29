@@ -44,6 +44,21 @@ public final class LostBeastsTests {
         helper.succeed();
     }
 
+    /** Or a crash before the next autosave would lose the beast: the player's own file is written at once. */
+    @GameTest
+    public void isWrittenWhenAPlayerLeaves(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        LostBeasts lost = server.getDataStorage().computeIfAbsent(LostBeasts.TYPE);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BoundBeast beast = new BoundBeast(EmberwolfModule.TYPE, 4);
+        LostBeasts.lend(server, player.getUUID(), beast);
+        helper.assertTrue(lost.isDirty(), "The change should be noticed");
+        Fixtures.leave(player);
+        helper.assertFalse(lost.isDirty(), "It should have been written");
+        LostBeasts.repay(server, player.getUUID(), beast);
+        helper.succeed();
+    }
+
     @GameTest
     public void playerWhoIsAwayGetsItAtTheNextLogin(GameTestHelper helper) {
         MinecraftServer server = helper.getLevel().getServer();

@@ -8,6 +8,7 @@ import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
+import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
@@ -26,7 +27,8 @@ final class ClientModules {
             JournalClientModule::register,
             MendingStagClientModule::register,
             GoldwingClientModule::register,
-            HammersClientModule::register
+            HammersClientModule::register,
+            BinderClientModule::register
     );
 
     static void registerAll() {
