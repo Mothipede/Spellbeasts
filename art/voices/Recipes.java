@@ -38,6 +38,7 @@ final class Recipes {
         slowWinter();
         nineSwords();
         hundredhide();
+        dartfrog();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -452,6 +453,23 @@ final class Recipes {
     /** The shiver of a horse's voice, about eleven times a second. */
     private static Sound neigh(Take t, double seconds, String pitch) {
         return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
+    }
+
+    /** Real dart frogs trill like crickets. This one has the body of a wolf, so the trill is slow enough to hear each click in it. */
+    private static void dartfrog() {
+        make("dart_frog/ambient", 4, IDLE + 1, t -> t.voice(t.pick(.7, .95, .55, .8)).pitch(t.pick("0:210 .5:255 1:235", "0:240 1:200", "0:190 .8:270 1:260", "0:225 .3:205 1:250")).mouth(.95, t.pick("ie", "eie", "ei", "iei"))
+            .tense(.95).growl(.2).breath(".2").loud("0:0 .15:.8 .8:1 1:0").sound().pulse(t.pick(17, 21, 15, 19), .95).echo(.3, .3));
+        make("dart_frog/hurt", 3, HURT, t -> t.voice(.32).pitch("0:330 .25:480 1:190").mouth(.95, t.pick("iAe", "eAi", "iAi")).growl(.6).tense(.95).breath(".4").loud("0:0 .05:1 .6:.7 1:0").sound().add(0, .4, bubbles(t, .15, 500)));
+        make("dart_frog/death", 1, DEATH, t -> t.voice(1.4).pitch("0:460 .12:520 .5:210 1:70").mouth(1.1, "iAeou").growl(.6).tense(.8).breath("0:.4 1:2").unsteady(.05).loud("0:0 .04:1 .5:.7 1:0").sound().pulse(13, .5).add(1.15, .8, t.thud(.35, 70)));
+        make("dart_frog/gulp", 2, WARNING - 1, t -> t.voice(.35).pitch("0:95 .6:170 1:240").mouth(1.3, "muo").tense(.8).growl(.3).breath(".4").loud("0:0 .3:.7 .85:1 1:0").sound().add(.12, .5, bubbles(t, .16, 380)));
+        make("dart_frog/spit", 3, HURT, t -> t.noise(.2, "0:1300 .25:4200 1:1900", 1.8, "0:0 .08:1 .4:.4 1:0").add(0, .7, t.voice(.1).pitch("0:260 1:140").mouth(1, "ue").tense(.9).breath("1").loud("0:1 1:0").sound()));
+        make("dart_frog/leap", 2, HURT - 1, t -> t.voice(.3).pitch("0:170 1:330").mouth(1.1, "oi").growl(.5).tense(.85).breath(".6").loud("0:0 .2:1 1:0").sound().add(.05, .5, t.noise(.35, "0:350 .4:1100 1:500", 1.2, "0:0 .3:1 1:0")));
+        make("dart_frog/lash", 2, HURT + 1, t -> t.noise(.24, "0:600 .5:3400 1:1500", 2.2, "0:0 .5:1 1:0").add(.13, .8, t.snaps(.06, 90, 2100, "0:1 1:0")).add(.02, .5, bubbles(t, .15, 450)));
+        // As long as the wind-up of the spray, 1.8 seconds: air is pumped in, gulp by gulp, and the skin creaks higher and higher.
+        make("dart_frog/swell", 1, WARNING + 1, t -> t.voice(1.8).pitch("0:80 .25:120 .3:105 .5:165 .55:145 .75:235 .8:210 1:340").mouth(1.3, "muouo").tense(.95).growl(.3).breath(".4").loud("0:0 .1:.5 .6:.8 .97:1 1:0").sound().pulse(9, .4)
+            .add(.6, .4, t.noise(1.2, "0:700 1:2600", 3, "0:0 .9:1 1:0")));
+        make("dart_frog/burst", 1, HURT + 2, t -> t.thud(.25, 120).add(0, 1, t.noise(.3, "0:3800 .3:1500 1:500", 1.1, "0:1 .3:.6 1:0")).add(.06, .9, bubbles(t, .5, 520)));
+        make("dart_frog/bones", 2, WARNING, t -> t.snaps(.6, 24, 1500, "0:.4 .7:1 1:.2").add(0, .7, t.voice(.65).pitch("0:120 1:210").mouth(1.1, "oe").growl(.9).tense(.8).breath("1").loud("0:0 .7:1 1:0").sound()));
     }
 
     private Recipes() {}

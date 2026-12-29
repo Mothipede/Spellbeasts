@@ -2,6 +2,7 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.clinger.ClingerClientModule;
+import dev.spellbeasts.client.beast.dartfrog.DartfrogClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.gluttonhound.GluttonHoundClientModule;
 import dev.spellbeasts.client.beast.goldwing.GoldwingClientModule;
@@ -69,6 +70,7 @@ final class ClientModules {
             MockmonkeyClientModule::register,
             KitefoxClientModule::register,
             BookwildClientModule::register,
+            DartfrogClientModule::register,
     };
 
     static void registerAll() {
