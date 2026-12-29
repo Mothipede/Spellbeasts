@@ -6,7 +6,6 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerUse;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.BlockPos;
@@ -102,7 +101,7 @@ public final class HushmothPower extends BeastPower {
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
         // Asked first, so that a creature that can't forget doesn't use up the pause.
-        if (creature instanceof Mob mob && Targets.canControl(mob) && use.tryUse(FORGET_PAUSE)) {
+        if (creature instanceof Mob mob && Forgetting.canForget(mob) && use.tryUse(FORGET_PAUSE)) {
             Forgetting.forget(mob, use.player(), Math.round(use.at(FORGET_SECONDS) * 20));
             playSound(use);
         }
