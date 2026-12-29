@@ -121,42 +121,32 @@ public final class GluttonHoundTests {
         });
     }
 
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 420)
+    /** The second one has to wait until it feels better, and then makes it sick again. It fights in the meantime. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 700)
     public void spoiledFoodMakesItSick(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
-        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
-        GluttonHound hound = helper.spawn(GluttonHoundModule.TYPE.entity(), CENTRE.add(0, 0, -6));
-        hound.setPersistenceRequired();
-        hound.setBeastLevel(3);
-        // It eats nothing unless it is after someone. A creative player takes no harm.
-        hound.setTarget(player);
-        drop(helper, new ItemStack(Items.ROTTEN_FLESH), CENTRE.add(-3, 0, -6));
+        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -6));
+        Vec3 meal = CENTRE.add(-3, 0, -6);
+        drop(helper, new ItemStack(Items.ROTTEN_FLESH), meal);
         int[] open = {0};
         int[] sick = {0};
-        Vec3[] secondMeal = {null};
         helper.onEachTick(() -> {
+            player.setHealth(20);
             open[0] += hound.isOpen() ? 1 : 0;
             sick[0] += hound.isSick() ? 1 : 0;
-            if (sick[0] == 110) {
-                // The second one has to wait until it feels better.
-                drop(helper, new ItemStack(Items.SPIDER_EYE), hound.position().subtract(helper.absoluteVec(Vec3.ZERO)).add(1.5, 0.2, 0));
-                secondMeal[0] = hound.position();
-            } else if (sick[0] >= 299 && !hound.isSick() && secondMeal[0] != null) {
-                // It may have strolled away in the meantime.
-                hound.snapTo(secondMeal[0]);
-                secondMeal[0] = null;
+            if (sick[0] == 110 && Fixtures.count(helper, Items.SPIDER_EYE) == 0) {
+                drop(helper, new ItemStack(Items.SPIDER_EYE), meal);
             }
-            // Once it is well it eats, and is sick again.
-            helper.assertTrue(sick[0] < 111 || sick[0] >= 300 || !hound.isSick() || Fixtures.count(helper, Items.SPIDER_EYE) == 1, "It is still sick");
-        });
-        helper.runAfterDelay(400, () -> {
-            helper.assertTrue(open[0] >= 99 && sick[0] >= 299, "Open for " + open[0] + " and sick for " + sick[0] + " ticks");
-            helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 0, "spider eyes once it is well again");
-            Fixtures.leave(player);
-            helper.succeed();
+            if (sick[0] > 110 && sick[0] < 299) {
+                helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 1, "spider eyes while it is still sick");
+                helper.assertTrue(open[0] >= 99 && open[0] <= 101, "It was open for " + open[0] + " ticks");
+            } else if (sick[0] > 310) {
+                helper.assertValueEqual(Fixtures.count(helper, Items.SPIDER_EYE), 0, "spider eyes once it is sick again");
+                Fixtures.leave(player);
+                helper.succeed();
+            }
         });
     }
-
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void aBiteOfRottenFleshOpensIt(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
