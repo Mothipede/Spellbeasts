@@ -48,6 +48,7 @@ part whole 0 0 0                      # name, pivot, then turns if any
   part arm_l 2.6 11.5 -3.4
     ...
   mirror arm_l                        # makes arm_r and everything in it, with the same texture area
+                                      # a part rare_3 in there becomes rare_15 on the other side
 leg front_l arm_l shin_l paw_l        # hip, knee and foot, so feet can be planted
 ```
 Box options: `grow=0.1` (puffs the box up without touching the texture), `like=other` (same texture area), `flip`. Give every creature a part `whole` around everything, so that attacks can move the body while the feet stay.
