@@ -6,12 +6,14 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.boss.quietone.FalseMoth;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
+import dev.spellbeasts.client.beast.BeastRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 /** Draws a false moth exactly like the Quiet One, only that its eyes never open. */
 final class FalseMothRenderer extends EntityRenderer<FalseMoth, BeastRenderState> {
@@ -25,6 +27,12 @@ final class FalseMothRenderer extends EntityRenderer<FalseMoth, BeastRenderState
         super(context);
         model = new BeastModel<>(context.bakeLayer(TheQuietOneClientModule.LAYER), TheQuietOneRenderer.ANIMATIONS, null);
         shadowRadius = 0.9F;
+    }
+
+    /** Like the real one, or it would vanish earlier at the edge of the screen. */
+    @Override
+    protected AABB getBoundingBoxForCulling(FalseMoth moth, float partialTicks) {
+        return super.getBoundingBoxForCulling(moth, partialTicks).inflate(BeastRenderer.BEYOND_ITS_BOX);
     }
 
     @Override

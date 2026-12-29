@@ -14,6 +14,7 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
@@ -23,6 +24,11 @@ import net.minecraft.resources.Identifier;
 public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
     private static final int GLOW_FRAMES = 4;
     private static final int TICKS_PER_FRAME = 3;
+    /**
+     * Wings, noses and tails stand out of the box in which it can be hit, those of the Elders by about 2 blocks. The game only
+     * looks at the box, so without this all of it would vanish while a wing is still on the screen.
+     */
+    public static final float BEYOND_ITS_BOX = 2;
 
     /** The {@code <id>} of its textures. */
     private final Identifier id;
@@ -74,6 +80,11 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         state.isOpen = fighter.isOpen();
         state.isWeak = fighter instanceof BeastEntity beast && beast.isWeak();
         state.action.copyFrom(fighter.actionAnimation);
+    }
+
+    @Override
+    protected AABB getBoundingBoxForCulling(T fighter, float partialTicks) {
+        return super.getBoundingBoxForCulling(fighter, partialTicks).inflate(BEYOND_ITS_BOX);
     }
 
     @Override
