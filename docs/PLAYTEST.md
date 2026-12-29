@@ -164,6 +164,20 @@ A giant old Anvilback with 500 health in a round sandstone hall with three bronz
 
 Finish her with a hot item, and while you wear or hold it, sneaking stops the next hit, once every 20 seconds.
 
+### Nine Swords
+
+The first Razorback, 580 health, in a round den of earth and roots with nothing in it to use. `/spellbeasts boss nine_swords` on open ground, then the Rusty Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+
+**Its trick:** after its third tusk, and after the way back of a gallop, one of the nine hilts in its hide wobbles, glints and clinks for not quite 2 seconds. Click on the boar with anything in your hand: the blade comes out and it is **open** for 4 seconds. The blade sticks in the ground behind you. In phase 3 it calls them all back, along lines on the floor, so where you pulled decides where you can stand.
+
+**In an item:** each hit makes the next one stronger, by up to 5, until you get hurt.
+
+- [ ] Do you see which hilt is loose, and is there time to get there? Also when you were on the other side?
+- [ ] The gallop turns a little while it runs. Does stepping aside late feel right, or like luck?
+- [ ] Bristle rain: do you understand that you have to run towards it?
+- [ ] Do the red lines and rings stand out from the brown floor?
+- [ ] A person has to listen: pigs, slowed down, and a lot of iron.
+
 ### The Quiet One
 
 A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet_one`, then the Hushed Key on the lectern. Key, door, hammer, runesilver, essence and waking it again work as with Old Cinder.
@@ -237,12 +251,14 @@ Another world of giant bookcases, paper trees and ink.
 ### Fortresses
 
 In the Bookwild, a small hut with red banners leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book. What stands on the roof under the smoke tells whose fortress it is: a chimney for Old Cinder, a mossy shell for Grandmother Shell, a belfry for The Quiet One, a spire with lightning rods for Long Thunder.
+A small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.
 
 | Fortress | Place |
 |---|---|
 | Old Cinder, Long Thunder | Shelf Cliffs |
 | Grandmother Shell, Father Fathom | Ink Fen |
 | The Quiet One | Paper Forest |
+| Nine Swords | Dark forest and old growth taiga in the normal world |
 
 **Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress`, `spellbeasts:the_quiet_one_fortress` or `spellbeasts:father_fathom_fortress`.
 
@@ -262,6 +278,7 @@ Small places in newly made land. Each has four looks, and neighbours never look 
 - [ ] Does each map lead where it says?
 - [ ] Is the den worth the fight, and can you tell the beast before you see it?
 - [ ] Do you meet these places too often or too rarely?
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress` or `spellbeasts:the_quiet_one_fortress`. In the normal world, `/locate structure spellbeasts:nine_swords_fortress`.
 
 ## 6. Please look at this especially
 

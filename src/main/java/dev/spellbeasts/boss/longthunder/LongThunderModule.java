@@ -2,6 +2,7 @@ package dev.spellbeasts.boss.longthunder;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.boss.ArenaThing;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
 import dev.spellbeasts.util.ModSounds;
@@ -15,7 +16,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -52,8 +52,7 @@ public final class LongThunderModule {
     static final Block CLOUD = registerBlock("storm_cloud", StormCloudBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.TUFF_BRICKS)
             .noCollision().noOcclusion().lightLevel(state -> state.getValue(StormCloudBlock.LIT) ? 15 : 0));
 
-    public static final EntityType<StormLine> LINE = registerThing("storm_line", StormLine::new, 0.1F);
-    public static final EntityType<BallLightning> BALL = registerThing("ball_lightning", BallLightning::new, 0.6F);
+    public static final EntityType<BallLightning> BALL = ArenaThing.register("ball_lightning", BallLightning::new, 0.6F);
 
     public static final BossType<LongThunder> TYPE = BossType.register("long_thunder", LongThunder::new, 1.4F, 3.4F, Boss.attributes(500, 3.6),
             List.of(Boss.PHASE_CHANGE, LongThunder.VOLLEY, LongThunder.DIVE, LongThunder.GALE, LongThunder.SPOKES, LongThunder.BALLS),
@@ -62,14 +61,6 @@ public final class LongThunderModule {
     private static Block registerBlock(String path, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id(path));
         return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.noLootTable().setId(key)));
-    }
-
-    private static <T extends StormThing> EntityType<T> registerThing(String path, EntityType.EntityFactory<T> factory, float size) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
-                .sized(size, size).noSave().noSummon().noLootTable().fireImmune()
-                // Every tick, so that it follows without jerks.
-                .clientTrackingRange(4).updateInterval(1).build(key));
     }
 
     /** Loads this class, which registers the boss. */

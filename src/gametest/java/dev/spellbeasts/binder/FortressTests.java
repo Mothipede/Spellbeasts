@@ -56,6 +56,9 @@ public final class FortressTests {
     /** Creatures of new chunks appear a little later than the blocks. */
     private static final int SETTLING = 40;
 
+    /** Those that stand in the normal world, of which these tests have none. */
+    static final Set<Fortress> OUTSIDE_THE_BOOKWILD = Set.of(Fortress.NINE_SWORDS);
+
     @GameTest(maxTicks = 4000)
     public void oldCinder(GameTestHelper helper) {
         visit(helper, Fortress.OLD_CINDER);
@@ -336,7 +339,7 @@ public final class FortressTests {
     public void fortressesAreNeitherRareNorEverywhere(GameTestHelper helper) {
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
         for (Fortress fortress : Fortress.values()) {
-            if (Fortresses.boss(fortress) == null) {
+            if (Fortresses.boss(fortress) == null || OUTSIDE_THE_BOOKWILD.contains(fortress)) {
                 continue;
             }
             int sum = 0;

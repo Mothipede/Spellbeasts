@@ -45,7 +45,8 @@ public final class FortressPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null).toList();
+        List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null
+                && !FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress)).toList();
         TestWorldSave save;
         try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(settings -> settings.setSeed("paper")).create()) {

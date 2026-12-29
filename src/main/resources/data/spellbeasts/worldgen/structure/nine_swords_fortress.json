@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:fortress",
+  "elder": "nine_swords",
+  "biomes": "#spellbeasts:has_structure/nine_swords_fortress",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

@@ -1,9 +1,10 @@
-package dev.spellbeasts.client.boss.longthunder;
+package dev.spellbeasts.client.boss;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.boss.longthunder.StormLine;
+import dev.spellbeasts.boss.FloorLine;
+import dev.spellbeasts.boss.MarkLook;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -17,31 +18,28 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 
 /**
- * Draws a line of lightning on the flat floor of the arena, in the same look as the ring of a bolt. Its filling runs from
- * the start to the end. Once it is full, a crooked bolt stands on it for as long as it hurts.
+ * Draws a line on the flat floor of an arena, in the same look as the ring of a bolt. Its filling runs from the start to the
+ * end. Once a line of lightning is full, a crooked bolt stands on it for as long as it hurts.
  */
-final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRenderer.State> {
+final class FloorLineRenderer extends EntityRenderer<FloorLine, FloorLineRenderer.State> {
     /** The same layers and plain white picture as the ring, and the dark edge in one of its own for the same reason. */
-    private static final RenderType LIGHT = RenderTypes.eyes(Spellbeasts.id("textures/entity/bolt_ring.png"));
-    private static final RenderType DARK = RenderTypes.entityTranslucent(Spellbeasts.id("textures/entity/bolt_ring.png"));
+    static final RenderType LIGHT = RenderTypes.eyes(Spellbeasts.id("textures/entity/bolt_ring.png"));
+    static final RenderType DARK = RenderTypes.entityTranslucent(Spellbeasts.id("textures/entity/bolt_ring.png"));
 
-    private static final float BORDER = 0.1F;
-    private static final float DARK_EDGE = 0.08F;
+    static final float BORDER = 0.1F;
+    static final float DARK_EDGE = 0.08F;
     /** Above the ground, so that the two don't flicker. */
-    private static final float LIFT = 0.03F;
+    static final float LIFT = 0.03F;
     /** A little higher, because the filling lies under it. */
-    private static final float BORDER_LIFT = 0.04F;
+    static final float BORDER_LIFT = 0.04F;
     private static final float KINK_EVERY = 0.8F;
     /** The bolt takes a new shape this often. Slow enough that it doesn't flash. */
     private static final int NEW_SHAPE_TICKS = 4;
 
-    private static final int BORDER_COLOR = 0xFFE4F6FF;
-    private static final int EDGE_COLOR = 0xD0102A44;
-    private static final int FILL_COLOR = 0x906FC7F2;
     private static final int GLOW_COLOR = 0xA06FC7F2;
     private static final int GLOW_TOP_COLOR = 0x006FC7F2;
 
-    StormLineRenderer(EntityRendererProvider.Context context) {
+    FloorLineRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
@@ -49,6 +47,7 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
     static final class State extends EntityRenderState {
         private float length;
         private float filled;
+        private MarkLook look;
         /** The direction it runs, along the ground. */
         private float alongX;
         private float alongZ;
@@ -61,10 +60,11 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
     }
 
     @Override
-    public void extractRenderState(StormLine line, State state, float partialTicks) {
+    public void extractRenderState(FloorLine line, State state, float partialTicks) {
         super.extractRenderState(line, state, partialTicks);
         state.length = line.length();
         state.filled = line.filled(state.ageInTicks);
+        state.look = line.look();
         float angle = line.getYRot(partialTicks) * Mth.DEG_TO_RAD;
         state.alongX = -Mth.sin(angle);
         state.alongZ = Mth.cos(angle);
@@ -72,7 +72,7 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
     }
 
     @Override
-    protected AABB getBoundingBoxForCulling(StormLine line, float partialTicks) {
+    protected AABB getBoundingBoxForCulling(FloorLine line, float partialTicks) {
         return super.getBoundingBoxForCulling(line, partialTicks).inflate(line.length(), 2, line.length());
     }
 
@@ -83,18 +83,19 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
     }
 
     private static void drawEdges(Pen pen) {
-        float half = StormLine.HALF_WIDTH;
-        pen.flat(0, pen.state.length, -half - DARK_EDGE, -half, BORDER_LIFT, EDGE_COLOR);
-        pen.flat(0, pen.state.length, half, half + DARK_EDGE, BORDER_LIFT, EDGE_COLOR);
+        float half = FloorLine.HALF_WIDTH;
+        pen.flat(0, pen.state.length, -half - DARK_EDGE, -half, BORDER_LIFT, pen.state.look.edge);
+        pen.flat(0, pen.state.length, half, half + DARK_EDGE, BORDER_LIFT, pen.state.look.edge);
     }
 
     private static void draw(Pen pen) {
-        float half = StormLine.HALF_WIDTH;
+        float half = FloorLine.HALF_WIDTH;
         float length = pen.state.length;
-        pen.flat(0, length * Math.min(1, pen.state.filled), -half, half, LIFT, FILL_COLOR);
-        pen.flat(0, length, -half, BORDER - half, BORDER_LIFT, BORDER_COLOR);
-        pen.flat(0, length, half - BORDER, half, BORDER_LIFT, BORDER_COLOR);
-        if (pen.state.filled < 1) {
+        MarkLook look = pen.state.look;
+        pen.flat(0, length * Math.min(1, pen.state.filled), -half, half, LIFT, look.fill);
+        pen.flat(0, length, -half, BORDER - half, BORDER_LIFT, look.border);
+        pen.flat(0, length, half - BORDER, half, BORDER_LIFT, look.border);
+        if (look != MarkLook.STORM || pen.state.filled < 1) {
             return;
         }
         pen.wall(0, -half, length, -half, 0, 0.7F, GLOW_COLOR, GLOW_TOP_COLOR);
@@ -104,13 +105,13 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
             float from = length * i / kinks;
             float to = length * (i + 1) / kinks;
             float height = 0.15F + 0.35F * chance(pen.state.seed, i + 100);
-            pen.wall(from, side(pen.state.seed, i), to, side(pen.state.seed, i + 1), height, height + 0.12F, BORDER_COLOR, BORDER_COLOR);
+            pen.wall(from, side(pen.state.seed, i), to, side(pen.state.seed, i + 1), height, height + 0.12F, look.border, look.border);
         }
     }
 
     /** How far to the side the bolt is at this kink. */
     private static float side(int seed, int kink) {
-        return (chance(seed, kink) - 0.5F) * 2 * (StormLine.HALF_WIDTH - 0.2F);
+        return (chance(seed, kink) - 0.5F) * 2 * (FloorLine.HALF_WIDTH - 0.2F);
     }
 
     /** From 0 to 1, always the same for the same numbers, so that the bolt keeps its shape between two frames. */

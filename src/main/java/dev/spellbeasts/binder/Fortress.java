@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The five fortresses, named after the Elders in them. Decides the look of the Key Hall and which key its Keymaster has. */
+/** The fortresses, named after the Elders in them. Decides the look of the Key Hall and which key its Keymaster has. */
 public enum Fortress {
     OLD_CINDER(BossBarColor.RED, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE, Blocks.POLISHED_BASALT, Blocks.POLISHED_BLACKSTONE,
             Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS, Blocks.POLISHED_BLACKSTONE_BRICK_WALL,
@@ -25,7 +25,10 @@ public enum Fortress {
             List.of(Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE)),
     FATHER_FATHOM(BossBarColor.PURPLE, Blocks.PRISMARINE_BRICKS, Blocks.DARK_PRISMARINE, Blocks.STRIPPED_WARPED_STEM, Blocks.PRISMARINE,
             Blocks.PRISMARINE_BRICK_STAIRS, Blocks.PRISMARINE_WALL,
-            List.of(Blocks.PRISMARINE, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE));
+            List.of(Blocks.PRISMARINE, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE)),
+    NINE_SWORDS(BossBarColor.RED, Blocks.MUD_BRICKS, Blocks.CHISELED_STONE_BRICKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.PACKED_MUD,
+            Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_WALL,
+            List.of(Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.ROOTED_DIRT));
 
     final BossBarColor barColor;
     final Block wall;

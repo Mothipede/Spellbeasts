@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -26,6 +27,9 @@ public final class BossModule {
     static final SoundEvent DOOR_SHUT = ModSounds.register("arena.shut");
     /** The door of an arena opens because the fight is over. */
     static final SoundEvent DOOR_OPEN = ModSounds.register("arena.open");
+
+    public static final EntityType<FloorLine> LINE = ArenaThing.register("floor_line", FloorLine::new, 0.1F);
+    public static final EntityType<FloorRing> RING = ArenaThing.register("floor_ring", FloorRing::new, 0.1F);
 
     public static void register() {
         ArenaRules.register();

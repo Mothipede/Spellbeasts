@@ -27,6 +27,7 @@ import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
+import dev.spellbeasts.boss.nineswords.NineSwordsModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.boss.quietone.TheQuietOneModule;
 import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
@@ -65,6 +66,7 @@ final class Modules {
             TheQuietOneModule::register,
             FatherFathomModule::register,
             SlowWinterModule::register,
+            NineSwordsModule::register,
             BossModule::register,
             BookwildModule::register,
             Fortresses::register,
