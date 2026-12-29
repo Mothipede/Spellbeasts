@@ -253,6 +253,7 @@ The hot item that finishes an Elder takes it. It counts as its beast at level VI
 | `grandmother_shell` | **Shrug off a hit.** While you sneak, the next hit does nothing. Once every 20 s |
 | `the_quiet_one` | **Silence.** You make no vibrations. Wardens don't hear or smell you unless you hit them |
 | `long_thunder` | **Leap into the sky.** In rain under open sky, sneak and jump to fly up about 13 blocks (upward speed 1.6), without fall damage on the next landing. Once every 5 s |
+| `nine_swords` | **Blood up.** Each hit you land without being hurt adds 1 damage to the next, up to 5. Being hurt ends it. The limit of 20 for all bonuses still counts |
 | `hundredhide` | **Every hide.** The weapon that kills it can hold one of every beast. It takes no slot and the weapon needn't be hot |
 
 ## 7. Hammers

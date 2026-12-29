@@ -144,6 +144,7 @@ icon old_cinder_key
 icon grandmother_shell_key like old_cinder_key e #7C9A4E E #C3D99A
 icon the_quiet_one_key like old_cinder_key e #A79BC9 E #F1ECFF
 icon long_thunder_key like old_cinder_key e #4FB4EA E #DDF6FF
+icon nine_swords_key like old_cinder_key e #B8693A E #FFE0B8
 
 # ---- Hammers of the bosses: a head of its owner's hide or stone, with a mark that glows.
 pens o #171210 l #5A4A41 m #3D312B d #282019 r #24190F h #8D6A48 H #5C422B e #FF5A14 E #FFD27A
@@ -408,6 +409,7 @@ show old_cinder_key
 show grandmother_shell_key
 show the_quiet_one_key
 show long_thunder_key
+show nine_swords_key
 show old_cinder_hammer
 show grandmother_shell_hammer
 show the_quiet_one_hammer
