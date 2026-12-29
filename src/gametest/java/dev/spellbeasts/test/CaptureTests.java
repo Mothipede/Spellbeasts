@@ -291,7 +291,7 @@ public final class CaptureTests {
     }
 
     /** Lets a thrown book reach the beast at once. */
-    private static void throwBook(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
+    static void throwBook(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
         ThrownChainedBook book = new ThrownChainedBook(helper.getLevel(), player, new ItemStack(ModItems.CHAINED_BOOK));
         book.snapTo(beast.getX(), beast.getY(0.5), beast.getZ() - 1.5);
         helper.getLevel().addFreshEntity(book);
