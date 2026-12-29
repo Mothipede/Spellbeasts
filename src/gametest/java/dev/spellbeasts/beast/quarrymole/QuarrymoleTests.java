@@ -379,6 +379,110 @@ public final class QuarrymoleTests {
         Fixtures.leave(player);
         helper.succeed();
     }
+
+    // What only a rare one does
+
+    @GameTest(maxTicks = 100)
+    public void fissureLeavesRoomBetweenItsLines(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        List<BlockState> before = blocks(helper);
+        ServerPlayer ahead = tough(helper, new Vec3(4.5, 2, 5));
+        // Nearly 5 blocks away, halfway between two lines.
+        ServerPlayer between = tough(helper, new Vec3(5.9, 2, 5.5));
+        Quarrymole mole = mole(helper, new Vec3(4.5, 2, 1));
+        mole.setYBodyRot(0);
+        mole.setTarget(ahead);
+        Poses.attack(mole, Quarrymole.FISSURE);
+        helper.runAfterDelay(Quarrymole.FISSURE.windUp() + Quarrymole.CRACKS_FOR, () ->
+                helper.assertValueEqual(ahead.getHealth(), ahead.getMaxHealth(), "health while the ground only cracks"));
+        helper.runAfterDelay(Quarrymole.FISSURE.windUp() + Quarrymole.FISSURE.active(), () -> {
+            helper.assertTrue(ahead.getHealth() < ahead.getMaxHealth(), "It missed whoever stayed");
+            helper.assertValueEqual(between.getHealth(), between.getMaxHealth(), "health between the lines");
+            helper.assertValueEqual(blocks(helper), before, "blocks afterwards");
+            mole.discard();
+            Fixtures.leave(ahead);
+            Fixtures.leave(between);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void upheavalHitsWhoeverStays(GameTestHelper helper) {
+        upheaval(helper, false);
+    }
+
+    @GameTest(maxTicks = 100)
+    public void upheavalMissesWhoeverLeavesTheCracks(GameTestHelper helper) {
+        upheaval(helper, true);
+    }
+
+    /** @param leaves whether the player walks off once the ground cracks */
+    private static void upheaval(GameTestHelper helper, boolean leaves) {
+        Fixtures.floor(helper);
+        ServerPlayer player = tough(helper, new Vec3(2.5, 2, 5.5));
+        Quarrymole mole = mole(helper, new Vec3(2.5, 2, 1));
+        mole.setTarget(player);
+        Poses.attack(mole, Quarrymole.UPHEAVAL);
+        int locked = Quarrymole.UPHEAVAL.windUp() + Quarrymole.FOLLOWS_BELOW;
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            // No faster than a player walks, and a quarter of a second late.
+            if (leaves && ++tick[0] > locked + 5 && tick[0] < locked + 20) {
+                player.setPos(player.position().add(4.3 / 20, 0, 0));
+            }
+        });
+        helper.runAfterDelay(locked, () -> helper.assertTrue(mole.isHidden(), "It should be under the ground"));
+        helper.runAfterDelay(Quarrymole.UPHEAVAL.windUp() + Quarrymole.UPHEAVAL.active() + 2, () -> {
+            helper.assertFalse(mole.isHidden(), "It should be out");
+            helper.assertValueEqual(player.getHealth() < player.getMaxHealth(), !leaves, "whether it hit");
+            mole.discard();
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void onlyARareOneSplitsTheGroundAndDives(GameTestHelper helper) {
+        for (int x = 0; x < 8; x++) {
+            for (int z = 0; z < 8; z++) {
+                helper.setBlock(x, 0, z, Blocks.STONE);
+            }
+        }
+        Fixtures.floor(helper);
+        ServerPlayer player = tough(helper, new Vec3(4, 2, 6));
+        Quarrymole mole = mole(helper, new Vec3(4, 2, 1));
+        mole.setOnGround(true);
+        // It has been out for long enough, so it wants to get back into the ground.
+        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.DIG_IN, "An ordinary one digs in");
+        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.DIG_IN, "Every time");
+        mole.setRare(true);
+        helper.assertValueEqual(mole.getMaxHealth(), 172.5F, "health of a rare one");
+        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.UPHEAVAL, "A rare one dives");
+        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.DIG_IN, "But only every second time");
+        mole.stayOut();
+        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.FISSURE, "In the open it splits the ground");
+        helper.assertTrue(mole.pickAttack(player, 5) != Quarrymole.FISSURE, "But not twice in a row");
+        mole.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 300)
+    public void comesUpInALairBuiltOfPlanks(GameTestHelper helper) {
+        rock(helper, Blocks.OAK_PLANKS);
+        carve(helper, 1, 2, 1, 6, 4, 6);
+        ServerPlayer player = tough(helper, new Vec3(3.5, 2, 3.5));
+        Quarrymole mole = mole(helper, new Vec3(5.5, 2, 5.5));
+        mole.setHomeTo(mole.blockPosition(), 16);
+        mole.hide();
+        mole.setTarget(player);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!mole.isHidden() && player.getHealth() < player.getMaxHealth(), "It should come up and fight on foot");
+            mole.discard();
+            Fixtures.leave(player);
+        });
+    }
+
     @GameTest(maxTicks = 300)
     public void healsWhereItCanNotComeOut(GameTestHelper helper) {
         rock(helper, Blocks.OAK_PLANKS);

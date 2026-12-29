@@ -39,6 +39,8 @@ public final class LeadtoadTests {
     private static final Attack HIGH_HOP = LeadtoadModule.TYPE.attacks().get(1);
     private static final Attack TONGUE = LeadtoadModule.TYPE.attacks().get(2);
     private static final Attack HEAVY = LeadtoadModule.TYPE.attacks().get(3);
+    private static final Attack QUAKE = LeadtoadModule.TYPE.rareAttacks().get(0);
+    private static final Attack LASH = LeadtoadModule.TYPE.rareAttacks().get(1);
 
     /** Leaves room ahead of it. */
     private static final Vec3 START = new Vec3(4, 2, 1);
@@ -48,17 +50,17 @@ public final class LeadtoadTests {
     // Heavy on the ground, light in the air
 
     @GameTest
-    public void onTheGroundItTakesAQuarterAndStaysPut(GameTestHelper helper) {
+    public void onTheGroundItTakesLessThanHalfAndStaysPut(GameTestHelper helper) {
         Leadtoad toad = leadtoad(helper, MIDDLE);
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, -2));
-        assertLoses(helper, toad, 2.5F, () -> hit(player, toad, 10));
+        assertLoses(helper, toad, 4, () -> hit(player, toad, 10));
         helper.assertFalse(toad.isOpen(), "Only a hit in the air opens it");
         helper.assertTrue(toad.getDeltaMovement().horizontalDistance() < 0.01, "It was pushed");
         Targets.toss(toad, new Vec3(1, 0, 0), 2);
         helper.assertTrue(toad.getDeltaMovement().horizontalDistance() < 0.01, "It was thrown");
         // While it winds up it still sits on the ground.
         Poses.attack(toad, HOP);
-        assertLoses(helper, toad, 2.5F, () -> hit(player, toad, 10));
+        assertLoses(helper, toad, 4, () -> hit(player, toad, 10));
         Poses.idle(toad);
         toad.open(20);
         assertLoses(helper, toad, 20, () -> hit(player, toad, 10));
@@ -193,7 +195,7 @@ public final class LeadtoadTests {
         helper.runAfterDelay(HOP.windUp() + 15, () -> assertLost(helper, near, 0));
         helper.runAfterDelay(HOP.windUp() + 19, () -> {
             helper.assertTrue(toad.distanceTo(near) < 0.8, "It should land on its target, not " + toad.distanceTo(near) + " away");
-            assertLost(helper, near, 6.5F);
+            assertLost(helper, near, 14);
             assertLost(helper, aside, 0);
             Fixtures.leave(near);
             Fixtures.leave(aside);
@@ -254,7 +256,7 @@ public final class LeadtoadTests {
         helper.runAfterDelay(HIGH_HOP.windUp() + 47, () -> {
             helper.assertTrue(toad.onGround(), "It should be down");
             helper.assertTrue(toad.position().subtract(stopped[0]).horizontalDistance() < 0.1, "It moved aside while the shadow stood still");
-            assertLost(helper, player, 9);
+            assertLost(helper, player, 18);
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -289,7 +291,7 @@ public final class LeadtoadTests {
         Poses.attack(toad, TONGUE);
         helper.runAfterDelay(TONGUE.windUp() - 1, () -> assertLost(helper, first, 0));
         helper.runAfterDelay(TONGUE.windUp() + 6, () -> {
-            assertLost(helper, first, 2.5F);
+            assertLost(helper, first, 7);
             // 4 blocks, as fast as a throw of that length.
             double pull = first.getDeltaMovement().z;
             helper.assertTrue(Math.abs(pull + 4 / Targets.THROW_LENGTH) < 0.05, "Pulled at " + pull);
@@ -317,7 +319,7 @@ public final class LeadtoadTests {
             assertLost(helper, near, 0);
         });
         helper.runAfterDelay(HEAVY.windUp() + HEAVY.active() + 3, () -> {
-            assertLost(helper, near, 5);
+            assertLost(helper, near, 13);
             assertLost(helper, away, 0);
             helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "The cow ended up beside it");
             Fixtures.leave(near);
@@ -350,6 +352,90 @@ public final class LeadtoadTests {
         });
     }
 
+    // What only a rare one does
+
+    @GameTest(maxTicks = 80)
+    public void theQuakeRunsAlongTheGround(GameTestHelper helper) {
+        Leadtoad toad = leadtoad(helper, START);
+        ServerPlayer near = Fixtures.player(helper, START.add(-2, 0, 0));
+        ServerPlayer far = Fixtures.player(helper, START.add(0, 0, 5.5));
+        // On a pillar, which the shock doesn't climb.
+        helper.setBlock(6, 2, 4, Blocks.STONE);
+        helper.setBlock(6, 3, 4, Blocks.STONE);
+        ServerPlayer above = Fixtures.player(helper, new Vec3(6.5, 4, 4.5));
+        // Nothing ticks these players, so they wouldn't notice the ground by themselves.
+        List.of(near, far, above).forEach(player -> player.setOnGround(true));
+        Poses.attack(toad, QUAKE);
+        helper.runAfterDelay(18, () -> helper.assertFalse(toad.onGround(), "It should be in the air"));
+        helper.runAfterDelay(QUAKE.windUp() - 1, () -> {
+            helper.assertTrue(toad.onGround(), "It should have come down");
+            assertLost(helper, near, 0);
+        });
+        helper.runAfterDelay(QUAKE.windUp() + 10, () -> {
+            assertLost(helper, near, 14);
+            assertLost(helper, far, 0);
+        });
+        helper.runAfterDelay(QUAKE.windUp() + 22, () -> {
+            assertLost(helper, far, 14);
+            assertLost(helper, above, 0);
+            List.of(near, far, above).forEach(Fixtures::leave);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void aHitBeforeTheQuakeBatsItAway(GameTestHelper helper) {
+        Leadtoad toad = leadtoad(helper, MIDDLE);
+        ServerPlayer player = Fixtures.player(helper, START);
+        player.setYRot(180);
+        Poses.attack(toad, QUAKE);
+        helper.runAfterDelay(8, () -> {
+            hit(player, toad, 1);
+            helper.assertFalse(toad.isOpen(), "It still sits on the ground");
+        });
+        helper.runAfterDelay(17, () -> {
+            hit(player, toad, 1);
+            helper.assertTrue(toad.isOpen(), "It should be open");
+            toad.discard();
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void theLashGoesOnceAround(GameTestHelper helper) {
+        Leadtoad toad = leadtoad(helper, MIDDLE);
+        // It looks along z, and its right is towards the smaller x.
+        ServerPlayer right = Fixtures.player(helper, MIDDLE.add(-2.5, 0, 0));
+        ServerPlayer left = Fixtures.player(helper, MIDDLE.add(2.5, 0, 0));
+        helper.setBlock(4, 2, 1, Blocks.STONE);
+        ServerPlayer above = Fixtures.player(helper, new Vec3(4.5, 3, 1.5));
+        Poses.attack(toad, LASH);
+        helper.runAfterDelay(LASH.windUp() - 1, () -> assertLost(helper, right, 0));
+        helper.runAfterDelay(LASH.windUp() + 11, () -> {
+            assertLost(helper, right, 11);
+            assertLost(helper, left, 0);
+            helper.assertTrue(right.getDeltaMovement().z < -0.2, "It should be thrown along with the tongue, not " + right.getDeltaMovement());
+        });
+        helper.runAfterDelay(LASH.windUp() + 26, () -> {
+            assertLost(helper, left, 11);
+            assertLost(helper, above, 0);
+            List.of(right, left, above).forEach(Fixtures::leave);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 2400, skyAccess = true)
+    public void aRareOneUsesAllItsAttacks(GameTestHelper helper) {
+        Set<Attack> seen = new HashSet<>();
+        ServerPlayer player = watch(helper, 3, seen);
+        helper.getEntities(LeadtoadModule.TYPE.entity()).getFirst().setRare(true);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(seen.size() == 6, "It only used " + seen);
+            Fixtures.leave(player);
+        });
+    }
+
     // Its own choice
 
     @GameTest(maxTicks = 1000, skyAccess = true)
@@ -358,6 +444,7 @@ public final class LeadtoadTests {
         ServerPlayer player = watch(helper, 3, seen);
         helper.succeedWhen(() -> {
             helper.assertTrue(seen.size() == 4, "It only used " + seen);
+            helper.assertFalse(seen.contains(QUAKE) || seen.contains(LASH), "Only a rare one does that");
             Fixtures.leave(player);
         });
     }

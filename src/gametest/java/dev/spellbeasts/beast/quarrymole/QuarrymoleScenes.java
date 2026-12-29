@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.quarrymole;
 
+import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -65,8 +66,28 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
                 mole.setYBodyRot(180);
                 Poses.attack(mole, Quarrymole.MOUND_RUN);
             }, 7);
+            // The shared pictures of a rare one show nothing, because it has just gone into the ground there.
+            scene(20, mole -> {
+                mole.snapTo(0.5, STAND.getY(), 2.8, 140, 0);
+                mole.setYBodyRot(140);
+                mole.setYHeadRot(140);
+                mole.setRare(true);
+                mole.setNoAi(true);
+            }, 4);
+            rare(Quarrymole.FISSURE, 7);
+            rare(Quarrymole.UPHEAVAL, 9);
         }
         save();
+    }
+
+    /** An attack that only a rare one has, from the other end of the cave. */
+    private void rare(Attack attack, int ticksBetween) {
+        scene(20, mole -> {
+            mole.snapTo(0.5, STAND.getY(), 4.4, 180, 0);
+            mole.setYBodyRot(180);
+            mole.setRare(true);
+            Poses.attack(mole, attack);
+        }, ticksBetween);
     }
 
     /** @param health the share of its health it has left */
