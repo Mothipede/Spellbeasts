@@ -43,12 +43,13 @@ public final class GrandmotherShellFightTests {
             Vec3 toHer = boss.position().subtract(player.position()).multiply(1, 0, 1);
             if (boss.isOpen()) {
                 walkTo(boss.position(), 0.5);
-                if (toHer.length() < 2) {
-                    player.setPos(player.getX(), boss.getY() + KNEELING_HEIGHT, player.getZ());
+                if (player.getY() < boss.getY() + 1.5 && boss.getBoundingBox().inflate(0.5, 0, 0.5).intersects(player.getBoundingBox())) {
+                    // The jump from the kerb.
+                    player.setPos(boss.getX(), boss.getY() + KNEELING_HEIGHT, boss.getZ());
                 }
                 return;
             }
-            if (player.getY() > floor) {
+            if (player.getY() > floor + 1.5) {
                 // Down again before she bucks.
                 Vec3 away = toHer.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : toHer.normalize().scale(-1);
                 player.setPos(boss.getX() + away.x * 2.5, floor, boss.getZ() + away.z * 2.5);

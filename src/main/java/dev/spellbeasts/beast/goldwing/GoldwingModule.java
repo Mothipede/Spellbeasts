@@ -43,7 +43,7 @@ public final class GoldwingModule {
             .power(new GoldwingPower())
             .color(GOLD)
             .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK)
-            .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 13000, 6000))
+            .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
             .register();
 
     private static final ResourceKey<EntityType<?>> FEATHER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("gold_feather"));

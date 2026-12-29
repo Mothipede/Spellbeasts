@@ -31,7 +31,7 @@ public final class ArenaPictures implements FabricClientGameTest {
     private static final int WIDTH = 960;
     private static final int HEIGHT = 540;
     /** Where the player stands to call the command, looking to the south. The lectern gets 3 blocks further. */
-    private static final BlockPos START = new BlockPos(0, -60, 0);
+    public static final BlockPos START = new BlockPos(0, -60, 0);
     /** The eyes of a standing player are this far above the feet. */
     private static final double EYES = 1.62;
 
@@ -155,7 +155,7 @@ public final class ArenaPictures implements FabricClientGameTest {
     }
 
     /** From the plan's coordinates to the world's: the door is to the north here. */
-    private static Vec3 place(double x, double y, double z) {
+    public static Vec3 place(double x, double y, double z) {
         return new Vec3(START.getX() + 0.5 - x, START.getY() - 1 + y, START.getZ() + 3.5 - z);
     }
 
@@ -192,7 +192,7 @@ public final class ArenaPictures implements FabricClientGameTest {
         return level.players().getFirst();
     }
 
-    private static ArenaLecternBlockEntity lectern(ServerLevel level) {
+    public static ArenaLecternBlockEntity lectern(ServerLevel level) {
         return (ArenaLecternBlockEntity) level.getBlockEntity(START.south(3));
     }
 }

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:simple_random_selector",
+  "features": [
+    {
+      "feature": "spellbeasts:fallen_book",
+      "placement": []
+    },
+    {
+      "feature": "spellbeasts:open_book",
+      "placement": []
+    },
+    {
+      "feature": "spellbeasts:reading_nook",
+      "placement": []
+    },
+    {
+      "feature": "spellbeasts:book_pile",
+      "placement": []
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
@@ -91,6 +92,8 @@ public abstract class Hunter<T extends Boss> {
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     Item hammer = BuiltInRegistries.ITEM.getValue(boss.type().id().withSuffix("_hammer"));
                     helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers");
+                    int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
+                    helper.assertTrue(ingots >= 4 && ingots <= 8, "4 to 8 runesilver ingots, not " + ingots);
                     helper.assertFalse(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, inside()).isEmpty(), "It leaves experience");
                     helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
                     afterwards.run();

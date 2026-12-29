@@ -3,25 +3,32 @@ package dev.spellbeasts.beast;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
+import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.ModStats;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Decides what becomes of a beast that dies: a hot item takes it, a cold kill leaves essence. */
 public final class Capture {
+    /** Particles in the ribbon. */
+    private static final int RIBBON = 60;
 
     /** @return whether a player killed it, so that its fate is settled */
     static boolean onDeath(ServerLevel level, BeastEntity beast, DamageSource source) {
@@ -32,8 +39,10 @@ public final class Capture {
             boolean passedOn = beast.onPowerLeaves(level, taken);
             // One that burns or falls to death after a player's blow is their kill too, unless it goes back to its owner.
             Player credited = killer != null || beast.isOwed() ? killer : beast.getLastHurtByPlayer();
-            if (credited != null && !taken && !passedOn) {
+            if (credited instanceof ServerPlayer player && !taken && !passedOn) {
                 dropEssence(level, beast);
+                // One that is hit with a hot weapon and then falls to its death wasn't lost for want of heat.
+                JournalKeeper.lost(player, beast, weapon == null ? beast.recentHotWeapon() == null : hotHolder(level, weapon) == null);
             }
         }
         return killer != null;
@@ -69,9 +78,30 @@ public final class Capture {
         player.sendOverlayMessage(Component.translatable(
                 result == BeastItems.BindResult.MERGED ? "spellbeasts.bind.merged" : "spellbeasts.bind.done",
                 now.displayName(), holder.getHoverName()));
+        player.awardStat(ModStats.BEASTS_CAUGHT);
         level.playSound(null, victim.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
         level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
+        drawIn(level, victim, bound, player);
+        // An Elder has a page of its own, and its power doesn't count as one more kind of beast.
+        if (victim instanceof BeastEntity beast) {
+            JournalKeeper.taken(player, beast, holder, beast.isOwedTo(player));
+        }
         return true;
+    }
+
+    /** A ribbon in the power's colour runs from its old owner into the player's hand. */
+    private static void drawIn(ServerLevel level, Fighter victim, BoundBeast bound, ServerPlayer player) {
+        BeastType<?> type = bound.resolve();
+        if (type == null) {
+            return;
+        }
+        Vec3 hand = player.position().add(0, player.getBbHeight() * 0.6, 0)
+                .add(Vec3.directionFromRotation(0, player.getYRot() + 40).scale(0.6));
+        for (int i = 0; i < RIBBON; i++) {
+            // The later ones take longer, so that they follow each other.
+            level.sendParticles(new TrailParticleOption(hand, ARGB.opaque(type.color()), 10 + i / 2),
+                    victim.getX(), victim.getY(0.5), victim.getZ(), 1, 0.25, 0.25, 0.25, 0);
+        }
     }
 
     /** Tells the player at a hit, while there is still time to use another item, that this one won't take its power. */

@@ -40,6 +40,11 @@ final class BeastTooltips {
                 lines.add(beast.displayName());
                 continue;
             }
+            if (type.curse()) {
+                lines.add(Component.translatable("spellbeasts.tooltip.beast", beast.displayName(),
+                        type.power().describeGift(type, beast.level())).withStyle(ChatFormatting.GRAY));
+                lines.add(type.power().describeCatch(type).copy().withStyle(ChatFormatting.DARK_RED));
+            }
             // An axe is a weapon and a tool, so it gets a line for each.
             for (Family family : Family.of(stack)) {
                 lines.add(Component.translatable("spellbeasts.tooltip.beast", beast.displayName(),
@@ -53,6 +58,9 @@ final class BeastTooltips {
             if (elder != null) {
                 lines.add(elder.copy().withStyle(ChatFormatting.GOLD));
             }
+        }
+        if (BeastItems.beasts(stack).stream().anyMatch(beast -> beast.resolve() instanceof BeastType<?> type && type.curse())) {
+            lines.add(Component.translatable("spellbeasts.tooltip.curse").withStyle(ChatFormatting.DARK_RED));
         }
         int free = BeastItems.freePlaces(stack);
         if (free > 0 && (hot || BeastItems.hasBeasts(stack))) {

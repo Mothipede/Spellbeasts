@@ -2,7 +2,6 @@ package dev.spellbeasts.beast.razorback;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -214,7 +213,7 @@ public final class Razorback extends BeastEntity {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == CHARGE) {
-            Targets.toss(victim, aim(), THROW);
+            toss(victim, aim(), THROW);
         }
     }
 

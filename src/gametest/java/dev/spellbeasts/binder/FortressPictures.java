@@ -1,0 +1,136 @@
+package dev.spellbeasts.binder;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildModule;
+import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Pictures of a fortress of each kind that a normal world has made by itself: from afar, from the front, and every part from
+ * its way in. Run it with {@code gradlew runClientGameTest -Pbeast=fortresses}.
+ */
+public final class FortressPictures implements FabricClientGameTest {
+    /** A place for the camera. */
+    private record View(String name, Vec3 at, Direction to, int pitch) {
+    }
+
+    private ClientGameTestContext context;
+    private TestSingleplayerContext world;
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        String only = System.getProperty("spellbeasts.beast", "");
+        if (!only.isEmpty() && !List.of(only.split(",")).contains("fortresses")) {
+            return;
+        }
+        this.context = context;
+        List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null).toList();
+        TestWorldSave save;
+        try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
+                .adjustSettings(settings -> settings.setSeed("paper")).create()) {
+            world = normal;
+            world.getServer().runCommand("gamerule send_command_feedback false");
+            world.getServer().runCommand("gamemode spectator @a");
+            context.runOnClient(client -> client.gui.hud.toggle());
+            for (Fortress fortress : built) {
+                views(fortress).forEach(this::shoot);
+                check(fortress, "in the new world");
+            }
+            save = world.getWorldSave();
+        }
+        try (TestSingleplayerContext again = save.open()) {
+            world = again;
+            built.forEach(fortress -> check(fortress, "after a restart"));
+        }
+    }
+
+    /**
+     * The same checks as in {@link FortressTests}, but here the chunks were made in the background while somebody came closer.
+     * Only then does the game stand still if a piece asks the world about a chunk that isn't finished.
+     */
+    private void check(Fortress fortress, String when) {
+        world.getServer().runOnServer(server -> FortressTests.load(server.getLevel(BookwildModule.DIMENSION), locate(server, fortress).getBoundingBox().inflatedBy(16), true));
+        context.waitTicks(100);
+        world.getServer().runOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            StructureStart start = locate(server, fortress);
+            String way = FortressTests.wrongWay(wild, start.getPieces());
+            String people = FortressTests.wrongPeople(wild, fortress, start.getPieces());
+            if (way != null || people != null) {
+                throw new AssertionError(when + ": " + way + "; " + people);
+            }
+            FortressTests.load(wild, start.getBoundingBox().inflatedBy(16), false);
+        });
+        Spellbeasts.LOGGER.info("The fortress of {} is complete {}", fortress.id(), when);
+    }
+
+    /** What {@code /locate} finds. */
+    private static StructureStart locate(MinecraftServer server, Fortress fortress) {
+        ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+        Holder<Structure> structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(fortress.id() + "_fortress")));
+        BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), BlockPos.ZERO, 100, false);
+        if (found == null) {
+            throw new AssertionError("/locate finds no fortress of " + fortress.id());
+        }
+        return wild.getChunk(found.getX() >> 4, found.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
+    }
+
+    private List<View> views(Fortress fortress) {
+        return world.getServer().computeOnServer(server -> {
+            List<StructurePiece> pieces = locate(server, fortress).getPieces();
+            Spellbeasts.LOGGER.info("The fortress of {} is at {}", fortress.id(), pieces.getFirst().getBoundingBox());
+            return pieces.stream().flatMap(piece -> views(fortress.id(), piece, pieces.indexOf(piece)).stream()).toList();
+        });
+    }
+    private static List<View> views(String id, StructurePiece piece, int number) {
+        Direction ahead = piece.getOrientation();
+        if (piece instanceof GatePiece gate) {
+            int ground = gate.getBoundingBox().getYSpan() - 7;
+            return List.of(new View(id + "_0_far", Vec3.atBottomCenterOf(gate.world(4, ground, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-30)).add(0, 26, 0), ahead, 38),
+                    new View(id + "_0_front", Vec3.atBottomCenterOf(gate.world(8, ground + 3, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-10)), ahead, 10),
+                    new View(id + "_0_door", Vec3.atBottomCenterOf(gate.world(4, ground, 0)), ahead, 25),
+                    new View(id + "_0_stairs", Vec3.atBottomCenterOf(gate.world(4, ground + 3, 5)), ahead, 65),
+                    new View(id + "_0_bottom", Vec3.atBottomCenterOf(gate.world(4, 1, 11)), ahead.getOpposite(), -10));
+        }
+        if (piece instanceof RoomPiece room) {
+            return List.of(new View(id + "_" + number + "_" + room.kind().name().toLowerCase(Locale.ROOT), Vec3.atBottomCenterOf(room.world(5, 3, 0)), ahead, 18));
+        }
+        if (piece instanceof ArenaPiece arena) {
+            return List.of(new View(id + "_" + number + "_arena", Vec3.atBottomCenterOf(arena.arena().at(0, 1, 14)), ahead, 0));
+        }
+        BlockPos middle = piece.getBoundingBox().getCenter().atY(piece.getBoundingBox().minY() + 1);
+        return List.of(new View(id + "_" + number + "_hall", Vec3.atBottomCenterOf(middle.relative(ahead, -8).above(4)), ahead, 20),
+                new View(id + "_" + number + "_arena_door", Vec3.atBottomCenterOf(middle.relative(ahead, 3)), ahead, 5));
+    }
+
+    private void shoot(View view) {
+        world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.3f %.3f %.3f %.1f %d",
+                view.at.x, view.at.y, view.at.z, view.to.toYRot(), view.pitch));
+        context.waitTicks(10);
+        world.getConnection().waitForChunksRender();
+        context.waitTicks(30);
+        context.takeScreenshot(TestScreenshotOptions.of(view.name).withSize(960, 600).disableCounterPrefix()
+                .withDestinationDir(Path.of(System.getProperty("spellbeasts.pictures"), "fortresses")));
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "spellbeasts:block/paper_turf_top",
+    "side": "spellbeasts:block/paper_turf_side",
+    "bottom": "spellbeasts:block/paper_soil"
+  }
+}
