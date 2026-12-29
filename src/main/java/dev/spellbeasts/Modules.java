@@ -2,6 +2,7 @@ package dev.spellbeasts;
 
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
@@ -23,7 +24,8 @@ final class Modules {
             QuarrymoleModule::register,
             StormheronModule::register,
             AnvilbackModule::register,
-            MendingStagModule::register
+            MendingStagModule::register,
+            GoldwingModule::register
     );
 
     static void registerAll() {
