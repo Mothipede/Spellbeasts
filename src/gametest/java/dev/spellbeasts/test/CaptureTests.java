@@ -251,6 +251,24 @@ public final class CaptureTests {
         return used;
     }
 
+    /** A fishing rod becomes a carrot on a stick, which can't hold a beast. Dyeing keeps the item and what is in it. */
+    @GameTest
+    public void craftingNeverUsesUpBeasts(GameTestHelper helper) {
+        ItemStack rod = new ItemStack(Items.FISHING_ROD);
+        helper.assertTrue(canCraftOnStick(helper, rod), "A plain fishing rod takes a carrot");
+        BeastItems.put(rod, new BoundBeast(WOLF, 5));
+        helper.assertFalse(canCraftOnStick(helper, rod), "The fishing rod holds a beast");
+        ItemStack cap = new ItemStack(Items.LEATHER_HELMET);
+        BeastItems.put(cap, new BoundBeast(WOLF, 5));
+        helper.assertTrue(canCraft(helper, cap, new ItemStack(Items.DYE.red())), "Dyeing doesn't cost the beast");
+        helper.succeed();
+    }
+
+    private static boolean canCraftOnStick(GameTestHelper helper, ItemStack rod) {
+        CraftingInput grid = CraftingInput.of(2, 2, List.of(rod, ItemStack.EMPTY, ItemStack.EMPTY, new ItemStack(Items.CARROT)));
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, grid, helper.getLevel()).isPresent();
+    }
+
     private static boolean canCraft(GameTestHelper helper, ItemStack first, ItemStack second) {
         return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(first, second)),
                 helper.getLevel()).isPresent();
@@ -273,7 +291,7 @@ public final class CaptureTests {
     }
 
     /** Lets a thrown book reach the beast at once. */
-    private static void throwBook(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
+    static void throwBook(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
         ThrownChainedBook book = new ThrownChainedBook(helper.getLevel(), player, new ItemStack(ModItems.CHAINED_BOOK));
         book.snapTo(beast.getX(), beast.getY(0.5), beast.getZ() - 1.5);
         helper.getLevel().addFreshEntity(book);

@@ -681,7 +681,8 @@ public final class Goldwing extends BeastEntity {
                 }
             } else if (stop == null) {
                 takeOff(level);
-            } else if (position().closerThan(stop, 1)) {
+            } else if (position().closerThan(stop, 1) || getNavigation().isDone() && position().closerThan(stop, 2.5)) {
+                // The game's paths may end a good block away from where they lead, and that is close enough.
                 land(level);
             } else if (++flying > 200 || flying > 10 && getNavigation().isDone()) {
                 fail();
@@ -694,7 +695,9 @@ public final class Goldwing extends BeastEntity {
             if (home == null) {
                 // Nowhere to bring it: one flight away from the player, and that's it.
                 Player follower = level.getNearestPlayer(Goldwing.this, 32);
-                stop = findPerch(follower == null ? getLookAngle() : position().subtract(follower.position()).multiply(1, 0, 1), HOP_WITHOUT_NEST);
+                // Not where it looks, because looking up or down would shorten the flight.
+                Vec3 way = follower == null ? Vec3.directionFromRotation(0, getYRot()) : position().subtract(follower.position()).multiply(1, 0, 1);
+                stop = findPerch(way, HOP_WITHOUT_NEST);
                 lastStop = true;
             } else {
                 Vec3 way = above(home.getBlockPos()).subtract(position());

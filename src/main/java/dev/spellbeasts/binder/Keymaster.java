@@ -1,0 +1,501 @@
+package dev.spellbeasts.binder;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Guards the key to an Elder's arena. At three points of the fight he pulls the strongest beast out of the item in his
+ * enemy's hand and lets it fight for him, and can't be hurt until it is beaten.
+ *
+ * <p>From the moment he pulls the beast, {@link LostBeasts} owes it to the player, until it is back in its item. So whatever
+ * ends the fight, a server that stops included, it comes back at least as a book.
+ */
+public final class Keymaster extends Binder {
+    public static final Attack KEY_FAN = new Attack("key_fan", 16, 2, 16, 16, 6);
+    public static final Attack CHAIN_SWEEP = new Attack("chain_sweep", 20, 14, 18, 5, 8);
+    public static final Attack TURNKEY = new Attack("turnkey", 50, 20, 0, 24, 0);
+    public static final List<Attack> ATTACKS = List.of(KEY_FAN, CHAIN_SWEEP, TURNKEY);
+
+    private static final int LEVEL = 3;
+    private static final int REST = 30;
+    private static final int KEYS = 5;
+    /** Between two keys. From 5 blocks away there is room to stand there. */
+    private static final float KEY_ANGLE = 16;
+    private static final double KEY_SPEED = 1;
+    private static final int SWEEP_PAUSE = 100;
+    /** The chain goes round twice, but only the first round hurts, so one jump is enough. */
+    private static final int SWEEP_ROUND = CHAIN_SWEEP.active() / 2;
+    /** The chain passes below feet that are higher than this. */
+    private static final double ANKLE = 0.4;
+
+    /** Turnkey comes at three quarters, half and one quarter of his health. */
+    private static final int TURNKEYS = 3;
+    private static final float PULLED_HEALTH = 0.6F;
+    private static final int OPEN = 100;
+    /** If the player is further away than this from him, the beast gives up. */
+    private static final double DUEL_RANGE = 40;
+    private static final int FORGET = 100;
+    /** Reaches the corners of his hall. */
+    private static final int HOME = 12;
+
+    private static final EntityDataAccessor<Integer> DATA_FORTRESS =
+            SynchedEntityData.defineId(Keymaster.class, EntityDataSerializers.INT);
+    /** Whether something fights for him right now. */
+    private static final EntityDataAccessor<Boolean> DATA_WAITING =
+            SynchedEntityData.defineId(Keymaster.class, EntityDataSerializers.BOOLEAN);
+
+    /**
+     * What fights for him, and against whom.
+     *
+     * @param beast what he took, or null if he had to send a wolf
+     * @param mark  on the item it came from
+     */
+    private record Duel(Mob champion, UUID player, @Nullable BoundBeast beast, long mark) {
+    }
+
+    /** What he sends if there is no beast to pull. Only there for the duel: it is never saved, tamed, or gone through a portal. */
+    private static final class SentWolf extends Wolf {
+        private SentWolf(Level level) {
+            super(EntityTypes.WOLF, level);
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(30);
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(5);
+            setHealth(getMaxHealth());
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
+
+        @Override
+        public InteractionResult mobInteract(Player player, InteractionHand hand) {
+            return InteractionResult.PASS;
+        }
+
+        @Override
+        public boolean canUsePortal(boolean ignorePassenger) {
+            return false;
+        }
+    }
+
+    private final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), getDisplayName(),
+            BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.NOTCHED_6);
+    /** 0 until he is spawned or loaded, because the game sets his health before that. */
+    private int turnkeysLeft;
+    private @Nullable Duel duel;
+    private int untilSweep;
+    /** Since he last had an enemy. The boss bar shows only while there is a fight. */
+    private int ticksAlone = FORGET;
+    /** Everyone who has hurt him since he was last healthy. Each gets a key. */
+    private final Set<UUID> fighters = new HashSet<>();
+
+    public Keymaster(EntityType<? extends Keymaster> type, Level level) {
+        super(type, level);
+    }
+
+    @Override
+    public List<Attack> attacks() {
+        return ATTACKS;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FORTRESS, 0);
+        builder.define(DATA_WAITING, false);
+    }
+
+    /** Which key he has, and what colour he wears. */
+    public Fortress fortress() {
+        return Fortress.values()[entityData.get(DATA_FORTRESS)];
+    }
+
+    public void setFortress(Fortress fortress) {
+        entityData.set(DATA_FORTRESS, fortress.ordinal());
+        bossBar.setColor(fortress.barColor);
+    }
+
+    /** Whether he stands back because something fights for him. Works on both sides. */
+    public boolean isWaiting() {
+        return entityData.get(DATA_WAITING);
+    }
+
+    /** The numbers on his sheet are meant as they are, so his level is always III. */
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                                  EntitySpawnReason reason, @Nullable SpawnGroupData group) {
+        setBeastLevel(LEVEL);
+        turnkeysLeft = TURNKEYS;
+        setPersistenceRequired();
+        if (!hasHome()) {
+            setHomeTo(blockPosition(), HOME);
+        }
+        return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
+    // Attacks
+
+    @Override
+    protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        if (duel != null) {
+            return null;
+        }
+        if (untilSweep <= 0 && distance < CHAIN_SWEEP.reach()) {
+            untilSweep = SWEEP_PAUSE;
+            return CHAIN_SWEEP;
+        }
+        return distance < KEY_FAN.reach() && hasLineOfSight(target) ? KEY_FAN : null;
+    }
+
+    @Override
+    protected int restAfter(Attack attack) {
+        return REST;
+    }
+
+    @Override
+    protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+        if (attack == KEY_FAN) {
+            if (tick == KEY_FAN.windUp()) {
+                throwKeys(level);
+            }
+        } else if (attack == CHAIN_SWEEP) {
+            tickSweep(level, tick);
+        } else {
+            tickTurnkey(level, tick);
+        }
+    }
+
+    private void throwKeys(ServerLevel level) {
+        Vec3 from = getEyePosition().add(aim().scale(0.6));
+        Vec3 middle = towardsTarget(from).scale(KEY_SPEED);
+        for (int i = 0; i < KEYS; i++) {
+            float turn = (i - KEYS / 2) * KEY_ANGLE * Mth.DEG_TO_RAD;
+            new KeyShot(BinderModule.KEY_SHOT, level).shoot(this, KEY_FAN, from, middle.yRot(turn));
+        }
+        playSound(BinderSounds.KEYS, 1, 1);
+    }
+
+    private void tickSweep(ServerLevel level, int tick) {
+        if (tick < CHAIN_SWEEP.windUp()) {
+            if (tick % 6 == 0) {
+                playSound(BinderSounds.WHIRL, 1, 0.7F);
+            }
+            return;
+        }
+        int round = tick - CHAIN_SWEEP.windUp();
+        if (round % SWEEP_ROUND == 0 && CHAIN_SWEEP.isActive(tick)) {
+            playSound(BinderSounds.SWEEP, 1, 1);
+        }
+        if (round < SWEEP_ROUND) {
+            double reach = CHAIN_SWEEP.reach();
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(reach, 1, reach))) {
+                double height = victim.getY() - getY();
+                boolean isNear = victim.position().subtract(position()).horizontalDistance() < reach + victim.getBbWidth() / 2;
+                if (isNear && height < ANKLE && height > -1.5) {
+                    strike(victim, CHAIN_SWEEP);
+                }
+            }
+        }
+    }
+
+    // Turnkey
+
+    private float turnkeyHealth() {
+        return getMaxHealth() * turnkeysLeft / (TURNKEYS + 1);
+    }
+
+    /** His health stops at the next Turnkey, so no blow, however hard, skips one. In Peaceful there is none to wait for. */
+    @Override
+    public void setHealth(float health) {
+        boolean stops = turnkeysLeft > 0 && level().getDifficulty() != Difficulty.PEACEFUL;
+        // Not above what he has, or a blow would heal one who was beaten below the line in Peaceful.
+        super.setHealth(stops ? Math.max(health, Math.min(getHealth(), turnkeyHealth())) : health);
+    }
+
+    /** Whom to pull a beast from: his target, or if that is a beast or a pet, the nearest player he may attack. */
+    private @Nullable Player turnkeyVictim(ServerLevel level) {
+        if (getTarget() instanceof Player player && distanceTo(player) < TURNKEY.reach()) {
+            return player;
+        }
+        return level.getNearestPlayer(getX(), getY(), getZ(), TURNKEY.reach(),
+                entity -> asValidTarget((Player) entity) != null);
+    }
+
+    /** Nothing gets through while he turns the key or something fights for him, except {@code /kill} and the void. */
+    @Override
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        boolean isSafe = duel != null || currentAttack() == TURNKEY;
+        return super.isInvulnerableTo(level, source) || isSafe && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    private void tickTurnkey(ServerLevel level, int tick) {
+        // The great key clicks three times, see the animation.
+        if (tick == 21 || tick == 35 || tick == 49) {
+            playSound(BinderSounds.CLICK, 1, 0.6F + tick * 0.01F);
+        }
+        if (getTarget() instanceof ServerPlayer player) {
+            if (tick < TURNKEY.windUp() && tick % 5 == 0) {
+                // Shows what he is after: the hand, not the player.
+                Vec3 hand = player.getEyePosition().add(0, -0.5, 0).add(player.getLookAngle().scale(0.5));
+                level.sendParticles(ParticleTypes.ENCHANT, hand.x, hand.y, hand.z, 8, 0.2, 0.2, 0.2, 0.3);
+            }
+            // Whoever got away in time has to face it again as soon as he can.
+            if (tick == TURNKEY.windUp() && distanceTo(player) < DUEL_RANGE) {
+                pull(level, player);
+            }
+        }
+    }
+
+    /** Takes the strongest beast out of the item in this player's hand. Sends a wolf if there is none. */
+    private void pull(ServerLevel level, ServerPlayer player) {
+        turnkeysLeft--;
+        ItemStack held = player.getMainHandItem();
+        BoundBeast beast = BeastItems.canHold(held) ? BeastItems.strongest(held, true) : null;
+        Mob champion;
+        long mark = 0;
+        if (beast == null) {
+            champion = new SentWolf(level);
+        } else {
+            BeastItems.remove(held, beast.type());
+            LostBeasts.lend(level.getServer(), player.getUUID(), beast);
+            mark = BeastItems.mark(held);
+            BeastEntity pulled = beast.resolve().entity().create(level, EntitySpawnReason.MOB_SUMMONED);
+            pulled.pullOut(beast, mark);
+            champion = pulled;
+            player.sendOverlayMessage(Component.translatable("spellbeasts.keymaster.pulled", beast.displayName(), held.getHoverName()));
+        }
+        // Between the two, a step in front of him.
+        Vec3 at = position().add(aim().scale(1.5));
+        champion.snapTo(at.x, at.y, at.z, getYRot(), 0);
+        if (!level.noCollision(champion)) {
+            // There is a pillar. Where he stands himself is room.
+            at = position();
+            champion.snapTo(at.x, at.y, at.z, getYRot(), 0);
+        }
+        level.addFreshEntity(champion);
+        champion.setTarget(player);
+        if (beast != null) {
+            // After it has a target, because that gives it more health if there are several players.
+            champion.setHealth(champion.getMaxHealth() * PULLED_HEALTH);
+        }
+        level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.5, at.z, 20, 0.4, 0.4, 0.4, 0.05);
+        playSound(BinderSounds.PULL, 1, 1);
+        duel = new Duel(champion, player.getUUID(), beast, mark);
+        entityData.set(DATA_WAITING, true);
+    }
+
+    /** Ends the duel once the champion is beaten, or the player isn't there any more. */
+    private void tickDuel(ServerLevel level) {
+        ServerPlayer player = level.getServer().getPlayerList().getPlayer(duel.player);
+        if (!duel.champion.isAlive()) {
+            endDuel(level, true);
+            open(OPEN);
+        } else if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            // Nothing fights any more, so the player simply has it back.
+            endDuel(level, true);
+        } else if (player == null || !player.isAlive() || player.level() != level || player.distanceTo(this) > DUEL_RANGE) {
+            endDuel(level, false);
+        } else if (duel.champion.getTarget() == null) {
+            duel.champion.setTarget(player);
+        }
+    }
+
+    /**
+     * Gives the beast back. Safe to call at any time, and more than once.
+     *
+     * @param intoItem whether it jumps back into its item if it can. Otherwise it comes as a book
+     */
+    private void endDuel(ServerLevel level, boolean intoItem) {
+        if (duel == null) {
+            return;
+        }
+        Duel ended = duel;
+        duel = null;
+        entityData.set(DATA_WAITING, false);
+        ended.champion.discard();
+        if (ended.beast != null) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(ended.player);
+            ItemStack item = player == null ? null : BeastItems.takeMark(level, player, ended.mark);
+            boolean fits = intoItem && player != null && player.isAlive() && item != null
+                    && BeastItems.freePlaces(item) > 0 && BeastItems.get(item, ended.beast.type()) == null;
+            if (fits) {
+                LostBeasts.repay(level.getServer(), ended.player, ended.beast);
+                BeastItems.put(item, ended.beast);
+                player.sendOverlayMessage(Component.translatable("spellbeasts.keymaster.returned", ended.beast.displayName(), item.getHoverName()));
+                playSound(BinderSounds.RETURN, 1, 1);
+            } else {
+                LostBeasts.giveBackLent(level.getServer(), ended.player, ended.beast);
+            }
+        }
+    }
+
+    // Moving
+
+    @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        // He comes a few steps out of his hall, but no further, whoever calls him.
+        boolean isAtTheEdge = !isWithinHome() && !isWithinHome(target.blockPosition());
+        if (duel != null || distance < 3 || isAtTheEdge) {
+            getNavigation().stop();
+        } else {
+            super.moveInFight(target, distance);
+        }
+    }
+
+    /** His keys fly far, but someone who shoots at him from further away only makes him go back and heal. */
+    @Override
+    protected boolean canReach(LivingEntity target) {
+        return duel != null || distanceTo(target) < KEY_FAN.reach() && hasLineOfSight(target)
+                || isWithinHome(target.blockPosition()) && super.canReach(target);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!(level() instanceof ServerLevel level) || !isAlive()) {
+            return;
+        }
+        untilSweep--;
+        bossBar.setProgress(getHealth() / getMaxHealth());
+        bossBar.setVisible(ticksAlone < FORGET);
+        if (duel != null) {
+            tickDuel(level);
+        } else if (turnkeysLeft > 0 && getHealth() <= turnkeyHealth() && !isOpen() && getTarget() != null
+                && currentAttack() != TURNKEY) {
+            Player victim = turnkeyVictim(level);
+            if (victim != null) {
+                setTarget(victim);
+                startAttack(TURNKEY);
+            }
+        }
+        ticksAlone = getTarget() == null && duel == null ? ticksAlone + 1 : 0;
+        if (ticksAlone > FORGET && ticksAlone % 20 == 0 && getHealth() < getMaxHealth()) {
+            // Whoever comes back later starts from the beginning.
+            heal(getMaxHealth() / 10);
+            turnkeysLeft = Math.min(TURNKEYS, (int) (getHealth() / getMaxHealth() * (TURNKEYS + 1)));
+            if (getHealth() >= getMaxHealth()) {
+                fighters.clear();
+            }
+        }
+    }
+
+    // Being beaten
+
+    /** Like a boss: half as much again while he is open, not double. */
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        return isOpen() ? amount * 1.5F : amount;
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            // The void or a command: this is no fight, so his health doesn't stop anywhere.
+            turnkeysLeft = 0;
+            endDuel(level, false);
+        }
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (hurt && source.getEntity() instanceof ServerPlayer player) {
+            fighters.add(player.getUUID());
+        }
+        return hurt;
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
+        super.dropCustomDeathLoot(level, source, killedByPlayer);
+        for (int i = 0; i < Math.max(1, fighters.size()); i++) {
+            spawnAtLocation(level, fortress().key());
+        }
+    }
+
+    /** Whatever takes him out of the world, unloading included, gives the beast back. */
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (level() instanceof ServerLevel level) {
+            endDuel(level, false);
+        }
+    }
+
+    // Boss bar
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        bossBar.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        bossBar.removePlayer(player);
+    }
+
+    // Sounds
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return BinderSounds.KEYMASTER_AMBIENT;
+    }
+
+    // Saving
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putString("Fortress", fortress().id());
+        output.putInt("TurnkeysLeft", turnkeysLeft);
+        output.store("Fighters", UUIDUtil.CODEC.listOf(), List.copyOf(fighters));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        setFortress(Fortress.byId(input.getStringOr("Fortress", "")));
+        turnkeysLeft = input.getIntOr("TurnkeysLeft", 0);
+        fighters.clear();
+        fighters.addAll(input.read("Fighters", UUIDUtil.CODEC.listOf()).orElse(List.of()));
+    }
+}
