@@ -444,8 +444,11 @@ public final class KeymasterTests {
 
     // Each kind of beast
 
-    /** What a beast can do besides its attacks must not outlive the duel: no pack, no decoys, and nothing stolen. */
-    @GameTest(maxTicks = 3000)
+    /**
+     * What a beast can do besides its attacks must not outlive the duel: no pack, no decoys, and nothing stolen. One duel
+     * after the other, about 260 ticks for each kind there is.
+     */
+    @GameTest(maxTicks = 8000)
     public void noKindOfBeastLeavesAnythingBehind(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // Far from the other tests, because these beasts are free to do what they want.
@@ -455,6 +458,8 @@ public final class KeymasterTests {
             for (BlockPos pos : BlockPos.betweenClosed(hall.offset(-20, -3, -20), hall.offset(20, -1, 20))) {
                 level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             }
+            // The test server uses its world again, and a run that was stopped may have left somebody here.
+            level.getEntitiesOfClass(Mob.class, new AABB(hall).inflate(40)).forEach(Mob::discard);
             // The stand-ins of the test mod look like beasts, but can't fight.
             duelWithNext(helper, hall, BeastTypes.all().stream().filter(type -> !type.id().getPath().startsWith("test_")).iterator());
         });

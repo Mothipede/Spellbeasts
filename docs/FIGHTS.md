@@ -15,7 +15,7 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. In the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the End and the Bookwild III to V. VI and VII only in fortresses.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
@@ -30,8 +30,9 @@ Solving a trick makes the creature **open**: it can't act and takes **double dam
 At a quarter of its health a beast limps and sheds scraps of paper. A chained book works now.
 
 ### Where they come from
-- At nightfall and every 3 minutes, roll 35 % for each player without a beast within 128 blocks. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit. Tracks lead there. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
+- **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
+- **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
 - **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Bookwild the roll is 70 %.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
@@ -39,10 +40,11 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
+- No throw or pull sends a player into lava or the void. The damage still counts.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
-- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet.
+- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
 
 ### Look
 - **Real animals first.** Good proportions, a clear pose, muted natural colours, and one glowing accent each. Close to vanilla in blockiness (16 pixels to a block), with a little more shape: jointed legs, a neck that moves, a readable face.
@@ -61,7 +63,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 
 **Look:** a lean wolf, 0.9 x 1.1, 1.6 long, charred, with embers in the cracks of its coat and a low mane of fire. Body 8x8x15, ruff 10x9x7, head 7x6x6, snout 3x3x5, legs 3x9x3, tail 3x3x10, three flame planes 8x6 along the neck. Coat `#2B2320` `#3D302A` `#54413A`, glow `#FF7A1F`, eyes `#FFE08A`. **The leader's mane is white** `#FFF3C4`.
 **Sound:** `entity.wolf.growl` (0.7), `block.fire.ambient`.
-**Lives in** plains, savanna, taiga. Night, dry weather. A leader and 2 others, 3 from level III.
+**Lives in** plains, savanna, taiga, groves and snowy plains. Night, dry weather. A leader and 2 others, 3 from level III.
 **Health** 30, others 18. **Speed** 5.0.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -81,7 +83,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 **Look:** a wild boar, 1.3 x 1.4, 2.1 long, heavy in the shoulder, with a ridge of steel-edged bristles. Shoulders 17x15x12, rump 13x12x11, head 10x10x10 carried low, snout 6x5x3, two curved tusks, legs 5x7x5, five ridge plates getting smaller. Bristle `#4A3528` `#5E4433` `#7A5A42`, tusks `#EFE6CF`, steel `#B9C0C4`, eyes `#D9412E`.
 **Sound:** `entity.pig.ambient` (0.5), charge `entity.hoglin.angry` (0.7).
-**Lives in** forest, birch and dark forest, swamp. Night. Leaves you alone until you come within 10.
+**Lives in** forest, birch and dark forest, swamp, old growth taiga, jungles, mushroom fields. Night. Leaves you alone until you come within 10.
 **Health** 60. **Speed** 2.1, charge 0.6 b/t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -98,7 +100,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
-**Lives in** windswept hills and forests, savanna plateau, cherry grove. Night to noon.
+**Lives in** windswept hills and forests, savanna plateau, cherry grove, snowy slopes and all peaks. Night to noon.
 **Health** 36. **Speed** flying 5.2, a little slower than your sprint.
 **Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
@@ -136,7 +138,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 
 **Look:** a heavy tortoise, 1.6 x 1.4, 2.1 long, with a shell worn flat like an anvil. Shell base 25x8x28, top 20x7x22, flat crown 13x3x15 with a small horn, head 8x7x9, neck 5x5x6, legs 7x7x7. Iron `#3E4347` `#575E62` `#737C80`, moss `#8E9A78`, skin `#6B6A4F`, belly `#E8C98F`, eyes `#F2B84B`.
 **Sound:** steps `entity.ravager.step` (0.8), a hit on the shell `block.anvil.land` (1.6, quiet).
-**Lives in** badlands, desert, stony shore. Night. Leaves you alone until you come within 5.
+**Lives in** badlands, desert, stony shore, windswept savanna. Night. Leaves you alone until you come within 5.
 **Health** 90. **Speed** 1.2, and it can't be pushed.
 **Armour:** hits do 10 % and wear your weapon 4 extra, except from its front, on the head: 50 %.
 
@@ -175,7 +177,7 @@ It stays out for 60 t, then digs back in (16 t).
 
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
-**Lives in** lush caves, dripstone caves and near the deep dark. Any time.
+**Lives in** lush caves, dripstone caves, sulfur caves and near the deep dark. Any time.
 **Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -208,9 +210,35 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 
 ---
 
+## 2b. The beasts of the Nether
+
+### Leadtoad
+**Heavy as an anvil on the ground, light as a ball in the air.**
+
+**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, a blow counts in a box of 1 x 0.8. For shots the game itself is as generous as with any mob.
+**Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
+**Lives in** basalt deltas, nether wastes, crimson forest.
+**Health** 50. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
+
+On the ground it takes a **quarter** of the damage, and nothing pushes it.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
+| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow follows you. For the last 20 t the shadow stands still in a ring of light | Walk out of it, or shoot it down |
+| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
+
+The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
+
+**Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
+**Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
+
+---
+
 ## 3. The curses
 
-**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. At dusk the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player until sunrise. Sleeping through the night ends it.
+**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### Clinger
 **It is on your back. Use the world to get it off.**
@@ -225,7 +253,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 | Leap | 18/12/20 | 9 | 2.5, clings | Folds flat, arms spread | Sidestep, or shield |
 | Arm lash (close) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
 
-**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you.
+**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -258,7 +286,7 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 | Belly flop | 26/3/26 | Hops 5, radius 2.5 | 10.5 | Squats and looks up | Walk out from under it |
 | Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in | 8 at the mouth | Plants its feet, chest swells | Get behind it or a block |
 
-Each meal heals it 6 %. Food lying within 10 blocks comes before you. It never takes golden or named food.
+Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
 **Trick: spoiled food.** Rotten flesh, spider eyes, poisonous potatoes, pufferfish or raw chicken make it sick, whether you throw it, it inhales it, or it bites it from your hotbar: **open 100 t**. For 200 t afterwards it won't pick spoiled food off the ground.
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
@@ -327,7 +355,7 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
 **Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
-**Drops:** the key for each player who fought, 2 to 4 runesilver ingots, a chained book.
+**Drops:** a chained book, the key for each player who fought if the Elder of this hall is in the game, and with the Bookwild 2 to 4 runesilver ingots.
 
 ---
 
@@ -466,3 +494,27 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
+
+## 8. The beasts of the expansion
+
+### Mockmonkey
+**Three small monkeys copy everything you do. Use that.**
+
+**Look:** a long-armed macaque, 0.5 x 0.7 (hitbox 0.8 x 0.8). Body 6x7x5, head 7x6x6 with a pale heart-shaped face, arms 2x9x2, legs 2x5x2, tail 2x2x12 that curls round branches. Fur `#5A3A22` `#7A5230` `#9C6E40`, face `#E9C9A0`, shoulders glow `#D98A3D` when it copies you.
+**Sound:** chatter `entity.fox.ambient` (1.7), laugh the same, four quick (1.9). Before an attack `entity.fox.aggro` (1.7).
+**Lives in** all jungles, day and night. Always three, on leaves or logs 3 to 7 above you, and only where three such perches are near. Whoever has the only perch hops on the spot, and without trees they hop on any block. They wobble there too.
+**Health** 18 each. **Speed** 4.5.
+
+Shortly after you, each monkey sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Fruit | 14/30/12 | 20, in an arc | 2.5 | Arm goes back | Step aside |
+| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
+| Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
+
+Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
+
+**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
+**The power is in the last one standing.** The others leave neither it nor essence.
+**Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.

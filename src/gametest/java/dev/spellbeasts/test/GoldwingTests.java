@@ -450,18 +450,19 @@ public final class GoldwingTests {
 
     /**
      * In free air, because it flies out of its own area. The padding keeps other tests away and lifts this one off the ground,
-     * so the bird starts under it, where no walls are. The land around is loaded, or it would find no place to sit.
+     * so the bird starts under it, where no walls are. It starts 31 blocks up, because a steep way down ends just beside the
+     * perch. The land around is loaded, or it would find no place to sit.
      */
-    @GameTest(maxTicks = 500, padding = 24, environment = "spellbeasts_test:alone")
+    @GameTest(maxTicks = 2000, padding = 34, environment = "spellbeasts_test:alone")
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ChunkPos middle = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
         List<ChunkPos> land = ChunkPos.rangeClosed(middle, 2).toList();
         land.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
-        // Stops the clock until it has loaded. On a busy computer that can take longer than this test may last.
+        // Stops the clock until it has loaded. The land around it has to be made as well, which on a busy computer takes a while.
         level.waitForEntities(middle, 2);
         Goldwing bird = birdWithNest(helper, null);
-        bird.snapTo(helper.absoluteVec(new Vec3(4.5, -19, 4.5)));
+        bird.snapTo(helper.absoluteVec(new Vec3(4.5, -4, 4.5)));
         Vec3 start = bird.position();
         // Looking down must not shorten its flight.
         bird.setXRot(80);
@@ -474,7 +475,7 @@ public final class GoldwingTests {
                 .thenExecute(() -> bird.setNoAi(false))
                 .thenWaitUntil(() -> {
                     helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
-                    List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2, 30);
+                    List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2, 40);
                     helper.assertTrue(found.getFirst().distanceTo(bird) < 6, "The bricks are not where it landed");
                     double flown = bird.position().subtract(start).horizontalDistance();
                     helper.assertTrue(flown > 10 && flown < 23, "It should fly once, not " + flown + " blocks");

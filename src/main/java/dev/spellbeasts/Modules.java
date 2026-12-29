@@ -1,19 +1,27 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.CurseRemoval;
+import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
+import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
-import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.hammer.HammersModule;
+import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
 
@@ -30,14 +38,22 @@ final class Modules {
             QuarrymoleModule::register,
             StormheronModule::register,
             AnvilbackModule::register,
+            JournalKeeper::register,
             MendingStagModule::register,
             GoldwingModule::register,
+            LeadtoadModule::register,
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,
             BossModule::register,
             BookwildModule::register,
-            Fortresses::register
+            Fortresses::register,
+            GoneCatModule::register,
+            ClingerModule::register,
+            GluttonHoundModule::register,
+            CurseRemoval::register,
+            CursedNight::register,
+            MockmonkeyModule::register
     );
 
     static void registerAll() {

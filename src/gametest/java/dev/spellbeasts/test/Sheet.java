@@ -15,7 +15,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 /** Screenshots with labels, saved side by side as one picture: {@code build/pictures/<name>.png}. */
-final class Sheet {
+public final class Sheet {
     private static final int COLUMNS = 4;
     private static final int LABEL = 18;
 
@@ -26,7 +26,7 @@ final class Sheet {
     private final List<String> labels = new ArrayList<>();
     private final List<BufferedImage> images = new ArrayList<>();
 
-    Sheet(ClientGameTestContext context, String name, int width, int height) {
+    public Sheet(ClientGameTestContext context, String name, int width, int height) {
         this.context = context;
         this.name = name;
         this.width = width;
@@ -34,7 +34,7 @@ final class Sheet {
     }
 
     /** Adds what is on the screen right now. */
-    void shoot(String label) {
+    public void shoot(String label) {
         Path file = context.takeScreenshot(TestScreenshotOptions.of(name + "_" + images.size()).withSize(width, height));
         try {
             images.add(ImageIO.read(file.toFile()));
@@ -44,7 +44,7 @@ final class Sheet {
         }
     }
 
-    void save() {
+    public void save() {
         int rows = (images.size() + COLUMNS - 1) / COLUMNS;
         BufferedImage sheet = new BufferedImage(COLUMNS * width, rows * (height + LABEL), BufferedImage.TYPE_INT_RGB);
         Graphics2D pen = sheet.createGraphics();
