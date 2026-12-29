@@ -3,6 +3,7 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.Arena;
+import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -21,6 +22,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -31,6 +33,8 @@ import net.minecraft.world.phys.Vec3;
  * its way in. Run it with {@code gradlew runClientGameTest -Pbeast=fortresses}.
  */
 public final class FortressPictures implements FabricClientGameTest {
+    private static final String BOOKWILD = "spellbeasts:bookwild";
+
     /** A place for the camera. */
     private record View(String name, Vec3 at, Direction to, int pitch) {
     }
@@ -54,12 +58,13 @@ public final class FortressPictures implements FabricClientGameTest {
             world.getServer().runCommand("gamemode spectator @a");
             context.runOnClient(client -> client.gui.hud.toggle());
             for (Fortress fortress : built) {
-                views(fortress).forEach(view -> shoot(fortress, view));
+                views(fortress).forEach(view -> shoot(FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress) ? "minecraft:overworld" : BOOKWILD, view));
                 if (fortress == Fortress.LONG_THUNDER) {
                     shootSong();
                 }
                 check(fortress, "in the new world");
             }
+            visitTheLastArena();
             save = world.getWorldSave();
         }
         try (TestSingleplayerContext again = save.open()) {
@@ -88,6 +93,19 @@ public final class FortressPictures implements FabricClientGameTest {
         Spellbeasts.LOGGER.info("The fortress of {} is complete {}", fortress.id(), when);
     }
 
+    /** Hundredhide's arena belongs to no fortress. It lies open on the Blank Page, so its ground has to be flat. */
+    private void visitTheLastArena() {
+        BoundingBox box = world.getServer().computeOnServer(server -> locate(server.getLevel(BookwildModule.DIMENSION), "hundredhide_arena").getBoundingBox());
+        BlockPos middle = box.getCenter().atY(box.minY() + 2);
+        shoot(BOOKWILD, new View("hundredhide_far", Vec3.atBottomCenterOf(middle.offset(0, 24, -34)), Direction.SOUTH, 38));
+        shoot(BOOKWILD, new View("hundredhide_lectern", Vec3.atBottomCenterOf(middle.offset(0, 1, -7)), Direction.SOUTH, 12));
+        world.getServer().runOnServer(server -> {
+            if (!(server.getLevel(BookwildModule.DIMENSION).getBlockEntity(middle) instanceof ArenaLecternBlockEntity)) {
+                throw new AssertionError("No lectern in the middle of Hundredhide's arena");
+            }
+        });
+    }
+
     /** The world in which this fortress stands. */
     private static ServerLevel home(MinecraftServer server, Fortress fortress) {
         return FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress) ? server.overworld() : server.getLevel(BookwildModule.DIMENSION);
@@ -95,12 +113,15 @@ public final class FortressPictures implements FabricClientGameTest {
 
     /** What {@code /locate} finds. */
     private static StructureStart locate(MinecraftServer server, Fortress fortress) {
-        ServerLevel wild = home(server, fortress);
+        return locate(home(server, fortress), fortress.id() + "_fortress");
+    }
+
+    private static StructureStart locate(ServerLevel wild, String id) {
         Holder<Structure> structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE)
-                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(fortress.id() + "_fortress")));
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(id)));
         BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), BlockPos.ZERO, 100, false);
         if (found == null) {
-            throw new AssertionError("/locate finds no fortress of " + fortress.id());
+            throw new AssertionError("/locate finds no " + id);
         }
         return wild.getChunk(found.getX() >> 4, found.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
     }
@@ -139,12 +160,12 @@ public final class FortressPictures implements FabricClientGameTest {
         BlockPos cloud = arena.at(-6, 7, -6);
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run setblock %d %d %d spellbeasts:storm_cloud[number=1,lit=true]",
                 cloud.getX(), cloud.getY(), cloud.getZ()));
-        shoot(Fortress.LONG_THUNDER, new View("long_thunder_song", Vec3.atBottomCenterOf(arena.at(0, 1, 3)), arena.door().getOpposite(), -20));
+        shoot(BOOKWILD, new View("long_thunder_song", Vec3.atBottomCenterOf(arena.at(0, 1, 3)), arena.door().getOpposite(), -20));
     }
 
-    private void shoot(Fortress fortress, View view) {
+    private void shoot(String place, View view) {
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in %s run tp @p %.3f %.3f %.3f %.1f %d",
-                FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress) ? "minecraft:overworld" : "spellbeasts:bookwild", view.at.x, view.at.y, view.at.z, view.to.toYRot(), view.pitch));
+                place, view.at.x, view.at.y, view.at.z, view.to.toYRot(), view.pitch));
         context.waitTicks(10);
         world.getConnection().waitForChunksRender();
         context.waitTicks(30);
