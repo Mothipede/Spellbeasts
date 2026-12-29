@@ -38,6 +38,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 ### Always
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
+- Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful they vanish. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
@@ -143,9 +144,9 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 |---|---|---|---|---|---|
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
-| Boulder (7 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
+| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
 
-**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A quarter of its health in one rearing (22 HP at level III) topples it: **open 100 t**, on its back.
+**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
 
 ### Quarrymole

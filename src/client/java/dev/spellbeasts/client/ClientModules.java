@@ -1,5 +1,6 @@
 package dev.spellbeasts.client;
 
+import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
@@ -12,7 +13,8 @@ final class ClientModules {
             LightningClientModule::register,
             EmberwolfClientModule::register,
             QuarrymoleClientModule::register,
-            StormheronClientModule::register
+            StormheronClientModule::register,
+            AnvilbackClientModule::register
     );
 
     static void registerAll() {

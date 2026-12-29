@@ -53,7 +53,7 @@ protected void moveInFight(LivingEntity target, double distance) { ... }
 ```
 
 - `new Attack("snap", 12, 3, 10, 2, 2.5F)`: name, wind-up, active and recovery ticks, reach, damage at level III. A wind-up under 12 ticks is refused. The name must have an animation.
-- Hit with `strike`, `strikeInFront` or `strikeAround`, never with `hurtServer`: they handle levels, helpers and hitting each victim once. `onStrike` is the place for fire, throws and the like.
+- Hit with `strike`, `strikeInFront` or `strikeAround`, never with `hurtServer`: they handle levels, helpers pets and villagers next to the fight, walls, and hitting each victim once. For anything that isn't its own body, like a bolt or a stone, call `strike` with a damage source: that one goes wherever you say, and a shield only stops it from the side it comes from. `onStrike` is the place for fire, throws and the like.
 - `open(ticks)` when its trick is solved: it stands still and takes double damage.
 - `onAppear` brings a pack. Spawn the others with `EntitySpawnReason.REINFORCEMENT`.
 - Clear up what it changed in the world when it dies *and* when it is unloaded.

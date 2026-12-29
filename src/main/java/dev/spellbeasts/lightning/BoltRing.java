@@ -2,7 +2,6 @@ package dev.spellbeasts.lightning;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Fighter;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -80,12 +79,9 @@ public final class BoltRing extends Entity {
         return 1 - left(age) / entityData.get(DATA_FILL);
     }
 
-    /**
-     * What its bolt does to whoever stands in it. The ring touches the victim, not its owner far away: so it isn't a blow
-     * that a shield can stop or armour can answer. Hurt them before the ring is discarded.
-     */
+    /** What its bolt does to whoever stands in it. Hurt them before the ring is discarded. */
     public DamageSource damage() {
-        return new DamageSource(registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(LightningModule.BOLT_DAMAGE), this, owner);
+        return Lightning.damage(this, owner);
     }
 
     /** As far as the bolt itself. The game would go by the tiny hitbox and hide the ring from 6 blocks away. */

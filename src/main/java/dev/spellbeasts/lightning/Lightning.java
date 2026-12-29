@@ -1,14 +1,18 @@
 package dev.spellbeasts.lightning;
 
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** Lightning to look at and listen to. It touches nothing; whoever calls it does the damage. */
+/** Lightning to look at and listen to. It touches nothing; whoever calls it does the damage, with {@link #damage}. */
 public final class Lightning {
     private static final int SPARKS_PER_BLOCK = 2;
     private static final int MOST_SPARKS = 24;
@@ -29,6 +33,18 @@ public final class Lightning {
             Vec3 at = from.lerp(to, i / (double) sparks).offsetRandom(level.getRandom(), 0.25F);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         }
+    }
+
+    /**
+     * What lightning does to whoever it touches. It touches the victim, not its owner far away: so it isn't a blow that a
+     * shield can stop or armour can answer. Hurt the victim before the bolt is discarded.
+     *
+     * @param bolt  the entity that touches the victim
+     * @param owner whose lightning it is, for the death message
+     */
+    public static DamageSource damage(Entity bolt, @Nullable Entity owner) {
+        return new DamageSource(
+                bolt.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(LightningModule.BOLT_DAMAGE), bolt, owner);
     }
 
     /**

@@ -18,7 +18,7 @@ public final class LightningModule {
     public static final SoundEvent RING_SOUND = ModSounds.register("lightning.ring");
     static final SoundEvent BOLT_SOUND = ModSounds.register("lightning.bolt");
 
-    /** See {@link BoltRing#damage}. In the tag for damage that shields don't stop, because it comes from above. */
+    /** See {@link Lightning#damage}. In the tag for damage that shields don't stop, because it comes from above. */
     static final ResourceKey<DamageType> BOLT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("bolt"));
 
     // Sent every tick, so that a ring that follows someone moves without jerks.

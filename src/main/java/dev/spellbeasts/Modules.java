@@ -1,5 +1,6 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
@@ -15,7 +16,8 @@ final class Modules {
             LightningModule::register,
             EmberwolfModule::register,
             QuarrymoleModule::register,
-            StormheronModule::register
+            StormheronModule::register,
+            AnvilbackModule::register
     );
 
     static void registerAll() {

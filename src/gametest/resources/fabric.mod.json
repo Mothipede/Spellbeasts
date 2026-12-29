@@ -10,7 +10,8 @@
     "fabric-client-gametest": [
       "dev.spellbeasts.test.Pictures",
       "dev.spellbeasts.beast.quarrymole.QuarrymoleScenes",
-      "dev.spellbeasts.test.StormheronPictures"
+      "dev.spellbeasts.test.AnvilbackScenes",
+      "dev.spellbeasts.test.StormheronScenes"
     ]
   },
   "depends": {

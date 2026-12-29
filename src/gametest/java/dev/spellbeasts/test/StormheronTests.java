@@ -69,7 +69,7 @@ public final class StormheronTests {
             helper.assertValueEqual(player.getHealth(), 9.5F, "health after the bolt");
             helper.assertFalse(player.isOnFire() || creeper.isOnFire(), "The bolt must not burn anyone");
             helper.assertTrue(creeper.getHealth() < creeper.getMaxHealth() && !creeper.isPowered(), "It hurts a creeper but doesn't charge it");
-            helper.assertTrue(villager.isAlive() && !villager.isRemoved(), "The villager must stay a villager");
+            helper.assertTrue(villager.isAlive() && villager.getHealth() == villager.getMaxHealth(), "A villager beside the prey must be spared");
             helper.assertBlockNotPresent(Blocks.FIRE, new BlockPos(0, 2, 0), new BlockPos(7, 3, 7));
             Fixtures.leave(player);
             helper.succeed();

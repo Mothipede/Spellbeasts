@@ -1,11 +1,15 @@
 package dev.spellbeasts.power;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.util.Later;
 import java.util.Iterator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 
@@ -16,10 +20,13 @@ import net.minecraft.world.level.gamerules.GameRules;
 public final class ExtraBlocks {
     /** Few enough that nobody notices, and that the drops don't all appear in one tick. */
     private static final int PER_TICK = 4;
+    /** Blocks that drop nothing even with Silk Touch. The player can still break them on purpose. */
+    private static final TagKey<Block> IRREPLACEABLE = TagKey.create(Registries.BLOCK, Spellbeasts.id("irreplaceable"));
 
     /**
      * Mines these blocks in this order, 4 a tick, the first ones at once. Call it from {@code onBlockMined}. Does nothing
-     * while the player sneaks or when {@code mobGriefing} is off. Blocks the tool can't harvest are left out.
+     * while the player sneaks or when {@code mobGriefing} is off. Blocks the tool can't harvest are left out, and those that
+     * nobody could get back, such as budding amethyst.
      */
     public static void mine(PowerUse use, List<BlockPos> positions) {
         if (use.world().getGameRules().get(GameRules.MOB_GRIEFING)) {
@@ -63,7 +70,7 @@ public final class ExtraBlocks {
         }
         BlockState state = level.getBlockState(pos);
         // Unbreakable blocks have a negative speed.
-        return !state.isAir() && state.getDestroySpeed(level, pos) >= 0 && player.hasCorrectToolForDrops(state);
+        return !state.isAir() && !state.is(IRREPLACEABLE) && state.getDestroySpeed(level, pos) >= 0 && player.hasCorrectToolForDrops(state);
     }
 
     private ExtraBlocks() {
