@@ -4,10 +4,12 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.goldwing.Goldwing;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerEvents;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -224,6 +226,33 @@ public final class GoldwingPowerTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    // Light Fingers
+
+    @GameTest
+    public void lightFingersGivesEachBlockTheBetterOne(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack pickaxe = hold(player, Items.IRON_PICKAXE, 7);
+        BeastItems.put(pickaxe, new BoundBeast(HushmothModule.TYPE, 1));
+        for (Block block : List.of(Blocks.DIAMOND_ORE, Blocks.DEEPSLATE_COAL_ORE, Blocks.NETHER_QUARTZ_ORE, Blocks.WHEAT, Blocks.NETHER_WART, Blocks.MELON)) {
+            helper.assertValueEqual(enchantment(player, pickaxe, block, Enchantments.FORTUNE), 6, "Fortune on " + block);
+            helper.assertValueEqual(enchantment(player, pickaxe, block, Enchantments.SILK_TOUCH), 0, "Silk Touch on " + block);
+        }
+        for (Block block : List.of(Blocks.STONE, Blocks.GLASS, Blocks.GRASS_BLOCK)) {
+            helper.assertValueEqual(enchantment(player, pickaxe, block, Enchantments.SILK_TOUCH), 1, "Silk Touch on " + block);
+        }
+        // And what really falls out.
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (Block block : List.of(Blocks.COAL_ORE, Blocks.STONE)) {
+            helper.setBlock(pos, block);
+            player.gameMode.destroyBlock(helper.absolutePos(pos));
+        }
+        helper.assertTrue(Fixtures.count(helper, Items.COAL) > 0, "The ore gave no coal");
+        helper.assertValueEqual(Fixtures.count(helper, Items.COAL_ORE), 0, "ore blocks");
+        helper.assertValueEqual(Fixtures.count(helper, Items.STONE), 1, "whole stones");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     // Helping from a book
