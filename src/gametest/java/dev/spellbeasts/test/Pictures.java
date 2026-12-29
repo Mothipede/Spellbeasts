@@ -2,6 +2,8 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import java.awt.Color;
@@ -25,6 +27,8 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -108,6 +112,11 @@ public final class Pictures implements FabricClientGameTest {
                 pose(attack.name() + ": strike", mob -> Poses.attack(mob, attack), attack.windUp() + attack.active() / 2);
             }
             pose("open", mob -> mob.open(200), 15);
+            if (BeastTypes.get(Spellbeasts.id(name)) != null) {
+                pose("after a splash of water", mob -> ((BeastEntity) mob).onSplash(new PotionContents(Potions.WATER)), 5);
+                // Some bring others with them.
+                pose("has just appeared", mob -> Poses.appear((BeastEntity) mob), 25);
+            }
             pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
             save();
         }

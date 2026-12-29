@@ -51,7 +51,7 @@ Colour `#FF7A1F`. Particles `flame`. Sound `item.firecharge.use`.
 |---|---|---|
 | Melee | Sets the target alight. If it dies burning, the fire jumps to the nearest hostile within 4 blocks | 3/4/6/7/9/11/14 s |
 | Ranged | Burning shots | As melee |
-| Tools | Drops come out smelted: ores, sand, clay, potatoes. Sneak to keep them raw | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from an ore |
+| Tools | Drops come out smelted: ores, sand, clay, potatoes (the item tag `emberwolf_smelts`). Sneak to keep them raw | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from an ore |
 | Guard | Sets the creature alight | 2/3/4/5/6/7/9 s |
 | Armour | Melee attackers catch fire | 2/3/4/5/6/7/9 s, once every 2 s |
 
