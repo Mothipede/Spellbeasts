@@ -214,13 +214,10 @@ public final class HuntTests {
             sequence.thenExecute(() -> Fixtures.run(player, time)).thenIdle(10).thenExecute(() -> {
                 List<BeastEntity> beasts = field.beasts();
                 found.add(beasts.stream().filter(BeastEntity::holdsPower).count() + "");
-                for (BeastEntity beast : beasts) {
-                    helper.assertValueEqual(beast.beastLevel(), 1, "level");
-                    if (beast instanceof Emberwolf) {
-                        long pack = beasts.stream().filter(it -> it instanceof Emberwolf && it.closerThan(beast, 8)).count();
-                        helper.assertTrue(pack == 2 || pack == 4, "Emberwolves come as two, not " + pack);
-                    }
-                }
+                beasts.forEach(beast -> helper.assertValueEqual(beast.beastLevel(), 1, "level"));
+                // Counted by their leaders, not by their places: the packs of both players may stand side by side.
+                List<BeastEntity> wolves = beasts.stream().filter(Emberwolf.class::isInstance).toList();
+                helper.assertValueEqual((long) wolves.size(), 2 * wolves.stream().filter(BeastEntity::holdsPower).count(), "Emberwolves, two for each leader");
             });
             if (night == 0) {
                 sequence.thenIdle(1260).thenExecute(() -> assertCalled(helper, player, field.beasts()));
