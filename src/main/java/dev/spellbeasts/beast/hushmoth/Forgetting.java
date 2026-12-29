@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.warden.Warden;
 
 /** Mobs that have forgotten a player for a moment. Until then, or until that player hits them, they can't attack them. */
 public final class Forgetting {
@@ -30,9 +31,14 @@ public final class Forgetting {
         });
     }
 
+    /** The Warden is left out because it goes by its anger, not by the rules that all other mobs share. */
+    static boolean canForget(Mob mob) {
+        return Targets.canControl(mob) && !(mob instanceof Warden);
+    }
+
     /** Returns false if this creature can't be made to forget. */
     static boolean forget(Mob mob, ServerPlayer player, int ticks) {
-        if (!Targets.canControl(mob) || !(mob.level() instanceof ServerLevel level)) {
+        if (!canForget(mob) || !(mob.level() instanceof ServerLevel level)) {
             return false;
         }
         mob.setAttached(TYPE, new Forgotten(player.getUUID(), level.getGameTime() + ticks));

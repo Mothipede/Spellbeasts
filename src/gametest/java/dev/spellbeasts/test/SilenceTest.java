@@ -140,6 +140,7 @@ public final class SilenceTest implements FabricClientGameTest {
             moth.setNoAi(still);
             moth.setPersistenceRequired();
             overworld.addFreshEntity(moth);
+            moth.setTarget(server.getPlayerList().getPlayers().getFirst());
             return moth;
         });
     }

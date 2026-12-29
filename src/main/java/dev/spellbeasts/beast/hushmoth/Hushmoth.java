@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -77,9 +78,9 @@ public final class Hushmoth extends BeastEntity {
     private static final EntityDataAccessor<Boolean> DATA_FALSE =
             SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
 
-    /** Whether it helps a player from a book. The client can't tell otherwise. */
-    private static final EntityDataAccessor<Boolean> DATA_FRIEND =
-            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
+    /** The number of the player it hunts, or 0. The client can't tell otherwise. */
+    private static final EntityDataAccessor<Integer> DATA_PREY =
+            SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.INT);
 
     /** How long it has been dust, on both sides. */
     private int dustTicks;
@@ -107,7 +108,7 @@ public final class Hushmoth extends BeastEntity {
         super.defineSynchedData(builder);
         builder.define(DATA_DUST, false);
         builder.define(DATA_FALSE, false);
-        builder.define(DATA_FRIEND, false);
+        builder.define(DATA_PREY, 0);
     }
 
     /** Whether it is dust right now. Works on both sides. */
@@ -125,9 +126,9 @@ public final class Hushmoth extends BeastEntity {
         return entityData.get(DATA_FALSE);
     }
 
-    /** Whether the world falls silent around it right now. Works on both sides. */
-    public boolean bringsSilence() {
-        return isAlive() && !isDust() && !entityData.get(DATA_FRIEND);
+    /** Whether the world falls silent for this player, because it hunts them right now. Works on both sides. */
+    public boolean bringsSilenceTo(Player player) {
+        return isAlive() && !isDust() && entityData.get(DATA_PREY) == player.getId();
     }
 
     // Flying
@@ -166,6 +167,7 @@ public final class Hushmoth extends BeastEntity {
     public void tick() {
         super.tick();
         dustTicks = isDust() ? dustTicks + 1 : 0;
+        blocksBuilding = !isDust();
         trail[tickCount % trail.length] = centre();
         if (level().isClientSide() && !isDust() && tickCount % 4 == 0) {
             level().addParticle(ParticleTypes.WHITE_ASH, getRandomX(1.5), getY(0.7), getRandomZ(1.5), 0, 0, 0);
@@ -180,6 +182,7 @@ public final class Hushmoth extends BeastEntity {
                 discard();
                 return;
             }
+            entityData.set(DATA_PREY, getTarget() instanceof Player prey && !isHelper() ? prey.getId() : 0);
             // Before the attack goes on, so that a player who has turned round in time is safe.
             if (isDust()) {
                 tickDust(level);
@@ -289,16 +292,14 @@ public final class Hushmoth extends BeastEntity {
             entityData.set(DATA_DUST, false);
             // Nobody may have "seen" it at the place it came from.
             Arrays.fill(trail, null);
-        } else if (returnsAt == NEVER && dustTicks >= DUST_TIME - 5 && dustTicks % 5 == 0) {
-            LivingEntity target = chooseTarget(level);
-            setTarget(target);
-            Vec3 place = target == null ? null : hiddenPlace(level, target);
-            if (place != null) {
-                snapTo(place.x, place.y, place.z, target.getYHeadRot(), 0);
-                setYBodyRot(getYRot());
-                setYHeadRot(getYRot());
+        } else if (returnsAt == NEVER && dustTicks >= DUST_TIME - 5 && (dustTicks - DUST_TIME + 5) % 20 == 0) {
+            List<ServerPlayer> prey = prey(level);
+            boolean found = prey.stream().anyMatch(player -> comeBackBehind(level, player));
+            if (!found) {
+                setTarget(null);
             }
-            if (place != null || target == null || dustTicks > DUST_TIME * 3) {
+            // With nobody to get at it takes shape where it is, but never in view: that would only be a free blow.
+            if (found || (prey.isEmpty() || dustTicks > DUST_TIME * 3) && !isInView(level, centre())) {
                 // Not at once: the clients need a moment to move it there, and nobody should see it slide.
                 returnsAt = dustTicks + 5;
             }
@@ -317,13 +318,26 @@ public final class Hushmoth extends BeastEntity {
         }
     }
 
-    /** The nearest player whose back nobody covers; if they all watch each other, simply the nearest. */
-    private @Nullable LivingEntity chooseTarget(ServerLevel level) {
+    /** Everyone near enough to hunt, the best first: those whose back nobody covers, then the nearest. */
+    private List<ServerPlayer> prey(ServerLevel level) {
         return level.players().stream()
                 .filter(player -> !player.isCreative() && canAttack(player) && distanceToSqr(player) < SEEN_RANGE * SEEN_RANGE)
-                .min(Comparator.comparing((ServerPlayer player) -> isCovered(level, player)).thenComparing(this::distanceToSqr))
-                .map(LivingEntity.class::cast)
-                .orElse(getTarget());
+                .sorted(Comparator.comparing((ServerPlayer player) -> isCovered(level, player)).thenComparing(this::distanceToSqr))
+                .toList();
+    }
+
+    /** Moves out of sight behind this player and hunts them. Returns false if there is no way to do that. */
+    private boolean comeBackBehind(ServerLevel level, ServerPlayer player) {
+        Vec3 place = hiddenPlace(level, player);
+        // It has to get there like anyone else, so a closed door keeps it out.
+        if (place == null || !canReach(player)) {
+            return false;
+        }
+        setTarget(player);
+        snapTo(place.x, place.y, place.z, player.getYHeadRot(), 0);
+        setYBodyRot(getYRot());
+        setYHeadRot(getYRot());
+        return true;
     }
 
     private boolean isCovered(ServerLevel level, LivingEntity target) {
@@ -350,6 +364,7 @@ public final class Hushmoth extends BeastEntity {
         }
         return null;
     }
+
     private AABB boxAt(Vec3 place) {
         return getDimensions(getPose()).makeBoundingBox(place);
     }
@@ -529,7 +544,6 @@ public final class Hushmoth extends BeastEntity {
     /** From a book it hides its owner: every 4 seconds the nearest hostile mob forgets them. */
     @Override
     protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-        entityData.set(DATA_FRIEND, true);
         if (tickCount % 80 == 0) {
             Targets.hostilesNear(level, owner.position(), 12).stream()
                     .filter(mob -> mob instanceof Mob hostile && Forgetting.forget(hostile, owner, 60))

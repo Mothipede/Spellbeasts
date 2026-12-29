@@ -15,6 +15,7 @@ public final class HushmothClientModule {
         ModelLayerRegistry.registerModelLayer(LAYER, HushmothShape::createLayer);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, HushmothModule.TYPE.entity(), HushmothRenderer::new);
         Silence.register();
+        Silence.add(new HushmothSilence());
     }
 
     private HushmothClientModule() {

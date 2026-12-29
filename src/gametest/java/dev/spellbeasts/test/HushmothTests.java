@@ -24,6 +24,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -158,6 +159,99 @@ public final class HushmothTests {
         });
     }
 
+    @GameTest
+    public void spectatorsDoNotFreezeIt(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        player.setGameMode(GameType.SPECTATOR);
+        turn(player, NORTH);
+        BeastEntity moth = Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND);
+        helper.runAfterDelay(6, () -> {
+            helper.assertFalse(moth.isOpen(), "A spectator isn't there");
+            player.setGameMode(GameType.CREATIVE);
+        });
+        helper.runAfterDelay(9, () -> {
+            helper.assertTrue(moth.isOpen(), "A player in Creative is");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest
+    public void onlyItsPreyHearsTheSilence(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        ServerPlayer other = Fixtures.player(helper, new Vec3(2, 2, 6));
+        Hushmoth moth = (Hushmoth) Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND);
+        helper.runAfterDelay(3, () -> {
+            helper.assertFalse(moth.bringsSilenceTo(player), "It hunts nobody yet");
+            moth.setTarget(player);
+        });
+        helper.runAfterDelay(6, () -> {
+            helper.assertTrue(moth.bringsSilenceTo(player), "Its prey should notice");
+            helper.assertFalse(moth.bringsSilenceTo(other), "It doesn't hunt the other player");
+            Fixtures.leave(other);
+            finish(helper, player);
+        });
+    }
+
+    // Getting away from it
+
+    @GameTest(maxTicks = 400)
+    public void losesWhoeverIsFarAway(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        turn(player, NORTH);
+        Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 2.5), player);
+        Vec3[] left = new Vec3[1];
+        helper.runAfterDelay(8, () -> turn(player, SOUTH));
+        helper.runAfterDelay(16, () -> {
+            helper.assertTrue(moth.isDust(), "It should be dust");
+            left[0] = moth.position();
+            player.setNoGravity(true);
+            player.snapTo(player.getX(), player.getY() + 40, player.getZ());
+        });
+        helper.runAfterDelay(320, () -> {
+            helper.assertTrue(!moth.isDust() && moth.getTarget() == null, "It should have given up");
+            helper.assertTrue(moth.position().distanceTo(left[0]) < 6, "It should be about where it was");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 400)
+    public void staysOutOfAClosedRoom(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        turn(player, NORTH);
+        Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 1.8), player);
+        helper.runAfterDelay(8, () -> turn(player, SOUTH));
+        helper.runAfterDelay(16, () -> {
+            helper.assertTrue(moth.isDust(), "It should be dust");
+            wall(helper, Blocks.STONE);
+        });
+        helper.runAfterDelay(320, () -> {
+            helper.assertFalse(moth.isDust(), "It should be back by now");
+            helper.assertTrue(helper.relativeVec(moth.position()).z < 3, "It should still be outside");
+            helper.assertValueEqual(player.getHealth(), 20F, "health of the player inside");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 600)
+    public void aWallBehindThePlayerKeepsItAwayButIsNoTrap(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        // Flat against the north wall.
+        Vec3 back = helper.absoluteVec(new Vec3(4, 2, 1.3));
+        player.snapTo(back.x, back.y, back.z, SOUTH, 0);
+        turn(player, SOUTH);
+        Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 5), player);
+        helper.runAfterDelay(320, () -> {
+            helper.assertTrue(moth.isDust(), "It should not come back in front of the player");
+            helper.assertValueEqual(player.getHealth(), 20F, "health with a wall behind");
+            Vec3 middle = helper.absoluteVec(new Vec3(4, 2, 5.5));
+            player.snapTo(middle.x, middle.y, middle.z, SOUTH, 0);
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getTick() > 330 && !moth.isDust(), "It should come back once there is room behind the player");
+            Fixtures.leave(player);
+        });
+    }
+
     // The kiss
 
     @GameTest(maxTicks = 60)
@@ -211,7 +305,7 @@ public final class HushmothTests {
 
     @GameTest(maxTicks = 60)
     public void fliesFasterThanAWalkAndSlowerThanASprint(GameTestHelper helper) {
-        room(helper, 0);
+        emptyRoom(helper);
         Hushmoth moth = helper.spawn(HushmothModule.TYPE.entity(), new Vec3(4, 3, 1.6));
         moth.setBeastLevel(3);
         moth.removeAllGoals(goal -> true);
@@ -327,6 +421,19 @@ public final class HushmothTests {
     }
 
     @GameTest
+    public void bossesAlwaysNotice(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 3));
+        Mob wither = helper.spawnWithNoFreeWill(EntityTypes.WITHER, new Vec3(4, 2, 3));
+        turnMob(wither, SOUTH);
+        helper.assertValueEqual(hurt(player, wither, 4), 0F, "extra damage without a target, in its face");
+        turnMob(wither, NORTH);
+        helper.assertValueEqual(hurt(player, wither, 4), 45F, "percent extra from behind");
+        wither.discard();
+        finish(helper, player);
+    }
+
+    @GameTest
     public void arrowsSneakToo(GameTestHelper helper) {
         ServerPlayer player = room(helper);
         ItemStack bow = Fixtures.with(Items.BOW, HushmothModule.TYPE, 5);
@@ -349,6 +456,37 @@ public final class HushmothTests {
         player.setShiftKeyDown(true);
         player.gameMode.destroyBlock(helper.absolutePos(ore));
         helper.assertValueEqual(Fixtures.count(helper, Items.COAL), 1, "coal while sneaking");
+        finish(helper, player);
+    }
+
+    @GameTest
+    public void potsComeOutWhole(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_PICKAXE, HushmothModule.TYPE, 1));
+        BlockPos pot = new BlockPos(4, 2, 4);
+        helper.setBlock(pot, Blocks.DECORATED_POT);
+        player.gameMode.destroyBlock(helper.absolutePos(pot));
+        helper.assertValueEqual(Fixtures.count(helper, Items.DECORATED_POT), 1, "pots");
+        finish(helper, player);
+    }
+
+    @GameTest
+    public void realFortuneStillWorksWhileSneaking(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        ItemStack pickaxe = Fixtures.with(Items.DIAMOND_PICKAXE, HushmothModule.TYPE, 1);
+        pickaxe.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.FORTUNE), 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        BlockPos ore = new BlockPos(4, 2, 4);
+        helper.setBlock(ore, Blocks.DIAMOND_ORE);
+        player.gameMode.destroyBlock(helper.absolutePos(ore));
+        helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND_ORE), 1, "Silk Touch comes first, ore");
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 40; i++) {
+            helper.setBlock(ore, Blocks.DIAMOND_ORE);
+            player.gameMode.destroyBlock(helper.absolutePos(ore));
+        }
+        int diamonds = Fixtures.count(helper, Items.DIAMOND);
+        helper.assertTrue(diamonds > 55, "Expected about 88 diamonds from 40 ores, got " + diamonds);
         finish(helper, player);
     }
 
@@ -389,11 +527,16 @@ public final class HushmothTests {
     }
 
     @GameTest
-    public void wildBeastsDoNotForget(GameTestHelper helper) {
+    public void beastsAndTheWardenDoNotForget(GameTestHelper helper) {
         ServerPlayer player = room(helper);
         BeastEntity moth = Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND);
         PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, HushmothModule.TYPE, 7), moth);
         helper.assertTrue(moth.canAttack(player), "A wild beast can't be made to forget");
+        Mob warden = helper.spawnWithNoFreeWill(EntityTypes.WARDEN, new Vec3(4, 2, 2.5));
+        PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, HushmothModule.TYPE, 7), warden);
+        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(2, 2, 3));
+        PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, HushmothModule.TYPE, 7), husk);
+        helper.assertFalse(husk.canAttack(player), "Neither of them should have used up the pause");
         finish(helper, player);
     }
 
@@ -425,26 +568,45 @@ public final class HushmothTests {
         helper.runAfterDelay(85, () -> {
             helper.assertFalse(husk.canAttack(player), "The husk should have forgotten the owner");
             helper.assertFalse(moth.isOpen(), "Its owner may look at it");
-            helper.assertFalse(moth.bringsSilence(), "A friend doesn't frighten its owner");
+            helper.assertFalse(moth.bringsSilenceTo(player), "A friend doesn't frighten its owner");
             moth.discard();
             finish(helper, player);
         });
     }
 
-    // Helpers
+    @GameTest(maxTicks = 200)
+    public void helperKissesWhatItsOwnerFights(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        // An iron golem would not count: a helper only touches hostile creatures.
+        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4, 2, 3));
+        turnMob(husk, NORTH);
+        player.setLastHurtMob(husk);
+        Hushmoth moth = HushmothModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
+        moth.snapTo(player.getX(), player.getY() + 1, player.getZ() + 1);
+        moth.startHelping(player, 3, 500);
+        helper.getLevel().addFreshEntity(moth);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It should have kissed the husk");
+            helper.assertValueEqual(player.getHealth(), 20F, "health of its owner");
+            moth.discard();
+            Fixtures.leave(player);
+        });
+    }
+
+    // What the tests share
 
     /** A closed stone room of 8 by 8, with a player who looks to the south. */
     private static ServerPlayer room(GameTestHelper helper) {
-        room(helper, 0);
+        emptyRoom(helper);
         ServerPlayer player = Fixtures.player(helper, PLAYER);
         turn(player, SOUTH);
         return player;
     }
 
-    private static void room(GameTestHelper helper, int floor) {
-        for (BlockPos pos : BlockPos.betweenClosed(0, floor + 1, 0, 7, floor + 6, 7)) {
+    private static void emptyRoom(GameTestHelper helper) {
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 6, 7)) {
             boolean shell = pos.getX() == 0 || pos.getX() == 7 || pos.getZ() == 0 || pos.getZ() == 7
-                    || pos.getY() == floor + 1 || pos.getY() == floor + 6;
+                    || pos.getY() == 1 || pos.getY() == 6;
             helper.setBlock(pos, shell ? Blocks.STONE : Blocks.AIR);
         }
     }

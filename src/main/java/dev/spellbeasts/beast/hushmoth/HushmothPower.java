@@ -6,12 +6,14 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerUse;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
 import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.ChatFormatting;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -40,6 +42,9 @@ public final class HushmothPower extends BeastPower {
 
     /** For the pair Light Fingers. By id, so that the two beasts don't need each other's code. */
     private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
+    /** For the pair Backstab. */
+    private static final Identifier RAZORBACK = Spellbeasts.id("razorback");
+    private static final int BACKSTAB_PAUSE = 3 * 20;
     /** Ores and crops. */
     private static final TagKey<Block> LOVES_FORTUNE = TagKey.create(Registries.BLOCK, Spellbeasts.id("loves_fortune"));
 
@@ -55,14 +60,36 @@ public final class HushmothPower extends BeastPower {
 
     private static void sneakAttack(PowerUse use, Hit hit) {
         LivingEntity target = hit.target();
-        boolean unnoticed = target instanceof Mob mob && mob.getTarget() != use.player();
-        if (unnoticed || isBehind(use.player(), target)) {
+        boolean behind = isBehind(use.player(), target);
+        if (behind && backstab(use, hit)) {
+            return;
+        }
+        // Bosses always notice. The Ender Dragon never says whom it is after, so it would seem unaware for ever.
+        boolean unnoticed = target instanceof Mob mob && mob.getTarget() != use.player()
+                && !target.is(ConventionalEntityTypeTags.BOSSES);
+        if (unnoticed || behind) {
             hit.add(hit.damage() * use.at(SNEAK_ATTACK));
             hit.afterwards(() -> {
                 use.world().sendParticles(ParticleTypes.WHITE_ASH, target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.3, 0.3, 0);
                 playSound(use);
             });
         }
+    }
+
+    /** Backstab: triples the weapon's own damage, instead of the usual bonus. Returns false if the pair isn't there or ready. */
+    private static boolean backstab(PowerUse use, Hit hit) {
+        // A hasty blow gets the usual bonus and leaves the pause alone.
+        if (use.family() != Family.MELEE || hit.charge() < 0.9F || BeastItems.level(use.stack(), RAZORBACK) == 0
+                || !use.tryUse(BACKSTAB_PAUSE)) {
+            return false;
+        }
+        LivingEntity target = hit.target();
+        hit.add(hit.damage() * 2);
+        hit.afterwards(() -> {
+            use.world().sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 20, 0.3, 0.3, 0.3, 0.4);
+            use.world().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7F);
+        });
+        return true;
     }
 
     /** Whether someone stands in the half that a creature doesn't face, the half where a shield wouldn't help it either. */
@@ -102,7 +129,7 @@ public final class HushmothPower extends BeastPower {
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
         // Asked first, so that a creature that can't forget doesn't use up the pause.
-        if (creature instanceof Mob mob && Targets.canControl(mob) && use.tryUse(FORGET_PAUSE)) {
+        if (creature instanceof Mob mob && Forgetting.canForget(mob) && use.tryUse(FORGET_PAUSE)) {
             Forgetting.forget(mob, use.player(), Math.round(use.at(FORGET_SECONDS) * 20));
             playSound(use);
         }
@@ -134,6 +161,12 @@ public final class HushmothPower extends BeastPower {
             }
         }
         return best;
+    }
+
+    @Override
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        return family == Family.MELEE && BeastItems.level(stack, RAZORBACK) > 0
+                ? Component.translatable("power.spellbeasts.backstab").withStyle(ChatFormatting.GOLD) : null;
     }
 
     @Override

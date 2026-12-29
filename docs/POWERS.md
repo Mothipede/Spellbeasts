@@ -115,9 +115,9 @@ Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.bre
 Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no hit sound.
 | Family | Effect | Numbers |
 |---|---|---|
-| Melee, ranged | More damage from behind, or to a mob that hasn't noticed you | +20/30/45/55/70/90/120 % of the weapon's own damage |
+| Melee, ranged | More damage from behind, or to a mob that hasn't noticed you. Bosses always notice | +20/30/45/55/70/90/120 % of the weapon's own damage |
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
-| Guard | The creature forgets you until it is hit | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
+| Guard | The creature forgets you until it is hit. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
 
 ### Mending Stag: mending
@@ -195,7 +195,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Beast | How it helps |
 |---|---|
 | Emberwolf | Lunges at your target every 2 s and sets it alight for 3 s |
-| Razorback | Charges your target every 4 s: double damage and a long knockback |
+| Razorback | Charges your target every 4 s: double damage and a long knockback. It never gets stuck |
 | Goldwing | Rips held items from mobs, one every 5 s, and brings you all drops within 12 blocks. It doesn't fight |
 | Stormheron | Stays back and calls a bolt on your target every 3 s, range 16 |
 | Anvilback | Mobs within 8 blocks go for it instead of you. It takes only 30 % damage |

@@ -85,12 +85,12 @@ They circle at 6 blocks. One wolf attacks at a time, every 32 t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Charge (4 to 16 away) | 24/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** | Step aside after the third scrape |
+| Charge (3 to 16 away) | 24/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** | Step aside after the third scrape |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
 | Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
 
-**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 80 t**.
-**Low health:** a charge that misses is followed at once by another. **Extras:** porkchops, leather.
+**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 80 t**. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
+**Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
 
 ### Goldwing
 **A robbery and a chase.**
