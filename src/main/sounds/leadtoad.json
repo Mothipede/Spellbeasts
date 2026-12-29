@@ -1,0 +1,15 @@
+{
+  "beast.leadtoad.ambient": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.ambient", "sounds": [{"name": "minecraft:entity.frog.ambient", "type": "event", "pitch": 0.5}]},
+  "beast.leadtoad.hurt": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.hurt", "sounds": [{"name": "minecraft:entity.frog.hurt", "type": "event", "pitch": 0.6}]},
+  "beast.leadtoad.clang": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.clang", "sounds": [{"name": "minecraft:block.netherite_block.hit", "type": "event", "pitch": 0.7}]},
+  "beast.leadtoad.death": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.death", "sounds": [{"name": "minecraft:entity.frog.death", "type": "event", "pitch": 0.5}]},
+  "beast.leadtoad.squat": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.squat", "sounds": [{"name": "minecraft:entity.frog.ambient", "type": "event", "pitch": 0.7}]},
+  "beast.leadtoad.leap": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.leap", "sounds": [{"name": "minecraft:entity.frog.long_jump", "type": "event", "pitch": 0.7}]},
+  "beast.leadtoad.fall": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.fall", "sounds": [{"name": "minecraft:entity.phantom.swoop", "type": "event", "pitch": 0.7}]},
+  "beast.leadtoad.land": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.land", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.8, "volume": 0.8}]},
+  "beast.leadtoad.swell": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.swell", "sounds": [{"name": "minecraft:entity.puffer_fish.blow_up", "type": "event", "pitch": 0.6}]},
+  "beast.leadtoad.tongue": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.tongue", "sounds": [{"name": "minecraft:entity.frog.tongue", "type": "event", "pitch": 0.7}]},
+  "beast.leadtoad.heavy": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.heavy", "sounds": [{"name": "minecraft:block.beacon.deactivate", "type": "event", "pitch": 0.5}]},
+  "beast.leadtoad.batted": {"subtitle": "subtitles.spellbeasts.beast.leadtoad.batted", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.4, "volume": 0.6}]},
+  "power.leadtoad": {"subtitle": "subtitles.spellbeasts.power.leadtoad", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.7}]}
+}

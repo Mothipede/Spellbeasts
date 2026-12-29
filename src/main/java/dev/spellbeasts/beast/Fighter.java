@@ -4,7 +4,9 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.journal.JournalKeeper;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import java.util.EnumSet;
@@ -231,6 +233,11 @@ public abstract class Fighter extends Monster {
         return attack;
     }
 
+    /** Whether an attack of its is still coming. Server only. */
+    public final boolean isWindingUp() {
+        return attack != null && attackTick < attack.windUp();
+    }
+
     /** How many ticks {@link #shownAttack} has been going. Works on both sides. */
     protected final int attackTicks() {
         return level().isClientSide() ? (int) (actionAnimation.getTimeInMillis(tickCount) / 50) : attackTick;
@@ -323,6 +330,16 @@ public abstract class Fighter extends Monster {
 
     /** What an attack does to a creature besides the damage it has just taken. */
     protected void onStrike(LivingEntity victim, Attack attack) {
+    }
+
+    /**
+     * Throws or pulls a creature like {@link Targets#toss}, but never a player who could fall into lava or the void on the
+     * way. The blow itself has to do then.
+     */
+    protected final void toss(LivingEntity victim, Vec3 direction, double speed) {
+        if (!(victim instanceof Player && Abyss.isOnTheWay(level(), victim.position(), direction, speed * Targets.THROW_LENGTH))) {
+            Targets.toss(victim, direction, speed);
+        }
     }
 
     /** Lets an attack with several blows hit the same creature again. */

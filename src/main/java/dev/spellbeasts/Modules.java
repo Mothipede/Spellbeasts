@@ -9,6 +9,7 @@ import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
@@ -38,6 +39,7 @@ final class Modules {
             JournalKeeper::register,
             MendingStagModule::register,
             GoldwingModule::register,
+            LeadtoadModule::register,
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,

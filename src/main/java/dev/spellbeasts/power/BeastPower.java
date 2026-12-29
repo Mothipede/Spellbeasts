@@ -12,6 +12,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,6 +52,15 @@ public class BeastPower {
 
     /** Tools: the player has broken a block. Not called for blocks that a power breaks. */
     public void onBlockMined(PowerUse use, BlockPos pos, BlockState state) {
+    }
+
+    /**
+     * Tools: the player sneaks and uses the item on a block. If the block is hot, that heats the item instead.
+     *
+     * @return whether this did something. Then neither the game nor another beast does anything more
+     */
+    public boolean onSneakUse(PowerUse use, BlockHitResult hit) {
+        return false;
     }
 
     /**

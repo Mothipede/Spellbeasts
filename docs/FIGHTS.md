@@ -15,7 +15,7 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. In the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the End and the Bookwild III to V. VI and VII only in fortresses.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
@@ -40,10 +40,11 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
+- No throw or pull sends a player into lava or the void. The damage still counts.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
-- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet.
+- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
 
 ### Look
 - **Real animals first.** Good proportions, a clear pose, muted natural colours, and one glowing accent each. Close to vanilla in blockiness (16 pixels to a block), with a little more shape: jointed legs, a neck that moves, a readable face.
@@ -206,6 +207,32 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 
 **Trick: a goat horn.** Any goat horn or bell within 16 blocks of the stag sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
 **Low health:** it runs for its hinds. If it reaches one it heals 20 %, once. **Extras:** leather, flowers.
+
+---
+
+## 2b. The beasts of the Nether
+
+### Leadtoad
+**Heavy as an anvil on the ground, light as a ball in the air.**
+
+**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, a blow counts in a box of 1 x 0.8. For shots the game itself is as generous as with any mob.
+**Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
+**Lives in** basalt deltas, nether wastes, crimson forest.
+**Health** 50. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
+
+On the ground it takes a **quarter** of the damage, and nothing pushes it.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
+| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow follows you. For the last 20 t the shadow stands still in a ring of light | Walk out of it, or shoot it down |
+| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
+
+The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
+
+**Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
+**Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
 
 ---
 

@@ -16,12 +16,15 @@ import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -37,6 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /** Calls the powers: listens to the game and asks each beast in the item that was used. Only {@link AirMoves} does so too. */
@@ -83,7 +87,21 @@ public final class PowerEvents {
                 runEach(serverPlayer, serverPlayer.getMainHandItem(), Family.TOOLS, (power, use) -> power.onBlockMined(use, pos, state));
             }
         });
+        // Heating has registered for this event earlier, so it always comes first.
+        UseBlockCallback.EVENT.register((player, level, hand, hit) ->
+                player instanceof ServerPlayer user && hand == InteractionHand.MAIN_HAND && sneakUse(user, hit)
+                        ? InteractionResult.SUCCESS_SERVER : InteractionResult.PASS);
         LootTableEvents.MODIFY_DROPS.register(PowerEvents::modifyDrops);
+    }
+
+    /** Asks the beasts in the main hand one after the other, until one does something. Returns whether one did. */
+    private static boolean sneakUse(ServerPlayer player, BlockHitResult hit) {
+        if (!player.isSecondaryUseActive() || player.isSpectator()) {
+            return false;
+        }
+        boolean[] done = {false};
+        runEach(player, player.getMainHandItem(), Family.TOOLS, (power, use) -> done[0] = done[0] || power.onSneakUse(use, hit));
+        return done[0];
     }
 
     // Asking the beasts
