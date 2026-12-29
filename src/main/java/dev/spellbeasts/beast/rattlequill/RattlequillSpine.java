@@ -19,6 +19,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -171,7 +172,8 @@ public final class RattlequillSpine extends Projectile {
 
     /** Somebody has dug away what it stood in. */
     private void loosen() {
-        if (tickCount % 10 == 0 && level().noCollision(getBoundingBox())) {
+        // The game asks the same for arrows. The hitbox itself begins just above the ground.
+        if (tickCount % 10 == 0 && level().noCollision(new AABB(position(), position()).inflate(0.06))) {
             setDeltaMovement(Vec3.ZERO);
             isSpent = true;
             setState(State.FLYING);

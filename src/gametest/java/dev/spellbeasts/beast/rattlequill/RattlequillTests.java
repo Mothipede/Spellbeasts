@@ -141,15 +141,22 @@ public final class RattlequillTests {
         });
     }
 
-    /** This player never picks anything up, because nobody lets time pass for them. */
+    /** This player gets in the way on purpose, but never picks anything up, because nobody lets time pass for them. */
     @GameTest(structure = ARENA, maxTicks = 500)
     public void otherwiseTheyComeBackThroughWhoeverIsInBetween(GameTestHelper helper) {
         ServerPlayer player = arena(helper, CENTRE);
         Rattlequill beast = rattlequill(helper, player, START, 3);
+        Runner runner = new Runner(player, Runner.Way.RUNS_AWAY, player.position(), 1);
         int[] tick = {0};
+        Vec3[] inBetween = {null};
         helper.onEachTick(() -> {
             if (beast.currentAttack() == Rattlequill.RECALL) {
-                tick[0]++;
+                if (tick[0]++ == 0) {
+                    Vec3 farthest = quills(helper).stream().map(RattlequillSpine::position)
+                            .max(Comparator.comparingDouble(beast::distanceToSqr)).orElseThrow();
+                    inBetween[0] = beast.position().lerp(farthest, 0.5);
+                }
+                runner.walkTo(inBetween[0]);
                 if (tick[0] < Rattlequill.RECALL.windUp()) {
                     helper.assertValueEqual(player.getHealth(), 20F, "health before they fly");
                     helper.assertTrue(quills(helper).stream().allMatch(RattlequillSpine::isCalled), "All should tremble");
