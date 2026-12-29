@@ -78,14 +78,12 @@ public final class HammerItem extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         lines.accept(Component.translatable(raisesAll ? "spellbeasts.hammer.use_all" : "spellbeasts.hammer.use").withStyle(ChatFormatting.GRAY));
-        lines.accept(Component.translatable("spellbeasts.hammer.for_everyone").withStyle(ChatFormatting.GRAY));
         for (TieredBlock kind : TieredBlock.values()) {
-            int tier = kind.tier();
-            lines.accept(kind.title(tier).copy().withStyle(ChatFormatting.YELLOW));
-            Component next = tier < TieredBlock.MAX_TIER
-                    ? Component.translatable("spellbeasts.hammer.next", kind.shortEffect(tier + 1))
-                    : Component.translatable("spellbeasts.hammer.done");
-            lines.accept(Component.literal(" ").append(next).withStyle(ChatFormatting.GRAY));
+            int next = kind.tier() + 1;
+            Component name = kind.label().copy().withStyle(ChatFormatting.YELLOW);
+            lines.accept((next <= TieredBlock.MAX_TIER
+                    ? Component.translatable("spellbeasts.hammer.next", name, next, kind.shortEffect(next))
+                    : Component.translatable("spellbeasts.hammer.done", name)).withStyle(ChatFormatting.GRAY));
         }
     }
 }

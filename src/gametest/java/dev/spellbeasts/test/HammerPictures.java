@@ -27,6 +27,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -55,6 +56,12 @@ public final class HammerPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
+        // Messages belong to the part of the screen that the other pictures hide.
+        context.runOnClient(client -> {
+            if (client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
+        });
         TestWorldSave save;
         try (TestSingleplayerContext first = context.worldBuilder().create()) {
             world = first;
@@ -135,6 +142,14 @@ public final class HammerPictures implements FabricClientGameTest {
         context.getInput().pressMouse(0);
         context.waitTicks(5);
         shoot("grindstone_next");
+        ItemStack onClient = context.computeOnClient(client -> client.player.containerMenu.getSlot(2).getItem().copy());
+        ItemStack onServer = world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(2).getItem().copy());
+        System.out.println("[hammers] after a click on the button: client " + onClient.getComponents().get(DataComponents.STORED_ENCHANTMENTS)
+                + ", server " + onServer.getComponents().get(DataComponents.STORED_ENCHANTMENTS));
+        Holder<Enchantment> second = world.getServer().computeOnServer(server -> holder(server, Enchantments.SHARPNESS));
+        if (EnchantmentHelper.getEnchantmentsForCrafting(onServer).getLevel(second) != 5 || !ItemStack.isSameItemSameComponents(onClient, onServer)) {
+            throw new AssertionError("The button should have turned both sides to Sharpness V");
+        }
 
         open(Blocks.GRINDSTONE, server -> List.of(new ItemStack(Items.NETHERITE_SWORD), Fixtures.with(Items.NETHERITE_SWORD, EmberwolfModule.TYPE, 3)));
         shoot("grindstone_refusal");
@@ -150,7 +165,7 @@ public final class HammerPictures implements FabricClientGameTest {
     private void enchantingTable(String name) {
         onServer(server -> EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset ->
                 server.overworld().setBlockAndUpdate(table(server).offset(offset), Blocks.BOOKSHELF.defaultBlockState())));
-        open(Blocks.ENCHANTING_TABLE, server -> List.of(new ItemStack(Items.DIAMOND_SWORD), new ItemStack(Items.LAPIS_LAZULI, 3)));
+        open(Blocks.ENCHANTING_TABLE, server -> List.of(new ItemStack(Items.GOLDEN_SWORD), new ItemStack(Items.LAPIS_LAZULI, 3)));
         mouse(110, 62);
         shoot("enchanting_" + name);
         onServer(server -> EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset ->

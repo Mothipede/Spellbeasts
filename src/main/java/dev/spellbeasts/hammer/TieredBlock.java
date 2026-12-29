@@ -38,9 +38,14 @@ public enum TieredBlock implements StringRepresentable {
         return BlockTiers.of(this);
     }
 
+    /** For example "Anvils". */
+    Component label() {
+        return Component.translatable("spellbeasts.tier." + getSerializedName());
+    }
+
     /** For example "Anvils: tier 1 of 2". */
     public Component title(int tier) {
-        return Component.translatable("spellbeasts.tier.title", Component.translatable("spellbeasts.tier." + getSerializedName()), tier, MAX_TIER);
+        return Component.translatable("spellbeasts.tier.title", label(), tier, MAX_TIER);
     }
 
     /** What this tier does and how to use it, with its numbers. */
@@ -48,7 +53,7 @@ public enum TieredBlock implements StringRepresentable {
         return Component.translatable("spellbeasts.tier." + getSerializedName() + "." + tier);
     }
 
-    /** The same in a few words, for item tooltips, which don't wrap. */
+    /** The same in a few words, because the tooltip of a hammer lists all four kinds. */
     Component shortEffect(int tier) {
         return Component.translatable("spellbeasts.tier." + getSerializedName() + "." + tier + ".short");
     }
