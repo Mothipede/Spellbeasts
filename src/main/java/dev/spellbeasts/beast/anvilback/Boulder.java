@@ -36,7 +36,7 @@ import org.jspecify.annotations.Nullable;
  * apart. Takes and leaves no blocks. Server and client move it the same way, from the direction it is sent with.
  */
 public final class Boulder extends Entity {
-    static final float SIZE = 0.9F;
+    public static final float SIZE = 0.9F;
     /** How long it takes to come out of the ground, at the end of the wind-up. */
     public static final int RISES_IN = 6;
     private static final double SPEED = Anvilback.BOULDER.reach() / Anvilback.BOULDER.active();
@@ -86,7 +86,7 @@ public final class Boulder extends Entity {
     }
 
     /** How long one takes to roll this far, after it has come up. */
-    static double ticksFor(double distance) {
+    public static double ticksFor(double distance) {
         return distance / SPEED;
     }
 
