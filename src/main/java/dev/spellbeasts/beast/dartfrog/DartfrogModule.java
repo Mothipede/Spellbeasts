@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Dartfrog: spits poisoned darts that go through shields. Burst its throat while it is swollen. */
+/** The Dartfrog: hauls you in with its tongue and kicks you away, and spits darts that go through shields. Burst its throat while it is swollen. */
 public final class DartfrogModule {
     /** The colour of its poison. */
     static final int VENOM = 0xC6F03C;
@@ -30,6 +30,8 @@ public final class DartfrogModule {
     static final SoundEvent LEAP = sound("leap");
     static final SoundEvent LAND = sound("land");
     static final SoundEvent LASH = sound("lash");
+    /** Both hind legs. */
+    static final SoundEvent KICK = sound("kick");
     /** Its throat fills up, for as long as the wind-up of the great spray. */
     static final SoundEvent SWELL = sound("swell");
     static final SoundEvent BURST = sound("burst");
@@ -40,10 +42,11 @@ public final class DartfrogModule {
     static final ResourceKey<DamageType> DART_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("poison_dart"));
 
     public static final BeastType<Dartfrog> TYPE = BeastType.builder("dart_frog", Dartfrog::new)
-            .size(1.1F, 1).health(120).speed(4)
+            .size(1.2F, 1.1F).health(120).speed(4)
             .color(0xE2592A)
             .gives(BeastGroup.JUNGLE, Enchantments.PIERCING)
-            .attacks(Dartfrog.DARTS, Dartfrog.LEAP, Dartfrog.LASH, Dartfrog.BARRAGE, Dartfrog.CLAWS, Dartfrog.SPINES)
+            .attacks(Dartfrog.DARTS, Dartfrog.LEAP, Dartfrog.LASH, Dartfrog.BARRAGE, Dartfrog.CLAWS, Dartfrog.SPINES,
+                    Dartfrog.TONGUE, Dartfrog.KICK)
             .rareAttacks(Dartfrog.CLAWS, Dartfrog.SPINES)
             .register();
 

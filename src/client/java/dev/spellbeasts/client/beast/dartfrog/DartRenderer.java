@@ -16,10 +16,11 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
-/** Draws one dart. It turns round its shaft, and its wet tip shines. */
+/** Draws one dart. It turns round its shaft, and its wet tip shines. A bone from the back of a rare one doesn't. */
 final class DartRenderer extends EntityRenderer<Dart, DartRenderer.State> {
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/dart_frog_dart/dart_frog_dart.png");
     private static final Identifier GLOW = Spellbeasts.id("textures/entity/dart_frog_dart/dart_frog_dart_glow.png");
+    private static final Identifier BONE = Spellbeasts.id("textures/entity/dart_frog_dart/dart_frog_dart_bone.png");
     /** How high above the ground its shaft lies in the model, in blocks. */
     private static final float SHAFT = 0.25F;
 
@@ -40,6 +41,7 @@ final class DartRenderer extends EntityRenderer<Dart, DartRenderer.State> {
         super.extractRenderState(dart, state, partialTicks);
         state.yRot = dart.getYRot(partialTicks);
         state.xRot = dart.getXRot(partialTicks);
+        state.isBone = dart.isBone();
     }
 
     @Override
@@ -52,10 +54,12 @@ final class DartRenderer extends EntityRenderer<Dart, DartRenderer.State> {
         // The same steps that turn the model of any mob the right way up.
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.501F, 0);
-        collector.submitModel(model, state, pose, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-        // Like the glow of the beasts, see BeastRenderer.
-        collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(GLOW), state.lightCoords, OverlayTexture.NO_OVERLAY,
-                state.outlineColor);
+        collector.submitModel(model, state, pose, state.isBone ? BONE : TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        if (!state.isBone) {
+            // Like the glow of the beasts, see BeastRenderer.
+            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(GLOW), state.lightCoords, OverlayTexture.NO_OVERLAY,
+                    state.outlineColor);
+        }
         pose.popPose();
         super.submit(state, pose, collector, camera);
     }
@@ -64,6 +68,7 @@ final class DartRenderer extends EntityRenderer<Dart, DartRenderer.State> {
     static final class State extends EntityRenderState {
         private float yRot;
         private float xRot;
+        private boolean isBone;
     }
 
     /** Its only movement. */

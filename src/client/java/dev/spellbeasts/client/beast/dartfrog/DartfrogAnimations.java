@@ -15,6 +15,8 @@ public final class DartfrogAnimations {
 
     /** 80 ticks, looping. */
     public static final AnimationDefinition IDLE = AnimationDefinition.Builder.withLength(4F).looping()
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("throat", scale(key(0, 1, 1, 1), key(4, 1.05, 1.25, 1.05), key(8, 1, 1, 1), key(12, 1.05, 1.25, 1.05), key(16, 1, 1, 1), key(20, 1.05, 1.25, 1.05), key(24, 1, 1, 1), key(60, 1, 1, 1), key(64, 1.05, 1.25, 1.05), key(68, 1, 1, 1), key(80, 1, 1, 1)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(5, 0.71, 0, 0), key(10, 1, 0, 0), key(15, 0.71, 0, 0), key(20, 0, 0, 0), key(25, -0.71, 0, 0), key(30, -1, 0, 0), key(35, -0.71, 0, 0), key(40, 0, 0, 0), key(45, 0.71, 0, 0), key(50, 1, 0, 0), key(55, 0.71, 0, 0), key(60, 0, 0, 0), key(65, -0.71, 0, 0), key(70, -1, 0, 0), key(75, -0.71, 0, 0), key(80, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(28, 0, 0, 0), key(31, 3, 22, 0), key(50, 3, 22, 0), key(53, 0, -14, 0), key(70, 0, -14, 0), key(73, 0, 0, 0), key(80, 0, 0, 0)))
@@ -24,21 +26,26 @@ public final class DartfrogAnimations {
 
     /** 14 ticks, looping. */
     public static final AnimationDefinition WALK = AnimationDefinition.Builder.withLength(0.7F).looping()
-            .addAnimation("whole", pos(key(0, 0, 0, 0), key(3, 0, 0, 0), line(5, 0, 2, 0), key(8, 0, 5, 0), key(11, 0, 1.6, 0), line(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("whole", rot(key(0, 2, 0, 0), key(5, -14, 0, 0), key(10, 12, 0, 0), line(12, 4, 0, 0), key(14, 2, 0, 0)))
-            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, 84, 10, 0), key(9, 50, 6, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, 84, -10, 0), key(9, 50, -6, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("shank_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -62, 0, 0), key(9, -36, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("shank_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -62, 0, 0), key(9, -36, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("foot_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -60, 0, 0), key(9, -30, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("foot_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -60, 0, 0), key(9, -30, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(5, 44, 0, 0), key(10, -38, 0, 0), line(12, 0, 0, 0), key(14, 0, 0, 0)))
-            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(5, 44, 0, 0), key(10, -38, 0, 0), line(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(3, 0, 0, 0), line(5, 0, 4, 0), key(8, 0, 9, 0), key(11, 0, 3, 0), line(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("whole", rot(key(0, 2, 0, 0), key(5, -20, 0, 0), key(8, -6, 0, 0), key(11, 16, 0, 0), line(12, 5, 0, 0), key(14, 2, 0, 0)))
+            .addAnimation("body", pos(key(0, 0, -1.4, 0), key(3, 0, -2.4, 0), line(5, 0, 0, 0), key(11, 0, 0, 0), line(12, 0, -1.8, 0), key(14, 0, -1.4, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, 96, 12, 0), key(9, 60, 6, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, 96, -12, 0), key(9, 60, -6, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("shank_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -78, 0, 0), key(9, -40, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("shank_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -78, 0, 0), key(9, -40, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("foot_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -74, 0, 0), key(9, -34, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("foot_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), line(6, -74, 0, 0), key(9, -34, 0, 0), key(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), key(5, 44, 0, 0), key(10, -46, 0, 0), line(12, 0, 0, 0), key(14, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(3, 0, 0, 0), key(5, 44, 0, 0), key(10, -46, 0, 0), line(12, 0, 0, 0), key(14, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(5, -4, 0, 0), line(12, 6, 0, 0), key(14, 0, 0, 0)))
             .build();
 
     /** 40 ticks, looping. */
     public static final AnimationDefinition OPEN = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("body", pos(key(0, 0, -3.4, -1), key(20, 0, -3, -1), key(40, 0, -3.4, -1)))
             .addAnimation("body", rot(key(0, 20, 0, 4), key(20, 18, 0, -4), key(40, 20, 0, 4)))
             .addAnimation("head", rot(key(0, 6, 0, -12), key(10, 2, 10, 0), key(20, 6, 0, 12), key(30, 2, -10, 0), key(40, 6, 0, -12)))
@@ -64,6 +71,8 @@ public final class DartfrogAnimations {
 
     /** 20 ticks. */
     public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(4, 0, 5, 0), key(9, 0, 10, 0), line(14, 0, 11.5, 0), key(20, 0, 11, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(4, -30, 0, 30), key(9, 0, 0, 120), line(14, 0, 0, 180), key(20, 0, 0, 180)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(14, 20, 0, 0), key(20, 20, 0, 0)))
@@ -81,6 +90,8 @@ public final class DartfrogAnimations {
 
     /** 47 ticks: wind-up 16, active 21, recovery 10. */
     public static final AnimationDefinition DARTS = AnimationDefinition.Builder.withLength(2.35F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(12, 0, 0, 1.6), key(16, 0, 0, 1.8), line(17, 0, 0, -1), key(22, 0, 0, 1), key(26, 0, 0, 1.2), line(27, 0, 0, -1), key(32, 0, 0, 1), key(36, 0, 0, 1.2), line(37, 0, 0, -1), key(47, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(12, -10, 0, 0), key(16, -12, 0, 0), line(17, 7, 0, 0), key(22, -6, 0, 0), key(26, -8, 0, 0), line(27, 7, 0, 0), key(32, -6, 0, 0), key(36, -8, 0, 0), line(37, 7, 0, 0), key(47, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(12, 14, 0, 0), key(16, 16, 0, 0), line(17, -3, 0, 0), key(22, 8, 0, 0), key(26, 10, 0, 0), line(27, -3, 0, 0), key(32, 8, 0, 0), key(36, 10, 0, 0), line(37, -3, 0, 0), key(47, 0, 0, 0)))
@@ -89,10 +100,15 @@ public final class DartfrogAnimations {
             .addAnimation("throat", scale(key(0, 1, 1, 1), key(12, 1.1, 1.4, 1.1), key(16, 1.12, 1.5, 1.12), line(17, 0.95, 0.8, 0.95), key(25, 1.1, 1.4, 1.1), line(27, 0.95, 0.8, 0.95), key(35, 1.1, 1.4, 1.1), line(37, 0.95, 0.8, 0.95), key(47, 1, 1, 1)))
             .addAnimation("eye_l", pos(key(0, 0, 0, 0), key(14, 0, 0.3, 0), line(17, 0, -1, 0), key(21, 0, 0, 0), line(27, 0, -1, 0), key(31, 0, 0, 0), line(37, 0, -1, 0), key(41, 0, 0, 0), key(47, 0, 0, 0)))
             .addAnimation("eye_r", pos(key(0, 0, 0, 0), key(14, 0, 0.3, 0), line(17, 0, -1, 0), key(21, 0, 0, 0), line(27, 0, -1, 0), key(31, 0, 0, 0), line(37, 0, -1, 0), key(41, 0, 0, 0), key(47, 0, 0, 0)))
+            .addAnimation("gland_l", scale(key(0, 1, 1, 1), key(14, 1.3, 1.7, 1.1), line(17, 0.9, 0.6, 1), key(25, 1.3, 1.6, 1.1), line(27, 0.9, 0.6, 1), key(35, 1.3, 1.6, 1.1), line(37, 0.9, 0.6, 1), key(47, 1, 1, 1)))
+            .addAnimation("gland_r", scale(key(0, 1, 1, 1), key(14, 1.3, 1.7, 1.1), line(17, 0.9, 0.6, 1), key(25, 1.3, 1.6, 1.1), line(27, 0.9, 0.6, 1), key(35, 1.3, 1.6, 1.1), line(37, 0.9, 0.6, 1), key(47, 1, 1, 1)))
+            .addAnimation("loaded", pos(key(0, 0, 0, 0), key(5, 0, 0, 0), key(13, 0, 0, -6), key(16, 0, 0, -6.4), line(16.4, 0, 0, 0), key(21, 0, 0, 0), key(25, 0, 0, -6.4), key(26, 0, 0, -6.4), line(26.4, 0, 0, 0), key(31, 0, 0, 0), key(35, 0, 0, -6.4), key(36, 0, 0, -6.4), line(36.4, 0, 0, 0), key(47, 0, 0, 0)))
             .build();
 
     /** 44 ticks: wind-up 14, active 18, recovery 12. */
     public static final AnimationDefinition LEAP = AnimationDefinition.Builder.withLength(2.2F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4), key(18, 1, 1, 0.4), key(28, 1.2, 1.2, 2), key(36, 1.2, 1.2, 2), key(44, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4), key(18, 1, 1, 0.4), key(28, 1.2, 1.2, 2), key(36, 1.2, 1.2, 2), key(44, 1, 1, 0.4)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(10, 0, 0, 1.4), key(14, 0, 0, 1.8), line(16, 0, 2, -1), key(30, 0, 1, 0), line(32, 0, 0, 0), key(44, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), line(17, -32, 0, 0), key(23, -4, 0, 0), key(30, 18, 0, 0), line(32, 3, 0, 0), key(44, 0, 0, 0)))
             .addAnimation("body", pos(key(0, 0, 0, 0), key(10, 0, -2, 0), key(14, 0, -2.4, 0), line(16, 0, 0, 0), key(30, 0, 0, 0), line(32, 0, -2.6, 0), key(38, 0, 0, 0), key(44, 0, 0, 0)))
@@ -115,6 +131,8 @@ public final class DartfrogAnimations {
 
     /** 36 ticks: wind-up 12, active 5, recovery 19. */
     public static final AnimationDefinition LASH = AnimationDefinition.Builder.withLength(1.8F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(17, 0, 0, 0), line(19, 0, 1, 0), key(27, 0, 1, 0), line(29, 0, 0, 0), key(36, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(17, 0, 0, 0), line(20, 16, 0, 0), key(27, -14, 0, 0), line(29, 0, 0, 0), key(36, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(9, -4, -10, 0), key(12, -5, -12, 0), line(15, 4, 12, 0), key(19, 0, 6, 0), key(36, 0, 0, 0)))
@@ -134,6 +152,8 @@ public final class DartfrogAnimations {
 
     /** 80 ticks: wind-up 36, active 26, recovery 18. */
     public static final AnimationDefinition BARRAGE = AnimationDefinition.Builder.withLength(4F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(30, 0, 0, 2), key(36, 0, 0, 2.4), line(38, 0, 0, -1), key(62, 0, 0, -1), key(80, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(16, 0, 0, 0), key(16.36, 0, 0, 1.13), key(16.72, 0, 0, 1.6), key(17.08, 0, 0, 1.13), key(17.44, 0, 0, 0), key(17.8, 0, 0, -1.13), key(18.16, 0, 0, -1.6), key(18.52, 0, 0, -1.13), key(18.88, 0, 0, 0), key(19.23, 0, 0, 1.13), key(19.59, 0, 0, 1.6), key(19.95, 0, 0, 1.13), key(20.31, 0, 0, 0), key(20.67, 0, 0, -1.13), key(21.03, 0, 0, -1.6), key(21.39, 0, 0, -1.13), key(21.75, 0, 0, 0), key(22.11, 0, 0, 1.13), key(22.47, 0, 0, 1.6), key(22.83, 0, 0, 1.13), key(23.19, 0, 0, 0), key(23.55, 0, 0, -1.13), key(23.91, 0, 0, -1.6), key(24.27, 0, 0, -1.13), key(24.62, 0, 0, 0), key(24.98, 0, 0, 1.13), key(25.34, 0, 0, 1.6), key(25.7, 0, 0, 1.13), key(26.06, 0, 0, 0), key(26.42, 0, 0, -1.13), key(26.78, 0, 0, -1.6), key(27.14, 0, 0, -1.13), key(27.5, 0, 0, 0), key(27.86, 0, 0, 1.13), key(28.22, 0, 0, 1.6), key(28.58, 0, 0, 1.13), key(28.94, 0, 0, 0), key(29.3, 0, 0, -1.13), key(29.66, 0, 0, -1.6), key(30.02, 0, 0, -1.13), key(30.38, 0, 0, 0), key(30.73, 0, 0, 1.13), key(31.09, 0, 0, 1.6), key(31.45, 0, 0, 1.13), key(31.81, 0, 0, 0), key(32.17, 0, 0, -1.13), key(32.53, 0, 0, -1.6), key(32.89, 0, 0, -1.13), key(33.25, 0, 0, 0), key(33.61, 0, 0, 1.13), key(33.97, 0, 0, 1.6), key(34.33, 0, 0, 1.13), key(34.69, 0, 0, 0), key(35.05, 0, 0, -1.13), key(35.41, 0, 0, -1.6), key(35.77, 0, 0, -1.13), key(36.12, 0, 0, 0), key(36.48, 0, 0, 1.13), key(36.84, 0, 0, 1.6), key(37.2, 0, 0, 1.13), key(37.56, 0, 0, 0), key(37.92, 0, 0, -1.13), key(38.28, 0, 0, -1.6), key(38.64, 0, 0, -1.13), key(39, 0, 0, 0), key(39.36, 0, 0, 1.13), key(39.72, 0, 0, 1.6), key(40.08, 0, 0, 1.13), key(40.44, 0, 0, 0), key(40.8, 0, 0, -1.13), key(41.16, 0, 0, -1.6), key(41.52, 0, 0, -1.13), key(41.88, 0, 0, 0), key(42.23, 0, 0, 1.13), key(42.59, 0, 0, 1.6), key(42.95, 0, 0, 1.13), key(43.31, 0, 0, 0), key(43.67, 0, 0, -1.13), key(44.03, 0, 0, -1.6), key(44.39, 0, 0, -1.13), key(44.75, 0, 0, 0), key(45.11, 0, 0, 1.13), key(45.47, 0, 0, 1.6), key(45.83, 0, 0, 1.13), key(46.19, 0, 0, 0), key(46.55, 0, 0, -1.13), key(46.91, 0, 0, -1.6), key(47.27, 0, 0, -1.13), key(47.62, 0, 0, 0), key(47.98, 0, 0, 1.13), key(48.34, 0, 0, 1.6), key(48.7, 0, 0, 1.13), key(49.06, 0, 0, 0), key(49.42, 0, 0, -1.13), key(49.78, 0, 0, -1.6), key(50.14, 0, 0, -1.13), key(50.5, 0, 0, 0), key(50.86, 0, 0, 1.13), key(51.22, 0, 0, 1.6), key(51.58, 0, 0, 1.13), key(51.94, 0, 0, 0), key(52.3, 0, 0, -1.13), key(52.66, 0, 0, -1.6), key(53.02, 0, 0, -1.13), key(53.38, 0, 0, 0), key(53.73, 0, 0, 1.13), key(54.09, 0, 0, 1.6), key(54.45, 0, 0, 1.13), key(54.81, 0, 0, 0), key(55.17, 0, 0, -1.13), key(55.53, 0, 0, -1.6), key(55.89, 0, 0, -1.13), key(56.25, 0, 0, 0), key(56.61, 0, 0, 1.13), key(56.97, 0, 0, 1.6), key(57.33, 0, 0, 1.13), key(57.69, 0, 0, 0), key(58.05, 0, 0, -1.13), key(58.41, 0, 0, -1.6), key(58.77, 0, 0, -1.13), key(59.12, 0, 0, 0), key(59.48, 0, 0, 1.13), key(59.84, 0, 0, 1.6), key(60.2, 0, 0, 1.13), key(60.56, 0, 0, 0), key(60.92, 0, 0, -1.13), key(61.28, 0, 0, -1.6), key(61.64, 0, 0, -1.13), key(62, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(10, -9, 0, 0), key(30, -15, 0, 0), key(36, -17, 0, 0), line(38, 8, 0, 0), key(62, 8, 0, 0), key(80, 0, 0, 0)))
@@ -145,6 +165,9 @@ public final class DartfrogAnimations {
             .addAnimation("eye_r", pos(key(0, 0, 0, 0), key(30, 0, 0.5, 0), key(36, 0, 0.6, 0), line(38, 0, -1.2, 0), key(62, 0, -1, 0), key(70, 0, 0, 0), key(80, 0, 0, 0)))
             .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(30, -10, 0, 10), key(36, -12, 0, 12), key(62, 0, 0, 14), key(80, 0, 0, 0)))
             .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(30, -10, 0, -10), key(36, -12, 0, -12), key(62, 0, 0, -14), key(80, 0, 0, 0)))
+            .addAnimation("gland_l", scale(key(0, 1, 1, 1), key(6, 1.4, 1.9, 1.1), key(34, 0.8, 0.4, 1), key(62, 0.8, 0.4, 1), key(80, 1, 1, 1)))
+            .addAnimation("gland_r", scale(key(0, 1, 1, 1), key(6, 1.4, 1.9, 1.1), key(34, 0.8, 0.4, 1), key(62, 0.8, 0.4, 1), key(80, 1, 1, 1)))
+            .addAnimation("loaded", pos(key(0, 0, 0, 0), key(37, 0, 0, 0), key(37.52, 0, 0, -0.88), key(38.04, 0, 0, 0), key(38.56, 0, 0, -0.88), key(39.08, 0, 0, -3), key(39.6, 0, 0, -5.12), key(40.12, 0, 0, -6), key(40.65, 0, 0, -5.12), key(41.17, 0, 0, -3), key(41.69, 0, 0, -0.88), key(42.21, 0, 0, 0), key(42.73, 0, 0, -0.88), key(43.25, 0, 0, -3), key(43.77, 0, 0, -5.12), key(44.29, 0, 0, -6), key(44.81, 0, 0, -5.12), key(45.33, 0, 0, -3), key(45.85, 0, 0, -0.88), key(46.38, 0, 0, 0), key(46.9, 0, 0, -0.88), key(47.42, 0, 0, -3), key(47.94, 0, 0, -5.12), key(48.46, 0, 0, -6), key(48.98, 0, 0, -5.12), key(49.5, 0, 0, -3), key(50.02, 0, 0, -0.88), key(50.54, 0, 0, 0), key(51.06, 0, 0, -0.88), key(51.58, 0, 0, -3), key(52.1, 0, 0, -5.12), key(52.62, 0, 0, -6), key(53.15, 0, 0, -5.12), key(53.67, 0, 0, -3), key(54.19, 0, 0, -0.88), key(54.71, 0, 0, 0), key(55.23, 0, 0, -0.88), key(55.75, 0, 0, -3), key(56.27, 0, 0, -5.12), key(56.79, 0, 0, -6), key(57.31, 0, 0, -5.12), key(57.83, 0, 0, -3), key(58.35, 0, 0, -0.88), key(58.88, 0, 0, 0), key(59.4, 0, 0, -0.88), key(59.92, 0, 0, -3), key(60.44, 0, 0, -5.12), key(60.96, 0, 0, -6), key(61.48, 0, 0, -5.12), key(62, 0, 0, 0)))
             .build();
 
     /** 41 ticks: wind-up 12, active 15, recovery 14. */
@@ -157,10 +180,14 @@ public final class DartfrogAnimations {
             .addAnimation("hand_r", rot(key(0, 0, 0, 0), key(9, -30, 0, 0), key(12, -36, 0, 0), line(14, 36, 0, 0), key(20, 0, 0, 0), key(41, 0, 0, 0)))
             .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), key(20, -120, 0, 24), key(23, -128, 0, 28), line(25, -20, 0, -16), key(33, 0, 0, 0), key(41, 0, 0, 0)))
             .addAnimation("hand_l", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), key(20, -30, 0, 0), key(23, -36, 0, 0), line(25, 36, 0, 0), key(33, 0, 0, 0), key(41, 0, 0, 0)))
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4), key(3, 1, 1, 0.4), line(6, 1.3, 1.3, 2.6), key(28, 1.3, 1.3, 2.6), key(41, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4), key(3, 1, 1, 0.4), line(6, 1.3, 1.3, 2.6), key(28, 1.3, 1.3, 2.6), key(41, 1, 1, 0.4)))
             .build();
 
     /** 54 ticks: wind-up 24, active 13, recovery 17. */
     public static final AnimationDefinition SPINES = AnimationDefinition.Builder.withLength(2.7F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(8, 0, 0, 0), key(8.29, 0, 0, 1.84), key(8.57, 0, 0, 2.6), key(8.86, 0, 0, 1.84), key(9.14, 0, 0, 0), key(9.43, 0, 0, -1.84), key(9.71, 0, 0, -2.6), key(10, 0, 0, -1.84), key(10.29, 0, 0, 0), key(10.57, 0, 0, 1.84), key(10.86, 0, 0, 2.6), key(11.14, 0, 0, 1.84), key(11.43, 0, 0, 0), key(11.71, 0, 0, -1.84), key(12, 0, 0, -2.6), key(12.29, 0, 0, -1.84), key(12.57, 0, 0, 0), key(12.86, 0, 0, 1.84), key(13.14, 0, 0, 2.6), key(13.43, 0, 0, 1.84), key(13.71, 0, 0, 0), key(14, 0, 0, -1.84), key(14.29, 0, 0, -2.6), key(14.57, 0, 0, -1.84), key(14.86, 0, 0, 0), key(15.14, 0, 0, 1.84), key(15.43, 0, 0, 2.6), key(15.71, 0, 0, 1.84), key(16, 0, 0, 0), key(16.29, 0, 0, -1.84), key(16.57, 0, 0, -2.6), key(16.86, 0, 0, -1.84), key(17.14, 0, 0, 0), key(17.43, 0, 0, 1.84), key(17.71, 0, 0, 2.6), key(18, 0, 0, 1.84), key(18.29, 0, 0, 0), key(18.57, 0, 0, -1.84), key(18.86, 0, 0, -2.6), key(19.14, 0, 0, -1.84), key(19.43, 0, 0, 0), key(19.71, 0, 0, 1.84), key(20, 0, 0, 2.6), key(20.29, 0, 0, 1.84), key(20.57, 0, 0, 0), key(20.86, 0, 0, -1.84), key(21.14, 0, 0, -2.6), key(21.43, 0, 0, -1.84), key(21.71, 0, 0, 0), key(22, 0, 0, 1.84), key(22.29, 0, 0, 2.6), key(22.57, 0, 0, 1.84), key(22.86, 0, 0, 0), key(23.14, 0, 0, -1.84), key(23.43, 0, 0, -2.6), key(23.71, 0, 0, -1.84), key(24, 0, 0, 0)))
             .addAnimation("body", pos(key(0, 0, 0, 0), key(10, 0, -1.6, 0), key(24, 0, -2, 0), line(26, 0, 1, 0), key(32, 0, -1.6, 0), key(34, 0, -1.6, 0), line(36, 0, 1, 0), key(54, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(10, 12, 0, 0), key(24, 15, 0, 0), line(26, 3, 0, 0), key(32, 12, 0, 0), line(36, 6, 0, 0), key(54, 0, 0, 0)))
@@ -170,13 +197,49 @@ public final class DartfrogAnimations {
             .addAnimation("rare_2", rot(key(0, 0, 0, 0), key(10, -30, 0, 0), key(24, -36, 0, 0), key(54, 0, 0, 0)))
             .addAnimation("rare_3", rot(key(0, 0, 0, 0), key(10, -30, 0, 0), key(24, -36, 0, 0), key(54, 0, 0, 0)))
             .addAnimation("rare_4", rot(key(0, 0, 0, 0), key(10, -30, 0, 0), key(24, -36, 0, 0), key(54, 0, 0, 0)))
-            .addAnimation("rare_1", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_2", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_3", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_4", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_5", scale(key(0, 1, 1, 1), key(24, 1, 1.5, 1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_6", scale(key(0, 1, 1, 1), key(24, 1, 1.5, 1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_7", scale(key(0, 1, 1, 1), key(24, 1, 1.5, 1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
-            .addAnimation("rare_8", scale(key(0, 1, 1, 1), key(24, 1, 1.5, 1), line(26, 1, 0.3, 1), key(34, 1, 1.2, 1), line(36, 1, 0.3, 1), key(54, 1, 1, 1)))
+            .addAnimation("rare_1", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(25, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_2", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(25, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_3", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(25, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_4", scale(key(0, 1, 1, 1), key(10, 1, 1.3, 1), key(24, 1.1, 1.7, 1.1), line(25, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_5", scale(key(0, 1, 1, 1), key(24, 1, 1.3, 1), key(34, 1.1, 1.7, 1.1), line(35, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_6", scale(key(0, 1, 1, 1), key(24, 1, 1.3, 1), key(34, 1.1, 1.7, 1.1), line(35, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_7", scale(key(0, 1, 1, 1), key(24, 1, 1.3, 1), key(34, 1.1, 1.7, 1.1), line(35, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .addAnimation("rare_8", scale(key(0, 1, 1, 1), key(24, 1, 1.3, 1), key(34, 1.1, 1.7, 1.1), line(35, 0.01, 0.01, 0.01), key(44, 0.01, 0.01, 0.01), key(54, 1, 1, 1)))
+            .build();
+
+    /** 46 ticks: wind-up 14, active 20, recovery 12. */
+    public static final AnimationDefinition TONGUE = AnimationDefinition.Builder.withLength(2.3F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(10, 0, 0, 1.6), key(13, 0, 0, 2), line(15, 0, 0, -1.6), key(19, 0, 0, -1), key(23, 0, 0, 2.4), key(34, 0, 0, 2.8), key(46, 0, 0, 0)))
+            .addAnimation("body", pos(key(0, 0, 0, 0), key(10, 0, -1.6, 0), key(13, 0, -2, 0), line(15, 0, 0, 0), key(34, 0, -1, 0), key(46, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(10, -6, 0, 0), key(13, -8, 0, 0), line(15, 6, 0, 0), key(23, -14, 0, 0), key(34, -18, 0, 0), key(46, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(10, 10, 0, 0), key(13, 12, 0, 0), line(15, -6, 0, 0), key(23, 10, 0, 0), key(34, 14, 0, 0), key(46, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(9, 0, 0, 0), key(13, 34, 0, 0), line(15, 42, 0, 0), key(32, 30, 0, 0), key(36, 0, 0, 0), key(46, 0, 0, 0)))
+            .addAnimation("throat", scale(key(0, 1, 1, 1), key(10, 1.1, 1.5, 1.1), line(15, 0.9, 0.6, 0.9), key(34, 1, 1.2, 1), key(46, 1, 1, 1)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(13, 0, 0, 0), key(23, -26, 0, 8), key(34, -30, 0, 10), key(46, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(13, 0, 0, 0), key(23, -26, 0, -8), key(34, -30, 0, -10), key(46, 0, 0, 0)))
+            .addAnimation("hand_l", rot(key(0, 0, 0, 0), key(23, 24, 0, 0), key(34, 26, 0, 0), key(46, 0, 0, 0)))
+            .addAnimation("hand_r", rot(key(0, 0, 0, 0), key(23, 24, 0, 0), key(34, 26, 0, 0), key(46, 0, 0, 0)))
+            .addAnimation("eye_l", pos(key(0, 0, 0, 0), key(13, 0, 0.4, 0), line(15, 0, -1.2, 0), key(34, 0, -0.8, 0), key(46, 0, 0, 0)))
+            .addAnimation("eye_r", pos(key(0, 0, 0, 0), key(13, 0, 0.4, 0), line(15, 0, -1.2, 0), key(34, 0, -0.8, 0), key(46, 0, 0, 0)))
+            .build();
+
+    /** 34 ticks: wind-up 12, active 3, recovery 19. */
+    public static final AnimationDefinition KICK = AnimationDefinition.Builder.withLength(1.7F)
+            .addAnimation("claws_l", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("claws_r", scale(key(0, 1, 1, 0.4)))
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(6, 0, 1.4, 5), key(12, 0, 1, 6.4), line(13, 0, 3, 0), key(18, 0, 2, 1), key(34, 0, 0, 0)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(6, -50, 0, 0), key(12, -60, 0, 0), line(13, -66, 0, 0), key(18, -58, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(6, 36, 0, 0), key(18, 40, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(13, 24, 0, 0), key(20, 0, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(6, 62, 0, 20), key(18, 66, 0, 20), key(34, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(6, 62, 0, -20), key(18, 66, 0, -20), key(34, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(6, 20, 10, 0), key(12, 4, 10, 0), line(13, 58, 24, 0), key(18, 52, 24, 0), key(34, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(6, 20, -10, 0), key(12, 4, -10, 0), line(13, 58, -24, 0), key(18, 52, -24, 0), key(34, 0, 0, 0)))
+            .addAnimation("shank_l", rot(key(0, 0, 0, 0), key(6, -30, -8, 0), key(12, -24, -8, 0), line(13, -168, -18, 0), key(18, -160, -18, 0), key(34, 0, 0, 0)))
+            .addAnimation("shank_r", rot(key(0, 0, 0, 0), key(6, -30, 8, 0), key(12, -24, 8, 0), line(13, -168, 18, 0), key(18, -160, 18, 0), key(34, 0, 0, 0)))
+            .addAnimation("foot_l", rot(key(0, 0, 0, 0), key(6, -20, 0, 0), key(12, -10, 0, 0), line(13, 84, 0, 0), key(18, 78, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("foot_r", rot(key(0, 0, 0, 0), key(6, -20, 0, 0), key(12, -10, 0, 0), line(13, 84, 0, 0), key(18, 78, 0, 0), key(34, 0, 0, 0)))
             .build();
 }
