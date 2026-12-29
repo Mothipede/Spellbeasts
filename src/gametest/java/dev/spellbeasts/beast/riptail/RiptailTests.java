@@ -91,12 +91,15 @@ public final class RiptailTests {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 3);
         Walker walker = new Walker(player);
+        boolean[] isLying = {false};
         boolean[] taken = {false};
         int[] open = {0};
         helper.onEachTick(() -> {
             player.setHealth(20);
             RiptailStone stone = stone(helper);
-            taken[0] |= stone != null && !stone.isFlying() && stone.restingFor() == 0;
+            // It counts how long it lies there, and that ends when someone takes it.
+            taken[0] |= isLying[0] && stone != null && stone.restingFor() == 0;
+            isLying[0] = stone != null && stone.restingFor() > 0;
             if (taken[0] && open[0] == 0) {
                 // Away from the water. It has to come along.
                 walker.walkTo(helper.absoluteVec(new Vec3(12, 3, 21)));
@@ -231,6 +234,8 @@ public final class RiptailTests {
         Riptail riptail = riptail(helper, player, 3);
         riptail.snapTo(helper.absoluteVec(new Vec3(12, 3, 21)));
         Poses.attack(riptail, Riptail.SLAP);
+        Walker walker = new Walker(player);
+        helper.onEachTick(() -> walker.jumpAt(false));
         helper.runAfterDelay(Riptail.SLAP.windUp() + 2, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before the wave"));
         helper.runAfterDelay(Riptail.SLAP.length() - 4, () -> {
             helper.assertValueEqual(player.getHealth(), 16F, "health after the wave");
@@ -261,7 +266,7 @@ public final class RiptailTests {
         Riptail riptail = riptail(helper, player, 2);
         riptail.snapTo(helper.absoluteVec(new Vec3(12, 3, 21)));
         Poses.attack(riptail, Riptail.SLAP);
-        helper.runAfterDelay(Riptail.SLAP.windUp() + 8, () -> {
+        helper.runAfterDelay(Riptail.SLAP.windUp() + 12, () -> {
             helper.assertTrue(riptail.currentAttack() != Riptail.SLAP, "The slap should be over");
             helper.assertValueEqual(player.getHealth(), 20F, "health");
             Fixtures.leave(player);

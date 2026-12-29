@@ -37,8 +37,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class RiptailPower extends BeastPower {
     private static final ByLevel IMPALING = new ByLevel(2, 3.5F, 5, 6.5F, 8, 10, 13);
-    /** How far a fully drawn shot goes under water, in blocks. Without a beast it is about 5. */
-    private static final ByLevel UNDER_WATER = new ByLevel(12, 16, 20, 26, 34, 44, 60);
+    /** How far a fully drawn shot goes under water, in blocks. Without a beast it is about 10. */
+    private static final ByLevel UNDER_WATER = new ByLevel(14, 18, 22, 28, 36, 46, 60);
     /** The part of the digging speed on land. */
     private static final ByLevel DIGGING = new ByLevel(0.4F, 0.6F, 0.8F, 1, 1, 1.2F, 1.5F);
     private static final ByLevel WAVE_RADIUS = new ByLevel(2, 2.5F, 3, 3, 3.5F, 4, 5);
@@ -81,9 +81,9 @@ public final class RiptailPower extends BeastPower {
 
     @Override
     public void onShot(PowerUse use, AbstractArrow shot) {
-        // Losing this share of its speed in every tick, it comes to rest after just that way.
-        float way = use.at(UNDER_WATER);
-        shot.setAttached(GLIDES, way / (way + FULL_DRAW));
+        // The water only slows it from the second tick on. Losing this share of its speed in each of them, it comes to rest
+        // after just that way.
+        shot.setAttached(GLIDES, 1 - FULL_DRAW / (use.at(UNDER_WATER) - FULL_DRAW));
     }
 
     /** How much of its speed this shot keeps in each tick under water. A trident keeps more than most by itself. */
