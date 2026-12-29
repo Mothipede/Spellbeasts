@@ -47,7 +47,8 @@ final class Capture {
             Player credited = killer != null || beast.isOwed() ? killer : beast.getLastHurtByPlayer();
             if (credited instanceof ServerPlayer player && !taken && !passedOn) {
                 dropEssence(level, beast);
-                JournalKeeper.lost(player, beast, weapon == null || hotHolder(level, weapon) == null);
+                // One that is hit with a hot weapon and then falls to its death wasn't lost for want of heat.
+                JournalKeeper.lost(player, beast, weapon == null ? beast.recentHotWeapon() == null : hotHolder(level, weapon) == null);
             }
         }
         return killer != null;
