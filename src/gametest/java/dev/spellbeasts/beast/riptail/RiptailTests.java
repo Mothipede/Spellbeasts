@@ -106,6 +106,10 @@ public final class RiptailTests {
             taken[0] |= isLying[0] && stone != null && stone.restingFor() == 0;
             isLying[0] = stone != null && stone.restingFor() > 0;
             if (!taken[0]) {
+                if (riptail.hasStone() && riptail.currentAttack() != Riptail.SKIP && !riptail.isOpen()) {
+                    // By itself it could go on with its teeth for a long time.
+                    Poses.attack(riptail, Riptail.SKIP);
+                }
                 walker.walkTo(stone != null && !stone.isFlying() ? stone.position() : helper.absoluteVec(ON_THE_BANK));
                 return;
             }
