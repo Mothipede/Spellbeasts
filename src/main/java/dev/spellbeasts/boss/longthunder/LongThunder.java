@@ -90,8 +90,6 @@ public final class LongThunder extends Boss {
     private Vec3 diveFrom = Vec3.ZERO;
     private Vec3 diveTo = Vec3.ZERO;
     private int flownFor;
-    /** The middle of the floor for one without an arena, which only happens in tests: where it first stood. */
-    private @Nullable Vec3 home;
 
     /** Client: how much it is flying, 0 to 1, now and a tick ago. */
     private float flight;
@@ -137,13 +135,7 @@ public final class LongThunder extends Boss {
     // The arena
 
     private Vec3 middle() {
-        if (arena() != null) {
-            return arena().standAt(0, 1, 0);
-        }
-        if (home == null) {
-            home = position();
-        }
-        return home;
+        return arena().standAt(0, 1, 0);
     }
 
     /** The nearest place on the floor that isn't too close to a wall. */
@@ -181,6 +173,7 @@ public final class LongThunder extends Boss {
             descend();
         }
         if (arena() == null) {
+            // One that only stands there for a picture.
             return;
         }
         if (currentAttack() == PHASE_CHANGE) {
@@ -566,7 +559,7 @@ public final class LongThunder extends Boss {
         if (tickCount % 20 == 0) {
             ball.playSound(LongThunderModule.HUM, 1, 1);
         }
-        for (int number = 1; arena() != null && number <= LongThunderArena.RODS; number++) {
+        for (int number = 1; number <= LongThunderArena.RODS; number++) {
             BlockPos rod = LongThunderArena.rod(arena(), number);
             Vec3 tip = Vec3.atCenterOf(rod.above());
             if (StormRodBlock.isRaised(level, rod) && tip.subtract(ball.position()).horizontalDistance() < ROD_CATCHES) {
