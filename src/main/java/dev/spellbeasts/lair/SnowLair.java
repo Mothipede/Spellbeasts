@@ -480,7 +480,8 @@ final class SnowLair extends LairDesign {
                 }
             }
             for (int along : new int[] {0, 4}) {
-                fill(level, chunk, Blocks.SPRUCE_FENCE, x, y, z + along, x, y + 2, z + along);
+                fill(level, chunk, Blocks.SPRUCE_FENCE, x, y, z + along, x, y + 1, z + along);
+                put(level, chunk, fence(Blocks.SPRUCE_FENCE, Direction.WEST, Direction.EAST), x, y + 2, z + along);
             }
             put(level, chunk, Blocks.CARPET.lightGray(), x + 1, y, z + 2);
             put(level, chunk, Blocks.CARPET.lightGray(), x + 1, y, z + 3);
@@ -506,7 +507,7 @@ final class SnowLair extends LairDesign {
 
         /** They marked the way for those who were to follow. */
         private void banners(WorldGenLevel level, BoundingBox chunk) {
-            int[][] poles = {{C - 5, 12, 3, 7}, {C + 5, 13, 4, 9}, {C - 11, 13, 3, 6}, {C + 8, 5, 3, 8}};
+            int[][] poles = {{C - 5, 12, 3, 7}, {C + 5, 13, 4, 9}, {C - 9, 1, 3, 6}, {C + 8, 5, 3, 8}};
             for (int[] pole : poles) {
                 int ground = ground(pole[0], pole[1]);
                 if (ground == ELSEWHERE) {
