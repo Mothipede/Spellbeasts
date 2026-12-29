@@ -1,0 +1,7 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread", "salt": 440170601, "spacing": 16, "separation": 7,
+    "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 6}
+  },
+  "structures": [{"structure": "spellbeasts:lair_desert", "weight": 1}]
+}
