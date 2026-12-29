@@ -7,6 +7,7 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.journal.Journal;
 import dev.spellbeasts.journal.Page;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -97,6 +98,8 @@ final class JournalScreen extends Screen {
         for (BeastType<?> type : BeastTypes.all()) {
             beasts.add(new Subject(type.id(), type.entity(), type));
         }
+        // The registry has no fixed order, and a page should stay where the player found it.
+        beasts.sort(Comparator.comparing(Subject::id));
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (id.getNamespace().equals(Spellbeasts.MOD_ID) && BeastTypes.get(id) == null && Language.getInstance().has(textKey(id, "trick"))) {
