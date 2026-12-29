@@ -398,7 +398,7 @@ final class WaterLair extends LairDesign {
 
         /** Half its width at this height. The ledges run back under the rock, and further up it opens towards the sky. */
         private static double reach(int y) {
-            return y <= 5 ? 14 - 0.9 * y : 9.5 + 0.4 * (y - 5);
+            return y <= 5 ? 14 - 0.45 * y : 11.75 + 0.3 * (y - 5);
         }
 
         /** The height of the ground in there: 0 is dry, and below that there is water. */
@@ -407,7 +407,8 @@ final class WaterLair extends LairDesign {
                 return 0;
             }
             double part = Math.hypot((x - POOL_X) / 9.8, (z - POOL_Z) / 9.2) + 0.3 * (noise(x, z, 4, 41) - 0.5);
-            return part >= 1 ? 0 : -Math.clamp(Mth.ceil((1 - part) * 6.5), 1, 4);
+            // Shallow for a good way in, so that one can wade.
+            return part >= 1 ? 0 : part > 0.55 ? -1 : part > 0.38 ? -2 : -3;
         }
 
         private void grotto(WorldGenLevel level, BoundingBox chunk) {
@@ -441,10 +442,10 @@ final class WaterLair extends LairDesign {
                     }
                     if (bed < -1 && chance(x, 42, z, 9) == 0) {
                         put(level, chunk, chance(x, 43, z, 2) == 0 ? pickles(1 + chance(x, 44, z, 4)) : Blocks.SEAGRASS.defaultBlockState(), x, bed, z);
-                    } else if (bed < -3 && chance(x, 45, z, 14) == 0) {
+                    } else if (bed < -2 && chance(x, 45, z, 14) == 0) {
                         put(level, chunk, Blocks.SEA_LANTERN, x, bed - 1, z);
                     }
-                    if (off > 10.3 && ceiling > 1 && ceiling <= 5 && chance(x, 46, z, 6) == 0 && isHere(chunk, x, z)
+                    if (off > 11.5 && ceiling > 1 && ceiling <= 5 && chance(x, 46, z, 6) == 0 && isHere(chunk, x, z)
                             && getBlock(level, x, ceiling, z, chunk).isSolid()) {
                         put(level, chunk, Blocks.GLOW_LICHEN.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(Direction.UP), true), x, ceiling - 1, z);
                     }

@@ -4,14 +4,18 @@ import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -22,12 +26,15 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -203,6 +210,68 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    /** Every beast has to get at somebody who stands in its room: some need the sky, water or a long run. Only with {@code -Pbase}. */
+    @GameTest(maxTicks = 30000)
+    public void everyBeastFightsInItsLair(GameTestHelper helper) {
+        if (SpellbeastsConfig.isExtended()) {
+            // There they sleep by day.
+            helper.succeed();
+            return;
+        }
+        ServerLevel level = helper.getLevel();
+        var sequence = helper.startSequence();
+        int number = 0;
+        for (LairDesign design : Lairs.all()) {
+            Built lair = new Built(level, design, new BlockPos(64007 + 400 * number++, GROUND, 5), Direction.SOUTH);
+            sequence.thenExecute(() -> lair.keepLoaded(true))
+                    .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
+                    .thenExecute(() -> {
+                        lair.land();
+                        lair.build(List.of(lair.land));
+                    });
+            for (BeastType<?> type : design.beasts()) {
+                ServerPlayer[] player = new ServerPlayer[1];
+                BeastEntity[] beast = new BeastEntity[1];
+                Set<String> attacks = new TreeSet<>();
+                int[] ticks = {0};
+                double[] furthest = {0};
+                sequence.thenExecute(() -> {
+                    BlockPos home = lair.home();
+                    BlockPos place = walk(level, lair.land, Lairs.entrance(lair.start())).stream()
+                            .filter(pos -> level.getFluidState(pos).isEmpty() && Math.abs(pos.getY() - home.getY()) < 4
+                                    // With room to move, not in a corner behind a pillar.
+                                    && BlockPos.betweenClosedStream(pos.offset(-1, 0, -1), pos.offset(1, 2, 1)).allMatch(near -> isOpen(level, near)))
+                            .min(Comparator.comparingDouble(pos -> Math.abs(Math.sqrt(pos.distSqr(home)) - 9)
+                                    // Under the sky, if there is any.
+                                    + (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) > pos.getY() ? 3 : 0))).orElseThrow();
+                    player[0] = Fixtures.player(level, Vec3.atBottomCenterOf(place), new GameProfile(UUID.randomUUID(), "tester"));
+                    // Beasts leave alone whoever can't be hurt.
+                    player[0].getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+                    beast[0] = type.entity().create(level, EntitySpawnReason.STRUCTURE);
+                    beast[0].snapTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5, 0, 0);
+                    beast[0].finalizeSpawn(level, level.getCurrentDifficultyAt(home), EntitySpawnReason.REINFORCEMENT, null);
+                    beast[0].liveInDen(home, lair.pieces.stream().filter(piece -> piece.home() != null).findFirst().orElseThrow().homeRadius());
+                    level.addFreshEntity(beast[0]);
+                }).thenWaitUntil(() -> {
+                    player[0].setHealth(player[0].getMaxHealth());
+                    if (beast[0].currentAttack() != null) {
+                        attacks.add(beast[0].currentAttack().name());
+                    }
+                    furthest[0] = Math.max(furthest[0], Math.sqrt(beast[0].blockPosition().distSqr(lair.home())));
+                    helper.assertTrue(++ticks[0] > 600, "Watching");
+                }).thenExecute(() -> {
+                    Spellbeasts.LOGGER.info("LAIRS {} in {}: {}, up to {} blocks from home, now at {}, player at {}", type.id(), design.id(), attacks, (int) furthest[0],
+                            beast[0].position().subtract(Vec3.atBottomCenterOf(lair.home())), player[0].position().subtract(Vec3.atBottomCenterOf(lair.home())));
+                    helper.assertTrue(beast[0].isAlive() && !attacks.isEmpty(), type.id() + " doesn't fight in " + design.id());
+                    beast[0].discard();
+                    Fixtures.leave(player[0]);
+                });
+            }
+            sequence.thenExecute(() -> lair.keepLoaded(false));
+        }
+        sequence.thenSucceed();
     }
 
     /** A lair that stands in the test world. */
