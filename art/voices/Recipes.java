@@ -38,6 +38,7 @@ final class Recipes {
         slowWinter();
         nineSwords();
         hundredhide();
+        owl();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -452,6 +453,25 @@ final class Recipes {
     /** The shiver of a horse's voice, about eleven times a second. */
     private static Sound neigh(Take t, double seconds, String pitch) {
         return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
+    }
+
+    /** An owl as tall as a man: a hoot from deep in the chest, a scream like tearing metal, and no sound at all from its wings. */
+    private static void owl() {
+        make("owl/hoot", 4, IDLE + 1, t -> hoot(t, .32, 175).add(t.about(.5), .75, hoot(t, .2, 165)).add(t.about(.78), 1, hoot(t, .7, 158)).echo(.5, .25));
+        // Two short ones that climb: now it comes.
+        make("owl/call", 2, WARNING, t -> hoot(t, .22, 205).add(.3, 1, hoot(t, .34, 262)).echo(.4, .2));
+        make("owl/screech", 3, WARNING + 1, t -> t.voice(.75).pitch("0:620 .15:1180 .6:1040 1:560").mouth(.75, t.pick("iAe", "eAe", "iAi")).growl(.8).tense(1).breath("1.4").loud("0:0 .05:1 .6:.8 1:0").sound().drive(2));
+        make("owl/hiss", 2, WARNING, t -> t.noise(1.2, "0:1800 .5:3000 1:4200", 1.4, "0:0 .2:.6 .85:1 1:0").pulse(17, .35).add(0, .4, t.voice(1.2).pitch("0:120 1:210").mouth(.9, "ue").growl(1).tense(.9).breath("2").loud("0:0 .8:1 1:0").sound()));
+        make("owl/talons", 2, HURT, t -> t.noise(.16, "0:900 .4:2800 1:1200", 1.2, "0:0 .3:1 1:0").add(.08, .8, t.ring(.1, 1900, "1 1.7 2.6")).add(.08, .6, t.thud(.14, 120)));
+        make("owl/gust", 2, HURT, t -> t.noise(.7, "0:220 .25:640 1:180", 1, "0:0 .15:1 .4:.7 1:0").add(0, .9, t.thud(.35, 62)));
+        make("owl/stare", 1, WARNING, t -> t.voice(1.6).pitch("0:90 .7:150 1:310").mouth(1.2, "uoA").growl(.7).tense(.9).breath(".8").unsteady(.04).loud("0:0 .5:.5 .92:1 1:0").sound().drive(1.6).add(0, .4, hoot(t, 1.6, 120)).echo(.8, .3));
+        make("owl/hurt", 3, HURT, t -> t.voice(.36).pitch("0:480 .2:820 1:360").mouth(.8, t.pick("Aer", "eAr", "iAe")).growl(.8).tense(1).breath(".9").loud("0:0 .04:1 .6:.6 1:0").sound().drive(1.8));
+        make("owl/death", 2, DEATH, t -> t.voice(1.3).pitch("0:1000 .2:760 .6:320 1:110").mouth(.85, "iAeou").growl(.8).tense(.9).breath("0:.6 1:2").unsteady(.07).loud("0:0 .03:1 .5:.6 1:0").sound().drive(1.6).add(.95, .5, t.thud(.3, 80)));
+    }
+
+    /** One round note that swells and sinks. */
+    private static Sound hoot(Take t, double seconds, double hertz) {
+        return t.voice(seconds).pitch("0:" + hertz * .92 + " .3:" + hertz + " 1:" + hertz * .88).mouth(1.35, "uou").tense(.25).breath(".5").loud("0:0 .2:1 .7:.8 1:0").sound();
     }
 
     private Recipes() {}

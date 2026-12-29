@@ -1,0 +1,279 @@
+# Dreadowl: an eagle owl as tall as a man, upright, with hunched shoulders, two horns of feathers and feet like bear traps.
+# The body is built lying down, as in flight, and stood up by the turn of its part. At rest the wings are folded along it.
+model owl
+class Owl dev.spellbeasts.client.beast.owl
+texture 128 128
+
+part whole 0 11 0
+  part body 0 11 1.5 -60 0 0
+    box torso -5 6.5 -10 10 9 12
+    box breast -4 5 -9 8 2 9
+    box rump -4 7.5 1.5 8 7 4
+    box mantle -5.5 12 -10.5 11 4 8 grow=0.1
+    box skirt 0 2.5 -4 0 5 8
+    part tail 0 12 5 -4 0 0
+      box tail_mid -2.5 11.7 4.5 5 1 11 grow=-0.2
+      part tail_l 1.5 11.8 5 -3 12 0
+        box tail_l -1 11.2 5 4 1 9 grow=-0.2
+      mirror tail_l
+    part wing_l 5 10.5 -7 84 -97 0
+      box wing_arm_l 5 10 -8.2 11 2 5
+      box wing_cover_l 5.5 9.1 -7.6 8 1 5
+      part feathers_l 9 10.7 -3.2 -66 0 0
+        box wing_feathers_l 5 10.7 -3.4 11 0 10
+      part hand_l 15.4 10.7 -7 0 2 0
+        box hand_l 15.4 10.1 -8 9 1 4
+        part tips_l 15.4 10.6 -4.2 -74 0 0
+          box primaries_l 15.4 10.6 -4.2 16 0 11
+    mirror wing_l
+    part rare_2 0 6 -5
+      box plate -5.5 4.2 -9.6 11 3 8 grow=0.15
+    part rare_3 5 15 -7 0 0 -24
+      box pauldron_l 2 14.6 -10.6 6 3 7
+      box spike_l 5 17.6 -8 1 3 1
+    part rare_4 -5 15 -7 0 0 20
+      box pauldron_r -8 14.6 -10.6 6 3 7
+    # What is left of those who tried: a spear, and two arrows.
+    part rare_5 1.5 15 -2 -52 22 0
+      box spear 1 14.5 -2 1 1 13
+    part rare_6 -3 15 -5 -44 -30 0
+      box arrow_a -3.5 14.5 -5 1 1 7
+      box fletch_a -4.5 15 0 3 0 3
+    part rare_7 -2 14 1 -30 -8 0
+      box arrow_b -2.5 13.5 1 1 1 6
+      box fletch_b -3.5 14 5 3 0 3
+    part neck 0 11.5 -10.5 62 0 0
+      part head 0 11.5 -10.5
+        box skull -5 11.5 -15 10 8 9
+        box chin -4 10.2 -14.6 8 2 7
+        part disc_l 0.2 11.5 -15.4 0 -14 0
+          box disc_l 0.2 11 -16 6 8 1
+        mirror disc_l
+        part brow_l 0.4 17.4 -16 0 -8 -20
+          box brow_l 0 16.6 -17.6 7 2 3
+        mirror brow_l
+        part horn_l 4 19 -13 -18 0 -20
+          box horn_l 3 18.4 -14 2 5 3
+          box horn_tip_l 3.5 23.4 -13 1 3 1
+        mirror horn_l
+        box beak -1 13.4 -18.2 2 3 3
+        box beak_tip -0.5 11.4 -18.4 1 3 2
+        part jaw 0 13.4 -15.5
+          box jaw -1 12.2 -17 2 1 2
+        part rare_1 0 18 -11
+          box helm -5.5 17.4 -14.8 11 3 9 grow=0.1
+          box nasal -1 14.6 -18.6 2 5 1 grow=0.1
+          box cheek -6.2 11.4 -14.6 1 6 6
+  part thigh_l 3.2 10 0 18 0 0
+    box thigh_l 0.8 4.4 -2.6 5 7 5
+    part shin_l 3.2 5 0.2 -34 0 0
+      box shin_l 2.2 0.9 -0.8 2 5 2
+      part foot_l 3.2 1.4 0.2 16 0 0
+        box sole_l 1.7 0.3 -1 3 1 2 grow=0.25
+        part toe_l 3.2 0.5 -0.8
+          box toe_l 2.2 0 -4.6 2 1 4 grow=0.1
+          box claw_l 2.7 -0.2 -7.4 1 1 3
+        part toe_out_l 3.7 0.5 -0.4 0 -40 0
+          box toe_out_l 2.9 0 -3.8 2 1 4
+          box claw_out_l 3.4 -0.1 -6.6 1 1 3 grow=-0.05
+        part toe_in_l 2.9 0.5 -0.4 0 20 0
+          box toe_in_l 1.9 0 -3.4 1 1 3 grow=0.05
+          box claw_in_l 1.9 -0.1 -5.4 1 1 2 grow=-0.06
+        part toe_back_l 3.2 0.5 1
+          box toe_back_l 2.7 0 0.8 1 1 2 grow=0.02
+          box claw_back_l 2.7 -0.1 2.8 1 1 2 grow=-0.08
+  mirror thigh_l
+
+leg l thigh_l shin_l foot_l
+leg r thigh_r shin_r foot_r
+
+# Hardly moves. Only the head turns, much further than a head should.
+
+# Hardly moves. Only the head turns, much further than a head should.
+
+# Hardly moves. Only the head turns, much further than a head should.
+anim idle 100 loop
+  body wave scale 0.012,0.012,0.012 times=2
+  head rot 0:0,0,0 18:0,0,0 21:0,-78,0/l 44:0,-78,0 48:0,64,16/l 70:0,64,16 74:0,0,0/l 100:0,0,0
+  horn_l rot 0:0,0,0 19:0,0,0 21:-12,0,-6 26:0,0,0 100:0,0,0
+  horn_r same horn_l
+  tail wave rot 1.5,0,0
+
+# Stalks, leaning forward, with its shoulders up. No hopping.
+anim walk 20 loop
+  whole wave pos 0.5,0.4,0 times=1
+  whole wave rot 0,0,4
+  body rot 0:14,0,0 20:14,0,0
+  neck rot 0:-14,0,0 20:-14,0,0
+  head wave pos 0,0,1.2 times=2
+  wing_l rot 0:-10.1,11.6,-10 10:-13.4,15.5,-14 20:-10.1,11.6,-10
+  wing_r same wing_l
+  feathers_l rot 0:7.9,0,0 10:10.6,0,0 20:7.9,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:8.9,0,0 10:11.8,0,0 20:8.9,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 10:0,0,0 20:0,0,0
+  hand_r same hand_l
+  foot l step stride=11 lift=3.5 phase=0 duty=0.6
+  foot r step stride=11 lift=3.5 phase=0.5 duty=0.6
+
+# Two slow strokes and a glide. There is nothing to hear.
+anim fly 40 loop
+  body rot 0:50,0,0 40:50,0,0
+  neck rot 0:-46,0,0 40:-46,0,0
+  whole pos 0:0,0,0 4:0,1.5,0 10:0,-0.5,0 14:0,1.5,0 20:0,0,0 40:0,0,0
+  tail_l rot 0:0,6,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:56,0,0 40:56,0,0
+  shin_l,shin_r rot 0:24,0,0 40:24,0,0
+  foot_l,foot_r rot 0:44,0,0 40:44,0,0
+  wing_l rot 0:-84,97,-8 5:-84,97,-46 10:-84,97,30 15:-84,97,-46 20:-84,97,26 25:-84,97,-8 40:-84,97,-8
+  wing_r same wing_l
+  feathers_l rot 0:66,0,0 5:66,0,0 10:66,0,0 15:66,0,0 20:66,0,0 25:66,0,0 40:66,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:74,0,0 5:74,0,0 10:74,0,0 15:74,0,0 20:74,0,0 25:74,0,0 40:74,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 5:0,0,12 10:0,0,14 15:0,0,12 20:0,0,12 25:0,0,-4 40:0,0,0
+  hand_r same hand_l
+
+# On its breast in the dirt, wings spread, trying to get up.
+anim open 40 loop
+  whole wave pos 0.3,0.3,0 bias=0,-6.2,0 times=2
+  whole wave rot 1,3,2 bias=4,0,-8 times=2
+  body rot 0:46,0,0 10:40,0,0 14:47,0,0 40:46,0,0
+  neck rot 0:-30,10,14 8:-44,-10,4 14:-26,14,20 28:-34,-16,10 40:-30,10,14
+  jaw wave rot 9,0,0 bias=18,0,0 times=4
+  thigh_l rot 0:62,0,0 40:62,0,0
+  thigh_r rot 0:-50,0,0 40:-50,0,0
+  shin_l,shin_r rot 0:40,0,0 40:40,0,0
+  foot_l rot 0:20,0,0 40:20,0,0
+  foot_r rot 0:-20,0,0 40:-20,0,0
+  wing_l rot 0:-84,97,-2 7:-84,97,-22 12:-84,97,2 20:-84,97,-2 26:-84,97,-16 31:-84,97,2 40:-84,97,-2
+  feathers_l rot 0:66,0,0 7:66,0,0 12:66,0,0 20:66,0,0 26:66,0,0 31:66,0,0 40:66,0,0
+  tips_l rot 0:74,0,0 7:74,0,0 12:74,0,0 20:74,0,0 26:74,0,0 31:74,0,0 40:74,0,0
+  hand_l rot 0:0,0,20 7:0,0,34 12:0,0,16 20:0,0,20 26:0,0,30 31:0,0,16 40:0,0,20
+  wing_r rot 0:-84,-87,8 9:-84,-87,30 14:-84,-87,4 40:-84,-87,8
+  feathers_r rot 0:66,0,0 9:66,0,0 14:66,0,0 40:66,0,0
+  tips_r rot 0:74,0,0 9:74,0,0 14:74,0,0 40:74,0,0
+  hand_r rot 0:0,8,-26 9:0,8,-44 14:0,8,-22 40:0,8,-26
+
+# Throws its wings up once more, and falls on its back.
+anim death 20
+  whole pos 0:0,0,0 4:0,1,1 10:0,-3,3 13:0,-5,5/l 15:0,-4.2,5 20:0,-5,5
+  whole rot 0:0,0,0 4:-14,0,6 10:-76,0,10 13:-116,0,4/l 20:-112,0,4
+  neck rot 0:0,0,0 5:-30,0,0 13:-30,30,0 20:-50,46,0
+  jaw rot 0:0,0,0 5:34,0,0 20:20,0,0
+  thigh_l rot 0:0,0,0 12:-10,0,0 20:-4,0,0
+  thigh_r rot 0:0,0,0 12:-34,0,0 20:-24,0,0
+  foot_l,foot_r rot 0:0,0,0 12:30,0,0 20:50,0,0
+  wing_l rot 0:0,0,0 5:-75.6,87.3,-50 12:-84,97,4 20:-84,97,-2
+  wing_r same wing_l
+  feathers_l rot 0:0,0,0 5:59.4,0,0 12:66,0,0 20:66,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:0,0,0 5:66.6,0,0 12:74,0,0 20:74,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 5:0,0,0 12:0,0,0 20:0,0,0
+  hand_r same hand_l
+
+# Hangs in the air with its wings high, folds them, and comes with its feet first.
+anim swoop 60 marks=22,14,24
+  whole pos 0:0,0,0 12:0,3,2 22:0,1,1 29:0,0,0 36:0,1,0 52:0,-0.5,0 60:0,0,0
+  whole rot 0:0,0,0 12:-10,0,0 22:26,0,0 27:4,0,0 36:-12,0,0 52:4,0,0 60:0,0,0
+  body rot 0:50,0,0 12:26,0,0 22:56,0,0 27:44,0,0 36:26,0,0 60:0,0,0
+  neck rot 0:-46,0,0 12:-14,0,0 22:-78,0,0 27:-52,0,0 36:-20,0,0 60:0,0,0
+  jaw rot 0:0,0,0 22:0,0,0 26:30,0,0 36:30,0,0 41:0,0,0 60:0,0,0
+  tail rot 0:0,0,0 12:24,0,0 22:0,0,0 36:-34,0,0 60:0,0,0
+  tail_l rot 0:0,4,0 12:0,22,0 22:0,-4,0 36:0,26,0 60:0,0,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:56,0,0 12:30,0,0 22:50,0,0 27:-72,0,0 36:-50,0,0 52:0,0,0 60:0,0,0
+  shin_l,shin_r rot 0:24,0,0 22:24,0,0 27:4,0,0 36:10,0,0 52:0,0,0 60:0,0,0
+  foot_l,foot_r rot 0:44,0,0 22:44,0,0 27:-24,0,0 36:-10,0,0 52:0,0,0 60:0,0,0
+  toe_l,toe_r,toe_out_l,toe_out_r,toe_in_l,toe_in_r rot 0:0,0,0 22:0,0,0 27:-26,0,0 31:-26,0,0 34:34,0,0 36:34,0,0 52:0,0,0 60:0,0,0
+  wing_l rot 0:-84,97,-8 8:-84,97,10 13:-84,97,-58 16:-84,97,-60 22:-84,63,-26 26:-84,79,-44 31:-84,77,-40 36:-84,97,-62 41:-84,97,26 46:-84,97,-40 55:-42,48.5,0 60:0,0,0
+  wing_r same wing_l
+  feathers_l rot 0:66,0,0 8:66,0,0 13:66,0,0 16:66,0,0 22:66,0,0 26:66,0,0 31:66,0,0 36:66,0,0 41:66,0,0 46:66,0,0 55:33,0,0 60:0,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:74,0,0 8:74,0,0 13:74,0,0 16:74,0,0 22:74,0,0 26:74,0,0 31:74,0,0 36:74,0,0 41:74,0,0 46:74,0,0 55:37,0,0 60:0,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 8:0,0,8 13:0,0,-14 16:0,0,-14 22:0,-27.2,6 26:0,-14.4,0 31:0,-16,0 36:0,0,-10 41:0,0,24 46:0,0,-10 55:0,0,0 60:0,0,0
+  hand_r same hand_l
+
+# The same, but it lets both feet hang wide open for a long time before it comes.
+anim snatch 66 marks=28,14,24
+  whole pos 0:0,0,0 18:0,3,2 28:0,1,1 35:0,0,0 42:0,1,0 58:0,-0.5,0 66:0,0,0
+  whole rot 0:0,0,0 18:-26,0,0 28:26,0,0 33:4,0,0 42:-12,0,0 58:4,0,0 66:0,0,0
+  body rot 0:50,0,0 18:26,0,0 28:56,0,0 33:44,0,0 42:26,0,0 66:0,0,0
+  neck rot 0:-46,0,0 18:-14,0,0 28:-78,0,0 33:-52,0,0 42:-20,0,0 66:0,0,0
+  jaw rot 0:0,0,0 28:0,0,0 32:30,0,0 42:30,0,0 47:0,0,0 66:0,0,0
+  tail rot 0:0,0,0 18:24,0,0 28:0,0,0 42:-34,0,0 66:0,0,0
+  tail_l rot 0:0,4,0 18:0,22,0 28:0,-4,0 42:0,26,0 66:0,0,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:56,0,0 18:-34,0,0 28:50,0,0 33:-72,0,0 42:-50,0,0 58:0,0,0 66:0,0,0
+  shin_l,shin_r rot 0:24,0,0 28:24,0,0 33:4,0,0 42:10,0,0 58:0,0,0 66:0,0,0
+  foot_l,foot_r rot 0:44,0,0 28:44,0,0 33:-24,0,0 42:-10,0,0 58:0,0,0 66:0,0,0
+  toe_l,toe_r,toe_out_l,toe_out_r,toe_in_l,toe_in_r rot 0:0,0,0 28:0,0,0 33:-26,0,0 37:-26,0,0 40:34,0,0 42:34,0,0 58:0,0,0 66:0,0,0
+  wing_l rot 0:-84,97,-8 14:-84,97,10 19:-84,97,-58 22:-84,97,-60 28:-84,63,-26 32:-84,79,-44 37:-84,77,-40 42:-84,97,-62 47:-84,97,26 52:-84,97,-40 61:-42,48.5,0 66:0,0,0
+  wing_r same wing_l
+  feathers_l rot 0:66,0,0 14:66,0,0 19:66,0,0 22:66,0,0 28:66,0,0 32:66,0,0 37:66,0,0 42:66,0,0 47:66,0,0 52:66,0,0 61:33,0,0 66:0,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:74,0,0 14:74,0,0 19:74,0,0 22:74,0,0 28:74,0,0 32:74,0,0 37:74,0,0 42:74,0,0 47:74,0,0 52:74,0,0 61:37,0,0 66:0,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 14:0,0,8 19:0,0,-14 22:0,0,-14 28:0,-27.2,6 32:0,-14.4,0 37:0,-16,0 42:0,0,-10 47:0,0,24 52:0,0,-10 61:0,0,0 66:0,0,0
+  hand_r same hand_l
+
+# Leans back on one foot and strikes with the other, then with the first.
+anim talons 32 marks=12,6,14
+  whole pos 0:0,0,0 8:0,1,2 12:0,1.5,2.5 14:0,1,-3/l 16:0,1.5,-2 18:0,1,-4/l 24:0,0,-1 32:0,0,0
+  whole rot 0:0,0,0 8:-16,0,0 12:-22,0,0 14:-10,10,0/l 18:-10,-10,0/l 24:4,0,0 32:0,0,0
+  neck rot 0:0,0,0 12:20,0,0 14:8,0,0/l 32:0,0,0
+  jaw rot 0:0,0,0 10:10,0,0 14:32,0,0 20:20,0,0 32:0,0,0
+  foot l path 0:0,0,0 6:0,0,0 12:0,8,2 14:0,8,-9/l 18:0,1,-3 24:0,0,0 32:0,0,0
+  foot r path 0:0,0,0 13:0,0,0 15:0,7,0 18:0,8,-9/l 24:0,0,0 32:0,0,0
+  toe_l,toe_out_l,toe_in_l rot 0:0,0,0 12:-24,0,0 15:30,0,0 24:0,0,0 32:0,0,0
+  toe_r,toe_out_r,toe_in_r rot 0:0,0,0 16:-24,0,0 19:30,0,0 26:0,0,0 32:0,0,0
+  wing_l rot 0:0,0,0 8:-75.6,87.3,-40 12:-84,97,-56 15:-84,97,-20 18:-84,97,-44 26:-33.6,38.8,0 32:0,0,0
+  wing_r same wing_l
+  feathers_l rot 0:0,0,0 8:59.4,0,0 12:66,0,0 15:66,0,0 18:66,0,0 26:26.4,0,0 32:0,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:0,0,0 8:66.6,0,0 12:74,0,0 15:74,0,0 18:74,0,0 26:29.6,0,0 32:0,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 8:0,0,0 12:0,0,-10 15:0,0,10 18:0,0,0 26:0,0,0 32:0,0,0
+  hand_r same hand_l
+
+# Stands up tall with the wings far back, and throws the air at you.
+anim gust 42 marks=18,6,18
+  whole pos 0:0,0,0 12:0,1,1.5 18:0,1.4,2 21:0,-1,-2/l 28:0,-1,-1 42:0,0,0
+  whole rot 0:0,0,0 12:-12,0,0 18:-16,0,0 21:12,0,0/l 28:8,0,0 42:0,0,0
+  body rot 0:0,0,0 18:-12,0,0 21:18,0,0/l 28:12,0,0 42:0,0,0
+  neck rot 0:0,0,0 18:26,0,0 21:-26,0,0/l 28:-18,0,0 42:0,0,0
+  jaw rot 0:0,0,0 16:0,0,0 20:30,0,0 30:0,0,0 42:0,0,0
+  tail_l rot 0:0,0,0 18:0,24,0 30:0,20,0 42:0,0,0
+  tail_r same tail_l
+  foot l,r stay
+  wing_l rot 0:0,0,0 7:-75.6,87.3,-20 13:-84,121,-38 18:-84,135,-54 21:-84,101,46/l 26:-84,89,56 34:-50.4,58.2,0 42:0,0,0
+  wing_r same wing_l
+  feathers_l rot 0:0,0,0 7:59.4,0,0 13:66,0,0 18:66,0,0 21:66,0,0/l 26:66,0,0 34:39.6,0,0 42:0,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:0,0,0 7:66.6,0,0 13:74,0,0 18:74,0,0 21:74,0,0/l 26:74,0,0 34:44.4,0,0 42:0,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 7:0,0,0 13:0,19.2,-6 18:0,30.4,-12 21:0,3.2,16/l 26:0,-6.4,24 34:0,0,0 42:0,0,0
+  hand_r same hand_l
+
+# Bends down, spreads its wings like a wall, and opens its eyes all the way.
+anim stare 56 marks=30,6,20 look=stare
+  whole pos 0:0,0,0 12:0,-1.5,0 30:0,-1.5,0 32:0,-1,-3/l 38:0,-1,-3 56:0,0,0
+  body rot 0:0,0,0 12:26,0,0 30:30,0,0 32:22,0,0/l 56:0,0,0
+  neck rot 0:0,0,0 12:-26,0,0 30:-30,0,0 32:-34,0,0/l 38:-30,0,0 56:0,0,0
+  head wave rot 0,0,4 times=6 from=12 to=30
+  jaw rot 0:0,0,0 28:0,0,0 32:34,0,0 40:30,0,0 56:0,0,0
+  brow_l rot 0:0,0,0 26:0,0,0 30:0,0,-26 38:0,0,-26 56:0,0,0
+  brow_r same brow_l
+  foot l,r stay
+  wing_l rot 0:0,0,0 8:-50.4,58.2,-16 14:-84,119,-32 30:-84,123,-38 32:-84,127,-50 38:-84,125,-46 50:-33.6,38.8,-8 56:0,0,0
+  wing_r same wing_l
+  feathers_l rot 0:0,0,0 8:39.6,0,0 14:66,0,0 30:66,0,0 32:66,0,0 38:66,0,0 50:26.4,0,0 56:0,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:0,0,0 8:44.4,0,0 14:74,0,0 30:74,0,0 32:74,0,0 38:74,0,0 50:29.6,0,0 56:0,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,0 8:0,0,0 14:0,17.6,-12 30:0,20.8,-12 32:0,24,-16 38:0,22.4,-14 50:0,0,0 56:0,0,0
+  hand_r same hand_l
