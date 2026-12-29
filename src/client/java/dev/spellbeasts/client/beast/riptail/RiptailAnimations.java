@@ -78,7 +78,7 @@ public final class RiptailAnimations {
             .build();
 
     /** 80 ticks, looping. */
-    public static final AnimationDefinition CALM = AnimationDefinition.Builder.withLength(4F).looping()
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.withLength(4F).looping()
             .addAnimation("whole", pos(key(0, 0, -0.2, 0), key(40, 0, 0.4, 0), key(80, 0, -0.2, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 176), key(40, 0, 0, 184), key(80, 0, 0, 176)))
             .addAnimation("chest", rot(key(0, 10, 0, 0), key(80, 10, 0, 0)))
@@ -114,6 +114,25 @@ public final class RiptailAnimations {
             .addAnimation("thigh_r", rot(line(0, 8.05, 0, -0.58), line(1, 16.07, 0, -0.55), line(4, 16.06, 0, -0.54), line(6, -0.25, 0, -0.61), line(7, -3.72, 0, -0.64), line(8, -3.72, 0, -0.64), line(9, -0.25, 0, -0.61), line(11, 16.06, 0, -0.54), line(14, 16.06, 0, -0.54), line(16, -0.25, 0, -0.61), line(17, -3.72, 0, -0.64), line(18, -3.72, 0, -0.64), line(19, -0.25, 0, -0.61), line(21, 16.06, 0, -0.54), line(24, 16.06, 0, -0.54), line(26, -0.25, 0, -0.61), line(27, -3.72, 0, -0.64), line(28, -3.72, 0, -0.64), line(29, -0.25, 0, -0.61), line(31, 16.06, 0, -0.54), line(34, 16.06, 0, -0.54), line(36, -0.25, 0, -0.61), line(37, -3.72, 0, -0.64), line(38, -3.72, 0, -0.64), line(39, -0.12, 0, -0.61), line(40, 8.05, 0, -0.58)))
             .addAnimation("shin_r", rot(line(0, -17.85, 0, 0), line(1, -37.25, 0, 0), line(4, -37.25, 0, 0), line(6, 2.6, 0, 0), line(7, 11.5, 0, 0), line(8, 11.5, 0, 0), line(9, 2.6, 0, 0), line(11, -37.25, 0, 0), line(14, -37.25, 0, 0), line(16, 2.6, 0, 0), line(17, 11.5, 0, 0), line(18, 11.5, 0, 0), line(19, 2.6, 0, 0), line(21, -37.25, 0, 0), line(24, -37.25, 0, 0), line(26, 2.6, 0, 0), line(27, 11.5, 0, 0), line(28, 11.5, 0, 0), line(29, 2.6, 0, 0), line(31, -37.25, 0, 0), line(34, -37.25, 0, 0), line(36, 2.6, 0, 0), line(37, 11.5, 0, 0), line(38, 11.5, 0, 0), line(39, 2.28, 0, 0), line(40, -17.85, 0, 0)))
             .addAnimation("foot_r", rot(line(0, 9.8, 0, 0.58), line(1, 21.18, 0, 0.55), line(4, 21.19, 0, 0.54), line(6, -2.35, 0, 0.61), line(7, -7.78, 0, 0.64), line(8, -7.78, 0, 0.64), line(9, -2.35, 0, 0.61), line(11, 21.19, 0, 0.54), line(14, 21.19, 0, 0.54), line(16, -2.35, 0, 0.61), line(17, -7.78, 0, 0.64), line(18, -7.78, 0, 0.64), line(19, -2.35, 0, 0.61), line(21, 21.19, 0, 0.54), line(24, 21.19, 0, 0.54), line(26, -2.35, 0, 0.61), line(27, -7.78, 0, 0.64), line(28, -7.78, 0, 0.64), line(29, -2.35, 0, 0.61), line(31, 21.19, 0, 0.54), line(34, 21.19, 0, 0.54), line(36, -2.35, 0, 0.61), line(37, -7.78, 0, 0.64), line(38, -7.78, 0, 0.64), line(39, -2.16, 0, 0.61), line(40, 9.8, 0, 0.58)))
+            .build();
+
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("body", rot(key(0, -6, 0, 0), key(40, -6, 0, 0)))
+            .addAnimation("chest", rot(key(0, 8, 0, 0), key(40, 8, 0, 0)))
+            .addAnimation("neck", rot(key(0, 14, 0, 0), key(40, 14, 0, 0)))
+            .addAnimation("head", rot(key(0, 16, 0, 0), key(5, 20, 0, 6), key(10, 16, 0, 0), key(15, 20, 0, -6), key(20, 16, 0, 0), key(25, 20, 0, 6), key(30, 16, 0, 0), key(35, 20, 0, -6), key(40, 16, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 10, 0, 0), key(0.83, 17.78, 0, 0), key(1.67, 21, 0, 0), key(2.5, 17.78, 0, 0), key(3.33, 10, 0, 0), key(4.17, 2.22, 0, 0), key(5, -1, 0, 0), key(5.83, 2.22, 0, 0), key(6.67, 10, 0, 0), key(7.5, 17.78, 0, 0), key(8.33, 21, 0, 0), key(9.17, 17.78, 0, 0), key(10, 10, 0, 0), key(10.83, 2.22, 0, 0), key(11.67, -1, 0, 0), key(12.5, 2.22, 0, 0), key(13.33, 10, 0, 0), key(14.17, 17.78, 0, 0), key(15, 21, 0, 0), key(15.83, 17.78, 0, 0), key(16.67, 10, 0, 0), key(17.5, 2.22, 0, 0), key(18.33, -1, 0, 0), key(19.17, 2.22, 0, 0), key(20, 10, 0, 0), key(20.83, 17.78, 0, 0), key(21.67, 21, 0, 0), key(22.5, 17.78, 0, 0), key(23.33, 10, 0, 0), key(24.17, 2.22, 0, 0), key(25, -1, 0, 0), key(25.83, 2.22, 0, 0), key(26.67, 10, 0, 0), key(27.5, 17.78, 0, 0), key(28.33, 21, 0, 0), key(29.17, 17.78, 0, 0), key(30, 10, 0, 0), key(30.83, 2.22, 0, 0), key(31.67, -1, 0, 0), key(32.5, 2.22, 0, 0), key(33.33, 10, 0, 0), key(34.17, 17.78, 0, 0), key(35, 21, 0, 0), key(35.83, 17.78, 0, 0), key(36.67, 10, 0, 0), key(37.5, 2.22, 0, 0), key(38.33, -1, 0, 0), key(39.17, 2.22, 0, 0), key(40, 10, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, -30, 0, 10), key(5, -38, 0, 10), key(10, -30, 0, 10), key(15, -38, 0, 10), key(20, -30, 0, 10), key(25, -38, 0, 10), key(30, -30, 0, 10), key(35, -38, 0, 10), key(40, -30, 0, 10)))
+            .addAnimation("arm_r", rot(key(0, -30, 0, -10), key(5, -38, 0, -10), key(10, -30, 0, -10), key(15, -38, 0, -10), key(20, -30, 0, -10), key(25, -38, 0, -10), key(30, -30, 0, -10), key(35, -38, 0, -10), key(40, -30, 0, -10)))
+            .addAnimation("fore_l", rot(key(0, -44, 0, 16)))
+            .addAnimation("fore_r", rot(key(0, -44, 0, -16)))
+            .addAnimation("tail", rot(key(0, 0, 0, 0), key(5, 0, 6.36, 0), key(10, 0, 9, 0), key(15, 0, 6.36, 0), key(20, 0, 0, 0), key(25, 0, -6.36, 0), key(30, 0, -9, 0), key(35, 0, -6.36, 0), key(40, 0, 0, 0)))
+            .addAnimation("tail_2", rot(key(0, 0, -8.09, 0), key(5, 0, -1.56, 0), key(10, 0, 5.88, 0), key(15, 0, 9.88, 0), key(20, 0, 8.09, 0), key(25, 0, 1.56, 0), key(30, 0, -5.88, 0), key(35, 0, -9.88, 0), key(40, 0, -8.09, 0)))
+            .addAnimation("thigh_l", rot(line(0, 0.78, 0, 0.61)))
+            .addAnimation("foot_l", rot(line(0, -0.78, 0, -0.61)))
+            .addAnimation("thigh_r", rot(line(0, 0.78, 0, -0.61)))
+            .addAnimation("foot_r", rot(line(0, -0.78, 0, 0.61)))
             .build();
 
     /** 20 ticks. */

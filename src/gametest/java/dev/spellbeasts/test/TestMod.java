@@ -48,10 +48,14 @@ public final class TestMod implements ModInitializer {
         static final List<String> CALLS = new ArrayList<>();
         /** How many blocks below a mined one it mines too. */
         static int depth = 1;
+        /** Whether it takes all wear off the item. */
+        static boolean savesDurability = true;
+        static @Nullable Hit lastHit;
 
         @Override
         public void onHit(PowerUse use, Hit hit) {
             CALLS.add("hit");
+            lastHit = hit;
             hit.add(3);
             // Both of these would call onHit again without the guard.
             hit.afterwards(() -> {
@@ -109,7 +113,7 @@ public final class TestMod implements ModInitializer {
 
         @Override
         public int onDurabilityLoss(ItemStack stack, int level, int amount) {
-            return 0;
+            return savesDurability ? 0 : amount;
         }
     }
 }

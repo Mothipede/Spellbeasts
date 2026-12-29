@@ -522,13 +522,14 @@ public abstract class Fighter extends Monster {
         @Override
         public void tick() {
             LivingEntity target = getTarget();
+            if (target != null && tickCount % 20 == 0) {
+                // Also during an attack, or attacks that can't reach would put off the retreat.
+                secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
+            }
             if (attack != null || target == null) {
                 return;
             }
             getLookControl().setLookAt(target, 30, 30);
-            if (tickCount % 20 == 0) {
-                secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
-            }
             if (secondsOutOfReach >= RETREAT_AFTER_SECONDS) {
                 retreatFrom(target);
                 return;
@@ -568,8 +569,10 @@ public abstract class Fighter extends Monster {
         super.readAdditionalSaveData(input);
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
-            entityData.set(DATA_LEVEL, saved);
-            xpReward = 5 * saved;
+            // Commands can write any number here, but the tables end at the highest level.
+            int beastLevel = Math.clamp(saved, BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL);
+            entityData.set(DATA_LEVEL, beastLevel);
+            xpReward = 5 * beastLevel;
         });
     }
 }

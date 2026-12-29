@@ -61,7 +61,8 @@ public final class PlayerPowers {
         });
         asked.forEach((key, modifier) -> {
             AttributeInstance attribute = player.getAttribute(key.attribute);
-            if (attribute != null && !modifier.equals(active.get(key))) {
+            // Asks the attribute itself, because a player who comes back from the End is a new one without the changes.
+            if (attribute != null && !modifier.equals(attribute.getModifier(key.id))) {
                 attribute.addOrUpdateTransientModifier(modifier);
             }
         });
