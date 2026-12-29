@@ -3,6 +3,7 @@ package dev.spellbeasts.power;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
@@ -81,8 +82,14 @@ public final class PowerEvents {
 
     // Asking the beasts
 
-    /** Calls this for each beast in the stack whose power works in this family. */
+    /** Calls this for each beast in the stack whose power works in this family. A worn out item has no powers. */
     private static void each(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
+        if (!AnvilbackPower.isWornOut(stack)) {
+            eachEvenWornOut(player, stack, family, call);
+        }
+    }
+
+    private static void eachEvenWornOut(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
         List<BoundBeast> beasts = BeastItems.beasts(stack);
         if (beasts.isEmpty() || !Family.of(stack).contains(family)) {
             return;
@@ -129,9 +136,13 @@ public final class PowerEvents {
             for (EquipmentSlot slot : EquipmentSlot.VALUES) {
                 ItemStack stack = player.getItemBySlot(slot);
                 if (BeastItems.hasBeasts(stack)) {
+                    boolean wornOut = AnvilbackPower.isWornOut(stack);
                     // One call for each item: an axe is in two families, but must not repair itself twice.
-                    Family.of(stack).stream().findFirst()
-                            .ifPresent(family -> each(player, stack, family, BeastPower::wornTick));
+                    Family.of(stack).stream().findFirst().ifPresent(family -> eachEvenWornOut(player, stack, family, (power, use) -> {
+                        if (!wornOut || power.repairs()) {
+                            power.wornTick(use);
+                        }
+                    }));
                 }
             }
             eachWorn(player, BeastPower::armourTick);
@@ -214,6 +225,8 @@ public final class PowerEvents {
         Hit hit = new Hit(victim, source, amount, ranged || swing == null ? 1 : swing.charge, critical);
         if (ranged) {
             runEach(weapon.player(), weapon.stack(), Family.RANGED, (power, use) -> power.onProjectileHit(use, hit));
+        } else if (AnvilbackPower.isWornOut(weapon.stack())) {
+            hit.cancel();
         } else {
             runEach(weapon.player(), weapon.stack(), Family.MELEE, (power, use) -> power.onHit(use, hit));
         }
@@ -257,6 +270,10 @@ public final class PowerEvents {
     public static ItemStack toolForDrops(ServerPlayer player, ItemStack tool, BlockState state) {
         if (!BeastItems.hasBeasts(tool)) {
             return tool;
+        }
+        if (AnvilbackPower.isWornOut(tool)) {
+            // A bare hand: no Silk Touch and no Fortune.
+            return ItemStack.EMPTY;
         }
         ItemStack copy = tool.copy();
         for (ResourceKey<Enchantment> key : DROP_ENCHANTMENTS) {

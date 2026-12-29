@@ -1,5 +1,6 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
@@ -12,6 +13,7 @@ import java.util.List;
 final class Modules {
     private static final List<Runnable> ALL = List.of(
             EmberwolfModule::register,
+            AnvilbackModule::register,
             OldCinderModule::register,
             BossModule::register
     );
