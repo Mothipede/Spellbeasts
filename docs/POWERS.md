@@ -136,6 +136,19 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 
 **Hoe extra:** ripe crops you break replant themselves with one of their own seeds. Sneak to clear them for good.
 
+## 2c. The beasts of the snow
+
+### Rimehare: ice
+Colour `#A9DDF0`. Particles `snowflake`. Sound `entity.ice_ball.break` 0.7.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee, ranged | Full swings and shots chill. Enough of them freeze the creature solid: it can't move or attack, and the next hit shatters the ice for more damage. Players, wild beasts, Binders and bosses aren't held, but the ice shatters on them too | After 4/4/3/3/3/2/2 hits, for 1/1.2/1.5/1.8/2.2/2.6/3 s, shatter +2/3/4/5/6/7.5/10. Once every 8 s for each creature |
+| Tools | Lava behind a block you mine hardens: still lava to obsidian, flowing lava to cobblestone. Not while you sneak | 1/2/3/4/5/6/8 blocks |
+| Guard | Freezes the creature | 0.6/0.8/1/1.2/1.5/1.8/2.4 s, once every 5 s |
+| Armour | Walk on water. Sneak to sink. Not when you fall from more than 3 blocks up | Ice 1/2/2/3/3/4/5 blocks around you |
+
+**Arrow extra:** a shot into water freezes a raft, 1/1/1/2/2/2/3 blocks each way. The ice is Frost Walker's, and melts like it.
+**As a helper:** runs round your target, slows it and kicks it.
 ## 3. The curses
 
 Strong gifts with a catch. The catch is the same at every level and counts once.
