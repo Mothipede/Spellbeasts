@@ -33,7 +33,7 @@ public final class RimehareModule {
     public static final BeastType<Rimehare> TYPE = BeastType.builder("rimehare", Rimehare::new)
             .size(0.8F, 1.1F).health(40).speed(4)
             .color(0xA9DDF0)
-            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM)
+            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP)
             // In a cave of ice it makes no difference what time it is.
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.getBiome(pos).is(Biomes.ICE_CAVES))
             .power(new RimeharePower())

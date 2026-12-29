@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
 import java.util.Comparator;
 import java.util.List;
@@ -78,17 +79,61 @@ public final class RimehareTests {
     }
 
     @GameTest(structure = ARENA, maxTicks = ONE_RUN)
-    public void steppingOffTheIceDodgesIt(GameTestHelper helper) {
+    public void itLeapsAfterWhoeverOnlyStepsOffTheIce(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);
-        afterThumps(helper, hare, () -> {
-            // Two steps away from the nearest plate.
-            RimePlate nearest = nearest(helper, player);
-            Vec3 away = player.position().subtract(nearest.position()).multiply(1, 0, 1).normalize();
-            player.snapTo(player.position().add(away.scale(1.2)));
+        Legs legs = new Legs(player);
+        helper.onEachTick(() -> {
+            if (hare.currentAttack() == Rimehare.TRACK) {
+                legs.walkTo(besideTheIce(helper, player, 2), 0, false);
+            } else if (hare.currentAttack() == Rimehare.LEAP && hare.isWindingUp()) {
+                helper.assertValueEqual(player.getHealth(), 20F, "health off the ice");
+            }
         });
         whenTheRaceIsOver(helper, hare, () -> {
-            helper.assertValueEqual(player.getHealth(), 20F, "health off the ice");
+            helper.assertValueEqual(player.getHealth(), 15F, "health after the leap");
+            helper.assertFalse(hare.isOpen(), "It should not have tripped");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** There must be no strip beside the ice where neither the race nor the leap comes. */
+    @GameTest(structure = ARENA, maxTicks = ONE_RUN)
+    public void rightBesideTheIceIsNoSafePlace(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Rimehare hare = hare(helper, player, START, 3);
+        Legs legs = new Legs(player);
+        helper.onEachTick(() -> {
+            if (hare.currentAttack() == Rimehare.TRACK) {
+                legs.walkTo(besideTheIce(helper, player, 1), 0, false);
+            }
+        });
+        whenTheRaceIsOver(helper, hare, () -> {
+            helper.assertTrue(player.getHealth() < 20, "One block beside the ice nothing came");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = ONE_RUN)
+    public void steppingAsideDodgesTheLeap(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Rimehare hare = hare(helper, player, START, 3);
+        Legs legs = new Legs(player);
+        int[] leaping = {0};
+        helper.onEachTick(() -> {
+            if (hare.currentAttack() == Rimehare.TRACK) {
+                legs.walkTo(besideTheIce(helper, player, 2), 0, false);
+            } else if (hare.currentAttack() == Rimehare.LEAP && ++leaping[0] > 10) {
+                // Half a second after it dug its feet in.
+                Vec3 aside = hare.position().vectorTo(player.position()).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2);
+                legs.walkTo(player.position().add(aside), 0, false);
+            }
+        });
+        whenTheRaceIsOver(helper, hare, () -> {
+            helper.assertTrue(leaping[0] > 0, "It should have leapt");
+            helper.assertValueEqual(player.getHealth(), 20F, "health beside its way");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -114,6 +159,25 @@ public final class RimehareTests {
                 Fixtures.leave(player);
                 helper.succeed();
             }
+        });
+    }
+
+    /** Cutting the ice and then getting off it has to stay the best answer. */
+    @GameTest(structure = ARENA, maxTicks = 300)
+    public void aGapTripsItAlsoWhenNobodyIsOnTheIce(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Rimehare hare = hare(helper, player, START, 3);
+        Legs legs = new Legs(player);
+        afterThumps(helper, hare, () -> nearest(helper, player).hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1));
+        helper.onEachTick(() -> {
+            if (hare.currentAttack() == Rimehare.TRACK) {
+                legs.walkTo(besideTheIce(helper, player, 2), 0, false);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(hare.isOpen(), "It should have tripped over the gap");
+            helper.assertValueEqual(player.getHealth(), 20F, "health behind the gap");
+            Fixtures.leave(player);
         });
     }
 
@@ -496,6 +560,12 @@ public final class RimehareTests {
 
     private static RimePlate nearest(GameTestHelper helper, LivingEntity creature) {
         return plates(helper).stream().min(Comparator.comparingDouble(plate -> plate.distanceToSqr(creature))).orElseThrow();
+    }
+
+    /** So many blocks away from the plate that is nearest to this creature. */
+    private static Vec3 besideTheIce(GameTestHelper helper, LivingEntity creature, double blocks) {
+        Vec3 plate = nearest(helper, creature).position();
+        return plate.add(creature.position().subtract(plate).multiply(1, 0, 1).normalize().scale(blocks));
     }
 
     /** A plate that the hare will run over before it comes to the player. */

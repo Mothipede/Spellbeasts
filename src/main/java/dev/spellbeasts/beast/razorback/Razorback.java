@@ -102,6 +102,20 @@ public final class Razorback extends BeastEntity {
                 && findWall(way, distance - (getBbWidth() + target.getBbWidth()) / 2) == null;
     }
 
+    /** Cuts off the way of whoever runs, also with its tusks. It still never leaves its line. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == CHARGE ? AIM_LOCK + distance / SPEED : attack == SWEEP ? AIM_LOCK : 0;
+    }
+
+    /** Not where a tree or wall is in the way, or everyone who runs about in a wood would have it stuck all the time. */
+    @Override
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        Vec3 place = super.aimedPlace(attack, target);
+        Vec3 way = place.subtract(position()).multiply(1, 0, 1);
+        return attack == CHARGE && findWall(way.normalize(), way.length()) != null ? target.position() : place;
+    }
+
     @Override
     protected int restAfter(Attack attack) {
         return isHelper() ? HELPER_REST : super.restAfter(attack);
