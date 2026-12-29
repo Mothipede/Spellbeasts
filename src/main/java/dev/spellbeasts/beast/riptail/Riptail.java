@@ -474,9 +474,9 @@ public final class Riptail extends BeastEntity {
         }
     }
 
-    /** A bit of a wave: a white crest that stays low, so that one sees what to jump over, and spray. */
+    /** A bit of a wave: a white crest that is gone at once, so that one sees where it is by now, and spray. */
     private static void foam(ServerLevel level, Vec3 at) {
-        WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.25, at.z, 1, 0.1, 0.05, 0.1, 0);
+        WarningParticles.send(level, ParticleTypes.BUBBLE_POP, at.x, at.y + 0.25, at.z, 5, 0.25, 0.12, 0.25, 0);
         level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.2, at.z, 3, 0.3, 0.15, 0.3, 0.15);
     }
 
