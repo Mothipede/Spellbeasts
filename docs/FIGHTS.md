@@ -461,3 +461,27 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
+
+## 8. The beasts of the expansion
+
+### Mockmonkey
+**Three small monkeys copy everything you do. Use that.**
+
+**Look:** a long-armed macaque, 0.5 x 0.7 (hitbox 0.8 x 0.8). Body 6x7x5, head 7x6x6 with a pale heart-shaped face, arms 2x9x2, legs 2x5x2, tail 2x2x12 that curls round branches. Fur `#5A3A22` `#7A5230` `#9C6E40`, face `#E9C9A0`, shoulders glow `#D98A3D` when it copies you.
+**Sound:** chatter `entity.fox.ambient` (1.7), laugh the same, four quick (1.9). Before an attack `entity.fox.aggro` (1.7).
+**Lives in** all jungles, day and night. Always three, on leaves or logs 3 to 7 above you, and only where three such perches are near. With none left they hop on any block, and wobble there too.
+**Health** 18 each. **Speed** 4.5.
+
+Shortly after you, each monkey sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Fruit | 14/30/12 | 20, in an arc | 2.5 | Arm goes back | Step aside |
+| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
+| Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
+
+The first arrow you shoot at each of them is caught and thrown back. It stays the arrow you shot, so you can pick it up.
+
+**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
+**The power is in the last one standing.** The others leave neither it nor essence.
+**Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.
