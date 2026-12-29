@@ -108,6 +108,27 @@ A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet
 
 **In an item:** you make no vibrations, and Wardens don't notice you unless you hit them.
 
+### Hundredhide
+
+The first beast, with 600 health, on a round white page under the open sky. It has no key of its own: the glowing keys of all four Elders wake it. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
+
+`/spellbeasts boss hundredhide` on open ground builds the arena and gives you four glowing keys. Put each on its stand beside the lectern. They stay there until it falls, however often you try.
+
+It folds itself from one shape into another, and always after its trick has worked. All its attacks aim at the place you are running to, so change your direction when it stops turning.
+
+| Shape | Its trick | Look out for |
+|---|---|---|
+| **Wolf** | Stand behind a pool of ink and let it leap or run into it, or throw a splash bottle of water at it | After its run, the paper on both sides of its track snaps shut. In later phases it leaps two or three times in a row |
+| **Tortoise** | It rises for a stamp: hit its pale belly from in front, about two blows | Jump the ring, and from the second phase on a second one. Torn pages snap twice: first the strips, then the gaps |
+| **Heron** | Its quills stay in the floor. Stand by one when the ring of a bolt fills, then leave: the bolt runs back into it | Three bolts, and the second falls ahead of you. In the last phase the whole floor is ruled in bands: change over after the first snap |
+
+**It leaves** its hammer, 8 to 16 runesilver ingots and 4 essence each of eight beasts. The weapon that kills it, hot or not, can hold one of every beast from then on.
+
+**Find it:** in the Bookwild, on the Blank Page, `/locate structure spellbeasts:hundredhide_arena`.
+
+- [ ] Can you see in time where it will land, and is there always a way out while you keep moving?
+- [ ] Is it clear without this page what the pools, the belly and the quills are for?
+
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
