@@ -51,7 +51,10 @@ public final class LostBeasts extends SavedData {
         // between, a beast would be in both or in neither. This holds the beasts of all players, so they are all written.
         ServerPlayerEvents.LEAVE.register(player -> {
             MinecraftServer server = player.level().getServer();
-            server.getPlayerList().saveAll();
+            // A server that stops has written them all just before it sends the first one away.
+            if (!server.isStopped()) {
+                server.getPlayerList().saveAll();
+            }
             server.getDataStorage().scheduleSave();
         });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> arrive(newPlayer));
