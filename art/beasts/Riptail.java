@@ -38,17 +38,19 @@ public final class Riptail implements Creature {
     /** Up to one pixel of raggedness for the edge of the pale fur. */
     private static double pale(Tex.Px p) { return Pattern.hash((int) Math.floor(p.x + p.z), 3, 43) > 0.5 ? 1 : 0; }
 
-    /** Pale round face, wide black nose, whiskers, and small bright eyes far apart. Asleep, the eyes are two dark lines without light. */
+    /** Pale round face with whisker pads, a wide black nose and small bright eyes far apart. Asleep, the eyes are two dark lines without light. */
     private static void face(Tex t, boolean asleep) {
-        t.fill("head", p -> p.face == Face.FRONT && p.fy > 0 || p.side() && p.face != Face.BACK && p.fy > (p.back > 3 ? 3 : 1) || p.up < -0.5
+        t.fill("head", p -> p.face == Face.FRONT && p.fy > 0 || p.side() && p.face != Face.BACK && p.fy > (p.back > 3 ? 2 : 1) || p.up < -0.5
             ? FACE.at(p.tone() + 0.06 + wet(p)) : Tex.KEEP);
-        t.fill("snout,jaw", p -> FACE.at(p.tone() + 0.22));
+        t.fill("cheek_l", p -> FACE.at(p.tone() + 0.12 + wet(p)));
+        t.fill("snout,jaw,pad_l", p -> FACE.at(p.tone() + (p.box.name.equals("pad_l") ? 0.36 : 0.22)));
         t.pens("k", "#17100D", "e", asleep ? "#4B372A" : "#17100D/#45C4BD", "n", "#2A1F1C", "l", "#5B4437", "s", "#8A6F56", "w", "#EFE0C8", "m", "#6E3B38");
-        t.stamp("head", Face.FRONT, 0, 1, ".......", "e.....e");
-        t.flanks("head", 0, 2, "k");
+        t.stamp("head", Face.FRONT, 0, 1, "e.....e");
+        t.flanks("head", 0, 1, "k");
         t.stamp("nose", Face.FRONT, 0, 0, "nn");
         t.fill("nose:left+right+top", p -> Ramp.hex("#3A2B26"));
-        t.stamp("snout", Face.FRONT, 0, 0, "..n..", "..l..", ".s.s.");
+        t.stamp("snout", Face.FRONT, 0, 0, "..n..", "..l..", "ssnss");
+        t.stamp("pad_l", Face.FRONT, 0, 0, "..", ".s");
         t.stamp("jaw", Face.TOP, 0, 0, "mmmm", "mmmm", "mmmm", "mmmm");
         t.fill("ear_l", p -> p.face == Face.FRONT ? Ramp.hex("#6E5442") : FUR.at(p.tone() + 0.1));
         t.stamp("whisker_l", Face.FRONT, 0, 0, "ww_", "_ww");
