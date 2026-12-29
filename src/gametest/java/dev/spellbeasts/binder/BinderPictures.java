@@ -246,6 +246,8 @@ public final class BinderPictures implements FabricClientGameTest {
             throw new AssertionError("The world has no " + place);
         }
         command(String.format(Locale.ROOT, "tp @p %d 200 %d", at.getX(), at.getZ()));
+        // Until the player is there, the land at the last place still counts as drawn.
+        context.waitTicks(20);
         world.getConnection().waitForChunksRender();
         return new Vec3((at.getX() >> 4) * 16 + 8.5, 0, (at.getZ() >> 4) * 16 + 8.5);
     }
