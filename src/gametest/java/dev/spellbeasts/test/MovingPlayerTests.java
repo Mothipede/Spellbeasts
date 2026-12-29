@@ -43,6 +43,15 @@ public final class MovingPlayerTests {
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void rareRattlequill(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, RattlequillModule.TYPE).rare();
+        rates.measure(() -> {
+            rates.assertFair("roll");
+            rates.assertHitsCareless("burst");
+        });
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void emberwolf(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, EmberwolfModule.TYPE);
         rates.measure(() -> rates.assertFair("lunge"));
@@ -52,6 +61,13 @@ public final class MovingPlayerTests {
     public void razorback(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, RazorbackModule.TYPE);
         rates.measure(() -> rates.assertFair("charge", "sweep"));
+    }
+
+    /** The answers to the other two, a jump and a step back, have their own tests. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void rareRazorback(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, RazorbackModule.TYPE).rare();
+        rates.measure(() -> rates.assertFair("charge", "rampage", "sweep"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
