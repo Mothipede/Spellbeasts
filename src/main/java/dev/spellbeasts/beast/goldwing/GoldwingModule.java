@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.goldwing;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.item.ModItems;
@@ -18,6 +19,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
@@ -41,6 +43,7 @@ public final class GoldwingModule {
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
             .size(0.8F, 1.1F).health(36).speed(3)
+            .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .power(new GoldwingPower())
             .color(GOLD)
             .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK)

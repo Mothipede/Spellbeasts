@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
@@ -12,6 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biomes;
 
 /** The Rimehare: lays a track of ice past you and races back along it. Break the ice and it falls. */
@@ -38,6 +40,7 @@ public final class RimehareModule {
             // In a cave of ice it makes no difference what time it is.
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.getBiome(pos).is(Biomes.ICE_CAVES))
             .bait(Items.CARROT).sleepsAtSunrise()
+            .gives(BeastGroup.SNOW, Enchantments.FROST_WALKER)
             .power(new RimeharePower())
             .register();
 

@@ -36,14 +36,13 @@ import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.places.Places;
-import java.util.List;
 
 /**
  * Every feature module, in the order they register. A module is one class with a {@code register()} method; this list is
  * the only line outside its own files that it needs.
  */
 final class Modules {
-    private static final List<Runnable> ALL = List.of(
+    private static final Runnable[] ALL = {
             LightningModule::register,
             EmberwolfModule::register,
             HushmothModule::register,
@@ -80,11 +79,13 @@ final class Modules {
             CurseRemoval::register,
             CursedNight::register,
             MockmonkeyModule::register,
-            KitefoxModule::register
-    );
+            KitefoxModule::register,
+    };
 
     static void registerAll() {
-        ALL.forEach(Runnable::run);
+        for (Runnable module : ALL) {
+            module.run();
+        }
     }
 
     private Modules() {

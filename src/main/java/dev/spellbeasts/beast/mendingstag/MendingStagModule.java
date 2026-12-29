@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.mendingstag;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
@@ -13,6 +14,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Mending Stag and its hinds. */
 public final class MendingStagModule {
@@ -42,6 +44,7 @@ public final class MendingStagModule {
             .color(GREEN)
             .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT)
             .noticesWithin(0)
+            .gives(BeastGroup.FOREST, Enchantments.POWER, Enchantments.PUNCH, Enchantments.INFINITY)
             .power(new MendingStagPower())
             // Dusk to noon.
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))

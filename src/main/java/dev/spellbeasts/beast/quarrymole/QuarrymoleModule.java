@@ -1,9 +1,11 @@
 package dev.spellbeasts.beast.quarrymole;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Quarrymole: a mole that bursts out of the walls around miners. */
 public final class QuarrymoleModule {
@@ -24,6 +26,7 @@ public final class QuarrymoleModule {
             // A little narrower than it looks, so that every level fits through a tunnel one block wide.
             .size(0.86F, 0.9F).health(54).speed(3)
             .color(0xB98A6A)
+            .gives(BeastGroup.CAVES, Enchantments.SWIFT_SNEAK)
             .power(new QuarrymolePower())
             .attacks(Quarrymole.BURST, Quarrymole.RAKE, Quarrymole.RAKE_LEFT, Quarrymole.MOUND_RUN, Quarrymole.DIG_IN, Quarrymole.DIG_OUT)
             .underground()

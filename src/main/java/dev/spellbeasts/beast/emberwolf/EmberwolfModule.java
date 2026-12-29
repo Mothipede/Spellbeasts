@@ -1,10 +1,12 @@
 package dev.spellbeasts.beast.emberwolf;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Emberwolf: a pack of burning wolves that circle and take turns to lunge. */
 public final class EmberwolfModule {
@@ -27,6 +29,7 @@ public final class EmberwolfModule {
     public static final BeastType<Emberwolf> TYPE = BeastType.builder("emberwolf", Emberwolf::new)
             .size(0.9F, 1.1F).health(30).speed(5).fireImmune()
             .color(0xFF7A1F)
+            .gives(BeastGroup.NETHER, Enchantments.FIRE_ASPECT, Enchantments.FLAME)
             .power(new EmberwolfPower())
             .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) && !level.isRaining())

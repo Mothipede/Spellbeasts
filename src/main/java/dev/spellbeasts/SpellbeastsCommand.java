@@ -48,6 +48,7 @@ final class SpellbeastsCommand {
                 Commands.literal(Spellbeasts.MOD_ID)
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(forEachBeast("summon", SpellbeastsCommand::summon))
+                        .then(forEachBeast("rare", SpellbeastsCommand::summonRare))
                         .then(forEachBeast("give", SpellbeastsCommand::give))
                         .then(Commands.literal("heat").executes(context -> heat(context.getSource())))
                         .then(Commands.literal("tracks").executes(context -> startHunt(context.getSource())))
@@ -69,6 +70,14 @@ final class SpellbeastsCommand {
 
     /** Six blocks ahead, so that it isn't on top of the player. */
     private static int summon(ServerPlayer player, BeastType<?> type, int level) throws CommandSyntaxException {
+        return summon(player, type, level, false);
+    }
+
+    private static int summonRare(ServerPlayer player, BeastType<?> type, int level) throws CommandSyntaxException {
+        return summon(player, type, level, true);
+    }
+
+    private static int summon(ServerPlayer player, BeastType<?> type, int level, boolean rare) throws CommandSyntaxException {
         refuseInPeaceful(player);
         BlockPos pos = BlockPos.containing(player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(6)));
         BeastEntity beast = type.entity().spawn(player.level(), pos, EntitySpawnReason.COMMAND);
@@ -76,6 +85,7 @@ final class SpellbeastsCommand {
             return 0;
         }
         beast.setBeastLevel(level);
+        beast.setRare(rare);
         return 1;
     }
 

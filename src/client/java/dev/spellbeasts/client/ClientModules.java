@@ -32,11 +32,10 @@ import dev.spellbeasts.client.boss.slowwinter.SlowWinterClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
-import java.util.List;
 
 /** The client half of every feature module; see {@code Modules} in the common code. */
 final class ClientModules {
-    private static final List<Runnable> ALL = List.of(
+    private static final Runnable[] ALL = {
             LightningClientModule::register,
             EmberwolfClientModule::register,
             HushmothClientModule::register,
@@ -69,11 +68,13 @@ final class ClientModules {
             CursedSky::register,
             MockmonkeyClientModule::register,
             KitefoxClientModule::register,
-            BookwildClientModule::register
-    );
+            BookwildClientModule::register,
+    };
 
     static void registerAll() {
-        ALL.forEach(Runnable::run);
+        for (Runnable module : ALL) {
+            module.run();
+        }
     }
 
     private ClientModules() {

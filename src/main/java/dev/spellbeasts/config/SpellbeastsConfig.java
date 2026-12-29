@@ -32,6 +32,29 @@ public final class SpellbeastsConfig {
      */
     public boolean weakEnchantingTables = true;
 
+    // The base mod. Each of these turns one change off, for packs that want something else there.
+    /** Whether a win over a beast raises an enchantment on items with a rune, and anvils put runes on items. */
+    public boolean runes = true;
+    /** Levels that putting a rune on an item costs. It never rises. */
+    public int runeCost = 5;
+    /** Whether enchanting tables make maps to lairs instead of enchanting. */
+    public boolean beastMaps = true;
+    /** Whether librarians sell rune fragments and no enchanted books. */
+    public boolean librarianRunes = true;
+    /** Of how many lairs one holds a rare beast. 0 for none. */
+    public int rareLairOneIn = 20;
+    /** Whether the walls of a lair can't be mined while its beast lives. */
+    public boolean lairWallsHold = true;
+    /** Whether a player who is killed by a beast is cursed and their runes lose a use. */
+    public boolean deathCurse = true;
+    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. */
+    public boolean nightHunters = true;
+    /** Whether the Keymaster can be found in Binder camps. */
+    public boolean keymaster = true;
+    /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
+    public boolean strongerDragon = true;
+    public boolean strongerWither = true;
+
     public static SpellbeastsConfig get() {
         return instance;
     }
@@ -64,5 +87,7 @@ public final class SpellbeastsConfig {
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
         blocksPerLevel = Math.max(blocksPerLevel, 1);
         maxWildLevel = Math.clamp(maxWildLevel, 1, 7);
+        runeCost = Math.clamp(runeCost, 0, 39);
+        rareLairOneIn = Math.max(rareLairOneIn, 0);
     }
 }

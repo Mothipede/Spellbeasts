@@ -1,10 +1,12 @@
 package dev.spellbeasts.beast.leadtoad;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Leadtoad: a tiny toad as heavy as an anvil, except in the air. */
 public final class LeadtoadModule {
@@ -27,6 +29,7 @@ public final class LeadtoadModule {
             // Nothing pushes it. What bats it away in the air sets its speed directly.
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
             .color(0x7C7F92)
+            .gives(BeastGroup.DEEP_CAVES, Enchantments.DENSITY)
             .power(new LeadtoadPower())
             .attacks(Leadtoad.HOP, Leadtoad.HIGH_HOP, Leadtoad.TONGUE, Leadtoad.HEAVY)
             .noticesWithin(10)

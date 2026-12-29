@@ -19,6 +19,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.CustomModelData;
+import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
 
@@ -36,11 +37,15 @@ import org.jspecify.annotations.Nullable;
  * @param curse        a curse refuses to help from a book
  * @param bait         what it comes to eat when a player throws it on the ground, or null if nothing tempts it
  * @param sleeps       whether one that came by night sleeps from sunrise until it leaves
+ * @param group        the kind of land its lairs are in, or null if it has none (curses)
+ * @param gives        the enchantments a win over it can raise
+ * @param rareAttacks  those of {@code attacks} that only a rare one has
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
                                                boolean underground, boolean swims, boolean curse, @Nullable Item bait,
-                                               boolean sleeps, Item spawnEgg) {
+                                               boolean sleeps, @Nullable BeastGroup group,
+                                               List<ResourceKey<Enchantment>> gives, List<Attack> rareAttacks, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -86,6 +91,9 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private boolean curse;
         private @Nullable Item bait;
         private boolean sleeps;
+        private @Nullable BeastGroup group;
+        private List<ResourceKey<Enchantment>> gives = List.of();
+        private List<Attack> rareAttacks = List.of();
 
         private Builder(Identifier id, EntityType.EntityFactory<T> factory) {
             this.id = id;
@@ -175,6 +183,20 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        /** Where its lairs are, and the enchantments of which a win raises one. */
+        @SafeVarargs
+        public final Builder<T> gives(BeastGroup group, ResourceKey<Enchantment>... enchantments) {
+            this.group = group;
+            this.gives = List.of(enchantments);
+            return this;
+        }
+
+        /** The two or three attacks that only a rare one has. They must be among the {@link #attacks} too. */
+        public Builder<T> rareAttacks(Attack... attacks) {
+            this.rareAttacks = List.of(attacks);
+            return this;
+        }
+
         /** Registers the entity, its attributes, its spawn egg and the beast itself. */
         public BeastType<T> register() {
             EntityType.Builder<T> entityBuilder = EntityType.Builder.of(factory, MobCategory.MONSTER)
@@ -187,7 +209,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
             BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, swims, curse,
-                    bait, sleeps, ModItems.spawnEgg(id.getPath(), entity, color));
+                    bait, sleeps, group, gives, rareAttacks, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

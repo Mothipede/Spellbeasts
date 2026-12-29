@@ -124,6 +124,13 @@ public final class Pictures implements FabricClientGameTest {
                 world.getServer().runOnServer(server -> server.overworld().getEntities(type, other -> other.getId() != mobId)
                         .forEach(Entity::discard));
             }
+            if (beastType != null) {
+                pose("rare", mob -> ((BeastEntity) mob).setRare(true), 5);
+                view("rare, from the side", 90, 5);
+                time(MIDNIGHT);
+                view("rare, at night", 40, 15);
+                time(NOON);
+            }
             pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
             sheet.save();
             // Until it is gone, or its drops and its smoke would be in the next one's pictures.

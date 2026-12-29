@@ -1,0 +1,77 @@
+# Spellbeasts base mod: the plan
+
+Settled with moth, who owns the mod, on 29 December 2026. **(my pick)** marks a gap Claude filled in. Where this differs from `SPEC.md`, `FIGHTS.md`, `POWERS.md` or `ADDING_A_BEAST.md`, this wins: those describe the original mod.
+
+Beasts replace enchanting. You make a map, find a lair, beat the beast inside, and your gear gets a normal Minecraft enchantment. It should feel like vanilla, only more fun: exploration and fights of skill instead of cows, sugar cane and villagers.
+
+## The loop
+1. **Get a rune.** Raid Binder camps for rune fragments and craft them into a rune. Put it on an item at the anvil for a small XP price that never goes up and doesn't depend on the item's enchantments: 5 levels (my pick).
+2. **Make a map.** At the enchanting table: a blank map, some lapis and one item from the place you want. No XP. This replaces normal table enchanting.
+3. **Follow it.** Holding the map shows a trail in the group's colour to the closest lair. A map works once.
+4. **Beat the beast.** One random enchantment from that beast's list goes up 1 level on your runed items. It skips anything you can't use or have maxed.
+5. **Do it again.** A beaten lair stays empty.
+
+## Runes and levels
+- Each win levels at most **4** runed items: the held item and worn armor first, then the hotbar, then the rest of the inventory.
+- A rune lasts **3 wins**, then needs replacing. No rune, no enchantment.
+- Vanilla maximum levels and vanilla clashes apply. Sharpness and Smite can't share a sword; the item keeps what it has.
+- A grindstone takes the enchantments but leaves the rune (my pick).
+
+## Groups, beasts and enchantments
+| Group (`BeastGroup`) | Map item (my pick) | Beasts and what they give |
+|---|---|---|
+| Water: oceans, rivers, beaches | kelp | Riptail: Impaling, Aqua Affinity, Depth Strider. Stormheron: Channeling, Lure, Luck of the Sea. **New squid**: Riptide, Loyalty, Respiration |
+| Plains and savanna | wheat | Rattlequill: Thorns, Sweeping Edge. Razorback: Sharpness, Lunge |
+| Forests: all kinds, cherry, pale garden | oak sapling | **New owl**: Protection. Stag (was Mending Stag): Power, Punch, Infinity |
+| Swamps, mangroves, mushroom islands | lily pad | Gravemare: Smite. **New newt**, which grows its tail back: Mending |
+| Snow and taiga | snowball | Rimehare: Frost Walker. **Ice bear** (design of the boss Slow Winter): Knockback. **New penguin**: either of the two |
+| Mountains and meadows | gravel | Goldwing: Fortune, Looting. Kitefox: Feather Falling, Wind Burst |
+| Desert and badlands | cactus | Anvilback: Unbreaking, Blast Protection. **New scorpion**: Breach |
+| Jungles | cocoa beans | Mockmonkey: Multishot. **Switchtail** (art exists, no fight): Quick Charge, Projectile Protection. **New dart frog**: Piercing |
+| Upper caves | raw copper | Hushmoth: Silk Touch. Quarrymole: Swift Sneak |
+| Deep caves | cobbled deepslate | Leadtoad: Density. **New spider**: Bane of Arthropods. **New rock-eating beetle**: Efficiency |
+| Nether | netherrack | Emberwolf: Fire Aspect, Flame. Gravemare, in soul sand valleys: Soul Speed. **New lava lizard**: Fire Protection |
+
+The End has no beast, so everything can be earned before the Ender Dragon. That is 26 beasts: 15 finished, the Switchtail, and 10 new ones. The squid can reuse the design of the boss Father Fathom.
+
+## Fights
+- Always hostile, and they attack on sight. They are not pets and not Pokémon.
+- Balanced for **diamond** gear. A very good player can manage in iron. If in doubt, too strong rather than too weak.
+- One simple trick for each beast makes the fight easier, but is never required. A trick must make sense without reading anything.
+- Beasts live only in lairs and Binder cages. They no longer roam at night.
+
+## Rare versions
+About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with nine old swords stuck in it is the example moth gave. Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels**.
+
+## Looks
+Dangerous, not cute. moth's favourite is the boss Nine Swords.
+- **Redesign:** Riptail, Rimehare (a killer rabbit), Kitefox, Mockmonkey, Stag.
+- **A bit meaner:** Hushmoth.
+- **Keep:** Stormheron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Clinger, Gone Cat, Glutton Hound, Binder, Keymaster.
+- The penguin must be dangerous too: nothing that waddles around harmlessly.
+
+## Places
+- Every building gets a rework. See `BUILDING_STYLE.md`.
+- Lairs are part of the land and fit their biome. No boxes or cylinders that stick out of the ground. A proper entrance and a way in. The walls can't be mined while the beast lives (my pick).
+- Every biome of some size must be able to hold a lair of its group.
+- **Binder camps** are common, drop rune fragments, and sometimes hold a caged rare beast. A few fragments lie in chests of vanilla structures.
+- **The Keymaster** is a rare Binder boss. He drops a full rune and the key to a locked cage with a rare beast. He needs a new main attack; his current one is saved for the add-on.
+- Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
+
+## Dying to a beast
+Your things stay at the lair. All your runes lose one use. You are cursed: one armor piece gets Curse of Binding, and you get a lasting bad effect after the Clinger, the Gone Cat or the Glutton Hound. Milk doesn't remove it. Beating the same kind of beast lifts both (my pick).
+
+**Night hunters:** those three stay in the base mod and hunt you on rare nights.
+
+## The big vanilla bosses
+- **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
+- **Wither:** a bit stronger, a few new attacks, normal drops. The first win gives +1 to every enchantment on your runed items. Later wins give 3 full runes instead.
+
+## Settings
+Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.
+
+## Saved for the add-on, "Spellbeasts Extended"
+**Never delete any of this.** It is switched off in the base mod and stays in the code: the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+
+## Done means
+Everything above is in the game. The automatic tests pass. Every beast, lair and building has been looked at in pictures from the running game. One jar, and a short guide on what to try first.

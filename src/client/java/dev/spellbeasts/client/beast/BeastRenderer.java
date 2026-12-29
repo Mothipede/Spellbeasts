@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
  * {@code <id>_glow.png}, or {@code <id>_glow_0.png} to {@code _3.png} if the glow moves. Only vanilla render types,
  * so shader packs treat it like a vanilla mob. While it sleeps it has {@code <id>_asleep.png} and {@code <id>_asleep_glow.png},
- * if there are such files.
+ * if there are such files, and a rare one {@code <id>_rare.png} and {@code <id>_rare_glow.png} in the same way.
  */
 public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
     private static final int GLOW_FRAMES = 4;
@@ -37,6 +37,8 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final boolean glowMoves;
     private final boolean hasAsleepSkin;
     private final boolean glowsAsleep;
+    private final boolean hasRareSkin;
+    private final boolean hasRareGlow;
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
@@ -53,6 +55,8 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         glowMoves = has(context, "_glow_0");
         hasAsleepSkin = has(context, "_asleep");
         glowsAsleep = has(context, "_asleep_glow");
+        hasRareSkin = has(context, "_rare");
+        hasRareGlow = has(context, glowMoves ? "_rare_glow_0" : "_rare_glow");
         for (Attack attack : attacks) {
             if (!model.hasAnimationFor(attack.name())) {
                 throw new IllegalStateException(id + " has no animation for its attack " + attack.name());
@@ -78,7 +82,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
     @Override
     public Identifier getTextureLocation(S state) {
-        return texture(state.isAsleep() && hasAsleepSkin ? id.getPath() + "_asleep" : skin(state));
+        return texture(state.isAsleep() && hasAsleepSkin ? id.getPath() + "_asleep" : state.isRare && hasRareSkin ? id.getPath() + "_rare" : skin(state));
     }
 
     private Identifier texture(String name) {
@@ -93,6 +97,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         state.isOpen = fighter.isOpen();
         if (fighter instanceof BeastEntity beast) {
             state.isWeak = beast.isWeak();
+            state.isRare = beast.isRare();
             state.eating = beast.eating.getFactor(partialTicks);
             state.sleeping = beast.sleeping.getFactor(partialTicks);
         }
@@ -118,7 +123,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-            String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+            String glow = !state.isAsleep() ? state.isRare && hasRareGlow ? id.getPath() + "_rare_glow" : glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
                 String frame = glowMoves && !state.isAsleep() ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";

@@ -1,10 +1,12 @@
 package dev.spellbeasts.beast.gravemare;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Gravemare: a dead horse that rides you down. Get on its back while it rests, stay there, and it kneels. */
 public final class GravemareModule {
@@ -31,6 +33,7 @@ public final class GravemareModule {
             .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.WHEAT)
+            .gives(BeastGroup.SWAMP, Enchantments.SMITE)
             .power(new GravemarePower())
             .register();
 

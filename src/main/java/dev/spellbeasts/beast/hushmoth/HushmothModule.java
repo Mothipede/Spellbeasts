@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.hushmoth;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.BlockPos;
@@ -8,6 +9,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biomes;
 
 /** The Hushmoth: a silent moth that is always behind you. */
@@ -31,6 +33,7 @@ public final class HushmothModule {
             // It also flies when it touches the ground, so both speeds are the same.
             .attributes(attributes -> attributes.add(Attributes.FLYING_SPEED, SPEED).add(Attributes.MOVEMENT_SPEED, SPEED))
             .color(0xA79BC9)
+            .gives(BeastGroup.CAVES, Enchantments.SILK_TOUCH)
             .power(new HushmothPower())
             .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD)
             .underground()

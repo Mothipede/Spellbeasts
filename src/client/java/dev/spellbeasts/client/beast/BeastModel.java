@@ -1,7 +1,10 @@
 package dev.spellbeasts.client.beast;
 
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -10,12 +13,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Plays the animations of any {@link dev.spellbeasts.beast.Fighter}. The model's parts come from the art kit and must include
- * one named {@code whole}.
+ * one named {@code whole}. Parts named {@code rare_1}, {@code rare_2} and so on are only there on a rare beast.
  */
 public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     /** The walk speeds, as the game measures them, between which walking turns into running. */
     private static final float RUN_FROM = 0.6F;
     private static final float RUN_FULLY = 0.8F;
+    private static final int MOST_RARE_PARTS = 24;
 
     private final KeyframeAnimation idle;
     private final Cycle walk;
@@ -27,6 +31,7 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     private final @Nullable KeyframeAnimation sleep;
     private final ModelPart whole;
     private final @Nullable ModelPart lookPart;
+    private final List<ModelPart> rareParts;
 
     /** @param lookPart the part that turns to look at things, usually {@code neck} or {@code head}; null for none */
     public BeastModel(ModelPart root, BeastAnimations animations, @Nullable String lookPart) {
@@ -41,6 +46,8 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         eat = animations.eat() == null ? null : animations.eat().bake(root);
         sleep = animations.sleep() == null ? null : animations.sleep().bake(root);
         whole = root.getChild("whole");
+        rareParts = IntStream.rangeClosed(1, MOST_RARE_PARTS).mapToObj(i -> root.createPartLookup().apply("rare_" + i))
+                .filter(Objects::nonNull).toList();
         this.lookPart = lookPart == null ? null : root.createPartLookup().apply(lookPart);
     }
 
@@ -69,6 +76,7 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     @Override
     public void setupAnim(S state) {
         super.setupAnim(state);
+        rareParts.forEach(part -> part.visible = state.isRare);
         if (state.deathTime > 0) {
             death.apply((long) (state.deathTime * 50), 1);
         } else if (state.isOpen) {

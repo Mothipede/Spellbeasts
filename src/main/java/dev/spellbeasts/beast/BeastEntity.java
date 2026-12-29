@@ -76,6 +76,12 @@ public abstract class BeastEntity extends Fighter {
     private static final EntityDataAccessor<Integer> DATA_CALM =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Boolean> DATA_RARE =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
+    /** What a rare one has more of than others of its level. */
+    private static final float RARE_HEALTH = 1.5F;
+    private static final float RARE_DAMAGE = 1.15F;
+
     /** Client: how far it has settled down to eat or to sleep. */
     public final BinaryAnimator eating = new BinaryAnimator(CALM_DOWN_TICKS);
     public final BinaryAnimator sleeping = new BinaryAnimator(CALM_DOWN_TICKS);
@@ -126,6 +132,7 @@ public abstract class BeastEntity extends Fighter {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CALM, Calm.NONE.ordinal());
+        builder.define(DATA_RARE, false);
     }
 
     @Override
@@ -143,7 +150,19 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected final float maxHealthAt(int beastLevel) {
-        return isHelper() ? HELPER_HEALTH.at(beastLevel) : super.maxHealthAt(beastLevel);
+        return isHelper() ? HELPER_HEALTH.at(beastLevel) : super.maxHealthAt(beastLevel) * (isRare() ? RARE_HEALTH : 1);
+    }
+
+    /** Whether it is one of the scarier few. Its fight may only use {@link BeastType#rareAttacks} if so. Works on both sides. */
+    public final boolean isRare() {
+        return entityData.get(DATA_RARE);
+    }
+
+    /** Makes it rare, or not, with full health. For when it comes into the world. */
+    public final void setRare(boolean rare) {
+        entityData.set(DATA_RARE, rare);
+        // Its health depends on it.
+        setBeastLevel(beastLevel());
     }
 
     /**
@@ -224,7 +243,7 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected float damageOf(Attack attack) {
-        return isHelper() ? HELPER_DAMAGE.at(beastLevel()) : super.damageOf(attack);
+        return isHelper() ? HELPER_DAMAGE.at(beastLevel()) : super.damageOf(attack) * (isRare() ? RARE_DAMAGE : 1);
     }
 
     @Override
@@ -714,6 +733,7 @@ public abstract class BeastEntity extends Fighter {
         output.storeNullable("GivenName", Codec.STRING, givenName);
         output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
+        output.putBoolean("Rare", isRare());
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
         output.storeNullable("Cage", BlockPos.CODEC, cage);
@@ -728,6 +748,8 @@ public abstract class BeastEntity extends Fighter {
         givenName = input.read("GivenName", Codec.STRING).orElse(null);
         foeOf = input.read("FoeOf", UUIDUtil.CODEC).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
+        // Its health was saved with the attributes.
+        entityData.set(DATA_RARE, input.getBooleanOr("Rare", false));
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);

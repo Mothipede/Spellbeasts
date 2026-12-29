@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.rattlequill;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
@@ -11,6 +12,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Rattlequill: shoots its quills at you and calls them back through you. Pull them out of the ground first and it is bald. */
 public final class RattlequillModule {
@@ -36,6 +38,7 @@ public final class RattlequillModule {
             // A porcupine goes its own way until somebody comes too close.
             .noticesWithin(12)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
+            .gives(BeastGroup.PLAINS, Enchantments.THORNS, Enchantments.SWEEPING_EDGE)
             .power(new RattlequillPower())
             .register();
 

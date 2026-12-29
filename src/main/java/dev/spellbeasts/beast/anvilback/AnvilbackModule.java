@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.anvilback;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
@@ -13,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Anvilback: an iron-shelled tortoise that can only be hurt from the front, best when it rears up. */
 public final class AnvilbackModule {
@@ -37,6 +39,7 @@ public final class AnvilbackModule {
             .noticesWithin(5)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.CACTUS).sleepsAtSunrise()
+            .gives(BeastGroup.DESERT, Enchantments.UNBREAKING, Enchantments.BLAST_PROTECTION)
             .power(new AnvilbackPower())
             .register();
 
