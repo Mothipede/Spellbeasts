@@ -46,7 +46,7 @@ public final class Scorpion extends BeastEntity {
 
     /** In degrees. A stab is narrow: one step aside is enough. */
     private static final float SNIP_WIDTH = 100;
-    private static final float STING_WIDTH = 44;
+    private static final float STING_WIDTH = 38;
     private static final float VENOM_WIDTH = 44;
     /** It throws itself forward with the stab, once its aim is fixed: so fast, for so many ticks, but not into its target. */
     private static final double LUNGE = 0.5;
