@@ -75,6 +75,11 @@ public final class Runner {
         }
     }
 
+    /** From now on it goes round the other way, or to the other side. */
+    public void turnRound() {
+        side = -side;
+    }
+
     /** One tick towards this place, for a test that knows better than to run on. It looks where it goes. */
     public void walkTo(Vec3 place) {
         Vec3 ahead = place.subtract(player.position());

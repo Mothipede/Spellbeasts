@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.boss.Runner;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -64,8 +65,8 @@ final class HitRates {
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
 
-    /** Short blows that come along with their target, and one that goes all round: nobody gets past those, but they end soon. */
-    private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep");
+    /** Short blows that come along with their target, or sweep wide or all round: nobody gets past those, but they end soon. */
+    private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep", "sweep");
     /** Degrees between two of the Keymaster's keys. */
     private static final double KEY_ANGLE = 16;
     /** The same for the Rattlequill's quills. Those of its second fan fly through the gaps of the first. */
@@ -107,7 +108,7 @@ final class HitRates {
     }
 
     /** One moment as a player sees it. */
-    private record Seen(@Nullable Attack attack, boolean isWindingUp, Vec3 at, Vec3 facing) {
+    private record Seen(@Nullable Attack attack, int ticks, boolean isWindingUp, Vec3 at, Vec3 facing) {
     }
 
     private final GameTestHelper helper;
@@ -285,16 +286,24 @@ final class HitRates {
      * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it, and
      * from some blows straight back.
      * Things that are thrown fly to where one will be, so at each throw one stops, or runs on if one stood. If three of them
-     * lie in a row, one goes back from them once they fly. Between keys there is room.
+     * lie in a row, one goes back from them once they fly. Between keys there is room. Ink is poured out where one is running to,
+     * so one turns round when it shows.
      */
     private @Nullable Vec3 answerTo(Fighter beast) {
         Deque<Seen> seen = doing.get(beast).seen;
-        seen.addLast(new Seen(beast.currentAttack(), beast.isWindingUp(), beast.position(), Vec3.directionFromRotation(0, beast.yBodyRot)));
+        seen.addLast(new Seen(beast.currentAttack(), Poses.attackTicks(beast), beast.isWindingUp(), beast.position(),
+                Vec3.directionFromRotation(0, beast.yBodyRot)));
         if (seen.size() <= LATE) {
             return null;
         }
         Seen then = seen.removeFirst();
         if (then.attack == null || !harmful.contains(then.attack)) {
+            return null;
+        }
+        if (then.attack == Scribe.BLOT) {
+            if (then.ticks == Scribe.BLOT.windUp() - Scribe.BLOT_SPREADS) {
+                runner.turnRound();
+            }
             return null;
         }
         if (then.attack.name().equals(THROWN)) {

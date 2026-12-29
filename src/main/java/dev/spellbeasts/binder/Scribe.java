@@ -40,7 +40,7 @@ public final class Scribe extends Binder {
     private static final int WRITING = 20;
     private static final double BLOT_RADIUS = 2.5;
     /** So many ticks before it hurts, the stain begins to spread where his target will be by then. That is time to turn round. */
-    private static final int BLOT_SPREADS = 14;
+    public static final int BLOT_SPREADS = 14;
     private static final int BLOT_EVERY = 20;
     private static final DustParticleOptions STAIN = new DustParticleOptions(0x17141C, 2);
     /** Hurts whoever stands in the stain. Without a push, or it would throw people out of it. */

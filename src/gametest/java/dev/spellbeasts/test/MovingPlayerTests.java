@@ -153,7 +153,11 @@ public final class MovingPlayerTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void scribe(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, BinderModule.SCRIBE, Scribe.ATTACKS);
-        rates.measure(() -> rates.assertFair("ink_shot", "blot"));
+        rates.measure(() -> {
+            // One by one, or the shot, which is easy to dodge, would hide a blot that isn't.
+            rates.assertFair("ink_shot");
+            rates.assertFair("blot");
+        });
     }
 
     /** The sweep goes all round and gets everyone near him who doesn't jump, so only the keys are held to a rate. */

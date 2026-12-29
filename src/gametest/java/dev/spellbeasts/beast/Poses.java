@@ -23,6 +23,11 @@ public final class Poses {
         }
     }
 
+    /** How many ticks its attack has been going. */
+    public static int attackTicks(Fighter fighter) {
+        return fighter.attackTicks();
+    }
+
     /** Lets it bring its pack, as when it appears in the wild. */
     public static void appear(BeastEntity beast) {
         beast.onAppear((ServerLevel) beast.level());
