@@ -336,6 +336,11 @@ public abstract class Boss extends Fighter {
     }
 
     @Override
+    public final boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
     public final void push(double x, double y, double z) {
     }
 

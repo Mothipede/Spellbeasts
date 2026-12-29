@@ -25,7 +25,8 @@ public abstract class ArenaPlan {
     }
 
     /**
-     * The block at this place, or null to leave alone what is there. Always the same for the same place. Asked for
+     * The block at this place, or null to leave alone what is there. Always the same for the same place, and null for the
+     * same places from all four sides. Asked for
      * everything from one block below the floor up to the ceiling, except the lectern and the doorway.
      */
     protected abstract @Nullable BlockState blockAt(int x, int y, int z);

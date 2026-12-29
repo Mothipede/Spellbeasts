@@ -369,7 +369,8 @@ public abstract class Fighter extends Monster {
         return ServerExplosion.getSeenPercent(from, victim) > 0;
     }
 
-    private boolean mayStrike(LivingEntity victim) {
+    /** Whether its attacks may hurt this creature now. */
+    protected final boolean mayStrike(LivingEntity victim) {
         return victim != this && victim.isAlive() && canStrike(victim) && !isBystander(victim);
     }
 
@@ -427,7 +428,7 @@ public abstract class Fighter extends Monster {
     // Open
 
     /**
-     * Whether its trick has been solved: it can't act and takes double damage. Works on both sides.
+     * Whether its trick has been solved: it can't act and takes more damage. Works on both sides.
      */
     public final boolean isOpen() {
         return entityData.get(DATA_ANIMATION) % ANIMATION_CODES == CODE_OPEN;
