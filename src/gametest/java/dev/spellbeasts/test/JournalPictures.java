@@ -3,7 +3,9 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.journal.Journal;
@@ -24,6 +26,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -120,6 +123,20 @@ public final class JournalPictures implements FabricClientGameTest {
             context.waitTicks(5);
             openBook();
             sheet.shoot(type.id().getPath());
+            close();
+        }
+        for (EntityType<? extends Fighter> type : List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE, BinderModule.KEYMASTER)) {
+            onPlayer(player -> {
+                Fighter binder = type.create(player.level(), EntitySpawnReason.COMMAND);
+                binder.snapTo(player.getX(), player.getY(), player.getZ() + 3.5, 180, 0);
+                binder.setNoAi(true);
+                player.level().addFreshEntity(binder);
+                binder.open(20);
+                binder.discard();
+            });
+            context.waitTicks(3);
+            openBook();
+            sheet.shoot(type.getDescription().getString());
             close();
         }
         onPlayer(player -> {
