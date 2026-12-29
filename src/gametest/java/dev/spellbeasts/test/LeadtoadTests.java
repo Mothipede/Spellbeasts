@@ -305,8 +305,9 @@ public final class LeadtoadTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(1, 0, 0));
         // Kept alive, or it would lose its target.
         helper.onEachTick(() -> player.setHealth(player.getMaxHealth()));
-        toad.setHealth(10);
         toad.setTarget(player);
+        // After that, because it gains health for each player of the tests next door when it gets a target.
+        toad.setHealth(10);
         Poses.attack(toad, HOP);
         int[] hops = {1};
         boolean[] wasWindingUp = {true};
