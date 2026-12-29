@@ -1,0 +1,227 @@
+# Mending Stag: a red deer with a heavy mane and young branches for antlers, in leaf.
+# The game hides parts: "antlers" and "mane" on a hind; leaf_low, then leaf_mid, then leaf_top (both sides) as the stag loses health.
+model mending_stag
+class MendingStag dev.spellbeasts.client.beast.mendingstag
+texture 128 128
+
+part whole 0 0 0
+  part body 0 19 0
+    box chest -5 14.5 -9 10 10 9
+    box withers -3 24.2 -7.5 6 2 9
+    box loin -4 16.3 -0.5 8 8 8
+    box rump -5 15.4 6.6 10 9 6
+    box brisket 0 12.5 -8 0 3 8
+    part tail 0 23.4 12.4 14 0 0
+      box tail -1.5 18.4 12 3 6 2
+    part neck 0 21.5 -6.5 30 0 0
+      box neck -3 19 -11 6 15 7
+      box nape 0 24 -4 0 9 2
+      part mane 0 22 -10
+        box mane -4 18.4 -11.8 8 9 8
+        box mane_front -4 15.4 -11.7 8 4 0
+        box mane_throat 0 18 -14.8 0 10 3
+      part head 0 32.4 -8 -19 0 0
+        box skull -2.5 29.6 -13.4 5 5 6
+        box snout -2 29.4 -18.4 4 4 5
+        box nose -1.5 31.6 -18.9 3 2 1
+        part jaw 0 29.8 -13 4 0 0
+          box jaw -1.5 28.4 -17.6 3 1 6
+        part ear_l 2.2 33.4 -8.8 -10 -20 64
+          box ear_l 0.7 33.4 -9.4 3 5 1
+        mirror ear_l
+        part antlers 0 34.4 -9.6
+          part antler_l 1.4 34.4 -9.6 -26 0 30
+            box beam_l 0.4 34 -10.6 2 7 2
+            part brow_l 1.4 35.6 -10 72 0 6
+              box brow_l 0.9 35.6 -10.5 1 5 1
+            part leaf_low_l 1.4 38 -9.6 0 24 0
+              box leaf_low_a_l -2.4 36.4 -9.6 7 6 0
+              box leaf_low_b_l 1.4 36.4 -13 0 6 7
+            part beam_high_l 1.4 40.6 -9.6 34 0 -26
+              box beam_high_l 0.5 40.4 -10.6 2 6 2 grow=-0.1
+              part leaf_mid_l 1.4 43 -10 0 -18 0
+                box leaf_mid_a_l -2 41.6 -10 7 6 0 like=leaf_low_a_l
+                box leaf_mid_b_l 1.4 41.6 -13.4 0 6 7 like=leaf_low_b_l
+              part leaf_top_l 1.4 47 -9.6 0 34 0
+                box leaf_top_a_l -2 45.6 -9.6 7 6 0
+                box leaf_top_b_l 1.4 45.6 -13 0 6 7
+              part tine_l 1.4 42.4 -9.8 46 0 20
+                box tine_l 0.9 42.4 -10.3 1 5 1
+              part crown_front_l 1.4 45.8 -9.8 24 0 10
+                box crown_front_l 0.9 45.6 -10.3 1 4 1
+              part crown_back_l 1.4 45.8 -9.4 -34 0 14
+                box crown_back_l 0.9 45.6 -9.9 1 4 1
+          mirror antler_l
+  part arm_l 3.4 19.5 -5.6 -5 0 0
+    box arm_l 1.9 11 -8 3 9 5
+    part shin_l 3.4 11.4 -5.6 9 0 0
+      box shin_l 2.4 2.4 -6.6 2 9 2
+      part hoof_l 3.4 3 -5.6 -4 0 0
+        box pastern_l 2.4 1.4 -6.7 2 2 2 grow=0.1
+        box hoof_l 1.9 0 -7.7 3 2 3
+  mirror arm_l
+  part thigh_l 3.4 20.5 8.4 -28 0 0
+    box thigh_l 1.6 12.6 5 4 9 6
+    part shank_l 3.4 13.7 8.4 68 0 0
+      box shank_l 2 5.2 6.8 3 9 3
+      part hock_l 3.4 5.7 8.4 -40 0 0
+        box cannon_l 2.4 -1 7.4 2 8 2
+        box hoof_back_l 1.9 -2.67 6.6 3 2 3
+  mirror thigh_l
+
+leg front_l arm_l shin_l hoof_l
+leg front_r arm_r shin_r hoof_r
+leg back_l thigh_l shank_l hock_l
+leg back_r thigh_r shank_r hock_r
+
+# Watches: long looks to both sides, ears turning on their own.
+anim idle 80 loop
+  body wave scale 0.012,0.012,0 times=2
+  neck rot 0:0,0,0 12:-2,10,0 30:0,12,0 40:0,0,0 52:-2,-9,0 68:0,-10,0 80:0,0,0
+  head rot 0:0,0,0 14:2,8,0 28:0,9,3 40:0,0,0 54:2,-7,0 66:0,-8,-3 80:0,0,0
+  ear_l rot 0:0,0,0 20:0,0,0 23:0,-30,10 27:0,0,0 58:0,0,0 61:0,-26,10 66:0,0,0 80:0,0,0
+  ear_r rot 0:0,0,0 44:0,0,0 47:0,30,-10 52:0,0,0 80:0,0,0
+  tail rot 0:0,0,0 34:0,0,0 36:0,0,14 38:0,0,-14 40:0,0,10 42:0,0,0 80:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# For a stag or hind that is left in peace: tears grass, chews, and looks up once.
+anim graze 100 loop
+  neck rot 0:86,0,0 30:88,8,0 44:86,8,0 54:20,0,0 78:18,-10,0 90:84,0,0 100:86,0,0
+  head rot 0:-20,0,0 10:-14,0,0 14:-24,0,6 24:-14,0,0 28:-24,0,-6 44:-18,0,0 54:-14,0,0 78:-10,-6,0 90:-22,0,0 100:-20,0,0
+  jaw wave rot 7,0,0 bias=7,0,0 times=10
+  ear_l wave rot 0,-10,0 bias=0,-8,0 times=2
+  ear_r wave rot 0,10,0 bias=0,8,0 times=3
+  tail wave rot 0,0,8 times=4
+  whole rot 0:4,0,0 30:4,0,0 54:0,0,0 78:0,0,0 100:4,0,0
+  foot front_l path 0:0,0,-3
+  foot front_r path 0:0,0,2
+  foot back_l,back_r stay
+
+# A high, careful step; the head nods against the feet.
+anim walk 20 loop
+  whole wave pos 0,0.4,0 bias=0,-0.7,0 times=2
+  body wave rot 0,1.5,1.5
+  neck wave rot 4,0,0 times=2 phase=0.2 bias=4,0,0
+  head wave rot -3,0,0 times=2 phase=0.2
+  tail wave rot 0,0,6 times=2
+  foot back_l step stride=12 lift=3 phase=0 duty=0.62
+  foot front_l step stride=12 lift=4 phase=0.75 duty=0.62
+  foot back_r step stride=12 lift=3 phase=0.5 duty=0.62
+  foot front_r step stride=12 lift=4 phase=0.25 duty=0.62
+
+# Long bounds: gathers under itself, stretches, and hangs in the air with the tail up.
+anim run 12 loop
+  whole wave pos 0,2.4,0 bias=0,0.6,0 phase=0.1
+  whole wave rot 8,0,0 phase=0.3
+  neck wave rot -10,0,0 phase=0.25 bias=12,0,0
+  head wave rot 5,0,0 phase=0.25 bias=-8,0,0
+  tail rot 0:-120,0,0
+  ear_l rot 0:0,40,0
+  ear_r rot 0:0,-40,0
+  foot back_l step stride=17 lift=5 phase=0 duty=0.3 at=0,0,-3
+  foot back_r step stride=17 lift=5 phase=0.9 duty=0.3 at=0,0,-3
+  foot front_l step stride=16 lift=6 phase=0.5 duty=0.3 at=0,0,-1
+  foot front_r step stride=16 lift=6 phase=0.38 duty=0.3 at=0,0,-1
+
+# Winded: legs apart, antlers almost on the ground and too heavy to hold still.
+anim open 40 loop
+  whole wave pos 0.8,0.3,0 bias=0,-2,0
+  whole wave rot 0,0,3
+  body wave scale 0.03,0.02,0 times=4
+  neck wave rot 3,12,0 bias=54,0,0 phase=0.2
+  head wave rot 0,0,8 bias=6,0,0 phase=0.35
+  jaw rot 0:16,0,0
+  ear_l rot 0:0,0,30
+  ear_r rot 0:0,0,-30
+  foot front_l path 0:2,0,-2
+  foot front_r path 0:-2,0,-1
+  foot back_l path 0:2,0,1
+  foot back_r path 0:-2,0,2
+
+# Lies like a deer in the grass: legs folded under, neck stretched out low, chin on the ground. The antlers stand up like a small bush.
+anim sleep 100 loop look=asleep
+  whole pos 0:0,-14,0 100:0,-14,0
+  body wave scale 0.018,0.02,0 bias=1,1,1
+  neck rot 0:82,14,0 50:81,14,0 100:82,14,0
+  head rot 0:-84,8,0 50:-83,8,0 100:-84,8,0
+  ear_l rot 0:0,0,16 64:0,0,16 67:0,-26,20 71:0,0,16 100:0,0,16
+  ear_r rot 0:0,0,-16
+  arm_l rot 0:-74,0,0
+  shin_l rot 0:140,0,0
+  hoof_l rot 0:20,0,0
+  arm_r same arm_l
+  shin_r same shin_l
+  hoof_r same hoof_l
+  thigh_l rot 0:-54,0,0
+  shank_l rot 0:92,0,0
+  hock_l rot 0:-120,0,0
+  thigh_r same thigh_l
+  shank_r same shank_l
+  hock_r same hock_l
+
+# The forelegs give way, then the whole weight goes over on its side and the head follows last.
+anim death 20
+  whole pos 0:0,0,0 5:0,-4,-1 10:-6,-2,0 14:-13,4.6,0/l 16:-13,5.6,0 20:-13,5,0
+  whole rot 0:0,0,0 5:12,0,-3 10:6,0,30 14:0,0,84/l 16:0,0,80 20:0,0,86
+  neck rot 0:0,0,0 5:-16,0,0 13:-10,0,-20 17:20,0,14 20:18,0,12
+  head rot 0:0,0,0 6:-14,0,0 17:10,0,0 20:4,0,0
+  jaw rot 0:0,0,0 6:16,0,0 20:8,0,0
+  arm_l rot 0:0,0,0 5:-40,0,0 12:-46,0,0 20:-56,0,0
+  shin_l rot 0:0,0,0 5:86,0,0 12:80,0,0 20:70,0,0
+  arm_r rot 0:0,0,0 5:-30,0,0 12:-20,0,0 20:-24,0,0
+  shin_r rot 0:0,0,0 5:70,0,0 12:60,0,0 20:40,0,0
+  thigh_l rot 0:0,0,0 12:14,0,0 20:26,0,0
+  shank_l rot 0:0,0,0 12:-10,0,0 20:-26,0,0
+  thigh_r rot 0:0,0,0 12:-10,0,0 20:6,0,0
+
+# For a hind that runs out of strength: folds its forelegs, lies with its head down, and gets up hindquarters first.
+anim kneel 100
+  whole pos 0:0,0,0 6:0,-6,-1 13:0,-12,0 16:0,-11.4,0 84:0,-11.8,0 91:0,-5,-1 96:0,0.6,0 100:0,0,0
+  whole rot 0:0,0,0 6:14,0,0 13:0,0,0 84:0,0,0 91:16,0,0 97:0,0,0 100:0,0,0
+  neck rot 0:0,0,0 6:-12,0,0 18:42,14,0 30:52,18,0 50:49,18,0 70:52,18,0 84:20,0,0 91:-14,0,0 100:0,0,0
+  head rot 0:0,0,0 20:18,0,0 50:22,0,0 70:18,0,0 86:0,0,0 100:0,0,0
+  body scale 0:1,1,1 24:1.02,1.02,1 36:0.99,0.99,1 48:1.02,1.02,1 60:0.99,0.99,1 72:1.02,1.02,1 84:1,1,1 100:1,1,1
+  ear_l rot 0:0,0,0 20:0,0,30 84:0,0,30 92:0,0,0 100:0,0,0
+  ear_r rot 0:0,0,0 20:0,0,-30 84:0,0,-30 92:0,0,0 100:0,0,0
+  arm_l,arm_r rot 0:0,0,0 6:-62,0,0 13:-68,0,0 84:-68,0,0 91:-60,0,0 97:0,0,0 100:0,0,0
+  shin_l,shin_r rot 0:0,0,0 6:118,0,0 13:140,0,0 84:140,0,0 91:104,0,0 97:0,0,0 100:0,0,0
+  thigh_l,thigh_r rot 0:0,0,0 6:-6,0,0 13:-46,0,0 84:-46,0,0 91:0,0,0 100:0,0,0
+  shank_l,shank_r rot 0:0,0,0 6:10,0,0 13:56,0,0 84:56,0,0 91:10,0,0 100:0,0,0
+  hock_l,hock_r rot 0:0,0,0 6:-4,0,0 13:-72,0,0 84:-72,0,0 91:-20,0,0 100:0,0,0
+
+# Antlers go right down into the grass and stay there, then rip upwards.
+anim antler_toss 38 marks=16,4,18
+  whole pos 0:0,0,0 9:0,-1.6,1.4 16:0,-2.2,2 18:0,0.8,-3/l 21:0,1,-3 28:0,-0.4,-1 38:0,0,0
+  whole rot 0:0,0,0 9:4,0,0 16:7,0,0 18:-10,0,0/l 21:-12,0,0 28:2,0,0 38:0,0,0
+  neck rot 0:0,0,0 9:62,0,0 13:72,0,0 16:76,0,0 18:0,0,0/l 20:-26,0,0 25:-18,0,0 31:6,0,0 38:0,0,0
+  head rot 0:0,0,0 9:22,0,0 16:28,0,0 18:24,0,0/l 20:-24,0,0 26:-14,0,0 38:0,0,0
+  ear_l rot 0:0,0,0 10:0,0,34 26:0,0,20 38:0,0,0
+  ear_r rot 0:0,0,0 10:0,0,-34 26:0,0,-20 38:0,0,0
+  tail rot 0:0,0,0 14:-30,0,0 19:-90,0,0 30:-20,0,0 38:0,0,0
+  foot front_l path 0:0,0,0 14:0,0,0 17:0,1.5,-2 19:0,0,-4/l 30:0,0,-4 34:0,1.5,-2 38:0,0,0/l
+  foot front_r,back_l,back_r stay
+
+# Sits back on its haunches, sails over you, lands on its forelegs and lashes out behind.
+anim vault_kick 44 marks=14,14,16
+  whole pos 0:0,0,0 5:0,-2,1 10:0,-2.4,-6 14:0,-3,-7 17:0,3,-5/l 21:0,6,0 24:0,2,0 26:0,-0.6,0/l 30:0,-1,0 36:0,-0.6,0 44:0,0,0
+  whole rot 0:0,0,0 4:3,0,0 10:-32,0,0 14:-37,0,0 17:-26,0,0/l 21:0,0,0 24:20,0,0 26:26,0,0/l 28:24,0,0 34:-3,0,0 44:0,0,0
+  neck rot 0:0,0,0 9:14,0,0 14:18,0,0 18:14,0,0 24:-20,0,0 28:-14,0,0 36:6,0,0 44:0,0,0
+  head rot 0:0,0,0 14:16,0,0 20:-4,0,0 28:-10,0,0 44:0,0,0
+  tail rot 0:0,0,0 14:-20,0,0 18:-120,0,0 30:-120,0,0 38:0,0,0 44:0,0,0
+  foot front_l path 0:0,0,0 5:0,0,0 10:0,13,-2 14:0,15,-1 17:0,12,-7/l 21:0,11,-8 25:0,0,-3/l 34:0,0,-3 39:0,2,-1 44:0,0,0/l
+  foot front_r path 0:0,0,0 5:0,0,0 11:0,10,1 14:0,12,2 17:0,11,-5/l 21:0,10,-6 25:0,0,0/l 44:0,0,0
+  foot back_l,back_r path 0:0,0,0 14:0,0,0 16:0,1,3/l 20:0,8,1 23:0,12,-2 26:0,15,13/l 28:0,14,11 32:0,4,1 34:0,0,0/l 44:0,0,0
+
+# Lowers its antlers, scrapes the ground twice, comes through at a full gallop, then brakes with all four feet.
+anim tilt 60 marks=20,24,16
+  whole pos 0:0,0,0 9:0,-3,3 20:0,-4.6,4.6 23:0,0,-1/l 26:0,2,0 30:0,-1,0 34:0,2,0 38:0,-1,0 42:0,2,0 46:0,-2.6,2 52:0,-1.6,1 60:0,0,0
+  whole rot 0:0,0,0 12:-4,0,0 20:-6,0,0 23:4,0,0/l 26:-6,0,0 30:8,0,0 34:-6,0,0 38:8,0,0 42:-6,0,0 47:-9,0,0 53:-3,0,0 60:0,0,0
+  neck rot 0:0,0,0 8:46,0,0 13:56,3,0 20:62,0,0 23:48,0,0 26:52,0,0 30:42,0,0 34:52,0,0 38:42,0,0 42:50,0,0 47:14,0,0 53:4,0,0 60:0,0,0
+  head rot 0:0,0,0 10:24,0,0 20:30,0,0 42:28,0,0 48:0,0,0 60:0,0,0
+  ear_l rot 0:0,0,0 10:0,0,34 44:0,0,34 56:0,0,0 60:0,0,0
+  ear_r rot 0:0,0,0 10:0,0,-34 44:0,0,-34 56:0,0,0 60:0,0,0
+  tail rot 0:0,0,0 14:-60,0,0 22:-120,0,0 44:-120,0,0 54:0,0,0 60:0,0,0
+  foot back_l step stride=17 lift=5 phase=0 duty=0.3 at=0,0,-3 from=20 to=44 times=3
+  foot back_r step stride=17 lift=5 phase=0.9 duty=0.3 at=0,0,-3 from=20 to=44 times=3
+  foot front_l path 0:0,0,0 5:0,0,0 8:0,5,-4 11:0,0,4/l 14:0,5,-4 17:0,0,4/l 20:0,1,2 22:0,6,0 24:0,0,-8/l 26:0,0,7/l 29:0,6,0 32:0,0,-8 34:0,0,7/l 37:0,6,0 40:0,0,-8 42:0,0,5/l 45:0,3,-1 47:0,0,-3/l 53:0,0,-3 56:0,1.5,-1 60:0,0,0/l
+  foot front_r step stride=16 lift=6 phase=0.38 duty=0.3 at=0,0,-1 from=20 to=44 times=3

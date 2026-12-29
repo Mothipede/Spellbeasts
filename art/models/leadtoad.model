@@ -85,6 +85,17 @@ anim open 40 loop
   jaw wave rot 7,0,0 bias=10,0,0 times=4
   throat scale 0:1.1,1.5,1.1 5:1,1,1 10:1.1,1.5,1.1 15:1,1,1 20:1.1,1.5,1.1 25:1,1,1 30:1.1,1.5,1.1 35:1,1,1 40:1.1,1.5,1.1
 
+# Dips its head, snaps, and swallows the way toads do: the eyes sink into the skull and push the food down.
+anim eat 40 loop
+  body rot 0:12,0,0 6:16,0,0 10:12,0,0 40:12,0,0
+  head rot 0:8,0,0 6:14,0,0 10:4,0,0 18:8,0,0 40:8,0,0
+  jaw rot 0:0,0,0 3:18,0,0 7:0,0,0/l 40:0,0,0
+  eye_l pos 0:0,0,0 12:0,0,0 16:0,-1.9,0 21:0,0,0 24:0,0,0 28:0,-1.9,0 33:0,0,0 40:0,0,0
+  eye_r same eye_l
+  throat scale 0:1,1,1 12:1,1,1 16:1.08,1.7,1.08 21:1,1,1 24:1,1,1 28:1.08,1.7,1.08 33:1,1,1 40:1,1,1
+  hand_l rot 0:0,-14,0
+  hand_r same hand_l
+
 # Lets out its air, goes flat, and one plate slides off.
 anim death 20
   whole pos 0:0,0,0 4:0,0.8,0 8:0,0,0/l 20:0,0,0
@@ -104,15 +115,6 @@ anim death 20
   thigh_r rot 0:0,0,0 9:0,18,0 20:0,24,0
   plate_l rot 0:0,0,0 8:0,0,0 14:0,-10,24 20:0,-12,28
   plate_l pos 0:0,0,0 8:0,0,0 14:1.4,-0.6,0 20:1.8,-1,0
-
-# Eats or sleeps: eyes shut, chin on the ground, slow breath.
-anim calm 60 loop
-  body rot 0:14,0,0 30:12,0,0 60:14,0,0
-  body pos 0:0,-1,0 30:0,-0.6,0 60:0,-1,0
-  head rot 0:3,0,0 60:3,0,0
-  eye_l pos 0:0,-1.9,0 60:0,-1.9,0
-  eye_r same eye_l
-  throat scale 0:1,1,1 30:1.05,1.4,1.05 60:1,1,1
 
 # Squats flat with narrow eyes. In the air it stretches out and the plates open. It comes down like a dropped weight.
 anim hop 44 marks=14,18,12

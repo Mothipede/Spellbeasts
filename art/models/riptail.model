@@ -99,7 +99,7 @@ anim swim 16 loop
   foot_l,foot_r wave rot 24,0,0 bias=80,0,0 phase=0.5
 
 # Asleep on its back on the water, hands on its belly, toes out.
-anim calm 80 loop
+anim sleep 80 loop look=asleep
   whole pos 0:0,-0.2,0 40:0,0.4,0 80:0,-0.2,0
   whole rot 0:0,0,176 40:0,0,184 80:0,0,176
   chest rot 0:10,0,0 80:10,0,0
@@ -127,6 +127,21 @@ anim open 40 loop
   tail rot 0:64,0,0 40:64,0,0
   tail_2 wave rot 0,16,0 times=2
   jaw wave rot 6,0,0 bias=6,0,0 times=4
+  foot back_l,back_r stay
+
+# Bent over the food, pushing it into its mouth with both hands.
+anim eat 40 loop
+  body rot 0:-6,0,0 40:-6,0,0
+  chest rot 0:8,0,0 40:8,0,0
+  neck rot 0:14,0,0 40:14,0,0
+  head rot 0:16,0,0 5:20,0,6 10:16,0,0 15:20,0,-6 20:16,0,0 25:20,0,6 30:16,0,0 35:20,0,-6 40:16,0,0
+  jaw wave rot 11,0,0 bias=10,0,0 times=6
+  arm_l rot 0:-30,0,10 5:-38,0,10 10:-30,0,10 15:-38,0,10 20:-30,0,10 25:-38,0,10 30:-30,0,10 35:-38,0,10 40:-30,0,10
+  arm_r same arm_l
+  fore_l rot 0:-44,0,16
+  fore_r same fore_l
+  tail wave rot 0,9,0
+  tail_2 wave rot 0,10,0 phase=0.85
   foot back_l,back_r stay
 
 # Rolls over once more, onto its back, and goes slack.
