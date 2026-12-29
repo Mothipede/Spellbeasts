@@ -81,6 +81,8 @@ public final class PlacePictures implements FabricClientGameTest {
                 client.gui.hud.toggle();
                 // Most of the time goes into making land around twenty places, and with more of it this takes over a quarter of an hour.
                 client.options.renderDistance().set(VIEW);
+                // Or the server never sends the land further out, and the pictures wait for it in vain.
+                client.options.broadcastOptions();
             });
             for (Kind kind : Kind.values()) {
                 for (List<Found> nearest : world.getServer().computeOnServer(server -> find(server, kind))) {
