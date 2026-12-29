@@ -174,15 +174,15 @@ anim rain 66 marks=20,32,14
   rattle wave rot 0,20,0 times=8 from=4 to=24
   foot front_l,front_r,back_l,back_r stay
 
-# Turns its back, stamps one hind foot and then the other, and runs at you backwards with every quill out.
+# Turns its back, ducks with its quills laid flat towards you, stamps one hind foot and then the other, and runs at you backwards.
 anim rush 38 marks=14,10,14
-  whole pos 0:0,0,0 6:0,0.4,-1 12:0,-0.6,-2 15:0,0,1/l 24:0,0,0 28:0,-0.6,-1 38:0,0,0
+  whole pos 0:0,0,0 6:0,-1.8,-1 12:0,-2.4,-2 15:0,0,1/l 24:0,0,0 28:0,-0.6,-1 38:0,0,0
   whole rot 0:0,0,0 6:2,0,0 12:8,0,0 15:-4,0,0/l 24:-4,0,0 28:5,0,0 38:0,0,0
   head rot 0:0,0,0 5:-8,54,8 13:-6,60,10 24:-6,50,8 38:0,0,0
-  row_1 rot 0:0,0,0 8:20,0,0 14:-6,0,0/l 24:-6,0,0 38:0,0,0
-  row_2 rot 0:0,0,0 8:20,0,0 14:-14,0,0/l 24:-14,0,0 38:0,0,0
-  row_3 rot 0:0,0,0 8:20,0,0 14:-18,0,0/l 24:-18,0,0 38:0,0,0
-  row_4 rot 0:0,0,0 8:20,0,0 14:-14,0,0/l 24:-14,0,0 38:0,0,0
+  row_1 rot 0:0,0,0 8:-22,0,0 12:-24,0,0 14:-6,0,0/l 24:-6,0,0 38:0,0,0
+  row_2 rot 0:0,0,0 8:-22,0,0 12:-24,0,0 14:-14,0,0/l 24:-14,0,0 38:0,0,0
+  row_3 rot 0:0,0,0 8:-22,0,0 12:-24,0,0 14:-18,0,0/l 24:-18,0,0 38:0,0,0
+  row_4 rot 0:0,0,0 8:-22,0,0 12:-24,0,0 14:-14,0,0/l 24:-14,0,0 38:0,0,0
   crest rot 0:0,0,0 8:20,0,0 24:20,0,0 38:0,0,0
   skirt_l rot 0:0,0,0 8:0,0,-44 26:0,0,-44 38:0,0,0
   skirt_r same skirt_l
@@ -191,13 +191,13 @@ anim rush 38 marks=14,10,14
   foot back_l path 0:0,0,0 4:0,2.6,0 6:0,0,0/l 14:0,0,0 16:0,1.4,2 18:0,0,3 20:0,0,-1 22:0,1.4,1 24:0,0,2 30:0,0.8,1 34:0,0,0/l 38:0,0,0
   foot back_r path 0:0,0,0 8:0,0,0 10:0,2.6,0 12:0,0,0/l 15:0,0,-1 18:0,1.4,1 20:0,0,3 22:0,0,-1 24:0,0,0 38:0,0,0
 
-# Stands wide and shakes itself until everything rattles: it calls its quills. From 28 on it holds still and lets them come.
-anim recall 68 marks=28,24,16
-  whole pos 0:0,0,0 6:0,-1,0 28:0,-1,0 31:0,0.6,0/l 50:0,0.4,0 68:0,0,0
+# It is bald, stands wide with its head thrown back and shakes itself: it calls its quills. From 28 on it holds still and lets them come.
+anim recall 68 marks=28,24,16 look=bald
+  whole pos 0:0,0,0 6:0,1.4,0 28:0,1.6,0 31:0,0.6,0/l 50:0,0.4,0 68:0,0,0
   body wave rot 0,0,7 times=7 from=5 to=28
-  whole rot 0:0,0,0 28:0,0,0 31:-6,0,0 50:-5,0,0 68:0,0,0
-  head rot 0:0,0,0 6:24,0,0 26:26,0,0 31:-26,0,0/l 50:-22,0,0 60:4,0,0 68:0,0,0
-  jaw rot 0:0,0,0 28:0,0,0 31:22,0,0/l 48:18,0,0 56:0,0,0 68:0,0,0
+  whole rot 0:0,0,0 6:-18,0,0 28:-22,0,0 31:-6,0,0 50:-5,0,0 68:0,0,0
+  head rot 0:0,0,0 6:-26,0,0 26:-34,0,0 31:-26,0,0/l 50:-22,0,0 60:4,0,0 68:0,0,0
+  jaw rot 0:0,0,0 6:20,0,0 28:28,0,0 31:22,0,0/l 48:18,0,0 56:0,0,0 68:0,0,0
   row_1 rot 0:0,0,0 10:26,0,0 28:30,0,0 32:50,0,0/l 50:44,0,0 68:0,0,0
   row_2 rot 0:0,0,0 10:26,0,0 28:30,0,0 32:50,0,0/l 50:44,0,0 68:0,0,0
   row_3 rot 0:0,0,0 10:26,0,0 28:30,0,0 32:46,0,0/l 50:40,0,0 68:0,0,0

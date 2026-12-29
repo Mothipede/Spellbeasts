@@ -630,8 +630,8 @@ Each of them catches one arrow in its life, the first that comes while it has it
 |---|---|---|---|---|---|
 | Volley (first two rows) | 22/9/16 | 12, a fan of 5 quills, and 8 t later 4 into the gaps | 4.5 | Turns its back, quills up, rattles | Turn round when it has aimed, or stand in a gap and step into the next one |
 | Rain (last two rows, from level III; below that a second volley) | 20/32/14 | A row of 7 across your way, 20 t in the air, and 10 t later 3 on top of you | 5.5 | Makes itself round, every quill on end. Pink dust where they come down | Stop in front of the row, then go on |
-| Rush (within 4, never twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back, stamps twice | Step aside |
-| Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | Shakes itself and wails. The quills tremble, and sparks run along their ways | Pull them out, or stand where no line goes through |
+| Rush (within 4, never twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back and ducks, quills flat towards you, stamps twice | Step aside |
+| Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | It is bald, throws its head back, shakes itself and wails. The quills tremble, and sparks run along their ways | Pull them out, or stand where no line goes through |
 
 **It aims ahead**, at where you will be when the quills arrive, and the rain falls across the way you are running. A blow by hand from behind pricks you for 2 as long as it has quills.
 
