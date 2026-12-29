@@ -155,6 +155,22 @@ public final class TheQuietOneTests {
         dustLine(helper, 2, 0, 12, 0.4, 0, false);
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void theLecternIsNoShelter(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        Vec3 onTop = fight.at(0, 0).add(0, 0.875, 0);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.start(TheQuietOne.DUST_LINE, fight.at(0, -7), onTop))
+                .thenIdle(TheQuietOne.DUST_LINE.windUp() + TheQuietOne.DUST_LINE.active() + 1)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.loss() > 0, "The swoop should hit someone on the lectern");
+                    helper.assertTrue(fight.boss.position().closerThan(fight.at(0, 7), 3), "It should fly over the lectern, not into it");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     /** It aims from one place at a player in another, who steps aside when the aim no longer follows. */
     private static void dustLine(GameTestHelper helper, double fromX, double fromZ, double x, double z, double dodge, boolean hits) {
         Fight fight = new Fight(helper);

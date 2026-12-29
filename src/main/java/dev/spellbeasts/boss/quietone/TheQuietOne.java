@@ -10,9 +10,9 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -99,7 +99,7 @@ public final class TheQuietOne extends Boss {
 
     private static final ParticleOptions FALLING =
             new BlockParticleOption(ParticleTypes.FALLING_DUST, Blocks.CONCRETE_POWDER.white().defaultBlockState());
-    private static final ParticleOptions DUST = new DustParticleOptions(0xD6D1DD, 1.3F);
+    private static final int DUST_COLOR = 0xB8B2C4;
 
     /** Its lectern, so that clients know in which room it is silent. Empty in a test without an arena. */
     private static final EntityDataAccessor<Optional<BlockPos>> DATA_LECTERN =
@@ -267,6 +267,13 @@ public final class TheQuietOne extends Boss {
         setDeltaMovement(length > speed ? way.scale(speed / length) : way);
     }
 
+    /** Lifts it over the only thing in the middle of the room, when it has flown into that. */
+    private void climbLectern() {
+        if (horizontalCollision) {
+            setDeltaMovement(getDeltaMovement().add(0, 0.5, 0));
+        }
+    }
+
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         if (arena() == null || danceTick >= 0) {
@@ -277,10 +284,7 @@ public final class TheQuietOne extends Boss {
             flightTicks = 0;
         }
         flyTo(hover, SPEED);
-        if (horizontalCollision) {
-            // Over the lectern, the only thing in the middle of the room.
-            setDeltaMovement(getDeltaMovement().add(0, SPEED, 0));
-        }
+        climbLectern();
         if (position().closerThan(hover, 0.7) || ++flightTicks > LONGEST_FLIGHT) {
             hoverTicks++;
         }
@@ -435,6 +439,7 @@ public final class TheQuietOne extends Boss {
                 playSound(TheQuietOneModule.SWOOP, 1.5F, 1);
             }
             flyTo(lineEnd, swoopSpeed());
+            climbLectern();
             strikeAround(position(), 1, DUST_LINE);
         }
     }
@@ -443,12 +448,13 @@ public final class TheQuietOne extends Boss {
         return DUST_LINE.reach() / DUST_LINE.active();
     }
 
-    /** As far as the swoop goes, or up to a shelf: behind a pillar one is safe. */
+    /** As far as the swoop goes, or up to a shelf: behind a pillar one is safe, but not on or behind the lectern. */
     Vec3 lineEnd(Vec3 from, Vec3 aim) {
+        Vec3 overLectern = from.add(0, 1, 0);
         // Its nose is a block ahead of it.
-        Vec3 nose = from.add(aim.scale(DUST_LINE.reach() + 1));
-        return level().clip(new ClipContext(from, nose, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
-                .getLocation().subtract(aim);
+        Vec3 nose = overLectern.add(aim.scale(DUST_LINE.reach() + 1));
+        return level().clip(new ClipContext(overLectern, nose, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getLocation().subtract(aim).subtract(0, 1, 0);
     }
 
     /** Dust settles on the floor where the swoop will go. */
@@ -458,8 +464,14 @@ public final class TheQuietOne extends Boss {
         // A few new grains in every tick are enough for a whole line.
         for (int i = tick % 3; i <= points; i += 3) {
             Vec3 point = from.add(way.scale((double) i / Math.max(points, 1)));
-            level.sendParticles(DUST, true, false, point.x, middle().y - HEIGHT + 0.1, point.z, 1, 0.25, 0, 0.25, 0);
+            Vec3 floor = new Vec3(point.x + random.nextDouble() * 0.8 - 0.4, middle().y - HEIGHT + 0.1, point.z + random.nextDouble() * 0.8 - 0.4);
+            showGrain(level, floor.add(0, 0.6, 0), floor, 9);
         }
+    }
+
+    /** A grain that shines by itself. The usual dust is as dark as the room, and a warning has to be seen. */
+    private static void showGrain(ServerLevel level, Vec3 from, Vec3 to, int ticks) {
+        level.sendParticles(new TrailParticleOption(to, DUST_COLOR, ticks), true, false, from.x, from.y, from.z, 1, 0, 0, 0, 0);
     }
 
     // Kiss
@@ -615,7 +627,7 @@ public final class TheQuietOne extends Boss {
             Vec3 from = position().add(0, 0.7, 0);
             for (int i = 0; i <= 10; i++) {
                 Vec3 point = from.lerp(bell, i / 10.0);
-                level.sendParticles(DUST, true, false, point.x, point.y, point.z, 1, 0, 0, 0, 0);
+                showGrain(level, point, point.lerp(bell, 0.1), 3);
             }
         }
         if (tick == SILK.windUp() + SILK.active() - 1) {
