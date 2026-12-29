@@ -417,7 +417,7 @@ public abstract class Fighter extends Monster {
      * the blade; then this weapon gets its power. Null if that was too long ago or its player has left.
      */
     final @Nullable Weapon recentHotWeapon() {
-        if (hotWeapon == null || level().getGameTime() - hotWeaponTime >= BURN_CREDIT) {
+        if (hotWeapon == null) {
             return null;
         }
         // Looked up again, because the game makes a new player object after a death or a new login.
@@ -528,6 +528,10 @@ public abstract class Fighter extends Monster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (hotWeapon != null && level.getGameTime() - hotWeaponTime >= BURN_CREDIT) {
+            // It would also keep a player in memory who has left.
+            hotWeapon = null;
+        }
         if (attack != null) {
             tickCurrentAttack(level);
         } else {
