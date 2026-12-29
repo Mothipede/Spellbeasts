@@ -5,7 +5,7 @@
   "beast.owl.hiss": {"subtitle": "subtitles.spellbeasts.beast.owl.hiss", "sounds": ["spellbeasts:owl/hiss1", "spellbeasts:owl/hiss2"]},
   "beast.owl.talons": {"subtitle": "subtitles.spellbeasts.beast.owl.talons", "sounds": ["spellbeasts:owl/talons1", "spellbeasts:owl/talons2"]},
   "beast.owl.gust": {"subtitle": "subtitles.spellbeasts.beast.owl.gust", "sounds": ["spellbeasts:owl/gust1", "spellbeasts:owl/gust2"]},
-  "beast.owl.stare": {"subtitle": "subtitles.spellbeasts.beast.owl.stare", "sounds": ["spellbeasts:owl/stare1"]},
+  "beast.owl.stare": {"subtitle": "subtitles.spellbeasts.beast.owl.stare", "sounds": ["spellbeasts:owl/stare"]},
   "beast.owl.hurt": {"subtitle": "subtitles.spellbeasts.beast.owl.hurt", "sounds": ["spellbeasts:owl/hurt1", "spellbeasts:owl/hurt2", "spellbeasts:owl/hurt3"]},
   "beast.owl.death": {"subtitle": "subtitles.spellbeasts.beast.owl.death", "sounds": ["spellbeasts:owl/death1", "spellbeasts:owl/death2"]}
 }
