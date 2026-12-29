@@ -76,6 +76,8 @@ public final class Goldwing extends BeastEntity {
     private static final double FASTEST_DIVE = 1.6;
     private static final double CIRCLE = 6;
     private static final int CIRCLE_TICKS = 50;
+    /** From higher above its target than this it comes down before anything else. */
+    private static final double HIGHEST = 9;
     /** How long it tries to get to a place from where it can throw. */
     private static final int LANDS_WITHIN = 100;
     /** Without a nest it comes down this far from its target to throw feathers. */
@@ -122,6 +124,8 @@ public final class Goldwing extends BeastEntity {
     private boolean feathersNext = true;
     /** A rare one: how many attacks it has made. After two that all of them can do come two that only it can. */
     private int turns;
+    /** Where it flies in a straight line, because it found no other way there. */
+    private @Nullable Vec3 straightTo;
     /** Whether it holds its height without a place to go. */
     private boolean hovering;
     /** From the start of a swoop until it can't hurt any more. A hit in this time spoils it. */
@@ -262,17 +266,27 @@ public final class Goldwing extends BeastEntity {
         }
         boolean lands = wantsToThrow(target);
         hovering = !lands;
-        if (tickCount % 10 != 0) {
-            return;
+        if (tickCount % 10 == 0) {
+            Vec3 place = !lands ? placeInTheAir(target) : nest == null ? placeToThrowFrom(target) : above(nest);
+            // High up, a search for a way often finds none, and it would hang there for ever, out of reach of everybody.
+            boolean isTooHigh = getY() > target.getY() + HIGHEST && hasLineOfSight(target);
+            boolean hasWay = !isTooHigh && getNavigation().moveTo(place.x, place.y, place.z, nest == null || !lands ? 1.4 : 1);
+            straightTo = hasWay ? null : place;
+            if (!hasWay) {
+                getNavigation().stop();
+            }
         }
-        if (lands) {
-            Vec3 place = nest == null ? placeToThrowFrom(target) : above(nest);
-            getNavigation().moveTo(place.x, place.y, place.z, nest == null ? 1.4 : 1);
-        } else {
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.9F : -0.9F).scale(CIRCLE));
-            getNavigation().moveTo(next.x, target.getY() + headroom(target), next.z, 1.4);
+        if (straightTo != null) {
+            getMoveControl().setWantedPosition(straightTo.x, straightTo.y, straightTo.z, 1.4);
         }
+    }
+
+    /** The next place on its circle round the target. Between walls the circle is smaller. */
+    private Vec3 placeInTheAir(LivingEntity target) {
+        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize().yRot(getId() % 2 == 0 ? 0.9F : -0.9F);
+        Vec3 over = target.position().add(0, headroom(target), 0);
+        Vec3 wall = clip(over, over.add(out.scale(CIRCLE + getBbWidth())));
+        return wall.subtract(out.scale(getBbWidth()));
     }
 
     /** How high above the target it can fly: 6 blocks, or less under a roof. */
