@@ -445,12 +445,14 @@ public final class GoldwingTests {
         });
     }
 
-    // Alone, because it flies further than its own area, and other tests would be in its way.
+    // Alone, because it flies further than its own area, and other tests could be in its way.
     @GameTest(maxTicks = 500, skyAccess = true, environment = "spellbeasts_test:alone")
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
         Fixtures.floor(helper);
         Goldwing bird = birdWithNest(helper, null);
         Vec3 start = bird.position();
+        // Looking down must not shorten its flight.
+        bird.setXRot(80);
         // Something that no other test uses, because it flies out of this one.
         bird.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RESIN_BRICK, 2));
         helper.succeedWhen(() -> {
