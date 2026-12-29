@@ -225,7 +225,7 @@ public class BookwildWorldTests {
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
         for (int i = 0; i < biomes.size(); i++) {
             ResourceKey<Biome> biome = biomes.get(i);
-            BlockPos place = wild.findClosestBiome3d(b -> b.is(biome), new BlockPos(2000, 48, 2000), 3000, 32, 64).getFirst();
+            BlockPos place = BookwildSurvey.middleOf(wild, biome);
             helper.runAtTickTime(10 + i * 600, () -> {
                 wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
                 player.teleportTo(wild, place.getX(), wild.getChunk(place).getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ()) + 1, place.getZ(), Set.of(), 0, 0, true);
@@ -262,6 +262,7 @@ public class BookwildWorldTests {
             beast.discard();
         }
         System.out.println("BOOKWILD 40 hunts in " + name + ", where " + living + " live: " + seen);
+        helper.assertTrue(seen.keySet().containsAll(living), "some that live in " + name + " never come: " + seen);
         helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hunts in " + name + " find hardly any place: " + seen);
     }
 

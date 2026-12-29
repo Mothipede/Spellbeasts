@@ -12,7 +12,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LadderBlock;
@@ -56,6 +58,29 @@ final class BookwildSurvey {
             }
         }
         return (System.nanoTime() - start) / 1e6 / (side * side);
+    }
+
+    /** The place, out of a wide area, with the most of this biome within 80 blocks around it. Needs no chunks. */
+    static BlockPos middleOf(ServerLevel wild, ResourceKey<Biome> biome) {
+        NoiseBiomeResolver exact = wild.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(wild.getChunkSource().randomState());
+        BlockPos best = BlockPos.ZERO;
+        int most = -1;
+        // Away from the middle of the world, where the other tests build.
+        for (int x = 1000; x < 3000; x += 32) {
+            for (int z = 1000; z < 3000; z += 32) {
+                int fitting = 0;
+                for (int dx = -80; dx <= 80; dx += 20) {
+                    for (int dz = -80; dz <= 80; dz += 20) {
+                        fitting += exact.getNoiseBiome(QuartPos.fromBlock(x + dx), 12, QuartPos.fromBlock(z + dz)).is(biome) ? 1 : 0;
+                    }
+                }
+                if (fitting > most) {
+                    most = fitting;
+                    best = new BlockPos(x, 48, z);
+                }
+            }
+        }
+        return best;
     }
 
     /** How much of a wide area each biome takes, in percent. Asks the biome source, so it needs no chunks. */
