@@ -5,6 +5,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -178,6 +179,22 @@ public final class EmberwolfPowerTests {
         mine(helper, player, Blocks.SAND);
         helper.assertValueEqual(Fixtures.count(helper, Items.IRON_ORE), 1, "ores");
         helper.assertValueEqual(Fixtures.count(helper, Items.SAND), 1, "sand");
+        done(helper, player);
+    }
+
+    /** With a Hushmoth in the same tool, sneaking turns its Silk Touch off, and only then is there something to smelt. */
+    @GameTest
+    public void sneakingSwitchesBetweenHushmothAndFire(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_PICKAXE, 4);
+        BeastItems.put(player.getMainHandItem(), new BoundBeast(HushmothModule.TYPE, 1));
+        mine(helper, player, Blocks.IRON_ORE);
+        helper.assertValueEqual(Fixtures.count(helper, Items.IRON_ORE), 1, "whole ores while standing");
+        player.setShiftKeyDown(true);
+        mine(helper, player, Blocks.IRON_ORE);
+        helper.assertValueEqual(Fixtures.count(helper, Items.IRON_INGOT), 1, "ingots while sneaking");
+        enchant(player, Enchantments.SILK_TOUCH, 1);
+        mine(helper, player, Blocks.IRON_ORE);
+        helper.assertValueEqual(Fixtures.count(helper, Items.IRON_ORE), 2, "whole ores with the real Silk Touch");
         done(helper, player);
     }
 
