@@ -1,0 +1,7 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread", "salt": 871204653, "spacing": 40, "separation": 16,
+    "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 8}
+  },
+  "structures": [{"structure": "spellbeasts:binder_camp", "weight": 1}]
+}

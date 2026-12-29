@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.Stormheron;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.lightning.BoltRing;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -11,6 +12,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.cow.Cow;
@@ -85,6 +89,13 @@ public final class StormheronScenes implements FabricClientGameTest {
             command("fill -6 -60 -6 6 -58 6 air");
             command("fill -4 -61 -4 4 -61 4 stone");
             oreSparks();
+            command("fill -4 -60 -4 4 -57 4 air");
+            command("fill -4 -61 -9 4 -61 4 grass_block");
+            command("fill -4 -60 -9 4 -60 4 short_grass");
+            command("gamemode spectator @a");
+            inside("day");
+            command("time set midnight");
+            inside("night");
         }
         sheet.save();
     }
@@ -109,14 +120,66 @@ public final class StormheronScenes implements FabricClientGameTest {
 
     /** The prey in the middle, the heron ten blocks behind it, and the camera on this side. */
     private void scene(String place, String attackName) {
-        Attack attack = StormheronModule.TYPE.attacks().stream().filter(a -> a.name().equals(attackName)).findFirst().orElseThrow();
         command("tp @p " + camera);
+        Attack attack = begin(attackName, false);
+        // Early on, standing still, in the last half second, and just after the bolt.
+        context.waitTicks(10);
+        sheet.shoot(place + ", follows");
+        context.waitTicks(attack.windUp() - 21);
+        sheet.shoot(place + ", stands still");
+        waitForWhite();
+        sheet.shoot(place + ", last half second");
+        context.waitTicks(9);
+        sheet.shoot(place + ", bolt");
+        clear();
+    }
+
+    /** What someone in the middle sees without a ring, before it turns white, and after, with a creeper 8 blocks away. */
+    private void inside(String place) {
+        for (int pitch : new int[] {0, 25}) {
+            command("tp @p 0.5 -60 0.5 180 " + pitch);
+            command("summon creeper 0.5 -60 -7.5 {NoAI:1b}");
+            context.waitTicks(20);
+            sheet.shoot(place + ", no ring, " + pitch + " degrees down");
+            begin("call", true);
+            context.waitTicks(16);
+            sheet.shoot(place + ", inside, " + pitch + " degrees down");
+            waitForWhite();
+            sheet.shoot(place + ", inside, last half second, " + pitch + " degrees down");
+            clear();
+        }
+    }
+
+    /** Until the ring has been white for 5 ticks. Asks the ring itself, because the client runs a few ticks behind. */
+    private void waitForWhite() {
+        context.waitFor(client -> {
+            for (Entity entity : client.level.entitiesForRendering()) {
+                if (entity instanceof BoltRing ring && ring.left(ring.tickCount) <= 5) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    private void clear() {
+        command("kill @e[type=!player]");
+        // Until the smoke of the dead is gone.
+        context.waitTicks(60);
+    }
+
+    /** Lets a heron attack a cow in the middle, which can be invisible, to look out from where it stands. */
+    private Attack begin(String attackName, boolean invisible) {
+        Attack attack = StormheronModule.TYPE.attacks().stream().filter(a -> a.name().equals(attackName)).findFirst().orElseThrow();
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
             Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
             cow.snapTo(0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0), 0.5, 200, 0);
             cow.removeFreeWill();
             cow.setNoAi(true);
+            if (invisible) {
+                cow.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 200, 0, false, false));
+            }
             // It stays where it is, but the three steps think that it walks to the right.
             cow.setDeltaMovement(0.2, 0, 0);
             level.addFreshEntity(cow);
@@ -129,15 +192,7 @@ public final class StormheronScenes implements FabricClientGameTest {
             level.addFreshEntity(heron);
             Poses.attack(heron, attack);
         });
-        // Early on, standing still, in the last half second, and just after the bolt.
-        int now = 0;
-        for (int tick : new int[] {10, attack.windUp() - 11, attack.windUp() - 3, attack.windUp() + 3}) {
-            context.waitTicks(tick - now);
-            now = tick;
-            sheet.shoot(place + ", tick " + tick);
-        }
-        command("kill @e[type=!player]");
-        context.waitTicks(30);
+        return attack;
     }
 
     private void command(String command) {
