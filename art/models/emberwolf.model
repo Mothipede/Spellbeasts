@@ -128,6 +128,37 @@ anim open 40 loop
   foot back_l path 0:1.2,0,1
   foot back_r path 0:-1.2,0,1.5
 
+# Head down, one paw on the meat. It chews, then tears a piece off sideways.
+anim eat 40 loop
+  whole pos 0:0,-1.6,0 26:0,-1.6,0 30:0,-1.4,1.4 34:0,-1.6,0 40:0,-1.6,0
+  whole rot 0:7,0,0 40:7,0,0
+  neck rot 0:52,0,0 6:48,0,0 12:52,0,0 18:48,0,0 24:54,0,0 30:44,10,0 34:46,-8,0 40:52,0,0
+  head rot 0:4,0,0 24:4,0,0 30:0,0,24 34:2,0,-16 40:4,0,0
+  jaw wave rot 9,0,0 bias=10,0,0 times=5
+  ear_l,ear_r rot 0:-20,0,0 40:-20,0,0
+  tail wave rot 0,5,0 bias=-8,0,0
+  foot front_l path 0:0,0,-2.5
+  foot front_r,back_l,back_r stay
+
+# Curled up: legs under it, the head laid back along its right side and the tail round to meet the nose.
+anim sleep 80 loop look=asleep
+  whole pos 0:0,-8.9,0 80:0,-8.9,0
+  body wave scale 0.018,0.02,0 bias=1,1,1
+  neck rot 0:26,84,0 80:26,84,0
+  head rot 0:-20,62,0 40:-18,62,0 80:-20,62,0
+  jaw rot 0:-4,0,0
+  ear_l,ear_r rot 0:-24,0,0 80:-24,0,0
+  tail rot 0:4,-84,0 80:4,-84,0
+  tail_tip rot 0:0,-62,0 80:0,-62,0
+  arm_l,arm_r rot 0:-62,0,0
+  shin_l,shin_r rot 0:120,0,0
+  thigh_l rot 0:-56,0,0
+  shank_l rot 0:104,0,0
+  hock_l rot 0:-118,0,0
+  thigh_r same thigh_l
+  shank_r same shank_l
+  hock_r same hock_l
+
 anim death 20
   whole pos 0:0,0,0 4:0,-2,1 9:-3,-1,0 14:-9,2.6,0 16:-9,3.1,0 20:-9,2.8,0
   whole rot 0:0,0,0 4:6,0,-4 9:0,0,30 14:0,0,86/l 16:0,0,83 20:0,0,86

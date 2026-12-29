@@ -7,18 +7,28 @@ import com.mojang.serialization.JsonOps;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.beast.ThrownChainedBook;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.PowerDamage;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 
 /** Who gets a beast when it dies. */
 public final class CaptureTests {
@@ -45,6 +55,129 @@ public final class CaptureTests {
         helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void chainedBookCatchesOnlyWeakBeasts(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 4, MIDDLE.add(2, 0, 0));
+        throwBook(helper, player, beast);
+        helper.assertTrue(beast.isAlive(), "A healthy beast must not be caught");
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.CHAINED_BOOK), 1, "books on the ground");
+        beast.setHealth(beast.getMaxHealth() / 4);
+        throwBook(helper, player, beast);
+        throwBook(helper, player, beast);
+        helper.assertTrue(beast.isRemoved(), "Caught");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 1, "beast books");
+        ItemStack book = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(BeastBook.of(new BoundBeast(WOLF, 4))));
+        helper.assertValueEqual(BeastItems.level(book, WOLF.id()), 4, "level in the book");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void burningBeastGoesIntoTheItemWhereverItIsNow(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
+        beast.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+        // What a click in the inventory does: the item is a new stack, and the old one is empty.
+        player.getInventory().setItem(20, sword.split(1));
+        Fixtures.hold(player, Items.STONE_SWORD, false);
+        beast.damageCooldownTime = 0;
+        beast.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+        beast.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10000);
+        helper.assertValueEqual(BeastItems.level(player.getInventory().getItem(20), TestMod.testBeast.id()), 3, "level in the sword");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void burningBeastGoesIntoATridentThatWasPickedUp(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
+        ThrownTrident trident = hitWithHotTrident(helper, player, beast);
+        trident.discard();
+        player.getInventory().setItem(20, trident.getWeaponItem().copy());
+        beast.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10000);
+        helper.assertValueEqual(BeastItems.level(player.getInventory().getItem(20), TestMod.testBeast.id()), 3, "level in the trident");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void latePowerGivesTheBeastToTheTridentThatIsStillOut(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
+        ThrownTrident trident = hitWithHotTrident(helper, player, beast);
+        beast.hurtServer(helper.getLevel(), PowerDamage.source(player, player), 10000);
+        helper.assertValueEqual(BeastItems.level(trident.getWeaponItem(), TestMod.testBeast.id()), 3, "level in the trident");
+        trident.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static ThrownTrident hitWithHotTrident(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
+        ItemStack item = new ItemStack(Items.TRIDENT);
+        BeastItems.heat(item, helper.getLevel());
+        ThrownTrident trident = new ThrownTrident(helper.getLevel(), player, item);
+        beast.hurtServer(helper.getLevel(), player.damageSources().trident(trident, player), 1);
+        return trident;
+    }
+
+    @GameTest
+    public void fullItemSaysSoAtTheFirstHit(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastItems.put(Fixtures.hold(player, Items.IRON_SWORD, true), new BoundBeast(WOLF, 2));
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
+        beast.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+        helper.assertTrue(beast.isAlive(), "Only a small hit");
+        helper.assertValueEqual(Fixtures.messages(player), List.of(Component.translatable("spellbeasts.bind.full",
+                player.getMainHandItem().getHoverName())), "messages");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void bookStaysShutInPeaceful(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack book = BeastBook.of(new BoundBeast(WOLF, 5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        player.setShiftKeyDown(true);
+        Difficulty before = helper.getLevel().getDifficulty();
+        // Back again within the same tick, so that the other tests don't notice.
+        helper.getLevel().getServer().setDifficulty(Difficulty.PEACEFUL, true);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.getLevel().getServer().setDifficulty(before, true);
+        helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), WOLF.id()), 5, "level in the book");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void craftingGridNeverRepairsBeastsAway(GameTestHelper helper) {
+        ItemStack worn = new ItemStack(Items.IRON_SWORD);
+        worn.setDamageValue(100);
+        ItemStack withBeast = worn.copy();
+        BeastItems.put(withBeast, new BoundBeast(WOLF, 5));
+        helper.assertTrue(canCraft(helper, worn, worn.copy()), "Two plain swords repair each other");
+        helper.assertFalse(canCraft(helper, worn, withBeast), "The second one holds a beast");
+        helper.assertFalse(canCraft(helper, withBeast, worn), "The first one holds a beast");
+        helper.succeed();
+    }
+
+    private static boolean canCraft(GameTestHelper helper, ItemStack first, ItemStack second) {
+        return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(first, second)),
+                helper.getLevel()).isPresent();
+    }
+
+    /** Lets a thrown book reach the beast at once. */
+    private static void throwBook(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
+        ThrownChainedBook book = new ThrownChainedBook(helper.getLevel(), player, new ItemStack(ModItems.CHAINED_BOOK));
+        book.snapTo(beast.getX(), beast.getY(0.5), beast.getZ() - 1.5);
+        helper.getLevel().addFreshEntity(book);
+        book.shoot(0, 0, 1, 3, 0);
+        book.tick();
     }
 
     @GameTest

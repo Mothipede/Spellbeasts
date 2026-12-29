@@ -13,7 +13,8 @@ import java.util.Map;
  * anim lunge 40 marks=14,8,18                            (and "look=guard" when only that look does it, "over=walk" when it is added to another)
  *   body rot 0:0,0,0 14:10,0,0 18:-15,0,0/l 40:0,0,0     ("/l" goes to that key in a straight line, the rest is smooth)
  *   head pos 0:0,0,0 14:0,-2,3 40:0,0,0
- *   tail wave rot 0,20,0 phase=0.25 bias=10,0,0 times=2   (a sine, for loops; from=24 to=52 keeps it to those ticks)
+ *   tail wave rot 0,20,0 phase=0.25 bias=10,0,0 times=2   (a sine, for loops; from=24 to=52 keeps it to those ticks,
+ *                                                           added to the part's other line)
  *   leg_front_r same leg_front_l shift=10                 (the other side: copied, mirrored, later by some ticks)
  * </pre>
  */
@@ -30,6 +31,8 @@ public final class Anim {
     public int[] marks = {};
     /** The look that makes this movement, when several share a model; null for the usual one. */
     public String look;
+    /** Whether it comes from another model file, whose generated Java already holds it. */
+    public boolean borrowed;
     /** The movement this one is played on top of, or null. */
     public String over;
     public final List<Channel> channels = new ArrayList<>();
@@ -47,11 +50,12 @@ public final class Anim {
         boolean wave = t[1].equals("wave");
         if (wave) i++;
         Channel c = new Channel(part, Kind.valueOf(t[i++].toUpperCase()), new ArrayList<>());
-        for (Channel other : channels) if (other.part.equals(part) && other.kind == c.kind) throw new IllegalArgumentException(part + " has two " + c.kind + " lines");
+        double from = option(t, "from", 0), to = option(t, "to", length);
+        boolean late = from > 0, early = to < length;
+        if (!late && !early) for (Channel other : channels) if (other.part.equals(part) && other.kind == c.kind) throw new IllegalArgumentException(part + " has two " + c.kind + " lines");
         if (wave) {
             double[] amp = vec(t[i]), bias = vec(word(t, "bias", c.kind == Kind.SCALE ? "1,1,1" : "0,0,0"));
-            double phase = option(t, "phase", 0), from = option(t, "from", 0), to = option(t, "to", length), times = option(t, "times", 1);
-            boolean late = from > 0, early = to < length;
+            double phase = option(t, "phase", 0), times = option(t, "times", 1);
             double[] still = c.kind == Kind.SCALE ? new double[] {1, 1, 1} : new double[3];
             int n = (int) Math.round(8 * times);
             if (late) c.keys.add(new Key(0, still[0], still[1], still[2], false));
@@ -71,7 +75,7 @@ public final class Anim {
     /** Reads keys like {@code 14:10,0,0} or {@code 18:-15,0,0/l} from one word onwards. */
     static List<Key> keys(String[] t, int from, double length) {
         List<Key> keys = new ArrayList<>();
-        for (int i = from; i < t.length; i++) {
+        for (int i = from; i < t.length && t[i].indexOf('=') < 0; i++) {
             boolean linear = t[i].endsWith("/l");
             String[] kv = (linear ? t[i].substring(0, t[i].length() - 2) : t[i]).split(":");
             double[] v = vec(kv[1]);
