@@ -40,7 +40,7 @@ An axe is melee against creatures and a tool on blocks.
 | Family | Hooks from SPEC |
 |---|---|
 | Melee | `onHit` (before armour), `onKill`, `onStab` for spears, `modifyDrops` |
-| Ranged | `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
+| Ranged | `savesArrow`, `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `onSneakUse`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
 | Armour | `armourTick`, `onHurt`, `glideTick`, `onAirKey`, `onLanding` |
@@ -79,6 +79,7 @@ Colour `#F5C63C`. Particles gold `dust`. Sound `entity.experience_orb.pickup`.
 |---|---|---|
 | Melee | Looting | 1/1/2/3/4/5/6 |
 | Ranged | The same, and the drops fly to you | As melee |
+| *Bow, too* | Now and then a shot costs no arrow, like Infinity, but also a tipped one. You still need one to shoot, and what flies then can't be picked up. With Infinity it only helps for tipped and spectral arrows | 15/22/30/38/46/58/75 % of shots |
 | Tools | Fortune | 1/1/2/3/4/5/6 |
 | Guard | Rips the item from the creature's hand. Each mob can be robbed once | 15/25/35/50/65/80/100 % chance |
 | Armour | Items drift to you if you have room for them. Sneak to stop. What other players threw or lost by dying stays for 30 s. Experience drifts in the game already, from 8 blocks | From 2/2.5/3/3.5/4/5/6 blocks |
@@ -338,6 +339,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Fortune | Goldwing | Tool | Like it |
 | Frost Walker | Rimehare | Armour | Like it, but magma still burns you |
 | Impaling | Riptail | Weapon, trident | In work |
+| Infinity | Goldwing | Bow | Partly: not every shot, but tipped arrows too, and it goes with Mending |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
 | Lunge | Razorback | Spear | Like it, and less hungry |
@@ -361,7 +363,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Bane of Arthropods | - | Weapon | Gap |
 | Wind Burst | - | Mace | Gap |
 | Projectile Protection | - | Armour | Gap |
-| Infinity, Punch | - | Bow | Gap |
+| Punch | - | Bow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

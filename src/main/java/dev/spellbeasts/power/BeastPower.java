@@ -38,6 +38,14 @@ public class BeastPower {
     }
 
     /**
+     * Ranged: the player is about to use up an arrow. Return true to let them keep it; the one that flies then can't be picked
+     * up, as with Infinity. Not asked when Infinity or Creative saves it anyway.
+     */
+    public boolean savesArrow(PowerUse use) {
+        return false;
+    }
+
+    /**
      * Ranged: the player has shot an arrow or thrown a trident, and it is on its way. Called for each arrow of a Multishot,
      * all in the same tick.
      */

@@ -209,6 +209,13 @@ public final class PowerEvents {
 
     // Shots
 
+    /** Whether a beast in the weapon saves the arrow that the player is about to use up. */
+    public static boolean savesArrow(ServerPlayer player, ItemStack weapon) {
+        boolean[] saved = {false};
+        runEach(player, weapon, Family.RANGED, (power, use) -> saved[0] = saved[0] || power.savesArrow(use));
+        return saved[0];
+    }
+
     /** Called when an arrow or trident that somebody shot has been added to the world. */
     public static void onShot(AbstractArrow shot) {
         ItemStack weapon = shot.getWeaponItem();
