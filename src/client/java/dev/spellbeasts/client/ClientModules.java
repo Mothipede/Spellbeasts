@@ -25,6 +25,7 @@ import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
 import dev.spellbeasts.client.beast.riptail.RiptailClientModule;
 import dev.spellbeasts.client.beast.rockbeetle.RockBeetleClientModule;
 import dev.spellbeasts.client.beast.scorpion.ScorpionClientModule;
+import dev.spellbeasts.client.beast.squid.SquidClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.beast.webspider.WebSpiderClientModule;
 import dev.spellbeasts.client.beast.switchtail.SwitchtailClientModule;
@@ -93,6 +94,7 @@ final class ClientModules {
             SwitchtailClientModule::register,
             DartfrogClientModule::register,
             MapsClientModule::register,
+            SquidClientModule::register,
     };
 
     static void registerAll() {

@@ -27,6 +27,7 @@ import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.rockbeetle.RockBeetleModule;
 import dev.spellbeasts.beast.scorpion.ScorpionModule;
+import dev.spellbeasts.beast.squid.SquidModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
@@ -108,6 +109,7 @@ final class Modules {
             VanillaBossModule::register,
             SwitchtailModule::register,
             DartfrogModule::register,
+            SquidModule::register,
     };
 
     static void registerAll() {

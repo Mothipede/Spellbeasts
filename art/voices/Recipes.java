@@ -48,6 +48,7 @@ final class Recipes {
         scorpion();
         switchtail();
         dartfrog();
+        squid();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -653,6 +654,28 @@ final class Recipes {
             .add(.6, .4, t.noise(1.2, "0:700 1:2600", 3, "0:0 .9:1 1:0")));
         make("dart_frog/burst", 1, HURT + 2, t -> t.thud(.25, 120).add(0, 1, t.noise(.3, "0:3800 .3:1500 1:500", 1.1, "0:1 .3:.6 1:0")).add(.06, .9, bubbles(t, .5, 520)));
         make("dart_frog/bones", 2, WARNING, t -> t.snaps(.6, 24, 1500, "0:.4 .7:1 1:.2").add(0, .7, t.voice(.65).pitch("0:120 1:210").mouth(1.1, "oe").growl(.9).tense(.8).breath("1").loud("0:0 .7:1 1:0").sound()));
+    }
+
+    /** The Inkhook: wet clicks of a hard beak, a gurgle in a tight throat, and a shriek like a wet finger on glass. */
+    private static void squid() {
+        make("squid/ambient", 3, IDLE, t -> t.voice(1.1).pitch(t.pick("0:92 .4:120 1:74", "0:110 .6:80 1:98")).mouth(1.5, t.pick("uou", "oum", "muo")).growl(.8).tense(.5).breath("1.2").loud("0:0 .2:1 .6:.6 1:0").sound().add(.1, .7, bubbles(t, .9, 260)).add(t.about(.6), .7, beak(t, 3, .09)));
+        make("squid/hurt", 3, HURT, t -> t.voice(.45).pitch("0:340 .2:560 1:190").mouth(1.1, t.pick("eAu", "iAo", "Aeu")).growl(.8).tense(.9).breath(".9").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.6).add(.05, .6, bubbles(t, .35, 340)));
+        make("squid/death", 1, DEATH, t -> t.voice(2.2).pitch("0:620 .12:700 .4:260 1:52").mouth(1.3, "iAeoum").growl(.8).tense(.8).breath("0:.5 1:2.6").unsteady(.07).loud("0:0 .04:1 .5:.7 1:0").sound().drive(1.5).add(.8, .8, bubbles(t, 1.5, 170)).add(1.7, .5, beak(t, 3, .16)));
+        // The beak clatters faster and faster until the blow comes.
+        make("squid/warn", 2, WARNING, t -> beak(t, 9, .075).add(0, .7, t.voice(.8).pitch("0:80 1:190").mouth(1.4, "uoA").growl(1).tense(.9).breath("1").loud("0:0 .9:1 1:0").sound()));
+        make("squid/swell", 2, WARNING, t -> t.noise(.95, "0:300 .9:1500 1:1700", 1.8, "0:0 .4:.5 .95:1 1:0").add(0, .8, bubbles(t, .9, 420)).add(0, .5, t.voice(.95).pitch("0:70 1:210").mouth(1.5, "mu").growl(.7).tense(.7).breath("1").loud("0:0 .9:1 1:0").sound()));
+        make("squid/jet", 2, WARNING, t -> t.noise(.6, "0:700 .1:3600 1:900", 1.3, "0:0 .05:1 .5:.5 1:0").add(.05, .5, bubbles(t, .5, 520)));
+        make("squid/shriek", 2, WARNING + 1, t -> t.voice(.9).pitch("0:700 .15:1450 .5:1250 1:480").mouth(.9, "iAie").growl(.85).tense(1).breath(".8").unsteady(.06).loud("0:0 .04:1 .7:.8 1:0").sound().drive(2.2).add(.3, .4, bubbles(t, .6, 380)));
+    }
+
+    /** A hard beak that clatters. @param apart seconds between the first two claps; each gap is a little shorter than the last */
+    private static Sound beak(Take t, int claps, double apart) {
+        Sound all = t.silence(.1);
+        double at = .001;
+        for (int i = 0; i < claps; i++, at += t.about(apart * Math.pow(.93, i))) {
+            all.add(at, t.about(.8), t.ring(.06, t.about(980), "1 1.62 2.7")).add(at, .5, t.noise(.03, "0:2400 1:900", 1.4, "0:1 1:0"));
+        }
+        return all;
     }
 
     private Recipes() {}
