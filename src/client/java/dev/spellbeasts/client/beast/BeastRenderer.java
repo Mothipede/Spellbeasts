@@ -19,7 +19,7 @@ import net.minecraft.resources.Identifier;
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
  * {@code <id>_glow.png}, or {@code <id>_glow_0.png} to {@code _3.png} if the glow moves. Only vanilla render types,
  * so shader packs treat it like a vanilla mob. While it sleeps it has {@code <id>_asleep.png} and {@code <id>_asleep_glow.png},
- * if there are such files.
+ * if there are such files. An old foe has {@code <id>_scar.png} over its skin.
  */
 public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
     private static final int GLOW_FRAMES = 4;
@@ -31,6 +31,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final boolean glowMoves;
     private final boolean hasAsleepSkin;
     private final boolean glowsAsleep;
+    private final boolean hasScar;
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
@@ -47,11 +48,13 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         glowMoves = has(context, "_glow_0");
         hasAsleepSkin = has(context, "_asleep");
         glowsAsleep = has(context, "_asleep_glow");
+        hasScar = has(context, "_scar");
         for (Attack attack : attacks) {
             if (!model.hasAnimationFor(attack.name())) {
                 throw new IllegalStateException(id + " has no animation for its attack " + attack.name());
             }
         }
+        addLayer(new ScarLayer(this));
         addLayer(new GlowLayer(this));
     }
 
@@ -87,6 +90,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         state.isOpen = fighter.isOpen();
         if (fighter instanceof BeastEntity beast) {
             state.isWeak = beast.isWeak();
+            state.isScarred = hasScar && beast.givenName().isPresent();
             state.eating = beast.eating.getFactor(partialTicks);
             state.sleeping = beast.sleeping.getFactor(partialTicks);
         }
@@ -97,6 +101,20 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     protected float getFlipDegrees() {
         // The death animation lies down by itself.
         return 0;
+    }
+
+    /** The scar of an old foe, drawn the way vanilla draws the collar of a wolf. */
+    private final class ScarLayer extends RenderLayer<S, BeastModel<S>> {
+        private ScarLayer(RenderLayerParent<S, BeastModel<S>> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
+            if (state.isScarred) {
+                coloredCutoutModelCopyLayerRender(getParentModel(), texture(id.getPath() + "_scar"), poseStack, collector, light, state, -1, 1);
+            }
+        }
     }
 
     /** The glowing parts, drawn the way vanilla draws spider eyes. */

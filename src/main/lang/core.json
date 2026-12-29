@@ -11,6 +11,8 @@
   "spellbeasts.chained_book.too_strong": "It is still too strong for the chains",
   "spellbeasts.chained_book.no_hold": "The chains don't hold this one",
   "spellbeasts.beast_with_level": "%s %s",
+  "spellbeasts.beast_with_name": "%s, %s",
+  "spellbeasts.foe.remembers": "%s will not forget you",
   "spellbeasts.bind.done": "%s is in your %s",
   "spellbeasts.bind.merged": "They became one: %s is in your %s",
   "spellbeasts.bind.full": "Your %s is full",

@@ -9,6 +9,8 @@ public class BeastRenderState extends LivingEntityRenderState {
     public String attack;
     public boolean isOpen;
     public boolean isWeak;
+    /** Whether it wears the scar of an old foe. */
+    public boolean isScarred;
     /** How far it has settled down to eat or to sleep, 0 to 1. */
     public float eating;
     public float sleeping;

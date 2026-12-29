@@ -109,7 +109,8 @@ public final class BeastItems {
             return BindResult.REPLACED;
         }
         if (old.level() == beast.level() && old.elder() == beast.elder() && old.level() < BoundBeast.MAX_MERGED_LEVEL) {
-            put(stack, new BoundBeast(old.type(), old.level() + 1, old.elder()));
+            // A name outlives this, whichever of the two has it.
+            put(stack, (old.name().isPresent() ? old : beast).oneHigher());
             return BindResult.MERGED;
         }
         return BindResult.WEAKER;

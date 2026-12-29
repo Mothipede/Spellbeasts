@@ -60,7 +60,7 @@ public final class Essence extends Item {
             return false;
         }
         essence.shrink(cost);
-        BeastItems.put(holder, new BoundBeast(beast.type(), beast.level() + 1, false));
+        BeastItems.put(holder, beast.oneHigher());
         slot.setChanged();
         player.playSound(SoundEvents.GENERIC_EAT.value(), 0.6F, 1.4F);
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1);

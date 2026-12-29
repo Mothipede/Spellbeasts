@@ -260,6 +260,17 @@ l..ww..l
 .wwwwww.
 .lw..wl.
 ........
+
+# ---- The same of an old foe, with a nick from the side.
+particle nicked_pawprint
+..w..w..
+..l..l..
+w......w
+l..ww..l
+..ww....
+.ww..www
+.lw..wl.
+........
 # ---- The beast journal: the book in hand, the same with the gold edge it earns, and a page torn out of another hunter's.
 pens o #1F1512 s #5A4326 m #8A6A3E l #AD8A56 h #C9A871 p #EADFC4 q #B9A98A k #2E2219 r #8C2F2A
 icon journal
@@ -428,3 +439,4 @@ show tab
 show tab_open
 show pawprint*#FF7A1F
 show pawprint*#A9DDF0
+show nicked_pawprint*#FF7A1F

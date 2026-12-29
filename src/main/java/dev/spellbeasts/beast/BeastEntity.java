@@ -12,6 +12,7 @@ import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
@@ -72,6 +73,10 @@ public abstract class BeastEntity extends Fighter {
     private static final EntityDataAccessor<Integer> DATA_CALM =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
 
+    /** The name it got when it killed a player; empty for most. */
+    private static final EntityDataAccessor<String> DATA_GIVEN_NAME =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.STRING);
+
     /** Client: how far it has settled down to eat or to sleep. */
     public final BinaryAnimator eating = new BinaryAnimator(CALM_DOWN_TICKS);
     public final BinaryAnimator sleeping = new BinaryAnimator(CALM_DOWN_TICKS);
@@ -82,6 +87,8 @@ public abstract class BeastEntity extends Fighter {
     private @Nullable Boolean cameByNight;
     /** Set by {@link #registerGoals}, which runs before anything given here would. */
     private CalmGoal calmGoal;
+    /** The player it has killed and comes back for. */
+    private @Nullable UUID foeOf;
     /** The player whose gear it broke out of, and whether it was an Elder there. */
     private @Nullable UUID escapedFrom;
     private boolean elder;
@@ -117,6 +124,7 @@ public abstract class BeastEntity extends Fighter {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_CALM, Calm.NONE.ordinal());
+        builder.define(DATA_GIVEN_NAME, "");
     }
 
     @Override
@@ -236,6 +244,30 @@ public abstract class BeastEntity extends Fighter {
     /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
     public void onSplash(PotionContents potion) {
         calmGoal.disturb();
+    }
+
+    // An old foe
+
+    /** Gives it a name that is seen over its head and goes into an item with it. */
+    private void giveName(String name) {
+        entityData.set(DATA_GIVEN_NAME, name);
+        setCustomName(Component.literal(name));
+        setCustomNameVisible(true);
+    }
+
+    /** From now on this player has something to settle with it. See {@link OldFoes}. */
+    final void nameFoe(String name, UUID player) {
+        giveName(name);
+        foeOf = player;
+    }
+
+    final @Nullable UUID foeOf() {
+        return foeOf;
+    }
+
+    /** The name it got when it killed a player. Works on both sides. */
+    public final Optional<String> givenName() {
+        return Optional.of(entityData.get(DATA_GIVEN_NAME)).filter(name -> !name.isEmpty());
     }
 
     // Eating and sleeping
@@ -424,7 +456,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** What goes into an item or book when it is caught. */
     public final BoundBeast asBound() {
-        return new BoundBeast(beastType().id(), beastLevel(), elder);
+        return new BoundBeast(beastType().id(), beastLevel(), elder, givenName());
     }
 
     /** Moves it into a book and takes it out of the world. Null if it is too strong, an Elder, or holds no power. */
@@ -435,6 +467,7 @@ public abstract class BeastEntity extends Fighter {
         ItemStack book = BeastBook.of(asBound());
         if (level() instanceof ServerLevel level) {
             settle(level);
+            OldFoes.settle(this);
             onPowerLeaves(level, true);
         }
         discard();
@@ -466,6 +499,7 @@ public abstract class BeastEntity extends Fighter {
     public final void release(BoundBeast beast) {
         elder = beast.elder();
         setBeastLevel(beast.level());
+        beast.name().ifPresent(this::giveName);
         appearedAt = blockPosition();
         setPersistenceRequired();
     }
@@ -519,8 +553,11 @@ public abstract class BeastEntity extends Fighter {
             vanish((ServerLevel) level());
             return;
         }
-        if (level() instanceof ServerLevel level && !dead && !isRemoved() && Capture.onDeath(level, this, source)) {
-            settle(level);
+        if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
+            OldFoes.settle(this);
+            if (Capture.onDeath(level, this, source)) {
+                settle(level);
+            }
         }
         super.die(source);
     }
@@ -637,6 +674,8 @@ public abstract class BeastEntity extends Fighter {
         super.addAdditionalSaveData(output);
         output.store("AppearedAt", BlockPos.CODEC, appearedAt());
         output.storeNullable("CameByNight", Codec.BOOL, cameByNight);
+        output.putString("GivenName", entityData.get(DATA_GIVEN_NAME));
+        output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
@@ -648,6 +687,8 @@ public abstract class BeastEntity extends Fighter {
         super.readAdditionalSaveData(input);
         appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(null);
         cameByNight = input.read("CameByNight", Codec.BOOL).orElse(null);
+        entityData.set(DATA_GIVEN_NAME, input.getStringOr("GivenName", ""));
+        foeOf = input.read("FoeOf", UUIDUtil.CODEC).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());

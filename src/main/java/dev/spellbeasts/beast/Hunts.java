@@ -59,6 +59,7 @@ public final class Hunts {
 
     public static void register() {
         Bait.register();
+        OldFoes.register();
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             boolean night = SpawnRule.hasDays(level) && SpawnRule.isNight(level);
             // Null right after the start: opening a world at night is no dusk.
@@ -92,6 +93,8 @@ public final class Hunts {
                     // The sun is down by then. Twice, because the first time nobody knows yet where to listen.
                     Later.run(60 * 20, () -> call(beast, player.getUUID()));
                     Later.run(63 * 20, () -> call(beast, player.getUUID()));
+                } else if (beast != null) {
+                    OldFoes.mayBe(beast, player);
                 }
             }
         }
@@ -138,7 +141,11 @@ public final class Hunts {
     static @Nullable BeastEntity lure(ServerPlayer player, BeastType<?> type) {
         ServerLevel level = player.level();
         boolean mayCome = level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL && SpellbeastsConfig.get().spawnRate > 0;
-        return mayCome ? start(player, List.of(type), 60, true) : null;
+        BeastEntity beast = mayCome ? start(player, List.of(type), 60, true) : null;
+        if (beast != null) {
+            OldFoes.mayBe(beast, player);
+        }
+        return beast;
     }
 
     /** @param farthest how far away it may appear on the surface, in blocks */
