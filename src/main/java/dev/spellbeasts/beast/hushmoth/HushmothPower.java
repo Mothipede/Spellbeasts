@@ -9,6 +9,7 @@ import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.util.ByLevel;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.ChatFormatting;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -63,7 +64,9 @@ public final class HushmothPower extends BeastPower {
         if (behind && backstab(use, hit)) {
             return;
         }
-        boolean unnoticed = target instanceof Mob mob && mob.getTarget() != use.player();
+        // Bosses always notice. The Ender Dragon never says whom it is after, so it would seem unaware for ever.
+        boolean unnoticed = target instanceof Mob mob && mob.getTarget() != use.player()
+                && !target.is(ConventionalEntityTypeTags.BOSSES);
         if (unnoticed || behind) {
             hit.add(hit.damage() * use.at(SNEAK_ATTACK));
             hit.afterwards(() -> {

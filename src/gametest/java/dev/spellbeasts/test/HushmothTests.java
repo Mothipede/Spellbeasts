@@ -421,6 +421,19 @@ public final class HushmothTests {
     }
 
     @GameTest
+    public void bossesAlwaysNotice(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 3));
+        Mob wither = helper.spawnWithNoFreeWill(EntityTypes.WITHER, new Vec3(4, 2, 3));
+        turnMob(wither, SOUTH);
+        helper.assertValueEqual(hurt(player, wither, 4), 0F, "extra damage without a target, in its face");
+        turnMob(wither, NORTH);
+        helper.assertValueEqual(hurt(player, wither, 4), 45F, "percent extra from behind");
+        wither.discard();
+        finish(helper, player);
+    }
+
+    @GameTest
     public void arrowsSneakToo(GameTestHelper helper) {
         ServerPlayer player = room(helper);
         ItemStack bow = Fixtures.with(Items.BOW, HushmothModule.TYPE, 5);
