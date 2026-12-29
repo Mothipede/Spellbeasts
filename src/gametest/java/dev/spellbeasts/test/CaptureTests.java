@@ -76,6 +76,18 @@ public final class CaptureTests {
     }
 
     @GameTest
+    public void chainedBookLeavesAPulledOutBeastAlone(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 4, MIDDLE.add(2, 0, 0));
+        beast.pullOut(new BoundBeast(WOLF, 4), 1);
+        beast.setHealth(1);
+        throwBook(helper, player, beast);
+        helper.assertTrue(beast.isAlive(), "Its real place is an item, so a book would make two of it");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void burningBeastGoesIntoTheItemWhereverItIsNow(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
