@@ -1,0 +1,172 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.binder.Binder;
+import dev.spellbeasts.binder.BinderCommands;
+import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Catcher;
+import dev.spellbeasts.binder.Fortress;
+import dev.spellbeasts.binder.Guard;
+import dev.spellbeasts.binder.KeyHallPiece;
+import dev.spellbeasts.binder.Keymaster;
+import java.util.List;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/** The Binders' camp, the Key Hall, and what Binders drop. The two buildings stand far away from all other tests. */
+public final class CampTests {
+    private static final BlockPos CAMP = new BlockPos(20001, 80, 1);
+    private static final BlockPos HALL = new BlockPos(24008, 80, 8);
+    private static final int LOADING = 20;
+    private static final TagKey<Item> TREASURE = TagKey.create(Registries.ITEM, Spellbeasts.id("binder_treasure"));
+
+    /** Keeps the chunks around a building awake. */
+    private static void load(ServerLevel level, BlockPos pos, boolean awake) {
+        ChunkPos middle = ChunkPos.containing(pos);
+        for (int x = -1; x <= 2; x++) {
+            for (int z = -1; z <= 2; z++) {
+                level.setChunkForced(middle.x() + x, middle.z() + z, awake);
+            }
+        }
+    }
+
+    private static <T extends Entity> List<T> at(ServerLevel level, BlockPos pos, Class<T> type) {
+        return level.getEntitiesOfClass(type, new AABB(pos).inflate(24));
+    }
+
+    private static void clear(ServerLevel level, BlockPos pos) {
+        at(level, pos, Entity.class).forEach(Entity::discard);
+        load(level, pos, false);
+    }
+
+    private static List<BlockPos> find(ServerLevel level, BlockPos corner, Predicate<BlockState> what) {
+        return BlockPos.betweenClosedStream(corner, corner.offset(12, 4, 12)).filter(pos -> what.test(level.getBlockState(pos)))
+                .map(BlockPos::immutable).toList();
+    }
+
+    @GameTest(maxTicks = 200)
+    public void campHasItsPeopleAndABeastThatFightsThem(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        load(level, CAMP, true);
+        helper.runAfterDelay(LOADING, () -> {
+            BinderCommands.buildCamp(level, CAMP, Direction.SOUTH);
+            helper.assertValueEqual(at(level, CAMP, Catcher.class).size(), 1, "Catchers");
+            helper.assertValueEqual(at(level, CAMP, Guard.class).size(), 1, "Guards");
+            List<BeastEntity> beasts = at(level, CAMP, BeastEntity.class);
+            helper.assertValueEqual(beasts.size(), 1, "beasts in the cage");
+            helper.assertTrue(beasts.getFirst().isNoAi() && beasts.getFirst().isPermanentlyInvulnerable(), "It should be shut in");
+
+            BlockPos barrel = find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst();
+            BarrelBlockEntity stores = (BarrelBlockEntity) level.getBlockEntity(barrel);
+            stores.unpackLootTable(null);
+            int stacks = 0;
+            int treasure = 0;
+            for (int slot = 0; slot < stores.getContainerSize(); slot++) {
+                ItemStack stack = stores.getItem(slot);
+                stacks += stack.isEmpty() ? 0 : 1;
+                treasure += stack.is(TREASURE) ? 1 : 0;
+            }
+            helper.assertTrue(stacks >= 4, "Only " + stacks + " stacks in the barrel");
+            helper.assertValueEqual(treasure, 1, "treasures in the barrel");
+        });
+        helper.runAfterDelay(LOADING + 25, () -> {
+            BeastEntity beast = at(level, CAMP, BeastEntity.class).getFirst();
+            helper.assertTrue(beast.isNoAi(), "A closed cage should hold it");
+            BlockPos door = find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).getFirst();
+            level.setBlockAndUpdate(door, level.getBlockState(door).setValue(DoorBlock.OPEN, true));
+        });
+        helper.runAfterDelay(LOADING + 40, () -> {
+            BeastEntity beast = at(level, CAMP, BeastEntity.class).getFirst();
+            helper.assertFalse(beast.isNoAi() || beast.isPermanentlyInvulnerable(), "It should be free");
+            helper.assertTrue(beast.getTarget() instanceof Binder, "It should go for the Binders first");
+            helper.assertTrue(find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).isEmpty(), "That side should be down");
+            clear(level, CAMP);
+            helper.succeed();
+        });
+    }
+
+    /** The data of a structure is only read when a world starts, and a mistake in it leaves the structure out. */
+    @GameTest
+    public void campIsPartOfTheWorld(GameTestHelper helper) {
+        var structures = helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        helper.assertTrue(structures.containsKey(Spellbeasts.id("binder_camp")), "The camp is missing");
+        helper.assertTrue(structures.getValue(Spellbeasts.id("binder_camp")).biomes().size() > 0, "The camp has no biomes");
+        helper.assertTrue(helper.getLevel().registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+                .containsKey(Spellbeasts.id("binder_camps")), "Nothing places the camp");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 200)
+    public void keyHallIsOpenOnBothSidesAndHasOneKeymaster(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        load(level, HALL, true);
+        helper.runAfterDelay(LOADING, () -> {
+            BinderCommands.buildHall(level, Fortress.THE_QUIET_ONE, HALL, Direction.SOUTH);
+            List<Keymaster> keymasters = at(level, HALL, Keymaster.class);
+            helper.assertValueEqual(keymasters.size(), 1, "Keymasters");
+            helper.assertValueEqual(keymasters.getFirst().fortress(), Fortress.THE_QUIET_ONE, "fortress");
+            helper.assertValueEqual(keymasters.getFirst().getMaxHealth(), 140F, "health");
+            for (BlockPos way : List.of(HALL, KeyHallPiece.wayOut(HALL, Direction.SOUTH))) {
+                for (BlockPos pos : BlockPos.betweenClosed(way.offset(-1, 0, 0), way.offset(1, 3, 0))) {
+                    helper.assertTrue(level.isEmptyBlock(pos), "Something is in the way at " + pos);
+                }
+                helper.assertFalse(level.isEmptyBlock(way.offset(2, 0, 0)) || level.isEmptyBlock(way.offset(-2, 0, 0))
+                        || level.isEmptyBlock(way.above(4)) || level.isEmptyBlock(way.below()), "The way should have a frame");
+            }
+            clear(level, HALL);
+            helper.succeed();
+        });
+    }
+
+    // Drops
+
+    /** Kills many of them and checks how often this item dropped. */
+    private static void drops(GameTestHelper helper, EntityType<? extends Binder> type, Item item, int least, int most) {
+        Fixtures.floor(helper);
+        for (int i = 0; i < 40; i++) {
+            Binder binder = helper.spawn(type, MIDDLE);
+            binder.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), 10000);
+        }
+        int count = Fixtures.count(helper, item);
+        helper.assertTrue(count >= least && count <= most, "40 dropped " + count + " of " + item);
+        helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds().inflate(1)).forEach(Entity::discard);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void catchersDropChains(GameTestHelper helper) {
+        // 0 to 2 each.
+        drops(helper, BinderModule.CATCHER, Items.IRON_CHAIN, 20, 60);
+    }
+
+    @GameTest
+    public void guardsDropIron(GameTestHelper helper) {
+        // 0 or 1 each.
+        drops(helper, BinderModule.GUARD, Items.IRON_INGOT, 8, 32);
+    }
+
+    @GameTest
+    public void scribesDropInk(GameTestHelper helper) {
+        drops(helper, BinderModule.SCRIBE, Items.INK_SAC, 20, 60);
+    }
+}

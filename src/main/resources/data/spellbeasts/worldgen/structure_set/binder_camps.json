@@ -1,0 +1,4 @@
+{
+  "placement": {"type": "minecraft:random_spread", "salt": 871204653, "spacing": 40, "separation": 16},
+  "structures": [{"structure": "spellbeasts:binder_camp", "weight": 1}]
+}

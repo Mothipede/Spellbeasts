@@ -1,1 +1,9 @@
-{"values": [{"id": "#c:bosses", "required": false}]}
+{
+  "values": [
+    {"id": "#c:bosses", "required": false},
+    "spellbeasts:binder_catcher",
+    "spellbeasts:binder_warden",
+    "spellbeasts:binder_scribe",
+    "spellbeasts:keymaster"
+  ]
+}

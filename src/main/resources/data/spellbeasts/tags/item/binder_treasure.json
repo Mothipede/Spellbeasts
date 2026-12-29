@@ -1,0 +1,6 @@
+{
+  "values": [
+    {"id": "spellbeasts:chained_book", "required": false},
+    "minecraft:golden_apple"
+  ]
+}
