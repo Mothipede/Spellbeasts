@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.spellbeasts.Spellbeasts;
 import java.util.ArrayList;
@@ -7,6 +8,8 @@ import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -42,15 +45,27 @@ public final class Tracks {
         }
     };
 
+    /** Told when a hunter has stepped on one of the prints that lead them to a beast. Once for each hunt. */
+    public static final Event<PrintFound> PRINT_FOUND = EventFactory.createArrayBacked(PrintFound.class, listeners -> (hunter, beast) -> {
+        for (PrintFound listener : listeners) {
+            listener.onPrintFound(hunter, beast);
+        }
+    });
+
     /** The player a beast appeared for. Saved with the beast, so its tracks outlive a death, a new login and an unloaded chunk. */
     private static final AttachmentType<UUID> HUNTER = AttachmentRegistry.createPersistent(Spellbeasts.id("hunter"), UUIDUtil.CODEC);
     /** Where a beast has walked, from near its hunter to the beast. Not saved, because it can be laid again. */
     private static final AttachmentType<List<Vec3>> PRINTS = AttachmentRegistry.create(Spellbeasts.id("prints"));
 
+    /** Its hunter has stepped on a print. */
+    private static final AttachmentType<Boolean> FOUND = AttachmentRegistry.createPersistent(Spellbeasts.id("tracks_found"), Codec.BOOL);
+
     private static final double STEP = 1.6;
     /** The first print is this far from the player: close enough to notice. */
     private static final double BEGINS_AT = 8;
     private static final double SEEN_WITHIN = 24;
+    /** Prints are this close to a player who steps on them. Nearly {@link #STEP}, so nobody runs along them in between. */
+    private static final double STEPPED_ON_WITHIN = 1.5;
 
     public static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("pawprint"), PAWPRINT);
@@ -71,7 +86,7 @@ public final class Tracks {
     private static void tick(ServerLevel level, BeastEntity beast) {
         // Looked up again, because the game makes a new player object after a death or a new login.
         ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(beast.getAttached(HUNTER));
-        if (hunter == null || !hunter.isAlive() || hunter.level() != level || !beast.isAlive() || beast.getTarget() != null
+        if (hunter == null || !hunter.isAlive() || hunter.isSpectator() || hunter.level() != level || !beast.isAlive() || beast.getTarget() != null
                 || !beast.closerThan(hunter, Hunts.NEARBY)) {
             beast.removeAttached(PRINTS);
             return;
@@ -97,6 +112,10 @@ public final class Tracks {
             // setting is, because without the tracks there is no hunt.
             level.sendParticles(hunter, print, true, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
                     0, ahead.x, 0, ahead.z, 1);
+            if (at.closerThan(hunter.position(), STEPPED_ON_WITHIN) && !beast.hasAttached(FOUND)) {
+                beast.setAttached(FOUND, true);
+                PRINT_FOUND.invoker().onPrintFound(hunter, beast);
+            }
         }
     }
 
@@ -135,6 +154,12 @@ public final class Tracks {
             }
         }
         return new Vec3(x, feet, z);
+    }
+
+    /** See {@link #PRINT_FOUND}. */
+    @FunctionalInterface
+    public interface PrintFound {
+        void onPrintFound(ServerPlayer hunter, BeastEntity beast);
     }
 
     private Tracks() {

@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.SpawnRule;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
@@ -49,6 +50,12 @@ public final class HuntTests {
     private static final int NIGHTFALL = 13000;
     /** Tracks are renewed every second. */
     private static final int SOON = 25;
+    /** Everybody who has stepped on a print, once for each time the event came. */
+    private static final List<ServerPlayer> STEPPED_ON_PRINTS = new ArrayList<>();
+
+    static {
+        Tracks.PRINT_FOUND.register((hunter, beast) -> STEPPED_ON_PRINTS.add(hunter));
+    }
 
     @GameTest(maxTicks = 1200)
     public void surfaceSpotsAreFreeAndFarEnough(GameTestHelper helper) {
@@ -152,6 +159,7 @@ public final class HuntTests {
             helper.assertTrue(start > 7 && start < 12, "The tracks begin " + start + " blocks away");
             Vec3 way = found[0].position().subtract(player.position()).normalize();
             helper.assertTrue(new Vec3(prints.getFirst().xDist(), 0, prints.getFirst().zDist()).dot(way) > 0.95, "They point elsewhere");
+            helper.assertFalse(STEPPED_ON_PRINTS.contains(player), "Not on a print yet");
         }).thenWaitUntil(() -> {
             // Goes to the farthest print in sight, again and again.
             List<ClientboundLevelParticlesPacket> prints = Fixtures.prints(player);
@@ -160,6 +168,7 @@ public final class HuntTests {
             }
             helper.assertTrue(player.distanceTo(found[0]) < 4, "The tracks end " + player.distanceTo(found[0]) + " blocks from the beast");
         }).thenExecute(() -> {
+            helper.assertValueEqual(STEPPED_ON_PRINTS.stream().filter(player::equals).count(), 1L, "times the event came");
             found[0].discard();
             field.close(player);
         }).thenSucceed();
