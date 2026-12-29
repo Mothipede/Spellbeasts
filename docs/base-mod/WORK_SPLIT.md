@@ -4,10 +4,7 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 
 ## For everyone
 - **Start from** `claude/project-thread-vrbnh9`, not from `main`. Push to your own branch. **Don't open a pull request.** Say when a branch is ready, and the core thread merges it into `claude/project-thread-vrbnh9`.
-- **While pushing to GitHub is refused (403)**, branches travel as git bundles in the project's shared folder:
-  - Get the start: `git fetch /mnt/project-files/git/core.bundle claude/project-thread-vrbnh9 && git checkout -b <piece> FETCH_HEAD`. Fetch it again and merge now and then, above all when the core or the lair base has news.
-  - Hand over, after every step that compiles: `git bundle create /tmp/<piece>.bundle origin/main..HEAD && cp /tmp/<piece>.bundle /mnt/project-files/git/<piece>.bundle`. Only ever write your own file, named after your piece, for example `7f-scorpion.bundle`. The core thread merges it from there.
-  - Try a normal push now and then; once it works, use that.
+- **Pushing to GitHub works** since 22:12 UTC. Push to your own branch after every step that compiles, and fetch `claude/project-thread-vrbnh9` for news now and then. Only if a push is refused: `git bundle create /tmp/<piece>.bundle origin/main..HEAD`, copied to `/mnt/project-files/git/<piece>.bundle`.
 - `. docs/base-mod/setup.sh` prepares the container. Then `sh ./gradlew assemble`, `sh ./gradlew runGameTest -Ptests=<name>`, `sh ./gradlew runClientGameTest -Pbeast=<id>` (pictures in `build/pictures`). Where the docs say `art\run.ps1 X`: `javac -d build/art/classes $(find art/kit art/beasts art/voices -name '*.java') && java -cp build/art/classes kit.Main X`.
 - Edit only the files your piece owns. If you need a change in shared code, make it a small commit of its own and name it when you hand over.
 - Text goes in a new `src/main/lang/<piece>.json`, sounds in `src/main/sounds/<piece>.json`. Files are merged by the build; a key may only be in one of them. Put a new beast's journal texts there as well, not in `journal.json`.
