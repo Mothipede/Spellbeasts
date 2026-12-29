@@ -318,7 +318,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 |---|---|---|---|
 | Aqua Affinity | Riptail | Helmet | In work |
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
-| Channeling | Stormheron | Weapon, bow | Like it, in any weather |
+| Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
 | Depth Strider | Riptail | Boots | In work. A Stormheron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
@@ -326,7 +326,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
 | Flame | Emberwolf | Bow | Like it |
 | Fortune | Goldwing | Tool | Like it |
-| Frost Walker | Rimehare | Armour | Like it |
+| Frost Walker | Rimehare | Armour | Like it, but magma still burns you |
 | Impaling | Riptail | Weapon, trident | In work |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
@@ -351,5 +351,5 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
 | Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
-| Riptide | - | Trident | Gap |
+| Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

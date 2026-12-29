@@ -563,5 +563,5 @@ Each of them catches one arrow in its life, the first that comes while it has it
 
 **A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
 
-**Trick: ride it.** For the 30 t after the stamp its head hangs: use it to get on. It bucks, left or right as it likes. Lean to the side its head turns to, by holding left or right when the back humps up. Stay on for **three** in a row and it kneels: **open 90 t**, and you stand beside it. Lean wrong, or not at all, and it throws you.
+**Trick: ride it.** For the 30 t after the stamp its head hangs: use it to get on. Not when the Keymaster has pulled it out of your item. It bucks, left or right as it likes. Lean to the side its head turns to, by holding left or right when the back humps up. Stay on for **three** in a row and it kneels: **open 90 t**, and you stand beside it. Lean wrong, or not at all, and it throws you.
 **Low health:** three passes in a row. **Extras:** bones, leather.

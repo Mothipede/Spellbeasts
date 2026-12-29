@@ -100,9 +100,6 @@ public final class GravemareScenes implements FabricClientGameTest {
         for (int i = 1; i <= Gravemare.BUCKS; i++) {
             waitUntil(mare -> isBuck(mare.currentAttack()));
             Attack buck = world.getServer().computeOnServer(server -> mare(server.overworld()).currentAttack());
-            // Along its neck, as a rider would look.
-            float yaw = world.getServer().computeOnServer(server -> mare(server.overworld()).getYRot());
-            context.getInput().lookAt(yaw, 25);
             Function<Options, KeyMapping> key = options -> buck == Gravemare.BUCK_LEFT ? options.keyLeft : options.keyRight;
             context.getInput().holdKey(key);
             context.waitTicks(12);

@@ -73,6 +73,8 @@ public final class Gravemare extends BeastEntity {
     private static final int BREATH = 6;
     /** Where the rider sits, in blocks above its feet at level III: a little lower than its back, as on a horse. */
     private static final double SADDLE = 1.35;
+    /** How far the view of somebody who gets on is turned down, so that they see its neck. */
+    private static final float RIDERS_PITCH = 20;
 
     /** How far away it circles its target, and how far ahead of a runner it cuts in. */
     private static final double CIRCLE = 7;
@@ -216,11 +218,11 @@ public final class Gravemare extends BeastEntity {
         return target.position().subtract(position()).dot(aim()) > 0;
     }
 
-    /** One tick of the run, straight through whoever is there. It stops at walls, deep water, lava and the void. */
+    /** One tick of the run, straight through whoever is there. It stops at walls, lava and the void, and water slows it down. */
     private void gallop(ServerLevel level, int tick) {
         // The collision is the one of the last tick, so it says nothing yet in the first.
         boolean isHeldUp = tick > PASS.windUp() && horizontalCollision;
-        if (isHeldUp || isInWater() || Abyss.isOnTheWay(level, position(), aim(), PASS_SPEED)) {
+        if (isHeldUp || Abyss.isOnTheWay(level, position(), aim(), PASS_SPEED)) {
             setDeltaMovement(0, getDeltaMovement().y, 0);
             endEarly();
             return;
@@ -231,7 +233,7 @@ public final class Gravemare extends BeastEntity {
                 passesLeft = 0;
             }
         }
-        dash(PASS_SPEED);
+        dash(isInWater() ? PASS_SPEED / 2 : PASS_SPEED);
         if (onGround()) {
             // Pressed to the ground, or it would sail off every downward slope.
             setDeltaMovement(getDeltaMovement().x, -PASS_SPEED, getDeltaMovement().z);
@@ -289,8 +291,11 @@ public final class Gravemare extends BeastEntity {
         if (!letsYouOn() || player.isSecondaryUseActive()) {
             return super.mobInteract(player, hand);
         }
-        // A helper never gets here: it doesn't rear.
-        if (level() instanceof ServerLevel && player.startRiding(this)) {
+        // The game saves a mount with the rider who leaves the server. A beast that the Keymaster has only borrowed from an item
+        // must never be saved, or there would be two of it. A helper never gets here: it doesn't rear.
+        if (player instanceof ServerPlayer rider && !isBorrowed() && rider.startRiding(this)) {
+            // They got on from in front of it, and have to see its head to know what it is up to.
+            rider.forceSetRotation(yBodyRot, false, RIDERS_PITCH, false);
             bucksHeld = 0;
             setTarget(player);
             stopAttack();

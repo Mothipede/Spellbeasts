@@ -73,6 +73,15 @@ public record PowerUse(ServerPlayer player, ItemStack stack, Family family, Beas
      * {@code armourTick}. If two items ask for the same, the higher amount counts.
      */
     public void modify(Holder<Attribute> attribute, double amount, AttributeModifier.Operation operation) {
-        PlayerPowers.of(player).ask(attribute, new AttributeModifier(beast.id().withPrefix("power/"), amount, operation));
+        PlayerPowers.of(player).ask(attribute, new AttributeModifier(modifierId(), amount, operation));
+    }
+
+    /** Whether this beast has been changing the attribute since the last time it was asked. */
+    public boolean isModifying(Holder<Attribute> attribute) {
+        return player.getAttribute(attribute).hasModifier(modifierId());
+    }
+
+    private Identifier modifierId() {
+        return beast.id().withPrefix("power/");
     }
 }

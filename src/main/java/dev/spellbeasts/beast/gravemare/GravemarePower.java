@@ -10,6 +10,7 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -65,10 +66,9 @@ public final class GravemarePower extends BeastPower {
         if (!use.tryUse(SENSE_PAUSE)) {
             return;
         }
-        for (LivingEntity creature : Targets.hostilesNear(use.world(), Vec3.atCenterOf(pos), use.at(SENSE_RANGE))) {
-            if (creature.is(EntityTypeTags.UNDEAD)) {
-                creature.addEffect(new MobEffectInstance(MobEffects.GLOWING, SENSE_LASTS, 0, false, false));
-            }
+        for (LivingEntity undead : Targets.hostilesNear(use.world(), Vec3.atCenterOf(pos), use.at(SENSE_RANGE),
+                creature -> creature.is(EntityTypeTags.UNDEAD))) {
+            undead.addEffect(new MobEffectInstance(MobEffects.GLOWING, SENSE_LASTS, 0, false, false));
         }
     }
 
@@ -89,15 +89,22 @@ public final class GravemarePower extends BeastPower {
         }
     }
 
-    /** Boots: Soul Speed, which lasts as long as the player walks on soul sand or soul soil. */
+    /** Boots: Soul Speed, on soul sand and soul soil, and through every jump that begins there. */
     @Override
     public void armourTick(PowerUse use) {
         int boots = use.levelIn(EquipmentSlot.FEET);
-        if (boots > 0 && use.player().getBlockStateOn().is(BlockTags.SOUL_SPEED_BLOCKS)) {
+        if (boots > 0 && (use.player().getBlockStateOn().is(BlockTags.SOUL_SPEED_BLOCKS) || isJumpingOn(use))) {
             use.modify(Attributes.MOVEMENT_SPEED, SOUL_SPEED.at(boots), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             // So that soul sand doesn't hold the feet.
             use.modify(Attributes.MOVEMENT_EFFICIENCY, 1, AttributeModifier.Operation.ADD_VALUE);
         }
+    }
+
+    /** Whether the player is in a jump and was fast before it. Armour is asked so rarely that it often finds them in the air. */
+    private static boolean isJumpingOn(PowerUse use) {
+        ServerPlayer player = use.player();
+        return !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.isFallFlying() && !player.getAbilities().flying
+                && use.isModifying(Attributes.MOVEMENT_SPEED);
     }
 
     @Override

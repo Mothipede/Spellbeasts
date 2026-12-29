@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
@@ -67,8 +68,13 @@ public final class Targets {
 
     /** The hostile mobs around a point, nearest first, at most 8. For every power that works on an area. */
     public static List<LivingEntity> hostilesNear(ServerLevel level, Vec3 centre, double radius) {
+        return hostilesNear(level, centre, radius, creature -> true);
+    }
+
+    /** The same for one kind of them only, so that others who are nearer don't take their places. */
+    public static List<LivingEntity> hostilesNear(ServerLevel level, Vec3 centre, double radius, Predicate<LivingEntity> kind) {
         return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, radius * 2, radius * 2),
-                        entity -> entity.isAlive() && isHostile(entity) && entity.position().distanceTo(centre) <= radius)
+                        entity -> entity.isAlive() && isHostile(entity) && kind.test(entity) && entity.position().distanceTo(centre) <= radius)
                 .stream()
                 .sorted(Comparator.comparingDouble(entity -> entity.distanceToSqr(centre)))
                 .limit(MOST_AT_ONCE)
