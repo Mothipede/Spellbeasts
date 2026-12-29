@@ -49,9 +49,10 @@ public final class StormheronScenes implements FabricClientGameTest {
             command("gamemode spectator @a");
             command("time set noon");
             command("fill -12 -61 -14 12 -61 8 sand");
-            rare("call_cage", 5, "its rods catch the charge");
-            rare("call_march", 34, "the row begins");
-            rare("dive", 37, "comes down and throws off the rest");
+            String atTheHeron = "2.5 -58.6 -3.5 facing -2 -58.5 -8.5";
+            rare("call_cage", 5, "its rods catch the charge", atTheHeron);
+            rare("call_march", 34, "the row begins", atTheHeron);
+            rare("dive", 38, "comes down and throws off the rest", "5.5 -58 2.5 facing 0.5 -59.5 0");
             scene("sand", "call");
             scene("steps", "call_triple");
             command("fill -12 -61 -14 12 -61 8 grass_block");
@@ -122,8 +123,8 @@ public final class StormheronScenes implements FabricClientGameTest {
     }
 
     /** A rare one from nearer by, so many ticks into its attack. */
-    private void rare(String attackName, int tick, String what) {
-        command("tp @p 2.5 -58.6 -3.5 facing -2 -58.5 -8.5");
+    private void rare(String attackName, int tick, String what, String from) {
+        command("tp @p " + from);
         begin(attackName, false);
         world.getServer().runOnServer(server -> server.overworld().getEntities(StormheronModule.TYPE.entity(), heron -> true).getFirst().setRare(true));
         context.waitTicks(tick);
