@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.hushmoth;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
@@ -156,12 +157,13 @@ public final class HushmothPower extends BeastPower {
         return wornLevel(player) > 0;
     }
 
-    /** The highest level of a Hushmoth in the player's armour, or 0. */
+    /** The highest level of a Hushmoth in the player's armour, or 0. Worn-out pieces do nothing, as with every other power. */
     private static int wornLevel(Player player) {
         int best = 0;
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-            if (slot.isArmor()) {
-                best = Math.max(best, BeastItems.level(player.getItemBySlot(slot), HushmothModule.TYPE.id()));
+            ItemStack piece = player.getItemBySlot(slot);
+            if (slot.isArmor() && !AnvilbackPower.isWornOut(piece)) {
+                best = Math.max(best, BeastItems.level(piece, HushmothModule.TYPE.id()));
             }
         }
         return best;

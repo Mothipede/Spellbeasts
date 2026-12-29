@@ -14,6 +14,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -47,9 +49,9 @@ public final class Fixtures {
     /** The same for someone who has been here before. */
     public static ServerPlayer player(GameTestHelper helper, Vec3 at, GameProfile profile) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
-        ServerPlayer player = new TestPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie);
+        TestPlayer player = new TestPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        new EmbeddedChannel(connection);
+        player.channel = new EmbeddedChannel(connection);
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         // Until a client says this, the game protects its player from all damage.
@@ -57,6 +59,16 @@ public final class Fixtures {
         Vec3 pos = helper.absoluteVec(at);
         player.snapTo(pos.x, pos.y, pos.z, 0, 0);
         return player;
+    }
+
+    /** The packets of this kind that the mod has sent to the player so far, oldest first. */
+    public static <T extends CustomPacketPayload> List<T> sent(ServerPlayer player, Class<T> kind) {
+        EmbeddedChannel channel = ((TestPlayer) player).channel;
+        channel.runPendingTasks();
+        return channel.outboundMessages().stream()
+                .filter(ClientboundCustomPayloadPacket.class::isInstance)
+                .map(packet -> ((ClientboundCustomPayloadPacket) packet).payload())
+                .filter(kind::isInstance).map(kind::cast).toList();
     }
 
     /** The messages shown above the player's hotbar so far. */
@@ -124,6 +136,8 @@ public final class Fixtures {
     /** A real player that also writes down what it is told. */
     private static final class TestPlayer extends ServerPlayer {
         private final List<Component> messages = new ArrayList<>();
+        /** Keeps every packet that a client would get. */
+        private EmbeddedChannel channel;
 
         private TestPlayer(MinecraftServer server, ServerLevel level, CommonListenerCookie cookie) {
             super(server, level, cookie.gameProfile(), cookie.clientInformation());
