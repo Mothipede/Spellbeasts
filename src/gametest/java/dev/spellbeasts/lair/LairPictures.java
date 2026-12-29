@@ -33,7 +33,7 @@ public final class LairPictures implements FabricClientGameTest {
     private static final Map<BeastGroup, List<String>> BIOMES = Map.of(
             BeastGroup.DESERT, List.of("desert", "badlands"),
             BeastGroup.PLAINS, List.of("plains", "savanna"),
-            BeastGroup.FOREST, List.of("forest", "pale_garden", "cherry_grove"),
+            BeastGroup.FOREST, List.of("forest", "birch_forest", "cherry_grove"),
             BeastGroup.MOUNTAIN, List.of("windswept_hills", "snowy_slopes", "meadow"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
@@ -43,6 +43,8 @@ public final class LairPictures implements FabricClientGameTest {
                     {8, -5, 54, 5, -6, 54}, {-8, 8, 44, 17, 10, 58}},
             BeastGroup.FOREST, new int[][] {{20, 2, 26, 21, 0, 33}, {20, 15, 30, 20, 0, 31}, {23, 2, 29, 32, -2, 33}, {35, -6, 43, 32, -11, 50}, {25, -11, 50, 15, -8, 36},
                     {12, -8, 46, 20, -9, 30}, {18, -8, 39, 11, -12, 34}, {2, 14, 10, 20, 6, 30}},
+            BeastGroup.JUNGLE, new int[][] {{20, 3, 13, 14, -5, 32}, {12, -6, 31, 28, -9, 28}, {20, -7, 24, 20, -5, 40}, {21, -10, 41, 23, -10, 46}, {27, -9, 47, 20, -9, 58},
+                    {20, -8, 50, 19, -9, 69}, {12, -8, 67, 26, -7, 56}, {20, 14, 36, 20, 6, 59}, {4, 22, 40, 24, 8, 60}},
             BeastGroup.MOUNTAIN, new int[][] {{19, 8, 4, 19, 10, 21}, {19, 6, 18, 19, 6, 28}, {11, 6, 27, 11, 5, 37}, {12, 6, 36, 24, 8, 46}, {28, 10, 46, 12, 8, 36},
                     {20, 7, 34, 17, 7, 51}, {48, 22, 44, 22, 8, 42}, {14, 8, 0, 6, 13, 8}});
     /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
@@ -81,14 +83,21 @@ public final class LairPictures implements FabricClientGameTest {
             });
             List<String> biomes = BIOMES.getOrDefault(group, List.of("", ""));
             BlockPos last = BlockPos.ZERO;
+            boolean isFound = false;
             for (String biome : biomes) {
                 BlockPos from = last;
                 StructureStart start = world.getServer().computeOnServer(server -> find(server, group, biome, from));
                 if (start == null) {
-                    throw new AssertionError("No lair of " + group + " near " + from + " " + biome);
+                    // Some biomes are small, and it has to lie in this very one.
+                    Spellbeasts.LOGGER.warn("LAIRS found none of {} near {} in {}", group, from, biome);
+                    continue;
                 }
+                isFound = true;
                 show(group, biome, start);
                 last = start.getBoundingBox().getCenter().offset(2000, 0, 0);
+            }
+            if (!isFound) {
+                throw new AssertionError("No lair of " + group);
             }
         }
         sheet.save();

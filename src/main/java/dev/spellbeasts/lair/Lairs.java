@@ -40,6 +40,7 @@ public final class Lairs {
         add(new PlainsLair());
         add(new ForestLair());
         add(new MountainLair());
+        add(new JungleLair());
     }
 
     private static void add(LairDesign design) {

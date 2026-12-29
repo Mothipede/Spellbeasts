@@ -201,12 +201,18 @@ abstract class LandPiece extends LairPiece {
                 if (y == ELSEWHERE) {
                     continue;
                 }
-                double half = way.half + 1.6 * noise(x, z, 4, 21) - 1;
+                double half = way.half + 1.8 * noise(x, z, 4, 21) - 0.5;
                 if (step.away <= half - 0.8 || step.away <= half + 0.3 && chance(x, 7, z, 3) > 0) {
                     mix(level, chunk, trodden, x, y - 1, z);
                 }
             }
         }
+    }
+
+    /** Whether nothing should lie here, not even a carpet, because the beast appears here. */
+    protected final boolean isHome(int x, int z) {
+        BlockPos home = home();
+        return home != null && Math.abs(x - home.getX()) <= 2 && Math.abs(z - home.getZ()) <= 2;
     }
 
     // Things that go in any direction

@@ -40,7 +40,7 @@ final class PlainsLair extends LairDesign {
 
     @Override
     protected int tries() {
-        return 6;
+        return 10;
     }
 
     @Override
@@ -78,7 +78,7 @@ final class PlainsLair extends LairDesign {
         /** Half the width of the hall. */
         private static final int WIDE = 10;
         private static final int SWORD = HALL + 18;
-        private static final int GUARD = 14;
+        private static final int GUARD = 19;
         private static final Mix BLADE = Mix.of(Blocks.POLISHED_TUFF, Blocks.CUT_COPPER.waxed().exposed(), Blocks.TUFF, Blocks.POLISHED_TUFF);
         private static final Way PASSAGE = new Way(2.5, 4, new double[][] {{C, 0, D - 1}, {C, 0, D + 7}, {C - 8, -3.5, D + 10}, {C - 8, FLOOR, D + 18},
                 {C - 8, FLOOR, HALL + 1}});
@@ -88,7 +88,7 @@ final class PlainsLair extends LairDesign {
         private final Stone stone;
 
         Piece(BlockPos door, Direction ahead, boolean isSavanna) {
-            super(PIECE, door, ahead, C, C, -FLOOR + 4, 25, D, LENGTH - D);
+            super(PIECE, door, ahead, C, C, -FLOOR + 4, 30, D, LENGTH - D);
             this.isSavanna = isSavanna;
             stone = isSavanna ? Stone.BROWN : Stone.GREY;
         }
@@ -168,6 +168,10 @@ final class PlainsLair extends LairDesign {
                     top = Math.max(top, (int) Math.round(Mth.lerp(along, 9.4, 6.4) * Math.pow(1 - away2, 0.55) + 1.4 * noise(x, z, 4, 1) - 0.7));
                 }
             }
+            // The burial shelves must stay covered.
+            if (z >= HALL - 2 && z <= HALL_END + 2) {
+                top = Math.max(top, -1 - Math.max(0, Math.abs(x - C) - 14));
+            }
             return top;
         }
 
@@ -203,7 +207,7 @@ final class PlainsLair extends LairDesign {
                 for (int z = HALL - 2; z <= HALL_END + 2; z++) {
                     // The burial shelves need more room, but not over their whole length.
                     if (isHere(chunk, x, z) && (across <= WIDE + 2 || grave(z) <= 2)) {
-                        int high = across > WIDE + 2 ? FLOOR + 5 : Math.min(vault(across) + 1, top(x, z) - 2);
+                        int high = across > WIDE + 2 ? FLOOR + 4 : Math.min(vault(across) + 1, top(x, z) - 2);
                         mix(level, chunk, stone.wall, x, FLOOR - 2, z, x, high, z);
                     }
                 }
@@ -339,6 +343,8 @@ final class PlainsLair extends LairDesign {
             limb(chunk, slab, new double[] {C + 5, FLOOR + 0.4, HALL + 3.5, 1.1}, new double[] {C + 0.5, FLOOR + 0.3, HALL + 1.5, 1.1});
             limb(chunk, slab, new double[] {C - 8.5, FLOOR + 0.4, HALL + 15.5, 1.1}, new double[] {C - 6, FLOOR + 0.3, HALL + 18.5, 1.1});
             hang(level, chunk, C - 4, vault(4) - 3, HALL + 9, 2);
+            candles(level, chunk, Blocks.CANDLE, C + 3, FLOOR, HALL, 3);
+            candles(level, chunk, Blocks.CANDLE, C + 4, FLOOR, HALL, 1);
             hang(level, chunk, C + 7, vault(7) - 2, HALL + 3, 1);
         }
 
@@ -459,10 +465,6 @@ final class PlainsLair extends LairDesign {
                     int half = Math.min(2, y - FLOOR);
                     for (int across = -half; across <= half; across++) {
                         for (int z = SWORD; z <= SWORD + 1; z++) {
-                            if (Math.abs(across) == 2 && z == SWORD + 1) {
-                                // Thinner at the edges.
-                                continue;
-                            }
                             if (across == 0 && half == 2) {
                                 put(level, chunk, Blocks.POLISHED_DEEPSLATE, x + across, y, z);
                             } else if (Math.abs(across) == 2) {

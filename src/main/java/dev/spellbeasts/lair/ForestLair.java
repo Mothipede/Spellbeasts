@@ -367,7 +367,7 @@ final class ForestLair extends LairDesign {
                             put(level, chunk, Blocks.HANGING_ROOTS, x, ceiling - 1, z);
                         }
                     }
-                    if (isFree(level, chunk, x, FLOOR, z)) {
+                    if (isFree(level, chunk, x, FLOOR, z) && !isHome(x, z)) {
                         if (kind >= 4 && kind < 7) {
                             put(level, chunk, wood.carpet, x, FLOOR, z);
                         } else if (kind == 7) {
