@@ -5,9 +5,11 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.clinger.Clinger;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import java.util.HashSet;
 import java.util.List;
@@ -417,6 +419,25 @@ public final class ClingerTests {
             helper.assertValueEqual(wild.size(), 1, "wild Clingers");
             helper.assertValueEqual(wild.getFirst().beastLevel(), 4, "level of the wild one");
             wild.getFirst().discard();
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** No power works in an item that an Anvilback keeps from breaking, but nobody may be stuck with it. */
+    @GameTest(maxTicks = 300)
+    public void burningFreesAWornOutItem(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = holder(helper, Items.IRON_SWORD, 4);
+        ItemStack sword = player.getMainHandItem();
+        BeastItems.put(sword, new BoundBeast(AnvilbackModule.TYPE, 1));
+        sword.setDamageValue(sword.getMaxDamage());
+        player.setRemainingFireTicks(10000);
+        helper.onEachTick(() -> player.setHealth(20));
+        helper.runAfterDelay(225, () -> {
+            helper.assertValueEqual(BeastItems.level(sword, ClingerModule.TYPE.id()), 0, "level of the Clinger in the sword");
+            helper.assertValueEqual(BeastItems.level(sword, AnvilbackModule.TYPE.id()), 1, "level of the Anvilback in the sword");
+            clingers(helper).forEach(Entity::discard);
             Fixtures.leave(player);
             helper.succeed();
         });

@@ -231,7 +231,7 @@ public final class CursedNight {
     }
 
     private static int force(ServerPlayer player) throws CommandSyntaxException {
-        if (!SpawnRule.hasDays(player.level()) || !SpawnRule.isNight(player.level())) {
+        if (!SpawnRule.hasDays(player.level()) || !SpawnRule.isNight(player.level()) || player.level().getDifficulty() == Difficulty.PEACEFUL) {
             throw NOT_NOW.create();
         }
         start(player);

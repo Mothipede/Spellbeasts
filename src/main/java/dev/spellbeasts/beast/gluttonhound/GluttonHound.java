@@ -214,7 +214,7 @@ public final class GluttonHound extends BeastEntity {
             if (sickTicks > 0 && --sickTicks == 0) {
                 entityData.set(DATA_SICK, false);
             }
-        } else if (shownAttack() == INHALE && INHALE.isActive((int) (actionAnimation.getTimeInMillis(tickCount) / 50))) {
+        } else if (shownAttack() == INHALE && INHALE.isActive(attackTicks())) {
             showInhale();
         }
     }

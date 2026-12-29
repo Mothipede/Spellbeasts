@@ -128,6 +128,7 @@ public final class CursedNightTests {
                     + CursedNight.isCursed(player) + ", follower: " + curse);
         });
     }
+
     /** A player who has the ground around loaded, as in a real game. The test server only loads the place of the test. */
     private static ServerPlayer visitor(GameTestHelper helper) {
         ChunkPos here = ChunkPos.containing(helper.absolutePos(Fixtures.middleBlock()));

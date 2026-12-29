@@ -71,7 +71,7 @@ public class BeastPower {
 
     /**
      * Whether {@link #wornTick} also runs for an item that an Anvilback keeps at its last durability. Nothing else about such
-     * an item works, so only a power that repairs it should say yes.
+     * an item works, so only a power that repairs it, or that has to let go of it, should say yes.
      */
     public boolean repairs() {
         return false;
