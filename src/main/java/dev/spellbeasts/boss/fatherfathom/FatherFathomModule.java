@@ -1,6 +1,6 @@
 package dev.spellbeasts.boss.fatherfathom;
 
-import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
+import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
 import dev.spellbeasts.util.ModSounds;
@@ -28,7 +28,7 @@ public final class FatherFathomModule {
     public static final BossType<FatherFathom> TYPE = BossType.register("father_fathom", FatherFathom::new, 2.4F, 2.6F, Boss.attributes(540, 4.6),
             List.of(Boss.PHASE_CHANGE, FatherFathom.INK_JET, FatherFathom.SWEEP_LEFT, FatherFathom.SWEEP_RIGHT, FatherFathom.SHOT,
                     FatherFathom.GRASP, FatherFathom.CRUSH, FatherFathom.INK_RAIN, FatherFathom.DRINK_UP, FatherFathom.FLOOD),
-            LeadtoadModule.TYPE, new FatherFathomArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.PURPLE);
+            RiptailModule.TYPE, new FatherFathomArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.PURPLE);
 
     /** Loading this class has already registered the boss. */
     public static void register() {
