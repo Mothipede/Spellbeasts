@@ -59,6 +59,8 @@ public final class LongThunder extends Boss {
     /** It sticks in the floor this far behind the place where its victim stood. */
     private static final double DIVE_PAST = 2;
     private static final int DIVE_DROP = 5;
+    /** It flies this high above the floor until the end, so that nobody is safe on or behind a rod or the lectern. */
+    private static final double DIVE_CLEARS = 1.1;
     private static final double SPEAR_WIDTH = 0.5;
 
     // Gale
@@ -419,8 +421,9 @@ public final class LongThunder extends Boss {
                 lines.getFirst().discard();
             }
             int ticksLeft = DIVE.active() + left;
-            Vec3 way = diveTo.subtract(position());
-            setDeltaMovement(way.x / ticksLeft, way.y / Math.max(1, DIVE_DROP + left), way.z / ticksLeft);
+            boolean lands = ticksLeft <= 2;
+            Vec3 way = diveTo.add(0, lands ? 0 : DIVE_CLEARS, 0).subtract(position());
+            setDeltaMovement(way.x / ticksLeft, way.y / (lands ? ticksLeft : Math.max(1, DIVE_DROP + left)), way.z / ticksLeft);
             if (getY() < diveTo.y + 2) {
                 strikeAround(position(), SPEAR_WIDTH, DIVE);
             }
@@ -500,8 +503,8 @@ public final class LongThunder extends Boss {
         }
         if (SPOKES.isActive(tick)) {
             for (LivingEntity victim : victims(level)) {
-                // One can jump over a line.
-                if (victim.getY() < middle().y + 0.8 && lines.stream().anyMatch(line -> line.covers(victim.position()))) {
+                // As high as this, so that nobody is safe on a rod or the lectern.
+                if (victim.getY() < middle().y + 1.2 && lines.stream().anyMatch(line -> line.covers(victim.position()))) {
                     strike(victim, SPOKES);
                 }
             }

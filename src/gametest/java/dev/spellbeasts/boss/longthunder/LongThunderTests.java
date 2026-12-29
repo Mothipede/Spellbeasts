@@ -130,6 +130,43 @@ public final class LongThunderTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void diveHitsWhoeverHidesBehindTheLectern(GameTestHelper helper) {
+        attack(helper, LongThunder.DIVE, -1.3, 3, -1.3, 3, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void diveHitsWhoeverStandsOnTheLectern(GameTestHelper helper) {
+        onTheLectern(helper, LongThunder.DIVE);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void volleyHitsWhoeverStandsOnTheLectern(GameTestHelper helper) {
+        onTheLectern(helper, LongThunder.VOLLEY);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void spokesHitWhoeverStandsOnTheLectern(GameTestHelper helper) {
+        onTheLectern(helper, LongThunder.SPOKES);
+    }
+
+    /** Neither the lectern nor a rod, which is a little lower, is a place where an attack doesn't reach. */
+    private static void onTheLectern(GameTestHelper helper, Attack attack) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.attack(attack, 0, 0);
+                    fight.player.snapTo(fight.at(0, 0).add(0, 1, 0));
+                })
+                .thenIdle(attack.windUp() + attack.active() + 1)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.lost(), attack.damage(), "damage of " + attack.name());
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void galeHurtsAtTheWall(GameTestHelper helper) {
         attack(helper, LongThunder.GALE, 3, 0, 3, 14.2, true);
     }
