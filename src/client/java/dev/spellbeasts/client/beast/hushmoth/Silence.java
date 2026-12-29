@@ -8,7 +8,6 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
@@ -91,8 +90,9 @@ public final class Silence {
         }
     }
 
-    private static void draw(GuiGraphicsExtractor graphics, DeltaTracker delta) {
-        float strength = Mth.lerp(delta.getGameTimeDeltaPartialTick(false), lastEdge, edge);
+    private static void draw(GuiGraphicsExtractor graphics) {
+        float partialTick = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float strength = Mth.lerp(partialTick, lastEdge, edge);
         if (strength > 0.01F) {
             int width = graphics.guiWidth();
             int height = graphics.guiHeight();

@@ -327,12 +327,17 @@ public final class HushmothTests {
     @GameTest(maxTicks = 200)
     public void picksThePlayerNobodyCovers(GameTestHelper helper) {
         ServerPlayer covered = room(helper);
-        // Stands behind the first player and looks at their back.
-        ServerPlayer lookout = Fixtures.player(helper, new Vec3(4, 2, 2.2));
-        turn(lookout, SOUTH);
-        Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 6.9), covered);
-        // The nearer player is in front of it, so they see it and it leaves.
-        helper.runAfterDelay(10, () -> helper.assertTrue(moth.isOpen(), "It should be frozen"));
+        Vec3 front = helper.absoluteVec(new Vec3(4, 2, 6.65));
+        covered.snapTo(front.x, front.y, front.z, SOUTH, 0);
+        turn(covered, SOUTH);
+        ServerPlayer lookout = Fixtures.player(helper, new Vec3(4, 2, 4.2));
+        turn(lookout, NORTH);
+        Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 1.8), covered);
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(moth.isOpen(), "It should be frozen");
+            // From now on the lookout watches the other player's back, and nobody watches the lookout's.
+            turn(lookout, SOUTH);
+        });
         helper.succeedWhen(() -> {
             helper.assertTrue(moth.getTarget() == lookout, "It should go for the player whose back is free");
             Fixtures.leave(covered);
