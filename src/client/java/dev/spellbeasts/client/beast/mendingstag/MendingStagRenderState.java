@@ -6,9 +6,8 @@ import org.jspecify.annotations.Nullable;
 
 /** What the stag and its hinds show on top of what every beast shows. */
 final class MendingStagRenderState extends BeastRenderState {
-    boolean isHind;
-    /** How many rows of leaves are left on the antlers, 0 to 3. */
-    int leaves;
+    /** How many rows of velvet are left on the stag's antlers, 0 to 3. */
+    int velvet;
     /** How far the head is down in the grass, 0 to 1. */
     float grazing;
     /** From the hind's feet to the middle of the stag she is healing, or null. */

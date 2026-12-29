@@ -8,3 +8,4 @@
 # One line for each module: when two branches add one, keep both.
 src/main/java/dev/spellbeasts/Modules.java merge=union
 src/client/java/dev/spellbeasts/client/ClientModules.java merge=union
+src/main/java/dev/spellbeasts/lair/Lairs.java merge=union

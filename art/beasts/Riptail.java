@@ -7,53 +7,118 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Dark wet sea otter with a pale face. The rim of its tail glows teal. */
+/**
+ * A river wolf, nearly black and always wet, with the torn pale throat of a giant otter. The teeth of its saw glow teal.
+ * A rare one has gone grey, is blind in one eye, and carries the irons and the scars of everyone who has tried.
+ */
 public final class Riptail implements Creature {
-    private static final Ramp FUR = Ramp.of("#241913", "#33251D", "#4B372A", "#664D3B", "#8A6D55");
-    private static final Ramp FACE = Ramp.of("#8E765C", "#AD9274", "#C9AF8E", "#DEC9AB", "#EFE0C8");
-    private static final Ramp PAW = Ramp.of("#1B1411", "#2A1F1A", "#3A2C25", "#4F3E34");
+    private static final Ramp FUR = Ramp.of("#15100E", "#201815", "#2E231D", "#3F3028", "#574337");
+    private static final Ramp OLD_FUR = Ramp.of("#101214", "#1A1D20", "#272B2F", "#383D41", "#545A5D");
+    private static final Ramp THROAT = Ramp.of("#6E5A45", "#93795D", "#B89C7B", "#D3BB99");
+    private static final Ramp SKIN = Ramp.of("#17120F", "#261D19", "#3A2D27", "#51413A");
+    private static final Ramp BONE = Ramp.of("#8E7E5E", "#C2B38C", "#E2D7B6", "#F4EDD6");
+    private static final Ramp SAW = Ramp.of("#1C6663", "#2F9E9A", "#45C4BD", "#A6F2EA");
+    private static final Ramp WOOD = Ramp.of("#33241A", "#4E3828", "#6D5138", "#8A6B4B");
+    private static final Ramp IRON = Ramp.of("#3A2A24", "#63463A", "#8F6048", "#B98560");
+    private static final Ramp CLOTH = Ramp.of("#4A1E1C", "#6E2C28", "#8E3F36", "#A8584A");
+    private static final int GUMS = Ramp.hex("#6E2A2C");
+    private static final int SCAR = Ramp.hex("#A08A80");
 
     @Override public String id() { return "riptail"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("riptail", "riptail", "riptail_glow", 1), new Look("asleep", "riptail_asleep", "riptail_asleep_glow", 1));
+        return List.of(new Look("riptail", "riptail", "riptail_glow", 1), new Look("rare", "riptail_rare", "riptail_rare_glow", 1));
+    }
+
+    @Override public List<String> hidden(Look look) {
+        return look.name().equals("rare") ? List.of() : List.of("shaft_*", "fork_1", "prong_*", "barb_*", "collar", "chain", "spine_*", "hook", "line", "rag_2");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        t.fill("*", p -> p.box.plane() ? 0 : FUR.at(p.tone() + 0.16 + wet(p)));
-        // Paler from the throat to the belly, with a soft border.
-        t.fill("chest,hips,neck", p -> p.up < -0.5 || p.box.name.equals("neck") && p.y < 5 + pale(p) || p.face == Face.FRONT && p.y < 5.5 + pale(p)
-            ? FACE.at(p.tone() + (p.up < -0.5 ? 0.3 : 0.05) + wet(p)) : Tex.KEEP);
-        t.fill("hand_l,foot_l", p -> PAW.at(p.tone() + 0.15 + (p.up > 0.5 && p.fx % 2 == 1 && p.back < p.box.d - 1 ? 0.3 : 0)));
-        boolean asleep = look.name().equals("asleep");
-        face(t, asleep);
-        t.fill("fin_*", p -> Ramp.hex("#2F9E9A"));
-        t.light("fin_*", p -> Ramp.hex(asleep ? "#174F4D" : Pattern.hash(p.back, p.fx, 41) > 0.5 ? "#45C4BD" : "#2F9E9A"));
-        t.fill("stone", p -> Stone.colour(p, -2.5));
+        boolean rare = look.name().equals("rare");
+        Ramp fur = rare ? OLD_FUR : FUR;
+        t.fill("*", p -> p.box.plane() ? 0 : fur.at(p.tone() + 0.08 + wet(p)));
+        // A bib with a torn edge, as every giant otter has one.
+        t.fill("neck,chest", p -> p.up < -0.5 && p.box.name.equals("neck") || p.side() && p.face != Face.BACK && p.y < bib(p)
+            ? THROAT.at(p.tone() + 0.1 + wet(p) - (rare ? 0.2 : 0)) : Tex.KEEP);
+        t.fill("hand_l,foot_l", p -> SKIN.at(p.tone() + 0.05 + (p.up > 0.5 && p.fx % 2 == 1 ? 0.25 : 0)));
+        // Claws, with a gap in between.
+        t.fill("claw_*", p -> p.fx == 1 ? 0 : BONE.at(p.back == 0 ? 0.9 : 0.4));
+        t.fringe("crest:left", fur, false, 0.75);
+        t.fringe("crest_back:left", fur, false, 0.7);
+        t.fringe("crest_neck:left", fur, false, 0.75);
+        face(t, rare);
+        saw(t, rare);
+        t.fill("stone", p -> Stone.colour(p, -1.5));
+        irons(t);
+        if (rare) scars(t);
     }
 
     /** Long wet locks: light strokes that run back along the body. */
-    private static double wet(Tex.Px p) { return 0.22 * Pattern.coat(p, 0.55, 42); }
+    private static double wet(Tex.Px p) { return 0.2 * Pattern.coat(p, 0.5, 42); }
 
-    /** Up to one pixel of raggedness for the edge of the pale fur. */
-    private static double pale(Tex.Px p) { return Pattern.hash((int) Math.floor(p.x + p.z), 3, 43) > 0.5 ? 1 : 0; }
+    /** How high the pale throat reaches here: high at the jaw, gone behind the arms, and ragged everywhere. */
+    private static double bib(Tex.Px p) {
+        double edge = 2.4 * Pattern.hash((int) Math.floor(p.x * 0.5 + p.z), 3, 43);
+        return p.box.name.equals("neck") ? 8.2 + edge : p.face == Face.FRONT ? 8 + edge : p.z < -7 ? 5 + edge : 0;
+    }
 
-    /** Pale round face with whisker pads, a wide black nose and small bright eyes far apart. Asleep, the eyes are two dark lines without light. */
-    private static void face(Tex t, boolean asleep) {
-        t.fill("head", p -> p.face == Face.FRONT && p.fy > 0 || p.side() && p.face != Face.BACK && p.fy > (p.back > 3 ? 2 : 1) || p.up < -0.5
-            ? FACE.at(p.tone() + 0.06 + wet(p)) : Tex.KEEP);
-        t.fill("cheek_l", p -> FACE.at(p.tone() + 0.12 + wet(p)));
-        t.fill("snout,jaw,pad_l", p -> FACE.at(p.tone() + (p.box.name.equals("pad_l") ? 0.36 : 0.22)));
-        t.pens("k", "#17100D", "e", asleep ? "#4B372A" : "#17100D/#45C4BD", "n", "#2A1F1C", "l", "#5B4437", "s", "#8A6F56", "w", "#EFE0C8", "m", "#6E3B38");
-        t.stamp("head", Face.FRONT, 0, 1, "e.....e");
-        t.flanks("head", 0, 1, "k");
-        t.stamp("nose", Face.FRONT, 0, 0, "nn");
-        t.fill("nose:left+right+top", p -> Ramp.hex("#3A2B26"));
-        t.stamp("snout", Face.FRONT, 0, 0, "..n..", "..l..", "ssnss");
-        t.stamp("pad_l", Face.FRONT, 0, 0, "..", ".s");
-        t.stamp("jaw", Face.TOP, 0, 0, "mmmm", "mmmm", "mmmm", "mmmm");
-        t.fill("ear_l", p -> p.face == Face.FRONT ? Ramp.hex("#6E5442") : FUR.at(p.tone() + 0.1));
-        t.stamp("whisker_l", Face.FRONT, 0, 0, "ww_", "_ww");
-        t.stamp("whisker_l", Face.BACK, 0, 0, "_ww", "ww_");
+    /** A heavy brow over small burning eyes, a scarred muzzle, and teeth that no lip covers. A rare one's left eye is white and dead. */
+    private static void face(Tex t, boolean rare) {
+        Ramp fur = rare ? OLD_FUR : FUR;
+        t.fill("brow", p -> fur.at(p.tone() + 0.02 + (p.face == Face.FRONT ? -0.25 : 0.1)));
+        t.fill("snout", p -> p.side() && p.fy >= 2 ? THROAT.at(p.tone() - 0.1 + wet(p)) : fur.at(p.tone() + 0.16 + wet(p)));
+        t.fill("snout", p -> p.side() && p.fy == p.fh - 1 ? GUMS : Tex.KEEP);
+        t.fill("skull", p -> p.side() && p.face != Face.BACK && p.fy >= 4 ? THROAT.at(p.tone() - 0.1 + wet(p)) : Tex.KEEP);
+        t.fill("nose", p -> Ramp.hex(p.up > 0.5 ? "#3A2B28" : "#120D0C"));
+        t.fill("jaw", p -> p.up > 0.5 ? GUMS : p.side() && p.fy == 0 ? GUMS : THROAT.at(p.tone() - 0.05 + wet(p)));
+        // Every second pixel is a tooth, the rest is air.
+        t.fill("teeth,teeth_low", p -> !p.side() ? Ramp.hex("#3A1518") : (p.face == Face.FRONT ? p.fx : p.back) % 2 == 0 ? BONE.at(0.8) : Ramp.hex("#3A1518"));
+        t.fill("fang_l", p -> BONE.at(p.fy == 0 ? 0.3 : 0.6 + 0.12 * p.fy));
+        t.pens("k", "#0C0908", "e", "#2F9E9A/#7BF0E6", "o", "#17413F/#2F9E9A", "d", "#B9C0BE", "f", "#6F7674", "w", "#C9BFAA");
+        // Under the brow. The front of the skull shows on both sides of the snout.
+        t.stamp("skull", Face.FRONT, 0, 1, rare ? "eok..kfd" : "eok..koe", rare ? "ke....fk" : "ke....ek");
+        t.flanks("skull", 0, 1, "eok", "kk.");
+        t.fill("ear_l", p -> p.face == Face.FRONT ? GUMS : fur.at(p.tone() + 0.05));
+        t.stamp("whisker_l", Face.FRONT, 0, 0, "ww__", "__ww", "ww__");
+    }
+
+    /** Its tail: hide above, and along both edges teeth like those of a shark, longer towards the tip. */
+    private static void saw(Tex t, boolean rare) {
+        t.fill("saw_*", p -> tooth(p) < 0 ? 0 : SAW.at(tooth(p)));
+        t.light("saw_*", p -> tooth(p) < 0 ? 0 : SAW.at(tooth(p) - (rare ? 0 : 0.15)));
+        t.fill("tail_2,tail_3", p -> p.up > 0.5 && p.fx == p.fw / 2 ? SKIN.at(0.7) : Tex.KEEP);
+    }
+
+    /** How bright a tooth is here, from its root to its point, or -1 where there is none. Teeth are four pixels long and lean back. */
+    private static double tooth(Tex.Px p) {
+        if (p.box.name.equals("saw_tip")) {
+            return Math.abs(p.x) < 2.2 - (p.z - 30.2) * 0.5 ? 0.4 + 0.12 * (p.z - 30.2) : -1;
+        }
+        boolean isTip = p.box.name.startsWith("saw_3");
+        double out = Math.abs(p.x) - (isTip ? 2 : 2.5), length = 1 + Math.floorMod((int) Math.floor(p.z), 4) * (isTip ? 1 : 0.67);
+        return out > length ? -1 : out > length - 1 ? 0.95 : 0.3 + 0.12 * out;
+    }
+
+    /** Ash wood gone grey and iron gone red. */
+    private static void irons(Tex t) {
+        t.fill("shaft_*", p -> WOOD.at(p.tone() + (p.fy % 5 == 0 ? -0.2 : 0.1)));
+        t.fill("barb_*,fork_1,prong_*,collar,hook", p -> IRON.at(p.tone() + 0.3 * Pattern.patches(p.x, p.y, p.z, 2, 9)));
+        t.fill("chain", p -> p.back == 1 ? IRON.at(p.fy % 2 == 0 ? 0.8 : 0.4) : p.fy % 4 == 1 ? IRON.at(0.5) : 0);
+        t.fringe("rag_2:left", CLOTH, true, 0.6);
+        t.fill("line", p -> p.back == (p.fy < 3 ? 0 : p.fy < 5 ? 1 : 2) ? Ramp.hex("#B7AD97") : 0);
+        t.fill("spine_*", p -> SAW.at(p.fy == 0 ? 0.95 : 0.6 - 0.12 * p.fy));
+        t.light("spine_*", p -> SAW.at(p.fy == 0 ? 0.9 : 0.5 - 0.1 * p.fy));
+    }
+
+    /** Long healed cuts across the shoulder, the hip and the face. */
+    private static void scars(Tex t) {
+        t.fill("chest:left+right,hips:left+right", p -> {
+            int slant = p.back - p.fy / 2;
+            boolean cut = (slant == 3 || slant == 6 && p.box.name.equals("chest")) && p.fy > 1 && p.fy < 8;
+            return cut ? SCAR : Tex.KEEP;
+        });
+        t.fill("snout:top", p -> p.fx + p.back / 2 == 4 ? SCAR : Tex.KEEP);
+        t.fill("brow:top+front", p -> p.fx == 6 ? SCAR : Tex.KEEP);
     }
 }

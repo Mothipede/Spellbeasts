@@ -1,0 +1,20 @@
+# Silk of the Shroudspinner: a piece of thread, the knot at its end, and a web that lies on the ground. The game draws one of them at a time.
+model spider_silk
+class SpiderSilk dev.spellbeasts.client.beast.webspider
+texture 192 64
+
+part whole 0 0 0
+  part strand 0 0 0
+    box strand -1 0 -1 2 8 2
+  part knot 0 0 0
+    box knot -3 -3 -3 6 6 6
+    box wrap -4 -1 -2 8 3 4
+  part web 0 0 0
+    box web -24 0.3 -24 48 0 48
+    box clump_1 -9 0 5 4 2 4
+    box clump_2 6 0 -3 5 1 4
+    box clump_3 -4 0 -12 3 2 3
+
+# Trembles where it lies.
+anim idle 40 loop
+  web wave scale 0.02,0,0.02 times=2

@@ -1,4 +1,5 @@
 # Stormheron: a grey heron, all legs and neck. Three quills on its head rise and light up when it calls the lightning.
+# The parts `rare_1` to `rare_7` are only there on a rare one: lightning rods that hunters have driven into it, and longer quills.
 model stormheron
 class Stormheron dev.spellbeasts.client.beast.stormheron
 texture 128 64
@@ -9,6 +10,15 @@ part whole 0 17 0
     box breast -3 16 -8 6 6 2
     box rump -3 17 5.5 6 5 3
     box plume 0 10.5 -7.4 0 6 5
+    part rare_1 2 23 -3 -14 0 -24
+      box rod_1 1.5 22 -3.5 1 10 1
+      box knob_1 0.5 32 -4.5 3 3 3 grow=-0.2
+    part rare_2 -2 23 0.5 22 0 30
+      box rod_2 -2.5 22 0 1 12 1
+      box knob_2 -3.5 34 -1 3 3 3 grow=-0.2
+    part rare_3 1 23 4.5 48 0 -12
+      box rod_3 0.5 22 4 1 8 1
+      box knob_3 -0.5 30 3 3 3 3 grow=-0.2
     part tail 0 20.5 8 10 0 0
       box tail -2.5 20 7.5 5 1 6 grow=-0.1
     part wing_l 3.9 22.8 -4.4 -96 -94 0
@@ -20,6 +30,9 @@ part whole 0 17 0
     mirror wing_l
     part neck_1 0 21.5 -5 68 0 0
       box neck_1 -2 20.5 -7 4 7 4
+      part rare_4 -1 25 -4 28 0 46
+        box rod_4 -1.5 24 -4.5 1 6 1
+        box knob_4 -2.5 30 -5.5 3 3 3 grow=-0.2
       part neck_2 0 26.5 -5 -82 0 0
         box neck_2 -1.5 25.5 -6.5 3 7 3
         part neck_3 0 31.5 -5 38 0 0
@@ -36,6 +49,12 @@ part whole 0 17 0
               part quill_l 0.8 38.6 -4.5 -8 12 0
                 box quill_l 0.5 38 -5 1 1 7 grow=-0.15
               mirror quill_l
+              part rare_5 0 39 -3 22 0 0
+                box quill_top -0.5 38.6 -3.4 1 1 13 grow=-0.2
+              part rare_6 1 38.8 -3.5 6 26 0
+                box quill_far_l 0.6 38.2 -4 1 1 11 grow=-0.14
+              part rare_7 -1 38.8 -3.5 6 -26 0
+                box quill_far_r -1.6 38.2 -4 1 1 11 grow=-0.14
   part thigh_l 2 17 0 12 0 0
     box thigh_l 0.5 11.5 -1.5 3 6 3
     box drumstick_l 1 8 -1 2 4 2
@@ -190,3 +209,47 @@ anim spear 38 marks=14,4,20
   wing_r same wing_l
   foot l path 0:0,0,0 13:0,0,0 14:0,2,-1/l 16:0,0,-6/l 28:0,0,-6 33:0,3,-3 38:0,0,0/l
   foot r stay
+
+# Fences you in: wings and beak go up and stay there while the circle strikes at 30, and at 50 the beak comes down.
+anim call_cage 71 marks=30,21,20
+  whole pos 0:0,0,0 24:0,0.8,1 30:0,0.2,1 46:0,1,1.5 50:0,-1.6,-1.5/l 57:0,-1.2,-1 71:0,0,0
+  body rot 0:0,0,0 22:-22,0,0 30:-18,0,0/l 34:-24,0,0 46:-26,0,0 50:14,0,0/l 57:10,0,0 71:0,0,0
+  neck_1 rot 0:0,0,0 22:-18,0,0 46:-22,0,0 50:-10,0,0/l 57:-6,0,0 71:0,0,0
+  neck_2 rot 0:0,0,0 22:50,0,0 46:56,0,0 50:60,0,0/l 57:50,0,0 71:0,0,0
+  neck_3 rot 0:0,0,0 22:-34,0,0 46:-40,0,0 50:-10,0,0/l 71:0,0,0
+  head rot 0:0,0,0 22:-26,0,0 46:-30,0,0 50:-6,0,0/l 57:-14,0,0 71:0,0,0
+  jaw rot 0:0,0,0 18:0,0,0 24:18,0,0 46:20,0,0 50:0,0,0/l 71:0,0,0
+  crest rot 0:0,0,0 8:0,0,0 14:84,0,0/l 46:88,0,0 52:20,0,0 71:0,0,0
+  wing_l rot 0:0,0,0 8:60,44,-10 22:97,92,-30 30:97,96,10/l 36:97,92,-34 46:97,96,-44 50:97,96,24/l 57:80,70,20 71:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 22:0,-14,8 46:0,-10,6 50:0,-6,20/l 71:0,0,0
+  hand_r same hand_l
+  foot l,r stay
+
+# Lets the bolts walk: the neck goes straight out along their way and nods with every one of them, from 30 to 58.
+anim call_march 75 marks=30,29,16
+  whole pos 0:0,0,0 26:0,-1,2 31:0,-2,-2/l 60:0,-2,-2 75:0,0,0
+  body rot 0:0,0,0 26:-10,0,0 31:16,0,0/l 60:16,0,0 75:0,0,0
+  neck_1 rot 0:0,0,0 26:-10,0,0 31:6,0,0/l 60:6,0,0 75:0,0,0
+  neck_2 rot 0:0,0,0 26:-20,0,0 31:60,0,0/l 60:60,0,0 75:0,0,0
+  neck_2 wave rot 7,0,0 from=31 to=59 times=7
+  neck_3 rot 0:0,0,0 26:20,0,0 31:-30,0,0/l 60:-30,0,0 75:0,0,0
+  head rot 0:0,0,0 26:0,0,0 31:-46,0,0/l 60:-46,0,0 75:0,0,0
+  jaw rot 0:0,0,0 28:0,0,0 31:18,0,0/l 58:18,0,0 64:0,0,0 75:0,0,0
+  crest rot 0:0,0,0 10:0,0,0 15:80,0,0/l 58:84,0,0 75:0,0,0
+  wing_l rot 0:0,0,0 26:40,30,-10 31:97,60,-10/l 60:97,60,-10 75:0,0,0
+  wing_r same wing_l
+  foot l,r stay
+
+# Crouches with its wings up, beats them once, sails over with its legs trailing and comes down beak first. It takes a while to pull it out.
+anim dive 62 marks=22,14,26
+  whole pos 0:0,0,0 16:0,-6,2 22:0,-6.5,2 25:0,0,0/l 36:0,-3,-2/l 40:0,-7,-3/l 52:0,-7,-3 62:0,0,0
+  body rot 0:0,0,0 16:8,0,0 22:10,0,0 25:-26,0,0/l 30:10,0,0 35:58,0,0 40:46,0,0/l 52:44,0,0 62:0,0,0
+  neck_1 rot 0:0,0,0 16:16,0,0 22:18,0,0 26:0,0,0/l 35:10,0,0 40:16,0,0 52:16,0,0 62:0,0,0
+  neck_2 rot 0:0,0,0 16:-40,0,0 22:-46,0,0 26:30,0,0/l 34:80,0,0 52:78,0,0 56:60,0,0 62:0,0,0
+  neck_3 rot 0:0,0,0 16:36,0,0 22:40,0,0 26:-10,0,0/l 34:-38,0,0 52:-38,0,0 62:0,0,0
+  head rot 0:0,0,0 16:-4,0,0 26:-20,0,0 34:-24,0,0 40:-20,0,0 44:-20,0,8 48:-20,0,-8 52:-20,0,0 62:0,0,0
+  crest rot 0:0,0,0 16:60,0,0 22:70,0,0 36:-6,0,0/l 62:0,0,0
+  wing_l rot 0:0,0,0 14:97,92,-44 22:97,96,-54 25:97,96,34/l 30:97,92,-20 36:80,60,-20/l 44:80,60,10 52:60,40,0 62:0,0,0
+  wing_r same wing_l
+  foot l,r stay from=0 to=22

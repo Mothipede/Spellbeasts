@@ -1,0 +1,4 @@
+{
+  "map.trail": {"subtitle": "subtitles.spellbeasts.map.trail", "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.8}]},
+  "map.arrive": {"subtitle": "subtitles.spellbeasts.map.arrive", "sounds": [{"name": "minecraft:ui.cartography_table.take_result", "type": "event", "pitch": 0.7}]}
+}

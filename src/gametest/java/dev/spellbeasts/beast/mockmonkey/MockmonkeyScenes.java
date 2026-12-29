@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Pictures of what the shared ones can't show, seen by the player: the hop, the wobble and the fall after a real jump,
- * the drop, three fruits at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
+ * the drop, the leap at the player, three stones at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
  * {@code build/pictures/mockmonkey_scenes.png}.
  */
 public final class MockmonkeyScenes implements FabricClientGameTest {
@@ -53,6 +53,8 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             fall();
             look(70);
             drop();
+            pounce(false);
+            pounce(true);
             look(50);
             three();
             look(40);
@@ -90,6 +92,20 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         clear();
     }
 
+    /** Down from its tree, claws first; a rare one with both fists. */
+    private void pounce(boolean rare) {
+        trees();
+        stand("0.5 -60 -1.5 0 -20");
+        spawn(new Vec3(0.5, -56, 6.5));
+        Attack leap = rare ? Mockmonkey.SLAM : Mockmonkey.POUNCE;
+        world.getServer().runOnServer(server -> {
+            troop.getFirst().setRare(rare);
+            Poses.attack(troop.getFirst(), leap);
+        });
+        shots(rare ? "slam, rare" : "pounce", 12, leap.windUp() + 4, leap.windUp() + 8, leap.windUp() + 13);
+        clear();
+    }
+
     private void three() {
         trees();
         stand("0.5 -60 -1.5 0 -20");
@@ -112,7 +128,7 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             ServerPlayer player = player(server);
             Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
             // It only catches with its hands free, so it may not hop just now.
-            Poses.attack(troop.getFirst(), Mockmonkey.LAUGH);
+            Poses.attack(troop.getFirst(), Mockmonkey.RAGE);
             Poses.idle(troop.getFirst());
             Vec3 way = troop.getFirst().getBoundingBox().getCenter().subtract(arrow.position());
             arrow.shoot(way.x, way.y, way.z, 2.5F, 0);

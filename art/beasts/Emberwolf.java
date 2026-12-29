@@ -14,24 +14,31 @@ public final class Emberwolf implements Creature {
     private static final Ramp FIRE = Ramp.of("#C22F12", "#E8421A", "#FF7A1F", "#FFB347", "#FFE08A");
     private static final Ramp WHITE_FIRE = Ramp.of("#FFC873", "#FFE3A1", "#FFF3C4", "#FFFFFF", "#FFFFFF");
 
+    /** The rare one burns so hot that it is blue, and its coat has gone to ash. */
+    private static final Ramp BLUE_FIRE = Ramp.of("#1A3FC4", "#2C78F2", "#58BEFF", "#B0EEFF", "#FFFFFF");
+    private static final Ramp ASH = Ramp.of("#1B1C20", "#2F3137", "#4A4C54", "#6C6E77", "#97989F");
+    private static final Ramp WOOD = Ramp.of("#1A1210", "#33231B", "#4F382A", "#6E5140", "#8A6A54");
+    private static final Ramp IRON = Ramp.of("#17181C", "#2B2D34", "#454851", "#666A75", "#9A9FAB");
+
     @Override public String id() { return "emberwolf"; }
 
     @Override public List<Look> looks() {
         return List.of(new Look("packmate", "emberwolf", "emberwolf_glow", 4), new Look("leader", "emberwolf", "emberwolf_leader_glow", 4),
-            new Look("soaked", "emberwolf_soaked", null, 1), new Look("asleep", "emberwolf_asleep", "emberwolf_asleep_glow", 1));
+            new Look("soaked", "emberwolf_soaked", null, 1), new Look("rare", "emberwolf_rare", "emberwolf_rare_glow", 4), new Look("asleep", "emberwolf_asleep", "emberwolf_asleep_glow", 1));
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean wet = look.name().equals("soaked"), asleep = look.name().equals("asleep");
-        coat(t, wet ? WET : COAT);
+        boolean wet = look.name().equals("soaked"), asleep = look.name().equals("asleep"), rare = look.name().equals("rare");
+        coat(t, wet ? WET : rare ? ASH : COAT);
         face(t, wet);
+        spoils(t);
         if (wet) return;
-        embers(t, asleep);
+        embers(t, asleep, rare);
         if (asleep) {
             eyesShut(t);
             return;
         }
-        flames(t, look.name().equals("leader") ? WHITE_FIRE : FIRE, frame);
+        flames(t, rare ? BLUE_FIRE : look.name().equals("leader") ? WHITE_FIRE : FIRE, frame);
     }
 
     /** Burnt fur: light backs and shoulders, black belly and feet, and ragged fringes. */
@@ -60,6 +67,15 @@ public final class Emberwolf implements Creature {
         t.fill("ear_l:front,ear_mid_l:front", p -> p.fx == p.fw / 2 ? Ramp.hex(wet ? "#2A1A17" : "#7A3420") : Tex.KEEP);
     }
 
+    /** What only the rare one carries: charred spears with a rag of a banner, a spiked collar with a torn chain, long fangs. */
+    private static void spoils(Tex t) {
+        t.fill("spear_*", p -> WOOD.at(p.tone() * 0.8 + 0.25 * Pattern.hash(p.fx, p.fy / 2, 7) - (p.fh - p.fy > p.fh - 2 ? 0.3 : 0)));
+        t.fringe("rag_a:left", Ramp.of("#2A0E0E", "#4A1616", "#6B1F1B", "#8A2B22", "#A33A2B"), true, 0.6);
+        t.fill("collar,spike_*", p -> IRON.at(p.tone() + 0.15 * Pattern.hash(p.fx, p.fy, 3) - 0.05));
+        t.fill("chain:front,chain:back", p -> p.fy % 3 == 2 ? (p.fx == 0 ? IRON.at(0.5) : 0) : IRON.at(p.fx == 0 ? 0.75 : 0.35));
+        t.fill("fang_*", p -> Ramp.hex(p.fy == 0 ? "#A8957F" : "#EFE6D2"));
+    }
+
     /** Asleep: no flames, only a line of coals along the roots of the mane and spine. The mouth is dark, the eyes are two slits. */
     private static void eyesShut(Tex t) {
         t.light("mane_mid:left,spine_flame:left", p -> p.fy < p.fh - 1 || Pattern.hash(p.back, 5, 9) < 0.35 ? 0 : Ramp.hex(p.back % 3 == 0 ? "#B8481A" : "#7A2712"));
@@ -71,8 +87,9 @@ public final class Emberwolf implements Creature {
     }
 
     /** Cracks that let the fire out: ribs, thighs and shins. They sink to a dull red while it sleeps. */
-    private static void embers(Tex t, boolean asleep) {
+    private static void embers(Tex t, boolean asleep, boolean rare) {
         if (asleep) t.pens("r", "#4A1C12/#3A120A", "o", "#7A2F17/#6E2410", "y", "#A3491F/#A03C16");
+        else if (rare) t.pens("r", "#1E3FA8/#2350D8", "o", "#3C94F5/#4AA6FF", "y", "#B0EEFF/#C8F6FF");
         else t.pens("r", "#8A2A14/#B53216", "o", "#E8621A/#FF7A1F", "y", "#FFB347/#FFC766");
         t.flanks("chest", 5, 1, ".r", ".o", "y.", "o.", "o.r", "r");
         t.flanks("loin", 0, 0, ".r..r", ".y..o", "o..y.", "o..o.", "r..r");
@@ -82,7 +99,7 @@ public final class Emberwolf implements Creature {
 
     /** Four moments of the same fire on every flame plane. */
     private static void flames(Tex t, Ramp fire, int frame) {
-        t.light("mane_mid:left,mane_l:left,tail_flame_l:left,spine_flame:left", p -> flame(fire, p.back, p.fh - 1 - p.fy, p.fw, p.fh, frame, p.box.name.length(), 0.55));
+        t.light("mane_mid:left,mane_l:left,tail_flame_l:left,spine_flame:left,spine_high:left,mane_high:left", p -> flame(fire, p.back, p.fh - 1 - p.fy, p.fw, p.fh, frame, p.box.name.length(), 0.55));
         t.light("mane_cross:front", p -> flame(fire, p.fx, p.fh - 1 - p.fy, p.fw, p.fh, frame, 3, 0));
     }
 

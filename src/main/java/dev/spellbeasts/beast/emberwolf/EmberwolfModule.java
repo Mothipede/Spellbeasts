@@ -27,11 +27,12 @@ public final class EmberwolfModule {
     public static final SoundEvent LIFT_SOUND = ModSounds.register("power.emberwolf.lift");
 
     public static final BeastType<Emberwolf> TYPE = BeastType.builder("emberwolf", Emberwolf::new)
-            .size(0.9F, 1.1F).health(30).speed(5).fireImmune()
+            .size(0.9F, 1.1F).health(70).speed(5).fireImmune()
             .color(0xFF7A1F)
             .gives(BeastGroup.NETHER, Enchantments.FIRE_ASPECT, Enchantments.FLAME)
             .power(new EmberwolfPower())
-            .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL)
+            .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL, Emberwolf.STAMP, Emberwolf.BREATH)
+            .rareAttacks(Emberwolf.STAMP, Emberwolf.BREATH)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) && !level.isRaining())
             .bait(Items.MUTTON).sleepsAtSunrise()
             .register();

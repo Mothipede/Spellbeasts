@@ -7,6 +7,8 @@ import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.beast.switchtail.SwitchtailModule;
+import dev.spellbeasts.beast.switchtail.TailRing;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.boss.Runner;
@@ -61,7 +63,7 @@ final class HitRates {
     private static final int LATE = 7;
 
     /** Throws something in an arc to where one will be. */
-    private static final String THROWN = "fruit";
+    private static final String THROWN = "stone";
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
 
@@ -69,6 +71,9 @@ final class HitRates {
     private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep", "sweep");
     /** So near to the middle of a Scribe's ink one turns round. It is 2.5 blocks wide to each side. */
     private static final double NEAR_INK = 4;
+    /** From this near to the middle of a Switchtail's ring one goes straight out of it, and this near one doesn't run towards it. */
+    private static final double IN_RING = 1.9;
+    private static final double NEAR_RING = 3.5;
     /** Degrees between two of the Keymaster's keys. */
     private static final double KEY_ANGLE = 16;
     /** The same for the Rattlequill's quills. Those of its second fan fly through the gaps of the first. */
@@ -284,6 +289,8 @@ final class HitRates {
         Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).toList().stream().filter(Objects::nonNull).findFirst().orElse(null) : null;
         if (way == HEEDS) {
             beasts.forEach(this::turnFromInk);
+            Vec3 out = outOfRing();
+            answer = out == null ? answer : out;
             if (answer != null && seesInkAt(answer)) {
                 // The other side is as good, and dry.
                 answer = player.position().scale(2).subtract(answer);
@@ -315,7 +322,8 @@ final class HitRates {
         if (then.attack == null || !harmful.contains(then.attack)) {
             return null;
         }
-        if (then.attack == Scribe.BLOT) {
+        if (then.attack == Scribe.BLOT || type == SwitchtailModule.TYPE.entity() && then.attack.name().equals("snare")) {
+            // What it leaves on the ground tells where to go, not the way it faces.
             return null;
         }
         if (then.attack.name().equals(THROWN)) {
@@ -353,6 +361,23 @@ final class HitRates {
         if (seesInkAt(player.position()) && ink.subtract(player.position()).dot(running) > 0) {
             runner.turnRound();
         }
+    }
+
+    /** Where to go from a Switchtail's ring that the player is in, or null. Before one that lies ahead the player turns round. */
+    private @Nullable Vec3 outOfRing() {
+        for (TailRing ring : helper.getLevel().getEntitiesOfClass(TailRing.class, player.getBoundingBox().inflate(NEAR_RING, 1, NEAR_RING))) {
+            Vec3 from = player.position().subtract(ring.position()).multiply(1, 0, 1);
+            if (ring.tickCount < LATE || ring.isSnapped()) {
+                continue;
+            }
+            if (from.length() < IN_RING) {
+                return player.position().add(from.normalize().scale(3));
+            }
+            if (from.length() < NEAR_RING && from.dot(player.getKnownMovement()) < 0) {
+                runner.turnRound();
+            }
+        }
+        return null;
     }
 
     private boolean seesInkAt(Vec3 place) {
@@ -401,7 +426,7 @@ final class HitRates {
         now.wasWindingUp = beast.isWindingUp();
     }
 
-    /** A stone or fruit can still be on its way when its attack is over, so this counts for the last one that began. */
+    /** A stone can still be on its way when its attack is over, so this counts for the last one that began. */
     private void countHit(@Nullable Entity by) {
         Doing now = by instanceof Fighter beast ? doing.get(beast) : null;
         if (now != null && now.attack != null && !now.hasHit && harmful.contains(now.attack)) {

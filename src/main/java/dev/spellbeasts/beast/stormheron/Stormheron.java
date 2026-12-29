@@ -28,11 +28,20 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Keeps its distance and calls lightning on its prey. A lightning rod sends the bolt back into it. */
+/**
+ * Keeps its distance and calls lightning on its prey. A lightning rod sends the bolt back into it. A rare one also fences its
+ * prey in with bolts, lets them march across the land, and comes down from above with its beak first.
+ */
 public final class Stormheron extends BeastEntity {
-    static final Attack CALL = new Attack("call", 30, 1, 20, 24, 10.5F);
-    static final Attack THREE_STEPS = new Attack("call_triple", 24, 25, 24, 24, 6.5F);
-    static final Attack SPEAR = new Attack("spear", 14, 4, 20, 4, 6.5F);
+    static final Attack CALL = new Attack("call", 30, 1, 20, 24, 17);
+    static final Attack THREE_STEPS = new Attack("call_triple", 24, 25, 24, 24, 12);
+    static final Attack SPEAR = new Attack("spear", 14, 4, 20, 4, 13);
+    /** Rare: bolts all round its prey, and then one in their middle. */
+    static final Attack CAGE = new Attack("call_cage", 30, 21, 20, 24, 14);
+    /** Rare: a row of bolts that walks from the bird through its prey and on. */
+    static final Attack MARCH = new Attack("call_march", 30, 29, 16, 24, 14);
+    /** Rare: up into the air and down where its prey will be. */
+    static final Attack DIVE = new Attack("dive", 22, 14, 26, 16, 16);
 
     /** Every second call is the three steps, from this level on. They are for someone who just keeps running. */
     private static final int THREE_STEPS_FROM_LEVEL = 3;
@@ -40,6 +49,22 @@ public final class Stormheron extends BeastEntity {
     private static final int FIRST_STEP = 4;
     private static final int BETWEEN_STEPS = 8;
     private static final int BETWEEN_BOLTS = 12;
+
+    private static final int CAGE_RINGS = 6;
+    /** When the cage is drawn, so that there is little time to run through it, and when the bolt in its middle falls. */
+    private static final int CAGE_SHOWS = 10;
+    private static final int CAGE_CLOSES = 50;
+
+    private static final int MARCH_RINGS = 8;
+    private static final double MARCH_STEP = 3;
+    /** From one ring to the next. Each fills at once, and the first shows when the aim is fixed. */
+    private static final int MARCH_EVERY = 4;
+
+    private static final double DIVE_NEAREST = 5;
+    /** How wide the beak and the wings hit where it comes down. */
+    private static final double DIVE_WIDTH = 2;
+    /** Blocks a tick, straight up at first and straight down in the end. */
+    private static final double DIVE_LEAP = 0.75;
 
     /** Of a ring. Whoever stands with the middle of the body inside is hit. */
     private static final float RADIUS = 1.8F;
@@ -63,6 +88,11 @@ public final class Stormheron extends BeastEntity {
     /** When each rod that caught a bolt works again, in game time. */
     private final Map<BlockPos, Long> restingRods = new HashMap<>();
     private int calls;
+    /** Whether its last attack was a {@link #DIVE}. */
+    private boolean hasDived;
+    private Vec3 cageMiddle = Vec3.ZERO;
+    /** How far it goes in each tick of the dive. */
+    private Vec3 diveStep = Vec3.ZERO;
 
     public Stormheron(EntityType<? extends Stormheron> type, Level level) {
         super(type, level);
@@ -84,6 +114,13 @@ public final class Stormheron extends BeastEntity {
         if ((!isHelper() || !canCall) && distance < SPEAR.reach() && hasLineOfSight(target)) {
             return SPEAR;
         }
+        if (isRare() && !isHelper()) {
+            Attack rare = pickRareAttack(target, distance, canCall);
+            hasDived = rare == DIVE;
+            if (rare != null) {
+                return rare;
+            }
+        }
         if (distance > CALL.reach() || !canCall) {
             return null;
         }
@@ -92,9 +129,38 @@ public final class Stormheron extends BeastEntity {
         return second && !isHelper() && !target.isInWater() ? THREE_STEPS : CALL;
     }
 
+    /** After each call it dives if it can. Of its calls, every second one is one that only a rare bird knows. */
+    private @Nullable Attack pickRareAttack(LivingEntity target, double distance, boolean canCall) {
+        if (calls > 0 && !hasDived && distance > DIVE_NEAREST && distance < DIVE.reach() && hasLineOfSight(target)) {
+            return DIVE;
+        }
+        if (!canCall || distance > CALL.reach()) {
+            return null;
+        }
+        return switch (calls % 4) {
+            // Nobody can wade out of these in time.
+            case 1 -> target.isInWater() ? null : THREE_STEPS;
+            case 2 -> target.isInWater() ? null : CAGE;
+            case 3 -> MARCH;
+            default -> null;
+        };
+    }
+
+    /** The first ring of the march shows long before the bolt falls, and from then on the row must not turn. */
+    @Override
+    protected float turnSpeed() {
+        return currentAttack() == MARCH && attackTicks() >= MARCH.windUp() - BoltRing.FILL ? 0 : super.turnSpeed();
+    }
+
+    /** The dive takes its time, and the bird comes down where its prey is by then. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == DIVE ? AIM_LOCK + DIVE.active() : 0;
+    }
+
     @Override
     protected int restAfter(Attack attack) {
-        if (attack == SPEAR) {
+        if (attack == SPEAR || attack == DIVE) {
             return super.restAfter(attack);
         }
         if (isHelper()) {
@@ -109,6 +175,10 @@ public final class Stormheron extends BeastEntity {
             tickSpear(tick);
             return;
         }
+        if (attack == DIVE) {
+            tickDive(level, tick);
+            return;
+        }
         if (tick == 0) {
             calls++;
             rings.clear();
@@ -117,6 +187,10 @@ public final class Stormheron extends BeastEntity {
         }
         if (attack == CALL) {
             tickCall(level, tick);
+        } else if (attack == CAGE) {
+            tickCage(level, tick);
+        } else if (attack == MARCH) {
+            tickMarch(level, tick);
         } else {
             tickThreeSteps(level, tick);
         }
@@ -183,6 +257,72 @@ public final class Stormheron extends BeastEntity {
                 nextStrike();
                 land(level, rings.get(step), THREE_STEPS);
             }
+        }
+    }
+
+    /** Six rings in a circle round the target. Inside it is safe until the last bolt falls there. */
+    private void tickCage(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
+        if (tick == CAGE_SHOWS) {
+            if (target == null) {
+                stopAttack();
+                return;
+            }
+            for (int i = 0; i < CAGE_RINGS; i++) {
+                // They touch, so nobody finds a way between them.
+                Vec3 out = Vec3.directionFromRotation(0, 360F * i / CAGE_RINGS).scale(2 * RADIUS);
+                addRing(level, CAGE, target.position().add(out), CAGE.windUp() - tick);
+            }
+            // The place in the middle is kept for the last one.
+            cageMiddle = target.position();
+        } else if (tick == CAGE.windUp()) {
+            rings.forEach(ring -> land(level, ring, CAGE));
+            rings.clear();
+            addRing(level, CAGE, cageMiddle, CAGE_CLOSES - tick);
+        } else if (tick == CAGE_CLOSES) {
+            nextStrike();
+            land(level, rings.getFirst(), CAGE);
+        }
+    }
+
+    /** A row of rings along the aim, each a little later than the one before. */
+    private void tickMarch(ServerLevel level, int tick) {
+        for (int step = 0; step < MARCH_RINGS; step++) {
+            int strikesAt = MARCH.windUp() + step * MARCH_EVERY;
+            if (tick == strikesAt - BoltRing.FILL) {
+                addRing(level, MARCH, position().add(aim().scale((step + 1) * MARCH_STEP)), BoltRing.FILL);
+            } else if (tick == strikesAt) {
+                nextStrike();
+                land(level, rings.get(step), MARCH);
+            }
+        }
+    }
+
+    private void addRing(ServerLevel level, Attack attack, Vec3 at, int life) {
+        BoltRing ring = BoltRing.place(this, attack, onGround(level, at), RADIUS, life);
+        rings.add(ring);
+        warn(level, ring);
+    }
+
+    /** Up, over and down in a bow, and then its beak sticks in the ground for a while. */
+    private void tickDive(ServerLevel level, int tick) {
+        int ticks = tick - DIVE.windUp();
+        if (tick == 0) {
+            playSound(StormheronModule.WING_BEAT_SOUND, 2, 0.8F);
+        } else if (ticks == 0) {
+            LivingEntity target = getTarget();
+            double way = target == null ? DIVE_NEAREST : Math.min(aimedPlace(DIVE, target).subtract(position()).horizontalDistance(), DIVE.reach());
+            diveStep = aim().scale(way / DIVE.active());
+            playSound(StormheronModule.WING_BEAT_SOUND, 2, 1);
+        }
+        if (DIVE.isActive(tick)) {
+            setDeltaMovement(diveStep.x, DIVE_LEAP * Math.cos(Math.PI * ticks / (DIVE.active() - 1)), diveStep.z);
+            fallDistance = 0;
+        } else if (ticks == DIVE.active()) {
+            setDeltaMovement(Vec3.ZERO);
+            playSound(StormheronModule.SPEAR_SOUND, 2, 0.8F);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.3, getZ(), 40, 1, 0.2, 1, 0.2);
+            strikeAround(position(), DIVE_WIDTH, DIVE);
         }
     }
 
