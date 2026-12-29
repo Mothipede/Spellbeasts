@@ -324,8 +324,7 @@ public final class HuntTests {
             for (int i = 0; i < 24; i++) {
                 PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, field.at(0, 0), Blocks.STONE.defaultBlockState(), null);
             }
-        }).thenExecuteAfter(20, () -> {
-            helper.assertFalse(level.canSeeSky(field.at(30, 0)), "There should be shade");
+        }).thenIdle(20).thenWaitUntil(() -> Fixtures.assertInTime(helper, !level.canSeeSky(field.at(30, 0)), "There should be shade")).thenExecute(() -> {
             for (int i = 0; i < 10; i++) {
                 BeastEntity beast = Hunts.start(player);
                 helper.assertTrue(beast == null, "It came out under the trees");
@@ -519,11 +518,12 @@ public final class HuntTests {
             }
         }
 
-        /** Chunks take a moment until something can live in them. */
+        /** Chunks take a moment until something can live in them. The rain of the test before stops slowly, and Emberwolves stay away from it. */
         private void assertReady() {
+            helper.assertFalse(level.isRaining(), "Still raining");
             int edge = chunks * 16 - 1;
             for (BlockPos corner : List.of(at(-edge, -edge), at(-edge, edge), at(edge, -edge), at(edge, edge), at(0, 0))) {
-                helper.assertTrue(level.isPositionEntityTicking(corner), "Not loaded yet");
+                Fixtures.assertInTime(helper, level.isPositionEntityTicking(corner), "Not loaded yet");
             }
         }
 
