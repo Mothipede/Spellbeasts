@@ -13,6 +13,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /** Beasts that appear by themselves, and the command. */
 public final class HuntTests {
@@ -54,7 +55,8 @@ public final class HuntTests {
     @GameTest
     public void commandSummonsHeatsAndGives(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        // At the edge: the beast comes 6 blocks ahead, and outside of the test the world may not be loaded.
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 1));
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
         Fixtures.run(player, "spellbeasts heat");
         helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "heat");
