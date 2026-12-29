@@ -81,7 +81,7 @@ public final class TheQuietOne extends Boss {
     private static final double UNSEEN = 0.5;
 
     /** For so many ticks after it got up no bell brings it down again. That is its turn. */
-    private static final int FEARLESS = 200;
+    static final int FEARLESS = 200;
     /** Health it gets back from a bell rung in the wrong place, most of what an opening costs it. */
     private static final float NOISE_FEEDS = 75;
 
@@ -209,6 +209,9 @@ public final class TheQuietOne extends Boss {
         if (level().isClientSide() && isAlive() && !isOpen() && !darts && tickCount % 2 == 0) {
             // Also shown to players who have set particles to "minimal".
             level().addAlwaysVisibleParticle(FALLING, true, getRandomX(0.6), getY(0.3), getRandomZ(0.6), 0, 0, 0);
+            // Some of it shines, or nobody could find it in the darkest places.
+            Vec3 from = new Vec3(getRandomX(0.6), getY(0.4), getRandomZ(0.6));
+            level().addAlwaysVisibleParticle(new TrailParticleOption(from.subtract(0, 1, 0), DUST_COLOR, 20), true, from.x, from.y, from.z, 0, 0, 0);
         }
     }
 
@@ -225,6 +228,9 @@ public final class TheQuietOne extends Boss {
         }
         // It falls when it is brought down, and hangs in the air otherwise.
         setNoGravity(!isOpen());
+        if (isOpen()) {
+            bellsWorkFrom = tickCount + FEARLESS;
+        }
         bells.tick(bell -> !isBeyondBells()
                 && (bell.reaches(position()) || falseMoths.stream().anyMatch(moth -> bell.reaches(moth.position()))));
         if (darkSide != null && currentAttack() != SNUFF) {
@@ -253,7 +259,6 @@ public final class TheQuietOne extends Boss {
         setDeltaMovement(Vec3.ZERO);
         hover = null;
         hoverTicks = HOVERS[1];
-        bellsWorkFrom = tickCount + ticks + FEARLESS;
         return true;
     }
 
@@ -667,15 +672,15 @@ public final class TheQuietOne extends Boss {
             return;
         }
         Vec3 bell = Vec3.atCenterOf(silkBell.pos);
-        // On the side of the middle, where it can be seen and reached.
-        Vec3 place = bell.lerp(middle(), 0.35);
+        // Beside the bell as seen from the middle, or its wings would hide the thread.
+        Vec3 place = bell.add(bell.subtract(middle()).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2).scale(3.5));
         flyTo(new Vec3(place.x, middle().y, place.z), 0.6);
         turnAim(bell, turnSpeed());
         if (tick >= SILK.windUp() / 2 && tick % 2 == 0) {
             Vec3 from = position().add(0, 0.7, 0);
-            for (int i = 0; i <= 10; i++) {
-                Vec3 point = from.lerp(bell, i / 10.0);
-                showGrain(level, point, point.lerp(bell, 0.1), 3);
+            for (int i = 0; i <= 14; i++) {
+                Vec3 point = from.lerp(bell, i / 14.0);
+                showGrain(level, point, point.lerp(bell, 0.1), 5);
             }
         }
         if (tick == SILK.windUp() + SILK.active() - 1) {

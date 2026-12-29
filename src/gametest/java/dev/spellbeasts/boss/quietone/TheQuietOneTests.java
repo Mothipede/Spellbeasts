@@ -22,7 +22,9 @@ import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -35,12 +37,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** The Quiet One's bells, the answer to each of its attacks, and that nothing of its fight stays behind. */
 public final class TheQuietOneTests {
@@ -723,6 +727,26 @@ public final class TheQuietOneTests {
                 .thenSucceed();
     }
 
+    /** Weak and strong blows in the same moment: the strong one counts in full, whoever comes first. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void aFriendsWeakBlowTakesNothingAway(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        ServerPlayer friend = BossTests.playerIn(helper, fight.lectern);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    Poses.idle(fight.boss);
+                    helper.assertTrue(fight.boss.open(100), "It should be open");
+                    float before = fight.boss.getHealth();
+                    BossTests.hit(fight.boss, friend, 2);
+                    BossTests.hit(fight.boss, fight.player, 10);
+                    helper.assertValueEqual(before - fight.boss.getHealth(), 15F, "damage of both");
+                    Fixtures.leave(friend);
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     /** Someone who knows the trick, but needs three seconds to find it. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
     public void aWholeFight(GameTestHelper helper) {
@@ -746,6 +770,8 @@ public final class TheQuietOneTests {
         Fight fight = new Fight(helper);
         ItemStack sword = Fixtures.with(Items.DIAMOND_SWORD, EmberwolfModule.TYPE, 3);
         sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.SHARPNESS), 5);
+        // Heated once, at the campfire by the door.
+        BeastItems.heat(sword, helper.getLevel());
         fight.player.setItemInHand(InteractionHand.MAIN_HAND, sword);
         Set<Integer> phases = new HashSet<>();
         Set<Attack> attacks = new HashSet<>();
@@ -763,8 +789,6 @@ public final class TheQuietOneTests {
                         lost[0] += fight.loss();
                         fight.heal();
                         openings[0] += fight.hunt(finds, reacts, crits) ? 1 : 0;
-                        // It could cool down in a long fight, and then it wouldn't take the Elder.
-                        BeastItems.heat(sword, helper.getLevel());
                     }
                     helper.assertFalse(boss.isAlive(), "It still lives, in phase " + boss.phase() + " with " + boss.getHealth() + " health");
                 })
@@ -840,9 +864,13 @@ public final class TheQuietOneTests {
         private final ServerPlayer player;
         private final TheQuietOne boss;
 
-        /** For {@link #hunt}: how long it has been in reach of a bell, and on the floor. */
+        /** For {@link #hunt}: how long it has been in reach of a bell, and on the floor, and when it last lay there. */
         private int heard;
         private int down;
+        private int gotUp = -TheQuietOne.FEARLESS;
+        /** The flames that leaned over last, and when. */
+        private List<ClientboundLevelParticlesPacket> flames = List.of();
+        private int flamesSeen;
 
         private Fight(GameTestHelper helper) {
             this(helper, BossTests.arena(helper, TheQuietOneModule.TYPE));
@@ -896,15 +924,22 @@ public final class TheQuietOneTests {
             ring(nearest.getX(), nearest.getZ());
         }
 
-        /** One tick of a player who runs to the bell it hovers at, rings, and hits it on the floor. @return whether it fell */
+        /**
+         * One tick of a player who looks for it, walks to its bell, rings, and hits it on the floor. They know no more than
+         * what a player sees.
+         *
+         * @return whether it fell
+         */
         private boolean hunt(int finds, int reacts, boolean crits) {
+            Vec3 seen = findIt();
             if (boss.isOpen()) {
                 heard = 0;
+                gotUp = boss.tickCount;
                 // It takes a moment to see where it fell.
                 if (++down > reacts) {
                     runTo(boss.position(), 2);
                 }
-                if (boss.distanceTo(player) < 3 && player.getAttackStrengthScale(0) >= 1) {
+                if (player.isWithinEntityInteractionRange(boss, 0) && player.getAttackStrengthScale(0) >= 1) {
                     player.setOnGround(!crits);
                     player.fallDistance = crits ? 0.5 : 0;
                     player.attack(boss);
@@ -912,29 +947,75 @@ public final class TheQuietOneTests {
                 return false;
             }
             down = 0;
-            BlockPos bell = TheQuietOneArena.BELLS.stream().filter(plan -> isReady(plan.getX(), plan.getZ()) && distanceTo(plan) < 6.3)
-                    .min(Comparator.comparingDouble(this::distanceTo)).orElse(null);
-            heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE || boss.currentAttack() == TheQuietOne.KISS ? 0 : heard + 1;
-            // It takes a moment to find out where it is. Meanwhile it frees a bell from the silk.
+            BlockPos bell = seen == null ? null : TheQuietOneArena.BELLS.stream()
+                    .filter(plan -> isReady(plan.getX(), plan.getZ()) && distance(seen, plan) < 6.3)
+                    .min(Comparator.comparingDouble(plan -> distance(seen, plan))).orElse(null);
+            heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE || boss.kisses(player) ? 0 : heard + 1;
+            // It takes a moment to be sure where it is. Meanwhile they free a bell from the silk.
             if (heard < finds) {
                 wrapped().stream().findFirst().ifPresent(this::tearSilk);
                 return false;
             }
-            Vec3 below = at(bell.getX(), bell.getZ());
-            runTo(below, 1);
-            if (player.position().distanceTo(below) > 3 || boss.isBeyondBells()) {
+            runTo(at(bell.getX(), bell.getZ()), 1);
+            // Whoever has seen it get up knows that no bell helps for a while.
+            if (boss.tickCount < gotUp + TheQuietOne.FEARLESS || !ringByHand(bell)) {
                 return false;
             }
-            ring(bell.getX(), bell.getZ());
             heard = 0;
             return boss.isOpen();
         }
 
+        /**
+         * Where the player thinks it is: where they see it, or where two flames lean away from. Null if neither shows it. The
+         * flames come from the packets that a client gets, because a server has no eyes.
+         */
+        private @Nullable Vec3 findIt() {
+            List<ClientboundLevelParticlesPacket> leaning = Fixtures.take(player, ClientboundLevelParticlesPacket.class).stream()
+                    .filter(packet -> packet.particle().getType() == ParticleTypes.SMALL_FLAME).toList();
+            if (!leaning.isEmpty()) {
+                flames = leaning;
+                flamesSeen = boss.tickCount;
+            }
+            // Among its false moths it can be seen, but not told from them. Only the flames do that.
+            if (!boss.isInvisible() && !boss.isDancing()) {
+                return boss.position();
+            }
+            if (boss.tickCount > flamesSeen + 6) {
+                return null;
+            }
+            for (ClientboundLevelParticlesPacket one : flames) {
+                for (ClientboundLevelParticlesPacket other : flames) {
+                    double cross = one.xDist() * other.zDist() - one.zDist() * other.xDist();
+                    if (Math.abs(cross) > 0.2) {
+                        double back = ((one.x() - other.x()) * other.zDist() - (one.z() - other.z()) * other.xDist()) / cross;
+                        return new Vec3(one.x() - one.xDist() * back, 0, one.z() - one.zDist() * back);
+                    }
+                }
+            }
+            return null;
+        }
+
+        /** Along the floor, from a place in the world to a bell in the plan. */
+        private double distance(Vec3 from, BlockPos plan) {
+            return from.subtract(at(plan.getX(), plan.getZ())).horizontalDistance();
+        }
+
+        /** Rings a bell if the player can reach and see it from here. */
+        private boolean ringByHand(BlockPos plan) {
+            BlockPos bell = lectern.arena().at(plan.getX(), plan.getY(), plan.getZ());
+            BlockHitResult hit = helper.getLevel().clip(new ClipContext(player.getEyePosition(), Vec3.atCenterOf(bell),
+                    ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+            if (!player.isWithinBlockInteractionRange(bell, 0) || !hit.getBlockPos().equals(bell)) {
+                return false;
+            }
+            player.gameMode.useItemOn(player, helper.getLevel(), player.getMainHandItem(), InteractionHand.MAIN_HAND, hit);
+            return true;
+        }
+
         private void tearSilk(BlockPos bell) {
-            Vec3 below = at(bell.getX(), bell.getZ());
-            runTo(below, 1);
-            if (boss.tickCount % 10 == 0 && player.position().distanceTo(below) < 3) {
-                ring(bell.getX(), bell.getZ());
+            runTo(at(bell.getX(), bell.getZ()), 1);
+            if (boss.tickCount % 10 == 0) {
+                ringByHand(bell);
             }
         }
 
