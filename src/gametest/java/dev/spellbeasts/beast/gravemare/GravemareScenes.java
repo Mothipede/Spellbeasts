@@ -90,11 +90,11 @@ public final class GravemareScenes implements FabricClientGameTest {
     /** With the camera in the rider's eyes: can they tell to which side its head has turned? */
     private void ride() {
         command("gamemode survival @a");
+        // Neither the ring nor a fall must end the scene. An invulnerable player wouldn't do, because nothing hunts them.
+        command("effect give @a minecraft:resistance infinite 4 true");
         command("tp @p 0.5 -60 0.5 0 15");
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-            // Neither the ring nor a fall must end the scene.
-            player.setPermanentlyInvulnerable(true);
             spawn(server.overworld(), new Vec3(0.5, -60, 3.5), player);
         });
         waitUntil(mare -> {
