@@ -212,7 +212,8 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     public void checkDespawn() {
-        if (isBorrowed()) {
+        // A caged one waits for whoever opens the cage, in Peaceful too, like the Binders around it.
+        if (isBorrowed() || cage != null) {
             return;
         }
         if (level().getDifficulty() == Difficulty.PEACEFUL) {
