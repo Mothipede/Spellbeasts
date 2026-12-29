@@ -28,9 +28,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  */
 final class CavesLair extends LairDesign {
     private static final StructurePieceType PIECE = Lairs.piece("lair_caves", Piece::new);
-    /** All of it lies between the deep caves and the cellars of the lairs above. */
+    /** All of it lies over the deep caves, and nearly always under the cellars of the lairs above. */
     private static final int LOWEST = 1 + Piece.BELOW;
-    private static final int HIGHEST = 30 - Piece.ABOVE;
+    private static final int HIGHEST = 40 - Piece.ABOVE;
 
     CavesLair() {
         super("caves", BeastGroup.CAVES);
@@ -45,6 +45,12 @@ final class CavesLair extends LairDesign {
     /** Most of them end after one column. */
     @Override
     protected int tries() {
+        return 100;
+    }
+
+    /** Caves with a dry floor are rare at this height. */
+    @Override
+    protected int reach() {
         return 24;
     }
 
@@ -136,7 +142,7 @@ final class CavesLair extends LairDesign {
             if (z >= LEDGE && z < LEDGE + 3 && x >= C - 7 && x <= C + 10) {
                 return x >= C + 4 ? 0 : Math.max(PIT, x - C - 4);
             }
-            if (z >= LEDGE + 3 && z < LEDGE + 6 && x >= C - 7 && x <= C - 3 || z >= HEAD - 4 && z < HEAD && Math.abs(x - C) <= 6) {
+            if (z >= LEDGE + 3 && z < LEDGE + 6 && x >= C - 7 && x <= C - 3 || z >= HEAD - 6 && z < HEAD && x >= C - 6 && x <= C + 8) {
                 return PIT;
             }
             double rim = rim(x, z);
@@ -146,7 +152,7 @@ final class CavesLair extends LairDesign {
         /** The highest free block. */
         private int ceiling(int x, int z) {
             if (z >= HEAD - 5 && Math.abs(x - C) <= 6) {
-                return 6;
+                return 7;
             }
             double rim = Math.min(1, rim(x, z));
             return 7 - (int) Math.round(3.5 * rim * rim) - (chance(Math.floorDiv(x, 2), 1, Math.floorDiv(z, 2), 5) == 0 ? 1 : 0);
@@ -253,7 +259,7 @@ final class CavesLair extends LairDesign {
             put(level, chunk, Blocks.CONCRETE.black(), C, 2, LEDGE - 1);
             put(level, chunk, Blocks.CONCRETE.black(), C + 1, 2, LEDGE - 1);
             put(level, chunk, Blocks.BARREL, C - 2, 0, LEDGE - 3);
-            put(level, chunk, skull(Blocks.SKELETON_SKULL, 6), C - 2, 1, LEDGE - 3);
+            put(level, chunk, Blocks.LANTERN, C - 2, 1, LEDGE - 3);
             put(level, chunk, Blocks.COBWEB, C + 9, 3, LEDGE - 7);
             put(level, chunk, Blocks.COBBLESTONE, C + 9, 0, LEDGE - 7);
             put(level, chunk, Blocks.COBBLESTONE_SLAB, C + 8, 0, LEDGE - 7);
@@ -350,9 +356,11 @@ final class CavesLair extends LairDesign {
             }
             put(level, chunk, HEWN, C, 8, GATE - 2);
             put(level, chunk, HEWN, C, 6, GATE - 2);
-            put(level, chunk, Blocks.COPPER_BULB.waxed().weathered().defaultBlockState().setValue(CopperBulbBlock.LIT, true), C, 7, GATE - 2);
+            put(level, chunk, Blocks.COPPER_BULB.waxed().exposed().defaultBlockState().setValue(CopperBulbBlock.LIT, true), C, 7, GATE - 2);
             chain(level, chunk, C - 5, 4, 4, GATE - 2);
             hang(level, chunk, Blocks.LANTERN, C - 5, 3, GATE - 2);
+            chain(level, chunk, C + 5, 4, 4, GATE - 2);
+            hang(level, chunk, Blocks.LANTERN, C + 5, 3, GATE - 2);
             // A gate that hangs open, and the other one on the ground.
             for (int y = 0; y <= 3; y++) {
                 board(level, chunk, Blocks.DARK_OAK_TRAPDOOR, Direction.EAST, C - 2, y, GATE);
@@ -381,7 +389,7 @@ final class CavesLair extends LairDesign {
             fill(level, chunk, Blocks.POLISHED_ANDESITE, x - 2, 4, z, x - 2, 5, z);
             chain(level, chunk, x + 5, 5, 4, z);
             fill(level, chunk, Blocks.POLISHED_ANDESITE, x + 5, 2, z - 1, x + 5, 3, z + 1);
-            put(level, chunk, Blocks.CUT_COPPER.waxed().weathered(), x + 5, 3, z);
+            put(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), x + 5, 3, z);
         }
 
         private void yard(WorldGenLevel level, BoundingBox chunk) {
@@ -394,11 +402,12 @@ final class CavesLair extends LairDesign {
             block(level, chunk, Blocks.POLISHED_ANDESITE, C + 8, 0, 17, C + 9, 1, 19);
             block(level, chunk, Blocks.SMOOTH_STONE, C + 8, 2, 18, C + 9, 2, 19);
             put(level, chunk, Blocks.POLISHED_ANDESITE_SLAB, C + 7, 0, 18);
+            lamp(level, chunk, C - 3, 0, 9, 2);
+            lamp(level, chunk, C + 4, 0, 15, 3);
             // A cold fire and a bench.
             lie(level, chunk, FRONT, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false), C + 7, 12);
             lie(level, chunk, FRONT, along(HEWN, Direction.Axis.Z), C + 9, 12);
             lie(level, chunk, FRONT, along(HEWN, Direction.Axis.Z), C + 9, 13);
-            lie(level, chunk, FRONT, skull(Blocks.SKELETON_SKULL, 3), C + 6, 14);
             lie(level, chunk, FRONT, Blocks.BARREL.defaultBlockState(), C - 7, 19);
             lie(level, chunk, FRONT, Blocks.BARREL.defaultBlockState(), C - 7, 20);
             lie(level, chunk, FRONT, Blocks.CRAFTING_TABLE.defaultBlockState(), C - 8, 18);
@@ -454,80 +463,79 @@ final class CavesLair extends LairDesign {
             chain(level, chunk, x + 7, 2, 1, z);
             block(level, chunk, Blocks.SMOOTH_STONE, x + 6, -1, z - 1, x + 8, 0, z + 1);
             for (int along = -1; along <= 1; along++) {
-                put(level, chunk, Blocks.CUT_COPPER.waxed().weathered(), x + 7, 0, z + along);
+                put(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), x + 7, 0, z + along);
             }
             hang(level, chunk, Blocks.LANTERN, x + 3, 2, z);
         }
 
-        /** Left of the middle it is finished. To the right it is still the block that it was to be cut from. */
+        /** How far each part of the finished face stands out of the wall, from its middle to the ear and from the chin up. */
+        private static final int[][] FACE = {
+                {2, 2, 1, 0}, {3, 2, 2, 1}, {2, 2, 2, 1}, {3, 3, 2, 1, 0}, {2, 2, 2, 2, 0}, {4, 3, 3, 2, 1}, {4, 2, 3, 3, 1},
+                {4, 2, 2, 2, 1}, {3, 3, 3, 3, 2}, {3, 3, 3, 3, 2}, {3, 3, 3, 2, 1}};
+
+        /** Its left side and its mouth are finished. The rest to the right is still the block that it was to be cut from. */
         private void giant(WorldGenLevel level, BoundingBox chunk) {
-            Mix face = Mix.of(Blocks.POLISHED_ANDESITE, Blocks.ANDESITE, Blocks.STONE);
-            Mix raw = Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLESTONE);
+            Mix face = Mix.of(Blocks.SMOOTH_STONE, Blocks.SMOOTH_STONE, Blocks.POLISHED_ANDESITE);
+            Mix raw = Mix.of(Blocks.TUFF, Blocks.ANDESITE, Blocks.COBBLESTONE);
             for (int x = -6; x <= 6; x++) {
                 for (int up = 0; up <= 14; up++) {
-                    boolean isDone = x <= 1;
-                    int half = up < 2 ? 3 : up < 4 ? 4 : 5;
-                    // How far this part stands out of the wall.
-                    int out;
-                    if (!isDone) {
-                        out = x <= 5 && up <= 11 ? (up + x) % 5 == 0 ? 1 : 2 : 0;
-                    } else if (-x > half || up > 10) {
-                        out = 0;
-                    } else if (x == 0 && up >= 4 && up <= 6) {
-                        out = up == 4 ? 4 : 3;
-                    } else if (up == 7 || up == 8) {
-                        out = -x == half ? 1 : 2;
-                    } else if (up == 9) {
-                        out = -x == half ? 1 : 3;
-                    } else {
-                        out = -x == half ? 0 : up == 0 || up == 3 || up == 5 && -x >= 2 ? 2 : 1;
-                    }
-                    Mix mix = isDone ? face : raw;
+                    int side = Math.abs(x);
+                    boolean isDone = x <= 1 || x == 2 && up < 8 || x == 3 && up < 4;
+                    int out = isDone ? up < FACE.length && side < FACE[up].length ? FACE[up][side] : 0
+                            : x <= 5 && up <= 11 ? chance(x / 2, up / 2, 1, 3) == 0 ? 2 : 3 : 0;
+                    boolean isFace = isDone && out > 0;
                     for (int in = 0; in < 3 + out; in++) {
-                        mix(level, chunk, mix, C + x, PIT + up, HEAD + 2 - in);
+                        mix(level, chunk, isFace ? face : raw, C + x, PIT + up, HEAD + 2 - in);
                     }
-                    if (isDone && (up == 7 || up == 8) && -x <= half) {
+                    if (isFace && (up == 8 || up == 9)) {
                         // The band over its eyes.
-                        put(level, chunk, up == 7 ? Blocks.CUT_COPPER.waxed().unaffected() : Blocks.CUT_COPPER.waxed().exposed(), C + x, PIT + up, HEAD - out);
+                        put(level, chunk, up == 8 ? Blocks.CUT_COPPER.waxed().unaffected() : Blocks.CUT_COPPER.waxed().exposed(), C + x, PIT + up, HEAD - out);
                     }
                 }
             }
+            for (int side : new int[] {-1, 1}) {
+                // Nostrils, and the ends of the band.
+                stair(level, chunk, Blocks.ANDESITE_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.TOP, C + side, PIT + 5, HEAD - 4);
+            }
+            put(level, chunk, Blocks.CUT_COPPER.waxed().unaffected(), C - 5, PIT + 7, HEAD - 1);
+            put(level, chunk, Blocks.CUT_COPPER.waxed().unaffected(), C - 5, PIT + 8, HEAD - 1);
+            put(level, chunk, Blocks.CUT_COPPER_SLAB.waxed().unaffected(), C - 5, PIT + 9, HEAD - 1);
             // The crown: high and low points in turn, up to where the work stopped.
-            for (int x = -5; x <= 3; x++) {
-                put(level, chunk, x == -5 || x == 3 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICKS, C + x, PIT + 10, HEAD - 2);
-                fill(level, chunk, Blocks.STONE_BRICKS, C + x, PIT + 10, HEAD - 1, C + x, PIT + 10, HEAD);
-                if (x < 2 && Math.floorMod(x, 2) == 1) {
-                    fill(level, chunk, Blocks.STONE_BRICKS, C + x, PIT + 11, HEAD - 2, C + x, PIT + (Math.floorMod(x, 4) == 3 ? 12 : 11), HEAD - 2);
-                    put(level, chunk, Blocks.STONE_BRICK_WALL, C + x, PIT + (Math.floorMod(x, 4) == 3 ? 13 : 12), HEAD - 2);
+            for (int x = -4; x <= 1; x++) {
+                fill(level, chunk, Blocks.STONE_BRICKS, C + x, PIT + 11, HEAD - 3, C + x, PIT + 11, HEAD);
+                put(level, chunk, Math.floorMod(x, 2) == 0 ? Blocks.CHISELED_STONE_BRICKS : Blocks.STONE_BRICKS, C + x, PIT + 11, HEAD - 4);
+                if (Math.floorMod(x, 2) == 0) {
+                    fill(level, chunk, Blocks.STONE_BRICKS, C + x, PIT + 12, HEAD - 4, C + x, PIT + (Math.floorMod(x, 4) == 0 ? 13 : 12), HEAD - 4);
                 }
             }
             // Its open mouth.
-            generateAirBox(level, chunk, C - 2, PIT + 1, HEAD - 2, C + 1, PIT + 2, HEAD + 1);
-            stair(level, chunk, Blocks.ANDESITE_STAIRS, AHEAD, Half.BOTTOM, C - 1, PIT, HEAD - 3);
-            stair(level, chunk, Blocks.ANDESITE_STAIRS, AHEAD, Half.BOTTOM, C, PIT, HEAD - 3);
+            generateAirBox(level, chunk, C - 2, PIT + 1, HEAD - 3, C + 2, PIT + 2, HEAD + 1);
+            for (int x = C - 1; x <= C + 1; x++) {
+                stair(level, chunk, Blocks.ANDESITE_STAIRS, AHEAD, Half.BOTTOM, x, PIT, HEAD - 3);
+            }
             loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, PIT + 1, HEAD + 1);
             candles(level, chunk, Blocks.CANDLE, C - 2, PIT + 1, HEAD, 3);
-            candles(level, chunk, Blocks.CANDLE, C + 1, PIT + 1, HEAD + 1, 2);
+            candles(level, chunk, Blocks.CANDLE, C + 2, PIT + 1, HEAD, 2);
+            lamp(level, chunk, C - 6, PIT, HEAD - 4, 2);
             candles(level, chunk, Blocks.CANDLE, C - 1, PIT + 1, HEAD + 1, 4);
-            put(level, chunk, skull(Blocks.SKELETON_SKULL, 9), C - 2, PIT + 1, HEAD + 1);
         }
 
         /** Where the masons stood. */
         private void scaffold(WorldGenLevel level, BoundingBox chunk) {
             int back = HEAD - 3;
             int front = HEAD - 5;
-            for (int x : new int[] {C + 3, C + 7}) {
+            for (int x : new int[] {C + 4, C + 8}) {
                 for (int z : new int[] {front, back}) {
                     int foot = Math.max(PIT, floor(x, z));
-                    int top = x == C + 7 && z == front ? 0 : 3;
+                    int top = x == C + 8 && z == front ? 0 : 3;
                     beam(level, chunk, HEWN, Direction.Axis.Y, x, foot, z, x, top, z);
                 }
             }
             for (int y : new int[] {PIT + 3, PIT + 7}) {
-                for (int x = C + 3; x <= C + 7; x++) {
+                for (int x = C + 4; x <= C + 8; x++) {
                     beam(level, chunk, HEWN, Direction.Axis.X, x, y, front, x, y, front);
                     for (int z = front + 1; z <= back; z++) {
-                        if (x > C + 3 && x < C + 7 || z == front + 1) {
+                        if (x > C + 4 && x < C + 8 || z == front + 1) {
                             if (chance(x, y, z, 6) > 0) {
                                 put(level, chunk, chance(z, y, x, 3) == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS, x, y, z);
                             }
@@ -536,15 +544,21 @@ final class CavesLair extends LairDesign {
                 }
             }
             // One leans against the outside to climb it.
-            ladder(level, chunk, BACK, C + 5, PIT, PIT + 7, front - 1);
-            put(level, chunk, Blocks.SPRUCE_FENCE, C + 5, PIT, front);
+            ladder(level, chunk, BACK, C + 6, PIT, PIT + 7, front - 1);
+            put(level, chunk, Blocks.SPRUCE_FENCE, C + 6, PIT, front);
             for (int y : new int[] {PIT + 1, PIT + 2, PIT + 4, PIT + 5, PIT + 6}) {
-                put(level, chunk, along(HEWN, Direction.Axis.Y), C + 5, y, front);
+                put(level, chunk, along(HEWN, Direction.Axis.Y), C + 6, y, front);
             }
-            put(level, chunk, along(HEWN, Direction.Axis.Y), C + 5, PIT, front);
-            put(level, chunk, Blocks.LANTERN, C + 6, PIT + 8, front + 1);
-            put(level, chunk, Blocks.BARREL, C + 4, PIT + 4, back);
-            put(level, chunk, Blocks.SPRUCE_FENCE, C + 3, PIT + 8, front + 1);
+            put(level, chunk, along(HEWN, Direction.Axis.Y), C + 6, PIT, front);
+            put(level, chunk, Blocks.LANTERN, C + 7, PIT + 8, front + 1);
+            put(level, chunk, Blocks.BARREL, C + 5, PIT + 4, back);
+            put(level, chunk, Blocks.SPRUCE_FENCE, C + 4, PIT + 8, front + 1);
+        }
+
+        /** A lantern on a post. */
+        private void lamp(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int high) {
+            fill(level, chunk, Blocks.DARK_OAK_FENCE, x, y, z, x, y + high - 1, z);
+            put(level, chunk, Blocks.LANTERN, x, y + high, z);
         }
 
         /** Blocks at the edge of the pit, to hide behind. */
@@ -553,7 +567,8 @@ final class CavesLair extends LairDesign {
             block(level, chunk, Blocks.SMOOTH_STONE, C - 9, PIT + 2, MIDDLE + 5, C - 8, PIT + 2, MIDDLE + 6);
             put(level, chunk, Blocks.ANDESITE_SLAB, C - 7, PIT, MIDDLE + 6);
             block(level, chunk, Blocks.SMOOTH_STONE, C + 8, PIT, MIDDLE + 3, C + 9, PIT + 1, MIDDLE + 5);
-            put(level, chunk, Blocks.SMOOTH_STONE_SLAB, C + 8, PIT + 2, MIDDLE + 4);
+            put(level, chunk, Blocks.LANTERN, C + 8, PIT + 2, MIDDLE + 4);
+            put(level, chunk, Blocks.LANTERN, C - 5, PIT + 1, MIDDLE - 9);
             block(level, chunk, Blocks.POLISHED_ANDESITE, C - 7, PIT, MIDDLE - 9, C - 5, PIT, MIDDLE - 8);
             put(level, chunk, Blocks.STONE_SLAB, C - 6, PIT + 1, MIDDLE - 8);
             mix(level, chunk, RUBBLE, C - 10, PIT, MIDDLE - 2, C - 10, PIT, MIDDLE + 1);

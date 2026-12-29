@@ -43,7 +43,7 @@ final class DeepCavesLair extends LairDesign {
     /** Most of them end after one column. */
     @Override
     protected int tries() {
-        return 24;
+        return 64;
     }
 
     @Override
@@ -81,11 +81,14 @@ final class DeepCavesLair extends LairDesign {
         private static final Mix FOOT = Mix.of(Blocks.COBBLED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.TUFF);
         private static final Mix BRICKS = Mix.of(Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.DEEPSLATE_BRICKS, Blocks.COBBLED_DEEPSLATE);
         private static final Mix TILES = Mix.of(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS);
-        private static final Mix TRODDEN = Mix.of(Blocks.DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.GRAVEL);
+        private static final Mix TRODDEN = Mix.of(Blocks.DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.TUFF);
         private static final Mix RUBBLE = Mix.of(Blocks.COBBLED_DEEPSLATE, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE_BRICKS);
         private static final Block SMOOTH = Blocks.POLISHED_DEEPSLATE;
         private static final Block CHISELED = Blocks.CHISELED_DEEPSLATE;
         private static final Block STAIR = Blocks.DEEPSLATE_TILE_STAIRS;
+        /** Paler than the rest, so that one sees the shapes in the dark. */
+        private static final Block PALE = Blocks.POLISHED_TUFF;
+        private static final Block PALE_CHISELED = Blocks.CHISELED_TUFF_BRICKS;
 
         Piece(BlockPos door, Direction ahead) {
             super(PIECE, door, ahead, C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR);
@@ -189,7 +192,7 @@ final class DeepCavesLair extends LairDesign {
                     } else if (away <= 5.4) {
                         // A ring in front of the wall, with a pale stone every so often.
                         boolean isKey = x == C || Math.abs(Math.abs(x - C) - Math.abs(y - GATE_HEIGHT)) < 1 || y == GATE_HEIGHT;
-                        put(level, chunk, isKey ? CHISELED : SMOOTH, x, y, GATE - 2);
+                        put(level, chunk, isKey ? PALE_CHISELED : PALE, x, y, GATE - 2);
                         put(level, chunk, SMOOTH, x, y, GATE - 1);
                     }
                 }
@@ -214,7 +217,7 @@ final class DeepCavesLair extends LairDesign {
                         continue;
                     }
                     boolean isSpoke = x == middle || y == 4;
-                    Block stone = away <= 1.2 ? CHISELED : away > 3.4 ? SMOOTH : isSpoke ? Blocks.POLISHED_BLACKSTONE : Blocks.DEEPSLATE_TILES;
+                    Block stone = away <= 1.2 ? PALE_CHISELED : away > 3.4 ? PALE : isSpoke ? Blocks.TUFF_BRICKS : Blocks.DEEPSLATE_TILES;
                     put(level, chunk, stone, x, y, GATE - 3);
                     if (away > 3.4 || away <= 1.2) {
                         put(level, chunk, stone, x, y, GATE - 4);
@@ -235,6 +238,10 @@ final class DeepCavesLair extends LairDesign {
             fill(level, chunk, Blocks.POLISHED_DEEPSLATE_WALL, C - 5, 0, 13, C - 5, 2, 13);
             put(level, chunk, SMOOTH, C - 5, 0, 13);
             put(level, chunk, Blocks.SOUL_LANTERN, C - 5, 3, 13);
+            fill(level, chunk, Blocks.POLISHED_DEEPSLATE_WALL, C - 4, 0, 19, C - 4, 1, 19);
+            put(level, chunk, Blocks.SOUL_LANTERN, C - 4, 2, 19);
+            fire(level, chunk, PALE, true, C + 4, 0, 18);
+            fire(level, chunk, PALE, true, C - 8, 0, 17);
             put(level, chunk, SMOOTH, C + 5, 0, 14);
             put(level, chunk, Blocks.POLISHED_DEEPSLATE_SLAB, C + 6, 0, 14);
             put(level, chunk, Blocks.POLISHED_DEEPSLATE_SLAB, C + 7, 0, 13);
@@ -245,7 +252,6 @@ final class DeepCavesLair extends LairDesign {
                 }
             }
             lie(level, chunk, FRONT, skull(Blocks.SKELETON_SKULL, 2), C + 3, 10);
-            lie(level, chunk, FRONT, skull(Blocks.SKELETON_SKULL, 7), C - 6, 17);
         }
 
         // The way in
@@ -279,14 +285,14 @@ final class DeepCavesLair extends LairDesign {
         /** Somebody in a long robe, with nothing under the hood. Looks back to whoever comes in. */
         private void figure(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
             for (int side : new int[] {-1, 1}) {
-                stair(level, chunk, STAIR, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, x + side, y, z);
-                stair(level, chunk, STAIR, side < 0 ? Direction.EAST : Direction.WEST, Half.TOP, x + side, y + 1, z);
-                stair(level, chunk, STAIR, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, x + side, y + 2, z);
+                stair(level, chunk, Blocks.POLISHED_DIORITE_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, x + side, y, z);
+                stair(level, chunk, Blocks.POLISHED_DIORITE_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.TOP, x + side, y + 1, z);
+                stair(level, chunk, Blocks.POLISHED_DIORITE_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, x + side, y + 2, z);
             }
-            fill(level, chunk, Blocks.DEEPSLATE_TILES, x, y, z, x, y + 2, z);
+            fill(level, chunk, Blocks.POLISHED_DIORITE, x, y, z, x, y + 2, z);
             put(level, chunk, Blocks.AMETHYST_BLOCK, x, y + 1, z);
             put(level, chunk, Blocks.CONCRETE.black(), x, y + 3, z);
-            stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, x, y + 4, z);
+            stair(level, chunk, Blocks.POLISHED_DIORITE_STAIRS, AHEAD, Half.BOTTOM, x, y + 4, z);
         }
 
         // The shaft
@@ -393,9 +399,9 @@ final class DeepCavesLair extends LairDesign {
             } else if (out > 11.6 && beside < 0.9) {
                 // Pilasters, up to the foot of the pillars.
                 mix(level, chunk, BRICKS, x, FLOOR, z, x, -2, z);
-                put(level, chunk, CHISELED, x, FLOOR + 3, z);
-                put(level, chunk, SMOOTH, x, FLOOR, z);
-                put(level, chunk, SMOOTH, x, -2, z);
+                put(level, chunk, PALE_CHISELED, x, FLOOR + 3, z);
+                put(level, chunk, PALE, x, FLOOR, z);
+                put(level, chunk, PALE, x, -2, z);
             }
         }
 
@@ -438,11 +444,11 @@ final class DeepCavesLair extends LairDesign {
                 return;
             }
             if (beside < 0.8) {
-                fill(level, chunk, SMOOTH, x, 0, z, x, 3, z);
-                put(level, chunk, CHISELED, x, 1, z);
+                fill(level, chunk, PALE, x, 0, z, x, 3, z);
+                put(level, chunk, PALE_CHISELED, x, 1, z);
             } else {
                 if (beside < 1.8) {
-                    put(level, chunk, Blocks.DEEPSLATE_BRICKS, x, 3, z);
+                    put(level, chunk, Blocks.TUFF_BRICKS, x, 3, z);
                 }
                 if (chance(x, 7, z, 6) > 0) {
                     mix(level, chunk, BRICKS, x, 0, z);
@@ -476,11 +482,11 @@ final class DeepCavesLair extends LairDesign {
             }
             // The front of it stands out of the wall.
             for (int side : new int[] {-3, 3}) {
-                fill(level, chunk, SMOOTH, C + side, FLOOR, near - 1, C + side, FLOOR + 5, near + 2);
-                put(level, chunk, CHISELED, C + side, FLOOR + 2, near - 1);
+                fill(level, chunk, PALE, C + side, FLOOR, near - 1, C + side, FLOOR + 5, near + 2);
+                put(level, chunk, PALE_CHISELED, C + side, FLOOR + 2, near - 1);
                 put(level, chunk, Blocks.SOUL_LANTERN, C + side, FLOOR + 6, near - 1);
             }
-            fill(level, chunk, SMOOTH, C - 3, FLOOR + 6, near, C + 3, FLOOR + 6, near + 2);
+            fill(level, chunk, PALE, C - 3, FLOOR + 6, near, C + 3, FLOOR + 6, near + 2);
             put(level, chunk, Blocks.AMETHYST_BLOCK, C, FLOOR + 6, near);
             mix(level, chunk, TRODDEN, C - 2, FLOOR - 1, near, C + 2, FLOOR - 1, far);
             fill(level, chunk, SMOOTH, C - 2, FLOOR, near + 3, C + 2, FLOOR, far);
@@ -523,6 +529,22 @@ final class DeepCavesLair extends LairDesign {
                 put(level, chunk, SMOOTH, C + at[0], y, MIDDLE + at[1]);
                 hang(level, chunk, Blocks.SOUL_LANTERN, C + at[0], y - 1, MIDDLE + at[1]);
             }
+            // Lamps on the pilasters, where the balcony, the stairs and the rubble leave room, and in some of the arches.
+            for (int pillar = 0; pillar < 16; pillar++) {
+                double angle = Math.toRadians((pillar + 0.5) * BAY);
+                double degrees = pillar < 8 ? (pillar + 0.5) * BAY : (pillar + 0.5) * BAY - 360;
+                int x = C + (int) Math.round(11 * Math.sin(angle));
+                int z = MIDDLE - (int) Math.round(11 * Math.cos(angle));
+                if (pillar % 2 == 0 && stairs(degrees, 11) == 0 && !isFallen(degrees)) {
+                    put(level, chunk, PALE, x, FLOOR + 5, z);
+                    put(level, chunk, PALE, C + (int) Math.round(12 * Math.sin(angle)), FLOOR + 5, MIDDLE - (int) Math.round(12 * Math.cos(angle)));
+                    hang(level, chunk, Blocks.SOUL_LANTERN, x, FLOOR + 4, z);
+                }
+                double middle = Math.toRadians(pillar * BAY);
+                if (pillar % 3 == 2 && !isFallen(pillar * BAY)) {
+                    hang(level, chunk, Blocks.SOUL_LANTERN, C + (int) Math.round(13 * Math.sin(middle)), 3, MIDDLE - (int) Math.round(13 * Math.cos(middle)));
+                }
+            }
             BlockState slab = Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
             for (int i = -1; i <= 1; i++) {
                 put(level, chunk, slab, C + i, y, MIDDLE - 2);
@@ -537,7 +559,7 @@ final class DeepCavesLair extends LairDesign {
                 put(level, chunk, Blocks.IRON_BARS, C + side.getStepX(), y, MIDDLE + side.getStepZ());
                 stair(level, chunk, STAIR, side.getAxis() == Direction.Axis.Z ? side : side.getOpposite(), Half.BOTTOM, C + side.getStepX(), y + 1, MIDDLE + side.getStepZ());
             }
-            stair(level, chunk, STAIR, AHEAD, Half.TOP, C, y - 1, MIDDLE);
+            put(level, chunk, Blocks.SEA_LANTERN, C, y - 1, MIDDLE);
         }
 
         /** Of those who came before, and of what lives here. */
