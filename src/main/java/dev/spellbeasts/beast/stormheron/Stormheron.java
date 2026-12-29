@@ -34,14 +34,13 @@ public final class Stormheron extends BeastEntity {
     static final Attack THREE_STEPS = new Attack("call_triple", 24, 25, 24, 24, 6.5F);
     static final Attack SPEAR = new Attack("spear", 14, 4, 20, 4, 6.5F);
 
-    /** Every third call is the three steps, from this level on. */
+    /** Every second call is the three steps, from this level on. They are for someone who just keeps running. */
     private static final int THREE_STEPS_FROM_LEVEL = 3;
     /** The rings of the three steps appear with the three jerks of the crest, and strike with the three stabs of the beak. */
     private static final int FIRST_STEP = 4;
     private static final int BETWEEN_STEPS = 8;
     private static final int BETWEEN_BOLTS = 12;
-    /** However fast the target rides or flies, a step is never further ahead than this. */
-    private static final double FURTHEST_STEP = 10;
+
 
     /** Of a ring. Whoever stands with the middle of the body inside is hit. */
     private static final float RADIUS = 1.8F;
@@ -89,9 +88,9 @@ public final class Stormheron extends BeastEntity {
         if (distance > CALL.reach() || !canCall) {
             return null;
         }
-        boolean third = calls % 3 == 2 && beastLevel() >= THREE_STEPS_FROM_LEVEL;
+        boolean second = calls % 2 == 1 && beastLevel() >= THREE_STEPS_FROM_LEVEL;
         // Nobody can wade out of the first step in time.
-        return third && !isHelper() && !target.isInWater() ? THREE_STEPS : CALL;
+        return second && !isHelper() && !target.isInWater() ? THREE_STEPS : CALL;
     }
 
     @Override
@@ -188,11 +187,6 @@ public final class Stormheron extends BeastEntity {
         }
     }
 
-    private static Vec3 ahead(LivingEntity target, int ticks) {
-        Vec3 way = target.getKnownMovement().multiply(ticks, 0, ticks);
-        double length = way.length();
-        return target.position().add(length > FURTHEST_STEP ? way.scale(FURTHEST_STEP / length) : way);
-    }
 
     /** What lightning from above would hit in this column: ground, roof or water. Leaves let it through. */
     private static Vec3 onGround(ServerLevel level, Vec3 at) {
