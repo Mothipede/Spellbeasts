@@ -5,17 +5,19 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.TripWireHookBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.levelgen.structure.StructurePiece;
-import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 
 /**
  * The hall in which a Keymaster waits: 17x17 and 7 high inside, with four pillars to hide behind.
@@ -28,7 +30,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
  *
  * <p>It fills chunk by chunk like every piece, and brings its Keymaster along.
  */
-public final class KeyHallPiece extends StructurePiece {
+public final class KeyHallPiece extends FortressPiece {
     private static final int INSIDE = 17;
     private static final int OUTSIDE = INSIDE + 2;
     private static final int LAST = OUTSIDE - 1;
@@ -37,21 +39,17 @@ public final class KeyHallPiece extends StructurePiece {
     private static final int BAND = 5;
     private static final int WAY_HEIGHT = 4;
 
-    private final Fortress fortress;
 
     /**
      * @param wayIn the lowest free block in the middle of the way in, inside its wall
      * @param ahead from there through the hall towards the arena
      */
     public KeyHallPiece(Fortress fortress, BlockPos wayIn, Direction ahead) {
-        super(BinderModule.KEY_HALL, 0, box(wayIn, ahead));
-        this.fortress = fortress;
-        setOrientation(ahead);
+        super(BinderModule.KEY_HALL, fortress, box(wayIn, ahead), ahead);
     }
 
     KeyHallPiece(CompoundTag tag) {
         super(BinderModule.KEY_HALL, tag);
-        fortress = Fortress.byId(tag.getStringOr("Fortress", ""));
     }
 
     private static BoundingBox box(BlockPos wayIn, Direction ahead) {
@@ -65,16 +63,11 @@ public final class KeyHallPiece extends StructurePiece {
         return wayIn.relative(ahead, LAST);
     }
 
-    @Override
-    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
-        tag.putString("Fortress", fortress.id());
-    }
-
     /** In the coordinates of the piece, z runs from the way in (0) to the way out, and height 0 is the floor. */
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunk, ChunkPos chunkPos, BlockPos reference) {
-        fill(level, chunk, fortress.wall, 0, 0, 0, LAST, CEILING, LAST);
+        masonry(level, chunk, fortress.wall, fortress.worn, 0, 0, 0, LAST, CEILING, LAST);
         fill(level, chunk, fortress.trim, 0, BAND, 0, LAST, BAND, LAST);
         generateAirBox(level, chunk, 1, 1, 1, LAST - 1, CEILING - 1, LAST - 1);
         floor(level, chunk);
@@ -82,19 +75,22 @@ public final class KeyHallPiece extends StructurePiece {
             for (int z : new int[] {5, 12}) {
                 fill(level, chunk, fortress.pillar, x, 1, z, x + 1, CEILING - 1, z + 1);
                 fill(level, chunk, fortress.trim, x, 1, z, x + 1, 1, z + 1);
+                // It spreads out under the ceiling.
+                ledge(level, chunk, fortress.stairs, Half.TOP, false, CEILING - 1, x - 1, z - 1, x + 2, z + 2);
+                Direction inwards = x < MIDDLE ? Direction.EAST : Direction.WEST;
+                placeBlock(level, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState().setValue(WallBannerBlock.FACING, inwards),
+                        x < MIDDLE ? x + 2 : x - 1, 4, z, chunk);
             }
         }
         for (int z : new int[] {0, LAST}) {
             generateAirBox(level, chunk, MIDDLE - 1, 1, z, MIDDLE + 1, WAY_HEIGHT, z);
+            arch(level, chunk, fortress.stairs, true, MIDDLE, WAY_HEIGHT, z);
         }
+        ledge(level, chunk, fortress.stairs, Half.TOP, true, CEILING - 1, 1, 1, LAST - 1, LAST - 1);
+        keys(level, chunk);
         lights(level, chunk);
         placeBlock(level, Blocks.CAMPFIRE.defaultBlockState(), MIDDLE + 3, 1, LAST - 1, chunk);
         keymaster(level, chunk);
-    }
-
-    private void fill(WorldGenLevel level, BoundingBox chunk, Block block, int x0, int y0, int z0, int x1, int y1, int z1) {
-        BlockState state = block.defaultBlockState();
-        generateBox(level, chunk, x0, y0, z0, x1, y1, z1, state, state, false);
     }
 
     /** Plain, with a ring round the place where he waits. */
@@ -102,7 +98,28 @@ public final class KeyHallPiece extends StructurePiece {
         for (int x = 1; x < LAST; x++) {
             for (int z = 1; z < LAST; z++) {
                 boolean isRing = Math.max(Math.abs(x - MIDDLE), Math.abs(z - MIDDLE)) == 2;
-                placeBlock(level, (isRing ? fortress.trim : fortress.floor).defaultBlockState(), x, 0, z, chunk);
+                if (isRing) {
+                    put(level, chunk, fortress.trim, x, 0, z);
+                } else {
+                    masonry(level, chunk, fortress.floor, fortress.worn, x, 0, z, x, 0, z);
+                }
+            }
+        }
+    }
+
+    /** Hooks full of keys along both side walls, over a row of boxes. */
+    private void keys(WorldGenLevel level, BoundingBox chunk) {
+        for (int z = 6; z <= LAST - 6; z++) {
+            for (int x : new int[] {1, LAST - 1}) {
+                Direction inwards = x == 1 ? Direction.EAST : Direction.WEST;
+                for (int y = 2; y <= 4; y++) {
+                    if (chance(x, y, z, 4) > 0) {
+                        placeBlock(level, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, inwards), x, y, z, chunk);
+                    }
+                }
+                if (chance(x, 0, z, 2) == 0) {
+                    placeBlock(level, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, inwards), x, 1, z, chunk);
+                }
             }
         }
     }

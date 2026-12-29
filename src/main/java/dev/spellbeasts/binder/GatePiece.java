@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BellAttachType;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -32,6 +33,8 @@ final class GatePiece extends FortressPiece {
     static final int YARD = 3;
     /** The hut is this long and wide, less one. */
     static final int LAST = 8;
+    /** Its foot, pillars and eaves stand out from the walls. The box is this much wider on all sides, but x and z still count from the wall. */
+    private static final int EDGE = 2;
 
     private static final int MIDDLE = LAST / 2;
     private static final int FEWEST = 4;
@@ -52,8 +55,18 @@ final class GatePiece extends FortressPiece {
 
     private static BoundingBox box(BlockPos door, Direction ahead, int flights) {
         Direction side = ahead.getClockWise();
-        return BoundingBox.fromCorners(door.relative(side, -MIDDLE).relative(ahead, -YARD).below(1 + flights * FLIGHT),
-                door.relative(side, MIDDLE).relative(ahead, LAST).above(ROOF));
+        return BoundingBox.fromCorners(door.relative(side, -MIDDLE - EDGE).relative(ahead, -YARD - EDGE).below(1 + flights * FLIGHT),
+                door.relative(side, MIDDLE + EDGE).relative(ahead, LAST + EDGE).above(ROOF));
+    }
+
+    @Override
+    protected int getWorldX(int x, int z) {
+        return super.getWorldX(x + EDGE, z + EDGE);
+    }
+
+    @Override
+    protected int getWorldZ(int x, int z) {
+        return super.getWorldZ(x + EDGE, z + EDGE);
     }
 
     /** How many flights lead at least this deep. */
@@ -76,7 +89,7 @@ final class GatePiece extends FortressPiece {
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunk, ChunkPos chunkPos, BlockPos reference) {
         int ground = ground();
-        fill(level, chunk, fortress.wall, 0, 0, YARD, LAST, ground + ROOF, YARD + LAST);
+        masonry(level, chunk, fortress.wall, fortress.worn, 0, 0, YARD, LAST, ground + ROOF, YARD + LAST);
         generateAirBox(level, chunk, 1, 1, YARD + 1, LAST - 1, ground + ROOF - 1, YARD + LAST - 1);
         for (int y : new int[] {0, ground}) {
             fill(level, chunk, fortress.floor, 1, y, YARD + 1, LAST - 1, y, YARD + LAST - 1);
@@ -87,7 +100,10 @@ final class GatePiece extends FortressPiece {
         stairs(level, chunk, ground);
         generateAirBox(level, chunk, MIDDLE - 1, ground + 1, YARD, MIDDLE + 1, ground + 4, YARD);
         generateAirBox(level, chunk, MIDDLE - 1, 1, YARD + LAST, MIDDLE + 1, 4, YARD + LAST);
+        arch(level, chunk, fortress.stairs, true, MIDDLE, ground + 4, YARD);
+        arch(level, chunk, fortress.stairs, true, MIDDLE, 4, YARD + LAST);
         yard(level, chunk, ground);
+        outside(level, chunk, ground);
         roof(level, chunk, ground + ROOF);
     }
 
@@ -109,7 +125,7 @@ final class GatePiece extends FortressPiece {
     private void flight(WorldGenLevel level, BoundingBox chunk, int side, int top) {
         // Along the four sides: x, z, back along x, back along z.
         Direction up = new Direction[] {Direction.WEST, BACK, Direction.EAST, AHEAD}[side];
-        BlockState stairs = stairs().setValue(StairBlock.FACING, up);
+        BlockState stairs = fortress.stairs.defaultBlockState().setValue(StairBlock.FACING, up);
         for (int lane = 0; lane < LANES; lane++) {
             for (int step = 0; step < FLIGHT; step++) {
                 putOnSide(level, chunk, stairs, side, 3 + step, lane, top - step);
@@ -121,17 +137,6 @@ final class GatePiece extends FortressPiece {
         }
         // In the pillar, beside the steps.
         putOnSide(level, chunk, lamp().defaultBlockState(), side, MIDDLE, LANES, top - 1);
-    }
-
-    /** Vanilla stairs in the colour of the walls. */
-    private BlockState stairs() {
-        return (switch (fortress) {
-            case OLD_CINDER -> Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS;
-            case GRANDMOTHER_SHELL -> Blocks.MOSSY_STONE_BRICK_STAIRS;
-            case THE_QUIET_ONE -> Blocks.TUFF_BRICK_STAIRS;
-            case LONG_THUNDER -> Blocks.DEEPSLATE_BRICK_STAIRS;
-            case FATHER_FATHOM -> Blocks.PRISMARINE_BRICK_STAIRS;
-        }).defaultBlockState();
     }
 
     /**
@@ -152,15 +157,27 @@ final class GatePiece extends FortressPiece {
     /** A paved place, so the door is free wherever the hut stands, with two lanterns and the Binders' colours. */
     private void yard(WorldGenLevel level, BoundingBox chunk, int ground) {
         generateAirBox(level, chunk, 0, ground + 1, 0, LAST, ground + ROOF, YARD - 1);
-        for (int x = 1; x < LAST; x++) {
+        masonry(level, chunk, fortress.floor, fortress.worn, 1, ground, 0, LAST - 1, ground, YARD - 1);
+        for (int x = 0; x <= LAST; x++) {
             for (int z = 0; z < YARD; z++) {
-                put(level, chunk, fortress.floor, x, ground, z);
-                fillColumnDown(level, fortress.wall.defaultBlockState(), x, ground - 1, z, chunk);
+                fillColumnDown(level, fortress.wall.defaultBlockState(), x, x == 0 || x == LAST ? ground : ground - 1, z, chunk);
+            }
+            // The paving goes on for a bit, with gaps.
+            for (int z = -EDGE; z < 0; z++) {
+                if (chance(x, ground, z, 3) > 0 && getBlock(level, x, ground, z, chunk).isSolid()) {
+                    masonry(level, chunk, fortress.floor, fortress.worn, x, ground, z, x, ground, z);
+                }
             }
         }
         for (int x : new int[] {1, LAST - 1}) {
             put(level, chunk, fortress.trim, x, ground + 1, 0);
-            put(level, chunk, Blocks.LANTERN, x, ground + 2, 0);
+            put(level, chunk, fortress.post, x, ground + 2, 0);
+            put(level, chunk, Blocks.LANTERN, x, ground + 3, 0);
+        }
+        // What is left of a wall around it.
+        for (int x : new int[] {0, LAST}) {
+            put(level, chunk, fortress.wall, x, ground + 1, 1);
+            fill(level, chunk, fortress.post, x, ground + 1, 0, x, ground + 1 + chance(x, 0, 0, 2), 0);
         }
         BlockState banner = Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState().setValue(WallBannerBlock.FACING, BACK);
         for (int x : new int[] {1, LAST - 1}) {
@@ -168,10 +185,51 @@ final class GatePiece extends FortressPiece {
         }
     }
 
+    /** All that stands out from its walls: a foot, pillars, a porch before the door, windows, and the eaves. */
+    private void outside(WorldGenLevel level, BoundingBox chunk, int ground) {
+        int front = YARD;
+        int back = YARD + LAST;
+        for (int x = -1; x <= LAST + 1; x++) {
+            for (int z = front - 1; z <= back + 1; z++) {
+                if (x < 0 || x > LAST || z < front || z > back) {
+                    fillColumnDown(level, fortress.wall.defaultBlockState(), x, ground, z, chunk);
+                }
+            }
+        }
+        ledge(level, chunk, fortress.stairs, Half.BOTTOM, false, ground + 1, -1, front - 1, LAST + 1, back + 1);
+        ledge(level, chunk, fortress.stairs, Half.TOP, false, ground + ROOF, -1, front - 1, LAST + 1, back + 1);
+        for (int z : new int[] {front, front + MIDDLE, back}) {
+            fill(level, chunk, fortress.pillar, -1, ground + 1, z, -1, ground + ROOF - 1, z);
+            fill(level, chunk, fortress.pillar, LAST + 1, ground + 1, z, LAST + 1, ground + ROOF - 1, z);
+        }
+        for (int x : new int[] {0, MIDDLE, LAST}) {
+            fill(level, chunk, fortress.pillar, x, ground + 1, back + 1, x, ground + ROOF - 1, back + 1);
+        }
+        for (int x : new int[] {0, 2, LAST - 2, LAST}) {
+            fill(level, chunk, fortress.pillar, x, ground + 1, front - 1, x, ground + ROOF - 1, front - 1);
+        }
+        generateAirBox(level, chunk, MIDDLE - 1, ground + 1, front - 1, MIDDLE + 1, ground + 4, front - 1);
+        fill(level, chunk, fortress.trim, 2, ground + ROOF - 1, front - 1, LAST - 2, ground + ROOF - 1, front - 1);
+        placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), MIDDLE, ground + ROOF - 2, front - 1, chunk);
+        for (int z : new int[] {front + 2, back - 2}) {
+            for (int x : new int[] {0, LAST}) {
+                fill(level, chunk, Blocks.IRON_BARS, x, ground + 3, z, x, ground + 4, z);
+            }
+        }
+    }
+
     private void roof(WorldGenLevel level, BoundingBox chunk, int roof) {
         fill(level, chunk, fortress.trim, 0, roof, YARD, LAST, roof, YARD + LAST);
         fill(level, chunk, fortress.wall, 1, roof, YARD + 1, LAST - 1, roof, YARD + LAST - 1);
         placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), MIDDLE, roof - 1, YARD + MIDDLE, chunk);
+        if (fortress != Fortress.GRANDMOTHER_SHELL) {
+            // Two steps up to the landmark. Her shell needs the whole roof.
+            for (int step = 0; step < 2; step++) {
+                int y = roof + 1 + step;
+                masonry(level, chunk, fortress.wall, fortress.worn, step + 1, y, YARD + step + 1, LAST - step - 1, y, YARD + LAST - step - 1);
+                ledge(level, chunk, fortress.stairs, Half.BOTTOM, false, y, step, YARD + step, LAST - step, YARD + LAST - step);
+            }
+        }
         int top = roof + landmark(level, chunk, roof);
         // Hay makes the smoke rise higher.
         put(level, chunk, Blocks.HAY_BLOCK, MIDDLE, top, YARD + MIDDLE);
@@ -179,7 +237,7 @@ final class GatePiece extends FortressPiece {
     }
 
     /**
-     * What stands on the roof, so that one knows from afar whose fortress this is. An Elder without a landmark has a flat roof.
+     * What stands on the roof, so that one knows from afar whose fortress this is.
      *
      * @return how far above the roof the fire burns
      */
@@ -235,7 +293,19 @@ final class GatePiece extends FortressPiece {
                 }
                 yield 7;
             }
-            default -> 0;
+            // The top of a lighthouse.
+            case FATHER_FATHOM -> {
+                square(level, chunk, fortress.trim, 2, roof + 3, roof + 3);
+                square(level, chunk, lamp(), 1, roof + 4, roof + 6);
+                for (int x : new int[] {MIDDLE - 2, MIDDLE + 2}) {
+                    for (int z : new int[] {MIDDLE - 2, MIDDLE + 2}) {
+                        fill(level, chunk, fortress.pillar, x, roof + 4, YARD + z, x, roof + 6, YARD + z);
+                    }
+                }
+                square(level, chunk, fortress.trim, 2, roof + 7, roof + 7);
+                square(level, chunk, fortress.wall, 1, roof + 8, roof + 8);
+                yield 8;
+            }
         };
     }
 
