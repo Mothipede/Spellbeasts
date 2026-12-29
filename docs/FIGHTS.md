@@ -463,7 +463,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** `item.trident.thunder` (0.5), wings `entity.phantom.flap` (0.6), the song `block.note_block.bell`.
 **Arena:** an open roof, 29x29, with a wall 4 high. Four rods 8.5 from the middle, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
 **Health** 500. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.1**, and x2 while open.
-**How long:** measured like Old Cinder. Well equipped 1:42 to 1:44, opened 3 times. With the plain sword 2:14 to 2:41, opened 3 or 4 times. Without ever solving the song 4:12 and 7:28.
+**How long:** measured like Old Cinder, but blows and gusts push the player about. Well equipped 1:42 to 1:46, opened 3 times. With the plain sword 2:23 to 2:54, opened 3 or 4 times. Without ever solving the song and without being pushed 4:12 and 7:29.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|

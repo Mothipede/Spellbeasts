@@ -137,6 +137,9 @@ public final class FortressTests {
         Arena arena = ((ArenaPiece) pieces.getLast()).arena();
         assertNothing(helper, wrongWay(wild, pieces));
         checkBarrels(helper, wild, pieces);
+        if (fortress == Fortress.LONG_THUNDER) {
+            checkPit(helper, wild, arena.bounds());
+        }
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         helper.runAfterDelay(SETTLING, () -> {
             assertNothing(helper, wrongPeople(wild, fortress, pieces));
@@ -292,6 +295,16 @@ public final class FortressTests {
         return null;
     }
 
+    /** Long Thunder's clouds hang in front of dark walls, from the floor up to the turf. */
+    private static void checkPit(GameTestHelper helper, ServerLevel wild, BoundingBox arena) {
+        BoundingBox pit = new BoundingBox(arena.minX(), arena.minY() + 1, arena.minZ(), arena.maxX(), wild.getMaxY(), arena.maxZ());
+        helper.assertValueEqual(find(wild, pit, ArenaPiece::isPaleGround), List.of(), "pale walls of the pit");
+        BoundingBox sky = new BoundingBox(arena.minX() + 1, arena.maxY() + 1, arena.minZ() + 1, arena.maxX() - 1, wild.getMaxY(), arena.maxZ() - 1);
+        helper.assertValueEqual(find(wild, sky, state -> !state.isAir()), List.of(), "what hangs over the arena");
+        // Four sides of 30, at least a few blocks high.
+        helper.assertTrue(find(wild, pit, state -> state.is(Fortress.LONG_THUNDER.wall)).size() > 4 * 30 * 5, "The pit has dark walls");
+    }
+
     /** Each barrel that opens upwards has something in it. */
     private static void checkBarrels(GameTestHelper helper, ServerLevel wild, List<StructurePiece> pieces) {
         int barrels = 0;
@@ -347,7 +360,8 @@ public final class FortressTests {
         helper.runAfterDelay(20, () -> {
             for (Direction ahead : Direction.Plane.HORIZONTAL) {
                 List<StructurePiece> pieces = new ArrayList<>(List.of(new GatePiece(Fortress.OLD_CINDER, door, ahead, 4),
-                        new ArenaPiece(Fortress.OLD_CINDER, Arena.behind(Fortresses.boss(Fortress.OLD_CINDER), door, ahead))));
+                        new ArenaPiece(Fortress.OLD_CINDER, Arena.behind(Fortresses.boss(Fortress.OLD_CINDER), door, ahead)),
+                        new ArenaPiece(Fortress.LONG_THUNDER, Arena.behind(Fortresses.boss(Fortress.LONG_THUNDER), door, ahead))));
                 for (RoomPiece.Kind kind : RoomPiece.Kind.values()) {
                     pieces.add(new RoomPiece(Fortress.OLD_CINDER, kind, door, ahead, ahead.getClockWise()));
                 }

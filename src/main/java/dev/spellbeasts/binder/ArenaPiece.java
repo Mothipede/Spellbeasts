@@ -1,5 +1,6 @@
 package dev.spellbeasts.binder;
 
+import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.boss.Arena;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -8,6 +9,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -37,16 +39,30 @@ final class ArenaPiece extends FortressPiece {
         arena().build(level, chunk);
     }
 
-    /** This one is a roof under open sky, so here it lies at the bottom of a pit. */
+    /**
+     * This one is a roof under open sky, so here it lies at the bottom of a pit. The sides of the pit are dark, because the
+     * white clouds of the song would be hard to see in front of pale paper.
+     */
     private void openToTheSky(WorldGenLevel level, BoundingBox chunk) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int x = Math.max(chunk.minX(), boundingBox.minX() + 1); x <= Math.min(chunk.maxX(), boundingBox.maxX() - 1); x++) {
-            for (int z = Math.max(chunk.minZ(), boundingBox.minZ() + 1); z <= Math.min(chunk.maxZ(), boundingBox.maxZ() - 1); z++) {
-                // Down from the top, so that nothing is left hanging.
-                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z); y >= boundingBox.maxY(); y--) {
-                    level.setBlock(pos.set(x, y, z), Blocks.AIR.defaultBlockState(), 2);
+        for (int x = Math.max(chunk.minX(), boundingBox.minX()); x <= Math.min(chunk.maxX(), boundingBox.maxX()); x++) {
+            for (int z = Math.max(chunk.minZ(), boundingBox.minZ()); z <= Math.min(chunk.maxZ(), boundingBox.maxZ()); z++) {
+                boolean isSide = x == boundingBox.minX() || x == boundingBox.maxX() || z == boundingBox.minZ() || z == boundingBox.maxZ();
+                // Down from the top, so that nothing is left hanging. Not WORLD_SURFACE_WG, which doesn't count trees.
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y >= (isSide ? boundingBox.minY() : boundingBox.maxY()); y--) {
+                    pos.set(x, y, z);
+                    if (!isSide) {
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                    } else if (isPaleGround(level.getBlockState(pos))) {
+                        level.setBlock(pos, fortress.wall.defaultBlockState(), 2);
+                    }
                 }
             }
         }
+    }
+
+    /** What the land is made of under its turf. Trees and bookcases at the edge of the pit stay as they are. */
+    static boolean isPaleGround(BlockState state) {
+        return state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL);
     }
 }
