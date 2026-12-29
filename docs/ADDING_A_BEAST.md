@@ -90,6 +90,8 @@ art\run.ps1 <Name>
 ```
 writes the textures and the generated `<Name>Shape` and `<Name>Animations`. Never edit those two by hand. In the renderer, the numbers of `Gait` are the `stride` and `duty` of the model's `step` lines, so that feet don't slide. Files: `<id>.png`, and `<id>_glow.png` or `<id>_glow_0.png` to `_3.png` for what glows. For other looks override `skin(state)` and `glow(state)`.
 
+**Scar:** `scar(t)` in the painter says where the claw marks of an old foe go (`t.scar("ruff", 0, 1, "#E8CDBB")`: a box whose left side shows, and a colour that stands out). It makes `<id>_scar.png`, which is used by itself.
+
 **Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in the module, and then the looping animations as the last two arguments of `BeastAnimations`: `EmberwolfAnimations.EAT, EmberwolfAnimations.SLEEP` (null if it never sleeps). `<id>_asleep.png` and `<id>_asleep_glow.png` are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
 
 ## Data
