@@ -4,6 +4,8 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.TestMod.TestPower;
 import java.util.List;
@@ -18,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -209,6 +213,61 @@ public final class PowerTests {
         helper.assertTrue(Targets.isHostile(beast), "A beast in a fight");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void friendsAreOnlyHitAsInVanilla(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        BeastItems.heat(player.getMainHandItem(), helper.getLevel());
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        wolf.tame(player);
+        List<LivingEntity> friends = List.of(wolf,
+                helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, Fixtures.middleBlock().east()));
+        for (LivingEntity friend : friends) {
+            float before = friend.getHealth();
+            TestPower.CALLS.clear();
+            friend.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+            helper.assertValueEqual(TestPower.CALLS, List.of(), "hooks for " + friend);
+            helper.assertValueEqual(before - friend.getHealth(), 2F, "damage to " + friend);
+            helper.assertFalse(friend.isOnFire(), "The hot sword must not burn " + friend);
+
+            friend.damageCooldownTime = 0;
+            Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW),
+                    Fixtures.with(Items.BOW, TestMod.testBeast, 3));
+            friend.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 1);
+            helper.assertValueEqual(TestPower.CALLS, List.of("friend"), "hooks for a shot at " + friend);
+
+            friend.damageCooldownTime = 0;
+            helper.assertFalse(PowerDamage.hurt(player, friend, 1), "No power hurts " + friend);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void rodOnlyHarmsWhatIsHostile(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.FISHING_ROD));
+        player.setXRot(25);
+        Vec3 ahead = MIDDLE.add(-1, 0, 2);
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, ahead);
+        TestPower.CALLS.clear();
+        reelIn(helper, player, cow);
+        helper.assertValueEqual(TestPower.CALLS, List.of(), "hooks for a cow");
+        cow.discard();
+        reelIn(helper, player, helper.spawnWithNoFreeWill(EntityTypes.HUSK, ahead));
+        helper.assertValueEqual(TestPower.CALLS, List.of("guard"), "hooks for a husk");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Throws the rod at this creature, which stands right in front of the player, and pulls it in. */
+    private static void reelIn(GameTestHelper helper, ServerPlayer player, LivingEntity creature) {
+        FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 0);
+        for (int i = 0; i < 20 && hook.getHookedIn() == null; i++) {
+            hook.tick();
+        }
+        helper.assertTrue(hook.getHookedIn() == creature, "The hook missed");
+        hook.retrieve(player.getMainHandItem());
     }
 
     @GameTest

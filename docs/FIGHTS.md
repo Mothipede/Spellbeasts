@@ -38,6 +38,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 ### Always
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
+- Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful they vanish. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
@@ -85,12 +86,12 @@ They circle at 6 blocks. One wolf attacks at a time, every 32 t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Charge (4 to 16 away) | 24/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** | Step aside after the third scrape |
+| Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times**, roars with the third, and keeps its head down | Step aside after the third scrape |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
 | Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
 
-**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 80 t**.
-**Low health:** a charge that misses is followed at once by another. **Extras:** porkchops, leather.
+**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 50 t**, about four blows of an iron sword, so it takes two crashes. It doesn't charge at all when something solid is in the way already. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
+**Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
 
 ### Goldwing
 **A robbery and a chase.**
@@ -143,9 +144,9 @@ Bolts need open sky. Under a roof it comes in with the spear.
 |---|---|---|---|---|---|
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
-| Boulder (7 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
+| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
 
-**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A quarter of its health in one rearing (22 HP at level III) topples it: **open 100 t**, on its back.
+**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
 
 ### Quarrymole
@@ -160,13 +161,13 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4 | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
+| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 5 | A paw lifts high | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 8, throws you up | A hump of earth comes at you | Step aside |
 
 It stays out for 60 t, then digs back in (16 t).
 
-**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or other bright light in either hand for 10 t. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
+**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth
@@ -175,14 +176,14 @@ It stays out for 60 t, then digs back in (16 t).
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** lush caves, dripstone caves and near the deep dark. Any time.
-**Health** 42. **Speed** 4.0, flying.
+**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Dust kiss | 20/3/16 | 2.5, only from behind | 9, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
 | Scale cloud (as it leaves, from III) | 14/40/0 | Radius 2.5 | 1.5 every 20 t | Wings tremble, dust pours off | Step out |
 
-**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t**. Then it bursts into dust and flits off to come back after 80 t.
+**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t** or until it has lost a third of its health. Then it bursts into dust and flits off to come back after 80 t.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
 

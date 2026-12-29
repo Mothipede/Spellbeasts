@@ -9,7 +9,7 @@ Companion to `SPEC.md` and `FIGHTS.md`.
 | Melee | sword, axe, mace, spear, trident in hand | You hit or kill something |
 | Ranged | bow, crossbow, thrown trident | Your shot hits or kills something |
 | Tools | pickaxe, axe, shovel, hoe | You break a block |
-| Guard | shield, fishing rod | You block a melee attacker, or reel in a creature: the same thing happens to that creature |
+| Guard | shield, fishing rod | You block a melee attacker, or reel in something hostile: the same thing happens to that creature |
 | Armour | helmet, chestplate, leggings, boots, elytra | While worn |
 
 An axe is melee against creatures and a tool on blocks.
@@ -25,10 +25,11 @@ An axe is melee against creatures and a tool on blocks.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
-8. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
-9. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
-10. **Armour** comes after the shield: a blow you block completely uses up nothing.
-11. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
+8. **Friends stay friends.** Hit or shoot a pet, a villager, a friend, or a player whom the server protects, and nothing happens that vanilla wouldn't do: no fire, no extra damage, not even from a hot weapon. The one exception is good for them: the Mending Stag's shots heal. A rod pulls cows, pets and beasts that haven't noticed you as in vanilla.
+9. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
+10. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
+11. **Armour** comes after the shield: a blow you block completely uses up nothing.
+12. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
 
 **Tooltip:** one line for each beast with its real number, for example "Emberwolf III: burns for 6 seconds".
 **Particles:** at most 12 for a hit, 40 for an area.
@@ -37,7 +38,7 @@ An axe is melee against creatures and a tool on blocks.
 | Family | Hooks from SPEC |
 |---|---|
 | Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
-| Ranged | `onProjectileHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
+| Ranged | `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
 | Armour | `armourTick`, `onHurt`, `glideTick` |
@@ -65,7 +66,7 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 | Melee | More damage | +1/1.5/2.5/3/3.5/4.5/6 |
 | Ranged | More damage at full draw | +2/3.5/6/7.5/9.5/12/15 |
 | Tools | Momentum: each block you break makes the next one faster. Lost after 2 s without breaking one | +4 % a block, up to 20/30/45/60/75/90/120 % |
-| Guard | Throws the creature: away from a shield, towards a rod | 1/1.5/2/3/4/5/6 damage |
+| Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage |
 | Armour | Headbutt: sprint into a hostile to hit and knock it back | 2/2.5/3/4/5/6/8, once every 4 s |
 
 ### Goldwing: fortune
@@ -93,7 +94,7 @@ Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 p
 ### Anvilback: unbreaking
 Colour `#8E9A78`. Particles iron `block` dust. Sound `block.anvil.land` 0.2 pitch 1.6.
 
-**In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it.
+**In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it: no damage, no armour, no enchantments, no powers. Mending and a Mending Stag still repair it.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged | Ignores part of the target's armour | 6/10/15/20/25/32/40 % |
@@ -110,15 +111,15 @@ Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.bre
 | Tools | You mine faster (Efficiency V is +26) | +3/6/12/19/28/38/50 |
 | Armour | Night vision in the dark under a roof | After 10/8/6/5/4/2/1 s |
 
-**Axe extra:** fells the tree, up to 4/8/12/16/24/32/48 logs. Only logs with natural leaves touching them.
+**Axe extra:** fells the tree, up to 4/8/12/16/24/32/48 logs. Only the same kind of log, never below the one you cut, and only if natural leaves touch them. Logs of a house that touch such a tree can fall too.
 
 ### Hushmoth: silk touch
 Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no hit sound.
 | Family | Effect | Numbers |
 |---|---|---|
-| Melee, ranged | More damage from behind, or to a mob that hasn't noticed you | +20/30/45/55/70/90/120 % of the weapon's own damage |
+| Melee, ranged | More damage from behind, or to a mob that hasn't noticed you. Bosses always notice | +20/30/45/55/70/90/120 % of the weapon's own damage |
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
-| Guard | The creature forgets you until it is hit | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
+| Guard | The creature forgets you until it is hit. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
 
 ### Mending Stag: mending
@@ -175,7 +176,7 @@ Two beasts in one item. The pair's level is the lower of the two.
 | Pair | Items | What happens | Numbers |
 |---|---|---|---|
 | Emberwolf + Stormheron: **Thunderhead** | melee, ranged | Critical hits, mace smashes and full-draw shots explode | Radius 3, damage 3/4/5/6/7/9/12, once every 3 s |
-| Hushmoth + Razorback: **Backstab** | melee | From behind, the weapon's own damage is tripled (instead of the Hushmoth's bonus) | Once every 3 s |
+| Hushmoth + Razorback: **Backstab** | melee | From behind, the weapon's own damage is tripled (instead of the Hushmoth's bonus). Like every bonus it is halved against players, and all bonuses together add at most 20 | Once every 3 s |
 | Quarrymole + Goldwing: **Motherlode** | pickaxe | Mines the whole ore vein with its fortune | Up to 32 blocks |
 | Quarrymole + Anvilback: **Wide Bore** | pickaxe, shovel | Mines 3x3. An ore with Motherlode goes first | Only blocks no harder than the one you broke |
 | Hushmoth + Goldwing: **Light Fingers** | tools | Fortune on ores and crops, Silk Touch on the rest | |
@@ -196,7 +197,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Beast | How it helps |
 |---|---|
 | Emberwolf | Lunges at your target every 2 s and sets it alight for 3 s |
-| Razorback | Charges your target every 4 s: double damage and a long knockback |
+| Razorback | Charges your target every 4 s: double damage and a long knockback. It never gets stuck |
 | Goldwing | Rips held items from mobs, one every 5 s, and brings you all drops within 12 blocks. It doesn't fight |
 | Stormheron | Stays back and calls a bolt on your target every 3 s, range 16 |
 | Anvilback | Mobs within 8 blocks go for it instead of you. It takes only 30 % damage |

@@ -1,0 +1,22 @@
+{
+  "entity.spellbeasts.anvilback": "Anvilback",
+  "entity.spellbeasts.anvilback_boulder": "Boulder",
+  "spellbeasts.anvilback.worn_out": "Your %s is worn out. Repair it to use it again",
+  "spellbeasts.anvilback.worn_out.tooltip": "Worn out until you repair it",
+  "power.spellbeasts.anvilback.melee": "ignores %s%% of armor, saves %s%% of its wear, never breaks",
+  "power.spellbeasts.anvilback.ranged": "ignores %s%% of armor, saves %s%% of its wear, never breaks",
+  "power.spellbeasts.anvilback.tools": "saves %s%% of its wear, never breaks",
+  "power.spellbeasts.anvilback.guard": "shields can't be shut by axes, saves %s%% of its wear, never breaks",
+  "power.spellbeasts.anvilback.armour": "stand still to take %s%% less damage, saves %s%% of its wear, never breaks",
+  "power.spellbeasts.pair.wide_bore": "Wide Bore: mines 3x3. Sneak to stop it",
+  "subtitles.spellbeasts.beast.anvilback.ambient": "Anvilback grunts",
+  "subtitles.spellbeasts.beast.anvilback.step": "Heavy footsteps",
+  "subtitles.spellbeasts.beast.anvilback.hurt": "Anvilback hurts",
+  "subtitles.spellbeasts.beast.anvilback.death": "Anvilback dies",
+  "subtitles.spellbeasts.beast.anvilback.clang": "Shell clangs",
+  "subtitles.spellbeasts.beast.anvilback.rear": "Anvilback rears up",
+  "subtitles.spellbeasts.beast.anvilback.slam": "Anvilback slams the ground",
+  "subtitles.spellbeasts.beast.anvilback.butt": "Anvilback rams",
+  "subtitles.spellbeasts.beast.anvilback.rake": "Anvilback rakes the ground",
+  "subtitles.spellbeasts.power.anvilback": "Iron rings"
+}
