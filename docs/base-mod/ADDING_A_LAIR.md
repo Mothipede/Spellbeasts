@@ -20,14 +20,14 @@ The beast, its level, the 1 in 20 rare ones, the walls that hold, and rememberin
 - `WildPiece` adds more: `noise` for hills, `ball` and `beam` for arches and branches, `pane` for windows, lanterns, candles and skulls. A pane or bar must be told what it touches, or the halves differ at chunk borders.
 - A mistake while the land is made (a property that a block doesn't have, for example) stops the chunk for ever, and the game seems to hang. So every look of a lair is built in the tests: one for each biome in which the saved piece differs.
 - On dry land, extend `LandPiece` instead: it has land that is moved to fit (`top`, `shape`), winding ways (`Way`), roots and fallen pillars (`limb`), leaves, vines and carved faces (`relief`).
-- No walls (the block), fences or panes next to something solid: their shape would depend on which chunk is made first (unless you set every side yourself, as `WildPiece.pane` does).
+- No walls (the block), fences or panes next to something solid: their shape would depend on which chunk is made first (unless you set every side yourself, as `WildPiece.pane` and `fence` do). Never replace one of the stairs in a ring or beside a corner either: the others change their shape.
 - Hard walls or a rock skin around every room underground: caves, water and lava can be right behind it.
 - Chest: `Lairs.LOOT`, or a table of your own.
 - Caves lairs stay below y 30 and deep ones below y 0, so that they don't cut into the lairs above them.
 
 ## Checking
 - `sh ./gradlew runGameTest -Ptests=lair` tests every registered lair without a line from you: data, all four directions, halves that match at chunk borders, nothing floats, a way on foot to the beast and to the chest, room for the beast.
-- `sh ./gradlew runGameTest -Ptests=lair -Pbase` also puts every beast of the group in and checks that it fights somebody who stands in its room.
+- The same run lets every beast of the group fight somebody who stands in its room. Run it once more with `-Pbase`, because the beasts behave differently without the add-on.
 - `sh ./gradlew runClientGameTest -Pbeast=lair_<group>` finds two in a normal world and puts pictures on one sheet, `build/pictures/lair_<group>.png`. It also logs how often there is one (`LAIRS`). Add your own views to `VIEWS` in `LairPictures`, and biomes to `BIOMES` if you build differently there.
 - In the game: `/locate structure spellbeasts:lair_<group>`.
 
