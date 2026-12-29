@@ -8,7 +8,10 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
-/** Plays the animations of a beast. The model's parts come from the art kit and must include one named {@code whole}. */
+/**
+ * Plays the animations of any {@link dev.spellbeasts.beast.Fighter}. The model's parts come from the art kit and must include
+ * one named {@code whole}.
+ */
 public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     /** The walk speeds, as the game measures them, between which walking turns into running. */
     private static final float RUN_FROM = 0.6F;

@@ -3,8 +3,8 @@ package dev.spellbeasts;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
-import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.razorback.RazorbackModule;
 import java.util.List;
 
 /**
