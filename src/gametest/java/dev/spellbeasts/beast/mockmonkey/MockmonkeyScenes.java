@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.mockmonkey;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.test.Sheet;
 import java.util.ArrayList;
@@ -48,10 +49,15 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             command("gamemode survival @a");
             command("effect give @a minecraft:regeneration infinite 10 true");
             command("effect give @a minecraft:resistance infinite 3 true");
+            look(40);
             fall();
+            look(70);
             drop();
+            look(50);
             three();
+            look(40);
             arrow();
+            look(70);
             thrownSword();
             ghosts();
         }
@@ -81,7 +87,7 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         stand("0.5 -60 1.6 0 -55");
         spawn(new Vec3(0.5, -54, 2.4));
         await(Mockmonkey.DROP);
-        shots("drop", 3, 9, 13, 16, 20);
+        shots("drop", 3, 12, 14, 15, 17);
         clear();
     }
 
@@ -106,6 +112,9 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
             Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            // It only catches with its hands free, so it may not hop just now.
+            Poses.attack(troop.getFirst(), Mockmonkey.LAUGH);
+            Poses.idle(troop.getFirst());
             Vec3 way = troop.getFirst().getBoundingBox().getCenter().subtract(arrow.position());
             arrow.shoot(way.x, way.y, way.z, 2.5F, 0);
             player.level().addFreshEntity(arrow);
@@ -157,6 +166,11 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
                 command("fill " + x + " -57 " + z + " " + (x + 1) + " -57 " + (z + 1) + " jungle_leaves[persistent=true]");
             }
         }
+    }
+
+    /** The usual view is 70 degrees. A narrower one brings the small monkeys closer. */
+    private void look(int degrees) {
+        context.runOnClient(minecraft -> minecraft.options.fov().set(degrees));
     }
 
     /** @param at the end of a {@code tp} command */
