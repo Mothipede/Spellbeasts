@@ -39,10 +39,10 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     private static final float CURTAIN = 1.3F;
     private static final float CURTAIN_AT_THE_END = 2.6F;
     /**
-     * How strong the curtain is seen from inside. Whoever stands in the ring has to see the way out and the mobs around it,
-     * also at night; the filling at their feet is warning enough.
+     * How strong the curtain is seen from inside. There it also stays low and ends below the eyes: whoever stands in the
+     * ring has to notice it, even in grass, but still has to see the way out and the mobs around it.
      */
-    private static final float FROM_INSIDE = 0.15F;
+    private static final float FROM_INSIDE = 0.5F;
     /** The last half second, in ticks. */
     private static final int END = 10;
     /** The filling is cut into this many rings, so that each piece can lie on its own block. */
@@ -142,8 +142,8 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
             flat(pose, buffer, i, fillRadius, state.radius, ground, LINE_COLOR);
             flat(pose, buffer, i, state.radius, state.radius + EDGE, ground, EDGE_COLOR);
             // The inner side and the outer side. This layer draws only the front of a face.
-            curtain(pose, buffer, i, i + 1, state, ground, FROM_INSIDE);
-            curtain(pose, buffer, i + 1, i, state, ground, 1);
+            curtain(pose, buffer, i, i + 1, state, ground, true);
+            curtain(pose, buffer, i + 1, i, state, ground, false);
         }
     }
 
@@ -163,13 +163,13 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     }
 
     /** One side of a piece of the light that stands on the line and fades upwards. */
-    private static void curtain(PoseStack.Pose pose, VertexConsumer buffer, int from, int to, State state, float ground, float strength) {
+    private static void curtain(PoseStack.Pose pose, VertexConsumer buffer, int from, int to, State state, float ground, boolean inside) {
         if (Float.isNaN(ground)) {
             return;
         }
-        float top = ground + Mth.lerp(state.end, CURTAIN, CURTAIN_AT_THE_END);
-        int color = ARGB.multiplyAlpha(ARGB.srgbLerp(state.end, CURTAIN_COLOR, END_COLOR), strength);
-        int topColor = ARGB.multiplyAlpha(ARGB.srgbLerp(state.end, CURTAIN_TOP_COLOR, END_TOP_COLOR), strength);
+        float top = ground + (inside ? CURTAIN : Mth.lerp(state.end, CURTAIN, CURTAIN_AT_THE_END));
+        int color = ARGB.multiplyAlpha(ARGB.srgbLerp(state.end, CURTAIN_COLOR, END_COLOR), inside ? FROM_INSIDE : 1);
+        int topColor = inside ? CURTAIN_TOP_COLOR : ARGB.srgbLerp(state.end, CURTAIN_TOP_COLOR, END_TOP_COLOR);
         vertex(pose, buffer, from, state.radius, ground, color);
         vertex(pose, buffer, to, state.radius, ground, color);
         vertex(pose, buffer, to, state.radius, top, topColor);

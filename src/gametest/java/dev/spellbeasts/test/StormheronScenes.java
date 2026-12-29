@@ -134,7 +134,7 @@ public final class StormheronScenes implements FabricClientGameTest {
         clear();
     }
 
-    /** What someone in the middle sees without a ring and in its last half second, with a creeper 8 blocks away. */
+    /** What someone in the middle sees without a ring, before it turns white, and after, with a creeper 8 blocks away. */
     private void inside(String place) {
         for (int pitch : new int[] {0, 25}) {
             command("tp @p 0.5 -60 0.5 180 " + pitch);
@@ -142,8 +142,10 @@ public final class StormheronScenes implements FabricClientGameTest {
             context.waitTicks(20);
             sheet.shoot(place + ", no ring, " + pitch + " degrees down");
             begin("call", true);
-            waitForWhite();
+            context.waitTicks(16);
             sheet.shoot(place + ", inside, " + pitch + " degrees down");
+            waitForWhite();
+            sheet.shoot(place + ", inside, last half second, " + pitch + " degrees down");
             clear();
         }
     }
