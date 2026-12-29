@@ -156,6 +156,7 @@ No test can judge these.
 - [ ] Do you find out each trick by yourself, or with the journal, without the table above?
 - [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
+- [ ] After your first beasts: do the advancements lead you to the Bookwild, a fortress and its boss without this guide?
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
 - [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
 - [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?
