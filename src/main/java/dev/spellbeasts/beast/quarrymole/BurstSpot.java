@@ -35,7 +35,7 @@ record BurstSpot(BlockPos rock, Direction face) {
     private static final double FARTHEST = 5;
     /** Where the target can't dodge, for example at the end of a tunnel, it comes out farther away than it can leap. */
     private static final double FARTHEST_IN_DEAD_END = 6.5;
-    /** Looks along this many random lines. Most tunnels and caves have a spot on every third one. */
+    /** Looks along this many random lines. In a tunnel about every 7th finds a spot, in the corner of a small room every 28th. */
     private static final int LINES = 40;
     /** How far those lines may turn away from where the player looks; 0.8 is up to 53 degrees. */
     private static final double SPREAD = 0.8;

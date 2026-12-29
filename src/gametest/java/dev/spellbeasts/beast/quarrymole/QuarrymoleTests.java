@@ -279,7 +279,8 @@ public final class QuarrymoleTests {
                         "Two cracks are too close together");
             }
         }
-        // In a cave this small it may fail to find a place for all three.
+        // In a cave this small it may fail to find a place for all three. It worked 1969 times out of 2000, so bad luck fails
+        // this less than once in a million runs.
         helper.assertTrue(three >= 14, "It cracked three spots only " + three + " times out of 20");
         Fixtures.leave(player);
         helper.succeed();
