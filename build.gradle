@@ -158,7 +158,7 @@ runGameTest {
 runClientGameTest {
     // Fabric's test library sometimes locks up while the game starts, and would then wait for ever.
     // One beast takes a few minutes, the Bookwild longer because it makes a lot of land.
-    timeout = Duration.ofMinutes([bookwild: 12, '': 25].getOrDefault(providers.gradleProperty('beast').getOrElse(''), 6))
+    timeout = Duration.ofMinutes([bookwild: 15, '': 25].getOrDefault(providers.gradleProperty('beast').getOrElse(''), 6))
     jvmArgs "-Dspellbeasts.pictures=${layout.buildDirectory.dir('pictures').get().asFile}",
             "-Dspellbeasts.beast=${providers.gradleProperty('beast').getOrElse('')}"
 }
