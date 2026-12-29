@@ -1,10 +1,10 @@
 {
   "beast.quarrymole.scratch": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.scratch", "sounds": [{"name": "minecraft:block.stone.break", "type": "event", "pitch": 0.7, "volume": 0.8}]},
-  "beast.quarrymole.rumble": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.rumble", "sounds": [{"name": "minecraft:entity.sniffer.digging", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.quarrymole.rumble": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.rumble", "sounds": ["spellbeasts:quarrymole/rumble1", "spellbeasts:quarrymole/rumble2"]},
   "beast.quarrymole.burst": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.burst", "sounds": [{"name": "minecraft:block.deepslate.break", "type": "event", "pitch": 0.6, "volume": 1}]},
   "beast.quarrymole.rake": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.rake", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.7, "volume": 0.8}]},
-  "beast.quarrymole.sniff": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.sniff", "sounds": [{"name": "minecraft:entity.sniffer.sniffing", "type": "event", "pitch": 1.5, "volume": 0.7}]},
-  "beast.quarrymole.hurt": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.hurt", "sounds": [{"name": "minecraft:entity.rabbit.hurt", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.quarrymole.death": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.death", "sounds": [{"name": "minecraft:entity.rabbit.death", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.quarrymole.sniff": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.sniff", "sounds": ["spellbeasts:quarrymole/sniff1", "spellbeasts:quarrymole/sniff2", "spellbeasts:quarrymole/sniff3", "spellbeasts:quarrymole/sniff4"]},
+  "beast.quarrymole.hurt": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.hurt", "sounds": ["spellbeasts:quarrymole/hurt1", "spellbeasts:quarrymole/hurt2", "spellbeasts:quarrymole/hurt3"]},
+  "beast.quarrymole.death": {"subtitle": "subtitles.spellbeasts.beast.quarrymole.death", "sounds": ["spellbeasts:quarrymole/death1", "spellbeasts:quarrymole/death2"]},
   "power.quarrymole": {"subtitle": "subtitles.spellbeasts.power.quarrymole", "sounds": [{"name": "minecraft:block.rooted_dirt.break", "type": "event", "pitch": 0.6, "volume": 1}]}
 }

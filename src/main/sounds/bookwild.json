@@ -42,7 +42,7 @@
     "subtitle": "subtitles.spellbeasts.ambient.fen",
     "sounds": [
       {"name": "minecraft:block.pointed_dripstone.drip_water", "type": "event", "pitch": 0.6, "volume": 0.8},
-      {"name": "minecraft:entity.squid.ambient", "type": "event", "pitch": 0.5, "volume": 0.3}
+      {"name": "spellbeasts:binder/blot1", "pitch": 0.5, "volume": 0.3}
     ]
   },
   "ambient.bookwild.blank_additions": {
