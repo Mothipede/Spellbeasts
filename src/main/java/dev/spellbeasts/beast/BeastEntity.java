@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
@@ -18,6 +19,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -116,11 +118,12 @@ public abstract class BeastEntity extends Fighter {
 
     /**
      * The level a wild beast has here: higher far from spawn and where the local difficulty is high. The Nether counts as
-     * far as the places in the Overworld that its portals lead to. The End is only for strong ones.
+     * far as the places in the Overworld that its portals lead to. The End and the Bookwild are only for strong ones.
      */
     public static int wildLevel(ServerLevelAccessor level, BlockPos pos) {
         SpellbeastsConfig config = SpellbeastsConfig.get();
-        if (level.getLevel().dimension() == Level.END) {
+        ResourceKey<Level> dimension = level.getLevel().dimension();
+        if (dimension == Level.END || dimension == BookwildModule.DIMENSION) {
             return Math.min(3 + level.getRandom().nextInt(3), config.maxWildLevel);
         }
         double scale = level.dimensionType().coordinateScale();

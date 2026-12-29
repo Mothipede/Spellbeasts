@@ -1,0 +1,52 @@
+{
+  "block.doorway.open": {
+    "subtitle": "subtitles.spellbeasts.doorway.open",
+    "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.55, "volume": 1.0}]
+  },
+  "block.doorway.close": {
+    "subtitle": "subtitles.spellbeasts.doorway.close",
+    "sounds": [{"name": "minecraft:item.book.put", "type": "event", "pitch": 0.6, "volume": 1.0}]
+  },
+  "block.doorway.travel": {
+    "subtitle": "subtitles.spellbeasts.doorway.travel",
+    "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.75, "volume": 1.0}]
+  },
+  "ambient.bookwild.shelves": {
+    "subtitle": "subtitles.spellbeasts.ambient.shelves",
+    "sounds": [{"name": "minecraft:ambient.basalt_deltas.loop", "type": "event", "pitch": 0.7, "volume": 0.3}]
+  },
+  "ambient.bookwild.shelves_additions": {
+    "subtitle": "subtitles.spellbeasts.ambient.shelves",
+    "sounds": [
+      {"name": "minecraft:block.wood.step", "type": "event", "pitch": 0.5, "volume": 0.6},
+      {"name": "minecraft:block.chiseled_bookshelf.insert", "type": "event", "pitch": 0.6, "volume": 0.4},
+      {"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.8, "volume": 0.4}
+    ]
+  },
+  "ambient.bookwild.forest": {
+    "subtitle": "subtitles.spellbeasts.ambient.forest",
+    "sounds": [{"name": "minecraft:ambient.soul_sand_valley.loop", "type": "event", "pitch": 1.2, "volume": 0.25}]
+  },
+  "ambient.bookwild.forest_additions": {
+    "subtitle": "subtitles.spellbeasts.ambient.forest",
+    "sounds": [
+      {"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 1.1, "volume": 0.4},
+      {"name": "minecraft:block.cherry_leaves.step", "type": "event", "pitch": 0.8, "volume": 0.5}
+    ]
+  },
+  "ambient.bookwild.fen": {
+    "subtitle": "subtitles.spellbeasts.ambient.fen",
+    "sounds": [{"name": "minecraft:ambient.warped_forest.loop", "type": "event", "pitch": 0.7, "volume": 0.35}]
+  },
+  "ambient.bookwild.fen_additions": {
+    "subtitle": "subtitles.spellbeasts.ambient.fen",
+    "sounds": [
+      {"name": "minecraft:block.pointed_dripstone.drip_water", "type": "event", "pitch": 0.6, "volume": 0.8},
+      {"name": "minecraft:entity.squid.ambient", "type": "event", "pitch": 0.5, "volume": 0.3}
+    ]
+  },
+  "ambient.bookwild.blank_additions": {
+    "subtitle": "subtitles.spellbeasts.ambient.blank",
+    "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 0.5, "volume": 0.25}]
+  }
+}

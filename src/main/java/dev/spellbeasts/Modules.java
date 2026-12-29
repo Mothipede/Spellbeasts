@@ -16,6 +16,7 @@ import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.hammer.HammersModule;
@@ -49,7 +50,8 @@ final class Modules {
             GluttonHoundModule::register,
             CurseRemoval::register,
             CursedNight::register,
-            MockmonkeyModule::register
+            MockmonkeyModule::register,
+            BookwildModule::register
     );
 
     static void registerAll() {

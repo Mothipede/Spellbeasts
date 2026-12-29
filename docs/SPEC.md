@@ -55,9 +55,9 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 **Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Bookwild.
 
 ## The Bookwild (dimension)
-Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. All beasts can appear here at higher levels. Small loot rooms sit behind some of the shelves.
+Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. Every beast but the Quarrymole, which needs real stone to dig in, lives in one or two of these biomes, at levels III to V. Small loot rooms sit behind some of the shelves.
 
-**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up.
+**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Bookwild an empty chained book does it too, once.
 **Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.
 
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.

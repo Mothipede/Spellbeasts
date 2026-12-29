@@ -2,6 +2,7 @@ package dev.spellbeasts.beast;
 
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModStats;
@@ -14,17 +15,22 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.Vec3;
@@ -37,6 +43,8 @@ import org.jspecify.annotations.Nullable;
 public final class Hunts {
     private static final int INTERVAL = 3 * 60 * 20;
     private static final double CHANCE = 0.35;
+    /** How much likelier a hunt is in the Bookwild. People go there for the beasts. */
+    private static final int BOOKWILD_CHANCE = 2;
     /** Higher, because it is the only roll of the night for a player who goes to bed at once. */
     private static final double CHANCE_AT_DUSK = 0.5;
     /** A beast this close to a player is that player's hunt: no other one comes, and its tracks lead to it. */
@@ -46,6 +54,8 @@ public final class Hunts {
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
     private static final int TRIES_PER_SPOT = 16;
+    /** Ground that looks fine but is no place for a hunt, such as the tops of the bookcases in the Bookwild. */
+    private static final TagKey<Block> NEVER_ON = TagKey.create(Registries.BLOCK, Spellbeasts.id("beasts_never_appear_on"));
     /** Until a player has taken a beast, this many nights surely bring one. */
     private static final int FIRST_NIGHTS = 3;
     /** The days in whose night a sure beast has come for this player. */
@@ -75,7 +85,8 @@ public final class Hunts {
         for (ServerPlayer player : level.players()) {
             boolean first = isFirstNight(level, player);
             boolean hunts = !player.isSpectator() && player.isAlive()
-                    && (first || level.getRandom().nextDouble() < chance * SpellbeastsConfig.get().spawnRate);
+                    && (first || level.getRandom().nextDouble() < chance * SpellbeastsConfig.get().spawnRate
+                    * (isBookwild(level) ? BOOKWILD_CHANCE : 1));
             boolean inCave = isDeep(level, player.blockPosition());
             // In a first night only the player's own counts, or of two who begin together one would get nothing.
             if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
@@ -101,7 +112,19 @@ public final class Hunts {
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
         return !beast.isHelper() && !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
-                && (beast.level().dimensionType().hasCeiling() || beast.beastType().underground() == inCave);
+                && (livesAnywhere(beast.level()) || beast.beastType().underground() == inCave);
+    }
+
+    /**
+     * Whether beasts of the caves and of the surface live side by side here. The Nether is one big cave, and the Bookwild has
+     * rooms but no caves: all its beasts wait outside.
+     */
+    private static boolean livesAnywhere(Level level) {
+        return level.dimensionType().hasCeiling() || isBookwild(level);
+    }
+
+    private static boolean isBookwild(Level level) {
+        return level.dimension() == BookwildModule.DIMENSION;
     }
 
     /** Whether a beast has to come for this player tonight. If no place fits, that is tried again until the morning. */
@@ -140,19 +163,26 @@ public final class Hunts {
     public static @Nullable BeastEntity start(ServerPlayer player) {
         ServerLevel level = player.level();
         boolean roofed = level.dimensionType().hasCeiling();
-        boolean inCave = roofed || isDeep(level, player.blockPosition());
+        boolean inCave = roofed || !isBookwild(level) && isDeep(level, player.blockPosition());
+        BeastType<?> chosen = null;
         for (int i = 0; i < SPOTS; i++) {
             BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80);
             if (pos == null) {
                 continue;
             }
             List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> type.spawns() != null
-                    && (roofed || type.underground() == inCave)
+                    && (livesAnywhere(level) || type.underground() == inCave)
                     && level.getBiome(pos).is(type.biomes())
-                    && level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))
                     && type.spawns().fits(level, pos, player)).toList();
-            if (!fitting.isEmpty()) {
-                BeastEntity beast = Util.getRandom(fitting, level.getRandom()).entity().spawn(level, pos, EntitySpawnReason.NATURAL);
+            if (fitting.isEmpty()) {
+                continue;
+            }
+            // The choice stands until there is room for that beast, or the small ones would come far more often than the big ones.
+            if (!fitting.contains(chosen)) {
+                chosen = Util.getRandom(fitting, level.getRandom());
+            }
+            if (level.noCollision(chosen.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
+                BeastEntity beast = chosen.entity().spawn(level, pos, EntitySpawnReason.NATURAL);
                 if (beast != null && !inCave) {
                     Tracks.lay(beast, player);
                 }
@@ -246,7 +276,8 @@ public final class Hunts {
     }
 
     private static boolean isGround(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP) && level.getFluidState(pos.above()).isEmpty();
+        BlockState state = level.getBlockState(pos);
+        return state.isFaceSturdy(level, pos, Direction.UP) && !state.is(NEVER_ON) && level.getFluidState(pos.above()).isEmpty();
     }
 
     private Hunts() {

@@ -1,0 +1,50 @@
+{
+  "noise": {
+    "min_y": 0,
+    "height": 128
+  },
+  "sea_level": 40,
+  "disable_mob_generation": true,
+  "legacy_random_source": false,
+  "spawn_target": [],
+  "default_fluid": {
+    "id": "spellbeasts:ink",
+    "properties": {
+      "level": "0"
+    }
+  },
+  "material_rule": "spellbeasts:bookwild",
+  "noise_router": {
+    "temperature": 0.0,
+    "vegetation": "spellbeasts:bookwild/cliff_near",
+    "depth": 0.0,
+    "ridges": 0.0,
+    "chunk_surface_level": 0.0,
+    "continents": "spellbeasts:bookwild/cliff",
+    "erosion": "spellbeasts:bookwild/mood",
+    "final_density": {
+      "type": "minecraft:add",
+      "right": {
+        "type": "minecraft:beardifier"
+      },
+      "left": {
+        "type": "minecraft:clamp",
+        "min": -1.0,
+        "max": 1.0,
+        "input": {
+          "type": "minecraft:min",
+          "left": "spellbeasts:bookwild/worm_holes",
+          "right": {
+            "type": "minecraft:sub",
+            "left": {
+              "type": "minecraft:max",
+              "left": "spellbeasts:bookwild/ground",
+              "right": "spellbeasts:bookwild/case_top"
+            },
+            "right": "minecraft:y"
+          }
+        }
+      }
+    }
+  }
+}

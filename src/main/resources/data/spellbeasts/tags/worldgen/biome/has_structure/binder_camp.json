@@ -6,6 +6,7 @@
     "minecraft:plains",
     "minecraft:sunflower_plains",
     "minecraft:snowy_plains",
-    "minecraft:meadow"
+    "minecraft:meadow",
+    "spellbeasts:paper_forest"
   ]
 }

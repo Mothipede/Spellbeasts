@@ -14,6 +14,7 @@ import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
+import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
@@ -41,7 +42,8 @@ final class ClientModules {
             ClingerClientModule::register,
             GluttonHoundClientModule::register,
             CursedSky::register,
-            MockmonkeyClientModule::register
+            MockmonkeyClientModule::register,
+            BookwildClientModule::register
     );
 
     static void registerAll() {

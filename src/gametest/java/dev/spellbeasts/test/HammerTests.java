@@ -4,6 +4,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.hammer.BlockTiers;
 import dev.spellbeasts.hammer.EnchantingOffers;
@@ -61,8 +62,6 @@ import net.minecraft.world.phys.Vec3;
 public final class HammerTests {
     private static final BeastType<?> WOLF = EmberwolfModule.TYPE;
     private static final BlockPos TABLE = new BlockPos(4, 2, 4);
-    /** Stands for the runesilver ingot, by a tag of this test mod. */
-    static final Item RUNESILVER = Items.ECHO_SHARD;
 
     // Hammers
 
@@ -188,7 +187,7 @@ public final class HammerTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack plain = new ItemStack(Items.NETHERITE_SWORD);
         plain.setDamageValue(1000);
-        ItemStack tempered = smith(helper, player, RUNESILVER, plain, Items.NETHERITE_INGOT);
+        ItemStack tempered = smith(helper, player, BookwildItems.RUNESILVER_INGOT, plain, Items.NETHERITE_INGOT);
         ItemStack wild = plain.copy();
         BeastItems.put(wild, new BoundBeast(WOLF, 3));
         for (Block block : List.of(Blocks.ANVIL, Blocks.GRINDSTONE)) {
@@ -214,8 +213,8 @@ public final class HammerTests {
         sword.enchant(holder(helper, Enchantments.SHARPNESS), 4);
         sword.setDamageValue(100);
         tiers(helper, 0, 0, 0, 0);
-        helper.assertTrue(smith(helper, player, RUNESILVER, sword, Items.NETHERITE_INGOT).isEmpty(), "Needs tier 1");
-        ItemStack runesilver = new ItemStack(RUNESILVER);
+        helper.assertTrue(smith(helper, player, BookwildItems.RUNESILVER_INGOT, sword, Items.NETHERITE_INGOT).isEmpty(), "Needs tier 1");
+        ItemStack runesilver = new ItemStack(BookwildItems.RUNESILVER_INGOT);
         ItemStack netherite = new ItemStack(Items.NETHERITE_INGOT);
         helper.assertTrue(Tempering.refusal(runesilver, sword, netherite) != null, "The screen says what is missing");
         helper.assertTrue(Tempering.refusal(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), new ItemStack(Items.DIAMOND_SWORD), netherite) == null,
@@ -224,7 +223,7 @@ public final class HammerTests {
         tiers(helper, 0, 1, 0, 0);
         helper.assertTrue(Tempering.refusal(runesilver, sword, netherite) == null, "Nothing is missing at tier 1");
         int usualPlaces = BeastItems.capacity(sword);
-        ItemStack tempered = smith(helper, player, RUNESILVER, sword, Items.NETHERITE_INGOT);
+        ItemStack tempered = smith(helper, player, BookwildItems.RUNESILVER_INGOT, sword, Items.NETHERITE_INGOT);
         helper.assertValueEqual(tempered.getMaxDamage(), Math.round(sword.getMaxDamage() * 1.25F), "durability");
         helper.assertValueEqual(tempered.getDamageValue(), 100, "wear");
         helper.assertValueEqual(attribute(tempered, EquipmentSlot.MAINHAND, true) - attribute(sword, EquipmentSlot.MAINHAND, true), 1.0, "attack damage");
@@ -236,7 +235,7 @@ public final class HammerTests {
             helper.assertFalse(player.containerMenu.getSlot(slot).hasItem(), "One of each is used up, slot " + slot);
         }
         AbstractContainerMenu again = open(helper, player, Blocks.SMITHING_TABLE);
-        again.getSlot(0).set(new ItemStack(RUNESILVER));
+        again.getSlot(0).set(new ItemStack(BookwildItems.RUNESILVER_INGOT));
         again.getSlot(1).set(tempered.copy());
         again.getSlot(2).set(new ItemStack(Items.NETHERITE_INGOT));
         helper.assertFalse(again.getSlot(3).hasItem(), "Only once");
@@ -244,7 +243,7 @@ public final class HammerTests {
         helper.assertFalse(again.getSlot(3).hasItem(), "Not diamond");
 
         ItemStack boots = new ItemStack(Items.NETHERITE_BOOTS);
-        ItemStack temperedBoots = smith(helper, player, RUNESILVER, boots, Items.NETHERITE_INGOT);
+        ItemStack temperedBoots = smith(helper, player, BookwildItems.RUNESILVER_INGOT, boots, Items.NETHERITE_INGOT);
         helper.assertValueEqual(attribute(temperedBoots, EquipmentSlot.FEET, false) - attribute(boots, EquipmentSlot.FEET, false), 1.0, "toughness");
         // The bonuses of several pieces add up, and stay when another piece comes off.
         ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
@@ -253,7 +252,7 @@ public final class HammerTests {
         Fixtures.tick(player, 1);
         double untempered = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
         player.setItemSlot(EquipmentSlot.FEET, temperedBoots.copy());
-        player.setItemSlot(EquipmentSlot.HEAD, smith(helper, player, RUNESILVER, helmet, Items.NETHERITE_INGOT));
+        player.setItemSlot(EquipmentSlot.HEAD, smith(helper, player, BookwildItems.RUNESILVER_INGOT, helmet, Items.NETHERITE_INGOT));
         Fixtures.tick(player, 1);
         helper.assertValueEqual(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS), untempered + 2, "toughness of two tempered pieces");
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
