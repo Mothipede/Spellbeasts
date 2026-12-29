@@ -126,6 +126,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
 | Guard | The creature forgets you until you strike it; damage from a beast's power doesn't count as a blow. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
+| *Leggings, too* | You sneak faster, like Swift Sneak. The two add, up to walking speed. Plain sneaking has 30 % of it | +8/12/17/22/28/36/45 % of walking speed |
 | *Boots, too* | Softer landings, like a weak Feather Falling | -8/12/16/20/24/30/36 % damage from falls |
 
 ### Mending Stag: mending
@@ -351,7 +352,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Smite | Gravemare | Weapon | Like it |
 | Soul Speed | Gravemare | Boots | Like it, without wearing them out |
 | Sweeping Edge | Stormheron, Emberwolf | Weapon | Partly: lightning and fire jump to others |
-| Swift Sneak | Hushmoth | Armour | Partly: you sneak unheard, but not faster |
+| Swift Sneak | Hushmoth | Leggings | Like it, and unheard |
 | Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |
 | **No beast yet** | | | |
