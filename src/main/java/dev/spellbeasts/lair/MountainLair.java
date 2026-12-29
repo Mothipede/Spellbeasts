@@ -86,16 +86,16 @@ final class MountainLair extends LairDesign {
         private static final int D = 12;
         /** The wall that the face is carved out of. */
         private static final int F = D + 9;
-        private static final int LENGTH = 60;
+        private static final int LENGTH = 63;
         /** The cave lies higher than the door. */
         private static final int FLOOR = 4;
         private static final int HX = C + 1;
-        private static final int HZ = F + 20;
+        private static final int HZ = F + 23;
         private static final double ACROSS = 12.5;
         private static final double UP = 11;
         /** Tilted slabs of rock: middle, direction in degrees, half the length and width, height in the middle, and how much it rises for each block. */
-        private static final double[][] SLABS = {{9, 45, 78, 13, 4.2, 20, 0.42}, {21, 51, 60, 11, 4, 24, 0.4}, {30, 37, 70, 13, 3.6, 16, 0.45},
-                {6, 31, 85, 9, 4, 11, 0.4}, {33, 27, 100, 5, 3, 8, -0.5}, {16, 38, 80, 8, 3.2, 23, 0.35}};
+        private static final double[][] SLABS = {{9, 47, 78, 13, 4.2, 20, 0.42}, {21, 52, 60, 10, 4, 24, 0.4}, {30, 40, 70, 13, 3.6, 16, 0.45},
+                {6, 31, 85, 9, 4, 11, 0.4}, {33, 27, 100, 5, 3, 8, -0.5}, {15, 41, 80, 8, 3.2, 23, 0.35}};
 
         private static final Mix ROCK = Mix.of(Blocks.STONE, Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.COBBLESTONE);
         private static final Mix SKIN = Mix.of(Blocks.ANDESITE, Blocks.POLISHED_ANDESITE, Blocks.STONE, Blocks.POLISHED_ANDESITE);
@@ -105,7 +105,7 @@ final class MountainLair extends LairDesign {
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.PACKED_MUD, Blocks.GRAVEL);
         private static final Way STAIRS = new Way(2.5, 5, new double[][] {{C, 0, D - 1}, {C, FLOOR, F - 1}, {C, FLOOR, F + 1}});
         private static final Way THROAT = new Way(2.5, 5, new double[][] {{C, FLOOR, F}, {C, FLOOR, F + 4}, {C - 8, FLOOR, F + 7}, {C - 9, FLOOR, F + 13},
-                {C - 6, FLOOR, F + 16}});
+                {C - 6, FLOOR, F + 18}});
         private static final Way TRAIL = new Way(1.9, 0, new double[][] {{C + 9, 0, 0}, {C + 6, 0, 5}, {C, 0, D}});
 
         private static final List<String> FACE = List.of(
@@ -187,30 +187,37 @@ final class MountainLair extends LairDesign {
 
         // The rock
 
+        /** How thick the layers of the rock are. Each juts out or lies back a bit, so that there are ledges and no smooth walls. */
+        private static final int LAYER = 3;
+
         /** The height of the crag here, or a very low one if there is none. */
         private double crag(int x, int z) {
             double high = -100;
             // The mass that holds the cave.
-            double away = Math.hypot(x - HX, z - HZ) / 17.5;
-            if (away < 1) {
-                high = 21 * (1 - away * away * away);
+            double away = Math.hypot(x - HX, z - HZ);
+            int around = Mth.floor(Math.atan2(x - HX, z - HZ) * 14);
+            for (int layer = 7; layer >= -3 && high < -99; layer--) {
+                double wide = layer < 0 ? 17.5 : 17.5 * Math.cbrt(1 - layer * LAYER / 24.0);
+                // Never less than the cave needs.
+                if (away < Math.min(wide + 2.6 * noise(around, layer * 7, 5, 1) - 0.4, 18.4)) {
+                    high = (layer + 1) * LAYER;
+                }
             }
-            // The head.
+            // The head. It lies back into the rock at both sides.
             int across = Math.abs(x - C);
-            if (z >= F && z <= F + 9 && across <= 13) {
-                high = Math.max(high, across <= 8 ? CROWN + 1 - across / 4 : 20 - (across - 8) * 2.6);
-            }
-            if (high > -100) {
-                // In layers, some three blocks thick.
-                high = 3 * Math.ceil((high + 1.5 * noise(x, z, 5, 1)) / 3) - (chance(x, 61, z, 5) == 0 ? 1 : 0);
+            if (across <= 14 && z <= F + 12 && z >= F + Math.max(0, across - 8) * 0.7 + (across > 8 ? 2 * noise(x, z, 3, 11) : 0)) {
+                high = Math.max(high, across <= 8 ? CROWN + 1 - across / 4 : LAYER * Math.ceil((20 - (across - 8) * 2.2 + 3 * noise(x, z, 4, 12)) / LAYER));
             }
             for (double[] slab : SLABS) {
                 double cos = Math.cos(Math.toRadians(slab[2]));
                 double sin = Math.sin(Math.toRadians(slab[2]));
                 double along = (x - slab[0]) * cos + (z - slab[1]) * sin;
                 double beside = (z - slab[1]) * cos - (x - slab[0]) * sin;
-                if (Math.abs(along) <= slab[3] - 1.5 * noise(x, z, 2, 2) && Math.abs(beside) <= slab[4] - noise(x, z, 3, 3)) {
-                    high = Math.max(high, slab[5] + slab[6] * along - 0.35 * beside);
+                // Worn off in steps at the edges.
+                double edge = Math.max(Math.abs(along) - slab[3] + 3, 1.4 * (Math.abs(beside) - slab[4] + 2)) + 2.5 * noise(x, z, 4, 2) - 1;
+                if (edge < 3) {
+                    double top = slab[5] + slab[6] * Math.min(along, slab[3] - 2) - 0.35 * beside;
+                    high = Math.max(high, edge <= 0 ? top : 2 * Math.round((top - 2.6 * edge * edge) / 2));
                 }
             }
             return high;
@@ -375,6 +382,8 @@ final class MountainLair extends LairDesign {
             put(level, chunk, skull(7), HX - 9, FLOOR, HZ + 2);
             put(level, chunk, log(Blocks.BONE_BLOCK, Direction.Axis.X), HX - 9, FLOOR, HZ + 4);
             hang(level, chunk, C - 1, FLOOR + 4, F + 3);
+            hang(level, chunk, HX - 7, FLOOR + 3, HZ - 1, 1);
+            candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX - 9, FLOOR, HZ + 3, 2);
         }
 
         /** The seat of whoever had the face made, with what is left of its owner. */

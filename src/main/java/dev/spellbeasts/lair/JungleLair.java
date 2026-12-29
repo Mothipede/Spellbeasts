@@ -79,6 +79,8 @@ final class JungleLair extends LairDesign {
         private static final Mix STONES = Mix.of(Blocks.MOSSY_COBBLESTONE, Blocks.PACKED_MUD, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS, Blocks.PACKED_MUD);
         private static final Mix TRODDEN = Mix.of(Blocks.PACKED_MUD, Blocks.DIRT_PATH, Blocks.MOSSY_COBBLESTONE, Blocks.DIRT_PATH);
         private static final Way THROAT = new Way(2.5, 4, new double[][] {{C, FLOOR, F - 4}, {C, FLOOR, F + 3.5}, {C + 7, FLOOR, F + 4}, {C + 7, FLOOR, HALL + 1}});
+        /** Begins further in, so that it doesn't reach out into the open. */
+        private static final Way THROAT_WALLS = new Way(2.5, 4, new double[][] {{C, FLOOR, F + 3}, {C, FLOOR, F + 3.5}, {C + 7, FLOOR, F + 4}, {C + 7, FLOOR, HALL + 1}});
         private static final Way TRAIL = new Way(1.8, 0, new double[][] {{C - 11, 0, 0}, {C - 8, 0, 6}, {C - 1, 0, 11}, {C, 0, D}});
 
         private static final int CROWN = 3;
@@ -133,8 +135,9 @@ final class JungleLair extends LairDesign {
             }
             trail(level, chunk, TRODDEN, TRAIL);
             mix(level, chunk, WALL, C - WIDE - 2, FLOOR - 2, HALL - 2, C + WIDE + 2, CEILING + 1, HALL_END + 2);
-            wayShell(level, chunk, WALL, THROAT, 2);
             sinkhole(level, chunk);
+            // After the rock of the sinkhole. Stone may still turn to dirt or ore when the land is made, bricks don't.
+            wayShell(level, chunk, WALL, THROAT_WALLS, 2);
             pyramid(level, chunk);
             face(level, chunk);
             wayHollow(level, chunk, FLOORING, Blocks.STONE_BRICK_SLAB, THROAT, null);
@@ -485,7 +488,7 @@ final class JungleLair extends LairDesign {
                     int kind = chance(x, 104, z, 20);
                     if (kind < 3 && x > left + 1 && !isHome(x, z)) {
                         put(level, chunk, Blocks.MOSS_CARPET, x, FLOOR, z);
-                    } else if (kind < 6) {
+                    } else if (kind < 5) {
                         int ceiling = ceiling(level, chunk, x, FLOOR + 6, z, 3);
                         if (ceiling != ELSEWHERE) {
                             put(level, chunk, Blocks.HANGING_ROOTS, x, ceiling - 1, z);
@@ -494,6 +497,8 @@ final class JungleLair extends LairDesign {
                 }
             }
             hang(level, chunk, C - 1, CEILING - 4, HALL + 5, 2);
+            hang(level, chunk, C - 8, CEILING - 4, HALL + 12, 3);
+            candles(level, chunk, Blocks.DYED_CANDLE.red(), C + 9, FLOOR, HALL + 8, 3);
         }
 
         private void pillar(WorldGenLevel level, BoundingBox chunk, int x, int z, int height) {

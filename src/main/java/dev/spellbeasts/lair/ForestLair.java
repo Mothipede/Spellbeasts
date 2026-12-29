@@ -84,7 +84,7 @@ final class ForestLair extends LairDesign {
         private static final double IN = 14;
         private static final double UP = 10;
 
-        private static final Mix EARTH = Mix.of(Blocks.PACKED_MUD, Blocks.ROOTED_DIRT, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.COARSE_DIRT, Blocks.PACKED_MUD);
+        private static final Mix EARTH = Mix.of(Blocks.PACKED_MUD, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PACKED_MUD);
         private static final Mix TRODDEN = Mix.of(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.DIRT_PATH);
         /** Where the sky can be seen: nothing that a tree would grow on. */
         private static final Mix STONES = Mix.of(Blocks.MOSSY_COBBLESTONE, Blocks.PACKED_MUD, Blocks.COBBLESTONE, Blocks.GRAVEL);
@@ -143,6 +143,8 @@ final class ForestLair extends LairDesign {
             hollow(level, chunk, HX, FLOOR, HZ, ACROSS, UP, IN);
             inside(level, chunk);
             wayHollow(level, chunk, EARTH, wood.slab, DOWN, log(wood.log, Direction.Axis.Y));
+            wayLight(level, chunk, DOWN, C + 13, S + 5);
+            wayLight(level, chunk, DOWN, C + 15, S + 15);
             shaft(level, chunk);
             hall(level, chunk);
             nest(level, chunk);
@@ -359,8 +361,8 @@ final class ForestLair extends LairDesign {
                     if (ceiling == ELSEWHERE) {
                         continue;
                     }
-                    if (kind < 4) {
-                        if (kind < 2 && ceiling > FLOOR + 6) {
+                    if (kind < 3) {
+                        if (kind < 1 && ceiling > FLOOR + 6) {
                             put(level, chunk, Blocks.MANGROVE_ROOTS, x, ceiling - 1, z);
                             put(level, chunk, Blocks.HANGING_ROOTS, x, ceiling - 2, z);
                         } else {
@@ -368,9 +370,9 @@ final class ForestLair extends LairDesign {
                         }
                     }
                     if (isFree(level, chunk, x, FLOOR, z) && !isHome(x, z)) {
-                        if (kind >= 4 && kind < 7) {
+                        if (kind >= 3 && kind < 6) {
                             put(level, chunk, wood.carpet, x, FLOOR, z);
-                        } else if (kind == 7) {
+                        } else if (kind == 6 && x % 2 == 0) {
                             put(level, chunk, chance(x, 56, z, 2) == 0 ? Blocks.BROWN_MUSHROOM : Blocks.RED_MUSHROOM, x, FLOOR, z);
                         } else if (kind == 8) {
                             put(level, chunk, Blocks.LEAF_LITTER, x, FLOOR, z);
@@ -378,17 +380,17 @@ final class ForestLair extends LairDesign {
                     }
                 }
             }
-            for (int[] at : new int[][] {{-3, -4}, {6, -5}, {-4, 1}}) {
+            for (int[] at : new int[][] {{-2, -3}, {6, -5}, {-8, 2}, {9, 3}, {3, 11}}) {
                 put(level, chunk, wood.moss, HX + at[0], FLOOR - 1, HZ + at[1]);
                 put(level, chunk, Blocks.FIREFLY_BUSH, HX + at[0], FLOOR, HZ + at[1]);
             }
-            for (int[] at : new int[][] {{5, 5}, {-6, 7}}) {
+            for (int[] at : new int[][] {{5, 6}, {-5, 8}, {8, -2}, {-6, 0}}) {
                 int x = HX + at[0];
                 int z = HZ + at[1];
                 int ceiling = ceiling(level, chunk, x, FLOOR + 2, z, 10);
                 if (ceiling != ELSEWHERE && ceiling > FLOOR + 5) {
-                    put(level, chunk, Blocks.IRON_CHAIN, x, ceiling - 1, z);
-                    hang(level, chunk, x, ceiling - 2, z);
+                    int low = Math.max(FLOOR + 4, ceiling - 4);
+                    hang(level, chunk, x, low, z, ceiling - low - 1);
                 }
             }
         }

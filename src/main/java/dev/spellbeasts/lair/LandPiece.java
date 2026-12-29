@@ -191,6 +191,14 @@ abstract class LandPiece extends LairPiece {
         }
     }
 
+    /** A lantern under the ceiling of a way, in this column. */
+    protected final void wayLight(WorldGenLevel level, BoundingBox chunk, Way way, int x, int z) {
+        Step step = way.at(x, z, 0);
+        if (step != null) {
+            hang(level, chunk, x, step.floor + way.height - (step.isHalf ? 0 : 1), z);
+        }
+    }
+
     /** A trodden trail along the ground: it widens and narrows, and loses blocks at its edges. The points need no height. */
     protected final void trail(WorldGenLevel level, BoundingBox chunk, Mix trodden, Way way) {
         BoundingBox around = way.around(1);
