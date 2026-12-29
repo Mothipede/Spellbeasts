@@ -386,6 +386,16 @@ public final class EmberwolfTests {
         });
     }
 
+    @GameTest
+    public void waterAlsoStopsAHowl(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Emberwolf wolf = helper.spawn(EmberwolfModule.TYPE.entity(), Fixtures.MIDDLE);
+        Poses.attack(wolf, HOWL);
+        wolf.onSplash(new PotionContents(Potions.WATER));
+        helper.assertTrue(wolf.isSoaked() && wolf.currentAttack() == null, "It should be soaked and silent");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 20)
     public void standingInWaterPutsItOut(GameTestHelper helper) {
         Fixtures.floor(helper);

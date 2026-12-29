@@ -90,7 +90,7 @@ public final class Emberwolf extends BeastEntity {
     /** Game time until which no wolf of the hunt may start another attack. */
     private long busyUntil;
     private long nextHowl;
-    /** Whether it is howling and can still be interrupted. */
+    /** Whether its howl hasn't been answered yet. Ask {@link #isCalling} instead, because a howl can end early. */
     private boolean calling;
     private boolean secondLunge;
     private int soakedTicks;
@@ -327,6 +327,11 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
+    /** Whether it is howling and can still be interrupted. */
+    private boolean isCalling() {
+        return calling && currentAttack() == HOWL;
+    }
+
     private void tickHowl(ServerLevel level, int tick) {
         int end = HOWL.windUp() + HOWL.active();
         if (tick == 0) {
@@ -350,9 +355,8 @@ public final class Emberwolf extends BeastEntity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && calling && isAlive()) {
+        if (hurt && isCalling() && isAlive()) {
             // Nobody answers a howl that breaks off, so the whole pack loses its turn.
-            calling = false;
             stopAttack();
             playSound(EmberwolfModule.YELP_SOUND, 1, getVoicePitch());
         }
@@ -383,7 +387,7 @@ public final class Emberwolf extends BeastEntity {
         double place = Math.TAU * hunters.indexOf(this) / hunters.size() + level().getGameTime() * CIRCLE_SPEED;
         double speed = 1;
         for (Emberwolf wolf : hunters) {
-            List<Emberwolf> answering = wolf.calling ? wolf.answering() : List.of();
+            List<Emberwolf> answering = wolf.isCalling() ? wolf.answering() : List.of();
             if (answering.size() == 2 && answering.contains(this)) {
                 // Away from the other one. Both do this, so they end up on opposite sides.
                 place = angleFrom(target, answering.get(answering.getFirst() == this ? 1 : 0)) + Math.PI;
@@ -415,7 +419,7 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
-    /** Puts the fire out for a while, and ends a lunge that has begun. */
+    /** Puts the fire out for a while, and ends a lunge or howl that has begun. */
     private void soak() {
         soakedTicks = SOAKED;
         if (isSoaked() || !(level() instanceof ServerLevel level)) {
@@ -425,7 +429,7 @@ public final class Emberwolf extends BeastEntity {
         getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(SOAKED_SPEED);
         playEntityOnFireExtinguishedSound();
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 15, 0.3, 0.3, 0.3, 0.03);
-        if (currentAttack() == LUNGE) {
+        if (currentAttack() != SNAP) {
             stopAttack();
         }
     }

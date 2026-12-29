@@ -105,6 +105,9 @@ public final class Pictures implements FabricClientGameTest {
             pose("after a splash of water", beast -> beast.onSplash(new PotionContents(Potions.WATER)), 5);
             // Some bring others with them.
             pose("has just appeared", Poses::appear, 25);
+            // Out of the way of the last picture.
+            world.getServer().runOnServer(server -> server.overworld().getEntities(type.entity(), other -> other.getId() != beastId)
+                    .forEach(BeastEntity::discard));
             pose("dying", beast -> beast.kill((ServerLevel) beast.level()), 16);
             save();
         }
