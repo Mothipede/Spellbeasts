@@ -245,10 +245,21 @@ public final class Keymaster extends Binder {
         return getMaxHealth() * turnkeysLeft / (TURNKEYS + 1);
     }
 
-    /** His health stops at the next Turnkey, so no blow, however hard, skips one. */
+    /** His health stops at the next Turnkey, so no blow, however hard, skips one. In Peaceful there is none to wait for. */
     @Override
     public void setHealth(float health) {
-        super.setHealth(turnkeysLeft > 0 ? Math.max(health, turnkeyHealth()) : health);
+        boolean stops = turnkeysLeft > 0 && level().getDifficulty() != Difficulty.PEACEFUL;
+        // Not above what he has, or a blow would heal one who was beaten below the line in Peaceful.
+        super.setHealth(stops ? Math.max(health, Math.min(getHealth(), turnkeyHealth())) : health);
+    }
+
+    /** Whom to pull a beast from: his target, or if that is a beast or a pet, the nearest player he may attack. */
+    private @Nullable Player turnkeyVictim(ServerLevel level) {
+        if (getTarget() instanceof Player player && distanceTo(player) < TURNKEY.reach()) {
+            return player;
+        }
+        return level.getNearestPlayer(getX(), getY(), getZ(), TURNKEY.reach(),
+                entity -> asValidTarget((Player) entity) != null);
     }
 
     /** Nothing gets through while he turns the key or something fights for him, except {@code /kill} and the void. */
@@ -269,7 +280,8 @@ public final class Keymaster extends Binder {
                 Vec3 hand = player.getEyePosition().add(0, -0.5, 0).add(player.getLookAngle().scale(0.5));
                 level.sendParticles(ParticleTypes.ENCHANT, hand.x, hand.y, hand.z, 8, 0.2, 0.2, 0.2, 0.3);
             }
-            if (tick == TURNKEY.windUp()) {
+            // Whoever got away in time has to face it again as soon as he can.
+            if (tick == TURNKEY.windUp() && distanceTo(player) < DUEL_RANGE) {
                 pull(level, player);
             }
         }
@@ -277,6 +289,7 @@ public final class Keymaster extends Binder {
 
     /** Takes the strongest beast out of the item in this player's hand. Sends a wolf if there is none. */
     private void pull(ServerLevel level, ServerPlayer player) {
+        turnkeysLeft--;
         ItemStack held = player.getMainHandItem();
         BoundBeast beast = BeastItems.canHold(held) ? BeastItems.strongest(held, true) : null;
         Mob champion;
@@ -343,7 +356,7 @@ public final class Keymaster extends Binder {
         ended.champion.discard();
         if (ended.beast != null) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(ended.player);
-            ItemStack item = player == null ? null : BeastItems.takeMark(player, ended.mark);
+            ItemStack item = player == null ? null : BeastItems.takeMark(level, player, ended.mark);
             boolean fits = intoItem && player != null && player.isAlive() && item != null
                     && BeastItems.freePlaces(item) > 0 && BeastItems.get(item, ended.beast.type()) == null;
             if (fits) {
@@ -388,9 +401,13 @@ public final class Keymaster extends Binder {
         bossBar.setVisible(ticksAlone < FORGET);
         if (duel != null) {
             tickDuel(level);
-        } else if (turnkeysLeft > 0 && getHealth() <= turnkeyHealth() && !isOpen() && getTarget() != null) {
-            turnkeysLeft--;
-            startAttack(TURNKEY);
+        } else if (turnkeysLeft > 0 && getHealth() <= turnkeyHealth() && !isOpen() && getTarget() != null
+                && currentAttack() != TURNKEY) {
+            Player victim = turnkeyVictim(level);
+            if (victim != null) {
+                setTarget(victim);
+                startAttack(TURNKEY);
+            }
         }
         ticksAlone = getTarget() == null && duel == null ? ticksAlone + 1 : 0;
         if (ticksAlone > FORGET && ticksAlone % 20 == 0 && getHealth() < getMaxHealth()) {
