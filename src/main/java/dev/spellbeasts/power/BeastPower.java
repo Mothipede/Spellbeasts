@@ -16,8 +16,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * What a beast does in an item. Override the hooks you need; the others do nothing.
  *
- * <p>All hooks run on the server, and only {@link PowerEvents} calls them. While one runs, nothing it causes calls
- * another: a power never sets off a power. There is one object for each beast, so it can't remember anything about a player.
+ * <p>All hooks run on the server, and only {@link PowerEvents} and {@link AirMoves} call them. While one runs, nothing it
+ * causes calls another: a power never sets off a power. There is one object for each beast, so it can't remember anything
+ * about a player.
  */
 public class BeastPower {
 
@@ -70,6 +71,14 @@ public class BeastPower {
 
     /** Armour: every 10 ticks, once for the best piece with this beast. */
     public void armourTick(PowerUse use) {
+    }
+
+    /** Armour: the player has just pressed this key in mid-air. {@link AirMoves#start} keeps a move to one until they land. */
+    public void onAirKey(PowerUse use, AirMoves.Key key) {
+    }
+
+    /** Armour: the player has landed on the ground after a move that this beast had started with {@link AirMoves#start}. */
+    public void onLanding(PowerUse use) {
     }
 
     /** Every tick while the player glides on wings that hold this beast. */

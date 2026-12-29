@@ -41,7 +41,7 @@ An axe is melee against creatures and a tool on blocks.
 | Ranged | `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
-| Armour | `armourTick`, `onHurt`, `glideTick` |
+| Armour | `armourTick`, `onHurt`, `glideTick`, `onAirKey`, `onLanding` |
 
 `wornTick` runs every 10 t for each worn item **and both hands**, `armourTick` as often but once for each beast in the armour, however many pieces hold it. All speed bonuses are set there with `PowerUse.modify`. `glideTick` runs every tick while gliding. Two more: `onDurabilityLoss` for the Anvilback, and `dropEnchantment` for beasts that stand in for Fortune, Silk Touch or Looting.
 
