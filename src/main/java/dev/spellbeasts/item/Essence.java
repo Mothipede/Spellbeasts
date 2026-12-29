@@ -68,7 +68,7 @@ public final class Essence extends Item {
         player.playSound(SoundEvents.GENERIC_EAT.value(), 0.6F, 1.4F);
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1);
         if (player instanceof ServerPlayer serverPlayer) {
-            JournalKeeper.fed(serverPlayer, grown);
+            JournalKeeper.fed(serverPlayer, holder, grown);
         }
         return true;
     }

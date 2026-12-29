@@ -42,12 +42,17 @@ public final class JournalKeeper {
     private static final int FIGHT_OVER = 5 * 60 * 20;
     private static final int CLEAN_FROM_LEVEL = 3;
     private static final double SEES_TRICK_WITHIN = 24;
+    /** So long after a blow or a hint the next hint may come, or it would wipe out a line the player is still reading. */
+    private static final int QUIET = 4 * 20;
 
     /** The fights a player is in, by creature. Not saved: leaving the game ends them. */
     private static final AttachmentType<Map<Identifier, Fight>> FIGHTS = AttachmentRegistry.create(Spellbeasts.id("fights"),
             builder -> builder.initializer(HashMap::new).copyOnDeath());
     /** Whether the player was looking at a fire a second ago, so that one look counts as one. */
     private static final AttachmentType<Boolean> AT_FIRE = AttachmentRegistry.create(Spellbeasts.id("at_fire"));
+
+    /** The game time from which a hint may come that isn't about a blow. Gone after a death, because a new life begins quietly. */
+    private static final AttachmentType<Long> QUIET_FROM = AttachmentRegistry.create(Spellbeasts.id("quiet_from"));
 
     /** A player against one kind of creature, however many of them. */
     private static final class Fight {
@@ -71,7 +76,7 @@ public final class JournalKeeper {
         Tracks.PRINT_FOUND.register(JournalKeeper::printFound);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) {
-                server.getPlayerList().getPlayers().forEach(JournalKeeper::lookForFire);
+                server.getPlayerList().getPlayers().forEach(JournalKeeper::hintInQuiet);
             }
         });
     }
@@ -116,7 +121,7 @@ public final class JournalKeeper {
             Fighter killer = foe(source.getEntity() != null ? source.getEntity() : player.getKillCredit());
             if (killer != null) {
                 meet(player, killer).hurt = true;
-                Journal.write(player, idOf(killer), page -> page.with(Page.Note.HINT));
+                Journal.write(player, idOf(killer), JournalKeeper::withHint);
             }
         } else if (source.getEntity() instanceof ServerPlayer player && foe(victim) instanceof Fighter foe) {
             meet(player, foe);
@@ -137,9 +142,15 @@ public final class JournalKeeper {
             fight.length += now - fight.lastBlow;
         }
         fight.lastBlow = now;
+        hush(player);
         boolean stuck = fight.length >= HINT_AFTER;
-        Journal.write(player, id, page -> stuck ? page.with(Page.Note.MET).with(Page.Note.HINT) : page.with(Page.Note.MET));
+        Journal.write(player, id, page -> stuck ? withHint(page.with(Page.Note.MET)) : page.with(Page.Note.MET));
         return fight;
+    }
+
+    /** Who knows the trick needs no hint, and must not hear the quill for nothing. */
+    private static Page withHint(Page page) {
+        return page.has(Page.Note.TRICK) ? page : page.with(Page.Note.HINT);
     }
 
     private static void printFound(ServerPlayer hunter, BeastEntity beast) {
@@ -193,7 +204,7 @@ public final class JournalKeeper {
         notePairs(player, holder, families);
     }
 
-    /** Names each pair in the item once, in the chat, because a pair isn't something one would look for. */
+    /** Writes down the pairs in the item. A new one is named in the chat, because a pair isn't something one would look for. */
     private static void notePairs(ServerPlayer player, ItemStack holder, Set<Family> families) {
         for (BoundBeast beast : BeastItems.beasts(holder)) {
             for (Family family : families) {
@@ -240,29 +251,45 @@ public final class JournalKeeper {
 
     // Items
 
-    /** Called whenever a power has done something for a player. */
+    /** Called whenever it is the turn of a power in a player's gear, just before. What it does then may still be nothing. */
     public static void used(PowerUse use) {
         Journal.write(use.player(), use.beast().id(), page -> page.withFamily(use.family()).withLevel(use.level()));
     }
 
-    /** Called when a player has raised a beast with essence. */
-    public static void fed(ServerPlayer player, BoundBeast now) {
+    /** Called when a player has raised the beast in this item with essence. */
+    public static void fed(ServerPlayer player, ItemStack holder, BoundBeast now) {
         Journal.write(player, now.type(), page -> page.withLevel(now.level()));
         Deed.FED.done(player);
+        notePairs(player, holder, Family.of(holder));
     }
 
-    /** Called when a player has heated an item: nobody has to tell them any more. */
+    /** Called when a player has heated an item: nobody has to tell them how any more. */
     public static void heated(ServerPlayer player) {
         Hint.HEAT.drop(player);
-        Hint.COLD.drop(player);
         Deed.HEATED.done(player);
     }
 
+    // Hints between the fights
+
+    private static void hush(ServerPlayer player) {
+        player.setAttached(QUIET_FROM, player.level().getGameTime() + QUIET);
+    }
+
     /** Once a second. Only for players who have a journal, because without a beast there is no reason to heat anything. */
-    private static void lookForFire(ServerPlayer player) {
-        if (!Hint.HEAT.isDue(player) || Journal.of(player).pages().isEmpty()) {
+    private static void hintInQuiet(ServerPlayer player) {
+        if (!player.isAlive() || Journal.of(player).pages().isEmpty()
+                || player.level().getGameTime() < player.getAttachedOrElse(QUIET_FROM, 0L)) {
             return;
         }
+        if (Hint.JOURNAL.isDue(player)) {
+            Hint.JOURNAL.show(player);
+            hush(player);
+        } else if (Hint.HEAT.isDue(player)) {
+            lookForFire(player);
+        }
+    }
+
+    private static void lookForFire(ServerPlayer player) {
         ItemStack held = player.getMainHandItem();
         boolean atFire = BeastItems.canHold(held) && !BeastItems.isHot(held, player.level()) && Heating.fireAhead(player) != null;
         if (atFire && !player.getAttachedOrElse(AT_FIRE, false)) {

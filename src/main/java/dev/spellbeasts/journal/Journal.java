@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -48,8 +47,6 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
     private static final AttachmentType<Journal> TYPE = AttachmentRegistry.create(Spellbeasts.id("journal"), builder -> builder
             .persistent(CODEC).copyOnDeath()
             .syncWith(ByteBufCodecs.fromCodecWithRegistries(CODEC), AttachmentSyncPredicate.targetOnly()));
-
-    private static final int HINT_AFTER = 5 * 20;
 
     /** Something new is in the journal. Only the player hears it. */
     private static final SoundEvent WRITE_SOUND = ModSounds.register("journal.write");
@@ -98,16 +95,26 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
         return true;
     }
 
-    /** Notes a pair that this player has in an item now. Called for each beast that goes into one. */
+    /**
+     * Notes a pair that this player has in an item now. One that is there already only gets its new numbers, without a sound.
+     *
+     * @return whether the player has it for the first time
+     */
     static boolean writePair(ServerPlayer player, String key, Component line) {
         Journal old = of(player);
-        if (old.pairs.containsKey(key)) {
+        Component before = old.pairs.get(key);
+        if (line.equals(before)) {
             return false;
         }
         Map<String, Component> pairs = new LinkedHashMap<>(old.pairs);
         pairs.put(key, line);
-        save(player, new Journal(old.pages, pairs, old.latest));
-        return true;
+        Journal now = new Journal(old.pages, pairs, old.latest);
+        if (before == null) {
+            save(player, now);
+        } else {
+            player.setAttached(TYPE, now);
+        }
+        return before == null;
     }
 
     private static void save(ServerPlayer player, Journal journal) {
@@ -139,11 +146,5 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
             player.spawnAtLocation(player.level(), book);
         }
         Deed.JOURNAL_BEGUN.done(player);
-        // A little later, because the first blow of a fight has a hint of its own.
-        Later.run(HINT_AFTER, () -> {
-            if (player.isAlive() && !player.isRemoved()) {
-                Hint.JOURNAL.show(player);
-            }
-        });
     }
 }

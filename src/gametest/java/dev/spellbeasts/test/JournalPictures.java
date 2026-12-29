@@ -76,11 +76,11 @@ public final class JournalPictures implements FabricClientGameTest {
         fight(Items.IRON_SWORD, false, (player, wolf) -> hit(player, wolf, 1));
         context.waitTicks(3);
         sheet.shoot("first cold blow");
-        context.waitTicks(105);
-        sheet.shoot("the journal, five seconds later");
+        context.waitTicks(110);
+        sheet.shoot("the journal, when the blows have stopped");
         server.runCommand("setblock 0 -60 3 campfire");
         context.getInput().lookAt(0, 35);
-        context.waitTicks(30);
+        context.waitTicks(85);
         sheet.shoot("looking at a campfire");
         server.runCommand("setblock 0 -60 3 air");
         context.getInput().lookAt(0, 10);

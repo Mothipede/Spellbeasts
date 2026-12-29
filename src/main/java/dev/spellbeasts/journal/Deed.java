@@ -37,7 +37,7 @@ public enum Deed implements StringRepresentable {
     FED("fed"),
     /** Saw a trick work. Counts the beasts whose trick is known. */
     TRICK_SOLVED("trick_solved"),
-    /** Took back the beast that broke out at the player's death. */
+    /** Took back a beast that had broken out of the player's gear. */
     WON_BACK("won_back"),
     /** Caught a beast in a chained book. */
     CHAINED("chained"),

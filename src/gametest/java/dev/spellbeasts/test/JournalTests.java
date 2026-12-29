@@ -22,13 +22,17 @@ import dev.spellbeasts.journal.Page;
 import dev.spellbeasts.journal.Page.Note;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.locale.Language;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.StringTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -120,6 +124,18 @@ public final class JournalTests {
         helper.assertTrue(page(again).has(Note.HINT), "Hint after a death");
         helper.assertValueEqual(Fixtures.count(helper, JournalItem.JOURNAL), 1, "journals lying with the other things");
         done(helper, again);
+    }
+
+    @GameTest
+    public void whoKnowsTheTrickGetsNoHint(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
+        beast.open(20);
+        Journal before = Journal.of(player);
+        hurtBy(player, beast, 10000);
+        helper.assertTrue(player.isDeadOrDying(), "Dead");
+        helper.assertValueEqual(Journal.of(player), before, "journal after a death that teaches nothing new");
+        done(helper, player);
     }
 
     @GameTest
@@ -237,6 +253,23 @@ public final class JournalTests {
     }
 
     @GameTest
+    public void fallingToDeathAfterAHotBlowIsNoColdKill(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, true);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 2, NEXT);
+        hit(player, beast);
+        beast.die(helper.getLevel().damageSources().fall());
+        helper.assertFalse(page(player).has(Note.LOST), "The weapon was hot");
+        // But who changes to a cold one for the last blow has to learn why there is no beast in it.
+        BeastEntity next = Fixtures.beast(helper, TestMod.testBeast, 2, NEXT);
+        hit(player, next);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.kill(player, next);
+        helper.assertTrue(page(player).has(Note.LOST), "The last blow was cold");
+        done(helper, player);
+    }
+
+    @GameTest
     public void fullWeaponIsNoColdKill(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
@@ -285,6 +318,9 @@ public final class JournalTests {
         helper.assertTrue(BeastItems.level(pick, QuarrymoleModule.TYPE.id()) > 0, "Both in the pickaxe");
         helper.assertValueEqual(Journal.of(player).pairs().keySet(), Set.of("power.spellbeasts.pair.wide_bore"), "pairs");
         helper.assertTrue(has(player, "better_together") && has(player, "not_just_for_swords"), "Both advancements");
+        feed(player, pick, QuarrymoleModule.TYPE, 64);
+        Component line = QuarrymoleModule.TYPE.power().describePair(pick, Family.TOOLS, 3);
+        helper.assertValueEqual(Journal.of(player).pairs().values().iterator().next().getString(), line.getString(), "the pair after feeding");
         done(helper, player);
     }
 
@@ -316,12 +352,35 @@ public final class JournalTests {
         ItemStack pick = Fixtures.hold(player, Items.DIAMOND_PICKAXE, true);
         BeastItems.put(pick, new BoundBeast(AnvilbackModule.TYPE, 2));
         Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, NEXT));
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
-        player.saveWithoutId(output);
-        ServerPlayer loaded = Fixtures.player(helper, MIDDLE);
-        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), output.buildResult()));
+        ServerPlayer loaded = reload(helper, player, saved -> { });
         helper.assertValueEqual(Journal.of(loaded), Journal.of(player), "journal after loading");
         helper.assertFalse(Journal.of(loaded).pages().isEmpty(), "Something was saved");
+        Fixtures.leave(loaded);
+        done(helper, player);
+    }
+
+    /** From a newer version, or with a beast of a mod that is gone: only what nobody knows may be missing. */
+    @GameTest
+    public void unknownNamesDoNotSpoilTheRest(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack pick = Fixtures.hold(player, Items.DIAMOND_PICKAXE, true);
+        BeastItems.put(pick, new BoundBeast(AnvilbackModule.TYPE, 2));
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, NEXT));
+        Identifier gone = Identifier.fromNamespaceAndPath("another_mod", "gone_beast");
+        ServerPlayer loaded = reload(helper, player, saved -> {
+            CompoundTag journal = saved.getCompoundOrEmpty("spellbeasts:journal");
+            CompoundTag pages = journal.getCompoundOrEmpty("pages");
+            CompoundTag page = pages.getCompoundOrEmpty(QuarrymoleModule.TYPE.id().toString());
+            pages.put(gone.toString(), page.copy());
+            page.getListOrEmpty("notes").add(StringTag.valueOf("a_later_note"));
+            journal.putString("latest", gone.toString());
+        });
+        Page mole = Journal.of(player).page(QuarrymoleModule.TYPE.id());
+        helper.assertTrue(mole.has(Note.TAKEN), "Taken");
+        helper.assertValueEqual(Journal.of(loaded).page(QuarrymoleModule.TYPE.id()), mole, "page with an unknown note");
+        helper.assertValueEqual(Journal.of(loaded).page(gone), mole, "page of a beast that isn't installed");
+        helper.assertValueEqual(Journal.of(loaded).pairs(), Journal.of(player).pairs(), "pairs");
+        helper.assertValueEqual(Journal.of(loaded).count(Note.TAKEN), 1, "beasts that count");
         Fixtures.leave(loaded);
         done(helper, player);
     }
@@ -353,39 +412,83 @@ public final class JournalTests {
         Fixtures.kill(player, beast);
         Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
         helper.assertValueEqual(told(player, "lost"), 1L, "hints after two cold kills");
+        ServerPlayer loaded = reload(helper, player, saved -> { });
+        Fixtures.hold(loaded, Items.IRON_SWORD, false);
+        Fixtures.kill(loaded, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
+        helper.assertValueEqual(told(loaded, "cold") + told(loaded, "lost"), 0L, "hints after leaving the game and coming back");
+        Fixtures.leave(loaded);
         done(helper, player);
     }
 
-    @GameTest(maxTicks = 200)
-    public void fireTeachesHeatingThreeTimesAtMost(GameTestHelper helper) {
-        Fixtures.floor(helper);
+    /** It must not wipe out the line about the cold weapon, so it waits until the blows have stopped. */
+    @GameTest(maxTicks = 300)
+    public void journalLineWaitsForAQuietMoment(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        helper.setBlock(4, 2, 6, Blocks.CAMPFIRE);
-        Vec3 fire = helper.absoluteVec(new Vec3(4.5, 2.2, 6.5));
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 7, NEXT);
+        for (int blow = 0; blow < 4; blow++) {
+            helper.runAfterDelay(1 + blow * 50, () -> hit(player, beast));
+        }
+        helper.runAfterDelay(160, () -> helper.assertValueEqual(told(player, "journal"), 0L, "lines during the fight"));
+        helper.runAfterDelay(260, () -> {
+            helper.assertValueEqual(told(player, "journal"), 1L, "lines after it");
+            done(helper, player);
+        });
+    }
+
+    @GameTest
+    public void journalLineComesAfterADeathToo(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        hurtBy(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT), 10000);
+        ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        helper.runAfterDelay(25, () -> {
+            // The new player object doesn't write down what it is told, but the connection is still the old one.
+            String text = Component.translatable("spellbeasts.hint.journal").getString();
+            long lines = Fixtures.take(player, ClientboundSystemChatPacket.class).stream()
+                    .filter(packet -> packet.overlay() && packet.content().getString().equals(text)).count();
+            helper.assertValueEqual(lines, 1L, "lines");
+            done(helper, again);
+        });
+    }
+
+    @GameTest(maxTicks = 500)
+    public void fireTeachesHeatingThreeTimesAtMost(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Vec3 fire = campfire(helper);
         Fixtures.hold(player, Items.IRON_SWORD, false);
         player.lookAt(EntityAnchorArgument.Anchor.EYES, fire);
         helper.runAfterDelay(25, () -> {
             helper.assertValueEqual(told(player, "heat"), 0L, "hints before there is anything to catch");
             hit(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
-            Fixtures.hold(player, Items.IRON_SWORD, false);
         });
-        helper.runAfterDelay(75, () -> {
-            helper.assertValueEqual(told(player, "heat"), 1L, "hints for one long look");
-            player.setXRot(-90);
-        });
-        helper.runAfterDelay(100, () -> player.lookAt(EntityAnchorArgument.Anchor.EYES, fire));
-        helper.runAfterDelay(125, () -> {
-            helper.assertValueEqual(told(player, "heat"), 2L, "hints for a second look");
-            player.setShiftKeyDown(true);
-            UseItemCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
-            helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "Heated");
-            helper.assertTrue(has(player, "red_hot"), "Advancement");
-            BeastItems.quench(player.getMainHandItem());
-            player.setXRot(-90);
-        });
-        helper.runAfterDelay(150, () -> player.lookAt(EntityAnchorArgument.Anchor.EYES, fire));
-        helper.runAfterDelay(175, () -> {
-            helper.assertValueEqual(told(player, "heat"), 2L, "hints after they have done it");
+        // By then the line about the journal has come and gone.
+        helper.runAfterDelay(275, () -> helper.assertValueEqual(told(player, "heat"), 1L, "hints for one long look"));
+        for (int look = 2; look <= 4; look++) {
+            int expected = Math.min(look, 3);
+            helper.runAfterDelay(200 + look * 50, () -> player.setXRot(-90));
+            helper.runAfterDelay(225 + look * 50, () -> player.lookAt(EntityAnchorArgument.Anchor.EYES, fire));
+            helper.runAfterDelay(249 + look * 50, () -> helper.assertValueEqual(told(player, "heat"), (long) expected, "hints"));
+        }
+        helper.runAfterDelay(460, () -> done(helper, player));
+    }
+
+    @GameTest(maxTicks = 400)
+    public void whoHasHeatedKnowsHowButIsStillWarnedOfTheCold(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Vec3 fire = campfire(helper);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 7, NEXT);
+        hit(player, beast);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, fire);
+        player.setShiftKeyDown(true);
+        UseItemCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "Heated");
+        helper.assertTrue(has(player, "red_hot"), "Advancement");
+        BeastItems.quench(player.getMainHandItem());
+        helper.runAfterDelay(260, () -> {
+            helper.assertValueEqual(told(player, "journal"), 1L, "lines about the journal");
+            helper.assertValueEqual(told(player, "heat"), 0L, "hints after they have done it");
+            hit(player, beast);
+            helper.assertValueEqual(told(player, "cold"), 1L, "warnings when it has gone cold");
             done(helper, player);
         });
     }
@@ -415,11 +518,7 @@ public final class JournalTests {
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
         expect(helper, player, "into_the_blade", () -> Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 1, NEXT)));
         helper.assertFalse(has(player, "not_just_for_swords"), "A sword is a sword");
-        expect(helper, player, "good_appetite", () -> {
-            SimpleContainer box = new SimpleContainer(sword);
-            Essence.of(TestMod.testBeast, 4).overrideStackedOnOther(
-                    new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
-        });
+        expect(helper, player, "good_appetite", () -> feed(player, sword, TestMod.testBeast, 4));
         helper.assertValueEqual(page(player).level(), 2, "level after feeding");
         BeastEntity open = Fixtures.beast(helper, TestMod.testBeast, 1, NEXT);
         expect(helper, player, "so_thats_how", () -> open.open(20));
@@ -500,6 +599,13 @@ public final class JournalTests {
         return beast;
     }
 
+    /** A lit one within reach. */
+    private static Vec3 campfire(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        helper.setBlock(4, 2, 6, Blocks.CAMPFIRE);
+        return helper.absoluteVec(new Vec3(4.5, 2.2, 6.5));
+    }
+
     private static void hit(ServerPlayer player, BeastEntity beast) {
         beast.damageCooldownTime = 0;
         beast.hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
@@ -508,6 +614,23 @@ public final class JournalTests {
     private static void hurtBy(ServerPlayer player, BeastEntity beast, float damage) {
         player.damageCooldownTime = 0;
         player.hurtServer(player.level(), player.damageSources().mobAttack(beast), damage);
+    }
+
+    /** Clicks on the item with this much essence. */
+    private static void feed(ServerPlayer player, ItemStack holder, BeastType<?> type, int count) {
+        Slot slot = new Slot(new SimpleContainer(holder), 0, 0, 0, Slot.Section.CONTAINER);
+        Essence.of(type, count).overrideStackedOnOther(slot, ClickAction.PRIMARY, player);
+    }
+
+    /** A new player with everything that is saved with this one, after a change to the file. */
+    private static ServerPlayer reload(GameTestHelper helper, ServerPlayer player, Consumer<CompoundTag> change) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(output);
+        CompoundTag saved = output.buildResult();
+        change.accept(saved.getCompoundOrEmpty("fabric:attachments"));
+        ServerPlayer loaded = Fixtures.player(helper, MIDDLE);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), saved));
+        return loaded;
     }
 
     /** From right beside it, so that it can't miss. */

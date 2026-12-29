@@ -205,7 +205,8 @@ final class JournalScreen extends Screen {
         if (tab == Tab.PAIRS) {
             for (Component pair : journal.pairs().values()) {
                 paragraphs.add(pair);
-                paragraphs.add(CommonComponents.EMPTY);
+                // A space, because an empty text gives no line at all.
+                paragraphs.add(Component.literal(" "));
             }
         } else if (chosen != null) {
             describe(chosen, page(chosen), paragraphs);
