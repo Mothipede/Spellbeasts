@@ -29,6 +29,7 @@ import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -551,7 +552,7 @@ public final class LongThunderTests {
 
     // The power
 
-    @GameTest(maxTicks = 200, skyAccess = true)
+    @GameTest(environment = "spellbeasts_test:rain", maxTicks = 200, skyAccess = true)
     public void leapsIntoTheSkyInRain(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
@@ -562,13 +563,15 @@ public final class LongThunderTests {
                 // The light of the sky needs a moment to come down into a new test.
                 .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().canSeeSky(player.blockPosition()), "The sky is open"))
                 .thenExecute(() -> {
+                    helper.getLevel().setRainLevel(0);
                     helper.assertFalse(leaps(player, true), "Not without rain");
                     helper.getLevel().setRainLevel(1);
                     helper.assertFalse(leaps(player, true), "Not in the desert of the test world, where it never rains");
-                    BlockPos from = helper.absolutePos(BlockPos.ZERO);
-                    helper.getLevel().getServer().getCommands().performPrefixedCommand(helper.getLevel().getServer().createCommandSourceStack(),
-                            String.format("fillbiome %d %d %d %d %d %d plains", from.getX(), from.getY(), from.getZ(),
-                                    from.getX() + 8, from.getY() + 8, from.getZ() + 8));
+                })
+                // Not everything here may be loaded in the first tick.
+                .thenWaitUntil(() -> {
+                    helper.setBiome(Biomes.PLAINS);
+                    helper.assertTrue(helper.getLevel().isRainingAt(player.blockPosition()), "It rains");
                 })
                 .thenExecute(() -> {
                     helper.assertFalse(leaps(player, false), "Not without sneaking");
@@ -581,13 +584,12 @@ public final class LongThunderTests {
                 })
                 .thenIdle(SkyLeap.PAUSE + 1)
                 .thenExecute(() -> {
-                    helper.getLevel().setRainLevel(1);
                     helper.assertTrue(leaps(player, true), "Again after 5 seconds");
-                    helper.getLevel().setRainLevel(0);
                     Fixtures.leave(player);
                 })
                 .thenSucceed();
     }
+
     /** Lets the player jump. @return whether it went much higher than a normal jump */
     private static boolean leaps(ServerPlayer player, boolean sneaking) {
         player.setDeltaMovement(Vec3.ZERO);
