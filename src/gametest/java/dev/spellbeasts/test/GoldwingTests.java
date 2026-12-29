@@ -30,6 +30,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -165,8 +166,9 @@ public final class GoldwingTests {
         helper.runAfterDelay(40, () -> {
             helper.assertTrue(still.getHealth() < still.getMaxHealth(), "The middle feather should have hit");
             helper.assertValueEqual(between.getHealth(), between.getMaxHealth(), "health between the feathers");
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds().inflate(20),
-                    entity -> entity.is(GoldwingModule.FEATHER)).isEmpty(), "Feathers are left over");
+            // Only its own: other tests throw feathers near here.
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(Projectile.class, helper.getBounds().inflate(20),
+                    feather -> feather.getOwner() == bird).isEmpty(), "Feathers are left over");
             Fixtures.leave(between);
             finish(helper, still, bird);
         });
