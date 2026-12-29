@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -148,6 +149,24 @@ public class BeastPower {
      */
     public final Component describe(BeastType<?> beast, Family family, int level) {
         return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
+    }
+
+    /**
+     * The tooltip line for what this beast does only in one piece of armour, on top of what it does in all of them: text
+     * {@code power.spellbeasts.<id>.<slot>}, with {@link #pieceNumbers} filled in. Null if that piece has nothing of its own.
+     * Runs on the client.
+     */
+    public final @Nullable Component describePiece(BeastType<?> beast, EquipmentSlot slot, int level) {
+        Object[] numbers = pieceNumbers(slot, level);
+        return numbers == null ? null : Component.translatable("power." + beast.id().toLanguageKey() + "." + slot.getName(), numbers);
+    }
+
+    /**
+     * The numbers in the text of {@link #describePiece}, or null if this piece has nothing of its own. What it does there goes
+     * by {@link PowerUse#levelIn}, because the hooks for armour only name the best piece.
+     */
+    protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return null;
     }
 
     /** Curses: the tooltip line for what it gives in any item, text {@code power.spellbeasts.<id>.gift}. Client only. */
