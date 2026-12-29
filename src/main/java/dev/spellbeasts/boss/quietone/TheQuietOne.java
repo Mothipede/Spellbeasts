@@ -69,7 +69,7 @@ public final class TheQuietOne extends Boss {
     /** It hovers on this circle, where every place is in reach of a bell. */
     private static final double HOVER_AT = 6.5;
     /** For so many ticks it hovers before it attacks, in each phase. That is the time to find it. */
-    private static final int[] HOVERS = {0, 50, 35, 25};
+    private static final int[] HOVERS = {0, 50, 45, 40};
     /** If something is in its way for this long, it stays where it is. */
     private static final int LONGEST_FLIGHT = 100;
     /**
@@ -79,6 +79,11 @@ public final class TheQuietOne extends Boss {
     private static final float[] BEHIND = {180, 150, -150, 120, -120, 90, -90, 66, -66};
     /** Cosine of the angle from which on the player doesn't look its way, 60 degrees. */
     private static final double UNSEEN = 0.5;
+
+    /** For so many ticks after it got up no bell brings it down again. That is its turn. */
+    private static final int FEARLESS = 200;
+    /** Health it gets back from a bell rung in the wrong place, most of what an opening costs it. */
+    private static final float NOISE_FEEDS = 75;
 
     private static final int SNUFF_EVERY = 30 * 20;
     private static final int SILK_EVERY = 20 * 20;
@@ -118,6 +123,8 @@ public final class TheQuietOne extends Boss {
     private @Nullable Vec3 hover;
     private int flightTicks;
     private int hoverTicks;
+    /** Until this tick no bell does anything to it. */
+    private int bellsWorkFrom;
 
     /** Where the current dust line ends. */
     private Vec3 lineEnd = Vec3.ZERO;
@@ -246,6 +253,7 @@ public final class TheQuietOne extends Boss {
         setDeltaMovement(Vec3.ZERO);
         hover = null;
         hoverTicks = HOVERS[1];
+        bellsWorkFrom = tickCount + ticks + FEARLESS;
         return true;
     }
 
@@ -280,7 +288,7 @@ public final class TheQuietOne extends Boss {
             return;
         }
         if (hover == null) {
-            hover = chooseHover(false);
+            hover = chooseHover();
             flightTicks = 0;
         }
         flyTo(hover, SPEED);
@@ -290,20 +298,14 @@ public final class TheQuietOne extends Boss {
         }
     }
 
-    /**
-     * Some way off, and not right beside a player, if there is such a place.
-     *
-     * @param afterKiss then also not where a player who already waits at a bell could ring it at once
-     */
-    private Vec3 chooseHover(boolean afterKiss) {
-        List<ServerPlayer> players = playersInside();
-        List<Bell> attended = afterKiss ? bells.near(players) : List.of();
+    /** Some way off, and not where a player who already waits at a bell could ring it at once, if there is such a place. */
+    private Vec3 chooseHover() {
+        List<Bell> attended = bells.near(playersInside());
         List<Vec3> all = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
             all.add(middle().add(new Vec3(HOVER_AT, 0, 0).yRot((float) (Math.PI / 4 * i))));
         }
         List<Vec3> good = all.stream().filter(place -> !place.closerThan(position(), 6)
-                && players.stream().noneMatch(player -> player.position().closerThan(place, 4.5))
                 && attended.stream().noneMatch(bell -> bell.reaches(place))).toList();
         List<Vec3> places = good.isEmpty() ? all : good;
         return places.get(random.nextInt(places.size()));
@@ -339,11 +341,11 @@ public final class TheQuietOne extends Boss {
     // Bells
 
     /**
-     * Whether a bell can do nothing to it now. During a kiss everyone knows where it is, so ringing the next bell then would
-     * bring it down without ever finding it.
+     * Whether a bell can do nothing to it now. During a kiss, and just after it got up, everyone knows where it is, so ringing
+     * then would bring it down without ever finding it.
      */
-    private boolean isBeyondBells() {
-        return isOpen() || currentAttack() == PHASE_CHANGE || currentAttack() == KISS;
+    boolean isBeyondBells() {
+        return isOpen() || tickCount < bellsWorkFrom || currentAttack() == PHASE_CHANGE || currentAttack() == KISS;
     }
 
     boolean hasBell(BlockPos pos) {
@@ -374,19 +376,30 @@ public final class TheQuietOne extends Boss {
         if (isInDarkHalf(Vec3.atCenterOf(pos))) {
             stopAttack();
         }
-        boolean isNear = bell.reaches(position());
-        if (isNear && !open(OPEN)) {
-            // It has only just got up. That isn't the player's mistake.
+        bells.startRest(bell);
+        if (bell.reaches(position())) {
+            open(OPEN);
             return true;
         }
-        bells.startRest(bell);
-        if (!isNear && currentAttack() == null && ringer != null && canAttack(ringer)
+        feed(bell);
+        if (currentAttack() == null && ringer != null && canAttack(ringer)
                 && placeBehind(ringer, ringer.getYHeadRot()) != null) {
             // Now it knows where the ringer stands.
             setTarget(ringer);
             startAttack(KISS);
         }
         return true;
+    }
+
+    /**
+     * It lives on noise. That is what makes guessing worse than looking for its dust: whoever rings one bell after another
+     * gives back what they win. Never more than what it has lost in this phase, so nobody has to do a phase twice.
+     */
+    private void feed(Bell bell) {
+        float phaseStart = getMaxHealth() * (LAST_PHASE + 1 - phase()) / LAST_PHASE;
+        setHealth(Math.max(getHealth(), Math.min(phaseStart, getHealth() + NOISE_FEEDS)));
+        // From the bell, so that it doesn't give the place away.
+        bells.play(bell, TheQuietOneModule.FED, 2);
     }
 
     // Attacks
@@ -521,7 +534,7 @@ public final class TheQuietOne extends Boss {
         }
         if (tick == KISS.length() - 1) {
             // Off and out of sight, or the ringer of a wrong bell would only have to ring the next one now.
-            hover = chooseHover(true);
+            hover = chooseHover();
             teleportTo(hover.x, hover.y, hover.z);
             return;
         }

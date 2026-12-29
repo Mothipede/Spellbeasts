@@ -33,6 +33,7 @@ public final class TheQuietOneModule {
     static final SoundEvent BURST = ModSounds.register("boss.the_quiet_one.burst");
     static final SoundEvent BELL = ModSounds.register("boss.the_quiet_one.bell");
     static final SoundEvent DULL = ModSounds.register("boss.the_quiet_one.dull");
+    static final SoundEvent FED = ModSounds.register("boss.the_quiet_one.fed");
     static final SoundEvent HUM = ModSounds.register("boss.the_quiet_one.hum");
     static final SoundEvent WRAP = ModSounds.register("boss.the_quiet_one.wrap");
     static final SoundEvent TEAR = ModSounds.register("boss.the_quiet_one.tear");

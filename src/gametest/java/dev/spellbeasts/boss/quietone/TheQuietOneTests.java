@@ -153,6 +153,34 @@ public final class TheQuietOneTests {
                 .thenSucceed();
     }
 
+    /** Guessing gives back what it wins. Someone who has found it never rings a wrong bell. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void aWrongBellFeedsIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.boss.setNoAi(true);
+                    fight.boss.snapTo(fight.at(-6, -6));
+                    float full = fight.boss.getHealth();
+                    fight.boss.setHealth(full - 100);
+                    fight.ring(6, 6);
+                    helper.assertValueEqual(fight.boss.getHealth(), full - 25, "health after one wrong bell");
+                    Poses.idle(fight.boss);
+                    fight.ring(6, -6);
+                    Poses.idle(fight.boss);
+                    fight.ring(-6, 6);
+                    helper.assertValueEqual(fight.boss.getHealth(), full, "health after three; it can't get more than it had");
+                    Poses.idle(fight.boss);
+                    fight.boss.setHealth(full - 100);
+                    fight.ring(-6, -6);
+                    helper.assertTrue(fight.boss.isOpen(), "The right bell");
+                    helper.assertValueEqual(fight.boss.getHealth(), full - 100, "health after the right bell");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     /** Left to itself it goes on from place to place and always gives someone the time to find it. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 900)
     public void staysInReachOfABellBetweenAttacks(GameTestHelper helper) {
@@ -884,21 +912,30 @@ public final class TheQuietOneTests {
                 return false;
             }
             down = 0;
-            BlockPos bell = TheQuietOneArena.BELLS.stream().filter(plan -> isReady(plan.getX(), plan.getZ()) && distanceTo(plan) < 6)
+            BlockPos bell = TheQuietOneArena.BELLS.stream().filter(plan -> isReady(plan.getX(), plan.getZ()) && distanceTo(plan) < 6.3)
                     .min(Comparator.comparingDouble(this::distanceTo)).orElse(null);
             heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE || boss.currentAttack() == TheQuietOne.KISS ? 0 : heard + 1;
-            // It takes a moment to find out where it is.
+            // It takes a moment to find out where it is. Meanwhile it frees a bell from the silk.
             if (heard < finds) {
+                wrapped().stream().findFirst().ifPresent(this::tearSilk);
                 return false;
             }
             Vec3 below = at(bell.getX(), bell.getZ());
             runTo(below, 1);
-            if (player.position().distanceTo(below) > 3) {
+            if (player.position().distanceTo(below) > 3 || boss.isBeyondBells()) {
                 return false;
             }
             ring(bell.getX(), bell.getZ());
             heard = 0;
             return boss.isOpen();
+        }
+
+        private void tearSilk(BlockPos bell) {
+            Vec3 below = at(bell.getX(), bell.getZ());
+            runTo(below, 1);
+            if (boss.tickCount % 10 == 0 && player.position().distanceTo(below) < 3) {
+                ring(bell.getX(), bell.getZ());
+            }
         }
 
         /** One step at a sprint. Walls stop it as they stop a real player, who can't be knocked out of the room through them. */

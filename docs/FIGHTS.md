@@ -420,7 +420,8 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** a pale moth, 1.6 x 1.4, wings 5 across with torn tails and a sleeping face in their pattern that opens when it is found. Body 14x13x30, ruff 19x13x10, head 10x9x9, upper wings 34x1x22, lower wings 22x1x16. Dust `#B8B2C4` `#D6D1DD`, pattern `#3A3350`, open eyes `#A79BC9`.
 **Sound:** the room is at 10 % volume, except the bells and the heartbeats. The sound comes back while it is open.
 **Arena:** round, 27 across, 8 high, dark oak and bookshelves, candles. Four bells, 6 blocks from the middle along both axes, each with a pale ring on the floor that shows its reach and a lamp above that burns while it can be rung. Two shelf pillars for cover, left and right.
-**Health** 540. **Speed** 5.5, flying low. **Until a bell brings it down it takes x0.4, open x1.5.** Hidden, you see only falling dust and leaning candle flames, and a bell that could reach it hums every 2 s and shows a note. Between attacks it flies to a new place and hovers there for 50, 35, then 25 ticks: that is the time to find it. Once it gets up again it strikes back at once. Phase 2 begins with Silk and phase 3 with False moths.
+**Health** 540. **Speed** 5.5, flying low. **Until a bell brings it down it takes x0.4, open x1.5.** Hidden, you see only falling dust and leaning candle flames, and a bell that could reach it hums every 2 s and shows a note. Between attacks it flies to a new place and hovers there for 50, 45, then 40 ticks: that is the time to find it. Once it gets up again it strikes back at once, and for 10 s no bell hums for it or brings it down. Phase 2 begins with Silk and phase 3 with False moths.
+**How long:** a test's player with a Sharpness V diamond sword and one level III beast, who never dodges, needs about 1:40 if it finds it within a second and lands only critical hits, and 2:10 if it takes three seconds and lands none. Ringing without looking took 3:30 and three times the damage of the slower one, or did not end within 6 minutes.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -430,7 +431,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A flutter, and a thread to the bell | Take 10 health from it to stop it (at x0.4 that is 2 or 3 hits with a good sword), or free the bell with 3 hits |
 | False moths | 3 | 20/0/16, then 12 s | Three more shadows circle with it, each does a dust line | 6 | **Their wing faces stay asleep**, and only the real one sheds dust and bends the flames | Ring the bell nearest to the real one. Any bell clears them; hitting a false one darkens your view for 3 s |
 
-**Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and the bell is wasted, and it comes to kiss you. Each bell rests 20 s, so find it first. During a kiss no bell reaches it and ringing costs nothing; then it darts off unseen, never to a bell that you already stand at. Arrows ring them too.
+**Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and it **feeds on the noise**: it gets 75 health back, never more than it had when the phase began, and comes to kiss you. Each bell rests 20 s, so find it first. During a kiss no bell reaches it and ringing costs nothing; then it darts off unseen. It never hovers at a bell that you already stand at. Arrows ring them too.
 
 ### Long Thunder
 **Remember the song, then play it on the rods.**

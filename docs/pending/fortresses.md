@@ -7,7 +7,6 @@ In the Bookwild, a small hut on the ground leads down to four or five rooms with
 |---|---|
 | Old Cinder, Long Thunder | Shelf Cliffs |
 | Grandmother Shell | Ink Fen |
-| The Quiet One | Paper Forest |
 
 **Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`. The others are `grandmother_shell_fortress`, `the_quiet_one_fortress` and `long_thunder_fortress`.
 
