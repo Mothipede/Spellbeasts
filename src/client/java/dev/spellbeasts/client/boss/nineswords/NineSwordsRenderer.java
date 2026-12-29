@@ -22,11 +22,11 @@ final class NineSwordsRenderer extends BeastRenderer<NineSwords, NineSwordsRende
             null,
             NineSwordsAnimations.OPEN,
             NineSwordsAnimations.DEATH,
-            Map.of("phase", NineSwordsAnimations.PHASE, "tusk_left", NineSwordsAnimations.TUSK_LEFT,
-                    "tusk_right", NineSwordsAnimations.TUSK_RIGHT, "tusk_high", NineSwordsAnimations.TUSK_HIGH,
+            Map.of("phase", NineSwordsAnimations.PHASE, "horn_left", NineSwordsAnimations.HORN_LEFT,
+                    "horn_right", NineSwordsAnimations.HORN_RIGHT, "horn_high", NineSwordsAnimations.HORN_HIGH,
                     "gallop", NineSwordsAnimations.GALLOP, "gallop_back", NineSwordsAnimations.GALLOP_BACK,
                     "wallow_left", NineSwordsAnimations.WALLOW_LEFT, "wallow_right", NineSwordsAnimations.WALLOW_RIGHT,
-                    "bristle_rain", NineSwordsAnimations.BRISTLE_RAIN, "old_iron", NineSwordsAnimations.OLD_IRON));
+                    "clod_rain", NineSwordsAnimations.CLOD_RAIN, "old_iron", NineSwordsAnimations.OLD_IRON));
 
     /** What only this boss has to show. */
     static final class State extends BeastRenderState {
@@ -47,12 +47,12 @@ final class NineSwordsRenderer extends BeastRenderer<NineSwords, NineSwordsRende
     }
 
     @Override
-    public void extractRenderState(NineSwords boar, State state, float partialTicks) {
-        super.extractRenderState(boar, state, partialTicks);
+    public void extractRenderState(NineSwords bull, State state, float partialTicks) {
+        super.extractRenderState(bull, state, partialTicks);
         state.loose = State.NONE;
         for (int blade = 0; blade < NineSwords.BLADES; blade++) {
-            state.isPulled[blade] = boar.isPulled(blade);
-            if (boar.isLoose(blade)) {
+            state.isPulled[blade] = bull.isPulled(blade);
+            if (bull.isLoose(blade)) {
                 state.loose = blade;
             }
         }

@@ -35,6 +35,9 @@ final class Recipes {
         riptail();
         gravemare();
         fatherFathom();
+        slowWinter();
+        nineSwords();
+        hundredhide();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -390,6 +393,60 @@ final class Recipes {
         make("father_fathom/swell", 2, WARNING, t -> t.voice(1.2).pitch("0:44 .8:105 1:130").mouth(2.4, "muoa").growl(.5).tense(.7).breath(".8").loud("0:0 .4:.6 .9:1 1:0").sound().overtones(2).add(.1, .6, bubbles(t, 1, 230)));
         make("father_fathom/jet", 2, WARNING + 1, t -> t.noise(.9, "0:350 .15:1900 1:500", 1.5, "0:0 .06:1 .5:.5 1:0").add(.05, .5, bubbles(t, .7, 310)));
         make("father_fathom/choke", 2, WARNING, t -> bubbles(t, 1.4, 150).add(0, .8, t.voice(1.3).pitch("0:90 .5:62 1:105").mouth(2.3, "uaou").growl(1).tense(.8).breath("1").loud("0:0 .1:1 .4:.3 .6:1 1:0").sound().overtones(1.5)));
+    }
+
+    /** A bear so old that its breath freezes: a tired, wide chest, and ice that creaks with every sound it makes. */
+    private static void slowWinter() {
+        make("slow_winter/voice", 3, WARNING - 3, t -> t.voice(1.2).pitch(t.pick("0:48 .4:62 1:40", "0:56 .6:44 1:50", "0:44 .5:58 1:38")).mouth(2.1, t.pick("uoau", "mouo", "oaum")).growl(.7).tense(.6).breath("1.3")
+            .loud("0:0 .15:1 .6:.7 1:0").sound().add(.2, .3, ice(t, .8, 14)));
+        make("slow_winter/hurt", 3, HURT + 1, t -> t.voice(.55).pitch("0:125 .2:178 1:76").mouth(1.8, t.pick("eAo", "oAu", "Aou")).growl(.75).tense(.85).breath(".9").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.7).add(0, .4, ice(t, .35, 40)));
+        make("slow_winter/death", 1, BOSS, t -> t.voice(3.4).pitch("0:150 .12:168 .45:84 .75:46 1:24").mouth(2, "AAaooum").growl(.7).tense(.7).breath("0:.7 .6:1.4 1:3").unsteady(.05).loud("0:0 .03:1 .45:.75 .8:.35 1:0").sound().drive(1.5)
+            .add(1.6, .5, ice(t, 1.6, 22)).add(2.7, 1, t.thud(.8, 38)).echo(1.2, .5));
+        make("slow_winter/roar", 2, BOSS, t -> t.voice(2.0).pitch("0:58 .2:112 .55:120 1:48").mouth(1.9, "uoAAou").growl(.9).tense(.95).breath("1.2").unsteady(.05).loud("0:0 .12:1 .65:.9 1:0").sound().drive(3)
+            .add(.1, .4, t.noise(1.9, "0:5200 .4:7000 1:3800", 1.4, "0:0 .2:1 1:0")).echo(1.1, .5));
+        // As long as the wind-up, and it breaks off right before the frost comes.
+        make("slow_winter/inhale", 1, WARNING, t -> t.noise(1.2, "0:420 .9:2600 1:2900", 1.9, "0:0 .4:.5 .95:1 1:0").add(0, .5, t.voice(1.1).pitch("0:44 1:86").mouth(2, "uoa").growl(.9).tense(.6).breath("2").loud("0:0 .9:1 1:0").sound()));
+        make("slow_winter/breath", 2, WARNING, t -> t.noise(2, "0:6800 .3:5200 1:3000", 1.2, "0:0 .05:1 .7:.8 1:0").pulse(9, .3).add(0, .6, t.noise(2, "0:900 1:380", 1.3, "0:0 .08:1 .8:.7 1:0")).add(.1, .35, ice(t, 1.7, 26)));
+    }
+
+    /** Ice under too much weight: short high cracks, each with a little ring. @param cracks in a second */
+    private static Sound ice(Take t, double seconds, double cracks) {
+        Sound all = t.snaps(seconds, cracks, 4600, "0:1 1:.4");
+        for (double at = 0; at < seconds; at += t.about(3 / cracks)) all.add(at, t.about(.4), t.ring(.18, t.about(2300), "1 1.41 2.2 3.1"));
+        return all;
+    }
+
+    /** A bull with a chest like a barrel. It lows before it runs, and iron knocks against its ribs when it is hit. */
+    private static void nineSwords() {
+        make("nine_swords/grunt", 4, IDLE + 1, t -> t.voice(t.pick(.6, .9)).pitch(t.pick("0:58 .4:72 1:50", "0:66 .3:54 1:60")).mouth(2, t.pick("muo", "omu", "umo", "mou")).growl(.5).tense(.7).breath(".9").loud("0:0 .15:1 .6:.6 1:0").sound());
+        make("nine_swords/snort", 3, WARNING - 2, t -> t.noise(.5, "0:700 .2:1500 1:520", 1.2, "0:0 .08:1 .5:.5 1:0").pulse(24, .4).add(0, .5, t.voice(.45).pitch("0:74 1:48").mouth(1.9, "mu").growl(.8).tense(.6).breath("1.5").sound()));
+        make("nine_swords/hurt", 3, HURT + 1, t -> t.voice(.6).pitch("0:120 .2:185 .6:150 1:82").mouth(1.8, t.pick("uAo", "mAu", "oAu")).growl(.6).tense(.9).breath(".5").loud("0:0 .05:1 .6:.7 1:0").sound().drive(1.8)
+            .add(.02, .35, t.ring(.5, 980, "1 1.83 2.9 4.4")));
+        make("nine_swords/death", 1, BOSS, t -> t.voice(3.2).pitch("0:160 .12:210 .4:130 .7:66 1:28").mouth(2, "mAAaoum").growl(.6).tense(.8).breath("0:.4 .6:.9 1:2.2").unsteady(.05).loud("0:0 .04:1 .5:.75 .85:.3 1:0").sound().drive(1.6)
+            .add(2.5, 1, t.thud(.8, 40)).add(2.55, .5, t.ring(.9, 760, "1 1.83 2.9 4.4 5.7")).echo(1, .4));
+        make("nine_swords/bellow", 2, BOSS, t -> t.voice(2.1).pitch("0:82 .2:148 .6:172 .85:150 1:70").mouth(2, "muoAAou").growl(.45).tense(.95).breath(".5").unsteady(.02).loud("0:0 .12:.9 .5:1 .85:.8 1:0").sound().drive(2).overtones(1.2).echo(1.2, .5));
+        // Right before the gallop, so short and rising.
+        make("nine_swords/roar", 2, WARNING + 1, t -> t.voice(.75).pitch("0:96 .5:168 1:205").mouth(1.9, "muA").growl(.7).tense(1).breath(".7").loud("0:0 .1:.7 .85:1 1:0").sound().drive(2.5));
+    }
+
+    /** The first beast has no throat, only pages. Whatever it does, a library moves with it, and far below that something breathes. */
+    private static void hundredhide() {
+        make("hundredhide/rustle", 4, IDLE, t -> pages(t, .9, 5 + t.number).add(.1, .4, t.voice(1).pitch("0:42 1:36").mouth(2.2, t.pick("um", "mo", "ou")).tense(.2).breath("4").loud("0:0 .4:1 1:0").sound()));
+        make("hundredhide/hurt", 3, HURT + 1, t -> t.noise(.4, "0:3200 .3:5200 1:1400", 1.1, "0:0 .05:1 .5:.5 1:0").pulse(60, .6).add(0, .7, t.voice(.5).pitch("0:140 .2:210 1:80").mouth(1.6, t.pick("eAo", "oAe", "iAo")).growl(.9).tense(.6).breath("3").loud("0:0 .06:1 1:0").sound()));
+        make("hundredhide/death", 1, BOSS, t -> pages(t, 3.2, 14).loud("0:.6 .4:1 .8:.6 1:0").add(0, .9, t.voice(3).pitch("0:190 .15:230 .5:110 1:32").mouth(2, "AeAaoum").growl(.7).tense(.5).breath("0:1.5 1:6").unsteady(.07).loud("0:0 .05:1 .5:.7 1:0").sound()).echo(1.6, .7));
+        // One big sheet, bent slowly and pressed flat at the end.
+        make("hundredhide/fold", 3, WARNING, t -> pages(t, 1.6, 9).loud("0:.3 .7:.8 .9:1 1:.2").add(1.45, 1, t.thud(.35, 90)).add(1.45, .6, t.noise(.2, "0:2600 1:700", 1.2, "0:1 1:0")));
+        make("hundredhide/crouch", 2, WARNING - 2, t -> pages(t, .7, 12).loud("0:.2 .8:1 1:0").add(0, .5, t.voice(.7).pitch("0:60 1:104").mouth(1.9, "uoa").growl(1).tense(.5).breath("3").loud("0:0 .8:1 1:0").sound()));
+        make("hundredhide/snap", 2, HURT + 1, t -> t.noise(.14, "0:3600 .3:1800 1:600", 1.1, "0:1 .3:.6 1:0").add(.01, .8, t.thud(.2, 130)).add(.02, .4, pages(t, .3, 20)));
+    }
+
+    /** Heavy sheets that are turned. @param sheets in a second */
+    private static Sound pages(Take t, double seconds, double sheets) {
+        Sound all = t.silence(seconds);
+        for (double at = 0; at < seconds - .1; at += t.about(1 / sheets)) {
+            all.add(at + .001, t.about(.8), t.noise(t.about(.22), "0:" + t.about(1700) + " .5:" + t.about(4200) + " 1:" + t.about(2400), 1.3, "0:0 .3:1 .6:.4 .75:.8 1:0"));
+        }
+        return all;
     }
 
     /** The shiver of a horse's voice, about eleven times a second. */

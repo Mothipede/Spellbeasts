@@ -33,7 +33,7 @@ public final class SlowWinterModule {
     static final SoundEvent FIRE_OUT = ModSounds.register("boss.slow_winter.fire_out");
     static final SoundEvent FIRE_LIT = ModSounds.register("boss.slow_winter.fire_lit");
 
-    public static final BossType<SlowWinter> TYPE = BossType.register("slow_winter", SlowWinter::new, 1.8F, 1.8F, Boss.attributes(600, 4.4),
+    public static final BossType<SlowWinter> TYPE = BossType.register("slow_winter", SlowWinter::new, 1.8F, 1.8F, Boss.attributes(900, 4.4),
             List.of(Boss.PHASE_CHANGE, SlowWinter.PAW, SlowWinter.OTHER_PAW, SlowWinter.SLIDE, SlowWinter.REBOUND, SlowWinter.BREATH,
                     SlowWinter.KERB, SlowWinter.SHAKE),
             RimehareModule.TYPE, new SlowWinterArena(), SoundEvents.MUSIC_DISC_FLURRY, BossEvent.BossBarColor.WHITE);

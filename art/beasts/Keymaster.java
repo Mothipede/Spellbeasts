@@ -21,12 +21,13 @@ public final class Keymaster implements Creature {
         "the_quiet_one", new String[] {"#352D4C", "#534871", "#7A6D9E", "#A79BC9", "#8374B8", "#E2D8FF"},
         "long_thunder", new String[] {"#1E3A57", "#2F5F86", "#4A8DB8", "#6FC7F2", "#3F94CC", "#CFF0FF"},
         "father_fathom", new String[] {"#431D30", "#6B2F42", "#A35E62", "#D8B7A6", "#2C6F78", "#7FE3E0"},
-        "nine_swords", new String[] {"#3A1E14", "#5E3220", "#8A4B2A", "#B8693A", "#B5652E", "#FFD9A0"});
+        "nine_swords", new String[] {"#3A1E14", "#5E3220", "#8A4B2A", "#B8693A", "#B5652E", "#FFD9A0"},
+        "slow_winter", new String[] {"#33474F", "#5B7884", "#8FB6C8", "#C4DFE9", "#6FA9C4", "#F2FCFF"});
 
     @Override public String id() { return "keymaster"; }
 
     @Override public List<Look> looks() {
-        return List.of("old_cinder", "grandmother_shell", "the_quiet_one", "long_thunder", "father_fathom", "nine_swords").stream().map(e -> new Look(e, "keymaster_" + e, "keymaster_" + e + "_glow", 1)).toList();
+        return List.of("old_cinder", "grandmother_shell", "the_quiet_one", "long_thunder", "father_fathom", "nine_swords", "slow_winter").stream().map(e -> new Look(e, "keymaster_" + e, "keymaster_" + e + "_glow", 1)).toList();
     }
 
     @Override public void paint(Tex t, Look look, int frame) {

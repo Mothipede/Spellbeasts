@@ -57,7 +57,7 @@ public final class FortressTests {
     private static final int SETTLING = 40;
 
     /** Those that stand in the normal world, of which these tests have none. */
-    static final Set<Fortress> OUTSIDE_THE_BOOKWILD = Set.of(Fortress.NINE_SWORDS);
+    static final Set<Fortress> OUTSIDE_THE_BOOKWILD = Set.of(Fortress.NINE_SWORDS, Fortress.SLOW_WINTER);
 
     @GameTest(maxTicks = 4000)
     public void oldCinder(GameTestHelper helper) {

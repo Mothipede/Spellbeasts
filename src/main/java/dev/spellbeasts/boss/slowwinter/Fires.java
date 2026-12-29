@@ -1,6 +1,8 @@
 package dev.spellbeasts.boss.slowwinter;
 
 import dev.spellbeasts.boss.Arena;
+import java.util.Comparator;
+import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -43,10 +45,21 @@ final class Fires {
         for (int i = 0; i < COUNT; i++) {
             Vec3 to = Vec3.atBottomCenterOf(at(i)).subtract(from).multiply(1, 0, 1);
             if (to.length() <= reach && to.normalize().dot(aim) >= limit && isBurning(i) && burning() > 1) {
-                out[i] = OUT_FOR;
-                setBurning(i, false);
+                blowOut(i);
             }
         }
+    }
+
+    /** Puts out this many of those that burn, the nearest first, but never the last one. */
+    void blowOutNearest(Vec3 from, int count) {
+        IntStream.range(0, COUNT).filter(this::isBurning).boxed()
+                .sorted(Comparator.comparingDouble(i -> Vec3.atBottomCenterOf(at(i)).distanceToSqr(from)))
+                .limit(Math.max(0, Math.min(count, burning() - 1))).forEach(this::blowOut);
+    }
+
+    private void blowOut(int fire) {
+        out[fire] = OUT_FOR;
+        setBurning(fire, false);
     }
 
     private int burning() {

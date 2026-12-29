@@ -124,8 +124,8 @@ public final class NineSwordsTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
-    public void theThirdTuskLoosensTheLeft(GameTestHelper helper) {
-        loosens(helper, NineSwords.TUSK_LEFT, NineSwords.TUSK_HIGH, NineSwords.LEFT, NineSwords.RIGHT);
+    public void theThirdHookLoosensTheLeft(GameTestHelper helper) {
+        loosens(helper, NineSwords.HORN_LEFT, NineSwords.HORN_HIGH, NineSwords.LEFT, NineSwords.RIGHT);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
@@ -153,13 +153,13 @@ public final class NineSwordsTests {
     // Its attacks
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
-    public void tuskHits(GameTestHelper helper) {
-        attack(helper, NineSwords.TUSK_LEFT, 0, -3.5, 0, -3.5, true);
+    public void hornsHit(GameTestHelper helper) {
+        attack(helper, NineSwords.HORN_LEFT, 0, -3.5, 0, -3.5, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
-    public void tuskMissesItsBack(GameTestHelper helper) {
-        attack(helper, NineSwords.TUSK_LEFT, 0, -3.5, 0, -9.5, false);
+    public void hornsMissItsBack(GameTestHelper helper) {
+        attack(helper, NineSwords.HORN_LEFT, 0, -3.5, 0, -9.5, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
@@ -177,7 +177,7 @@ public final class NineSwordsTests {
         attack(helper, NineSwords.GALLOP, 0, 2, 0, 2, true);
     }
 
-    /** Whoever leaps aside at the last moment is past its tusks before it can turn. */
+    /** Whoever leaps aside at the last moment is past its horns before it can turn. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void gallopMissesWhoeverStepsAsideLate(GameTestHelper helper) {
         Fight fight = new Fight(helper);
@@ -211,15 +211,15 @@ public final class NineSwordsTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
-    public void bristlesSpareWhoeverComesClose(GameTestHelper helper) {
+    public void clodsSpareWhoeverComesClose(GameTestHelper helper) {
         Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
-                    fight.attack(NineSwords.BRISTLE_RAIN, -3, 0, -3 + NineSwords.RINGS[0]);
+                    fight.attack(NineSwords.CLOD_RAIN, -3, 0, -3 + NineSwords.RINGS[0]);
                     helper.assertTrue(fight.all(ArenaThing.class).isEmpty(), "The rings come a moment later");
                 })
-                .thenIdle(NineSwords.BRISTLE_RAIN.windUp() - 2)
+                .thenIdle(NineSwords.CLOD_RAIN.windUp() - 2)
                 .thenExecute(() -> {
                     fight.assertUnhurt("The first ring hasn't come down yet");
                     helper.assertValueEqual(fight.all(ArenaThing.class).size(), NineSwords.RINGS.length, "rings");
@@ -230,7 +230,7 @@ public final class NineSwordsTests {
                     fight.heal();
                     fight.player.snapTo(fight.at(1.8, -3));
                 })
-                .thenIdle(NineSwords.BRISTLE_RAIN.active() + 10)
+                .thenIdle(NineSwords.CLOD_RAIN.active() + 10)
                 .thenExecute(() -> {
                     fight.assertUnhurt("Inside the last ring it is dry");
                     helper.assertTrue(fight.all(ArenaThing.class).isEmpty(), "The rings are gone");
@@ -299,8 +299,8 @@ public final class NineSwordsTests {
                     fight.pullAtOnce();
                     BossTests.hit(fight.boss, fight.player, 10000);
                 })
-                .thenWaitUntil(() -> helper.assertTrue(fight.boss.currentAttack() == NineSwords.BRISTLE_RAIN, "Phase 2 begins with bristles"))
-                .thenIdle(NineSwords.BRISTLE_RAIN.length() + 1)
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.currentAttack() == NineSwords.CLOD_RAIN, "Phase 2 begins with clods"))
+                .thenIdle(NineSwords.CLOD_RAIN.length() + 1)
                 .thenExecute(() -> {
                     helper.assertTrue(fight.boss.currentAttack() == NineSwords.GALLOP, "A gallop follows at once");
                     BossTests.hit(fight.boss, fight.player, 10000);
@@ -381,7 +381,7 @@ public final class NineSwordsTests {
             return lectern.arena().standAt(0, 1, 0).add(x, 0, z);
         }
 
-        /** Puts the boar here, looking to the door, so that its left is at plus x. */
+        /** Puts the bull here, looking to the door, so that its left is at plus x. */
         private void put(double x, double z) {
             Vec3 place = at(x, z);
             boss.snapTo(place.x, place.y, place.z, 0, 0);
@@ -396,7 +396,7 @@ public final class NineSwordsTests {
             Poses.attack(boss, attack);
         }
 
-        /** What a click on the boar does. */
+        /** What a click on the bull does. */
         private InteractionResult pull() {
             return player.interactOn(boss, InteractionHand.MAIN_HAND, Vec3.ZERO);
         }

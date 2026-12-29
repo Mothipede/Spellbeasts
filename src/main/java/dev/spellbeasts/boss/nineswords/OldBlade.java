@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A blade that somebody has pulled out of the boar. It sticks in the ground until the fight is over, and shows where the
+ * A blade that somebody has pulled out of the bull. It sticks in the ground until the fight is over, and shows where the
  * lines of old iron will run. It hurts nobody by itself: {@link NineSwords} does that.
  */
 public final class OldBlade extends Entity {
@@ -28,7 +28,7 @@ public final class OldBlade extends Entity {
         STUCK,
         /** Still in the ground, but called. */
         SHAKING,
-        /** Point first, straight at the boar. */
+        /** Point first, straight at the bull. */
         FLYING
     }
 
@@ -38,7 +38,7 @@ public final class OldBlade extends Entity {
     /** How high it flies when it is called, about at the hip of a player. */
     private static final double FLIGHT = 0.9;
 
-    private @Nullable NineSwords boar;
+    private @Nullable NineSwords bull;
     /** Where it sticks in the ground. */
     private Vec3 home = Vec3.ZERO;
     private Vec3 arcFrom = Vec3.ZERO;
@@ -50,13 +50,13 @@ public final class OldBlade extends Entity {
     }
 
     /** Throws a new one from here to the place where it will stay. */
-    static OldBlade fling(NineSwords boar, Vec3 from, Vec3 home) {
-        OldBlade blade = new OldBlade(NineSwordsModule.BLADE, boar.level());
-        blade.boar = boar;
+    static OldBlade fling(NineSwords bull, Vec3 from, Vec3 home) {
+        OldBlade blade = new OldBlade(NineSwordsModule.BLADE, bull.level());
+        blade.bull = bull;
         blade.home = home;
-        blade.snapTo(from, boar.getRandom().nextFloat() * 360, 0);
+        blade.snapTo(from, bull.getRandom().nextFloat() * 360, 0);
         blade.goHome();
-        boar.level().addFreshEntity(blade);
+        bull.level().addFreshEntity(blade);
         return blade;
     }
 
@@ -97,15 +97,15 @@ public final class OldBlade extends Entity {
         if (!(level() instanceof ServerLevel)) {
             return;
         }
-        if (boar == null || boar.isRemoved()) {
+        if (bull == null || bull.isRemoved()) {
             discard();
             return;
         }
         Pose pose = pose();
         if (pose == Pose.SPINNING) {
             tickArc();
-        } else if (pose != Pose.STUCK && boar.currentAttack() != NineSwords.OLD_IRON) {
-            // Something has stopped the boar, such as the end of its life.
+        } else if (pose != Pose.STUCK && bull.currentAttack() != NineSwords.OLD_IRON) {
+            // Something has stopped the bull, such as the end of its life.
             goHome();
         }
     }
@@ -143,7 +143,7 @@ public final class OldBlade extends Entity {
         builder.define(DATA_POSE, Pose.SPINNING.ordinal());
     }
 
-    // Never saved: without its boar it means nothing.
+    // Never saved: without its bull it means nothing.
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {

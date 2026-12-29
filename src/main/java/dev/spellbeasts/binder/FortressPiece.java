@@ -35,7 +35,7 @@ abstract class FortressPiece extends BuiltPiece {
             case OLD_CINDER, NINE_SWORDS -> Blocks.SHROOMLIGHT;
             case GRANDMOTHER_SHELL -> Blocks.OCHRE_FROGLIGHT;
             case THE_QUIET_ONE -> Blocks.PEARLESCENT_FROGLIGHT;
-            case LONG_THUNDER -> Blocks.SEA_LANTERN;
+            case LONG_THUNDER, SLOW_WINTER -> Blocks.SEA_LANTERN;
             case FATHER_FATHOM -> Blocks.VERDANT_FROGLIGHT;
         };
     }
@@ -45,7 +45,7 @@ abstract class FortressPiece extends BuiltPiece {
         return switch (fortress) {
             case OLD_CINDER -> Blocks.LAVA;
             case GRANDMOTHER_SHELL, THE_QUIET_ONE, FATHER_FATHOM -> BookwildBlocks.INK;
-            case LONG_THUNDER, NINE_SWORDS -> Blocks.WATER;
+            case LONG_THUNDER, NINE_SWORDS, SLOW_WINTER -> Blocks.WATER;
         };
     }
 }

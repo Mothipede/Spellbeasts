@@ -3,6 +3,7 @@ package dev.spellbeasts.places;
 import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.Finds;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -17,6 +18,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
@@ -44,6 +46,8 @@ final class ReadingRoomPiece extends PlacePiece {
     private static final int TORN = 1;
     private static final int PIERCED = 2;
     private static final int NO_CORNER = 3;
+    /** One for each look, in the colour of its roof. */
+    private static final List<DyeColor> CARPETS = List.of(DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW);
 
     ReadingRoomPiece(BlockPos corner, Direction facing, int look) {
         super(Places.READING_ROOM, corner, HEIGHT, facing, look);
@@ -62,6 +66,7 @@ final class ReadingRoomPiece extends PlacePiece {
     @Override
     protected void build(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         walls(level, chunk, random);
+        colonnade(level, chunk);
         basin(level, chunk, random);
         roof(level, chunk, random);
         jetty(level, chunk);
@@ -90,8 +95,34 @@ final class ReadingRoomPiece extends PlacePiece {
             }
         }
         generateAirBox(level, chunk, MIDDLE - 1, DEPTH, FIRST, MIDDLE + 1, EAVES - 2, FIRST);
+        // Round heads for all windows and the door.
+        Block stairs = BookwildBlocks.SHELF_STAIRS;
+        for (int wall : new int[] {FIRST, LAST}) {
+            arch(level, chunk, stairs, true, MIDDLE, EAVES - 2, wall);
+            arch(level, chunk, stairs, false, wall, EAVES - 2, MIDDLE);
+            for (int post : new int[] {FIRST, SIZE - 1 - EDGE}) {
+                stair(level, chunk, stairs, Direction.WEST, Half.TOP, post + 1, EAVES - 2, wall);
+                stair(level, chunk, stairs, Direction.EAST, Half.TOP, post + 2, EAVES - 2, wall);
+                stair(level, chunk, stairs, BACK, Half.TOP, wall, EAVES - 2, post + 1);
+                stair(level, chunk, stairs, AHEAD, Half.TOP, wall, EAVES - 2, post + 2);
+            }
+        }
+        ledge(level, chunk, stairs, Half.TOP, true, EAVES - 1, FIRST + 1, FIRST + 1, LAST - 1, LAST - 1);
     }
 
+    /** Four slim columns at the corners of the basin, and the beams that lie on them. */
+    private void colonnade(WorldGenLevel level, BoundingBox chunk) {
+        BlockState log = BookwildBlocks.PAPER_LOG.defaultBlockState();
+        for (int beam : new int[] {EDGE - 1, SIZE - EDGE}) {
+            BlockState across = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+            BlockState along = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+            generateBox(level, chunk, FIRST + 1, EAVES - 1, beam, LAST - 1, EAVES - 1, beam, across, across, false);
+            generateBox(level, chunk, beam, EAVES - 1, FIRST + 1, beam, EAVES - 1, LAST - 1, along, along, false);
+            for (int other : new int[] {EDGE - 1, SIZE - EDGE}) {
+                fill(level, chunk, BookwildBlocks.PAPER_LOG, beam, DEPTH, other, beam, EAVES - 1, other);
+            }
+        }
+    }
     private static Block books(RandomSource random) {
         return random.nextInt(4) == 0 ? BookwildBlocks.BOOKS.get(random.nextInt(BookwildBlocks.BOOKS.size())) : Blocks.BOOKSHELF;
     }
@@ -111,7 +142,16 @@ final class ReadingRoomPiece extends PlacePiece {
         // A drowned desk.
         put(level, chunk, BookwildBlocks.SHELF_PLANKS, EDGE, 1, far);
         put(level, chunk, BookwildBlocks.SHELF_PLANKS, EDGE + 1, 1, far);
-    }
+        // A shelf that has slid in, and books that have sunk, but none round the chest.
+        fill(level, chunk, Blocks.BOOKSHELF, far, 1, EDGE, far, 2, EDGE);
+        for (int x = EDGE; x <= far; x++) {
+            for (int z = EDGE; z <= far; z++) {
+                boolean isFree = Math.max(Math.abs(x - MIDDLE), Math.abs(z - MIDDLE)) == 2 && z != far && (x != far || z != EDGE);
+                if (isFree && chance(x, 1, z, 3) == 0) {
+                    put(level, chunk, BookwildBlocks.BOOKS.get(chance(x, 2, z, BookwildBlocks.BOOKS.size())), x, 1, z);
+                }
+            }
+        }    }
 
     /** The two covers slope down from the spine, with the pages under them and showing at the ends. */
     private void roof(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
@@ -129,8 +169,17 @@ final class ReadingRoomPiece extends PlacePiece {
                 if (isGone) {
                     continue;
                 }
-                placeBlock(level, cover, x, y + 1, z, chunk);
-                if (x > 0 && x < SIZE - 1) {
+                // Bound in leather, with a wooden edge.
+                boolean isEdge = x == 0 || x == SIZE - 1 || z == 0 || z == SIZE - 1;
+                placeBlock(level, isEdge ? BookwildBlocks.SHELF_PLANKS.defaultBlockState() : cover, x, y + 1, z, chunk);
+                if (x == MIDDLE && z % 4 == 2) {
+                    // The raised bands of the spine.
+                    placeBlock(level, BookwildBlocks.SHELF_PLANKS.defaultBlockState(), x, y + 2, z, chunk);
+                }
+                if ((x == 0 || x == SIZE - 1) && chance(x, y, z, 3) == 0) {
+                    // Loose pages hang from the eaves.
+                    placeBlock(level, BookwildBlocks.PAGE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true), x, y, z, chunk);
+                }                if (x > 0 && x < SIZE - 1) {
                     placeBlock(level, pages, x, y, z, chunk);
                 }
                 boolean isGable = z == FIRST || z == LAST;
@@ -171,6 +220,10 @@ final class ReadingRoomPiece extends PlacePiece {
             put(level, chunk, Blocks.LANTERN, x, DEPTH + 1, 0);
             fillColumnDown(level, BookwildBlocks.PAPER_LOG.defaultBlockState(), x, DEPTH - 2, 0, chunk);
         }
+        for (int x = MIDDLE - 1; x <= MIDDLE + 1; x++) {
+            // A small canopy over the door.
+            stair(level, chunk, BookwildBlocks.SHELF_STAIRS, AHEAD, Half.TOP, x, EAVES - 1, 0);
+        }
     }
 
     private void furniture(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
@@ -184,11 +237,13 @@ final class ReadingRoomPiece extends PlacePiece {
             Finds.lectern(level, desk, getOrientation().getOpposite(), Component.translatable("book.spellbeasts.drowned_room.title"),
                     Component.translatable("book.spellbeasts.drowned_room.text"));
         }
-        placeBlock(level, Finds.candles(3), 3, DEPTH, 9, chunk);
-        placeBlock(level, Finds.candles(2), 9, DEPTH, 3, chunk);
-        put(level, chunk, Blocks.BOOKSHELF, 2, DEPTH, 10);
-        put(level, chunk, Blocks.BOOKSHELF, 2, DEPTH + 1, 10);
-        put(level, chunk, Blocks.BOOKSHELF, 3, DEPTH, 10);
-        put(level, chunk, BookwildBlocks.BOOKS.get((look + 2) % BookwildBlocks.BOOKS.size()), 10, DEPTH, 2);
+        placeBlock(level, Finds.candles(3), 2, DEPTH, 9, chunk);
+        placeBlock(level, Finds.candles(2), 10, DEPTH, 3, chunk);
+        // Tall shelves in the far corners, lower ones beside them.
+        for (int x : new int[] {FIRST + 1, LAST - 1}) {
+            fill(level, chunk, Blocks.BOOKSHELF, x, DEPTH, LAST - 1, x, DEPTH + 1, LAST - 1);
+        }
+        put(level, chunk, Blocks.BOOKSHELF, 3, DEPTH, LAST - 1);
+        fill(level, chunk, Blocks.CARPET.pick(CARPETS.get(look)), MIDDLE - 1, DEPTH, FIRST + 1, MIDDLE + 1, DEPTH, EDGE - 1);        put(level, chunk, BookwildBlocks.BOOKS.get((look + 2) % BookwildBlocks.BOOKS.size()), 10, DEPTH, 2);
     }
 }

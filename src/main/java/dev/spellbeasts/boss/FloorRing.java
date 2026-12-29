@@ -7,7 +7,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-/** A broad ring on the floor around this place where bristles are about to fall. Inside and outside of it nobody is hurt. */
+/** A broad ring on the floor around this place where clods of earth are about to fall. Inside and outside of it nobody is hurt. */
 public final class FloorRing extends ArenaThing {
     /** From the middle of the band to its edges. Whoever stands with the middle of the body inside is hit. */
     public static final float HALF_WIDTH = 1.25F;
@@ -50,7 +50,7 @@ public final class FloorRing extends ArenaThing {
         return MarkLook.values()[entityData.get(DATA_LOOK)];
     }
 
-    /** How full it is: up to 1 when it hits, and above 1 while the bristles stick in the floor. Below 0 it hasn't begun. */
+    /** How full it is: up to 1 when it hits, and above 1 while the clods lie on the floor. Below 0 it hasn't begun. */
     public float filled(float age) {
         return 1 - (entityData.get(DATA_LIFE) - age) / FILL;
     }

@@ -28,7 +28,10 @@ public enum Fortress {
             List.of(Blocks.PRISMARINE, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE)),
     NINE_SWORDS(BossBarColor.RED, Blocks.MUD_BRICKS, Blocks.CHISELED_STONE_BRICKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.PACKED_MUD,
             Blocks.MUD_BRICK_STAIRS, Blocks.MUD_BRICK_WALL,
-            List.of(Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.ROOTED_DIRT));
+            List.of(Blocks.PACKED_MUD, Blocks.PACKED_MUD, Blocks.ROOTED_DIRT)),
+    SLOW_WINTER(BossBarColor.WHITE, Blocks.POLISHED_ANDESITE, Blocks.SPRUCE_PLANKS, Blocks.SPRUCE_LOG, Blocks.ANDESITE,
+            Blocks.POLISHED_ANDESITE_STAIRS, Blocks.ANDESITE_WALL,
+            List.of(Blocks.ANDESITE, Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK));
 
     final BossBarColor barColor;
     final Block wall;

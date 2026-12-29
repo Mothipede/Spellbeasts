@@ -1,4 +1,4 @@
-# Nine Swords: the first Razorback, very old. A huge shoulder on lean hips, a grey muzzle, one torn ear, and nine hilts in its hide.
+# Nine Swords: a very old aurochs. A huge shoulder on lean hips, horns that sweep out, forwards and up, one torn ear, and nine hilts in its hide.
 model nine_swords
 class NineSwords dev.spellbeasts.client.boss.nineswords
 texture 256 128
@@ -7,20 +7,13 @@ part whole 0 0 0
   part body 0 15 1
     box shoulders -9 9 -11 18 17 15
     box hump -6.5 25.5 -9.5 13 3 12
-    box rump -6.5 10.5 3 13 12 14
-    part slope 0 26 2 -20 0 0
-      box slope -5.5 21.5 1.5 11 4 13
-    box belly_fur 0 4 -7 0 5 18
+    box rump -6.5 11.5 3 13 12 14
+    part slope 0 26.5 2 -13 0 0
+      box slope -5.5 22 1.5 11 4 13
+    box dewlap 0 4 -13 0 7 12
     part mantle_l 9 25 -4 0 0 -7
       box mantle_l 9.2 12.5 -11 0 12 15
     mirror mantle_l
-    part flank_fur_l 6.5 12 4 0 0 -8
-      box flank_fur_l 6.6 6 4 0 6 12
-    mirror flank_fur_l
-    part crest 0 28 -6
-      box crest 0 28 -12 0 8 16
-    part crest_back 0 25 4 -20 0 0
-      box crest_back 0 25 3 0 6 13
     part hilt_0 9 21.5 -6.5 0 -14 -24
       box iron_0 8 21 -7.5 4 1 2
       box guard_0 12 20.5 -9.5 1 2 6
@@ -66,35 +59,31 @@ part whole 0 0 0
       box guard_8 -3 30 -10 6 1 2
       box grip_8 -0.5 31 -9.5 1 4 1
       box pommel_8 -1 35 -10 2 2 2
-    part head 0 18.5 -10 12 0 0
-      box skull -6 11 -19 12 11 10
-      box muzzle -4 11 -27 8 7 9
-      box brow -5 21 -18.6 10 2 7
-      part bridge 0 21 -18.8 21 0 0
-        box bridge -3 18 -26.6 6 3 8
-      box disc -3.5 11.5 -28.6 7 6 2
-      part jaw 0 11.5 -17 4 0 0
-        box jaw -3.5 8.5 -26 7 3 12
-        box beard 0 3.5 -23 0 5 9
-        part tusk_l 3.5 10.5 -23 0 0 8
-          box tusk_l 2.8 9.4 -24.2 5 2 2
-          part tusk_up_l 7.4 10.6 -23.2 14 0 22
-            box tusk_up_l 6.4 10.6 -24.2 2 6 2 grow=-0.05
-            part tusk_tip_l 7.4 16.2 -23.2 -18 0 -32
-              box tusk_tip_l 6.9 15.6 -23.8 1 5 1 grow=0.1
-        mirror tusk_l
-      part cheek_l 6 18 -13 0 26 0
-        box cheek_l 6 8 -13.6 0 11 8
-      mirror cheek_l
-      part ear_l 5 22 -11.5 -34 0 34
-        box ear_l 3 21.5 -12 4 5 1
-        box ear_tip_l 3.8 26.5 -12 2 3 1 grow=-0.05
-      part ear_r -5 22 -11.5 -30 0 -46
-        box ear_r -7 21.5 -12 4 3 1
-        box ear_stump_r -5 24.5 -12 1 1 1 grow=-0.05
-    part tail 0 21 16.8 10 0 0
-      box tail -0.5 13 16.7 1 8 1
-      box tail_tuft 0 9 15.7 0 5 4
+    part head 0 18.5 -10 24 0 0
+      box skull -5 12 -18 10 11 9
+      box face -3.5 11 -26 7 8 9
+      box nose -4 10 -28.4 8 6 4
+      box forelock -4 21.6 -18.8 8 2 6
+      part bridge 0 22 -17.8 17 0 0
+        box bridge -3 18.6 -25.6 6 3 8
+      part jaw 0 12 -16 4 0 0
+        box jaw -3 8.6 -25.4 6 3 12
+      # Three pieces: out from the skull, forwards, and up at the tip.
+      part horn_l 4.6 21 -14 0 12 -10
+        box horn_l 4 19.5 -15.5 7 3 3
+        part horn_mid_l 10.6 21 -14 0 50 -12
+          box horn_mid_l 10 20 -15 8 2 2 grow=0.3
+          part horn_tip_l 17.8 21 -14 0 0 -50
+            box horn_tip_l 17 20.5 -14.5 6 1 1 grow=0.25
+      mirror horn_l
+      part ear_l 5 17.5 -12 0 -14 14
+        box ear_l 4.5 16 -12.5 6 3 1
+      part ear_r -5 17.5 -12 0 14 -18
+        box ear_r -8.5 16 -12.5 4 3 1
+        box ear_rag_r -9.5 17 -12.5 1 1 1
+    part tail 0 23 16.8 10 0 0
+      box tail -0.5 11 16.7 1 12 1
+      box tail_tuft -1 6 16.2 2 6 2
   part foreleg_l 6 13 -5
     box foreleg_l 4 6 -8.5 6 14 7
     part forearm_l 6 7 -5
@@ -132,7 +121,6 @@ anim walk 14 loop
   whole wave pos 0,0.6,0 times=2
   body wave rot 0,3,3
   head wave rot 3,-3,-2 bias=4,0,0 times=2 phase=0.2
-  crest wave rot 0,0,5 times=2 phase=0.1
   tail wave rot 8,0,14 bias=8,0,0 phase=0.2
   foot front_l step stride=14 lift=3.5 phase=0 duty=0.5
   foot back_r step stride=14 lift=3.5 phase=0.08 duty=0.5
@@ -145,7 +133,6 @@ anim open 40 loop
   whole wave rot 1,2,1.5 bias=11,0,0 times=2
   head wave rot 3,8,8 bias=1,0,6 times=1 phase=0.15
   jaw rot 0:6,0,0 10:12,0,0 20:6,0,0 30:12,0,0 40:6,0,0
-  crest rot 0:0,0,24 20:0,0,20 40:0,0,24
   ear_l rot 0:14,0,22 40:14,0,22
   ear_r rot 0:14,0,-18 40:14,0,-18
   tail wave rot 0,0,20 bias=16,0,0 times=2
@@ -158,7 +145,6 @@ anim death 40
   whole rot 0:0,0,0 8:11,0,3 16:3,0,-8 24:5,0,-34 30:0,0,-86/l 33:0,0,-82 37:0,0,-86 40:0,0,-86
   head rot 0:0,0,0 8:18,0,-8 16:-22,8,0 24:-8,0,10 31:12,0,-6 40:8,0,-6
   jaw rot 0:0,0,0 8:10,0,0 16:28,0,0 40:12,0,0
-  crest rot 0:0,0,0 24:0,0,0 40:0,0,22
   tail rot 0:0,0,0 30:26,0,-12 40:26,0,-12
   foreleg_l rot 0:0,0,0 8:-20,0,0 24:18,0,0 40:-8,0,0
   forearm_l rot 0:0,0,0 8:52,0,0 24:20,0,0 40:26,0,0
@@ -174,16 +160,14 @@ anim phase 60
   body wave rot 0,0,3 from=32 to=50 times=6
   head rot 0:0,0,0 14:18,0,0 28:22,0,0 34:-30,0,0/l 38:-26,10,0 43:-28,-10,0 48:-24,0,0 60:0,0,0
   jaw rot 0:0,0,0 28:0,0,0 34:32,0,0/l 48:30,0,0 56:0,0,0 60:0,0,0
-  crest scale 0:1,1,1 28:1,1,1 34:1,1.5,1/l 48:1,1.5,1 60:1,1,1
-  crest_back scale 0:1,1,1 28:1,1,1 34:1,1.4,1/l 48:1,1.4,1 60:1,1,1
   ear_l,ear_r rot 0:0,0,0 14:-24,0,0 48:-28,0,0 60:0,0,0
   tail rot 0:0,0,0 34:60,0,0 48:56,0,0 60:0,0,0
   foot front_l path 0:0,0,0 6:0,2,-3 12:0,0,-3/l 48:0,0,-3 55:0,2,-1 60:0,0,0/l
   foot front_r path 0:0,0,0 10:0,2,-1 16:0,0,-1/l 48:0,0,-1 60:0,0,0
   foot back_l,back_r stay
 
-# First tusk: the head sinks to its left, then rips up and across.
-anim tusk_left 24 marks=16,4,4
+# First hook with the horns: the head sinks to its left, then rips up and across.
+anim horn_left 24 marks=16,4,4
   whole pos 0:0,0,0 14:-1.5,-1,2 18:1,0,-2/l 24:0.5,0,-1.5
   whole rot 0:0,0,0 13:0,-18,-6 16:0,-20,-7 19:-2,16,5/l 24:-1,10,3
   body rot 0:0,0,0 14:2,-6,0 19:-3,6,0/l 24:-2,4,0
@@ -194,7 +178,7 @@ anim tusk_left 24 marks=16,4,4
   foot front_r path 0:0,0,0 15:0,0,0 17:0,1.5,-2/l 19:0,0,-3/l 24:0,0,-3
 
 # The second comes back the other way, from where the first one ended.
-anim tusk_right 22 marks=12,4,6
+anim horn_right 22 marks=12,4,6
   whole pos 0:0.5,0,-1.5 10:1.5,-1,1 14:-1,0,-2/l 22:0,0,-1
   whole rot 0:-1,10,3 9:0,18,6 12:0,20,7 15:-2,-16,-5/l 22:0,-6,-2
   body rot 0:-2,4,0 10:2,6,0 15:-3,-6,0/l 22:-1,-3,0
@@ -205,13 +189,12 @@ anim tusk_right 22 marks=12,4,6
   foot front_l path 0:0,0,0 11:0,0,0 13:0,1.5,-2/l 15:0,0,-3/l 22:0,0,-3
   foot back_l,back_r stay
 
-# The third is held: head and shoulders go up as high as they can and stay there. Then the tusks come down like two picks.
-anim tusk_high 53 marks=22,5,26
+# The third is held: head and shoulders go up as high as they can and stay there. Then the horns come down like two picks.
+anim horn_high 53 marks=22,5,26
   whole pos 0:0,0,-1 11:0,0.6,3 21:0,0.8,3.5 24:0,-1.5,-4/l 28:0,-2.4,-4 40:0,-1.2,-1 53:0,0,0
   whole rot 0:0,-6,-2 11:-13,0,0 21:-15,0,0 24:9,0,0/l 28:10,0,0 40:4,0,0 53:0,0,0
   head rot 0:-14,-10,10 11:-32,0,0 21:-36,0,0 24:26,0,0/l 28:30,0,0 40:16,0,0 53:0,0,0
   jaw rot 0:6,0,0 11:26,0,0 21:28,0,0 24:4,0,0/l 40:12,0,0 53:0,0,0
-  crest scale 0:1,1,1 11:1,1.4,1 24:1,1.4,1 40:1,1,1 53:1,1,1
   ear_l,ear_r rot 0:-20,0,0 21:-28,0,0 40:0,0,0 53:0,0,0
   tail rot 0:0,0,0 11:50,0,0 24:20,0,0 53:0,0,0
   foot front_r path 0:0,0,-1 9:0,3,-1 21:0,3.5,-1 24:0,0,-5/l 42:0,0,-5 53:0,0,0
@@ -226,7 +209,6 @@ anim gallop 70 marks=24,30,16
   head rot 0:0,0,0 4:-8,0,8 8:-12,0,-4 12:-8,0,8 16:12,0,0 23:11,0,0 26:17,0,0 54:15,0,0 58:-14,0,0 70:0,0,0
   jaw rot 0:0,0,0 24:0,0,0 28:14,0,0 54:14,0,0 70:0,0,0
   ear_l,ear_r rot 0:0,0,0 12:0,0,0 16:-30,0,0 54:-34,0,0 70:0,0,0
-  crest rot 0:0,0,0 24:0,0,0 28:-10,0,0 54:-10,0,0 70:0,0,0
   tail rot 0:0,0,0 16:20,0,0 26:70,0,0 54:74,0,0 70:0,0,0
   foot front_r path 0:0,0,0 3:0,5,-7 4:0,0,-7/l 7:0,0,6 8:0,0,4 11:0,5,-7 12:0,0,-7/l 15:0,0,6 23:0,0,5 25:0,2,-4/l 26:0,0,0/l 54:0,0,0 58:0,0,-8 66:0,0,-6 70:0,0,0
   foot front_l step stride=18 lift=4 duty=0.35 times=4 phase=0.12 from=25 to=55
@@ -255,7 +237,6 @@ anim wallow_left 44 marks=14,8,22
   whole rot 0:0,0,0 7:0,0,-8 13:0,0,20 16:0,0,64/l 22:0,0,74 30:0,0,44 38:0,0,6 44:0,0,0
   head rot 0:0,0,0 8:4,-16,-8 13:6,-22,-10 17:-14,10,-20 24:-10,16,-20 38:4,0,0 44:0,0,0
   jaw rot 0:0,0,0 14:4,0,0 17:20,0,0 24:16,0,0 44:0,0,0
-  crest scale 0:1,1,1 12:1,1.25,1 24:1,1,1 44:1,1,1
   tail wave rot 0,0,20 times=3
   foreleg_l rot 0:0,0,0 8:-30,0,0 13:-52,0,-8 24:-52,0,-8 38:-14,0,0 44:0,0,0
   forearm_l rot 0:0,0,0 8:60,0,0 13:96,0,0 24:96,0,0 38:26,0,0 44:0,0,0
@@ -270,7 +251,6 @@ anim wallow_right 44 marks=14,8,22
   whole rot 0:0,0,0 7:0,0,8 13:0,0,-20 16:0,0,-64/l 22:0,0,-74 30:0,0,-44 38:0,0,-6 44:0,0,0
   head rot 0:0,0,0 8:4,16,8 13:6,22,10 17:-14,-10,20 24:-10,-16,20 38:4,0,0 44:0,0,0
   jaw rot 0:0,0,0 14:4,0,0 17:20,0,0 24:16,0,0 44:0,0,0
-  crest scale 0:1,1,1 12:1,1.25,1 24:1,1,1 44:1,1,1
   tail wave rot 0,0,20 times=3
   foreleg_r rot 0:0,0,0 8:-30,0,0 13:-52,0,8 24:-52,0,8 38:-14,0,0 44:0,0,0
   forearm_r rot 0:0,0,0 8:60,0,0 13:96,0,0 24:96,0,0 38:26,0,0 44:0,0,0
@@ -279,15 +259,14 @@ anim wallow_right 44 marks=14,8,22
   foreleg_l rot 0:0,0,0 14:0,0,0 17:-26,0,-14 22:20,0,-14 28:-20,0,-10 44:0,0,0
   haunch_l rot 0:0,0,0 14:0,0,0 17:24,0,-12 22:-20,0,-12 28:16,0,-8 44:0,0,0
 
-# It bristles until it looks twice as high, shakes, and throws the bristles up. One shake for each ring.
-anim bristle_rain 78 marks=22,42,14
-  whole pos 0:0,0,0 12:0,-2,0 20:0,-2.4,0 23:0,1,0/l 28:0,-1,0 40:0,-1.6,0 43:0,0.6,0/l 48:0,-1,0 60:0,-1.6,0 63:0,0.6,0/l 68:0,-0.6,0 78:0,0,0
+# It digs both horns into the ground and throws the earth up over its back. One toss for each ring.
+anim clod_rain 78 marks=22,42,14
+  whole pos 0:0,0,0 12:0,-3,-1 20:0,-3.4,-1 23:0,1,1/l 28:0,-1,0 40:0,-3,-1 43:0,0.6,1/l 48:0,-1,0 60:0,-3,-1 63:0,0.6,1/l 68:0,-0.6,0 78:0,0,0
+  whole rot 0:0,0,0 12:7,0,0 20:9,0,0 23:-7,0,0/l 28:2,0,0 40:8,0,0 43:-6,0,0/l 48:2,0,0 60:8,0,0 63:-6,0,0/l 78:0,0,0
   body wave rot 0,0,5 from=10 to=22 times=4
   body wave rot 0,0,3 from=22 to=64 times=9
-  head rot 0:0,0,0 12:24,0,0 20:28,0,0 23:2,0,0/l 28:16,0,0 40:22,0,0 43:4,0,0/l 48:16,0,0 60:22,0,0 63:4,0,0/l 78:0,0,0
+  head rot 0:0,0,0 9:26,-8,0 14:32,8,0 20:34,0,0 23:-26,0,0/l 28:10,0,0 34:30,-8,0 40:32,0,0 43:-22,0,0/l 48:10,0,0 54:30,8,0 60:32,0,0 63:-22,0,0/l 78:0,0,0
   jaw rot 0:0,0,0 10:12,0,0 64:12,0,0 78:0,0,0
-  crest scale 0:1,1,1 12:1,2.1,1 20:1,2.3,1 24:1,1.2,1/l 40:1,1.9,1 44:1,1.1,1/l 60:1,1.7,1 64:1,0.9,1/l 78:1,1,1
-  crest_back scale 0:1,1,1 12:1,2.1,1 20:1,2.3,1 24:1,1.2,1/l 40:1,1.9,1 44:1,1.1,1/l 60:1,1.7,1 64:1,0.9,1/l 78:1,1,1
   ear_l,ear_r rot 0:0,0,0 12:-30,0,0 64:-30,0,0 78:0,0,0
   tail rot 0:0,0,0 12:70,0,0 64:70,0,0 78:0,0,0
   foot front_l path 0:0,0,0 6:0,1.5,1 10:1.5,0,-1/l 68:1.5,0,-1 78:0,0,0
@@ -302,7 +281,6 @@ anim old_iron 80 marks=30,34,16
   body wave rot 0,0,1.5 from=34 to=62 times=10
   head rot 0:0,0,0 10:24,0,0 18:-34,0,0 24:-30,12,0 30:-32,-8,0 34:18,0,0/l 62:18,0,0 80:0,0,0
   jaw rot 0:0,0,0 12:0,0,0 18:34,0,0 30:32,0,0 34:0,0,0 80:0,0,0
-  crest scale 0:1,1,1 18:1,1.4,1 62:1,1.3,1 80:1,1,1
   ear_l,ear_r rot 0:0,0,0 18:-30,0,0 62:-26,0,0 80:0,0,0
   tail rot 0:0,0,0 18:50,0,0 34:10,0,0 80:0,0,0
   foot front_l path 0:0,0,0 14:0,0,-1 18:0,5,-3 30:0,4,-3 33:1.5,0,-3/l 68:1.5,0,-3 80:0,0,0

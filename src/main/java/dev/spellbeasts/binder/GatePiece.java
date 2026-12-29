@@ -320,7 +320,20 @@ final class GatePiece extends FortressPiece {
                 fill(level, chunk, fortress.pillar, MIDDLE, roof + 9, YARD + MIDDLE, MIDDLE, roof + 10, YARD + MIDDLE);
                 yield 11;
             }
-        };
+            // A crown of icicles round the chimney.
+            case SLOW_WINTER -> {
+                square(level, chunk, fortress.wall, 1, roof + 3, roof + 6);
+                for (int x = -2; x <= 2; x++) {
+                    for (int z = -2; z <= 2; z++) {
+                        if (Math.max(Math.abs(x), Math.abs(z)) == 2 && (x + z) % 2 == 0) {
+                            int tall = Math.abs(x) == Math.abs(z) ? 5 : 3;
+                            fill(level, chunk, Blocks.PACKED_ICE, MIDDLE + x, roof + 3, YARD + MIDDLE + z, MIDDLE + x, roof + 2 + tall, YARD + MIDDLE + z);
+                            put(level, chunk, Blocks.BLUE_ICE, MIDDLE + x, roof + 3 + tall, YARD + MIDDLE + z);
+                        }
+                    }
+                }
+                yield 7;
+            }        };
     }
 
     /** Layers of a square around the middle of the hut, this far to each side. */

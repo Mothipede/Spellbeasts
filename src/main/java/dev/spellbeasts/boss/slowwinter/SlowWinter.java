@@ -45,6 +45,8 @@ public final class SlowWinter extends Boss {
     static final Attack SHAKE = new Attack("shake", 18, 46, 10, 14, 6);
 
     private static final float WITH_COAT = 0.35F;
+    /** So many fires go out when its coat grows again. */
+    private static final int FIRES_OUT = 2;
 
     // Paws
     private static final float PAW_DEGREES = 120;
@@ -133,12 +135,13 @@ public final class SlowWinter extends Boss {
         return item != null && BeastItems.isHot(item, level);
     }
 
-    /** It has got up again. Another opening takes another trip to a fire. */
+    /** It has got up again. Another opening takes another trip to a fire, and not to the nearest one. */
     private void growCoat(ServerLevel level) {
         playSound(SlowWinterModule.COAT_GROWS, 3, 1);
         level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(0.6), getZ(), 120, 3, 1, 3, 0.1);
         if (arena() != null) {
             level.getPlayers(player -> arena().contains(player.position())).forEach(Heating::quenchAll);
+            fires.blowOutNearest(position(), FIRES_OUT);
         }
     }
 
@@ -146,13 +149,13 @@ public final class SlowWinter extends Boss {
     public void aiStep() {
         super.aiStep();
         if (level() instanceof ServerLevel level && isAlive()) {
+            if (fires == null && arena() != null) {
+                fires = new Fires(level, arena());
+            }
             if (wasOpen && !isOpen()) {
                 growCoat(level);
             }
             wasOpen = isOpen();
-            if (fires == null && arena() != null) {
-                fires = new Fires(level, arena());
-            }
             if (fires != null) {
                 fires.tick();
             }

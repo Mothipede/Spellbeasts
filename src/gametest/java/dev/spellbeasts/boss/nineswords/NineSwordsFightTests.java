@@ -24,7 +24,7 @@ public final class NineSwordsFightTests {
 
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
         Puller hunter = new Puller(helper, isWellEquipped);
-        hunter.fight(Set.of(NineSwords.TUSK_LEFT, NineSwords.TUSK_RIGHT, NineSwords.TUSK_HIGH, NineSwords.BRISTLE_RAIN, NineSwords.GALLOP,
+        hunter.fight(Set.of(NineSwords.HORN_LEFT, NineSwords.HORN_RIGHT, NineSwords.HORN_HIGH, NineSwords.CLOD_RAIN, NineSwords.GALLOP,
                 NineSwords.OLD_IRON), () -> { });
     }
 

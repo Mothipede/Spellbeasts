@@ -28,20 +28,20 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** An old boar with nine blades in its hide. Now and then one works loose: whoever pulls it out has it open. */
+/** An old aurochs with nine blades in its hide. Now and then one works loose: whoever pulls it out has it open. */
 public final class NineSwords extends Boss {
-    // The three tusks always follow each other.
-    static final Attack TUSK_LEFT = new Attack("tusk_left", 16, 4, 4, 3, 7);
-    static final Attack TUSK_RIGHT = new Attack("tusk_right", 12, 4, 6, 3, 7);
+    // The three hooks with its horns always follow each other.
+    static final Attack HORN_LEFT = new Attack("horn_left", 16, 4, 4, 3, 7);
+    static final Attack HORN_RIGHT = new Attack("horn_right", 12, 4, 6, 3, 7);
     /** Held long, for whoever comes back too early. */
-    static final Attack TUSK_HIGH = new Attack("tusk_high", 22, 5, 26, 3, 11);
+    static final Attack HORN_HIGH = new Attack("horn_high", 22, 5, 26, 3, 11);
     static final Attack GALLOP = new Attack("gallop", 24, 30, 16, 18, 11);
     /** Always follows the gallop. */
     static final Attack GALLOP_BACK = new Attack("gallop_back", 16, 24, 26, 14, 11);
     static final Attack WALLOW_LEFT = new Attack("wallow_left", 14, 8, 22, 3, 9);
     static final Attack WALLOW_RIGHT = new Attack("wallow_right", 14, 8, 22, 3, 9);
     // These two hit by their own marks, wherever they are, so they have no reach.
-    static final Attack BRISTLE_RAIN = new Attack("bristle_rain", 22, 42, 14, 0, 7);
+    static final Attack CLOD_RAIN = new Attack("clod_rain", 22, 42, 14, 0, 7);
     static final Attack OLD_IRON = new Attack("old_iron", 30, 34, 16, 0, 8);
 
     // The blades: 0 to 3 in the left flank, 4 to 7 in the right one, and the last in the neck.
@@ -52,12 +52,12 @@ public final class NineSwords extends Boss {
     static final int NECK = 8;
     /** No blade is loose. */
     private static final int NONE = -1;
-    /** How long a blade stays loose, and how long the boar is open after it has been pulled. */
+    /** How long a blade stays loose, and how long the bull is open after it has been pulled. */
     static final int LOOSE_FOR = 36;
     static final int OPEN_FOR = 80;
     private static final int CLINK_EVERY = 8;
 
-    // Tusks
+    // Horns
     /** How far it steps forward with each of them. */
     private static final double STEP = 1.5;
     /** It doesn't step into somebody who is as close as this. */
@@ -69,14 +69,15 @@ public final class NineSwords extends Boss {
     private static final float GALLOP_TURN = 2;
     /** Its middle never gets further from the middle of the room than this, or its head would be in the wall. */
     private static final double EDGE = NineSwordsArena.RADIUS - 1.6;
-    private static final double SNOUT = 0.5;
+    /** So far its horns reach ahead of its body. */
+    private static final double HORNS = 0.5;
 
-    // Bristle rain
+    // Clod rain
     static final float[] RINGS = {9, 6.5F, 4};
     static final int RING_EVERY = 20;
     private static final int RINGS_SHOW = 2;
-    /** How long the bristles stick in the floor. */
-    private static final int BRISTLES_STAY = 12;
+    /** How long the clods lie on the floor. */
+    private static final int CLODS_STAY = 12;
     private static final int RAIN_PAUSE = 9 * 20;
 
     // Old iron
@@ -86,7 +87,7 @@ public final class NineSwords extends Boss {
     private static final int IRON_PAUSE = 12 * 20;
 
     // Choosing
-    /** Within this distance it uses its tusks or rolls over whoever is beside it. */
+    /** Within this distance it uses its horns or rolls over whoever is beside it. */
     private static final double CLOSE = 4.5;
 
     private static final EntityDataAccessor<Integer> DATA_LOOSE = SynchedEntityData.defineId(NineSwords.class, EntityDataSerializers.INT);
@@ -261,13 +262,13 @@ public final class NineSwords extends Boss {
     protected List<Attack> options(LivingEntity target, double distance) {
         boolean hasIron = phase() == LAST_PHASE && !blades.isEmpty();
         if (isNewPhase) {
-            return List.of(hasIron ? OLD_IRON : BRISTLE_RAIN);
+            return List.of(hasIron ? OLD_IRON : CLOD_RAIN);
         }
         List<Attack> options = new ArrayList<>();
         if (distance < CLOSE) {
-            // The tusks loosen a blade, so they come more often than the rest.
-            options.add(TUSK_LEFT);
-            options.add(TUSK_LEFT);
+            // The horns loosen a blade, so they come more often than the rest.
+            options.add(HORN_LEFT);
+            options.add(HORN_LEFT);
             Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
             Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
             if (Math.abs(to.dot(ahead)) < 0.75) {
@@ -278,7 +279,7 @@ public final class NineSwords extends Boss {
             options.add(GALLOP);
         }
         if (phase() > 1 && tickCount >= nextRain) {
-            options.add(BRISTLE_RAIN);
+            options.add(CLOD_RAIN);
         }
         if (hasIron && tickCount >= nextIron) {
             options.add(OLD_IRON);
@@ -286,11 +287,11 @@ public final class NineSwords extends Boss {
         return options;
     }
 
-    /** It neither turns to roll over nor while its bristles or blades fly. */
+    /** It neither turns to roll over nor while its clods or blades fly. */
     @Override
     protected float turnSpeed() {
         Attack attack = currentAttack();
-        return isWallow(attack) || attack == BRISTLE_RAIN || attack == OLD_IRON ? 0 : super.turnSpeed();
+        return isWallow(attack) || attack == CLOD_RAIN || attack == OLD_IRON ? 0 : super.turnSpeed();
     }
 
     private static boolean isWallow(Attack attack) {
@@ -317,12 +318,12 @@ public final class NineSwords extends Boss {
             tickGallop(level, attack, tick);
         } else if (isWallow(attack)) {
             tickWallow(level, attack, tick);
-        } else if (attack == BRISTLE_RAIN) {
+        } else if (attack == CLOD_RAIN) {
             tickRain(level, tick);
         } else if (attack == OLD_IRON) {
             tickIron(level, tick);
         } else if (attack != PHASE_CHANGE) {
-            tickTusk(attack, tick);
+            tickHorns(attack, tick);
         } else if (tick == attack.windUp() / 2) {
             // The peak of the change from one phase to the next.
             playSound(NineSwordsModule.BELLOW, 3, 1);
@@ -336,28 +337,28 @@ public final class NineSwords extends Boss {
         }
     }
 
-    private void tickTusk(Attack tusk, int tick) {
+    private void tickHorns(Attack hook, int tick) {
         if (tick == 0) {
-            playSound(tusk == TUSK_HIGH ? NineSwordsModule.SNORT : NineSwordsModule.GRUNT, 1.5F, 1);
-        } else if (tick == tusk.windUp()) {
-            playSound(NineSwordsModule.SWING, 1.5F, tusk == TUSK_HIGH ? 0.8F : 1);
+            playSound(hook == HORN_HIGH ? NineSwordsModule.SNORT : NineSwordsModule.GRUNT, 1.5F, 1);
+        } else if (tick == hook.windUp()) {
+            playSound(NineSwordsModule.SWING, 1.5F, hook == HORN_HIGH ? 0.8F : 1);
         }
-        int end = tusk.windUp() + tusk.active();
-        if (tusk.isActive(tick)) {
+        int end = hook.windUp() + hook.active();
+        if (hook.isActive(tick)) {
             LivingEntity target = getTarget();
             boolean isThere = target != null && target.position().subtract(position()).horizontalDistance() < CLOSE_ENOUGH;
-            dash(isThere ? 0 : STEP / tusk.active());
-            strikeInFront(tusk, 180);
+            dash(isThere ? 0 : STEP / hook.active());
+            strikeInFront(hook, 180);
         } else if (tick == end) {
             dash(0);
-            if (tusk == TUSK_HIGH) {
+            if (hook == HORN_HIGH) {
                 loosen(LEFT);
             }
         }
-        if (tusk == TUSK_LEFT) {
-            followWith(tusk, tick, TUSK_RIGHT);
-        } else if (tusk == TUSK_RIGHT) {
-            followWith(tusk, tick, TUSK_HIGH);
+        if (hook == HORN_LEFT) {
+            followWith(hook, tick, HORN_RIGHT);
+        } else if (hook == HORN_RIGHT) {
+            followWith(hook, tick, HORN_HIGH);
         }
     }
 
@@ -369,7 +370,7 @@ public final class NineSwords extends Boss {
                 playSound(NineSwordsModule.SCRAPE, 1.5F, 1);
                 kickUpDust(level, 10);
             } else if (left == 8) {
-                playSound(NineSwordsModule.SQUEAL, 2, 1);
+                playSound(NineSwordsModule.ROAR, 2, 1);
             }
         } else if (gallop.isActive(tick)) {
             run(level, gallop);
@@ -393,7 +394,7 @@ public final class NineSwords extends Boss {
         if (getTarget() != null) {
             turnAim(getTarget().position(), GALLOP_TURN);
         }
-        AABB lane = getBoundingBox().move(aim().scale(SNOUT)).inflate(0.15, 0, 0.15);
+        AABB lane = getBoundingBox().move(aim().scale(HORNS)).inflate(0.15, 0, 0.15);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, lane)) {
             strike(victim, gallop);
         }
@@ -436,31 +437,31 @@ public final class NineSwords extends Boss {
         }
     }
 
-    /** Its bristles come down in three rings, the widest first. Only close to it is it dry. */
+    /** The earth that it has torn up comes down in three rings, the widest first. Close to it nothing falls. */
     private void tickRain(ServerLevel level, int tick) {
         if (tick == 0) {
             gallopsNext = isNewPhase;
             isNewPhase = false;
             nextRain = tickCount + RAIN_PAUSE;
-            playSound(NineSwordsModule.HISS, 2, 1);
+            playSound(NineSwordsModule.DIG, 2, 1);
         } else if (tick == RINGS_SHOW) {
             // Cleared here and not at the end, which never comes if something stops the attack.
             rings.clear();
             for (int i = 0; i < RINGS.length; i++) {
-                rings.add(FloorRing.draw(this, MarkLook.IRON, floor(), RINGS[i], BRISTLE_RAIN.windUp() - RINGS_SHOW + i * RING_EVERY));
+                rings.add(FloorRing.draw(this, MarkLook.IRON, floor(), RINGS[i], CLOD_RAIN.windUp() - RINGS_SHOW + i * RING_EVERY));
             }
         }
         for (int i = 0; i < rings.size(); i++) {
-            int since = tick - BRISTLE_RAIN.windUp() - i * RING_EVERY;
+            int since = tick - CLOD_RAIN.windUp() - i * RING_EVERY;
             if (since == 0) {
                 playSound(NineSwordsModule.RAIN, 2, 1);
                 fall(level, rings.get(i));
-            } else if (since == BRISTLES_STAY) {
+            } else if (since == CLODS_STAY) {
                 rings.get(i).discard();
             }
         }
         if (gallopsNext) {
-            followWith(BRISTLE_RAIN, tick, GALLOP);
+            followWith(CLOD_RAIN, tick, GALLOP);
         }
     }
 
@@ -470,7 +471,7 @@ public final class NineSwords extends Boss {
         double size = 2 * (ring.radius() + 2);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(ring.position(), size, 6, size))) {
             if (ring.covers(victim.position())) {
-                strike(victim, BRISTLE_RAIN, strikeSource());
+                strike(victim, CLOD_RAIN, strikeSource());
             }
         }
     }

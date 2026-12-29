@@ -46,7 +46,7 @@ public final class FortressGallery implements FabricClientGameTest {
                 sheet.shoot(fortress.id() + ": gate");
                 BlockPos room = new BlockPos(x, HEIGHT, APART);
                 look(room, room.offset(0, 0, 5));
-                RoomPiece.Kind kind = RoomPiece.Kind.values()[fortress.ordinal()];
+                RoomPiece.Kind kind = RoomPiece.Kind.values()[fortress.ordinal() % RoomPiece.Kind.values().length];
                 build(new RoomPiece(fortress, kind, room, Direction.SOUTH, Direction.SOUTH));
                 look(room.offset(1, 1, 0), room.offset(-1, 0, 8));
                 sheet.shoot(fortress.id() + ": " + kind.name().toLowerCase(Locale.ROOT));

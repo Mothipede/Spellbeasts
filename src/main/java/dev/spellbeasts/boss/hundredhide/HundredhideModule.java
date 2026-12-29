@@ -63,7 +63,7 @@ public final class HundredhideModule {
     public static final EntityType<Quill> QUILL = registerThing("quill", Quill::new, 0.4F);
 
     public static final BossType<Hundredhide> TYPE = BossType.register("hundredhide", Hundredhide::new,
-            Hundredhide.Shape.WOLF.width, Hundredhide.Shape.WOLF.height, Boss.attributes(600, Hundredhide.Shape.WOLF.speed),
+            Hundredhide.Shape.WOLF.width, Hundredhide.Shape.WOLF.height, Boss.attributes(1000, Hundredhide.Shape.WOLF.speed),
             Hundredhide.ATTACKS, null, new HundredhideArena(), SoundEvents.MUSIC_DISC_OTHERSIDE, BossEvent.BossBarColor.PURPLE);
 
     static final StructureType<HundredhideStructure> STRUCTURE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,

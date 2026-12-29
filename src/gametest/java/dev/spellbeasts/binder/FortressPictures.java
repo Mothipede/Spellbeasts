@@ -45,8 +45,7 @@ public final class FortressPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null
-                && !FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress)).toList();
+        List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null).toList();
         TestWorldSave save;
         try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(settings -> settings.setSeed("paper")).create()) {
@@ -55,7 +54,7 @@ public final class FortressPictures implements FabricClientGameTest {
             world.getServer().runCommand("gamemode spectator @a");
             context.runOnClient(client -> client.gui.hud.toggle());
             for (Fortress fortress : built) {
-                views(fortress).forEach(this::shoot);
+                views(fortress).forEach(view -> shoot(fortress, view));
                 if (fortress == Fortress.LONG_THUNDER) {
                     shootSong();
                 }
@@ -74,10 +73,10 @@ public final class FortressPictures implements FabricClientGameTest {
      * Only then does the game stand still if a piece asks the world about a chunk that isn't finished.
      */
     private void check(Fortress fortress, String when) {
-        world.getServer().runOnServer(server -> FortressTests.load(server.getLevel(BookwildModule.DIMENSION), locate(server, fortress).getBoundingBox().inflatedBy(16), true));
+        world.getServer().runOnServer(server -> FortressTests.load(home(server, fortress), locate(server, fortress).getBoundingBox().inflatedBy(16), true));
         context.waitTicks(100);
         world.getServer().runOnServer(server -> {
-            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            ServerLevel wild = home(server, fortress);
             StructureStart start = locate(server, fortress);
             String way = FortressTests.wrongWay(wild, start.getPieces());
             String people = FortressTests.wrongPeople(wild, fortress, start.getPieces());
@@ -89,9 +88,14 @@ public final class FortressPictures implements FabricClientGameTest {
         Spellbeasts.LOGGER.info("The fortress of {} is complete {}", fortress.id(), when);
     }
 
+    /** The world in which this fortress stands. */
+    private static ServerLevel home(MinecraftServer server, Fortress fortress) {
+        return FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress) ? server.overworld() : server.getLevel(BookwildModule.DIMENSION);
+    }
+
     /** What {@code /locate} finds. */
     private static StructureStart locate(MinecraftServer server, Fortress fortress) {
-        ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+        ServerLevel wild = home(server, fortress);
         Holder<Structure> structure = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE)
                 .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(fortress.id() + "_fortress")));
         BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), BlockPos.ZERO, 100, false);
@@ -135,12 +139,12 @@ public final class FortressPictures implements FabricClientGameTest {
         BlockPos cloud = arena.at(-6, 7, -6);
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run setblock %d %d %d spellbeasts:storm_cloud[number=1,lit=true]",
                 cloud.getX(), cloud.getY(), cloud.getZ()));
-        shoot(new View("long_thunder_song", Vec3.atBottomCenterOf(arena.at(0, 1, 3)), arena.door().getOpposite(), -20));
+        shoot(Fortress.LONG_THUNDER, new View("long_thunder_song", Vec3.atBottomCenterOf(arena.at(0, 1, 3)), arena.door().getOpposite(), -20));
     }
 
-    private void shoot(View view) {
-        world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.3f %.3f %.3f %.1f %d",
-                view.at.x, view.at.y, view.at.z, view.to.toYRot(), view.pitch));
+    private void shoot(Fortress fortress, View view) {
+        world.getServer().runCommand(String.format(Locale.ROOT, "execute in %s run tp @p %.3f %.3f %.3f %.1f %d",
+                FortressTests.OUTSIDE_THE_BOOKWILD.contains(fortress) ? "minecraft:overworld" : "spellbeasts:bookwild", view.at.x, view.at.y, view.at.z, view.to.toYRot(), view.pitch));
         context.waitTicks(10);
         world.getConnection().waitForChunksRender();
         context.waitTicks(30);

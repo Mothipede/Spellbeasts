@@ -49,7 +49,7 @@ final class NineSwordsArena extends ArenaPlan {
         return y == HEIGHT && !isLamp(x, z) && scatter(x, z, 5) == 0 ? Blocks.HANGING_ROOTS : Blocks.AIR;
     }
 
-    /** Pale where the boar runs its rounds, darker in the middle and along the wall. */
+    /** Pale where the bull runs its rounds, darker in the middle and along the wall. */
     private static Block floor(int x, int z, double distance) {
         boolean isPath = distance > 5 && distance < 11;
         if (scatter(x, z, 9) == 0) {

@@ -4,7 +4,7 @@ package dev.spellbeasts.boss;
 public enum MarkLook {
     /** Lightning. A line crackles for as long as it hurts. */
     STORM(0xFFE4F6FF, 0xD0102A44, 0x906FC7F2),
-    /** Old blades and bristles. Redder than rust, so that it stands out from bare earth. */
+    /** Old blades and torn-up earth. Redder than rust, so that it stands out from bare earth. */
     IRON(0xFFFFE9D6, 0xD02A160C, 0xA0E8452A);
 
     public final int border;
