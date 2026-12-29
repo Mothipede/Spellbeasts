@@ -94,6 +94,7 @@ public final class PowerEvents {
         }
     }
 
+    /** The same for a worn out item too, because some powers repair it. */
     private static void eachEvenWornOut(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
         List<BoundBeast> beasts = BeastItems.beasts(stack);
         if (beasts.isEmpty() || !Family.of(stack).contains(family)) {
@@ -192,6 +193,9 @@ public final class PowerEvents {
             return original.call(level, source, amount);
         }
         Weapon weapon = source.is(PowerDamage.BEAST_POWER) ? null : Weapon.of(source);
+        if (weapon != null && weapon.projectile() == null && AnvilbackPower.isWornOut(weapon.stack())) {
+            return false;
+        }
         // During an attack, everyone but the target is only hit by the sweep.
         boolean sweep = weapon != null && weapon.projectile() == null && swing != null && swing.target != victim;
         // Right after another hit the game counts only the difference, so quick blows don't set off powers. Not so for
@@ -226,8 +230,6 @@ public final class PowerEvents {
         Hit hit = new Hit(victim, source, amount, ranged || swing == null ? 1 : swing.charge, critical);
         if (ranged) {
             runEach(weapon.player(), weapon.stack(), Family.RANGED, (power, use) -> power.onProjectileHit(use, hit));
-        } else if (AnvilbackPower.isWornOut(weapon.stack())) {
-            hit.cancel();
         } else {
             runEach(weapon.player(), weapon.stack(), Family.MELEE, (power, use) -> power.onHit(use, hit));
         }

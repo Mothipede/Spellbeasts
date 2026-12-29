@@ -258,6 +258,9 @@ public abstract class BeastEntity extends Fighter {
         ItemStack book = BeastBook.of(asBound());
         // The book has it now, so it is no longer owed to anyone.
         escapedFrom = null;
+        if (level() instanceof ServerLevel level) {
+            onPowerLeaves(level, true);
+        }
         discard();
         return book;
     }

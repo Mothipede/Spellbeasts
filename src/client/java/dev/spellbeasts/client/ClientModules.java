@@ -2,6 +2,7 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
+import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.boss.longthunder.LongThunderClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
@@ -16,7 +17,8 @@ final class ClientModules {
             StormheronClientModule::register,
             OldCinderClientModule::register,
             LongThunderClientModule::register,
-            AnvilbackClientModule::register
+            AnvilbackClientModule::register,
+            QuarrymoleClientModule::register
     );
 
     static void registerAll() {

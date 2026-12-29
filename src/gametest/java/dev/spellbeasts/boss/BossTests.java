@@ -1,10 +1,12 @@
 package dev.spellbeasts.boss;
 
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,6 +22,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -314,6 +317,44 @@ public final class BossTests {
         });
     }
 
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
+    public void shieldStopsOneBlow(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        lectern.use(player, new ItemStack(TestBoss.TYPE.key()));
+        TestBoss boss = (TestBoss) lectern.boss();
+        boss.options = List.of();
+        ItemStack shield = Fixtures.hold(player, Items.SHIELD, false);
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    // Beside the lectern, looking at the boss.
+                    boss.setPos(lectern.arena().standAt(2, 1, -3));
+                    player.snapTo(lectern.arena().standAt(2, 1, 1), 180, 0);
+                    player.startUsingItem(InteractionHand.MAIN_HAND);
+                    Fixtures.tick(player, 10);
+                    helper.assertTrue(player.isBlocking(), "The shield is up");
+                    boss.setTarget(player);
+                    Poses.attack(boss, TestBoss.POKE);
+                })
+                .thenIdle(TestBoss.POKE.length() + 2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health behind the shield");
+                    helper.assertTrue(player.getCooldowns().isOnCooldown(shield) && !player.isBlocking(), "The blow knocks it down");
+                    leave(player, lectern);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void isKnownAsABoss(GameTestHelper helper) {
+        for (BossType<?> type : BossType.all()) {
+            helper.assertFalse(Targets.canControl(type.entity().create(helper.getLevel(), EntitySpawnReason.LOAD)),
+                    type.id() + " must be in the tag c:bosses, or powers could freeze or rob it");
+        }
+        helper.succeed();
+    }
+
     @GameTest(structure = STRUCTURE, environment = "spellbeasts_test:peaceful")
     public void sleepsInPeaceful(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
@@ -435,7 +476,7 @@ public final class BossTests {
         helper.succeed();
     }
 
-    private static boolean isDoorOpen(ArenaLecternBlockEntity lectern) {
+    public static boolean isDoorOpen(ArenaLecternBlockEntity lectern) {
         Arena arena = lectern.arena();
         boolean isOpen = true;
         for (int x = -1; x <= 1; x++) {

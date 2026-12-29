@@ -130,6 +130,21 @@ public final class OldCinderTests {
         attack(helper, OldCinder.BREATH, 0, -2, 0, -11.5, false);
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void lungeReachesTheLectern(GameTestHelper helper) {
+        attackOnLectern(helper, OldCinder.LUNGE, 7);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void swipeReachesTheLectern(GameTestHelper helper) {
+        attackOnLectern(helper, OldCinder.SWIPE, 3);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void breathReachesTheLectern(GameTestHelper helper) {
+        attackOnLectern(helper, OldCinder.BREATH, 6);
+    }
+
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
     public void wildfireGoesRoundThenThrough(GameTestHelper helper) {
         Fight fight = new Fight(helper);
@@ -207,6 +222,26 @@ public final class OldCinderTests {
             helper.assertTrue(wolf.isRemoved(), "It has no boss any more");
             helper.succeed();
         });
+    }
+
+    /** It attacks a player who has climbed the lectern, from this far away. */
+    private static void attackOnLectern(GameTestHelper helper, Attack attack, double distance) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.boss.snapTo(fight.at(0, -distance), 0, 0);
+                    fight.boss.yBodyRot = 0;
+                    fight.player.snapTo(fight.at(0, 0).add(0, 1, 0));
+                    fight.boss.setTarget(fight.player);
+                    Poses.attack(fight.boss, attack);
+                })
+                .thenIdle(attack.windUp() + attack.active())
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.player.getHealth() < fight.player.getMaxHealth(), attack.name() + " should reach the lectern");
+                    fight.leave();
+                })
+                .thenSucceed();
     }
 
     /** It attacks a player at the first place, who goes to the second one when the aim no longer follows. */
