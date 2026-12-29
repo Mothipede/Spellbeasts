@@ -455,8 +455,11 @@ public final class GoldwingTests {
     @GameTest(maxTicks = 500, padding = 24, environment = "spellbeasts_test:alone")
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        List<ChunkPos> land = ChunkPos.rangeClosed(ChunkPos.containing(helper.absolutePos(BlockPos.ZERO)), 2).toList();
+        ChunkPos middle = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
+        List<ChunkPos> land = ChunkPos.rangeClosed(middle, 2).toList();
         land.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
+        // Stops the clock until it has loaded. On a busy computer that can take longer than this test may last.
+        level.waitForEntities(middle, 2);
         Goldwing bird = birdWithNest(helper, null);
         bird.snapTo(helper.absoluteVec(new Vec3(4.5, -19, 4.5)));
         Vec3 start = bird.position();
@@ -480,6 +483,7 @@ public final class GoldwingTests {
                 })
                 .thenSucceed();
     }
+
     @GameTest(maxTicks = 500)
     public void nestBrokenOnTheWay(GameTestHelper helper) {
         Fixtures.floor(helper);
