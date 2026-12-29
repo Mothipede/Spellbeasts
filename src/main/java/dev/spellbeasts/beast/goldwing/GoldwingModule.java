@@ -37,17 +37,20 @@ public final class GoldwingModule {
     static final SoundEvent GLINT = ModSounds.register("beast.goldwing.glint");
     static final SoundEvent STEAL = ModSounds.register("beast.goldwing.steal");
     static final SoundEvent FEATHERS = ModSounds.register("beast.goldwing.feathers");
+    /** Of a rare one, when it spins. */
+    static final SoundEvent BLADES = ModSounds.register("beast.goldwing.blades");
     static final SoundEvent NEST = ModSounds.register("beast.goldwing.nest");
     static final SoundEvent HURT = ModSounds.register("beast.goldwing.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.goldwing.death");
     static final SoundEvent LUCK = ModSounds.register("power.goldwing");
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
-            .size(0.8F, 1.1F).health(36).speed(3)
+            .size(0.8F, 1.1F).health(95).speed(3)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .power(new GoldwingPower())
             .color(GOLD)
-            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK)
+            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
+            .rareAttacks(Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
             .bait(Items.GOLD_NUGGET).sleepsAtSunrise()
             .register();

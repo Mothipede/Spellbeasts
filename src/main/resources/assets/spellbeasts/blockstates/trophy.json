@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "rare=false": {
+      "model": "spellbeasts:block/trophy"
+    },
+    "rare=true": {
+      "model": "spellbeasts:block/trophy_rare"
+    }
+  }
+}

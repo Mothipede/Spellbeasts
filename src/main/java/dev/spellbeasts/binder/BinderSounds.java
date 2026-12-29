@@ -45,6 +45,9 @@ public final class BinderSounds {
     static final SoundEvent KEY_LANDS = ModSounds.register("keymaster.key_lands");
     /** The Keymaster's chain goes round once. */
     static final SoundEvent SWEEP = ModSounds.register("keymaster.sweep");
+    /** The great key goes into the floor, and a second later the ring of keys snaps shut. */
+    static final SoundEvent STAB = ModSounds.register("keymaster.stab");
+    static final SoundEvent SHUT = ModSounds.register("keymaster.shut");
     /** The great key turns, three times before each Turnkey. */
     static final SoundEvent CLICK = ModSounds.register("keymaster.click");
     /** The Keymaster pulls a beast out of an item, and it jumps back in. */

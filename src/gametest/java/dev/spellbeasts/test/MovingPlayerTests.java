@@ -25,6 +25,7 @@ import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.binder.Guard;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
@@ -195,6 +196,9 @@ public final class MovingPlayerTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void keymaster(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, BinderModule.KEYMASTER, Keymaster.ATTACKS);
-        rates.measure(() -> rates.assertFair("key_fan"));
+        rates.measure(() -> {
+            // In his hold he throws keys only between two rings, too seldom to count. Run this with -Pbase as well.
+            rates.assertFair(SpellbeastsConfig.isExtended() ? "key_fan" : "shut");
+        });
     }
 }
