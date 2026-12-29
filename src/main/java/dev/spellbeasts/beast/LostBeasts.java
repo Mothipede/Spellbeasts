@@ -10,19 +10,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.datafix.DataFixTypes;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 
 /**
  * Gives beasts back that something took out of a player's gear and then lost. They come as beast books: at once, or if the
- * player is dead or away, after the respawn or the next login. Saved with the world, so none is ever lost.
+ * player is dead or away, after the respawn or the next login. In a full inventory there is no place for a book, and on the
+ * ground it could burn, so it waits until there is one. Saved with the world, so none is ever lost.
  *
  * <p>A beast that is out of its item only for a while is lent: it is noted here from the start, so that it comes back even
  * if the server stops or crashes in the middle. A beast that broke out and runs free is not in here, but saved with the
@@ -45,7 +46,7 @@ public final class LostBeasts extends SavedData {
     }
 
     public static void register() {
-        ServerPlayerEvents.JOIN.register(player -> deliver(player));
+        ServerPlayerEvents.JOIN.register(LostBeasts::arrive);
         // The game writes down at once what a leaving player carries, but this only every few minutes. After a crash in
         // between, a beast would be in both or in neither. This holds the beasts of all players, so they are all written.
         ServerPlayerEvents.LEAVE.register(player -> {
@@ -53,7 +54,13 @@ public final class LostBeasts extends SavedData {
             server.getPlayerList().saveAll();
             server.getDataStorage().scheduleSave();
         });
-        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> deliver(newPlayer));
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> arrive(newPlayer));
+        // For those who had no room.
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 == 0) {
+                server.getPlayerList().getPlayers().forEach(LostBeasts::deliver);
+            }
+        });
     }
 
     /** Gives this beast to the player as soon as possible. Call it exactly once for each beast that was taken. */
@@ -62,8 +69,8 @@ public final class LostBeasts extends SavedData {
         add(lost.waiting, player, beast);
         lost.setDirty();
         ServerPlayer online = server.getPlayerList().getPlayer(player);
-        if (online != null && online.isAlive()) {
-            deliver(online);
+        if (online != null) {
+            arrive(online);
         }
     }
 
@@ -104,19 +111,33 @@ public final class LostBeasts extends SavedData {
         return owed;
     }
 
-    private static void deliver(ServerPlayer player) {
-        LostBeasts lost = player.level().getServer().getDataStorage().computeIfAbsent(TYPE);
+    /** Gives the player what there is room for, and tells them if something has to wait. */
+    private static void arrive(ServerPlayer player) {
         // A dead player who logs in sees the death screen first; the books wait for the respawn.
-        List<BoundBeast> beasts = player.isAlive() ? lost.waiting.remove(player.getUUID()) : null;
-        if (beasts == null) {
-            return;
+        if (player.isAlive() && !deliver(player)) {
+            player.sendSystemMessage(Component.translatable("spellbeasts.lost.no_room"));
         }
-        lost.setDirty();
-        for (BoundBeast beast : beasts) {
-            ItemStack book = BeastBook.of(beast);
+    }
+
+    /** Hands over as many books as the player has room for. @return whether that was all of them */
+    private static boolean deliver(ServerPlayer player) {
+        LostBeasts lost = player.level().getServer().getDataStorage().computeIfAbsent(TYPE);
+        if (!player.isAlive() || !lost.waiting.containsKey(player.getUUID())) {
+            return true;
+        }
+        // A list that was loaded can't be changed.
+        List<BoundBeast> beasts = new ArrayList<>(lost.waiting.get(player.getUUID()));
+        while (!beasts.isEmpty() && player.getInventory().getFreeSlot() != -1) {
+            BoundBeast beast = beasts.removeFirst();
             player.sendSystemMessage(Component.translatable("spellbeasts.lost.returned", beast.displayName()));
-            // Drops it at the player's feet if there is no room.
-            player.getInventory().placeItemBackInInventory(book, Prediction.SERVER_ONLY);
+            player.getInventory().placeItemBackInInventory(BeastBook.of(beast), Prediction.SERVER_ONLY);
+            lost.setDirty();
         }
+        if (beasts.isEmpty()) {
+            lost.waiting.remove(player.getUUID());
+        } else {
+            lost.waiting.put(player.getUUID(), beasts);
+        }
+        return beasts.isEmpty();
     }
 }

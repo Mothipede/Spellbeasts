@@ -258,14 +258,20 @@ public final class KeymasterTests {
     }
 
     @GameTest(maxTicks = 200)
-    public void fullInventoryDropsTheBookAtTheFeet(GameTestHelper helper) {
+    public void bookWaitsUntilThereIsRoom(GameTestHelper helper) {
         duel(helper, EMBERWOLF, duel -> {
             for (int slot = 0; slot < duel.player.getInventory().getNonEquipmentItems().size(); slot++) {
                 duel.player.getInventory().setItem(slot, new ItemStack(Items.STONE, 64));
             }
             beat(duel.player, duel.beast);
             helper.runAfterDelay(3, () -> {
-                helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_BOOK), 1, "books on the ground");
+                helper.assertTrue(books(duel.player).isEmpty(), "There is no room for it");
+                helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_BOOK), 0, "books on the ground, where they could burn");
+                duel.player.getInventory().setItem(20, ItemStack.EMPTY);
+            });
+            // It looks for room once a second.
+            helper.runAfterDelay(30, () -> {
+                hasBackOnce(helper, duel.player, EMBERWOLF);
                 duel.end(duel.player);
             });
         });
