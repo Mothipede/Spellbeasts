@@ -70,10 +70,10 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 | Snap | 12/3/10 | 2 | 2.5 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
 
-They circle at 6 blocks. One wolf attacks at a time, every 32 t.
+They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
 **Trick: put them out.** Rain, water, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
-**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white. If a hot hit takes it, the rest go out and run.
+**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white, and that wolf keeps its wounds. Only the last one leaves essence. If a hot hit takes it, the rest go out and run.
 **Low health:** the leader lunges twice in a row. **Extras:** coal.
 
 ### Razorback
@@ -86,12 +86,12 @@ They circle at 6 blocks. One wolf attacks at a time, every 32 t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Charge (4 to 16 away) | 24/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** | Step aside after the third scrape |
+| Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times**, roars with the third, and keeps its head down | Step aside after the third scrape |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
 | Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
 
-**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 80 t**.
-**Low health:** a charge that misses is followed at once by another. **Extras:** porkchops, leather.
+**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 50 t**, about four blows of an iron sword, so it takes two crashes. It doesn't charge at all when something solid is in the way already. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
+**Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
 
 ### Goldwing
 **A robbery and a chase.**
@@ -176,14 +176,14 @@ It stays out for 60 t, then digs back in (16 t).
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** lush caves, dripstone caves and near the deep dark. Any time.
-**Health** 42. **Speed** 4.0, flying.
+**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Dust kiss | 20/3/16 | 2.5, only from behind | 9, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
 | Scale cloud (as it leaves, from III) | 14/40/0 | Radius 2.5 | 1.5 every 20 t | Wings tremble, dust pours off | Step out |
 
-**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t**. Then it bursts into dust and flits off to come back after 80 t.
+**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t** or until it has lost a third of its health. Then it bursts into dust and flits off to come back after 80 t.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
 

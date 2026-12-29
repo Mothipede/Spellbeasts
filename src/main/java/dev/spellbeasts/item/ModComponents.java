@@ -1,9 +1,11 @@
 package dev.spellbeasts.item;
 
+import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.Identifier;
 
 /** The components themselves. Everything outside this package goes through {@link BeastItems}. */
@@ -12,6 +14,9 @@ public final class ModComponents {
             .persistent(BoundBeasts.CODEC).networkSynchronized(BoundBeasts.STREAM_CODEC).cacheEncoding().build());
     static final DataComponentType<Heat> HEAT = register("heat", DataComponentType.<Heat>builder()
             .persistent(Heat.CODEC).networkSynchronized(Heat.STREAM_CODEC).build());
+    /** Tells an item from all others while the Keymaster has a beast out of it. */
+    static final DataComponentType<Long> MARK = register("mark", DataComponentType.<Long>builder()
+            .persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG).build());
     /** Which beast an essence comes from. */
     static final DataComponentType<Identifier> ESSENCE_OF = register("essence_of", DataComponentType.<Identifier>builder()
             .persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC).build());

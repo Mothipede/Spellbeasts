@@ -1,9 +1,11 @@
 package dev.spellbeasts.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Breakout;
+import dev.spellbeasts.beast.hushmoth.HushmothPower;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,5 +43,12 @@ abstract class PlayerMixin {
         if ((Object) this instanceof ServerPlayer player) {
             Breakout.onDeath(player);
         }
+    }
+
+    /** Steps with a Hushmoth in the armour can be heard, but make no vibrations. */
+    @ModifyReturnValue(method = "getMovementEmission", at = @At("RETURN"))
+    private Entity.MovementEmission spellbeasts$silentSteps(Entity.MovementEmission emission) {
+        return emission == Entity.MovementEmission.ALL && HushmothPower.stepsSilently((Player) (Object) this)
+                ? Entity.MovementEmission.SOUNDS : emission;
     }
 }

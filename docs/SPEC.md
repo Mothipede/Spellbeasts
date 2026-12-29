@@ -32,7 +32,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | Id | Power | Lives in | The trick |
 |---|---|---|---|
 | `emberwolf` | fire | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
-| `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 4 s and takes double damage. |
+| `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
 | `goldwing` | fortune | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies to its tree nest. Follow it; hooked with a fishing rod it drops to the ground. |
 | `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. A lightning rod catches the bolt and stuns the bird. |
 | `anvilback` | unbreaking | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
