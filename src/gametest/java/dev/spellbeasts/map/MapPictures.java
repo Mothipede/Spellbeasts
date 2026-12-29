@@ -33,6 +33,9 @@ public final class MapPictures implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     private Sheet sheet;
+    /** The way that the map leads. */
+    private @Nullable Vec3 start;
+    private Vec3 end;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -60,7 +63,9 @@ public final class MapPictures implements FabricClientGameTest {
             });
             world.getConnection().waitForChunksRender();
             table();
-            trail();
+            trail(BeastGroup.SNOW, List.of(0, 30, 60, 85));
+            // A real lair, and one that is rare and far away.
+            trail(BeastGroup.DESERT, List.of(0, 97));
         }
         sheet.save();
     }
@@ -105,38 +110,40 @@ public final class MapPictures implements FabricClientGameTest {
         sheet.shoot("maps in the hotbar");
     }
 
-    private void trail() {
+    /** Follows a map from here, with pictures after so much of the way in percent. */
+    private void trail(BeastGroup group, List<Integer> stops) {
+        start = null;
         world.getServer().runOnServer(server -> {
             player(server).getInventory().clearContent();
-            player(server).setItemInHand(InteractionHand.MAIN_HAND, LairMapItem.of(BeastGroup.SNOW));
+            player(server).setItemInHand(InteractionHand.MAIN_HAND, LairMapItem.of(group));
         });
         long begin = System.nanoTime();
         for (int tries = 0; world.getServer().computeOnServer(server -> target(server) == null); tries++) {
-            if (tries > 120) {
+            if (tries > 600) {
                 throw new AssertionError("The map found no lair");
             }
             context.waitTicks(10);
         }
-        Spellbeasts.LOGGER.info("MAPS the search took {} ms", (System.nanoTime() - begin) / 1_000_000);
-        for (int percent : List.of(0, 30, 60, 90)) {
+        Spellbeasts.LOGGER.info("MAPS the search for {} took {} ms", group, (System.nanoTime() - begin) / 1_000_000);
+        for (int percent : stops) {
             walkTo(percent / 100.0);
             if (percent == 30) {
                 world.getServer().runCommand("time set 18000");
             }
+            if (world.getServer().computeOnServer(server -> player(server).getMainHandItem().isEmpty())) {
+                throw new AssertionError("The map was used up after " + percent + "% of the way");
+            }
             context.waitTicks(65);
-            sheet.shoot("trail, " + percent + "% of the way" + (percent == 30 ? ", midnight" : ""));
+            sheet.shoot(group.getSerializedName() + " trail, " + percent + "% of the way" + (percent == 30 ? ", midnight" : ""));
             world.getServer().runCommand("time set 5000");
         }
         walkTo(1);
         context.waitTicks(25);
-        sheet.shoot("arrived");
+        sheet.shoot(group.getSerializedName() + ", arrived");
         if (world.getServer().computeOnServer(server -> !player(server).getMainHandItem().isEmpty())) {
             throw new AssertionError("The map wasn't used up at the lair");
         }
     }
-
-    private Vec3 start;
-    private Vec3 end;
 
     /** Puts the player on the ground at this part of the way, looking along it. */
     private void walkTo(double share) {
@@ -155,7 +162,7 @@ public final class MapPictures implements FabricClientGameTest {
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                     String.format(Locale.ROOT, "tp @p %.1f %d %.1f %.1f 20", x + 0.5, y, z + 0.5, yaw));
         });
-        context.waitTicks(20);
+        context.waitTicks(30);
         world.getConnection().waitForChunksRender();
     }
 

@@ -113,6 +113,8 @@ final class MapTrail {
             trail.hasLairs = !trail.search.isDone();
         }
         if (!trail.search.isDone()) {
+            // A place that is far away can take ten seconds.
+            player.sendOverlayMessage(Component.translatable("map.spellbeasts.searching", trail.group.displayName()));
             return;
         }
         StructureStart found = trail.search.nearest();

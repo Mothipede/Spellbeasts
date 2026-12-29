@@ -252,6 +252,21 @@ public final class MapTests {
         });
     }
 
+    /** A map whose lair is gone, or beaten by somebody else, forgets it and looks for another one. */
+    @GameTest(maxTicks = 200)
+    public void aLostLairIsForgotten(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
+        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, player.chunkPosition(), player.blockPosition()));
+        player.getInventory().setItem(20, map);
+        helper.succeedWhen(() -> {
+            helper.assertFalse(player.getInventory().getItem(20).isEmpty(), "The map is used up");
+            helper.assertFalse(player.getInventory().getItem(20).has(MapsModule.TARGET), "It still leads to nothing");
+            Fixtures.leave(player);
+        });
+    }
+
     // Librarians
 
     @GameTest

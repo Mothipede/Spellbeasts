@@ -2,6 +2,7 @@
   "item.spellbeasts.lair_map": "Lair Map",
   "item.spellbeasts.lair_map.of": "%s Lair Map",
   "spellbeasts.tooltip.lair_map": "Hold it to see the trail to the closest lair",
+  "map.spellbeasts.searching": "%s lair: the map is looking for it",
   "map.spellbeasts.distance": "%s lair: about %s blocks away",
   "map.spellbeasts.below": "The lair is %s blocks below you",
   "map.spellbeasts.above": "The lair is %s blocks above you",

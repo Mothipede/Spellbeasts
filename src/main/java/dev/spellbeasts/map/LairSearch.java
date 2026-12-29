@@ -8,8 +8,10 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.QuartPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
@@ -28,8 +30,14 @@ final class LairSearch {
     /** How far away a lair may be, in blocks. */
     private static final int FARTHEST = 10000;
 
+    /** Where in a chunk the biome is asked for, and how far above or below the sea. */
+    private static final int[][] SPOTS = {{8, 8}, {0, 0}, {15, 0}, {0, 15}, {15, 15}};
+    private static final int[] HEIGHTS = {0, 80, -50, -100};
+
     private final ServerLevel level;
     private final BlockPos from;
+    /** The biomes that land will have, whether it is there already or not. */
+    private final NoiseBiomeResolver biomes;
     private final Predicate<StructureStart> wanted;
     /** The structure sets still to look through. The first is being looked through. */
     private final List<Map.Entry<RandomSpreadStructurePlacement, List<Holder<Structure>>>> sets;
@@ -43,6 +51,7 @@ final class LairSearch {
     LairSearch(ServerLevel level, BlockPos from, HolderSet<Structure> lairs, Predicate<StructureStart> wanted) {
         this.level = level;
         this.from = from;
+        biomes = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
         this.wanted = wanted;
         Map<RandomSpreadStructurePlacement, List<Holder<Structure>>> found = new LinkedHashMap<>();
         for (Holder<Structure> lair : lairs) {
@@ -111,8 +120,9 @@ final class LairSearch {
             return;
         }
         for (Holder<Structure> lair : lairs) {
-            // Rules out most squares without making any land.
-            if (level.structureManager().checkStructurePresence(chunk, lair.value(), spread, false) == StructureCheckResult.START_NOT_PRESENT) {
+            // Both rule out squares without making any land. The biome comes first, because the lairs themselves only ask for it
+            // after they have measured the land, and that takes a hundred times as long.
+            if (!hasBiomeFor(lair.value(), chunk) || level.structureManager().checkStructurePresence(chunk, lair.value(), spread, false) == StructureCheckResult.START_NOT_PRESENT) {
                 continue;
             }
             StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(lair.value());
@@ -122,5 +132,19 @@ final class LairSearch {
                 return;
             }
         }
+    }
+
+    /** Whether the chunk has a biome for this lair at its corners or in its middle, at the surface or in the caves below. */
+    private boolean hasBiomeFor(Structure lair, ChunkPos chunk) {
+        for (int offset : HEIGHTS) {
+            int y = QuartPos.fromBlock(Math.clamp(level.getSeaLevel() + offset, level.getMinY(), level.getMaxY()));
+            for (int[] spot : SPOTS) {
+                if (lair.biomes().contains(biomes.getNoiseBiome(QuartPos.fromBlock(chunk.getMinBlockX() + spot[0]), y,
+                        QuartPos.fromBlock(chunk.getMinBlockZ() + spot[1])))) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 }
