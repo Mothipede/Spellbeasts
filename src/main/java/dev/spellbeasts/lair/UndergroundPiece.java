@@ -192,6 +192,13 @@ abstract class UndergroundPiece extends LairPiece {
         put(level, chunk, lantern.defaultBlockState().setValue(LanternBlock.HANGING, true), x, y, z);
     }
 
+    /** A bowl on a post, with a fire that never goes out. */
+    protected final void fire(WorldGenLevel level, BoundingBox chunk, Block post, boolean isSoul, int x, int y, int z) {
+        put(level, chunk, post, x, y, z);
+        put(level, chunk, isSoul ? Blocks.SOUL_SOIL : Blocks.NETHERRACK, x, y + 1, z);
+        put(level, chunk, isSoul ? Blocks.SOUL_FIRE : Blocks.FIRE, x, y + 2, z);
+    }
+
     protected final void candles(WorldGenLevel level, BoundingBox chunk, Block candle, int x, int y, int z, int count) {
         put(level, chunk, candle.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true), x, y, z);
     }

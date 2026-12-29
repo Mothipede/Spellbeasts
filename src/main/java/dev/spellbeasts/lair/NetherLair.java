@@ -43,7 +43,7 @@ final class NetherLair extends LairDesign {
     /** Most of them end after one or two columns. */
     @Override
     protected int tries() {
-        return 20;
+        return 40;
     }
 
     @Override
@@ -80,7 +80,7 @@ final class NetherLair extends LairDesign {
         private static final Mix FACE = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE);
         private static final Mix FOOT = Mix.of(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.BASALT, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
         private static final Mix WALL = Mix.of(Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_NETHER_BRICKS);
-        private static final Mix PAVING = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.GRAVEL);
+        private static final Mix PAVING = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT);
         private static final Mix TONGUE = Mix.of(Blocks.RED_NETHER_BRICKS, Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS);
         private static final Block SMOOTH = Blocks.POLISHED_BLACKSTONE;
         private static final Block CHISELED = Blocks.CHISELED_POLISHED_BLACKSTONE;
@@ -149,10 +149,10 @@ final class NetherLair extends LairDesign {
             for (int[] at : new int[][] {{-7, 14}, {8, 12}}) {
                 // Pillars along it, broken off at different heights.
                 mix(level, chunk, FOOT, C + at[0], 0, at[1], C + at[0], at[0] < 0 ? 3 : 1, at[1]);
-                put(level, chunk, SPIKE, C + at[0], at[0] < 0 ? 4 : 2, at[1]);
+                fire(level, chunk, CHISELED, false, C + at[0], at[0] < 0 ? 4 : 2, at[1]);
                 ledge(level, chunk, STAIR, Half.BOTTOM, false, 0, C + at[0] - 1, at[1] - 1, C + at[0] + 1, at[1] + 1);
             }
-            for (int[] at : new int[][] {{-4, 11, 4}, {5, 16, 13}, {6, 15, 9}, {-9, 18, 2}}) {
+            for (int[] at : new int[][] {{6, 15, 9}}) {
                 lie(level, chunk, FRONT, skull(Blocks.WITHER_SKELETON_SKULL, at[2]), C + at[0], at[1]);
             }
             lie(level, chunk, FRONT, along(Blocks.BONE_BLOCK, Direction.Axis.X), C + 7, 16);
@@ -354,7 +354,6 @@ final class NetherLair extends LairDesign {
                 }
             }
             hang(level, chunk, Blocks.LANTERN, TURN, 1, THROAT);
-            put(level, chunk, skull(Blocks.WITHER_SKELETON_SKULL, 10), TURN, FLOOR, THROAT);
             // Into the hall.
             generateAirBox(level, chunk, TURN, FLOOR, THROAT + 4, TURN + 3, FLOOR + 4, HALL - 1);
             mix(level, chunk, PAVING, TURN, FLOOR - 1, THROAT + 4, TURN + 3, FLOOR - 1, HALL - 1);
@@ -444,6 +443,21 @@ final class NetherLair extends LairDesign {
                     stair(level, chunk, STAIR, out, Half.BOTTOM, x - side, FLOOR, z);
                 }
             }
+            // The wall with the way in has two windows and a row of pillars as well.
+            for (int middle : new int[] {C - 2, C + 7}) {
+                for (int x = middle - 1; x <= middle + 1; x++) {
+                    for (int y = FLOOR + 1; y <= (x == middle ? FLOOR + 5 : FLOOR + 4); y++) {
+                        put(level, chunk, Blocks.IRON_BARS, x, y, HALL - 1);
+                        put(level, chunk, Blocks.LAVA, x, y, HALL - 2);
+                    }
+                    put(level, chunk, CHISELED, x, FLOOR, HALL - 1);
+                }
+                for (int x : new int[] {middle - 3, middle + 3}) {
+                    beam(level, chunk, COLUMN, Direction.Axis.Y, x, FLOOR, HALL, x, CEILING - 1, HALL);
+                    put(level, chunk, SMOOTH, x, FLOOR, HALL);
+                    put(level, chunk, CHISELED, x, FLOOR + 3, HALL);
+                }
+            }
             ledge(level, chunk, Blocks.NETHER_BRICK_STAIRS, Half.TOP, true, CEILING, C - HALF, HALL, C + HALF, HALL_END);
         }
 
@@ -460,13 +474,11 @@ final class NetherLair extends LairDesign {
                     stair(level, chunk, STAIR, out, Half.TOP, C + side * (HALF - 2), CEILING - 1, z);
                 }
             }
-            for (int[] at : new int[][] {{-4, 45, 3}, {5, 45, 4}, {9, 57, 3}, {-5, 57, 4}, {-10, 51, 2}, {2, 51, 2}}) {
+            for (int[] at : new int[][] {{5, 45, 4}, {-5, 57, 4}, {-10, 51, 2}, {2, 51, 2}, {-5, 45, 4}, {5, 57, 4}, {9, 39, 4}}) {
                 chain(level, chunk, C + at[0], CEILING - 1, CEILING - at[2], at[1]);
             }
-            hang(level, chunk, Blocks.LANTERN, C - 4, CEILING - 4, 45);
-            hang(level, chunk, Blocks.LANTERN, C + 9, CEILING - 4, 57);
-            // Cages. One of them wasn't empty.
-            for (int[] at : new int[][] {{5, 45}, {-5, 57}}) {
+            // Fire baskets, and one with somebody in it.
+            for (int[] at : new int[][] {{5, 45}, {-5, 57}, {-5, 45}, {5, 57}, {9, 39}}) {
                 int y = CEILING - 5;
                 put(level, chunk, SMOOTH, C + at[0], y, at[1]);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -477,7 +489,7 @@ final class NetherLair extends LairDesign {
                     stair(level, chunk, STAIR, side.getOpposite(), Half.TOP, x, y - 3, z);
                 }
                 put(level, chunk, SMOOTH, C + at[0], y - 3, at[1]);
-                put(level, chunk, at[0] < 0 ? skull(Blocks.WITHER_SKELETON_SKULL, 5) : Blocks.AIR.defaultBlockState(), C + at[0], y - 2, at[1]);
+                put(level, chunk, at[0] == 9 ? skull(Blocks.WITHER_SKELETON_SKULL, 5) : Blocks.SHROOMLIGHT.defaultBlockState(), C + at[0], y - 2, at[1]);
             }
         }
 
@@ -521,8 +533,7 @@ final class NetherLair extends LairDesign {
                     put(level, chunk, CHISELED, C + side * across, FLOOR + 1, HALL_END);
                 }
                 // A fire bowl.
-                put(level, chunk, SPIKE, C + side * 5, FLOOR + 1, front + 1);
-                put(level, chunk, Blocks.MAGMA_BLOCK, C + side * 5, FLOOR + 2, front + 1);
+                fire(level, chunk, SPIKE, false, C + side * 5, FLOOR + 1, front + 1);
             }
             mix(level, chunk, FACE, C - 2, FLOOR + 1, HALL_END, C + 2, CEILING - 1, HALL_END);
             for (int side : new int[] {-1, 1}) {
@@ -544,9 +555,6 @@ final class NetherLair extends LairDesign {
         }
 
         private void traces(WorldGenLevel level, BoundingBox chunk) {
-            put(level, chunk, skull(Blocks.WITHER_SKELETON_SKULL, 3), C + 4, FLOOR, 42);
-            put(level, chunk, skull(Blocks.SKELETON_SKULL, 14), C - 11, FLOOR, 50);
-            put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.X), C - 11, FLOOR, 49);
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 6), C + 11, FLOOR, 60);
             put(level, chunk, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, C + 10, FLOOR, 47);
             put(level, chunk, Blocks.BLACKSTONE_SLAB, C - 6, FLOOR, 41);
