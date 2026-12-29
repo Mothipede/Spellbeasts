@@ -15,6 +15,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.gamerules.GameRules;
 import org.jspecify.annotations.Nullable;
@@ -35,7 +36,9 @@ final class Capture {
         if (beast.holdsPower()) {
             boolean taken = weapon != null && bind(level, beast, weapon);
             boolean passedOn = beast.onPowerLeaves(level, taken);
-            if (killer != null && !taken && !passedOn) {
+            // One that burns or falls to death after a player's blow is their kill too, unless it goes back to its owner.
+            Player credited = killer != null || beast.isOwed() ? killer : beast.getLastHurtByPlayer();
+            if (credited != null && !taken && !passedOn) {
                 dropEssence(level, beast);
             }
         }
