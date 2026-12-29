@@ -30,6 +30,7 @@ abstract class LivingEntityMixin {
     /** The damage of the last hit, after shield and powers. */
     @Shadow
     protected float lastHurt;
+
     /** Lets the powers of weapons change damage before shields and armour. Fabric's event can only allow or refuse it. */
     @WrapMethod(method = "hurtServer")
     private boolean spellbeasts$aroundHurt(ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
