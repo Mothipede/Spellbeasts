@@ -386,7 +386,7 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 
 ## 5. Fortresses and the Keymaster
 
-Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All four kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's in the `ink_fen`, the Quiet One's in the `paper_forest`. A lit campfire stands beside every arena door, so you can go in hot.
+Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All five kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's and Father Fathom's in the `ink_fen`, the Quiet One's in the `paper_forest`. A lit campfire stands beside every arena door, so you can go in hot.
 
 ### Keymaster (`keymaster`)
 **Your own power, fighting you.**
@@ -413,6 +413,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys will wake Hundredhide, once it is built.
+- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide.
 - **One normal hitbox each.** None needs extra parts.
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
@@ -502,6 +503,27 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Ball lightning | 3 | 24/120/20 | Two slow balls follow you, one slower than the other | 8 | Sparks gather in its quills | Lead one into a raised rod |
 
 **Trick: the song.** It starts every new phase with its newest attack, and sings once it has used each attack it knows. The clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). The first one hangs where its target looks. When sparks fly from all rods, use them in the same order. You have 4 s, and 2 s more for each note. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only circles, and while you answer it only uses Volley and Gale.
+
+### Father Fathom
+**It drinks before it floods the room. Spoil the water with its own ink.**
+
+**Look:** an old giant squid out of the ink lakes, 2.4 x 2.6, about 5 across with its arms spread. It walks on eight arms and carries its mantle behind it like a hood. Head 16x13x14 with one large eye on each side, mantle in three pieces up to 20x18x14, fins 14 wide at its end, arms in four joints, two long tentacles with clubs that stretch when they strike. Skin `#2E1524` `#6B2F42` `#A35E62`, underside `#D8B7A6`, eyes `#E8C46A`, rows of small lights `#7FE3E0`.
+**Sound:** a deep hollow call, wet arms, water drawn in and thrown out.
+**Arena:** round, 27 across, 8 high, prismarine walls and a pale floor on which ink stands out. Four basins 3x3, 7 from the middle along both axes, one deep, with lamps under the water: a clear one shines, a black one is dark. Nobody can drown here, one can always stand.
+**Health** 600. **Speed** 4.6. **It takes x0.35, open x1.5.** It aims where a runner will be, not where they are.
+
+| Attack | Phase | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|---|
+| Ink jet | all; three at once in 2, 3 | 24/14/18 | Straight to the wall, 1.8 wide, the outer two 24 degrees to the sides | 9, Blindness 2 s | Mantle swells, a line of drops on the floor runs ahead of you | Turn round, or stand between two |
+| Sweep (left or right) | all; twice, there and back, in 2, 3 | 18/12/14 | 6.5, from one side all the way to the other. It begins on the side you run to | 9 | One long arm is laid far back | Jump it, and the second one too |
+| Shot backwards | all | 22/12/18 | 13 in a line | 12 | It turns its back on you and folds its arms | Change direction late |
+| Grasp, then crush | all; at once after a shot in 3 | 26/20/0, then 14/4/24 | A ring that closes in from 8, then 4 around it | 6 and a pull, then 12 | All arms lie flat, a dark ring on the floor. Then they rise | Jump the ring, then get away |
+| Ink rain | 2, 3 | 24/61/14 | Six drops, one every 12 t, radius 1.7, each where you will be | 7 | A dark ring for each drop, 18 t before it lands | Never run straight on |
+| Flood | all, after it has drunk clear water | 26/40/16 | A wave through the whole room, from 4 behind it, with two gaps 4 wide | 10, and a push | Bright lines on the floor mark the gaps | Run to a gap |
+
+**Trick: spoil the water.** After two attacks, three from phase 2 on, it is thirsty and glides to the **nearest basin** to drink (36/24/6). One of the attacks before that is always the ink jet, and **ink that crosses a basin turns it black**, as does a drop of the rain. So stand where the jet has to cross a basin, step aside, and stay near that basin. If it drinks black water it chokes: **open**. If the water is clear, the flood follows. Black water clears after 30 s, 20 s and 15 s in the three phases, or once it has been drunk.
+**New phases** begin with what is new in them: the rain in 2, the shot with the grasp right after it in 3.
+**How long:** measured like Old Cinder, once each; the player always keeps a basin between the two of them. With Sharpness V and critical hits 1:19, opened twice, one flood on the way. Without: 1:59, opened 4 times.
 
 ### Hundredhide
 **Not built yet: this is the plan.**

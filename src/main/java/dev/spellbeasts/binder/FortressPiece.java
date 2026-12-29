@@ -52,6 +52,7 @@ abstract class FortressPiece extends StructurePiece {
             case GRANDMOTHER_SHELL -> Blocks.OCHRE_FROGLIGHT;
             case THE_QUIET_ONE -> Blocks.PEARLESCENT_FROGLIGHT;
             case LONG_THUNDER -> Blocks.SEA_LANTERN;
+            case FATHER_FATHOM -> Blocks.VERDANT_FROGLIGHT;
         };
     }
 
@@ -59,7 +60,7 @@ abstract class FortressPiece extends StructurePiece {
     final Block pool() {
         return switch (fortress) {
             case OLD_CINDER -> Blocks.LAVA;
-            case GRANDMOTHER_SHELL, THE_QUIET_ONE -> BookwildBlocks.INK;
+            case GRANDMOTHER_SHELL, THE_QUIET_ONE, FATHER_FATHOM -> BookwildBlocks.INK;
             case LONG_THUNDER -> Blocks.WATER;
         };
     }

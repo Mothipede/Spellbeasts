@@ -274,6 +274,7 @@ The hot item that finishes an Elder takes it. It counts as its beast at level VI
 | `the_quiet_one` | **Silence.** You make no vibrations. Wardens don't hear or smell you unless you hit them |
 | `long_thunder` | **Leap into the sky.** In rain under open sky, sneak and jump to fly up about 13 blocks (upward speed 1.6), without fall damage on the next landing. Once every 5 s |
 | `hundredhide` (not built yet) | **Every hide.** The weapon that kills it can hold one of every beast. It takes no slot and the weapon needn't be hot |
+| `father_fathom` | **At home in the deep.** Under water you breathe, see clearly and dig faster, as near a conduit |
 
 ## 7. Hammers
 
