@@ -17,7 +17,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 - **Works with shader packs.** Vanilla render types only: no own shaders, post effects or render targets.
 
 ## The core loop
-1. **Track.** At night, glowing pawprints lead towards a beast nearby. Each beast also has a sound you learn to recognise.
+1. **Track.** At night, pawprints in its colour lead towards a beast nearby. Each beast also has a sound you learn to recognise.
 2. **Heat your weapon.** Sneak and use a weapon or tool on a lit campfire, fire, lava or a lava cauldron: it glows **red hot** for 5 minutes. It lights things it hits, and it can hold a beast. Water or rain cools it (rain slowly). Heated items show a glow and a timer in the tooltip.
 3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while you are on fire puts it in the chestplate you wear, hot or not. Without one it is a cold kill.
 4. **Use it.** A beast does one good thing for each family of items: melee, ranged, tools, shield and rod, armour. Emberwolf burns what you hit, smelts what you mine and scorches whoever hits you.
@@ -40,10 +40,10 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `hushmoth` | silk touch | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
 | `mending_stag` | mending | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can catch it alone. |
 
-**The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a cursed night can come instead of normal tracks, at most once every 3 nights. The sky warns at dusk.
+**The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins. Ten seconds of fire lift any curse from an item.
 | Id | Gift and catch | Fight |
 |---|---|---|
-| `clinger` | Armour that can't be taken off, but stays with you through death | Drops onto your back; shake it off by jumping into a wall or water |
+| `clinger` | An item that can't be thrown away or taken off, but stays with you through death | Drops onto your back; shake it off by jumping into a wall or water |
 | `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 
@@ -55,9 +55,9 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 **Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Bookwild.
 
 ## The Bookwild (dimension)
-Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. All beasts can appear here at higher levels. Small loot rooms sit behind some of the shelves.
+Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. Every beast but the Quarrymole, which needs real stone to dig in, lives in one or two of these biomes, at levels III to V. Small loot rooms sit behind some of the shelves.
 
-**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up.
+**Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Bookwild an empty chained book does it too, once.
 **Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.
 
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
@@ -82,14 +82,14 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
 - **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level, the place it appeared, its helper timer (when called from a book) and how it is caught. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
 - **Storage.** Data component `spellbeasts:beasts` (`BoundBeasts`: list of `{type, level, elder}`), and `spellbeasts:heat` (`Heat`: game time it cools). `item/BeastItems` holds all reads and writes. Nobody touches the components directly.
-- **Powers.** `power/BeastPower` with default no-op hooks: `onHit`, `onKill`, `onProjectileHit`, `onBlockMined`, `onGuard` (shield and rod), `onHurt`, `wornTick`, `armourTick`, `glideTick`, `modifyDrops`, `dropEnchantment`, `onDurabilityLoss`. `docs/POWERS.md` says when each one runs. `power/PowerEvents` is the only place that dispatches them.
+- **Powers.** `power/BeastPower` with default no-op hooks: `onHit`, `onKill`, `onShot`, `onProjectileHit`, `onBlockMined`, `onGuard` (shield and rod), `onHurt`, `wornTick`, `armourTick`, `glideTick`, `modifyDrops`, `dropEnchantment`, `onDurabilityLoss`. `docs/POWERS.md` says when each one runs. `power/PowerEvents` is the only place that dispatches them.
 - **Mixins.** One mixin class per target, in `mixin/`, tiny, calling out to normal code. Prefer Fabric events. Prefix everything added with `spellbeasts$`.
 - **Text.** Never edit one shared lang file: each module writes `src/main/lang/<module>.json`, and the build merges them into `en_us.json`.
 - **Art.** Textures are painted by our own Java programs in `art/` (one per module), written to the assets folder as PNG, and looked at by eye before they count as done. No game or third-party assets are copied. Enchanted shimmer comes from the vanilla glint layer.
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> <level>`, `give <beast> <level>`, `heat`, `tracks`, `cursednight`, `bookwild`, `boss <id>`, `kit`, `unbind`. This is how the user will playtest quickly.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Bookwild also `bookwild`. This is how the user will playtest quickly.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.

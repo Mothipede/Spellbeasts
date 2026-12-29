@@ -152,6 +152,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         guardedUntil = 0;
         if (!hinds.isEmpty()) {
             playSound(MendingStagModule.BELLOW, 1.5F, 1);
+            trickWorked();
         }
     }
 
@@ -319,7 +320,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (currentAttack() == TILT) {
             tiltsLeft = 0;
             setDeltaMovement(aim().scale(-0.3).add(0, 0.2, 0));
-            if (!open(STOPPED)) {
+            if (!openByChance(STOPPED)) {
                 // It was open a moment ago. The shield still ends the charge.
                 stopAttack();
             }

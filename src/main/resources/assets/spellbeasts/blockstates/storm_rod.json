@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {"when": {"number": "1"}, "apply": {"model": "spellbeasts:block/storm_rod_1"}},
+    {"when": {"number": "1"}, "apply": {"model": "spellbeasts:block/storm_rod_dots_1"}},
+    {"when": {"number": "2"}, "apply": {"model": "spellbeasts:block/storm_rod_2"}},
+    {"when": {"number": "2"}, "apply": {"model": "spellbeasts:block/storm_rod_dots_2"}},
+    {"when": {"number": "3"}, "apply": {"model": "spellbeasts:block/storm_rod_3"}},
+    {"when": {"number": "3"}, "apply": {"model": "spellbeasts:block/storm_rod_dots_3"}},
+    {"when": {"number": "4"}, "apply": {"model": "spellbeasts:block/storm_rod_4"}},
+    {"when": {"number": "4"}, "apply": {"model": "spellbeasts:block/storm_rod_dots_4"}},
+    {"when": {"raised": "false"}, "apply": {"model": "spellbeasts:block/storm_rod_down"}},
+    {"when": {"raised": "true"}, "apply": {"model": "spellbeasts:block/storm_rod_up"}}
+  ]
+}

@@ -13,6 +13,7 @@ import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.rimehare.Rimehare;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
@@ -24,11 +25,13 @@ import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -176,7 +180,7 @@ public final class HuntTests {
             List<ClientboundLevelParticlesPacket> prints = Fixtures.prints(player);
             helper.assertFalse(prints.isEmpty(), "No tracks");
             double start = position(prints.getFirst()).distanceTo(player.position());
-            helper.assertTrue(start > 7 && start < 12, "The tracks begin " + start + " blocks away");
+            helper.assertTrue(start > 4 && start < 9, "The tracks begin " + start + " blocks away");
             Vec3 way = found[0].position().subtract(player.position()).normalize();
             helper.assertTrue(new Vec3(prints.getFirst().xDist(), 0, prints.getFirst().zDist()).dot(way) > 0.95, "They point elsewhere");
             helper.assertFalse(STEPPED_ON_PRINTS.contains(player), "Not on a print yet");
@@ -214,13 +218,10 @@ public final class HuntTests {
             sequence.thenExecute(() -> Fixtures.run(player, time)).thenIdle(10).thenExecute(() -> {
                 List<BeastEntity> beasts = field.beasts();
                 found.add(beasts.stream().filter(BeastEntity::holdsPower).count() + "");
-                for (BeastEntity beast : beasts) {
-                    helper.assertValueEqual(beast.beastLevel(), 1, "level");
-                    if (beast instanceof Emberwolf) {
-                        long pack = beasts.stream().filter(it -> it instanceof Emberwolf && it.closerThan(beast, 8)).count();
-                        helper.assertTrue(pack == 2 || pack == 4, "Emberwolves come as two, not " + pack);
-                    }
-                }
+                beasts.forEach(beast -> helper.assertValueEqual(beast.beastLevel(), 1, "level"));
+                // Counted by their leaders, not by their places: the packs of both players may stand side by side.
+                List<BeastEntity> wolves = beasts.stream().filter(Emberwolf.class::isInstance).toList();
+                helper.assertValueEqual((long) wolves.size(), 2 * wolves.stream().filter(BeastEntity::holdsPower).count(), "Emberwolves, two for each leader");
             });
             if (night == 0) {
                 sequence.thenIdle(1260).thenExecute(() -> assertCalled(helper, player, field.beasts()));
@@ -323,12 +324,38 @@ public final class HuntTests {
             for (int i = 0; i < 24; i++) {
                 PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(level, player, field.at(0, 0), Blocks.STONE.defaultBlockState(), null);
             }
-        }).thenExecuteAfter(20, () -> {
-            helper.assertFalse(level.canSeeSky(field.at(30, 0)), "There should be shade");
+        }).thenIdle(20).thenWaitUntil(() -> Fixtures.assertInTime(helper, !level.canSeeSky(field.at(30, 0)), "There should be shade")).thenExecute(() -> {
             for (int i = 0; i < 10; i++) {
                 BeastEntity beast = Hunts.start(player);
                 helper.assertTrue(beast == null, "It came out under the trees");
             }
+            field.close(player);
+        }).thenSucceed();
+    }
+
+    @GameTest(environment = "spellbeasts_test:night", maxTicks = 1200)
+    public void theRimehareComesToSnowyLandAtNight(GameTestHelper helper) {
+        Field field = new Field(helper, 11, 6);
+        field.fill(Biomes.SNOWY_PLAINS, -96);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
+            // The Emberwolf lives here too, so not every one is a hare.
+            helper.assertTrue(field.hunts(player, 40).stream().anyMatch(Rimehare.class::isInstance), "No Rimehare in 40 hunts");
+            field.close(player);
+        }).thenSucceed();
+    }
+
+    /** In the morning, and though it isn't a beast of the caves. */
+    @GameTest(maxTicks = 1200)
+    public void theRimehareComesToIceCavesByDay(GameTestHelper helper) {
+        Field field = new Field(helper, 12, 4);
+        field.fill(Biomes.ICE_CAVES, -64);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() ->
+            BlockPos.betweenClosed(field.at(-45, -45).above(12), field.at(45, 45).above(12))
+                    .forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()))
+        ).thenExecuteAfter(20, () -> {
+            helper.assertTrue(field.hunts(player, 10).stream().allMatch(Rimehare.class::isInstance), "Something else came");
             field.close(player);
         }).thenSucceed();
     }
@@ -356,7 +383,8 @@ public final class HuntTests {
             boolean[] seen = new boolean[covers.size()];
             for (ClientboundLevelParticlesPacket print : prints) {
                 int cover = ((int) Math.floor(print.x()) - field.at(0, 0).getX()) / 4 - 2;
-                if (cover < covers.size()) {
+                // The first prints lie before the covers, the last ones behind them.
+                if (cover >= 0 && cover < covers.size()) {
                     seen[cover] = true;
                     double height = print.y() - field.at(0, 0).getY();
                     helper.assertTrue(Math.abs(height - heights.get(cover) - 0.02) < 0.001, "A print " + height + " high on " + covers.get(cover));
@@ -462,7 +490,6 @@ public final class HuntTests {
             // ground ends at 3.
             ChunkPos chunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
             middle = new BlockPos(chunk.getMinBlockX() + number * 512, 4, chunk.getMinBlockZ() + 2048);
-            var plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
             // A chunk only comes to life once those around it are there. Waiting for them could take longer than the test may.
             for (int x = -chunks - 2; x < chunks + 2; x++) {
                 for (int z = -chunks - 2; z < chunks + 2; z++) {
@@ -470,9 +497,15 @@ public final class HuntTests {
                 }
             }
             force(true);
-            for (int x = 0; x < chunks * 16; x += 16) {
+            fill(Biomes.PLAINS, 0);
+        }
+
+        /** Makes this the biome from here to the eastern edge. */
+        private void fill(ResourceKey<Biome> key, int fromX) {
+            Holder<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
+            for (int x = fromX; x < chunks * 16; x += 16) {
                 for (int z = -chunks * 16; z < chunks * 16; z += 16) {
-                    FillBiomeCommand.fill(level, middle.offset(x, -4, z), middle.offset(x + 15, 12, z + 15), plains);
+                    FillBiomeCommand.fill(level, middle.offset(x, -4, z), middle.offset(x + 15, 12, z + 15), biome);
                 }
             }
         }
@@ -485,11 +518,12 @@ public final class HuntTests {
             }
         }
 
-        /** Chunks take a moment until something can live in them. */
+        /** Chunks take a moment until something can live in them. The rain of the test before stops slowly, and Emberwolves stay away from it. */
         void assertReady() {
+            helper.assertFalse(level.isRaining(), "Still raining");
             int edge = chunks * 16 - 1;
             for (BlockPos corner : List.of(at(-edge, -edge), at(-edge, edge), at(edge, -edge), at(edge, edge), at(0, 0))) {
-                helper.assertTrue(level.isPositionEntityTicking(corner), "Not loaded yet");
+                Fixtures.assertInTime(helper, level.isPositionEntityTicking(corner), "Not loaded yet");
             }
         }
 

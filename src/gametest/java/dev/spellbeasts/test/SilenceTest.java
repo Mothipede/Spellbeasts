@@ -195,7 +195,8 @@ public final class SilenceTest implements FabricClientGameTest {
         });
     }
 
-    private static float volume(Minecraft client, SoundSource source) {
+    /** How loud a sound from this source is right now, 1 for as loud as it was made. */
+    public static float volume(Minecraft client, SoundSource source) {
         try {
             var field = SoundManager.class.getDeclaredField("soundEngine");
             field.setAccessible(true);

@@ -10,6 +10,7 @@ import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.locks.LockSupport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -174,5 +175,16 @@ public final class Fixtures {
     }
 
     private Fixtures() {
+    }
+
+    /**
+     * For waiting until land or light is made. That happens in the background and in real time, but the test server runs thousands
+     * of ticks in a second. So as long as it isn't done, a tick takes as long here as in play.
+     */
+    public static void assertInTime(GameTestHelper helper, boolean isDone, String otherwise) {
+        if (!isDone) {
+            LockSupport.parkNanos(50_000_000);
+        }
+        helper.assertTrue(isDone, otherwise);
     }
 }

@@ -342,7 +342,7 @@ public final class Goldwing extends BeastEntity {
     /** It takes nothing, also if it can't be opened again yet. */
     private void spoilTheft() {
         stealing = false;
-        open(HIT_WHILE_STEALING);
+        openByChance(HIT_WHILE_STEALING);
     }
 
     @Override
@@ -355,7 +355,7 @@ public final class Goldwing extends BeastEntity {
                 spoilTheft();
             } else if (source.getDirectEntity() instanceof AbstractArrow && before - getHealth() >= HARD_SHOT) {
                 // The health it lost counts, because powers add their damage only inside of super.
-                open(SHOT_DOWN);
+                openByChance(SHOT_DOWN);
             }
         }
         return hurt;

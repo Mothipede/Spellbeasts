@@ -444,8 +444,11 @@ public final class KeymasterTests {
 
     // Each kind of beast
 
-    /** What a beast can do besides its attacks must not outlive the duel: no pack, no decoys, and nothing stolen. */
-    @GameTest(maxTicks = 3000)
+    /**
+     * What a beast can do besides its attacks must not outlive the duel: no pack, no decoys, and nothing stolen. One duel
+     * after the other, about 260 ticks for each kind there is.
+     */
+    @GameTest(maxTicks = 8000)
     public void noKindOfBeastLeavesAnythingBehind(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         // Far from the other tests, because these beasts are free to do what they want.

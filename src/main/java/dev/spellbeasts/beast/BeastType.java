@@ -30,7 +30,8 @@ import org.jspecify.annotations.Nullable;
  * @param attacks      all its attacks; the order must not depend on anything, because it is sent to clients by number
  * @param noticeRange  how close a player may come before it attacks unprovoked, in blocks; 0 means never
  * @param spawns       when it can appear by itself, or null if only something else brings it (curses, commands)
- * @param underground  whether it appears in caves instead of on the surface
+ * @param underground  whether it appears in caves instead of on the surface. Without it, the ice caves are still open to a
+ *                     beast that has them among its biomes
  * @param curse        a curse refuses to help from a book
  * @param bait         what it comes to eat when a player throws it on the ground
  * @param sleeps       whether one that came by night sleeps from sunrise until it leaves

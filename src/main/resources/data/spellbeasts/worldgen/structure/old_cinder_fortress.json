@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:fortress",
+  "elder": "old_cinder",
+  "biomes": "spellbeasts:shelf_cliffs",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

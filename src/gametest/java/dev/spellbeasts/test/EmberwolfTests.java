@@ -6,6 +6,8 @@ import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.journal.Journal;
+import dev.spellbeasts.journal.Page;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -114,6 +116,7 @@ public final class EmberwolfTests {
         helper.runAfterDelay(85, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health behind the shield");
             helper.assertTrue(Math.abs(openTicks[0] - 30) <= 1, "Open for " + openTicks[0] + " ticks and not 30");
+            helper.assertFalse(Journal.of(player).page(EmberwolfModule.TYPE.id()).has(Page.Note.TRICK), "A shield isn't its trick");
             Fixtures.leave(player);
             helper.succeed();
         });

@@ -1,0 +1,9 @@
+{
+  "placement": {"type": "minecraft:random_spread", "salt": 540817236, "spacing": 24, "separation": 10},
+  "structures": [
+    {"structure": "spellbeasts:old_cinder_fortress", "weight": 1},
+    {"structure": "spellbeasts:long_thunder_fortress", "weight": 1},
+    {"structure": "spellbeasts:grandmother_shell_fortress", "weight": 1},
+    {"structure": "spellbeasts:the_quiet_one_fortress", "weight": 1}
+  ]
+}

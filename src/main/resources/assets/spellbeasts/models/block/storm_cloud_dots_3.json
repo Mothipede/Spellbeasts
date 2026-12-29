@@ -1,0 +1,14 @@
+{
+  "textures": {"particle": "minecraft:block/white_concrete", "dot": "minecraft:block/white_concrete"},
+  "elements": [
+    {"from": [-2.5, -0.4, 5.5], "to": [2.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [-2.5, 0.5, -9.3], "to": [2.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, -2.5], "to": [25.3, 3.5, 2.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [5.5, -0.4, 5.5], "to": [10.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [5.5, 0.5, -9.3], "to": [10.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, 5.5], "to": [25.3, 3.5, 10.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [13.5, -0.4, 5.5], "to": [18.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [13.5, 0.5, -9.3], "to": [18.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, 13.5], "to": [25.3, 3.5, 18.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}}
+  ]
+}

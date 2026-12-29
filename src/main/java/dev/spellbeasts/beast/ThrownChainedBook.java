@@ -2,6 +2,7 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.ModStats;
 import net.minecraft.core.Registry;
@@ -56,6 +57,7 @@ public final class ThrownChainedBook extends ThrowableItemProjectile {
         }
         ServerPlayer thrower = getOwner() instanceof ServerPlayer player && player.isAlive() ? player : null;
         BeastEntity beast = hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof BeastEntity it ? it : null;
+        boolean owed = beast != null && thrower != null && beast.isOwedTo(thrower);
         ItemStack full = beast == null ? null : beast.catchInBook();
         if (full != null) {
             level.playSound(null, blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
@@ -66,6 +68,7 @@ public final class ThrownChainedBook extends ThrowableItemProjectile {
                     beast.isWeak() ? "spellbeasts.chained_book.no_hold" : "spellbeasts.chained_book.too_strong"));
         }
         if (full != null && thrower != null) {
+            JournalKeeper.taken(thrower, beast, full, owed);
             thrower.awardStat(ModStats.BEASTS_CAUGHT);
             // Straight to the thrower, so that a caught beast can't fall into lava.
             thrower.getInventory().placeItemBackInInventory(full, Prediction.SERVER_ONLY);

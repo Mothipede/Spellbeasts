@@ -65,6 +65,7 @@ public final class Pictures implements FabricClientGameTest {
         private final ClientGameTestContext context;
         private final TestSingleplayerContext world;
         private final EntityType<?> type;
+        private final String name;
         private final Sheet sheet;
         private int mobId;
         private List<Attack> attacks;
@@ -75,6 +76,7 @@ public final class Pictures implements FabricClientGameTest {
             this.context = context;
             this.world = world;
             this.type = type;
+            this.name = name;
             sheet = new Sheet(context, name, WIDTH, HEIGHT);
         }
 

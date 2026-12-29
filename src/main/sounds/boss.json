@@ -1,0 +1,4 @@
+{
+  "arena.shut": {"subtitle": "subtitles.spellbeasts.arena.shut", "sounds": [{"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "arena.open": {"subtitle": "subtitles.spellbeasts.arena.open", "sounds": [{"name": "minecraft:block.iron_door.open", "type": "event", "pitch": 0.6, "volume": 1}]}
+}

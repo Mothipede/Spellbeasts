@@ -1,0 +1,48 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:clamp",
+    "min": 1.0,
+    "max": 5.0,
+    "input": {
+      "type": "minecraft:floor",
+      "input": {
+        "type": "minecraft:add",
+        "left": {
+          "type": "minecraft:mul",
+          "left": "spellbeasts:bookwild/cliff",
+          "right": 4.0
+        },
+        "right": {
+          "type": "minecraft:add",
+          "left": 3.0,
+          "right": {
+            "type": "minecraft:upscale",
+            "input": {
+              "type": "minecraft:mul",
+              "left": {
+                "type": "minecraft:noise",
+                "noise": "spellbeasts:bookwild/cases",
+                "xz_scale": 1.0,
+                "y_scale": 0.0
+              },
+              "right": 3.2
+            },
+            "x": {
+              "mode": "nearest_neighbor",
+              "cell_size": 16
+            },
+            "y": {
+              "mode": "nearest_neighbor",
+              "cell_size": 1
+            },
+            "z": {
+              "mode": "nearest_neighbor",
+              "cell_size": 16
+            }
+          }
+        }
+      }
+    }
+  }
+}

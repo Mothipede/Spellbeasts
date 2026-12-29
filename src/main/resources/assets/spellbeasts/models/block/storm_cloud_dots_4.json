@@ -1,0 +1,17 @@
+{
+  "textures": {"particle": "minecraft:block/white_concrete", "dot": "minecraft:block/white_concrete"},
+  "elements": [
+    {"from": [-6.5, -0.4, 5.5], "to": [-1.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [-6.5, 0.5, -9.3], "to": [-1.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, -6.5], "to": [25.3, 3.5, -1.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [1.5, -0.4, 5.5], "to": [6.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [1.5, 0.5, -9.3], "to": [6.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, 1.5], "to": [25.3, 3.5, 6.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [9.5, -0.4, 5.5], "to": [14.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [9.5, 0.5, -9.3], "to": [14.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, 9.5], "to": [25.3, 3.5, 14.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [17.5, -0.4, 5.5], "to": [22.5, 0.1, 10.5], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#dot"}, "north": {"texture": "#dot"}, "south": {"texture": "#dot"}, "east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [17.5, 0.5, -9.3], "to": [22.5, 3.5, 25.3], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-9.3, 0.5, 17.5], "to": [25.3, 3.5, 22.5], "shade": false, "light_emission": 15, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}}
+  ]
+}

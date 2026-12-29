@@ -15,7 +15,7 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. In the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the End and the Bookwild III to V. VI and VII only in fortresses.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
@@ -33,7 +33,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
 - **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
-- **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
+- **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Bookwild the roll is 70 %.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
 ### Bait
@@ -61,10 +61,11 @@ A wild beast that kills a player gets a name, and that player will meet it again
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
 - Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
+- No throw or pull sends a player into lava or the void. The damage still counts.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful beasts vanish, and Binders stop fighting. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
-- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet.
+- **Drops:** 1 to 3 essence of its kind plus one for each level, experience, and the extras on its sheet. If it dies over lava or the void, they appear at the feet of the player who killed it.
 
 ### Look
 - **Real animals first.** Good proportions, a clear pose, muted natural colours, and one glowing accent each. Close to vanilla in blockiness (16 pixels to a block), with a little more shape: jointed legs, a neck that moves, a readable face.
@@ -230,9 +231,59 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 
 ---
 
+## 2b. The beasts of the Nether
+
+### Leadtoad
+**Heavy as an anvil on the ground, light as a ball in the air.**
+
+**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, a blow counts in a box of 1 x 0.8. For shots the game itself is as generous as with any mob.
+**Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
+**Lives in** basalt deltas, nether wastes, crimson forest.
+**Health** 50. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
+
+On the ground it takes a **quarter** of the damage, and nothing pushes it.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
+| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow follows you. For the last 20 t the shadow stands still in a ring of light | Walk out of it, or shoot it down |
+| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
+
+The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
+
+**Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
+**Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
+
+---
+
+## 2c. The beasts of the snow
+
+### Rimehare
+**It races back along the ice it has just laid. Break the ice.**
+
+**Look:** a tall, lean snow hare, mostly legs and ears, with ice crystals along its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 0.8 x 1.1.
+**Sound:** thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
+**Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
+**Health** 40. **Speed** 7.0 while it lays ice, 4.0 otherwise.
+
+It runs past you in a curve and leaves a track of ice plates, up to 24. At the far end it thumps three times, then races back along the same line. Standing on the plates freezes you slowly, like powder snow.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Get off the ice, or break it |
+| Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
+| Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
+
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. Gaps from before the first thump it can still mend.
+**Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
+Plates are small entities, gone after 10 s, never saved, and change no blocks.
+
+---
+
 ## 3. The curses
 
-**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. At dusk the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player until sunrise. Sleeping through the night ends it.
+**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### Clinger
 **It is on your back. Use the world to get it off.**
@@ -247,7 +298,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 | Leap | 18/12/20 | 9 | 2.5, clings | Folds flat, arms spread | Sidestep, or shield |
 | Arm lash (close) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
 
-**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you.
+**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -280,7 +331,7 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 | Belly flop | 26/3/26 | Hops 5, radius 2.5 | 10.5 | Squats and looks up | Walk out from under it |
 | Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in | 8 at the mouth | Plants its feet, chest swells | Get behind it or a block |
 
-Each meal heals it 6 %. Food lying within 10 blocks comes before you. It never takes golden or named food.
+Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
 **Trick: spoiled food.** Rotten flesh, spider eyes, poisonous potatoes, pufferfish or raw chicken make it sick, whether you throw it, it inhales it, or it bites it from your hotbar: **open 100 t**. For 200 t afterwards it won't pick spoiled food off the ground.
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
@@ -349,7 +400,7 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
 **Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
-**Drops:** the key for each player who fought, 2 to 4 runesilver ingots, a chained book.
+**Drops:** a chained book, the key for each player who fought if the Elder of this hall is in the game, and with the Bookwild 2 to 4 runesilver ingots.
 
 ---
 
@@ -358,11 +409,13 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
 - **One normal hitbox each.** None needs extra parts.
-- Damage is in plain numbers on Normal. Health +50 % for each extra player.
+- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
-- **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
-- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row.
-- Nobody can break or place blocks in the arena while the boss is awake.
+- **Open means x1.5, for 100 t** unless its sheet says otherwise. Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
+- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits.
+- Nobody can break or place blocks in the arena while the boss is awake, and explosions do it no damage.
+- **Only players hurt a boss,** and the beasts from their books. Golems, tamed wolves and creepers do nothing to it.
+- **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
 - **If everyone inside is dead for 10 s,** the boss heals, sleeps again and the door opens. Gear drops as usual, and your broken-out beast stands over it.
 - **Drops:** its hammer, 16 essence, 4 to 8 runesilver ingots. A hot weapon takes the Elder.
 - **Again:** 8 essence of its kind on the lectern wakes a dead Elder once more.
@@ -372,8 +425,9 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Look:** an old Emberwolf the size of a ravager, 2.0 x 2.2, 3.6 long, ribs glowing through its flanks, one ear torn. Body 24x20x38, ruff 28x25x15, head 16x14x15, snout 8x7x11, legs 6x16x6, tail 6x6x24, flame planes 22x16. Slag `#1C1715` `#2F2622` `#463831`, glow `#FF5A14`. Its mane goes from orange to yellow to white with each phase.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
-**Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x2 hang 5 up at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
-**Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
+**Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
+**Health** 600. **Speed** 4.8. **Dry it takes x0.4.**
+**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:21 to 1:31, opened 5 or 6 times. The same sword without Sharpness and critical hits: 2:08 to 2:17, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -381,10 +435,10 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Paw swipe | all | 14/4/14 | 3.5 in front | 10 | Paw lifts | Go round to its flank |
 | Tail | all | 14/6/14 | 3.5 behind | 8 | Tail curls high | Step out |
 | Ember breath | all | 26/40/20 | Cone of 8, turning slowly | 4 every 10 t, burns | Chest swells and glows | Run round it, faster than it turns |
-| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too |
+| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too. Water on him during the wind-up only delays it |
 | Wildfire run | 3 | 28/60/30 | Round the wall, then through the middle, leaving fire for 80 t | 13 | Backs up to the wall, claws screech | Middle first, then the wall |
 
-**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open**. The tank refills in 30 s. The water is an effect, not blocks.
+**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open for 80 t**. The tank refills in 30 s. The water is an effect, not blocks.
 
 ### Grandmother Shell
 **Lead her onto the scale, then climb on her back.**
@@ -392,54 +446,57 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an ancient Anvilback, 3.0 x 2.6, 4.2 long, moss and a few crooked books grown into her shell, and a long glowing crack along its top. Shell base 46x15x54, dome 38x14x44, head 15x12x17 with a beard of moss, legs 13x13x13. Stone `#4A4F4C` `#636A64` `#7F8878`, moss `#6E7F45`, skin `#6E6248`, crack `#E0653F`.
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
-**Health** 400. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**How long:** measured like Old Cinder, twice each; the player gets onto her back with real jumps. With Sharpness V and critical hits: 1:48 and 2:00, opened 4 or 5 times. Without: 2:37 and 3:18, opened 7 or 8 times. With 450 health a single opening could end a phase.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Stamp | all (twice in a row in 3) | 30/20/24 | Ground ring to 10 | 12 | One front leg rises slowly | Jump the ring |
 | Head sweep | all | 18/6/16 | 4 in front | 10 | Head swings far to one side | Go to the other |
 | Plough | all | 28/40/24 | Straight to the wall, 3 wide, 0.5 b/t | 13 | Head tucks under like a shovel | Step out of the lane |
-| Rolling stones | all | 24/40/16 | Three stones, one after another | 8 | Shell shakes | Move across |
+| Rolling stones | all | 24/40/16 | Three stones, one after another, 16 far. They roll over the kerbs; the lectern stops them | 8 | Shell shakes | Move across |
 | Buck | after each opening | 24/6/20 | Everyone on her, radius 3 | 4, long throw | She trembles and creaks | Jump off |
 
-**Trick: weigh her, then climb.** When she stands on a plate it sinks for 20 t and clamps her feet: **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
-**Phase 2:** walking, she now goes round the plates. Only the plough takes her onto one, so stand behind it.
+**Trick: weigh her, then climb.** When she comes within 1.5 of the middle of a plate, it sinks, pulls her in and clamps her feet for 20 t: then she is **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
+**Within 9 blocks** every third attack is a stamp, so waiting behind a plate is no rest. **Phase 2:** walking, she now goes round the plates. If she has to step over one, it clunks and doesn't catch her. Only the plough takes her onto one, so stand behind it.
 
 ### The Quiet One
 **A dark room, no sound, four bells.**
 
 **Look:** a pale moth, 1.6 x 1.4, wings 5 across with torn tails and a sleeping face in their pattern that opens when it is found. Body 14x13x30, ruff 19x13x10, head 10x9x9, upper wings 34x1x22, lower wings 22x1x16. Dust `#B8B2C4` `#D6D1DD`, pattern `#3A3350`, open eyes `#A79BC9`.
-**Sound:** the room is at 10 % volume, except the bells and the heartbeats.
-**Arena:** round, 27 across, 8 high, dark oak and bookshelves, candles. Four bells on a circle of 9, three shelf pillars for cover.
-**Health** 360. **Speed** 5.5, flying low. **Hidden it takes x0.4**, and you see only falling dust and leaning candle flames.
+**Sound:** the room is at 10 % volume, except the bells and the heartbeats. The sound comes back while it is open.
+**Arena:** round, 27 across, 8 high, dark oak and bookshelves, candles. Four bells, 6 blocks from the middle along both axes, each with a pale ring on the floor that shows its reach and a lamp above that burns while it can be rung. Two shelf pillars for cover, left and right.
+**Health** 540. **Speed** 5.5, flying low. **Until a bell brings it down it takes x0.4, open x1.5.** Hidden, you see only falling dust and leaning candle flames, and a bell that could reach it hums every 2 s and shows a note. Between attacks it flies to a new place and hovers there for 70, 60, then 50 ticks: that is the time to find it. Once it gets up again it strikes back at once, and for 10 s no bell hums for it or brings it down. Phase 2 begins with Silk and phase 3 with False moths.
+**How long:** a test's player with a Sharpness V diamond sword and one level III beast, who walks to the bells and never dodges, needs about 1:55 if it finds it within a second and lands only critical hits, and 2:05 if it takes three seconds and lands none. The luckiest of more than 70 fights took 1:26. Ringing without looking took 3:40 and more than three times the damage, or did not end within 6 minutes.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Dust line | all | 22/14/24 | Swoops 14 in a line | 12 | A line of dust settles on the floor | Step out of it |
-| Kiss | all | 24/3/20 | Behind you | 11, Darkness 2 s | Two heartbeats, the screen edge pales | Turn round: it breaks off |
-| Snuff | all | 30/200/16 | Half the room goes dark, and the dark bites | 2 every 20 t | Flames lean over | Go to the light, or ring a bell there |
-| Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A thread to the bell | Hit it (10 HP) to stop it, or free the bell with 3 hits |
-| False moths | 3 | 20/0/16 | Three more shadows, each does a dust line | 6 | **Their wing faces stay asleep** | A bell clears them |
+| Dust line | all | 22/14/24 | Swoops 14 in a line | 14 | A flutter, and a line of dust settles on the floor | Step out of it |
+| Kiss | all | 24/3/20 | Behind you, also on top of a bell | 13, Darkness 2 s | Two heartbeats, the screen edge slowly pales | Turn round after the second one: it breaks off |
+| Snuff | all | 30/200/16 | Half the room goes dark, and the dark bites | 2 every 20 t | Flames lean over | Go to the other half or under a lamp, or ring the bell it hovers at |
+| Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A flutter, and a thread to the bell | Take 10 health from it to stop it (at x0.4 that is 2 or 3 hits with a good sword), or free the bell with 3 hits |
+| False moths | 3 | 20/0/16, then 12 s | Three more shadows circle with it, each does a dust line | 6 | **Their wing faces stay asleep**, and only the real one sheds dust and bends the flames | Ring the bell nearest to the real one. Any bell clears them; hitting a false one darkens your view for 3 s |
 
-**Trick: bells.** Ring one while the Quiet One is within 12 blocks of it: it drops to the floor, **open**. Too far off and the bell is wasted. Each bell rests 20 s, so find it first.
+**Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and it **feeds on the noise**: it gets 75 health back, never more than it had when the phase began, and comes to kiss you. Each bell rests 20 s, so find it first. During a kiss no bell reaches it and ringing costs nothing; then it darts off unseen. It never hovers at a bell that you already stand at. Arrows ring them too.
 
 ### Long Thunder
 **Remember the song, then play it on the rods.**
 
 **Look:** a storm-dark heron, 1.4 x 3.4, wings 6 across, with a comb of seven quills that spark. Body 14x13x24, neck in three pieces 4x9x4, head 6x5x8, beak 2x2x15, quills 1x1x14, legs 3x24x3, wings in two sections 22x1x15 and 20x1x12. Storm `#2E3A4F` `#465872` `#6B82A0`, belly `#C9D8E2`, beak `#D9A62E`, sparks `#6FC7F2`.
 **Sound:** `item.trident.thunder` (0.5), wings `entity.phantom.flap` (0.6), the song `block.note_block.bell`.
-**Arena:** an open roof, 29x29, with a wall 4 high. Four rods on a circle of 9, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
-**Health** 400. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.4.**
+**Arena:** an open roof, 29x29, with a wall 4 high. Four rods 8.5 from the middle, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
+**Health** 500. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.1**, and x2 while open.
+**How long:** measured like Old Cinder, but blows and gusts push the player about. Well equipped 1:42 to 1:46, opened 3 times. With the plain sword 2:23 to 2:54, opened 3 or 4 times. Without ever solving the song and without being pushed 4:12 and 7:29.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Volley | all | 30/1/16 | Three rings: on you and at both sides | 11 | Rings fill | Forwards or back |
+| Volley | all | 30/1/16 | Three rings: on you and at both sides | 11, also through a shield | Rings fill | Forwards or back |
 | Spear dive | all | 24/10/40 | 12 in a line, beak sticks in the floor | 13 | Folds up, a thin line on the floor | Step aside, then hit it |
-| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall | Wings open wide | Walk against it |
+| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall, also through armour | Wings open wide | Walk against it |
 | Spokes | 2, 3 | 28/40/20 | Six lines out from the middle | 10 | Lines crackle on the floor | Stand between |
-| Ball lightning | 3 | 24/120/20 | Two slow balls follow you | 8 | Sparks gather in its quills | Lead one into a raised rod |
+| Ball lightning | 3 | 24/120/20 | Two slow balls follow you, one slower than the other | 8 | Sparks gather in its quills | Lead one into a raised rod |
 
-**Trick: the song.** Every 20 s the clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). Use the rods in the same order within 10 s. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only uses Volley and Gale.
+**Trick: the song.** It starts every new phase with its newest attack, and sings once it has used each attack it knows. The clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). The first one hangs where its target looks. When sparks fly from all rods, use them in the same order. You have 4 s, and 2 s more for each note. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only circles, and while you answer it only uses Volley and Gale.
 
 ### Hundredhide
 **The first beast. Everything you have learned, in one fight.**
@@ -485,3 +542,27 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
+
+## 8. The beasts of the expansion
+
+### Mockmonkey
+**Three small monkeys copy everything you do. Use that.**
+
+**Look:** a long-armed macaque, 0.5 x 0.7 (hitbox 0.8 x 0.8). Body 6x7x5, head 7x6x6 with a pale heart-shaped face, arms 2x9x2, legs 2x5x2, tail 2x2x12 that curls round branches. Fur `#5A3A22` `#7A5230` `#9C6E40`, face `#E9C9A0`, shoulders glow `#D98A3D` when it copies you.
+**Sound:** chatter `entity.fox.ambient` (1.7), laugh the same, four quick (1.9). Before an attack `entity.fox.aggro` (1.7).
+**Lives in** all jungles, day and night. Always three, on leaves or logs 3 to 7 above you, and only where three such perches are near. Whoever has the only perch hops on the spot, and without trees they hop on any block. They wobble there too.
+**Health** 18 each. **Speed** 4.5.
+
+Shortly after you, each monkey sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Fruit | 14/30/12 | 20, in an arc | 2.5 | Arm goes back | Step aside |
+| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
+| Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
+
+Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
+
+**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
+**The power is in the last one standing.** The others leave neither it nor essence.
+**Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.

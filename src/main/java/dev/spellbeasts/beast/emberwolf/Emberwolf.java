@@ -162,7 +162,7 @@ public final class Emberwolf extends BeastEntity {
     }
 
     /** Makes it an ordinary member of this pack. Set the level first. */
-    private void follow(UUID pack) {
+    public void follow(UUID pack) {
         this.pack = pack;
         entityData.set(DATA_LEADER, false);
         getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(PACKMATE_HEALTH);
@@ -402,7 +402,7 @@ public final class Emberwolf extends BeastEntity {
         super.blockedByItem(defender, source, damage, fullyBlocked);
         if (currentAttack() == LUNGE) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
-            open(BOUNCE);
+            openByChance(BOUNCE);
         }
     }
 
@@ -455,7 +455,7 @@ public final class Emberwolf extends BeastEntity {
     }
 
     /** Puts the fire out for a while, and ends a lunge or howl that has begun. */
-    private void soak() {
+    public void soak() {
         soakedTicks = SOAKED;
         if (isSoaked() || !(level() instanceof ServerLevel level)) {
             return;
@@ -464,6 +464,9 @@ public final class Emberwolf extends BeastEntity {
         getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(SOAKED_SPEED);
         playEntityOnFireExtinguishedSound();
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 15, 0.3, 0.3, 0.3, 0.03);
+        if (fleeTicks == 0) {
+            trickWorked();
+        }
         if (currentAttack() != SNAP) {
             stopAttack();
         }
