@@ -39,6 +39,7 @@ final class Recipes {
         nineSwords();
         hundredhide();
         lavaLizard();
+        rockBeetle();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -477,4 +478,25 @@ final class Recipes {
     }
 
     private Recipes() {}
+
+    /** A beetle has no throat. It rasps its wing cases against its belly, clicks, and grinds whatever is between its jaws. */
+    private static void rockBeetle() {
+        make("rock_beetle/ambient", 4, IDLE, t -> rasp(t, t.pick(.5, .8), t.pick(34, 26, 40), 1500).add(t.about(.55), .5, rasp(t, .25, 44, 1900)).add(0, .35, t.voice(.8).pitch("0:44 .5:56 1:38").mouth(2, "um").growl(.8).tense(.6).breath("1.4").loud("0:0 .3:1 1:0").sound()));
+        make("rock_beetle/hurt", 3, HURT, t -> rasp(t, .4, 62, 2300).loud("0:.6 .1:1 1:0").add(0, .8, t.voice(.4).pitch("0:120 .2:190 1:74").mouth(1.5, t.pick("iAe", "eAi", "iAr")).growl(1).tense(1).breath(".9").unsteady(.08).loud("0:0 .05:1 .5:.6 1:0").sound().drive(2)).add(0, .4, t.snaps(.12, 60, 900, "0:1 1:0")));
+        make("rock_beetle/death", 1, DEATH, t -> rasp(t, 1.7, 50, 2000).loud("0:1 .5:.6 1:0").add(0, .9, t.voice(1.8).pitch("0:170 .15:210 .5:90 1:30").mouth(1.7, "iAerum").growl(1).tense(.9).breath("0:.6 1:2").unsteady(.08).loud("0:0 .04:1 .5:.6 1:0").sound().drive(1.8))
+            .add(.65, .9, t.thud(.5, 56)).add(1.1, .5, t.snaps(.8, 14, 1300, "0:1 1:.2")));
+        // Two hard edges that meet, and the head that shakes with it.
+        make("rock_beetle/snap", 2, HURT + 1, t -> t.ring(.22, 520, "1 1.7 2.9 4.1").add(0, .9, t.thud(.22, 110)).add(0, .8, t.noise(.06, "0:3200 1:1200", 1.2, "0:1 1:0")));
+        make("rock_beetle/chew", 3, HURT - 1, t -> t.snaps(.32, 70, 760, "0:.5 .3:1 .5:.3 .7:1 1:0").add(0, .5, t.noise(.32, "0:420 .5:700 1:380", 1.4, "0:.3 .3:1 .5:.2 .75:1 1:0").pulse(38, .8)).add(.02, .3, t.ring(.1, 640, "1 1.9 3.1")));
+        make("rock_beetle/spew", 2, WARNING, t -> t.voice(.6).pitch("0:70 .25:150 1:58").mouth(1.8, "uAAo").growl(1).tense(1).breath("1.6").loud("0:0 .08:1 .5:.7 1:0").sound().drive(2.4).add(.04, .7, t.snaps(.4, 60, 1000, "0:1 1:0")));
+        make("rock_beetle/choke", 2, WARNING, t -> t.voice(.35).pitch("0:90 1:210").mouth(1.6, "moe").growl(1).tense(1).breath("1").loud("0:0 .3:1 .8:.9 1:0").sound().add(.42, .9, t.voice(.4).pitch("0:80 .4:120 1:50").mouth(1.6, "euo").growl(1).tense(.9).breath("1.6").loud("0:0 .1:1 1:0").sound()).add(.2, .6, t.snaps(.6, 24, 820, "0:1 1:.3")).drive(1.6));
+        make("rock_beetle/wings", 2, WARNING - 1, t -> t.voice(1.05).pitch("0:52 .25:96 .8:104 1:70").mouth(1.1, "ruur").tense(1).growl(.4).breath("1.2").loud("0:0 .2:1 .85:1 1:0").sound().add(0, .4, t.noise(1, "0:900 .3:1700 1:1000", 1.2, "0:0 .2:1 .85:.9 1:0").pulse(52, .8)).add(0, .5, t.snaps(.08, 60, 1500, "0:1 1:0")));
+        // Rock under strain, before it gives.
+        make("rock_beetle/strain", 2, WARNING - 1, t -> t.voice(1).pitch("0:24 .6:38 1:72").mouth(2.2, "rorA").tense(1).growl(.3).breath(".4").unsteady(.12).loud("0:.2 .8:1 1:0").sound().overtones(1.5).add(.2, .5, t.snaps(.8, 22, 1700, "0:.2 1:1")));
+    }
+
+    /** A file drawn over a hard edge. @param teeth how many it passes in a second */
+    private static Sound rasp(Take t, double seconds, double teeth, double hertz) {
+        return t.noise(seconds, "0:" + hertz * .8 + " .4:" + hertz * 1.2 + " 1:" + hertz * .7, 2.6, "0:0 .15:1 .7:.7 1:0").pulse(teeth, .95);
+    }
 }

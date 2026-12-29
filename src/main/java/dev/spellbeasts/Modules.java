@@ -20,6 +20,7 @@ import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
+import dev.spellbeasts.beast.rockbeetle.RockBeetleModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
@@ -84,6 +85,7 @@ final class Modules {
             KitefoxModule::register,
             LavaLizardModule::register,
             Lairs::register,
+            RockBeetleModule::register,
     };
 
     static void registerAll() {
