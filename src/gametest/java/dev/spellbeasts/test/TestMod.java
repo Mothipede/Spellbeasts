@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
+import dev.spellbeasts.boss.TestBoss;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.ExtraBlocks;
@@ -30,7 +31,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
 import org.jspecify.annotations.Nullable;
 
-/** Adds a beast whose power uses every hook, so that the tests don't depend on what the real beasts do. */
+/** Adds a beast whose power uses every hook, and a boss, so that the tests don't depend on what the real ones do. */
 public final class TestMod implements ModInitializer {
     static BeastType<Emberwolf> testBeast;
     static BeastType<Emberwolf> testCurse;
@@ -40,6 +41,7 @@ public final class TestMod implements ModInitializer {
         // Only for the server tests. It has no renderer, so a client couldn't show it.
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             testBeast = BeastType.builder("test_beast", Emberwolf::new).health(30).speed(5).noticesWithin(0).power(new TestPower()).register();
+            TestBoss.register();
             // The test world is kept between runs. Without this, noon, when beasts leave, or rain could come in the middle of any.
             ServerLifecycleEvents.SERVER_STARTED.register(server -> {
                 for (String command : List.of("gamerule advance_time false", "time set day", "gamerule advance_weather false", "weather clear")) {

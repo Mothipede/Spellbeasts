@@ -1,6 +1,7 @@
 package dev.spellbeasts.client;
 
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.boss.Elders;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
@@ -47,6 +48,10 @@ final class BeastTooltips {
                 if (pair != null) {
                     lines.add(pair);
                 }
+            }
+            Component elder = Elders.describe(beast);
+            if (elder != null) {
+                lines.add(elder.copy().withStyle(ChatFormatting.GOLD));
             }
         }
         int free = BeastItems.freePlaces(stack);

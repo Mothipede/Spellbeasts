@@ -1,6 +1,8 @@
 package dev.spellbeasts.mixin;
 
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.power.Targets;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +21,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class FishingHookMixin {
     @Shadow
     private Entity hookedIn;
+
+    /** Nothing but its trick moves a boss. */
+    @WrapWithCondition(method = "retrieve", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/projectile/FishingHook;pullEntity(Lnet/minecraft/world/entity/Entity;)V"))
+    private boolean spellbeasts$pulls(FishingHook hook, Entity hooked) {
+        return !(hooked instanceof Boss);
+    }
 
     /** A rod has pulled a creature in. */
     @Inject(method = "retrieve", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
