@@ -1,0 +1,12 @@
+{
+  "beast.mending_stag.breathe": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.breathe", "sounds": [{"name": "minecraft:entity.horse.breathe", "type": "event", "pitch": 0.8, "volume": 0.8}]},
+  "beast.mending_stag.graze": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.graze", "sounds": [{"name": "minecraft:entity.goat.eat", "type": "event", "pitch": 0.8, "volume": 0.6}]},
+  "beast.mending_stag.hurt": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.hurt", "sounds": [{"name": "minecraft:entity.llama.hurt", "type": "event", "pitch": 0.75, "volume": 1}]},
+  "beast.mending_stag.death": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.death", "sounds": [{"name": "minecraft:entity.llama.death", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.mending_stag.bellow": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.bellow", "sounds": [{"name": "minecraft:entity.ravager.ambient", "type": "event", "pitch": 1.5, "volume": 1}]},
+  "beast.mending_stag.lower": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.lower", "sounds": [{"name": "minecraft:entity.goat.prepare_ram", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.mending_stag.leap": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.leap", "sounds": [{"name": "minecraft:entity.horse.jump", "type": "event", "pitch": 0.9, "volume": 1}]},
+  "beast.mending_stag.strike": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.strike", "sounds": [{"name": "minecraft:entity.goat.ram_impact", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.mending_stag.heal": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.heal", "sounds": [{"name": "minecraft:block.azalea_leaves.place", "type": "event", "pitch": 1.1, "volume": 1}]},
+  "beast.mending_hind.kneel": {"subtitle": "subtitles.spellbeasts.beast.mending_hind.kneel", "sounds": [{"name": "minecraft:entity.goat.hurt", "type": "event", "pitch": 0.7, "volume": 0.8}]}
+}

@@ -10,7 +10,7 @@ public final class EmberwolfModule {
     static final SoundEvent AMBIENT_SOUND = ModSounds.register("beast.emberwolf.ambient");
     static final SoundEvent HURT_SOUND = ModSounds.register("beast.emberwolf.hurt");
     static final SoundEvent DEATH_SOUND = ModSounds.register("beast.emberwolf.death");
-    /** The warning before a lunge. */
+    /** The warning before a lunge, and higher and quieter before a snap. */
     static final SoundEvent GROWL_SOUND = ModSounds.register("beast.emberwolf.growl");
     static final SoundEvent SNAP_SOUND = ModSounds.register("beast.emberwolf.snap");
     static final SoundEvent HOWL_SOUND = ModSounds.register("beast.emberwolf.howl");

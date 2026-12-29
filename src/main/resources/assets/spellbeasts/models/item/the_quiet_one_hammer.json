@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "spellbeasts:item/the_quiet_one_hammer"
+  }
+}
