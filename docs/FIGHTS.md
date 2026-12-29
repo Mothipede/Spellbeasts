@@ -153,7 +153,8 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 **Artillery. Keep moving, or turn its own bolt on it.**
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, crest of three quills 1x1x8, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
-**A rare one** is charred, with light running in branches under its feathers and the lightning rods of its hunters in its back.
+Sparks climb its quills before each bolt, and leave them for the sky when it falls. Second skin: the chestnut neck of a goliath heron.
+**A rare one** is charred, with the lightning rods of its hunters in its back. They catch a charge when it calls, and only then light runs in branches under its feathers. What is left goes into the ground where a dive ends. Second skin: bleached, with branching burns.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
 **Health** 115. **Speed** 3.4. Stays 10 to 14 away.
@@ -325,8 +326,8 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 ### Riptail
 **A river wolf. Water carries it, dry land doesn't: step aside from its roll, and it lies stranded.**
 
-**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, fangs that no lip covers, and a tail that ends in a glowing saw. Fur `#2E231D`, saw and eyes `#2F9E9A` `#7BF0E6`. Its stone is under its left arm.
-**A rare one** has gone grey, is blind in one eye, and carries harpoons, a trident, an iron collar and a hook that others have left in it.
+**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, a broad blunt muzzle, and a tail that ends in a saw. The teeth of the saw lie flat and dull; for the roll and the tail slap they spread and light up. Its hackles stand up before it bites. Fur `#2E231D`, saw `#2F9E9A` `#A6F2EA`, eyes amber. Its stone is under its left arm. Second skin: chestnut.
+**A rare one** has gone grey, is blind in one eye, and has a trident and two harpoons in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. All its irons whirl along, so its rolls hit 0.4 blocks wider. Second skin: overgrown with weed.
 **Sound:** a wet growl, teeth, and three taps on a stone.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
 **Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.

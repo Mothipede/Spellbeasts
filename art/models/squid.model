@@ -1,7 +1,7 @@
 # Inkhook: a squid the height of a wolf that walks on six arms. The front pair is always raised, and the two elastic tentacles
 # end in clubs with hooks. The mantle stands up behind it like a hood.
 # The arms and tentacles belong to `whole`, head and mantle to `body`, so the body can bow while the arms stay on the floor.
-# rare_1 to rare_6 are only there on a rare one: harpoons that never killed it, and the chain and anchor it tore off a ship.
+# rare_1 is only there on a rare one: the anchor that it tore off a ship. Its right tentacle holds it, swings it and slams it down.
 model squid
 class Squid dev.spellbeasts.client.beast.squid
 texture 128 128
@@ -26,26 +26,8 @@ part whole 0 9 0
       box mantle_1 -5.5 8 2.6 11 10 8
       part mantle_2 0 13 9.5 8 0 0
         box mantle_2 -6.2 7.7 9 12 11 8
-        part rare_1 2 18 12 42 24 0
-          box rare_shaft_1 1.5 17.5 9 1 1 17
-          box rare_iron_1 1 17 7 2 2 3
-        part rare_2 -3 18 14 64 -28 0
-          box rare_shaft_2 -3.5 17.5 11.6 1 1 13
-          box rare_iron_2 -4 17 9.6 2 2 3 like=rare_iron_1
-        part rare_3 0 13 13 0 0 9
-          box rare_chain -7 6.9 12.4 14 13 2
-        part rare_4 -7.6 15 13.5 -50 0 0
-          box rare_ring -9 13.4 12.5 1 3 3
-          box rare_shank -9.4 3.4 13 2 11 2
-          box rare_stock -9.9 11 10 3 1 8
-          box rare_arms -9.6 1.4 9 2 2 10
-          box rare_fluke_1 -10 2.4 7.6 3 4 2
-          box rare_fluke_2 -10 2.4 18.4 3 4 2 like=rare_fluke_1
         part mantle_3 0 13 16.5 8 0 0
           box mantle_3 -4.5 9 15.8 9 8 8
-          part rare_5 2 17 20 38 40 0
-            box rare_shaft_3 1.5 16.5 18 1 1 13 like=rare_shaft_2
-            box rare_iron_3 1 16 16.2 2 2 3 like=rare_iron_1
           part mantle_4 0 13 23 6 0 0
             box mantle_4 -2.5 10.5 22.6 5 5 7
             box spike -1 12 29 2 2 5
@@ -107,7 +89,23 @@ part whole 0 9 0
           box club_l -0.2 6.5 -33 4 3 8
           box club_tip_l 1.3 6.9 -36.6 1 2 4
           box barbs_l -2.2 7.4 -34 8 0 9
-  mirror tent_1_l
+  part tent_1_r -1.8 8 -4 18 46 0
+    box tent_1_r -2.8 7 -11.3 2 2 8 like=tent_1_l flip
+    part tent_2_r -1.8 8 -11 -30 0 0
+      box tent_2_r -2.8 7 -18.3 2 2 8 grow=-0.15 like=tent_2_l flip
+      part tent_3_r -1.8 8 -18 -34 0 0
+        box tent_3_r -2.8 7 -25.3 2 2 8 like=tent_1_l flip
+        part club_r -1.8 8 -25 52 0 0
+          box club_r -3.8 6.5 -33 4 3 8 like=club_l flip
+          box club_tip_r -2.3 6.9 -36.6 1 2 4 like=club_tip_l flip
+          box barbs_r -5.8 7.4 -34 8 0 9 like=barbs_l flip
+          part rare_1 -1.8 8 -34 37 0 0
+            box anchor_ring -3.8 7.4 -38 4 1 4
+            box anchor_shank -2.8 7 -49.5 2 2 12
+            box anchor_stock -6.8 7.5 -40.5 10 1 1
+            box anchor_arms -7.8 6.9 -51 12 2 2
+            box anchor_fluke_1 -8.3 6.4 -49.4 2 3 4
+            box anchor_fluke_2 2.7 6.4 -49.4 2 3 4 like=anchor_fluke_1
 
 # It breathes: the mantle fills and empties, the raised arms and the hooks are never quite still.
 anim idle 80 loop
@@ -201,6 +199,29 @@ anim lash 56 marks=18,4,34
   tip_1_l,tip_1_r rot 0:0,0,0 14:-20,0,0 20:12,0,0/l 56:0,0,0
   tent_1_r rot 0:0,0,0 16:10,-20,0 20:4,-26,0 46:4,-26,0 56:0,0,0
 
+# It has hooked someone and reels them in: the tentacle shrinks back, the front arms open, the beak gapes. Then its whole head
+# drops on them and the beak shuts.
+anim bite 29 marks=12,3,14
+  body pos 0:0,-1.4,-2 5:0,1.5,2.5 11:0,2,3 13:0,-2.4,-5/l 17:0,-2.2,-4 29:0,0,0
+  body rot 0:13,5,3 5:-18,0,0 11:-24,0,0 13:22,0,0/l 17:18,0,0 29:0,0,0
+  mantle_1 rot 0:0,0,0 11:14,0,0 14:-12,0,0/l 29:0,0,0
+  mantle_2 rot 0:-10,0,0 11:8,0,0 14:-10,0,0/l 29:0,0,0
+  fin_l rot 0:0,0,-20 10:0,0,34 14:0,0,-16/l 29:0,0,0
+  fin_r rot 0:0,0,20 10:0,0,-34 14:0,0,16/l 29:0,0,0
+  beak_top rot 0:0,0,0 6:-24,0,0 12:-34,0,0 13:6,0,0/l 29:0,0,0
+  beak_top scale 0:1,1,1 6:1.3,1.3,1.4 17:1.3,1.3,1.4 29:1,1,1
+  beak_low rot 0:4,0,0 6:34,0,0 12:46,0,0 13:-8,0,0/l 29:0,0,0
+  beak_low scale 0:1,1,1 6:1.3,1.3,1.4 17:1.3,1.3,1.4 29:1,1,1
+  tent_1_l rot 0:-14.2,46,0 4:-8,40,0 9:-6,10,0 14:-6,0,0 29:0,0,0
+  tent_1_l scale 0:1,1,3.3 6:1,1,1.2 12:1,1,0.8 29:1,1,1
+  tent_2_l rot 0:30,0,0 7:0,0,0 29:0,0,0
+  tent_3_l rot 0:34,0,0 7:0,0,0 29:0,0,0
+  club_l rot 0:-52,0,0 7:0,0,0 29:0,0,0
+  club_l scale 0:2.2,1.6,0.5 6:1,1,1 29:1,1,1
+  arm_1_l rot 0:22,0,0 6:-14,-34,0 11:-20,-40,0 13:30,16,0/l 18:26,14,0 29:0,0,0
+  arm_1_r rot 0:22,0,0 6:-14,34,0 11:-20,40,0 13:30,-16,0/l 18:26,-14,0 29:0,0,0
+  tip_1_l,tip_1_r rot 0:12,0,0 8:-20,0,0 13:16,0,0/l 29:0,0,0
+
 # It fills itself until the skin is tight, then presses everything out through the siphon at once.
 anim jet 44 marks=20,8,16
   body pos 0:0,0,0 12:0,2,2.4 18:0,2.4,3.4 21:0,-0.6,-2/l 30:0,-0.6,-1 44:0,0,0
@@ -266,6 +287,8 @@ anim whirl 38 marks=14,10,14
   hand_1_l,hand_1_r,tip_1_l,tip_1_r rot 0:0,0,0 14:0,0,0 16:-38,0,0/l 24:-38,0,0 34:0,0,0
   tent_1_l rot 0:0,0,0 11:10,36,0 14:12,40,0 16:-20,-60,0/l 24:-20,-60,0 34:0,0,0
   tent_1_r rot 0:0,0,0 11:10,-36,0 14:12,-40,0 16:-20,60,0/l 24:-20,60,0 34:0,0,0
+  tent_1_l,tent_1_r scale 0:1,1,1 14:1,1,0.8 16:1,1,1.5/l 24:1,1,1.5 34:1,1,1
+  rare_1 rot 0:0,0,0 14:0,0,0 16:-37,0,0/l 24:-37,0,0 34:0,0,0
   tent_2_l,tent_2_r,tent_3_l,tent_3_r rot 0:0,0,0 14:-10,0,0 16:32,0,0/l 24:32,0,0 34:0,0,0
   club_l,club_r rot 0:0,0,0 14:0,0,0 16:-50,0,0/l 24:-50,0,0 34:0,0,0
 
@@ -324,7 +347,13 @@ anim crush 42 marks=14,4,24
   fore_1_l,fore_1_r rot 0:33,0,0 11:5,0,0 14:7,0,0 17:3,0,0/l 28:3,0,0 42:0,0,0
   hand_1_l,hand_1_r rot 0:-106,0,0 14:-60,0,0 17:-58,0,0/l 28:-50,0,0 42:0,0,0
   tip_1_l,tip_1_r rot 0:-119,0,0 14:-60,0,0 17:-45,0,0/l 28:-45,0,0 42:0,0,0
-  tent_1_l,tent_1_r rot 0:-50,0,0 13:-60,0,0 17:-6,0,0/l 42:0,0,0
+  tent_1_l rot 0:-50,0,0 13:-60,0,0 17:-6,0,0/l 42:0,0,0
+  tent_1_r rot 0:-50,0,0 11:-98,-40,0 14:-106,-42,0 17:-16,-44,0/l 28:-16,-44,0 42:0,0,0
+  tent_1_r scale 0:1,1,1 12:1,1,1.4 17:1,1,1.9/l 28:1,1,1.7 42:1,1,1
+  tent_2_r rot 0:0,0,0 14:-6,0,0 17:28,0,0/l 28:28,0,0 42:0,0,0
+  tent_3_r rot 0:0,0,0 14:-10,0,0 17:34,0,0/l 28:34,0,0 42:0,0,0
+  club_r rot 0:0,0,0 14:20,0,0 17:-40,0,0/l 28:-40,0,0 42:0,0,0
+  rare_1 rot 0:0,0,0 11:-20,0,0 14:-10,0,0 17:-36,0,0/l 28:-36,0,0 42:0,0,0
 
 # Its hurt tentacle lies slack, the hood has fallen in, the raised arms have dropped, and it sways.
 anim open 60 loop

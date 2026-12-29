@@ -146,6 +146,30 @@ public final class SquidAnimations {
             .addAnimation("tent_1_r", rot(key(0, 0, 0, 0), key(16, 10, -20, 0), key(20, 4, -26, 0), key(46, 4, -26, 0), key(56, 0, 0, 0)))
             .build();
 
+    /** 29 ticks: wind-up 12, active 3, recovery 14. */
+    public static final AnimationDefinition BITE = AnimationDefinition.Builder.withLength(1.45F)
+            .addAnimation("body", pos(key(0, 0, -1.4, -2), key(5, 0, 1.5, 2.5), key(11, 0, 2, 3), line(13, 0, -2.4, -5), key(17, 0, -2.2, -4), key(29, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 13, 5, 3), key(5, -18, 0, 0), key(11, -24, 0, 0), line(13, 22, 0, 0), key(17, 18, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("mantle_1", rot(key(0, 0, 0, 0), key(11, 14, 0, 0), line(14, -12, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("mantle_2", rot(key(0, -10, 0, 0), key(11, 8, 0, 0), line(14, -10, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("fin_l", rot(key(0, 0, 0, -20), key(10, 0, 0, 34), line(14, 0, 0, -16), key(29, 0, 0, 0)))
+            .addAnimation("fin_r", rot(key(0, 0, 0, 20), key(10, 0, 0, -34), line(14, 0, 0, 16), key(29, 0, 0, 0)))
+            .addAnimation("beak_top", rot(key(0, 0, 0, 0), key(6, -24, 0, 0), key(12, -34, 0, 0), line(13, 6, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("beak_top", scale(key(0, 1, 1, 1), key(6, 1.3, 1.3, 1.4), key(17, 1.3, 1.3, 1.4), key(29, 1, 1, 1)))
+            .addAnimation("beak_low", rot(key(0, 4, 0, 0), key(6, 34, 0, 0), key(12, 46, 0, 0), line(13, -8, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("beak_low", scale(key(0, 1, 1, 1), key(6, 1.3, 1.3, 1.4), key(17, 1.3, 1.3, 1.4), key(29, 1, 1, 1)))
+            .addAnimation("tent_1_l", rot(key(0, -14.2, 46, 0), key(4, -8, 40, 0), key(9, -6, 10, 0), key(14, -6, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("tent_1_l", scale(key(0, 1, 1, 3.3), key(6, 1, 1, 1.2), key(12, 1, 1, 0.8), key(29, 1, 1, 1)))
+            .addAnimation("tent_2_l", rot(key(0, 30, 0, 0), key(7, 0, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("tent_3_l", rot(key(0, 34, 0, 0), key(7, 0, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("club_l", rot(key(0, -52, 0, 0), key(7, 0, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("club_l", scale(key(0, 2.2, 1.6, 0.5), key(6, 1, 1, 1), key(29, 1, 1, 1)))
+            .addAnimation("arm_1_l", rot(key(0, 22, 0, 0), key(6, -14, -34, 0), key(11, -20, -40, 0), line(13, 30, 16, 0), key(18, 26, 14, 0), key(29, 0, 0, 0)))
+            .addAnimation("arm_1_r", rot(key(0, 22, 0, 0), key(6, -14, 34, 0), key(11, -20, 40, 0), line(13, 30, -16, 0), key(18, 26, -14, 0), key(29, 0, 0, 0)))
+            .addAnimation("tip_1_l", rot(key(0, 12, 0, 0), key(8, -20, 0, 0), line(13, 16, 0, 0), key(29, 0, 0, 0)))
+            .addAnimation("tip_1_r", rot(key(0, 12, 0, 0), key(8, -20, 0, 0), line(13, 16, 0, 0), key(29, 0, 0, 0)))
+            .build();
+
     /** 44 ticks: wind-up 20, active 8, recovery 16. */
     public static final AnimationDefinition JET = AnimationDefinition.Builder.withLength(2.2F)
             .addAnimation("body", pos(key(0, 0, 0, 0), key(12, 0, 2, 2.4), key(18, 0, 2.4, 3.4), line(21, 0, -0.6, -2), key(30, 0, -0.6, -1), key(44, 0, 0, 0)))
@@ -264,6 +288,9 @@ public final class SquidAnimations {
             .addAnimation("tip_1_r", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), line(16, -38, 0, 0), key(24, -38, 0, 0), key(34, 0, 0, 0)))
             .addAnimation("tent_1_l", rot(key(0, 0, 0, 0), key(11, 10, 36, 0), key(14, 12, 40, 0), line(16, -20, -60, 0), key(24, -20, -60, 0), key(34, 0, 0, 0)))
             .addAnimation("tent_1_r", rot(key(0, 0, 0, 0), key(11, 10, -36, 0), key(14, 12, -40, 0), line(16, -20, 60, 0), key(24, -20, 60, 0), key(34, 0, 0, 0)))
+            .addAnimation("tent_1_l", scale(key(0, 1, 1, 1), key(14, 1, 1, 0.8), line(16, 1, 1, 1.5), key(24, 1, 1, 1.5), key(34, 1, 1, 1)))
+            .addAnimation("tent_1_r", scale(key(0, 1, 1, 1), key(14, 1, 1, 0.8), line(16, 1, 1, 1.5), key(24, 1, 1, 1.5), key(34, 1, 1, 1)))
+            .addAnimation("rare_1", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), line(16, -37, 0, 0), key(24, -37, 0, 0), key(34, 0, 0, 0)))
             .addAnimation("tent_2_l", rot(key(0, 0, 0, 0), key(14, -10, 0, 0), line(16, 32, 0, 0), key(24, 32, 0, 0), key(34, 0, 0, 0)))
             .addAnimation("tent_2_r", rot(key(0, 0, 0, 0), key(14, -10, 0, 0), line(16, 32, 0, 0), key(24, 32, 0, 0), key(34, 0, 0, 0)))
             .addAnimation("tent_3_l", rot(key(0, 0, 0, 0), key(14, -10, 0, 0), line(16, 32, 0, 0), key(24, 32, 0, 0), key(34, 0, 0, 0)))
@@ -394,7 +421,12 @@ public final class SquidAnimations {
             .addAnimation("tip_1_l", rot(key(0, -119, 0, 0), key(14, -60, 0, 0), line(17, -45, 0, 0), key(28, -45, 0, 0), key(42, 0, 0, 0)))
             .addAnimation("tip_1_r", rot(key(0, -119, 0, 0), key(14, -60, 0, 0), line(17, -45, 0, 0), key(28, -45, 0, 0), key(42, 0, 0, 0)))
             .addAnimation("tent_1_l", rot(key(0, -50, 0, 0), key(13, -60, 0, 0), line(17, -6, 0, 0), key(42, 0, 0, 0)))
-            .addAnimation("tent_1_r", rot(key(0, -50, 0, 0), key(13, -60, 0, 0), line(17, -6, 0, 0), key(42, 0, 0, 0)))
+            .addAnimation("tent_1_r", rot(key(0, -50, 0, 0), key(11, -98, -40, 0), key(14, -106, -42, 0), line(17, -16, -44, 0), key(28, -16, -44, 0), key(42, 0, 0, 0)))
+            .addAnimation("tent_1_r", scale(key(0, 1, 1, 1), key(12, 1, 1, 1.4), line(17, 1, 1, 1.9), key(28, 1, 1, 1.7), key(42, 1, 1, 1)))
+            .addAnimation("tent_2_r", rot(key(0, 0, 0, 0), key(14, -6, 0, 0), line(17, 28, 0, 0), key(28, 28, 0, 0), key(42, 0, 0, 0)))
+            .addAnimation("tent_3_r", rot(key(0, 0, 0, 0), key(14, -10, 0, 0), line(17, 34, 0, 0), key(28, 34, 0, 0), key(42, 0, 0, 0)))
+            .addAnimation("club_r", rot(key(0, 0, 0, 0), key(14, 20, 0, 0), line(17, -40, 0, 0), key(28, -40, 0, 0), key(42, 0, 0, 0)))
+            .addAnimation("rare_1", rot(key(0, 0, 0, 0), key(11, -20, 0, 0), key(14, -10, 0, 0), line(17, -36, 0, 0), key(28, -36, 0, 0), key(42, 0, 0, 0)))
             .build();
 
     /** 60 ticks, looping. */
