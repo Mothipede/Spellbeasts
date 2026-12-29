@@ -176,10 +176,11 @@ public final class SlowWinter extends Boss {
         List<Attack> options = new ArrayList<>();
         if (distance < PAW.reach() + 1) {
             options.add(PAW);
-            options.add(PAW);
         } else {
-            options.add(phase() > 1 ? KERB : SLIDE);
             options.add(SLIDE);
+            if (phase() > 1) {
+                options.add(KERB);
+            }
         }
         if (distance < BREATH.reach()) {
             options.add(BREATH);
