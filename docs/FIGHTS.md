@@ -401,7 +401,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an ancient Anvilback, 3.0 x 2.6, 4.2 long, moss and a few crooked books grown into her shell, and a long glowing crack along its top. Shell base 46x15x54, dome 38x14x44, head 15x12x17 with a beard of moss, legs 13x13x13. Stone `#4A4F4C` `#636A64` `#7F8878`, moss `#6E7F45`, skin `#6E6248`, crack `#E0653F`.
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
-**Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**Health** 330. **Speed** 1.7. **Shell x0.1, head x0.4.**
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
