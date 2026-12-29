@@ -622,10 +622,11 @@ public final class BossTests {
                     again.arena().setDoor(level, true);
                     helper.assertFalse(isDoorOpen(again), "The door is shut");
                 })
-                .thenIdle(20)
+                // It may take a moment until the loaded chunk moves again.
+                .thenWaitUntil(() -> helper.assertTrue(isDoorOpen((ArenaLecternBlockEntity) level.getBlockEntity(far)), "The door is still shut"))
                 .thenExecute(() -> {
                     ArenaLecternBlockEntity again = (ArenaLecternBlockEntity) level.getBlockEntity(far);
-                    helper.assertTrue(again.boss() == null && isDoorOpen(again), "It sleeps, and the door is open");
+                    helper.assertTrue(again.boss() == null, "It sleeps");
                     helper.assertValueEqual(bosses(level, again), 0, "bosses");
                     setForced(level, chunk, false);
                 })
