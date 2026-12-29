@@ -1,59 +1,90 @@
-# Riptail: a long sea otter with a round pale face and a flat tail. It keeps its favourite stone under its left arm.
+# Riptail: a river wolf. High shoulders, a long thick neck, a wedge of a head full of teeth, and a tail that ends in a saw.
 # `stone` is hidden while the stone is thrown; the flying one is the model `riptail_stone`.
+# The parts `rare_1` to `rare_7` are only there on a rare one: what fishermen have left in it.
 model riptail
 class Riptail dev.spellbeasts.client.beast.riptail
-texture 128 32
+texture 128 64
 
-part whole 0 4.5 0
-  part body 0 4.8 5.6 -12 0 0
-    box hips -3.5 1.8 0.6 7 6 8
-    part chest 0 6 1.4 20 0 0
-      box chest -4 1.5 -7.6 8 7 9
-      part neck 0 5.6 -6.4 -20 0 0
-        box neck -3 2.8 -10 6 5 5
-        part head 0 6 -9.4 12 0 0
-          box head -3.5 3.2 -15 7 5 6
-          box crown -2.5 8.1 -14.5 5 1 5
-          box snout -2.5 3.4 -17 5 3 2
-          box nose -1 5.6 -17.9 2 1 1
-          part pad_l 0.3 4.5 -17
-            box pad_l 0.3 3.5 -17.7 2 2 1
-          mirror pad_l
-          part cheek_l 3.4 5 -12.5 0 0 -12
-            box cheek_l 3.2 3.4 -13.6 1 3 4
-          mirror cheek_l
-          part jaw 0 3.8 -13
-            box jaw -2 2.6 -16.6 4 1 4
-          part ear_l 3.2 7.2 -10.6 0 -20 -24
-            box ear_l 3 6.6 -11 1 2 1
+part whole 0 7 0
+  part body 0 9 6 -5 0 0
+    box hips -4 4.4 1 8 8 9
+    box crest_back 0.04 12.2 0.6 0 3 9
+    part rare_2 2.5 11.5 5 -44 0 -30
+      box shaft_2 2 11 4.5 1 16 1
+      box barb_2 1 13.5 4.5 3 1 1 grow=0.1
+      box rag_2 2.5 18 5.5 0 6 4 grow=0.1
+    part chest 0 10 2 9 0 0
+      box chest -5 4 -9.5 10 10 12
+      box crest 0 14 -9 0 4 11
+      part rare_1 2.5 13 -3 -16 0 -26
+        box shaft_1 2 12.5 -3.5 1 15 1
+        box fork_1 -0.5 16 -3.5 6 1 1 grow=0.1
+        box prong_1 -0.5 13 -3.5 1 3 1
+        box prong_1b 4.5 13 -3.5 1 3 1
+      part rare_3 -4 12 -2 26 0 46
+        box shaft_3 -4.5 11.5 -2.5 1 13 1
+        box barb_3 -5.5 13.5 -2.5 3 1 1 grow=0.1
+      part rare_7 4.6 11 0 -8 0 -72
+        box shaft_7 4.1 10.5 -0.5 1 8 1
+        box barb_7 3.1 12 -0.5 3 1 1 grow=0.1 grow=0.1
+      part neck 0 10.4 -7.6 -16 0 0
+        box neck -3.5 6.4 -14.5 7 7 8
+        box crest_neck -0.04 13.4 -14 0 3 7
+        part rare_4 0 10 -11
+          box collar -4 5.9 -12.5 8 8 3 grow=0.1
+          box chain 0 -1.6 -12.5 0 8 3
+        part head 0 10.6 -13.6 14 0 0
+          box skull -4 7.2 -20 8 6 7
+          box brow -4.5 11.8 -20.8 9 2 4
+          box snout -3 8.4 -25.4 6 4 6
+          box nose -1.5 11 -26 3 2 1
+          box teeth -2.5 7.4 -25 5 1 5 grow=-0.1
+          part fang_l 1.9 8.4 -24.6
+            box fang_l 1.4 5.2 -25.2 1 4 1 grow=0.05
+          mirror fang_l
+          part ear_l 3.6 12.8 -14.8 0 -16 -22
+            box ear_l 3 12.4 -15.4 2 2 1
           mirror ear_l
-          part whisker_l 2.4 4.6 -16 0 -34 0
-            box whisker_l 2.4 3.4 -16 3 2 0
+          part whisker_l 2.8 9.6 -23.4 0 -30 0
+            box whisker_l 2.8 8.4 -23.4 4 3 0
           mirror whisker_l
-      part stone 3.4 3.4 -2.4 0 0 -8
-        box stone 3 2 -4 2 3 3
-      part arm_l 3 4.4 -5 4 0 0
-        box arm_l 1.8 1.8 -6.4 3 4 3
-        part fore_l 3.3 2.6 -5 -8 0 0
-          box fore_l 2.2 0.4 -5.9 2 3 2 grow=0.05
-          part hand_l 3.3 0.9 -5 2 -8 0
-            box hand_l 1.8 0 -8 3 1 4
+          part jaw 0 7.9 -15.6 17 0 0
+            box jaw -2.5 5.8 -24.4 5 2 9
+            box teeth_low -2 7.5 -24 4 1 5 grow=-0.05
+      part stone 5.4 6.4 -1.6 0 0 -8
+        box stone 4.8 4.8 -3.6 2 3 4
+      part arm_l 4 8.6 -5.4 6 0 0
+        box arm_l 2.9 3.6 -8 3 7 5
+        part fore_l 4.4 4.4 -5.4 -10 0 0
+          box fore_l 3 1 -6.8 3 4 3 grow=0.05
+          part hand_l 4.4 1.2 -5.6 0 -8 0
+            box hand_l 2.4 0 -9.4 4 1 5
+            box claw_l 2.4 0.3 -11.4 4 0 2
       mirror arm_l
-    part tail 0 5 8 -4 0 0
-      box tail -2.5 3.5 7.6 5 3 6
-      box fin_l 2.5 5 7.8 1 0 6
-      box fin_r -3.5 5 7.8 1 0 6 like=fin_l flip
-      part tail_2 0 5 13.4 8 0 0
-        box tail_2 -2 4 13.2 4 2 6
-        box fin_2_l 2 5 13.4 1 0 6
-        box fin_2_r -3 5 13.4 1 0 6 like=fin_2_l flip
-        box fin_tip -2 5 19.2 4 0 2
-  part thigh_l 2.8 5 6.2 -20 -8 0
-    box thigh_l 1.6 1.9 4.2 3 4 4
-    part shin_l 3.2 2.6 6.4 50 0 0
-      box shin_l 2.1 0.2 5.4 2 3 2
-      part foot_l 3.2 0.8 6.4 -30 0 0
-        box foot_l 1.4 -0.1 2.2 4 1 5
+    part tail 0 9 9 -10 0 0
+      box tail -3 6.6 8.6 6 5 8
+      part tail_2 0 9 16 8 0 0
+        box tail_2 -2.5 7.4 15.8 5 3 8
+        box saw_2_l 2.5 9 15.8 3 0 8
+        box saw_2_r -5.5 9 15.8 3 0 8 like=saw_2_l flip
+        part tail_3 0 8.9 23.4 8 0 0
+          box tail_3 -2 7.9 23.2 4 2 7
+          box saw_3_l 2 8.9 23.2 4 0 8
+          box saw_3_r -6 8.9 23.2 4 0 8 like=saw_3_l flip
+          box saw_tip -2 8.9 30.2 4 0 4
+          part rare_5 0 9.9 27
+            box spine_1 -0.5 9.4 24 1 3 1
+            box spine_2 -0.5 9.4 27 1 4 1
+          part rare_6 0 8.9 29
+            box hook -1 7.9 28 2 1 1 grow=0.1
+            box line 0 1.9 28.5 0 7 3
+  part thigh_l 3.2 9 6 -16 -6 0
+    box thigh_l 2.3 3.6 3 4 7 6
+    part shin_l 4.3 4.4 6.8 40 0 0
+      box shin_l 2.9 0.8 5.8 3 5 3
+      part foot_l 4.3 1.2 7.4 -24 0 0
+        box foot_l 2.3 0 3.2 4 1 6
+        box claw_back_l 2.3 0.3 1.2 4 0 2
   mirror thigh_l
 
 leg front_l arm_l fore_l hand_l
@@ -61,148 +92,171 @@ leg front_r arm_r fore_r hand_r
 leg back_l thigh_l shin_l foot_l
 leg back_r thigh_r shin_r foot_r
 
-# Snuffles about, then scrubs its cheeks with both hands.
+# Low and still, breathing through its teeth. The head swings slowly from side to side, the tail saws after it.
 anim idle 80 loop
-  body rot 0:0,0,0 40:0,0,0 45:-16,0,0 64:-16,0,0 69:0,0,0 80:0,0,0
-  chest rot 0:0,0,0 40:0,0,0 45:-26,0,0 64:-26,0,0 69:0,0,0 80:0,0,0
-  neck rot 0:0,0,0 8:6,14,0 18:8,-12,0 28:-10,0,0 40:0,0,0 45:16,0,0 64:16,0,0 69:0,0,0 80:0,0,0
-  head rot 0:0,0,0 8:4,10,6 18:4,-12,-6 28:-6,0,0 40:0,0,0 45:22,0,8 49:22,0,-8 53:22,0,8 57:22,0,-8 61:22,0,8 69:0,0,0 80:0,0,0
-  arm_l rot 0:0,0,0 40:0,0,0 45:-66,0,16 47:-84,0,16 49:-66,0,16 51:-84,0,16 53:-66,0,16 55:-84,0,16 57:-66,0,16 59:-84,0,16 64:-66,0,16 69:0,0,0 80:0,0,0
-  arm_r same arm_l
-  fore_l,fore_r rot 0:0,0,0 40:0,0,0 45:-50,0,0 64:-50,0,0 69:0,0,0 80:0,0,0
-  tail wave rot 0,8,0 phase=0.1
-  tail_2 wave rot 0,10,0
-  foot back_l,back_r stay
+  whole pos 0:0,-0.4,0 40:0,-0.8,0 80:0,-0.4,0
+  chest wave rot 1.5,0,0 times=2
+  neck rot 0:8,0,0 20:12,14,0 40:8,0,0 60:12,-14,0 80:8,0,0
+  head rot 0:-6,0,0 20:-8,12,4 40:-6,0,0 60:-8,-12,-4 80:-6,0,0
+  jaw wave rot 5,0,0 times=2
+  tail wave rot 0,10,0 phase=0.1
+  tail_2 wave rot 0,14,0
+  tail_3 wave rot 0,18,0 phase=0.9
+  foot front_l,front_r,back_l,back_r stay
 
-# On land it humps along, back arched, hands and feet in pairs. Clumsy on purpose.
+# A stalking lope with the head low and the shoulders rolling.
 anim walk 14 loop
-  whole wave pos 0,0.6,0 bias=0,0.3,0 times=2
-  whole wave rot 0,0,4
-  body rot 0:8,0,0 4:-2,0,0 7:-8,0,0 11:4,0,0 14:8,0,0
-  chest rot 0:-8,0,0 4:12,0,0 7:20,0,0 11:2,0,0 14:-8,0,0
-  neck rot 0:-4,0,0 7:-14,0,0 14:-4,0,0
-  tail rot 0:4,0,0 7:22,0,0 14:4,0,0
-  tail_2 rot 0:6,0,0 9:-14,0,0 14:6,0,0
-  foot front_l step stride=5 lift=1.8 phase=0 duty=0.55
-  foot front_r step stride=5 lift=1.8 phase=0.12 duty=0.55
-  foot back_l step stride=5 lift=1.6 phase=0.5 duty=0.55
-  foot back_r step stride=5 lift=1.6 phase=0.62 duty=0.55
+  whole wave pos 0,0.6,0 times=2 bias=0,-0.6,0
+  chest wave rot 3,0,5 bias=2,0,0
+  body wave rot 0,5,0
+  neck wave rot 5,0,0 times=2 bias=10,0,0 phase=0.2
+  head wave rot 4,0,0 times=2 bias=-8,0,0 phase=0.3
+  jaw wave rot 4,0,0 times=2
+  tail wave rot 0,12,0 phase=0.8
+  tail_2 wave rot 0,16,0 phase=0.65
+  tail_3 wave rot 0,18,0 phase=0.5
+  foot front_l step stride=9 lift=2.4 phase=0 duty=0.5
+  foot front_r step stride=9 lift=2.4 phase=0.5 duty=0.5
+  foot back_l step stride=9 lift=2.2 phase=0.6 duty=0.5
+  foot back_r step stride=9 lift=2.2 phase=0.1 duty=0.5
 
-# One wave runs from the chest to the tip of the tail. Hands folded back, feet trailing.
+# One wave runs from the chest to the tip of the tail. Arms folded back, feet trailing, only the head and the crest above the water.
 anim swim 16 loop
-  whole wave pos 0,0.8,0 phase=0.5
-  body wave rot 9,0,0
-  chest wave rot -13,0,0 bias=4,0,0 phase=0.94
-  neck wave rot 6,0,0 bias=6,0,0 phase=0.1
-  head wave rot 5,0,0 bias=-10,0,0 phase=0.2
-  tail wave rot 20,0,0 bias=8,0,0 phase=0.84
-  tail_2 wave rot 26,0,0 phase=0.68
-  arm_l,arm_r rot 0:76,0,0 16:76,0,0
-  fore_l,fore_r rot 0:10,0,0 16:10,0,0
-  hand_l,hand_r rot 0:60,0,0 16:60,0,0
-  thigh_l wave rot 18,0,0 bias=74,0,0 phase=0.8
+  whole wave pos 0,0.8,0 phase=0.5 bias=0,-3,0
+  body wave rot 8,0,0
+  chest wave rot -11,0,0 bias=4,0,0 phase=0.94
+  neck wave rot 6,0,0 bias=-4,0,0 phase=0.1
+  head wave rot 5,0,0 bias=-2,0,0 phase=0.2
+  tail wave rot 18,0,0 bias=8,0,0 phase=0.84
+  tail_2 wave rot 22,0,0 phase=0.68
+  tail_3 wave rot 24,0,0 phase=0.55
+  arm_l,arm_r rot 0:70,0,0 16:70,0,0
+  hand_l,hand_r rot 0:50,0,0 16:50,0,0
+  thigh_l wave rot 18,0,0 bias=66,0,0 phase=0.8
   thigh_r same thigh_l
   shin_l,shin_r wave rot 16,0,0 bias=-14,0,0 phase=0.65
-  foot_l,foot_r wave rot 24,0,0 bias=80,0,0 phase=0.5
+  foot_l,foot_r wave rot 24,0,0 bias=70,0,0 phase=0.5
 
-# Asleep on its back on the water, hands on its belly, toes out.
-anim sleep 80 loop look=asleep
-  whole pos 0:0,-0.2,0 40:0,0.4,0 80:0,-0.2,0
-  whole rot 0:0,0,176 40:0,0,184 80:0,0,176
-  chest rot 0:10,0,0 80:10,0,0
-  head rot 0:16,0,0 40:19,0,0 80:16,0,0
-  arm_l rot 0:20,0,34 40:22,0,32 80:20,0,34
-  arm_r same arm_l
-  fore_l rot 0:-10,0,40 80:-10,0,40
-  fore_r same fore_l
-  thigh_l rot 0:20,0,-16 80:20,0,-16
-  thigh_r same thigh_l
-  foot_l,foot_r rot 0:-30,0,0 40:-24,0,0 80:-30,0,0
-  tail rot 0:10,0,0 80:10,0,0
-
-# Follows you for its stone: up on its hind feet, hands together, bobbing, head on one side and then the other.
+# Stranded on its side: it heaves for breath, snaps at nothing and beats the ground with its tail.
 anim open 40 loop
-  whole wave pos 0,0.4,0 bias=0,0.2,0 times=4
-  body rot 0:-52,0,0 10:-54,0,3 20:-52,0,0 30:-54,0,-3 40:-52,0,0
-  chest rot 0:-16,0,0 40:-16,0,0
-  neck rot 0:26,0,0 40:26,0,0
-  head rot 0:36,0,0 5:32,0,18 17:32,0,18 22:32,0,-18 36:32,0,-18 40:36,0,0
-  arm_l rot 0:-34,0,18 5:-56,0,18 10:-34,0,18 15:-56,0,18 20:-34,0,18 25:-56,0,18 30:-34,0,18 35:-56,0,18 40:-34,0,18
-  arm_r same arm_l
-  fore_l rot 0:-26,0,22 40:-26,0,22
-  fore_r same fore_l
-  tail rot 0:64,0,0 40:64,0,0
-  tail_2 wave rot 0,16,0 times=2
-  jaw wave rot 6,0,0 bias=6,0,0 times=4
-  foot back_l,back_r stay
+  whole pos 0:0,-1.8,0 40:0,-1.8,0
+  whole rot 0:0,0,78 10:0,0,72 20:0,0,78 30:0,0,72 40:0,0,78
+  chest wave rot 6,0,0 times=2
+  neck rot 0:-14,0,0 8:-34,0,-14 14:-10,0,0 26:-14,0,0 32:-32,0,-10 40:-14,0,0
+  head rot 0:-10,0,0 8:-24,0,0 14:-6,0,0 40:-10,0,0
+  jaw rot 0:20,0,0 8:36,0,0 11:0,0,0/l 18:22,0,0 32:36,0,0 35:0,0,0/l 40:20,0,0
+  arm_l rot 0:-20,0,-30 10:24,0,-34 20:-20,0,-30 30:24,0,-34 40:-20,0,-30
+  arm_r rot 0:20,0,-8 20:-10,0,-8 40:20,0,-8
+  thigh_l rot 0:30,0,-24 10:-10,0,-24 20:30,0,-24 30:-10,0,-24 40:30,0,-24
+  thigh_r rot 0:0,0,-6 20:24,0,-6 40:0,0,-6
+  tail wave rot 0,14,0 times=2
+  tail_2 wave rot 0,20,0 times=2 phase=0.85
+  tail_3 wave rot 0,24,0 times=2 phase=0.7
 
-# Bent over the food, pushing it into its mouth with both hands.
+# Holds the fish down with both hands and tears at it.
 anim eat 40 loop
-  body rot 0:-6,0,0 40:-6,0,0
-  chest rot 0:8,0,0 40:8,0,0
-  neck rot 0:14,0,0 40:14,0,0
-  head rot 0:16,0,0 5:20,0,6 10:16,0,0 15:20,0,-6 20:16,0,0 25:20,0,6 30:16,0,0 35:20,0,-6 40:16,0,0
-  jaw wave rot 11,0,0 bias=10,0,0 times=6
-  arm_l rot 0:-30,0,10 5:-38,0,10 10:-30,0,10 15:-38,0,10 20:-30,0,10 25:-38,0,10 30:-30,0,10 35:-38,0,10 40:-30,0,10
-  arm_r same arm_l
-  fore_l rot 0:-44,0,16
-  fore_r same fore_l
+  whole pos 0:0,-1.4,0 40:0,-1.4,0
+  chest rot 0:14,0,0 40:14,0,0
+  neck rot 0:26,0,0 6:16,10,0/l 10:28,0,0 20:26,0,0 26:14,-12,0/l 31:28,0,0 40:26,0,0
+  head rot 0:14,0,0 6:0,12,14/l 10:16,0,0 20:14,0,0 26:0,-12,-14/l 31:16,0,0 40:14,0,0
+  jaw rot 0:10,0,0 3:-10,0,0/l 7:-10,0,0 11:14,0,0 20:10,0,0 23:-10,0,0/l 27:-10,0,0 32:14,0,0 40:10,0,0
   tail wave rot 0,9,0
   tail_2 wave rot 0,10,0 phase=0.85
+  foot front_l,front_r,back_l,back_r stay
+
+# It rears, twists and falls on its side, and the tail comes down last.
+anim death 20
+  whole pos 0:0,0,0 4:0,2,0 11:0,-1.4,0/l 14:0,-0.8,0 20:0,-1.8,0
+  whole rot 0:0,0,0 4:-14,0,-10 11:0,0,-92/l 14:0,0,-84 20:0,0,-88
+  chest rot 0:0,0,0 4:-14,0,0 12:-4,0,0 20:2,0,0
+  neck rot 0:0,0,0 5:-30,0,0 12:-10,0,0 20:6,0,0
+  head rot 0:0,0,0 5:-24,0,0 12:-6,0,0 20:-10,0,0
+  jaw rot 0:0,0,0 4:26,0,0 20:12,0,0
+  arm_l rot 0:0,0,0 20:16,0,-12
+  arm_r rot 0:0,0,0 20:-20,0,8
+  thigh_l rot 0:0,0,0 20:24,0,-10
+  thigh_r rot 0:0,0,0 20:6,0,6
+  tail rot 0:0,0,0 6:34,0,0 14:0,0,0/l 20:4,0,0
+  tail_2 rot 0:0,0,0 6:20,0,0 15:-8,0,0/l 20:0,0,0
+
+# Up on its hind legs. It whets the stone on its own teeth at 5, 10 and 15, and at 18 hurls it over its shoulder.
+anim skip 58 marks=18,40,0
+  whole pos 0:0,0,0 4:0,1,1 16:0,1,1.6 19:0,0.4,-1.6/l 28:0,0,0 58:0,0,0
+  body rot 0:0,0,0 4:-44,0,0 16:-50,0,0 19:-10,0,0/l 28:0,0,0 58:0,0,0
+  chest rot 0:0,0,0 4:-10,0,0 16:-14,12,0 19:10,-14,0/l 28:0,0,0 58:0,0,0
+  neck rot 0:0,0,0 4:30,0,0 16:34,0,0 19:16,0,0/l 28:8,0,0 44:8,0,0 58:0,0,0
+  head rot 0:0,0,0 4:18,0,0 5:24,8,0/l 8:14,0,0 10:24,-8,0/l 13:14,0,0 15:26,8,0/l 18:4,0,0 28:-6,10,0 44:-6,-10,0 58:0,0,0
+  jaw rot 0:0,0,0 4:14,0,0 5:-8,0,0/l 8:14,0,0 10:-8,0,0/l 13:14,0,0 15:-8,0,0/l 18:26,0,0 28:4,0,0 58:0,0,0
+  arm_l rot 0:0,0,0 4:-86,0,14 5:-98,0,14/l 8:-84,0,14 10:-98,0,14/l 13:-84,0,14 15:-98,0,14/l 17:-150,0,-10 19:-40,0,20/l 28:0,0,0 58:0,0,0
+  arm_r rot 0:0,0,0 4:-80,0,-14 15:-84,0,-14 19:-10,0,0/l 28:0,0,0 58:0,0,0
+  fore_l rot 0:0,0,0 4:-30,0,0 16:-30,0,0 19:0,0,0/l 58:0,0,0
+  stone pos 0:0,0,0 4:-3,5,-9 16:-3,5,-9 18:-1,9,-4 58:-1,9,-4
+  stone scale 0:1,1,1 18:1,1,1 18.5:0,0,0/l 58:0,0,0
+  tail rot 0:0,0,0 4:40,0,0 16:44,0,0 20:4,0,0/l 58:0,0,0
+  tail_3 wave rot 0,14,0 times=6
   foot back_l,back_r stay
 
-# Rolls over once more, onto its back, and goes slack.
-anim death 20
-  whole pos 0:0,0,0 4:0,2,0 10:0,0.4,0 13:0,-0.6,0 16:0,-0.2,0 20:0,-0.4,0
-  whole rot 0:0,0,0 4:-8,0,-30 10:0,0,-170 13:0,0,-184 20:0,0,-180
-  chest rot 0:0,0,0 4:-14,0,0 12:-4,0,0 20:2,0,0
-  neck rot 0:0,0,0 12:-10,0,0 20:-16,0,0
-  head rot 0:0,0,0 4:-20,0,0 12:-20,0,10 20:-26,0,16
-  jaw rot 0:0,0,0 4:20,0,0 20:12,0,0
-  arm_l rot 0:0,0,0 10:10,0,-20 20:20,0,-66
-  arm_r rot 0:0,0,0 10:10,0,20 20:30,0,54
-  thigh_l rot 0:0,0,0 10:20,0,0 20:34,0,-40
-  thigh_r rot 0:0,0,0 10:20,0,0 20:30,0,34
-  tail rot 0:0,0,0 4:20,0,0 12:-6,0,0 20:14,0,0
-  tail_2 rot 0:0,0,0 12:-10,0,0 20:10,0,0
-  stone pos 0:0,0,0 10:0,0,0 14:1.5,0,0 20:2.4,-0.4,0
-
-# On its back it takes the stone to its belly and taps it at 5, 10 and 15, then flicks it away at 18 and watches it go.
-anim skip 58 marks=18,40,0
-  whole pos 0:0,0,0 3:0,0,0 58:0,0,0
-  whole rot 0:0,0,0 3:0,0,180 18:0,0,180 21:0,0,188 28:0,0,178 44:0,0,180 50:0,0,300 53:0,0,360 58:0,0,360
-  chest rot 0:0,0,0 3:14,0,0 18:18,0,0 20:-4,0,0/l 28:6,0,0 44:6,0,0 52:0,0,0 58:0,0,0
-  head rot 0:0,0,0 3:30,0,0 5:36,0,0/l 7:28,0,0 10:36,0,0/l 12:28,0,0 15:38,0,0/l 18:26,0,0 22:6,16,0 44:6,-10,0 52:0,0,0 58:0,0,0
-  stone pos 0:0,0,0 3:-4,-2.6,-1.4 16:-4,-2.6,-1.4 18:-2,-7,-1 58:-2,-7,-1
-  stone scale 0:1,1,1 18:1,1,1 18.5:0,0,0/l 58:0,0,0
-  arm_l rot 0:0,0,0 3:20,0,-10 5:20,0,36/l 8:20,0,-26 10:20,0,36/l 13:20,0,-34 15:20,0,38/l 17:10,0,20 19:-30,0,-60/l 28:10,0,20 44:10,0,20 52:0,0,0 58:0,0,0
-  arm_r same arm_l
-  fore_l rot 0:0,0,0 3:-10,0,30 17:-10,0,30 19:-10,0,-20/l 28:-10,0,34 44:-10,0,34 52:0,0,0 58:0,0,0
-  fore_r same fore_l
-  thigh_l,thigh_r rot 0:0,0,0 4:20,0,0 44:20,0,0 52:0,0,0 58:0,0,0
-  tail rot 0:0,0,0 3:16,0,0 18:20,0,0 20:-10,0,0/l 28:10,0,0 52:0,0,0 58:0,0,0
-
-# Swims one tight ring where it is, banked over, then bores through the water like a drill. Drifts out of it on its side.
+# Coils into a tight ring, then bores ahead like a drill, jaws first. Slides out of it on its belly.
 anim spin 60 marks=16,20,24
-  whole pos 0:0,0,0 4:-7,1,-4 8:-7,1.6,8 12:5,1.6,8 16:0,1,0 20:0,1.5,-2 36:0,1.5,-2 44:0,1,0 60:0,0,0
-  whole rot 0:0,0,0 4:0,-90,40/l 8:0,-180,46/l 12:0,-270,40/l 16:0,-360,0/l 36:0,-360,1080/l 44:0,-360,1130 52:0,-360,1070 60:0,-360,1080
-  body rot 0:0,0,0 4:0,-14,0 13:0,-14,0 17:0,0,0 60:0,0,0
-  chest rot 0:0,0,0 4:6,24,0 13:6,24,0 17:6,0,0 36:6,0,0 60:0,0,0
-  neck rot 0:0,0,0 17:6,0,0 36:6,0,0 44:10,0,0 60:0,0,0
-  head rot 0:0,0,0 17:-10,0,0 36:-10,0,0 42:14,0,16 48:14,0,-16 54:6,0,8 60:0,0,0
-  arm_l,arm_r rot 0:0,0,0 4:76,0,0 38:76,0,0 46:20,0,0 60:0,0,0
-  hand_l,hand_r rot 0:0,0,0 4:60,0,0 38:60,0,0 46:0,0,0 60:0,0,0
-  thigh_l,thigh_r rot 0:0,0,0 4:74,0,0 38:80,0,0 50:30,0,0 60:0,0,0
-  foot_l,foot_r rot 0:0,0,0 4:80,0,0 38:90,0,0 50:20,0,0 60:0,0,0
+  whole pos 0:0,0,0 4:-7,-1,-4 8:-7,-1,8 12:5,-1,8 16:0,-2,0 20:0,-1,-2 36:0,-1,-2 44:0,-3,0 60:0,0,0
+  whole rot 0:0,0,0 4:0,-90,34/l 8:0,-180,40/l 12:0,-270,34/l 16:0,-360,0/l 36:0,-360,1080/l 44:0,-360,1080 60:0,-360,1080
+  body rot 0:0,0,0 4:0,-14,0 13:0,-14,0 17:5,0,0 36:5,0,0 60:0,0,0
+  chest rot 0:0,0,0 4:0,24,0 13:0,24,0 17:-6,0,0 36:-6,0,0 60:0,0,0
+  neck rot 0:0,0,0 4:0,20,0 13:0,20,0 17:12,0,0 36:12,0,0 44:4,0,0 60:0,0,0
+  head rot 0:0,0,0 17:-8,0,0 36:-8,0,0 42:-14,0,14 48:-14,0,-14 54:-6,0,8 60:0,0,0
+  jaw rot 0:0,0,0 14:4,0,0 17:28,0,0/l 35:28,0,0 37:-8,0,0/l 44:10,0,0 60:0,0,0
+  arm_l,arm_r rot 0:0,0,0 4:70,0,0 38:70,0,0 46:10,0,0 60:0,0,0
+  hand_l,hand_r rot 0:0,0,0 4:50,0,0 38:50,0,0 46:0,0,0 60:0,0,0
+  thigh_l,thigh_r rot 0:0,0,0 4:66,0,0 38:72,0,0 50:20,0,0 60:0,0,0
+  foot_l,foot_r rot 0:0,0,0 4:70,0,0 38:70,0,0 50:10,0,0 60:0,0,0
   tail rot 0:0,0,0 4:14,-30,0 13:14,-30,0 17:14,0,0 36:14,0,0 60:0,0,0
   tail_2 rot 0:0,0,0 4:0,-34,0 13:0,-34,0 17:0,0,0 36:0,0,0 60:0,0,0
+  tail_3 rot 0:0,0,0 4:0,-34,0 13:0,-34,0 17:0,0,0 36:0,0,0 60:0,0,0
 
-# Turns its back half to you, the tail goes straight up and waits, then comes down flat.
+# Three rolls: it bores ahead at 18, 39 and 60, and whips round in between with its mouth wide open.
+anim frenzy 97 marks=18,55,24
+  whole pos 0:0,0,0 14:0,-3,3 18:0,-1,-2/l 31:0,-1,-2 36:0,-3,2 39:0,-1,-2/l 52:0,-1,-2 57:0,-3,2 60:0,-1,-2/l 73:0,-1,-2 80:0,-3,0 97:0,0,0
+  whole rot 0:0,0,0 14:0,0,-24 18:0,0,0/l 31:0,0,720/l 36:0,0,700 39:0,0,720/l 52:0,0,1440/l 57:0,0,1420 60:0,0,1440/l 73:0,0,2160/l 97:0,0,2160
+  chest rot 0:0,0,0 14:10,0,0 18:-6,0,0/l 73:-6,0,0 97:0,0,0
+  neck rot 0:0,0,0 14:-24,0,0 18:12,0,0/l 31:12,0,0 36:-14,0,0 39:12,0,0/l 52:12,0,0 57:-14,0,0 60:12,0,0/l 73:12,0,0 84:16,0,0 97:0,0,0
+  jaw rot 0:0,0,0 14:34,0,0 73:30,0,0 75:-8,0,0/l 84:16,0,0 97:0,0,0
+  arm_l,arm_r rot 0:0,0,0 14:-20,0,0 18:70,0,0/l 74:70,0,0 84:10,0,0 97:0,0,0
+  thigh_l,thigh_r rot 0:0,0,0 14:-10,0,0 18:70,0,0/l 74:70,0,0 86:10,0,0 97:0,0,0
+  foot_l,foot_r rot 0:0,0,0 14:10,0,0 18:70,0,0/l 74:70,0,0 86:0,0,0 97:0,0,0
+  tail rot 0:0,0,0 14:40,0,0 18:14,0,0/l 73:14,0,0 97:0,0,0
+  tail_3 wave rot 0,20,0 times=8
+
+# Two bites, first from one side and then from the other, each with a step.
+anim bite 34 marks=12,10,12
+  whole pos 0:0,0,0 9:0,-1.6,3 12:0,-1.8,3.4 14:0,-0.6,-3/l 17:0,-1,-1 19:0,-1,0 21:0,-0.6,-3.4/l 25:0,-0.8,-2 34:0,0,0
+  chest rot 0:0,0,0 10:10,-10,0 12:12,-12,0 14:-4,10,0/l 18:6,12,0 21:-4,-10,0/l 34:0,0,0
+  neck rot 0:0,0,0 10:-30,-14,0 12:-34,-16,0 14:18,10,0/l 18:-26,16,0 21:20,-10,0/l 26:12,0,0 34:0,0,0
+  head rot 0:0,0,0 10:6,0,-24 12:6,0,-28 14:-10,0,0/l 18:6,0,28 21:-12,0,0/l 34:0,0,0
+  jaw rot 0:0,0,0 10:36,0,0 13:40,0,0 14:-14,0,0/l 18:40,0,0 20:40,0,0 21:-14,0,0/l 28:4,0,0 34:0,0,0
+  tail rot 0:0,0,0 12:20,0,0 14:0,0,0/l 18:14,0,0 21:0,0,0/l 34:0,0,0
+  tail_2 wave rot 0,12,0 times=2
+  foot front_l,front_r,back_l,back_r stay
+
+# Turns its back half to you, the saw goes straight up and waits, then comes down flat.
 anim slap 29 marks=12,3,14
   whole pos 0:0,0,0 9:0,0,-1.5 12:0,0,-2 15:0,0,1/l 29:0,0,0
   whole rot 0:0,0,0 9:0,44,0 12:0,50,0 15:0,150,0/l 20:0,150,0 29:0,0,0
-  body rot 0:0,0,0 9:10,0,0 12:12,0,0 15:-10,0,0/l 20:-6,0,0 29:0,0,0
-  chest rot 0:0,0,0 9:-14,-20,0 12:-14,-24,0 15:10,0,0/l 29:0,0,0
+  body rot 0:0,0,0 9:8,0,0 12:10,0,0 15:-6,0,0/l 20:-4,0,0 29:0,0,0
+  chest rot 0:0,0,0 9:-10,-20,0 12:-10,-24,0 15:6,0,0/l 29:0,0,0
   neck rot 0:0,0,0 9:-6,-24,0 12:-6,-28,0 15:0,-40,0 20:0,-40,0 29:0,0,0
-  tail rot 0:0,0,0 9:78,0,0 12:88,0,0 15:-6,0,0/l 18:6,0,0 21:0,0,0 29:0,0,0
-  tail_2 rot 0:0,0,0 9:20,0,0 12:-20,0,0 14:40,0,0 15:0,0,0/l 18:12,0,0 21:0,0,0 29:0,0,0
+  jaw rot 0:0,0,0 9:26,0,0 15:-6,0,0/l 29:0,0,0
+  tail rot 0:0,0,0 9:70,0,0 12:80,0,0 15:-6,0,0/l 18:6,0,0 21:0,0,0 29:0,0,0
+  tail_2 rot 0:0,0,0 9:20,0,0 12:-10,0,0 14:30,0,0 15:0,0,0/l 18:10,0,0 21:0,0,0 29:0,0,0
+  tail_3 rot 0:0,0,0 9:14,0,0 12:-20,0,0 14:30,0,0 15:-6,0,0/l 21:0,0,0 29:0,0,0
+
+# The tail rises over its back like a scorpion's and comes down at 20 and again at 34. It roars all the while.
+anim maelstrom 72 marks=20,36,16
+  whole pos 0:0,0,0 16:0,-2,2 20:0,-1,-1/l 24:0,-1.4,0 31:0,-2,2 34:0,-1,-1/l 56:0,-1,0 72:0,0,0
+  chest rot 0:0,0,0 16:16,0,0 20:-10,0,0/l 26:6,0,0 31:16,0,0 34:-12,0,0/l 56:-4,0,0 72:0,0,0
+  neck rot 0:0,0,0 16:10,0,0 20:-26,0,0/l 31:6,0,0 34:-30,0,0/l 56:-20,0,0 72:0,0,0
+  head rot 0:0,0,0 16:0,0,0 20:-14,0,0/l 31:0,0,0 34:-16,0,0/l 56:-10,0,0 72:0,0,0
+  jaw rot 0:0,0,0 16:20,0,0 20:40,0,0/l 56:34,0,0 72:0,0,0
+  tail rot 0:0,0,0 15:86,0,0 18:92,0,0 20:4,0,0/l 23:12,0,0 31:88,0,0 32:92,0,0 34:4,0,0/l 38:10,0,0 72:0,0,0
+  tail_2 rot 0:0,0,0 15:44,0,0 18:30,0,0 20:0,0,0/l 31:44,0,0 32:30,0,0 34:0,0,0/l 72:0,0,0
+  tail_3 rot 0:0,0,0 15:44,0,0 18:20,0,0 20:-6,0,0/l 31:44,0,0 32:20,0,0 34:-6,0,0/l 72:0,0,0
+  foot front_l,front_r,back_l,back_r stay

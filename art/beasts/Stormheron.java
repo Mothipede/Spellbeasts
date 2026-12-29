@@ -15,11 +15,19 @@ public final class Stormheron implements Creature {
     private static final Ramp BEAK = Ramp.of("#8A6423", "#BB8C2C", "#E3B23C", "#F3D272");
     private static final Ramp LEG = Ramp.of("#4E4A37", "#6D6748", "#8B8359", "#A89F70");
 
+    private static final Ramp CHAR = Ramp.of("#0C0E13", "#151920", "#20262F", "#2D3540", "#3D4753");
+    private static final Ramp ASH = Ramp.of("#353B42", "#555D65", "#7A848C", "#A0AAB1");
+    private static final Ramp COPPER = Ramp.of("#3F5A4C", "#5C8A73", "#A0623F", "#C98058");
+
     @Override public String id() { return "stormheron"; }
 
     @Override public List<Look> looks() {
         return List.of(new Look("stormheron", "stormheron", "stormheron_glow", 1), new Look("calling", "stormheron", "stormheron_calling_glow", 1),
-            new Look("asleep", "stormheron_asleep", "stormheron_asleep_glow", 1));
+            new Look("asleep", "stormheron_asleep", "stormheron_asleep_glow", 1), new Look("rare", "stormheron_rare", "stormheron_rare_glow", 1));
+    }
+
+    @Override public List<String> hidden(Look look) {
+        return look.name().equals("rare") ? List.of() : List.of("rod_*", "knob_*", "quill_top", "quill_far_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -33,7 +41,33 @@ public final class Stormheron implements Creature {
         boolean asleep = look.name().equals("asleep");
         neckAndHead(t, asleep);
         legs(t);
-        crest(t, look.name().equals("calling"), asleep);
+        boolean rare = look.name().equals("rare");
+        crest(t, rare || look.name().equals("calling"), asleep);
+        t.fill("rod_*,knob_*", p -> COPPER.at(p.tone() + 0.3 * Pattern.patches(p.x, p.y, p.z, 2.5, 6)));
+        if (rare) burn(t);
+    }
+
+    /**
+     * A rare one has been struck by its own bolts more often than anyone can count: its feathers are charred, and the light
+     * runs in branches under them.
+     */
+    private static void burn(Tex t) {
+        t.fill("torso,rump,breast,wing_arm_l,hand_l,thigh_l,drumstick_l,tail,neck_*", p -> {
+            boolean pale = p.box.name.equals("breast") || p.box.name.startsWith("neck") && p.face == Face.FRONT;
+            return (pale ? ASH : CHAR).at(p.tone() + 0.06 + 0.2 * Pattern.scales(p.u, p.v, 3, 3));
+        });
+        t.fringe("plume:left", ASH, true, 0.5);
+        t.fill("torso,rump,breast,neck_*,thigh_l,wing_arm_l", p -> branch(p) > 0 ? Ramp.hex(branch(p) > 1 ? "#D6F3FF" : "#6FC7F2") : Tex.KEEP);
+        t.light("torso,rump,breast,neck_*,thigh_l,wing_arm_l", p -> branch(p) > 0 ? Ramp.hex(branch(p) > 1 ? "#A9E4FF" : "#2F7FB0") : 0);
+        t.light("knob_*", p -> p.up > 0.5 && p.fx == 1 && p.fy == 1 ? Ramp.hex("#8AD6FF") : 0);
+    }
+
+    /** Whether a branch of light runs here: 2 on a stem, 1 on a twig, 0 beside them. Stems zigzag down, twigs leave them to one side. */
+    private static int branch(Tex.Px p) {
+        int across = p.side() ? p.back + p.fx * (p.face == Face.FRONT ? 1 : 0) : p.fx, along = p.side() ? p.fy : p.back;
+        int bend = Math.abs(Math.floorMod(along, 6) - 3) - 1;
+        int from = Math.floorMod(across - bend + (int) p.box.name.charAt(0), 7);
+        return from == 0 ? 2 : from == 1 + Math.floorMod(along, 3) && Pattern.hash(across, along, 12) > 0.45 ? 1 : 0;
     }
 
     /** Slate shoulders over black flight feathers, with a pale line between them. */
