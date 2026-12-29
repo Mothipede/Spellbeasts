@@ -71,7 +71,7 @@ public final class Mockmonkey extends BeastEntity {
     /** How far the outer two of three fruits come down from the middle one, in blocks. */
     static final double SPREAD = 1.8;
 
-    /** Between the hops of two monkeys, and between two of the same one. */
+    /** Between the hops of two monkeys, and at least between two of the same one. */
     static final int HOP_EVERY = 40;
     private static final int OWN_HOP_EVERY = 80;
     private static final int WEAK_HOP_EVERY = 50;
@@ -266,10 +266,14 @@ public final class Mockmonkey extends BeastEntity {
             leapTo = hanging;
             return DROP;
         }
-        if (isItsHop(now)) {
+        if (now >= nextHop) {
+            if (fellows().stream().anyMatch(monkey -> now - monkey.lastHop < HOP_EVERY)) {
+                // It doesn't throw instead, or it would miss its turn again and again.
+                return null;
+            }
             BlockPos perch = nextPerch(target);
             isStranded = perch == null;
-            nextHop = now + (perch == null ? LOOK_AGAIN : isAlone() && isWeak() ? WEAK_HOP_EVERY : OWN_HOP_EVERY);
+            nextHop = now + (perch == null ? LOOK_AGAIN : hopInterval());
             if (perch != null) {
                 lastHop = now;
                 return leaping(HOP, Vec3.atBottomCenterOf(perch));
@@ -282,10 +286,9 @@ public final class Mockmonkey extends BeastEntity {
         return now >= nextThree && callThree(target, now) ? THREE : throwing(FRUIT, List.of(0), Vec3.ZERO);
     }
 
-    /** Whether it may hop now: one at a time, and the one that has sat longest goes first. */
-    private boolean isItsHop(long now) {
-        return now >= nextHop && fellows().stream().allMatch(monkey -> now - monkey.lastHop >= HOP_EVERY
-                && (monkey.nextHop >= nextHop || !monkey.isAlive() || monkey.isOpen() || monkey.currentAttack() != null));
+    /** From one of its hops to its next: long enough that each of the others has its turn in between. */
+    private int hopInterval() {
+        return isAlone() && isWeak() ? WEAK_HOP_EVERY : Math.max(OWN_HOP_EVERY, HOP_EVERY * fellows().size());
     }
 
     @Override

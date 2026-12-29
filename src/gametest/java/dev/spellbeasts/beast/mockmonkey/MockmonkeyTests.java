@@ -215,7 +215,7 @@ public final class MockmonkeyTests {
 
     // Hops
 
-    @GameTest(structure = ARENA, maxTicks = 500)
+    @GameTest(structure = ARENA, maxTicks = 950)
     public void theyHopInTurnsAndWobble(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         for (int i = 6; i <= 18; i++) {
@@ -248,11 +248,10 @@ public final class MockmonkeyTests {
                 before.put(monkey, now);
                 furthest[0] = Math.max(furthest[0], monkey.position().distanceTo(starts.get(troop.indexOf(monkey))));
             }
-        });
-        helper.runAfterDelay(480, () -> {
-            helper.assertTrue(hops.size() == 3 && hops.values().stream().allMatch(count -> count >= 2), "Each should hop at least twice: " + hops.values());
-            helper.assertTrue(furthest[0] > 2, "They should get to other perches");
-            done(helper, player);
+            // An attack and the turns of the others may come before each hop.
+            if (hops.size() == 3 && hops.values().stream().allMatch(count -> count >= 2) && furthest[0] > 2) {
+                done(helper, player);
+            }
         });
     }
 
