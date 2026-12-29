@@ -361,13 +361,14 @@ final class Recipes {
         make("beast/open", 1, WARNING, t -> t.thud(.3, 80).add(.05, .8, t.ring(.5, 1180, "1 2.01 3.02")).add(.23, .8, t.ring(.5, 940, "1 2.01 3.02")).add(.41, .8, t.ring(.8, 700, "1 2.01 3.02")));
     }
 
-    /** An otter: thin whistles, a stone on a stone, and begging that nobody can refuse. */
+    /** A river wolf: a wet growl from a long throat, teeth that meet, and a stone on a stone. */
     private static void riptail() {
-        make("riptail/ambient", 4, IDLE, t -> chirps(t, 2 + t.number % 3, .12, 1150, 1900));
-        make("riptail/hurt", 3, HURT, t -> t.voice(.3).pitch("0:800 .2:1350 1:620").mouth(.55, t.pick("iAe", "eAi", "eiA")).growl(.55).tense(.8).breath(".5").loud("0:0 .05:1 .6:.6 1:0").sound());
-        make("riptail/death", 2, DEATH, t -> t.voice(.95).pitch("0:1300 .2:1150 .6:600 1:260").mouth(.6, "iAeou").growl(.35).tense(.6).breath("0:.3 1:1.6").unsteady(.05).loud("0:0 .04:1 .5:.6 1:0").sound().add(.5, .5, bubbles(t, .6, 380)));
+        make("riptail/ambient", 4, IDLE, t -> t.voice(.75).pitch("0:105 .3:135 1:80").mouth(.85, t.pick("rAr", "urA", "rAo", "oAr")).growl(.95).tense(.9).breath(".9").loud("0:0 .15:1 .7:.7 1:0").sound().add(.1, .3, bubbles(t, .5, 300)));
+        make("riptail/hurt", 3, HURT, t -> t.voice(.34).pitch("0:420 .2:690 1:260").mouth(.75, t.pick("iAe", "eAi", "eiA")).growl(.85).tense(1).breath(".7").loud("0:0 .05:1 .6:.6 1:0").sound().drive(1.6));
+        make("riptail/death", 2, DEATH, t -> t.voice(1.15).pitch("0:620 .2:540 .6:240 1:80").mouth(.8, "iAeou").growl(.8).tense(.8).breath("0:.4 1:1.8").unsteady(.06).loud("0:0 .04:1 .5:.6 1:0").sound().add(.5, .5, bubbles(t, .6, 380)));
         make("riptail/tap", 2, WARNING, t -> t.ring(.14, 1650, "1 1.71 2.6").add(.001, .5, t.snaps(.03, 60, 3000, "0:1 1:0")));
-        make("riptail/beg", 3, IDLE + 2, t -> chirps(t, 3, .22, 900, 1500));
+        make("riptail/bite", 2, WARNING, t -> t.voice(.22).pitch("0:210 1:330").mouth(.8, "rA").growl(.9).tense(1).breath(".6").loud("0:0 .2:1 1:0").sound().add(.14, 1, t.snaps(.05, 70, 1500, "0:1 1:0")));
+        make("riptail/snarl", 3, WARNING, t -> t.voice(.9).pitch("0:130 .3:260 .7:230 1:120").mouth(.85, t.pick("rAAe", "reAr", "rAeA")).growl(1).tense(1).breath("1").unsteady(.05).loud("0:0 .12:1 .7:.9 1:0").sound().drive(2));
     }
 
     /** A dead horse: the neigh is there, but most of it is wind through a skull. */

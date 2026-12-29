@@ -15,8 +15,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
 
 /**
- * Pictures of the Riptail in the water and on its bank, with a cow as the target: asleep, swimming, in each attack, its
- * stone, and begging. Written to {@code build/pictures/riptail_scenes.png}.
+ * Pictures of the Riptail in the water and on its bank, with a cow as the target: swimming, in each attack, its
+ * stone, and stranded. Written to {@code build/pictures/riptail_scenes.png}.
  */
 public final class RiptailScenes implements FabricClientGameTest {
     /** The longest wait for anything in a scene, in ticks. Without a limit a mistake would hang the whole run. */
@@ -55,12 +55,9 @@ public final class RiptailScenes implements FabricClientGameTest {
         world.getServer().runOnServer(server -> add(server.overworld()));
         context.waitTicks(20);
         sheet.shoot("afloat");
-        waitUntil(Riptail::isAsleep);
-        context.waitTicks(5);
-        sheet.shoot("asleep");
         command("time set midnight");
         context.waitTicks(5);
-        sheet.shoot("asleep, night");
+        sheet.shoot("afloat, night");
         command("time set 1000");
         command("tp @p 5 -56 5 facing 0.5 -60.5 -2");
         world.getServer().runOnServer(server -> {
@@ -100,6 +97,19 @@ public final class RiptailScenes implements FabricClientGameTest {
         sheet.shoot("lifts its tail");
         context.waitTicks(10);
         sheet.shoot("the wave");
+        begin(Riptail.BITE);
+        context.waitTicks(10);
+        sheet.shoot("bites");
+        world.getServer().runOnServer(server -> riptail(server.overworld()).setRare(true));
+        begin(Riptail.FRENZY);
+        context.waitTicks(25);
+        sheet.shoot("rare: frenzy");
+        waitUntil(riptail -> riptail.currentAttack() == null);
+        begin(Riptail.MAELSTROM);
+        context.waitTicks(16);
+        sheet.shoot("rare: lifts its tail");
+        context.waitTicks(22);
+        sheet.shoot("rare: two rings");
         world.getServer().runOnServer(server -> {
             Riptail riptail = riptail(server.overworld());
             Poses.idle(riptail);
@@ -111,7 +121,7 @@ public final class RiptailScenes implements FabricClientGameTest {
         world.getServer().runOnServer(server -> riptail(server.overworld()).open(200));
         command("tp @p 4 -60 5.5 facing 2.5 -59.6 3.5");
         context.waitTicks(20);
-        sheet.shoot("begs");
+        sheet.shoot("stranded");
     }
 
     /** One that floats in the water and hasn't noticed anyone. */

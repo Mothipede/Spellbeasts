@@ -16,15 +16,16 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 final class RiptailRenderer extends BeastRenderer<Riptail, RiptailRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             RiptailAnimations.IDLE,
-            new Gait(RiptailAnimations.WALK, 5, 0.55F),
+            new Gait(RiptailAnimations.WALK, 9, 0.5F),
             null,
             RiptailAnimations.OPEN,
             RiptailAnimations.DEATH,
-            Map.of("skip", RiptailAnimations.SKIP, "spin", RiptailAnimations.SPIN, "slap", RiptailAnimations.SLAP),
-            RiptailAnimations.EAT, RiptailAnimations.SLEEP);
+            Map.of("skip", RiptailAnimations.SKIP, "spin", RiptailAnimations.SPIN, "slap", RiptailAnimations.SLAP,
+                    "bite", RiptailAnimations.BITE, "frenzy", RiptailAnimations.FRENZY, "maelstrom", RiptailAnimations.MAELSTROM),
+            RiptailAnimations.EAT, null);
 
     RiptailRenderer(EntityRendererProvider.Context context) {
-        super(context, RiptailModule.TYPE, new Model(context.bakeLayer(RiptailClientModule.LAYER)), 0.35F);
+        super(context, RiptailModule.TYPE, new Model(context.bakeLayer(RiptailClientModule.LAYER)), 0.6F);
     }
 
     @Override
@@ -43,7 +44,7 @@ final class RiptailRenderer extends BeastRenderer<Riptail, RiptailRenderer.State
         private boolean hasStone;
     }
 
-    /** Swims in the water, and floats there on its back when it sleeps. */
+    /** Swims in the water instead of walking. */
     private static final class Model extends BeastModel<State> {
         private final KeyframeAnimation swim;
         private final ModelPart stone;
