@@ -90,6 +90,8 @@ art\run.ps1 <Name>
 ```
 writes the textures and the generated `<Name>Shape` and `<Name>Animations`. Never edit those two by hand. In the renderer, the numbers of `Gait` are the `stride` and `duty` of the model's `step` lines, so that feet don't slide. Files: `<id>.png`, and `<id>_glow.png` or `<id>_glow_0.png` to `_3.png` for what glows. For other looks override `skin(state)` and `glow(state)`.
 
+**Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in the module, and then the looping animations as the last two arguments of `BeastAnimations`: `EmberwolfAnimations.EAT, EmberwolfAnimations.SLEEP` (null if it never sleeps). `<id>_asleep.png` and `<id>_asleep_glow.png` are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
+
 ## Data
 Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)`.
 
@@ -106,7 +108,7 @@ gradlew build                                all of it, and the jar in build/lib
 ```
 - `Fixtures` has what tests need: a floor, a real player, beasts that stand still, hot items.
 - Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health, drops, and each family with its numbers.
-- The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
+- The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, eating, asleep, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
 - If the client sits at the title screen for minutes, the test library has locked up. Stop it and run it again.
 - In the game: `/spellbeasts summon <id> 3`, `/spellbeasts give <id> 5`, `/spellbeasts kit`, `/spellbeasts heat`, `/spellbeasts tracks`.
 

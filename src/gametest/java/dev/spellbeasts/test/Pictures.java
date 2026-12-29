@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import java.util.Arrays;
@@ -20,6 +21,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Takes pictures of every beast and Binder, from all sides, by night, and in the middle of each attack. Needs nothing
@@ -66,8 +68,8 @@ public final class Pictures implements FabricClientGameTest {
         private final Sheet sheet;
         private int mobId;
         private List<Attack> attacks;
-        /** Not a Binder. */
-        private boolean isBeast;
+        /** Null for a Binder. */
+        private @Nullable BeastType<?> beastType;
 
         private Session(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name) {
             this.context = context;
@@ -93,7 +95,7 @@ public final class Pictures implements FabricClientGameTest {
                 level.addFreshEntity(mob);
                 mobId = mob.getId();
                 attacks = mob.attacks();
-                isBeast = mob instanceof BeastEntity;
+                beastType = mob instanceof BeastEntity beast ? beast.beastType() : null;
             });
             view("front", 0, 10);
             view("three quarters", 40, 20);
@@ -108,7 +110,13 @@ public final class Pictures implements FabricClientGameTest {
                 pose(attack.name() + ": strike", mob -> Poses.attack(mob, attack), attack.windUp() + attack.active() / 2);
             }
             pose("open", mob -> mob.open(200), 15);
-            if (isBeast) {
+            if (beastType != null) {
+                if (!beastType.bait().isEmpty()) {
+                    pose("eating", Poses::eat, 30);
+                }
+                if (beastType.sleeps()) {
+                    pose("asleep", Poses::sleep, 30);
+                }
                 pose("after a splash of water", mob -> ((BeastEntity) mob).onSplash(new PotionContents(Potions.WATER)), 5);
                 // Some bring others with them.
                 pose("has just appeared", mob -> Poses.appear((BeastEntity) mob), 25);

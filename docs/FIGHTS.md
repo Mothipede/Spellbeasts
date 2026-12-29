@@ -36,6 +36,20 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
+### Bait
+Every beast has one food it can't resist. Throw it on the ground and step back. After 5 s:
+- **Beasts of that kind within 64 blocks** that aren't fighting come and eat for 100 t, head down. The whole pack comes. One item for each of them, and then they want no more for 5 minutes.
+- **If there is none,** but place, time and weather fit, one appears 40 to 60 blocks away (20 to 40 in a cave) and comes. Tracks lead to it as usual. Once every 5 minutes for each player, and not in Peaceful or without monsters.
+
+| Emberwolf | Razorback | Goldwing | Stormheron | Anvilback | Quarrymole | Hushmoth | Mending Stag |
+|---|---|---|---|---|---|---|---|
+| raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first | sugar | sweet berries |
+
+### Sleep
+A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The Quarrymole and the Hushmoth never sleep, and nothing sleeps where there are no days.
+
+**On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
+
 ### Always
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
@@ -50,7 +64,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - They stand out by silhouette, movement and light, **not by size**. No beast is heavier than a horse, no boss much bigger than a ravager.
 - Model parts are in pixels, width x height x length. Sizes in blocks are the hitbox (width x height), then the length.
 - Glow is a second texture in the vanilla eyes layer. No shaders of our own, no post effects, no custom render targets, so Iris shader packs work. Screen effects are plain images drawn with the HUD.
-- Every creature needs `idle`, `walk`, `open`, `death` and one animation for each attack.
+- Every creature needs `idle`, `walk`, `open`, `death` and one animation for each attack. With bait it also needs one for eating, and one for sleeping if it sleeps.
 - Sounds are vanilla ones with the pitch in brackets.
 
 ---

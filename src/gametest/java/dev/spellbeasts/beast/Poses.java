@@ -16,6 +16,9 @@ public final class Poses {
     public static void idle(Fighter fighter) {
         fighter.stopAttack();
         fighter.close();
+        if (fighter instanceof BeastEntity beast) {
+            beast.setCalm(Calm.NONE);
+        }
     }
 
     /** Lets it bring its pack, as when it appears in the wild. */
@@ -31,6 +34,21 @@ public final class Poses {
     /** Lays its tracks for this player. */
     public static void tracks(BeastEntity beast, ServerPlayer hunter) {
         Tracks.lay(beast, hunter);
+    }
+
+    /** Whether it has its head down at its bait right now. */
+    public static boolean isEating(BeastEntity beast) {
+        return beast.calm() == Calm.EATING;
+    }
+
+    /** Shows it eating, without bait. It should have no AI. */
+    public static void eat(Fighter fighter) {
+        ((BeastEntity) fighter).setCalm(Calm.EATING);
+    }
+
+    /** Shows it asleep, at any time of day. It should have no AI. */
+    public static void sleep(Fighter fighter) {
+        ((BeastEntity) fighter).setCalm(Calm.ASLEEP);
     }
 
     private Poses() {

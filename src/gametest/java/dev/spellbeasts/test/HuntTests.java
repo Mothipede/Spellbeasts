@@ -412,14 +412,14 @@ public final class HuntTests {
      * A flat piece of the test world for one test alone, because hunts need more room than a test normally has. Plains to
      * the east and desert to the west, with different beasts.
      */
-    private static final class Field {
+    static final class Field {
         private final GameTestHelper helper;
         private final ServerLevel level;
         private final BlockPos middle;
         private final int chunks;
 
         /** @param chunks how far it reaches in each direction */
-        private Field(GameTestHelper helper, int number, int chunks) {
+        Field(GameTestHelper helper, int number, int chunks) {
             this.helper = helper;
             this.level = helper.getLevel();
             this.chunks = chunks;
@@ -451,7 +451,7 @@ public final class HuntTests {
         }
 
         /** Chunks take a moment until something can live in them. */
-        private void assertReady() {
+        void assertReady() {
             int edge = chunks * 16 - 1;
             for (BlockPos corner : List.of(at(-edge, -edge), at(-edge, edge), at(edge, -edge), at(edge, edge), at(0, 0))) {
                 helper.assertTrue(level.isPositionEntityTicking(corner), "Not loaded yet");
@@ -459,15 +459,15 @@ public final class HuntTests {
         }
 
         /** The block on the ground, this far from the middle. */
-        private BlockPos at(int x, int z) {
+        BlockPos at(int x, int z) {
             return middle.offset(x, 0, z);
         }
 
-        private Vec3 middle(int x, int z) {
+        Vec3 middle(int x, int z) {
             return Vec3.atBottomCenterOf(at(x, z));
         }
 
-        private ServerPlayer player(int x, int z) {
+        ServerPlayer player(int x, int z) {
             return Fixtures.player(level, middle(x, z), new GameProfile(UUID.randomUUID(), "tester"));
         }
 
@@ -481,7 +481,7 @@ public final class HuntTests {
             return beast;
         }
 
-        private List<BeastEntity> beasts() {
+        List<BeastEntity> beasts() {
             return level.getEntitiesOfClass(BeastEntity.class, new AABB(middle).inflate(chunks * 16));
         }
 
@@ -494,7 +494,7 @@ public final class HuntTests {
         }
 
         /** Lets go of its players and chunks. */
-        private void close(ServerPlayer... players) {
+        void close(ServerPlayer... players) {
             beasts().forEach(BeastEntity::discard);
             for (ServerPlayer player : players) {
                 Fixtures.leave(player);
