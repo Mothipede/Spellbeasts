@@ -1,0 +1,7 @@
+{
+  "beast.hushmoth.heartbeat": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.heartbeat", "sounds": [{"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 1.1, "volume": 1}]},
+  "beast.hushmoth.burst": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.burst", "sounds": [{"name": "minecraft:entity.bat.takeoff", "type": "event", "pitch": 0.7, "volume": 0.5}]},
+  "beast.hushmoth.hurt": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.hurt", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 1.3, "volume": 0.9}]},
+  "beast.hushmoth.death": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.death", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.hushmoth.silence": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.silence", "sounds": [{"name": "minecraft:block.wool.step", "type": "event", "volume": 0.001}]}
+}

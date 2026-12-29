@@ -131,7 +131,8 @@ public final class Clinger extends BeastEntity {
             }
         } else if (tick % SQUEEZE_EVERY == CLING.windUp()) {
             nextStrike();
-            strike(host, CLING);
+            // Not with its body's centre, which can be in the wall that the host leans on.
+            strike(host, CLING, strikeSource());
         }
     }
 
