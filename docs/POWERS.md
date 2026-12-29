@@ -87,7 +87,7 @@ Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 p
 | Ranged | Marks the target. A bolt falls on it 1 s later | 3/3.5/5/6/7/8.5/11, once every 6 s |
 | Tools | Mining an ore sends a spark to the nearest other ore, so you see where to dig | Within 3/4/5/6/7/8/9 blocks, once every 2 s |
 | Guard | Shocks the creature and stuns it for 10 t | 1.5/2/3/3.5/4.5/5.5/7, once every 3 s |
-| Armour | Lightning can't hurt you. In rain or water you move faster | +8/11/15/18/22/26/32 % |
+| Armour | Lightning can't hurt you, nor can its fire for 8 s. In rain or water you move faster | +8/11/15/18/22/26/32 % |
 
 **Elytra extra:** sneak while gliding for a wing beat, +0.4/0.5/0.6/0.7/0.8/0.95/1.2 speed the way you look. Every 10 s in rain, every 30 s otherwise.
 
@@ -129,12 +129,12 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | A kill heals you | 1/1/1.5/2/2.5/3/4 HP, once every 2 s |
-| Ranged | Shooting a pet, villager, golem or team mate heals it instead | 2/2.5/3.5/4.5/5.5/7/10 HP |
+| Ranged | Shooting a pet, villager, golem or team mate heals it instead. Arrows only reach team mates if friendly fire is on | 2/2.5/3.5/4.5/5.5/7/10 HP |
 | Tools | Self-repair is the effect | |
 | Guard | Heals you | 0.5/0.5/1/1/1.5/2/3 HP, once every 4 s |
 | Armour | Slow healing when nothing has hurt you for a while | After 10/9/8/7/6/5/4 s, 1 HP every 6/5/4/3.5/3/2.5/1.5 s |
 
-**Hoe extra:** ripe crops you break replant themselves with one of their own seeds.
+**Hoe extra:** ripe crops you break replant themselves with one of their own seeds. Sneak to clear them for good.
 
 ## 3. The curses
 
