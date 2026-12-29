@@ -12,7 +12,8 @@ final class ClientModules {
             EmberwolfClientModule::register,
             GoneCatClientModule::register,
             ClingerClientModule::register,
-            GluttonHoundClientModule::register
+            GluttonHoundClientModule::register,
+            CursedSky::register
     );
 
     static void registerAll() {

@@ -1,5 +1,6 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
@@ -15,7 +16,8 @@ final class Modules {
             EmberwolfModule::register,
             GoneCatModule::register,
             ClingerModule::register,
-            GluttonHoundModule::register
+            GluttonHoundModule::register,
+            CursedNight::register
     );
 
     static void registerAll() {

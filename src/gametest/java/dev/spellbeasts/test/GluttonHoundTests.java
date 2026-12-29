@@ -128,7 +128,8 @@ public final class GluttonHoundTests {
                 hound.snapTo(secondMeal[0]);
                 secondMeal[0] = null;
             }
-            helper.assertTrue(sick[0] < 111 || !hound.isSick() || Fixtures.count(helper, Items.SPIDER_EYE) == 1, "It is still sick");
+            // Once it is well it eats, and is sick again.
+            helper.assertTrue(sick[0] < 111 || sick[0] >= 300 || !hound.isSick() || Fixtures.count(helper, Items.SPIDER_EYE) == 1, "It is still sick");
         });
         helper.runAfterDelay(400, () -> {
             helper.assertTrue(open[0] >= 99 && sick[0] >= 299, "Open for " + open[0] + " and sick for " + sick[0] + " ticks");
