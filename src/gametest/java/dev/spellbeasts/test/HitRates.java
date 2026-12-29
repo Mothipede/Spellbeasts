@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
@@ -30,6 +31,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -121,6 +123,7 @@ final class HitRates {
     private final Set<Attack> harmful = new HashSet<>();
     private ServerPlayer player;
     private Runner runner;
+    private boolean isRare;
     private int way;
     /** Whether the player who heeds the warnings has stopped because of a throw. */
     private boolean stands;
@@ -159,6 +162,12 @@ final class HitRates {
                 });
             }
         }
+        return this;
+    }
+
+    /** Takes a rare one, which has more attacks. */
+    HitRates rare() {
+        isRare = true;
         return this;
     }
 
@@ -211,6 +220,9 @@ final class HitRates {
         stands = false;
         inkDries = 0;
         player = Fixtures.player(helper, MIDDLE);
+        // Some blows would kill a player without armour, and one who has died once is hardly ever hit again.
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        player.setHealth(player.getMaxHealth());
         // For the Goldwing.
         player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 64));
         runner = new Runner(player, way == HEEDS ? Runner.Way.CIRCLES : Runner.Way.values()[way], helper.absoluteVec(MIDDLE), RADIUS);
@@ -232,6 +244,9 @@ final class HitRates {
         beast.snapTo(at.x, at.y, at.z, 90, 0);
         beast.setBeastLevel(3);
         beast.finalizeSpawn(level, level.getCurrentDifficultyAt(beast.blockPosition()), EntitySpawnReason.COMMAND, null);
+        if (isRare) {
+            ((BeastEntity) beast).setRare(true);
+        }
         level.addFreshEntity(beast);
         beast.setTarget(player);
     }

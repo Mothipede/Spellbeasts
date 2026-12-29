@@ -106,8 +106,15 @@ public final class Pictures implements FabricClientGameTest {
             view("night", 40, 15);
             time(NOON);
             for (Attack attack : attacks) {
+                if (beastType != null) {
+                    // What only a rare one does is shown with a rare one.
+                    withMob(mob -> ((BeastEntity) mob).setRare(beastType.rareAttacks().contains(attack)));
+                }
                 pose(attack.name() + ": wind-up", mob -> Poses.attack(mob, attack), attack.windUp() - 3);
                 pose(attack.name() + ": strike", mob -> Poses.attack(mob, attack), attack.windUp() + attack.active() / 2);
+            }
+            if (beastType != null) {
+                withMob(mob -> ((BeastEntity) mob).setRare(false));
             }
             pose("open", mob -> mob.open(200), 15);
             if (beastType != null) {
