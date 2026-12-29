@@ -43,7 +43,7 @@ public final class RattlequillSpine extends Projectile {
     static final DustParticleOptions DUST = new DustParticleOptions(0xE86A8C, 1);
 
     /** What it is doing. Clients are sent the number. */
-    enum State { FLYING, STANDING, TREMBLING, RETURNING }
+    private enum State { FLYING, STANDING, TREMBLING, RETURNING }
 
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(RattlequillSpine.class, EntityDataSerializers.INT);
 
