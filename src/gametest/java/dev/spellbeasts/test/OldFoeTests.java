@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
@@ -151,6 +152,8 @@ public final class OldFoeTests {
     private static ServerPlayer dieBy(BeastEntity beast, ServerPlayer player) {
         player.hurtServer(player.level(), beast.damageSources().mobAttack(beast), 10000);
         ServerPlayer next = player.level().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        // Until a client says this, the game protects its player from all damage.
+        next.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         next.setPos(player.position());
         return next;
     }
