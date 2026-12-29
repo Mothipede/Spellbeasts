@@ -62,7 +62,7 @@ Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks hi
 
 **Binders** want every beast locked up. Iron-masked, with chained books. `binder_catcher` (three hits with an empty book pull the strongest beast out of the item in your hand; kill him to get it back in a book), `binder_warden` (shield and mace, called Binder Guard in the game), `binder_scribe` (ranged ink that blinds). Camps with caged beasts also appear in the normal world.
 
-**Fortresses:** four kinds, one per Elder, assembled by code from the same few small room pieces. In each a **Keymaster** guards the key: he pulls a beast out of your weapon and sets it on you; beat it with that weapon and it jumps back in.
+**Fortresses:** five kinds, one per Elder, assembled by code from the same few small room pieces. In each a **Keymaster** guards the key: he pulls a beast out of your weapon and sets it on you; beat it with that weapon and it jumps back in.
 
 ## Bosses
 Each Elder has its own arena, three phases, a boss bar, music cue, at least five telegraphed attacks, and its own turn on its beast's trick. Each has one normal hitbox.
@@ -72,7 +72,8 @@ Each Elder has its own arena, three phases, a boss bar, music cue, at least five
 | `grandmother_shell` | First Anvilback | Lead her onto a plate that clamps her feet, then climb on her back and hit the crack in her shell | Sneak to shrug off one hit every 20 s |
 | `the_quiet_one` | First Hushmoth | The room goes silent; a bell rung near it brings it down | Silent, even to a Warden |
 | `long_thunder` | First Stormheron | Raise the rods in the order the clouds light up | Leap into the sky in rain |
-| `hundredhide` | The first beast, on the Blank Page, woken by four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
+| `father_fathom` | First Riptail | It drinks from the nearest basin; its own ink in the water chokes it | Breathe and see under water |
+| `hundredhide` | The first beast, on the Blank Page, woken by any four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
 
 **Elder hammers** (the Nine Hammers idea): each boss drops a hammer. Use it on an anvil, smithing table, enchanting table or grindstone to upgrade that block type **for everyone in the world, permanently**. Two tiers each; Hundredhide's hammer raises all four. Upgrades strengthen gear past netherite.
 

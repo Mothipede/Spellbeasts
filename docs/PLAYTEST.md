@@ -108,6 +108,14 @@ A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet
 
 **In an item:** you make no vibrations, and Wardens don't notice you unless you hit them.
 
+### Father Fathom
+
+A giant old squid with 540 health in a round cistern with four basins. `/spellbeasts boss father_fathom`, then the Fathom Key on the lectern. Key, door, hammer, runesilver, essence and waking him again work as with Old Cinder. 8 Riptail essence wake him again.
+
+**His trick:** every few attacks he is thirsty and drinks from the nearest basin. Clear water comes back as a flood across the whole room, so run to one of the two gaps between the bright lines. Ink in the water chokes him: **open** for 5 seconds. So stand behind a basin when he sprays, and the ink turns it black for a while. He aims at where you will be, so running straight on is no way out: turn round when the line on the floor stops moving. Jump his arms and the ring that closes in.
+
+**In an item:** under water you breathe, see clearly and dig faster, as near a conduit.
+
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
@@ -143,10 +151,10 @@ In the Bookwild, a small hut with red banners and smoke over its roof leads down
 | Fortress | Place |
 |---|---|
 | Old Cinder, Long Thunder | Shelf Cliffs |
-| Grandmother Shell | Ink Fen |
+| Grandmother Shell, Father Fathom | Ink Fen |
 | The Quiet One | Paper Forest |
 
-**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress` or `spellbeasts:the_quiet_one_fortress`.
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress`, `spellbeasts:the_quiet_one_fortress` or `spellbeasts:father_fathom_fortress`.
 
 ## 6. Please look at this especially
 
@@ -160,6 +168,7 @@ No test can judge these.
 - [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
 - [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?
 - [ ] The Quiet One: is its room too dark, or just right? Also with shaders. Do you find it by dust and candles, or only by the hum?
+- [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
