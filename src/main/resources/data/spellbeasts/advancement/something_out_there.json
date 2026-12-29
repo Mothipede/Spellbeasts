@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "display": {
     "icon": {"id": "spellbeasts:journal"},
     "title": {"translate": "advancements.spellbeasts.something_out_there.title"},

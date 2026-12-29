@@ -47,7 +47,7 @@ public final class Heating {
     /** Sneaking and using an item on something hot heats it. */
     private static InteractionResult use(Player player, Level level, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (!player.isSecondaryUseActive() || player.isSpectator() || !BeastItems.canHold(stack)) {
+        if (!SpellbeastsConfig.isExtended() || !player.isSecondaryUseActive() || player.isSpectator() || !BeastItems.canHold(stack)) {
             return InteractionResult.PASS;
         }
         BlockHitResult fire = fireAhead(player);

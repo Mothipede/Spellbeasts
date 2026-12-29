@@ -4,10 +4,7 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 
 ## For everyone
 - **Start from** `claude/project-thread-vrbnh9`, not from `main`. Push to your own branch. **Don't open a pull request.** Say when a branch is ready, and the core thread merges it into `claude/project-thread-vrbnh9`.
-- **While pushing to GitHub is refused (403)**, branches travel as git bundles in the project's shared folder:
-  - Get the start: `git fetch /mnt/project-files/git/core.bundle claude/project-thread-vrbnh9 && git checkout -b <piece> FETCH_HEAD`. Fetch it again and merge now and then, above all when the core or the lair base has news.
-  - Hand over, after every step that compiles: `git bundle create /tmp/<piece>.bundle origin/main..HEAD && cp /tmp/<piece>.bundle /mnt/project-files/git/<piece>.bundle`. Only ever write your own file, named after your piece, for example `7f-scorpion.bundle`. The core thread merges it from there.
-  - Try a normal push now and then; once it works, use that.
+- **Pushing to GitHub works** since 22:12 UTC. Push to your own branch after every step that compiles, and fetch `claude/project-thread-vrbnh9` for news now and then. Only if a push is refused: `git bundle create /tmp/<piece>.bundle origin/main..HEAD`, copied to `/mnt/project-files/git/<piece>.bundle`.
 - `. docs/base-mod/setup.sh` prepares the container. Then `sh ./gradlew assemble`, `sh ./gradlew runGameTest -Ptests=<name>`, `sh ./gradlew runClientGameTest -Pbeast=<id>` (pictures in `build/pictures`). Where the docs say `art\run.ps1 X`: `javac -d build/art/classes $(find art/kit art/beasts art/voices -name '*.java') && java -cp build/art/classes kit.Main X`.
 - Edit only the files your piece owns. If you need a change in shared code, make it a small commit of its own and name it when you hand over.
 - Text goes in a new `src/main/lang/<piece>.json`, sounds in `src/main/sounds/<piece>.json`. Files are merged by the build; a key may only be in one of them. Put a new beast's journal texts there as well, not in `journal.json`.
@@ -24,10 +21,11 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 - `BeastEntity.isRare()` / `setRare(true)`: 1.5 times the health and 1.15 times the damage by themselves. `pickAttack` may only choose a rare attack if `isRare()`. `/spellbeasts rare <id> 3` summons one, and the pictures show one.
 - **Rare looks:** model parts named `rare_1` to `rare_24` are only drawn on a rare one. `<id>_rare.png` and `<id>_rare_glow.png` replace its textures if they exist.
 
-**Coming from the core thread, with these names:**
-- Items `spellbeasts:rune_fragment` and `spellbeasts:rune`: `RuneItems.FRAGMENT`, `RuneItems.RUNE` in `dev.spellbeasts.rune`.
-- `Rewards.win(ServerPlayer, BeastType<?>, int levels)` and `Rewards.raiseAll(ServerPlayer, int levels)`.
-- `Runes.loseUse(ServerPlayer)`: one use off every rune the player has.
+- **Runes** (`dev.spellbeasts.rune`): `RuneItems.FRAGMENT` and `RuneItems.RUNE` (`spellbeasts:rune_fragment`, `spellbeasts:rune`; four fragments make a rune), `Rewards.win(player, beastType, levels)` (called by itself when a player beats a beast), `Rewards.raiseAll(player, levels)`, `Runes.loseUse(player)`.
+- **`SpellbeastsConfig.isExtended()`**: false in the base mod. Everything for the add-on asks it: hunts, heat, essence, books, journal, hammers, big bosses, Bookwild, bait and sleep. Data files can have `"fabric:load_conditions": [{"condition": "spellbeasts:extended"}]`.
+- **Tests run with it on**, so that the old ones still pass. What only happens in the base mod goes in a class of tests that starts with `if (SpellbeastsConfig.isExtended()) { helper.succeed(); return; }`; name it `Base<Something>Tests` and run it with `-Pbase`.
+- In the base mod every beast notices players within 24 blocks at least, whatever `noticesWithin` says.
+- `group.beastsIn(biome)`: the beasts a lair in this biome can hold. The Gravemare is in the Nether's soul sand valleys too.
 
 **Coming from the lair piece:** structures `spellbeasts:lair_<group>`, already named in the tags.
 
