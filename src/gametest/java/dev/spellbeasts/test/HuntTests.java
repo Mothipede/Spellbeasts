@@ -13,6 +13,7 @@ import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.rimehare.Rimehare;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
@@ -24,11 +25,13 @@ import java.util.stream.Stream;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +44,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
@@ -330,6 +334,33 @@ public final class HuntTests {
         }).thenSucceed();
     }
 
+    @GameTest(environment = "spellbeasts_test:night", maxTicks = 1200)
+    public void theRimehareComesToSnowyLandAtNight(GameTestHelper helper) {
+        Field field = new Field(helper, 11, 6);
+        field.fill(Biomes.SNOWY_PLAINS, -96);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
+            // The Emberwolf lives here too, so not every one is a hare.
+            helper.assertTrue(field.hunts(player, 40).stream().anyMatch(Rimehare.class::isInstance), "No Rimehare in 40 hunts");
+            field.close(player);
+        }).thenSucceed();
+    }
+
+    /** In the morning, and though it isn't a beast of the caves. */
+    @GameTest(maxTicks = 1200)
+    public void theRimehareComesToIceCavesByDay(GameTestHelper helper) {
+        Field field = new Field(helper, 12, 4);
+        field.fill(Biomes.ICE_CAVES, -64);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() ->
+            BlockPos.betweenClosed(field.at(-45, -45).above(12), field.at(45, 45).above(12))
+                    .forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()))
+        ).thenExecuteAfter(20, () -> {
+            helper.assertTrue(field.hunts(player, 10).stream().allMatch(Rimehare.class::isInstance), "Something else came");
+            field.close(player);
+        }).thenSucceed();
+    }
+
     @GameTest(maxTicks = 1200)
     public void tracksLieOnTopOfWhatIsThere(GameTestHelper helper) {
         Field field = new Field(helper, 6, 2);
@@ -460,7 +491,6 @@ public final class HuntTests {
             // ground ends at 3.
             ChunkPos chunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
             middle = new BlockPos(chunk.getMinBlockX() + number * 512, 4, chunk.getMinBlockZ() + 2048);
-            var plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
             // A chunk only comes to life once those around it are there. Waiting for them could take longer than the test may.
             for (int x = -chunks - 2; x < chunks + 2; x++) {
                 for (int z = -chunks - 2; z < chunks + 2; z++) {
@@ -468,9 +498,15 @@ public final class HuntTests {
                 }
             }
             force(true);
-            for (int x = 0; x < chunks * 16; x += 16) {
+            fill(Biomes.PLAINS, 0);
+        }
+
+        /** Makes this the biome from here to the eastern edge. */
+        private void fill(ResourceKey<Biome> key, int fromX) {
+            Holder<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
+            for (int x = fromX; x < chunks * 16; x += 16) {
                 for (int z = -chunks * 16; z < chunks * 16; z += 16) {
-                    FillBiomeCommand.fill(level, middle.offset(x, -4, z), middle.offset(x + 15, 12, z + 15), plains);
+                    FillBiomeCommand.fill(level, middle.offset(x, -4, z), middle.offset(x + 15, 12, z + 15), biome);
                 }
             }
         }

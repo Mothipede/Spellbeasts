@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
@@ -29,6 +30,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -112,7 +115,7 @@ public final class Hunts {
      */
     private static boolean isHunt(BeastEntity beast, boolean inCave) {
         return !beast.isHelper() && !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
-                && (livesAnywhere(beast.level()) || beast.beastType().underground() == inCave);
+                && (livesAnywhere(beast.level()) || isAtHome(beast.beastType(), inCave, beast.level().getBiome(beast.blockPosition())));
     }
 
     /**
@@ -171,7 +174,7 @@ public final class Hunts {
                 continue;
             }
             List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> type.spawns() != null
-                    && (livesAnywhere(level) || type.underground() == inCave)
+                    && (livesAnywhere(level) || isAtHome(type, inCave, level.getBiome(pos)))
                     && level.getBiome(pos).is(type.biomes())
                     && type.spawns().fits(level, pos, player)).toList();
             if (fitting.isEmpty()) {
@@ -190,6 +193,11 @@ public final class Hunts {
             }
         }
         return null;
+    }
+
+    /** Whether it lives in caves or on the surface, wherever this is. Beasts of the snow are also at home in the ice caves. */
+    static boolean isAtHome(BeastType<?> type, boolean inCave, Holder<Biome> biome) {
+        return type.underground() == inCave || inCave && biome.is(Biomes.ICE_CAVES);
     }
 
     /** A free place under the open sky, this many blocks from the player. Null if there is none in the loaded area. */
