@@ -7,7 +7,7 @@ texture 64 64
 
 part whole 0 7 0
   part body 0 8 2 7 0 0
-    box chest -3 4.9 -5.2 6 6 5
+    box chest -3 4.9 -5.2 6 6 5 grow=0.06
     box waist -2 6 -0.4 4 4 3
     box rump -2.5 5.6 2 5 6 5
     box bib -2 4.2 -5.9 4 6 1 grow=0.08
@@ -181,18 +181,18 @@ anim eat 40 loop
   foot front_l path 0:1,0,-0.5
   foot front_r path 0:-1,0,-0.5
   foot back_l,back_r stay
-# Bows with its rump in the air and the tail straight up like a pole, then cracks it over its own head at the ground.
+# Bows with its rump in the air and the tail straight up like a pole, then whips it round its side, and the tip hits the ground beside its hand.
 anim snare 46 marks=16,20,10
   whole pos 0:0,0,0 8:0,-1.2,1.4 16:0,-1,2 18:0,-0.4,-2/l 24:0,-0.8,-1.2 36:0,-0.8,-1 46:0,0,0
   whole rot 0:0,0,0 8:13,0,0 16:17,0,0 18:10,0,0/l 36:8,0,0 46:0,0,0
   neck rot 0:0,0,0 8:-20,0,0 16:-24,0,0 18:0,0,0/l 24:-10,0,0 36:-10,0,0 46:0,0,0
   head rot 0:0,0,0 16:4,0,0 18:16,0,0/l 26:0,0,0 46:0,0,0
   ear_l,ear_r rot 0:0,0,0 16:-34,0,0 20:20,0,0 30:0,0,0 46:0,0,0
-  tail rot 0:0,0,0 5:20,0,0 11:-6,0,0 16:-10,0,0 18:44,0,0/l 22:36,0,0 36:32,0,0 46:0,0,0
-  tail_b rot 0:0,0,0 11:4,0,0 16:4,0,0 18.4:38,0,0/l 36:34,0,0 46:0,0,0
-  tail_c rot 0:0,0,0 11:-44,0,0 16:-48,0,0 18.8:-10,0,0/l 36:-14,0,0 46:0,0,0
-  tail_d rot 0:0,0,0 11:-62,0,0 16:-68,0,0 19:-40,0,0/l 36:-44,0,0 46:0,0,0
-  tail_e rot 0:0,0,0 11:-60,0,0 16:-70,0,0 19:-44,0,0/l 22:-64,0,0 26:-44,0,0 30:-60,0,0 36:-50,0,0 46:0,0,0
+  tail rot 0:0,0,0 5:20,0,0 11:-6,0,0 16:-10,0,0 18:32,-27,88/l 22:34,-26,88 26:32,-27,88 36:31,-27,88 46:0,0,0
+  tail_b rot 0:0,0,0 11:4,0,0 16:4,0,0 18.4:26,6,0/l 36:26,6,0 46:0,0,0
+  tail_c rot 0:0,0,0 11:-44,0,0 16:-48,0,0 18.6:8,-1,0/l 36:8,-1,0 46:0,0,0
+  tail_d rot 0:0,0,0 11:-62,0,0 16:-68,0,0 18.8:-49,5,0/l 36:-49,5,0 46:0,0,0
+  tail_e rot 0:0,0,0 11:-60,0,0 16:-70,0,0 19:-50,1,0/l 22:-42,1,0 26:-50,1,0 36:-50,1,0 46:0,0,0
   tail_e scale 0:1,1,1 10:1,1,1 16:1.35,1.35,1.2 19:1.1,1.1,1.1 36:1.1,1.1,1.1 46:1,1,1
   foot front_l,front_r,back_l,back_r stay
 
@@ -234,7 +234,7 @@ anim scratch 25 marks=12,3,10
   tail_e rot 0:0,0,0 12:-30,0,0 19:16,0,0 25:0,0,0
   foot back_l,back_r stay
 
-# Only a rare one. Up on its hind legs, it swings the whole tail round over its head like a lasso, faster and faster, and slams it down.
+# Only a rare one. Up on its hind legs, it swings the whole tail round over its head like a lasso, faster and faster, and slams the tip into the ground beside it.
 anim cage 68 marks=24,30,14
   whole pos 0:0,0,0 8:0,2.6,2.4 23:0,3.2,2.6 26:0,-0.8,-1.6/l 34:0,-0.6,-1 54:0,-0.4,-0.6 68:0,0,0
   whole rot 0:0,0,0 8:-48,0,0 23:-56,0,0 26:8,0,0/l 54:6,0,0 68:0,0,0
@@ -244,13 +244,13 @@ anim cage 68 marks=24,30,14
   ear_l,ear_r rot 0:0,0,0 9:-40,0,0 30:-40,0,0 68:0,0,0
   arm_l rot 0:0,0,0 8:-30,0,-66 23:-34,0,-80 26:0,0,0/l 68:0,0,0
   arm_r rot 0:0,0,0 8:-30,0,66 23:-34,0,80 26:0,0,0/l 68:0,0,0
-  tail rot 0:0,0,0 6:66,0,0 23:72,0,0 26:50,0,0/l 54:44,0,0 68:0,0,0
+  tail rot 0:0,0,0 6:66,0,0 23:72,0,0 26:32,-20,88/l 30:36,-20,88 34:32,-20,88 54:32,-20,88 68:0,0,0
   tail wave rot 16,0,26 times=3 from=6 to=24
-  tail_b rot 0:0,0,0 8:-14,0,0 23:-14,0,0 26:34,0,0/l 54:30,0,0 68:0,0,0
+  tail_b rot 0:0,0,0 8:-14,0,0 23:-14,0,0 26:23,6,0/l 54:23,6,0 68:0,0,0
   tail_b wave rot 10,0,16 phase=0.85 times=3 from=6 to=24
-  tail_c rot 0:0,0,0 8:-34,0,0 23:-34,0,0 26:-10,0,0/l 54:-14,0,0 68:0,0,0
-  tail_d rot 0:0,0,0 8:-50,0,0 23:-50,0,0 27:-40,0,0/l 54:-44,0,0 68:0,0,0
-  tail_e rot 0:0,0,0 8:-50,0,0 23:-50,0,0 27:-50,0,0/l 40:-64,0,0 54:-50,0,0 68:0,0,0
+  tail_c rot 0:0,0,0 8:-34,0,0 23:-34,0,0 26:7,4,0/l 54:7,4,0 68:0,0,0
+  tail_d rot 0:0,0,0 8:-50,0,0 23:-50,0,0 26.6:-46,8,0/l 54:-46,8,0 68:0,0,0
+  tail_e rot 0:0,0,0 8:-50,0,0 23:-50,0,0 26.8:-49,-2,0/l 34:-40,-2,0 36:-49,-2,0 54:-49,-2,0 68:0,0,0
   tail_e scale 0:1,1,1 10:1,1,1 23:1.4,1.4,1.2 27:1.1,1.1,1.1 68:1,1,1
   foot back_l,back_r stay
 
