@@ -97,6 +97,23 @@ anim burst 10
   lower_l rot 0:0,-10,-2 3:0,-20,-20 10:0,0,60
   lower_r same lower_l
 
+# Settles over the food with its wings half open and lets the tongue down. The wings open and close as it drinks.
+anim eat 40 loop
+  whole pos 0:0,-1.8,0 40:0,-1.8,0
+  body rot 0:48,0,0 40:48,0,0
+  head wave rot 3,0,0 bias=10,0,0 times=2
+  tongue wave rot 10,0,0 bias=-20,0,0 times=4
+  abdomen wave rot 5,0,0 bias=-6,0,0 times=2
+  wing_l wave rot 0,0,9 bias=0,0,-26
+  wing_r same wing_l
+  wingtip_l wave rot 0,0,5 bias=0,0,-4 phase=0.9
+  wingtip_r same wingtip_l
+  lower_l wave rot 0,0,7 bias=0,0,-10 phase=0.92
+  lower_r same lower_l
+  legs rot 0:10,0,0
+  antenna_l wave rot 6,0,6 times=2
+  antenna_r wave rot 6,0,-6 times=2 phase=0.3
+
 # The wings give up first. It turns once on the way down and lies flat with torn-looking, sagging wings.
 anim death 20
   whole pos 0:0,3,0 3:0,4.4,0 12:0,-4,0/l 14:0,-3.4,0 16:0,-5,0 20:0,-5,0

@@ -46,11 +46,15 @@ public final class ExtraBlocks {
         }
     }
 
-    /** Stops when the tool is out of the hand, or one use away from breaking: a power never costs anyone their tool. */
+    /**
+     * Stops when the tool is out of the hand or nearly broken: a power never costs anyone their tool. It leaves two uses,
+     * because the block that the player mined takes its own only after this.
+     */
     private static boolean canGoOn(PowerUse use, ServerLevel level) {
         ServerPlayer player = use.player();
         return player.isAlive() && player.level() == level && !player.isShiftKeyDown()
-                && player.getMainHandItem() == use.stack() && !use.stack().nextDamageWillBreak();
+                && player.getMainHandItem() == use.stack()
+                && !(use.stack().isDamageableItem() && use.stack().getMaxDamage() - use.stack().getDamageValue() <= 2);
     }
 
     private static boolean canMine(ServerPlayer player, ServerLevel level, BlockPos pos) {

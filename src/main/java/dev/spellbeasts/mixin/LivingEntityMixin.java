@@ -2,6 +2,8 @@ package dev.spellbeasts.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -10,21 +12,48 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
     @Shadow
     public int damageCooldownTime;
 
-    /** Lets powers change damage before shields and armour. Fabric's own event can only allow or refuse it. */
+    /** The damage of the last hit, after shield and powers. */
+    @Shadow
+    protected float lastHurt;
+    /** Lets the powers of weapons change damage before shields and armour. Fabric's event can only allow or refuse it. */
     @WrapMethod(method = "hurtServer")
     private boolean spellbeasts$aroundHurt(ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
-        // The same test the game makes to decide whether the last hit was too recent.
-        boolean tooSoon = damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
-        return PowerEvents.aroundHurt((LivingEntity) (Object) this, level, source, damage, tooSoon, original);
+        return PowerEvents.aroundHurt((LivingEntity) (Object) this, level, source, damage, spellbeasts$isTooSoon(source), original);
+    }
+
+    /** The same test the game makes to decide whether the last hit was too recent. */
+    @Unique
+    private boolean spellbeasts$isTooSoon(DamageSource source) {
+        return damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
+    }
+
+    /**
+     * Armour powers. After the shield, so that a blocked blow doesn't use them up; and before the game compares this hit
+     * with the last one, or their protection would be gone when two hits come quickly.
+     */
+    @Inject(method = "hurtServer", cancellable = true, at = @At(value = "FIELD",
+            target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;"))
+    private void spellbeasts$onHurt(ServerLevel level, DamageSource source, float unused, CallbackInfoReturnable<Boolean> info,
+                                    @Local(argsOnly = true) LocalFloatRef damage) {
+        // A hit that is no stronger than the one just before does nothing anyway.
+        boolean counts = damage.get() > (spellbeasts$isTooSoon(source) ? lastHurt : 0);
+        if (counts && (Object) this instanceof ServerPlayer player) {
+            damage.set(PowerEvents.onHurt(player, source, damage.get()));
+            if (damage.get() <= 0) {
+                info.setReturnValue(false);
+            }
+        }
     }
 
     /** A shield has stopped a blow. */

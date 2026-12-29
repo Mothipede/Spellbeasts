@@ -18,7 +18,8 @@ public final class Stormheron implements Creature {
     @Override public String id() { return "stormheron"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("stormheron", "stormheron", "stormheron_glow", 1), new Look("calling", "stormheron", "stormheron_calling_glow", 1));
+        return List.of(new Look("stormheron", "stormheron", "stormheron_glow", 1), new Look("calling", "stormheron", "stormheron_calling_glow", 1),
+            new Look("asleep", "stormheron_asleep", "stormheron_asleep_glow", 1));
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -29,9 +30,10 @@ public final class Stormheron implements Creature {
         t.fill("breast:front", p -> p.fx % 3 == 1 && Pattern.hash(p.fx, p.fy / 2, 4) > 0.35 ? SLATE.at(0.55) : Tex.KEEP);
         t.fringe("plume:left", PALE, true, 0.75);
         wings(t);
-        neckAndHead(t);
+        boolean asleep = look.name().equals("asleep");
+        neckAndHead(t, asleep);
         legs(t);
-        crest(t, look.name().equals("calling"));
+        crest(t, look.name().equals("calling"), asleep);
     }
 
     /** Slate shoulders over black flight feathers, with a pale line between them. */
@@ -48,8 +50,8 @@ public final class Stormheron implements Creature {
         return along > length - (x == 2 ? 1 : 0) ? 0 : DARK.at((x == 0 ? 0.85 : x == 1 ? 0.55 : 0.05) - 0.04 * along);
     }
 
-    /** Pale throat with two rows of dark dashes, a black stripe through the eye, a dagger of a beak. */
-    private static void neckAndHead(Tex t) {
+    /** Pale throat with two rows of dark dashes, a black stripe through the eye, a dagger of a beak. Asleep, a pale lid covers the eye. */
+    private static void neckAndHead(Tex t, boolean asleep) {
         t.fill("neck_*", p -> {
             if (p.face == Face.FRONT) return (p.fx == 0 || p.fx == p.fw - 1) && p.v % 4 < 2 ? DARK.at(0.5) : PALE.at(0.62 + (p.fx == 1 ? 0.15 : 0));
             if ((p.face == Face.LEFT || p.face == Face.RIGHT) && p.back == 0) return PALE.at(0.4);
@@ -57,7 +59,7 @@ public final class Stormheron implements Creature {
         });
         t.fill("skull", p -> p.up < -0.5 || p.side() && p.fy >= 2 ? PALE.at(p.tone() + 0.25) : PALE.at(p.tone() + 0.35));
         t.fill("cap", p -> DARK.at(p.tone()));
-        t.pens("k", "#161C27", "w", "#F1F6F8", "e", "#6FC7F2/#8AD6FF", "y", "#BB8C2C");
+        t.pens("k", "#161C27", "w", "#F1F6F8", "e", asleep ? "#5A718C" : "#6FC7F2/#8AD6FF", "y", "#BB8C2C");
         t.flanks("skull", 0, 0, "kkkkkk", "ekkkkk", "yww.kk");
         t.stamp("skull", Face.FRONT, 0, 0, "kkkk", "e..e", "y..y");
         t.fill("beak,beak_base", p -> BEAK.at(p.z < -17 ? 0.1 : p.tone() + 0.42 - (p.side() && p.fy == p.fh - 1 ? 0.15 : 0)));
@@ -69,9 +71,13 @@ public final class Stormheron implements Creature {
         t.fill("knee_l,shin_l,toe_*,spur_l", p -> LEG.at(p.tone() + (p.box.name.equals("shin_l") && p.fy % 3 == 0 ? -0.25 : 0.05)));
     }
 
-    /** Black quills with a blue tip; while calling they glow over their whole length and so do the dashes on the neck. */
-    private static void crest(Tex t, boolean calling) {
-        t.fill("quill*", p -> p.z > 0 ? Ramp.hex(p.z > 1 ? "#6FC7F2" : "#3F86B4") : DARK.at(0.3));
+    /** Black quills with a blue tip; while calling they glow over their whole length and so do the dashes on the neck. Asleep, only the last bit of each tip is lit, and dimly. */
+    private static void crest(Tex t, boolean calling, boolean asleep) {
+        t.fill("quill*", p -> p.z > 0 ? Ramp.hex(asleep ? "#2F5F80" : p.z > 1 ? "#6FC7F2" : "#3F86B4") : DARK.at(0.3));
+        if (asleep) {
+            t.light("quill*", p -> p.z > 1 ? Ramp.hex("#1F4C69") : 0);
+            return;
+        }
         t.light("quill*", p -> p.z > 1 ? Ramp.hex("#6FC7F2") : p.z > 0 ? Ramp.hex("#2C6E98") : calling ? Ramp.hex("#5BB4E2") : 0);
         if (calling) t.light("neck_*:front", p -> (p.fx == 0 || p.fx == p.fw - 1) && p.v % 4 < 2 ? Ramp.hex("#4FA6D6") : 0);
     }

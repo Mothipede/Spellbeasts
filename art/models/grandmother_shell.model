@@ -1,0 +1,240 @@
+# Grandmother Shell: the first Anvilback. Half her shell is moss, books have grown into it, and a glowing crack runs over its top.
+# The top of the shell is 41.6 high, and 30.4 (1.9 blocks) while she kneels: players stand on it.
+model grandmother_shell
+class GrandmotherShell dev.spellbeasts.client.boss.grandmothershell
+texture 256 256
+
+part whole 0 14 2
+  part body 0 16 2
+    box core -13 13 -17 26 22 36
+    box belly -18 12.2 -20 36 1 42
+    # The crown is cut across four times, and the crack jumps sideways at every cut.
+    box crown_1_l 0 35.4 -20 13 6 10
+    box crown_1_r -13 35.4 -20 11 6 10
+    box crown_2_l 2 35.6 -10 15 6 12
+    box crown_2_r -17 35.6 -10 16 6 12
+    box crown_3_l -1 35.4 2 18 6 11
+    box crown_3_r -17 35.4 2 13 6 11
+    box crown_4_l 1 35.1 13 12 6 8
+    box crown_4_r -13 35.1 13 12 6 8
+    box ember -5 34.4 -19.6 8 3 40
+    part side_l 22 21 1 0 0 -26
+      box plate_1_l 19 20 -18 3 17 13
+      box plate_2_l 19.4 20 -5 3 17 13
+      box plate_3_l 19 20 8 3 17 14
+      part book_1_l 21 30 1 14 0 -6
+        box book_1_l 17 26 0 7 9 3
+      part book_2_l 21 30 5 -6 0 -3
+        box book_2_l 17.6 25 3.6 7 10 4
+    part side_r -22 21 1 0 0 26
+      box plate_1_r -22 20 -18 3 17 13
+      box plate_2_r -22.4 20 -5 3 17 13
+      box plate_3_r -22 20 8 3 17 14
+      part book_3_r -21 31 -9 0 0 10
+        box book_3_r -26 29 -13 7 3 9
+      part book_4_r -21 34 -8 0 16 6
+        box book_4_r -25 32 -12 6 3 8
+    part front 0 21 -24 -26 0 0
+      box plate_front -13.5 20 -24 27 17 3
+    part back 0 21 26 26 0 0
+      box plate_back -13.5 20 23 27 17 3
+      part book_5 -4 31 26 0 0 14
+        box book_5 -9 28 22 9 4 7
+    part corner_1_l 18 21 -20.6 -25 -45 0
+      box plate_4_l 11 20 -20.6 14 17 3 grow=0.05
+    part corner_1_r -18 21 -20.6 -25 45 0
+      box plate_4_r -25 20 -20.6 14 17 3 like=plate_4_l flip grow=0.05
+    part corner_2_l 18 21 22.6 25 45 0
+      box plate_5_l 11 20 19.6 14 17 3 grow=0.05
+    part corner_2_r -18 21 22.6 25 -45 0
+      box plate_5_r -25 20 19.6 14 17 3 like=plate_5_l flip grow=0.05
+    part skirt_l 22 22.4 1 0 0 -9
+      box skirt_1_l 20.4 13 -18 3 10 12
+      box skirt_2_l 20.4 12.4 -6 3 10 13
+      box skirt_3_l 20.4 13 7 3 10 14
+      box hang_l 23 8 -17 0 6 37
+    mirror skirt_l
+    part skirt_front 0 22.4 -24 -9 0 0
+      box skirt_front -14 14.4 -25.4 28 8 3
+      box hang_front -13 10.4 -25 26 5 0
+    part skirt_back 0 22.4 26 9 0 0
+      box skirt_back -14 13 24.4 28 9 3
+      box hang_back -13 8 27 26 6 0
+    part skirt_4_l 18.4 22.4 -21 -9 -45 0
+      box skirt_4_l 11 13 -22.4 15 10 3 grow=0.05
+    mirror skirt_4_l
+    part skirt_5_l 18.4 22.4 23 9 45 0
+      box skirt_5_l 11 13 21.4 15 10 3 grow=0.05
+    mirror skirt_5_l
+    part tuft_1 9 40 16 0 35 0
+      box tuft_1 5 41 16 9 4 0
+      box tuft_1b 9.5 41 12 0 4 9
+    part tuft_2 -14 40 -4 0 20 -14
+      box tuft_2 -18 41 -4 8 4 0
+      box tuft_2b -14 41 -8 0 4 8
+    part neck 0 21 -20 6 0 0
+      box neck -5 16 -31.5 10 10 14
+      box wattle 0 9.6 -31 0 7 12
+      part head 0 20 -29 -2 0 0
+        box skull -7 15 -39.5 14 9 12
+        box brow -7.5 22.4 -41 15 4 11
+        box nape -5.5 23 -31 11 3 5
+        box beak -3.5 15.4 -43.6 7 7 5
+        box hook -2 13 -44.4 4 4 3
+        part jaw 0 15.6 -29 0 0 0
+          box jaw -6 11.6 -40 12 4 12
+          box beard -5 2.6 -38.6 10 9 0
+          box beard_mid -4 4 -35 8 8 0
+          box beard_side_l 4.6 5.6 -39 0 6 9
+          box beard_side_r -4.6 5.6 -39 0 6 9
+    part tail 0 18 24 26 0 0
+      box tail -2.5 15 24 5 4 7
+      box tail_tip -1.5 15.6 30.4 3 3 4
+  part arm_l 14.5 17 -17
+    box arm_l 8.6 8.6 -21.4 10 9 11
+    part fore_l 14.5 10 -15.6
+      box fore_l 9.1 3 -22 11 8 11
+      part foot_l 14.5 3 -17
+        box foot_l 8 0 -24 13 4 14
+        box claws_l 9 0.1 -25.2 11 2 2
+  mirror arm_l
+  part haunch_l 14.5 17 18
+    box haunch_l 8.6 8.6 11.6 10 9 11
+    part shank_l 14.5 10 16.6
+      box shank_l 9.1 3 12.4 11 8 11
+      part heel_l 14.5 3 18
+        box heel_l 8 0 11 13 4 14
+        box nails_l 9 0.1 9.8 11 2 2
+  mirror haunch_l
+
+leg front_l arm_l fore_l foot_l
+leg front_r arm_r fore_r foot_r
+leg back_l haunch_l shank_l heel_l
+leg back_r haunch_r shank_r heel_r
+
+# Very old and in no hurry: a long look to one side, a long look to the other, chewing.
+anim idle 120 loop
+  body wave pos 0,0.35,0 times=2
+  neck rot 0:0,0,0 24:0,0,0 42:4,12,0 62:4,12,0 84:3,-10,0 100:3,-10,0 120:0,0,0
+  head rot 0:0,0,0 42:-3,9,4 62:-3,9,4 84:0,-8,-4 100:0,-8,-4 120:0,0,0
+  jaw wave rot 4,0,0 bias=4,0,0 times=6
+  tail wave rot 0,8,0 times=2
+  foot front_l,front_r,back_l,back_r stay
+# Slow pillars, one after another. The shell leans over the leg that carries it and the head nods along.
+anim walk 16 loop
+  whole wave pos 0,0.4,0 bias=0,-1.2,0 times=2
+  body wave rot 0,1.5,2.5 phase=0.1
+  neck wave rot 3,-3,0 phase=0.2 bias=2,0,0
+  neck wave pos 0,0,0.8 times=2
+  head hold 0:3,0,0
+  jaw wave rot 2,0,0 bias=3,0,0
+  tail wave rot 0,12,0 phase=0.4
+  foot front_l step stride=14 lift=3 phase=0 duty=0.7
+  foot back_r step stride=14 lift=2.6 phase=0.25 duty=0.7
+  foot front_r step stride=14 lift=3 phase=0.5 duty=0.7
+  foot back_l step stride=14 lift=2.6 phase=0.75 duty=0.7
+
+# The plate gives way under her: she tries to pull a foot free, then goes down on her knees. `open` starts from here.
+anim kneel 20
+  whole pos 0:0,0,0 4:0,-2.4,0/l 7:0,-1,0.6 11:0,-6,0 15:0,-11.6,0/l 17:0,-11,0 20:0,-11.2,0
+  whole rot 0:0,0,0 4:2,0,3/l 7:-2,0,-2 12:2,0,2 15:0,0,0/l 20:0,0,0
+  neck rot 0:0,0,0 4:14,0,0 8:-22,8,0 15:10,0,0/l 20:-3,0,0
+  head rot 0:0,0,0 8:-14,0,0 15:0,0,0 20:3,0,0
+  jaw rot 0:0,0,0 8:26,0,0 15:4,0,0 20:8,0,0
+  tail rot 0:0,0,0 8:-20,0,0 20:-14,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Clamped by the feet, on her knees. Only the head moves: players stand on the shell, 1.9 blocks high.
+anim open 60 loop
+  whole pos 0:0,-11.2,0
+  neck rot 0:-3,0,0 12:-8,14,0 20:-3,12,0 34:-8,-14,0 44:-3,-12,0 60:-3,0,0
+  head rot 0:3,0,0 12:0,8,6 34:0,-8,-6 60:3,0,0
+  jaw wave rot 8,0,0 bias=10,0,0 times=3
+  tail wave rot 0,10,0 bias=-14,0,0 times=3
+  foot front_l,front_r,back_l,back_r stay
+
+# From her knees she trembles harder and harder, then heaves the whole shell up and shakes it.
+anim buck 50 marks=24,6,20
+  whole pos 0:0,-11.2,0 10:0,-11.2,0 22:0,-12.2,1 24:0,-12.2,1 27:0,5,-1/l 30:0,3,0 34:0,-4,0/l 40:0,0.6,0 50:0,0,0
+  whole wave pos 0.5,0,0 times=5 from=4 to=24
+  whole rot 0:0,0,0 24:-2,0,0 27:-11,0,7/l 30:5,0,-7/l 34:3,0,4/l 42:0,0,0 50:0,0,0
+  neck rot 0:-3,0,0 12:6,0,0 24:14,0,0 28:-24,0,0/l 34:16,0,0 50:0,0,0
+  head rot 0:3,0,0 24:8,0,0 28:-10,0,0/l 50:0,0,0
+  jaw rot 0:10,0,0 12:2,0,0 24:0,0,0 28:32,0,0/l 36:6,0,0 50:0,0,0
+  tail rot 0:-14,0,0 24:-26,0,0 28:20,0,0/l 50:0,0,0
+  foot front_l,front_r path 0:0,0,0 25:0,0,0 27:0,5,-1/l 31:0,2,0 33:0,0,0/l 50:0,0,0
+  foot back_l,back_r stay
+
+# She leans back, one front leg comes up slowly and hangs there, then the whole weight goes into it.
+anim stamp 74 marks=30,20,24
+  whole pos 0:0,0,0 14:-2.5,-0.6,2 28:-3.4,-0.4,3.4 30:-1,-2.6,-1/l 33:0,-1,0 37:0,-2,0/l 56:0,-1.4,0 74:0,0,0
+  whole rot 0:0,0,0 14:-5,0,-5 28:-10,0,-9 30:4,0,3/l 33:-1,0,0 37:1,0,0/l 74:0,0,0
+  neck rot 0:0,0,0 14:4,-6,0 28:-4,-10,0 30:20,0,0/l 36:10,0,0 56:12,0,0 74:0,0,0
+  head rot 0:0,0,0 26:10,0,0 30:-10,0,0/l 38:0,0,0 74:0,0,0
+  jaw rot 0:0,0,0 20:6,0,0 28:16,0,0 32:2,0,0/l 56:6,0,0 74:0,0,0
+  tail rot 0:0,0,0 26:-16,0,0 31:20,0,0 44:0,0,0 74:0,0,0
+  arm_l rot 0:0,0,0 8:-14,0,-4 20:-56,0,-16 28:-72,0,-20 30:-4,0,-2/l 34:0,0,0 74:0,0,0
+  fore_l rot 0:0,0,0 8:20,0,0 20:24,0,0 28:14,0,0 30:4,0,0/l 34:0,0,0 74:0,0,0
+  foot_l rot 0:0,0,0 8:20,0,0 20:6,0,0 28:-10,0,0 30:-2,0,0/l 34:0,0,0 74:0,0,0
+  foot front_r,back_l,back_r stay
+
+# The head goes far out to her right, hangs there, and comes round like a log on a rope.
+anim head_sweep 40 marks=18,6,16
+  whole pos 0:0,0,0 14:1.5,0,1 18:1.5,0,1 24:-1.5,0,-1/l 40:0,0,0
+  whole rot 0:0,0,0 14:0,-6,3 18:0,-7,3 24:0,7,-3/l 30:0,5,-2 40:0,0,0
+  neck rot 0:0,0,0 13:-6,46,0 18:-8,52,0 24:10,-50,0/l 28:8,-54,0 40:0,0,0
+  neck pos 0:0,0,0 14:0,0,-3 18:0,0,-3 21:0,0,-4/l 28:0,0,-1 40:0,0,0
+  head rot 0:0,0,0 13:0,10,12 18:0,12,14 24:0,-26,-12/l 28:0,-26,-10 40:0,0,0
+  jaw rot 0:0,0,0 14:10,0,0 20:20,0,0 30:4,0,0 40:0,0,0
+  tail rot 0:0,0,0 16:0,-24,0 25:0,24,0 40:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# The head tucks under like a shovel, she digs her feet in, and then nothing stops her until the wall does.
+anim plough 92 marks=28,40,24
+  whole pos 0:0,0,0 10:0,0,2 22:0,-3,5 28:0,-3.4,5.6 32:0,-2.4,-2/l 64:0,-2.4,-2 69:0,-3.6,-3/l 74:0,-1.6,1 80:0,-2,0 92:0,0,0
+  whole wave pos 0,0.6,0 times=16 from=28 to=68
+  whole rot 0:0,0,0 22:5,0,0 28:6,0,0 33:4,0,0 66:4,0,0 69:9,0,0/l 74:-3,0,0 80:1,0,0 92:0,0,0
+  body wave rot 0,0,3 times=8 from=28 to=68
+  neck rot 0:0,0,0 10:-12,0,0 24:34,0,0 28:36,0,0 66:32,0,0 70:20,0,0/l 76:-10,10,0 84:4,-6,0 92:0,0,0
+  neck pos 0:0,0,0 24:0,0,3 28:0,0,3.5 33:0,0,0 92:0,0,0
+  head rot 0:0,0,0 10:0,0,0 24:18,0,0 28:20,0,0 66:18,0,0 70:-20,0,0/l 76:4,0,10 84:0,0,-8 92:0,0,0
+  jaw rot 0:0,0,0 10:10,0,0 24:0,0,0 68:0,0,0 72:20,0,0 80:8,0,0 92:0,0,0
+  tail rot 0:0,0,0 28:-20,0,0 36:24,0,0 66:24,0,0 72:-16,0,0 92:0,0,0
+  foot front_l path 0:0,0,0 12:0,0,0 14:0,3,-4 17:0,0,-5/l 22:0,0,4 88:0,0,0 92:0,0,0 from=28 to=68 times=8 stride=14 lift=4 duty=0.5 phase=0
+  foot back_r path 0:0,0,0 from=28 to=68 times=8 stride=14 lift=3.4 duty=0.5 phase=0.1
+  foot front_r path 0:0,0,0 from=28 to=68 times=8 stride=14 lift=4 duty=0.5 phase=0.5
+  foot back_l path 0:0,0,0 from=28 to=68 times=8 stride=14 lift=3.4 duty=0.5 phase=0.6
+
+# The shell shakes, then she throws it to the side three times, a stone each time: at 24, 37 and 50.
+anim stones 80 marks=24,40,16
+  whole pos 0:0,0,0 12:0,-5,0 22:0,-7,0 25:0,2,0/l 28:0,-2,0/l 35:0,-3.6,0 38:0,2,0/l 41:0,-2,0/l 48:0,-3.6,0 51:0,2.4,0/l 54:0,-2.4,0/l 64:0,-1,0 80:0,0,0
+  whole wave pos 0.7,0,0 times=5 from=6 to=22
+  whole rot 0:0,0,0 12:0,0,0 21:2,0,-8 25:-3,0,8/l 34:2,0,9 38:-3,0,-8/l 47:4,0,0 51:-9,0,0/l 55:3,0,0 64:0,0,0 80:0,0,0
+  body wave rot 0,0,3 times=5 from=6 to=22
+  neck rot 0:0,0,0 14:14,0,0 22:16,0,0 26:-6,0,0/l 35:12,0,0 39:-6,0,0/l 48:14,0,0 52:-12,0,0/l 64:4,0,0 80:0,0,0
+  head rot 0:0,0,0 14:8,0,0 26:-6,0,0 48:8,0,0 52:-8,0,0/l 80:0,0,0
+  jaw rot 0:0,0,0 22:2,0,0 26:16,0,0 35:4,0,0 39:16,0,0 48:4,0,0 52:22,0,0 66:6,0,0 80:0,0,0
+  tail wave rot 0,20,0 times=6
+  foot front_l,front_r,back_l,back_r stay
+
+# The crack bursts wider: she drops as if struck, then rears, bellows and shakes moss and dust off.
+anim phase 60
+  whole pos 0:0,0,0 5:0,-6,0/l 9:0,-4.6,0 16:0,-6,1 28:0,0,4 38:0,0.4,4 44:0,-3,-1/l 50:0,-0.6,0 60:0,0,0
+  whole rot 0:0,0,0 5:4,0,-5/l 16:4,0,-3 28:-12,0,0 38:-13,0,0 44:4,0,0/l 50:-1,0,0 60:0,0,0
+  body wave rot 0,0,3 times=4 from=22 to=40
+  neck rot 0:0,0,0 5:24,0,0/l 16:26,8,0 28:-26,0,0 38:-30,0,0 44:14,0,0/l 60:0,0,0
+  head rot 0:0,0,0 5:-10,0,0/l 16:6,8,0 28:-12,0,0 38:-14,0,0 44:0,0,0 60:0,0,0
+  jaw rot 0:0,0,0 5:24,0,0/l 16:4,0,0 28:34,0,0 38:38,0,0 44:6,0,0 60:0,0,0
+  tail rot 0:0,0,0 5:-26,0,0/l 28:16,0,0 60:0,0,0
+  foot front_l,front_r path 0:0,0,0 22:0,0,0 28:0,3,2 39:0,3,2 43:0,0,0/l 60:0,0,0
+  foot back_l,back_r stay
+
+# No fall, for she has nowhere to fall to: the legs give way one after another, and she lays down her head like someone very tired.
+anim death 40
+  whole pos 0:0,0,0 8:0,-3,1 13:1,-6.4,0/l 16:1,-6,0 22:0,-11.6,0/l 25:0,-11,0 28:0,-11.6,0 40:0,-11.8,0
+  whole rot 0:0,0,0 8:-3,0,0 13:3,0,-6/l 16:3,0,-5 22:0,0,2/l 26:0,0,0 40:0,0,0
+  neck rot 0:0,0,0 8:-24,0,0 14:-10,8,0 24:-14,12,0 34:0,16,0/l 40:0,16,0
+  head rot 0:0,0,0 8:-12,0,0 24:-4,6,6 34:0,8,12/l 40:0,8,12
+  jaw rot 0:0,0,0 8:24,0,0 20:6,0,0 28:12,0,0 34:2,0,0/l 40:3,0,0
+  tail rot 0:0,0,0 8:-16,0,0 24:-24,0,0 40:-26,8,0
+  foot front_l,front_r,back_l,back_r stay

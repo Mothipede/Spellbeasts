@@ -70,6 +70,15 @@ public final class Pattern {
         return y == 0 ? 0 : x == wide / 2 ? 0.9 : 0.4;
     }
 
+    /** One plate of a shell, from 0 to 1: a dark seam below and behind it, a rubbed edge above, rings that step up to a pale middle. */
+    public static double plate(int across, int down, int wide, int tall) {
+        int x = Math.floorMod(across, wide), y = Math.floorMod(down, tall);
+        int ring = Math.min(Math.min(x, wide - 1 - x), Math.min(y, tall - 1 - y)), middle = (Math.min(wide, tall) - 1) / 2;
+        if (x == wide - 1 || y == tall - 1) return 0;
+        if (ring == 0) return y == 0 ? 0.85 : 0.6;
+        return ring >= middle ? 0.8 : ring % 2 == 1 ? 0.35 : 0.55;
+    }
+
     /** Broad worn patches, for hide, stone and rust: a smooth field cut into three steps. */
     public static double patches(double x, double y, double z, double size, int seed) {
         double v = field(x / size, y / size, z / size, seed);

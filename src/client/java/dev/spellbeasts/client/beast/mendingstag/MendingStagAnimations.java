@@ -114,6 +114,28 @@ public final class MendingStagAnimations {
             .addAnimation("hock_r", rot(line(0, -18.61, 0, -11.17), line(6, -13.66, 0, -16.06), line(12, -12.64, 0, -16.83), line(17, -15.95, 0, -14.05), line(24, -21.5, 0, -6.96), line(30, -23.1, 0, -3.78), line(35, -21.98, 0, -6.09), line(40, -18.61, 0, -11.17)))
             .build();
 
+    /** 100 ticks, looping. */
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.withLength(5F).looping()
+            .addAnimation("whole", pos(key(0, 0, -14, 0), key(100, 0, -14, 0)))
+            .addAnimation("body", scale(key(0, 1, 1, 1), key(12.5, 1.01, 1.01, 1), key(25, 1.02, 1.02, 1), key(37.5, 1.01, 1.01, 1), key(50, 1, 1, 1), key(62.5, 0.99, 0.99, 1), key(75, 0.98, 0.98, 1), key(87.5, 0.99, 0.99, 1), key(100, 1, 1, 1)))
+            .addAnimation("neck", rot(key(0, 82, 14, 0), key(50, 81, 14, 0), key(100, 82, 14, 0)))
+            .addAnimation("head", rot(key(0, -84, 8, 0), key(50, -83, 8, 0), key(100, -84, 8, 0)))
+            .addAnimation("ear_l", rot(key(0, 0, 0, 16), key(64, 0, 0, 16), key(67, 0, -26, 20), key(71, 0, 0, 16), key(100, 0, 0, 16)))
+            .addAnimation("ear_r", rot(key(0, 0, 0, -16)))
+            .addAnimation("arm_l", rot(key(0, -74, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 140, 0, 0)))
+            .addAnimation("hoof_l", rot(key(0, 20, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, -74, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 140, 0, 0)))
+            .addAnimation("hoof_r", rot(key(0, 20, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, -54, 0, 0)))
+            .addAnimation("shank_l", rot(key(0, 92, 0, 0)))
+            .addAnimation("hock_l", rot(key(0, -120, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, -54, 0, 0)))
+            .addAnimation("shank_r", rot(key(0, 92, 0, 0)))
+            .addAnimation("hock_r", rot(key(0, -120, 0, 0)))
+            .build();
+
     /** 20 ticks. */
     public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(5, 0, -4, -1), key(10, -6, -2, 0), line(14, -13, 4.6, 0), key(16, -13, 5.6, 0), key(20, -13, 5, 0)))

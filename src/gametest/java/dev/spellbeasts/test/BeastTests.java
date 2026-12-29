@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
 
 /** What all beasts have in common. */
 public final class BeastTests {
@@ -50,6 +51,35 @@ public final class BeastTests {
         helper.runAfterDelay(100, () -> {
             helper.assertTrue(beast.open(10), "It should open again after 60 ticks");
             helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void levelFromACommandStaysInTheTables(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.run(player, "summon spellbeasts:emberwolf ~ ~ ~ {BeastLevel:99,NoAI:1b}");
+        BeastEntity beast = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(2)).getFirst();
+        helper.assertValueEqual(beast.beastLevel(), 7, "level");
+        beast.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 220)
+    public void backsOffSoonFromAPlayerOutOfReach(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        for (int y = 2; y < 6; y++) {
+            helper.setBlock(4, y, 4, Blocks.STONE);
+        }
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0.5, 4, 0.5));
+        BeastEntity wolf = helper.spawn(EmberwolfModule.TYPE.entity(), MIDDLE.add(-2, 0, -2));
+        wolf.setTarget(player);
+        wolf.setHealth(5);
+        // It heals while it backs off, which should begin after 5 seconds.
+        helper.succeedWhen(() -> {
+            helper.assertTrue(wolf.getHealth() > 5, "It still tries");
+            wolf.discard();
+            Fixtures.leave(player);
         });
     }
 

@@ -20,13 +20,14 @@ public final class MendingStag implements Creature {
 
     @Override public List<Look> looks() {
         return List.of(new Look("stag", "mending_stag", "mending_stag_glow", 1), new Look("stag, half its health", "mending_stag", "mending_stag_glow", 1),
-            new Look("stag, last leaves gone", "mending_stag", "mending_stag_glow", 1), new Look("hind", "mending_hind", "mending_stag_glow", 1));
+            new Look("stag, last leaves gone", "mending_stag", "mending_stag_glow", 1), new Look("hind", "mending_hind", "mending_stag_glow", 1),
+            new Look("asleep", "mending_stag_asleep", "mending_stag_asleep_glow", 1), new Look("hind, asleep", "mending_hind_asleep", null, 1));
     }
 
     /** The same parts the game hides: leaves as health falls, and everything on the head and neck that a hind doesn't have. */
     @Override public List<String> hidden(Look look) {
         List<String> parts = switch (look.name()) {
-            case "stag" -> List.of();
+            case "stag", "asleep" -> List.of();
             case "stag, half its health" -> List.of("leaf_low", "leaf_mid");
             case "stag, last leaves gone" -> List.of("leaf_low", "leaf_mid", "leaf_top");
             default -> List.of("leaf_low", "leaf_mid", "leaf_top", "beam", "brow", "beam_high", "tine", "crown_front", "crown_back", "mane");
@@ -41,10 +42,11 @@ public final class MendingStag implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean hind = look.name().equals("hind");
+        boolean hind = look.name().startsWith("hind"), asleep = look.name().endsWith("asleep");
         coat(t, hind ? HIND : COAT, hind);
-        face(t);
-        antlers(t);
+        face(t, asleep);
+        // A hind has no leaves to dim, and nothing else of her glows once her eyes are shut.
+        if (!hind || !asleep) antlers(t, asleep);
     }
 
     /** Warm on the back, pale below, with a cream rump that flashes when it turns away, and dark lower legs. */
@@ -79,9 +81,9 @@ public final class MendingStag implements Creature {
             && p.face != Face.FRONT && (p.fy == 2 && p.fx % 4 == 1 || p.fy == 4 && p.fx % 4 == 3);
     }
 
-    /** Dark muzzle, pale chin and eye ring, and green light in the eyes. */
-    private static void face(Tex t) {
-        t.pens("k", "#1E1714", "g", "#A9E39A/#8FDE84", "c", "#DCCBAB", "d", "#5C4030", "n", "#2B211D", "l", "#4A3A33", "p", "#C9A48C");
+    /** Dark muzzle, pale chin and eye ring, and green light in the eyes. Asleep, only a dark line is left of the eye. */
+    private static void face(Tex t, boolean asleep) {
+        t.pens("k", "#1E1714", "g", asleep ? "#1E1714" : "#A9E39A/#8FDE84", "c", "#DCCBAB", "d", "#5C4030", "n", "#2B211D", "l", "#4A3A33", "p", "#C9A48C");
         t.flanks("skull", 0, 0, "", ".cc", "ckg", ".kk", "..c");
         t.flanks("snout", 0, 0, "ddd", "dd", "ddd", "ccccc");
         t.stamp("snout", Face.TOP, 0, 0, ".dd.", ".dd.", "dddd", "dddd", "dddd");
@@ -93,10 +95,10 @@ public final class MendingStag implements Creature {
         t.stamp("ear_l", Face.BACK, 0, 0, "_._");
     }
 
-    /** Bark with a little moss at the root, and sprays of small leaves with a blossom here and there. */
-    private static void antlers(Tex t) {
+    /** Bark with a little moss at the root, and sprays of small leaves with a blossom here and there. The leaves dim while it sleeps. */
+    private static void antlers(Tex t, boolean asleep) {
         t.fill("beam_*,brow_l,tine_l,crown_*", p -> BARK.at(p.tone() + 0.12 + 0.12 * Pattern.bristle(p.fx, p.fy, 3)));
-        t.pens("d", "#3F7A44", "g", "#58A457", "G", "#6FCB6A/#6FCB6A", "p", "#F2A7C3", "y", "#F7DDA0", "b", "#776048");
+        t.pens("d", "#3F7A44", "g", "#58A457", "G", asleep ? "#5CAE5A/#24502A" : "#6FCB6A/#6FCB6A", "p", "#F2A7C3", "y", "#F7DDA0", "b", "#776048");
         t.stamp("leaf_low_a_l", Face.FRONT, 0, 0, "_______", "_GG____", "_ggd___", "__d__GG", "GG__ggd", "ggd__d_");
         t.stamp("leaf_low_b_l", Face.LEFT, 0, 0, "____GG_", "_p__ggd", "pyp__d_", "_p_____", "__GG___", "_dggd__");
         t.stamp("leaf_top_a_l", Face.FRONT, 0, 0, "__GG_p_", "_dggpyp", "GG_d_p_", "ggd__GG", "_d__dgg", "_____d_");
