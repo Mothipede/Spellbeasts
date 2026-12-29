@@ -18,8 +18,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * The room of a boss at one place in a world.
  *
- * <p>To put one into the world, take it from {@link #behind} and call {@link #build}. Its doorway is 3 wide and 4 high, in the middle of the wall on the
- * door's side, with its floor one below the lectern.
+ * <p>To put one into the world, take it from {@link #behind} and call {@link #build}. Its doorway is 3 wide and 4 high,
+ * in the middle of the wall on the door's side, with its floor one below the lectern.
  *
  * @param lectern the middle of the room, on the floor
  * @param door    the side with the doorway

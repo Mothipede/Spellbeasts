@@ -73,7 +73,7 @@ public final class GroundRing {
             return;
         }
         double radius = radius(ticks);
-        int points = 6 + (int) (radius * 5);
+        int points = 8 + (int) (radius * 12);
         for (int i = 0; i < points; i++) {
             double angle = (i + owner.getRandom().nextDouble()) * Mth.TWO_PI / points;
             throwUpGround(owner.getX() + Math.cos(angle) * radius, owner.getZ() + Math.sin(angle) * radius);
@@ -86,8 +86,9 @@ public final class GroundRing {
             BlockState state = owner.level().getBlockState(pos);
             VoxelShape shape = state.getCollisionShape(owner.level(), pos);
             if (!shape.isEmpty()) {
-                owner.level().addParticle(new BlockParticleOption(ParticleTypes.DUST_PILLAR, state),
-                        x, pos.getY() + shape.max(Direction.Axis.Y) + 0.05, z, 0, 0.25, 0);
+                // These stay low, so the edge that has to be jumped is easy to see.
+                owner.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                        x, pos.getY() + shape.max(Direction.Axis.Y) + 0.1, z, 0, 0.2, 0);
                 return;
             }
         }

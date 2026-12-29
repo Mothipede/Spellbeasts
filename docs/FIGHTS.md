@@ -339,6 +339,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 - **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
 - They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row.
 - Nobody can break or place blocks in the arena while the boss is awake.
+- **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
 - **If everyone inside is dead for 10 s,** the boss heals, sleeps again and the door opens. Gear drops as usual, and your broken-out beast stands over it.
 - **Drops:** its hammer, 16 essence, 4 to 8 runesilver ingots. A hot weapon takes the Elder.
 - **Again:** 8 essence of its kind on the lectern wakes a dead Elder once more.
@@ -350,6 +351,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
 **Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x2 hang 5 up at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
 **Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
+**How long:** 2 to 3 minutes in diamond gear. A test's player who never dodges, never rests and opens it 6 times needs 1:30.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
