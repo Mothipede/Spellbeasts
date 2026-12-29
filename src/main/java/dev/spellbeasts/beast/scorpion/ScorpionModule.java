@@ -21,6 +21,8 @@ public final class ScorpionModule {
     static final SoundEvent ERUPT = sound("erupt");
     static final SoundEvent FLOODED = sound("flooded");
     static final SoundEvent VENOM = sound("venom");
+    /** The helmet on the tail of a rare one hits somebody. */
+    static final SoundEvent HELMET = sound("helmet");
 
     public static final BeastType<Scorpion> TYPE = BeastType.builder("scorpion", Scorpion::new)
             .size(1.5F, 1.2F).health(90).speed(4)

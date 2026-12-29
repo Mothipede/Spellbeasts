@@ -31,13 +31,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Holds with its pincers and stabs over its head, through armour. From farther away it comes under the ground, with only the
- * stinger showing, and bursts out where its target will be. Water floods it out of there.
+ * stinger showing, and bursts out where its target will be. Water floods it out of there. A rare one first cuts right past its
+ * target with the spines on its back above the sand, and only then comes back to burst out.
  */
 public final class Scorpion extends BeastEntity {
     static final Attack SNIP = new Attack("snip", 12, 3, 17, 1.9F, 7);
     static final Attack STING = new Attack("sting", 16, 3, 26, 2, 9);
-    /** The way under the ground. It does no harm itself, and {@link #ERUPT} follows it. */
-    static final Attack BURROW = new Attack("burrow", 16, 60, 1, 24, 0);
+    /** The way under the ground. Only the spines of a rare one hurt on it. {@link #ERUPT} follows. */
+    static final Attack BURROW = new Attack("burrow", 16, 60, 1, 24, 6);
     static final Attack ERUPT = new Attack("erupt", 18, 4, 20, 2.2F, 10);
     // Only the rare one has these.
     static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 8);
@@ -58,7 +59,7 @@ public final class Scorpion extends BeastEntity {
     private static final int BREACH = 3;
     private static final int RARE_BREACH = 4;
     private static final int POISON = 5 * 20;
-    /** How long whoever the pincers have caught is slowed. Until just after the stab that follows. */
+    /** How long whoever the pincers have caught is slowed. Until just before the stab that follows: that is the moment to get away. */
     private static final int HELD = 30;
 
     /** Of the twin sting: the ticks in which it aims again, and when it lands. */
@@ -83,12 +84,26 @@ public final class Scorpion extends BeastEntity {
     private static final int FLOODED = 90;
     private static final double THROWS_UP = 1.6;
 
+    // The rare one's way under the ground.
+    /** It cuts past its target in a straight line: in blocks a tick, and so many blocks beyond. */
+    private static final double CUT_SPEED = 0.5;
+    private static final double CUTS_PAST = 4;
+    /** If its target is farther away than it gets in this many ticks, it leaves the cut out, or there would be no time to come back. */
+    private static final int LONGEST_CUT = 32;
+    /** How far from its middle the spines catch someone, and how hard they throw them aside. */
+    private static final double SPINES = 0.4;
+    private static final double SPINES_THROW = 0.5;
+    /** It comes up this far from its target, so that the spines spare whoever has dodged them. The eruption reaches farther. */
+    private static final double RARE_THERE = 1.8;
+
     private static final double VENOM_FROM = 3.5;
     private static final int VENOM_PAUSE = 160;
     private static final ParticleOptions VENOM_DROP = new DustParticleOptions(0x4FD9B4, 1.6F);
 
     private long nextBurrowAt;
     private long nextVenomAt;
+    /** The tick of {@link #BURROW} at which the straight cut past its target ends. */
+    private int cutEnds;
     /** Whether the pincers have just caught somebody, so that the stab comes at once. */
     private boolean holds;
     /** Whether this is the second stab in a row, which it does when it is weak. */
@@ -148,6 +163,9 @@ public final class Scorpion extends BeastEntity {
     /** Cuts off the way of whoever runs past. The venom flies one block a tick. */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
+        if (attack == BURROW) {
+            return AIM_LOCK + distance / CUT_SPEED;
+        }
         return attack == VENOM ? AIM_LOCK + distance : attack == STING || attack == TWIN_STING ? AIM_LOCK : 0;
     }
 
@@ -240,9 +258,24 @@ public final class Scorpion extends BeastEntity {
             return;
         }
         LivingEntity target = getTarget();
+        if (tick == BURROW.windUp()) {
+            cutEnds = isRare() && target != null ? tick + (int) ((distanceTo(target) + CUTS_PAST) / CUT_SPEED) : 0;
+            if (cutEnds > tick + LONGEST_CUT) {
+                cutEnds = 0;
+            }
+        }
+        if (isRare()) {
+            strikeAround(position(), SPINES, BURROW);
+        }
+        if (tick < cutEnds && !horizontalCollision && !isEdgeAhead()) {
+            // Its aim is fixed: one step aside, and it rushes by.
+            dash(CUT_SPEED);
+            return;
+        }
+        cutEnds = 0;
         // The place where whoever runs on will be when it comes out.
         Vec3 way = target == null ? Vec3.ZERO : ahead(target, BURROW_AHEAD).subtract(position()).multiply(1, 0, 1);
-        boolean isThere = way.length() < THERE || tick >= BURROW.windUp() + BURROW.active() - 1;
+        boolean isThere = way.length() < (isRare() ? RARE_THERE : THERE) || tick >= BURROW.windUp() + BURROW.active() - 1;
         if (!isThere) {
             turnAim(position().add(way), 25);
         }
@@ -337,6 +370,10 @@ public final class Scorpion extends BeastEntity {
             Targets.lift(victim, THROWS_UP);
         } else if (attack == WHIRL) {
             toss(victim, victim.position().subtract(position()), 0.8);
+            // The helmet on its tail hits like the head of a mace.
+            playSound(ScorpionModule.HELMET);
+        } else if (attack == BURROW) {
+            toss(victim, victim.position().subtract(position()), SPINES_THROW);
         } else {
             victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON), this);
         }
