@@ -90,7 +90,7 @@ public final class LostBeasts extends SavedData {
     }
 
     /** Everything players would have to get back if the server stopped now. */
-    private Map<UUID, List<BoundBeast>> owed() {
+    Map<UUID, List<BoundBeast>> owed() {
         Map<UUID, List<BoundBeast>> owed = new HashMap<>(waiting);
         lent.forEach((player, beasts) -> beasts.forEach(beast -> add(owed, player, beast)));
         return owed;
