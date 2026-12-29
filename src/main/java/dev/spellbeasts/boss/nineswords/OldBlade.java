@@ -111,9 +111,11 @@ public final class OldBlade extends Entity {
     }
 
     private void tickArc() {
-        float done = ++arcTick / (float) ARC_TICKS;
-        setPos(arcFrom.lerp(home, done).add(0, 4 * ARC_HEIGHT * done * (1 - done), 0));
-        if (arcTick == ARC_TICKS) {
+        if (++arcTick < ARC_TICKS) {
+            float done = arcTick / (float) ARC_TICKS;
+            setPos(arcFrom.lerp(home, done).add(0, 4 * ARC_HEIGHT * done * (1 - done), 0));
+        } else {
+            setPos(home);
             setPose(Pose.STUCK);
             playSound(NineSwordsModule.STUCK, 1, 1);
         }

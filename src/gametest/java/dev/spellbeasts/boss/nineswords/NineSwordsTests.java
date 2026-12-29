@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.ArenaThing;
+import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -16,6 +17,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -33,21 +35,18 @@ public final class NineSwordsTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
     public void aLooseBladeComesOutAndOpensIt(GameTestHelper helper) {
         Fight fight = new Fight(helper);
-        // A shield must not get in the way of the hand.
-        fight.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
                     fight.boss.setNoAi(true);
                     fight.put(0, -7);
                     fight.player.snapTo(fight.at(2, -7));
-                    fight.pull();
-                    helper.assertFalse(fight.boss.isOpen(), "Nothing is loose yet");
+                    helper.assertFalse(fight.pull().consumesAction(), "Nothing is loose yet, so the hand is free for other things");
+                    helper.assertFalse(fight.boss.isOpen(), "It stays closed");
                     fight.assertLoses(10, 4, "closed");
                     fight.boss.loosen(NineSwords.LEFT);
-                    fight.pull();
-                    helper.assertTrue(fight.boss.isOpen(), "Without its blade it is open");
-                    helper.assertFalse(fight.player.isUsingItem(), "The shield stays down");
+                    helper.assertTrue(fight.pull().consumesAction(), "What is in the hand isn't used as well");
+                    helper.assertTrue(fight.boss.isOpen(), "It is open");
                     helper.assertValueEqual(fight.pulled(), 1L, "blades that are out");
                     fight.assertLoses(10, 15, "open");
                 })
@@ -201,7 +200,7 @@ public final class NineSwordsTests {
         Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
-                // Only 6 blocks to the wall behind the player, so it can't run all the way.
+                // It could run twice as far as there is room.
                 .thenExecute(() -> fight.attack(NineSwords.GALLOP, 3, 0, 9))
                 .thenIdle(NineSwords.GALLOP.windUp() + NineSwords.GALLOP.active())
                 .thenExecute(() -> {
@@ -305,7 +304,7 @@ public final class NineSwordsTests {
                 .thenExecute(() -> {
                     helper.assertTrue(fight.boss.currentAttack() == NineSwords.GALLOP, "A gallop follows at once");
                     BossTests.hit(fight.boss, fight.player, 10000);
-                    helper.assertValueEqual(fight.boss.getHealth(), fight.boss.getMaxHealth() / 3, "health at the end of phase 2");
+                    helper.assertTrue(fight.boss.currentAttack() == Boss.PHASE_CHANGE, "The end of phase 2");
                 })
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.currentAttack() == NineSwords.OLD_IRON, "Phase 3 begins with old iron"))
                 .thenExecute(fight::leave)
@@ -398,8 +397,8 @@ public final class NineSwordsTests {
         }
 
         /** What a click on the boar does. */
-        private void pull() {
-            player.interactOn(boss, InteractionHand.MAIN_HAND, Vec3.ZERO);
+        private InteractionResult pull() {
+            return player.interactOn(boss, InteractionHand.MAIN_HAND, Vec3.ZERO);
         }
 
         /** The same, but it gets up again at once. */

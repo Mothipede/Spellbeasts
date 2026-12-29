@@ -39,7 +39,7 @@ public final class BloodUp {
                 // Only once, when it can't get any better.
                 player.level().playSound(null, player.blockPosition(), NineSwordsModule.BLOOD_UP, SoundSource.PLAYERS, 0.7F, 1);
             }
-            player.level().sendParticles(ParticleTypes.CRIT, hit.target().getX(), hit.target().getY(0.6), hit.target().getZ(), hits, 0.3, 0.3, 0.3, 0.2);
+            player.level().sendParticles(ParticleTypes.CRIT, hit.target().getX(), hit.target().getY(0.6), hit.target().getZ(), hits + 1, 0.3, 0.3, 0.3, 0.2);
         });
     }
 
