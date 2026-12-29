@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:gone_cold",
   "display": {
     "icon": {"id": "minecraft:bowl"},
