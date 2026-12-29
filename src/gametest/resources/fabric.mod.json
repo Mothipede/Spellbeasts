@@ -7,7 +7,11 @@
   "entrypoints": {
     "main": ["dev.spellbeasts.test.TestMod"],
     "fabric-gametest": [$tests],
-    "fabric-client-gametest": ["dev.spellbeasts.test.Pictures", "dev.spellbeasts.test.StormheronPictures"]
+    "fabric-client-gametest": [
+      "dev.spellbeasts.test.Pictures",
+      "dev.spellbeasts.beast.quarrymole.QuarrymoleScenes",
+      "dev.spellbeasts.test.StormheronPictures"
+    ]
   },
   "depends": {
     "spellbeasts": "*"
