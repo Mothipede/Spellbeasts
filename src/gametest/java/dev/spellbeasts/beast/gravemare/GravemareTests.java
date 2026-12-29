@@ -174,6 +174,8 @@ public final class GravemareTests {
                 hits[0]++;
                 once.setHealth(20);
                 once.damageCooldownTime = 0;
+                // Or the soul fire on them would count as well.
+                once.clearFire();
             }
             helper.assertValueEqual(always.getHealth(), 20F, "health of the one who jumped them all");
             if (tick[0] == Gravemare.TRIPLE.windUp() + Gravemare.TRIPLE.active() + 1) {
@@ -345,6 +347,32 @@ public final class GravemareTests {
             helper.assertValueEqual(player.getHealth(), 8F, "health after the kick");
             helper.assertTrue(mare.currentAttack() == Gravemare.KICK, "It should have kicked");
             Fixtures.leave(player);
+        });
+    }
+
+    /** Whoever stays in front of it after the stamp sees it whirl round, and is hit by the hind hooves. */
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void whirlsRoundAndKicksWhoeverStaysAfterTheStamp(GameTestHelper helper) {
+        ServerPlayer player = arena(helper, BESIDE);
+        Gravemare mare = mare(helper, player, CENTRE.add(0, 0, -0.5), 3);
+        boolean[] hasReared = {false};
+        helper.onEachTick(() -> {
+            Attack now = mare.currentAttack();
+            if (now == Gravemare.REAR) {
+                hasReared[0] = true;
+                // The ring has set them alight.
+                helper.assertTrue(player.getHealth() == 20 || player.isOnFire(), "Soul fire should burn");
+                if (player.getHealth() < 20) {
+                    player.setHealth(20);
+                    player.clearFire();
+                }
+            } else if (now == Gravemare.KICK && player.getHealth() <= 8) {
+                helper.assertTrue(hasReared[0], "It should stamp first");
+                Fixtures.leave(player);
+                helper.succeed();
+            } else {
+                helper.assertFalse(now == Gravemare.PASS, "It had no room for a pass");
+            }
         });
     }
 

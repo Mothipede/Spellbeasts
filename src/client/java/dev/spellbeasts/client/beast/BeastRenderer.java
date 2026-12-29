@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
@@ -89,6 +90,14 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         return id.getPath() + "_glow";
     }
 
+    /**
+     * A word for what lights it up differently for a while, or null. With "flare" it glows with {@code <id>_flare_glow},
+     * {@code <id>_rare_flare_glow}, {@code <id>_b_flare_glow} and {@code <id>_rare_b_flare_glow}, which must all exist.
+     */
+    protected @Nullable String mood(S state) {
+        return null;
+    }
+
     @Override
     public Identifier getTextureLocation(S state) {
         if (state.isAsleep() && hasAsleepSkin) {
@@ -147,6 +156,10 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
                 glow = id.getPath() + (state.isSecond && hasSecondRareGlow ? "_rare_b_glow" : "_rare_glow");
             } else if (glow != null && state.isSecond && hasSecondGlow && glow.equals(id.getPath() + "_glow")) {
                 glow = id.getPath() + "_b_glow";
+            }
+            String mood = state.isAsleep() ? null : mood(state);
+            if (mood != null) {
+                glow = id.getPath() + (state.isRare ? "_rare" : "") + (state.isSecond ? "_b" : "") + "_" + mood + "_glow";
             }
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
