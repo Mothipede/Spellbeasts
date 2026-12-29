@@ -109,7 +109,7 @@ To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound
 
 Another world of giant bookcases, paper trees and ink.
 
-- **In:** place two chiseled bookshelves with one block between them and two blocks of air in the gap. Use any beast book on one of them. A page opens for 30 seconds: walk through.
+- **In:** place two chiseled bookshelves with one block between them and two blocks of air in the gap. Use any beast book on one of them. A page opens for 30 seconds: stand in it. The first time it can take a few seconds until you go through.
 - **Out:** through the page where you arrived, or any page between two bookshelves with candles. It takes you back to where you came in. If you die in there, your next chained book opens one page back to your things.
 - **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home.
 - **Places:** Shelf Cliffs, Paper Forest, Ink Fen and the Blank Page. It is always late afternoon, so beasts come at any time, at level III to V.
