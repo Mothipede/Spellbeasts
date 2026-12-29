@@ -5,6 +5,8 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -26,11 +29,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -39,6 +50,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.LoggerFactory;
 
 /** Every lair there is, without a line for each: a new {@link LairDesign} is tested as soon as it is registered. */
@@ -63,15 +75,24 @@ public final class LairTests {
         helper.succeed();
     }
 
-    /** Builds each lair in all four directions. */
+    /** Builds each lair in all four directions, and once more for every biome in which it looks different. */
     @GameTest(maxTicks = 6000)
     public void everyLairIsWhole(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var sequence = helper.startSequence();
         int number = 0;
         for (LairDesign design : Lairs.all()) {
+            List<Built> lairs = new ArrayList<>();
             for (Direction ahead : Direction.Plane.HORIZONTAL) {
-                Built lair = new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 5 + 400 * ahead.get2DDataValue()), ahead);
+                lairs.add(new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 5 + 400 * ahead.get2DDataValue()), ahead));
+            }
+            Set<Object> looks = new HashSet<>();
+            for (Holder<Biome> biome : lairs.getFirst().structure().biomes()) {
+                if (looks.add(new Built(level, design, BlockPos.ZERO, Direction.EAST, biome).look()) && looks.size() > 1) {
+                    lairs.add(new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 1605 + 400 * looks.size()), Direction.EAST, biome));
+                }
+            }
+            for (Built lair : lairs) {
                 sequence.thenExecute(() -> lair.keepLoaded(true))
                         .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
                         .thenExecute(() -> check(helper, lair))
@@ -83,19 +104,19 @@ public final class LairTests {
     }
 
     private static void check(GameTestHelper helper, Built lair) {
-        String name = lair.design.id() + " " + lair.ahead + ": ";
+        String name = lair.design.id() + " " + lair.ahead + " in " + lair.biome.getRegisteredName() + ": ";
         ServerLevel level = lair.level;
         // At once and chunk by chunk, the way the world does it, has to give the same.
         lair.land();
         lair.build(List.of(lair.land));
         Map<BlockPos, BlockState> whole = new HashMap<>();
         for (BlockPos pos : blocks(lair.land)) {
-            whole.put(pos.immutable(), level.getBlockState(pos));
+            whole.put(pos.immutable(), connected(level, pos));
         }
         lair.land();
         lair.build(lair.land.intersectingChunks().map(chunk -> new BoundingBox(chunk.getMinBlockX(), lair.land.minY(), chunk.getMinBlockZ(),
                 chunk.getMaxBlockX(), lair.land.maxY(), chunk.getMaxBlockZ())).toList());
-        whole.forEach((pos, state) -> helper.assertValueEqual(level.getBlockState(pos), state, name + "built in chunks, at " + pos));
+        whole.forEach((pos, state) -> helper.assertValueEqual(connected(level, pos), state, name + "built in chunks, at " + pos));
 
         nothingFloats(helper, level, name, lair.land);
         BlockPos entrance = Lairs.entrance(lair.start());
@@ -140,6 +161,76 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    /** The same for those in caves. They leave the rock as it is, so here they lie in water, up to the cave in front of the gate. */
+    @GameTest(maxTicks = 3000)
+    public void nothingRunsIntoTheLairsUnderground(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var sequence = helper.startSequence();
+        int number = 0;
+        for (LairDesign design : Lairs.all()) {
+            Built lair = new Built(level, design, new BlockPos(52005 + 400 * number++, GROUND, 5), Direction.SOUTH);
+            if (!lair.isUnderground()) {
+                continue;
+            }
+            sequence.thenExecute(() -> lair.keepLoaded(true))
+                    .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
+                    .thenExecute(() -> {
+                        for (BlockPos pos : blocks(lair.land)) {
+                            level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        }
+                        lair.build(List.of(lair.land));
+                        for (BlockPos pos : blocks(lair.land)) {
+                            // Ahead is south. In front of the gate is the cave, which nobody can keep dry.
+                            if (pos.getZ() > lair.door.getZ() && level.getFluidState(pos).isEmpty() && isOpen(level, pos)) {
+                                for (Direction side : Direction.values()) {
+                                    helper.assertFalse(level.getBlockState(pos.relative(side)).is(Blocks.WATER),
+                                            design.id() + ": water at " + pos.relative(side).subtract(lair.door) + " from the door");
+                                }
+                            }
+                        }
+                        lair.land();
+                        lair.keepLoaded(false);
+                    });
+        }
+        sequence.thenSucceed();
+    }
+
+    /** The test world is flat, so this asks the land of a normal one, without making any of it. */
+    @GameTest(maxTicks = 1200)
+    public void thereArePlacesForTheLairsUnderground(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        List<String> rare = new ArrayList<>();
+        for (LairDesign design : Lairs.all()) {
+            boolean isNether = design.group() == BeastGroup.NETHER;
+            if (!isNether && design.group() != BeastGroup.CAVES && design.group() != BeastGroup.DEEP_CAVES) {
+                continue;
+            }
+            var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(isNether ? NoiseGeneratorSettings.NETHER : NoiseGeneratorSettings.OVERWORLD);
+            var biomes = MultiNoiseBiomeSource.createFromPreset(registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                    .getOrThrow(isNether ? MultiNoiseBiomeSourceParameterLists.NETHER : MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+            var generator = new NoiseBasedChunkGenerator(biomes, settings);
+            LevelHeightAccessor heights = isNether ? LevelHeightAccessor.create(0, 256) : LevelHeightAccessor.create(-64, 384);
+            RandomState state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), 7, generator, heights);
+            Structure structure = registries.lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + design.group().getSerializedName()));
+            int found = 0;
+            int asked = 100;
+            long before = System.nanoTime();
+            for (int i = 0; i < asked; i++) {
+                ChunkPos chunk = new ChunkPos(17 * (i % 10), 17 * (i / 10));
+                var start = structure.findValidGenerationPoint(new Structure.GenerationContext(registries, generator, biomes,
+                        state.createClimateSampler(SamplerContext.builder().build()), state, level.getStructureTemplateManager(), 7, chunk, heights, structure.biomes()::contains));
+                found += start.isPresent() ? 1 : 0;
+            }
+            Spellbeasts.LOGGER.info("LAIRS {}: {} of {} chunks have a place, {} ms", design.id(), found, asked, (System.nanoTime() - before) / 1_000_000);
+            if (found < 8) {
+                rare.add(design.id() + " " + found);
+            }
+        }
+        helper.assertTrue(rare.isEmpty(), "Too few of 100 chunks have a place for them: " + rare);
+        helper.succeed();
     }
 
     /** From the first visit to the win. */
@@ -199,9 +290,14 @@ public final class LairTests {
                 .thenSucceed();
     }
 
-    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. */
+    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. Only with {@code -Pbase}. */
     @GameTest(maxTicks = 8000)
     public void everyBeastCanFightInItsLair(GameTestHelper helper) {
+        if (SpellbeastsConfig.isExtended()) {
+            // With the add-on they sleep by day, or have other things on their mind.
+            helper.succeed();
+            return;
+        }
         List<Bout> bouts = new ArrayList<>();
         int number = 0;
         for (LairDesign design : Lairs.all()) {
@@ -295,21 +391,33 @@ public final class LairTests {
         private final LairDesign design;
         private final Direction ahead;
         private final BlockPos door;
+        private final Holder<Biome> biome;
         private final List<LairPiece> pieces;
         private final BoundingBox land;
 
         Built(ServerLevel level, LairDesign design, BlockPos door, Direction ahead) {
+            this(level, design, door, ahead, null);
+        }
+
+        /** @param biome null for any of its own */
+        Built(ServerLevel level, LairDesign design, BlockPos door, Direction ahead, @Nullable Holder<Biome> biome) {
             this.level = level;
             this.design = design;
             this.ahead = ahead;
             this.door = door;
-            Holder<Biome> biome = structure().biomes().get(0);
-            pieces = design.pieces(door, ahead, biome);
+            this.biome = biome == null ? structure().biomes().get(0) : biome;
+            pieces = design.pieces(door, ahead, this.biome);
             land = StructurePiece.createBoundingBox(pieces.stream().map(StructurePiece.class::cast)).inflatedBy(MARGIN);
         }
 
         private Structure structure() {
             return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + design.group().getSerializedName()));
+        }
+
+        /** Everything that is saved about it. */
+        Object look() {
+            var context = StructurePieceSerializationContext.fromLevel(level);
+            return pieces.stream().map(piece -> piece.createTag(context)).toList();
         }
 
         StructureStart start() {
@@ -322,6 +430,10 @@ public final class LairTests {
 
         List<BeastEntity> beasts() {
             return level.getEntitiesOfClass(BeastEntity.class, AABB.of(land));
+        }
+
+        boolean isUnderground() {
+            return design.group() == BeastGroup.CAVES || design.group() == BeastGroup.DEEP_CAVES || design.group() == BeastGroup.NETHER;
         }
 
         void keepLoaded(boolean loaded) {
@@ -342,11 +454,11 @@ public final class LairTests {
 
         /**
          * A gentle slope around the door. For caves and the Nether solid rock with a big cave in front of the door, and for the
-         * water a sea of 12 blocks over the door.
+         * water a sea of 12 blocks up to the door.
          */
         void land() {
             level.getEntitiesOfClass(Entity.class, AABB.of(land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
-            boolean isBelow = design.group() == BeastGroup.CAVES || design.group() == BeastGroup.DEEP_CAVES || design.group() == BeastGroup.NETHER;
+            boolean isBelow = isUnderground();
             boolean isSea = design.group() == BeastGroup.WATER;
             Direction right = LairPiece.right(ahead);
             for (BlockPos pos : blocks(land)) {
@@ -354,8 +466,8 @@ public final class LairTests {
                 int in = from.getX() * ahead.getStepX() + from.getZ() * ahead.getStepZ();
                 int across = from.getX() * right.getStepX() + from.getZ() * right.getStepZ();
                 boolean isRock = isBelow ? from.getY() < 0 || in >= 0 || from.getY() > 9 || Math.abs(across) > 14
-                        : from.getY() < (isSea ? 0 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
-                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 12 ? Blocks.WATER : Blocks.AIR;
+                        : from.getY() < (isSea ? -12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
+                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 0 ? Blocks.WATER : Blocks.AIR;
                 level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
@@ -374,6 +486,12 @@ public final class LairTests {
 
     private static Iterable<BlockPos> blocks(BoundingBox box) {
         return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+    }
+
+    /** Fences and bars join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
+    private static BlockState connected(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof CrossCollisionBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {

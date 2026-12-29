@@ -42,7 +42,8 @@ public final class LairStructure extends Structure {
         Util.shuffle(designs, random);
         for (LairDesign design : designs) {
             for (int i = 0; i < design.tries(); i++) {
-                BlockPos column = context.chunkPos().getBlockAt(random.nextInt(16), 0, random.nextInt(16));
+                int reach = design.reach();
+                BlockPos column = context.chunkPos().getBlockAt(random.nextInt(16 + 2 * reach) - reach, 0, random.nextInt(16 + 2 * reach) - reach);
                 Direction ahead = Direction.Plane.HORIZONTAL.getRandomDirection(random);
                 Site site = new Site(context, column, ahead);
                 OptionalInt height = design.height(site);
