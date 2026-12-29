@@ -32,7 +32,6 @@ import net.minecraft.world.phys.Vec3;
 public final class Fixtures {
     public static final Vec3 MIDDLE = new Vec3(4, 2, 4);
 
-
     /** A stone floor, so that nothing falls. */
     public static void floor(GameTestHelper helper) {
         for (int x = 0; x < 8; x++) {
