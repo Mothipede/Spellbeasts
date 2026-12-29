@@ -24,10 +24,11 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 - `BeastEntity.isRare()` / `setRare(true)`: 1.5 times the health and 1.15 times the damage by themselves. `pickAttack` may only choose a rare attack if `isRare()`. `/spellbeasts rare <id> 3` summons one, and the pictures show one.
 - **Rare looks:** model parts named `rare_1` to `rare_24` are only drawn on a rare one. `<id>_rare.png` and `<id>_rare_glow.png` replace its textures if they exist.
 
-**Coming from the core thread, with these names:**
-- Items `spellbeasts:rune_fragment` and `spellbeasts:rune`: `RuneItems.FRAGMENT`, `RuneItems.RUNE` in `dev.spellbeasts.rune`.
-- `Rewards.win(ServerPlayer, BeastType<?>, int levels)` and `Rewards.raiseAll(ServerPlayer, int levels)`.
-- `Runes.loseUse(ServerPlayer)`: one use off every rune the player has.
+- **Runes** (`dev.spellbeasts.rune`): `RuneItems.FRAGMENT` and `RuneItems.RUNE` (`spellbeasts:rune_fragment`, `spellbeasts:rune`; four fragments make a rune), `Rewards.win(player, beastType, levels)` (called by itself when a player beats a beast), `Rewards.raiseAll(player, levels)`, `Runes.loseUse(player)`.
+- **`SpellbeastsConfig.isExtended()`**: false in the base mod. Everything for the add-on asks it: hunts, heat, essence, books, journal, hammers, big bosses, Bookwild, bait and sleep. Data files can have `"fabric:load_conditions": [{"condition": "spellbeasts:extended"}]`.
+- **Tests run with it on**, so that the old ones still pass. What only happens in the base mod goes in a class of tests that starts with `if (SpellbeastsConfig.isExtended()) { helper.succeed(); return; }`; name it `Base<Something>Tests` and run it with `-Pbase`.
+- In the base mod every beast notices players within 24 blocks at least, whatever `noticesWithin` says.
+- `group.beastsIn(biome)`: the beasts a lair in this biome can hold. The Gravemare is in the Nether's soul sand valleys too.
 
 **Coming from the lair piece:** structures `spellbeasts:lair_<group>`, already named in the tags.
 

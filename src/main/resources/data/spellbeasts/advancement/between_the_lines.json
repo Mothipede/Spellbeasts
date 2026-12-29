@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:on_a_short_chain",
   "display": {
     "icon": {"id": "minecraft:chiseled_bookshelf"},
