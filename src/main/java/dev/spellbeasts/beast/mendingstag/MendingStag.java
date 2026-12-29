@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.mendingstag;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiConsumer;
