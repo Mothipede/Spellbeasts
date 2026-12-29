@@ -347,6 +347,12 @@ public abstract class Boss extends Fighter {
 
     // The end
 
+    /** The Elder. */
+    @Override
+    protected final BoundBeast powerToTake() {
+        return new BoundBeast(type().beast().id(), BoundBeast.MAX_LEVEL, true);
+    }
+
     @Override
     public void die(DamageSource source) {
         boolean isFirstTime = !dead && !isRemoved();
@@ -355,9 +361,9 @@ public abstract class Boss extends Fighter {
             return;
         }
         bar.setProgress(0);
-        Weapon weapon = Weapon.of(source);
+        Weapon weapon = Capture.lastWeapon(level, this, source);
         if (weapon != null) {
-            Capture.bind(level, blockPosition(), new BoundBeast(type().beast().id(), BoundBeast.MAX_LEVEL, true), weapon);
+            Capture.bind(level, this, weapon);
         }
         if (lectern != null) {
             lectern.onBeaten(level);

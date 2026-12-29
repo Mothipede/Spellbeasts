@@ -1,5 +1,7 @@
 package dev.spellbeasts.boss;
 
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
@@ -14,6 +16,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -341,6 +344,54 @@ public final class BossTests {
                 .thenExecute(() -> {
                     helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health behind the shield");
                     helper.assertTrue(player.getCooldowns().isOnCooldown(shield) && !player.isBlocking(), "The blow knocks it down");
+                    leave(player, lectern);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = 400)
+    public void fireBringsTheElderToo(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        TestBoss boss = wake(lectern, player);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> hit(boss, player, 10000))
+                .thenIdle(WAKING)
+                .thenExecute(() -> hit(boss, player, 10000))
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    BeastItems.heat(sword, helper.getLevel());
+                    hit(boss, player, 1);
+                    boss.damageCooldownTime = 0;
+                    boss.hurtServer(helper.getLevel(), helper.getLevel().damageSources().onFire(), 10000);
+                    helper.assertTrue(boss.isDeadOrDying(), "It burns to death");
+                    BoundBeast elder = BeastItems.get(sword, EmberwolfModule.TYPE.id());
+                    helper.assertTrue(elder != null && elder.elder(), "The sword that set it alight holds the Elder");
+                    leave(player, lectern);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
+    public void fullSwordIsAnnouncedInTime(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        TestBoss boss = wake(lectern, player);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        for (BeastType<?> type : BeastTypes.all()) {
+            if (type != TestBoss.TYPE.beast() && BeastItems.freePlaces(sword) > 0) {
+                BeastItems.put(sword, new BoundBeast(type, 1));
+            }
+        }
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(BeastItems.freePlaces(sword), 0, "free places");
+                    hit(boss, player, 1);
+                    helper.assertTrue(Fixtures.messages(player).contains(Component.translatable("spellbeasts.bind.full", sword.getHoverName())),
+                            "The first blow says that there is no room for the Elder");
                     leave(player, lectern);
                 })
                 .thenSucceed();
