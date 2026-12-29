@@ -88,17 +88,6 @@ final class ClingerPower extends BeastPower {
     }
 
     @Override
-    public void wornTick(PowerUse use) {
-        Grip.burn(use.player(), use.stack());
-    }
-
-    /** It repairs nothing, but it holds on to a worn out item as well, so fire must free that too. */
-    @Override
-    public boolean repairs() {
-        return true;
-    }
-
-    @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
             case MELEE, RANGED, GUARD -> new Object[] {SLOW.text(level)};

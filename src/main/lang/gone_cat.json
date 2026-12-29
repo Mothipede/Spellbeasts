@@ -1,6 +1,6 @@
 {
   "entity.spellbeasts.gone_cat": "Gone Cat",
-  "power.spellbeasts.gone_cat.gift": "stand still for %s s and nobody sees you",
+  "power.spellbeasts.gone_cat.gift": "stand still for %s s and you turn invisible",
   "power.spellbeasts.gone_cat.catch": "While you move, you take 20%% more damage",
   "power.spellbeasts.gone_cat.melee": "your first hit out of hiding does %s more damage",
   "power.spellbeasts.gone_cat.ranged": "your first shot out of hiding does %s more damage",

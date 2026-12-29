@@ -47,13 +47,10 @@ final class Food {
         return Optional.empty();
     }
 
-    /** The bowls or bottles that are left of a meal. */
+    /** The bowl or bottle that is left of one piece. */
     static Optional<ItemStack> remainder(ItemStack meal) {
         UseRemainder remainder = meal.get(DataComponents.USE_REMAINDER);
-        return Optional.ofNullable(remainder).map(left -> {
-            ItemStack rest = left.convertInto().create();
-            return rest.copyWithCount(rest.getCount() * meal.getCount());
-        });
+        return Optional.ofNullable(remainder).map(left -> left.convertInto().create());
     }
 
     private static TagKey<Item> tag(String path) {

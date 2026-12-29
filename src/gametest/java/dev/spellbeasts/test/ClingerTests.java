@@ -5,9 +5,9 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.clinger.Clinger;
 import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
@@ -21,7 +21,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
@@ -360,18 +359,11 @@ public final class ClingerTests {
         player.containerMenu.setCarried(ItemStack.EMPTY);
         player.drop(carried, true, net.minecraft.util.Prediction.SERVER_ONLY);
         helper.assertValueEqual(swords(helper, player), 1, "swords when the inventory is full");
+        // A book only stores it.
+        player.setItemInHand(InteractionHand.MAIN_HAND, BeastBook.of(new BoundBeast(ClingerModule.TYPE, 2)));
+        player.drop(true);
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_BOOK), 1, "books on the ground");
         Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    @GameTest
-    public void chestsRefuseIt(GameTestHelper helper) {
-        ItemStack held = Fixtures.with(Items.IRON_SWORD, ClingerModule.TYPE, 1);
-        Slot chest = new Slot(new SimpleContainer(1), 0, 0, 0, Slot.Section.CONTAINER);
-        Slot smithing = new Slot(new SimpleContainer(1), 0, 0, 0, Slot.Section.INPUT);
-        helper.assertFalse(chest.mayPlace(held), "A chest should refuse it");
-        helper.assertTrue(smithing.mayPlace(held), "A workbench gives it back, so it may take it");
-        helper.assertTrue(chest.mayPlace(new ItemStack(Items.IRON_SWORD)), "Other items are none of its business");
         helper.succeed();
     }
 
@@ -399,59 +391,6 @@ public final class ClingerTests {
         helper.assertTrue(back.getItemBySlot(EquipmentSlot.CHEST).is(Items.IRON_CHESTPLATE), "The chestplate should be on");
         helper.assertValueEqual(swords(helper, back), 1, "swords");
         Fixtures.leave(back);
-        helper.succeed();
-    }
-
-    /** Ten seconds in a row; nine and a break don't count. Then the item is free and the Clinger stands there, wild. */
-    @GameTest(maxTicks = 500)
-    public void burningFreesTheItem(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 4);
-        player.setRemainingFireTicks(10000);
-        helper.onEachTick(() -> player.setHealth(20));
-        helper.runAfterDelay(180, player::clearFire);
-        helper.runAfterDelay(195, () -> player.setRemainingFireTicks(10000));
-        helper.runAfterDelay(385, () -> helper.assertTrue(BeastItems.hasBeasts(player.getMainHandItem()), "The break should have started it over"));
-        helper.runAfterDelay(425, () -> {
-            helper.assertFalse(BeastItems.hasBeasts(player.getMainHandItem()), "The sword should be free");
-            helper.assertTrue(player.getMainHandItem().is(Items.IRON_SWORD) && !player.isOnFire(), "The player keeps the sword and stops burning");
-            List<Clinger> wild = clingers(helper);
-            helper.assertValueEqual(wild.size(), 1, "wild Clingers");
-            helper.assertValueEqual(wild.getFirst().beastLevel(), 4, "level of the wild one");
-            wild.getFirst().discard();
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    /** No power works in an item that an Anvilback keeps from breaking, but nobody may be stuck with it. */
-    @GameTest(maxTicks = 300)
-    public void burningFreesAWornOutItem(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 4);
-        ItemStack sword = player.getMainHandItem();
-        BeastItems.put(sword, new BoundBeast(AnvilbackModule.TYPE, 1));
-        sword.setDamageValue(sword.getMaxDamage());
-        player.setRemainingFireTicks(10000);
-        helper.onEachTick(() -> player.setHealth(20));
-        helper.runAfterDelay(225, () -> {
-            helper.assertValueEqual(BeastItems.level(sword, ClingerModule.TYPE.id()), 0, "level of the Clinger in the sword");
-            helper.assertValueEqual(BeastItems.level(sword, AnvilbackModule.TYPE.id()), 1, "level of the Anvilback in the sword");
-            clingers(helper).forEach(Entity::discard);
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest
-    public void anOperatorCanFreeIt(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = holder(helper, Items.IRON_SWORD, 4);
-        var server = helper.getLevel().getServer();
-        server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withEntity(player), "spellbeasts unbind");
-        helper.assertFalse(BeastItems.hasBeasts(player.getMainHandItem()), "The sword should be free");
-        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 1, "books with the Clinger");
-        Fixtures.leave(player);
         helper.succeed();
     }
 

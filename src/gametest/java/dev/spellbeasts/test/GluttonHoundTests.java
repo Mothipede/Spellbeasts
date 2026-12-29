@@ -86,7 +86,7 @@ public final class GluttonHoundTests {
         });
     }
 
-    /** Food on the ground comes before the player who stands next to it. */
+    /** Food on the ground comes before the player who stands next to it, but only one piece of it. */
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 200)
     public void runsForFoodFirst(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
@@ -95,13 +95,29 @@ public final class GluttonHoundTests {
         drop(helper, new ItemStack(Items.COOKED_BEEF, 3), CENTRE.add(-7, 0, -6));
         helper.onEachTick(() -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health while it eats");
-            if (Fixtures.count(helper, Items.COOKED_BEEF) == 0) {
+            if (Fixtures.count(helper, Items.COOKED_BEEF) < 3) {
                 helper.assertTrue(helper.getTick() > 20 && helper.getTick() < 80, "Eaten after " + helper.getTick() + " ticks");
+                helper.assertValueEqual(Fixtures.count(helper, Items.COOKED_BEEF), 2, "beef that is left");
                 helper.assertValueEqual(hound.getHealth(), 40 + hound.getMaxHealth() * 0.06F, "its health after one meal");
                 helper.assertFalse(hound.isOpen() || hound.isSick(), "Beef does it no harm");
                 Fixtures.leave(player);
                 helper.succeed();
             }
+        });
+    }
+
+    /** Such as one that has just killed its owner, whose things lie around it. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120)
+    public void leavesTheFoodOfTheDead(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        player.getInventory().setItem(0, new ItemStack(Items.COOKED_BEEF, 10));
+        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -2));
+        hound.setPersistenceRequired();
+        player.kill(helper.getLevel());
+        helper.runAfterDelay(100, () -> {
+            helper.assertValueEqual(Fixtures.count(helper, Items.COOKED_BEEF), 10, "beef");
+            Fixtures.leave(player);
+            helper.succeed();
         });
     }
 
@@ -112,6 +128,8 @@ public final class GluttonHoundTests {
         GluttonHound hound = helper.spawn(GluttonHoundModule.TYPE.entity(), CENTRE.add(0, 0, -6));
         hound.setPersistenceRequired();
         hound.setBeastLevel(3);
+        // It eats nothing unless it is after someone. A creative player takes no harm.
+        hound.setTarget(player);
         drop(helper, new ItemStack(Items.ROTTEN_FLESH), CENTRE.add(-3, 0, -6));
         int[] open = {0};
         int[] sick = {0};

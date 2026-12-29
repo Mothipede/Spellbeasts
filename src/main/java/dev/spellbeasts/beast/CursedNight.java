@@ -14,7 +14,9 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -55,7 +57,7 @@ public final class CursedNight {
     private static final int SAME_HEIGHT = 16;
 
     /** On the level: the day of the last night that has begun. */
-    private static final AttachmentType<Long> LAST_NIGHTFALL =
+    static final AttachmentType<Long> LAST_NIGHTFALL =
             AttachmentRegistry.createPersistent(Spellbeasts.id("last_nightfall"), Codec.LONG);
     /** There while a player's night is cursed. The player's own game colours the sky by it. */
     public static final AttachmentType<Boolean> CURSED = AttachmentRegistry.create(Spellbeasts.id("cursed_night"),
@@ -75,7 +77,7 @@ public final class CursedNight {
             new SimpleCommandExceptionType(Component.translatable("commands.spellbeasts.cursednight.not_now"));
 
     public static void register() {
-        ServerTickEvents.END_LEVEL_TICK.register(CursedNight::tick);
+        ServerTickEvents.END_LEVEL_TICK.register(level -> tick(level, CHANCE * SpellbeastsConfig.get().spawnRate));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             // It has what it came for. Without this it would wait for them at every respawn.
             if (entity instanceof ServerPlayer player && isCursed(player)) {
@@ -84,6 +86,9 @@ public final class CursedNight {
                 end(prey);
             }
         });
+        // The night stays cursed: if they come back in time, so does the curse.
+        ServerPlayerEvents.LEAVE.register(player -> loseFollower(player, player.level()));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> loseFollower(player, from));
         ServerEntityEvents.ENTITY_UNLOAD.register(CursedNight::onGone);
         ServerEntityEvents.ENTITY_LOAD.register(CursedNight::onLoad);
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
@@ -100,13 +105,14 @@ public final class CursedNight {
         return level.getDefaultClockTime() / 24000;
     }
 
-    private static void tick(ServerLevel level) {
+    /** @param chance that a night is cursed for a player who is due */
+    static void tick(ServerLevel level, double chance) {
         if (!SpawnRule.hasDays(level)) {
             return;
         }
         if (hasNightBegun(level)) {
             for (ServerPlayer player : level.players()) {
-                if (isDue(player) && level.getRandom().nextDouble() < CHANCE * SpellbeastsConfig.get().spawnRate) {
+                if (isDue(player) && level.getRandom().nextDouble() < chance) {
                     start(player);
                 }
             }
@@ -162,14 +168,21 @@ public final class CursedNight {
             return;
         }
         BeastEntity curse = follower(player);
-        if (!player.canBeSeenAsEnemy() || curse != null && !curse.isAlive()) {
+        if (!player.canBeSeenAsEnemy()) {
+            loseFollower(player, level);
             return;
         }
-        if (curse != null && curse.distanceTo(player) < LOST_BEYOND) {
-            if (curse.getTarget() == null) {
+        if (curse != null && !curse.isAlive()) {
+            return;
+        }
+        if (curse != null) {
+            // Nobody else, not even those who hit it.
+            if (curse.getTarget() != player) {
                 curse.setTarget(player);
             }
-            return;
+            if (curse.distanceTo(player) < LOST_BEYOND) {
+                return;
+            }
         }
         BlockPos pos = Hunts.surfaceNear(player, 24, 40);
         if (pos == null || Math.abs(pos.getY() - player.getY()) > SAME_HEIGHT) {
@@ -205,20 +218,20 @@ public final class CursedNight {
     }
 
     private static void end(ServerPlayer player) {
-        BeastEntity curse = follower(player);
         // First, because sending the curse away calls this as well.
         player.removeAttached(CURSED);
-        player.removeAttached(FOLLOWER);
-        // A dying one still drops its things.
-        if (curse != null && curse.isAlive()) {
-            leave(curse);
-        }
+        loseFollower(player, player.level());
     }
 
-    private static void leave(BeastEntity curse) {
-        ((ServerLevel) curse.level()).sendParticles(ParticleTypes.LARGE_SMOKE,
-                curse.getX(), curse.getY(0.5), curse.getZ(), 25, 0.4, 0.4, 0.4, 0.02);
-        curse.discard();
+    /** Sends the player's curse away from this level, so that it doesn't look for somebody else. */
+    private static void loseFollower(ServerPlayer player, ServerLevel level) {
+        // First, because without this the night is over when the curse is gone.
+        UUID id = player.removeAttached(FOLLOWER);
+        // A dying one still drops its things.
+        if (id != null && level.getEntity(id) instanceof BeastEntity curse && curse.isAlive()) {
+            level.sendParticles(ParticleTypes.LARGE_SMOKE, curse.getX(), curse.getY(0.5), curse.getZ(), 25, 0.4, 0.4, 0.4, 0.02);
+            curse.discard();
+        }
     }
 
     /** Caught in a chained book, or lost in some other way than by dying. */

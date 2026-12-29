@@ -3,6 +3,7 @@ package dev.spellbeasts.beast;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.util.ModStats;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 
 /**
  * The cursed night of {@code docs/FIGHTS.md}. In this package because the rules it checks are nobody else's business.
@@ -79,6 +81,62 @@ public final class CursedNightTests {
         helper.assertTrue(jumped, "Also when the clock jumps to midnight");
         helper.assertFalse(again, "Not twice in that night");
         helper.succeed();
+    }
+
+    /** Goes through what the game calls every tick, first with no chance and then with a certain one. */
+    @GameTest(environment = NIGHT)
+    public void nightfallCursesOnlyWhoIsDue(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerPlayer due = visitor(helper);
+        due.awardStat(ModStats.BEASTS_CAUGHT, 3);
+        ServerPlayer beginner = Fixtures.player(helper, Fixtures.MIDDLE);
+        level.removeAttached(CursedNight.LAST_NIGHTFALL);
+        CursedNight.tick(level, 0);
+        boolean spared = !CursedNight.isCursed(due);
+        CursedNight.tick(level, 1);
+        boolean onlyOnce = !CursedNight.isCursed(due);
+        level.removeAttached(CursedNight.LAST_NIGHTFALL);
+        CursedNight.tick(level, 1);
+        helper.assertTrue(spared, "Not without a chance");
+        helper.assertTrue(onlyOnce, "The dice are thrown once a night");
+        helper.assertTrue(CursedNight.isCursed(due), "Nightfall should curse who is due");
+        helper.assertFalse(CursedNight.isCursed(beginner), "It should spare who has caught nothing");
+        due.kill(level);
+        Fixtures.leave(due);
+        Fixtures.leave(beginner);
+        helper.succeed();
+    }
+
+    /** By logging out. The curse must not go for the friend who stands there. */
+    @GameTest(environment = NIGHT, maxTicks = 300)
+    public void itLeavesWithWhoLogsOut(GameTestHelper helper) {
+        ServerPlayer player = visitor(helper);
+        leaveBehind(helper, player, () -> Fixtures.leave(player));
+    }
+
+    @GameTest(environment = NIGHT, maxTicks = 300)
+    public void itLeavesWithWhoGoesToTheNether(GameTestHelper helper) {
+        ServerPlayer player = visitor(helper);
+        leaveBehind(helper, player, () -> {
+            ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+            helper.assertTrue(player.teleportTo(nether, 0, 100, 0, Set.of(), 0, 0, true), "The player should get there");
+            helper.assertTrue(CursedNight.isCursed(player), "It should come again if they return this night");
+            Fixtures.leave(player);
+        });
+    }
+
+    private static void leaveBehind(GameTestHelper helper, ServerPlayer player, Runnable leave) {
+        ServerPlayer friend = Fixtures.player(helper, Fixtures.MIDDLE.add(1, 0, 0));
+        CursedNight.start(player);
+        helper.onEachTick(() -> {
+            BeastEntity curse = CursedNight.follower(player);
+            if (curse != null) {
+                leave.run();
+                helper.assertTrue(curse.isRemoved(), "It should be gone");
+                Fixtures.leave(friend);
+                helper.succeed();
+            }
+        });
     }
 
     @GameTest(environment = NIGHT, maxTicks = 300)

@@ -1,7 +1,7 @@
 {
   "entity.spellbeasts.glutton_hound": "Glutton Hound",
   "power.spellbeasts.glutton_hound.gift": "it feeds you",
-  "power.spellbeasts.glutton_hound.catch": "You get hungry twice as fast",
+  "power.spellbeasts.glutton_hound.catch": "Running, fighting and mining make you hungry twice as fast",
   "power.spellbeasts.glutton_hound.melee": "hitting a hostile mob gives you %s food",
   "power.spellbeasts.glutton_hound.ranged": "shooting a hostile mob gives you %s food",
   "power.spellbeasts.glutton_hound.guard": "blocking or reeling in a hostile mob gives you %s food",

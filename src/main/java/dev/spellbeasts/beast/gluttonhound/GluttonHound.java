@@ -43,6 +43,8 @@ public final class GluttonHound extends BeastEntity {
     private static final int HOP_AT = 20;
     private static final double HOP = 5;
     private static final int INHALE_EVERY = 240;
+    /** How often it takes a piece of each food at its mouth while it breathes in. */
+    private static final int SWALLOWS_EVERY = 10;
     /** Half the angle of the cone that it breathes in from, as a cosine: 35 degrees to each side. */
     private static final double CONE = 0.82;
     private static final double AT_THE_MOUTH = 1.4;
@@ -93,7 +95,12 @@ public final class GluttonHound extends BeastEntity {
 
     /** Whether it would eat this now. Never golden or named food, nor anything that isn't food. */
     private boolean wants(ItemStack stack) {
-        return !isHelper() && Food.isFood(stack) && !(isSick() && Food.isSpoiled(stack));
+        return Food.isFood(stack) && !(isSick() && Food.isSpoiled(stack));
+    }
+
+    /** Only in a fight: what lies around otherwise may be what a player lost by dying. */
+    private boolean mayEat(ItemEntity food) {
+        return getTarget() != null && food.isAlive() && wants(food.getItem());
     }
 
     /** Has a meal, which was taken from its place already. */
@@ -110,10 +117,16 @@ public final class GluttonHound extends BeastEntity {
         }
     }
 
-    /** Swallows everything in the pile: one meal, however much it is. */
+    /** Takes one piece from the pile. */
     private void eatFromGround(ServerLevel level, ItemEntity food) {
-        ItemStack meal = food.getItem();
-        food.discard();
+        ItemStack pile = food.getItem().copy();
+        ItemStack meal = pile.split(1);
+        if (pile.isEmpty()) {
+            food.discard();
+        } else {
+            // A new stack, because the game doesn't notice when the old one changes.
+            food.setItem(pile);
+        }
         Food.remainder(meal).ifPresent(rest -> spawnAtLocation(level, rest));
         eat(level, meal);
     }
@@ -130,13 +143,15 @@ public final class GluttonHound extends BeastEntity {
     /** The food that lies nearest and that it can see, or null. */
     private @Nullable ItemEntity findFood(double range) {
         return level().getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(range, 4, range),
-                        item -> item.isAlive() && wants(item.getItem()) && hasLineOfSight(item))
+                        item -> mayEat(item) && hasLineOfSight(item))
                 .stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
     }
 
-    /** Runs to food on the ground, whether it has a target or not, and eats it. */
+    /** Runs to food on the ground and eats a piece, before it goes on fighting. */
     private final class FoodGoal extends Goal {
         private static final int GIVE_UP_AFTER = 100;
+        /** So that it fights in between, however much food lies around. */
+        private static final int BETWEEN_MEALS = 60;
 
         private int ticks;
         /** Not again before this, so that it doesn't search all the time or stand under food that it can't reach. */
@@ -148,7 +163,7 @@ public final class GluttonHound extends BeastEntity {
 
         @Override
         public boolean canUse() {
-            if (tickCount < nextSearch || currentAttack() != null || isHelper()) {
+            if (tickCount < nextSearch || currentAttack() != null) {
                 return false;
             }
             nextSearch = tickCount + 10;
@@ -158,7 +173,7 @@ public final class GluttonHound extends BeastEntity {
 
         @Override
         public boolean canContinueToUse() {
-            return food != null && food.isAlive() && wants(food.getItem()) && ticks < GIVE_UP_AFTER;
+            return food != null && mayEat(food) && ticks < GIVE_UP_AFTER;
         }
 
         @Override
@@ -175,9 +190,7 @@ public final class GluttonHound extends BeastEntity {
         public void stop() {
             food = null;
             getNavigation().stop();
-            if (ticks >= GIVE_UP_AFTER) {
-                nextSearch = tickCount + 2 * GIVE_UP_AFTER;
-            }
+            nextSearch = tickCount + (ticks >= GIVE_UP_AFTER ? 2 * GIVE_UP_AFTER : BETWEEN_MEALS);
         }
 
         @Override
@@ -225,8 +238,7 @@ public final class GluttonHound extends BeastEntity {
         if (food != null || distance > INHALE.reach() || !hasLineOfSight(target)) {
             return null;
         }
-        // One that helps from a book would pull its owner in as well.
-        if (inhaleWait <= 0 && !isHelper()) {
+        if (inhaleWait <= 0) {
             inhaleWait = INHALE_EVERY;
             return INHALE;
         }
@@ -249,6 +261,7 @@ public final class GluttonHound extends BeastEntity {
                 if (meal != null) {
                     eatFromGround(level, meal);
                 }
+                food = null;
             }
         } else if (attack == GULP) {
             if (attack.isActive(tick)) {
@@ -329,14 +342,14 @@ public final class GluttonHound extends BeastEntity {
         for (Entity entity : caught) {
             boolean arrived = entity.getBoundingBox().distanceToSqr(mouth()) < AT_THE_MOUTH * AT_THE_MOUTH;
             if (entity instanceof ItemEntity item) {
-                if (arrived && wants(item.getItem())) {
+                if (!arrived) {
+                    pull(item);
+                    item.syncVelocity = true;
+                } else if (tick % SWALLOWS_EVERY == 0 && mayEat(item)) {
                     eatFromGround(level, item);
                     if (isOpen()) {
                         return;
                     }
-                } else if (!arrived) {
-                    pull(item);
-                    item.syncVelocity = true;
                 }
             } else if (arrived) {
                 strike((LivingEntity) entity, INHALE);

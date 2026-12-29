@@ -1,5 +1,6 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.CurseRemoval;
 import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
@@ -31,6 +32,7 @@ final class Modules {
             GoneCatModule::register,
             ClingerModule::register,
             GluttonHoundModule::register,
+            CurseRemoval::register,
             CursedNight::register
     );
 

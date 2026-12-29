@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
@@ -16,6 +15,10 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
 /** A place big enough for one curse to fight one player, and what the tests of all curses need there. */
@@ -56,27 +59,38 @@ final class Arena {
     }
 
     /**
-     * Kills 40 of them with a plain sword and 40 with Looting III: far more than chance needs to show the difference.
+     * Rolls its loot table 200 times without and with Looting III, always with the same seeds, so that luck plays no part.
      *
      * @param most how many of the item one of them drops at most without looting
      */
     static void checkDrops(GameTestHelper helper, ServerPlayer player, BeastType<?> type, Item item, int most) {
-        int before = Fixtures.count(helper, item);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
-        kill40(helper, player, type);
-        int plain = Fixtures.count(helper, item) - before;
-        helper.assertTrue(plain > 40 * most / 4 && plain < 40 * most * 3 / 4, plain + " pieces of " + item + " from 40 of them");
-        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
-        kill40(helper, player, type);
-        int extra = Fixtures.count(helper, item) - before - 2 * plain;
-        // Half a piece more on average for each level of looting.
-        helper.assertTrue(extra > 25 && extra < 95, extra + " more pieces of " + item + " with Looting III");
+        BeastEntity beast = Fixtures.beast(helper, type, 1, CENTRE.add(3, 0, 0));
+        double plain = dropped(helper, player, beast, item);
+        helper.assertTrue(Math.abs(plain - most / 2.0) < 0.25 * most, plain + " pieces of " + item + " on average");
+        sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.LOOTING), 3);
+        double extra = dropped(helper, player, beast, item) - plain;
+        // Half a piece for each level of looting.
+        helper.assertTrue(Math.abs(extra - 1.5) < 0.4, extra + " more pieces of " + item + " on average with Looting III");
+        beast.discard();
     }
 
-    private static void kill40(GameTestHelper helper, ServerPlayer player, BeastType<?> type) {
-        for (int i = 0; i < 40; i++) {
-            Fixtures.kill(player, Fixtures.beast(helper, type, 1, CENTRE.add(3, 0, 0)));
+    private static double dropped(GameTestHelper helper, ServerPlayer player, BeastEntity beast, Item item) {
+        LootParams params = new LootParams.Builder(helper.getLevel())
+                .withParameter(LootContextParams.THIS_ENTITY, beast)
+                .withParameter(LootContextParams.ORIGIN, beast.position())
+                .withParameter(LootContextParams.DAMAGE_SOURCE, player.damageSources().playerAttack(player))
+                .withParameter(LootContextParams.ATTACKING_ENTITY, player)
+                .create(LootContextParamSets.ENTITY);
+        LootTable table = helper.getLevel().getServer().reloadableRegistries().getLootTable(beast.getLootTable().orElseThrow());
+        int rolls = 200;
+        int count = 0;
+        for (int seed = 1; seed <= rolls; seed++) {
+            for (ItemStack drop : table.getRandomItems(params, seed)) {
+                count += drop.is(item) ? drop.getCount() : 0;
+            }
         }
+        return count / (double) rolls;
     }
 
     private Arena() {
