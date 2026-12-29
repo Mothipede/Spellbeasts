@@ -322,7 +322,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
 | Depth Strider | Riptail | Boots | In work. A Stormheron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
-| Feather Falling | Hushmoth | Boots | Like it, but weaker. A Gone Cat in armour is stronger, with its curse |
+| Feather Falling | Kitefox | Boots | In work. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
 | Flame | Emberwolf | Bow | Like it |
 | Fortune | Goldwing | Tool | Like it |
