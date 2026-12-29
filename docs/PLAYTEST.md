@@ -83,7 +83,7 @@ He drops his hammer and 16 essence. Finish him with a hot item and he goes into 
 
 ### Grandmother Shell
 
-A giant old Anvilback with 330 health in a round sandstone hall with three bronze plates in the floor. `/spellbeasts boss grandmother_shell`, then the Shell Key on the lectern. Door, hammer, runesilver, essence and waking her again work as with Old Cinder.
+A giant old Anvilback with 360 health in a round sandstone hall with three bronze plates in the floor. `/spellbeasts boss grandmother_shell`, then the Shell Key on the lectern. Door, hammer, runesilver, essence and waking her again work as with Old Cinder.
 
 **Her trick:** lead her onto a plate. It sinks and holds her feet: **open** for 5 seconds. Jump from the kerb onto her back and hit the glowing crack on top. Everywhere else her shell lets only a tenth of the damage through; her head takes a bit more. When she trembles, jump off. From the second phase on she minds the plates; only her straight charge takes her onto one. A plate needs 20 seconds until it works again.
 
