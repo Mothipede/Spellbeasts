@@ -1,7 +1,9 @@
 package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import java.util.EnumSet;
@@ -14,6 +16,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
@@ -60,6 +63,7 @@ public abstract class Fighter extends Monster {
     private static final int REST = 40;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
+    private static final int BURN_CREDIT = 15 * 20;
     private static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
 
     private static final EntityDataAccessor<Integer> DATA_LEVEL =
@@ -86,6 +90,9 @@ public abstract class Fighter extends Monster {
     private int openImmunity;
     /** Everyone the current strike has hit already. */
     private final Set<Entity> struck = new HashSet<>();
+    /** The hot weapon that hit it last, and when. */
+    private @Nullable Weapon hotWeapon;
+    private long hotWeaponTime;
 
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
@@ -376,6 +383,47 @@ public abstract class Fighter extends Monster {
     /** Whether its attacks hurt this creature, which is alive and not itself. */
     protected abstract boolean canStrike(LivingEntity victim);
 
+    // The power in it
+
+    /** What a hot weapon takes from it, or null if there is nothing to take. */
+    protected @Nullable BoundBeast powerToTake() {
+        return null;
+    }
+
+    /** Called for every hit by a player, just before it lands. */
+    public final void rememberHit(Weapon weapon) {
+        Capture.warn(this, weapon);
+        // A cold hit changes nothing: it may still be burning from the hot one before.
+        if (BeastItems.isHot(weapon.stack(), level())) {
+            // A copy, because the player may move the item before the end, and that empties the old stack.
+            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
+            hotWeaponTime = level().getGameTime();
+        }
+    }
+
+    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
+    @Override
+    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
+        Player responsible = super.resolvePlayerResponsibleForDamage(source);
+        if (source.getEntity() instanceof Player player) {
+            setLastHurtByPlayer(player, BURN_CREDIT);
+        }
+        return responsible;
+    }
+
+    /**
+     * The weapon that set it alight. A hot weapon burns what it hits, so the victim often dies from the fire and not from
+     * the blade; then this weapon gets its power. Null if that was too long ago or its player has left.
+     */
+    final @Nullable Weapon recentHotWeapon() {
+        if (hotWeapon == null || level().getGameTime() - hotWeaponTime >= BURN_CREDIT) {
+            return null;
+        }
+        // Looked up again, because the game makes a new player object after a death or a new login.
+        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
+        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
+    }
+
     // Open
 
     /**
@@ -494,6 +542,11 @@ public abstract class Fighter extends Monster {
         super.setTarget(target);
     }
 
+    /** Whether a player near the start of its first fight makes it stronger. */
+    protected boolean isPartOfCrowd(Player player) {
+        return !player.isSpectator() && !player.isCreative();
+    }
+
     /** The part of its health that it gains for each player after the first. */
     protected float healthPerExtraPlayer() {
         return 0.4F;
@@ -503,7 +556,7 @@ public abstract class Fighter extends Monster {
     private void growForCrowd(Player first) {
         AttributeInstance maxHealth = getAttribute(Attributes.MAX_HEALTH);
         int others = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24),
-                player -> player != first && !player.isSpectator() && !player.isCreative()).size();
+                player -> player != first && isPartOfCrowd(player)).size();
         if (others > 0 && !maxHealth.hasModifier(MANY_PLAYERS)) {
             float before = getMaxHealth();
             maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, healthPerExtraPlayer() * others,

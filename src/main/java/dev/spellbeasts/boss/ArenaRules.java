@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
+import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** While a boss is awake, nobody can break or place blocks in its arena. Only the switches of its trick can be used. */
-final class ArenaRules {
+public final class ArenaRules {
     /** Blocks that players may use during a fight. Only their {@code useWithoutItem} is called. */
     private static final TagKey<Block> SWITCHES = TagKey.create(Registries.BLOCK, Spellbeasts.id("arena_switches"));
 
@@ -53,6 +54,11 @@ final class ArenaRules {
         // Clients aren't told which boss is awake. The server corrects what they show.
         return !level.isClientSide() && ArenaLecternBlockEntity.AWAKE.stream()
                 .anyMatch(lectern -> lectern.getLevel() == level && lectern.arena().bounds().isInside(pos));
+    }
+
+    /** Takes the blocks of arenas whose boss is awake out of the list of what an explosion destroys. */
+    public static void spare(Level level, List<BlockPos> exploded) {
+        exploded.removeIf(pos -> isProtected(level, pos));
     }
 
     private static InteractionResult refuse(Player player) {

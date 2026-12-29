@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 public record Arena(BossType<?> boss, BlockPos lectern, Direction door) {
     /** Neighbours don't react, so the blocks stay exactly as planned. */
     private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final double TO_THE_BARS = 0.2;
 
     /**
      * The arena whose doorway one walks into from here.
@@ -47,9 +48,10 @@ public record Arena(BossType<?> boss, BlockPos lectern, Direction door) {
 
     /** Whether this point is within the walls. The doorway isn't. */
     public boolean contains(Vec3 point) {
-        double x = point.x - lectern.getX() - 0.5;
+        // Someone pressed against a wall, or against the bars in the middle of the doorway, stands a little past the last cell.
+        double x = Math.max(Math.abs(point.x - lectern.getX() - 0.5) - TO_THE_BARS, 0);
         double y = point.y - lectern.getY();
-        double z = point.z - lectern.getZ() - 0.5;
+        double z = Math.max(Math.abs(point.z - lectern.getZ() - 0.5) - TO_THE_BARS, 0);
         // Every room is the same from all four sides, so there is no need to turn the point.
         return y >= -0.5 && y <= boss.arena().height && boss.arena().covers(x, z);
     }
@@ -125,13 +127,16 @@ public record Arena(BossType<?> boss, BlockPos lectern, Direction door) {
         });
     }
 
-    /** Fills the doorway with bars, so that friends outside can still watch, or empties it. */
+    /** Fills the doorway with bars, so that friends outside can still watch, or takes them away and nothing else. */
     void setDoor(ServerLevel level, boolean shut) {
         BlockState bars = Blocks.IRON_BARS.defaultBlockState().setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true);
         BlockState state = shut ? bars.rotate(rotation()) : Blocks.AIR.defaultBlockState();
         for (int x = -ArenaPlan.DOOR_HALF_WIDTH; x <= ArenaPlan.DOOR_HALF_WIDTH; x++) {
             for (int y = 1; y <= ArenaPlan.DOOR_HEIGHT; y++) {
-                level.setBlock(at(x, y, boss.arena().radius + 1), state, QUIETLY);
+                BlockPos pos = at(x, y, boss.arena().radius + 1);
+                if (shut || level.getBlockState(pos).is(Blocks.IRON_BARS)) {
+                    level.setBlock(pos, state, QUIETLY);
+                }
             }
         }
     }
