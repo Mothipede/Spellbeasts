@@ -200,6 +200,8 @@ public final class MapTests {
         helper.setBlock(4, 2, 7, Blocks.STONE);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
         BlockPos end = helper.absolutePos(new BlockPos(4, 2, 60));
+        // Otherwise the map gives up on it as soon as the land over there is loaded, which other tests may do.
+        put(helper.getLevel(), lair(helper.getLevel()), ChunkPos.containing(end), end);
         ItemStack map = LairMapItem.of(BeastGroup.SNOW);
         map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, ChunkPos.containing(end), end));
         player.setItemInHand(InteractionHand.MAIN_HAND, map);
