@@ -94,6 +94,7 @@ public final class PowerEvents {
         }
     }
 
+    /** The same for a worn out item too, because some powers repair it. */
     private static void eachEvenWornOut(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
         List<BoundBeast> beasts = BeastItems.beasts(stack);
         if (beasts.isEmpty() || !Family.of(stack).contains(family)) {

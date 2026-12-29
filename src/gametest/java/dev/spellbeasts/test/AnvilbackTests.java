@@ -109,6 +109,7 @@ public final class AnvilbackTests {
         helper.runAfterDelay(8, () -> {
             float lost = beast.getMaxHealth() - beast.getHealth();
             // Twice its speed of 1.5, and a tenth of that.
+            assertNear(helper, lost, 0.3F, "an arrow at the shell");
             helper.assertTrue(arrow.isAlive(), "It should bounce off");
             helper.succeed();
         });
@@ -393,6 +394,7 @@ public final class AnvilbackTests {
     }
 
     // What it leaves, and how it helps
+
     @GameTest
     public void coldKillLeavesIronAndEssence(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
@@ -473,6 +475,7 @@ public final class AnvilbackTests {
     }
 
     // Tools for these tests
+
     /**
      * At level III, looking along positive z. Without goals it carries out attacks but starts none, never turns to a player,
      * and doesn't grow with the players of the tests next door.
