@@ -9,6 +9,8 @@ import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
 
 /**
@@ -17,10 +19,12 @@ import java.util.List;
  */
 final class Modules {
     private static final List<Runnable> ALL = List.of(
+            LightningModule::register,
             EmberwolfModule::register,
             HushmothModule::register,
             RazorbackModule::register,
             QuarrymoleModule::register,
+            StormheronModule::register,
             AnvilbackModule::register,
             GoneCatModule::register,
             ClingerModule::register,
