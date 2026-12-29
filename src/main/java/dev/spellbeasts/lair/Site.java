@@ -124,6 +124,32 @@ public final class Site {
         return context.validBiome().test(biome(across, y, in));
     }
 
+    /**
+     * For a lair whose gate is in the wall of a cave: whether there is a cave in front of the door, and mostly rock where its rooms
+     * will be. Looks at eight columns, and at the likeliest reasons against it first.
+     *
+     * @param y    the floor of the cave at the door
+     * @param gate how far ahead from the door the wall with the gate is
+     * @param half how far its rooms reach to both sides
+     * @param end  how far they reach ahead
+     */
+    boolean leadsIntoRock(int y, int gate, int half, int end) {
+        int middle = (gate + end) / 2;
+        int holes = 0;
+        for (int[] at : new int[][] {{0, middle}, {0, end - 4}, {-half, middle}, {half, middle}, {0, gate + 4}}) {
+            if (!all(at[0], at[1], y - 3, y + 4, state -> state.isSolid()) && ++holes > 1) {
+                return false;
+            }
+        }
+        int open = 0;
+        for (int[] at : new int[][] {{0, -5}, {-5, -2}, {5, -2}}) {
+            if (all(at[0], at[1], y + 2, y + 3, BlockState::isAir)) {
+                open++;
+            }
+        }
+        return open >= 2;
+    }
+
     private BlockPos at(int across, int in) {
         return door.relative(ahead, in).relative(LairPiece.right(ahead), across);
     }

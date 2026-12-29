@@ -44,6 +44,7 @@ final class Recipes {
         newt();
         iceBear();
         owl();
+        bat();
         webSpider();
         scorpion();
         switchtail();
@@ -580,6 +581,28 @@ final class Recipes {
     /** One round note that swells and sinks. */
     private static Sound hoot(Take t, double seconds, double hertz) {
         return t.voice(seconds).pitch("0:" + hertz * .92 + " .3:" + hertz + " 1:" + hertz * .88).mouth(1.35, "uou").tense(.25).breath(".5").loud("0:0 .2:1 .7:.8 1:0").sound();
+    }
+
+    /** Clicks for finding its way, a breath that whistles as it fills up, and a scream like a blade on a whetstone. */
+    private static void bat() {
+        make("bat/ambient", 4, IDLE, t -> sonar(t, .8, t.number % 3 * 3 + 7).add(t.about(.35), .45, t.voice(.28).pitch("0:900 .3:1350 1:760").mouth(.62, t.pick("iei", "ieu", "eie")).growl(.5).tense(.9).breath(".8").loud("0:0 .2:1 1:0").sound()).echo(.5, .3));
+        // Rises for as long as its ears open.
+        make("bat/breath", 2, WARNING, t -> t.noise(1.1, "0:700 .7:2600 1:4200", 2.2, "0:0 .3:.5 .9:1 1:0").add(0, .5, t.voice(1.1).pitch("0:140 .7:330 1:620").mouth(.8, "uei").growl(.6).tense(.8).breath("1.6").loud("0:0 .8:1 1:0").sound()));
+        make("bat/shriek", 3, WARNING + 2, t -> t.voice(.62).pitch(t.pick("0:1050 .1:1720 .6:1500 1:820", "0:1120 .12:1840 .5:1580 1:760")).mouth(.62, t.pick("iee", "eie", "iae")).growl(.75).tense(1).breath("1.1").loud("0:0 .04:1 .6:.8 1:0").sound().drive(2.4)
+            .add(0, .5, t.voice(.5).pitch("0:430 .2:610 1:300").mouth(.8, "eAe").growl(1).tense(1).breath("1").loud("0:0 .05:1 1:0").sound().drive(2)).echo(.9, .4));
+        make("bat/bounce", 2, HURT, t -> t.voice(.4).pitch("0:1500 1:700").mouth(.6, "iee").growl(.6).tense(1).breath("1").loud("0:1 .2:.6 1:0").sound().add(0, .8, t.ring(.7, 760, "1 1.6 2.4 3.3")).echo(1.1, .5));
+        make("bat/wings", 3, HURT - 2, t -> t.noise(.34, "0:240 .3:900 1:260", 1.1, "0:0 .25:1 .6:.4 1:0").add(.12, .5, t.snaps(.08, 40, 900, "0:1 1:0")));
+        make("bat/clap", 2, HURT + 1, t -> t.noise(.14, "0:500 .5:1600 1:700", 1, "0:0 .8:1 1:0").add(.12, 1, t.snaps(.05, 160, 1500, "0:1 1:0")).add(.12, 1, t.thud(.3, 88)).add(.13, .5, t.noise(.4, "0:900 1:220", 1, "0:1 1:0")));
+        make("bat/thud", 2, HURT + 1, t -> t.thud(.5, 58).add(0, .7, t.snaps(.35, 45, 1300, "0:1 1:0")).add(.02, .4, t.ring(.2, 1700, "1 1.7 2.6")));
+        make("bat/hurt", 3, HURT, t -> t.voice(.32).pitch("0:900 .2:1480 1:640").mouth(.62, t.pick("iAe", "eie", "iea")).growl(.8).tense(1).breath(".9").loud("0:0 .04:1 .6:.6 1:0").sound().drive(1.8));
+        make("bat/death", 2, DEATH, t -> t.voice(1.3).pitch("0:1500 .2:1250 .6:560 1:190").mouth(.7, "ieAou").growl(.8).tense(.9).breath("0:.6 1:2").unsteady(.07).loud("0:0 .03:1 .5:.6 1:0").sound().drive(1.6).add(1.0, .6, t.thud(.3, 80)).add(1.05, .4, sonar(t, .4, 5)));
+    }
+
+    /** Short clicks that follow each other faster and faster. */
+    private static Sound sonar(Take t, double seconds, int count) {
+        Sound all = t.silence(seconds);
+        for (int i = 0; i < count; i++) all.add(seconds * Math.sqrt(i / (double) count) + .001, t.about(.7), t.ring(.03, t.about(3300 + i * 90), "1 1.4 2.1"));
+        return all;
     }
 
     /** No voice at all, only air through a hard shell, joints that click, and dry thread. */
