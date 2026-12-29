@@ -39,13 +39,15 @@ import org.jspecify.annotations.Nullable;
  * @param sleeps       whether one that came by night sleeps from sunrise until it leaves
  * @param group        the kind of land its lairs are in, or null if it has none (curses)
  * @param gives        the enchantments a win over it can raise
+ * @param givesInNether the same for its lairs in the Nether, if it has any there besides those of its group
  * @param rareAttacks  those of {@code attacks} that only a rare one has
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
                                                boolean underground, boolean swims, boolean curse, @Nullable Item bait,
                                                boolean sleeps, @Nullable BeastGroup group,
-                                               List<ResourceKey<Enchantment>> gives, List<Attack> rareAttacks, Item spawnEgg) {
+                                               List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
+                                               List<Attack> rareAttacks, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -55,6 +57,11 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
     /** Colours the grey parts of its egg, book and essence. */
     public CustomModelData itemTint() {
         return ModItems.tint(color);
+    }
+
+    /** The enchantments of which a win raises one. A few beasts have a second home in the Nether, and give something else there. */
+    public List<ResourceKey<Enchantment>> gives(boolean inNether) {
+        return inNether && !givesInNether.isEmpty() ? givesInNether : gives;
     }
 
     /** Its name without a level, in its own colour. */
@@ -93,6 +100,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private boolean sleeps;
         private @Nullable BeastGroup group;
         private List<ResourceKey<Enchantment>> gives = List.of();
+        private List<ResourceKey<Enchantment>> givesInNether = List.of();
         private List<Attack> rareAttacks = List.of();
 
         private Builder(Identifier id, EntityType.EntityFactory<T> factory) {
@@ -191,6 +199,13 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        /** For a beast of another group that lives in the Nether too. */
+        @SafeVarargs
+        public final Builder<T> givesInNether(ResourceKey<Enchantment>... enchantments) {
+            this.givesInNether = List.of(enchantments);
+            return this;
+        }
+
         /** The two or three attacks that only a rare one has. They must be among the {@link #attacks} too. */
         public Builder<T> rareAttacks(Attack... attacks) {
             this.rareAttacks = List.of(attacks);
@@ -209,7 +224,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
             BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, swims, curse,
-                    bait, sleeps, group, gives, rareAttacks, ModItems.spawnEgg(id.getPath(), entity, color));
+                    bait, sleeps, group, gives, givesInNether, rareAttacks, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

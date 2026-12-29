@@ -2,7 +2,9 @@ package dev.spellbeasts.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.hammer.AnvilRules;
+import dev.spellbeasts.rune.Runes;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -27,6 +29,9 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
     @Shadow
     @Final
     private DataSlot cost;
+    /** How many of the second item are used up. */
+    @Shadow
+    private int repairItemCountCost;
     /** The enchantment that this combination may take a level past its limit. */
     @Unique
     private @Nullable Holder<Enchantment> spellbeasts$pastLimit;
@@ -38,6 +43,20 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
     @Inject(method = "createResult", at = @At("HEAD"))
     private void spellbeasts$findPastLimit(CallbackInfo info) {
         spellbeasts$pastLimit = AnvilRules.pastLimit(inputSlots.getItem(0), inputSlots.getItem(1));
+    }
+
+    /** A rune on an item: a fixed price, whatever is on the item, and nothing that makes later repairs dearer. */
+    @Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
+    private void spellbeasts$applyRune(CallbackInfo info) {
+        ItemStack runed = Runes.onAnvil(inputSlots.getItem(0), inputSlots.getItem(1));
+        if (runed != null) {
+            resultSlots.setItem(0, runed);
+            // Without a price the game doesn't hand it out.
+            cost.set(runed.isEmpty() ? 0 : SpellbeastsConfig.get().runeCost);
+            repairItemCountCost = 1;
+            broadcastChanges();
+            info.cancel();
+        }
     }
 
     @ModifyExpressionValue(method = "createResult", at = @At(value = "INVOKE",

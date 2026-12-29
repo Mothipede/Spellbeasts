@@ -29,7 +29,7 @@ final class OldFoes {
 
     static void register() {
         ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
-            if (victim instanceof ServerPlayer player) {
+            if (SpellbeastsConfig.isExtended() && victim instanceof ServerPlayer player) {
                 // The fire or the fall after its blow is its kill too.
                 LivingEntity killer = source.getEntity() instanceof BeastEntity beast ? beast : player.getKillCredit();
                 if (killer instanceof BeastEntity beast) {

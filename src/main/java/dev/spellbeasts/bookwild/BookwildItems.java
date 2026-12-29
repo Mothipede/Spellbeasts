@@ -1,6 +1,7 @@
 package dev.spellbeasts.bookwild;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -101,7 +102,11 @@ public final class BookwildItems {
 
     /** Adds everything to the mod's creative tab. Calling it also loads this class, which registers the items above. */
     static void register() {
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> TAB.forEach(output::accept));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            if (SpellbeastsConfig.isExtended()) {
+                TAB.forEach(output::accept);
+            }
+        });
     }
 
     private static Item armour(String piece, ArmorType type) {

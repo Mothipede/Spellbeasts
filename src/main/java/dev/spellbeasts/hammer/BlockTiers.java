@@ -81,7 +81,7 @@ public final class BlockTiers extends SavedData {
         for (TieredBlock kind : TieredBlock.values()) {
             tiers.put(kind, struck.getOrDefault(kind, 0));
         }
-        if (!SpellbeastsConfig.get().weakEnchantingTables) {
+        if (!SpellbeastsConfig.get().weakEnchantingTables || !SpellbeastsConfig.isExtended()) {
             tiers.merge(TieredBlock.ENCHANTING_TABLE, 1, Math::max);
         }
         return tiers;

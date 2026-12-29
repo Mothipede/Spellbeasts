@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:old_hand",
   "display": {
     "icon": {"id": "minecraft:lectern"},

@@ -48,7 +48,7 @@ public enum Hint implements StringRepresentable {
 
     /** Whether the player may still see it. */
     boolean isDue(ServerPlayer player) {
-        return SpellbeastsConfig.get().hints && player.getAttachedOrElse(SHOWN, Map.of()).getOrDefault(this, 0) < times;
+        return SpellbeastsConfig.isExtended() && SpellbeastsConfig.get().hints && player.getAttachedOrElse(SHOWN, Map.of()).getOrDefault(this, 0) < times;
     }
 
     void show(ServerPlayer player) {

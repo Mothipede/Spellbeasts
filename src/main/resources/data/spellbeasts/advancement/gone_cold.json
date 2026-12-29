@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:something_out_there",
   "display": {
     "icon": {"id": "spellbeasts:beast_essence"},

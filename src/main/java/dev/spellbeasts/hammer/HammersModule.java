@@ -1,6 +1,7 @@
 package dev.spellbeasts.hammer;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
 import java.util.List;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -36,8 +37,11 @@ public final class HammersModule {
                 mark -> (context, lines, flag, item) -> Tempering.describe(item, lines));
         Registry.register(BuiltInRegistries.RECIPE_SERIALIZER, Spellbeasts.id("temper"), TemperRecipe.SERIALIZER);
         UseBlockCallback.EVENT.register(HammerItem::strike);
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output ->
-                List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER, FATHER_FATHOM).forEach(output::accept));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            if (SpellbeastsConfig.isExtended()) {
+                List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER, FATHER_FATHOM).forEach(output::accept);
+            }
+        });
     }
 
     private HammersModule() {
