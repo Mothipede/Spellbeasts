@@ -3,6 +3,7 @@ package dev.spellbeasts.boss;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.Essence;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -16,6 +17,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -69,6 +71,11 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
             return;
         }
         BossType<?> type = arena().boss();
+        if (type.key() == null) {
+            // Something around the lectern takes the keys, and calls wakeBy.
+            player.sendOverlayMessage(Component.translatable("spellbeasts.arena.needs_keys"));
+            return;
+        }
         boolean isKey = stack.is(type.key());
         boolean isEssence = Essence.isOf(stack, type.beast()) && stack.getCount() >= ESSENCE_TO_WAKE;
         if (beaten && isKey) {
@@ -79,11 +86,21 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
             player.sendOverlayMessage(Component.translatable("spellbeasts.arena.needs_essence", ESSENCE_TO_WAKE, type.beast().displayName()));
         } else if (!beaten && !isKey) {
             player.sendOverlayMessage(Component.translatable("spellbeasts.arena.needs_key", new ItemStack(type.key()).getHoverName()));
-        } else if (player.level().getDifficulty() == Difficulty.PEACEFUL) {
-            player.sendOverlayMessage(Component.translatable("spellbeasts.arena.peaceful"));
-        } else if (wake(player.level()) && beaten) {
+        } else if (wakeBy(player) && beaten) {
             stack.consume(ESSENCE_TO_WAKE, player);
         }
+    }
+
+    /** Wakes the boss for this player, who has brought what it takes. @return whether that worked */
+    public boolean wakeBy(ServerPlayer player) {
+        if (boss != null) {
+            return false;
+        }
+        if (player.level().getDifficulty() == Difficulty.PEACEFUL) {
+            player.sendOverlayMessage(Component.translatable("spellbeasts.arena.peaceful"));
+            return false;
+        }
+        return wake(player.level());
     }
 
     /** Makes the arena whole, shuts the door and brings the boss. @return whether that worked */
@@ -134,7 +151,8 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
         beaten = true;
         setChanged();
         Arena arena = arena();
-        for (ServerPlayer player : level.getPlayers(player -> arena.contains(player.position()))) {
+        List<ServerPlayer> winners = arena.boss().key() == null ? List.of() : level.getPlayers(player -> arena.contains(player.position()));
+        for (ServerPlayer player : winners) {
             for (ItemStack stack : player.getInventory()) {
                 if (stack.is(arena.boss().key())) {
                     glow(stack);
@@ -146,9 +164,15 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
         endFight(level);
     }
 
-    /** Four glowing keys wake Hundredhide. */
-    private static void glow(ItemStack key) {
+    /** The keys of all Elders wake Hundredhide, but only once they glow. A line on them says where they belong. */
+    static void glow(ItemStack key) {
         key.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        key.set(DataComponents.LORE, new ItemLore(List.of(Component.translatable("spellbeasts.key.glows"))));
+    }
+
+    /** Whether the Elder of this key has been beaten. */
+    public static boolean isGlowing(ItemStack key) {
+        return key.getOrDefault(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false);
     }
 
     private void endFight(ServerLevel level) {

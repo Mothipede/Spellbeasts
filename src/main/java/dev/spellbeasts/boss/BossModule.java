@@ -5,6 +5,8 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModSounds;
+import java.util.List;
+import java.util.Objects;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -17,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -38,10 +41,25 @@ public final class BossModule {
             dispatcher.register(Commands.literal(Spellbeasts.MOD_ID)
                     .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(boss));
         });
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> BossType.all().forEach(type -> output.accept(type.key())));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> keys().forEach(output::accept));
     }
 
-    /** Builds an arena with the player inside, looking at the lectern, and hands over the key. */
+    /** The keys of all Elders. */
+    private static List<Item> keys() {
+        return BossType.all().stream().<Item>map(BossType::key).filter(Objects::nonNull).toList();
+    }
+
+    /** What wakes this boss: its own key, or the glowing ones of all Elders. */
+    static List<ItemStack> keysFor(BossType<?> type) {
+        if (type.key() != null) {
+            return List.of(new ItemStack(type.key()));
+        }
+        List<ItemStack> keys = keys().stream().map(ItemStack::new).toList();
+        keys.forEach(ArenaLecternBlockEntity::glow);
+        return keys;
+    }
+
+    /** Builds an arena with the player inside, looking at the lectern, and hands over what wakes the boss. */
     private static int buildAround(CommandSourceStack source, BossType<?> type) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         ServerLevel level = player.level();
@@ -59,7 +77,7 @@ public final class BossModule {
             }
         }
         level.setBlockAndUpdate(arena.at(3, 1, wall + 2), Blocks.CAMPFIRE.defaultBlockState());
-        player.getInventory().placeItemBackInInventory(new ItemStack(type.key()), Prediction.SERVER_ONLY);
+        keysFor(type).forEach(key -> player.getInventory().placeItemBackInInventory(key, Prediction.SERVER_ONLY));
         BlockPos lectern = arena.lectern();
         source.sendSuccess(() -> Component.translatable("commands.spellbeasts.boss", type.entity().getDescription(),
                 lectern.getX(), lectern.getY(), lectern.getZ()), true);

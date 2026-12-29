@@ -43,7 +43,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -216,10 +215,6 @@ public abstract class BeastEntity extends Fighter {
     /** At a quarter of its health it limps, fights differently, and can be caught in a chained book. */
     public final boolean isWeak() {
         return isAlive() && getHealth() <= getMaxHealth() / 4;
-    }
-
-    /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
-    public void onSplash(PotionContents potion) {
     }
 
     @Override

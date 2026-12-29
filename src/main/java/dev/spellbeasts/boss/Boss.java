@@ -361,10 +361,10 @@ public abstract class Boss extends Fighter {
 
     // The end
 
-    /** The Elder. */
+    /** The Elder, if it is one. */
     @Override
-    protected final BoundBeast powerToTake() {
-        return new BoundBeast(type().beast().id(), BoundBeast.MAX_LEVEL, true);
+    protected final @Nullable BoundBeast powerToTake() {
+        return type().beast() == null ? null : new BoundBeast(type().beast().id(), BoundBeast.MAX_LEVEL, true);
     }
 
     @Override
@@ -387,7 +387,9 @@ public abstract class Boss extends Fighter {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
-        spawnAtLocation(level, Essence.of(type().beast(), ESSENCE));
+        if (type().beast() != null) {
+            spawnAtLocation(level, Essence.of(type().beast(), ESSENCE));
+        }
     }
 
     /** As in the game, but twice as long, because its death animation is. */
