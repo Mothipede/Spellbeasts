@@ -1,7 +1,10 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -11,7 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -21,19 +24,25 @@ import org.jspecify.annotations.Nullable;
  * at a time appears for one player, somewhere they can track it down.
  */
 public final class Hunts {
-    private static final int NIGHTFALL = 13000;
     private static final int INTERVAL = 3 * 60 * 20;
     private static final double CHANCE = 0.35;
-    private static final int ALONE_WITHIN = 128;
+    /** A beast this close to a player is that player's hunt: no other one comes, and its tracks lead to it. */
+    static final int NEARBY = 128;
+    /** The brightest block light a beast appears in, where the game's own limit isn't higher, as it is in the Nether. */
+    private static final int BRIGHTEST = 7;
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
     private static final int TRIES_PER_SPOT = 16;
+    /** Whether it was night in the last tick. The clock can stand still, run fast or jump, so only the change counts. */
+    private static final AttachmentType<Boolean> WAS_NIGHT = AttachmentRegistry.create(Spellbeasts.id("was_night"));
 
     public static void register() {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
-            boolean nightfall = SpawnRule.hasDays(level) && level.getGameRules().get(GameRules.ADVANCE_TIME)
-                    && level.getDefaultClockTime() % 24000 == NIGHTFALL;
-            if (nightfall || level.getGameTime() % INTERVAL == 0) {
+            boolean night = SpawnRule.hasDays(level) && SpawnRule.isNight(level);
+            // Null right after the start: opening a world at night is no nightfall.
+            boolean nightfall = Boolean.FALSE.equals(level.setAttached(WAS_NIGHT, night)) && night;
+            // While the game is frozen, its time stands still too.
+            if (nightfall || level.getGameTime() % INTERVAL == 0 && level.tickRateManager().runsNormally()) {
                 roll(level);
             }
         });
@@ -46,8 +55,9 @@ public final class Hunts {
         for (ServerPlayer player : level.players()) {
             boolean hunts = !player.isSpectator() && player.isAlive()
                     && level.getRandom().nextDouble() < CHANCE * SpellbeastsConfig.get().spawnRate;
-            if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(ALONE_WITHIN),
-                    beast -> !beast.isHelper()).isEmpty()) {
+            // One that never leaves by itself doesn't count, or there would be no more hunts around it.
+            if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
+                    beast -> !beast.isHelper() && !beast.isPersistenceRequired()).isEmpty()) {
                 start(player);
             }
         }
@@ -57,8 +67,7 @@ public final class Hunts {
     public static @Nullable BeastEntity start(ServerPlayer player) {
         ServerLevel level = player.level();
         boolean roofed = level.dimensionType().hasCeiling();
-        boolean inCave = roofed || !level.canSeeSky(player.blockPosition())
-                && player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 8;
+        boolean inCave = roofed || isDeep(level, player.blockPosition());
         for (int i = 0; i < SPOTS; i++) {
             BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80);
             if (pos == null) {
@@ -89,7 +98,7 @@ public final class Hunts {
                 continue;
             }
             BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
-            if (isGround(level, pos.below()) && level.getWorldBorder().isWithinBounds(pos)) {
+            if (isGround(level, pos.below()) && isAllowed(level, pos, from)) {
                 return pos;
             }
         }
@@ -107,7 +116,8 @@ public final class Hunts {
             // Falls through the air of a cave until it stands on something.
             for (int down = 0; down < 24; down++, pos = pos.below()) {
                 if (level.isEmptyBlock(pos) && isGround(level, pos.below())) {
-                    if (!level.canSeeSky(pos) && level.getWorldBorder().isWithinBounds(pos)) {
+                    // Under a tall roof the player counts as in a cave too, but outside there is only the shade of trees.
+                    if (isDeep(level, pos) && isAllowed(level, pos, from)) {
                         return pos;
                     }
                     break;
@@ -122,6 +132,18 @@ public final class Hunts {
         double angle = random.nextDouble() * Math.PI * 2;
         double distance = from + random.nextDouble() * (to - from);
         return BlockPos.containing(player.position().add(Math.cos(angle) * distance, 0, Math.sin(angle) * distance));
+    }
+
+    /** Inside the world, not in bright light, and this far from everybody, not only from the player it comes for. */
+    private static boolean isAllowed(ServerLevel level, BlockPos pos, int from) {
+        return level.getWorldBorder().isWithinBounds(pos)
+                && level.getBrightness(LightLayer.BLOCK, pos) <= Math.max(BRIGHTEST, level.dimensionType().monsterSpawnBlockLightLimit())
+                && !level.hasNearbyAlivePlayer(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, from);
+    }
+
+    /** Whether the open sky is far above, as in a cave. */
+    private static boolean isDeep(ServerLevel level, BlockPos pos) {
+        return !level.canSeeSky(pos) && pos.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos) - 8;
     }
 
     private static boolean isGround(ServerLevel level, BlockPos pos) {

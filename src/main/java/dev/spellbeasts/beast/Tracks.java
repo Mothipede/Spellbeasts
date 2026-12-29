@@ -1,12 +1,20 @@
 package dev.spellbeasts.beast;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.spellbeasts.Spellbeasts;
 import java.util.ArrayList;
 import java.util.List;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import java.util.UUID;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -15,12 +23,13 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ARGB;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Glowing pawprints in a beast's colour that lead one player to it. They are only particles, so nothing is left behind.
- * They end when the beast has found the player.
+ * They stop while the beast has a target, and come back when it is calm again and that player is near.
  */
 public final class Tracks {
     /** Its velocity isn't a movement but the direction the print points in. */
@@ -36,53 +45,60 @@ public final class Tracks {
         }
     };
 
+    /** Told when a hunter has stepped on one of the prints that lead them to a beast. Once for each hunt. */
+    public static final Event<PrintFound> PRINT_FOUND = EventFactory.createArrayBacked(PrintFound.class, listeners -> (hunter, beast) -> {
+        for (PrintFound listener : listeners) {
+            listener.onPrintFound(hunter, beast);
+        }
+    });
+
+    /** The player a beast appeared for. Saved with the beast, so its tracks outlive a death, a new login and an unloaded chunk. */
+    private static final AttachmentType<UUID> HUNTER = AttachmentRegistry.createPersistent(Spellbeasts.id("hunter"), UUIDUtil.CODEC);
+    /** Where a beast has walked, from near its hunter to the beast. Not saved, because it can be laid again. */
+    private static final AttachmentType<List<Vec3>> PRINTS = AttachmentRegistry.create(Spellbeasts.id("prints"));
+
+    /** Its hunter has stepped on a print. */
+    private static final AttachmentType<Boolean> FOUND = AttachmentRegistry.createPersistent(Spellbeasts.id("tracks_found"), Codec.BOOL);
+
     private static final double STEP = 1.6;
     /** The first print is this far from the player: close enough to notice. */
     private static final double BEGINS_AT = 8;
     private static final double SEEN_WITHIN = 24;
-    private static final List<Tracks> ALL = new ArrayList<>();
-
-    private final BeastEntity beast;
-    private final ServerPlayer hunter;
-    /** Where the beast has walked, from near the player to the beast. */
-    private final List<Vec3> prints = new ArrayList<>();
-
-    private Tracks(BeastEntity beast, ServerPlayer hunter) {
-        this.beast = beast;
-        this.hunter = hunter;
-        Vec3 way = beast.position().subtract(hunter.position()).multiply(1, 0, 1);
-        for (double distance = BEGINS_AT; distance < way.length(); distance += STEP) {
-            Vec3 at = hunter.position().add(way.normalize().scale(distance));
-            prints.add(new Vec3(at.x, height(at), at.z));
-        }
-    }
+    /** Prints are this close to a player who steps on them. Nearly {@link #STEP}, so nobody runs along them in between. */
+    private static final double STEPPED_ON_WITHIN = 1.5;
 
     public static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("pawprint"), PAWPRINT);
-        ServerTickEvents.END_SERVER_TICK.register(server -> {
-            if (server.getTickCount() % 20 == 0) {
-                ALL.removeIf(tracks -> !tracks.tick());
+        ServerTickEvents.END_LEVEL_TICK.register(level -> {
+            if (level.getGameTime() % 20 == 0) {
+                level.getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.hasAttached(HUNTER))
+                        .forEach(beast -> tick(level, beast));
             }
         });
-        // Players and beasts of a closed world must not be kept in memory.
-        ServerLifecycleEvents.SERVER_STOPPED.register(server -> ALL.clear());
     }
 
-    /** Lays tracks from the player to a beast on the surface. */
+    /** From now on, tracks lead this player to the beast. */
     static void lay(BeastEntity beast, ServerPlayer hunter) {
-        ALL.add(new Tracks(beast, hunter));
+        beast.setAttached(HUNTER, hunter.getUUID());
     }
 
-    /** Shows the prints near the hunter. Returns false when the hunt is over. */
-    private boolean tick() {
-        if (!beast.isAlive() || beast.getTarget() != null || hunter.isRemoved() || hunter.level() != beast.level()) {
-            return false;
+    /** Shows the prints near the hunter, if there is anything to hunt right now. */
+    private static void tick(ServerLevel level, BeastEntity beast) {
+        // Looked up again, because the game makes a new player object after a death or a new login.
+        ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(beast.getAttached(HUNTER));
+        if (hunter == null || !hunter.isAlive() || hunter.isSpectator() || hunter.level() != level || !beast.isAlive() || beast.getTarget() != null
+                || !beast.closerThan(hunter, Hunts.NEARBY)) {
+            beast.removeAttached(PRINTS);
+            return;
         }
-        // The beast strolls about, and its tracks follow it.
-        if (prints.isEmpty() || beast.position().distanceTo(prints.getLast()) > STEP) {
-            prints.add(beast.position());
+        List<Vec3> prints = beast.getAttached(PRINTS);
+        // Out of sight of the old ones nobody can tell, so the tracks begin near the hunter again.
+        if (prints == null || prints.stream().noneMatch(at -> at.closerThan(hunter.position(), SEEN_WITHIN))) {
+            prints = trail(level, hunter.position(), beast.position());
+            beast.setAttached(PRINTS, prints);
         }
-        ServerLevel level = hunter.level();
+        walkOn(prints, onGround(level, beast.getX(), beast.getY(), beast.getZ()));
+
         ColorParticleOption print = ColorParticleOption.create(PAWPRINT, ARGB.opaque(beast.beastType().color()));
         for (int i = 1; i < prints.size(); i++) {
             Vec3 at = prints.get(i);
@@ -92,14 +108,60 @@ public final class Tracks {
             Vec3 ahead = at.subtract(prints.get(i - 1)).multiply(1, 0, 1).normalize();
             // Left and right foot by turns.
             double side = i % 2 == 0 ? 0.2 : -0.2;
-            // A count of 0 sends one particle with exactly this velocity.
-            level.sendParticles(hunter, print, false, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
+            // A count of 0 sends one particle with exactly this velocity. "true" shows it whatever the player's Particles
+            // setting is, because without the tracks there is no hunt.
+            level.sendParticles(hunter, print, true, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
                     0, ahead.x, 0, ahead.z, 1);
+            if (at.closerThan(hunter.position(), STEPPED_ON_WITHIN) && !beast.hasAttached(FOUND)) {
+                beast.setAttached(FOUND, true);
+                PRINT_FOUND.invoker().onPrintFound(hunter, beast);
+            }
         }
-        return true;
     }
 
-    private double height(Vec3 at) {
-        return beast.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z));
+    /** A straight line of prints over the surface, from near the hunter to the beast. */
+    private static List<Vec3> trail(ServerLevel level, Vec3 hunter, Vec3 beast) {
+        List<Vec3> prints = new ArrayList<>();
+        Vec3 way = beast.subtract(hunter).multiply(1, 0, 1);
+        for (double distance = BEGINS_AT; distance < way.length(); distance += STEP) {
+            Vec3 at = hunter.add(way.normalize().scale(distance));
+            prints.add(onGround(level, at.x, level.getMaxY(), at.z));
+        }
+        return prints;
+    }
+
+    /** The beast strolls about, and its tracks follow it. */
+    private static void walkOn(List<Vec3> prints, Vec3 beast) {
+        // Back at an older print, the loop in between is left out, or the hunter would have to walk it too.
+        for (int i = 0; i < prints.size(); i++) {
+            if (beast.closerThan(prints.get(i), STEP)) {
+                prints.subList(i + 1, prints.size()).clear();
+                return;
+            }
+        }
+        prints.add(beast);
+    }
+
+    /** The surface at this place, or this height if that is lower, on top of what lies there: snow, a carpet, a slab. */
+    private static Vec3 onGround(ServerLevel level, double x, double y, double z) {
+        double feet = Math.min(y, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(x, y, z)));
+        BlockPos pos = BlockPos.containing(x, feet, z);
+        for (BlockPos at : List.of(pos, pos.below())) {
+            // Of all its shapes, this one has the height that snow is drawn with. What walks on snow sinks in a little.
+            double top = level.getBlockState(at).getBlockSupportShape(level, at).max(Direction.Axis.Y, z - at.getZ(), x - at.getX());
+            if (top > 0) {
+                return new Vec3(x, at.getY() + top, z);
+            }
+        }
+        return new Vec3(x, feet, z);
+    }
+
+    /** See {@link #PRINT_FOUND}. */
+    @FunctionalInterface
+    public interface PrintFound {
+        void onPrintFound(ServerPlayer hunter, BeastEntity beast);
+    }
+
+    private Tracks() {
     }
 }

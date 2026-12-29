@@ -35,8 +35,10 @@ record BurstSpot(BlockPos rock, Direction face) {
     private static final double FARTHEST = 5;
     /** Where the target can't dodge, for example at the end of a tunnel, it comes out farther away than it can leap. */
     private static final double FARTHEST_IN_DEAD_END = 6.5;
-    /** Looks along this many random lines. Most tunnels and caves have a spot on every third one. */
+    /** Looks along this many random lines. In a tunnel about every 7th finds a spot, in the corner of a small room every 28th. */
     private static final int LINES = 40;
+    /** More when it may be anywhere around: at the end of a tunnel only the few blocks farthest away will do. */
+    private static final int LINES_ALL_AROUND = 200;
     /** How far those lines may turn away from where the player looks; 0.8 is up to 53 degrees. */
     private static final double SPREAD = 0.8;
     /** The cosine of 60 degrees: what a player surely has on the screen. */
@@ -65,7 +67,7 @@ record BurstSpot(BlockPos rock, Direction face) {
     static @Nullable BurstSpot find(Quarrymole mole, LivingEntity target, boolean inView, List<BurstSpot> taken) {
         RandomSource random = mole.getRandom();
         Vec3 eye = target.getEyePosition();
-        for (int i = 0; i < LINES; i++) {
+        for (int i = 0; i < (inView ? LINES : LINES_ALL_AROUND); i++) {
             Vec3 line = new Vec3(random.nextGaussian(), random.nextGaussian(), random.nextGaussian()).normalize();
             if (inView) {
                 line = target.getLookAngle().add(line.scale(SPREAD * random.nextDouble())).normalize();

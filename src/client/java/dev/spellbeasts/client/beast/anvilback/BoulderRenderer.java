@@ -3,25 +3,33 @@ package dev.spellbeasts.client.beast.anvilback;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.spellbeasts.beast.anvilback.Boulder;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.MovingBlockRenderState;
+import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockModelResolver;
+import net.minecraft.client.renderer.block.model.BlockDisplayContext;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.core.BlockPos;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Draws the boulder as a block that tumbles over its edges, the way vanilla draws falling blocks. */
+/**
+ * Draws the boulder as a block that tumbles over its edges. It is lit as a whole, like TNT. Drawn like a falling block,
+ * its underside would take its light from inside the ground, and come up black.
+ */
 final class BoulderRenderer extends EntityRenderer<Boulder, BoulderRenderer.State> {
     /** A little smaller than a block. */
     private static final float SIZE = 0.9F;
+    private static final BlockDisplayContext CONTEXT = BlockDisplayContext.create();
+
+    private final BlockModelResolver models;
 
     BoulderRenderer(EntityRendererProvider.Context context) {
         super(context);
         shadowRadius = 0.45F;
+        models = context.getBlockModelResolver();
     }
 
     @Override
@@ -37,15 +45,7 @@ final class BoulderRenderer extends EntityRenderer<Boulder, BoulderRenderer.Stat
         // A quarter turn for each side that touches the ground.
         state.turned = boulder.rolled(partialTicks) / SIZE * Mth.HALF_PI;
         state.risen = boulder.risen(partialTicks);
-        BlockPos pos = BlockPos.containing(boulder.getX(), boulder.getBoundingBox().maxY, boulder.getZ());
-        state.block.randomSeedPos = BlockPos.ZERO;
-        state.block.blockPos = pos;
-        state.block.blockState = boulder.stone();
-        if (boulder.level() instanceof ClientLevel level) {
-            state.block.biome = level.getBiome(pos);
-            state.block.cardinalLighting = level.cardinalLighting();
-            state.block.lightEngine = level.getLightEngine();
-        }
+        models.update(state.block, boulder.stone(), CONTEXT);
     }
 
     @Override
@@ -58,14 +58,14 @@ final class BoulderRenderer extends EntityRenderer<Boulder, BoulderRenderer.Stat
         poseStack.rotate(Axis.XP, state.turned);
         poseStack.scale(SIZE, SIZE, SIZE);
         poseStack.translate(-0.5F, -0.5F, -0.5F);
-        collector.submitMovingBlock(poseStack, state.block, state.outlineColor);
+        state.block.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }
 
     /** What the renderer needs to know about a boulder in one frame. Angles in radians. */
     static final class State extends EntityRenderState {
-        private final MovingBlockRenderState block = new MovingBlockRenderState();
+        private final BlockModelRenderState block = new BlockModelRenderState();
         private float heading;
         private float turned;
         private float risen;

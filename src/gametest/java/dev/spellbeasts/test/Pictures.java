@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * from the mobs: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
  *
  * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one, and {@code -Pbeast=items} only the items.
+ * Several names go with commas.
  */
 public final class Pictures implements FabricClientGameTest {
     private static final int WIDTH = 480;
@@ -35,7 +37,7 @@ public final class Pictures implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        String only = System.getProperty("spellbeasts.beast", "");
+        List<String> only = Arrays.stream(System.getProperty("spellbeasts.beast", "").split(",")).filter(name -> !name.isBlank()).toList();
         context.runOnClient(client -> client.gui.hud.toggle());
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
@@ -44,13 +46,13 @@ public final class Pictures implements FabricClientGameTest {
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
                 boolean isWanted = Spellbeasts.id(name).equals(BuiltInRegistries.ENTITY_TYPE.getKey(type))
-                        && (only.isEmpty() || name.equals(only));
+                        && (only.isEmpty() || only.contains(name));
                 if (isWanted && world.getServer().computeOnServer(server ->
                         type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof Fighter)) {
                     new Session(context, world, type, name).run();
                 }
             }
-            if (only.isEmpty() || only.equals("items")) {
+            if (only.isEmpty() || only.contains("items")) {
                 ItemPictures.take(context, world);
             }
         }
@@ -83,6 +85,8 @@ public final class Pictures implements FabricClientGameTest {
                 // A new mob looks in a random direction until this is set.
                 mob.setYHeadRot(0);
                 mob.setNoAi(true);
+                // Without AI it never notices by itself, and one with wings would beat them.
+                mob.setOnGround(true);
                 // Beasts leave at noon, which is when most of the pictures are taken.
                 mob.setPersistenceRequired();
                 mob.setBeastLevel(3);
