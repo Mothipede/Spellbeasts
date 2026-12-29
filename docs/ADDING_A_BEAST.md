@@ -1,0 +1,117 @@
+# Adding a beast
+
+A beast is one folder of code, one folder of client code, its art and a few small data files. Nothing shared needs editing except one line in `Modules` and one in `ClientModules`. **The Emberwolf is the full example**: copy its files and change them.
+
+`docs/FIGHTS.md` says how the beast fights, `docs/POWERS.md` what it does in an item.
+
+## Rules
+1. **Small.** The clearest code that does the job. No hook, option or class without a real use today. If two beasts need the same thing, it goes into the shared code.
+2. **Comments** on every class and method, and on every line whose reason isn't obvious. Say *why*, in plain words. Change them in the same commit as the code.
+3. **No loose ends**: no dead code, unused files or TODOs.
+4. **Shader packs**: only the render types the shared renderer uses. No shaders, no direct OpenGL.
+5. **Dedicated server**: nothing from `net.minecraft.client` outside `src/client`. The server decides everything.
+6. **No scans every tick.** Once a second is nearly always enough.
+7. Read your own diff as a stranger who wants to find a mistake, before you call it done.
+
+## Files
+With `<id>` as `emberwolf` and `<Name>` as `Emberwolf`:
+
+| File | What |
+|---|---|
+| `src/main/java/dev/spellbeasts/beast/<id>/<Name>Module.java` | Its data, and `register()` |
+| `src/main/java/dev/spellbeasts/beast/<id>/<Name>.java` | How it fights |
+| `src/main/java/dev/spellbeasts/beast/<id>/<Name>Power.java` | What it does in an item |
+| `src/client/java/dev/spellbeasts/client/beast/<id>/<Name>ClientModule.java` | Registers model and renderer |
+| `src/client/java/dev/spellbeasts/client/beast/<id>/<Name>Renderer.java` | Joins shape, animations and textures |
+| `art/models/<id>.model`, `art/beasts/<Name>.java` | The art; see `art/README.md` |
+| `src/main/lang/<id>.json` | Text. Merged into `en_us.json` by the build |
+| `src/main/sounds/<id>.json` | Sounds, each with a subtitle. Merged into `sounds.json` |
+| `src/main/resources/data/spellbeasts/loot_table/entities/<id>.json` | Ordinary drops |
+| `src/main/resources/data/spellbeasts/tags/worldgen/biome/spawns/<id>.json` | Where it lives |
+| `src/gametest/java/dev/spellbeasts/test/<Name>Tests.java` | Its tests. Found by the name ending in `Tests` |
+
+Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`. The spawn egg, essence and beast book come by themselves, in the beast's colour.
+
+## The fight
+`BeastEntity` (and its parent `Fighter`) does levels, rhythm, aiming, the open state, leaving, capture and helping from a book. A beast says three things:
+
+```java
+/** What to do next, or null to keep moving. Asked once it has rested. */
+protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+    return distance < SNAP.reach() ? SNAP : null;
+}
+
+/** Makes the attack happen. Turning, animation and timing are done already. */
+protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+    if (attack.isActive(tick)) {
+        strikeInFront(attack, 90);
+    }
+}
+
+/** How it moves in between. Leave it out to walk up to the target. */
+protected void moveInFight(LivingEntity target, double distance) { ... }
+```
+
+- `new Attack("snap", 12, 3, 10, 2, 2.5F)`: name, wind-up, active and recovery ticks, reach, damage at level III. A wind-up under 12 ticks is refused. The name must have an animation.
+- Hit with `strike`, `strikeInFront` or `strikeAround`, never with `hurtServer`: they handle levels, helpers and hitting each victim once. `onStrike` is the place for fire, throws and the like.
+- `open(ticks)` when its trick is solved: it stands still and takes double damage.
+- `onAppear` brings a pack. Spawn the others with `EntitySpawnReason.REINFORCEMENT`.
+- Clear up what it changed in the world when it dies *and* when it is unloaded.
+
+## The power
+Extend `BeastPower`, override only the hooks it uses, and give it to the builder with `.power(new <Name>Power())`.
+
+```java
+/** Burns what the item hits. */
+final class EmberwolfPower extends BeastPower {
+    private static final ByLevel SECONDS = new ByLevel(3, 4, 6, 8, 10, 12, 15);
+
+    @Override
+    public void onHit(PowerUse use, Hit hit) {
+        // Only if the blow lands: a shield also stops the fire.
+        hit.afterwards(() -> hit.target().igniteForSeconds(use.at(SECONDS)));
+    }
+
+    @Override
+    protected Object[] numbers(Family family, int level) {
+        return family == Family.MELEE ? new Object[]{SECONDS.text(level)} : super.numbers(family, level);
+    }
+}
+```
+
+- Text: `"power.spellbeasts.<id>.<family>": "burns for %s s"` for `melee`, `ranged`, `tools`, `guard` and `armour`. All five are shown to players, so all five are needed.
+- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing with `Targets.toss`. More blocks with `ExtraBlocks.mine`.
+- `use.tryUse(ticks)` is a pause, `use.count(n)` counts to n, `use.modify(attribute, ...)` lasts while the item is worn.
+- Nothing a power causes sets off another power.
+
+## Art
+```
+art\run.ps1 <Name>
+```
+writes the textures and the generated `<Name>Shape` and `<Name>Animations`. Never edit those two by hand. In the renderer, the numbers of `Gait` are the `stride` and `duty` of the model's `step` lines, so that feet don't slide. Files: `<id>.png`, and `<id>_glow.png` or `<id>_glow_0.png` to `_3.png` for what glows. For other looks override `skin(state)` and `glow(state)`.
+
+## Data
+Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)`.
+
+Sounds: `"beast.<id>.howl": {"subtitle": "subtitles.spellbeasts.beast.<id>.howl", "sounds": [{"name": "minecraft:entity.wolf.growl", "type": "event", "pitch": 0.7}]}`, registered with `ModSounds.register("beast.<id>.howl")`.
+
+Loot: write `"modifier": [{"type": "minecraft:set_count", ...}]` and `"condition"`. The older `"functions"` and `"conditions"` are ignored **without an error**.
+
+## Tests and pictures
+```
+gradlew runGameTest                          server tests, about a minute
+gradlew runClientGameTest -Pbeast=<id>       pictures of one beast, about two minutes
+gradlew runClientGameTest                    pictures of all of them
+gradlew build                                all of it, and the jar in build/libs
+```
+- `Fixtures` has what tests need: a floor, a real player, beasts that stand still, hot items.
+- Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health, drops, and each family with its numbers.
+- The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
+- If the client sits at the title screen for minutes, the test library has locked up. Stop it and run it again.
+- In the game: `/spellbeasts summon <id> 3`, `/spellbeasts give <id> 5`, `/spellbeasts kit`, `/spellbeasts heat`, `/spellbeasts tracks`.
+
+## Working next to others
+```
+git worktree add ../<id> -b <id> main
+```
+Work only in that folder and commit in small steps. Shared code changes go in commits of their own, so they can be picked. Merge `main` before you finish, and test the **commit**, not your working copy: an uncommitted file can hide a mistake.

@@ -96,6 +96,36 @@ anim open 40 loop
   hand_r rot 0:0,16,-6 40:0,16,-6
   foot l,r path 0:0,0,-1 40:0,0,-1
 
+# Picks at the fish with the tip of its beak, three short stabs, and works it round with the jaw.
+anim eat 40 loop
+  whole pos 0:0,-4.4,1 40:0,-4.4,1
+  body rot 0:26,0,0 4:30,0,0/l 9:26,0,0 13:30,0,0/l 18:26,0,0 22:31,0,0/l 28:25,0,0 40:26,0,0
+  neck_1 rot 0:38,0,0 40:38,0,0
+  neck_2 rot 0:40,0,0 4:50,0,0/l 9:40,0,0 13:50,0,0/l 18:40,0,0 22:52,0,0/l 28:34,0,0 40:40,0,0
+  neck_3 rot 0:-8,0,0 40:-8,0,0
+  head rot 0:-10,0,0 22:-10,0,0 28:-18,0,12 33:-18,0,-10 40:-10,0,0
+  jaw rot 0:8,0,0 4:2,0,0/l 9:8,0,0 13:2,0,0/l 18:8,0,0 22:2,0,0/l 26:10,0,0 29:2,0,0 32:10,0,0 35:2,0,0 40:8,0,0
+  crest rot 0:10,0,0 22:4,0,0 28:18,0,0 40:10,0,0
+  foot l path 0:0,0,-3
+  foot r path 0:0,0,2
+
+# Folded up like a camp chair: sits on its shins, the neck in a tight S, the head turned right round and the beak along its back.
+anim sleep 100 loop look=asleep
+  whole pos 0:0,-13.4,0 100:0,-13.4,0
+  body rot 0:14,0,0 100:14,0,0
+  body wave scale 0.018,0.02,0 bias=1.03,1,1
+  neck_1 rot 0:11,0,0
+  neck_2 rot 0:-73,0,0
+  neck_3 rot 0:62,0,0
+  head rot 0:50,168,0 50:52,168,0 100:50,168,0
+  crest rot 0:-6,0,0
+  thigh_l rot 0:-80,0,0
+  shin_l rot 0:150,0,0
+  foot_l rot 0:-150,0,0
+  thigh_r same thigh_l
+  shin_r same shin_l
+  foot_r same foot_l
+
 # The legs give way, then the neck falls after the body.
 anim death 20
   whole pos 0:0,0,0 5:0,-4,1 11:5,-9,0 15:9,-13.4,0/l 20:9,-13.4,0

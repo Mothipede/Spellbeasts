@@ -186,23 +186,25 @@ public final class BeastItems {
     }
 
     /**
-     * Finds the stack in the player's inventory that {@code copy} was copied from while it was hot. Projectiles carry
-     * such a copy of the weapon that fired them. Returns null if the player no longer has it.
+     * Finds the stack that {@code copy} was copied from while it was hot, in the player's inventory or on their mouse
+     * pointer. Returns null if the player no longer has it.
      */
     @Nullable
     public static ItemStack findOriginal(Player player, ItemStack copy) {
-        Heat heat = copy.get(ModComponents.HEAT);
-        if (heat == null) {
-            return null;
-        }
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
             ItemStack stack = player.getInventory().getItem(slot);
-            Heat other = stack.get(ModComponents.HEAT);
-            if (other != null && other.mark() == heat.mark() && stack.is(copy.getItem())) {
+            if (isSame(stack, copy)) {
                 return stack;
             }
         }
-        return null;
+        ItemStack carried = player.containerMenu.getCarried();
+        return isSame(carried, copy) ? carried : null;
+    }
+
+    private static boolean isSame(ItemStack stack, ItemStack copy) {
+        Heat heat = stack.get(ModComponents.HEAT);
+        Heat wanted = copy.get(ModComponents.HEAT);
+        return heat != null && wanted != null && heat.mark() == wanted.mark() && stack.is(copy.getItem());
     }
 
     private static TagKey<Item> tag(String path) {

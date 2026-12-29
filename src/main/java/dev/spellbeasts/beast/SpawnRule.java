@@ -21,8 +21,19 @@ public interface SpawnRule {
         return isBetween(level, 13000, 23000);
     }
 
-    /** Whether the time of day is in this span, in ticks since sunrise (6000 is noon). The span may run past midnight. */
+    /** Whether the sun rises here. It doesn't in the Nether, the End and the Bookwild. */
+    static boolean hasDays(ServerLevel level) {
+        return !level.dimensionType().hasFixedTime();
+    }
+
+    /**
+     * Whether the time of day is in this span, in ticks since sunrise (6000 is noon). The span may run past midnight.
+     * Always true where there are no days.
+     */
     static boolean isBetween(ServerLevel level, int from, int to) {
+        if (!hasDays(level)) {
+            return true;
+        }
         long time = level.getDefaultClockTime() % 24000;
         return from <= to ? time >= from && time < to : time >= from || time < to;
     }

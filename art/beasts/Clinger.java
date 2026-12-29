@@ -16,6 +16,8 @@ public final class Clinger implements Creature {
 
     @Override public String id() { return "clinger"; }
 
+    @Override public String head() { return "hood"; }
+
     @Override public List<Look> looks() { return List.of(new Look("usual", "clinger", "clinger_glow", 1)); }
 
     @Override public void paint(Tex t, Look look, int frame) {
