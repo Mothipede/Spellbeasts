@@ -186,6 +186,9 @@ icon father_fathom_key like old_cinder_key e #6B2F42 E #7FE3E0
 icon slow_winter_key like old_cinder_key e #8FB6C8 E #F2FCFF
 icon nine_swords_key like old_cinder_key e #B8693A E #FFE0B8
 
+# ---- Key to the cage in the Keymaster's hold: the same, of black iron with his red light.
+icon cage_key like old_cinder_key b #4A4F53 B #8D9397 D #2F3336 e #A01822 E #FF6A5A
+
 # ---- Hammers of the bosses: a head of its owner's hide or stone, with a mark that glows.
 pens o #171210 l #5A4A41 m #3D312B d #282019 r #24190F h #8D6A48 H #5C422B e #FF5A14 E #FFD27A
 icon old_cinder_hammer
@@ -437,6 +440,7 @@ show long_thunder_key
 show father_fathom_key
 show slow_winter_key
 show nine_swords_key
+show cage_key
 show old_cinder_hammer
 show grandmother_shell_hammer
 show the_quiet_one_hammer

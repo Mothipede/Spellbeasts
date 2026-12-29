@@ -59,11 +59,6 @@ public final class PlaceTests {
         everyLook(helper, Kind.DROWNED_READING_ROOM, 43000);
     }
 
-    @GameTest(maxTicks = 2000)
-    public void binderCamp(GameTestHelper helper) {
-        everyLook(helper, Kind.BINDER_CAMP, 44000);
-    }
-
     private static void everyLook(GameTestHelper helper, Kind kind, int x) {
         ServerLevel level = helper.getLevel();
         BlockPos corner = new BlockPos(x + 1, GROUND, 1);
@@ -121,7 +116,7 @@ public final class PlaceTests {
     }
 
     /** Everything has to touch something that touches the ground, if only at a corner. */
-    private static void nothingFloats(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
+    public static void nothingFloats(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
         Set<BlockPos> held = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         BlockPos start = new BlockPos(around.minX(), around.minY(), around.minZ());
@@ -184,7 +179,6 @@ public final class PlaceTests {
             }
             case BROKEN_WAGON -> helper.assertValueEqual(entities(level, box, Catcher.class).size(), 1, name + "Catchers");
             case DROWNED_READING_ROOM -> helper.assertValueEqual(books, 1L, name + "books on a lectern");
-            case BINDER_CAMP -> helper.assertValueEqual(beasts.size(), 1, name + "beasts in the cage");
         }
     }
 

@@ -3,7 +3,6 @@ package dev.spellbeasts.places;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.spellbeasts.binder.CampPiece;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -98,7 +97,6 @@ public final class PlaceStructure extends Structure {
 
     /** What to build. The names are used in {@code worldgen/structure}. */
     enum Kind implements StringRepresentable {
-        BINDER_CAMP("binder_camp", CampPiece::new),
         HUNTERS_HIDE("hunters_hide", HidePiece::new),
         BEAST_DEN("beast_den", DenPiece::new),
         BROKEN_WAGON("broken_wagon", WagonPiece::new),

@@ -93,6 +93,8 @@ public final class BinderPictures implements FabricClientGameTest {
         shot("blot", BinderModule.SCRIBE, Scribe.BLOT, 12);
         shot("key_fan", BinderModule.KEYMASTER, Keymaster.KEY_FAN, 4);
         shot("chain_sweep", BinderModule.KEYMASTER, Keymaster.CHAIN_SWEEP, 4);
+        shot("ring_open", BinderModule.KEYMASTER, Keymaster.SHUT, -8);
+        shot("ring_shut", BinderModule.KEYMASTER, Keymaster.SHUT, 3);
     }
 
     /** @param after ticks since the end of the wind-up */
@@ -218,18 +220,18 @@ public final class BinderPictures implements FabricClientGameTest {
         if (camp == null) {
             throw new AssertionError("The world has no Binders' camp");
         }
-        // The answer has no height. Being near loads the chunk, and then the beast in the cage says how high it is.
+        // The answer has no height. Being near loads the chunk, and then its people say how high it is.
         command(String.format(Locale.ROOT, "tp @p %d 200 %d", camp.getX(), camp.getZ()));
         world.getConnection().waitForChunksRender();
-        Vec3 middle = new Vec3((camp.getX() >> 4) * 16 + 7.5, checkCamp("in the new world"), (camp.getZ() >> 4) * 16 + 7.5);
+        Vec3 middle = new Vec3((camp.getX() >> 4) * 16 + 8.5, checkCamp("in the new world"), (camp.getZ() >> 4) * 16 + 8.5);
         Spellbeasts.LOGGER.info("The first camp stands at {}", middle);
         for (int time : new int[] {NOON, MIDNIGHT}) {
             command("time set " + time);
             String suffix = time == NOON ? "" : "_night";
-            look(middle.add(0, 11, -14), 0, 38);
+            look(middle.add(0, 14, -22), 0, 32);
             context.waitTicks(40);
             shoot("camp_north" + suffix);
-            look(middle.add(14, 9, 0), 90, 33);
+            look(middle.add(22, 12, 0), 90, 28);
             context.waitTicks(40);
             shoot("camp_east" + suffix);
         }
@@ -248,12 +250,7 @@ public final class BinderPictures implements FabricClientGameTest {
             if (binders.size() < 2 || !binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
                 throw new AssertionError("These should live in the camp " + when + ": " + binders);
             }
-            List<BeastEntity> captives = server.overworld().getEntitiesOfClass(BeastEntity.class, around,
-                    beast -> beast.isNoAi() && beast.isPermanentlyInvulnerable() && beast.isPersistenceRequired());
-            if (captives.size() != 1) {
-                throw new AssertionError("One beast should be shut in " + when + ", not " + captives);
-            }
-            return captives.getFirst().getY();
+            return binders.stream().mapToDouble(Binder::getY).min().orElseThrow();
         });
     }
 

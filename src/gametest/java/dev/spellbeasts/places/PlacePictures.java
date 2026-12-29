@@ -32,7 +32,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pictures of every look of every small place and of the camps, in a normal world that has made them by itself. It also counts
+ * Pictures of every look of every small place, in a normal world that has made them by itself. It also counts
  * how often they are there, and looks after a restart whether everything is still in its place. Run it with
  * {@code gradlew runClientGameTest -Pbeast=places}.
  */
@@ -175,7 +175,6 @@ public final class PlacePictures implements FabricClientGameTest {
             case BEAST_DEN -> view(found, "inside", 6, 1, 3, 6, 0, 9);
             case BROKEN_WAGON -> view(found, "side", -7, 3, 5, 6, 2, 5);
             case DROWNED_READING_ROOM -> view(found, "inside", 6, ground + 2, 2, 6, ground, 9);
-            case BINDER_CAMP -> view(found, "inside", 6, 2, 12, 6, 2, 0);
         }
     }
 
@@ -210,7 +209,6 @@ public final class PlacePictures implements FabricClientGameTest {
             boolean isInhabited = switch (found.kind) {
                 case BEAST_DEN -> owners >= 1;
                 case BROKEN_WAGON -> binders >= 1;
-                case BINDER_CAMP -> binders >= 2;
                 default -> true;
             };
             return stores == 1 && isInhabited ? null : stores + " stores, " + owners + " beasts at home, " + binders + " Binders";

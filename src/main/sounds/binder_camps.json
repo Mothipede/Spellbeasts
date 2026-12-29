@@ -1,0 +1,4 @@
+{
+  "keymaster.stab": {"subtitle": "subtitles.spellbeasts.keymaster.stab", "sounds": [{"name": "minecraft:item.trident.hit_ground", "type": "event", "pitch": 0.6, "volume": 1.2}]},
+  "keymaster.shut": {"subtitle": "subtitles.spellbeasts.keymaster.shut", "sounds": [{"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.6, "volume": 1.2}]}
+}
