@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,6 +27,13 @@ public class BeastPower {
      * {@link Targets#mayHarm} protects: those stay as they are in vanilla.
      */
     public void onHit(PowerUse use, Hit hit) {
+    }
+
+    /**
+     * Ranged: the player has shot an arrow or thrown a trident, and it is on its way. Called for each arrow of a Multishot,
+     * all in the same tick.
+     */
+    public void onShot(PowerUse use, AbstractArrow shot) {
     }
 
     /** Ranged: an arrow or trident is about to hurt someone. Not called for the friends below. */
