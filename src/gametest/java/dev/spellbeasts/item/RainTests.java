@@ -12,7 +12,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
 
-/** Hot items in the rain. In this package to choose the moment: it must not rain on the other tests. */
+/** Hot items in the rain. In this package to choose the moment, so that the other tests keep their weather. */
 public final class RainTests {
     @GameTest
     public void rainCoolsAHotSwordSlowly(GameTestHelper helper) {
@@ -24,7 +24,7 @@ public final class RainTests {
         helper.getLevel().removeBlock(sky.below(), false);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
         long hot = BeastItems.heatLeft(sword, helper.getLevel());
-        // Rain that another test has ended still fades for a while.
+        // The weather is put back within the same tick. It may be raining on all tests already.
         float before = helper.getLevel().getRainLevel(1);
         helper.getLevel().setRainLevel(0);
         Heating.cool(player, true);
