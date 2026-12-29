@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
@@ -40,9 +41,9 @@ public class DoorwayLinks extends SavedData {
         return links.stream().filter(link -> link.wild.equals(wild)).findFirst();
     }
 
-    /** A page that already stands within {@code distance} blocks of this place in the Bookwild. */
+    /** The nearest page that already stands within {@code distance} blocks of this place in the Bookwild. */
     Optional<Link> near(BlockPos wild, int distance) {
-        return links.stream().filter(link -> link.wild.closerThan(wild, distance)).findFirst();
+        return links.stream().filter(link -> link.wild.closerThan(wild, distance)).min(Comparator.comparingDouble(link -> link.wild.distSqr(wild)));
     }
 
     void add(Link link) {
