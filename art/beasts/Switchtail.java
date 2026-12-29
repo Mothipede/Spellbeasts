@@ -1,5 +1,6 @@
 package beasts;
 
+import java.util.ArrayList;
 import java.util.List;
 import kit.Creature;
 import kit.Model.Face;
@@ -8,91 +9,105 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Violet ring-tailed lemur. Only the eyes and the tail tip glow: the tip is the warning, so nothing else may compete with it.
- * A rare one is darker, scarred, and has light between the rings of its tail too.
+ * Ring-tailed lemur: skin A in violet, skin B in the greys and browns of a real one, with amber eyes. The light is the same on
+ * both, because it is that of its rings on the ground. The rings of its tail light up one after the other with each snare.
  */
 public final class Switchtail implements Creature {
-    private static final Ramp FUR = Ramp.of("#2C2438", "#43375A", "#5F4F7C", "#776696", "#8E7EAC");
-    private static final Ramp PALE = Ramp.of("#8D819F", "#B1A5C6", "#D9CFE8", "#EFE9F6");
+    /** @param eye the glowing part of the eye and its darker rim */
+    private record Skin(Ramp fur, Ramp pale, String eye, String rim) { }
+
+    private static final Ramp CREAM = Ramp.of("#93857A", "#BBAD9C", "#DED3C2", "#F3ECDF");
+    private static final Ramp LILAC = Ramp.of("#8D819F", "#B1A5C6", "#D9CFE8", "#EFE9F6");
+    private static final Skin A = new Skin(Ramp.of("#2C2438", "#43375A", "#5F4F7C", "#776696", "#8E7EAC"), LILAC, "#CB94F2", "#A65FD6");
+    private static final Skin A_RARE = new Skin(Ramp.of("#14101C", "#211A2B", "#30263F", "#443658", "#5A4874"), LILAC, "#EBD2FF", "#CB94F2");
+    private static final Skin B = new Skin(Ramp.of("#352C26", "#54483E", "#766759", "#938371", "#B0A18D"), CREAM, "#FFB13B", "#D8761C");
+    private static final Skin B_RARE = new Skin(Ramp.of("#15110F", "#241E1A", "#372E28", "#4C4038", "#66574B"), CREAM, "#FFD98A", "#F0962B");
     private static final Ramp LIGHT = Ramp.of("#6A34A0", "#A65FD6", "#CB94F2", "#EBD2FF");
-    private static final Ramp NIGHT = Ramp.of("#14101C", "#211A2B", "#30263F", "#443658", "#5A4874");
     private static final Ramp BONE = Ramp.of("#7C6F66", "#A89A88", "#D2C6B0", "#EFE6D2");
-    private static final Ramp IRON = Ramp.of("#26232A", "#3A363E", "#565158", "#7A747A");
-    private static final String RARE = "rare";
-    private static final int DARK = Ramp.hex("#211A2B");
+    private static final int DARK = Ramp.hex("#1D181F");
+    /** The links of the tail in the order in which they light up. The tip always glows. */
+    private static final List<String> LINKS = List.of("tail_b", "tail_c", "tail_d");
 
     @Override public String id() { return "switchtail"; }
 
-    @Override public List<Look> looks() { return List.of(new Look("usual", "switchtail", "switchtail_glow", 1), new Look(RARE, "switchtail_rare", "switchtail_rare_glow", 1)); }
+    @Override public List<Look> looks() {
+        List<Look> looks = new ArrayList<>();
+        for (String skin : new String[] {"", "_rare", "_b", "_rare_b"}) {
+            for (int lit = 0; lit <= LINKS.size(); lit++) {
+                // Never "_rare_glow": the shared renderer would then always use that one.
+                String glow = "switchtail" + skin.replace("_rare", "_wild") + (lit == 0 ? "" : "_lit" + lit) + "_glow";
+                looks.add(new Look((skin.isEmpty() ? "usual" : skin.substring(1)) + (lit == 0 ? "" : " " + lit), "switchtail" + skin, glow, 1));
+            }
+        }
+        return looks;
+    }
 
-    @Override public List<String> hidden(Look look) { return look.name().equals(RARE) ? List.of() : List.of("rare_*", "claws_*"); }
+    private static boolean isRare(Look look) { return look.name().startsWith("rare"); }
+
+    @Override public List<String> hidden(Look look) { return isRare(look) ? List.of() : List.of("rare_*"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean isRare = look.name().equals(RARE);
-        coat(t, isRare ? NIGHT : FUR);
-        face(t, isRare ? NIGHT : FUR);
-        tail(t, isRare ? NIGHT : FUR);
-        if (isRare) {
-            wild(t);
-        }
+        boolean isSecond = look.name().startsWith("b") || look.name().startsWith("rare_b");
+        Skin skin = isRare(look) ? isSecond ? B_RARE : A_RARE : isSecond ? B : A;
+        char last = look.name().charAt(look.name().length() - 1);
+        coat(t, skin);
+        face(t, skin);
+        tail(t, skin, Character.isDigit(last) ? last - '0' : 0);
+        if (isRare(look)) wild(t, skin);
     }
 
-    /** Woolly back, pale front, and dark gloves and socks. */
-    private static void coat(Tex t, Ramp fur) {
-        t.fill("chest,waist,rump,neck,skull,arm_l,shin_l,thigh_l,shank_l,hock_l", p ->
-            fur.at(p.tone() + 0.06 + 0.12 * Pattern.coat(p, 0.5, 6)));
-        t.fill("bib", p -> PALE.at(p.tone() + 0.2));
-        t.fill("chest:left+right,waist:left+right,rump:left+right", p -> p.fy >= p.fh - 1 - p.fx % 2 ? PALE.at(0.3) : Tex.KEEP);
-        t.fill("chest:bottom,waist:bottom", p -> PALE.at(0.3));
-        t.fill("hand_l,foot_l", p -> p.face == Face.FRONT && p.fx % 2 == 1 ? DARK : fur.at(p.tone() - 0.25));
+    /** Woolly back, pale front, and dark gloves and socks with claws. */
+    private static void coat(Tex t, Skin skin) {
+        t.fill("chest,waist,rump,neck,skull,brow_l,arm_l,shin_l,thigh_l,shank_l,hock_l", p ->
+            skin.fur.at(p.tone() + 0.06 + 0.16 * Pattern.coat(p, 0.5, 6)));
+        t.fill("bib", p -> skin.pale.at(p.tone() + 0.2 - 0.12 * (p.fy % 2)));
+        t.fill("chest:left+right,waist:left+right,rump:left+right", p -> p.fy >= p.fh - 1 - p.fx % 2 ? skin.pale.at(0.3) : Tex.KEEP);
+        t.fill("chest:bottom,waist:bottom", p -> skin.pale.at(0.3));
+        t.fill("hand_l,foot_l", p -> p.face == Face.FRONT && p.fx % 2 == 1 ? DARK : skin.fur.at(p.tone() - 0.25));
+        t.fill("claws_l", p -> p.fx % 2 == 0 ? BONE.at(p.fy == 0 ? 0.95 : 0.5) : 0);
     }
 
-    /** A white heart of a face with black round the eyes, a dark pointed snout and white-tufted ears. */
-    private static void face(Tex t, Ramp fur) {
-        t.pens("w", "#EFE9F6", "l", "#D9CFE8", "m", "#B1A5C6", "k", "#211A2B", "f", "#43375A", "p", "#7C6480");
-        t.stamp("skull", Face.FRONT, 0, 0, "ffffff", "wkffkw", "kkwwkk", "kkwwkk", "lwwwwl");
-        t.flanks("skull", 0, 0, "f", "wl", "kwl", "kwl", "lwm");
-        t.fill("snout", p -> PALE.at(p.tone() + (p.face == Face.TOP ? -0.15 : 0.15)));
-        t.fill("jaw", p -> PALE.at(p.tone()));
+    /** A pale mask with black round the eyes that runs down to the mouth, and a dark pointed snout. */
+    private static void face(Tex t, Skin skin) {
+        t.pens("w", hex(skin.pale, 0.95), "l", hex(skin.pale, 0.7), "m", hex(skin.pale, 0.4), "k", "#1D181F", "f", hex(skin.fur, 0.3), "p", "#6E5560");
+        t.stamp("skull", Face.FRONT, 0, 0, "ffffff", "kkffkk", "kkwwkk", "kkwwkk", "wkkkkw");
+        t.flanks("skull", 0, 0, "f", "wf", "kwl", "kwl", "lwm");
+        t.fill("brow_l", p -> skin.fur.at(p.tone() - 0.12));
+        t.fill("snout", p -> p.face == Face.TOP ? skin.fur.at(0.35) : p.fy == p.fh - 1 ? DARK : skin.pale.at(p.tone() + 0.05));
+        t.fill("jaw", p -> p.face == Face.TOP ? Ramp.hex("#5A2430") : skin.pale.at(p.tone() - 0.1));
         t.fill("nose", p -> DARK);
-        t.fill("ear_l", p -> fur.at(p.tone()));
+        t.fill("ear_l", p -> skin.fur.at(p.tone()));
         t.stamp("ear_l", Face.FRONT, 0, 0, "lll", "ppl", "ppl");
-        t.fill("ear_tuft_l:front", p -> p.fy == 0 && p.fx != 1 ? 0 : PALE.at(0.85));
-        t.fringe("ruff_l:left", PALE, true, 0.85);
+        t.fill("ear_tuft_l:front", p -> p.fy == 0 && p.fx != 1 ? 0 : skin.pale.at(0.85));
+        t.fringe("ruff_l:left", skin.pale, true, 0.85);
         t.fill("eye_l", p -> DARK);
-        t.pens("e", "#CB94F2/#CB94F2", "v", "#A65FD6/#A65FD6");
-        t.stamp("eye_l", Face.FRONT, 0, 0, "ve", "vv");
+        t.pens("e", skin.eye + "/" + skin.eye, "v", skin.rim + "/" + skin.rim, "k", "#1D181F");
+        t.stamp("eye_l", Face.FRONT, 0, 0, "kk", "ve");
+    }
+
+    private static String hex(Ramp ramp, double tone) {
+        return String.format("#%06X", ramp.at(tone) & 0xFFFFFF);
     }
 
     /** Rings of two pixels, counted along the whole tail, and a tip that shines more towards the end. */
-    private static void tail(Tex t, Ramp fur) {
-        t.fill("tail,tail_b,tail_c,tail_d", p -> along(p) / 2 % 2 == 0 ? fur.at(p.tone() - 0.15) : PALE.at(p.tone() + 0.15));
+    private static void tail(Tex t, Skin skin, int lit) {
+        t.fill("tail,tail_b,tail_c,tail_d", p -> along(p) / 2 % 2 == 0 ? skin.fur.at(p.tone() - 0.2) : skin.pale.at(p.tone() + 0.15));
         t.fill("tail_e", p -> LIGHT.at(p.face == Face.BACK ? 1 : 0.1 + 0.28 * p.back));
         t.light("tail_e", p -> LIGHT.at(p.face == Face.BACK ? 1 : 0.1 + 0.28 * p.back));
+        for (int i = 0; i < lit; i++) {
+            t.light(LINKS.get(i), p -> along(p) / 2 % 2 == 1 ? LIGHT.at(0.75) : 0);
+        }
     }
 
-    /** What only a rare one has: fangs, claws, barbs, a crest of stiff hair, a broken collar, and scars. */
-    private static void wild(Tex t) {
-        t.fill("rare_fang_*,rare_sting_a", p -> BONE.at(p.tone() + 0.15));
-        t.fill("claws_l", p -> p.fx % 2 == 0 ? BONE.at(p.fy == 0 ? 0.9 : 0.5) : 0);
-        // Stiff locks that stand up, every third one to its full length.
-        t.fill("rare_crest_*", p -> p.fy < new int[] {2, 0, 1}[p.back % 3] ? 0 : p.fy < 2 ? PALE.at(0.35) : NIGHT.at(1.1 - 0.2 * p.fy));
+    /** What only a rare one has, all of it for its attacks: a crest of stiff hair, barbs and a sting. */
+    private static void wild(Tex t, Skin skin) {
+        t.fill("rare_sting_a", p -> BONE.at(p.tone() + 0.15));
+        // Stiff locks, every third one to its full length.
+        t.fill("rare_crest_*", p -> p.fy < new int[] {2, 0, 1}[p.back % 3] ? 0 : p.fy < 2 ? skin.pale.at(0.35) : skin.fur.at(1.1 - 0.2 * p.fy));
         // Each barb is a thorn that points to the tip of the tail.
         t.fill("rare_barb_*", p -> p.back >= p.fy && p.back <= p.fy + 1 ? BONE.at(0.9 - 0.25 * p.fy) : 0);
-        t.fill("rare_collar", p -> IRON.at(p.tone() + 0.3 * (Pattern.hash(p.u, p.v, 31) - 0.5)));
-        t.fill("rare_chain", p -> p.fy % 2 == 0 ? IRON.at(0.9) : IRON.at(0.4));
-        // The sting has the light of the tip, and it is brightest at its point.
         t.fill("rare_sting_b", p -> LIGHT.at(1));
         t.light("rare_sting_b", p -> LIGHT.at(1));
-        // Light seeps out between the rings, dimmer than the tip.
-        t.light("tail_b,tail_c,tail_d", p -> along(p) == 2 ? LIGHT.at(0.2) : 0);
-        // Its eyes burn nearly white.
-        t.pens("w", "#EBD2FF/#EBD2FF", "v", "#CB94F2/#CB94F2");
-        t.stamp("eye_l", Face.FRONT, 0, 0, "vw", "wv");
-        // An old cut over one eye, and more on the flank.
-        t.pens("s", "#B98A98");
-        t.stamp("skull", Face.FRONT, 0, 0, "....s.", "...s..");
-        t.stamp("rump", Face.LEFT, 0, 1, ".s..", "..s.", ".s..", "..s.");
     }
 
     private static int along(Tex.Px p) {

@@ -1,15 +1,16 @@
 # Switchtail: a ring-tailed lemur, high at the hips, with a tail longer than itself. The tail does the talking: it is five links, held up like a question mark.
-# A rare one has broken out of a Binders' collar. Its tail has grown barbs and a sting, and it has fangs, claws and a crest.
+# Its rings light up one after the other with each snare that it lays: when they are lit, a trade comes.
+# A rare one has a sting that it drives into the ground, barbs that stand out when it lashes, and a crest that rises before it attacks.
 model switchtail
 class Switchtail dev.spellbeasts.client.beast.switchtail
 texture 64 64
 
 part whole 0 7 0
   part body 0 8 2 7 0 0
-    box chest -2.5 5.4 -5 5 5 5
-    box waist -2 5.8 -0.4 4 4 3
-    box rump -3 5.4 2 6 6 5
-    box bib -2 4.6 -5.6 4 5 1 grow=0.08
+    box chest -3 4.9 -5.2 6 6 5
+    box waist -2 6 -0.4 4 4 3
+    box rump -2.5 5.6 2 5 6 5
+    box bib -2 4.2 -5.9 4 6 1 grow=0.08
     part rare_1 0 10 -4
       box rare_crest_a 0 10 -5 0 5 6
       box rare_crest_b 0 10.4 1.1 0 4 6
@@ -35,28 +36,25 @@ part whole 0 7 0
                   box rare_sting_b -0.5 9.1 25.8 1 1 4
     part neck 0 9 -4.4 -14 0 0
       box neck -2 7.6 -6.6 4 4 4
-      part rare_7 0 9 -5.4
-        box rare_collar -2.5 7.1 -6 5 5 2 grow=0.1
-        part rare_8 1.4 7.4 -5.6 -6 0 14
-          box rare_chain 0.9 3.4 -5.6 1 4 0
       part head 0 10.6 -5.6 7 0 0
         box skull -3 9.4 -10 6 5 5
-        box snout -1 9.4 -12.4 2 2 3
-        box nose -0.5 10.5 -12.8 1 1 1 grow=0.05
-        part rare_9 0 9.6 -11.6
-          box rare_fang_l 0.45 7.7 -12.45 1 2 1 grow=-0.15
-          box rare_fang_r -1.45 7.7 -12.45 1 2 1 grow=-0.15
+        box snout -1.5 9.3 -13 3 2 4
+        box nose -0.5 10.6 -13.4 1 1 1 grow=0.1
         part jaw 0 9.6 -10
-          box jaw -1 8.7 -12 2 1 3 grow=-0.1
+          box jaw -1 8.5 -12.8 2 1 4 grow=-0.05
         part eye_l 1.8 11.9 -10
           box eye_l 0.8 10.9 -10.3 2 2 1
         mirror eye_l
-        part ear_l 2.6 13.2 -7 0 -24 34
+        # Slants down to the nose and hides the upper part of the eye.
+        part brow_l 0.2 12.4 -10 0 0 16
+          box brow_l 0.2 12.3 -11 3 1 2
+        mirror brow_l
+        part ear_l 2.6 13.2 -7 -38 -24 34
           box ear_l 1.8 12.8 -7.5 3 3 1
           box ear_tuft_l 1.8 15.4 -7 3 2 0
         mirror ear_l
         part ruff_l 2.9 11.6 -7.6 0 50 -16
-          box ruff_l 2.9 8.6 -7.6 0 4 3
+          box ruff_l 2.9 7.6 -7.6 0 5 4
         mirror ruff_l
   part arm_l 1.9 7.6 -3.4 -10 0 0
     box arm_l 0.9 3.6 -4.4 2 5 2
@@ -64,7 +62,6 @@ part whole 0 7 0
       box shin_l 0.9 0.6 -4.3 2 4 2 grow=-0.15
       part hand_l 1.9 1 -3.4 -6 0 0
         box hand_l 0.4 0 -6 3 1 3
-        # Only painted on a rare one, because parts named rare_ can't be mirrored.
         box claws_l 0.4 0.4 -8 3 0 2
   mirror arm_l
   part thigh_l 2.2 8.6 4.6 -42 0 0
@@ -81,12 +78,13 @@ leg front_r arm_r shin_r hand_r
 leg back_l thigh_l shank_l foot_l
 leg back_r thigh_r shank_r foot_r
 
-# Stares at you with its head on one side, then on the other, while the question mark sways.
+# Low on its hands, head down, eyes on you. Only the tail moves, held over its back like a hook.
 anim idle 80 loop
   body wave scale 0.02,0.015,0 times=2
-  neck rot 0:0,0,0 12:0,0,0 15:-6,10,0 36:-6,10,0 39:-2,-14,0 58:-2,-14,0 62:0,0,0 80:0,0,0
-  head rot 0:0,0,0 14:0,0,0 17:2,0,24 36:2,0,24 40:2,0,-22 58:2,0,-22 62:0,0,0 80:0,0,0
-  eye_l,eye_r scale 0:1,1,1 37:1,1,1 38:1,0.1,1 40:1,1,1 70:1,1,1 71:1,0.1,1 73:1,1,1 80:1,1,1
+  whole pos 0:0,-0.9,0.4 40:0,-1.3,0.4 80:0,-0.9,0.4
+  whole rot 0:4,0,0 40:5,0,0 80:4,0,0
+  neck rot 0:12,0,0 14:12,0,0 22:14,14,0 38:14,14,0 48:14,-14,0 64:14,-14,0 74:12,0,0 80:12,0,0
+  head rot 0:-14,0,0 22:-16,-10,0 38:-16,-10,0 48:-16,10,0 64:-16,10,0 74:-14,0,0 80:-14,0,0
   ear_l rot 0:0,0,0 24:0,0,0 26:0,-30,0 30:0,0,0 80:0,0,0
   ear_r rot 0:0,0,0 48:0,0,0 50:0,30,0 54:0,0,0 80:0,0,0
   tail wave rot 3,0,5
@@ -96,12 +94,12 @@ anim idle 80 loop
   tail_e wave rot 12,0,9 phase=0.6
   foot front_l,front_r,back_l,back_r stay
 
-# Struts: high steps, shoulders rolling, and the tail swings against the hips.
+# Stalks: high steps, shoulders rolling, head low, and the tail swings against the hips.
 anim walk 14 loop
   whole wave pos 0.3,0.5,0 bias=0,0.2,0 times=2
   body wave rot 0,3,4
-  neck wave rot 3,-3,-3 phase=0.05
-  head wave rot 3,0,0 times=2 phase=0.7
+  neck wave rot 3,-3,0 phase=0.05 bias=10,0,0
+  head wave rot 3,0,0 times=2 phase=0.7 bias=-10,0,0
   tail wave rot 3,0,-9 bias=6,0,0
   tail_b wave rot 0,0,-9 phase=0.9
   tail_c wave rot 0,0,-9 phase=0.8
@@ -112,22 +110,23 @@ anim walk 14 loop
   foot front_r step stride=9 lift=3.5 phase=0.5 duty=0.56
   foot back_l step stride=9 lift=2.5 phase=0.58 duty=0.56
 
-# Gets away on its hind legs, half sideways, arms out, one bouncing skip after the other. It never quite takes its eyes off you.
+# Bounds away flat out: both hands, then both hind feet far past them, back bent and stretched, the tail streaming behind.
 anim run 12 loop
-  whole pos 0:0,0.8,2 2:0,0,2 6:0,5,2 10:0,1.6,2 12:0,0.8,2
-  whole rot 0:-50,-34,0 2:-46,-34,4 6:-56,-34,-6 12:-50,-34,0
-  neck rot 0:24,30,0 6:30,30,0 12:24,30,0
-  head rot 0:20,14,0 6:16,14,8 12:20,14,0
-  arm_l rot 0:-24,0,-60 2:-16,0,-46 6:-34,0,-92 12:-24,0,-60
-  arm_r rot 0:-24,0,60 2:-16,0,46 6:-34,0,92 12:-24,0,60
-  hand_l,hand_r wave rot 24,0,0 phase=0.8
-  tail rot 0:20,0,0 3:34,0,0 8:6,0,0 12:20,0,0
-  tail_b wave rot 12,0,0 phase=0.2
-  tail_c wave rot 12,0,0 phase=0.1
-  tail_d wave rot 14,0,0
-  tail_e wave rot 16,0,0 phase=0.9
-  foot back_l path 0:0,0,-1 1:0,0,1 2:0,0,3 4:0,2,5 6:0,4,2 8:0,4,-3 10:0,1.5,-5 11:0,0,-3 12:0,0,-1
-  foot back_r path 0:0,0.6,-3 1:0,0,-2 2:0,0,0 3:0,0,2 5:0,3,4 7:0,4.5,0 9:0,3.5,-5 11:0,1.5,-5 12:0,0.6,-3
+  whole pos 0:0,0.4,0 3:0,1.2,0 6:0,0,0 9:0,3,0 12:0,0.4,0
+  whole rot 0:10,0,0 3:2,0,0 6:-8,0,0 9:-6,0,0 12:10,0,0
+  body rot 0:6,0,0 6:-6,0,0 12:6,0,0
+  neck rot 0:4,0,0 6:20,0,0 12:4,0,0
+  head rot 0:-12,0,0 6:-10,0,0 12:-12,0,0
+  ear_l,ear_r rot 0:-30,0,0
+  tail rot 0:-34,0,0 6:-46,0,0 12:-34,0,0
+  tail_b wave rot 12,0,0 phase=0.2 bias=4,0,0
+  tail_c wave rot 12,0,0 phase=0.1 bias=-30,0,0
+  tail_d wave rot 14,0,0 bias=-44,0,0
+  tail_e wave rot 16,0,0 phase=0.9 bias=-40,0,0
+  foot front_l step stride=25 lift=4 phase=0 duty=0.3
+  foot front_r step stride=25 lift=4 phase=0.1 duty=0.3
+  foot back_l step stride=25 lift=4 phase=0.45 duty=0.3
+  foot back_r step stride=25 lift=4 phase=0.52 duty=0.3
 
 # Caught in its own ring: sits down hard and the head goes round and round.
 anim open 40 loop
@@ -217,7 +216,7 @@ anim swap 49 marks=28,1,20
   foot front_r path 0:0,0,0 8:-1.2,0,-1 28:-1.2,0,-1 29:0,5,0/l 31:-1,0,0 43:-1,0,0 45:-0.5,1.5,0 47:0,0,0 49:0,0,0
   foot back_l,back_r path 0:0,0,0 28:0,0,0 29:0,5,0/l 31:0,0,0 49:0,0,0
 
-# Straight up on the hind legs with both hands spread, then down with them.
+# Straight up on the hind legs with both hands spread, then springs forward and down with them.
 anim scratch 25 marks=12,3,10
   whole pos 0:0,0,0 8:0,2.6,2.4 12:0,3,2.8 14:0,0.4,-2/l 18:0,-0.4,-1.4 25:0,0,0
   whole rot 0:0,0,0 8:-54,0,0 12:-62,0,0 14:-12,0,0/l 18:4,0,0 25:0,0,0
