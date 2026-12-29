@@ -78,10 +78,10 @@ public final class Hunts {
             boolean first = isFirstNight(level, player);
             boolean hunts = !player.isSpectator() && player.isAlive()
                     && (first || level.getRandom().nextDouble() < chance * SpellbeastsConfig.get().spawnRate);
-            // One that never leaves by itself doesn't count, or there would be no more hunts around it. In a first night only
-            // the player's own counts, or of two who begin together one would get nothing.
+            boolean inCave = isDeep(level, player.blockPosition());
+            // In a first night only the player's own counts, or of two who begin together one would get nothing.
             if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
-                    beast -> !beast.isHelper() && !beast.isPersistenceRequired() && (!first || Tracks.leadTo(beast, player))).isEmpty()) {
+                    beast -> isHunt(beast, inCave) && (!first || Tracks.leadTo(beast, player))).isEmpty()) {
                 BeastEntity beast = start(player);
                 if (first && beast != null) {
                     List<Long> nights = new ArrayList<>(player.getAttachedOrElse(FIRST_BEASTS, List.of()));
@@ -97,11 +97,20 @@ public final class Hunts {
         }
     }
 
+    /**
+     * Whether this wild beast is enough for a player here. One that never leaves by itself isn't, or there would be no more
+     * hunts around it, and one in the caves is nothing to somebody on the surface.
+     */
+    private static boolean isHunt(BeastEntity beast, boolean inCave) {
+        return !beast.isHelper() && !beast.isPersistenceRequired() && !beast.requiresCustomPersistence()
+                && (beast.level().dimensionType().hasCeiling() || beast.beastType().underground() == inCave);
+    }
+
     /** Whether a beast has to come for this player tonight. If no place fits, that is tried again until the morning. */
     private static boolean isFirstNight(ServerLevel level, ServerPlayer player) {
         List<Long> nights = player.getAttachedOrElse(FIRST_BEASTS, List.of());
         return SpawnRule.hasDays(level) && SpawnRule.isNight(level) && SpellbeastsConfig.get().spawnRate > 0
-                && nights.size() < FIRST_NIGHTS && !nights.contains(day(level))
+                && nights.size() < FIRST_NIGHTS && !nights.contains(day(level)) && !player.isCreative()
                 && player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT)) == 0
                 // Down there is no trail to it, and nothing easy.
                 && !isDeep(level, player.blockPosition());
@@ -194,7 +203,7 @@ public final class Hunts {
             // Falls through the air of a cave until it stands on something.
             for (int down = 0; down < 24; down++, pos = pos.below()) {
                 if (level.isEmptyBlock(pos) && isGround(level, pos.below())) {
-                    // Under a tall roof the player counts as in a cave too, but outside there is only the shade of trees.
+                    // Under a high roof the player counts as in a cave too, but beside it there is only the shade of trees.
                     if (isDeep(level, pos) && isAllowed(level, pos, from)) {
                         return pos;
                     }
@@ -245,7 +254,7 @@ public final class Hunts {
         return null;
     }
 
-    /** Whether the open sky is far above, as in a cave. */
+    /** Whether the open sky is far above, as in a cave. Under a high and wide roof it is the same. */
     private static boolean isDeep(ServerLevel level, BlockPos pos) {
         return !level.canSeeSky(pos) && pos.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos) - 8;
     }
