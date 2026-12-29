@@ -61,9 +61,10 @@ public final class SquidTests {
             helper.assertTrue(club != null, "The hooks should be stuck");
             helper.assertTrue(player.distanceTo(club) < 3, "It lies " + player.distanceTo(club) + " blocks away");
             Fixtures.tick(player, 20);
+            float before = squid.getHealth();
             player.attack(club);
             helper.assertTrue(squid.isOpen(), "It should be open");
-            helper.assertTrue(squid.getHealth() <= HEALTH - 13, "The blow should count double, but it has " + squid.getHealth());
+            helper.assertTrue(squid.getHealth() <= before - 13, "The blow should count double, but it has " + squid.getHealth());
             helper.assertTrue(club.isRemoved(), "The end should be gone");
             end(helper, player);
         });
