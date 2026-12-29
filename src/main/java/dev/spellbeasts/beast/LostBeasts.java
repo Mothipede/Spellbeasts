@@ -23,15 +23,21 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 /**
  * Gives beasts back that something took out of a player's gear and then lost. They come as beast books: at once, or if the
  * player is dead or away, after the respawn or the next login. Saved with the world, so none is ever lost.
+ *
+ * <p>A beast that is out of its item only for a fight is lent: it is noted here from the start, so that it comes back even
+ * if the server stops in the middle.
  */
 public final class LostBeasts extends SavedData {
-    private static final Codec<LostBeasts> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, BoundBeast.CODEC.listOf())
-            .xmap(LostBeasts::new, lost -> lost.waiting);
+    static final Codec<LostBeasts> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, BoundBeast.CODEC.listOf())
+            .xmap(LostBeasts::new, LostBeasts::owed);
     // The game insists on a fixer for old data. Nothing in this one applies to ours.
-    private static final SavedDataType<LostBeasts> TYPE = new SavedDataType<>(Spellbeasts.id("lost_beasts"),
+    static final SavedDataType<LostBeasts> TYPE = new SavedDataType<>(Spellbeasts.id("lost_beasts"),
             () -> new LostBeasts(Map.of()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     private final Map<UUID, List<BoundBeast>> waiting;
+
+    /** Out of their items right now. After a restart they are simply waiting, because their fight is over then. */
+    private final Map<UUID, List<BoundBeast>> lent = new HashMap<>();
 
     private LostBeasts(Map<UUID, List<BoundBeast>> waiting) {
         this.waiting = new HashMap<>(waiting);
@@ -45,14 +51,49 @@ public final class LostBeasts extends SavedData {
     /** Gives this beast to the player as soon as possible. Call it exactly once for each beast that was taken. */
     public static void giveBack(MinecraftServer server, UUID player, BoundBeast beast) {
         LostBeasts lost = server.getDataStorage().computeIfAbsent(TYPE);
-        List<BoundBeast> beasts = new ArrayList<>(lost.waiting.getOrDefault(player, List.of()));
-        beasts.add(beast);
-        lost.waiting.put(player, beasts);
+        add(lost.waiting, player, beast);
         lost.setDirty();
         ServerPlayer online = server.getPlayerList().getPlayer(player);
         if (online != null && online.isAlive()) {
             deliver(online);
         }
+    }
+
+    /** Notes a beast that has just been taken out of its item. Follow it with {@link #repay} or {@link #giveBackLent}. */
+    public static void lend(MinecraftServer server, UUID player, BoundBeast beast) {
+        LostBeasts lost = server.getDataStorage().computeIfAbsent(TYPE);
+        add(lost.lent, player, beast);
+        lost.setDirty();
+    }
+
+    /** A lent beast is back in its item. */
+    public static void repay(MinecraftServer server, UUID player, BoundBeast beast) {
+        LostBeasts lost = server.getDataStorage().computeIfAbsent(TYPE);
+        lost.lent.computeIfPresent(player, (id, beasts) -> {
+            beasts.remove(beast);
+            return beasts.isEmpty() ? null : beasts;
+        });
+        lost.setDirty();
+    }
+
+    /** A lent beast can't go back into its item, so it comes as a book. */
+    public static void giveBackLent(MinecraftServer server, UUID player, BoundBeast beast) {
+        repay(server, player, beast);
+        giveBack(server, player, beast);
+    }
+
+    private static void add(Map<UUID, List<BoundBeast>> to, UUID player, BoundBeast beast) {
+        // A list that was loaded can't be changed.
+        List<BoundBeast> beasts = new ArrayList<>(to.getOrDefault(player, List.of()));
+        beasts.add(beast);
+        to.put(player, beasts);
+    }
+
+    /** Everything players would have to get back if the server stopped now. */
+    private Map<UUID, List<BoundBeast>> owed() {
+        Map<UUID, List<BoundBeast>> owed = new HashMap<>(waiting);
+        lent.forEach((player, beasts) -> beasts.forEach(beast -> add(owed, player, beast)));
+        return owed;
     }
 
     private static void deliver(ServerPlayer player) {

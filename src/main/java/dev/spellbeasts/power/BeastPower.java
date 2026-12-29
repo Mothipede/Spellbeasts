@@ -21,12 +21,19 @@ import org.jspecify.annotations.Nullable;
  */
 public class BeastPower {
 
-    /** Melee: a blow is about to land. Sweeping hits on bystanders don't count. */
+    /**
+     * Melee: a blow is about to land. Sweeping hits on bystanders don't count, and neither do blows against anyone that
+     * {@link Targets#mayHarm} protects: those stay as they are in vanilla.
+     */
     public void onHit(PowerUse use, Hit hit) {
     }
 
-    /** Ranged: an arrow or trident is about to hurt someone. */
+    /** Ranged: an arrow or trident is about to hurt someone. Not called for the friends below. */
     public void onProjectileHit(PowerUse use, Hit hit) {
+    }
+
+    /** Ranged: a shot is about to hurt someone else that {@link Targets#mayHarm} protects. Only for doing them good. */
+    public void onFriendHit(PowerUse use, Hit hit) {
     }
 
     /** Melee and ranged: the weapon has killed someone. */
@@ -38,8 +45,9 @@ public class BeastPower {
     }
 
     /**
-     * Guard: a shield has stopped this creature's blow, or a rod has reeled it in. {@code use.stack()} tells which.
-     * Ask {@link Targets#canControl} before taking away its control.
+     * Guard: a shield has stopped this creature's blow, or a rod has reeled in something hostile. {@code use.stack()} tells
+     * which. Everyone else on a hook is only pulled, as in vanilla. Ask {@link Targets#canControl} before taking away its
+     * control.
      */
     public void onGuard(PowerUse use, LivingEntity creature) {
     }
