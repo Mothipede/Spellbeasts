@@ -82,7 +82,9 @@ public class DoorwayBlock extends Block implements Portal {
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
         // Beasts and Binders stay on their side, also those sitting in a boat. No fight ever ends with a beast between a player's
         // shelves, or with a Catcher who is gone with yours.
-        if (entity.canUsePortal(false) && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance)) {
+        if (entity.canUsePortal(false) && entity.getSelfAndPassengers().noneMatch(Fighter.class::isInstance)
+                // Whoever stands in the page goes through as soon as there is something on the other side.
+                && Doorways.isReady(level, state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below())) {
             entity.setAsInsidePortal(this, pos);
         }
     }
