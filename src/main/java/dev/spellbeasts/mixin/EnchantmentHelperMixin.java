@@ -3,6 +3,7 @@ package dev.spellbeasts.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.beast.clinger.Grip;
+import dev.spellbeasts.beast.quarrymole.QuarrymolePower;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -28,6 +29,12 @@ abstract class EnchantmentHelperMixin {
         if (AnvilbackPower.isWornOut(item)) {
             info.cancel();
         }
+    }
+
+    /** A crossbow with a Quarrymole loads faster. */
+    @ModifyReturnValue(method = "modifyCrossbowChargingTime", at = @At("RETURN"))
+    private static float spellbeasts$chargeTime(float seconds, ItemStack crossbow) {
+        return QuarrymolePower.chargeTime(crossbow, seconds);
     }
 
     /** Armour with a Clinger stays on, by the same rule and with the same exceptions as with Curse of Binding. */

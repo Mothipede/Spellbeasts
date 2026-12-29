@@ -28,9 +28,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -43,7 +47,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Unbreaking: the item wears slowly and never breaks. Weapons get through armour, shields can't be shut, armour is
- * stronger while you stand still, and together with a Quarrymole a tool mines 3x3.
+ * stronger while you stand still, on the chest it is a shell against explosions, and together with a Quarrymole a tool mines
+ * 3x3.
  *
  * <p>The static methods answer questions of the mixins, for things the shared hooks don't cover.
  */
@@ -61,6 +66,8 @@ public final class AnvilbackPower extends BeastPower {
     /** Less damage in the armour: always, and while standing still. */
     private static final ByLevel MOVES = new ByLevel(3, 4.5F, 6.5F, 8, 10, 12.5F, 16);
     private static final ByLevel STANDS = new ByLevel(6, 9, 13, 16, 20, 25, 32);
+    /** On the chest: less damage from explosions, and less push. A level of Blast Protection takes off 8 and 15. */
+    private static final ByLevel BLASTPROOF = new ByLevel(12, 16, 20, 25, 30, 38, 50);
     /**
      * Ticks since the player was last seen moving. Armour only looks every 10 ticks, so with 20 they have really stood
      * still for 10.
@@ -165,6 +172,11 @@ public final class AnvilbackPower extends BeastPower {
         if (isMoving(use.player()) || !use.player().hasAttached(MOVED_AT)) {
             use.player().setAttached(MOVED_AT, use.world().getGameTime());
         }
+        int chest = use.levelIn(EquipmentSlot.CHEST);
+        if (chest > 0) {
+            // The attribute that Blast Protection raises.
+            use.modify(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, BLASTPROOF.at(chest) / 100, AttributeModifier.Operation.ADD_VALUE);
+        }
     }
 
     /** Asks for the keys and not for the position, so that being knocked about doesn't count. Falling and riding do. */
@@ -184,6 +196,10 @@ public final class AnvilbackPower extends BeastPower {
         } else {
             // Without a sign, because in a fight on the move this is every blow.
             hurt.multiply(1 - use.at(MOVES) / 100);
+        }
+        int chest = use.levelIn(EquipmentSlot.CHEST);
+        if (chest > 0 && hurt.source().is(DamageTypeTags.IS_EXPLOSION)) {
+            hurt.multiply(1 - BLASTPROOF.at(chest) / 100);
         }
     }
 
@@ -250,5 +266,10 @@ public final class AnvilbackPower extends BeastPower {
             case TOOLS, GUARD -> new Object[] {saves};
             case ARMOUR -> new Object[] {MOVES.text(level), STANDS.text(level), saves};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return slot == EquipmentSlot.CHEST ? new Object[] {BLASTPROOF.text(level)} : null;
     }
 }

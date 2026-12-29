@@ -68,6 +68,18 @@ Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your bo
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the Bookwild they are level III to V.
+Some beasts also do one thing more in one kind of item. The tooltip has a line of its own for it, and it adds to the vanilla enchantment:
+
+| Item | Beast | What it adds | Like |
+|---|---|---|---|
+| Spear | Razorback | Every stab carries you forward. Sneak to stay put | Lunge |
+| Mace | Leadtoad | A smash does more damage for each block you fell | Density |
+| Crossbow | Quarrymole | Loads faster | Quick Charge |
+| Bow | Goldwing | Some shots cost no arrow, tipped ones too | Infinity |
+| Chestplate, elytra | Emberwolf | Less damage from fire and lava, and you stop burning sooner | Fire Protection |
+| Chestplate, elytra | Anvilback | Explosions hurt and throw you less | Blast Protection |
+| Leggings | Hushmoth | You sneak faster | Swift Sneak |
+
 
 ## 5. What else is in the jar
 
@@ -203,6 +215,7 @@ No test can judge these.
 - [ ] Beasts now aim at where you are running to. Do you get hit when you just run on, and does it feel fair when you turn or stop in time? Try the Emberwolf, Razorback, Leadtoad and Mending Stag.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
+- [ ] A spear with a Razorback: is the leap behind every stab fun, or does it carry you where you don't want to go? Is it too hungry?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.

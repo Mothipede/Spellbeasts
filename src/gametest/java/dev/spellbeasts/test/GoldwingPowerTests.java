@@ -27,6 +27,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -283,6 +284,37 @@ public final class GoldwingPowerTests {
             bird.discard();
             Fixtures.leave(player);
         });
+    }
+
+    /** At level III the bird saves 30 % of the arrows, tipped and glowing ones too, but only in a bow without Infinity. */
+    @GameTest
+    public void someShotsCostNoArrow(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        for (Item arrows : List.of(Items.ARROW, Items.SPECTRAL_ARROW)) {
+            int used = arrowsUsed(player, Fixtures.with(Items.BOW, GoldwingModule.TYPE, 3), arrows);
+            // 140 on average, and seven times the usual scatter, so this doesn't fail by chance.
+            helper.assertTrue(Math.abs(used - 140) < 45, used + " of 200 were used up");
+        }
+        helper.assertValueEqual(arrowsUsed(player, new ItemStack(Items.BOW), Items.ARROW), 200, "arrows used up by a plain bow");
+        ItemStack endless = Fixtures.with(Items.BOW, GoldwingModule.TYPE, 3);
+        endless.enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.INFINITY), 1);
+        helper.assertValueEqual(arrowsUsed(player, endless, Items.ARROW), 0, "arrows used up with Infinity");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Shoots 200 times at full draw, always with two arrows in the other hand, and returns how many were used up. */
+    private static int arrowsUsed(ServerPlayer player, ItemStack bow, Item arrows) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, bow);
+        int used = 0;
+        for (int i = 0; i < 200; i++) {
+            player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(arrows, 2));
+            bow.releaseUsing(player.level(), player, bow.getUseDuration(player) - 20);
+            used += 2 - player.getOffhandItem().getCount();
+        }
+        player.level().getEntitiesOfClass(AbstractArrow.class, player.getBoundingBox().inflate(8), arrow -> arrow.getOwner() == player)
+                .forEach(AbstractArrow::discard);
+        return used;
     }
 
     // Helpers

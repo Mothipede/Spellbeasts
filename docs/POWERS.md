@@ -23,6 +23,7 @@ An axe is melee against creatures and a tool on blocks.
 3. **Everything adds to vanilla enchantments.** Only Fortune and Looting don't add: the higher one counts.
 4. **The same beast in several armour pieces doesn't add.** The highest level counts.
    **A piece of its own:** some beasts do one thing more in one piece, like the Hushmoth in boots. The tooltip of that piece has a line for it. There the level *in that piece* counts, whatever the others hold.
+   **A weapon of its own:** in the same way some beasts do one thing more in a spear, a mace, a bow or a crossbow, on top of what they do in the whole family.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
@@ -38,8 +39,8 @@ An axe is melee against creatures and a tool on blocks.
 ### Hooks
 | Family | Hooks from SPEC |
 |---|---|
-| Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
-| Ranged | `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
+| Melee | `onHit` (before armour), `onKill`, `onStab` for spears, `modifyDrops` |
+| Ranged | `savesArrow`, `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `onSneakUse`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
 | Armour | `armourTick`, `onHurt`, `glideTick`, `onAirKey`, `onLanding` |
@@ -57,6 +58,7 @@ Colour `#FF7A1F`. Particles `flame`. Sound `item.firecharge.use`.
 | Tools | Drops come out smelted: ores, sand, clay, potatoes (the item tag `emberwolf_smelts`). Sneak to keep them raw. What Silk Touch mined stays as it is. With a Hushmoth in the same tool, sneaking is the switch: standing gives the whole block, sneaking smelts | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from a raw metal |
 | Guard | Sets the creature alight | 2/3/4/5/6/7/9 s |
 | Armour | Melee attackers catch fire | 2/3/4/5/6/7/9 s, once every 2 s |
+| *Chestplate and elytra, too* | Fire and lava hurt you less, and you stop burning sooner, like Fire Protection. The two add | Damage and time on fire -12/16/20/25/30/38/50 % |
 
 **Elytra extra:** gliding over fire, lava or a lit campfire lifts you. Heat counts up to 8/10/12/15/18/22/28 blocks below, +0.08 upward speed a tick, at most 0.6.
 
@@ -65,6 +67,7 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | More damage | +1/1.5/2.5/3/3.5/4.5/6 |
+| *Spear, too* | Every stab carries you forward, like Lunge, for half a point of food. It adds to Lunge. Not while you sneak, ride, glide or swim, or with 3 drumsticks or less | About 1/1.2/1.5/1.8/2.2/2.6/3 blocks on the ground. A level of Lunge is one block |
 | Ranged | More damage at full draw | +2/3.5/6/7.5/9.5/12/15 |
 | Tools | Momentum: each block you break makes the next one faster. Lost after 2 s without breaking one | +4 % a block, up to 20/30/45/60/75/90/120 % |
 | Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage |
@@ -77,6 +80,7 @@ Colour `#F5C63C`. Particles gold `dust`. Sound `entity.experience_orb.pickup`.
 | Melee | Looting. The half is a chance of one level more | 1/2/2.5/3/4/5/6 |
 | Ranged | The same, and the drops fly to you | As melee |
 | Tools | Fortune, in the same way | 1/2/2.5/3/4/5/6 |
+| *Bow, too* | Now and then a shot costs no arrow, like Infinity, but also a tipped one. You still need one to shoot, and what flies then can't be picked up. With Infinity it only helps for tipped and spectral arrows | 15/22/30/38/46/58/75 % of shots |
 | Guard | Rips the item from the creature's hand. Each mob can be robbed once | 15/25/35/50/65/80/100 % chance |
 | Armour | Items drift to you if you have room for them. Sneak to stop. What other players threw or lost by dying stays for 30 s. Experience drifts in the game already, from 8 blocks | From 2/2.5/3/3.5/4/5/6 blocks |
 
@@ -102,6 +106,7 @@ Colour `#8E9A78`. Particles iron `block` dust. Sound `block.anvil.land` 0.2 pitc
 | Tools | Durability is the effect | |
 | Guard | Axes can't shut the shield | |
 | Armour | Less damage. Stand your ground, and it is twice as much once you haven't moved for 10 t | -3/4.5/6.5/8/10/12.5/16 %, standing -6/9/13/16/20/25/32 % |
+| *Chestplate and elytra, too* | A shell against explosions, like Blast Protection. The two add, and so does standing still | Damage and push -12/16/20/25/30/38/50 % |
 
 ### Quarrymole: efficiency
 Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.break` pitch 0.6.
@@ -109,6 +114,7 @@ Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.bre
 |---|---|---|
 | Melee | You attack faster | +4/7/10/13/17/22/30 % |
 | Ranged, guard | Holds the creature in place | 0.5/0.7/0.9/1.1/1.4/1.7/2.2 s, once every 5 s |
+| *Crossbow, too* | It loads in less time, like Quick Charge, and shortens what Quick Charge leaves of it | -12/18/24/30/38/48/60 % of 1.25 s. Level VII alone is as quick as Quick Charge III |
 | Tools | You mine faster (Efficiency V is +26) | +3/6/12/19/28/38/50 |
 | Armour | Night vision in the dark under a roof | After 10/8/6/5/4/2/1 s |
 
@@ -122,6 +128,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
 | Guard | The creature forgets you until you strike it; damage from a beast's power doesn't count as a blow. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
+| *Leggings, too* | You sneak faster, like Swift Sneak. The two add, up to walking speed. Plain sneaking has 30 % of it | +8/12/17/22/28/36/45 % of walking speed |
 | *Boots, too* | Softer landings, like a weak Feather Falling | -8/12/16/20/24/30/36 % damage from falls |
 
 ### Mending Stag: mending
@@ -145,6 +152,7 @@ Colour `#7C7F92`. Particles `block` of the ground. Sound `item.mace.smash_ground
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged | Drags enemies near the target into a pile round it. Those that fly fall down | From 3/3.5/4/4.5/5/6/8 blocks, once every 5 s |
+| *Mace, too* | A smash does more damage for each block you fell, like Density, and adds to it. Drop with a Leadtoad in your armour and it all fits together | +0.5/0.7/0.9/1.2/1.5/2/2.5 a block, at most 20 in all, as with every hit |
 | Tools | Sneak and use it on the block under you to sink a shaft. You land unhurt. It stops above holes, lava and water, and at chests and whatever the tool can't dig. Not with a block in the other hand | 3/4/6/8/10/12/16 deep |
 | Guard | Slams the creature into the ground, which also hurts enemies beside it | 2/3/4/5/6/8/11, once every 5 s |
 | Armour | Sneak in the air to drop like a stone, without fall damage. Enemies round you are hurt. Never above lava or the void | Radius 2.5/3/3/3.5/4/5/6, damage 2/2.5/3/4/5/6.5/9, once every 2 s |
@@ -336,39 +344,45 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
 | Aqua Affinity | Riptail | Helmet | In work |
+| Blast Protection | Anvilback | Chestplate, elytra | Like it |
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
 | Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
+| Density | Leadtoad | Mace | Like it, up to 20 more damage |
 | Depth Strider | Riptail | Boots | In work. A Stormheron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
 | Feather Falling | Kitefox | Boots | In work. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
+| Fire Protection | Emberwolf | Chestplate, elytra | Like it. Old Cinder's elder power makes fire harmless |
 | Flame | Emberwolf | Bow | Like it |
 | Fortune | Goldwing | Tool | Like it |
 | Frost Walker | Rimehare | Armour | Like it, but magma still burns you |
 | Impaling | Riptail | Weapon, trident | In work |
+| Infinity | Goldwing | Bow | Partly: not every shot, but tipped arrows too, and it goes with Mending |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
 | Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
+| Lunge | Razorback | Spear | Like it, and less hungry |
 | Mending | Mending Stag | Anything | Like it, but with time instead of experience |
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
 | Protection | Gravemare, Anvilback, Clinger | Armour | Partly: against the undead, while you stand still, or as more armour |
+| Quick Charge | Quarrymole | Crossbow | Like it |
 | Respiration | Riptail | Helmet | In work |
 | Sharpness | Razorback | Weapon | Like it |
 | Silk Touch | Hushmoth | Tool | Like it |
 | Smite | Gravemare | Weapon | Like it |
 | Soul Speed | Gravemare | Boots | Like it, without wearing them out |
 | Sweeping Edge | Stormheron, Emberwolf | Weapon | Partly: lightning and fire jump to others |
-| Swift Sneak | Hushmoth | Armour | Partly: you sneak unheard, but not faster |
+| Swift Sneak | Hushmoth | Leggings | Like it, and unheard |
 | Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |
 | **No beast yet** | | | |
-| Bane of Arthropods, Lunge | - | Weapon | Gap |
-| Density, Wind Burst | - | Mace | Gap. A Leadtoad drags enemies together, but adds no damage to a fall |
-| Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
-| Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
+| Bane of Arthropods | - | Weapon | Gap |
+| Wind Burst | - | Mace | Gap |
+| Projectile Protection | - | Armour | Gap |
+| Punch | - | Bow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

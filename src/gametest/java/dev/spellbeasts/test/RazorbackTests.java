@@ -15,6 +15,7 @@ import dev.spellbeasts.power.Targets;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -439,6 +440,35 @@ public final class RazorbackTests {
         helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 4.5F, "damage: 2 of the sword and 2.5 of the beast");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** Real stabs into the air. The player looks to the south, which is along z. */
+    @GameTest
+    public void aStabWithASpearCarriesThePlayer(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_SPEAR);
+        carries(helper, player, 0.687, "at level III, for 1.5 blocks");
+        player.setShiftKeyDown(true);
+        carries(helper, player, 0, "while sneaking");
+        player.setShiftKeyDown(false);
+        player.getFoodData().setFoodLevel(6);
+        carries(helper, player, 0, "of a hungry player");
+        player.getFoodData().setFoodLevel(20);
+        player.getMainHandItem().enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LUNGE), 2);
+        carries(helper, player, 0.687 + 0.916, "together with Lunge II");
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, RazorbackModule.TYPE, 3));
+        player.setDeltaMovement(Vec3.ZERO);
+        player.attack(helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock()));
+        helper.assertValueEqual(player.getDeltaMovement().z, 0.0, "push after a blow with a sword");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Stabs once with the spear in the player's hand and checks how fast that makes the player. */
+    private static void carries(GameTestHelper helper, ServerPlayer player, double expected, String when) {
+        player.setDeltaMovement(Vec3.ZERO);
+        player.getMainHandItem().get(DataComponents.PIERCING_WEAPON).attack(player, EquipmentSlot.MAINHAND);
+        double speed = player.getDeltaMovement().z;
+        helper.assertTrue(Math.abs(speed - expected) < 0.001, "Push " + when + ": expected " + expected + ", got " + speed);
     }
 
     @GameTest

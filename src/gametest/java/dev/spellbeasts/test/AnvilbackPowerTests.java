@@ -215,6 +215,39 @@ public final class AnvilbackPowerTests {
         });
     }
 
+    /** On wings, because they add no armour of their own. How much an explosion hurts depends on the difficulty, so both are measured. */
+    @GameTest(maxTicks = 40)
+    public void aShellOnTheChestStopsExplosions(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.ELYTRA));
+        float plain = lostToExplosion(helper, player);
+        helper.assertTrue(plain > 0, "An explosion should hurt");
+        ItemStack wings = Fixtures.with(Items.ELYTRA, AnvilbackModule.TYPE, 3);
+        player.setItemSlot(EquipmentSlot.CHEST, wings);
+        float shell = lostToExplosion(helper, player);
+        helper.assertTrue(Math.abs(shell - plain * 0.8F) < 0.01F, "Expected 80 % of " + plain + ", got " + shell);
+        enchant(helper, wings, Enchantments.BLAST_PROTECTION, 4);
+        float both = lostToExplosion(helper, player);
+        helper.assertTrue(Math.abs(both - plain * 0.8F * 0.68F) < 0.01F, "Blast Protection IV should take off 32 % more, but left " + both);
+        helper.runAfterDelay(15, () -> {
+            // Only then does the game look at the enchantments of what is worn.
+            Fixtures.tick(player, 1);
+            double held = player.getAttributeValue(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE);
+            // The enchantment gives 0.6 of it.
+            helper.assertTrue(Math.abs(held - 0.8) < 0.001, "Part of the push that is held: " + held);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static float lostToExplosion(GameTestHelper helper, ServerPlayer player) {
+        player.damageCooldownTime = 0;
+        player.setHealth(player.getMaxHealth());
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().explosion(null), 10);
+        return player.getMaxHealth() - player.getHealth();
+    }
+
     /** Magic, because armour doesn't stop it. */
     private static void assertMagicDoes(GameTestHelper helper, ServerPlayer player, float expected, String when) {
         player.damageCooldownTime = 0;

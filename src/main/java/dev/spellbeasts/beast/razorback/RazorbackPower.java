@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.razorback;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerDamage;
@@ -14,15 +15,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.FishingRodItem;
+import net.minecraft.world.item.enchantment.EnchantedItemInUse;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
+import net.minecraft.world.item.enchantment.effects.ApplyEntityImpulse;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** Raw strength: harder hits, quicker digging, and a shove for whoever is in the way. */
+/** Raw strength: harder hits, quicker digging, a shove for whoever is in the way, and a leap behind every stab of a spear. */
 final class RazorbackPower extends BeastPower {
     private static final ByLevel MELEE = new ByLevel(1, 1.5F, 2.5F, 3, 3.5F, 4.5F, 6);
     private static final ByLevel RANGED = new ByLevel(2, 3.5F, 6, 7.5F, 9.5F, 12, 15);
@@ -30,6 +36,13 @@ final class RazorbackPower extends BeastPower {
     private static final ByLevel MOMENTUM = new ByLevel(20, 30, 45, 60, 75, 90, 120);
     private static final ByLevel GUARD = new ByLevel(1, 1.5F, 2, 3, 4, 5, 6);
     private static final ByLevel HEADBUTT = new ByLevel(2, 2.5F, 3, 4, 5, 6, 8);
+
+    /** How far a stab with a spear carries the player over flat ground, in blocks. A level of Lunge is about one block. */
+    private static final ByLevel LUNGE = new ByLevel(1, 1.2F, 1.5F, 1.8F, 2.2F, 2.6F, 3);
+    /** The push of one level of Lunge. */
+    private static final float PUSH_FOR_A_BLOCK = 0.458F;
+    /** Exhaustion for a stab that carries the player, half of what the first level of Lunge takes. 4 cost a point of food. */
+    private static final float LUNGE_HUNGER = 2;
 
     /** Percent for each block. */
     private static final int MOMENTUM_STEP = 4;
@@ -53,6 +66,21 @@ final class RazorbackPower extends BeastPower {
     public void onHit(PowerUse use, Hit hit) {
         hit.add(use.at(MELEE));
         hit.afterwards(() -> show(use, hit.target()));
+    }
+
+    /** Spears: the boar's charge. It adds to the push of Lunge, and works when Lunge would, but not while the player sneaks. */
+    @Override
+    public void onStab(PowerUse use) {
+        ServerPlayer player = use.player();
+        if (player.isShiftKeyDown() || player.isPassenger() || player.isFallFlying() || player.isInWater()
+                || !player.isCreative() && !player.getFoodData().hasEnoughFood()) {
+            return;
+        }
+        player.causeFoodExhaustion(LUNGE_HUNGER);
+        // The game's own push for Lunge, so that it feels the same: level with the ground, however the player looks.
+        new ApplyEntityImpulse(new Vec3(0, 0, 1), new Vec3(1, 0, 1), LevelBasedValue.constant(use.at(LUNGE) * PUSH_FOR_A_BLOCK))
+                .apply(use.world(), use.level(), new EnchantedItemInUse(use.stack(), EquipmentSlot.MAINHAND, player), player, player.position());
+        show(use, player);
     }
 
     @Override
@@ -144,5 +172,10 @@ final class RazorbackPower extends BeastPower {
             case GUARD -> new Object[] {GUARD.text(level)};
             case ARMOUR -> new Object[] {HEADBUTT.text(level)};
         };
+    }
+
+    @Override
+    protected Object @Nullable [] weaponNumbers(WeaponKind kind, int level) {
+        return kind == WeaponKind.SPEAR ? new Object[] {LUNGE.text(level)} : null;
     }
 }

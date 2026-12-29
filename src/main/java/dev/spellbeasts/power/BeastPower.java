@@ -2,6 +2,7 @@ package dev.spellbeasts.power;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -30,6 +31,18 @@ public class BeastPower {
      * {@link Targets#mayHarm} protects: those stay as they are in vanilla.
      */
     public void onHit(PowerUse use, Hit hit) {
+    }
+
+    /** Melee: the player has stabbed with a spear, whether or not anyone was in the way. The hits come before this. */
+    public void onStab(PowerUse use) {
+    }
+
+    /**
+     * Ranged: the player is about to use up an arrow. Return true to let them keep it; the one that flies then can't be picked
+     * up, as with Infinity. Not asked when Infinity or Creative saves it anyway.
+     */
+    public boolean savesArrow(PowerUse use) {
+        return false;
     }
 
     /**
@@ -166,6 +179,21 @@ public class BeastPower {
      * by {@link PowerUse#levelIn}, because the hooks for armour only name the best piece.
      */
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
+        return null;
+    }
+
+    /**
+     * The tooltip line for what this beast does only in one kind of weapon, on top of what it does in the whole family: text
+     * {@code power.spellbeasts.<id>.<kind>}, with {@link #weaponNumbers} filled in. Null if it does nothing of its own there.
+     * Runs on the client.
+     */
+    public final @Nullable Component describeWeapon(BeastType<?> beast, WeaponKind kind, int level) {
+        Object[] numbers = weaponNumbers(kind, level);
+        return numbers == null ? null : Component.translatable("power." + beast.id().toLanguageKey() + "." + kind.key(), numbers);
+    }
+
+    /** The numbers in the text of {@link #describeWeapon}, or null if this beast does nothing of its own in this kind. */
+    protected Object @Nullable [] weaponNumbers(WeaponKind kind, int level) {
         return null;
     }
 

@@ -47,6 +47,14 @@ abstract class LivingEntityMixin {
         return damage > (tooSoon ? lastHurt : 0);
     }
 
+    /** A player's attack is over, also one that hit nobody. */
+    @Inject(method = "postPiercingAttack", at = @At("TAIL"))
+    private void spellbeasts$afterAttack(CallbackInfo info) {
+        if ((Object) this instanceof ServerPlayer player) {
+            PowerEvents.afterAttack(player);
+        }
+    }
+
     /**
      * Armour powers. After the shield, so that a blocked blow doesn't use them up; and before the game compares this hit
      * with the last one, or their protection would be gone when two hits come quickly.

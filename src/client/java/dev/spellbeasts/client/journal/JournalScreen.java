@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.journal.Journal;
 import dev.spellbeasts.journal.Page;
 import java.util.ArrayList;
@@ -277,6 +278,7 @@ final class JournalScreen extends Screen {
                 if (family == Family.ARMOUR) {
                     describePieces(beast, page.level(), paragraphs);
                 }
+                describeWeapons(beast, family, page.level(), paragraphs);
             } else {
                 untried.add(Component.translatable("spellbeasts.journal.family." + family.key()));
             }
@@ -293,6 +295,16 @@ final class JournalScreen extends Screen {
             Component line = beast.power().describePiece(beast, slot, level);
             if (line != null) {
                 paragraphs.add(labelled("piece." + slot.getName(), line));
+            }
+        }
+    }
+
+    /** A line for each kind of weapon in this family in which it does something more. */
+    private static void describeWeapons(BeastType<?> beast, Family family, int level, List<Component> paragraphs) {
+        for (WeaponKind kind : WeaponKind.values()) {
+            Component line = kind.family() == family ? beast.power().describeWeapon(beast, kind, level) : null;
+            if (line != null) {
+                paragraphs.add(labelled("weapon." + kind.key(), line));
             }
         }
     }
