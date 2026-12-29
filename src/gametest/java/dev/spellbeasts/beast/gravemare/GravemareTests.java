@@ -201,10 +201,13 @@ public final class GravemareTests {
         mare.pullOut(new BoundBeast(GravemareModule.TYPE, 3), 1);
         int[] rested = {0};
         helper.onEachTick(() -> {
+            player.setHealth(player.getMaxHealth());
             touch(player, mare);
             helper.assertFalse(player.isPassenger(), "Nobody should get on");
-            rested[0] += mare.currentAttack() == Gravemare.REAR ? 1 : 0;
-            if (rested[0] == Gravemare.REAR.length()) {
+            boolean rears = mare.currentAttack() == Gravemare.REAR;
+            rested[0] += rears ? 1 : 0;
+            if (!rears && rested[0] > Gravemare.REAR.windUp() + Gravemare.REAR.active()) {
+                // It has hung its head and got up again.
                 Fixtures.leave(player);
                 helper.succeed();
             }
