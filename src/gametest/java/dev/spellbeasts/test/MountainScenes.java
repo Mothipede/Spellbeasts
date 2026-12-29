@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
@@ -65,12 +66,11 @@ public final class MountainScenes implements FabricClientGameTest {
             for (int i = 0; i < 4; i++) {
                 boolean isRare = i >= 2;
                 String skin = i % 2 == 0 ? "A" : "B";
-                String name = type == KitefoxModule.TYPE ? isRare ? "razor" : "gust" : isRare ? "whirl" : "feathers";
+                String name = type == KitefoxModule.TYPE ? isRare ? "razor" : "gust" : isRare ? "storm" : "feathers";
                 Attack attack = type.attacks().stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
-                world.getServer().runCommand("kill @e[type=!minecraft:player]");
-                world.getServer().runCommand(String.format(Locale.ROOT, "tp @p 2.6 %.1f 3.4 facing 0.5 %.1f 0.4", FLOOR + 0.6, FLOOR + (attacks ? 1.1 : 0.8)));
-                context.waitTicks(50);
-                world.getServer().runCommand("kill @e[type=minecraft:item]");
+                // Gone at once, without smoke.
+                world.getServer().runOnServer(server -> server.overworld().getEntities(type, one -> true).forEach(Entity::discard));
+                world.getServer().runCommand(String.format(Locale.ROOT, "tp @p 3.4 %.1f 3.2 facing 0.2 %.1f 0", FLOOR + 0.5, FLOOR - (attacks ? 0.3 : 0.6)));
                 world.getServer().runOnServer(server -> {
                     BeastEntity beast = type.entity().create(server.overworld(), EntitySpawnReason.COMMAND);
                     beast.setNoAi(true);
