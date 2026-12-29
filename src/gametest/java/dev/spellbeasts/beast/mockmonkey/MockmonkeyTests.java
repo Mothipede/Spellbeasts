@@ -353,7 +353,8 @@ public final class MockmonkeyTests {
                 // Out of its way, so that it can still be picked up.
                 stand(helper, player, CENTRE.add(5, 0, 0));
             }
-            helper.assertFalse(arrow.isRemoved(), "The arrow is gone");
+            // On the last tick the game may already have cleared the arena.
+            helper.assertTrue(helper.getTick() >= 95 || !arrow.isRemoved(), "The arrow is gone");
         });
         helper.runAfterDelay(15, () -> helper.assertTrue(caught[0], "It should have caught the arrow"));
         helper.runAfterDelay(80, () -> {
@@ -363,6 +364,7 @@ public final class MockmonkeyTests {
             shootAt(player, monkey);
         });
         helper.runAfterDelay(95, () -> {
+            helper.assertFalse(arrow.isRemoved(), "The arrow is gone at the end");
             helper.assertTrue(monkey.getHealth() < monkey.getMaxHealth(), "The second arrow should hit");
             done(helper, player);
         });
