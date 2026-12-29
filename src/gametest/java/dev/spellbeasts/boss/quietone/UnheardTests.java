@@ -22,7 +22,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public final class UnheardTests {
     private static final BlockPos SENSOR = new BlockPos(2, 2, 2);
 
-    @GameTest
+    @GameTest(maxTicks = 100)
     public void ownerMakesNoVibrations(GameTestHelper helper) {
         Fixtures.floor(helper);
         helper.setBlock(SENSOR, Blocks.SCULK_SENSOR);

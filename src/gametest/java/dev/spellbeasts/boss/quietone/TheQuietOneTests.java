@@ -31,6 +31,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Quiet One's bells, the answer to each of its attacks, and that nothing of its fight stays behind. */
 public final class TheQuietOneTests {
+    /** It sleeps 200 ticks after the last player is gone. */
+    static final int ASLEEP_AFTER = 210;
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 900)
     public void bellBringsItDown(GameTestHelper helper) {
@@ -133,12 +135,12 @@ public final class TheQuietOneTests {
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void dustLineHits(GameTestHelper helper) {
-        dustLine(helper, 0, -7, 0, 3, 0, true);
+        dustLine(helper, 2, -7, 2, 3, 0, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void dustLineCanBeSidestepped(GameTestHelper helper) {
-        dustLine(helper, 0, -7, 0, 3, 2, false);
+        dustLine(helper, 2, -7, 2, 3, 2, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
@@ -454,7 +456,7 @@ public final class TheQuietOneTests {
                     helper.assertValueEqual(fight.falseMoths().size(), 3, "false moths");
                     end.accept(fight);
                 })
-                .thenIdle(sleeps ? ArenaLecternBlockEntity.RESET_AFTER + 10 : 2)
+                .thenIdle(sleeps ? ASLEEP_AFTER : 2)
                 .thenExecute(() -> {
                     helper.assertTrue(fight.boss.isRemoved(), "It is gone");
                     fight.assertTidy();
