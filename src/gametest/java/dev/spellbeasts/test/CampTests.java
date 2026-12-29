@@ -14,6 +14,7 @@ import dev.spellbeasts.binder.KeyHallPiece;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.item.ModItems;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -36,8 +40,12 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
-/** The Binders' camp, the Key Hall, and what Binders drop. The two buildings stand far away from all other tests. */
+/**
+ * The Binders' camp, the Key Hall, how their people answer archers, and what they drop. All but the drops happen far away from
+ * the other tests.
+ */
 public final class CampTests {
     private static final BlockPos CAMP = new BlockPos(20001, 80, 1);
     private static final BlockPos HALL = new BlockPos(24008, 80, 8);
@@ -72,6 +80,7 @@ public final class CampTests {
     public void campHasItsPeopleAndABeastThatFightsThem(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         load(level, CAMP, true);
+        ServerPlayer opener = Fixtures.player(helper, MIDDLE);
         helper.runAfterDelay(LOADING, () -> {
             BinderCommands.buildCamp(level, CAMP, Direction.SOUTH);
             helper.assertValueEqual(at(level, CAMP, Catcher.class).size(), 1, "Catchers");
@@ -79,6 +88,9 @@ public final class CampTests {
             List<BeastEntity> beasts = at(level, CAMP, BeastEntity.class);
             helper.assertValueEqual(beasts.size(), 1, "beasts in the cage");
             helper.assertTrue(beasts.getFirst().isNoAi() && beasts.getFirst().isPermanentlyInvulnerable(), "It should be shut in");
+            for (Binder binder : at(level, CAMP, Binder.class)) {
+                helper.assertTrue(binder.isPersistenceRequired() && binder.hasHome(), binder + " should live here");
+            }
 
             BlockPos barrel = find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst();
             BarrelBlockEntity stores = (BarrelBlockEntity) level.getBlockEntity(barrel);
@@ -98,14 +110,79 @@ public final class CampTests {
             helper.assertTrue(beast.isNoAi(), "A closed cage should hold it");
             BlockPos door = find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).getFirst();
             level.setBlockAndUpdate(door, level.getBlockState(door).setValue(DoorBlock.OPEN, true));
+            // Whoever opens the door is the nearest of all. Nobody should die before the end.
+            opener.snapTo(door.getX() + 0.5, door.getY(), door.getZ() - 1.5);
+            opener.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1000, 4));
+            at(level, CAMP, Binder.class).forEach(binder -> binder.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1000, 4)));
         });
-        helper.runAfterDelay(LOADING + 40, () -> {
-            BeastEntity beast = at(level, CAMP, BeastEntity.class).getFirst();
-            helper.assertFalse(beast.isNoAi() || beast.isPermanentlyInvulnerable(), "It should be free");
-            helper.assertTrue(beast.getTarget() instanceof Binder, "It should go for the Binders first");
+        // For a while, because its other goals only have their say after a few ticks.
+        for (int ticks = 40; ticks <= 90; ticks += 10) {
+            helper.runAfterDelay(LOADING + ticks, () -> {
+                BeastEntity beast = at(level, CAMP, BeastEntity.class).getFirst();
+                helper.assertFalse(beast.isNoAi() || beast.isPermanentlyInvulnerable(), "It should be free");
+                helper.assertTrue(beast.getTarget() instanceof Binder, "It should go for the Binders first, not for " + beast.getTarget());
+            });
+        }
+        helper.runAfterDelay(LOADING + 95, () -> {
             helper.assertTrue(find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).isEmpty(), "That side should be down");
+            Fixtures.leave(opener);
             clear(level, CAMP);
             helper.succeed();
+        });
+    }
+
+    // Archers. They stand further away than any other test has room for
+
+    /** A Binder at one end of a path, and at the other a player who has just shot him. */
+    private static void shootFrom(GameTestHelper helper, BlockPos corner, EntityType<? extends Binder> type, int distance,
+                                  int wait, BiConsumer<Binder, ServerPlayer> then) {
+        ServerLevel level = helper.getLevel();
+        load(level, corner, true);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        helper.runAfterDelay(LOADING, () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-2, -1, -3), corner.offset(2, -1, distance + 2))) {
+                level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+            Binder binder = type.create(level, EntitySpawnReason.STRUCTURE);
+            binder.setBeastLevel(3);
+            binder.snapTo(Vec3.atBottomCenterOf(corner), 0, 0);
+            binder.finalizeSpawn(level, level.getCurrentDifficultyAt(corner), EntitySpawnReason.REINFORCEMENT, null);
+            if (!binder.hasHome()) {
+                // As in a camp.
+                binder.setHomeTo(corner, 14);
+            }
+            level.addFreshEntity(binder);
+            player.snapTo(Vec3.atBottomCenterOf(corner.south(distance)), 180, 0);
+            BinderTests.hit(player, binder);
+            helper.runAfterDelay(wait, () -> {
+                helper.assertTrue(binder.getTarget() == player, "He should go for the player, not for " + binder.getTarget());
+                then.accept(binder, player);
+                Fixtures.leave(player);
+                clear(level, corner);
+                helper.succeed();
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void campBindersComeForAnArcher(GameTestHelper helper) {
+        shootFrom(helper, new BlockPos(28008, 80, 8), BinderModule.CATCHER, 25, 100, (binder, player) ->
+                helper.assertTrue(binder.distanceTo(player) < 14, "He is still " + binder.distanceTo(player) + " away"));
+    }
+
+    @GameTest(maxTicks = 300)
+    public void keymasterStepsOutToAnArcher(GameTestHelper helper) {
+        shootFrom(helper, new BlockPos(30008, 80, 8), BinderModule.KEYMASTER, 25, 200, (binder, player) -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "His keys should have hit the player");
+            helper.assertTrue(binder.getHomePosition().closerThan(binder.blockPosition(), 14), "He left his hall behind");
+        });
+    }
+
+    @GameTest(maxTicks = 300)
+    public void keymasterHealsIfAnArcherIsOutOfReach(GameTestHelper helper) {
+        shootFrom(helper, new BlockPos(32008, 80, 8), BinderModule.KEYMASTER, 36, 220, (binder, player) -> {
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player");
+            helper.assertValueEqual(binder.getHealth(), binder.getMaxHealth(), "health of the Keymaster");
         });
     }
 

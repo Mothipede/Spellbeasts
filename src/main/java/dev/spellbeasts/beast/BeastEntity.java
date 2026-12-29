@@ -256,8 +256,9 @@ public abstract class BeastEntity extends Fighter {
         cage = null;
         setNoAi(false);
         setPermanentlyInvulnerable(false);
+        // As if he had hurt it: that goal comes before the one for the nearest player, who is the one at the door.
         level.getEntitiesOfClass(Fighter.class, getBoundingBox().inflate(24), other -> !(other instanceof BeastEntity)).stream()
-                .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setTarget);
+                .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setLastHurtByMob);
     }
 
     /**
