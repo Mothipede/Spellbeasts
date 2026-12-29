@@ -41,6 +41,7 @@ final class Recipes {
         lavaLizard();
         rockBeetle();
         penguin();
+        newt();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -507,6 +508,23 @@ final class Recipes {
     /** The two halves of a long beak shut. */
     private static Sound clack(Take t) {
         return t.ring(.07, t.about(1050), "1 1.62 2.7 3.9").add(0, .8, t.noise(.03, "0:3400 1:1500", 1.4, "0:1 1:0"));
+    }
+
+    /** Something long and wet that breathes through a hole full of water: slow gurgles, a hiss with bubbles in it, and skin that slaps on mud. */
+    private static void newt() {
+        make("newt/ambient", 3, IDLE, t -> t.voice(1.2).pitch(t.pick("0:62 .4:84 1:50", "0:54 .6:76 1:58", "0:80 .5:58 1:46")).mouth(1.8, t.pick("muou", "ouom", "umuo")).growl(.6).tense(.4).breath("1.4").loud("0:0 .2:1 .6:.5 .8:.8 1:0").sound()
+            .add(.15, .7, bubbles(t, .8, 190)));
+        make("newt/hurt", 3, HURT, t -> t.voice(.45).pitch("0:210 .2:290 1:120").mouth(1.5, t.pick("iAo", "eAu", "iao")).growl(.8).tense(.8).breath("1.3").loud("0:0 .05:1 .5:.6 1:0").sound().add(.04, .5, bubbles(t, .3, 330)));
+        make("newt/death", 1, DEATH, t -> t.voice(1.8).pitch("0:260 .15:220 .5:120 1:40").mouth(1.7, "iAaoum").growl(.8).tense(.6).breath("0:.8 .5:1.5 1:3").unsteady(.07).loud("0:0 .04:1 .5:.7 1:0").sound().add(.7, .7, bubbles(t, 1, 150)).add(1.2, .8, t.thud(.35, 70)));
+        // Its mouth stands open for as long as this lasts.
+        make("newt/gape", 2, WARNING, t -> t.noise(.6, "0:2100 .7:3600 1:1500", 1.6, "0:0 .3:.7 .95:1 1:0").pulse(38, .5).add(0, .6, t.voice(.6).pitch("0:70 1:128").mouth(1.8, "oA").growl(1).tense(.6).breath("2").loud("0:0 .8:1 1:0").sound()));
+        make("newt/lash", 2, HURT, t -> t.noise(.3, "0:500 .4:2200 1:700", 1.6, "0:0 .4:1 1:0").add(.12, .9, t.thud(.2, 95)).add(.13, .5, t.noise(.12, "0:2600 1:900", 1.2, "0:1 1:0")));
+        make("newt/slide", 2, WARNING - 1, t -> t.noise(.8, "0:350 .2:1100 .7:800 1:300", 1.4, "0:0 .08:1 .7:.7 1:0").pulse(30, .4).add(0, .6, bubbles(t, .7, 240)));
+        // As long as its body stays bent: a rattle in the throat that climbs.
+        make("newt/arch", 1, WARNING, t -> t.voice(1.2).pitch("0:48 .7:96 1:170").mouth(1.7, "uoiA").growl(1).tense(.8).breath("1.8").loud("0:0 .2:.5 .95:1 1:0").sound().pulse(21, .7).add(0, .4, t.noise(1.2, "0:900 1:4200", 1.8, "0:0 .95:1 1:0").pulse(21, .6)));
+        make("newt/burst", 2, WARNING, t -> t.noise(.5, "0:4200 .2:1900 1:500", 1.1, "0:1 .3:.5 1:0").add(0, .9, t.thud(.25, 80)).add(.05, .7, bubbles(t, .5, 420)));
+        make("newt/tail_off", 2, WARNING + 1, t -> t.snaps(.25, 60, 1500, "0:1 1:.2").add(0, .8, t.noise(.3, "0:800 .4:2600 1:600", 1.3, "0:0 .1:1 1:0")).add(.12, .8, t.voice(.6).pitch("0:330 .2:390 1:150").mouth(1.5, "iAo").growl(.9).tense(.9).breath("1").loud("0:0 .05:1 1:0").sound()));
+        make("newt/regrow", 1, HURT, t -> bubbles(t, 1, 300).loud("0:.3 .8:1 1:0").add(.1, .5, t.voice(.9).pitch("0:70 1:190").mouth(1.7, "muoa").growl(.4).tense(.5).breath(".8").loud("0:0 .8:1 1:0").sound()));
     }
 
     private Recipes() {}

@@ -16,6 +16,7 @@ import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.penguin.PenguinModule;
+import dev.spellbeasts.beast.newt.NewtModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
@@ -88,6 +89,7 @@ final class Modules {
             Lairs::register,
             RockBeetleModule::register,
             PenguinModule::register,
+            NewtModule::register,
     };
 
     static void registerAll() {
