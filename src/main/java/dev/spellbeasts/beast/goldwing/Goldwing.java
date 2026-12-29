@@ -59,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 public final class Goldwing extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 13);
     static final Attack FEATHERS = new Attack("feathers", 16, 2, 20, 16, 10);
-    static final Attack PECK = new Attack("peck", 12, 3, 10, 2, 10);
+    static final Attack PECK = new Attack("peck", 12, 3, 10, 1.8F, 10);
     /** Rare: three dives without a rest. */
     static final Attack REAP = new Attack("reap", 20, 64, 26, 1, 12);
     /** Rare: three fans, the second through the gaps of the others. */

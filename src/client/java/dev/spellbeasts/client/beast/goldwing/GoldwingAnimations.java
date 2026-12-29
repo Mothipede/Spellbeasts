@@ -177,20 +177,20 @@ public final class GoldwingAnimations {
 
     /** 25 ticks: wind-up 12, active 3, recovery 10. */
     public static final AnimationDefinition PECK = AnimationDefinition.Builder.withLength(1.25F)
-            .addAnimation("whole", pos(key(0, 0, 0, 0), key(9, 0, 0.4, 1.5), key(12, 0, 0.4, 1.8), line(14, 0, -0.8, -2), key(25, 0, 0, 0)))
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(9, 0, 0.4, 1.5), key(12, 0, 0.4, 1.8), line(14, 0, -1, -4.5), key(18, 0, -0.6, -3), key(25, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(9, -14, 0, 0), key(12, -16, 0, 0), line(14, 26, 0, 0), key(18, 18, 0, 0), key(25, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(9, -10, 0, 0), key(12, -14, 0, 0), line(14, 16, 0, 0), key(18, 4, 0, 0), key(25, 0, 0, 0)))
-            .addAnimation("head", pos(key(0, 0, 0, 0), key(9, 0, 0, 2), key(12, 0, 0, 2.4), line(14, 0, 0, -2.5), key(18, 0, 0, -1), key(25, 0, 0, 0)))
+            .addAnimation("head", pos(key(0, 0, 0, 0), key(9, 0, 0, 2), key(12, 0, 0, 2.4), line(14, 0, -0.5, -5), key(18, 0, 0, -2), key(25, 0, 0, 0)))
             .addAnimation("jaw", rot(key(0, 0, 0, 0), key(11, 14, 0, 0), line(14, 0, 0, 0), key(25, 0, 0, 0)))
             .addAnimation("tail", rot(key(0, 0, 0, 0), key(11, -12, 0, 0), key(15, 24, 0, 0), key(25, 0, 0, 0)))
             .addAnimation("wing_l", rot(key(0, 0, 0, 0), key(11, 0, 12, -14), key(16, 0, 0, 0), key(25, 0, 0, 0)))
             .addAnimation("wing_r", rot(key(0, 0, 0, 0), key(11, 0, -12, 14), key(16, 0, 0, 0), key(25, 0, 0, 0)))
-            .addAnimation("thigh_l", rot(line(0, 0, 0, 0), line(4, -2.18, 0, 0), line(9, -8.2, 0, 0), line(11, -15.91, 0, 0), line(12, -10.16, 0, 0), line(13, -1.48, 0, 0), line(15, -7.16, 0, 0), line(18, 0.27, 0, 0), line(25, 0, 0, 0)))
-            .addAnimation("shin_l", rot(line(0, 0, 0, 0), line(4, 5.63, 0, 0), line(9, 19.89, 0, 0), line(11, 36.79, 0, 0), line(12, 22.98, 0, 0), line(13, -5.61, 0, 0), line(19, -7.37, 0, 0), line(25, 0, 0, 0)))
-            .addAnimation("foot_l", rot(line(0, 0, 0, 0), line(7, 2.93, 0, 0), line(9, 2.31, 0, 0), line(11, -1.84, 0, 0), line(12, 3.18, 0, 0), line(13, 2.09, 0, 0), line(14, -14.41, 0, 0), line(15, -15.07, 0, 0), line(17, -12.63, 0, 0), line(22, -2.63, 0, 0), line(25, 0, 0, 0)))
-            .addAnimation("thigh_r", rot(line(0, 0, 0, 0), line(4, -2.18, 0, 0), line(9, -8.2, 0, 0), line(11, -15.91, 0, 0), line(12, -10.16, 0, 0), line(13, -1.48, 0, 0), line(15, -7.16, 0, 0), line(18, 0.27, 0, 0), line(25, 0, 0, 0)))
-            .addAnimation("shin_r", rot(line(0, 0, 0, 0), line(4, 5.63, 0, 0), line(9, 19.89, 0, 0), line(11, 36.79, 0, 0), line(12, 22.98, 0, 0), line(13, -5.61, 0, 0), line(19, -7.37, 0, 0), line(25, 0, 0, 0)))
-            .addAnimation("foot_r", rot(line(0, 0, 0, 0), line(7, 2.93, 0, 0), line(9, 2.31, 0, 0), line(11, -1.84, 0, 0), line(12, 3.18, 0, 0), line(13, 2.09, 0, 0), line(14, -14.41, 0, 0), line(15, -15.07, 0, 0), line(17, -12.63, 0, 0), line(22, -2.63, 0, 0), line(25, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(line(0, 0, 0, 0), line(4, -2.18, 0, 0), line(9, -8.2, 0, 0), line(11, -19.99, 0, 0), line(12, -10.16, 0, 0), line(13, 8.96, 0, 0), line(14, -10.46, 0, 0), line(16, -11.63, 0, 0), line(17, -8.19, 0, 0), line(18, -0.15, 0, 0), line(20, 3.58, 0, 0), line(22, 3.86, 0, 0), line(25, 0, 0, 0)))
+            .addAnimation("shin_l", rot(line(0, 0, 0, 0), line(4, 5.63, 0, 0), line(9, 19.89, 0, 0), line(10, 32.27, 0, 0), line(11, 41.82, 0, 0), line(12, 22.98, 0, 0), line(13, -3.38, 0, 0), line(14, 41.82, 0, 0), line(16, 41.82, 0, 0), line(17, 33.14, 0, 0), line(18, 15.15, 0, 0), line(20, 4.24, 0, 0), line(22, -1.4, 0, 0), line(25, 0, 0, 0)))
+            .addAnimation("foot_l", rot(line(0, 0, 0, 0), line(7, 2.93, 0, 0), line(9, 2.31, 0, 0), line(11, -2.8, 0, 0), line(12, 3.18, 0, 0), line(13, -10.58, 0, 0), line(14, -57.37, 0, 0), line(15, -58.66, 0, 0), line(16, -55.95, 0, 0), line(17, -46.82, 0, 0), line(18, -33, 0, 0), line(21, -14.82, 0, 0), line(23, -5.09, 0, 0), line(25, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(line(0, 0, 0, 0), line(4, -2.18, 0, 0), line(9, -8.2, 0, 0), line(11, -19.99, 0, 0), line(12, -10.16, 0, 0), line(13, 8.96, 0, 0), line(14, -10.46, 0, 0), line(16, -11.63, 0, 0), line(17, -8.19, 0, 0), line(18, -0.15, 0, 0), line(20, 3.58, 0, 0), line(22, 3.86, 0, 0), line(25, 0, 0, 0)))
+            .addAnimation("shin_r", rot(line(0, 0, 0, 0), line(4, 5.63, 0, 0), line(9, 19.89, 0, 0), line(10, 32.27, 0, 0), line(11, 41.82, 0, 0), line(12, 22.98, 0, 0), line(13, -3.38, 0, 0), line(14, 41.82, 0, 0), line(16, 41.82, 0, 0), line(17, 33.14, 0, 0), line(18, 15.15, 0, 0), line(20, 4.24, 0, 0), line(22, -1.4, 0, 0), line(25, 0, 0, 0)))
+            .addAnimation("foot_r", rot(line(0, 0, 0, 0), line(7, 2.93, 0, 0), line(9, 2.31, 0, 0), line(11, -2.8, 0, 0), line(12, 3.18, 0, 0), line(13, -10.58, 0, 0), line(14, -57.37, 0, 0), line(15, -58.66, 0, 0), line(16, -55.95, 0, 0), line(17, -46.82, 0, 0), line(18, -33, 0, 0), line(21, -14.82, 0, 0), line(23, -5.09, 0, 0), line(25, 0, 0, 0)))
             .build();
 
     /** 110 ticks: wind-up 20, active 64, recovery 26. */

@@ -12,6 +12,7 @@ import java.util.Set;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -21,7 +22,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 /**
  * Every attack of the two beasts of the mountains as it really goes, on a villager: eight pictures of each, so that you can see
  * whether what hits is what moves. {@code -Pbeast=mountain} writes {@code build/pictures/kitefox_attacks.png} and
- * {@code goldwing_attacks.png}.
+ * {@code goldwing_attacks.png}. {@code -Pbeast=mountain_skins} writes {@code kitefox_skins.png} and {@code goldwing_skins.png} instead:
+ * the ordinary and the rare one in both of their skins, standing and just before an attack.
  */
 public final class MountainScenes implements FabricClientGameTest {
     private static final int FLOOR = -60;
@@ -33,7 +35,7 @@ public final class MountainScenes implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String only = System.getProperty("spellbeasts.beast", "");
-        if (!only.isEmpty() && !only.equals("mountain")) {
+        if (!only.isEmpty() && !only.startsWith("mountain")) {
             return;
         }
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -43,6 +45,10 @@ public final class MountainScenes implements FabricClientGameTest {
                 world.getServer().runCommand(command);
             }
             for (BeastType<?> type : List.of(KitefoxModule.TYPE, GoldwingModule.TYPE)) {
+                if (only.equals("mountain_skins")) {
+                    skins(context, world, type);
+                    continue;
+                }
                 Sheet sheet = new Sheet(context, type.id().getPath() + "_attacks", 480, 330);
                 for (Attack attack : type.attacks()) {
                     film(context, world, sheet, type, attack);
@@ -50,6 +56,41 @@ public final class MountainScenes implements FabricClientGameTest {
                 sheet.save();
             }
         }
+    }
+
+    /** Four standing, and the same four as they get ready for an attack that shows what they have. */
+    private static void skins(ClientGameTestContext context, TestSingleplayerContext world, BeastType<?> type) {
+        Sheet sheet = new Sheet(context, type.id().getPath() + "_skins", 720, 560);
+        for (boolean attacks : new boolean[] {false, true}) {
+            for (int i = 0; i < 4; i++) {
+                boolean isRare = i >= 2;
+                String skin = i % 2 == 0 ? "A" : "B";
+                String name = type == KitefoxModule.TYPE ? isRare ? "razor" : "gust" : isRare ? "whirl" : "feathers";
+                Attack attack = type.attacks().stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
+                world.getServer().runCommand("kill @e[type=!minecraft:player]");
+                world.getServer().runCommand(String.format(Locale.ROOT, "tp @p 2.6 %.1f 3.4 facing 0.5 %.1f 0.4", FLOOR + 0.6, FLOOR + (attacks ? 1.1 : 0.8)));
+                context.waitTicks(50);
+                world.getServer().runCommand("kill @e[type=minecraft:item]");
+                world.getServer().runOnServer(server -> {
+                    BeastEntity beast = type.entity().create(server.overworld(), EntitySpawnReason.COMMAND);
+                    beast.setNoAi(true);
+                    beast.setOnGround(true);
+                    beast.setRare(isRare);
+                    beast.setCustomName(Component.literal(skin));
+                    beast.snapTo(0.5, FLOOR, 0.5, 0, 0);
+                    beast.setYHeadRot(0);
+                    beast.setYBodyRot(0);
+                    beast.setPersistenceRequired();
+                    server.overworld().addFreshEntity(beast);
+                    if (attacks) {
+                        Poses.attack(beast, attack);
+                    }
+                });
+                context.waitTicks(attacks ? attack.windUp() - 3 : 10);
+                sheet.shoot(skin + (isRare ? ", rare" : ""));
+            }
+        }
+        sheet.save();
     }
 
     /** Lets it carry out one attack, seen from the side: twice while it winds up, just before the blow, and five times from there on. */
