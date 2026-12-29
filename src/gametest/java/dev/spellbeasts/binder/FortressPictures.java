@@ -44,7 +44,6 @@ public final class FortressPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        context.runOnClient(client -> client.options.renderDistance().set(8));
         List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null).toList();
         TestWorldSave save;
         try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
@@ -108,7 +107,7 @@ public final class FortressPictures implements FabricClientGameTest {
         Direction ahead = piece.getOrientation();
         if (piece instanceof GatePiece gate) {
             int ground = gate.getBoundingBox().getYSpan() - 7;
-            return List.of(new View(id + "_0_far", Vec3.atBottomCenterOf(gate.world(4, ground, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-60)).add(0, 28, 0), ahead, 18),
+            return List.of(new View(id + "_0_far", Vec3.atBottomCenterOf(gate.world(4, ground, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-45)).add(0, 20, 0), ahead, 18),
                     new View(id + "_0_front", Vec3.atBottomCenterOf(gate.world(8, ground + 3, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-10)), ahead, 10),
                     new View(id + "_0_door", Vec3.atBottomCenterOf(gate.world(4, ground, 0)), ahead, 25),
                     new View(id + "_0_stairs", Vec3.atBottomCenterOf(gate.world(7, ground - 2, 9)), ahead.getAxis() == Direction.Axis.Z ? Direction.WEST : Direction.NORTH, 35),
