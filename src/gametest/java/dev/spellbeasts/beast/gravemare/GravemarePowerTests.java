@@ -150,15 +150,16 @@ public final class GravemarePowerTests {
         player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, GravemareModule.TYPE, 3));
         ground(helper, Blocks.SOUL_SOIL);
         helper.onEachTick(() -> {
-            // Jumps again and again, and stops when the ground has become stone.
-            legs.walkTo(player.position(), 0, helper.getTick() > 15 && helper.getTick() < 60);
+            // Jumps again and again, also when the ground has become stone.
+            legs.walkTo(player.position(), 0, helper.getTick() > 15);
             player.setOnGround(legs.isStanding());
             if (helper.getTick() > 15 && helper.getTick() < 60) {
                 assertSpeed(helper, player, usual * 1.4);
             } else if (helper.getTick() == 60) {
                 ground(helper, Blocks.STONE);
-            } else if (helper.getTick() == 90) {
+            } else if (helper.getTick() >= 75 && helper.getTick() < 95) {
                 assertSpeed(helper, player, usual);
+            } else if (helper.getTick() == 95) {
                 Fixtures.leave(player);
                 helper.succeed();
             }

@@ -93,18 +93,27 @@ public final class GravemarePower extends BeastPower {
     @Override
     public void armourTick(PowerUse use) {
         int boots = use.levelIn(EquipmentSlot.FEET);
-        if (boots > 0 && (use.player().getBlockStateOn().is(BlockTags.SOUL_SPEED_BLOCKS) || isJumpingOn(use))) {
+        if (boots > 0 && isOnSoulSand(use.player())) {
             use.modify(Attributes.MOVEMENT_SPEED, SOUL_SPEED.at(boots), AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
             // So that soul sand doesn't hold the feet.
             use.modify(Attributes.MOVEMENT_EFFICIENCY, 1, AttributeModifier.Operation.ADD_VALUE);
         }
     }
 
-    /** Whether the player is in a jump and was fast before it. Armour is asked so rarely that it often finds them in the air. */
-    private static boolean isJumpingOn(PowerUse use) {
-        ServerPlayer player = use.player();
-        return !player.onGround() && !player.isInWater() && !player.isPassenger() && !player.isFallFlying() && !player.getAbilities().flying
-                && use.isModifying(Attributes.MOVEMENT_SPEED);
+    /** Whether the player stands on it or jumps over it. Armour is asked so rarely that it often finds a runner in the air. */
+    private static boolean isOnSoulSand(ServerPlayer player) {
+        if (player.isPassenger() || player.isFallFlying() || player.getAbilities().flying) {
+            return false;
+        }
+        BlockPos feet = player.blockPosition();
+        // Soul sand is a little lower than a full block, so whoever stands on it has their feet inside. A jump is 1.25 high.
+        for (int down = 0; down <= 2; down++) {
+            BlockState state = player.level().getBlockState(feet.below(down));
+            if (!state.isAir()) {
+                return state.is(BlockTags.SOUL_SPEED_BLOCKS);
+            }
+        }
+        return false;
     }
 
     @Override
