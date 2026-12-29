@@ -356,7 +356,8 @@ public final class HuntTests {
             boolean[] seen = new boolean[covers.size()];
             for (ClientboundLevelParticlesPacket print : prints) {
                 int cover = ((int) Math.floor(print.x()) - field.at(0, 0).getX()) / 4 - 2;
-                if (cover < covers.size()) {
+                // The first prints lie before the covers, the last ones behind them.
+                if (cover >= 0 && cover < covers.size()) {
                     seen[cover] = true;
                     double height = print.y() - field.at(0, 0).getY();
                     helper.assertTrue(Math.abs(height - heights.get(cover) - 0.02) < 0.001, "A print " + height + " high on " + covers.get(cover));
