@@ -1,8 +1,10 @@
 package dev.spellbeasts.beast.kitefox;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.RareFights;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -37,7 +39,7 @@ public final class KitefoxTests {
             helper.assertValueEqual(isThrown, player.getHealth() < 20, "thrown and hurt at the same time");
             if (isThrown) {
                 helper.assertTrue(fox.currentAttack() == Kitefox.GUST && !fox.isWindingUp(), "Only the gust itself may do that");
-                helper.assertValueEqual(player.getHealth(), 17F, "health after the gust");
+                helper.assertValueEqual(player.getHealth(), 13F, "health after the gust");
                 Fixtures.leave(player);
                 helper.succeed();
                 return;
@@ -144,6 +146,63 @@ public final class KitefoxTests {
             if (dives[0] > 0 && !isDiving) {
                 helper.assertValueEqual(dives[0], 2, "dives in a row");
                 Fixtures.leave(player);
+                helper.succeed();
+            }
+        });
+    }
+
+    // The rare one
+
+    @GameTest(structure = ARENA, maxTicks = 1700)
+    public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
+        RareFights.assertUsesAll(helper, KitefoxModule.TYPE, true, 1600);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 1700)
+    public void aUsualOneNeverUsesThem(GameTestHelper helper) {
+        RareFights.assertUsesAll(helper, KitefoxModule.TYPE, false, 1600);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void thereIsRoomBetweenTheBladesOfWind(GameTestHelper helper) {
+        ServerPlayer inTheWay = arena(helper);
+        Vec3 from = CENTRE.add(0, 0, -7);
+        ServerPlayer between = Fixtures.player(helper, from.add(Vec3.directionFromRotation(0, Kitefox.RAZOR_ANGLE / 2F).scale(9)));
+        Kitefox fox = fox(helper, inTheWay, 3);
+        fox.setRare(true);
+        Poses.attack(fox, Kitefox.RAZOR);
+        helper.runAfterDelay(Kitefox.RAZOR.windUp() + Kitefox.RAZOR.active() + 1, () -> {
+            helper.assertTrue(inTheWay.getHealth() < 20, "The middle blade should hit");
+            helper.assertValueEqual(between.getHealth(), 20F, "health between two blades");
+            Fixtures.leave(inTheWay);
+            Fixtures.leave(between);
+            helper.succeed();
+        });
+    }
+
+    /** It comes down on one player. The ring gets the second, who stands, and not the third, who jumps. */
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void aJumpLetsTheRingPass(GameTestHelper helper) {
+        ServerPlayer under = arena(helper);
+        ServerPlayer stands = Fixtures.player(helper, CENTRE.add(4.5, 0, 0));
+        ServerPlayer jumps = Fixtures.player(helper, CENTRE.add(-4.5, 0, 0));
+        Kitefox fox = fox(helper, under, 3);
+        fox.setRare(true);
+        Poses.attack(fox, Kitefox.DOWNBURST);
+        Legs still = new Legs(stands);
+        Legs legs = new Legs(jumps);
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            int ring = tick[0]++ - Kitefox.DOWNBURST.windUp() - Kitefox.FALL_TICKS;
+            still.walkTo(stands.position(), 0, false);
+            stands.setOnGround(still.isStanding());
+            legs.walkTo(jumps.position(), 0, ring >= 4 && ring <= 5);
+            jumps.setOnGround(legs.isStanding());
+            if (tick[0] == Kitefox.DOWNBURST.windUp() + Kitefox.DOWNBURST.active()) {
+                helper.assertTrue(under.getHealth() < 20, "It should come down on its target");
+                helper.assertTrue(stands.getHealth() < 20, "The ring should hit whoever stands");
+                helper.assertValueEqual(jumps.getHealth(), 20F, "health of the one who jumped");
+                List.of(under, stands, jumps).forEach(Fixtures::leave);
                 helper.succeed();
             }
         });

@@ -28,19 +28,25 @@ import org.jspecify.annotations.Nullable;
 /**
  * Shoots its four rows of {@link RattlequillSpine quills} one after the other. They stay in the ground, and when it has none
  * left it calls them back, through whoever is in between. Where players have pulled out at least as many as are left, nothing
- * comes: it sits there bald and open.
+ * comes: it sits there bald and open. A rare one also shoots all round, and rolls itself up into a ball of quills.
  */
 public final class Rattlequill extends BeastEntity {
     /** Turns its back and shoots two fans, the second into the gaps of the first. */
-    static final Attack VOLLEY = new Attack("volley", 22, 11, 14, 12, 4.5F);
+    static final Attack VOLLEY = new Attack("volley", 22, 11, 14, 12, 11);
     /** Throws a row of quills across the way of its target, and a few on top of whoever has stopped there. */
-    static final Attack RAIN = new Attack("rain", 20, 32, 14, 14, 5.5F);
+    static final Attack RAIN = new Attack("rain", 20, 32, 14, 14, 13);
     /** Runs backwards into whoever is too close. */
-    static final Attack RUSH = new Attack("rush", 14, 10, 14, 6, 6.5F);
-    static final Attack RECALL = new Attack("recall", 28, 24, 16, 16, 5);
+    static final Attack RUSH = new Attack("rush", 14, 10, 14, 6, 14);
+    static final Attack RECALL = new Attack("recall", 28, 24, 16, 16, 14);
+
+    // Only a rare one.
+    /** Two rings of quills, the second into the gaps of the first. */
+    static final Attack BURST = new Attack("burst", 22, 14, 14, 12, 12);
+    /** Rolls after its target, but turns only a little. */
+    static final Attack ROLL = new Attack("roll", 20, 32, 14, 14, 15);
 
     static final int ROWS = 4;
-    /** Both shooting attacks shoot a second time so many ticks after the first. */
+    /** All shooting attacks shoot a second time so many ticks after the first. */
     private static final int SECOND_SHOT = 10;
     private static final int SECOND_THROW = 10;
 
@@ -52,6 +58,9 @@ public final class Rattlequill extends BeastEntity {
     private static final double SHOT_BEYOND = 2;
     private static final double SHORTEST_SHOT = 5;
 
+    private static final int RING = 8;
+    private static final float RING_GAP = 360F / RING;
+
     private static final int RAIN_LEVEL = 3;
     private static final int RAIN_ROW = 7;
     private static final int RAIN_SECOND_ROW = 3;
@@ -61,9 +70,12 @@ public final class Rattlequill extends BeastEntity {
 
     private static final double RUSH_RANGE = 4;
     private static final double RUSH_SPEED = RUSH.reach() / RUSH.active();
+    private static final double ROLL_SPEED = 0.45;
+    /** Degrees a tick. Whoever steps aside late gets away. */
+    private static final float ROLL_TURN = 1.5F;
     private static final int OPEN = 80;
     /** Health points for whoever hits it in the quills by hand. */
-    private static final float PRICK = 2;
+    private static final float PRICK = 5;
 
     /** How many rows of quills it has on its back. */
     private static final EntityDataAccessor<Integer> DATA_ROWS = SynchedEntityData.defineId(Rattlequill.class, EntityDataSerializers.INT);
@@ -73,6 +85,9 @@ public final class Rattlequill extends BeastEntity {
     /** How many of them players have pulled out. */
     private int pulled;
     private boolean hasJustRushed;
+    private boolean hasJustRolled;
+    /** Whether a rare one shoots all round next, and not at its target only. Drawn anew with each shot. */
+    private boolean wantsBurst = true;
 
     public Rattlequill(EntityType<? extends Rattlequill> type, Level level) {
         super(type, level);
@@ -113,6 +128,15 @@ public final class Rattlequill extends BeastEntity {
             return null;
         }
         hasJustRushed = false;
+        if (isRare() && !hasJustRolled && distance >= RUSH_RANGE
+                && !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), distance + 1)) {
+            hasJustRolled = true;
+            return ROLL;
+        }
+        hasJustRolled = false;
+        if (isRare() && rows() > ROWS / 2 && wantsBurst) {
+            return BURST;
+        }
         return rows() <= ROWS / 2 && beastLevel() >= RAIN_LEVEL ? RAIN : VOLLEY;
     }
 
@@ -124,6 +148,10 @@ public final class Rattlequill extends BeastEntity {
             tickRain(level, tick);
         } else if (attack == RUSH) {
             tickRush(level, tick);
+        } else if (attack == BURST) {
+            tickBurst(level, tick);
+        } else if (attack == ROLL) {
+            tickRoll(level, tick);
         } else {
             tickRecall(level, tick);
         }
@@ -132,7 +160,7 @@ public final class Rattlequill extends BeastEntity {
     /** When it is weak, the second half of its quills follows the first at once. */
     @Override
     protected int restAfter(Attack attack) {
-        return attack == VOLLEY && isWeak() && rows() > 0 && !isHelper() ? 0 : super.restAfter(attack);
+        return (attack == VOLLEY || attack == BURST) && isWeak() && rows() > 0 && !isHelper() ? 0 : super.restAfter(attack);
     }
 
     @Override
@@ -153,6 +181,7 @@ public final class Rattlequill extends BeastEntity {
 
     private void tickVolley(ServerLevel level, int tick) {
         if (tick == 0) {
+            wantsBurst = getRandom().nextBoolean();
             playSound(RattlequillModule.RATTLE, 1.5F, 1);
         } else if (tick == VOLLEY.windUp()) {
             shootFan(level, FAN);
@@ -162,16 +191,42 @@ public final class Rattlequill extends BeastEntity {
         }
     }
 
+    private void tickBurst(ServerLevel level, int tick) {
+        if (tick == 0) {
+            wantsBurst = getRandom().nextBoolean();
+            playSound(RattlequillModule.RATTLE, 1.5F, 0.6F);
+        } else if (tick == BURST.windUp()) {
+            shootAround(level, 0);
+        } else if (tick == BURST.windUp() + SECOND_SHOT) {
+            shootAround(level, RING_GAP / 2);
+        }
+    }
+
+    /** One quill in each direction. @param turn how far the ring is turned away from its aim, in degrees */
+    private void shootAround(ServerLevel level, float turn) {
+        shootFan(level, BURST, RING, RING_GAP, turn);
+    }
+
     private void shootFan(ServerLevel level, int count) {
+        shootFan(level, VOLLEY, count, FAN_GAP, -(count - 1) / 2F * FAN_GAP);
+    }
+
+    /**
+     * Quills that fly apart and come down behind its target.
+     *
+     * @param first where the first one flies, in degrees from its aim. The others follow
+     */
+    private void shootFan(ServerLevel level, Attack attack, int count, float gap, float first) {
         LivingEntity target = getTarget();
         double distance = target == null ? 0 : target.position().subtract(position()).horizontalDistance();
-        double length = Math.clamp(distance + SHOT_BEYOND, SHORTEST_SHOT, VOLLEY.reach());
+        double length = Math.clamp(distance + SHOT_BEYOND, SHORTEST_SHOT, attack.reach());
         double height = target == null ? getY() : target.getY();
-        Vec3 from = position().add(aim().scale(getBbWidth() / 2)).with(Direction.Axis.Y, getY(0.8));
         for (int i = 0; i < count; i++) {
-            float turn = (i - (count - 1) / 2F) * FAN_GAP;
-            Vec3 to = position().add(aim().yRot(turn * Mth.DEG_TO_RAD).scale(length)).with(Direction.Axis.Y, height);
-            shoot(level, VOLLEY, from, to, Mth.ceil(length / SHOT_SPEED), false);
+            Vec3 way = aim().yRot((first + i * gap) * Mth.DEG_TO_RAD);
+            // Those of a fan all leave from its back, those of a ring from all round it.
+            Vec3 from = position().add((attack == VOLLEY ? aim() : way).scale(getBbWidth() / 2)).with(Direction.Axis.Y, getY(0.8));
+            Vec3 to = position().add(way.scale(length)).with(Direction.Axis.Y, height);
+            shoot(level, attack, from, to, Mth.ceil(length / SHOT_SPEED), false);
         }
         loseRow();
     }
@@ -236,7 +291,8 @@ public final class Rattlequill extends BeastEntity {
     /** Where its target will be when the quills or its back get there. The rain looks for its own places. */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == VOLLEY ? AIM_LOCK + distance / SHOT_SPEED : attack == RUSH ? AIM_LOCK + distance / RUSH_SPEED : 0;
+        return attack == VOLLEY || attack == BURST ? AIM_LOCK + distance / SHOT_SPEED
+                : attack == ROLL ? AIM_LOCK + distance / ROLL_SPEED : attack == RUSH ? AIM_LOCK + distance / RUSH_SPEED : 0;
     }
 
     /** Its weapons are on its back. */
@@ -255,18 +311,48 @@ public final class Rattlequill extends BeastEntity {
             return;
         }
         dash(RUSH_SPEED);
+        runInto(level, RUSH, tick);
+    }
+
+    /** Hurts whoever it touches, and stops at a wall. */
+    private void runInto(ServerLevel level, Attack attack, int tick) {
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2))) {
-            strike(victim, RUSH);
+            strike(victim, attack);
         }
-        if (horizontalCollision && tick > RUSH.windUp()) {
+        if (horizontalCollision && tick > attack.windUp()) {
             endEarly();
         }
+    }
+
+    private void tickRoll(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(RattlequillModule.RATTLE, 1.5F, 0.8F);
+        }
+        if (!ROLL.isActive(tick)) {
+            return;
+        }
+        if (tick % 8 == 0) {
+            playSound(RattlequillModule.ROLL, 1, 0.9F + getRandom().nextFloat() * 0.2F);
+        }
+        LivingEntity target = getTarget();
+        // Once it is past its target it goes straight on.
+        if (target != null && target.position().subtract(position()).dot(aim()) > 0) {
+            turnAim(target.position(), ROLL_TURN);
+        }
+        // It turns, so what lay ahead of it at the start says nothing about now.
+        if (Abyss.isOnTheWay(level, position(), aim(), 2)) {
+            setDeltaMovement(0, getDeltaMovement().y, 0);
+            endEarly();
+            return;
+        }
+        dash(ROLL_SPEED);
+        runInto(level, ROLL, tick);
     }
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         // A helper keeps the monster near, or its player would have to run after it.
-        if (attack == RUSH && !isHelper()) {
+        if (attack == ROLL || attack == RUSH && !isHelper()) {
             toss(victim, aim(), 0.6);
         }
     }

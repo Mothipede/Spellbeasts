@@ -90,7 +90,7 @@ public final class RareAnvilbackTests {
     }
 
     /** Left to itself, from near and from afar, a rare one uses all it knows and an ordinary one only what all can do. */
-    @GameTest(maxTicks = 1500, structure = HitRates.GROUND)
+    @GameTest(maxTicks = 5000, structure = HitRates.GROUND)
     public void onlyARareOneUsesThem(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         ServerPlayer player = Fixtures.player(helper, MIDDLE);

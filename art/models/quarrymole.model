@@ -1,7 +1,8 @@
+# A rare one carries the picks of the miners it has met, and redstone has grown through its back.
 # Quarrymole: a fat velvet barrel with no neck, a pink star for a nose, and two spades for hands that stick out at the sides.
 model quarrymole
 class Quarrymole dev.spellbeasts.client.beast.quarrymole
-texture 128 64
+texture 128 128
 
 part whole 0 0 0
   part body 0 7 2
@@ -15,7 +16,34 @@ part whole 0 0 0
     part skirt_l 7 3.5 3 0 0 12
       box skirt_l 7.1 0.3 -4 0 3 14
     mirror skirt_l
+    part rare_1 -3.2 12.5 3 -24 0 34
+      box pick_shaft -3.7 12.5 2.5 1 14 1
+      box pick_head -4.2 14 -2.5 2 2 11
+      box pick_tip_a -4.2 12.6 -3.9 2 2 2 grow=0.08
+      box pick_tip_b -4.2 12.6 7.9 2 2 2 grow=0.08 like=pick_tip_a
+    part rare_2 4 12 6.5 30 24 -40
+      box pick_shaft_b 3.5 12 6 1 12 1 like=pick_shaft
+      box pick_head_b 3 13.5 1 2 2 11 like=pick_head
+      box pick_tip_c 3 12.1 -0.4 2 2 2 grow=0.08 like=pick_tip_a
+      box pick_tip_d 3 12.1 11.4 2 2 2 grow=0.08 like=pick_tip_a
+    part rare_3 0.5 10 10 48 0 8
+      box stump 0 10 9.5 1 7 1
+    part rare_4 1 12 -3 -14 20 -10
+      box crystal_a -0.5 11.5 -4.5 3 7 3
+    part rare_5 -2.6 12 -4 -20 -10 24
+      box crystal_b -3.6 11.5 -5 2 5 2
+    part rare_6 3.4 12 -0.6 8 0 -30
+      box crystal_c 2.4 11.5 -1.6 2 5 2 like=crystal_b
+    part rare_7 0.4 13.4 5.4 24 30 6
+      box crystal_d -0.6 13 4.4 2 6 2
+    part rare_8 -6.8 8 4 0 0 58
+      box crystal_e -7.8 7.6 3 2 5 2 like=crystal_b
     part head 0 7.5 -5 6 0 0
+      part rare_9 0 4 -13.6
+        box fang_l 1.4 0.6 -14.3 1 4 1
+        box fang_r -2.4 0.6 -14.3 1 4 1 like=fang_l
+      part rare_10 2.6 11 -7 -30 0 -22
+        box crystal_f 1.9 10.6 -7.8 1 4 1
       box skull -5 3.6 -10 10 6 6
       box crown -3.5 9.4 -9.4 7 2 6
       box eye_l 4.3 7.2 -10.3 1 1 1
@@ -194,3 +222,26 @@ anim dig_out 20
   arm_l rot 0:-120,0,0 4:-130,0,-16 7:-60,0,-24 11:-30,0,0 14:0,0,0/l 20:0,0,0
   arm_r rot 0:-120,0,0 4:-100,0,16 7:-60,0,24 11:-30,0,0 14:0,0,0/l 20:0,0,0
   thigh_l,thigh_r rot 0:0,0,0 11:24,0,0 14:0,0,0/l 20:0,0,0
+
+# Rare. Rears up as high as it can with both spades over its head, and drives them into the ground up to the wrists.
+anim fissure 68 marks=22,28,18 look=rare
+  whole pos 0:0,0,0 8:0,3,3 18:0,4,4 22:0,4,4 24:0,0.2,-2/l 50:0,0,-2 60:0,0.6,0 68:0,0,0
+  whole rot 0:0,0,0 8:-34,0,0 18:-44,0,0 22:-46,0,0 24:12,0,0/l 28:9,0,0 50:10,0,0 60:0,0,0 68:0,0,0
+  whole wave rot 0,0,2.5 from=25 to=49 times=8
+  head rot 0:0,0,0 18:26,0,0 22:28,0,0 24:-14,0,0/l 50:-10,0,0 60:0,0,0 68:0,0,0
+  star scale 0:1,1,1 18:1.35,1.35,1 24:0.8,0.8,1 50:1,1,1 68:1,1,1
+  arm_l rot 0:0,0,0 8:-120,0,-12 18:-150,0,-16 22:-152,0,-16 24:-24,0,8/l 50:-24,0,8 60:-10,0,0 68:0,0,0
+  arm_r rot 0:0,0,0 8:-120,0,12 18:-150,0,16 22:-152,0,16 24:-24,0,-8/l 50:-24,0,-8 60:-10,0,0 68:0,0,0
+  paw_l,paw_r rot 0:0,0,0 8:50,0,0 22:56,0,0 24:58,0,0/l 50:58,0,0 60:10,0,0 68:0,0,0
+  tail rot 0:0,0,0 22:26,0,0 26:-16,0,0 68:0,0,0
+  foot back_l,back_r stay
+
+# Rare. Dives in, and comes up again like a stone out of a sling, spades first, with half the floor around it.
+anim upheaval 78 marks=16,40,22 look=rare
+  whole pos 0:0,0,0 3:0,1,1.5 8:0,-3,-1 12:0,-12,0 16:0,-26,1 55:0,-26,0 57:0,6,0/l 60:0,14,0 64:0,7,0 67:0,-1.2,0/l 70:0,0.3,0 78:0,0,0
+  whole rot 0:0,0,0 3:-12,0,0 8:36,0,4 12:54,0,-4 16:60,0,0 40:0,0,0 55:-70,0,0 57:-66,0,0/l 60:-50,0,0 64:-10,0,0 67:8,0,0/l 78:0,0,0
+  head rot 0:0,0,0 4:16,0,0 16:10,0,0 55:-10,0,0 62:0,0,0 67:14,0,0 78:0,0,0
+  arm_l rot 0:0,0,0 3:-90,0,0 5:-10,0,0 7:-90,0,0 9:-10,0,0 11:-90,0,0 13:-10,0,0 16:-60,0,0 55:-140,0,-20 60:-110,0,-34 67:-10,0,0/l 78:0,0,0
+  arm_r rot 0:0,0,0 3:-30,0,0 5:-90,0,0 7:-10,0,0 9:-90,0,0 11:-10,0,0 13:-90,0,0 16:-60,0,0 55:-140,0,20 60:-110,0,34 67:-10,0,0/l 78:0,0,0
+  thigh_l,thigh_r rot 0:0,0,0 6:20,0,0 9:-20,0,0 16:0,0,0 55:50,0,0 60:40,0,0 67:0,0,0 78:0,0,0
+  tail rot 0:0,0,0 8:20,0,0 16:0,0,0 57:-24,0,0 67:16,0,0 78:0,0,0

@@ -1,54 +1,96 @@
-# Rimehare: a lean snow hare, all leg and ear, that stands high in front. Frost has grown out of its back.
+# Rimehare: a killer hare as high as a man's chest. Heavy in the shoulder, starved in the waist, its head carried low, with
+# teeth that never fit into its mouth. Frost has grown out of its spine. The parts named rare_* are only drawn on a rare one:
+# antlers of red ice, sabres of it in the jaw, and the weapons of those who hunted it.
 # `run` belongs to its speed: it plays by itself under `track` once the hare races off.
 model rimehare
 class Rimehare dev.spellbeasts.client.beast.rimehare
-texture 128 32
+texture 128 64
 
 part whole 0 0 0
   part body 0 9.4 4.4
-    box rump -3.5 5.4 0.4 7 7 7
-    part ice_back 0 12 4 -34 0 0
-      box ice_1 -0.5 11 1.6 1 5 2
-      box ice_2 -2.4 11 3.4 1 3 1
-      box ice_3 1.3 11 3 1 4 1
-      box ice_4 -0.4 10.6 5.4 1 3 1
-    part scut 0 9.6 7 24 0 0
-      box scut -1.5 8.4 6.4 3 3 3
+    box rump -4 5 0 8 8 8 grow=0.1
+    box waist -2.5 6.4 -3 5 5 4
+    part ice_back 0 12.4 4 -34 0 0
+      box ice_1 -1 11 1.4 2 9 2
+      box ice_2 -3.2 11 3.2 2 5 1
+      box ice_3 1.7 11 2.6 1 6 2
+      box ice_4 -0.6 10.8 5.6 1 5 1
+      part rare_1 -2 12.6 5.4 -22 0 -26
+        box spear -2.5 12.6 4.9 1 15 1
+        box spear_rag -3.8 21 5.4 4 6 0
+      part rare_2 2.4 12 5 -10 0 38
+        box shaft_1 1.9 12 4.5 1 9 1
+        box vane_1 0.4 18 5 4 4 0
+    part scut 0 9.8 7.6 24 0 0
+      box scut -1.5 8.6 7 3 3 3
     part chest 0 9.6 1.6 -20 0 0
-      box chest -3 6 -5 6 6 7
-      box bib 0 4 -4.6 0 3 5
-      part ice_front 0 12 -1 -30 0 0
-        box ice_5 -1.7 11.2 -1.4 1 3 1
-        box ice_6 0.6 11.2 -0.4 1 4 1
-      part neck 0 10.8 -3.4 -8 0 0
-        box neck -2 9.4 -6.4 4 6 4
-        part head 0 14.6 -4.8 28 0 0
-          box head -3 13.2 -9.4 6 6 6
-          box muzzle -2 13.3 -11.4 4 3 2
-          box nose -0.5 15.6 -11.7 1 1 1
-          part jaw 0 13.6 -8.6
-            box jaw -1.5 12.4 -11 3 1 3
-          part ear_l 1.5 18.8 -5.2 -14 -14 7
-            box ear_l 0.5 18.4 -5.7 2 5 1
-            part ear_tip_l 1.5 23.2 -5.2 -10 0 0
-              box ear_tip_l 0.5 23.1 -5.7 2 5 1 grow=-0.05
-          mirror ear_l
-          part cheek_l 3 15.4 -6 0 30 0
-            box cheek_l 3 12.6 -6 0 5 3
+      box chest -4 5.4 -6 8 9 8
+      box bib 0 2.4 -5.6 0 4 7
+      box hackles 0 14.2 -5.6 0 4 9
+      part ice_front 0 13.6 -1 -34 0 0
+        box ice_5 -2.6 13 -1.8 2 5 1
+        box ice_6 0.8 13 -1 1 7 2
+        box ice_7 -0.8 13 1.6 1 5 1
+      part rare_3 3.2 11.6 -1 -26 0 52
+        box shaft_2 2.7 11.6 -1.5 1 8 1
+        box vane_2 1.2 16.6 -1 4 4 0
+      part neck 0 11.6 -4.4 40 0 0
+        box neck -2.5 9.8 -8 5 7 5
+        part head 0 15.6 -6 -18 0 0
+          box head -3.5 13.4 -11 7 6 7
+          box muzzle -2.5 13.35 -14.6 5 4 4
+          box nose -1 16.6 -14.9 2 1 1
+          box tooth_l 0 10.6 -14.8 1 4 1
+          box tooth_r -1 10.6 -14.8 1 4 1 like=tooth_l flip
+          part brow_l 2.2 18 -10.8 0 0 -24
+            box brow_l 0.4 17.4 -11.8 4 1 3
+          mirror brow_l
+          part fang_l 2 13.8 -13.4 0 0 -8
+            box fang_l 1.6 11.4 -13.8 1 3 1
+          mirror fang_l
+          part jaw 0 13.8 -8 26 0 0
+            box jaw -2 12.4 -14 4 1 6
+            box teeth_low -2 13.4 -14 4 1 5 grow=-0.05
+            box beard 0 9.4 -12.6 0 3 5
+          part ear_l 2 19 -6 -34 -20 16
+            box ear_l 0.5 18.6 -6.5 3 7 1
+            part ear_tip_l 2 25.4 -6 -16 0 0
+              box ear_tip_l 0.5 25.3 -6.5 3 5 1 grow=-0.05
+          part ear_r -2 19 -6 -34 20 -16
+            box ear_r -3.5 18.6 -6.5 3 7 1
+            part ear_tip_r -2 25.4 -6 -16 0 0
+              box ear_tip_r -3.5 25.3 -6.5 3 2 1 grow=-0.05
+          part cheek_l 3.5 15.4 -7 0 30 0
+            box cheek_l 3.5 11.6 -7 0 6 4
           mirror cheek_l
-      part arm_l 2 8.4 -3.4 16 0 0
-        box arm_l 1.1 4.4 -4.4 2 5 2
-        part fore_l 2.1 4.6 -3.4 -2 0 0
-          box fore_l 1.1 -0.2 -4.3 2 5 2 grow=-0.1
-          part hand_l 2.1 0.2 -3.4 6 0 0
-            box hand_l 1 -1 -5.1 2 1 3 grow=0.05
+          part rare_4 2 19 -8.6 -16 0 44
+            box horn_1 1 18.6 -9.6 2 6 2
+            part horn_2_l 2 24.2 -8.6 10 0 -52
+              box horn_2 1.5 24 -9.1 1 7 1
+            box horn_3 1.5 21.6 -13.4 1 1 4
+          part rare_5 -2 19 -8.6 -16 0 -44
+            box horn_1r -3 18.6 -9.6 2 6 2 like=horn_1 flip
+            part horn_2_r -2 24.2 -8.6 10 0 52
+              box horn_2r -2.5 24 -9.1 1 7 1 like=horn_2 flip
+            box horn_3r -2.5 21.6 -13.4 1 1 4 like=horn_3 flip
+          part rare_6 0 13.6 -13.6
+            box sabre_l 1.4 7.6 -14.2 1 6 1
+            box sabre_r -2.4 7.6 -14.2 1 6 1 like=sabre_l flip
+      part arm_l 2.6 8.4 -3.4 16 0 0
+        box arm_l 1.1 4 -5 3 6 3
+        part fore_l 2.6 4.6 -3.4 -2 0 0
+          box fore_l 1.6 -0.2 -4.3 2 5 2 grow=0.1
+          part hand_l 2.6 0.2 -3.4 6 0 0
+            box hand_l 1.1 -1 -5.6 3 1 4 grow=0.05
+            box claw_l 1.1 -1 -7.6 3 1 2
       mirror arm_l
-  part thigh_l 3 9.2 4.8 -34 -6 0
-    box thigh_l 1.9 3.8 2.2 3 7 5
-    part shin_l 3.2 4.6 4.8 74 0 0
-      box shin_l 2.2 -0.9 3.9 2 6 2
-      part foot_l 3.2 -0.7 4.9 -40 0 0
-        box foot_l 2.1 -1.8 -0.7 2 1 7
+  part thigh_l 3.2 9.2 4.8 -34 -6 0
+    box thigh_l 1.7 3.2 1.8 4 8 6
+    part shin_l 3.6 4.6 4.8 74 0 0
+      box shin_l 2.6 -0.9 3.9 2 6 2 grow=0.1
+      part foot_l 3.6 -0.7 4.9 -40 0 0
+        box foot_l 2.1 -1.8 -1.7 3 1 8
+        box toe_l 2.1 -1.8 -3.7 3 1 2
   mirror thigh_l
 
 leg front_l arm_l fore_l hand_l
@@ -87,7 +129,7 @@ anim run 10 loop
   chest rot 0:16,0,0 3:24,0,0 5:50,0,0 7:34,0,0 10:16,0,0
   neck rot 0:16,0,0 5:-10,0,0 10:16,0,0
   head hold 0:12,0,0 10:12,0,0
-  ear_l rot 0:-84,18,0 5:-72,18,0 10:-84,18,0
+  ear_l rot 0:-58,18,0 5:-46,18,0 10:-58,18,0
   ear_r same ear_l
   arm_l rot 0:-98,0,0 3:-36,0,0/l 5:14,0,0/l 7:-40,0,0 10:-98,0,0
   arm_r same arm_l shift=1
@@ -140,8 +182,8 @@ anim eat 40 loop
   neck rot 0:40,0,0 40:40,0,0
   head rot 0:-6,0,0 16:-4,0,0 20:-8,8,0 30:-8,8,0 34:-6,0,0 40:-6,0,0
   jaw wave pos 0,0.35,0.2 times=10
-  ear_l rot 0:-104,14,0 18:-104,14,0 21:-70,-20,0 29:-70,-20,0 33:-104,14,0 40:-104,14,0
-  ear_r rot 0:-104,-14,0 40:-104,-14,0
+  ear_l rot 0:-78,14,0 18:-78,14,0 21:-44,-20,0 29:-44,-20,0 33:-78,14,0 40:-78,14,0
+  ear_r rot 0:-78,-14,0 40:-78,-14,0
   scut wave rot 6,0,0 times=2
   foot front_l,front_r,back_l,back_r stay
 
@@ -151,7 +193,7 @@ anim death 20
   whole rot 0:0,0,0 4:-14,0,-20 9:0,-14,-84/l 11:0,-14,-78 13:0,-14,-88 20:0,-14,-88
   chest rot 0:0,0,0 4:-16,0,0 10:20,0,0 20:12,0,0
   head rot 0:0,0,0 4:-30,0,0 10:-10,0,0 20:-20,0,-8
-  ear_l rot 0:0,0,0 4:-40,0,20 10:-30,0,0 20:-60,0,8
+  ear_l rot 0:0,0,0 4:-40,0,20 10:-30,0,0 20:-34,0,8
   ear_r rot 0:0,0,0 4:-40,0,-20 10:-30,0,-10 20:-44,0,-20
   arm_l,arm_r rot 0:0,0,0 4:-50,0,0 10:-30,0,0 20:-44,0,0
   thigh_l,thigh_r rot 0:0,0,0 4:50,0,0 10:30,0,0 14:46,0,0 20:56,0,0
@@ -166,7 +208,7 @@ anim sleep 60 loop look=asleep
   chest rot 0:18,0,0 60:18,0,0
   neck rot 0:50,0,0 60:50,0,0
   head rot 0:-52,0,0 30:-50,0,0 60:-52,0,0
-  ear_l rot 0:-98,18,0 60:-98,18,0
+  ear_l rot 0:-72,18,0 60:-72,18,0
   ear_r same ear_l
   foot front_l,front_r,back_l,back_r stay
 
@@ -176,7 +218,7 @@ anim track 94 marks=24,50,20
   body rot 0:0,0,0 2:8,0,0 5:-3,0,0/l 9:11,0,0 12:-3,0,0/l 16:14,0,0 19:-3,0,0/l 23:12,0,0 26:0,0,0/l 74:0,0,0 78:-12,0,0 86:-8,0,0 94:0,0,0
   chest rot 0:0,0,0 19:-8,0,0 23:14,0,0 26:0,0,0/l 74:0,0,0 78:-10,0,0 94:0,0,0
   head rot 0:0,0,0 2:-4,0,0 5:10,0,0/l 9:-4,0,0 12:10,0,0/l 16:-4,0,0 19:12,0,0/l 26:0,0,0 78:16,0,0 94:0,0,0
-  ear_l rot 0:0,0,0 2:20,0,0 5:-16,0,0/l 9:24,0,0 12:-18,0,0/l 16:28,0,0 19:-20,0,0/l 24:-80,18,0 30:0,0,0 74:0,0,0 78:40,0,0 86:-20,0,0 94:0,0,0
+  ear_l rot 0:0,0,0 2:20,0,0 5:-16,0,0/l 9:24,0,0 12:-18,0,0/l 16:28,0,0 19:-20,0,0/l 24:-54,18,0 30:0,0,0 74:0,0,0 78:40,0,0 86:-20,0,0 94:0,0,0
   ear_r same ear_l
   ice_back,ice_front scale 0:1,1,1 5:1.15,1.25,1.15 8:1.1,1.15,1.1 12:1.25,1.5,1.25 15:1.2,1.35,1.2 19:1.35,1.8,1.35 74:1.35,1.8,1.35 94:1,1,1
   foot back_r path 0:0,0,0 2:0,4,0 5:0,0,0/l 6:0,0,0 9:0,5,0 12:0,0,0/l 13:0,0,0 16:0,6.5,0 19:0,0,0/l 74:0,0,0 94:0,0,0
@@ -189,8 +231,8 @@ anim kick 27 marks=12,3,12
   chest rot 0:0,0,0 9:10,14,0 12:10,14,0 15:-20,0,0/l 27:0,0,0
   neck rot 0:0,0,0 9:0,40,0 12:0,40,0 15:0,10,0 27:0,0,0
   head rot 0:0,0,0 9:-6,54,-10 12:-6,54,-10 15:0,20,0 27:0,0,0
-  ear_l rot 0:0,0,0 9:-60,18,0 12:-66,18,0 15:-20,0,0 27:0,0,0
-  ear_r rot 0:0,0,0 9:-60,-18,0 12:-66,-18,0 15:-20,0,0 27:0,0,0
+  ear_l rot 0:0,0,0 9:-34,18,0 12:-40,18,0 15:-20,0,0 27:0,0,0
+  ear_r rot 0:0,0,0 9:-34,-18,0 12:-40,-18,0 15:-20,0,0 27:0,0,0
   thigh_l rot 0:0,0,0 12:-10,0,0 14:100,0,0/l 16:100,0,0 22:20,0,0 27:0,0,0
   thigh_r same thigh_l
   shin_l rot 0:0,0,0 12:6,0,0 14:-58,0,0/l 16:-58,0,0 22:0,0,0 27:0,0,0
@@ -200,13 +242,13 @@ anim kick 27 marks=12,3,12
   foot front_l,front_r stay
 
 # Sits right up on its hind feet with its hands together while the frost on its back grows. Then both hands slam down.
-anim bloom 44 marks=24,4,16
+anim bloom 44 marks=24,8,12
   whole pos 0:0,0,0 8:0,0,2 22:0,0.6,2 25:0,0,-1/l 44:0,0,0
   body rot 0:0,0,0 8:-38,0,0 22:-44,0,0 25:10,0,0/l 31:6,0,0 44:0,0,0
   chest rot 0:0,0,0 8:-10,0,0 22:-16,0,0 25:16,0,0/l 44:0,0,0
   neck rot 0:0,0,0 8:30,0,0 22:26,0,0 25:0,0,0/l 44:0,0,0
   head rot 0:0,0,0 8:16,0,0 22:4,0,0 25:16,0,0/l 32:8,0,0 44:0,0,0
-  ear_l rot 0:0,0,0 8:10,0,20 22:6,0,38 25:-60,0,0/l 36:0,0,0 44:0,0,0
+  ear_l rot 0:0,0,0 8:10,0,20 22:6,0,38 25:-34,0,0/l 36:0,0,0 44:0,0,0
   ear_r same ear_l
   arm_l rot 0:0,0,0 8:-20,0,10 22:-70,0,12 25:0,0,0/l 44:0,0,0
   arm_r same arm_l
@@ -223,7 +265,7 @@ anim leap 39 marks=16,9,14
   chest rot 0:0,0,0 15:16,0,0 17:16,0,0 25:24,0,0 39:0,0,0
   neck rot 0:0,0,0 15:-10,0,0 17:16,0,0 25:10,0,0 39:0,0,0
   head rot 0:0,0,0 3:14,0,0 15:10,0,0 17:12,0,0 25:-6,0,0 39:0,0,0
-  ear_l rot 0:0,0,0 4:16,0,10 14:16,0,10 17:-84,18,0/l 25:-70,18,0 39:0,0,0
+  ear_l rot 0:0,0,0 4:16,0,10 14:16,0,10 17:-58,18,0/l 25:-44,18,0 39:0,0,0
   ear_r same ear_l
   arm_l rot 0:0,0,0 3:-20,0,0 15:-10,0,0 18:-98,0,0/l 23:-90,0,0 26:-36,0,0 39:0,0,0
   arm_r same arm_l
@@ -234,3 +276,50 @@ anim leap 39 marks=16,9,14
   shin_r same shin_l
   foot_l,foot_r rot 0:0,0,0 15:16,0,0 18:70,0,0/l 23:70,0,0 28:10,0,0 39:0,0,0
   scut rot 0:0,0,0 15:40,0,0 18:20,0,0 39:0,0,0
+
+# Rears its head back with its mouth wide open, throws itself forward and snaps shut.
+anim bite 27 marks=12,5,10
+  whole pos 0:0,0,0 9:0,-0.6,3 11:0,-0.8,3.4 14:0,0.6,-4/l 17:0,0,-3 27:0,0,0
+  body rot 0:0,0,0 9:-9,0,0 11:-10,0,0 14:8,0,0/l 27:0,0,0
+  chest rot 0:0,0,0 9:-6,0,0 14:12,0,0/l 27:0,0,0
+  neck rot 0:0,0,0 9:-34,0,0 11:-36,0,0 14:16,0,0/l 18:10,0,0 27:0,0,0
+  head rot 0:0,0,0 9:18,0,14 11:18,0,16 14:-20,0,0/l 16:6,0,-14/l 19:-4,0,12 22:2,0,-6 27:0,0,0
+  jaw rot 0:0,0,0 8:38,0,0 13:44,0,0 15:-22,0,0/l 20:-20,0,0 27:0,0,0
+  ear_l rot 0:0,0,0 9:-30,0,0 15:-36,0,0 27:0,0,0
+  ear_r same ear_l
+  foot back_l,back_r stay
+
+# Low like a cat with its rump up and shaking, mouth open, then flat out through the air. Three of them follow one another.
+anim frenzy 45 marks=13,8,24
+  whole pos 0:0,0,0 4:0,-2.6,2 12:0,-3,3 14:0,0.8,0/l 20:0,0.8,0 23:0,-1.4,0 45:0,0,0
+  whole rot 0:0,0,0 12:0,0,0 14:-12,0,0/l 19:6,0,0 22:12,0,0 27:0,0,0 45:0,0,0
+  scut wave rot 0,30,0 times=3 from=4 to=12
+  body rot 0:0,0,0 4:12,0,0 12:14,0,0 14:-3,0,0/l 21:4,0,0 45:0,0,0
+  chest rot 0:0,0,0 4:14,0,0 12:16,0,0 14:16,0,0 45:0,0,0
+  neck rot 0:0,0,0 4:-10,0,0 12:-14,0,0 14:-6,0,0 45:0,0,0
+  head rot 0:0,0,0 4:-14,0,0 12:-16,0,0 14:-6,0,0 20:8,0,0 32:4,0,0 45:0,0,0
+  jaw rot 0:0,0,0 4:30,0,0 18:40,0,0 20:-20,0,0/l 30:16,0,0 45:0,0,0
+  ear_l rot 0:0,0,0 4:-46,0,0 20:-56,18,0 45:0,0,0
+  ear_r same ear_l
+  arm_l rot 0:0,0,0 4:-34,0,0 12:-40,0,0 15:-98,0,0/l 19:-90,0,0 22:-36,0,0 27:0,0,0 45:0,0,0
+  arm_r same arm_l
+  hand_l,hand_r rot 0:0,0,0 12:20,0,0 15:40,0,0/l 22:10,0,0 27:0,0,0 45:0,0,0
+  thigh_l rot 0:0,0,0 4:-14,0,0 12:-20,0,0 15:86,0,0/l 19:86,0,0 24:-20,0,0 30:0,0,0 45:0,0,0
+  thigh_r same thigh_l
+  shin_l rot 0:0,0,0 12:16,0,0 15:-32,0,0/l 19:-32,0,0 24:10,0,0 30:0,0,0 45:0,0,0
+  shin_r same shin_l
+  foot_l,foot_r rot 0:0,0,0 12:4,0,0 15:70,0,0/l 19:70,0,0 24:10,0,0 30:0,0,0 45:0,0,0
+
+# Drives its teeth into the ground and shakes, while all the ice on it grows. Then it tears its head up, and the ice follows.
+anim thorns 50 marks=26,8,16
+  whole pos 0:0,0,0 5:0,-1.6,-1 24:0,-1.8,-1 28:0,1.6,1/l 50:0,0,0
+  whole wave rot 0,0,2.5 times=5 from=6 to=24
+  body rot 0:0,0,0 5:14,0,0 24:16,0,0 28:-20,0,0/l 36:-14,0,0 50:0,0,0
+  chest rot 0:0,0,0 5:16,0,0 24:18,0,0 28:-14,0,0/l 50:0,0,0
+  neck rot 0:0,0,0 5:26,0,0 24:28,0,0 28:-40,0,0/l 36:-24,0,0 50:0,0,0
+  head rot 0:0,0,0 5:10,0,0 24:12,0,0 28:-14,0,0/l 36:-6,0,0 50:0,0,0
+  jaw rot 0:0,0,0 5:20,0,0 24:14,0,0 28:46,0,0/l 38:20,0,0 50:0,0,0
+  ear_l rot 0:0,0,0 5:40,0,20 24:46,0,30 28:-40,0,0/l 50:0,0,0
+  ear_r same ear_l
+  ice_back,ice_front scale 0:1,1,1 24:1.5,2.1,1.5 28:1.5,2.1,1.5 32:0.8,0.7,0.8/l 50:1,1,1
+  foot front_l,front_r,back_l,back_r stay

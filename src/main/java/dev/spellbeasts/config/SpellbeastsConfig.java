@@ -58,9 +58,9 @@ public final class SpellbeastsConfig {
     public boolean nightHunters = true;
     /** Whether the Keymaster and his hold can be found. */
     public boolean keymaster = true;
-    /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
     /** The first win over each kind of beast, and over each rare one, leaves a small one for the shelf. */
     public boolean trophies = true;
+    /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
     public boolean strongerDragon = true;
     public boolean strongerWither = true;
 

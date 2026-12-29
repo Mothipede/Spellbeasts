@@ -55,11 +55,13 @@ public final class RimehareScenes implements FabricClientGameTest {
             command("time set noon");
             command("fill -14 -61 -14 14 -61 14 snow_block");
             command("tp @p 5 -56 7 facing -1 -60.5 0.5");
-            track("snow", 40);
+            track("snow", 120);
+            star("snow");
             command("fill -14 -61 -14 14 -61 14 grass_block");
             command("time set midnight");
             command("fill -14 -60 -14 14 -60 14 snow[layers=2]");
-            track("night, low health", 8);
+            track("night, low health", 24);
+            star("night");
             command("fill -14 -60 -14 14 -60 14 air");
             command("time set noon");
             power();
@@ -112,6 +114,35 @@ public final class RimehareScenes implements FabricClientGameTest {
         sheet.shoot(place + ": frost comes");
         context.waitTicks(6);
         sheet.shoot(place + ": frost bloom");
+        command("kill @e[type=!player]");
+        context.waitTicks(30);
+    }
+
+    /** The rare one's star of thorns, which it makes in every second rare attack. */
+    private void star(String place) {
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.snapTo(0.5, -60, 3.5, 30, 0);
+            cow.setNoAi(true);
+            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            cow.setHealth(1000);
+            level.addFreshEntity(cow);
+            Rimehare hare = RimehareModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
+            hare.snapTo(0.5, -60, -1.5, 0, 0);
+            hare.setPersistenceRequired();
+            hare.setBeastLevel(3);
+            hare.setRare(true);
+            hare.setTarget(cow);
+            level.addFreshEntity(hare);
+        });
+        waitUntil(hare -> attack(hare).equals("thorns"));
+        context.waitTicks(12);
+        sheet.shoot(place + ", rare: ice spreads");
+        context.waitTicks(11);
+        sheet.shoot(place + ", rare: it lights up");
+        context.waitTicks(6);
+        sheet.shoot(place + ", rare: thorns");
         command("kill @e[type=!player]");
         context.waitTicks(30);
     }

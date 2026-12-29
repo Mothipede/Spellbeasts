@@ -24,11 +24,13 @@ public final class QuarrymoleModule {
 
     public static final BeastType<Quarrymole> TYPE = BeastType.builder("quarrymole", Quarrymole::new)
             // A little narrower than it looks, so that every level fits through a tunnel one block wide.
-            .size(0.86F, 0.9F).health(54).speed(3)
+            .size(0.86F, 0.9F).health(115).speed(3)
             .color(0xB98A6A)
             .gives(BeastGroup.CAVES, Enchantments.SWIFT_SNEAK)
             .power(new QuarrymolePower())
-            .attacks(Quarrymole.BURST, Quarrymole.RAKE, Quarrymole.RAKE_LEFT, Quarrymole.MOUND_RUN, Quarrymole.DIG_IN, Quarrymole.DIG_OUT)
+            .attacks(Quarrymole.BURST, Quarrymole.RAKE, Quarrymole.RAKE_LEFT, Quarrymole.MOUND_RUN, Quarrymole.DIG_IN, Quarrymole.DIG_OUT,
+                    Quarrymole.FISSURE, Quarrymole.UPHEAVAL)
+            .rareAttacks(Quarrymole.FISSURE, Quarrymole.UPHEAVAL)
             .underground()
             .spawns((level, pos, hunter) -> pos.getY() < HIGHEST && (hunter == null || MinedStone.hasMinedEnough(hunter)))
             .bait(Items.POTATO)
