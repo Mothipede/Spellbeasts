@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.emberwolf;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.item.BeastItems;
 import java.util.Comparator;
 import java.util.List;

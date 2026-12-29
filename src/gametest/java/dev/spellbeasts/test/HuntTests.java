@@ -50,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Beasts that appear by themselves, the tracks to them, and the command. A test that needs a time of day has an
- * environment for it, because all tests that run together share one clock.
+ * environment for it, because all tests that run together share one clock, and that usually stands still.
  */
 public final class HuntTests {
     /** The first tick of the beasts' night. */
