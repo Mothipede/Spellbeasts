@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
@@ -35,10 +36,11 @@ final class SpellbeastsCommand {
     private static final int DEFAULT_LEVEL = 3;
     private static final SimpleCommandExceptionType CANT_HEAT = error("cant_heat");
     private static final SimpleCommandExceptionType NOTHING_FITS = error("nothing_fits");
+    private static final SimpleCommandExceptionType PEACEFUL = error("peaceful");
 
     /** Something to do with a beast of a level. */
     private interface Action {
-        int run(ServerPlayer player, BeastType<?> type, int level);
+        int run(ServerPlayer player, BeastType<?> type, int level) throws CommandSyntaxException;
     }
 
     static void register() {
@@ -66,7 +68,8 @@ final class SpellbeastsCommand {
     }
 
     /** Six blocks ahead, so that it isn't on top of the player. */
-    private static int summon(ServerPlayer player, BeastType<?> type, int level) {
+    private static int summon(ServerPlayer player, BeastType<?> type, int level) throws CommandSyntaxException {
+        refuseInPeaceful(player);
         BlockPos pos = BlockPos.containing(player.position().add(player.getLookAngle().multiply(1, 0, 1).normalize().scale(6)));
         BeastEntity beast = type.entity().spawn(player.level(), pos, EntitySpawnReason.COMMAND);
         if (beast == null) {
@@ -74,6 +77,13 @@ final class SpellbeastsCommand {
         }
         beast.setBeastLevel(level);
         return 1;
+    }
+
+    /** The beast would be gone a tick later, without a word. */
+    private static void refuseInPeaceful(ServerPlayer player) throws CommandSyntaxException {
+        if (player.level().getDifficulty() == Difficulty.PEACEFUL) {
+            throw PEACEFUL.create();
+        }
     }
 
     /** Into the item in the hand, or as a book if that can't hold beasts. */
@@ -99,6 +109,7 @@ final class SpellbeastsCommand {
     /** What happens by itself at night, but now. */
     private static int startHunt(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
+        refuseInPeaceful(player);
         BeastEntity beast = Hunts.start(player);
         if (beast == null) {
             throw NOTHING_FITS.create();

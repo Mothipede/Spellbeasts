@@ -73,6 +73,11 @@ public final class TestMod implements ModInitializer {
         }
 
         @Override
+        public void onFriendHit(PowerUse use, Hit hit) {
+            CALLS.add("friend");
+        }
+
+        @Override
         public void onKill(PowerUse use, LivingEntity victim) {
             CALLS.add("kill");
         }
