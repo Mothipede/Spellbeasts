@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.rimehare;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.Abyss;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -30,12 +31,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Runs past its target and leaves a track of {@link RimePlate ice}, thumps three times, and races back along the same line.
- * Where the ice is broken by then, it goes head over heels and lies open.
+ * Where the ice is broken by then, it goes head over heels and lies open. Where its target has only stepped off the ice, it
+ * leaps after them.
  */
 public final class Rimehare extends BeastEntity {
     static final Attack TRACK = new Attack("track", 24, 50, 20, 24, 6.5F);
     static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 5);
     static final Attack BLOOM = new Attack("bloom", 24, 4, 16, 1, 5);
+    /** Out of the race, at whoever has left the ice. */
+    static final Attack LEAP = new Attack("leap", 12, 9, 14, 8, 5);
 
     // The track. Speeds are blocks a tick, angles degrees.
 
@@ -63,6 +67,13 @@ public final class Rimehare extends BeastEntity {
     private static final float[] DETOURS = {0, 30, -30, 60, -60};
     /** It needs 3 ticks from plate to plate. After this many something is in its way. */
     private static final int STUCK_AFTER = 10;
+
+    private static final double LEAP_SPEED = LEAP.reach() / LEAP.active();
+    private static final double LEAP_RISE = 0.3;
+    /** Nearer to the ice than this, the race itself hits its target. */
+    private static final double OFF_THE_ICE = 1.2;
+    /** It doesn't leap when a gap is so few plates ahead: whoever has cut the ice has earned the fall. */
+    private static final int GAP_AHEAD = 4;
 
     /** When its foot comes down in the animation. */
     private static final List<Integer> THUMPS = List.of(5, 12, 19);
@@ -144,6 +155,8 @@ public final class Rimehare extends BeastEntity {
             tickTrack(level, tick);
         } else if (attack == KICK) {
             tickKick(tick);
+        } else if (attack == LEAP) {
+            tickLeap(level, tick);
         } else {
             tickBloom(level, tick);
         }
@@ -390,6 +403,11 @@ public final class Rimehare extends BeastEntity {
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.1))) {
             strike(victim, TRACK);
         }
+        if (leavesTheIce(getTarget())) {
+            track.forEach(plate -> plate.setLit(false));
+            startAttack(LEAP);
+            return;
+        }
         // Along the plates, round every bend, as far as it gets in this tick.
         Vec3 way = Vec3.ZERO;
         double left = RACE_SPEED;
@@ -420,6 +438,49 @@ public final class Rimehare extends BeastEntity {
             // It has run along here before, so somebody has put this in its way. That is as good as a gap.
             tumble();
         }
+    }
+
+    /**
+     * Whether it leaps at its target now: from the place on the track where it comes nearest to someone who isn't on the
+     * ice any more.
+     */
+    private boolean leavesTheIce(@Nullable LivingEntity target) {
+        // Not at the very start, so that there always is a race to see first.
+        if (target == null || racingTo < 1 || racingTo > track.size() - GAP_AHEAD || !hasLineOfSight(target)
+                || !track.subList(Math.max(0, racingTo - GAP_AHEAD), racingTo + 1).stream().allMatch(RimePlate::isWhole)) {
+            return false;
+        }
+        Vec3 way = flatTo(target.position());
+        double nextDistance = track.get(racingTo - 1).position().subtract(target.position()).horizontalDistance();
+        return way.length() < LEAP.reach() && nextDistance >= way.length()
+                && track.stream().noneMatch(plate -> plate.position().subtract(target.position()).horizontalDistance() < OFF_THE_ICE)
+                && !Abyss.isOnTheWay(level(), position(), way.normalize(), LEAP.reach());
+    }
+
+    /** Digs its feet in, turns to its target and springs. It lands off the ice, so the race is over. */
+    private void tickLeap(ServerLevel level, int tick) {
+        if (tick < LEAP.windUp()) {
+            moveAlongGround(Vec3.ZERO);
+            if (tick == 0) {
+                playSound(RimehareModule.THUMP, 1.5F, 1.5F);
+                level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 12, 0.4, 0.1, 0.4, 0.08);
+            }
+        } else if (LEAP.isActive(tick)) {
+            if (tick == LEAP.windUp()) {
+                playSound(RimehareModule.KICK, 1, 1.2F);
+                setDeltaMovement(0, LEAP_RISE, 0);
+            }
+            dash(LEAP_SPEED);
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
+                strike(victim, LEAP);
+            }
+        }
+    }
+
+    /** Where its target will be when the leap gets there. The other attacks stay on the ice or near it. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == LEAP ? AIM_LOCK + distance / LEAP_SPEED : 0;
     }
 
     /** Head over heels. The rest of the ice stays where it is. */

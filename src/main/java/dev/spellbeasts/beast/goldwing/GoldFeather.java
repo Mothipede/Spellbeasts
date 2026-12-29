@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** One feather of a Goldwing's fan. Flies straight, and is gone after 16 blocks. */
 public final class GoldFeather extends ThrowableItemProjectile {
-    private static final double SPEED = 0.8;
+    static final double SPEED = 0.8;
 
     GoldFeather(EntityType<? extends GoldFeather> type, Level level) {
         super(type, level);

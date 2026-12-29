@@ -47,8 +47,8 @@ public final class Hushmoth extends BeastEntity {
     /** The active ticks are those of the cloud. The moth itself is gone as soon as they begin. */
     static final Attack SCALE_CLOUD = new Attack("scale_cloud", 14, 40, 0, 2.5F, 1.5F);
 
-    /** In blocks a tick. A little faster than a walking player, slower than a sprinting one. */
-    static final double SPEED = 0.24;
+    /** In blocks a tick. A little faster than a sprinting player: nobody gets rid of it by running, only by looking. */
+    static final double SPEED = 0.32;
     /** How long it freezes at most, and how much of its health it can lose in that time before it tears itself away. */
     static final int FREEZE = 50;
     static final float FREEZE_LOSS = 1 / 3F;
@@ -67,6 +67,8 @@ public final class Hushmoth extends BeastEntity {
     private static final int GLANCE = 3;
     /** It comes back up to 12 blocks away. At the least distance there is still its rest and the wind-up before the kiss. */
     private static final double FAR = 13;
+    /** Behind someone who runs it comes back nearer, by as much as they run in so many ticks. It would hardly catch up otherwise. */
+    private static final int RUNS_FOR = 32;
     private static final double NEAR = 2.5;
     /** Too far to fly after someone; it is quicker as dust. */
     private static final double TOO_FAR = 16;
@@ -97,6 +99,8 @@ public final class Hushmoth extends BeastEntity {
     /** Where it was in the last ticks, by tick number. A player's screen is always a little behind. */
     private final Vec3[] trail = new Vec3[16];
     private boolean leftFalseMoths;
+    /** How it flies on in the last moment before a kiss. */
+    private Vec3 glide = Vec3.ZERO;
     /** The real moth, if this is a false one. */
     private @Nullable Hushmoth original;
 
@@ -350,11 +354,12 @@ public final class Hushmoth extends BeastEntity {
     /** Somewhere behind the target from where it can fly straight up to it, or null if a few guesses find nothing. */
     private @Nullable Vec3 hiddenPlace(ServerLevel level, LivingEntity target) {
         Vec3 eye = target.getEyePosition();
+        double far = FAR - ahead(target, RUNS_FOR).distanceTo(target.position());
         for (int guess = 0; guess < 10; guess++) {
             Vec3 away = Vec3.directionFromRotation(Mth.randomBetween(getRandom(), -20, 5),
                     target.getYHeadRot() + 180 + Mth.randomBetween(getRandom(), -75, 75));
             // As far as the way is free, so that it finds a place in a narrow cave too.
-            Vec3 end = level.clip(new ClipContext(eye, eye.add(away.scale(FAR)), ClipContext.Block.COLLIDER,
+            Vec3 end = level.clip(new ClipContext(eye, eye.add(away.scale(far)), ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, this)).getLocation();
             double distance = end.distanceTo(eye) - 1;
             Vec3 centre = eye.add(away.scale(distance));
@@ -479,6 +484,10 @@ public final class Hushmoth extends BeastEntity {
                 Vec3 to = place.subtract(position());
                 setDeltaMovement(to.lengthSqr() > SPEED * SPEED ? to.normalize().scale(SPEED) : to);
             }
+            glide = ahead(target, 1).subtract(target.position());
+        } else if (tick < DUST_KISS.windUp()) {
+            // Straight on at the pace of its target. Whoever turns or stops now loses it.
+            setDeltaMovement(glide);
         } else if (DUST_KISS.isActive(tick)) {
             dash(0.3);
             // On the last of the three ticks: whoever turned round in time gets that long for the news to arrive.
