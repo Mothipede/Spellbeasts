@@ -196,9 +196,13 @@ public final class PowerTests {
         Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
         wolf.setTarget(player);
         helper.assertTrue(Targets.isHostile(wolf), "An angry wild wolf");
-        wolf.tame(player);
+        // Somebody else's, because a wolf never turns against its own player.
+        ServerPlayer owner = Fixtures.player(helper, MIDDLE);
+        wolf.tame(owner);
         wolf.setTarget(player);
+        helper.assertTrue(wolf.getTarget() == player, "It should be after the player");
         helper.assertFalse(Targets.isHostile(wolf), "Somebody's wolf");
+        Fixtures.leave(owner);
         BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, MIDDLE);
         helper.assertFalse(Targets.isHostile(beast), "A beast that hasn't noticed anyone");
         beast.setTarget(player);
