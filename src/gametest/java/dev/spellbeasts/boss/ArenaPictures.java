@@ -95,7 +95,13 @@ public final class ArenaPictures implements FabricClientGameTest {
         run("effect give @p fire_resistance infinite 0 true");
         showHud(true);
         stand(place(0, 1, 6), place(0, 2.6, 0));
-        onServer(level -> lectern(level).use(player(level), new ItemStack(type.key())));
+        onServer(level -> {
+            if (type.key() == null) {
+                lectern(level).wakeBy(player(level));
+            } else {
+                lectern(level).use(player(level), new ItemStack(type.key()));
+            }
+        });
         context.waitTicks(40);
         look("waking", 0, 1 + EYES, 6, 0, 2, -type.arena().radius);
         context.waitTicks(40);

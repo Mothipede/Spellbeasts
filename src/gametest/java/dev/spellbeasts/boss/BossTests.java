@@ -721,8 +721,19 @@ public final class BossTests {
     /** Wakes the boss of a new arena. It is still roaring for {@link #WAKING} ticks. */
     @SuppressWarnings("unchecked")
     public static <T extends Boss> T wake(ArenaLecternBlockEntity lectern, ServerPlayer player) {
-        lectern.use(player, new ItemStack(lectern.arena().boss().key()));
+        if (lectern.arena().boss().key() == null) {
+            lectern.wakeBy(player);
+        } else {
+            lectern.use(player, new ItemStack(lectern.arena().boss().key()));
+        }
         return (T) lectern.boss();
+    }
+
+    /** A key as it is after its Elder has been beaten. */
+    public static ItemStack glowingKey(BossType<?> elder) {
+        ItemStack key = new ItemStack(elder.key());
+        ArenaLecternBlockEntity.glow(key);
+        return key;
     }
 
     private static void finish(GameTestHelper helper, ServerPlayer player) {

@@ -2,6 +2,7 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
@@ -33,8 +34,8 @@ public abstract class Hunter<T extends Boss> {
     protected final ServerPlayer player;
     protected final T boss;
     protected final Legs legs;
-    private final GameTestHelper helper;
-    private final ItemStack sword;
+    protected final GameTestHelper helper;
+    protected final ItemStack sword;
     private final boolean isWellEquipped;
     private final Set<Integer> phases = new HashSet<>();
     private final Set<Attack> seen = new HashSet<>();
@@ -53,7 +54,7 @@ public abstract class Hunter<T extends Boss> {
         this.isWellEquipped = isWellEquipped;
         lectern = BossTests.arena(helper, type);
         player = BossTests.playerIn(helper, lectern);
-        sword = Fixtures.with(Items.DIAMOND_SWORD, type.beast(), 3);
+        sword = Fixtures.with(Items.DIAMOND_SWORD, type.beast() == null ? EmberwolfModule.TYPE : type.beast(), 3);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
@@ -85,13 +86,10 @@ public abstract class Hunter<T extends Boss> {
                     helper.assertTrue(seen.containsAll(expected), "It used what it has");
                     helper.assertTrue(openings >= 2, "Its trick works in the middle of a fight");
                     helper.assertTrue(BossTests.isBeaten(lectern) && BossTests.isDoorOpen(lectern), "The door opens");
-                    helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     Item hammer = BuiltInRegistries.ITEM.getValue(boss.type().id().withSuffix("_hammer"));
                     helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers");
-                    int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
-                    helper.assertTrue(ingots >= 4 && ingots <= 8, "4 to 8 runesilver ingots, not " + ingots);
                     helper.assertFalse(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, inside()).isEmpty(), "It leaves experience");
-                    helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
+                    assertSpoils();
                     afterwards.run();
                 })
                 .thenIdle(45)
@@ -100,6 +98,19 @@ public abstract class Hunter<T extends Boss> {
                     BossTests.leave(player, lectern);
                 })
                 .thenSucceed();
+    }
+
+    /** What an Elder leaves besides its hammer. The last blow was struck with the hot {@link #sword}. */
+    protected void assertSpoils() {
+        assertDrops(16, 4, 8);
+        helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
+    }
+
+    protected final void assertDrops(int essence, int fewestIngots, int mostIngots) {
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), essence, "essence");
+        int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
+        helper.assertTrue(ingots >= fewestIngots && ingots <= mostIngots,
+                fewestIngots + " to " + mostIngots + " runesilver ingots, not " + ingots);
     }
 
     /** Everything within the walls. */

@@ -188,7 +188,8 @@ public final class Hundredhide extends Boss {
         return Shape.values()[entityData.get(DATA_SHAPE)];
     }
 
-    private void turnInto(Shape shape) {
+    /** Without the folding, which is only for show. */
+    void turnInto(Shape shape) {
         entityData.set(DATA_SHAPE, shape.ordinal());
         getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(walkingSpeed(shape.speed));
         inShape = 0;
