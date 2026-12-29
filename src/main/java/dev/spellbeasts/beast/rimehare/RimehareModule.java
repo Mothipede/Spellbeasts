@@ -16,7 +16,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biomes;
 
-/** The Rimehare: lays a track of ice past you and races back along it. Break the ice and it falls. */
+/** The Rimehare, a killer hare: lays a track of ice past you and races back along it. Break the ice and it falls. */
 public final class RimehareModule {
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent HURT = sound("hurt");
@@ -25,6 +25,9 @@ public final class RimehareModule {
     static final SoundEvent THUMP = sound("thump");
     static final SoundEvent RUN = sound("run");
     static final SoundEvent KICK = sound("kick");
+    static final SoundEvent BITE = sound("bite");
+    /** Before each leap of a rare one. */
+    static final SoundEvent SNARL = sound("snarl");
     /** The plates before the frost bloom. */
     static final SoundEvent HUM = sound("hum");
     static final SoundEvent BLOOM = sound("bloom");
@@ -34,9 +37,11 @@ public final class RimehareModule {
     static final SoundEvent POWER = ModSounds.register("power.rimehare");
 
     public static final BeastType<Rimehare> TYPE = BeastType.builder("rimehare", Rimehare::new)
-            .size(0.8F, 1.1F).health(40).speed(4)
+            .size(1, 1.3F).health(120).speed(4)
             .color(0xA9DDF0)
-            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP)
+            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BITE,
+                    Rimehare.FRENZY, Rimehare.THORNS)
+            .rareAttacks(Rimehare.FRENZY, Rimehare.THORNS)
             // In a cave of ice it makes no difference what time it is.
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.getBiome(pos).is(Biomes.ICE_CAVES))
             .bait(Items.CARROT).sleepsAtSunrise()

@@ -294,19 +294,25 @@ The high hop and the heavy only come after a small attack. At a target more than
 ### Rimehare
 **It races back along the ice it has just laid. Break the ice.**
 
-**Look:** a tall, lean snow hare, mostly legs and ears, with ice crystals along its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 0.8 x 1.1.
-**Sound:** thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
+**Look:** a killer hare: hunched, starved and dirty white, with glowing red eyes, a muzzle and paws full of blood, long incisors, torn ears and spikes of ice in its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
+**A rare one** is black with a bald white face, antlers and tusks of red ice, and the spear and arrows of its hunters in its back. Its ice is red.
+**Sound:** it gnashes its teeth and snarls, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
-**Health** 40. **Speed** 7.0 while it lays ice, 4.0 otherwise.
+**Health** 120. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
 It runs past you in a curve and leaves a track of ice plates, up to 24. At the far end it thumps three times, then races back along the same line. Standing on the plates freezes you slowly, like powder snow.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
-| Leap (out of the race, if you are off the ice and within 8) | 16/9/14 | 8 in a line, 0.9 b/t | 5 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
-| Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
-| Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
+| Track run | 24/50/20 | The whole track, 0.7 b/t | 14 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
+| Leap (out of the race, if you are off the ice and within 8) | 16/9/14 | 8 in a line, 0.9 b/t | 12 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
+| Kick (up close) | 12/3/12 | 2 | 11, long throw | Turns its back and looks over its shoulder | Step away |
+| Bite (after a kick, up to 3.6 away; then it makes room) | 12/5/10 | 3 in a line | 9 | Rears up, head thrown back, jaws open | Step aside |
+| Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/8/12 | 1 round each plate | 12 | All plates shine and hum | Get off the ice |
+| Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, ears back, a snarl before each leap | Step aside three times |
+| Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Head on the ground, ice spreads from it like a star and lights up | Stand between two rays, or break the plates near you |
+
+A rare one uses these two by turns, one every 8 s at most.
 
 **Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps while a plate ahead of it is broken, so a cut always works. Gaps from before the first thump it can still mend.
 **Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
@@ -759,20 +765,25 @@ Each of them catches one arrow in its life, the first that comes while it has it
 ### Kitefox
 **It rides the wind it makes. Ride it too, and strike from above.**
 
-**Look:** a fennec with skins between its legs, a head higher than its back and 1.5 long (hitbox 0.8 x 0.8). While it glides, the veins in the skins glow `#B4E07A`.
-**Sound:** thin yaps that end in a purr. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
+**Look:** a starved fox the size of a wolf, rust red with black legs, a pale snarling muzzle, slit green eyes, spines along its back and torn skins between its legs (hitbox 1 x 1). While it glides, the veins in the skins glow `#B4E07A`.
+**A rare one** is bone white with black skins, long tusks and blades of bone, and the wreck of a red kite hangs in its spines.
+**Sound:** it screams like a fox at night. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
 **Lives in** windswept hills, forest and savanna, savanna plateaus, stony peaks. Night.
-**Health** 44. **Speed** 4.2 on foot, 6.6 in the air.
+**Health** 115. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.
 
 On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away and 3 up. No fall hurts it.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gust (every second attack) | 16/24/12 | A fan of 50 degrees and 14 long, 0.58 a tick, to where you are running | 3, throws you 2.5 up | It hangs low in the air, and dust runs towards it | Jump into the front, or leave the fan |
-| Dive | 20/14/26 | 2 round the place where you will be | 7 | Rises and folds. A ring of wind marks the place 17 t before it lands | Turn or stop, then hit it on the ground |
-| Whirl (every 10 s, from level III) | 24/30/16 | 1.6, after you at 0.45 a tick | 5, throws you 2.5 up | Spins faster and faster just above the ground | It turns only 4 degrees a tick: go round it close by, or aside late |
+| Gust (every second attack) | 16/24/12 | A fan of 50 degrees and 14 long, 0.58 a tick, to where you are running | 7, throws you 2.5 up | It hangs low in the air, and dust runs towards it | Jump into the front, or leave the fan |
+| Dive | 20/14/26 | 2 round the place where you will be | 15 | Rises and folds. A ring of wind marks the place 17 t before it lands | Turn or stop, then hit it on the ground |
+| Whirl (every 10 s, from level III) | 24/30/16 | 1.6, after you at 0.45 a tick | 11, throws you 2.5 up | Spins faster and faster just above the ground | It turns only 4 degrees a tick: go round it close by, or aside late |
+| Rare: razor wind | 22/12/14 | Three blades of wind, 14 long, 1.2 wide, 24 degrees apart | 11 | Low in the air, skins pulled up and back, a rising hiss | Step between two blades |
+| Rare: downburst | 34/26/24 | Falls 7 on the place where you will be, 2 round it, then a ring to 7, 0.35 b/t | 15 | Climbs high and folds up | Leave the place, then jump over the ring |
 
-After a gust that threw somebody it dives at once, 8 t later instead of 40.
+A rare one takes one of these for every fourth attack; every second one stays a gust, so the trick always comes round.
+
+After a gust that threw somebody it dives at once, 8 t later instead of 28.
 
 **Trick: jump into its gust.** Whoever is off the ground when the front passes isn't hurt but carried, 3.5 up and over the fox. With nothing but a drop under the fox, only up. A blow by anyone whose feet are higher than its middle knocks it down: **open 70 t**. A ledge or your own wind charge gets you there as well.
 **Low health:** it dives twice in a row. **Extras:** wind charges, phantom membrane.

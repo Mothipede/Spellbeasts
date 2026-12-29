@@ -7,5 +7,6 @@
   "beast.kitefox.fold": {"subtitle": "subtitles.spellbeasts.beast.kitefox.fold", "sounds": ["spellbeasts:kitefox/fold1", "spellbeasts:kitefox/fold2"]},
   "beast.kitefox.land": {"subtitle": "subtitles.spellbeasts.beast.kitefox.land", "sounds": ["spellbeasts:kitefox/land1", "spellbeasts:kitefox/land2"]},
   "beast.kitefox.whirl": {"subtitle": "subtitles.spellbeasts.beast.kitefox.whirl", "sounds": ["spellbeasts:kitefox/whirl"]},
+  "beast.kitefox.razor": {"subtitle": "subtitles.spellbeasts.beast.kitefox.razor", "sounds": ["spellbeasts:kitefox/razor1", "spellbeasts:kitefox/razor2"]},
   "power.kitefox": {"subtitle": "subtitles.spellbeasts.power.kitefox", "sounds": ["spellbeasts:kitefox/burst1", "spellbeasts:kitefox/burst2"]}
 }

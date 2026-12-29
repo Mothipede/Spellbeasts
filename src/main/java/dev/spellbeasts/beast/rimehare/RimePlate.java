@@ -30,6 +30,11 @@ public final class RimePlate extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_LIT = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SHATTERED = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
 
+    private static final EntityDataAccessor<Boolean> DATA_THORNS = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RED = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
+
+    /** Client: how long ago thorns grew out of it. */
+    public final AnimationState piercing = new AnimationState();
     /** Client: how long ago it broke. */
     public final AnimationState shattering = new AnimationState();
 
@@ -45,6 +50,7 @@ public final class RimePlate extends Entity {
     static RimePlate lay(ServerLevel level, Rimehare maker, Vec3 at, float yaw) {
         RimePlate plate = new RimePlate(RimehareModule.PLATE, level);
         plate.maker = maker;
+        plate.entityData.set(DATA_RED, maker.isRare());
         plate.snapTo(at.x, at.y, at.z, yaw, 0);
         level.addFreshEntity(plate);
         plate.playSound(RimehareModule.LAY_PLATE, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
@@ -68,6 +74,16 @@ public final class RimePlate extends Entity {
 
     void setLit(boolean lit) {
         entityData.set(DATA_LIT, lit);
+    }
+
+    /** Whether a rare one has laid it. Works on both sides. */
+    public boolean isRed() {
+        return entityData.get(DATA_RED);
+    }
+
+    /** Lets thorns shoot out of it. That only shows; the hare does the damage. */
+    void growThorns() {
+        entityData.set(DATA_THORNS, true);
     }
 
     /** Its time starts over, so that it can't melt away in the middle of an attack. */
@@ -119,6 +135,9 @@ public final class RimePlate extends Entity {
         if (DATA_SHATTERED.equals(accessor) && isShattered()) {
             shattering.start(tickCount);
         }
+        if (DATA_THORNS.equals(accessor) && entityData.get(DATA_THORNS)) {
+            piercing.start(tickCount);
+        }
     }
 
     @Override
@@ -130,6 +149,8 @@ public final class RimePlate extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_LIT, false);
         builder.define(DATA_SHATTERED, false);
+        builder.define(DATA_THORNS, false);
+        builder.define(DATA_RED, false);
     }
 
     // Never saved, see RimehareModule.
