@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
@@ -139,7 +140,7 @@ public final class Scribe extends Binder {
             for (int i = 0; i < 12; i++) {
                 double angle = random.nextDouble() * Mth.TWO_PI;
                 double out = radius * Math.sqrt(random.nextDouble());
-                level.sendParticles(STAIN, stain.x + Math.cos(angle) * out, stain.y + 0.05, stain.z + Math.sin(angle) * out,
+                WarningParticles.send(level, STAIN, stain.x + Math.cos(angle) * out, stain.y + 0.05, stain.z + Math.sin(angle) * out,
                         1, 0, 0, 0, 0);
             }
         }

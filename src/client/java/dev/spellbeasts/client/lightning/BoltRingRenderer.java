@@ -31,6 +31,11 @@ import net.minecraft.world.phys.AABB;
 final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.State> {
     /** The vanilla layer for glowing eyes: bright at night, and shader packs know it. It needs a picture, so a plain white one. */
     private static final RenderType LIGHT = RenderTypes.eyes(Spellbeasts.id("textures/entity/bolt_ring.png"));
+    /**
+     * For the dark edge. Shader packs add glowing eyes to what is behind them, so there they can only make it brighter. This
+     * layer is drawn over it, and from both sides.
+     */
+    private static final RenderType DARK = RenderTypes.entityTranslucent(Spellbeasts.id("textures/entity/bolt_ring.png"));
 
     private static final int SEGMENTS = 32;
     private static final float LINE = 0.16F;
@@ -119,11 +124,25 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        collector.submitCustomGeometry(poseStack, DARK, (pose, buffer) -> drawEdge(state, pose, buffer));
         collector.submitCustomGeometry(poseStack, LIGHT, (pose, buffer) -> draw(state, pose, buffer));
     }
 
+    private static void drawEdge(State state, PoseStack.Pose pose, VertexConsumer buffer) {
+        for (int i = 0; i < SEGMENTS; i++) {
+            float ground = state.ground[FILL_BANDS][i];
+            if (!isGap(state, i) && !Float.isNaN(ground)) {
+                flatSide(pose, buffer, i, i + 1, state.radius, state.radius + EDGE, ground + LIFT, EDGE_COLOR);
+            }
+        }
+    }
+
+    /** While it follows someone it is a turning broken line, and a whole one once it stands still. */
+    private static boolean isGap(State state, int segment) {
+        return state.filled < 0 && Math.floorMod(segment + (int) state.ageInTicks, 4) == 0;
+    }
+
     private static void draw(State state, PoseStack.Pose pose, VertexConsumer buffer) {
-        boolean moving = state.filled < 0;
         float fillRadius = state.radius - LINE;
         int fillColor = ARGB.srgbLerp(state.end, FILL_COLOR, END_COLOR);
         for (int i = 0; i < SEGMENTS; i++) {
@@ -134,13 +153,11 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
                     flat(pose, buffer, i, inner, outer, state.ground[band][i], fillColor);
                 }
             }
-            // While it follows someone it is a turning broken line, and a whole one once it stands still.
-            if (moving && Math.floorMod(i + (int) state.ageInTicks, 4) == 0) {
+            if (isGap(state, i)) {
                 continue;
             }
             float ground = state.ground[FILL_BANDS][i];
             flat(pose, buffer, i, fillRadius, state.radius, ground, LINE_COLOR);
-            flat(pose, buffer, i, state.radius, state.radius + EDGE, ground, EDGE_COLOR);
             // The inner side and the outer side. This layer draws only the front of a face.
             curtain(pose, buffer, i, i + 1, state, ground, true);
             curtain(pose, buffer, i + 1, i, state, ground, false);

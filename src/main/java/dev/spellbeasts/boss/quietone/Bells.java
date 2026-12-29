@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss.quietone;
 
 import dev.spellbeasts.boss.Arena;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
@@ -94,7 +95,7 @@ final class Bells {
             if ((level.getGameTime() + all.indexOf(bell) * 10) % HUM_EVERY == 0 && isReady(bell) && hums.test(bell)) {
                 play(bell, TheQuietOneModule.HUM, 1.5F);
                 // For those who can't hear it. The first number of a note is its colour.
-                level.sendParticles(ParticleTypes.NOTE, true, false, bell.pos.getX() + 0.5, bell.pos.getY() - 0.1,
+                WarningParticles.send(level, ParticleTypes.NOTE, bell.pos.getX() + 0.5, bell.pos.getY() - 0.1,
                         bell.pos.getZ() + 0.5, 0, bell.pitch / 1.5, 0, 0, 1);
             }
         }

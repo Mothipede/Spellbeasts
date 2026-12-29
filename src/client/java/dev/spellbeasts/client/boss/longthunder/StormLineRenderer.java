@@ -21,8 +21,9 @@ import net.minecraft.world.phys.AABB;
  * the start to the end. Once it is full, a crooked bolt stands on it for as long as it hurts.
  */
 final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRenderer.State> {
-    /** The same layer and plain white picture as the ring. */
+    /** The same layers and plain white picture as the ring, and the dark edge in one of its own for the same reason. */
     private static final RenderType LIGHT = RenderTypes.eyes(Spellbeasts.id("textures/entity/bolt_ring.png"));
+    private static final RenderType DARK = RenderTypes.entityTranslucent(Spellbeasts.id("textures/entity/bolt_ring.png"));
 
     private static final float BORDER = 0.1F;
     private static final float DARK_EDGE = 0.08F;
@@ -77,7 +78,14 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
 
     @Override
     public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        collector.submitCustomGeometry(poseStack, DARK, (pose, buffer) -> drawEdges(new Pen(state, pose, buffer)));
         collector.submitCustomGeometry(poseStack, LIGHT, (pose, buffer) -> draw(new Pen(state, pose, buffer)));
+    }
+
+    private static void drawEdges(Pen pen) {
+        float half = StormLine.HALF_WIDTH;
+        pen.flat(0, pen.state.length, -half - DARK_EDGE, -half, BORDER_LIFT, EDGE_COLOR);
+        pen.flat(0, pen.state.length, half, half + DARK_EDGE, BORDER_LIFT, EDGE_COLOR);
     }
 
     private static void draw(Pen pen) {
@@ -86,8 +94,6 @@ final class StormLineRenderer extends EntityRenderer<StormLine, StormLineRendere
         pen.flat(0, length * Math.min(1, pen.state.filled), -half, half, LIFT, FILL_COLOR);
         pen.flat(0, length, -half, BORDER - half, BORDER_LIFT, BORDER_COLOR);
         pen.flat(0, length, half - BORDER, half, BORDER_LIFT, BORDER_COLOR);
-        pen.flat(0, length, -half - DARK_EDGE, -half, BORDER_LIFT, EDGE_COLOR);
-        pen.flat(0, length, half, half + DARK_EDGE, BORDER_LIFT, EDGE_COLOR);
         if (pen.state.filled < 1) {
             return;
         }

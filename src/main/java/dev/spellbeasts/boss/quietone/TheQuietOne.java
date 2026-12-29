@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.quietone.Bells.Bell;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -207,11 +208,10 @@ public final class TheQuietOne extends Boss {
         // The dust that gives it away. Not while it darts to another place, which nobody should be able to follow.
         boolean darts = position().distanceToSqr(xo, yo, zo) > 0.7 * 0.7;
         if (level().isClientSide() && isAlive() && !isOpen() && !darts && tickCount % 2 == 0) {
-            // Also shown to players who have set particles to "minimal".
-            level().addAlwaysVisibleParticle(FALLING, true, getRandomX(0.6), getY(0.3), getRandomZ(0.6), 0, 0, 0);
+            WarningParticles.add(level(), FALLING, getRandomX(0.6), getY(0.3), getRandomZ(0.6), 0, 0, 0);
             // Some of it shines, or nobody could find it in the darkest places.
             Vec3 from = new Vec3(getRandomX(0.6), getY(0.4), getRandomZ(0.6));
-            level().addAlwaysVisibleParticle(new TrailParticleOption(from.subtract(0, 1, 0), DUST_COLOR, 20), true, from.x, from.y, from.z, 0, 0, 0);
+            WarningParticles.add(level(), new TrailParticleOption(from.subtract(0, 1, 0), DUST_COLOR, 20), from.x, from.y, from.z, 0, 0, 0);
         }
     }
 
@@ -339,7 +339,7 @@ public final class TheQuietOne extends Boss {
 
     private static void blowFlame(ServerLevel level, Vec3 candle, Vec3 way) {
         // Without a count the three offsets are a direction.
-        level.sendParticles(ParticleTypes.SMALL_FLAME, true, false, candle.x, candle.y + 0.5, candle.z, 0, way.x, 0.15, way.z, 0.05);
+        WarningParticles.send(level, ParticleTypes.SMALL_FLAME, candle.x, candle.y + 0.5, candle.z, 0, way.x, 0.15, way.z, 0.05);
         level.sendParticles(ParticleTypes.SMOKE, candle.x, candle.y + 0.55, candle.z, 0, way.x, 0.2, way.z, 0.06);
     }
 
@@ -516,7 +516,7 @@ public final class TheQuietOne extends Boss {
 
     /** A grain that shines by itself. The usual dust is as dark as the room, and a warning has to be seen. */
     private static void showGrain(ServerLevel level, Vec3 from, Vec3 to, int ticks) {
-        level.sendParticles(new TrailParticleOption(to, DUST_COLOR, ticks), true, false, from.x, from.y, from.z, 1, 0, 0, 0, 0);
+        WarningParticles.send(level, new TrailParticleOption(to, DUST_COLOR, ticks), from.x, from.y, from.z, 1, 0, 0, 0, 0);
     }
 
     // Kiss

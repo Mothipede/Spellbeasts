@@ -299,6 +299,7 @@ No test can judge these.
 - [ ] Is feeding by clicking in the inventory easy to find?
 - [ ] Is losing a beast when you die exciting, or just bad?
 - [ ] Do the weak enchanting tables bother you?
+- [ ] Video Settings, Particles on "Minimal": can you still see everything that hurts? The stain of a Scribe, the shock ring of an Anvilback, the burning trail of Old Cinder.
 - [ ] At the end: the same evening with shaders on.
 
 ### Listening to the creatures
@@ -337,6 +338,7 @@ Bold ones are warnings or tell you that something has changed. Please ask yourse
 
 Stone, chains, water, fire, bells and swinging weapons are still the game's own sounds.
 
+**With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Bookwild and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
 ## 7. Known limits
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.

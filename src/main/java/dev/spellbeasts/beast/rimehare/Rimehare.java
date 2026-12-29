@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -362,7 +363,7 @@ public final class Rimehare extends BeastEntity {
         }
         if (thump >= 0) {
             playSound(RimehareModule.THUMP, 1.5F, 1 + thump * 0.15F);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 8, 0.3, 0.05, 0.3, 0.05);
+            WarningParticles.send(level, ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 8, 0.3, 0.05, 0.3, 0.05);
         }
         if (tick < TRACK.windUp()) {
             face(track.get(track.size() - 2).position().subtract(track.getLast().position()));
@@ -478,7 +479,7 @@ public final class Rimehare extends BeastEntity {
             moveAlongGround(Vec3.ZERO);
             if (tick == 0) {
                 playSound(RimehareModule.THUMP, 1.5F, 1.5F);
-                level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 12, 0.4, 0.1, 0.4, 0.08);
+                WarningParticles.send(level, ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 12, 0.4, 0.1, 0.4, 0.08);
             }
         } else if (LEAP.isActive(tick)) {
             if (tick == LEAP.windUp()) {
