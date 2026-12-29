@@ -28,6 +28,7 @@ final class Fetch {
         fly(item, player, LONGEST_FLIGHT);
     }
 
+    /** One push, and the next ones a little later, until it is there. */
     private static void fly(ItemEntity item, ServerPlayer player, int ticksLeft) {
         if (!item.isAlive() || !player.isAlive() || player.isRemoved() || item.level() != player.level() || item.distanceTo(player) < 1.2) {
             return;
@@ -44,6 +45,7 @@ final class Fetch {
         Later.run(STEP, () -> fly(item, player, ticksLeft - STEP));
     }
 
+    /** A bit upwards as well, so that it gets over small steps. */
     private static void push(ItemEntity item, ServerPlayer player, double speed) {
         Vec3 way = player.position().add(0, 0.8, 0).subtract(item.position());
         item.setDeltaMovement(way.normalize().scale(Math.min(speed, way.length())).add(0, 0.08, 0));

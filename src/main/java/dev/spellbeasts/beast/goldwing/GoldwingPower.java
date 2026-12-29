@@ -84,6 +84,7 @@ public final class GoldwingPower extends BeastPower {
         }
     }
 
+    /** Whether this is a pickaxe with both beasts of the pair. */
     private static boolean isMotherlode(ItemStack tool) {
         return tool.is(ItemTags.PICKAXES) && BeastItems.level(tool, QUARRYMOLE) > 0;
     }
@@ -165,6 +166,7 @@ public final class GoldwingPower extends BeastPower {
         return Targets.hostilesNear(level, owner.position(), range).stream().filter(GoldwingPower::canDisarm).findFirst().orElse(null);
     }
 
+    /** Mobs that a power may push around, that hold something, and that were not robbed before. */
     private static boolean canDisarm(LivingEntity creature) {
         return creature instanceof Mob mob && mob.isAlive() && Targets.canControl(mob) && !mob.entityTags().contains(ROBBED)
                 && slotToRob(mob) != null;
@@ -198,11 +200,13 @@ public final class GoldwingPower extends BeastPower {
         show(player.level(), mob.getEyePosition());
     }
 
+    /** Gold and a jingle, wherever the power did something. */
     private static void show(ServerLevel level, Vec3 at) {
         glitter(level, at, 8, 0.3);
         level.playSound(null, at.x, at.y, at.z, GoldwingModule.LUCK, SoundSource.PLAYERS, 0.4F, 1.2F);
     }
 
+    /** Golden dust, the sign of everything this bird does. */
     static void glitter(ServerLevel level, Vec3 at, int count, double spread) {
         level.sendParticles(new DustParticleOptions(GoldwingModule.GOLD, 1), at.x, at.y, at.z, count, spread, spread, spread, 0);
     }

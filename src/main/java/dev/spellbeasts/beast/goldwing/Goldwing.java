@@ -143,11 +143,13 @@ public final class Goldwing extends BeastEntity {
                 || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
     }
 
+    /** Whether this player has something for it, and it is free to take it. */
     private boolean wantsToRob(Player player) {
         return canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
                 && player.getInventory().contains(LOOT);
     }
 
+    /** False if there is no such place. */
     private static boolean isNear(@Nullable BlockPos pos, Entity entity, double range) {
         return pos != null && pos.closerToCenterThan(entity.position(), range);
     }
@@ -236,6 +238,7 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
+    /** Hangs in the air, dives at the fixed point and robs the first one it touches, then pulls up. */
     private void swoop(ServerLevel level, int tick) {
         if (tick < SWOOP.windUp()) {
             // Hangs in the air, rising a little, with a glint of gold just before it folds its wings.
@@ -355,10 +358,12 @@ public final class Goldwing extends BeastEntity {
 
     // What it carries
 
+    /** What it stole and still has, or nothing. */
     private ItemStack loot() {
         return getMainHandItem();
     }
 
+    /** Empties the beak. Whoever calls this has to put the loot somewhere. From here on it waits before it steals again. */
     private ItemStack takeLoot() {
         ItemStack loot = loot();
         setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
@@ -449,6 +454,7 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
+    /** Changes the way it moves when a wing breaks or has healed. */
     private void useWingsOrLegs() {
         boolean fly = canFly();
         if (fly == (navigation == wings)) {
@@ -636,6 +642,7 @@ public final class Goldwing extends BeastEntity {
             }
         }
 
+    /** Chooses the next perch, or the nest if that is close enough. */
         private void takeOff(ServerLevel level) {
             GoldwingNestEntity home = home(level);
             if (home == null) {
@@ -654,6 +661,7 @@ public final class Goldwing extends BeastEntity {
             }
         }
 
+    /** Rests on the perch. On the last one it lets go of the loot, into the nest if it still has one. */
         private void land(ServerLevel level) {
             getNavigation().stop();
             stop = null;
