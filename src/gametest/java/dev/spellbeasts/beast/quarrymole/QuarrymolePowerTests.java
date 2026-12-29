@@ -94,6 +94,23 @@ public final class QuarrymolePowerTests {
         fell(helper, false, true, TRUNK - 1);
     }
 
+    @GameTest(maxTicks = 40)
+    public void logsBelowTheCutStay(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.DIAMOND_AXE);
+        for (int y = 1; y <= 6; y++) {
+            helper.setBlock(ROOT.atY(y), Blocks.OAK_LOG);
+        }
+        helper.setBlock(ROOT.atY(7), Blocks.OAK_LEAVES);
+        player.gameMode.destroyBlock(helper.absolutePos(ROOT.atY(3)));
+        helper.runAfterDelay(20, () -> {
+            for (int y = 1; y <= 6; y++) {
+                helper.assertBlockPresent(y < 3 ? Blocks.OAK_LOG : Blocks.AIR, ROOT.atY(y));
+            }
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     /** Cuts the lowest log of a tree and counts what is left. The trunk is folded, because the test is only 8 blocks high. */
     private static void fell(GameTestHelper helper, boolean placedLeaves, boolean sneak, int left) {
         ServerPlayer player = holding(helper, Items.DIAMOND_AXE);
@@ -117,6 +134,7 @@ public final class QuarrymolePowerTests {
         return i < 7 ? ROOT.above(i) : i == 7 ? ROOT.offset(-1, 6, 0) : ROOT.offset(-2, 14 - i, 0);
     }
 
+    /** Logs of the test tree that still stand. */
     private static int countLogs(GameTestHelper helper) {
         int logs = 0;
         for (int i = 0; i < TRUNK; i++) {
@@ -147,6 +165,7 @@ public final class QuarrymolePowerTests {
         });
     }
 
+    /** A player with this item in the main hand, with a level III mole in it. */
     private static ServerPlayer holding(GameTestHelper helper, Item item) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(1.5, 2, 1.5));
         player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(item, QuarrymoleModule.TYPE, 3));

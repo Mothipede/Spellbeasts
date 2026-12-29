@@ -55,9 +55,9 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
             command("gamemode survival @p");
             command("effect give @p minecraft:regeneration infinite 10 true");
             world.getConnection().waitForChunksRender();
-            burst(STAND.offset(0, 0, 5), Direction.NORTH, 12, 0);
-            burst(STAND.offset(1, -1, 3), Direction.UP, 35, 0);
-            burst(STAND.offset(-1, 4, 3), Direction.DOWN, -35, 0);
+            burst(STAND.offset(0, 0, 5), Direction.NORTH, 12, 1);
+            burst(STAND.offset(1, -1, 3), Direction.UP, 35, 1);
+            burst(STAND.offset(-1, 4, 3), Direction.DOWN, -35, 1);
             // At a fifth of its health it cracks two more spots of its own choice.
             burst(STAND.offset(0, 0, 5), Direction.NORTH, 12, 0.2F);
             scene(12, mole -> {
@@ -69,11 +69,10 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
         save();
     }
 
+    /** @param health the share of its health it has left */
     private void burst(BlockPos rock, Direction face, int pitch, float health) {
         scene(pitch, mole -> {
-            if (health > 0) {
-                mole.setHealth(mole.getMaxHealth() * health);
-            }
+            mole.setHealth(mole.getMaxHealth() * health);
             mole.hide();
             mole.startBurst(mole.getTarget(), new BurstSpot(rock, face), true);
         }, 4);
@@ -84,6 +83,7 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
         void begin(Quarrymole mole);
     }
 
+    /** Sets everything back, lets the mole begin, and takes a row of pictures. */
     private void scene(int pitch, Start start, int ticksBetween) {
         command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 0 %d", 0.5, STAND.getY(), 0.5, pitch));
         command("kill @e[type=!minecraft:player]");
@@ -112,10 +112,12 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
         }
     }
 
+    /** Runs a command on the server. */
     private void command(String command) {
         world.getServer().runCommand(command);
     }
 
+    /** Puts all pictures on one sheet. */
     private void save() {
         BufferedImage sheet = new BufferedImage(COLUMNS * WIDTH, shots.size() / COLUMNS * HEIGHT, BufferedImage.TYPE_INT_RGB);
         Graphics2D pen = sheet.createGraphics();

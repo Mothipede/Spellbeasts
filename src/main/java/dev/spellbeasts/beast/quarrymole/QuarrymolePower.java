@@ -29,6 +29,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -44,7 +45,7 @@ final class QuarrymolePower extends BeastPower {
     /** A tree is looked over up to this many logs for its leaves. Enough for the bare trunk of a giant spruce. */
     private static final int LARGEST_TREE = 128;
 
-    /** Below this light it counts as dark. */
+    /** Below this light it counts as dark, and below this light from the sky as being under a roof. */
     private static final int DARK = 8;
     /** The screen flickers in the last 200 ticks of night vision, so it is renewed before that. */
     private static final int VISION_TICKS = 260;
@@ -106,15 +107,19 @@ final class QuarrymolePower extends BeastPower {
         if (use.stack().is(ItemTags.AXES) && state.is(BlockTags.LOGS)) {
             List<BlockPos> tree = treeAround(use.world(), pos, state);
             if (!tree.isEmpty()) {
-                use.world().playSound(null, pos, QuarrymoleModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
                 ExtraBlocks.mine(use, tree.subList(0, Math.min(tree.size(), (int) use.at(LOGS))));
+                // The first ones break at once, unless the player sneaks or something forbids it.
+                if (use.world().getBlockState(tree.getFirst()).isAir()) {
+                    use.world().playSound(null, pos, QuarrymoleModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+                }
             }
         }
     }
 
     /**
-     * The logs joined to this one, nearest first, or nothing if no natural leaves touch any of them. Leaves that a player
-     * has placed don't count, so a log house stays standing.
+     * The logs of the same kind joined to this one, at its height or above, nearest first, or nothing if no natural leaves
+     * touch any of them. Leaves that a player has placed don't count, so a log house alone stays standing. One that touches
+     * a tree of the same wood can still lose logs.
      */
     static List<BlockPos> treeAround(ServerLevel level, BlockPos cut, BlockState log) {
         List<BlockPos> logs = new ArrayList<>();
@@ -125,7 +130,7 @@ final class QuarrymolePower extends BeastPower {
             BlockPos at = open.remove();
             for (BlockPos near : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
                 BlockPos next = near.immutable();
-                if (!seen.add(next)) {
+                if (next.getY() < cut.getY() || !seen.add(next)) {
                     continue;
                 }
                 BlockState state = level.getBlockState(next);
@@ -150,7 +155,8 @@ final class QuarrymolePower extends BeastPower {
         MobEffectInstance vision = player.getEffect(MobEffects.NIGHT_VISION);
         // Potions show particles or an icon, so this one is ours.
         boolean ours = vision != null && vision.isAmbient() && !vision.isVisible() && !vision.showIcon();
-        if (level.canSeeSky(eyes)) {
+        // Not canSeeSky, or every gap between the leaves of a forest would switch it off.
+        if (level.getBrightness(LightLayer.SKY, eyes) >= DARK) {
             player.removeAttached(IN_THE_DARK);
             if (ours) {
                 player.removeEffect(MobEffects.NIGHT_VISION);

@@ -50,10 +50,13 @@ public final class Quarrymole extends BeastEntity {
     static final Attack DIG_IN = new Attack("dig_in", 16, 0, 0, 0, 0);
     static final Attack DIG_OUT = new Attack("dig_out", 20, 0, 0, 0, 0);
 
-    /** How long it is blinded by a light, how bright the light must be, and how long you have to shine it. */
+    /** How long it is blinded by a light, and how long you have to shine it. */
     static final int BLINDED = 60;
-    static final int BRIGHT = 13;
     static final int SHINE = 10;
+    /** Only full light counts in a hand. A torch gives 14, and most miners hold one without meaning anything by it. */
+    static final int BRIGHT_ITEM = 15;
+    /** Placing a lamp where it comes out is a choice, so there a torch next to it is enough. */
+    static final int BRIGHT_PLACE = 13;
     private static final double SHINE_RANGE = 6;
 
     /** The scratching that warns a player before its very first attack. */
@@ -61,11 +64,12 @@ public final class Quarrymole extends BeastEntity {
     private static final int STAYS_OUT = 60;
     private static final int STAYS_HIDDEN = 40;
     private static final int STAYS_HIDDEN_WEAK = 20;
+    /** Short, so that a helper bursts about every 5 seconds. */
+    private static final int STAYS_HIDDEN_HELPER = 5;
     /** When it can't come out in front of the player for this long, it takes any place the player could see. */
     private static final int PATIENCE = 60;
-    /** With no place to come out for this long it starts to heal, and after the longer time it leaves for good. */
+    /** With no place to come out for this long it starts to heal. */
     private static final int HEALS_AFTER = 100;
-    private static final int LEAVES_AFTER = 600;
     /** With nobody to fight it comes back up after this long. */
     private static final int BORED_AFTER = 100;
     private static final int BORED_HELPER_AFTER = 10;
@@ -73,6 +77,9 @@ public final class Quarrymole extends BeastEntity {
     /** Blocks a tick inside the rock, during the leap, and as a mound. */
     private static final double DIG_SPEED = 0.5;
     private static final double LEAP_SPEED = 0.5;
+    /** How far one leap goes, and how near its body has to come to hit. */
+    static final double LEAP = LEAP_SPEED * BURST.active();
+    static final double TOUCH = 0.3;
     private static final double MOUND_SPEED = 0.4;
     /** So near to its target it starts to look for a place to come out. */
     private static final double NEAR = 10;
@@ -93,8 +100,11 @@ public final class Quarrymole extends BeastEntity {
     private Vec3 wayDown = Vec3.ZERO;
     /** Where it wants to come out next. During a burst the first one is the real one, the others only crack. */
     final List<BurstSpot> spots = new ArrayList<>();
-    /** Counts down to the next burst and on below 0 while it can't find a good place. */
-    private int untilBurst = STAYS_HIDDEN;
+    /**
+     * Counts down to the next burst and on below 0 while it can't find a good place. Not saved: after loading it scratches
+     * first again, so nobody is hit right after joining.
+     */
+    private int untilBurst = WARNING;
     private int ticksWithoutSpot;
     private int ticksWithoutTarget;
     private int digsAt;
@@ -128,7 +138,7 @@ public final class Quarrymole extends BeastEntity {
     protected void onAppear(ServerLevel level) {
         hide();
         untilBurst = WARNING;
-        // It can appear farther away than it hears, but it comes for the player whose mining woke it.
+        // It can appear farther away than it hears, but it comes for a player anyway.
         setTarget(level.getNearestPlayer(getX(), getY(), getZ(), FOLLOWS, player -> canAttack((LivingEntity) player)));
     }
 
@@ -138,7 +148,7 @@ public final class Quarrymole extends BeastEntity {
         entityData.set(DATA_HIDDEN, true);
         setDeltaMovement(Vec3.ZERO);
         spots.clear();
-        untilBurst = isWeak() ? STAYS_HIDDEN_WEAK : STAYS_HIDDEN;
+        untilBurst = isHelper() ? STAYS_HIDDEN_HELPER : isWeak() ? STAYS_HIDDEN_WEAK : STAYS_HIDDEN;
         ticksWithoutSpot = 0;
         ticksWithoutTarget = 0;
     }
@@ -168,7 +178,7 @@ public final class Quarrymole extends BeastEntity {
 
     /** The normal AI stands still meanwhile, see {@link #isImmobile}. */
     private void tickHidden(ServerLevel level) {
-        // Earth smothers flames, and it may have come through lava.
+        // Earth smothers flames.
         clearFire();
         LivingEntity target = hiddenTarget(level);
         if (target == null) {
@@ -199,6 +209,10 @@ public final class Quarrymole extends BeastEntity {
             }
         }
         if (spot == null) {
+            if (patient) {
+                // It scratches where it is, so that you know it is there.
+                dig(level, position());
+            }
             waitWithoutSpot();
         } else {
             ticksWithoutSpot = 0;
@@ -226,15 +240,13 @@ public final class Quarrymole extends BeastEntity {
         return getTarget();
     }
 
-    /** The player is out of reach, for example on a pillar or behind planks: rest, and give up in the end. */
+    /** The player is out of reach, for example on a pillar or behind planks: it rests until there is a place again. */
     private void waitWithoutSpot() {
         ticksWithoutSpot++;
         if (isHelper()) {
             if (ticksWithoutSpot >= BORED_HELPER_AFTER) {
                 comeUp((ServerLevel) level());
             }
-        } else if (ticksWithoutSpot >= LEAVES_AFTER && !isPersistenceRequired()) {
-            discard();
         } else if (ticksWithoutSpot >= HEALS_AFTER && ticksWithoutSpot % 20 == 0) {
             heal(getMaxHealth() * 0.05F);
         }
@@ -259,12 +271,20 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
-    /** Comes up in peace where it went down. If somebody has built there, it tries again later. */
+    /**
+     * Digs back to where it went down and comes up there in peace. Called every tick until it is there. If somebody has
+     * built there, it tries again later.
+     */
     private void comeUp(ServerLevel level) {
+        boolean loaded = level.isLoaded(BlockPos.containing(wayDown));
+        Vec3 below = wayDown.add(0, -1, 0);
+        if (loaded && !position().equals(below)) {
+            dig(level, below);
+            return;
+        }
         ticksWithoutTarget = 0;
         ticksWithoutSpot = 0;
-        if (level.isLoaded(BlockPos.containing(wayDown))
-                && level.noCollision(this, getDimensions(getPose()).makeBoundingBox(wayDown))) {
+        if (loaded && level.noCollision(this, getDimensions(getPose()).makeBoundingBox(wayDown))) {
             setPos(wayDown);
             comeOut();
             startAttack(DIG_OUT);
@@ -291,19 +311,8 @@ public final class Quarrymole extends BeastEntity {
     }
 
     @Override
-    public boolean isPushable() {
-        return !isHidden() && super.isPushable();
-    }
-
-    @Override
     public boolean canBeSeenAsEnemy() {
         return !isHidden() && super.canBeSeenAsEnemy();
-    }
-
-    @Override
-    public boolean isIgnoringBlockTriggers() {
-        // It passes pressure plates and tripwires from below.
-        return isHidden() || super.isIgnoringBlockTriggers();
     }
 
     @Override
@@ -347,7 +356,7 @@ public final class Quarrymole extends BeastEntity {
             if (isHelper() && target != null && tick < BURST.windUp() - 6) {
                 // A mob doesn't step aside for a helper, but walks on, so the cracks follow it.
                 BurstSpot below = BurstSpot.under(this, target);
-                if (below != null) {
+                if (below != null && !below.equals(spots.getFirst())) {
                     clearCracks(level);
                     spots.set(0, below);
                     standBefore(below);
@@ -386,7 +395,7 @@ public final class Quarrymole extends BeastEntity {
         noPhysics = false;
         dust(level, spots.getFirst(), 25);
         playSound(QuarrymoleModule.BURST_OUT, 1.2F, 1);
-        if (!isHelper() && level.getBrightness(LightLayer.BLOCK, blockPosition()) >= BRIGHT && open(BLINDED)) {
+        if (!isHelper() && level.getBrightness(LightLayer.BLOCK, blockPosition()) >= BRIGHT_PLACE && open(BLINDED)) {
             return;
         }
         LivingEntity target = getTarget();
@@ -404,7 +413,7 @@ public final class Quarrymole extends BeastEntity {
     /** One tick of flight, hitting whatever it touches. */
     private void leap(ServerLevel level) {
         dash(LEAP_SPEED);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(TOUCH))) {
             strike(victim, BURST);
         }
     }
@@ -571,8 +580,8 @@ public final class Quarrymole extends BeastEntity {
     private boolean isLitByPlayer(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(this) <= SHINE_RANGE * SHINE_RANGE && !player.isSpectator()
-                    && (lightOf(player.getItemInHand(InteractionHand.MAIN_HAND)) >= BRIGHT
-                            || lightOf(player.getItemInHand(InteractionHand.OFF_HAND)) >= BRIGHT)
+                    && (lightOf(player.getItemInHand(InteractionHand.MAIN_HAND)) >= BRIGHT_ITEM
+                            || lightOf(player.getItemInHand(InteractionHand.OFF_HAND)) >= BRIGHT_ITEM)
                     && isLookingAtMe(player, 0.25, true, false, getEyeY())) {
                 return true;
             }

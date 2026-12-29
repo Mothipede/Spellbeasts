@@ -33,6 +33,8 @@ record BurstSpot(BlockPos rock, Direction face) {
 
     private static final double NEAREST = 2;
     private static final double FARTHEST = 5;
+    /** Where the target can't dodge, for example at the end of a tunnel, it comes out farther away than it can leap. */
+    private static final double FARTHEST_IN_DEAD_END = 6.5;
     /** Looks along this many random lines. Most tunnels and caves have a spot on every third one. */
     private static final int LINES = 40;
     /** How far those lines may turn away from where the player looks; 0.8 is up to 53 degrees. */
@@ -68,7 +70,7 @@ record BurstSpot(BlockPos rock, Direction face) {
             if (inView) {
                 line = target.getLookAngle().add(line.scale(SPREAD * random.nextDouble())).normalize();
             }
-            BlockHitResult hit = clip(target, eye, eye.add(line.scale(FARTHEST + 1)), ClipContext.Fluid.NONE);
+            BlockHitResult hit = clip(target, eye, eye.add(line.scale(FARTHEST_IN_DEAD_END + 1)), ClipContext.Fluid.NONE);
             if (hit.getType() == HitResult.Type.BLOCK) {
                 BurstSpot spot = new BurstSpot(hit.getBlockPos(), hit.getDirection());
                 if (spot.fits(mole, target, inView)
@@ -91,13 +93,48 @@ record BurstSpot(BlockPos rock, Direction face) {
     /** Whether it can still be used against this target. The target moves, and players build. */
     boolean fits(Quarrymole mole, LivingEntity target, boolean inView) {
         ServerLevel level = (ServerLevel) mole.level();
-        double distance = target.position().distanceTo(exit());
-        return distance >= NEAREST && distance <= FARTHEST
+        return isFair(mole, target)
                 && isDiggable(level, rock) && isDiggable(level, rock.relative(face.getOpposite()))
                 && (!inView || isInView(target))
                 && hasRoom(mole)
                 && isSeenFrom(target)
-                && hasGround(mole, exit()) && hasGround(mole, exit().lerp(target.position(), 0.5));
+                && hasGroundAlongLeap(mole, target);
+    }
+
+    /**
+     * Whether the target has an answer to the leap: a step to one side or back out of its reach. If it hasn't, the only
+     * fair place is one from which the leap falls short.
+     */
+    private boolean isFair(Quarrymole mole, LivingEntity target) {
+        double distance = target.position().distanceTo(exit());
+        Vec3 way = target.position().subtract(exit()).multiply(1, 0, 1);
+        Vec3 ahead = way.normalize();
+        double touching = (mole.getBbWidth() + target.getBbWidth()) / 2 + Quarrymole.TOUCH;
+        double reach = Quarrymole.LEAP + touching;
+        Vec3 aside = new Vec3(-ahead.z, 0, ahead.x).scale(touching);
+        boolean canDodge = canMove(target, aside) || canMove(target, aside.reverse())
+                || canMove(target, ahead.scale(Math.max(1, reach - way.length())));
+        return distance >= NEAREST
+                && (canDodge ? distance <= FARTHEST : way.length() > reach && distance <= FARTHEST_IN_DEAD_END);
+    }
+
+    /** Whether nothing is in the way of the target if it walks this far. */
+    private static boolean canMove(LivingEntity target, Vec3 way) {
+        return target.level().noCollision(target, target.getBoundingBox().deflate(0.01).expandTowards(way));
+    }
+
+    /** Looks at every block of the leap and one beyond, because it flies on past its target and then slides a little. */
+    private boolean hasGroundAlongLeap(Quarrymole mole, LivingEntity target) {
+        Vec3 way = target.position().subtract(exit());
+        double length = Math.max(1, way.horizontalDistance());
+        for (int i = 0; i <= Quarrymole.LEAP + 1; i++) {
+            // It comes down to the height of its target and stays there.
+            Vec3 at = exit().add(way.x / length * i, way.y * Math.min(1, i / length), way.z / length * i);
+            if (!hasGround(mole, at)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Whether the mole can stand in front of the rock without touching anything. */

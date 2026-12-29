@@ -5,6 +5,5 @@ public final class All {
     private All() { }
 
     public static final String[] NAMES = {"Emberwolf", "Razorback", "Goldwing", "Stormheron", "Anvilback",
-        "Quarrymole", "Hushmoth", "MendingStag", "Clinger", "GoneCat", "GluttonHound", "Kitefox", "Switchtail",
-        "Gravemare", "Leadtoad", "Mockmonkey", "Rimehare", "RimePlate", "Riptail", "RiptailStone"};
+        "Quarrymole", "Hushmoth", "MendingStag", "Clinger", "GoneCat", "GluttonHound", "Leadtoad", "Mockmonkey", "Rimehare", "RimePlate", "Riptail", "RiptailStone"};
 }
