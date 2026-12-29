@@ -329,7 +329,7 @@ public final class LeadtoadTests {
         Set<Attack> seen = new HashSet<>();
         ServerPlayer player = watch(helper, 3, seen);
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(seen.size(), 4, "attacks seen");
+            helper.assertTrue(seen.size() == 4, "It only used " + seen);
             Fixtures.leave(player);
         });
     }

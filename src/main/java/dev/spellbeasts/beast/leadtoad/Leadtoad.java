@@ -126,7 +126,7 @@ public class Leadtoad extends BeastEntity {
         Attack next = isHelper() ? distance <= HOP.reach() ? HOP : null : pickWild(target, distance);
         if (next != null) {
             lastAttack = next;
-            hopsInRow = 1;
+            hopsInRow = 0;
         }
         return next;
     }
@@ -196,6 +196,7 @@ public class Leadtoad extends BeastEntity {
     private void tickHop(ServerLevel level, int tick) {
         int flown = tick - HOP.windUp();
         if (tick == 0) {
+            hopsInRow++;
             playSound(LeadtoadModule.SQUAT);
         }
         if (tick == HOP.windUp() - AIM_LOCK) {
@@ -215,7 +216,6 @@ public class Leadtoad extends BeastEntity {
             dash(flown < HOP_FLIGHT ? hopLength / HOP_FLIGHT : 0);
         }
         if (tick == HOP.length() - 1 && isWeak() && !isHelper() && hopsInRow < WEAK_HOPS && getTarget() != null) {
-            hopsInRow++;
             startAttack(HOP);
         }
     }

@@ -72,7 +72,9 @@ public final class LeadtoadPowerTests {
             blaze.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 1);
         });
         helper.runAfterDelay(14, () -> {
-            helper.assertTrue(blaze.onGround(), "It should be down");
+            // Without gravity the game doesn't notice that it stands on the ground.
+            double height = helper.relativeVec(blaze.position()).y - MIDDLE.y;
+            helper.assertTrue(height < 0.1, "It should be down, but is " + height + " blocks up");
             Fixtures.leave(player);
             helper.succeed();
         });
