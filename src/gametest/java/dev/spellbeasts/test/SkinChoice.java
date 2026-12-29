@@ -31,7 +31,7 @@ public final class SkinChoice {
      * @param middle   how high above the ground the camera looks
      */
     public static void take(ClientGameTestContext context, BeastType<?> type, double distance, double middle, List<Moment> moments) {
-        Sheet sheet = new Sheet(context, type.id().getPath() + "_choose", 640, 480);
+        Sheet sheet = new Sheet(context, type.id().getPath() + "_choose", 640, 420);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
             for (String command : List.of("gamerule minecraft:spawn_mobs false", "gamerule minecraft:advance_time false", "time set noon",
@@ -45,11 +45,9 @@ public final class SkinChoice {
                 for (int i = 0; i < 4; i++) {
                     boolean isRare = i >= 2;
                     boolean isSecond = i % 2 == 1;
-                    world.getServer().runCommand("kill @e[type=!minecraft:player]");
-                    // Until the last one has fallen over and its smoke is gone.
-                    context.waitTicks(50);
                     world.getServer().runOnServer(server -> {
                         ServerLevel level = server.overworld();
+                        // Taken away, not killed: that would leave smoke.
                         level.getEntities((Entity) null, new AABB(-9, -64, -9, 9, -50, 9),
                                 entity -> !(entity instanceof Player)).forEach(Entity::discard);
                         BeastEntity beast = type.entity().create(level, EntitySpawnReason.COMMAND);
