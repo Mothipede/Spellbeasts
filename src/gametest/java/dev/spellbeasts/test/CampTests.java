@@ -304,7 +304,10 @@ public final class CampTests {
             helper.assertValueEqual(keymasters.getFirst().getMaxHealth(), 140F, "health");
             for (BlockPos way : List.of(HALL, KeyHallPiece.wayOut(HALL, Direction.SOUTH))) {
                 for (BlockPos pos : BlockPos.betweenClosed(way.offset(-1, 0, 0), way.offset(1, 3, 0))) {
-                    helper.assertTrue(level.isEmptyBlock(pos), "Something is in the way at " + pos);
+                    // Only the arch at the top may round off the corners.
+                    boolean isCorner = pos.getY() == way.getY() + 3 && pos.getX() != way.getX();
+                    helper.assertTrue(level.isEmptyBlock(pos) || isCorner && level.getBlockState(pos).is(BlockTags.STAIRS),
+                            "Something is in the way at " + pos.immutable());
                 }
                 helper.assertFalse(level.isEmptyBlock(way.offset(2, 0, 0)) || level.isEmptyBlock(way.offset(-2, 0, 0))
                         || level.isEmptyBlock(way.above(4)) || level.isEmptyBlock(way.below()), "The way should have a frame");
