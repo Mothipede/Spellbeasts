@@ -22,6 +22,9 @@ public final class GrandmotherShell implements Creature {
 
     @Override public String id() { return "grandmother_shell"; }
 
+    /** Seen more from the side in the journal, where the beak doesn't hide the eye and the mouth. */
+    @Override public double[] headTurn() { return new double[] {-62, 8}; }
+
     @Override public List<Look> looks() { return List.of(new Look("grandmother_shell", "grandmother_shell", "grandmother_shell_glow", 1)); }
 
     @Override public void paint(Tex t, Look look, int frame) {
