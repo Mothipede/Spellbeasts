@@ -131,7 +131,7 @@ final class Recipes {
             .sound().add(.02, .3, t.snaps(.25, 40, 1700, "0:1 1:0")));
         make("quarrymole/death", 2, DEATH, t -> t.voice(1.0).pitch("0:620 .2:560 .6:300 1:150").mouth(.68, "Aerum").growl(.7).tense(.7).breath("0:.5 1:2.5").unsteady(.07).loud("0:0 .04:1 .5:.6 1:0")
             .sound().add(.5, .6, t.snaps(.7, 35, 900, "0:1 1:.1")));
-        make("quarrymole/rumble", 2, WARNING, t -> t.noise(1.8, "0:120 .5:190 1:320", 1.6, "0:0 .2:.5 .9:1 1:0").pulse(11, .7).add(.1, .7, t.snaps(1.6, 28, 700, "0:.1 1:1")).drive(1.8).low(1100));
+        make("quarrymole/rumble", 2, WARNING, t -> t.noise(1, "0:120 .5:190 1:320", 1.6, "0:0 .2:.5 .9:1 1:0").pulse(11, .7).add(.05, .7, t.snaps(.9, 28, 700, "0:.1 1:1")).drive(1.8).low(1100));
     }
 
     /** Old, slow and hollow: a groan from inside an iron shell. */
@@ -155,7 +155,7 @@ final class Recipes {
         make("leadtoad/squat", 2, WARNING, t -> t.voice(.6).pitch("0:24 .6:38 1:62").mouth(1.9, "aou").tense(1).breath(".2").loud("0:0 .1:.8 .9:1 1:0").sound());
         make("leadtoad/leap", 2, HURT, t -> t.voice(.35).pitch("0:60 1:170").mouth(1.6, "uoA").tense(.8).growl(.5).breath(".5").loud("0:0 .2:1 1:0").sound().add(.1, .6, t.noise(.45, "0:300 .3:900 1:400", 1.2, "0:0 .3:1 1:0")));
         // Heard from below, before anything is seen: a tone that sinks, like a bomb's.
-        make("leadtoad/fall", 1, WARNING, t -> t.noise(1.3, "0:1500 1:330", 9, "0:.1 .8:1 1:0").add(0, .5, t.noise(1.3, "0:500 1:180", 1.5, "0:.1 .8:1 1:0")));
+        make("leadtoad/fall", 1, WARNING, t -> t.noise(1, "0:1500 1:330", 9, "0:.1 .8:1 1:0").add(0, .5, t.noise(1, "0:500 1:180", 1.5, "0:.1 .8:1 1:0")));
         make("leadtoad/swell", 2, WARNING, t -> t.voice(.8).pitch("0:34 .7:88 1:150").mouth(1.6, "mmuo").tense(.7).breath(".6").loud("0:0 .3:.5 .9:1 1:0").sound().add(0, .4, t.noise(.8, "0:400 1:1500", 2, "0:0 .8:1 1:0")));
         make("leadtoad/tongue", 2, HURT, t -> t.noise(.22, "0:700 .4:3000 1:1200", 2.5, "0:0 .15:1 1:0").add(.03, .8, bubbles(t, .1, 420)));
     }
@@ -233,14 +233,13 @@ final class Recipes {
 
     /** It has no voice, that is the point. Only a heart and dry wings, both too close. */
     private static void hushmoth() {
-        make("hushmoth/heartbeat", 1, HURT - 2, t -> heart(t, .6, 68));
+        make("hushmoth/heartbeat", 1, HURT - 2, t -> heart(t, .6, 68, .17));
         make("hushmoth/burst", 2, HURT - 1, t -> wings(t, .7, 23, 1500).loud("0:1 .5:.6 1:0").add(0, .7, t.noise(.8, "0:3800 1:1500", 1, "0:0 .05:1 .3:.4 1:0")));
         make("hushmoth/wings", 2, IDLE, t -> wings(t, .4, 23, 1700));
     }
 
-    /** Two soft knocks behind a rib cage, close enough together that two beats in a second can still be counted. The third harmonic makes them heard on small loudspeakers. */
-    private static Sound heart(Take t, double seconds, double hertz) {
-        double second = 11.5 / hertz;
+    /** Two soft knocks behind a rib cage. @param second when the other one comes: much sooner than the next beat, or nobody can count them. The third harmonic makes them heard on small loudspeakers. */
+    private static Sound heart(Take t, double seconds, double hertz, double second) {
         return t.silence(seconds).add(.02, 1, t.thud(.3, hertz)).add(.04, .35, t.noise(.12, "" + hertz * 3, 3, "0:1 1:0"))
             .add(.02 + second, .7, t.thud(.35, hertz * .86)).add(.04 + second, .25, t.noise(.12, "" + hertz * 2.6, 3, "0:1 1:0"));
     }
@@ -265,11 +264,12 @@ final class Recipes {
     /** The Emberwolf's grandfather. Same fire, twice the chest, and a roar that shakes the hall. */
     private static void oldCinder() {
         make("old_cinder/growl", 3, WARNING, t -> t.voice(1.4).pitch("0:36 .5:46 1:58").mouth(2, t.pick("mrro", "morA", "umrr")).growl(.95).tense(.85).breath(".8").loud("0:0 .15:.8 .8:1 1:0").sound().drive(2.5).echo(.6, .4).add(.1, .25, t.snaps(1.2, 35, 2200, "0:.3 1:1")));
+        make("old_cinder/ambient", 3, IDLE, t -> t.voice(1.6).pitch(t.pick("0:38 .4:44 1:33", "0:34 1:40")).mouth(2, t.pick("mum", "omu", "mom")).growl(.7).tense(.55).breath("1.4").loud("0:0 .25:1 .6:.7 1:0").sound().add(.2, .4, t.snaps(1.2, 14, 1800, "0:.4 .5:1 1:.2")));
         make("old_cinder/roar", 2, BOSS, t -> t.voice(2.2).pitch("0:62 .15:118 .5:128 1:52").mouth(1.8, "oAAaou").growl(.95).tense(1).breath("1").unsteady(.05).loud("0:0 .1:1 .6:.9 1:0").sound().drive(3.5).add(0, .5, t.noise(2.2, "0:900 .3:2600 1:700", 1, "0:0 .15:1 1:0")).echo(1.2, .5));
         make("old_cinder/hurt", 3, HURT + 1, t -> t.voice(.6).pitch("0:140 .2:195 1:84").mouth(1.7, t.pick("eAo", "Aao", "oAu")).growl(.8).tense(.9).breath(".7").loud("0:0 .05:1 .5:.6 1:0").sound().drive(2).add(0, .3, t.snaps(.4, 50, 2600, "0:1 1:0")));
         make("old_cinder/death", 1, BOSS, t -> t.voice(3.6).pitch("0:170 .1:190 .4:95 .7:52 1:24").mouth(1.9, "AAaooum").growl(.8).tense(.8).breath("0:.6 .6:1 1:2.5").unsteady(.05).loud("0:0 .03:1 .4:.8 .8:.35 1:0").sound().drive(1.8)
             .add(1.6, .5, t.noise(2.2, "0:4200 1:900", 1, "0:0 .3:1 1:0")).add(1.4, .3, t.snaps(2.4, 25, 2000, "0:1 1:.1")).echo(1.4, .5));
-        make("old_cinder/inhale", 1, WARNING, t -> t.noise(1.7, "0:350 .9:2100 1:2400", 1.8, "0:0 .4:.5 .95:1 1:0").add(0, .6, t.voice(1.6).pitch("0:42 1:90").mouth(1.9, "uorA").growl(1).tense(.8).breath("1.5").loud("0:0 .9:1 1:0").sound()).add(.3, .4, t.snaps(1.3, 60, 2800, "0:.1 1:1")));
+        make("old_cinder/inhale", 1, WARNING, t -> t.noise(1.3, "0:350 .9:2100 1:2400", 1.8, "0:0 .4:.5 .95:1 1:0").add(0, .6, t.voice(1.15).pitch("0:42 1:90").mouth(1.9, "uorA").growl(1).tense(.8).breath("1.5").loud("0:0 .9:1 1:0").sound()).add(.2, .4, t.snaps(1.05, 60, 2800, "0:.1 1:1")));
         make("old_cinder/howl", 1, BOSS, t -> t.voice(3.4).pitch("0:88 .15:165 .35:210 .75:200 1:98").mouth(1.75, "uooaoou").growl(.35).tense(.65).breath(".4").unsteady(.015).loud("0:0 .12:.7 .35:1 .8:.8 1:0").sound().drive(1.5).echo(1.8, .7).add(.3, .12, t.snaps(3, 20, 2200, "0:.3 .4:1 1:0")));
     }
 
@@ -281,7 +281,7 @@ final class Recipes {
         make("long_thunder/call", 2, WARNING + 1, t -> t.voice(1.3).pitch("0:140 .3:290 .5:240 1:330").mouth(1.1, "orAeA").growl(.55).tense(.95).breath(".35").loud("0:0 .1:.9 .4:.7 .9:1 1:0").sound().echo(1.4, .6));
         make("long_thunder/screech", 2, BOSS, t -> t.voice(.8).pitch("0:560 .15:980 .7:900 1:480").mouth(.95, "eAAe").growl(.85).tense(1).breath(".9").loud("0:0 .05:1 .7:.9 1:0").sound().drive(3).echo(.9, .4));
         make("long_thunder/flap", 3, HURT - 1, t -> wings(t, .75, 2.6, 260));
-        make("long_thunder/inhale", 1, WARNING, t -> t.noise(1.5, "0:260 1:1250", 2.4, "0:0 .5:.5 .95:1 1:0").pulse(6, .3).add(0, .5, t.snaps(1.5, 40, 4200, "0:.1 1:1")));
+        make("long_thunder/inhale", 1, WARNING, t -> t.noise(1, "0:260 1:1250", 2.4, "0:0 .5:.5 .95:1 1:0").pulse(6, .3).add(0, .5, t.snaps(.95, 40, 4200, "0:.1 1:1")));
         make("long_thunder/gust", 1, BOSS - 1, t -> t.noise(1.4, "0:1500 .2:900 1:320", 1, "0:0 .05:1 .5:.6 1:0").pulse(9, .3).add(0, .7, t.noise(1.4, "0:260 1:140", 1.5, "0:0 .08:1 1:0")));
         // Sparks that come faster and faster.
         make("long_thunder/charge", 1, WARNING, t -> t.snaps(1.2, 25, 5200, "0:.2 1:.6").add(.45, .9, t.snaps(.75, 110, 6200, "0:.2 1:1")).add(0, .6, t.voice(1.2).pitch("0:100 1:420").mouth(.7, "ri").tense(1).growl(.4).breath(".3").loud("0:0 .9:1 1:0").sound()));
@@ -291,6 +291,7 @@ final class Recipes {
     /** A hill that breathes. Half of what is heard is the room inside her shell. */
     private static void grandmotherShell() {
         make("grandmother_shell/voice", 3, WARNING, t -> t.voice(2.0).pitch(t.pick("0:30 .4:41 1:27", "0:27 .7:38 1:33", "0:36 .5:30 1:25")).mouth(3.3, t.pick("uoau", "moao", "ouAo")).growl(.5).tense(.75).breath(".6").loud("0:0 .2:1 .7:.8 1:0").sound().drive(1.8).echo(1.3, .8));
+        make("grandmother_shell/ambient", 3, IDLE, t -> t.voice(1.9).pitch(t.pick("0:34 .5:29 1:26", "0:28 .5:33 1:27")).mouth(3.3, t.pick("mum", "uom", "mou")).growl(.3).tense(.45).breath("1.2").loud("0:0 .3:1 .6:.7 1:0").sound().echo(1, .7));
         make("grandmother_shell/hurt", 3, HURT + 1, t -> t.voice(.8).pitch("0:62 .2:75 1:40").mouth(2.9, t.pick("Aou", "oau", "aoA")).growl(.65).tense(.9).breath(".5").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.8).echo(.9, .7));
         make("grandmother_shell/death", 1, BOSS, t -> t.voice(3.8).pitch("0:80 .15:74 .5:44 1:18").mouth(3.2, "AAaoum").growl(.6).tense(.85).breath("0:.5 1:1.8").unsteady(.05).loud("0:0 .04:1 .5:.75 .85:.3 1:0").sound().drive(1.6).echo(1.8, .9).add(3.3, 1, t.thud(1.1, 34)));
         make("grandmother_shell/step", 3, HURT - 2, t -> t.thud(.7, 36).add(.02, .4, t.snaps(.25, 60, 480, "0:1 1:0")).echo(.6, .4));
@@ -302,7 +303,7 @@ final class Recipes {
         make("the_quiet_one/death", 1, DEATH + 1, t -> t.voice(3.0).pitch("0:330 .2:290 1:85").mouth(1.6, "ieaoum").tense(.15).breath("0:3 1:9").loud("0:0 .08:1 .5:.6 1:0").sound().add(.2, .7, wings(t, 2.4, 13, 700).loud("0:1 .6:.6 1:0")).echo(1.9, 1));
         make("the_quiet_one/flutter", 3, HURT - 4, t -> wings(t, .8, 9, 520));
         make("the_quiet_one/swoop", 2, WARNING, t -> t.noise(1.1, "0:240 .7:760 1:300", 1.6, "0:0 .65:1 1:0").add(0, .5, t.voice(1.1).pitch("0:120 .7:180 1:110").mouth(1.6, "uou").tense(0).breath("5").loud("0:0 .7:1 1:0").sound()));
-        make("the_quiet_one/heartbeat", 1, WARNING - 1, t -> heart(t, .8, 52).echo(.5, .4));
+        make("the_quiet_one/heartbeat", 1, WARNING - 1, t -> heart(t, .6, 52, .13).echo(.2, .3));
         make("the_quiet_one/caught", 2, WARNING, t -> wings(t, .9, 19, 1000).loud("0:1 .5:.7 1:0").add(0, .9, t.voice(.6).pitch("0:380 .2:520 1:260").mouth(1.3, "iAe").tense(.3).breath("4").loud("0:0 .05:1 1:0").sound()).echo(.6, .5));
         // It swallows the noise: air drawn inwards, and one deep content hum.
         make("the_quiet_one/fed", 1, WARNING, t -> t.noise(.9, "0:3000 1:500", 2.5, "0:0 .8:1 1:0").add(.7, 1, t.voice(1.3).pitch("0:78 1:58").mouth(2, "omm").tense(.3).breath(".8").sound()).echo(.8, .6));

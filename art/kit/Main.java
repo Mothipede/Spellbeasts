@@ -57,8 +57,6 @@ public final class Main {
             items();
         } else if (args[0].equals("voices")) {
             voices.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
-        } else if (args[0].equals("voices")) {
-            voices.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
             List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
             Ready r = make(args[0]);

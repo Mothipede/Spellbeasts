@@ -1,4 +1,5 @@
 {
+  "boss.grandmother_shell.ambient": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.ambient", "sounds": ["spellbeasts:grandmother_shell/ambient1", "spellbeasts:grandmother_shell/ambient2", "spellbeasts:grandmother_shell/ambient3"]},
   "boss.grandmother_shell.voice": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.voice", "sounds": ["spellbeasts:grandmother_shell/voice1", "spellbeasts:grandmother_shell/voice2", "spellbeasts:grandmother_shell/voice3"]},
   "boss.grandmother_shell.step": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.step", "sounds": ["spellbeasts:grandmother_shell/step1", "spellbeasts:grandmother_shell/step2", "spellbeasts:grandmother_shell/step3"]},
   "boss.grandmother_shell.hurt": {"subtitle": "subtitles.spellbeasts.boss.grandmother_shell.hurt", "sounds": ["spellbeasts:grandmother_shell/hurt1", "spellbeasts:grandmother_shell/hurt2", "spellbeasts:grandmother_shell/hurt3"]},

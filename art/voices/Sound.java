@@ -116,26 +116,31 @@ final class Sound {
         return this;
     }
 
-    /** Ready to be written: this loud (see {@link Measure#loudness}), never above the peak, and silent at both ends. */
+    /** The most that may be in the bass, in decibels: a tone that small loudspeakers swallow would boom on headphones. */
+    private static final double LOUDEST = -11;
+    /** Silence before the sound, half a block of the encoder. A hard start would otherwise leave noise in the first sample, a click. */
+    private static final int LEAD = 512;
+
+    /** Ready to be written: this loud (see {@link Measure#loudness}) unless the bass forbids it, never above the peak, and silent at both ends. */
     float[] finish(double loudness) {
-        high(35);
+        high(60);
         int start = RATE / 500, end = Math.min(s.length / 4, RATE / 40);
         for (int i = 0; i < start; i++) s[i] *= i / (double) start;
         for (int i = 0; i < end; i++) s[s.length - 1 - i] *= i / (double) end;
         even();
-        float[] out = new float[s.length];
+        float[] out = new float[LEAD + s.length];
         // Two rounds, because the bent peaks of a loud sound take some of its loudness away.
         double gain = 1;
         for (int round = 0; round < 3; round++) {
-            for (int i = 0; i < s.length; i++) out[i] = (float) bend(s[i] * gain);
-            if (round < 2) gain *= Math.pow(10, (loudness - Measure.loudness(out)) / 20);
+            for (int i = 0; i < s.length; i++) out[LEAD + i] = (float) bend(s[i] * gain);
+            if (round < 2) gain *= Math.pow(10, Math.min(loudness - Measure.loudness(out), LOUDEST - Measure.level(out)) / 20);
         }
         return out;
     }
 
-    /** Leaves everything up to a half alone and bends what is louder, so that nothing passes 0.9 and clips. */
+    /** Leaves everything up to a half alone and bends what is louder, so that nothing passes 0.75: the coding noise comes on top and must not clip either. */
     private static double bend(double x) {
         double size = Math.abs(x);
-        return size < 0.5 ? x : Math.signum(x) * (0.5 + 0.4 * Math.tanh((size - 0.5) / 0.4));
+        return size < 0.5 ? x : Math.signum(x) * (0.5 + 0.25 * Math.tanh((size - 0.5) / 0.25));
     }
 }

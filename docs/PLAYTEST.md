@@ -198,9 +198,9 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Mending Stag | `beast.mending_stag.` breathe, graze, hurt, death, leap, strike, **bellow**, **lower**; `beast.mending_hind.kneel` |
 | Mockmonkey | `beast.mockmonkey.` ambient, hurt, death, laugh, splat, **chatter** |
 | Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale** |
-| Old Cinder | `boss.old_cinder.` hurt, death, **growl**, **roar**, **inhale**, **howl** |
+| Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
-| Grandmother Shell | `boss.grandmother_shell.` hurt, death, step, **voice** |
+| Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |
 | The Quiet One | `boss.the_quiet_one.` hurt, death, flutter, fed, **swoop**, **heartbeat**, **caught** |
 | Every beast | `beast.open` (it is open now), `beast.breakout` |
 

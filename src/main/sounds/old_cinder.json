@@ -1,4 +1,5 @@
 {
+  "boss.old_cinder.ambient": {"subtitle": "subtitles.spellbeasts.boss.old_cinder.ambient", "sounds": ["spellbeasts:old_cinder/ambient1", "spellbeasts:old_cinder/ambient2", "spellbeasts:old_cinder/ambient3"]},
   "boss.old_cinder.growl": {"subtitle": "subtitles.spellbeasts.boss.old_cinder.growl", "sounds": ["spellbeasts:old_cinder/growl1", "spellbeasts:old_cinder/growl2", "spellbeasts:old_cinder/growl3"]},
   "boss.old_cinder.roar": {"subtitle": "subtitles.spellbeasts.boss.old_cinder.roar", "sounds": ["spellbeasts:old_cinder/roar1", "spellbeasts:old_cinder/roar2"]},
   "boss.old_cinder.hurt": {"subtitle": "subtitles.spellbeasts.boss.old_cinder.hurt", "sounds": ["spellbeasts:old_cinder/hurt1", "spellbeasts:old_cinder/hurt2", "spellbeasts:old_cinder/hurt3"]},
