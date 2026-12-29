@@ -2,19 +2,25 @@ package dev.spellbeasts.test.bookwild;
 
 import com.mojang.datafixers.util.Pair;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.Doorways;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ChunkTrackingView;
@@ -31,7 +37,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Looks at the Bookwild the way a player would, for people to check by eye: a trip through the doorway and
- * back, and several spots in each biome. It also times chunk generation against the Overworld on three seeds.
+ * back, a flight over land that nobody has seen, and several spots in each biome. Then it saves the world and opens it again,
+ * so the land really is made in the background and written to disk, which the test server never does. It also times chunk generation against the Overworld on three seeds.
  * The pictures land in {@code build/run/clientGameTest/screenshots}.
  */
 public class BookwildPictures implements FabricClientGameTest {
@@ -40,6 +47,11 @@ public class BookwildPictures implements FabricClientGameTest {
     private static final int SIDE = 14;
     private static final int SPOTS_PER_BIOME = 3;
     private static final int RENDER_DISTANCE = 10;
+    /** Length of the flight over new land. */
+    private static final int JOURNEY = 320;
+
+    /** Where the first trip came out, beside the permanent page. */
+    private BlockPos arrival;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -52,6 +64,7 @@ public class BookwildPictures implements FabricClientGameTest {
             client.options.renderDistance().set(RENDER_DISTANCE);
             client.options.simulationDistance().set(5);
         });
+        TestWorldSave save = null;
         for (String seed : SEEDS) {
             try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(state -> {
                 state.setSeed(seed);
@@ -60,9 +73,67 @@ public class BookwildPictures implements FabricClientGameTest {
                 world.getServer().runOnServer(server -> time(server, seed));
                 if (seed.equals(SEEDS[0])) {
                     pictures(context, world);
+                    save = world.getWorldSave();
                 }
             }
         }
+        try (TestSingleplayerContext again = save.open()) {
+            afterTheRestart(context, again);
+        }
+    }
+
+    /** The player was in the Bookwild when the world closed. They are still there, and so are the page and the way home. */
+    private void afterTheRestart(ClientGameTestContext context, TestSingleplayerContext world) {
+        shoot(context, world, "after_restart");
+        boolean isPageThere = world.getServer().computeOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            return server.getPlayerList().getPlayers().getFirst().level() == wild
+                && BlockPos.betweenClosedStream(arrival.offset(-3, -2, -3), arrival.offset(3, 2, 3)).anyMatch(pos -> wild.getBlockState(pos).is(BookwildBlocks.DOORWAY));
+        });
+        world.getServer().runCommand("execute as @p run spellbeasts bookwild");
+        boolean isHome = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().level() == server.overworld());
+        if (!isPageThere || !isHome) {
+            throw new AssertionError("After the restart: page there " + isPageThere + ", went home " + isHome);
+        }
+    }
+
+    /** Flies over new land in the direction with the most kinds of it, a few blocks at a time, and comes back. */
+    private static void journey(ClientGameTestContext context, TestSingleplayerContext world, BlockPos start) {
+        float yaw = world.getServer().computeOnServer(server -> {
+            float best = 0;
+            long most = 0;
+            for (int turn = 0; turn < 360; turn += 45) {
+                long kinds = biomesOnTheWay(server.getLevel(BookwildModule.DIMENSION), start, turn).stream().distinct().count();
+                if (kinds > most) {
+                    most = kinds;
+                    best = turn;
+                }
+            }
+            return best;
+        });
+        List<String> passed = world.getServer().computeOnServer(server -> biomesOnTheWay(server.getLevel(BookwildModule.DIMENSION), start, yaw));
+        world.getServer().runCommand("gamemode spectator @p");
+        for (int way = 0; way <= JOURNEY; way += 6) {
+            Vec3 at = Vec3.atCenterOf(start).add(Vec3.directionFromRotation(0, yaw).scale(way));
+            look(world, at.x, 78, at.z, yaw, 25);
+            context.waitTicks(4);
+        }
+        shoot(context, world, "journey_end");
+        System.out.println("BOOKWILD flew " + JOURNEY + " blocks over " + passed);
+        look(world, start.getX() + 0.5, start.getY(), start.getZ() + 0.5, 0, 0);
+        world.getServer().runCommand("gamemode creative @p");
+        context.waitTicks(20);
+    }
+
+    /** The biomes every 40 blocks. Asks the biome source, so it makes no chunks. */
+    private static List<String> biomesOnTheWay(ServerLevel wild, BlockPos start, float yaw) {
+        var exact = wild.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(wild.getChunkSource().randomState());
+        List<String> passed = new ArrayList<>();
+        for (int way = 0; way <= JOURNEY; way += 40) {
+            BlockPos pos = BlockPos.containing(Vec3.atCenterOf(start).add(Vec3.directionFromRotation(0, yaw).scale(way)));
+            passed.add(exact.getNoiseBiome(QuartPos.fromBlock(pos.getX()), 12, QuartPos.fromBlock(pos.getZ())).unwrapKey().orElseThrow().identifier().getPath());
+        }
+        return passed;
     }
 
     /** Compares both dimensions on new chunks, far from spawn. A few chunks go first, to warm the code up. */
@@ -76,7 +147,7 @@ public class BookwildPictures implements FabricClientGameTest {
     }
 
     /** Everything on the first seed: the trip, the gear, and the biomes from the ground and from above. */
-    private static void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
+    private void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
         context.runOnClient(client -> client.gui.hud.toggle());
         // No chat lines in the pictures.
         world.getServer().runCommand("gamerule send_command_feedback false");
@@ -95,6 +166,19 @@ public class BookwildPictures implements FabricClientGameTest {
                 shoot(context, world, name + "_" + spot + "_above");
             }
         }
+        // Binders camp in the forest too. This one was put there by the generator itself.
+        BlockPos camp = world.getServer().computeOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            var type = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("binder_camp")));
+            BlockPos chunk = wild.findNearestMapStructure(HolderSet.direct(type), BlockPos.ZERO, 100, false);
+            if (chunk == null) {
+                throw new AssertionError("No Binders' camp in the Bookwild");
+            }
+            BlockPos middle = chunk.offset(8, 0, 8);
+            return middle.atY(wild.getChunk(middle).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, middle.getX(), middle.getZ()) + 1);
+        });
+        look(world, camp.getX() + 0.5, camp.getY() + 8, camp.getZ() - 13.5, 0, 32);
+        shoot(context, world, "camp");
         // The drawings are rare, so this puts one in view.
         View page = world.getServer().computeOnServer(server -> findView(server.getLevel(BookwildModule.DIMENSION), BookwildModule.BLANK_PAGE, 1));
         BlockPos spot = BlockPos.containing(new Vec3(page.x, page.y, page.z).add(Vec3.directionFromRotation(0, page.yaw).scale(14)));
@@ -104,7 +188,7 @@ public class BookwildPictures implements FabricClientGameTest {
     }
 
     /** Goes there and back as a player would: opens the page with a book, walks in, turns round and walks home. */
-    private static void trip(ClientGameTestContext context, TestSingleplayerContext world) {
+    private void trip(ClientGameTestContext context, TestSingleplayerContext world) {
         BlockPos gap = world.getServer().computeOnServer(server -> {
             ServerLevel level = server.overworld();
             BlockPos foot = new BlockPos(4, 150, 4);
@@ -126,6 +210,10 @@ public class BookwildPictures implements FabricClientGameTest {
         world.getServer().runCommand("execute in overworld run time set 6000");
         walkInto(context, world, BookwildModule.DIMENSION);
         shoot(context, world, "arrival");
+        arrival = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
+        Vec3 look = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getLookAngle());
+        journey(context, world, arrival);
+        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p ~ ~ ~ %.1f 0", Math.toDegrees(Math.atan2(-look.x, look.z))));
 
         world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
         shoot(context, world, "arrival_page");

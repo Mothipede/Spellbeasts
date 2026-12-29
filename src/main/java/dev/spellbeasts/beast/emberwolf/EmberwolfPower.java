@@ -73,6 +73,8 @@ public final class EmberwolfPower extends BeastPower {
 
     /** The other half of the pair, by its id, so that this works whether or not it is installed. */
     private static final Identifier STORMHERON = Spellbeasts.id("stormheron");
+    /** Its Silk Touch leaves nothing to smelt. By id for the same reason. */
+    private static final Identifier HUSHMOTH = Spellbeasts.id("hushmoth");
     /** What a tool smelts. Not everything a furnace takes: nobody wants charcoal for every log. */
     private static final TagKey<Item> SMELTS = TagKey.create(Registries.ITEM, Spellbeasts.id("emberwolf_smelts"));
 
@@ -199,8 +201,11 @@ public final class EmberwolfPower extends BeastPower {
     @Override
     public void modifyDrops(PowerUse use, LootContext loot, List<ItemStack> drops) {
         ServerLevel level = use.world();
-        if (use.family() != Family.TOOLS || use.player().isShiftKeyDown() || drops.stream().noneMatch(drop -> drop.is(SMELTS))
-                || enchantment(use, Enchantments.SILK_TOUCH) > 0
+        // Sneaking keeps drops raw. With a Hushmoth in the same tool it smelts them, because it turns off the Silk Touch.
+        boolean keepsRaw = use.player().isShiftKeyDown() && BeastItems.level(use.stack(), HUSHMOTH) == 0;
+        // The Silk Touch of a Hushmoth counts here too.
+        if (use.family() != Family.TOOLS || keepsRaw || enchantment(use, Enchantments.SILK_TOUCH) > 0
+                || drops.stream().noneMatch(drop -> drop.is(SMELTS))
                 || level.getRandom().nextFloat() * 100 >= use.at(SMELT)) {
             return;
         }
