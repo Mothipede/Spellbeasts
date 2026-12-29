@@ -271,7 +271,7 @@ public final class HuntTests {
         Field field = new Field(helper, 7, 5);
         GameProfile profile = new GameProfile(UUID.randomUUID(), "hunter");
         ServerLevel level = helper.getLevel();
-        ServerPlayer first = Fixtures.player(level, profile, field.middle(0, 0));
+        ServerPlayer first = Fixtures.player(level, field.middle(0, 0), profile);
         ServerPlayer friend = field.player(0, 20);
         BeastEntity[] beast = {field.beast(20, 0)};
         ServerPlayer[] second = new ServerPlayer[1];
@@ -293,7 +293,7 @@ public final class HuntTests {
             // The new player object still has the old connection.
             helper.assertFalse(Fixtures.prints(first).isEmpty(), "None after a death");
             Fixtures.leave(level.getServer().getPlayerList().getPlayer(profile.id()));
-            second[0] = Fixtures.player(level, profile, field.middle(0, 0));
+            second[0] = Fixtures.player(level, field.middle(0, 0), profile);
         }).thenExecuteAfter(SOON, () -> {
             helper.assertFalse(Fixtures.prints(second[0]).isEmpty(), "None after a new login");
             second[0].setPos(field.middle(-40, 0));
@@ -320,7 +320,7 @@ public final class HuntTests {
 
     /**
      * A flat piece of the test world for one test alone, because hunts need more room than a test normally has. Plains to
-     * the east, where the Emberwolf lives, and desert to the west, where it doesn't.
+     * the east and desert to the west, with different beasts.
      */
     private static final class Field {
         private final GameTestHelper helper;
@@ -376,7 +376,7 @@ public final class HuntTests {
         }
 
         private ServerPlayer player(int x, int z) {
-            return Fixtures.player(level, new GameProfile(UUID.randomUUID(), "tester"), middle(x, z));
+            return Fixtures.player(level, middle(x, z), new GameProfile(UUID.randomUUID(), "tester"));
         }
 
         /** A beast that stands still. */
@@ -430,7 +430,8 @@ public final class HuntTests {
     @GameTest
     public void commandSummonsHeatsAndGives(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        // At the edge, because the beast comes six blocks ahead, and outside the test the world may not be loaded.
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, -3));
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
         Fixtures.run(player, "spellbeasts heat");
         helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "heat");

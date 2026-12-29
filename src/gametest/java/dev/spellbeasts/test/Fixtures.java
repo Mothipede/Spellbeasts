@@ -42,11 +42,16 @@ public final class Fixtures {
 
     /** A real player in Survival, on the server's player list. Leaves again when the test calls {@link #leave}. */
     public static ServerPlayer player(GameTestHelper helper, Vec3 at) {
-        return player(helper.getLevel(), new GameProfile(UUID.randomUUID(), "tester"), helper.absoluteVec(at));
+        return player(helper, at, new GameProfile(UUID.randomUUID(), "tester"));
     }
 
-    /** The same anywhere in the world, and for somebody who may have been here before. */
-    public static ServerPlayer player(ServerLevel level, GameProfile profile, Vec3 pos) {
+    /** The same for someone who has been here before. */
+    public static ServerPlayer player(GameTestHelper helper, Vec3 at, GameProfile profile) {
+        return player(helper.getLevel(), helper.absoluteVec(at), profile);
+    }
+
+    /** The same anywhere in the world. */
+    public static ServerPlayer player(ServerLevel level, Vec3 pos, GameProfile profile) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         ServerPlayer player = new TestPlayer(level, cookie, new EmbeddedChannel(connection));
