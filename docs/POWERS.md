@@ -353,7 +353,7 @@ In boots it is the beast for falls: the Hushmoth does less, and only the Gone Ca
 
 ## 10. Which beast for which enchantment
 
-What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. "In work" means that the beast isn't in the mod yet. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
+What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
 
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
@@ -363,7 +363,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
 | Density | Leadtoad | Mace | Like it, up to 20 more damage |
-| Depth Strider | Riptail | Boots | A Stormheron in armour is partly it |
+| Depth Strider | Riptail | Boots | Like it. A Stormheron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
 | Feather Falling | Kitefox | Boots | Like it. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
