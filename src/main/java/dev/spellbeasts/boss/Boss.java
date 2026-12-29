@@ -54,6 +54,8 @@ public abstract class Boss extends Fighter {
     private static final int ESSENCE = 16;
     private static final int LOOKS_FOR_SOMEONE_ELSE_EVERY = 100;
     private static final int DEATH_TICKS = 40;
+    /** In seconds. */
+    private static final float SHIELD_DOWN_FOR = 5;
 
     private static final EntityDataAccessor<Integer> DATA_PHASE = SynchedEntityData.defineId(Boss.class, EntityDataSerializers.INT);
 
@@ -268,6 +270,12 @@ public abstract class Boss extends Fighter {
     protected final boolean canStrike(LivingEntity victim) {
         // Its own kin fights on its side.
         return !(victim instanceof Boss) && (!(victim instanceof BeastEntity beast) || beast.isHelper());
+    }
+
+    /** As with a Warden, a shield stops one blow and is down for a while. Otherwise it would answer every attack. */
+    @Override
+    public final float getSecondsToDisableBlocking() {
+        return SHIELD_DOWN_FOR;
     }
 
     @Override

@@ -65,4 +65,5 @@ abstract class ItemStackMixin {
         if (AnvilbackPower.refusesUse((ItemStack) (Object) this)) {
             info.setReturnValue(InteractionResult.PASS);
         }
-    }}
+    }
+}

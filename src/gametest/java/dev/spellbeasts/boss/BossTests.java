@@ -1,5 +1,6 @@
 package dev.spellbeasts.boss;
 
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -314,6 +315,35 @@ public final class BossTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
+    public void shieldStopsOneBlow(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        lectern.use(player, new ItemStack(TestBoss.TYPE.key()));
+        TestBoss boss = (TestBoss) lectern.boss();
+        boss.options = List.of();
+        ItemStack shield = Fixtures.hold(player, Items.SHIELD, false);
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    // Beside the lectern, looking at the boss.
+                    boss.setPos(lectern.arena().standAt(2, 1, -3));
+                    player.snapTo(lectern.arena().standAt(2, 1, 1), 180, 0);
+                    player.startUsingItem(InteractionHand.MAIN_HAND);
+                    Fixtures.tick(player, 10);
+                    helper.assertTrue(player.isBlocking(), "The shield is up");
+                    boss.setTarget(player);
+                    Poses.attack(boss, TestBoss.POKE);
+                })
+                .thenIdle(TestBoss.POKE.length() + 2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health behind the shield");
+                    helper.assertTrue(player.getCooldowns().isOnCooldown(shield) && !player.isBlocking(), "The blow knocks it down");
+                    leave(player, lectern);
+                })
+                .thenSucceed();
     }
 
     @GameTest

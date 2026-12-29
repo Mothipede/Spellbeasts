@@ -38,6 +38,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 ### Always
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
+- Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful they vanish. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
@@ -160,13 +161,13 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4 | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
+| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 5 | A paw lifts high | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 8, throws you up | A hump of earth comes at you | Step aside |
 
 It stays out for 60 t, then digs back in (16 t).
 
-**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or other bright light in either hand for 10 t. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
+**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth
@@ -338,6 +339,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 - **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
 - They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row.
 - Nobody can break or place blocks in the arena while the boss is awake.
+- **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
 - **If everyone inside is dead for 10 s,** the boss heals, sleeps again and the door opens. Gear drops as usual, and your broken-out beast stands over it.
 - **Drops:** its hammer, 16 essence, 4 to 8 runesilver ingots. A hot weapon takes the Elder.
 - **Again:** 8 essence of its kind on the lectern wakes a dead Elder once more.
@@ -349,6 +351,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
 **Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x2 hang 5 up at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
 **Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
+**How long:** 2 to 3 minutes in diamond gear. A test's player who never dodges, never rests and opens it 6 times needs 1:30.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
