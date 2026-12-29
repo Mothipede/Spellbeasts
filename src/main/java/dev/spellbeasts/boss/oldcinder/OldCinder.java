@@ -47,7 +47,12 @@ public final class OldCinder extends Boss {
     static final int TRAIL_FOR = 80;
 
     private static final double LUNGE_SPEED = 0.75;
+    /** Little wider than his body, so that running on gets a player out of a leap that begins close by. */
+    private static final double LUNGE_RADIUS = 1.7;
     private static final double RUN_RADIUS = 2;
+    /** Blocks to someone whom he leaps ahead of, and to someone whom he leaps at once more. */
+    private static final double LEADS_FROM = 5;
+    private static final double LEAPS_AGAIN_FROM = 4;
     /** How far it turns while it breathes fire, in degrees a tick. A player who runs round it is faster. */
     private static final float BREATH_TURN = 2;
     private static final int BREATH_EVERY = 10;
@@ -62,6 +67,7 @@ public final class OldCinder extends Boss {
     private double runFrom;
     private int runTurn;
     private int nextWildfire;
+    private boolean isSecondLunge;
     /** Once in phase 2 and once in phase 3 it calls for help before anything else. */
     private boolean isHowlDue;
     private final List<Emberwolf> wolves = new ArrayList<>();
@@ -83,6 +89,8 @@ public final class OldCinder extends Boss {
 
     @Override
     protected List<Attack> options(LivingEntity target, double distance) {
+        // Water may have cut the last pair short.
+        isSecondLunge = false;
         Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
         boolean isBehind = to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.4;
         if (isHowlDue && arena() != null) {
@@ -104,6 +112,12 @@ public final class OldCinder extends Boss {
     @Override
     protected float turnSpeed() {
         return currentAttack() == TAIL || currentAttack() == WILDFIRE ? 0 : super.turnSpeed();
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        // Up close he leaps straight at his target. Aimed ahead, he would leave them no way out there.
+        return attack == LUNGE && distance >= LEADS_FROM ? AIM_LOCK + distance / LUNGE_SPEED : 0;
     }
 
     @Override
@@ -145,7 +159,15 @@ public final class OldCinder extends Boss {
         if (LUNGE.isActive(tick)) {
             dash(LUNGE_SPEED);
             level.sendParticles(ParticleTypes.FLAME, getX(), getY(0.6), getZ(), 6, 0.5, 0.4, 0.5, 0.02);
-            strikeAround(position(), RUN_RADIUS, LUNGE);
+            strikeAround(position(), LUNGE_RADIUS, LUNGE);
+        } else if (tick == LUNGE.windUp() + LUNGE.active()) {
+            // From phase 2 on he crouches again as soon as he has landed, so nobody is done with him after one step aside.
+            // Not on a drain: whoever has lured him there gets the time to tip the tank.
+            isSecondLunge = !isSecondLunge && phase() > 1 && getTarget() != null && distanceTo(getTarget()) >= LEAPS_AGAIN_FROM
+                    && OldCinderArena.TANKS.stream().noneMatch(this::isUnder);
+            if (isSecondLunge) {
+                startAttack(LUNGE);
+            }
         }
     }
 
@@ -341,6 +363,15 @@ public final class OldCinder extends Boss {
         }
     }
 
+    /** Whether his middle is over the drain of this tank, so that the player can see whether the water will work. */
+    private boolean isUnder(BlockPos tank) {
+        if (arena() == null) {
+            return false;
+        }
+        Vec3 drain = arena().standAt(tank.getX(), 1, tank.getZ());
+        return Math.abs(getX() - drain.x) <= 2.5 && Math.abs(getZ() - drain.z) <= 2.5;
+    }
+
     private void tickTank(ServerLevel level, int index) {
         BlockPos tank = OldCinderArena.TANKS.get(index);
         BlockPos lever = arena().at(OldCinderArena.leverOf(tank).getX(), OldCinderArena.LEVER_HEIGHT, OldCinderArena.leverOf(tank).getZ());
@@ -357,11 +388,12 @@ public final class OldCinder extends Boss {
         }
         int since = REFILL - refill[index];
         if (since >= WATER_AFTER && since < WATER_AFTER + WATER_FOR) {
-            pour(level, arena().standAt(tank.getX(), 1, tank.getZ()));
+            pour(level, tank);
         }
     }
 
-    private void pour(ServerLevel level, Vec3 drain) {
+    private void pour(ServerLevel level, BlockPos tank) {
+        Vec3 drain = arena().standAt(tank.getX(), 1, tank.getZ());
         level.sendParticles(ParticleTypes.FALLING_WATER, drain.x, drain.y + 4.5, drain.z, 25, 1, 0.3, 1, 0);
         level.sendParticles(ParticleTypes.SPLASH, drain.x, drain.y + 0.1, drain.z, 20, 1.2, 0, 1.2, 0);
         for (LivingEntity wet : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(drain.add(0, 2, 0), 5, 4, 5))) {
@@ -370,8 +402,7 @@ public final class OldCinder extends Boss {
                 wolf.soak();
             }
         }
-        // Its middle has to be over the drain, so that the player can see whether it will work.
-        if (Math.abs(getX() - drain.x) <= 2.5 && Math.abs(getZ() - drain.z) <= 2.5 && open(PUT_OUT_FOR)) {
+        if (isUnder(tank) && open(PUT_OUT_FOR)) {
             playEntityOnFireExtinguishedSound();
             level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 40, 0.8, 0.6, 0.8, 0.05);
         }

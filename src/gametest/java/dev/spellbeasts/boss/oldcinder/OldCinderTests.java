@@ -102,6 +102,41 @@ public final class OldCinderTests {
         attack(helper, OldCinder.LUNGE, 0, 0, 3.2, 0, false);
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void laterItLeapsTwice(GameTestHelper helper) {
+        leapsAgain(helper, 3, true);
+    }
+
+    /** Whoever has lured him there needs the time to tip the tank. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void itStaysOnADrain(GameTestHelper helper) {
+        leapsAgain(helper, 8, false);
+    }
+
+    /** In phase 2 it leaps along this line towards the door. At 8 its way ends on a drain. */
+    private static void leapsAgain(GameTestHelper helper, double x, boolean again) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> BossTests.hit(fight.boss, fight.player, 10000))
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    Vec3 from = fight.at(x, -3);
+                    fight.boss.snapTo(from.x, from.y, from.z, 0, 0);
+                    fight.boss.yBodyRot = 0;
+                    fight.player.snapTo(fight.at(x, 11.5));
+                    fight.boss.setTarget(fight.player);
+                    Poses.attack(fight.boss, OldCinder.LUNGE);
+                })
+                .thenIdle(OldCinder.LUNGE.windUp() + OldCinder.LUNGE.active() + 4)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.boss.currentAttack() == OldCinder.LUNGE, "It is still busy with the leap");
+                    helper.assertValueEqual(fight.boss.isWindingUp(), again, "It crouches again at " + fight.boss.position().subtract(fight.at(0, 0)));
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void swipeHits(GameTestHelper helper) {
         attack(helper, OldCinder.SWIPE, 0, -4, 0, -4, true);

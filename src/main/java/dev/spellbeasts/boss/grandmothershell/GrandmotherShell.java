@@ -258,6 +258,15 @@ public final class GrandmotherShell extends Boss {
     }
 
     @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        if (attack == PLOUGH) {
+            return AIM_LOCK + distance / PLOUGH_SPEED;
+        }
+        // A stone comes up in front of her, so it has a shorter way.
+        return attack == STONES ? Boulder.RISES_IN + Boulder.ticksFor(Math.max(0, distance - getBbWidth() / 2 - Boulder.SIZE)) : 0;
+    }
+
+    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         super.tickAttack(level, attack, tick);
         if (tick == 0 && attack != KNEEL) {
@@ -352,7 +361,7 @@ public final class GrandmotherShell extends Boss {
             Boulder.raise(level, this, aim(), this::onStone);
         } else if (stone < STONE_COUNT && since > Boulder.RISES_IN && getTarget() != null) {
             // Between two stones she turns after the player. The next one comes up where it will roll.
-            turnAim(getTarget().position(), turnSpeed());
+            turnAim(aimedPlace(STONES, getTarget()), turnSpeed());
         }
     }
 

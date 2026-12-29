@@ -444,6 +444,11 @@ public final class TheQuietOne extends Boss {
     }
 
     @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == DUST_LINE ? AIM_LOCK + distance / swoopSpeed() : 0;
+    }
+
+    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         super.tickAttack(level, attack, tick);
         if (tick == 0) {
@@ -549,7 +554,9 @@ public final class TheQuietOne extends Boss {
         } else if (tick < KISS.windUp() - AIM_LOCK && place != null) {
             flyTo(place, 1);
         } else {
-            setDeltaMovement(KISS.isActive(tick) ? aim().scale(0.35) : Vec3.ZERO);
+            // It keeps up with someone who just runs on. Turning round is the answer, not running.
+            double runs = Math.clamp(target.getKnownMovement().dot(aim()), 0, SPEED);
+            setDeltaMovement(aim().scale(KISS.isActive(tick) ? Math.max(runs, 0.35) : runs));
             // On the last tick: whoever turned round in time gets that long for the news to arrive.
             if (tick == KISS.windUp() + KISS.active() - 1 && distanceTo(target) < KISS.reach() + 0.5 && strike(target, KISS)) {
                 target.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 40), this);

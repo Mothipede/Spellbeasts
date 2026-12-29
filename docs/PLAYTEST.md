@@ -141,6 +141,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 An old Emberwolf with 750 health in a dark hall. Dry, he takes less than half the damage. Lure him onto the drain below a water tank, then pull the lever beside it or shoot the tank. The water puts him out: **open** for 4 seconds. A tank needs 30 seconds to fill again.
 
 He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. From then on you can wake him without the key. He doesn't wake in Peaceful.
+From a few blocks away he leaps to where you are running, so turn back once he crouches and no longer turns. Up close he leaps straight at you: keep running. From the second phase on he often leaps a second time. He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. He doesn't wake in Peaceful.
 
 He drops his hammer, 4 to 8 runesilver ingots and 16 essence. Finish him with a hot item and he goes into it at level VII: while you wear or hold it, fire and lava can't hurt you, and you swim in lava. 8 Emberwolf essence on the lectern wake him again.
 
@@ -150,7 +151,7 @@ An old Stormheron with 500 health on an open roof with four rods. `/spellbeasts 
 
 It takes only a tenth of the damage. **Its trick:** once it has used all its attacks, it circles under the clouds, and the small clouds over the rods light up one after another. When sparks fly from all four rods, use the rods in the same order. Get it right and the bolt hits the bird: **open** for 5 seconds, and it takes double damage. The song has three notes, then four, then five. You have 4 seconds, and 2 more for each note.
 
-Lightning goes past a shield, so walk out of the rings and lines. Walk against the gale. A raised rod catches a ball of lightning.
+Lightning goes past a shield, so walk out of the rings and lines. Walk against the gale, and from the second phase on stand between the lines that fill up along the wind. A raised rod catches a ball of lightning.
 
 **In an item:** at level VII, sneak and jump in the rain to leap about 13 blocks into the sky, without fall damage.
 
@@ -166,7 +167,7 @@ Finish her with a hot item, and while you wear or hold it, sneaking stops the ne
 
 A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet_one`, then the Hushed Key on the lectern. Key, door, hammer, runesilver, essence and waking it again work as with Old Cinder.
 
-**Its trick:** you hardly see it, only falling dust and candle flames that lean away. Find it, and ring the bell whose ring on the floor it hovers over. It drops: **open** for 5 seconds. A bell that can reach it hums and shows a note. Don't guess: it feeds on the noise of a wrong bell, gets health back and comes for you, and that bell rests for 20 seconds. Arrows ring them too. Two heartbeats mean that it is behind you: turn round.
+**Its trick:** you hardly see it, only falling dust and candle flames that lean away. Find it, and ring the bell whose ring on the floor it hovers over. It drops: **open** for 5 seconds. A bell that can reach it hums and shows a note. Don't guess: it feeds on the noise of a wrong bell, gets health back and comes for you, and that bell rests for 20 seconds. Arrows ring them too. Two heartbeats mean that it is behind you: turn round. Running doesn't shake it off.
 
 **In an item:** you make no vibrations, and Wardens don't notice you unless you hit them.
 
@@ -269,6 +270,7 @@ No test can judge these.
 - [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?
 - [ ] The Quiet One: is its room too dark, or just right? Also with shaders. Do you find it by dust and candles, or only by the hum?
 - [ ] Father Fathom: do you find out by yourself why he chokes? Can you see the gaps in the flood in time, and are the attacks that aim ahead of you fair?
+- [ ] The bosses aim at where you run to: does that feel fair, and do you see in time that you have to stop or turn? Do you get between the lanes of Long Thunder's gale while it pushes you?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] Is sneaking up on a sleeping or eating beast worth it? Does bait make hunting too easy?

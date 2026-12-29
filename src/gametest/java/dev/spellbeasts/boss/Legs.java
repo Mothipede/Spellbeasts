@@ -19,6 +19,7 @@ public final class Legs {
     private double rise;
     private boolean isStanding;
     private boolean isBlocked;
+    private Vec3 drift = Vec3.ZERO;
 
     public Legs(ServerPlayer player) {
         this.player = player;
@@ -36,13 +37,25 @@ public final class Legs {
         if (isStanding) {
             rise = jumps || isBlocked && step > 0 ? JUMP : -GRAVITY;
         }
+        Vec3 before = player.position();
         // Not setPos, which would put the player into walls.
         player.move(MoverType.SELF, way.normalize().scale(step).add(0, rise, 0));
+        // A client tells the server this, and creatures that aim ahead go by it.
+        player.setKnownMovement(player.position().subtract(before));
         isStanding = player.verticalCollisionBelow;
         isBlocked = player.horizontalCollision;
         rise = (rise - GRAVITY) * DRAG;
         // The player's own tick would add its fall to this one.
         player.setDeltaMovement(Vec3.ZERO);
+    }
+
+    /** Moves the player by the push of a blow or a gust, which a real client does by itself. Call it before {@link #walkTo}. */
+    public void drift() {
+        Vec3 push = player.getDeltaMovement().multiply(1, 0, 1);
+        player.setDeltaMovement(Vec3.ZERO);
+        // It wears off as on any floor.
+        drift = drift.scale(0.546).add(push);
+        player.move(MoverType.SELF, drift);
     }
 
     public boolean isStanding() {

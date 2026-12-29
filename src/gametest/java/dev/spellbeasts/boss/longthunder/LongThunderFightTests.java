@@ -13,7 +13,6 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +66,6 @@ public final class LongThunderFightTests {
         /** Ticks since the player may answer, and since the last note. */
         private int answering;
         private int sinceNote;
-        private Vec3 drift = Vec3.ZERO;
 
         private Musician(GameTestHelper helper, boolean isWellEquipped) {
             super(helper, LongThunderModule.TYPE, isWellEquipped);
@@ -78,7 +76,7 @@ public final class LongThunderFightTests {
             if (boss.currentAttack() != null) {
                 used.computeIfAbsent(boss.phase(), phase -> new TreeSet<>()).add(boss.currentAttack().name());
             }
-            drift();
+            legs.drift();
             if (!boss.song().isAnswering()) {
                 played = 0;
                 answering = 0;
@@ -102,15 +100,6 @@ public final class LongThunderFightTests {
                     slowest.merge(played, answering, Math::max);
                 }
             }
-        }
-
-        /** Moves the player by the push of a blow or a gust, which a real client does by itself. */
-        private void drift() {
-            Vec3 push = player.getDeltaMovement().multiply(1, 0, 1);
-            player.setDeltaMovement(Vec3.ZERO);
-            // It wears off as on any floor.
-            drift = drift.scale(0.546).add(push);
-            player.move(MoverType.SELF, drift);
         }
 
         /** What the player clicks on, or null while the rod is too far away or something is in front of it. */

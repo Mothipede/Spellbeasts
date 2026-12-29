@@ -448,7 +448,8 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
 - **Open means x1.5, for 100 t** unless its sheet says otherwise. Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
-- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits.
+- **Long charges, dives and stones aim ahead of a runner,** as for the beasts. Whoever stands still is aimed at directly, so luring works.
+- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits. A follow-up counts with the attack before it.
 - Nobody can break or place blocks in the arena while the boss is awake, and explosions do it no damage.
 - **Only players hurt a boss,** and the beasts from their books. Golems, tamed wolves and creepers do nothing to it.
 - **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
@@ -463,11 +464,11 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
 **Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
 **Health** 750. **Speed** 4.8. **Dry it takes x0.4.**
-**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:21 to 1:31, opened 5 or 6 times. The same sword without Sharpness and critical hits: 2:08 to 2:17, opened 9 times. People need longer.
+**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:21 to 1:31, opened 5 or 6 times. The same sword without Sharpness and critical hits: 2:07 to 2:17, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Lunge | all | 18/12/24 | Leaps 9, radius 2 | 13 | Sinks low, mane flares | Sidestep, best across a drain |
+| Lunge | all. In 2 and 3 a second one right after the landing, if you are 4 or more away and he isn't on a drain | 18/12/24 | Leaps 9, radius 1.7. Ahead of a runner who is 5 or more away, otherwise straight at you | 13 | Sinks low, mane flares, each time | See where he points once he no longer turns. Ahead of you: turn back. At you: run on or sidestep, best across a drain |
 | Paw swipe | all | 14/4/14 | 3.5 in front | 10 | Paw lifts | Go round to its flank |
 | Tail | all | 14/6/14 | 3.5 behind | 8 | Tail curls high | Step out |
 | Ember breath | all | 26/40/20 | Cone of 8, turning slowly | 4 every 10 t, burns | Chest swells and glows | Run round it, faster than it turns |
@@ -483,14 +484,14 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
 **Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
-**How long:** measured like Old Cinder, twice each; the player gets onto her back with real jumps. With Sharpness V and critical hits: 1:48 and 2:00, opened 4 or 5 times. Without: 2:37 and 3:18, opened 7 or 8 times. With 450 health a single opening could end a phase.
+**How long:** measured like Old Cinder, three times each; the player gets onto her back with real jumps. With Sharpness V and critical hits: 1:41 to 2:00, opened 4 or 5 times. Without: 2:17 to 3:18, opened 6 to 8 times. With 450 health a single opening could end a phase.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Stamp | all (twice in a row in 3) | 30/20/24 | Ground ring to 10 | 12 | One front leg rises slowly | Jump the ring |
 | Head sweep | all | 18/6/16 | 4 in front | 10 | Head swings far to one side | Go to the other |
-| Plough | all | 28/40/24 | Straight to the wall, 3 wide, 0.5 b/t | 13 | Head tucks under like a shovel | Step out of the lane |
-| Rolling stones | all | 24/40/16 | Three stones, one after another, 16 far. They roll over the kerbs; the lectern stops them | 8 | Shell shakes | Move across |
+| Plough | all | 28/40/24 | Straight to the wall, 3 wide, 0.5 b/t, ahead of a runner | 13 | Head tucks under like a shovel | Step out of the lane or turn back |
+| Rolling stones | all | 24/40/16 | Three stones, one after another, 16 far, each ahead of a runner. They roll over the kerbs; the lectern stops them | 8 | Shell shakes | Turn back after each |
 | Buck | after each opening | 24/6/20 | Everyone on her, radius 3 | 4, long throw | She trembles and creaks | Jump off |
 
 **Trick: weigh her, then climb.** When she comes within 1.5 of the middle of a plate, it sinks, pulls her in and clamps her feet for 20 t: then she is **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
@@ -507,11 +508,11 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Dust line | all | 22/14/24 | Swoops 14 in a line | 14 | A flutter, and a line of dust settles on the floor | Step out of it |
-| Kiss | all | 24/3/20 | Behind you, also on top of a bell | 13, Darkness 2 s | Two heartbeats, the screen edge slowly pales | Turn round after the second one: it breaks off |
+| Dust line | all | 22/14/24 | Swoops 14 in a line, ahead of a runner | 14 | A flutter, and a line of dust settles on the floor | Step out of it, or don't run into it |
+| Kiss | all | 24/3/20 | Behind you, also on top of a bell. It keeps up with whoever runs straight on | 13, Darkness 2 s | Two heartbeats, the screen edge slowly pales | Turn round after the second one: it breaks off |
 | Snuff | all | 30/200/16 | Half the room goes dark, and the dark bites | 2 every 20 t | Flames lean over | Go to the other half or under a lamp, or ring the bell it hovers at |
 | Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A flutter, and a thread to the bell | Take 10 health from it to stop it (at x0.4 that is 2 or 3 hits with a good sword), or free the bell with 3 hits |
-| False moths | 3 | 20/0/16, then 12 s | Three more shadows circle with it, each does a dust line | 6 | **Their wing faces stay asleep**, and only the real one sheds dust and bends the flames | Ring the bell nearest to the real one. Any bell clears them; hitting a false one darkens your view for 3 s |
+| False moths | 3 | 20/0/16, then 12 s | Three more shadows circle with it, each does a dust line, straight at you | 6 | **Their wing faces stay asleep**, and only the real one sheds dust and bends the flames | Ring the bell nearest to the real one. Any bell clears them; hitting a false one darkens your view for 3 s |
 
 **Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and it **feeds on the noise**: it gets 75 health back, never more than it had when the phase began, and comes to kiss you. Each bell rests 20 s, so find it first. During a kiss no bell reaches it and ringing costs nothing; then it darts off unseen. It never hovers at a bell that you already stand at. Arrows ring them too.
 
@@ -527,8 +528,8 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Volley | all | 30/1/16 | Three rings: on you and at both sides | 11, also through a shield | Rings fill | Forwards or back |
-| Spear dive | all | 24/10/40 | 12 in a line, beak sticks in the floor | 13 | Folds up, a thin line on the floor | Step aside, then hit it |
-| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall, also through armour | Wings open wide | Walk against it |
+| Spear dive | all | 24/10/40 | 12 in a line, ahead of a runner, beak sticks in the floor | 13 | Folds up, a thin line on the floor | Step aside, then hit it |
+| Gale | all | 20/30/16 | Pushes everyone across the roof. In 2 and 3 lightning also strikes once along the wind, in lanes 4 apart, with the last push, but never while you answer the song | 3 at the wall, also through armour. 10 in a lane | Wings open wide, then lines across the floor fill up for 30 t | Walk against it, in a gap between two lines |
 | Spokes | 2, 3 | 28/40/20 | Six lines out from the middle | 10 | Lines crackle on the floor | Stand between |
 | Ball lightning | 3 | 24/120/20 | Two slow balls follow you, one slower than the other | 8 | Sparks gather in its quills | Lead one into a raised rod |
 
@@ -602,6 +603,7 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 10. Every sound in our `sounds.json` exists.
 11. Each beast fights a player who circles it, runs away or strafes without watching. Its main attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The Hushmoth's are only measured, because it can't catch a sprinter, and nobody heeds the Stormheron's yet. The log has the numbers.
 11. Each beast, curse and Binder fights a player who circles it, runs away or strafes without watching. Its attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The log has the numbers.
+12. Each boss in its last phase fights the same three. At least a fifth of its attacks hit each of them. Lunge, dive, plough and dust line miss whoever turns back 7 t after the aim is fixed.
 
 ## 8. The beasts of the expansion
 

@@ -277,9 +277,9 @@ public final class TheQuietOneTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
-    public void kissMissesWhoeverRuns(GameTestHelper helper) {
+    public void kissKeepsUpWithWhoeverRuns(GameTestHelper helper) {
         // The speed of a sprint.
-        kiss(helper, 0, 0.28, false);
+        kiss(helper, 0, 0.28, true);
     }
 
     /** The player looks to the door, and does something about it 5 ticks after the second heartbeat. */
@@ -300,7 +300,11 @@ public final class TheQuietOneTests {
                 .thenIdle(reactsAt - TheQuietOne.SECOND_BEAT)
                 .thenExecute(() -> fight.look(turn))
                 .thenExecuteFor(TheQuietOne.KISS.windUp() + TheQuietOne.KISS.active() - reactsAt,
-                        () -> fight.player.snapTo(fight.player.position().add(0, 0, run)))
+                        () -> {
+                            fight.player.snapTo(fight.player.position().add(0, 0, run));
+                            // As a client would report it.
+                            fight.player.setKnownMovement(new Vec3(0, 0, run));
+                        })
                 .thenIdle(2)
                 .thenExecute(() -> {
                     if (hits) {
@@ -1032,6 +1036,7 @@ public final class TheQuietOneTests {
 
         /** One step at a sprint. Walls stop it as they stop a real player, who can't be knocked out of the room through them. */
         private void runTo(Vec3 place, double near) {
+            Vec3 before = player.position();
             Vec3 way = place.subtract(player.position()).multiply(1, 0, 1);
             if (way.length() > near) {
                 Vec3 step = way.normalize().scale(0.26);
@@ -1041,6 +1046,8 @@ public final class TheQuietOneTests {
                     player.move(MoverType.SELF, step.yRot((float) Math.PI / 2));
                 }
             }
+            // A client tells the server this, and it aims by it.
+            player.setKnownMovement(player.position().subtract(before));
         }
 
         /** Whether the lamp over a bell burns. */

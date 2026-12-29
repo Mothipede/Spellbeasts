@@ -36,6 +36,8 @@ public final class Runner {
     /** Which way round, or to which side: 1 or -1. */
     private int side = 1;
     private int ticksToTurn;
+    /** How long something has been in the way. */
+    private int stuckFor;
     /** Where on the edge a straight run ends. Null before the first one. */
     private Vec3 goal;
 
@@ -58,7 +60,15 @@ public final class Runner {
             case RUNS_AWAY -> straightOn(foe);
             case STRAFES -> sideways(foe);
         };
+        Vec3 before = player.position();
         walkTo(next);
+        stuckFor = player.position().subtract(before).horizontalDistance() < 0.05 ? stuckFor + 1 : 0;
+        if (stuckFor > 4) {
+            // A pillar. Nobody runs on against it.
+            side = -side;
+            goal = null;
+            stuckFor = 0;
+        }
         if (way == Way.STRAFES) {
             // Whoever strafes keeps an eye on it.
             player.lookAt(EntityAnchorArgument.Anchor.EYES, foe.getEyePosition());
@@ -67,13 +77,10 @@ public final class Runner {
 
     /** One tick towards this place, for a test that knows better than to run on. It looks where it goes. */
     public void walkTo(Vec3 place) {
-        Vec3 before = player.position();
-        Vec3 ahead = place.subtract(before);
+        Vec3 ahead = place.subtract(player.position());
         player.setYRot((float) Math.toDegrees(Mth.atan2(-ahead.x, ahead.z)));
         player.setYHeadRot(player.getYRot());
         legs.walkTo(place, 0, false);
-        // A client tells the server this, and creatures that aim ahead go by it.
-        player.setKnownMovement(player.position().subtract(before));
     }
 
     private Vec3 roundIt(Entity foe) {
