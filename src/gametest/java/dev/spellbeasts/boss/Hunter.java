@@ -13,7 +13,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -86,8 +85,9 @@ public abstract class Hunter<T extends Boss> {
                     helper.assertTrue(openings >= 2, "Its trick works in the middle of a fight");
                     helper.assertTrue(BossTests.isBeaten(lectern) && BossTests.isDoorOpen(lectern), "The door opens");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
-                    Item hammer = BuiltInRegistries.ITEM.getValue(boss.type().id().withSuffix("_hammer"));
-                    helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers");
+                    // Not every Elder has one.
+                    BuiltInRegistries.ITEM.getOptional(boss.type().id().withSuffix("_hammer"))
+                            .ifPresent(hammer -> helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers"));
                     int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
                     helper.assertTrue(ingots >= 4 && ingots <= 8, "4 to 8 runesilver ingots, not " + ingots);
                     helper.assertFalse(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, inside()).isEmpty(), "It leaves experience");

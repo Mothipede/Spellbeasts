@@ -100,6 +100,20 @@ A giant old Anvilback with 500 health in a round sandstone hall with three bronz
 
 Finish her with a hot item, and while you wear or hold it, sneaking stops the next hit, once every 20 seconds.
 
+### Nine Swords
+
+The first Razorback, 580 health, in a round den of earth and roots with nothing in it to use. `/spellbeasts boss nine_swords` on open ground, then the Rusty Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+
+**Its trick:** after its third tusk, and after the way back of a gallop, one of the nine hilts in its hide wobbles, glints and clinks for not quite 2 seconds. Click on the boar with anything in your hand: the blade comes out and it is **open** for 4 seconds. The blade sticks in the ground behind you. In phase 3 it calls them all back, along lines on the floor, so where you pulled decides where you can stand.
+
+**In an item:** each hit makes the next one stronger, by up to 5, until you get hurt.
+
+- [ ] Do you see which hilt is loose, and is there time to get there? Also when you were on the other side?
+- [ ] The gallop turns a little while it runs. Does stepping aside late feel right, or like luck?
+- [ ] Bristle rain: do you understand that you have to run towards it?
+- [ ] Do the red lines and rings stand out from the brown floor?
+- [ ] A person has to listen: pigs, slowed down, and a lot of iron.
+
 ### The Quiet One
 
 A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet_one`, then the Hushed Key on the lectern. Key, door, hammer, essence and waking it again work as with Old Cinder.

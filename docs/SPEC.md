@@ -72,9 +72,10 @@ Each Elder has its own arena, three phases, a boss bar, music cue, at least five
 | `grandmother_shell` | First Anvilback | Lead her onto a plate that clamps her feet, then climb on her back and hit the crack in her shell | Sneak to shrug off one hit every 20 s |
 | `the_quiet_one` | First Hushmoth | The room goes silent; a bell rung near it brings it down | Silent, even to a Warden |
 | `long_thunder` | First Stormheron | Raise the rods in the order the clouds light up | Leap into the sky in rain |
+| `nine_swords` | First Razorback | Pull out the old blade that has come loose. Those you have pulled fly back at it later | Each hit makes the next one stronger until you are hurt |
 | `hundredhide` | The first beast, on the Blank Page, woken by four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
 
-**Elder hammers** (the Nine Hammers idea): each boss drops a hammer. Use it on an anvil, smithing table, enchanting table or grindstone to upgrade that block type **for everyone in the world, permanently**. Two tiers each; Hundredhide's hammer raises all four. Upgrades strengthen gear past netherite.
+**Elder hammers** (the Nine Hammers idea): each boss except Nine Swords drops a hammer. Use it on an anvil, smithing table, enchanting table or grindstone to upgrade that block type **for everyone in the world, permanently**. Two tiers each; Hundredhide's hammer raises all four. Upgrades strengthen gear past netherite.
 
 ## Code contracts
 Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`.
