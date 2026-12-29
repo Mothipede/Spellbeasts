@@ -59,7 +59,7 @@ public final class LeadtoadPowerTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 60)
+    @GameTest(maxTicks = 25)
     public void anArrowBringsDownWhatFlies(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = holding(helper, Items.BOW, 3);
@@ -71,12 +71,12 @@ public final class LeadtoadPowerTests {
             Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), player.getMainHandItem());
             blaze.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 1);
         });
-        helper.runAfterDelay(14, () -> {
+        // It may struggle upwards to get above the player, so it takes 8 to 14 ticks. By itself it would stay up.
+        helper.succeedWhen(() -> {
             // Without gravity the game doesn't notice that it stands on the ground.
             double height = helper.relativeVec(blaze.position()).y - MIDDLE.y;
             helper.assertTrue(height < 0.1, "It should be down, but is " + height + " blocks up");
             Fixtures.leave(player);
-            helper.succeed();
         });
     }
 

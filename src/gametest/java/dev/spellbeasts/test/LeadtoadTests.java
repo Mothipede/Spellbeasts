@@ -13,7 +13,6 @@ import dev.spellbeasts.power.Targets;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -470,17 +468,12 @@ public final class LeadtoadTests {
         helper.succeed();
     }
 
-    // In real land of the Nether, so the time goes into making that. Alone, because everything waits for it.
-    @GameTest(maxTicks = 1200, environment = "spellbeasts_test:alone")
+    @GameTest(maxTicks = 1200)
     public void aHuntBringsItInTheNether(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        var home = nether.findClosestBiome3d(biome -> biome.is(LeadtoadModule.TYPE.biomes()), new BlockPos(0, 60, 0), 1600, 32, 64);
-        helper.assertTrue(home != null, "No home for it");
-        BlockPos at = home.getFirst().atY(60);
-        player.teleportTo(nether, at.getX(), at.getY(), at.getZ(), Set.of(), 0, 0, false);
-        // Beasts appear up to 40 blocks away, and only where creatures move, which takes two more chunks around.
-        ChunkPos.rangeClosed(ChunkPos.containing(at), 5).forEach(chunk -> nether.getChunk(chunk.x(), chunk.z()));
+        // The Nether of the test server is flat: basalt deltas everywhere, with the ground at 4. It loads around the player.
+        player.teleportTo(nether, 1000, 4, 1000, Set.of(), 0, 0, false);
         helper.succeedWhen(() -> {
             BeastEntity beast = Hunts.start(player);
             helper.assertTrue(beast != null, "Nothing has come");
