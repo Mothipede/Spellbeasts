@@ -46,6 +46,8 @@ public final class GrandmotherShell extends Boss {
     private static final float HEIGHT = 2.6F;
     private static final float KNEELING_HEIGHT = 1.9F;
     private static final double PLOUGH_SPEED = 0.5;
+    /** How near someone has to be for a stamp. A little less than its ring reaches. */
+    private static final double STAMP_FROM = 9;
     /** Ticks from one stone to the next, as in the animation. */
     private static final int STONE_EVERY = 13;
     private static final int STONE_COUNT = 3;
@@ -57,6 +59,7 @@ public final class GrandmotherShell extends Boss {
     /** Whether her size is that of the floor she is while clamped. */
     private boolean isFloor;
     private boolean isSecondStamp;
+    private int attacksSinceStamp;
 
     GrandmotherShell(EntityType<? extends GrandmotherShell> entityType, Level level) {
         super(entityType, level);
@@ -153,7 +156,7 @@ public final class GrandmotherShell extends Boss {
     /** From phase 2 on she watches her step, and only the plough takes her onto a plate. */
     private boolean canBeCaught() {
         boolean isBusy = isOpen() || currentAttack() == KNEEL || currentAttack() == BUCK || currentAttack() == PHASE_CHANGE;
-        return !isBusy && (phase() == 1 || currentAttack() == PLOUGH);
+        return !isBusy && (phase() == 1 || currentAttack() == PLOUGH && attackTicks() >= PLOUGH.windUp());
     }
 
     private void setPlate(ServerLevel level, BlockPos plate, boolean sunk) {
@@ -170,13 +173,17 @@ public final class GrandmotherShell extends Boss {
 
     @Override
     protected List<Attack> options(LivingEntity target, double distance) {
+        if (distance < STAMP_FROM && attacksSinceStamp >= 2) {
+            // Behind a plate the player is safe from her charge. The stamp comes often enough that nobody can rest there.
+            return List.of(STAMP);
+        }
         List<Attack> options = new ArrayList<>();
         Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
         boolean isInFront = to.dot(Vec3.directionFromRotation(0, yBodyRot)) > 0.3;
         if (distance < 5.5 && isInFront) {
             options.add(HEAD_SWEEP);
         }
-        if (distance < 9) {
+        if (distance < STAMP_FROM) {
             options.add(STAMP);
         }
         if (distance > 4) {
@@ -196,6 +203,9 @@ public final class GrandmotherShell extends Boss {
         super.tickAttack(level, attack, tick);
         if (tick == 0 && attack != KNEEL) {
             playSound(GrandmotherShellModule.VOICE, 2, 1);
+        }
+        if (tick == 0) {
+            attacksSinceStamp = attack == STAMP ? 0 : attacksSinceStamp + 1;
         }
         if (attack == STAMP) {
             tickStamp(level, tick);

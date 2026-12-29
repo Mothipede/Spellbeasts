@@ -33,7 +33,7 @@ public final class GrandmotherShellModule {
 
     public static final BossType<GrandmotherShell> TYPE = BossType.register("grandmother_shell", GrandmotherShell::new, 3, 2.6F,
             // A sunk plate is a little lower, and she has to get over its kerb again.
-            Boss.attributes(360, 1.7).add(Attributes.STEP_HEIGHT, 1.25),
+            Boss.attributes(400, 1.7).add(Attributes.STEP_HEIGHT, 1.25),
             List.of(Boss.PHASE_CHANGE, GrandmotherShell.STAMP, GrandmotherShell.HEAD_SWEEP, GrandmotherShell.PLOUGH, GrandmotherShell.STONES,
                     GrandmotherShell.BUCK, GrandmotherShell.KNEEL),
             AnvilbackModule.TYPE, new GrandmotherShellArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.YELLOW);
