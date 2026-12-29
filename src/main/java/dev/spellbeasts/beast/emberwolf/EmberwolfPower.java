@@ -24,6 +24,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -31,12 +32,16 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
@@ -62,16 +67,20 @@ public final class EmberwolfPower extends BeastPower {
     private static final double BLAST_RADIUS = 3;
     private static final int ARMOUR_PAUSE = 2 * 20;
     private static final int BLAST_PAUSE = 3 * 20;
+    // Seconds, the same as in the game: for each level of Fire Aspect, and for a burning arrow.
+    private static final float FIRE_ASPECT = 4;
+    private static final float FLAME = 5;
 
     /** The other half of the pair, by its id, so that this works whether or not it is installed. */
     private static final Identifier STORMHERON = Spellbeasts.id("stormheron");
     /** What a tool smelts. Not everything a furnace takes: nobody wants charcoal for every log. */
     private static final TagKey<Item> SMELTS = TagKey.create(Registries.ITEM, Spellbeasts.id("emberwolf_smelts"));
 
-    /** On a creature that a weapon has set alight: whose fire it is and how long it lasts. */
+    /** On a creature that this power has set alight. */
     private static final AttachmentType<Ember> EMBER = AttachmentRegistry.create(Spellbeasts.id("ember"));
 
-    private record Ember(UUID player, float seconds) {
+    /** Whose fire it is, how long it lasts, and the game time at which it is out. */
+    private record Ember(UUID player, float seconds, long end) {
     }
 
     static void register() {
@@ -94,13 +103,18 @@ public final class EmberwolfPower extends BeastPower {
 
     private static void strike(PowerUse use, Hit hit, boolean heavy) {
         LivingEntity target = hit.target();
-        Ember ember = new Ember(use.player().getUUID(), use.at(WEAPON));
-        if (target instanceof Player) {
-            // A shield or the server's rules may still stop the hit.
-            hit.afterwards(() -> ignite(target, ember));
+        if (!Targets.mayHarm(use.player(), target)) {
+            return;
+        }
+        UUID player = use.player().getUUID();
+        float seconds = bonusFor(target, use.at(WEAPON)) + enchantedFire(use, hit);
+        if (target instanceof Player || target instanceof AbstractGolem) {
+            // A shield may still stop the hit, or a Mending Stag in the same bow may turn it into healing.
+            hit.afterwards(() -> ignite(target, player, seconds));
         } else {
             // At once, so that an animal killed by this very blow drops cooked meat.
-            ignite(target, ember);
+            ignite(target, player, seconds);
+            hit.afterwards(() -> credit(target, player, seconds));
         }
         int pair = use.pairLevel(STORMHERON);
         if (heavy && pair > 0) {
@@ -112,23 +126,50 @@ public final class EmberwolfPower extends BeastPower {
         }
     }
 
-    private static void ignite(LivingEntity victim, Ember ember) {
+    /** Players burn half as long, like all bonuses against them. */
+    private static float bonusFor(LivingEntity victim, float seconds) {
+        return victim instanceof Player ? seconds / 2 : seconds;
+    }
+
+    /** Seconds from Fire Aspect or Flame. The game itself would only keep the longer of the two fires. */
+    private static float enchantedFire(PowerUse use, Hit hit) {
+        if (hit.projectile() != null) {
+            return hit.projectile().isOnFire() ? FLAME : 0;
+        }
+        return FIRE_ASPECT * enchantment(use, Enchantments.FIRE_ASPECT);
+    }
+
+    private static int enchantment(PowerUse use, ResourceKey<Enchantment> key) {
+        return EnchantmentHelper.getItemEnchantmentLevel(
+                use.world().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(key), use.stack());
+    }
+
+    private static void ignite(LivingEntity victim, UUID player, float seconds) {
         if (victim.fireImmune() || !(victim.level() instanceof ServerLevel level)) {
             return;
         }
-        // Players burn half as long, like all bonuses against them.
-        victim.igniteForSeconds(victim instanceof Player ? ember.seconds / 2 : ember.seconds);
-        victim.setAttached(EMBER, ember);
-        // If it burns to death, that is still this player's kill, with experience and all.
-        victim.setLastHurtByPlayer(ember.player, Math.round(ember.seconds * 20));
+        victim.igniteForSeconds(seconds);
+        victim.setAttached(EMBER, new Ember(player, seconds, level.getGameTime() + Math.round(seconds * 20)));
+        credit(victim, player, seconds);
         level.sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY(0.5), victim.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
         level.playSound(null, victim, EmberwolfModule.BURN_SOUND, SoundSource.PLAYERS, 0.5F, 1);
+    }
+
+    /**
+     * If it burns to death, that is still this player's kill, with experience and all. Needed again after a hit, because
+     * the hit itself makes the game remember its player for only 5 seconds.
+     */
+    private static void credit(LivingEntity victim, UUID player, float seconds) {
+        if (!victim.fireImmune()) {
+            victim.setLastHurtByPlayer(player, Math.max(100, Math.round(seconds * 20)));
+        }
     }
 
     /** When something dies in this fire, the nearest hostile mob catches it. */
     private static void jump(LivingEntity victim) {
         Ember ember = victim.getAttached(EMBER);
-        if (ember == null || !victim.isOnFire() || !(victim.level() instanceof ServerLevel level)) {
+        if (ember == null || !victim.isOnFire() || !(victim.level() instanceof ServerLevel level)
+                || level.getGameTime() > ember.end) {
             return;
         }
         for (LivingEntity next : Targets.hostilesNear(level, victim.position(), JUMP_RANGE)) {
@@ -138,7 +179,7 @@ public final class EmberwolfPower extends BeastPower {
                     level.sendParticles(ParticleTypes.FLAME, victim.getX() + way.x * i / 8, victim.getY(0.5) + way.y * i / 8,
                             victim.getZ() + way.z * i / 8, 1, 0, 0, 0, 0);
                 }
-                ignite(next, ember);
+                ignite(next, ember.player, ember.seconds);
                 return;
             }
         }
@@ -162,6 +203,7 @@ public final class EmberwolfPower extends BeastPower {
     public void modifyDrops(PowerUse use, LootContext loot, List<ItemStack> drops) {
         ServerLevel level = use.world();
         if (use.family() != Family.TOOLS || use.player().isShiftKeyDown() || drops.stream().noneMatch(drop -> drop.is(SMELTS))
+                || enchantment(use, Enchantments.SILK_TOUCH) > 0
                 || level.getRandom().nextFloat() * 100 >= use.at(SMELT)) {
             return;
         }
@@ -172,13 +214,13 @@ public final class EmberwolfPower extends BeastPower {
         level.playSound(null, at.x, at.y, at.z, EmberwolfModule.BURN_SOUND, SoundSource.BLOCKS, 0.25F, 1.4F);
     }
 
-    /** @param extra whether an ore gives one more */
+    /** @param extra whether a raw metal gives one more ingot */
     private static ItemStack smelt(ServerLevel level, ItemStack raw, boolean extra) {
         SingleRecipeInput input = new SingleRecipeInput(raw);
         return level.recipeAccess().getRecipeFor(RecipeType.SMELTING, input, level).map(recipe -> {
             ItemStack smelted = recipe.value().assemble(input);
             smelted.setCount(smelted.getCount() * raw.getCount());
-            if (extra && (raw.is(ConventionalItemTags.RAW_MATERIALS) || raw.is(ConventionalItemTags.ORES))) {
+            if (extra && raw.is(ConventionalItemTags.RAW_MATERIALS)) {
                 smelted.grow(1);
             }
             return smelted;
@@ -189,14 +231,14 @@ public final class EmberwolfPower extends BeastPower {
 
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        ignite(creature, new Ember(use.player().getUUID(), use.at(GUARD_AND_ARMOUR)));
+        ignite(creature, use.player().getUUID(), bonusFor(creature, use.at(GUARD_AND_ARMOUR)));
     }
 
     @Override
     public void onHurt(PowerUse use, Hurt hurt) {
         LivingEntity attacker = hurt.meleeAttacker();
-        if (attacker != null && !attacker.fireImmune() && use.tryUse(ARMOUR_PAUSE)) {
-            ignite(attacker, new Ember(use.player().getUUID(), use.at(GUARD_AND_ARMOUR)));
+        if (attacker != null && !attacker.fireImmune() && Targets.mayHarm(use.player(), attacker) && use.tryUse(ARMOUR_PAUSE)) {
+            ignite(attacker, use.player().getUUID(), bonusFor(attacker, use.at(GUARD_AND_ARMOUR)));
         }
     }
 

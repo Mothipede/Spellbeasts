@@ -67,6 +67,8 @@ public final class Emberwolf extends BeastEntity {
     private static final double CIRCLE_STEP = 0.7;
     private static final double PACK_RANGE = 32;
     private static final double GIVE_UP = 48;
+    /** A prey found again within this time is still the same hunt. */
+    private static final int REMEMBER_PREY = 10 * 20;
 
     /** Leaves a packmate 18 of the leader's 30 health. */
     private static final AttributeModifier PACKMATE_HEALTH = new AttributeModifier(Spellbeasts.id("emberwolf_packmate"),
@@ -92,7 +94,11 @@ public final class Emberwolf extends BeastEntity {
     private long nextHowl;
     /** Whether its howl hasn't been answered yet. Ask {@link #isCalling} instead, because a howl can end early. */
     private boolean calling;
-    private boolean secondLunge;
+    /** Game time at which a wounded leader follows one lunge up with another. */
+    private long secondLungeAt;
+    /** Whom it hunted before it last had no prey, and since when that is. */
+    private @Nullable LivingEntity lastPrey;
+    private long preyLostAt;
     private int soakedTicks;
     /** Counts down while it runs from the player who took its leader; 0 if it doesn't. */
     private int fleeTicks;
@@ -113,8 +119,13 @@ public final class Emberwolf extends BeastEntity {
     protected void registerGoals() {
         super.registerGoals();
         // Before the fight, which would otherwise bring it back.
-        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, player -> fleeTicks > 0, (float) PACK_RANGE, 1.2, 1.4,
-                EntitySelector.NO_SPECTATORS));
+        goalSelector.addGoal(1, new AvoidEntityGoal<>(this, Player.class, (float) PACK_RANGE, 1.2, 1.4, EntitySelector.NO_SPECTATORS) {
+            @Override
+            public boolean canUse() {
+                // Asked first, because looking for players costs time.
+                return fleeTicks > 0 && super.canUse();
+            }
+        });
     }
 
     // The pack
@@ -191,11 +202,25 @@ public final class Emberwolf extends BeastEntity {
             return;
         }
         hunters = List.of();
-        if (before == null && !isHelper()) {
-            busyUntil = level().getGameTime() + SIZING_UP;
-            nextHowl = level().getGameTime() + FIRST_HOWL;
+        long now = level().getGameTime();
+        if (prey == null) {
+            lastPrey = before;
+            preyLostAt = now;
+        } else if (before == null && !isHelper()) {
+            // The game drops the prey for a moment when it is hurt or loses sight. That must not begin the hunt again.
+            if (prey != lastPrey || now - preyLostAt > REMEMBER_PREY) {
+                startHunt(now);
+            }
             // Hurt one and all of them come.
             packmates().stream().filter(mate -> mate.getTarget() == null).forEach(mate -> mate.setTarget(prey));
+        }
+    }
+
+    /** Circles for a while before the first attack, unless others are hunting this prey already. */
+    private void startHunt(long now) {
+        nextHowl = now + FIRST_HOWL;
+        if (hunters().stream().allMatch(wolf -> wolf == this)) {
+            busyUntil = now + SIZING_UP;
         }
     }
 
@@ -260,14 +285,16 @@ public final class Emberwolf extends BeastEntity {
         if (!isHelper() && hunters().stream().anyMatch(wolf -> wolf.isAlive() && now < wolf.busyUntil)) {
             return null;
         }
+        boolean canLunge = !isSoaked() && distance <= LUNGE.reach() + 1 && hasLineOfSight(target);
+        if (isHelper() && canLunge) {
+            // Also from close by, because its fire is what it is there for.
+            return LUNGE;
+        }
         if (distance < SNAP.reach()) {
             return SNAP;
         }
-        if (isSoaked() || distance > LUNGE.reach() + 1 || !hasLineOfSight(target)) {
+        if (!canLunge) {
             return null;
-        }
-        if (isHelper()) {
-            return LUNGE;
         }
         if (isLeader() && now >= nextHowl && answering().size() == 2) {
             return HOWL;
@@ -292,6 +319,7 @@ public final class Emberwolf extends BeastEntity {
             tickHowl(level, tick);
         } else if (tick == 0) {
             busyUntil = level.getGameTime() + TURN;
+            playSound(EmberwolfModule.GROWL_SOUND, 0.8F, getVoicePitch() * 1.3F);
         } else if (attack.isActive(tick)) {
             if (tick == attack.windUp()) {
                 playSound(EmberwolfModule.SNAP_SOUND, 1, getVoicePitch());
@@ -301,8 +329,14 @@ public final class Emberwolf extends BeastEntity {
     }
 
     private void tickLunge(ServerLevel level, int tick) {
+        long now = level.getGameTime();
         if (tick == 0) {
-            busyUntil = level.getGameTime() + TURN;
+            busyUntil = now + TURN;
+            if (now != secondLungeAt && isLeader() && isWeak() && !isHelper()) {
+                // Two lunges in a row. The others have to wait for both.
+                secondLungeAt = now + LUNGE.length();
+                busyUntil = secondLungeAt + TURN;
+            }
             playSound(EmberwolfModule.GROWL_SOUND, 1.5F, getVoicePitch());
         } else if (tick == LUNGE.windUp()) {
             // A hop that clears a step, or a whole block when the prey stands higher.
@@ -318,12 +352,8 @@ public final class Emberwolf extends BeastEntity {
                     victim.igniteForSeconds(3);
                 }
             }
-        } else if (tick == LUNGE.length() - 1) {
-            // A wounded leader lunges twice in a row.
-            secondLunge = !secondLunge && isLeader() && isWeak() && !isHelper();
-            if (secondLunge) {
-                startAttack(LUNGE);
-            }
+        } else if (now + 1 == secondLungeAt) {
+            startAttack(LUNGE);
         }
     }
 
