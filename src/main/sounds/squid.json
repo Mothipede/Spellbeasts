@@ -1,0 +1,12 @@
+{
+  "beast.squid.ambient": {"subtitle": "subtitles.spellbeasts.beast.squid.ambient", "sounds": ["spellbeasts:squid/ambient1", "spellbeasts:squid/ambient2", "spellbeasts:squid/ambient3"]},
+  "beast.squid.hurt": {"subtitle": "subtitles.spellbeasts.beast.squid.hurt", "sounds": ["spellbeasts:squid/hurt1", "spellbeasts:squid/hurt2", "spellbeasts:squid/hurt3"]},
+  "beast.squid.death": {"subtitle": "subtitles.spellbeasts.beast.squid.death", "sounds": ["spellbeasts:squid/death"]},
+  "beast.squid.warn": {"subtitle": "subtitles.spellbeasts.beast.squid.warn", "sounds": ["spellbeasts:squid/warn1", "spellbeasts:squid/warn2"]},
+  "beast.squid.swell": {"subtitle": "subtitles.spellbeasts.beast.squid.swell", "sounds": ["spellbeasts:squid/swell1", "spellbeasts:squid/swell2"]},
+  "beast.squid.jet": {"subtitle": "subtitles.spellbeasts.beast.squid.jet", "sounds": ["spellbeasts:squid/jet1", "spellbeasts:squid/jet2"]},
+  "beast.squid.shriek": {"subtitle": "subtitles.spellbeasts.beast.squid.shriek", "sounds": ["spellbeasts:squid/shriek1", "spellbeasts:squid/shriek2"]},
+  "beast.squid.slam": {"subtitle": "subtitles.spellbeasts.beast.squid.slam", "sounds": [{"name": "minecraft:block.honey_block.fall", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.squid.swing": {"subtitle": "subtitles.spellbeasts.beast.squid.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.squid.splat": {"subtitle": "subtitles.spellbeasts.beast.squid.splat", "sounds": [{"name": "minecraft:block.slime_block.fall", "type": "event", "pitch": 0.6, "volume": 1}]}
+}
