@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
+import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -61,7 +62,7 @@ public final class LostBeastsTests {
         // Never added to the world: the saved one is what counts.
         BeastEntity before = EmberwolfModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.TRIGGERED);
         before.snapTo(player.position());
-        before.escapeFrom(player, elder);
+        before.escapeFrom(player.getUUID(), elder, List.of(new BoundBeast(EmberwolfModule.TYPE, 2)));
         TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         before.saveWithoutId(saved);
 
@@ -69,7 +70,7 @@ public final class LostBeastsTests {
         after.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
         helper.assertValueEqual(after.asBound(), elder, "the beast");
         after.remove(Entity.RemovalReason.KILLED);
-        helper.assertValueEqual(books(player), 1, "books after it was lost");
+        helper.assertValueEqual(books(player), 2, "books after it was lost, with one for the beast that was still to come");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -80,7 +81,7 @@ public final class LostBeastsTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         BeastEntity wild = Fixtures.beast(helper, EmberwolfModule.TYPE, 2, MIDDLE);
         BeastEntity escaped = Fixtures.beast(helper, EmberwolfModule.TYPE, 4, MIDDLE);
-        escaped.escapeFrom(player, new BoundBeast(EmberwolfModule.TYPE, 4));
+        escaped.escapeFrom(player.getUUID(), new BoundBeast(EmberwolfModule.TYPE, 4), List.of());
         Difficulty before = helper.getLevel().getDifficulty();
         // Back again within the same tick, so that the other tests don't notice.
         server.setDifficulty(Difficulty.PEACEFUL, true);
