@@ -437,18 +437,19 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Look:** a storm-dark heron, 1.4 x 3.4, wings 6 across, with a comb of seven quills that spark. Body 14x13x24, neck in three pieces 4x9x4, head 6x5x8, beak 2x2x15, quills 1x1x14, legs 3x24x3, wings in two sections 22x1x15 and 20x1x12. Storm `#2E3A4F` `#465872` `#6B82A0`, belly `#C9D8E2`, beak `#D9A62E`, sparks `#6FC7F2`.
 **Sound:** `item.trident.thunder` (0.5), wings `entity.phantom.flap` (0.6), the song `block.note_block.bell`.
-**Arena:** an open roof, 29x29, with a wall 4 high. Four rods on a circle of 9, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
-**Health** 400. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.4.**
+**Arena:** an open roof, 29x29, with a wall 4 high. Four rods 8.5 from the middle, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
+**Health** 500. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.1**, and x2 while open.
+**How long:** measured like Old Cinder. Well equipped 1:42 to 1:44, opened 3 times. With the plain sword 2:14 to 2:41, opened 3 or 4 times. Without ever solving the song 4:12 and 7:28.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Volley | all | 30/1/16 | Three rings: on you and at both sides | 11 | Rings fill | Forwards or back |
+| Volley | all | 30/1/16 | Three rings: on you and at both sides | 11, also through a shield | Rings fill | Forwards or back |
 | Spear dive | all | 24/10/40 | 12 in a line, beak sticks in the floor | 13 | Folds up, a thin line on the floor | Step aside, then hit it |
-| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall | Wings open wide | Walk against it |
+| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall, also through armour | Wings open wide | Walk against it |
 | Spokes | 2, 3 | 28/40/20 | Six lines out from the middle | 10 | Lines crackle on the floor | Stand between |
-| Ball lightning | 3 | 24/120/20 | Two slow balls follow you | 8 | Sparks gather in its quills | Lead one into a raised rod |
+| Ball lightning | 3 | 24/120/20 | Two slow balls follow you, one slower than the other | 8 | Sparks gather in its quills | Lead one into a raised rod |
 
-**Trick: the song.** Every 20 s the clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). Use the rods in the same order within 10 s. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only uses Volley and Gale.
+**Trick: the song.** It starts every new phase with its newest attack, and sings once it has used each attack it knows. The clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). The first one hangs where its target looks. When sparks fly from all rods, use them in the same order. You have 4 s, and 2 s more for each note. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only circles, and while you answer it only uses Volley and Gale.
 
 ### Hundredhide
 **The first beast. Everything you have learned, in one fight.**

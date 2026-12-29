@@ -81,6 +81,16 @@ He has three phases and calls two Emberwolves in the second and the third. A shi
 
 He drops his hammer and 16 essence. Finish him with a hot item and he goes into it at level VII: while you wear or hold it, fire and lava can't hurt you, and you swim in lava. 8 Emberwolf essence on the lectern wake him again.
 
+### Long Thunder
+
+An old Stormheron with 500 health on an open roof with four rods. `/spellbeasts boss long_thunder` on open ground, then the Thunder Key on the lectern. The door, the shield, dying, the hammer and the 16 essence work as with Old Cinder. 8 Stormheron essence wake it again.
+
+It takes only a tenth of the damage. **Its trick:** once it has used all its attacks, it circles under the clouds, and the small clouds over the rods light up one after another. When sparks fly from all four rods, use the rods in the same order. Get it right and the bolt hits the bird: **open** for 5 seconds, and it takes double damage. The song has three notes, then four, then five. You have 4 seconds, and 2 more for each note.
+
+Lightning goes past a shield, so walk out of the rings and lines. Walk against the gale. A raised rod catches a ball of lightning.
+
+**In an item:** at level VII, sneak and jump in the rain to leap about 13 blocks into the sky, without fall damage.
+
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
@@ -111,9 +121,13 @@ Another world of giant bookcases, paper trees and ink.
 
 ### Fortresses
 
-In the Bookwild, a small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book. So far only Old Cinder has one, on the Shelf Cliffs.
+In the Bookwild, a small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.
 
-**Find it:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`.
+| Fortress | Place |
+|---|---|
+| Old Cinder, Long Thunder | Shelf Cliffs |
+
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress` or `spellbeasts:long_thunder_fortress`.
 
 ## 6. Please look at this especially
 
@@ -124,6 +138,7 @@ No test can judge these.
 - [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
+- [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
@@ -144,7 +159,7 @@ No test can judge these.
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
 - Shaders are untested, and nobody has listened to the sounds.
-- Old Cinder is the only boss so far. The other three Key Halls only come with the command and have no key.
+- Old Cinder and Long Thunder are the only bosses so far. The other two Key Halls only come with the command and have no key.
 - Enchanting tables stay weak until you have beaten Old Cinder and used his hammer on one.
 - Binder camps only appear in land that is newly made. `/locate` can point to a camp that was left out because the ground there was too steep. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.

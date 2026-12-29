@@ -19,6 +19,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
+import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
@@ -45,6 +46,7 @@ final class Modules {
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,
+            LongThunderModule::register,
             BossModule::register,
             BookwildModule::register,
             Fortresses::register,
