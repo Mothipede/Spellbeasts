@@ -10,15 +10,18 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ChunkTrackingView;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -36,6 +39,7 @@ public class BookwildPictures implements FabricClientGameTest {
     /** Side of the square of chunks that is timed on each seed. */
     private static final int SIDE = 14;
     private static final int SPOTS_PER_BIOME = 3;
+    private static final int RENDER_DISTANCE = 10;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -45,7 +49,7 @@ public class BookwildPictures implements FabricClientGameTest {
             return;
         }
         context.runOnClient(client -> {
-            client.options.renderDistance().set(10);
+            client.options.renderDistance().set(RENDER_DISTANCE);
             client.options.simulationDistance().set(5);
         });
         for (String seed : SEEDS) {
@@ -70,7 +74,9 @@ public class BookwildPictures implements FabricClientGameTest {
         double bookwild = BookwildSurvey.generate(wild, 100, 100, SIDE);
         System.out.printf(Locale.ROOT, "BOOKWILD seed %s: %.1f ms per chunk, Overworld %.1f ms, %d chunks each%n", seed, bookwild, overworld, SIDE * SIDE);
     }
-    private void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
+
+    /** Everything on the first seed: the trip, the gear, and the biomes from the ground and from above. */
+    private static void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
         context.runOnClient(client -> client.gui.hud.toggle());
         trip(context, world);
         gear(context, world);
@@ -166,17 +172,37 @@ public class BookwildPictures implements FabricClientGameTest {
         world.getServer().runCommand("execute in overworld run tp @p 45.0 150.2 8.5 180 8");
         shoot(context, world, "gear");
     }
+
+    /** Puts the camera at a spot in the Bookwild. */
     private static void look(TestSingleplayerContext world, double x, double y, double z, float yaw, float pitch) {
         world.getServer().runCommand("gamemode spectator @p");
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
     }
 
     private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
-        context.waitTicks(10);
-        // New chunks have to be made first, which takes longer than the usual limit.
-        world.getConnection().waitForChunksRender(true, 20 * 240);
+        // Only after the client has moved, or it would count the chunks of the place before.
+        world.getConnection().waitForClientboundPackets();
+        context.waitFor(BookwildPictures::hasLandInView, 20 * 90);
+        world.getConnection().waitForChunksRender(false, 20 * 30);
         context.waitTicks(10);
         context.takeScreenshot(TestScreenshotOptions.of("bookwild_" + name).disableCounterPrefix().withSize(1280, 720));
+    }
+
+    /**
+     * Whether all the land in view has arrived. The test library's own check waits for a full square of chunks, but the server
+     * never sends its corners at this render distance.
+     */
+    private static boolean hasLandInView(Minecraft client) {
+        ChunkPos centre = client.player.chunkPosition();
+        for (int x = -RENDER_DISTANCE; x <= RENDER_DISTANCE; x++) {
+            for (int z = -RENDER_DISTANCE; z <= RENDER_DISTANCE; z++) {
+                if (ChunkTrackingView.isWithinDistance(0, 0, RENDER_DISTANCE, x, z, false)
+                    && !client.level.getChunkSource().hasChunk(centre.x() + x, centre.z() + z)) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private record View(double x, double y, double z, float yaw) {

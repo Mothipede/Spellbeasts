@@ -2,6 +2,7 @@ package dev.spellbeasts.test.bookwild;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.DoorwayBlock;
@@ -106,6 +107,32 @@ public class BookwildWorldTests {
             "the second player should go back to the second doorway");
         Fixtures.leave(first);
         Fixtures.leave(second);
+        helper.succeed();
+    }
+
+    /** The test command goes there from anywhere, and home from anywhere there. */
+    @GameTest(maxTicks = 400)
+    public void commandGoesThereAndBack(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
+        Vec3 before = player.position();
+        Fixtures.run(player, "spellbeasts bookwild");
+        helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild");
+        Fixtures.run(player, "spellbeasts bookwild");
+        helper.assertTrue(player.level() == helper.getLevel(), "the command should lead back home");
+        helper.assertTrue(player.position().distanceTo(before) < 4, "should come back where the command was used");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Wild beasts there are level III to V, even right at the start. */
+    @GameTest
+    public void beastsThereAreStrong(GameTestHelper helper) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        for (int i = 0; i < 50; i++) {
+            int level = BeastEntity.wildLevel(wild, BlockPos.ZERO);
+            helper.assertTrue(level >= 3 && level <= 5, "level " + level + " in the Bookwild");
+        }
         helper.succeed();
     }
 

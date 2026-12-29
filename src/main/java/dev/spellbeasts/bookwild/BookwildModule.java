@@ -1,14 +1,21 @@
 package dev.spellbeasts.bookwild;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.portal.TeleportTransition;
 
 /**
  * The Bookwild: its blocks, items, terrain features and the page that leads there.
@@ -50,6 +57,24 @@ public final class BookwildModule {
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("bookcases"), BookcaseFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
         Doorways.register();
+        // Joins the core's /spellbeasts, which has the same permission.
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
+                Commands.literal(Spellbeasts.MOD_ID)
+                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("bookwild").executes(context -> travel(context.getSource())))));
+    }
+
+    /** {@code /spellbeasts bookwild}: goes there without bookshelves, or back home if used there. */
+    private static int travel(CommandSourceStack source) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        TeleportTransition trip = player.level().dimension() == DIMENSION
+                ? Doorways.leave(player.level(), player, player.blockPosition())
+                : Doorways.enter(player.level(), player, player.blockPosition());
+        if (trip == null) {
+            return 0;
+        }
+        player.teleport(trip);
+        return 1;
     }
 
     private static ResourceKey<Biome> biome(String name) {
