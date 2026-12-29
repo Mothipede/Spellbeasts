@@ -27,6 +27,7 @@ import dev.spellbeasts.boss.quietone.TheQuietOneModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
+import dev.spellbeasts.places.Places;
 import java.util.List;
 
 /**
@@ -56,6 +57,7 @@ final class Modules {
             BossModule::register,
             BookwildModule::register,
             Fortresses::register,
+            Places::register,
             GoneCatModule::register,
             ClingerModule::register,
             GluttonHoundModule::register,

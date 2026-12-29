@@ -1,0 +1,9 @@
+{
+  "type": "spellbeasts:place",
+  "place": "broken_wagon",
+  "cell": 26,
+  "biomes": "#spellbeasts:has_structure/broken_wagon",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

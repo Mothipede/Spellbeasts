@@ -8,18 +8,21 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BellAttachType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * All of a fortress that can be seen from outside: a hut with the Binders' banners, and a fire on the roof whose smoke shows
- * the way from afar. Inside, stairs lead down round a pillar.
+ * All of a fortress that can be seen from outside: a hut with the Binders' banners, a landmark on its roof that belongs to the
+ * Elder, and on top of that a fire whose smoke shows the way from afar. Inside, stairs lead down round a pillar.
  *
  * <p>Height 0 is the floor at the bottom, {@link #ground} the floor of the hut. In front of the hut lies a yard, {@value #YARD} deep.
  */
@@ -168,8 +171,75 @@ final class GatePiece extends FortressPiece {
         fill(level, chunk, fortress.trim, 0, roof, YARD, LAST, roof, YARD + LAST);
         fill(level, chunk, fortress.wall, 1, roof, YARD + 1, LAST - 1, roof, YARD + LAST - 1);
         placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), MIDDLE, roof - 1, YARD + MIDDLE, chunk);
+        int top = roof + landmark(level, chunk, roof);
         // Hay makes the smoke rise higher.
-        put(level, chunk, Blocks.HAY_BLOCK, MIDDLE, roof, YARD + MIDDLE);
-        placeBlock(level, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true), MIDDLE, roof + 1, YARD + MIDDLE, chunk);
+        put(level, chunk, Blocks.HAY_BLOCK, MIDDLE, top, YARD + MIDDLE);
+        placeBlock(level, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true), MIDDLE, top + 1, YARD + MIDDLE, chunk);
+    }
+
+    /**
+     * What stands on the roof, so that one knows from afar whose fortress this is. An Elder without a landmark has a flat roof.
+     *
+     * @return how far above the roof the fire burns
+     */
+    private int landmark(WorldGenLevel level, BoundingBox chunk, int roof) {
+        return switch (fortress) {
+            // A chimney.
+            case OLD_CINDER -> {
+                square(level, chunk, fortress.wall, 2, roof + 1, roof + 1);
+                square(level, chunk, fortress.wall, 1, roof + 2, roof + 6);
+                square(level, chunk, fortress.trim, 1, roof + 4, roof + 4);
+                square(level, chunk, fortress.trim, 2, roof + 6, roof + 6);
+                for (int side : new int[] {-1, 1}) {
+                    put(level, chunk, lamp(), MIDDLE + side, roof + 3, YARD + MIDDLE);
+                    put(level, chunk, lamp(), MIDDLE, roof + 3, YARD + MIDDLE + side);
+                }
+                yield 6;
+            }
+            // Her shell, with ridges and moss.
+            case GRANDMOTHER_SHELL -> {
+                for (int x = 0; x <= LAST; x++) {
+                    for (int z = 0; z <= LAST; z++) {
+                        double away = Math.hypot(x - MIDDLE, z - MIDDLE);
+                        int height = (int) Math.round(Math.sqrt(Math.max(0, 23 - away * away)));
+                        for (int y = 1; y <= height; y++) {
+                            put(level, chunk, x % 3 == 1 || z % 3 == 1 ? fortress.trim : Blocks.MOSS_BLOCK, x, roof + y, YARD + z);
+                        }
+                    }
+                }
+                yield 5;
+            }
+            // A belfry, which nobody rings here.
+            case THE_QUIET_ONE -> {
+                for (int x : new int[] {MIDDLE - 2, MIDDLE + 2}) {
+                    for (int z : new int[] {MIDDLE - 2, MIDDLE + 2}) {
+                        fill(level, chunk, fortress.pillar, x, roof + 1, YARD + z, x, roof + 6, YARD + z);
+                    }
+                }
+                square(level, chunk, fortress.trim, 2, roof + 7, roof + 7);
+                square(level, chunk, fortress.wall, 1, roof + 8, roof + 8);
+                placeBlock(level, Blocks.BELL.defaultBlockState().setValue(BellBlock.ATTACHMENT, BellAttachType.CEILING), MIDDLE, roof + 6, YARD + MIDDLE, chunk);
+                yield 8;
+            }
+            // A spire between lightning rods.
+            case LONG_THUNDER -> {
+                square(level, chunk, fortress.wall, 2, roof + 1, roof + 2);
+                square(level, chunk, fortress.wall, 1, roof + 3, roof + 7);
+                square(level, chunk, fortress.trim, 1, roof + 5, roof + 5);
+                for (int x : new int[] {MIDDLE - 2, MIDDLE + 2}) {
+                    for (int z : new int[] {MIDDLE - 2, MIDDLE + 2}) {
+                        fill(level, chunk, fortress.pillar, x, roof + 1, YARD + z, x, roof + 4, YARD + z);
+                        put(level, chunk, Blocks.LIGHTNING_ROD.weathering().unaffected(), x, roof + 5, YARD + z);
+                    }
+                }
+                yield 7;
+            }
+            default -> 0;
+        };
+    }
+
+    /** Layers of a square around the middle of the hut, this far to each side. */
+    private void square(WorldGenLevel level, BoundingBox chunk, Block block, int size, int from, int to) {
+        fill(level, chunk, block, MIDDLE - size, from, YARD + MIDDLE - size, MIDDLE + size, to, YARD + MIDDLE + size);
     }
 }

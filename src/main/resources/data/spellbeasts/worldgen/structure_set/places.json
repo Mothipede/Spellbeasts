@@ -1,0 +1,11 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread", "salt": 318846027, "spacing": 26, "separation": 10,
+    "exclusion_zone": {"other_set": "spellbeasts:binder_camps", "chunk_count": 6}
+  },
+  "structures": [
+    {"structure": "spellbeasts:hunters_hide", "weight": 1},
+    {"structure": "spellbeasts:beast_den", "weight": 1},
+    {"structure": "spellbeasts:broken_wagon", "weight": 1}
+  ]
+}
