@@ -58,9 +58,8 @@ import net.minecraft.world.phys.Vec3;
 public final class HammerTests {
     private static final BeastType<?> WOLF = EmberwolfModule.TYPE;
     private static final BlockPos TABLE = new BlockPos(4, 2, 4);
-    /** Stand for the runesilver ingot and the empty chained book, by tags of this test mod. */
+    /** Stands for the runesilver ingot, by a tag of this test mod. */
     static final Item RUNESILVER = Items.ECHO_SHARD;
-    static final Item CHAINED_BOOK = Items.PAPER;
 
     // Hammers
 
@@ -303,7 +302,7 @@ public final class HammerTests {
         tiers(helper, 0, 0, 0, 1);
         AbstractContainerMenu menu = open(helper, player, Blocks.GRINDSTONE);
         helper.assertTrue(menu.getSlot(1).mayPlace(new ItemStack(Items.BOOK)), "Tier 1 takes books");
-        helper.assertFalse(menu.getSlot(1).mayPlace(new ItemStack(CHAINED_BOOK)), "but no chained ones");
+        helper.assertFalse(menu.getSlot(1).mayPlace(new ItemStack(ModItems.CHAINED_BOOK)), "but no chained ones");
         menu.getSlot(0).set(sword.copy());
         menu.getSlot(1).set(new ItemStack(Items.BOOK, 3));
         helper.assertValueEqual(level(helper, menu.getSlot(2).getItem(), Enchantments.LOOTING), 3, "first in the alphabet");
@@ -385,9 +384,9 @@ public final class HammerTests {
         ItemStack sword = Fixtures.with(Items.NETHERITE_SWORD, WOLF, 4);
         BeastItems.put(sword, new BoundBeast(TestMod.testBeast.id(), 7, true));
         tiers(helper, 0, 0, 0, 1);
-        helper.assertTrue(put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(CHAINED_BOOK)).isEmpty(), "Needs tier 2");
+        helper.assertTrue(put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(ModItems.CHAINED_BOOK)).isEmpty(), "Needs tier 2");
         tiers(helper, 0, 0, 0, 2);
-        ItemStack book = put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(CHAINED_BOOK, 2));
+        ItemStack book = put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(ModItems.CHAINED_BOOK, 2));
         helper.assertTrue(book.is(ModItems.BEAST_BOOK), "A beast book comes out");
         helper.assertValueEqual(BeastItems.level(book, WOLF.id()), 4, "level of the beast in it");
         player.containerMenu.clickMenuButton(player, 0);

@@ -1,17 +1,14 @@
 package dev.spellbeasts.hammer;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.ModItems;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -28,9 +25,6 @@ import org.jspecify.annotations.Nullable;
  * @param count      how many things can move
  */
 public record GrindstoneMove(ItemStack result, ItemStack rest, int sourceSlot, int index, int count) {
-    /** Chained books without a beast. */
-    private static final TagKey<Item> EMPTY_CHAINED_BOOKS = TagKey.create(Registries.ITEM, Spellbeasts.id("empty_chained_books"));
-
     /** Added to the grindstone's menu, for its result slot and its screen. */
     public interface Menu {
         @Nullable
@@ -44,7 +38,7 @@ public record GrindstoneMove(ItemStack result, ItemStack rest, int sourceSlot, i
     public static boolean isEmptyBook(ItemStack stack) {
         int tier = TieredBlock.GRINDSTONE.tier();
         return tier >= 1 && stack.is(Items.BOOK) && !EnchantmentHelper.hasAnyEnchantments(stack)
-                || tier >= 2 && stack.is(EMPTY_CHAINED_BOOKS);
+                || tier >= 2 && stack.is(ModItems.CHAINED_BOOK);
     }
 
     /**

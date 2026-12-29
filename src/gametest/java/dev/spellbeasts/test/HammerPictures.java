@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.hammer.TieredBlock;
+import dev.spellbeasts.item.ModItems;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.function.Consumer;
@@ -156,7 +157,7 @@ public final class HammerPictures implements FabricClientGameTest {
     }
 
     private void grindstoneBeast() {
-        open(Blocks.GRINDSTONE, server -> List.of(Fixtures.with(Items.NETHERITE_SWORD, EmberwolfModule.TYPE, 3), new ItemStack(HammerTests.CHAINED_BOOK)));
+        open(Blocks.GRINDSTONE, server -> List.of(Fixtures.with(Items.NETHERITE_SWORD, EmberwolfModule.TYPE, 3), new ItemStack(ModItems.CHAINED_BOOK)));
         mouse(137, 42);
         shoot("grindstone_beast");
     }
