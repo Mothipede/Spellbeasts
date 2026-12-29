@@ -340,7 +340,7 @@ public final class BinderAnimations {
             .addAnimation("foot_r", rot(line(0, -16.29, 0, -2.25), line(16, -20.82, 0, -2.43), line(17, -13.29, 0, -2.66), line(18, -2.83, 0, -2.94), line(19, -6.23, 0, -2.6), line(22, -5.9, 0, -2.35), line(24, -1.86, 0, -2.36), line(36, 10.41, 0, -2.3), line(44, 15.8, 0, -2.28), line(48, 14.51, 0, -2.29), line(51, -9.81, 0, -2.52), line(53, -20.35, 0, -2.63), line(55, -21.76, 0, -2.43), line(56, -20.82, 0, -2.34), line(57, -17.82, 0, -2.26), line(62, -16.29, 0, -2.25)))
             .build();
 
-    /** 138 ticks: wind-up 24, active 100, recovery 14. */
+    /** 138 ticks: wind-up 30, active 94, recovery 14. The ink is poured by 24. */
     public static final AnimationDefinition BLOT = AnimationDefinition.Builder.withLength(6.9F)
             .addAnimation("whole", pos(key(0, 0, -0.4, 0), key(10, 0, 0, 0.6), key(24, 0, -1.4, 0), key(124, 0, -1.4, 0), key(138, 0, -0.4, 0)))
             .addAnimation("torso", rot(key(0, 16, 0, 0), key(10, 2, -8, 0), key(16, 4, -10, 0), key(24, 28, 0, 0), key(124, 28, 0, 0), key(138, 16, 0, 0)))

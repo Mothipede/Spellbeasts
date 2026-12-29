@@ -24,7 +24,7 @@ import org.jspecify.annotations.Nullable;
 /** Keeps his distance and flicks ink, which can be hit back at him, or pours a stain under his enemy's feet. */
 public final class Scribe extends Binder {
     public static final Attack INK_SHOT = new Attack("ink_shot", 18, 8, 14, 24, 4);
-    public static final Attack BLOT = new Attack("blot", 24, 100, 14, 20, 1.5F);
+    public static final Attack BLOT = new Attack("blot", 30, 94, 14, 20, 1.5F);
     public static final List<Attack> ATTACKS = List.of(INK_SHOT, BLOT);
 
     /** With the attack itself, one shot every 60 ticks. */
@@ -34,13 +34,16 @@ public final class Scribe extends Binder {
     /** He flicks a second drop if the place his target runs to is at least so far off the target: the cosine of 8 degrees. */
     private static final double APART = 0.99;
 
-    /** From the start of one stain to the next. The last one has dried by then. */
-    private static final int BLOT_PAUSE = 160;
+    /** From the start of one stain to the next. The last one has dried by then, and there is time for two shots in between. */
+    private static final int BLOT_PAUSE = 170;
     /** How long he keeps writing after the ink has been poured. The stain lies there for the whole active time, without him. */
     private static final int WRITING = 20;
     private static final double BLOT_RADIUS = 2.5;
-    /** So many ticks before it hurts, the stain begins to spread where his target will be by then. That is time to turn round. */
-    public static final int BLOT_SPREADS = 14;
+    /**
+     * So many ticks before it hurts, the stain begins to spread where his target will be by then. That is time to turn round, or to
+     * walk off it from the middle.
+     */
+    public static final int BLOT_SPREADS = 20;
     private static final int BLOT_EVERY = 20;
     private static final DustParticleOptions STAIN = new DustParticleOptions(0x17141C, 2);
     /** Hurts whoever stands in the stain. Without a push, or it would throw people out of it. */

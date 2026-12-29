@@ -409,7 +409,7 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Ink shot (every 60 t) | 18/8/14 | 0.6 b/t, 24 far. If you run, two drops: one to where you are, one to where you are running | 4, Blindness 2 s | Dips the quill | Get between the two or turn, or **hit it back** like a ghast's fireball: he is **open 80 t** |
-| Blot (every 8 s) | 24/20/14 | Puddle, radius 2.5, lies 100 t while he moves on | 1.5 every 20 t, slows | He lifts his inkwell. For 14 t a dark stain spreads where you are running to, or under you if you stand | Turn round, or walk off it |
+| Blot (every 8.5 s) | 30/20/14 | Puddle, radius 2.5, lies 94 t while he moves on | 1.5 every 20 t, slows | He lifts his inkwell. For 20 t a dark stain spreads where you are running to, or under you if you stand | Turn round, or walk off it |
 
 ---
 

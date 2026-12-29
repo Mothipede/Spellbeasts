@@ -67,6 +67,8 @@ final class HitRates {
 
     /** Short blows that come along with their target, or sweep wide or all round: nobody gets past those, but they end soon. */
     private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep", "sweep");
+    /** So near to the middle of a Scribe's ink one turns round. It is 2.5 blocks wide to each side. */
+    private static final double NEAR_INK = 4;
     /** Degrees between two of the Keymaster's keys. */
     private static final double KEY_ANGLE = 16;
     /** The same for the Rattlequill's quills. Those of its second fan fly through the gaps of the first. */
@@ -122,6 +124,10 @@ final class HitRates {
     private int way;
     /** Whether the player who heeds the warnings has stopped because of a throw. */
     private boolean stands;
+    /** Where the last ink was poured out, and the ticks between which the player who heeds the warnings sees it. */
+    private Vec3 ink = Vec3.ZERO;
+    private int inkShows;
+    private int inkDries;
     private int ticks;
 
     HitRates(GameTestHelper helper, BeastType<?> type) {
@@ -203,6 +209,7 @@ final class HitRates {
     private void begin() {
         ticks = 0;
         stands = false;
+        inkDries = 0;
         player = Fixtures.player(helper, MIDDLE);
         // For the Goldwing.
         player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 64));
@@ -274,6 +281,9 @@ final class HitRates {
         Fighter nearest = nearest(beasts);
         // First all of them, because each call also notes what the player sees of that beast.
         Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).toList().stream().filter(Objects::nonNull).findFirst().orElse(null) : null;
+        if (way == HEEDS) {
+            beasts.forEach(this::turnFromInk);
+        }
         if (answer == null) {
             runner.tick(nearest);
         } else {
@@ -286,8 +296,8 @@ final class HitRates {
      * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it, and
      * from some blows straight back.
      * Things that are thrown fly to where one will be, so at each throw one stops, or runs on if one stood. If three of them
-     * lie in a row, one goes back from them once they fly. Between keys there is room. Ink is poured out where one is running to,
-     * so one turns round when it shows.
+     * lie in a row, one goes back from them once they fly. Between keys there is room. The Scribe's
+     * ink has its own answer, {@link #turnFromInk}.
      */
     private @Nullable Vec3 answerTo(Fighter beast) {
         Deque<Seen> seen = doing.get(beast).seen;
@@ -301,9 +311,6 @@ final class HitRates {
             return null;
         }
         if (then.attack == Scribe.BLOT) {
-            if (then.ticks == Scribe.BLOT.windUp() - Scribe.BLOT_SPREADS) {
-                runner.turnRound();
-            }
             return null;
         }
         if (then.attack.name().equals(THROWN)) {
@@ -328,6 +335,20 @@ final class HitRates {
         boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
         Vec3 way = isAbove || isAcross || BACK_OFF.contains(then.attack.name()) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
         return player.position().add(way.normalize().scale(3));
+    }
+
+    /** Ink is poured out where one is running to, and lies there for a while. Whoever sees it turns round instead of running into it. */
+    private void turnFromInk(Fighter beast) {
+        Vec3 running = player.getKnownMovement().multiply(1, 0, 1);
+        if (beast.currentAttack() == Scribe.BLOT && Poses.attackTicks(beast) == Scribe.BLOT.windUp() - Scribe.BLOT_SPREADS) {
+            ink = player.position().add(running.scale(Scribe.BLOT_SPREADS));
+            inkShows = ticks + LATE;
+            inkDries = ticks + Scribe.BLOT_SPREADS + Scribe.BLOT.active();
+        }
+        Vec3 there = ink.subtract(player.position());
+        if (ticks >= inkShows && ticks < inkDries && there.horizontalDistance() < NEAR_INK && there.dot(running) > 0) {
+            runner.turnRound();
+        }
     }
 
     /**
