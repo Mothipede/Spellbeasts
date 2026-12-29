@@ -3,17 +3,23 @@ package dev.spellbeasts.boss.quietone;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
+import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
@@ -22,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -541,6 +548,111 @@ public final class TheQuietOneTests {
                 .thenSucceed();
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void aWallAtYourBackIsNoShelter(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.start(TheQuietOne.KISS, fight.at(0, 3), fight.at(0, -13.1));
+                    fight.look(0);
+                })
+                .thenIdle(TheQuietOne.KISS.windUp() + TheQuietOne.KISS.active() + 1)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.loss() > 0, "The kiss should find its way");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** The whole fight as it is played, with nothing arranged: a hunter who listens, rings and hits. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
+    public void aWholeFight(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, true);
+        Set<Integer> phases = new HashSet<>();
+        Set<Attack> attacks = new HashSet<>();
+        int[] openings = new int[1];
+        float[] lost = new float[1];
+        helper.startSequence()
+                .thenWaitUntil(() -> {
+                    TheQuietOne boss = fight.boss;
+                    if (boss.isAlive()) {
+                        phases.add(boss.phase());
+                        if (boss.currentAttack() != null) {
+                            attacks.add(boss.currentAttack());
+                        }
+                        lost[0] += fight.loss();
+                        fight.heal();
+                        openings[0] += fight.hunt() ? 1 : 0;
+                        // It could cool down in a long fight, and then it wouldn't take the Elder.
+                        BeastItems.heat(sword, helper.getLevel());
+                    }
+                    helper.assertFalse(boss.isAlive(), "It still lives, in phase " + boss.phase() + " with " + boss.getHealth() + " health");
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(phases.containsAll(List.of(1, 2, 3)), "It should go through all phases, not only " + phases);
+                    helper.assertTrue(attacks.contains(TheQuietOne.SILK) && attacks.contains(TheQuietOne.FALSE_MOTHS), "Each phase brings something new");
+                    helper.assertTrue(openings[0] >= 3, "Bells brought it down " + openings[0] + " times");
+                    helper.assertTrue(lost[0] > 0, "It fights back");
+                    helper.assertTrue(BeastItems.get(sword, HushmothModule.TYPE.id()).elder(), "The hot sword holds the Elder");
+                    helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
+                    helper.assertTrue(fight.lectern.isBeaten(), "The lectern remembers");
+                    BlockPos doorway = fight.lectern.arena().at(0, 1, 14);
+                    helper.assertTrue(helper.getLevel().getBlockState(doorway).isAir(), "The door opens");
+                    fight.assertTidy();
+                })
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.boss.isRemoved(), "Its body is gone after its last flutter");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** Far away from the other tests, because the game keeps their chunks loaded. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1500)
+    public void nothingStaysInAnUnloadedRoom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos far = helper.absolutePos(BlockPos.ZERO).offset(-3000, 0, 3000);
+        setForced(level, far, true);
+        Arena arena = new Arena(TheQuietOneModule.TYPE, far, Direction.SOUTH);
+        arena.build(level, arena.bounds());
+        Fight fight = new Fight(helper, (ArenaLecternBlockEntity) level.getBlockEntity(far));
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(fight::startDance)
+                .thenIdle(TheQuietOne.FALSE_MOTHS.windUp() + TheQuietOne.DANCE_SHOWS + 5)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.falseMoths().size(), 3, "false moths");
+                    Fixtures.leave(fight.player);
+                    setForced(level, far, false);
+                })
+                // The chunk stays in memory for a while after nothing needs it any more.
+                .thenWaitUntil(() -> helper.assertTrue(fight.lectern.isRemoved(), "The chunk is still loaded"))
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.boss.isRemoved(), "The boss went with the chunk");
+                    setForced(level, far, true);
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.falseMoths().size(), 0, "false moths after loading it again");
+                    Fight again = new Fight(helper, (ArenaLecternBlockEntity) level.getBlockEntity(far));
+                    again.assertTidy();
+                    again.leave();
+                    setForced(level, far, false);
+                })
+                .thenSucceed();
+    }
+
+    private static void setForced(ServerLevel level, BlockPos middle, boolean forced) {
+        ChunkPos chunk = ChunkPos.containing(middle);
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                level.setChunkForced(chunk.x() + x, chunk.z() + z, forced);
+            }
+        }
+    }
     /** One player and the Quiet One, awake. */
     private static final class Fight {
         private final GameTestHelper helper;
@@ -548,9 +660,17 @@ public final class TheQuietOneTests {
         private final ServerPlayer player;
         private final TheQuietOne boss;
 
+        /** For {@link #hunt}: how long it has been in reach of a bell, and until the next blow. */
+        private int heard;
+        private int nextBlow;
+
         private Fight(GameTestHelper helper) {
+            this(helper, BossTests.arena(helper, TheQuietOneModule.TYPE));
+        }
+
+        private Fight(GameTestHelper helper, ArenaLecternBlockEntity lectern) {
             this.helper = helper;
-            lectern = BossTests.arena(helper, TheQuietOneModule.TYPE);
+            this.lectern = lectern;
             player = BossTests.playerIn(helper, lectern);
             boss = BossTests.wake(lectern, player);
         }
@@ -594,6 +714,44 @@ public final class TheQuietOneTests {
             BlockPos nearest = TheQuietOneArena.BELLS.stream().min(Comparator.comparingDouble(
                     bell -> place.subtract(at(bell.getX(), bell.getZ())).horizontalDistance())).orElseThrow();
             ring(nearest.getX(), nearest.getZ());
+        }
+
+        /** One tick of a player who runs to the bell it hovers at, rings, and hits it on the floor. @return whether it fell */
+        private boolean hunt() {
+            nextBlow--;
+            if (boss.isOpen()) {
+                heard = 0;
+                runTo(boss.position(), 2);
+                if (nextBlow <= 0 && boss.distanceTo(player) < 3) {
+                    // As fast as a diamond sword swings, for what one does with a few beasts in it.
+                    nextBlow = 13;
+                    lossFrom(10);
+                }
+                return false;
+            }
+            BlockPos bell = TheQuietOneArena.BELLS.stream().filter(plan -> isReady(plan.getX(), plan.getZ()) && distanceTo(plan) < 6)
+                    .min(Comparator.comparingDouble(this::distanceTo)).orElse(null);
+            heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE ? 0 : heard + 1;
+            // It takes a moment to find out where it is.
+            if (heard < 30) {
+                return false;
+            }
+            Vec3 below = at(bell.getX(), bell.getZ());
+            runTo(below, 1);
+            if (player.position().distanceTo(below) > 3) {
+                return false;
+            }
+            ring(bell.getX(), bell.getZ());
+            heard = 0;
+            return boss.isOpen();
+        }
+
+        private void runTo(Vec3 place, double near) {
+            Vec3 way = place.subtract(player.position()).multiply(1, 0, 1);
+            Vec3 next = player.position().add(way.normalize().scale(0.26));
+            if (way.length() > near && lectern.arena().contains(next)) {
+                player.snapTo(next);
+            }
         }
 
         /** Whether the lamp over a bell burns. */

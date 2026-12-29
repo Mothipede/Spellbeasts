@@ -242,8 +242,10 @@ public final class TheQuietOne extends Boss {
         if (!super.open(ticks)) {
             return false;
         }
-        // It drops where it is.
+        // It drops where it is, and strikes back as soon as it has got up, wherever it then is.
         setDeltaMovement(Vec3.ZERO);
+        hover = null;
+        hoverTicks = HOVERS[1];
         return true;
     }
 
@@ -273,7 +275,6 @@ public final class TheQuietOne extends Boss {
         if (hover == null) {
             hover = chooseHover();
             flightTicks = 0;
-            hoverTicks = 0;
         }
         flyTo(hover, SPEED);
         if (horizontalCollision) {
