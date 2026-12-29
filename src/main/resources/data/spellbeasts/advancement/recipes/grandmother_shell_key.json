@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_key": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "spellbeasts:grandmother_shell_key"}]}},
+    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "spellbeasts:grandmother_shell_key"}}
+  },
+  "requirements": [["has_the_recipe", "has_the_key"]],
+  "rewards": {"recipes": ["spellbeasts:grandmother_shell_key"]}
+}

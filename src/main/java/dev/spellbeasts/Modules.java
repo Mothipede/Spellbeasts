@@ -21,6 +21,7 @@ import dev.spellbeasts.binder.Fortresses;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
+import dev.spellbeasts.boss.hundredhide.HundredhideModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.boss.quietone.TheQuietOneModule;
@@ -53,6 +54,8 @@ final class Modules {
             LongThunderModule::register,
             GrandmotherShellModule::register,
             TheQuietOneModule::register,
+            // After the four Elders whose keys wake it.
+            HundredhideModule::register,
             BossModule::register,
             BookwildModule::register,
             Fortresses::register,

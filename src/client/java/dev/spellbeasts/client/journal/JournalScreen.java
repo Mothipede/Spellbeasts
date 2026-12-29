@@ -429,10 +429,10 @@ final class JournalScreen extends Screen {
             graphics.blitSprite(GuiPipeline.TEXTURED, sprite(name), getX() + 3, getY() + 3, 16, 16, color);
         }
 
-        /** All Binders wear the same hood. */
+        /** All Binders wear the same hood, and Hundredhide is painted as the wolf, its first shape. */
         private String head() {
             String path = subject.id.getPath();
-            return path.startsWith("binder_") ? "binder" : path;
+            return path.startsWith("binder_") ? "binder" : path.equals("hundredhide") ? "hundredhide_wolf" : path;
         }
     }
 
