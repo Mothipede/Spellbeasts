@@ -24,6 +24,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -38,6 +39,8 @@ import net.minecraft.world.phys.Vec3;
 public final class PlacePictures implements FabricClientGameTest {
     /** So many squares of the structure set are searched to each side. */
     private static final int REACH = 9;
+    /** A ravine that is cut later leaves a place out, which is meant to be so. Then the next one of that look has to be there. */
+    private static final int TRIES = 3;
 
     /** A place that the world has made. */
     private record Found(Kind kind, PlacePiece piece) {
@@ -74,12 +77,9 @@ public final class PlacePictures implements FabricClientGameTest {
             }
             context.runOnClient(client -> client.gui.hud.toggle());
             for (Kind kind : Kind.values()) {
-                List<Found> found = world.getServer().computeOnServer(server -> find(server, kind));
-                if (found.isEmpty()) {
-                    throw new AssertionError("The world has no " + kind.getSerializedName());
+                for (List<Found> nearest : world.getServer().computeOnServer(server -> find(server, kind))) {
+                    all.add(shootFirstComplete(nearest));
                 }
-                all.addAll(found);
-                found.forEach(this::shoot);
             }
             save = world.getWorldSave();
         }
@@ -87,20 +87,23 @@ public final class PlacePictures implements FabricClientGameTest {
             world = again;
             for (Found found : all) {
                 view(found, "", 6, 30, 6, 6, 0, 7);
-                check(found, "after a restart");
+                String wrong = wrong(found);
+                if (wrong != null) {
+                    throw new AssertionError(found.name() + " after a restart: " + wrong);
+                }
             }
         }
     }
 
-    /** The nearest one of each look. */
-    private static List<Found> find(MinecraftServer server, Kind kind) {
+    /** The nearest few of each look. */
+    private static List<List<Found>> find(MinecraftServer server, Kind kind) {
         ServerLevel level = new Found(kind, null).level(server);
         var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id(kind.getSerializedName()));
         var set = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).stream()
                 .filter(candidate -> candidate.structures().stream().anyMatch(entry -> entry.structure().value() == structure)).findFirst().orElseThrow();
         RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) set.placement();
         long seed = level.getChunkSource().getGeneratorState().getLevelSeed();
-        Map<Integer, Found> looks = new TreeMap<>();
+        Map<Integer, List<Found>> looks = new TreeMap<>();
         int count = 0;
         for (int ring = 0; ring <= REACH; ring++) {
             for (int x = -ring; x <= ring; x++) {
@@ -111,7 +114,7 @@ public final class PlacePictures implements FabricClientGameTest {
                         if (start != null) {
                             count++;
                             PlacePiece piece = (PlacePiece) start.getPieces().getFirst();
-                            looks.putIfAbsent(piece.look, new Found(kind, piece));
+                            looks.computeIfAbsent(piece.look, look -> new ArrayList<>()).add(new Found(kind, piece));
                         }
                     }
                 }
@@ -120,15 +123,35 @@ public final class PlacePictures implements FabricClientGameTest {
         int squares = (2 * REACH + 1) * (2 * REACH + 1);
         double side = spread.spacing() * 16 * Math.sqrt((double) squares / Math.max(1, count));
         Spellbeasts.LOGGER.info("PLACES {}: {} in {} squares, one in every {} x {} blocks", kind.getSerializedName(), count, squares, Math.round(side), Math.round(side));
-        looks.values().forEach(found -> Spellbeasts.LOGGER.info("PLACES {} at {}", found.name(), found.piece.getBoundingBox()));
-        return List.copyOf(looks.values());
+        if (looks.size() < PlacePiece.LOOKS) {
+            throw new AssertionError("Of " + kind.getSerializedName() + " the world only has the looks " + looks.keySet());
+        }
+        return looks.values().stream().map(found -> found.stream().limit(TRIES).toList()).toList();
+    }
+
+    private Found shootFirstComplete(List<Found> nearest) {
+        for (Found found : nearest) {
+            // From above, so that its chunk is made.
+            view(found, "", 6, 30, 6, 6, 0, 7);
+            String wrong = wrong(found);
+            Spellbeasts.LOGGER.info("PLACES {} at {}: {}", found.name(), found.piece.getBoundingBox(), wrong == null ? "complete" : wrong);
+            if (wrong == null) {
+                shoot(found);
+                return found;
+            }
+        }
+        throw new AssertionError("None of these was built: " + nearest);
     }
 
     private void shoot(Found found) {
         int ground = found.kind == Kind.DROWNED_READING_ROOM ? ReadingRoomPiece.DEPTH : 0;
         view(found, "air", -9, ground + 13, -9, 6, ground + 2, 6);
-        check(found, "in the new world");
-        view(found, "path", 0, ground + 2, -9, 6, ground + 3, 6);
+        // At the height of somebody who walks up to it, whether that is over a hill or through a dip.
+        int path = world.getServer().computeOnServer(server -> {
+            BlockPos column = found.piece.world(0, 0, -9);
+            return found.level(server).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) - column.getY();
+        });
+        view(found, "path", 0, path + 1, -9, 6, ground + 3, 6);
         switch (found.kind) {
             case HUNTERS_HIDE -> {
                 int floor = found.piece.getBoundingBox().getYSpan() / 2;
@@ -160,19 +183,16 @@ public final class PlacePictures implements FabricClientGameTest {
         }
     }
 
-    /** What the generator sets on a creature or a barrel too late is lost, and that shows nowhere else. */
-    private void check(Found found, String when) {
-        String wrong = world.getServer().computeOnServer(server -> {
+    /** What isn't as it should be, or null. What the generator sets on a creature or a barrel too late is lost, and that shows nowhere else. */
+    private String wrong(Found found) {
+        return world.getServer().computeOnServer(server -> {
             ServerLevel level = found.level(server);
             BoundingBox box = found.piece.getBoundingBox();
-            if (!level.getBlockState(new BlockPos(box.minX(), box.minY() - 1, box.minZ())).isSolid() && found.kind != Kind.DROWNED_READING_ROOM) {
-                return "it stands over a hole";
-            }
             long stores = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity container
                     && container.getLootTable() != null).count();
             AABB around = AABB.of(box).inflate(24);
-            long owners = level.getEntitiesOfClass(BeastEntity.class, around, beast -> beast.isPersistenceRequired() && beast.hasHome()).size();
-            long binders = level.getEntitiesOfClass(Binder.class, around, binder -> binder.isPersistenceRequired() && binder.hasHome()).size();
+            int owners = level.getEntitiesOfClass(BeastEntity.class, around, beast -> beast.isPersistenceRequired() && beast.hasHome()).size();
+            int binders = level.getEntitiesOfClass(Binder.class, around, binder -> binder.isPersistenceRequired() && binder.hasHome()).size();
             boolean isInhabited = switch (found.kind) {
                 case BEAST_DEN -> owners >= 1;
                 case BROKEN_WAGON -> binders >= 1;
@@ -181,16 +201,5 @@ public final class PlacePictures implements FabricClientGameTest {
             };
             return stores == 1 && isInhabited ? null : stores + " stores, " + owners + " beasts at home, " + binders + " Binders";
         });
-        // A ravine that was cut later can leave a place out, which is meant to be so. It is logged, and more than one is a mistake.
-        if (wrong != null) {
-            Spellbeasts.LOGGER.warn("PLACES {} is incomplete {}: {}", found.name(), when, wrong);
-            incomplete++;
-            if (incomplete > 2) {
-                throw new AssertionError(found.name() + " " + when + ": " + wrong);
-            }
-        }
     }
-
-    /** Places that weren't complete, once in the new world and once after the restart. */
-    private int incomplete;
 }

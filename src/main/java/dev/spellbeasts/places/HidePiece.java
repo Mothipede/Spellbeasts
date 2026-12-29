@@ -14,6 +14,7 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -193,12 +194,12 @@ final class HidePiece extends PlacePiece {
         }
     }
 
-    /** Beside the tower. It heats a weapon, and its smoke can be seen from afar. */
+    /** Beside the tower. It heats a weapon, and the hay under it makes a smoke that stands high above the trees. */
     private void fire(WorldGenLevel level, BoundingBox chunk, Wood wood) {
         int y = surface(level, chunk, 1, 5);
         generateAirBox(level, chunk, 0, y, 3, 2, y + 2, 6);
-        put(level, chunk, Blocks.COBBLESTONE, 1, y - 1, 5);
-        put(level, chunk, Blocks.CAMPFIRE, 1, y, 5);
+        put(level, chunk, Blocks.HAY_BLOCK, 1, y - 1, 5);
+        placeBlock(level, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.SIGNAL_FIRE, true), 1, y, 5, chunk);
         drop(level, chunk, wood.log().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), 1, 3);
         drop(level, chunk, wood.log().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), 0, 3);
     }
