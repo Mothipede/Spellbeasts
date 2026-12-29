@@ -3,9 +3,9 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -25,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
  * from the mobs: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
  *
  * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one, and {@code -Pbeast=items} only the items.
+ * Several names go with commas.
  */
 public final class Pictures implements FabricClientGameTest {
     private static final int WIDTH = 480;
@@ -35,7 +37,7 @@ public final class Pictures implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext context) {
-        String only = System.getProperty("spellbeasts.beast", "");
+        List<String> only = Arrays.stream(System.getProperty("spellbeasts.beast", "").split(",")).filter(name -> !name.isBlank()).toList();
         context.runOnClient(client -> client.gui.hud.toggle());
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             world.getConnection().waitForChunksRender();
@@ -44,13 +46,13 @@ public final class Pictures implements FabricClientGameTest {
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
                 boolean isWanted = Spellbeasts.id(name).equals(BuiltInRegistries.ENTITY_TYPE.getKey(type))
-                        && (only.isEmpty() || name.equals(only));
+                        && (only.isEmpty() || only.contains(name));
                 if (isWanted && world.getServer().computeOnServer(server ->
                         type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof Fighter)) {
                     new Session(context, world, type, name).run();
                 }
             }
-            if (only.isEmpty() || only.equals("items")) {
+            if (only.isEmpty() || only.contains("items")) {
                 ItemPictures.take(context, world);
             }
         }
@@ -65,6 +67,8 @@ public final class Pictures implements FabricClientGameTest {
         private final Sheet sheet;
         private int mobId;
         private List<Attack> attacks;
+        /** Not a Binder. */
+        private boolean isBeast;
 
         private Session(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name) {
             this.context = context;
@@ -89,6 +93,7 @@ public final class Pictures implements FabricClientGameTest {
                 level.addFreshEntity(mob);
                 mobId = mob.getId();
                 attacks = mob.attacks();
+                isBeast = mob instanceof BeastEntity;
             });
             view("front", 0, 10);
             view("three quarters", 40, 20);
@@ -103,10 +108,13 @@ public final class Pictures implements FabricClientGameTest {
                 pose(attack.name() + ": strike", mob -> Poses.attack(mob, attack), attack.windUp() + attack.active() / 2);
             }
             pose("open", mob -> mob.open(200), 15);
-            if (BeastTypes.get(Spellbeasts.id(name)) != null) {
+            if (isBeast) {
                 pose("after a splash of water", mob -> ((BeastEntity) mob).onSplash(new PotionContents(Potions.WATER)), 5);
                 // Some bring others with them.
                 pose("has just appeared", mob -> Poses.appear((BeastEntity) mob), 25);
+                // Out of the way of the last picture.
+                world.getServer().runOnServer(server -> server.overworld().getEntities(type, other -> other.getId() != mobId)
+                        .forEach(Entity::discard));
             }
             pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
             sheet.save();

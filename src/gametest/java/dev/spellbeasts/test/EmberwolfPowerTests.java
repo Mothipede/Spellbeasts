@@ -12,7 +12,9 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -20,10 +22,13 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -66,6 +71,66 @@ public final class EmberwolfPowerTests {
         });
     }
 
+    @GameTest(maxTicks = 100)
+    public void anotherFireLaterDoesNotJump(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_SWORD, 1);
+        LivingEntity target = mob(helper, EntityTypes.HUSK, 0, 0);
+        LivingEntity near = mob(helper, EntityTypes.HUSK, 2, 0);
+        blow(player, target, 1);
+        helper.runAfterDelay(70, () -> {
+            helper.assertFalse(target.isOnFire(), "3 seconds are over");
+            target.igniteForSeconds(5);
+            target.kill(helper.getLevel());
+            helper.assertFalse(near.isOnFire(), "This fire wasn't the player's");
+            done(helper, player);
+        });
+    }
+
+    @GameTest
+    public void aBurningTargetStaysThePlayersKill(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_SWORD, 7);
+        LivingEntity target = mob(helper, EntityTypes.HUSK, 0, 0);
+        blow(player, target, 1);
+        helper.assertValueEqual(target.getLastHurtByPlayerMemoryTime(), 280, "ticks for which the game remembers the player");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void fireAddsToFireAspect(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_SWORD, 3);
+        enchant(player, Enchantments.FIRE_ASPECT, 2);
+        LivingEntity target = mob(helper, EntityTypes.HUSK, 0, 0);
+        blow(player, target, 1);
+        helper.assertValueEqual(target.getRemainingFireTicks(), 120 + 160, "ticks of fire");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void fireSparesPetsAndVillagers(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.BOW, 3);
+        Wolf pet = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        pet.tame(player);
+        LivingEntity villager = mob(helper, EntityTypes.VILLAGER, 2, 0);
+        shoot(player, pet, false);
+        shoot(player, villager, false);
+        helper.assertFalse(pet.isOnFire() || villager.isOnFire(), "Fire is for enemies");
+        done(helper, player);
+    }
+
+    /** As with a Mending Stag in the same bow, which turns the hit on a golem into healing. */
+    @GameTest
+    public void aHitThatDoesNotLandBurnsNoGolem(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.BOW, 3);
+        LivingEntity golem = mob(helper, EntityTypes.IRON_GOLEM, 0, 0);
+        golem.hurtServer(helper.getLevel(), player.damageSources().generic(), 5);
+        // Weaker than the last hit and right after it, so the game ignores it.
+        golem.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow(player, false), player), 1);
+        helper.assertFalse(golem.isOnFire(), "It wasn't hit");
+        shoot(player, golem, false);
+        helper.assertTrue(golem.isOnFire(), "Now it was");
+        done(helper, player);
+    }
+
     @GameTest
     public void meatIsCooked(GameTestHelper helper) {
         ServerPlayer player = holding(helper, Items.IRON_SWORD, 1);
@@ -101,6 +166,21 @@ public final class EmberwolfPowerTests {
         done(helper, player);
     }
 
+    @GameTest
+    public void silkTouchWinsAndDebrisGivesNoExtra(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.NETHERITE_PICKAXE, 7);
+        for (int i = 0; i < 40; i++) {
+            mine(helper, player, Blocks.ANCIENT_DEBRIS);
+        }
+        helper.assertValueEqual(Fixtures.count(helper, Items.NETHERITE_SCRAP), 40, "scrap from 40 ancient debris");
+        enchant(player, Enchantments.SILK_TOUCH, 1);
+        mine(helper, player, Blocks.IRON_ORE);
+        mine(helper, player, Blocks.SAND);
+        helper.assertValueEqual(Fixtures.count(helper, Items.IRON_ORE), 1, "ores");
+        helper.assertValueEqual(Fixtures.count(helper, Items.SAND), 1, "sand");
+        done(helper, player);
+    }
+
     /** 200 ores each: the limits are so wide that a working table practically never fails. */
     @GameTest
     public void smeltingChances(GameTestHelper helper) {
@@ -131,6 +211,19 @@ public final class EmberwolfPowerTests {
         LivingEntity hooked = mob(helper, EntityTypes.HUSK, 2, 0);
         PowerEvents.onGuard(player, Fixtures.with(Items.FISHING_ROD, EmberwolfModule.TYPE, 1), hooked);
         helper.assertValueEqual(hooked.getRemainingFireTicks(), 40, "ticks of fire from a rod");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void shieldAndArmourSparePets(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.SHIELD, 3);
+        player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.IRON_CHESTPLATE, EmberwolfModule.TYPE, 3));
+        Wolf pet = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        pet.tame(player);
+        PowerEvents.onGuard(player, player.getMainHandItem(), pet);
+        helper.assertFalse(pet.isOnFire(), "The shield burnt it");
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(pet), 1);
+        helper.assertFalse(pet.isOnFire(), "The armour burnt it");
         done(helper, player);
     }
 
@@ -222,8 +315,11 @@ public final class EmberwolfPowerTests {
         ItemStack book = Fixtures.with(ModItems.BEAST_BOOK, EmberwolfModule.TYPE, 3);
         player.setItemInHand(InteractionHand.MAIN_HAND, book);
         book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        LivingEntity husk = mob(helper, EntityTypes.HUSK, 2, 2);
+        // Right in front of the wolf, where a wild one would snap.
+        LivingEntity husk = mob(helper, EntityTypes.HUSK, -2, 0);
         player.setLastHurtMob(husk);
+        helper.onEachTick(() -> helper.assertTrue(helper.getEntities(EmberwolfModule.TYPE.entity()).stream()
+                .allMatch(wolf -> wolf.currentAttack() == null || wolf.currentAttack().name().equals("lunge")), "It should only lunge"));
         helper.succeedWhen(() -> {
             helper.assertTrue(husk.isOnFire(), "The wolf should have set it alight");
             helper.getEntities(EmberwolfModule.TYPE.entity()).forEach(BeastEntity::discard);
@@ -258,10 +354,19 @@ public final class EmberwolfPowerTests {
 
     /** Hits the target with an arrow from the bow in the player's hand. */
     private static void shoot(ServerPlayer player, LivingEntity target, boolean fullDraw) {
+        target.damageCooldownTime = 0;
+        target.hurtServer(player.level(), player.damageSources().arrow(arrow(player, fullDraw), player), 1);
+    }
+
+    private static Arrow arrow(ServerPlayer player, boolean fullDraw) {
         Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), player.getMainHandItem().copy());
         arrow.setCritArrow(fullDraw);
-        target.damageCooldownTime = 0;
-        target.hurtServer(player.level(), player.damageSources().arrow(arrow, player), 1);
+        return arrow;
+    }
+
+    /** Puts this enchantment on the item in the player's hand. */
+    private static void enchant(ServerPlayer player, ResourceKey<Enchantment> enchantment, int level) {
+        player.getMainHandItem().enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment), level);
     }
 
     private static void mine(GameTestHelper helper, ServerPlayer player, Block block) {

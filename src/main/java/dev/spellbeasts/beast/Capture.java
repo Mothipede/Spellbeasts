@@ -39,10 +39,10 @@ public final class Capture {
     /** The weapon that this death goes back to, or null if no player used one. */
     public static @Nullable Weapon lastWeapon(ServerLevel level, Fighter victim, DamageSource source) {
         Weapon weapon = Weapon.of(source);
-        // Fire and some powers kill a while after the blow, when the player may hold something else.
+        // Fire and some powers kill a while after the blow, when the player may hold something else, even something hot.
         boolean late = source.is(DamageTypeTags.IS_FIRE) || source.is(PowerDamage.BEAST_POWER);
-        boolean useEarlier = late && (weapon == null || hotHolder(level, weapon) == null) && victim.recentHotWeapon() != null;
-        return useEarlier ? victim.recentHotWeapon() : weapon;
+        Weapon hot = late ? victim.recentHotWeapon() : null;
+        return hot != null && (weapon == null || hotHolder(level, hot) != null) ? hot : weapon;
     }
 
     /**
