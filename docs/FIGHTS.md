@@ -460,6 +460,25 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and it **feeds on the noise**: it gets 75 health back, never more than it had when the phase began, and comes to kiss you. Each bell rests 20 s, so find it first. During a kiss no bell reaches it and ringing costs nothing; then it darts off unseen. It never hovers at a bell that you already stand at. Arrows ring them too.
 
+### Nine Swords
+**Hunters have left nine blades in it. Pull them out.**
+
+**Look:** an old boar, 1.8 x 1.8, 2.9 long, huge in the shoulder and lean behind, with a grey muzzle, one torn ear and scars that have healed white. Nine hilts stand in its hide: four in each flank and one in the neck. Hide `#2B2320` `#4A3D36` `#6E5F55`, muzzle `#A39A90`, rust `#8A4B2A` `#B8693A`. The one glowing accent: the hilt that is loose glints `#FFB45A`.
+**Sound:** its own grunts, lower than a Razorback's, and iron: a loose hilt clinks.
+**Arena:** round, 27 across, 7 high, trodden earth between roots as thick as a wall. Nothing in it but the lectern: this is the plain duel.
+**Health** 580. **Speed** 4.8. **It takes x0.4, open x1.5,** and x0.7 instead of x0.4 once all nine blades are out.
+
+| Attack | Phase | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|---|
+| Three tusks | all | 16/4/4, 12/4/6, then 22/5/26 | 3 in front, a half circle, with a step of 1.5 each | 7, 7, 11 | Head low to one side, low to the other, then high, and it holds | Wait for the held third one, then go in from its left |
+| Gallop | all | 24/30/16, back 16/24/26 | 18, then 14, at 0.6 b/t. It aims ahead and turns 2 degrees a tick | 11, throws | Two scrapes, ears flat. It brakes in a cloud of earth and comes back | Cross its nose late, both times |
+| Wallow | all, if you stay close | 14/8/22 | 3, on the side where you stand | 9 | The legs of that side fold | Off to the other side |
+| Bristle rain | 2, 3 | 22/42/14 | Three rings round it, 2.5 wide: 9 away, then 6.5, then 4, 20 t apart | 7 | It bristles and hisses. The rings fill on the floor, one after another | **Towards it**, inside the last ring |
+| Old iron | 3 | 30/34/16 | From every blade in the ground straight to the boar, 0.7 b/t | 8 | It bellows, the blades shake, and a line shows the way of each | Stand between the lines |
+
+**Trick: pull the loose blade.** After the third tusk a hilt in its left flank works loose, after the way back of a gallop one in its right, or on the other side once that flank is empty. It wobbles, glints and clinks for 36 t. **Use your hand on the boar,** with anything in it, anywhere on its body: the blade comes out and it is **open for 80 t**. The blade flies 5 to 8 blocks in the direction where you stand, and sticks in the ground. The one in the neck comes loose only in phase 3, after old iron, or when it is the last.
+**New phases:** 2 begins with bristle rain and a gallop right after it, 3 with old iron. The blades fly to the boar, glance off and fall back to where they were. So you have chosen the lines of phase 3 yourself, by where you pulled. Without a blade in the ground there is no old iron, and 3 begins like 2.
+**No hammer:** the other Elders and Hundredhide already raise every block to the top.
 ### Long Thunder
 **Remember the song, then play it on the rods.**
 
