@@ -7,10 +7,14 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
-/** Puts the Gritbeetle's shape, animations and textures together, and lights up its belly while its mouth is full. */
+/** Puts the Gritbeetle's shape, animations and textures together, lights up its belly while its mouth is full, and leaves out the
+ * crystals that it has burst. */
 final class RockBeetleRenderer extends BeastRenderer<RockBeetle, RockBeetleRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             RockBeetleAnimations.IDLE,
@@ -22,7 +26,7 @@ final class RockBeetleRenderer extends BeastRenderer<RockBeetle, RockBeetleRende
                     "rockfall", RockBeetleAnimations.ROCKFALL, "rampage", RockBeetleAnimations.RAMPAGE, "shatter", RockBeetleAnimations.SHATTER));
 
     RockBeetleRenderer(EntityRendererProvider.Context context) {
-        super(context, RockBeetleModule.TYPE, new BeastModel<>(context.bakeLayer(RockBeetleClientModule.LAYER), ANIMATIONS, "head"), 0.9F);
+        super(context, RockBeetleModule.TYPE, new Model(context.bakeLayer(RockBeetleClientModule.LAYER)), 0.9F);
     }
 
     @Override
@@ -34,16 +38,40 @@ final class RockBeetleRenderer extends BeastRenderer<RockBeetle, RockBeetleRende
     public void extractRenderState(RockBeetle beetle, State state, float partialTicks) {
         super.extractRenderState(beetle, state, partialTicks);
         state.isFull = beetle.isFull();
+        state.blazes = beetle.blazes();
+        state.crystals = beetle.crystals(partialTicks);
     }
 
-    /** Not {@code _rare_glow}, the usual name: that one would be drawn whatever it has in its belly. */
     @Override
-    protected String glow(State state) {
-        return "rock_beetle" + (state.isRare ? "_crystal" : "") + (state.isFull ? "_full" : "") + "_glow";
+    protected String flare(State state) {
+        return state.isFull ? "_full" : state.isRare && state.blazes ? "_hot" : "";
     }
 
-    /** Adds whether it has just eaten. */
+    /** Adds whether it has just eaten, and its crystals. */
     static final class State extends BeastRenderState {
         private boolean isFull;
+        private boolean blazes;
+        private float crystals;
+    }
+
+    /** The crystals on its back are as large as they have grown. Those on its fists stay. */
+    private static final class Model extends BeastModel<State> {
+        private final List<ModelPart> crystals;
+
+        private Model(ModelPart root) {
+            super(root, ANIMATIONS, "head");
+            crystals = IntStream.rangeClosed(1, 8).mapToObj(i -> root.createPartLookup().apply("rare_" + i)).toList();
+        }
+
+        @Override
+        public void setupAnim(State state) {
+            super.setupAnim(state);
+            for (ModelPart crystal : crystals) {
+                crystal.visible = state.isRare && state.crystals > 0;
+                crystal.xScale = state.crystals;
+                crystal.yScale = state.crystals;
+                crystal.zScale = state.crystals;
+            }
+        }
     }
 }

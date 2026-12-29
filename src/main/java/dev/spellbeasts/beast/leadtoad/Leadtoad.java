@@ -39,9 +39,12 @@ public class Leadtoad extends BeastEntity {
     static final Attack HIGH_HOP = new Attack("high_hop", 22, 44, 24, 16, 18);
     static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 7);
     static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 13);
-    /** Rare: it jumps on the spot, and a shock runs along the ground from where it comes down. Jump over it. */
+    /**
+     * Rare: it jumps on the spot, turns over and smites the ground with the mace in its back. A shock runs along the ground from
+     * there; jump over it. Then it lies belly up for a moment, where no lead covers it.
+     */
     static final Attack QUAKE = new Attack("quake", 26, 22, 16, 9, 14);
-    /** Rare: it spins once around with its tongue out, just above the ground. Jump over that too, or step back. */
+    /** Rare: it swings its mace once around on its tongue, just above the ground. Jump over that too, or step back. */
     static final Attack LASH = new Attack("lash", 18, 24, 16, 6, 11);
 
     /** Times its usual speed attribute. The game squares it, so this makes 4.6 blocks a second out of 2.5. */
@@ -76,6 +79,9 @@ public class Leadtoad extends BeastEntity {
     private static final double TONGUE_WIDTH = 0.25;
     private static final double TONGUE_PULL = 4;
 
+    /** So soon after the tongue has caught someone it goes on, usually with a hop onto them. */
+    private static final int REST_AFTER_CATCH = 6;
+
     // Heavy
     private static final int HEAVY_PAUSE = 12 * 20;
     private static final double HEAVY_WITHIN = 5;
@@ -87,6 +93,10 @@ public class Leadtoad extends BeastEntity {
     /** From this tick of the quake on it is in the air, and comes down just before the shock sets off. */
     static final int QUAKE_JUMPS = 11;
     private static final double QUAKE_RISE = 0.5;
+    /** In this tick of the quake it is back on its feet. */
+    private static final int QUAKE_ON_ITS_FEET = 54;
+    /** Seconds for which the metal burns that it splashes about when it comes down. */
+    private static final int BURNS = 3;
     /** How far the tongue turns in a tick, in degrees: once around. */
     private static final float LASH_TURN = 360F / LASH.active();
     /** Whoever has their feet this high above its own is over the tongue. */
@@ -107,6 +117,9 @@ public class Leadtoad extends BeastEntity {
     /** After this it can be opened again: only then does it hop, or a good hit would be for nothing. */
     private static final int NO_HOP_AFTER_OPEN = 50;
     private static final float BALL_DAMAGE = 5;
+
+    /** This many ticks after an attack has begun, a rare one is hot, and it stays so for as long after it. */
+    private static final int BLAZES = 5;
 
     /** Makes a helper hop every 4 seconds, with the attack itself. */
     private static final int HELPER_REST = 36;
@@ -136,6 +149,8 @@ public class Leadtoad extends BeastEntity {
     private double fallSpeed;
     /** Whether the tongue has touched somebody already. */
     private boolean tongueStuck;
+    /** Whether the tongue has pulled somebody in, and not just met a shield. */
+    private boolean hasCaught;
 
     /** Client: the height of the ground under it during a high hop, otherwise not a number. */
     private double shadowHeight = Double.NaN;
@@ -239,7 +254,7 @@ public class Leadtoad extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : super.restAfter(attack);
+        return isHelper() ? HELPER_REST : attack == TONGUE && hasCaught ? REST_AFTER_CATCH : super.restAfter(attack);
     }
 
     /** Helping from a book, it hits twice as hard as other beasts, but only every 4 seconds. */
@@ -369,6 +384,9 @@ public class Leadtoad extends BeastEntity {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(),
                     40, radius / 2, 0.05, radius / 2, 0.15);
         }
+        if (isRare()) {
+            level.sendParticles(ParticleTypes.LAVA, getX(), getY() + 0.2, getZ(), 14, radius / 3, 0.1, radius / 3, 0);
+        }
         strikeAround(position(), radius, attack);
     }
 
@@ -377,6 +395,7 @@ public class Leadtoad extends BeastEntity {
         if (tick == 0) {
             playSound(LeadtoadModule.SWELL);
             tongueStuck = false;
+            hasCaught = false;
         } else if (out == 0) {
             playSound(LeadtoadModule.TONGUE);
         }
@@ -388,7 +407,7 @@ public class Leadtoad extends BeastEntity {
                     .ifPresent(victim -> {
                         // It sticks to the first one it touches, even to a shield.
                         tongueStuck = true;
-                        strike(victim, TONGUE);
+                        hasCaught = strike(victim, TONGUE);
                     });
         }
     }
@@ -441,8 +460,11 @@ public class Leadtoad extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
+        if (isRare() && (attack == HOP || attack == HIGH_HOP || attack == HEAVY)) {
+            victim.igniteForSeconds(BURNS);
+        }
         if (attack == LASH) {
-            // Along with the tongue.
+            // Along with the mace.
             Vec3 out = victim.position().subtract(position());
             toss(victim, new Vec3(-out.z, 0, out.x), LASH_THROW / Targets.THROW_LENGTH);
         }
@@ -497,9 +519,20 @@ public class Leadtoad extends BeastEntity {
         return attackTicks() >= flies && !isDown();
     }
 
+    /** Whether it lies on its back after the quake. Works on both sides. */
+    private boolean isBellyUp() {
+        return shownAttack() == QUAKE && attackTicks() >= QUAKE.windUp() && attackTicks() < QUAKE_ON_ITS_FEET;
+    }
+
+    /** Whether the metal in the cracks of a rare one blazes up, because it strains or has just come down. Works on both sides. */
+    public boolean blazes() {
+        Attack shown = shownAttack();
+        return shown != null && attackTicks() >= BLAZES && attackTicks() < shown.windUp() + shown.active() + BLAZES;
+    }
+
     /** Whether this damage meets solid lead. Works on both sides. */
     private boolean isTooHeavyFor(DamageSource source) {
-        return !isOpen() && !isWeightless() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        return !isOpen() && !isWeightless() && !isBellyUp() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
     }
 
     @Override
@@ -640,10 +673,10 @@ public class Leadtoad extends BeastEntity {
         return false;
     }
 
-    /** It is very small, so a blow a little beside its body counts too: in a box of 1 x 0.8. */
+    /** It is low, and only in the air for a moment, so a blow a little beside its body counts too. */
     @Override
     public float getPickRadius() {
-        return 0.15F;
+        return 0.1F;
     }
 
     @Override
@@ -652,7 +685,7 @@ public class Leadtoad extends BeastEntity {
     }
 
     /**
-     * Whether it should be heard from afar. It is small, and the Nether keeps no tracks, so until a fight begins its voice is
+     * Whether it should be heard from afar. It is low, and the Nether keeps no tracks, so until a fight begins its voice is
      * what gives it away.
      */
     private boolean isCalling() {

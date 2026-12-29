@@ -45,6 +45,8 @@ public final class WebSpiderScenes implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
             command("gamemode spectator @a");
+            // So that the pictures show more than its glow.
+            command("effect give @a minecraft:night_vision infinite 0 true");
             command("tp @p 0 " + (Y + 2) + " 6 180 0");
             context.waitTicks(40);
             command("fill -13 " + (Y - 1) + " -13 13 " + (Y + 9) + " 13 deepslate");

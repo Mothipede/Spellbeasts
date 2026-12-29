@@ -27,6 +27,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
@@ -396,6 +397,55 @@ public final class LeadtoadTests {
         helper.runAfterDelay(17, () -> {
             hit(player, toad, 1);
             helper.assertTrue(toad.isOpen(), "It should be open");
+            toad.discard();
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void onItsBackAfterTheQuakeNoLeadCoversIt(GameTestHelper helper) {
+        Leadtoad toad = leadtoad(helper, MIDDLE);
+        ServerPlayer player = Fixtures.player(helper, START);
+        // The shock doesn't matter here.
+        player.setGameMode(GameType.CREATIVE);
+        Poses.attack(toad, QUAKE);
+        helper.runAfterDelay(QUAKE.windUp() + 8, () -> {
+            assertLoses(helper, toad, 10, () -> hit(player, toad, 10));
+            helper.assertFalse(toad.isOpen(), "It isn't stunned");
+        });
+        helper.runAfterDelay(QUAKE.length() - 4, () -> {
+            assertLoses(helper, toad, 4, () -> hit(player, toad, 10));
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void aRareOneSplashesMoltenMetal(GameTestHelper helper) {
+        Leadtoad toad = leadtoad(helper, START);
+        toad.setRare(true);
+        ServerPlayer player = Fixtures.player(helper, START.add(0, 0, 4));
+        toad.setTarget(player);
+        Poses.attack(toad, HOP);
+        helper.runAfterDelay(HOP.windUp() + 19, () -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth() && player.isOnFire(), "It should hit them and set them alight");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void whoeverItsTongueCatchesIsStampedOnAtOnce(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, START.add(0, 0, 4.5));
+        BeastEntity toad = helper.spawn(LeadtoadModule.TYPE.entity(), START);
+        toad.setBeastLevel(3);
+        toad.setTarget(player);
+        Poses.attack(toad, TONGUE);
+        helper.runAfterDelay(TONGUE.length() + 12, () -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It should have caught them");
+            helper.assertTrue(toad.currentAttack() != null && toad.currentAttack() != TONGUE, "It should be at it again already");
             toad.discard();
             Fixtures.leave(player);
             helper.succeed();
