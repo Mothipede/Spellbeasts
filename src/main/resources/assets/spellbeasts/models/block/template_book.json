@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "#cover",
+    "north": "#spine",
+    "south": "#cover",
+    "east": "#cover",
+    "west": "#cover",
+    "up": "#up",
+    "down": "#cover"
+  }
+}

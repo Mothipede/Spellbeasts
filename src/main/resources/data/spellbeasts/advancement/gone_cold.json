@@ -1,0 +1,9 @@
+{
+  "parent": "spellbeasts:something_out_there",
+  "display": {
+    "icon": {"id": "spellbeasts:beast_essence"},
+    "title": {"translate": "advancements.spellbeasts.gone_cold.title"},
+    "description": {"translate": "advancements.spellbeasts.gone_cold.description"}
+  },
+  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "power_lost"}}}
+}

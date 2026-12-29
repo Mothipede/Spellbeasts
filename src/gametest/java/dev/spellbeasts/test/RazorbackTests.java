@@ -208,6 +208,20 @@ public final class RazorbackTests {
     }
 
     @GameTest(maxTicks = 60)
+    public void itNeverThrowsAPlayerIntoLava(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        wall(helper, 6, 1, 1, Blocks.LAVA);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 3.5));
+        attack(helper, "charge", START);
+        helper.runAtTickTime(46, () -> {
+            helper.assertTrue(player.getHealth() < 20, "The blow itself should still land");
+            helper.assertTrue(player.getDeltaMovement().horizontalDistance() < 0.5, "It threw the player towards the lava");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
     public void aClosedDoorStopsTheCharge(GameTestHelper helper) {
         Fixtures.floor(helper);
         wall(helper, 4, 2, 3, Blocks.OAK_FENCE);

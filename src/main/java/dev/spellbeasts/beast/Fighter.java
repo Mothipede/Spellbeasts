@@ -1,7 +1,12 @@
 package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.journal.JournalKeeper;
+import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import java.util.EnumSet;
@@ -14,6 +19,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
@@ -60,6 +66,7 @@ public abstract class Fighter extends Monster {
     private static final int REST = 40;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
+    private static final int BURN_CREDIT = 15 * 20;
     private static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
 
     private static final EntityDataAccessor<Integer> DATA_LEVEL =
@@ -84,8 +91,13 @@ public abstract class Fighter extends Monster {
     private int rest;
     private int openTicks;
     private int openImmunity;
+    /** Whether it is being opened by {@link #openByChance} right now. */
+    private boolean byChance;
     /** Everyone the current strike has hit already. */
     private final Set<Entity> struck = new HashSet<>();
+    /** The hot weapon that hit it last, and when. */
+    private @Nullable Weapon hotWeapon;
+    private long hotWeaponTime;
 
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
@@ -221,6 +233,11 @@ public abstract class Fighter extends Monster {
         return attack;
     }
 
+    /** Whether an attack of its is still coming. Server only. */
+    public final boolean isWindingUp() {
+        return attack != null && attackTick < attack.windUp();
+    }
+
     /** How many ticks {@link #shownAttack} has been going. Works on both sides. */
     protected final int attackTicks() {
         return level().isClientSide() ? (int) (actionAnimation.getTimeInMillis(tickCount) / 50) : attackTick;
@@ -229,8 +246,7 @@ public abstract class Fighter extends Monster {
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
-            Vec3 to = target.position().subtract(position());
-            aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), turnSpeed());
+            turnAim(target.position(), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         float yaw = aimYaw + facing(attack);
@@ -248,6 +264,12 @@ public abstract class Fighter extends Monster {
     /** How far it turns in a tick while it aims, in degrees. */
     protected float turnSpeed() {
         return 20;
+    }
+
+    /** Turns the aim towards a point, by no more than this many degrees. Also for attacks that go on turning while they hurt. */
+    protected final void turnAim(Vec3 point, float degrees) {
+        Vec3 to = point.subtract(position());
+        aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
     }
 
     /** How far the body is turned away from the aim in this attack, in degrees: 180 for a kick with the hind legs. */
@@ -310,6 +332,16 @@ public abstract class Fighter extends Monster {
     protected void onStrike(LivingEntity victim, Attack attack) {
     }
 
+    /**
+     * Throws or pulls a creature like {@link Targets#toss}, but never a player who could fall into lava or the void on the
+     * way. The blow itself has to do then.
+     */
+    protected final void toss(LivingEntity victim, Vec3 direction, double speed) {
+        if (!(victim instanceof Player && Abyss.isOnTheWay(level(), victim.position(), direction, speed * Targets.THROW_LENGTH))) {
+            Targets.toss(victim, direction, speed);
+        }
+    }
+
     /** Lets an attack with several blows hit the same creature again. */
     protected final void nextStrike() {
         struck.clear();
@@ -317,11 +349,16 @@ public abstract class Fighter extends Monster {
 
     /** Hits everything within the reach of the attack and this angle to both sides of the aim taken together. */
     protected final boolean strikeInFront(Attack attack, float degrees) {
+        return strikeToward(aim(), attack, degrees);
+    }
+
+    /** As {@link #strikeInFront}, for blows to the side or the back. The direction is flat and one block long. */
+    protected final boolean strikeToward(Vec3 direction, Attack attack, float degrees) {
         double limit = Math.cos(Math.toRadians(degrees / 2));
         boolean hit = false;
         for (LivingEntity victim : near(position(), attack.reach() + getBbWidth() / 2)) {
             Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
-            if (to.lengthSqr() < 0.01 || to.normalize().dot(aim()) >= limit) {
+            if (to.lengthSqr() < 0.01 || to.normalize().dot(direction) >= limit) {
                 hit |= strike(victim, attack);
             }
         }
@@ -352,7 +389,8 @@ public abstract class Fighter extends Monster {
         return ServerExplosion.getSeenPercent(from, victim) > 0;
     }
 
-    private boolean mayStrike(LivingEntity victim) {
+    /** Whether its attacks may hurt this creature now. */
+    protected final boolean mayStrike(LivingEntity victim) {
         return victim != this && victim.isAlive() && canStrike(victim) && !isBystander(victim);
     }
 
@@ -366,10 +404,51 @@ public abstract class Fighter extends Monster {
     /** Whether its attacks hurt this creature, which is alive and not itself. */
     protected abstract boolean canStrike(LivingEntity victim);
 
+    // The power in it
+
+    /** What a hot weapon takes from it, or null if there is nothing to take. */
+    protected @Nullable BoundBeast powerToTake() {
+        return null;
+    }
+
+    /** Called for every hit by a player, just before it lands. */
+    public final void rememberHit(Weapon weapon) {
+        Capture.warn(this, weapon);
+        // A cold hit changes nothing: it may still be burning from the hot one before.
+        if (BeastItems.isHot(weapon.stack(), level())) {
+            // A copy, because the player may move the item before the end, and that empties the old stack.
+            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
+            hotWeaponTime = level().getGameTime();
+        }
+    }
+
+    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
+    @Override
+    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
+        Player responsible = super.resolvePlayerResponsibleForDamage(source);
+        if (source.getEntity() instanceof Player player) {
+            setLastHurtByPlayer(player, BURN_CREDIT);
+        }
+        return responsible;
+    }
+
+    /**
+     * The weapon that set it alight. A hot weapon burns what it hits, so the victim often dies from the fire and not from
+     * the blade; then this weapon gets its power. Null if that was too long ago or its player has left.
+     */
+    final @Nullable Weapon recentHotWeapon() {
+        if (hotWeapon == null) {
+            return null;
+        }
+        // Looked up again, because the game makes a new player object after a death or a new login.
+        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
+        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
+    }
+
     // Open
 
     /**
-     * Whether its trick has been solved: it can't act and takes double damage. Works on both sides.
+     * Whether its trick has been solved: it can't act and takes more damage. Works on both sides.
      */
     public final boolean isOpen() {
         return entityData.get(DATA_ANIMATION) % ANIMATION_CODES == CODE_OPEN;
@@ -377,7 +456,8 @@ public abstract class Fighter extends Monster {
 
     /**
      * Opens it for this many ticks and ends its attack. Does nothing while it is open or for 60 ticks afterwards, so a trick
-     * can't be repeated without end.
+     * can't be repeated without end. Everyone who sees it has learned its trick; if this wasn't the trick, use
+     * {@link #openByChance}.
      *
      * @return whether it opened
      */
@@ -390,7 +470,25 @@ public abstract class Fighter extends Monster {
         openTicks = ticks;
         play(CODE_OPEN);
         playSound(ModSounds.BEAST_OPEN, 1, 1);
+        if (!byChance) {
+            trickWorked();
+        }
         return true;
+    }
+
+    /** The same as {@link #open}, for a mistake that isn't the trick, like running into a shield. The journal stays silent. */
+    protected final boolean openByChance(int ticks) {
+        byChance = true;
+        try {
+            return open(ticks);
+        } finally {
+            byChance = false;
+        }
+    }
+
+    /** Writes its trick into the journal of everyone who sees it. Call it if the trick does something else than open it. */
+    protected final void trickWorked() {
+        JournalKeeper.trickWorked(this);
     }
 
     /** Ends the open state early. */
@@ -469,6 +567,10 @@ public abstract class Fighter extends Monster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
+        if (hotWeapon != null && level.getGameTime() - hotWeaponTime >= BURN_CREDIT) {
+            // It would also keep a player in memory who has left.
+            hotWeapon = null;
+        }
         if (attack != null) {
             tickCurrentAttack(level);
         } else {
@@ -484,14 +586,24 @@ public abstract class Fighter extends Monster {
         super.setTarget(target);
     }
 
-    /** Adds 40 % health for each extra player nearby. Happens once, at the start of its first fight. */
+    /** Whether a player near the start of its first fight makes it stronger. */
+    protected boolean isPartOfCrowd(Player player) {
+        return !player.isSpectator() && !player.isCreative();
+    }
+
+    /** The part of its health that it gains for each player after the first. */
+    protected float healthPerExtraPlayer() {
+        return 0.4F;
+    }
+
+    /** Adds health for each extra player nearby. Happens once, at the start of its first fight. */
     private void growForCrowd(Player first) {
         AttributeInstance maxHealth = getAttribute(Attributes.MAX_HEALTH);
         int others = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24),
-                player -> player != first && !player.isSpectator() && !player.isCreative()).size();
+                player -> player != first && isPartOfCrowd(player)).size();
         if (others > 0 && !maxHealth.hasModifier(MANY_PLAYERS)) {
             float before = getMaxHealth();
-            maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, 0.4 * others,
+            maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, healthPerExtraPlayer() * others,
                     AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
             heal(getMaxHealth() - before);
         }

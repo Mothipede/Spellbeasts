@@ -91,10 +91,6 @@ public final class RimeharePower extends BeastPower {
         return chill != null && chill.isHeld && creature.level().getGameTime() < chill.frozenUntil;
     }
 
-    private static boolean canHold(LivingEntity creature) {
-        return Targets.canControl(creature) && creature.canFreeze();
-    }
-
     @Override
     public void onHit(PowerUse use, Hit hit) {
         LivingEntity creature = hit.target();
@@ -130,7 +126,7 @@ public final class RimeharePower extends BeastPower {
         hits = Math.min(hits, needed - 1);
         creature.setAttached(CHILL, new Chill(hits, now, 0, false, before.nextFreeze));
         level.sendParticles(ParticleTypes.SNOWFLAKE, creature.getX(), creature.getY(0.6), creature.getZ(), 4 * hits, 0.3, 0.3, 0.3, 0.02);
-        if (canHold(creature)) {
+        if (Targets.canControl(creature)) {
             int cold = creature.getTicksRequiredToFreeze() * hits / needed;
             creature.setTicksFrozen(Math.max(creature.getTicksFrozen(), cold));
         }
@@ -139,9 +135,12 @@ public final class RimeharePower extends BeastPower {
     private static void freeze(ServerLevel level, LivingEntity creature, float seconds) {
         int ticks = Math.round(seconds * 20);
         long now = level.getGameTime();
-        boolean isHeld = canHold(creature);
+        // Not only what the frost of the game can hurt: that would leave out all the undead.
+        boolean isHeld = Targets.canControl(creature);
         creature.setAttached(CHILL, new Chill(0, now, now + ticks, isHeld, now + FREEZE_PAUSE));
         if (isHeld) {
+            // A hot weapon has set it alight, and what burns is never shown as frozen.
+            creature.clearFire();
             // Thaws by 2 a tick. Until then the game shows it shivering, as in powder snow.
             creature.setTicksFrozen(creature.getTicksRequiredToFreeze() + 2 * ticks);
             if (creature instanceof Creeper creeper) {
@@ -168,7 +167,7 @@ public final class RimeharePower extends BeastPower {
 
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        if (canHold(creature) && !isFrozenSolid(creature) && use.tryUse(GUARD_PAUSE)) {
+        if (Targets.canControl(creature) && !isFrozenSolid(creature) && use.tryUse(GUARD_PAUSE)) {
             freeze(use.world(), creature, use.at(GUARD_SECONDS));
         }
     }

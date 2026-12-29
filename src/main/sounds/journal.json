@@ -1,0 +1,3 @@
+{
+  "journal.write": {"subtitle": "subtitles.spellbeasts.journal.write", "sounds": [{"name": "minecraft:item.book.page_turn", "type": "event", "pitch": 1.2, "volume": 0.6}]}
+}

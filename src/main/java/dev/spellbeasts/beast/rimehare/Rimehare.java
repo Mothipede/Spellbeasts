@@ -44,6 +44,8 @@ public final class Rimehare extends BeastEntity {
     private static final int FEWEST_PLATES = 6;
     /** From the middle of one plate to the next, in blocks. */
     private static final double SPACING = 1;
+    /** The same across the edge of a step, where there is no room for its body on either side. */
+    private static final double STEP_SPACING = 1.5;
     private static final double LAY_SPEED = 0.35;
     private static final double RACE_SPEED = 0.7;
     private static final double LAY_RANGE = 11;
@@ -219,13 +221,25 @@ public final class Rimehare extends BeastEntity {
             return null;
         }
         for (float detour : DETOURS) {
-            Vec3 spot = groundAt(from.add(Vec3.directionFromRotation(0, heading + detour).scale(SPACING)));
+            Vec3 spot = nextTo(from, heading + detour);
             if (spot != null) {
                 heading += detour;
                 return spot;
             }
         }
         return null;
+    }
+
+    /** The next place in this direction, or null if there is none. */
+    private @Nullable Vec3 nextTo(Vec3 from, float yaw) {
+        Vec3 way = Vec3.directionFromRotation(0, yaw);
+        Vec3 spot = groundAt(from.add(way.scale(SPACING)));
+        if (spot != null) {
+            return spot;
+        }
+        // Only if it really goes up or down there, or the track would lead through a fence.
+        spot = groundAt(from.add(way.scale(STEP_SPACING)));
+        return spot != null && Math.abs(spot.y - from.y) > 0.5 ? spot : null;
     }
 
     /**
@@ -430,6 +444,12 @@ public final class Rimehare extends BeastEntity {
         }
     }
 
+    /** Fast enough to turn right round before a kick, or it would miss whoever stands in front of it. */
+    @Override
+    protected float turnSpeed() {
+        return 30;
+    }
+
     /** It kicks with its hind legs. */
     @Override
     protected float facing(Attack attack) {
@@ -440,7 +460,7 @@ public final class Rimehare extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         // A helper keeps the monster near, or its player would have to run after it.
         if (attack == KICK && !isHelper()) {
-            Targets.toss(victim, aim(), 0.9);
+            toss(victim, aim(), 0.9);
         }
     }
 

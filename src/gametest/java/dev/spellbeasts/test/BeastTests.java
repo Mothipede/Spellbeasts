@@ -4,12 +4,15 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.Targets;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
@@ -17,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 
 /** What all beasts have in common. */
@@ -33,6 +37,23 @@ public final class BeastTests {
             helper.assertTrue(strong.getBbWidth() > weak.getBbWidth(), "A stronger beast should be bigger");
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void theNetherCountsEightfoldAndTheEndIsStrong(GameTestHelper helper) {
+        MinecraftServer server = helper.getLevel().getServer();
+        BlockPos spawn = server.overworld().getRespawnData().pos();
+        // Three levels' worth of distance in the Overworld, seen from the Nether.
+        int away = 3 * SpellbeastsConfig.get().blocksPerLevel / 8 + 1;
+        BlockPos far = new BlockPos(spawn.getX() / 8 + away, 64, spawn.getZ() / 8);
+        // The level is partly chance.
+        for (int i = 0; i < 50; i++) {
+            int nether = BeastEntity.wildLevel(server.getLevel(Level.NETHER), far);
+            helper.assertTrue(nether >= 4, "Expected at least level IV far out in the Nether, got " + nether);
+            int end = BeastEntity.wildLevel(server.getLevel(Level.END), BlockPos.ZERO);
+            helper.assertTrue(end >= 3 && end <= 5, "Expected level III to V in the End, got " + end);
+        }
+        helper.succeed();
     }
 
     @GameTest(maxTicks = 120)

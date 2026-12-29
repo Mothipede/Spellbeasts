@@ -26,10 +26,10 @@ An axe is melee against creatures and a tool on blocks.
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
 8. **Friends stay friends.** Hit or shoot a pet, a villager, a friend, or a player whom the server protects, and nothing happens that vanilla wouldn't do: no fire, no extra damage, not even from a hot weapon. The one exception is good for them: the Mending Stag's shots heal. A rod pulls cows, pets and beasts that haven't noticed you as in vanilla.
-9. **Extra blocks** broken by a power (felling, veins, 3x3): 4 a tick (up to 8 in the first), only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
+9. **Extra blocks** broken by a power (felling, veins, 3x3): 4 a tick (up to 8 in the first), only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, unless sneaking is what starts it, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
 10. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
 11. **Armour** comes after the shield: a blow you block completely uses up nothing.
-12. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
+12. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. All but the Razorback's move them at most once every 3 s, never during a wind-up, and never open them. An Anvilback from a book can draw them all away from you.
 
 **Tooltip:** one line for each beast with its real number, for example "Emberwolf III: burns for 6 seconds".
 **Particles:** at most 12 for a hit, 40 for an area.
@@ -39,9 +39,9 @@ An axe is melee against creatures and a tool on blocks.
 |---|---|
 | Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
 | Ranged | `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
-| Tools | `onBlockMined`, `modifyDrops` |
+| Tools | `onBlockMined`, `onSneakUse`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
-| Armour | `armourTick`, `onHurt`, `glideTick` |
+| Armour | `armourTick`, `onHurt`, `glideTick`, `onAirKey`, `onLanding` |
 
 `wornTick` runs every 10 t for each worn item **and both hands**, `armourTick` as often but once for each beast in the armour, however many pieces hold it. All speed bonuses are set there with `PowerUse.modify`. `glideTick` runs every tick while gliding. Two more: `onDurabilityLoss` for the Anvilback, and `dropEnchantment` for beasts that stand in for Fortune, Silk Touch or Looting.
 
@@ -136,33 +136,45 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 
 **Hoe extra:** ripe crops you break replant themselves with one of their own seeds. Sneak to clear them for good.
 
+## 2b. The beasts of the Nether
+
+### Leadtoad: weight
+Colour `#7C7F92`. Particles `block` of the ground. Sound `item.mace.smash_ground` 0.7.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee, ranged | Drags enemies near the target into a pile round it. Those that fly fall down | From 3/3.5/4/4.5/5/6/8 blocks, once every 5 s |
+| Tools | Sneak and use it on the block under you to sink a shaft. You land unhurt. It stops above holes, lava and water, and at chests and whatever the tool can't dig. Not with a block in the other hand | 3/4/6/8/10/12/16 deep |
+| Guard | Slams the creature into the ground, which also hurts enemies beside it | 2/3/4/5/6/8/11, once every 5 s |
+| Armour | Sneak in the air to drop like a stone, without fall damage. Enemies round you are hurt. Never above lava or the void | Radius 2.5/3/3/3.5/4/5/6, damage 2/2.5/3/4/5/6.5/9, once every 2 s |
+
 ## 2c. The beasts of the snow
 
 ### Rimehare: ice
 Colour `#A9DDF0`. Particles `snowflake`. Sound `entity.ice_ball.break` 0.7.
 | Family | Effect | Numbers |
 |---|---|---|
-| Melee, ranged | Full swings and shots chill. Enough of them freeze the creature solid: it can't move or attack, and the next hit shatters the ice for more damage. Players, wild beasts, Binders and bosses aren't held, but the ice shatters on them too | After 4/4/3/3/3/2/2 hits, for 1/1.2/1.5/1.8/2.2/2.6/3 s, shatter +2/3/4/5/6/7.5/10. Once every 8 s for each creature |
+| Melee, ranged | Full swings and shots chill. Enough of them freeze the creature solid: it can't move or attack, and the next hit shatters the ice for more damage. It also puts out a fire. Players, wild beasts, Binders and bosses aren't held, but the ice shatters on them too | After 4/4/3/3/3/2/2 hits, for 1/1.2/1.5/1.8/2.2/2.6/3 s, shatter +2/3/4/5/6/7.5/10. Once every 8 s for each creature |
 | Tools | Lava behind a block you mine hardens: still lava to obsidian, flowing lava to cobblestone. Not while you sneak | 1/2/3/4/5/6/8 blocks |
 | Guard | Freezes the creature | 0.6/0.8/1/1.2/1.5/1.8/2.4 s, once every 5 s |
 | Armour | Walk on water. Sneak to sink. Not when you fall from more than 3 blocks up | Ice 1/2/2/3/3/4/5 blocks around you |
 
 **Arrow extra:** a shot into water freezes a raft, 1/1/1/2/2/2/3 blocks each way. The ice is Frost Walker's, and melts like it.
 **As a helper:** runs round your target, slows it and kicks it.
+
 ## 3. The curses
 
 Strong gifts with a catch. The catch is the same at every level and counts once.
 
+**Getting rid of one:** burn for 10 seconds in a row with the item worn or in your hand, also if it is a beast book. The curse jumps off, wild, and the fire goes out. Putting the item away or the fire out starts it over. In Peaceful it stays, and says so. For an operator, `/spellbeasts unbind` frees the item in the hand, or else the first cursed one, and gives the curse back in a book.
+
 ### Clinger
 Colour `#B7A3A0`. Sound `block.honey_block.slide`.
-**Gift:** the item stays with you through death, and never breaks out. **Catch:** you can't take it off or drop it until you have burned for 10 seconds in a row. Then the Clinger jumps off, wild.
+**Gift:** the item stays with you when you die, and nothing in it breaks out. If the item itself breaks, the Clinger comes out like any beast. **Catch:** you can't throw it away (Q), and can't take it off while you wear it.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged, guard | Slows the creature for 2 s | -10/14/18/22/28/34/42 % |
 | Tools | Drops go straight into your inventory | |
 | Armour | More armour | +1/1/1.5/1.5/2/2.5/3 |
-
-`/spellbeasts unbind` removes one for an operator.
 
 ### Gone Cat
 Colour `#5F6B7A`. Sound `entity.cat.hiss` 0.5.
@@ -175,7 +187,7 @@ Colour `#5F6B7A`. Sound `entity.cat.hiss` 0.5.
 
 ### Glutton Hound
 Colour `#C4574E`. Sound `entity.generic.eat` 0.4 pitch 0.7.
-**Gift:** it feeds you. **Catch:** you get hungry twice as fast.
+**Gift:** it feeds you. **Catch:** running, fighting and mining make you hungry twice as fast. Healing costs no more than usual.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged, guard | A hit on a hostile feeds you | 1/1/1/2/2/2/3 food, saturation 0.4/0.8/1.2/1.2/1.6/2.4/3, once every 1.5 s |
@@ -217,6 +229,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Quarrymole | Bursts up under your target every 5 s, hits it and holds it for 1 s |
 | Hushmoth | Every 4 s makes the mob nearest you forget you for 3 s |
 | Mending Stag | Heals you 1 HP every 2 s while you are within 8 blocks |
+| Leadtoad | Hops onto your target every 4 s: double damage |
 
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
@@ -267,3 +280,17 @@ Everyone gets a message and hears `block.anvil.use` pitch 0.5. The tiers are sav
 8. Hammers: tiers survive a restart, and Hundredhide's hammer raises all four.
 9. Essence: the right cost for each level, nothing past V, nothing for an Elder.
 10. A wild beast, a Binder and a boss take a power's damage but none of its holds, stuns, theft, slowing or forgetting. An area effect leaves a calm zombified piglin alone and hits an angry one.
+
+## 9. The beasts of the expansion
+
+### Mockmonkey: multishot
+Colour `#D98A3D`. Particles `cloud`. Sound `item.trident.throw` pitch 1.3.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee | **Throw your weapon:** sneak and swing at nothing. It hits up to 3 creatures with its beasts and comes back. A hot throw can take a beast | 10/11/12/14/16/18/22 blocks, 70/75/80/85/90/95/100 % damage, once every 3 s |
+| Ranged | Extra ghost shots in a fan. They set off no beasts and can't be picked up. They fly through whoever isn't hostile, and only one of a shot hurts the same creature, for at most 20 | 1/1/2/2/2/3/4, each 40/50/50/60/70/80/90 % damage |
+| Tools | The next blocks of the same kind in the row break too: straight ahead, or along the ground when you look down at the last one. Ripe crops only take ripe ones with them | 1/1/2/2/2/3/4 |
+| Guard | The creature is hit with its own strength | 40/50/60/75/90/110/140 % of its attack damage, at most 20, once every 3 s |
+| Armour | **Jump once more in the air.** The fall until then doesn't hurt | 0.8/0.9/1/1.1/1.2/1.35/1.6 of a jump |
+
+What flies is a picture. The weapon stays in your hand on cooldown, so it can't be lost. Put it away and the picture vanishes.

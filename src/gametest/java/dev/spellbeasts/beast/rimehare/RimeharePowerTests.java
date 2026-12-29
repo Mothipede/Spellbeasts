@@ -103,6 +103,8 @@ public final class RimeharePowerTests {
         ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
         Husk husk = helper.spawn(EntityTypes.HUSK, new Vec3(6, 2, 6));
         husk.setTarget(player);
+        // As from a hot weapon.
+        husk.igniteForSeconds(8);
         PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, RimehareModule.TYPE, 7), husk);
         helper.assertTrue(RimeharePower.isFrozenSolid(husk), "The shield should have frozen it");
         Vec3 before = husk.position();

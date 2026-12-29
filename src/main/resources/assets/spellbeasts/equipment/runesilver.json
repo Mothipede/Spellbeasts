@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "spellbeasts:runesilver"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "spellbeasts:runesilver"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "spellbeasts:runesilver"
+      }
+    ]
+  }
+}

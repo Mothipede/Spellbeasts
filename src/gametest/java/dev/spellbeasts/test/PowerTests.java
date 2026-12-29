@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.power.PowerDamage;
@@ -12,6 +13,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
@@ -20,6 +22,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -117,6 +120,47 @@ public final class PowerTests {
         helper.assertValueEqual(wither.getDeltaMovement(), Vec3.ZERO, "a boss");
         wither.discard();
         helper.succeed();
+    }
+
+    @GameTest
+    public void aBeastIsThrownSeldomAndNeverOutOfAnAttack(GameTestHelper helper) {
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.middleBlock());
+        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, MIDDLE);
+        Poses.attack(beast, beast.attacks().getFirst());
+        helper.assertFalse(Targets.tryThrow(beast), "It is winding up");
+        Poses.idle(beast);
+        helper.assertTrue(Targets.tryThrow(beast), "The first time");
+        helper.assertFalse(Targets.tryThrow(beast), "Again at once");
+        helper.assertTrue(Targets.tryThrow(cow) && Targets.tryThrow(cow), "A cow can always be thrown");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void aKeyPressedInTheAirReachesTheArmourUntilThePlayerLands(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, TestMod.testBeast, 1));
+        TestPower.CALLS.clear();
+        player.setOnGround(true);
+        press(player, false, true);
+        helper.assertValueEqual(TestPower.CALLS, List.of(), "hooks for a key pressed on the ground");
+        player.setOnGround(false);
+        press(player, false, true);
+        helper.assertValueEqual(TestPower.CALLS, List.of(), "hooks for a key that was already down");
+        press(player, false, false);
+        press(player, true, false);
+        press(player, true, true);
+        helper.assertValueEqual(TestPower.CALLS, List.of("JUMP true", "SNEAK false"), "keys, and whether that started a move");
+        player.setOnGround(true);
+        press(player, false, false);
+        helper.assertValueEqual(TestPower.CALLS, List.of("JUMP true", "SNEAK false", "down"), "hooks after landing");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** What a client sends when the player presses or lets go of a key. */
+    private static void press(ServerPlayer player, boolean jump, boolean sneak) {
+        player.connection.handlePlayerInput(new ServerboundPlayerInputPacket(new Input(false, false, false, false, jump, sneak, false)));
     }
 
     @GameTest

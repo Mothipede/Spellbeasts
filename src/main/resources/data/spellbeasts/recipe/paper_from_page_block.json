@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "paper",
+  "ingredients": [
+    "spellbeasts:page_block"
+  ],
+  "result": {
+    "id": "minecraft:paper",
+    "count": 9
+  }
+}

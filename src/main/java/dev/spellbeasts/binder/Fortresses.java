@@ -1,0 +1,38 @@
+package dev.spellbeasts.binder;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.boss.BossType;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The fortresses as part of the Bookwild. Where they stand and how often is data: {@code worldgen/structure/<elder>_fortress.json}
+ * and {@code worldgen/structure_set/fortresses.json}. All four are there from the start, but one is only built once its boss
+ * is registered under the same id, so a new boss needs nothing here.
+ */
+public final class Fortresses {
+    static final StructureType<FortressStructure> FORTRESS =
+            Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Spellbeasts.id("fortress"), () -> FortressStructure.CODEC);
+    static final StructurePieceType GATE = piece("fortress_gate", GatePiece::new);
+    static final StructurePieceType ROOM = piece("fortress_room", RoomPiece::new);
+    static final StructurePieceType ARENA = piece("fortress_arena", ArenaPiece::new);
+
+    private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
+        return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Spellbeasts.id(path), type);
+    }
+
+    /** The boss that lives there, or null as long as it doesn't exist. */
+    static @Nullable BossType<?> boss(Fortress fortress) {
+        return BossType.all().stream().filter(boss -> boss.id().equals(Spellbeasts.id(fortress.id()))).findFirst().orElse(null);
+    }
+
+    /** Loading this class has already registered everything. */
+    public static void register() {
+    }
+
+    private Fortresses() {
+    }
+}

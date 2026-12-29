@@ -12,13 +12,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.phys.BlockHitResult;
 import org.jspecify.annotations.Nullable;
 
 /**
  * What a beast does in an item. Override the hooks you need; the others do nothing.
  *
- * <p>All hooks run on the server, and only {@link PowerEvents} calls them. While one runs, nothing it causes calls
- * another: a power never sets off a power. There is one object for each beast, so it can't remember anything about a player.
+ * <p>All hooks run on the server, and only {@link PowerEvents} and {@link AirMoves} call them. While one runs, nothing it
+ * causes calls another: a power never sets off a power. There is one object for each beast, so it can't remember anything
+ * about a player.
  */
 public class BeastPower {
 
@@ -53,6 +55,15 @@ public class BeastPower {
     }
 
     /**
+     * Tools: the player sneaks and uses the item on a block. If the block is hot, that heats the item instead.
+     *
+     * @return whether this did something. Then neither the game nor another beast does anything more
+     */
+    public boolean onSneakUse(PowerUse use, BlockHitResult hit) {
+        return false;
+    }
+
+    /**
      * Guard: a shield has stopped this creature's blow, or a rod has reeled in something hostile. {@code use.stack()} tells
      * which. Everyone else on a hook is only pulled, as in vanilla. Ask {@link Targets#canControl} before taking away its
      * control.
@@ -62,6 +73,15 @@ public class BeastPower {
 
     /** Armour: the player is about to be hurt. Called once, for the best piece with this beast. */
     public void onHurt(PowerUse use, Hurt hurt) {
+    }
+
+    /** The player is about to be hurt. Called once for each beast in anything worn or held. For the curses' catches. */
+    public void carriedHurt(PowerUse use, Hurt hurt) {
+    }
+
+    /** What everything tiring is multiplied with, once for each beast in anything worn or held. For the curses' catches. */
+    public float exhaustionFactor(PowerUse use) {
+        return 1;
     }
 
     /** Every 10 ticks for each item in a hand or worn, whatever its family. */
@@ -80,6 +100,14 @@ public class BeastPower {
     public void armourTick(PowerUse use) {
     }
 
+    /** Armour: the player has just pressed this key in mid-air. {@link AirMoves#start} keeps a move to one until they land. */
+    public void onAirKey(PowerUse use, AirMoves.Key key) {
+    }
+
+    /** Armour: the player has landed on the ground after a move that this beast had started with {@link AirMoves#start}. */
+    public void onLanding(PowerUse use) {
+    }
+
     /** Every tick while the player glides on wings that hold this beast. */
     public void glideTick(PowerUse use) {
     }
@@ -89,6 +117,10 @@ public class BeastPower {
      * blocks that a power breaks.
      */
     public void modifyDrops(PowerUse use, LootContext loot, List<ItemStack> drops) {
+    }
+
+    /** Tools: take away what a block drops. Runs when every beast in the tool has changed the drops. */
+    public void collectDrops(PowerUse use, List<ItemStack> drops) {
     }
 
     /**
@@ -118,7 +150,25 @@ public class BeastPower {
         return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
     }
 
-    /** A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. Client only. */
+    /** Curses: the tooltip line for what it gives in any item, text {@code power.spellbeasts.<id>.gift}. Client only. */
+    public final Component describeGift(BeastType<?> beast, int level) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + ".gift", giftNumbers(level));
+    }
+
+    /** Curses: the tooltip line for the price, text {@code power.spellbeasts.<id>.catch}. The same at every level. */
+    public final Component describeCatch(BeastType<?> beast) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + ".catch");
+    }
+
+    /** The numbers in the text of {@link #describeGift}. */
+    protected Object[] giftNumbers(int level) {
+        return new Object[0];
+    }
+
+    /**
+     * A second tooltip line if a partner in the same item makes a pair with this beast, otherwise null. A translatable text of
+     * its own, because the journal knows a pair by its key. Runs on both sides.
+     */
     public @Nullable Component describePair(ItemStack stack, Family family, int level) {
         return null;
     }

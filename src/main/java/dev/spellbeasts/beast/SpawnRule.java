@@ -16,9 +16,12 @@ public interface SpawnRule {
      */
     boolean fits(ServerLevel level, BlockPos pos, ServerPlayer hunter);
 
-    /** From nightfall to sunrise. */
+    /**
+     * From dusk to sunrise. The dark itself only comes at 13000, but beds work from 12542, so whoever goes to bed as soon as
+     * possible would never meet a beast of the night.
+     */
     static boolean isNight(ServerLevel level) {
-        return isBetween(level, 13000, 23000);
+        return isBetween(level, 12000, 23000);
     }
 
     /** Whether the sun rises here. It doesn't in the Nether, the End and the Bookwild. */

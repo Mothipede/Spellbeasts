@@ -204,8 +204,11 @@ public final class RimehareTests {
         Rimehare hare = hare(helper, player, START, 3);
         int[] coldest = {0};
         helper.onEachTick(() -> {
-            player.doTick();
-            dressed.doTick();
+            // Back to the middle of the ice, because the two push each other away.
+            for (ServerPlayer each : List.of(player, dressed)) {
+                each.snapTo(helper.absoluteVec(CENTRE));
+                each.doTick();
+            }
             coldest[0] = Math.max(coldest[0], player.getTicksFrozen());
             helper.assertValueEqual(dressed.getTicksFrozen(), 0, "frost on someone in leather boots");
         });

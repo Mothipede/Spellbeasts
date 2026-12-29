@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
@@ -7,6 +8,7 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
 import java.util.Comparator;
@@ -17,8 +19,10 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -35,6 +39,7 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -43,6 +48,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -55,7 +61,6 @@ public abstract class BeastEntity extends Fighter {
     private static final ByLevel HELPER_HEALTH = new ByLevel(20, 25, 30, 36, 43, 52, 64);
     private static final ByLevel HELPER_DAMAGE = new ByLevel(3, 3.5F, 4.5F, 5.5F, 6.5F, 8, 10);
 
-    private static final int BURN_CREDIT = 15 * 20;
     private static final int LEAVE_AFTER = 60 * 20;
     private static final double LONELY_RANGE = 128;
     private static final double HELPER_RANGE = 16;
@@ -77,9 +82,8 @@ public abstract class BeastEntity extends Fighter {
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
 
-    /** The hot weapon that hit it last, and when. */
-    private @Nullable Weapon hotWeapon;
-    private long hotWeaponTime;
+    /** Where its loot goes if it would be lost where the beast dies. Null otherwise, and as long as it lives. */
+    private @Nullable Vec3 lootGoesTo;
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
@@ -112,10 +116,19 @@ public abstract class BeastEntity extends Fighter {
         return isHelper() ? HELPER_HEALTH.at(beastLevel) : super.maxHealthAt(beastLevel);
     }
 
-    /** The level a wild beast has here: higher far from spawn and where the local difficulty is high. */
+    /**
+     * The level a wild beast has here: higher far from spawn and where the local difficulty is high. The Nether counts as
+     * far as the places in the Overworld that its portals lead to. The End and the Bookwild are only for strong ones.
+     */
     public static int wildLevel(ServerLevelAccessor level, BlockPos pos) {
         SpellbeastsConfig config = SpellbeastsConfig.get();
-        double distance = Math.sqrt(pos.distSqr(level.getLevel().getRespawnData().pos()));
+        ResourceKey<Level> dimension = level.getLevel().dimension();
+        if (dimension == Level.END || dimension == BookwildModule.DIMENSION) {
+            return Math.min(3 + level.getRandom().nextInt(3), config.maxWildLevel);
+        }
+        double scale = level.dimensionType().coordinateScale();
+        BlockPos inOverworld = BlockPos.containing(pos.getX() * scale, pos.getY(), pos.getZ() * scale);
+        double distance = Math.sqrt(inOverworld.distSqr(level.getLevel().getRespawnData().pos()));
         double wild = 1 + Math.min(3, distance / config.blocksPerLevel)
                 + 1.5 * level.getCurrentDifficultyAt(pos).getSpecialMultiplier() + level.getRandom().nextDouble() - 0.5;
         return Math.clamp((int) Math.round(wild), 1, config.maxWildLevel);
@@ -159,6 +172,11 @@ public abstract class BeastEntity extends Fighter {
      * same level with {@link #setBeastLevel}.
      */
     protected void onAppear(ServerLevel level) {
+    }
+
+    /** What it sounds like when it isn't fighting. Null if it makes no sound. */
+    final @Nullable SoundEvent voice() {
+        return getAmbientSound();
     }
 
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
@@ -215,8 +233,13 @@ public abstract class BeastEntity extends Fighter {
             if (isHelper()) {
                 tickHelper(level);
             }
-            if (cage != null && tickCount % 10 == 0 && Cage.breakOpen(level, cage)) {
-                comeOut(level);
+            if (cage != null && tickCount % 10 == 0) {
+                // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
+                setOnGround(true);
+                // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
+                if (level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
+                    comeOut(level);
+                }
             }
         }
     }
@@ -237,10 +260,15 @@ public abstract class BeastEntity extends Fighter {
             }
             return;
         }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
         if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
             return;
         }
-        lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
         if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
@@ -254,15 +282,14 @@ public abstract class BeastEntity extends Fighter {
     // Prisoner of the Binders
 
     /**
-     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage.
+     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage. Called while the
+     * world is being made, so nothing in here may ask the world for a block: the game would wait for that for ever.
      *
      * @param middle the middle of the room, at the height of its feet
      */
     public final void shutIn(BlockPos middle) {
         cage = middle;
         setNoAi(true);
-        // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
-        setOnGround(true);
         setPermanentlyInvulnerable(true);
         setPersistenceRequired();
     }
@@ -372,43 +399,19 @@ public abstract class BeastEntity extends Fighter {
         setPersistenceRequired();
     }
 
-    /** Called for every hit by a player, just before it lands. */
-    public final void rememberHit(Weapon weapon) {
-        Capture.warn(this, weapon);
-        // A cold hit changes nothing: the beast may still be burning from the hot one before.
-        if (BeastItems.isHot(weapon.stack(), level())) {
-            // A copy, because the player may move the item before the beast dies, and that empties the old stack.
-            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
-            hotWeaponTime = level().getGameTime();
-        }
+    /** Whether it broke out of this player's gear and hasn't been caught since. */
+    final boolean isOwedTo(ServerPlayer player) {
+        return player.getUUID().equals(escapedFrom);
     }
 
-    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
     @Override
-    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
-        Player responsible = super.resolvePlayerResponsibleForDamage(source);
-        if (source.getEntity() instanceof Player player) {
-            setLastHurtByPlayer(player, BURN_CREDIT);
-        }
-        return responsible;
+    protected final @Nullable BoundBeast powerToTake() {
+        return holdsPower() ? asBound() : null;
     }
 
     /** Whether it broke out of a player's gear and goes back to them unless a player kills or catches it. */
     final boolean isOwed() {
         return escapedFrom != null;
-    }
-
-    /**
-     * The weapon that set it alight. A hot weapon burns what it hits, so the beast often dies from the fire and not from
-     * the blade; then this weapon gets it. Null if that was too long ago or its player has left.
-     */
-    final @Nullable Weapon recentHotWeapon() {
-        if (hotWeapon == null || level().getGameTime() - hotWeaponTime >= BURN_CREDIT) {
-            return null;
-        }
-        // Looked up again, because the game makes a new player object after a death or a new login.
-        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
-        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
     }
 
     @Override
@@ -421,10 +424,29 @@ public abstract class BeastEntity extends Fighter {
             vanish((ServerLevel) level());
             return;
         }
-        if (level() instanceof ServerLevel level && !dead && !isRemoved() && Capture.onDeath(level, this, source)) {
-            settle(level);
+        if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
+            if (getKillCredit() instanceof ServerPlayer killer && Abyss.isBelow(level, position())) {
+                lootGoesTo = killer.position();
+            }
+            if (Capture.onDeath(level, this, source)) {
+                settle(level);
+            }
         }
         super.die(source);
+    }
+
+    /** Everything it leaves comes through here. Over lava or the void it appears at the feet of its killer instead. */
+    @Override
+    public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
+        if (lootGoesTo == null) {
+            return super.spawnAtLocation(level, stack, offset);
+        }
+        ItemEntity item = super.spawnAtLocation(level, stack, lootGoesTo.subtract(position()));
+        if (item != null) {
+            // The killer may be standing on a narrow ledge, from where it would slide off.
+            item.setNoPickUpDelay();
+        }
+        return item;
     }
 
     @Override
