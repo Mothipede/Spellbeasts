@@ -131,7 +131,7 @@ final class Recipes {
             .sound().add(.02, .3, t.snaps(.25, 40, 1700, "0:1 1:0")));
         make("quarrymole/death", 2, DEATH, t -> t.voice(1.0).pitch("0:620 .2:560 .6:300 1:150").mouth(.68, "Aerum").growl(.7).tense(.7).breath("0:.5 1:2.5").unsteady(.07).loud("0:0 .04:1 .5:.6 1:0")
             .sound().add(.5, .6, t.snaps(.7, 35, 900, "0:1 1:.1")));
-        make("quarrymole/rumble", 2, WARNING, t -> t.noise(1.8, "0:120 .5:190 1:320", 1.6, "0:0 .2:.5 .9:1 1:0").pulse(11, .7).add(.1, .7, t.snaps(1.6, 28, 700, "0:.1 1:1")).drive(1.8));
+        make("quarrymole/rumble", 2, WARNING, t -> t.noise(1.8, "0:120 .5:190 1:320", 1.6, "0:0 .2:.5 .9:1 1:0").pulse(11, .7).add(.1, .7, t.snaps(1.6, 28, 700, "0:.1 1:1")).drive(1.8).low(1100));
     }
 
     /** Old, slow and hollow: a groan from inside an iron shell. */

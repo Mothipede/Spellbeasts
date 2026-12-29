@@ -65,7 +65,7 @@ final class Take {
             phase += hertz * (1 + 1.5 * Math.exp(-t * 30)) / Sound.RATE;
             s[i] = Math.sin(2 * Math.PI * phase) * Math.exp(-5 * t / seconds);
         }
-        return new Sound(s, random).add(0, 0.5, noise(seconds * 0.5, "0:900 1:200", 0.7, "0:1 .2:.4 1:0"));
+        return new Sound(s, random).add(0, 0.5, noise(seconds * 0.5, "0:900 1:200", 0.7, "0:1 .2:.4 1:0").low(2500));
     }
 
     /** Single snaps at random moments: fire, joints, teeth, claws. @param rate snaps in a second */
