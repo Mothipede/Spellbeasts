@@ -74,7 +74,10 @@ public final class MonkeyFruit extends ThrowableProjectile {
         return (float) DRAG;
     }
 
-    /** Flies past everyone it doesn't hurt: the other monkeys, or the friends of a helper. */
+    /**
+     * Flies past the other monkeys, and that of a helper past everyone who isn't hostile. A pet or villager in the way of a
+     * wild one's fruit isn't hurt either, but the fruit bursts there.
+     */
     @Override
     protected boolean canHitEntity(Entity entity) {
         return super.canHitEntity(entity) && !(getOwner() instanceof Mockmonkey monkey && !monkey.canPelt(entity));

@@ -13,6 +13,7 @@ import java.util.Map;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -255,6 +256,60 @@ public final class MockmonkeyTests {
         });
     }
 
+    /** One that retreats, for example, never comes to its hop. */
+    @GameTest(structure = ARENA, maxTicks = 500)
+    public void oneThatNeverHopsDoesNotStopTheOthers(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        monkey(helper, player, perch(helper, 8, 5)).setNoAi(true);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 14, 5));
+        int[] hops = {0};
+        boolean[] wasHopping = {false};
+        helper.succeedWhen(() -> {
+            player.setHealth(20);
+            boolean isHopping = monkey.currentAttack() == Mockmonkey.HOP;
+            hops[0] += isHopping && !wasHopping[0] ? 1 : 0;
+            wasHopping[0] = isHopping;
+            helper.assertTrue(hops[0] >= 2, "It hopped " + hops[0] + " times");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 950)
+    public void theLastOneHopsAndThrowsWhenItIsWeak(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        monkey.setHealth(monkey.getMaxHealth() * 0.2F);
+        Map<Attack, Integer> starts = new HashMap<>();
+        Attack[] before = {null};
+        helper.succeedWhen(() -> {
+            player.setHealth(20);
+            Attack now = monkey.currentAttack();
+            if (now != before[0] && now != null) {
+                starts.merge(now, 1, Integer::sum);
+            }
+            before[0] = now;
+            // It may hop a few times in a row, but nine times out of ten it throws in between.
+            int thrown = starts.getOrDefault(Mockmonkey.FRUIT, 0) + starts.getOrDefault(Mockmonkey.THREE, 0);
+            helper.assertTrue(thrown >= 3 && starts.getOrDefault(Mockmonkey.THREE, 0) >= 1 && starts.getOrDefault(Mockmonkey.HOP, 0) >= 3,
+                    "It should do both, and throw all three alone: " + thrown + " throws, " + starts.get(Mockmonkey.HOP) + " hops");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 60)
+    public void overWaterItFallsIn(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        BlockPos.betweenClosed(7, 0, 0, 17, 0, 10).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        BlockPos.betweenClosed(7, 1, 0, 17, 1, 10).forEach(pos -> helper.setBlock(pos, Blocks.WATER));
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        Poses.attack(monkey, Mockmonkey.WOBBLE);
+        helper.runAfterDelay(10, () -> jump(player));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(monkey.isOpen() && monkey.isInWater(), "It should lie in the water");
+            Fixtures.leave(player);
+        });
+    }
+
     @GameTest(structure = ARENA, maxTicks = 200)
     public void onTheOnlyPerchItHopsOnTheSpot(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
@@ -324,6 +379,17 @@ public final class MockmonkeyTests {
         });
     }
 
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aStrongArrowComesBackWeaker(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        shootAt(player, monkey(helper, player, perch(helper, 12, 5))).setBaseDamage(100);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < 20, "The player stood still");
+            helper.assertTrue(player.getHealth() > 14, "It should do no more than an ordinary arrow, not " + (20 - player.getHealth()));
+            Fixtures.leave(player);
+        });
+    }
+
     @GameTest(structure = ARENA, maxTicks = 60)
     public void theArrowFallsWhenTheMonkeyIsGone(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
@@ -389,6 +455,23 @@ public final class MockmonkeyTests {
         Fixtures.kill(player, troop.get(2));
         helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), MockmonkeyModule.TYPE.id()), 3, "level in the sword");
         helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence");
+        done(helper, player);
+    }
+
+    /** One of them has the power wherever it is. The player learns why the other two gave nothing. */
+    @GameTest(structure = ARENA)
+    public void farFromItsTroopItSaysWhyItGivesNothing(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Fixtures.hold(player, Items.IRON_SWORD, true);
+        List<Mockmonkey> troop = troop(helper, 3);
+        for (int i = 0; i < 3; i++) {
+            troop.get(i).setNoAi(true);
+            troop.get(i).setPos(troop.get(i).position().add(0, 40 * i, 0));
+        }
+        troop.forEach(monkey -> Fixtures.kill(player, monkey));
+        Component reason = Component.translatable("spellbeasts.mockmonkey.not_the_last");
+        helper.assertValueEqual(Fixtures.messages(player).stream().filter(reason::equals).count(), 2L, "explanations");
+        helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), MockmonkeyModule.TYPE.id()), 3, "level in the sword");
         done(helper, player);
     }
 

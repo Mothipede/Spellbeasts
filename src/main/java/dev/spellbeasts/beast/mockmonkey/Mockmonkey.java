@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -26,6 +27,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
@@ -74,7 +77,8 @@ public final class Mockmonkey extends BeastEntity {
     /** Between the hops of two monkeys, and at least between two of the same one. */
     static final int HOP_EVERY = 40;
     private static final int OWN_HOP_EVERY = 80;
-    private static final int WEAK_HOP_EVERY = 50;
+    /** For the last one when it is weak. A hop, its wobble and the rest take 48, and it needs some time to throw as well. */
+    private static final int WEAK_HOP_EVERY = 65;
     private static final int LOOK_AGAIN = 20;
     /** From the start of one monkey's fruit to that of the next. */
     private static final int TURN = 40;
@@ -93,6 +97,8 @@ public final class Mockmonkey extends BeastEntity {
     /** How far it hops, and how many places it looks at. */
     private static final int HOP_RANGE = 7;
     private static final int PLACES = 24;
+    /** The most that a caught arrow does when it comes back, whatever bow it came from. */
+    private static final float MOST_ARROW_DAMAGE = 20;
     /** The height of what it hangs from over its feet, as the animation has it. */
     private static final double HANGS = 1.8;
     private static final double DROP_SPEED = 0.9;
@@ -232,23 +238,21 @@ public final class Mockmonkey extends BeastEntity {
     public void die(DamageSource source) {
         if (level() instanceof ServerLevel level && !dead && !isBorrowed()) {
             letGo();
-            // Somewhere a new player with a hot sword has to learn why this monkey gave nothing.
-            if (passOnPower() && getLastHurtByPlayer() instanceof ServerPlayer killer && BeastItems.isHot(killer.getMainHandItem(), level)) {
+            passOnPower();
+            // Somewhere a new player with a hot sword has to learn why this monkey gave nothing, also far from its troop.
+            if (!holdsPower() && getLastHurtByPlayer() instanceof ServerPlayer killer && BeastItems.isHot(killer.getMainHandItem(), level)) {
                 killer.sendOverlayMessage(Component.translatable("spellbeasts.mockmonkey.not_the_last"));
             }
         }
         super.die(source);
     }
 
-    /** Gives the power, if it has it, to the nearest of its troop. Returns false if there is nobody left. */
-    private boolean passOnPower() {
-        Mockmonkey heir = mates().stream().min(Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
-        if (heir == null) {
-            return false;
-        }
-        heir.carriesPower |= carriesPower;
-        carriesPower = false;
-        return true;
+    /** Gives the power, if it has it, to the nearest of its troop. Keeps it if nobody is left. */
+    private void passOnPower() {
+        mates().stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(heir -> {
+            heir.carriesPower |= carriesPower;
+            carriesPower = false;
+        });
     }
 
     // What to do next
@@ -476,28 +480,36 @@ public final class Mockmonkey extends BeastEntity {
                 + Math.max(0, 4 - distance) + Math.max(0, distance - 12);
     }
 
-    /** Where it comes down when it misses the branch: the ground below, a step to one side. */
+    /** Where it comes down when it misses the branch: the ground below, a step or a few to one side, or else the water. */
     private Vec3 besideThePerch() {
         List<BlockPos> columns = new ArrayList<>();
-        for (BlockPos column : BlockPos.betweenClosed(blockPosition().offset(-2, 0, -2), blockPosition().offset(2, 0, 2))) {
+        for (BlockPos column : BlockPos.betweenClosed(blockPosition().offset(-4, 0, -4), blockPosition().offset(4, 0, 4))) {
             if (!column.equals(blockPosition())) {
                 columns.add(column.immutable());
             }
         }
         Collections.shuffle(columns);
+        // Any of the near ones first.
+        columns.sort(Comparator.comparing(column -> !column.closerThan(blockPosition(), 3)));
+        Vec3 water = null;
         for (BlockPos column : columns) {
             for (BlockPos pos = column; pos.getY() > column.getY() - 20 && level().isLoaded(pos); pos = pos.below()) {
-                Vec3 feet = Vec3.atBottomCenterOf(pos);
-                if (Perches.isSpot(level(), pos) && !Perches.isPerch(level(), pos)) {
+                boolean onGround = Perches.isSpot(level(), pos) && !Perches.isPerch(level(), pos);
+                boolean onWater = Perches.isFree(level(), pos) && level().getFluidState(pos.below()).is(FluidTags.WATER);
+                if (onGround || onWater) {
+                    Vec3 feet = Vec3.atBottomCenterOf(pos);
                     if (Perches.canLeap(level(), position(), feet)) {
-                        return feet;
+                        if (onGround) {
+                            return feet;
+                        }
+                        water = feet;
                     }
                     break;
                 }
             }
         }
-        // It hangs over water or a hole. Then it only falls on its back.
-        return position();
+        // Over a chasm or lava it only falls on its back.
+        return water == null ? position() : water;
     }
 
     // Throwing
@@ -657,8 +669,20 @@ public final class Mockmonkey extends BeastEntity {
             shot.setOwner(this);
             Vec3 speed = MonkeyFruit.throwTo(target.position().add(0, target.getBbHeight() / 2, 0).subtract(shot.position()), false);
             shot.shoot(speed.x, speed.y, speed.z, (float) speed.length(), 0);
+            weaken(shot, target);
             playSound(MockmonkeyModule.THROW, 1, getVoicePitch());
         }
+    }
+
+    /** Gives the arrow the damage of an ordinary one. The enchantments of its bow still count, but only up to the limit. */
+    private void weaken(AbstractArrow shot, LivingEntity target) {
+        float usual = 2;
+        ItemStack bow = shot.getWeaponItem();
+        float enchanted = bow == null || !(level() instanceof ServerLevel level) ? usual
+                : EnchantmentHelper.modifyDamage(level, bow, target, damageSources().arrow(shot, this), usual);
+        // The game multiplies by the speed at the hit and rounds up. On the way down the arrow gets faster.
+        double fastest = Math.sqrt(shot.getDeltaMovement().lengthSqr() + 0.1 * Math.max(0, shot.getY() - target.getY()));
+        shot.setBaseDamage(usual - Math.max(0, enchanted - (MOST_ARROW_DAMAGE - 0.1) / fastest));
     }
 
     private void holdArrow() {
@@ -682,7 +706,7 @@ public final class Mockmonkey extends BeastEntity {
     public void remove(RemovalReason reason) {
         if (level() instanceof ServerLevel) {
             letGo();
-            if (reason == RemovalReason.DISCARDED && carriesPower && !isBorrowed()) {
+            if (reason == RemovalReason.DISCARDED && !isBorrowed()) {
                 // It despawned, and the others may still be there.
                 passOnPower();
             }

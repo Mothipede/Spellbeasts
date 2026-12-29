@@ -9,18 +9,23 @@ import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.util.ByLevel;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** Does everything once more: a weapon that hits from afar, extra shots, extra blocks, a blow given back, a second jump. */
 final class MockmonkeyPower extends BeastPower {
@@ -33,6 +38,9 @@ final class MockmonkeyPower extends BeastPower {
 
     /** Between two shots of the fan, in degrees. */
     private static final float FAN = 8;
+    /** As much as beasts may add to one hit, for each ghost and each block. */
+    static final float MOST_DAMAGE = 20;
+    private static final int GUARD_PAUSE = 3 * 20;
     /** The strength of a creature that has none of its own because it never fights with its body. */
     private static final double WEAKEST = 2;
 
@@ -46,8 +54,9 @@ final class MockmonkeyPower extends BeastPower {
         }
         // Another side each time, or a single ghost would always fly to the same one.
         int side = use.count(2) == 1 ? 1 : -1;
+        Set<LivingEntity> struck = new HashSet<>();
         for (int i = 0; i < (int) use.at(MORE); i++) {
-            GhostShot.beside(use.player(), shot, side * (i / 2 + 1) * FAN, use.at(GHOST) / 100);
+            GhostShot.beside(use.player(), shot, side * (i / 2 + 1) * FAN, use.at(GHOST) / 100, struck);
             side = -side;
         }
         show(use, shot.position());
@@ -80,8 +89,16 @@ final class MockmonkeyPower extends BeastPower {
 
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        PowerDamage.hurt(use.player(), creature, (float) strength(creature) * use.at(GUARD) / 100);
-        show(use, creature.getBoundingBox().getCenter());
+        // A rod can reel the same creature in again and again.
+        if (use.tryUse(GUARD_PAUSE)) {
+            PowerDamage.hurt(use.player(), creature, Math.min(MOST_DAMAGE, (float) strength(creature) * use.at(GUARD) / 100));
+            show(use, creature.getBoundingBox().getCenter());
+        }
+    }
+
+    /** Whom something that flies has hit: the Ender Dragon consists of parts that are no creatures. Null for a boat or painting. */
+    static @Nullable LivingEntity creature(Entity hit) {
+        return hit instanceof EnderDragonPart part ? part.parentMob : hit instanceof LivingEntity creature ? creature : null;
     }
 
     private static double strength(LivingEntity creature) {

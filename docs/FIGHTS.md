@@ -480,8 +480,8 @@ Shortly after you, each monkey sneaks when you sneak and jumps when you jump. Th
 | Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
 | Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
 
-The first arrow you shoot at each of them is caught and thrown back. It stays the arrow you shot, so you can pick it up.
+Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
 
-**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
+**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
 **The power is in the last one standing.** The others leave neither it nor essence.
 **Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.

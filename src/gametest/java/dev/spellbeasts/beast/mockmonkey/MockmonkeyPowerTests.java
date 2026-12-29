@@ -7,7 +7,9 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,6 +21,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
@@ -178,27 +182,75 @@ public final class MockmonkeyPowerTests {
     }
 
     @GameTest(structure = ARENA, maxTicks = 40)
-    public void aGhostDoesItsShareAndSetsOffNoBeasts(GameTestHelper helper) {
+    public void ghostsDoTheirShareOnceAndSetOffNoBeasts(GameTestHelper helper) {
         ServerPlayer player = holding(helper, Items.BOW, 3);
         BeastItems.put(player.getMainHandItem(), new BoundBeast(RazorbackModule.TYPE, 7));
         BeastItems.heat(player.getMainHandItem(), helper.getLevel());
-        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(12, 2, 6));
-        Arrow real = arrow(player);
-        real.setCritArrow(true);
-        // The real one isn't in the world, so only the ghost can hit.
-        real.shoot(0, 0, 1, 3, 0);
-        real.setPos(helper.absoluteVec(new Vec3(12.5, 3, 4)));
-        GhostShot.beside(player, real, 0, 0.5F);
+        Mob ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, new BlockPos(12, 2, 7));
+        // All four on the same creature.
+        ghosts(helper, player, 4, 0.5F);
         helper.runAfterDelay(5, () -> {
             // 3 blocks a tick for 2 each, a quarter more for the critical hit, and half of all that. It has lost a little speed.
-            float lost = 10 - cow.getHealth();
-            helper.assertTrue(lost > 3.6 && lost < 3.8, "It did " + lost + " damage");
-            helper.assertFalse(cow.isOnFire(), "A ghost isn't hot");
-            helper.assertTrue(helper.getEntities(MockmonkeyModule.GHOST_SHOT).isEmpty(), "It should be gone");
+            float lost = ravager.getMaxHealth() - ravager.getHealth();
+            helper.assertTrue(lost > 3.6 && lost < 3.8, "They did " + lost + " damage");
+            helper.assertFalse(ravager.isOnFire(), "A ghost isn't hot");
+            helper.assertTrue(helper.getEntities(MockmonkeyModule.GHOST_SHOT).isEmpty(), "They should be gone");
             done(helper, player);
         });
     }
 
+    @GameTest(structure = ARENA, maxTicks = 40)
+    public void aGhostDoesAtMostTwenty(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.BOW, 3);
+        Mob ravager = helper.spawnWithNoFreeWill(EntityTypes.RAVAGER, new BlockPos(12, 2, 7));
+        ghosts(helper, player, 1, 50);
+        helper.runAfterDelay(5, () -> {
+            helper.assertValueEqual(ravager.getMaxHealth() - ravager.getHealth(), 20F, "damage");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 40)
+    public void ghostsFlyThroughCalmAnimalsAndStopAtShells(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.BOW, 3);
+        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new BlockPos(12, 2, 6));
+        Mob shulker = helper.spawnWithNoFreeWill(EntityTypes.SHULKER, new BlockPos(12, 2, 9));
+        ghosts(helper, player, 1, 0.5F);
+        helper.runAfterDelay(8, () -> {
+            helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "health of the cow");
+            helper.assertValueEqual(shulker.getHealth(), shulker.getMaxHealth(), "health of the closed shulker");
+            helper.assertTrue(helper.getEntities(MockmonkeyModule.GHOST_SHOT).isEmpty(), "It should have ended at the shulker");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 40)
+    public void theDragonIsHitByGhostsAndThrows(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.IRON_SWORD, 7);
+        EnderDragon dragon = new EnderDragon(EntityTypes.ENDER_DRAGON, helper.getLevel());
+        dragon.setNoAi(true);
+        Vec3 at = helper.absoluteVec(new Vec3(12.5, 2, 12.5));
+        dragon.snapTo(at.x, at.y, at.z, 0, 0);
+        // Without AI it doesn't move its parts itself. The head alone is in the way.
+        for (EnderDragonPart part : dragon.getSubEntities()) {
+            part.setPos(at.add(0, 4, 0));
+        }
+        dragon.getSubEntities()[0].setPos(at.add(0, 0.5, -4));
+        helper.getLevel().addFreshEntity(dragon);
+        ThrownWeapon.throwFor(player);
+        float[] left = {0};
+        helper.runAfterDelay(12, () -> {
+            left[0] = dragon.getHealth();
+            helper.assertValueEqual(dragon.getMaxHealth() - left[0], 6F, "damage of the sword");
+            ghosts(helper, player, 1, 0.5F);
+        });
+        helper.runAfterDelay(20, () -> {
+            float lost = left[0] - dragon.getHealth();
+            helper.assertTrue(lost > 3.6 && lost < 3.8, "The ghost did " + lost + " damage");
+            dragon.discard();
+            done(helper, player);
+        });
+    }
     @GameTest(structure = ARENA)
     public void aThrownTridentHasTridentGhosts(GameTestHelper helper) {
         ServerPlayer player = holding(helper, Items.TRIDENT, 1);
@@ -250,14 +302,17 @@ public final class MockmonkeyPowerTests {
     @GameTest(structure = ARENA)
     public void blockedCreaturesFeelTheirOwnStrength(GameTestHelper helper) {
         ServerPlayer player = holding(helper, Items.SHIELD, 7);
-        // Both have 100 health to spare, and no armour.
+        ServerPlayer second = holding(helper, Items.SHIELD, 7);
         LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new BlockPos(12, 2, 6));
         BeastEntity beast = Fixtures.beast(helper, MockmonkeyModule.TYPE, 3, new Vec3(16, 2, 6));
+        // The second time comes too early.
         PowerEvents.onGuard(player, player.getMainHandItem(), golem);
-        PowerEvents.onGuard(player, player.getMainHandItem(), beast);
-        // 15 and 2.5, times 1.4.
-        helper.assertTrue(Math.abs(golem.getMaxHealth() - golem.getHealth() - 21) < 0.01, "The golem lost " + (golem.getMaxHealth() - golem.getHealth()));
+        PowerEvents.onGuard(player, player.getMainHandItem(), golem);
+        PowerEvents.onGuard(second, second.getMainHandItem(), beast);
+        // 15 and 2.5, times 1.4, but at most 20.
+        helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 20F, "what the golem lost");
         helper.assertTrue(Math.abs(beast.getMaxHealth() - beast.getHealth() - 3.5) < 0.01, "The beast lost " + (beast.getMaxHealth() - beast.getHealth()));
+        Fixtures.leave(second);
         done(helper, player);
     }
 
@@ -295,6 +350,18 @@ public final class MockmonkeyPowerTests {
 
     private static Arrow arrow(ServerPlayer player) {
         return new Arrow(player.level(), player, new ItemStack(Items.ARROW), player.getMainHandItem().copy());
+    }
+
+    /** This many of one critical shot, straight ahead. The real one isn't in the world, so only they can hit. */
+    private static void ghosts(GameTestHelper helper, ServerPlayer player, int count, float share) {
+        Arrow real = arrow(player);
+        real.setCritArrow(true);
+        real.shoot(0, 0, 1, 3, 0);
+        real.setPos(helper.absoluteVec(new Vec3(12.5, 3, 4)));
+        Set<LivingEntity> struck = new HashSet<>();
+        for (int i = 0; i < count; i++) {
+            GhostShot.beside(player, real, 0, share, struck);
+        }
     }
 
     /** As a bow does it. */

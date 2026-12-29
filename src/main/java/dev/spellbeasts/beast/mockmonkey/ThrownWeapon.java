@@ -63,7 +63,7 @@ public final class ThrownWeapon extends Entity {
     private Vec3 direction = Vec3.ZERO;
     private double left;
     private float share;
-    private final Set<Entity> hit = new HashSet<>();
+    private final Set<LivingEntity> hit = new HashSet<>();
     private boolean isReturning;
 
     public ThrownWeapon(EntityType<? extends ThrownWeapon> type, Level level) {
@@ -134,12 +134,16 @@ public final class ThrownWeapon extends Entity {
         to = wall.getLocation();
         left -= SPEED;
         isReturning = left <= 0 || wall.getType() != HitResult.Type.MISS;
-        for (LivingEntity victim : inTheWay(level, from, to)) {
-            hit.add(victim);
-            strike(level, victim);
+        for (Entity body : inTheWay(level, from, to)) {
+            LivingEntity victim = MockmonkeyPower.creature(body);
+            if (!hit.add(victim)) {
+                // Another part of the same dragon.
+                continue;
+            }
+            strike(level, victim, body);
             if (hit.size() >= MOST_HITS || weapon.isEmpty()) {
                 isReturning = true;
-                to = victim.getBoundingBox().getCenter();
+                to = body.getBoundingBox().getCenter();
                 break;
             }
         }
@@ -149,20 +153,25 @@ public final class ThrownWeapon extends Entity {
         }
     }
 
-    /** Everyone it may hurt and hasn't hit yet between these two points, nearest first. */
-    private List<LivingEntity> inTheWay(ServerLevel level, Vec3 from, Vec3 to) {
-        return level.getEntitiesOfClass(LivingEntity.class, new AABB(from, to).inflate(MARGIN + 0.1), victim -> {
-            AABB box = victim.getBoundingBox().inflate(MARGIN);
-            return victim.canBeHitByProjectile() && !hit.contains(victim) && Targets.mayHarm(thrower, victim)
+    /** Everyone it may hurt and hasn't hit yet between these two points, nearest first. Of the Ender Dragon it finds the parts. */
+    private List<Entity> inTheWay(ServerLevel level, Vec3 from, Vec3 to) {
+        return level.getEntities(thrower, new AABB(from, to).inflate(MARGIN + 0.1), body -> {
+            LivingEntity victim = MockmonkeyPower.creature(body);
+            AABB box = body.getBoundingBox().inflate(MARGIN);
+            return victim != null && body.canBeHitByProjectile() && !hit.contains(victim) && Targets.mayHarm(thrower, victim)
                     && (box.contains(from) || box.clip(from, to).isPresent());
-        }).stream().sorted(Comparator.comparingDouble(victim -> victim.distanceToSqr(from))).toList();
+        }).stream().sorted(Comparator.comparingDouble(body -> body.distanceToSqr(from))).toList();
     }
 
-    /** A blow as if by hand, so the weapon's beasts take part in it, and a hot weapon can take a beast. */
-    private void strike(ServerLevel level, LivingEntity victim) {
+    /**
+     * A blow as if by hand, so the weapon's beasts take part in it, and a hot weapon can take a beast.
+     *
+     * @param body the victim itself, or the part of the dragon that was hit
+     */
+    private void strike(ServerLevel level, LivingEntity victim, Entity body) {
         DamageSource source = level.damageSources().playerAttack(thrower);
         float full = EnchantmentHelper.modifyDamage(level, weapon, victim, source, (float) thrower.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        if (!victim.hurtServer(level, source, full * share)) {
+        if (!body.hurtServer(level, source, full * share)) {
             return;
         }
         thrower.setLastHurtMob(victim);

@@ -2,6 +2,8 @@ package dev.spellbeasts.beast.mockmonkey;
 
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -13,6 +15,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +43,8 @@ public final class GhostShot extends AbstractArrow {
     private ItemStack weapon = ItemStack.EMPTY;
     /** How much of the real one's damage it does. */
     private float share;
+    /** Whom the ghosts of the same shot have hit already. They share this set, so that they don't add up on one creature. */
+    private Set<LivingEntity> struck = new HashSet<>();
 
     public GhostShot(EntityType<? extends GhostShot> type, Level level) {
         super(type, level);
@@ -49,14 +54,16 @@ public final class GhostShot extends AbstractArrow {
      * Sends one along with a real shot.
      *
      * @param degrees how far to the side of it
+     * @param struck  the same empty set for all ghosts of one shot
      */
-    static void beside(ServerPlayer shooter, AbstractArrow shot, float degrees, float share) {
+    static void beside(ServerPlayer shooter, AbstractArrow shot, float degrees, float share, Set<LivingEntity> struck) {
         GhostShot ghost = new GhostShot(MockmonkeyModule.GHOST_SHOT, shooter.level());
         ghost.setOwner(shooter);
         // The game makes everything a player shoots an item to pick up.
         ghost.pickup = Pickup.DISALLOWED;
         ghost.weapon = shot.getWeaponItem().copy();
         ghost.share = share;
+        ghost.struck = struck;
         ghost.entityData.set(DATA_TRIDENT, shot instanceof ThrownTrident);
         ghost.setCritArrow(shot.isCritArrow());
         ghost.setPos(shot.position());
@@ -72,18 +79,24 @@ public final class GhostShot extends AbstractArrow {
         return entityData.get(DATA_TRIDENT);
     }
 
-    /** Flies through friends, pets and villagers. */
+    /** Flies through everyone who isn't an enemy, because the player only aims the real one. */
     @Override
     protected boolean canHitEntity(Entity entity) {
-        return super.canHitEntity(entity) && !(getOwner() instanceof ServerPlayer shooter && entity instanceof LivingEntity creature
-                && !Targets.mayHarm(shooter, creature));
+        if (!super.canHitEntity(entity) || !(getOwner() instanceof ServerPlayer shooter)) {
+            // Clients can't tell. There it only flies on until the server takes it away.
+            return false;
+        }
+        LivingEntity creature = MockmonkeyPower.creature(entity);
+        return creature instanceof Player ? Targets.mayHarm(shooter, creature) : creature != null && Targets.isHostile(creature);
     }
 
     @Override
     protected void onHitEntity(EntityHitResult hit) {
         if (level() instanceof ServerLevel level) {
-            if (getOwner() instanceof ServerPlayer shooter && hit.getEntity() instanceof LivingEntity victim) {
-                PowerDamage.hurt(shooter, victim, share * fullDamage(level, shooter, victim));
+            LivingEntity victim = MockmonkeyPower.creature(hit.getEntity());
+            if (getOwner() instanceof ServerPlayer shooter && victim != null && struck.add(victim)) {
+                float damage = Math.min(MockmonkeyPower.MOST_DAMAGE, share * fullDamage(level, shooter, victim));
+                PowerDamage.hurt(shooter, this, victim, hit.getEntity(), damage);
             }
             vanish(level);
         }

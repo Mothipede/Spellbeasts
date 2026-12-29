@@ -262,9 +262,9 @@ Colour `#D98A3D`. Particles `cloud`. Sound `item.trident.throw` pitch 1.3.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | **Throw your weapon:** sneak and swing at nothing. It hits up to 3 creatures with its beasts and comes back. A hot throw can take a beast | 10/11/12/14/16/18/22 blocks, 70/75/80/85/90/95/100 % damage, once every 3 s |
-| Ranged | Extra ghost shots in a fan. They set off no beasts and can't be picked up | 1/1/2/2/2/3/4, each 40/50/50/60/70/80/90 % damage |
+| Ranged | Extra ghost shots in a fan. They set off no beasts and can't be picked up. They fly through whoever isn't hostile, and only one of a shot hurts the same creature, for at most 20 | 1/1/2/2/2/3/4, each 40/50/50/60/70/80/90 % damage |
 | Tools | The next blocks of the same kind in the row break too: straight ahead, or along the ground when you look down at the last one. Ripe crops only take ripe ones with them | 1/1/2/2/2/3/4 |
-| Guard | The creature is hit with its own strength | 40/50/60/75/90/110/140 % of its attack damage |
+| Guard | The creature is hit with its own strength | 40/50/60/75/90/110/140 % of its attack damage, at most 20, once every 3 s |
 | Armour | **Jump once more in the air.** The fall until then doesn't hurt | 0.8/0.9/1/1.1/1.2/1.35/1.6 of a jump |
 
 What flies is a picture. The weapon stays in your hand on cooldown, so it can't be lost. Put it away and the picture vanishes.
