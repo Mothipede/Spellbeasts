@@ -143,6 +143,13 @@ final class HitRates {
         this(helper, type.entity(), type.attacks().stream().filter(attack -> !type.rareAttacks().contains(attack)).toList());
     }
 
+    /** Takes a rare one, with all its attacks. */
+    static HitRates ofRare(GameTestHelper helper, BeastType<?> type) {
+        HitRates rates = new HitRates(helper, type.entity(), type.attacks());
+        rates.isRare = true;
+        return rates;
+    }
+
     HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
         this.helper = helper;
         this.type = type;
@@ -168,12 +175,6 @@ final class HitRates {
                 });
             }
         }
-        return this;
-    }
-
-    /** Takes a rare one, which has more attacks. */
-    HitRates rare() {
-        isRare = true;
         return this;
     }
 

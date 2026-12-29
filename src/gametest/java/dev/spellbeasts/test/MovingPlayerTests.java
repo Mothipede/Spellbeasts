@@ -47,7 +47,7 @@ public final class MovingPlayerTests {
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void rareRattlequill(GameTestHelper helper) {
-        HitRates rates = new HitRates(helper, RattlequillModule.TYPE).rare();
+        HitRates rates = HitRates.ofRare(helper, RattlequillModule.TYPE);
         rates.measure(() -> {
             rates.assertFair("roll");
             rates.assertHitsCareless("burst");
@@ -69,7 +69,7 @@ public final class MovingPlayerTests {
     /** The answers to the other two, a jump and a step back, have their own tests. */
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void rareRazorback(GameTestHelper helper) {
-        HitRates rates = new HitRates(helper, RazorbackModule.TYPE).rare();
+        HitRates rates = HitRates.ofRare(helper, RazorbackModule.TYPE);
         rates.measure(() -> rates.assertFair("charge", "rampage", "sweep"));
     }
 

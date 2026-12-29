@@ -78,6 +78,8 @@ public final class Razorback extends BeastEntity {
     private static final double QUAKE_RANGE = 5.5;
     private static final double CLOSE = 3.2;
     private static final int REST = 30;
+    /** It steps into its sweep, in blocks a tick, or everyone who keeps walking would get past the tusks. */
+    private static final double LUNGE = 0.35;
     /** For so long nobody can raise the shield that has stopped a charge, as after the blow of an axe. */
     private static final float SHIELD_DOWN = 5;
     /** Makes a helper charge about every 4 seconds, with the attack itself. */
@@ -214,6 +216,9 @@ public final class Razorback extends BeastEntity {
                 strikeAround(position(), attack.reach() + getBbWidth() / 2, attack);
             }
         } else if (attack.isActive(tick)) {
+            if (attack == SWEEP && !isHelper() && !isEdgeAhead()) {
+                dash(LUNGE);
+            }
             strikeInFront(attack, 100);
         }
     }
