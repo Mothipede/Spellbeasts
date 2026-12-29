@@ -447,7 +447,15 @@ public abstract class BeastEntity extends Fighter {
     /** Everything it leaves comes through here. Over lava or the void it appears at the feet of its killer instead. */
     @Override
     public @Nullable ItemEntity spawnAtLocation(ServerLevel level, ItemStack stack, Vec3 offset) {
-        return super.spawnAtLocation(level, stack, lootGoesTo == null ? offset : lootGoesTo.subtract(position()));
+        if (lootGoesTo == null) {
+            return super.spawnAtLocation(level, stack, offset);
+        }
+        ItemEntity item = super.spawnAtLocation(level, stack, lootGoesTo.subtract(position()));
+        if (item != null) {
+            // The killer may be standing on a narrow ledge, from where it would slide off.
+            item.setNoPickUpDelay();
+        }
+        return item;
     }
 
     @Override

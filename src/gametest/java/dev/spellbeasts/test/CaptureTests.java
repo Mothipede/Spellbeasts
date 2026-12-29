@@ -82,6 +82,7 @@ public final class CaptureTests {
         helper.setBlock(6, 1, 6, Blocks.STONE);
         for (ItemEntity item : loot) {
             helper.assertTrue(item.position().distanceTo(player.position()) < 0.01, "Loot lies at " + helper.relativeVec(item.position()));
+            helper.assertFalse(item.hasPickUpDelay(), "The killer should have it at once");
         }
         Fixtures.leave(player);
         helper.succeed();
