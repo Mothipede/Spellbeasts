@@ -18,7 +18,8 @@ final class RazorbackRenderer extends BeastRenderer<Razorback, BeastRenderState>
             null,
             RazorbackAnimations.OPEN,
             RazorbackAnimations.DEATH,
-            Map.of("charge", RazorbackAnimations.CHARGE, "sweep", RazorbackAnimations.SWEEP, "kick", RazorbackAnimations.KICK),
+            Map.of("charge", RazorbackAnimations.CHARGE, "sweep", RazorbackAnimations.SWEEP, "kick", RazorbackAnimations.KICK,
+                    "rampage", RazorbackAnimations.RAMPAGE, "quake", RazorbackAnimations.QUAKE, "sword_spin", RazorbackAnimations.SWORD_SPIN),
             RazorbackAnimations.EAT, RazorbackAnimations.SLEEP);
 
     RazorbackRenderer(EntityRendererProvider.Context context) {

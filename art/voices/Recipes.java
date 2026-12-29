@@ -119,6 +119,12 @@ final class Recipes {
         make("razorback/death", 2, DEATH, t -> t.voice(1.5).pitch("0:300 .15:350 .4:170 .75:70 1:36").mouth(1.45, "eAoum").growl(.85).tense(.8).breath("0:.4 1:2").unsteady(.07)
             .loud("0:0 .03:1 .5:.7 .8:.4 1:0").sound().add(1.25, .8, t.thud(.45, 48)));
         make("razorback/charge", 2, WARNING, t -> t.voice(.95).pitch("0:75 .4:140 .8:230 1:160").mouth(1.5, "uoAAo").growl(1).tense(1).breath(".7").loud("0:0 .1:.6 .7:1 1:0").sound().drive(3));
+        // The swords in a rare one knock against each other.
+        make("razorback/swords", 2, WARNING, t -> {
+            Sound all = t.silence(.05);
+            for (int i = 0; i < 9; i++) all.add(t.about(i * .055 + .001), t.about(.6), t.ring(.4, t.about(900 + 170 * (i * 4 % 9)), "1 1.52 2.37 3.6"));
+            return all;
+        });
     }
 
     /** A porcupine: it grumbles through its nose, wails like a child when it is hurt, and shakes its hollow quills like dry reeds. */

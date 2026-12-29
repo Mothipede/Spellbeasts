@@ -5,5 +5,7 @@
   "beast.razorback.death": {"subtitle": "subtitles.spellbeasts.beast.razorback.death", "sounds": ["spellbeasts:razorback/death1", "spellbeasts:razorback/death2"]},
   "beast.razorback.scrape": {"subtitle": "subtitles.spellbeasts.beast.razorback.scrape", "sounds": [{"name": "minecraft:item.shovel.flatten", "type": "event", "pitch": 0.6, "volume": 1}]},
   "beast.razorback.charge": {"subtitle": "subtitles.spellbeasts.beast.razorback.charge", "sounds": ["spellbeasts:razorback/charge1", "spellbeasts:razorback/charge2"]},
-  "beast.razorback.crash": {"subtitle": "subtitles.spellbeasts.beast.razorback.crash", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.8, "volume": 0.8}]}
+  "beast.razorback.crash": {"subtitle": "subtitles.spellbeasts.beast.razorback.crash", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.8, "volume": 0.8}]},
+  "beast.razorback.swords": {"subtitle": "subtitles.spellbeasts.beast.razorback.swords", "sounds": ["spellbeasts:razorback/swords1", "spellbeasts:razorback/swords2"]},
+  "beast.razorback.quake": {"subtitle": "subtitles.spellbeasts.beast.razorback.quake", "sounds": [{"name": "minecraft:item.mace.smash_ground_heavy", "type": "event", "pitch": 0.7, "volume": 1}]}
 }
