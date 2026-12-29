@@ -76,8 +76,11 @@ public final class Razorback implements Creature {
         t.fill("hump,slope,shoulders:top,rump:top", p -> Math.abs(p.x) < 2.8 + 2 * Pattern.hash(p.u, p.v, 51) || rare && p.box.name.equals("hump")
             ? mark.at(p.tone() + 0.15 * hair(p)) : Tex.KEEP);
         if (rare) {
-            // The white runs down over the shoulder in tufts.
-            t.fill("shoulders:left+right", p -> p.down < 2 + 5 * Pattern.hash(p.back / 2, 3, 52) ? mark.at(p.tone() + 0.15 * hair(p)) : Tex.KEEP);
+            // The white runs down over the shoulder in locks of different length, and gets thin towards their ends.
+            t.fill("shoulders:left+right", p -> {
+                double left = 7 * Pattern.hash(p.back / 2, 3, 52) + 3 * Pattern.hash(p.back, 4, 52) - p.down;
+                return left > 0 ? mark.at(p.tone() - (left < 3 ? 0.35 : 0.12) + 0.15 * hair(p)) : Tex.KEEP;
+            });
         } else {
             t.fill("skull,brow,foreleg_*,forearm_*,haunch_*,shank_*,hock_*", p -> p.box.name.startsWith("haunch") && p.y > 10 + 3 * Pattern.hash(p.u, 4, 53)
                 || p.box.name.startsWith("foreleg") && p.y > 11 ? Tex.KEEP : mark.at(p.tone() + 0.15 * hair(p)));
