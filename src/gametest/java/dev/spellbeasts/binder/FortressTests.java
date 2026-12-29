@@ -76,6 +76,11 @@ public final class FortressTests {
         visit(helper, Fortress.LONG_THUNDER);
     }
 
+    @GameTest(maxTicks = 4000)
+    public void fatherFathom(GameTestHelper helper) {
+        visit(helper, Fortress.FATHER_FATHOM);
+    }
+
     /** The nearest fortress, or null if there is none nearby. The same search as that of {@code /locate}. */
     private static @Nullable StructureStart find(ServerLevel wild, Fortress fortress, BlockPos from, int radius) {
         Structure wanted = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id(fortress.id() + "_fortress"));

@@ -14,7 +14,10 @@ import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** The shock that a stamp sends along the ground, out to the reach of the attack. Whoever jumps it isn't hurt. */
+/**
+ * The shock that a stamp sends along the ground, out to the reach of the attack, or one that closes in from there. Whoever jumps
+ * it isn't hurt.
+ */
 public final class GroundRing {
     /**
      * It hits this many ticks after it has passed under someone, and only if they didn't leave the ground in all that
@@ -24,17 +27,34 @@ public final class GroundRing {
 
     private final Fighter owner;
     private final Attack attack;
+    private final boolean closesIn;
     /** Everyone who has jumped over it. */
     private final Set<Entity> jumpedOver = new HashSet<>();
 
     public GroundRing(Fighter owner, Attack attack) {
+        this(owner, attack, false);
+    }
+
+    private GroundRing(Fighter owner, Attack attack, boolean closesIn) {
         this.owner = owner;
         this.attack = attack;
+        this.closesIn = closesIn;
+    }
+
+    /** One that begins at the reach of the attack and ends at its owner. */
+    public static GroundRing closingIn(Fighter owner, Attack attack) {
+        return new GroundRing(owner, attack, true);
     }
 
     /** How far it has run, in blocks from the middle of its owner, this many ticks after the stamp. */
     private double radius(int ticks) {
-        return attack.reach() * (ticks + 1) / attack.active();
+        double run = attack.reach() * (ticks + 1) / attack.active();
+        return closesIn ? attack.reach() - run : run;
+    }
+
+    /** Whether it has passed someone at this distance, so many ticks after the stamp. */
+    private boolean hasPassed(double distance, int ticks) {
+        return closesIn ? distance >= radius(ticks) : distance <= radius(ticks);
     }
 
     /** Server: call it in every tick of the attack. */
@@ -46,21 +66,19 @@ public final class GroundRing {
         if (ticks < 0 || ticks >= attack.active() + GRACE) {
             return;
         }
-        double reached = Math.min(radius(ticks), attack.reach());
-        double due = radius(ticks - GRACE);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
                 owner.getBoundingBox().inflate(attack.reach(), 1, attack.reach()))) {
             double distance = victim.position().subtract(owner.position()).horizontalDistance();
             // A rider stands and jumps on the feet of the horse.
             Entity feet = victim.getRootVehicle();
             // It runs along the ground: it doesn't climb a pillar of two blocks.
-            if (distance > reached || Math.abs(feet.getY() - owner.getY()) >= 2) {
+            if (distance > attack.reach() || !hasPassed(distance, ticks) || Math.abs(feet.getY() - owner.getY()) >= 2) {
                 continue;
             }
             // Boats and minecarts can't jump, whatever they say about the ground.
             if (!feet.onGround() && !(feet instanceof VehicleEntity)) {
                 jumpedOver.add(victim);
-            } else if (distance <= due && !jumpedOver.contains(victim) && owner.hasLineOfSight(victim)) {
+            } else if (hasPassed(distance, ticks - GRACE) && !jumpedOver.contains(victim) && owner.hasLineOfSight(victim)) {
                 owner.strike(victim, attack);
             }
         }

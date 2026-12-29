@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.mendingstag;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.BiConsumer;
@@ -22,7 +23,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
@@ -304,18 +304,11 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == TOSS) {
-            throwUp(victim, 0.65);
+            Targets.lift(victim, 2.65);
         } else if (attack == VAULT) {
-            throwUp(victim, 0.35);
+            Targets.lift(victim, 0.75);
         }
         playSound(MendingStagModule.STRIKE, 1, 1);
-    }
-
-    private static void throwUp(LivingEntity victim, double speed) {
-        Vec3 motion = victim.getDeltaMovement();
-        victim.setDeltaMovement(motion.x, speed * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), motion.z);
-        // Players move themselves, so they have to be told.
-        victim.syncVelocity = true;
     }
 
     @Override
@@ -450,7 +443,10 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (!(level() instanceof ServerLevel level)) {
             grazing.tick(entityData.get(DATA_GRAZING));
         } else if (tickCount % 10 == 0) {
-            refuge = findRefuge();
+            // While no hind can be reached, each of them costs a long search for a path, so it doesn't ask as often then.
+            if (refuge != null || tickCount % 40 == 0) {
+                refuge = findRefuge();
+            }
             if (getTarget() == null) {
                 tiltsLeft = 0;
             }

@@ -24,6 +24,14 @@ public final class GrandmotherShellFightTests {
         fight(helper, true);
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
+    public void wholeFightWithTheBestSword(GameTestHelper helper) {
+        Climber hunter = new Climber(helper, true);
+        hunter.takeBestSword();
+        hunter.fight(Set.of(GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL), () -> {
+        });
+    }
+
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
         // No stamp, because that only comes for someone near her, and this player may keep away.
         Set<Attack> expected = new HashSet<>(Set.of(GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL));

@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** What all beasts have in common. */
 public final class BeastTests {
@@ -105,6 +106,28 @@ public final class BeastTests {
             wolf.discard();
             Fixtures.leave(player);
         });
+    }
+
+    /** Whoever stays on the pillar must not make it turn round again and again: then it would neither heal nor come back. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 700, skyAccess = true)
+    public void keepsBackingOffFromAPlayerOutOfReach(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        BlockPos.betweenClosed(22, 2, 22, 22, 5, 22).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(22.5, 6, 22.5));
+        BeastEntity wolf = helper.spawn(EmberwolfModule.TYPE.entity(), new Vec3(20, 2, 20));
+        wolf.setTarget(player);
+        wolf.setHealth(1);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(wolf.getHealth() > 1, "It still tries"))
+                .thenExecuteFor(200, () -> helper.assertTrue(wolf.currentAttack() == null, "It turned round to attack"))
+                .thenExecute(() -> {
+                    // Five percent a second for ten seconds, and what it had healed when the count began.
+                    helper.assertTrue(wolf.getHealth() > wolf.getMaxHealth() * 0.5F, "It has only " + wolf.getHealth() + " health");
+                    helper.assertTrue(wolf.distanceTo(player) > 10, "It is only " + wolf.distanceTo(player) + " away");
+                    wolf.discard();
+                    Fixtures.leave(player);
+                })
+                .thenSucceed();
     }
 
     @GameTest(maxTicks = 200)
@@ -234,6 +257,23 @@ public final class BeastTests {
         helper.assertValueEqual(wild.beastLevel(), 5, "level");
         helper.assertFalse(wild.isHelper(), "It should be wild");
         helper.assertTrue(player.getMainHandItem().is(Items.BOOK), "The book should be empty");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void beastSetFreeAtLavaStaysWithThePlayer(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 3.5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(ModItems.BEAST_BOOK, EmberwolfModule.TYPE, 3));
+        player.setShiftKeyDown(true);
+        // Three blocks to the south, where the player looks.
+        helper.setBlock(3, 1, 6, Blocks.LAVA);
+        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        // Before it runs over the floor.
+        helper.setBlock(3, 1, 6, Blocks.STONE);
+        BeastEntity wild = helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds().inflate(2)).getFirst();
+        helper.assertTrue(wild.position().distanceTo(player.position()) < 0.01, "It was put over the lava");
         Fixtures.leave(player);
         helper.succeed();
     }

@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The fortresses as part of the Bookwild. Where they stand and how often is data: {@code worldgen/structure/<elder>_fortress.json}
- * and {@code worldgen/structure_set/fortresses.json}. All four are there from the start, but one is only built once its boss
+ * and {@code worldgen/structure_set/fortresses.json}. All five are there from the start, but one is only built once its boss
  * is registered under the same id, so a new boss needs nothing here.
  */
 public final class Fortresses {

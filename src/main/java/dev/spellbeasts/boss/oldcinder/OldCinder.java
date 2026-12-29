@@ -381,7 +381,7 @@ public final class OldCinder extends Boss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return OldCinderModule.GROWL;
+        return OldCinderModule.AMBIENT;
     }
 
     @Override

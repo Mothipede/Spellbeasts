@@ -378,7 +378,7 @@ public final class GrandmotherShell extends Boss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return GrandmotherShellModule.VOICE;
+        return GrandmotherShellModule.AMBIENT;
     }
 
     @Override

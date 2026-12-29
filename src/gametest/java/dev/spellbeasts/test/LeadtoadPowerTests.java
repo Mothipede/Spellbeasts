@@ -9,6 +9,7 @@ import dev.spellbeasts.power.PowerEvents;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
@@ -57,6 +59,42 @@ public final class LeadtoadPowerTests {
         assertSpeed(helper, husk, 0);
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** Real, charged blows with a mace by a player who has fallen this far. */
+    @GameTest
+    public void aSmashIsHeavierWithEveryBlock(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, -2));
+        Mob golem = mob(helper, EntityTypes.IRON_GOLEM, 0, 0);
+        ItemStack plain = new ItemStack(Items.MACE);
+        ItemStack heavy = Fixtures.with(Items.MACE, LeadtoadModule.TYPE, 3);
+        assertMore(helper, smash(player, golem, plain, 0), smash(player, golem, heavy, 0), 0, "from the ground");
+        assertMore(helper, smash(player, golem, plain, 4), smash(player, golem, heavy, 4), 3.6F, "after 4 blocks");
+        assertMore(helper, smash(player, golem, plain, 30), smash(player, golem, heavy, 30), 20, "after 30 blocks, at the limit");
+        for (ItemStack mace : new ItemStack[] {plain, heavy}) {
+            mace.enchant(player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.DENSITY), 5);
+        }
+        assertMore(helper, smash(player, golem, plain, 4), smash(player, golem, heavy, 4), 3.6F, "on top of Density");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Strikes the golem out of a fall and returns what it lost. */
+    private static float smash(ServerPlayer player, Mob golem, ItemStack mace, double fallen) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, mace);
+        // A blow needs time to charge after the last one, and the most with a mace.
+        Fixtures.tick(player, 60);
+        golem.damageCooldownTime = 0;
+        golem.setHealth(golem.getMaxHealth());
+        player.fallDistance = fallen;
+        player.attack(golem);
+        return golem.getMaxHealth() - golem.getHealth();
+    }
+
+    private static void assertMore(GameTestHelper helper, float plain, float heavy, float expected, String when) {
+        helper.assertTrue(plain > 0 && Math.abs(heavy - plain - expected) < 0.01F,
+                "Smash " + when + ": " + plain + " without a toad and " + heavy + " with one, expected " + expected + " more");
     }
 
     @GameTest(maxTicks = 25)

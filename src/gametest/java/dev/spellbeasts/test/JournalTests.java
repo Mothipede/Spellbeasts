@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
+import static dev.spellbeasts.test.Fixtures.has;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
@@ -570,7 +571,8 @@ public final class JournalTests {
     @GameTest
     public void everyAdvancementLoads(GameTestHelper helper) {
         for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how",
-                "not_just_for_swords", "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet"}) {
+                "not_just_for_swords", "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet",
+                "between_the_lines", "wheres_the_fire", "respect_your_elders", "everyone_heard_that"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
             var display = advancement.value().display().orElseThrow();
@@ -587,11 +589,6 @@ public final class JournalTests {
         helper.assertFalse(has(player, advancement), "Too early for " + advancement);
         deed.run();
         helper.assertTrue(has(player, advancement), "Not granted: " + advancement);
-    }
-
-    private static boolean has(ServerPlayer player, String advancement) {
-        var holder = player.level().getServer().getAdvancements().get(id(advancement));
-        return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     private static Identifier id(String path) {

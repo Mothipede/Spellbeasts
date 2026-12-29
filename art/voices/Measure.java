@@ -9,11 +9,16 @@ final class Measure {
     private static final int BANDS = 18, MOMENTS = 8;
 
     /** The loudest fifth of a second in decibels, with the ear's weights (A), 0 for a full tone at 1 kHz. */
-    static double loudness(float[] s) {
+    static double loudness(float[] s) { return loudest(s, true); }
+
+    /** The same without the weights, so that the bass counts in full. */
+    static double level(float[] s) { return loudest(s, false); }
+
+    private static double loudest(float[] s, boolean ear) {
         double[][] power = spectra(s, 512);
         int run = Math.max(1, Sound.RATE / 5 / 512);
         double[] each = new double[power.length];
-        for (int i = 0; i < power.length; i++) for (int k = 1; k < WINDOW / 2; k++) each[i] += power[i][k] * weight(k * Sound.RATE / (double) WINDOW);
+        for (int i = 0; i < power.length; i++) for (int k = 1; k < WINDOW / 2; k++) each[i] += power[i][k] * (ear ? weight(k * Sound.RATE / (double) WINDOW) : 1);
         double best = 0;
         for (int i = 0; i < each.length; i++) {
             double sum = 0;
@@ -32,11 +37,6 @@ final class Measure {
         double peak = 0;
         for (float x : s) peak = Math.max(peak, Math.abs(x));
         return peak;
-    }
-
-    /** The biggest step at the very start or end, where a jump would click. */
-    static double edge(float[] s) {
-        return Math.max(Math.abs(s[0]), Math.abs(s[s.length - 1]));
     }
 
     /** Pitch at the loudest moment in hertz, or 0 where there is none, as in a hiss. */

@@ -13,7 +13,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /** The Binders: people in iron masks who want every beast in a book. */
@@ -26,8 +25,6 @@ public final class BinderModule {
     public static final EntityType<ChainHook> CHAIN_HOOK = shot("chain_hook", ChainHook::new);
     public static final EntityType<KeyShot> KEY_SHOT = shot("key_shot", KeyShot::new);
 
-    static final StructureType<CampStructure> CAMP =
-            Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Spellbeasts.id("binder_camp"), () -> CampStructure.CODEC);
     static final StructurePieceType CAMP_PIECE = piece("binder_camp", CampPiece::new);
     static final StructurePieceType KEY_HALL = piece("key_hall", KeyHallPiece::new);
 

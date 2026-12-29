@@ -265,6 +265,35 @@ public final class EmberwolfPowerTests {
         });
     }
 
+    /** Only its level on the chest counts, and only for fire. */
+    @GameTest(maxTicks = 40)
+    public void aChestplateKeepsTheHeatOut(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemSlot(EquipmentSlot.HEAD, Fixtures.with(Items.LEATHER_HELMET, EmberwolfModule.TYPE, 7));
+        // Armour never helps against burning, so every number here is the wolf's.
+        assertBurnTakes(helper, player, 10, "with a wolf in the helmet only");
+        player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.LEATHER_CHESTPLATE, EmberwolfModule.TYPE, 3));
+        assertBurnTakes(helper, player, 8, "with one of level III on the chest");
+        helper.runAfterDelay(15, () -> {
+            player.igniteForTicks(100);
+            helper.assertValueEqual(player.getRemainingFireTicks(), 80, "ticks on fire instead of 100");
+            player.clearFire();
+            player.getItemBySlot(EquipmentSlot.CHEST).enchant(
+                    player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.FIRE_PROTECTION), 4);
+            assertBurnTakes(helper, player, 8 * 0.68F, "together with Fire Protection IV, which takes off 32 %");
+            done(helper, player);
+        });
+    }
+
+    private static void assertBurnTakes(GameTestHelper helper, ServerPlayer player, float expected, String when) {
+        player.damageCooldownTime = 0;
+        player.setHealth(player.getMaxHealth());
+        player.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10);
+        float lost = player.getMaxHealth() - player.getHealth();
+        helper.assertTrue(Math.abs(lost - expected) < 0.01F, "Fire " + when + ": expected " + expected + ", got " + lost);
+    }
+
     @GameTest
     public void heatLiftsAnElytra(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0.5, 4, 0.5));

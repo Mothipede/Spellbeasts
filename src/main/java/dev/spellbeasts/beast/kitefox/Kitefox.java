@@ -231,6 +231,8 @@ public final class Kitefox extends BeastEntity {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack != DIVE || isHelper()) {
+            // Forgets the push that the game gives with every blow.
+            victim.setDeltaMovement(victim.getKnownMovement());
             Targets.lift(victim, BLOWN_UP);
         }
     }

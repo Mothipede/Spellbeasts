@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -30,7 +31,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A book that holds one beast. Use it and the beast helps you for a while; sneak and use it and the beast goes free.
+ * A book that holds one beast. Use it and the beast helps you for a while, unless it is a curse or an Elder; sneak and use it
+ * and the beast goes free.
  * While it helps, the book still holds it, so it can never be lost.
  */
 public final class BeastBook extends Item {
@@ -146,11 +148,11 @@ public final class BeastBook extends Item {
         return InteractionResult.SUCCESS;
     }
 
-    /** In front of the player, or on the same spot if there is no room. */
+    /** In front of the player, or on the same spot if there is no room, or if it would fall into lava or the void there. */
     private static void place(BeastEntity beast, ServerPlayer player, double distance) {
         Vec3 ahead = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(distance));
         beast.snapTo(ahead.x, ahead.y, ahead.z, player.getYRot(), 0);
-        if (!player.level().noCollision(beast)) {
+        if (!player.level().noCollision(beast) || Abyss.isBelow(player.level(), ahead)) {
             beast.snapTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0);
         }
     }

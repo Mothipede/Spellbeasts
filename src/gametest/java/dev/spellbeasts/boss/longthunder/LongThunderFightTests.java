@@ -31,6 +31,14 @@ public final class LongThunderFightTests {
         fight(helper, true);
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
+    public void wholeFightWithTheBestSword(GameTestHelper helper) {
+        Musician hunter = new Musician(helper, true);
+        hunter.takeBestSword();
+        hunter.fight(Set.of(LongThunder.VOLLEY, LongThunder.DIVE, LongThunder.GALE), () -> {
+        });
+    }
+
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
         Musician hunter = new Musician(helper, isWellEquipped);
         hunter.fight(Set.of(LongThunder.VOLLEY, LongThunder.DIVE, LongThunder.GALE, LongThunder.SPOKES, LongThunder.BALLS), () -> {
@@ -75,7 +83,7 @@ public final class LongThunderFightTests {
                 played = 0;
                 answering = 0;
                 sinceNote = 0;
-                legs.walkTo(boss.position(), 2.2, false);
+                closeIn();
                 return;
             }
             answering++;

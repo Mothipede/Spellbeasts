@@ -38,8 +38,8 @@ public final class Rimehare extends BeastEntity {
     static final Attack TRACK = new Attack("track", 24, 50, 20, 24, 6.5F);
     static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 5);
     static final Attack BLOOM = new Attack("bloom", 24, 4, 16, 1, 5);
-    /** Out of the race, at whoever has left the ice. */
-    static final Attack LEAP = new Attack("leap", 12, 9, 14, 8, 5);
+    /** Out of the race, at whoever has left the ice. Often from close by, so there has to be more time to step aside than usual. */
+    static final Attack LEAP = new Attack("leap", 16, 9, 14, 8, 5);
 
     // The track. Speeds are blocks a tick, angles degrees.
 

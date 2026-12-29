@@ -5,6 +5,7 @@
   "spellbeasts.goldwing.stole": "The Goldwing took your %s",
   "power.spellbeasts.goldwing.melee": "Looting %s",
   "power.spellbeasts.goldwing.ranged": "Looting %s, and drops fly to you",
+  "power.spellbeasts.goldwing.bow": "%s%% of shots cost no arrow",
   "power.spellbeasts.goldwing.tools": "Fortune %s",
   "power.spellbeasts.goldwing.guard": "%s%% chance to pull the item out of a mob's hand, once for each mob",
   "power.spellbeasts.goldwing.armour": "items within %s blocks drift to you. Sneak to stop it",

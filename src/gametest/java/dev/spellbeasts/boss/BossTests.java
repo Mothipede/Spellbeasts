@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortress;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
@@ -82,6 +83,30 @@ public final class BossTests {
         finish(helper, player);
     }
 
+    /** Or whoever dies in the fight and loses the key could never come back. */
+    @GameTest(structure = STRUCTURE)
+    public void needsItsKeyOnlyOnce(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        Boss first = wake(lectern, player);
+        first.discard();
+        helper.runAfterDelay(3, () -> {
+            helper.assertTrue(lectern.boss() == null && !isBeaten(lectern), "It sleeps again, and nobody has beaten it");
+            lectern.use(player, ItemStack.EMPTY);
+            helper.assertTrue(lectern.boss() != null && lectern.boss() != first, "Now it wakes without the key");
+            leave(player, lectern);
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void keysDoNotBurn(GameTestHelper helper) {
+        for (BossType<?> type : BossType.all()) {
+            helper.assertFalse(new ItemStack(type.key()).canBeHurtBy(helper.getLevel().damageSources().lava()), "Lava burns the key of " + type.id());
+        }
+        helper.succeed();
+    }
+
     @GameTest(structure = STRUCTURE, maxTicks = 400)
     public void threePhasesAndAnEnd(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
@@ -119,6 +144,7 @@ public final class BossTests {
                     helper.assertValueEqual(boss.phases, List.of(1, 2, 3), "phases");
                     helper.assertTrue(isBeaten(lectern) && isDoorOpen(lectern), "The lectern remembers, and the door opens");
                     helper.assertTrue(key.hasFoil(), "The key glows");
+                    helper.assertTrue(Fixtures.has(player, "respect_your_elders"), "Advancement");
                     helper.assertValueEqual(BeastItems.level(sword, EmberwolfModule.TYPE.id()), 7, "level in the hot sword");
                     helper.assertTrue(BeastItems.get(sword, EmberwolfModule.TYPE.id()).elder(), "It is the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
@@ -531,7 +557,8 @@ public final class BossTests {
 
     @GameTest
     public void keymasterHasItsKey(GameTestHelper helper) {
-        for (BossType<?> type : List.of(OldCinderModule.TYPE, LongThunderModule.TYPE, GrandmotherShellModule.TYPE, TheQuietOneModule.TYPE)) {
+        for (BossType<?> type : List.of(OldCinderModule.TYPE, LongThunderModule.TYPE, GrandmotherShellModule.TYPE, TheQuietOneModule.TYPE,
+                FatherFathomModule.TYPE)) {
             Keymaster keymaster = BinderModule.KEYMASTER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
             keymaster.snapTo(helper.absoluteVec(Fixtures.MIDDLE));
             keymaster.setFortress(Fortress.valueOf(type.id().getPath().toUpperCase(Locale.ROOT)));
@@ -669,13 +696,14 @@ public final class BossTests {
 
     /** What a restart does: only what was saved is left. */
     @GameTest(structure = STRUCTURE)
-    public void remembersOnlyWhetherItWasBeaten(GameTestHelper helper) {
+    public void remembersOnlyItsKeyAndWhetherItWasBeaten(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
         ServerPlayer player = playerIn(helper, lectern);
         lectern.use(player, new ItemStack(TestBoss.TYPE.key()));
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         helper.assertFalse(lectern.boss().save(output), "The boss itself is never saved");
         helper.assertFalse(isBeaten(reloaded(lectern)), "Not beaten yet");
+        helper.assertTrue(isUnlocked(reloaded(lectern)), "Its key was used");
         helper.assertTrue(reloaded(lectern).boss() == null, "A loaded lectern has no boss");
         lectern.onBeaten(helper.getLevel());
         helper.assertTrue(isBeaten(reloaded(lectern)), "Beaten");
@@ -730,9 +758,16 @@ public final class BossTests {
         helper.succeed();
     }
 
-    /** What it saves. */
+    private static boolean isUnlocked(ArenaLecternBlockEntity lectern) {
+        return hasSaved(lectern, "Unlocked");
+    }
+
     public static boolean isBeaten(ArenaLecternBlockEntity lectern) {
-        return lectern.saveWithFullMetadata(lectern.getLevel().registryAccess()).getBooleanOr("Beaten", false);
+        return hasSaved(lectern, "Beaten");
+    }
+
+    private static boolean hasSaved(ArenaLecternBlockEntity lectern, String what) {
+        return lectern.saveWithFullMetadata(lectern.getLevel().registryAccess()).getBooleanOr(what, false);
     }
 
     public static boolean isDoorOpen(ArenaLecternBlockEntity lectern) {

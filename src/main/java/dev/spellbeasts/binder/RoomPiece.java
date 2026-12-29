@@ -10,7 +10,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.StructureManager;
@@ -19,6 +18,8 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
@@ -108,6 +109,7 @@ final class RoomPiece extends FortressPiece {
                 put(level, chunk, lamp(), wall, FLOOR + 4, along);
             }
         }
+        inlay(level, chunk);
         fill(level, chunk, fortress.trim, MIDDLE - 1, CEILING, MIDDLE - 1, MIDDLE + 1, CEILING, MIDDLE + 1);
         put(level, chunk, lamp(), MIDDLE, CEILING, MIDDLE);
         generateAirBox(level, chunk, MIDDLE - 1, FLOOR + 1, 0, MIDDLE + 1, FLOOR + 4, 0);
@@ -118,6 +120,17 @@ final class RoomPiece extends FortressPiece {
             case CELLS -> cells(level, chunk);
             case POOLS -> pools(level, chunk);
             case STORE -> store(level, chunk, random);
+        }
+    }
+
+    /** A border in the floor around the middle, and beams under the ceiling, so that a room is more than a box of bricks. */
+    private void inlay(WorldGenLevel level, BoundingBox chunk) {
+        fill(level, chunk, fortress.wall, 3, FLOOR, 3, LAST - 3, FLOOR, LAST - 3);
+        fill(level, chunk, fortress.floor, 4, FLOOR, 4, LAST - 4, FLOOR, LAST - 4);
+        put(level, chunk, fortress.trim, MIDDLE, FLOOR, MIDDLE);
+        BlockState beam = fortress.pillar.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int z : new int[] {3, LAST - 3}) {
+            generateBox(level, chunk, 1, CEILING - 1, z, LAST - 1, CEILING - 1, z, beam, beam, false);
         }
     }
 
@@ -208,12 +221,13 @@ final class RoomPiece extends FortressPiece {
         settle(level, chunk, boss.beast().entity(), KIN_LEVEL, x, FLOOR + 1, z, captive -> captive.shutIn(world(x, FLOOR + 1, z)));
     }
 
-    /** Four basins, with a Scribe behind them. */
+    /** Four basins with a lamp over each, and a Scribe behind them. */
     private void pools(WorldGenLevel level, BoundingBox chunk) {
         for (int x : CORNERS) {
             for (int z : CORNERS) {
                 fill(level, chunk, pool(), x - 1, FLOOR, z - 1, x + 1, FLOOR, z + 1);
                 put(level, chunk, Blocks.IRON_CHAIN, x, CEILING - 1, z);
+                placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), x, CEILING - 2, z, chunk);
             }
         }
         binder(level, chunk, BinderModule.SCRIBE, MIDDLE, 8);
@@ -238,11 +252,7 @@ final class RoomPiece extends FortressPiece {
 
     /** A barrel with something in it. It is the one that opens upwards. */
     private void loot(WorldGenLevel level, BoundingBox chunk, RandomSource random, int x, int z) {
-        BlockPos pos = world(x, FLOOR + 1, z);
-        placeBlock(level, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), x, FLOOR + 1, z, chunk);
-        if (chunk.isInside(pos)) {
-            RandomizableContainer.setBlockEntityLootTable(level, random, pos, LOOT);
-        }
+        loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), LOOT, x, FLOOR + 1, z);
     }
 
     private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int z) {

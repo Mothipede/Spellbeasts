@@ -277,7 +277,7 @@ public final class Stormheron extends BeastEntity {
             return;
         }
         if (!canCallOn(target) || distance > CALL.reach()) {
-            getNavigation().moveTo(target, 1);
+            walkTo(target, 1);
         } else if (!isWeak() || distance > FURTHEST) {
             // Wades along a circle around the target, and hurries when the target comes closer.
             Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();

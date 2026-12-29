@@ -98,8 +98,9 @@ record BurstSpot(BlockPos rock, Direction face) {
     /** Whether it can still be used against this target. The target moves, and players build. */
     boolean fits(Quarrymole mole, LivingEntity target, boolean inView) {
         ServerLevel level = (ServerLevel) mole.level();
-        return isFair(mole, target)
-                && isDiggable(level, rock) && isDiggable(level, rock.relative(face.getOpposite()))
+        // The cheapest question first: where nothing can be dug, up to 200 places are asked twice a second.
+        return isDiggable(level, rock) && isDiggable(level, rock.relative(face.getOpposite()))
+                && isFair(mole, target)
                 && (!inView || isInView(target))
                 && hasRoom(mole)
                 && isSeenFrom(target)
