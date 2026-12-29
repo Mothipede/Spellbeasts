@@ -46,10 +46,14 @@ public final class Scorpion extends BeastEntity {
 
     /** In degrees. A stab is narrow: one step aside is enough. */
     private static final float SNIP_WIDTH = 100;
-    private static final float STING_WIDTH = 34;
+    private static final float STING_WIDTH = 44;
     private static final float VENOM_WIDTH = 44;
-    /** It throws itself forward with the stab, in blocks a tick. */
-    private static final double LUNGE = 0.35;
+    /** It throws itself forward with the stab, once its aim is fixed: so fast, for so many ticks, but not into its target. */
+    private static final double LUNGE = 0.5;
+    private static final int LUNGE_TICKS = 4;
+    private static final double LUNGE_ENDS_AT = 2;
+    /** It stabs at whoever is this near, less than the reach and the lunge together, because its target moves too. */
+    private static final double STING_WITHIN = 3;
     /** The levels of Breach in its stinger, which is what a win over it can give. */
     private static final int BREACH = 3;
     private static final int RARE_BREACH = 4;
@@ -64,11 +68,13 @@ public final class Scorpion extends BeastEntity {
     /** A weak one stabs again as soon as it has pulled the stinger out. */
     private static final int STABS_AGAIN = 12;
 
-    private static final double BURROW_FROM = 5;
+    private static final double BURROW_FROM = 3.5;
     /** From the end of one way under the ground to the next one, in ticks. */
     private static final int BURROW_PAUSE = 140;
     /** Under the ground, in blocks a tick: faster than anyone runs. */
     private static final double BURROW_SPEED = 0.42;
+    /** It aims this many ticks ahead: a little less than it takes to come out, or whoever runs in a circle would never be caught. */
+    private static final int BURROW_AHEAD = 13;
     /** So many blocks from the place it wants to be, it comes up. */
     private static final double THERE = 0.8;
     private static final int DEEPEST_DROP = 2;
@@ -112,7 +118,7 @@ public final class Scorpion extends BeastEntity {
         if (holds) {
             holds = false;
             // Whoever has got away meanwhile isn't stabbed at.
-            if (gap < STING.reach() + LUNGE) {
+            if (gap < STING_WITHIN) {
                 return stab();
             }
         }
@@ -122,7 +128,7 @@ public final class Scorpion extends BeastEntity {
         if (gap < SNIP.reach()) {
             return getRandom().nextInt(3) == 0 ? stab() : SNIP;
         }
-        return gap < STING.reach() + LUNGE ? stab() : null;
+        return gap < STING_WITHIN ? stab() : null;
     }
 
     private Attack stab() {
@@ -211,8 +217,11 @@ public final class Scorpion extends BeastEntity {
 
     /** One stab that lands at this tick of the attack and can hurt for three. It lunges with it. */
     private void stabAt(Attack attack, int tick, int lands) {
-        if (tick >= lands - 1 && tick <= lands + 1 && !isEdgeAhead()) {
-            dash(LUNGE);
+        if (tick > lands - LUNGE_TICKS && tick <= lands) {
+            boolean isNear = getTarget() != null && distanceTo(getTarget()) < LUNGE_ENDS_AT;
+            if (!isNear && !isEdgeAhead()) {
+                dash(LUNGE);
+            }
         }
         if (tick == lands) {
             playSound(ScorpionModule.STING);
@@ -232,7 +241,7 @@ public final class Scorpion extends BeastEntity {
         }
         LivingEntity target = getTarget();
         // The place where whoever runs on will be when it comes out.
-        Vec3 way = target == null ? Vec3.ZERO : ahead(target, ERUPT.windUp()).subtract(position()).multiply(1, 0, 1);
+        Vec3 way = target == null ? Vec3.ZERO : ahead(target, BURROW_AHEAD).subtract(position()).multiply(1, 0, 1);
         boolean isThere = way.length() < THERE || tick >= BURROW.windUp() + BURROW.active() - 1;
         if (!isThere) {
             turnAim(position().add(way), 25);

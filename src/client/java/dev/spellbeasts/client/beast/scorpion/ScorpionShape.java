@@ -85,7 +85,7 @@ public final class ScorpionShape {
                 PartPose.offsetAndRotation(0F, 0F, 7.5F, 0.5236F, 0F, 0F));
         tail4.addOrReplaceChild("rare_2", CubeListBuilder.create()
                 .texOffs(90, 18).addBox(-4.5F, -4.5F, -4F, 9F, 9F, 8F),
-                PartPose.offsetAndRotation(0F, 0F, 4F, 0.13963F, 0F, 0.24435F));
+                PartPose.offsetAndRotation(0F, 0F, 4F, 0.13963F, 0F, -0.24435F));
         PartDefinition tail5 = tail4.addOrReplaceChild("tail_5", CubeListBuilder.create()
                 .texOffs(0, 53).addBox(-2F, -2F, -1F, 4F, 4F, 10F),
                 PartPose.offsetAndRotation(0F, 0F, 8.5F, 0.5236F, 0F, 0F));
@@ -98,13 +98,13 @@ public final class ScorpionShape {
                 PartPose.offsetAndRotation(0F, 0F, 5.5F, 0.43633F, 0F, 0F));
         PartDefinition rare1 = tail2.addOrReplaceChild("rare_1", CubeListBuilder.create()
                 .texOffs(56, 49).addBox(-2.5F, -2.5F, -1F, 5F, 5F, 9F, new CubeDeformation(-0.3F)),
-                PartPose.offsetAndRotation(0F, 0F, 6.5F, 0.5236F, 0.59341F, 0F));
+                PartPose.offsetAndRotation(0F, 0F, 6.5F, 0.45379F, 0.90757F, 0F));
         PartDefinition fork4 = rare1.addOrReplaceChild("fork_4", CubeListBuilder.create()
                 .texOffs(84, 49).addBox(-2.5F, -2.5F, -0.5F, 5F, 5F, 9F, new CubeDeformation(-0.4F)),
-                PartPose.offsetAndRotation(0F, 0F, 7.5F, 0.59341F, -0.13963F, 0F));
+                PartPose.offsetAndRotation(0F, 0F, 7.5F, 0.55851F, -0.20944F, 0F));
         PartDefinition fork5 = fork4.addOrReplaceChild("fork_5", CubeListBuilder.create()
                 .texOffs(0, 53).addBox(-2F, -2F, -1F, 4F, 4F, 10F, new CubeDeformation(-0.2F)),
-                PartPose.offsetAndRotation(0F, 0F, 8.5F, 0.59341F, -0.13963F, 0F));
+                PartPose.offsetAndRotation(0F, 0F, 8.5F, 0.59341F, -0.20944F, 0F));
         PartDefinition forkStinger = fork5.addOrReplaceChild("fork_stinger", CubeListBuilder.create()
                 .texOffs(104, 63).addBox(-3F, -3F, -0.5F, 6F, 6F, 6F, new CubeDeformation(-0.3F)),
                 PartPose.offsetAndRotation(0F, 0F, 8.5F, 0.59341F, 0F, 0F));
