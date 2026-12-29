@@ -283,8 +283,13 @@ public abstract class Boss extends Fighter {
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
         return super.isInvulnerableTo(level, source) || source.is(DamageTypes.IN_WALL)
-                || isChanging() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)
+                || !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && (isChanging() || isFromOutside(source.getEntity()))
                 || source.getEntity() instanceof BeastEntity beast && !beast.isHelper();
+    }
+
+    /** Nobody can wear it down from a wall or through the bars, where it can't fight back. */
+    private boolean isFromOutside(@Nullable Entity attacker) {
+        return lectern != null && attacker != null && !lectern.arena().contains(attacker.position());
     }
 
     @Override

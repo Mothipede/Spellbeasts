@@ -2,6 +2,7 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
@@ -19,11 +20,14 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -240,7 +244,55 @@ public final class BossTests {
         player.gameMode.useItemOn(player, level, cobble, InteractionHand.MAIN_HAND,
                 new BlockHitResult(Vec3.atCenterOf(floor), Direction.UP, floor, false));
         helper.assertTrue(level.getBlockState(floor.above()).isAir() && cobble.getCount() == 1, "Nothing can be placed");
+        // The switches of a trick work, whatever is in the hand.
+        BlockPos lever = floor.above();
+        level.setBlockAndUpdate(lever, Blocks.LEVER.defaultBlockState().setValue(LeverBlock.FACE, AttachFace.FLOOR));
+        BlockHitResult onLever = new BlockHitResult(Vec3.atCenterOf(lever), Direction.UP, lever, false);
+        player.gameMode.useItemOn(player, level, cobble, InteractionHand.MAIN_HAND, onLever);
+        helper.assertTrue(level.getBlockState(lever).getValue(LeverBlock.POWERED), "A lever can be pulled");
+        // A bell ignores a click on its top, and then the game would place the block.
+        level.setBlockAndUpdate(lever, Blocks.BELL.defaultBlockState());
+        player.gameMode.useItemOn(player, level, cobble, InteractionHand.MAIN_HAND, onLever);
+        player.setShiftKeyDown(true);
+        player.gameMode.useItemOn(player, level, cobble, InteractionHand.MAIN_HAND, onLever);
+        helper.assertTrue(level.getBlockState(lever.above()).isAir() && cobble.getCount() == 1, "Nothing is placed on a switch");
         finish(helper, player);
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
+    public void cannotBeHurtFromOutside(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        lectern.use(player, new ItemStack(TestBoss.TYPE.key()));
+        Boss boss = lectern.boss();
+        helper.runAfterDelay(WAKING, () -> {
+            player.snapTo(lectern.arena().standAt(0, 1, TestBoss.RADIUS + 3));
+            hit(boss, player, 10);
+            helper.assertValueEqual(boss.getHealth(), 90F, "health after a hit from outside");
+            player.snapTo(lectern.arena().standAt(0, 1, 3));
+            hit(boss, player, 10);
+            helper.assertValueEqual(boss.getHealth(), 80F, "health after a hit from inside");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void elderIsFoundWhereItWorks(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        ItemStack sword = Fixtures.with(Items.IRON_SWORD, EmberwolfModule.TYPE, BoundBeast.MAX_LEVEL);
+        player.setItemInHand(InteractionHand.OFF_HAND, sword);
+        helper.assertFalse(Elders.has(player, TestBoss.TYPE), "A level VII beast is no Elder");
+        ItemStack helmet = new ItemStack(Items.IRON_HELMET);
+        BeastItems.bind(helmet, new BoundBeast(EmberwolfModule.TYPE.id(), BoundBeast.MAX_LEVEL, true));
+        player.getInventory().setItem(20, helmet);
+        helper.assertFalse(Elders.has(player, TestBoss.TYPE), "In the pack it does nothing");
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        helper.assertTrue(Elders.has(player, TestBoss.TYPE), "Worn, it works");
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, helmet);
+        helper.assertTrue(Elders.has(player, TestBoss.TYPE), "In the other hand, too");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     @GameTest(structure = STRUCTURE, environment = "spellbeasts_test:peaceful")
