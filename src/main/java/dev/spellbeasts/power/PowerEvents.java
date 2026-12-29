@@ -24,6 +24,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -192,8 +193,10 @@ public final class PowerEvents {
      */
     public static boolean aroundHurt(LivingEntity victim, ServerLevel level, DamageSource source, float amount,
                                      boolean tooSoon, Operation<Boolean> original) {
-        // Right after another hit the game ignores this one or counts only the difference, so powers stay out of it.
-        if (running || amount <= 0 || tooSoon || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
+        // Right after another hit the game counts only the difference, so powers stay out of it. Not so for shots: each is
+        // aimed for itself, and one meant to heal a pet in a fight must not hurt it.
+        boolean spammed = tooSoon && !(source.getDirectEntity() instanceof Projectile);
+        if (running || amount <= 0 || spammed || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
             return original.call(level, source, amount);
         }
         Weapon weapon = source.is(PowerDamage.BEAST_POWER) ? null : Weapon.of(source);

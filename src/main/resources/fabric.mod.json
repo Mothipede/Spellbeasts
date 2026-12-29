@@ -4,6 +4,7 @@
   "version": "${version}",
   "name": "Spellbeasts",
   "description": "Every enchantment is a wild beast, and it goes into whatever you kill it with.",
+  "icon": "assets/spellbeasts/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": ["dev.spellbeasts.Spellbeasts"],

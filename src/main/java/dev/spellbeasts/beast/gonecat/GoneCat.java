@@ -307,7 +307,7 @@ public final class GoneCat extends BeastEntity {
         int ground = getBlockStateOn().getMapColor(level(), getOnPos()).col;
         // Dark on snow and sand, pale on dark ground.
         double brightness = (ARGB.red(ground) + ARGB.green(ground) + ARGB.blue(ground)) / 3.0 / 255;
-        show(GoneCatModule.PAWPRINT, getX() + Mth.cos(yaw) * side, getY() + 0.02, getZ() + Mth.sin(yaw) * side,
+        show(GoneCatModule.PRINT, getX() + Mth.cos(yaw) * side, getY() + 0.02, getZ() + Mth.sin(yaw) * side,
                 yaw, brightness > 0.35 ? 0 : 1, 0);
     }
 

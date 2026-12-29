@@ -14,8 +14,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.joml.Quaternionf;
 
-/** A paw print that lies flat on the ground and fades. */
-final class PawprintParticle extends SingleQuadParticle {
+/** A print of the unseen cat: small, not glowing like the tracks of a hunt, and it stays for a while before it fades. */
+final class CatPrintParticle extends SingleQuadParticle {
     private static final int LIFETIME = 100;
     private static final int FADES_FOR = 50;
     /** Bright enough to follow at night, and not so bright that it glows. */
@@ -24,7 +24,7 @@ final class PawprintParticle extends SingleQuadParticle {
     private final Quaternionf rotation;
 
     /** @param yaw which way the toes point, in radians */
-    private PawprintParticle(ClientLevel level, double x, double y, double z, float yaw, boolean pale, TextureAtlasSprite sprite) {
+    private CatPrintParticle(ClientLevel level, double x, double y, double z, float yaw, boolean pale, TextureAtlasSprite sprite) {
         super(level, x, y, z, sprite);
         rotation = new Quaternionf().rotationY(Mth.PI - yaw).rotateX(-Mth.HALF_PI);
         lifetime = LIFETIME;
@@ -54,12 +54,12 @@ final class PawprintParticle extends SingleQuadParticle {
         return Layer.TRANSLUCENT;
     }
 
-    /** Makes prints from {@link dev.spellbeasts.beast.gonecat.GoneCatModule#PAWPRINT}, which says what the "speeds" mean. */
+    /** Makes prints from {@link dev.spellbeasts.beast.gonecat.GoneCatModule#PRINT}, which says what the "speeds" mean. */
     record Provider(SpriteSet sprites) implements ParticleProvider<SimpleParticleType> {
         @Override
         public Particle createParticle(SimpleParticleType type, ClientLevel level, double x, double y, double z,
                                        double yaw, double tone, double unused, RandomSource random) {
-            return new PawprintParticle(level, x, y, z, (float) yaw, tone > 0, sprites.get(random));
+            return new CatPrintParticle(level, x, y, z, (float) yaw, tone > 0, sprites.get(random));
         }
     }
 }

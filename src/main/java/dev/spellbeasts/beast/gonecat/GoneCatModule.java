@@ -21,8 +21,8 @@ public final class GoneCatModule {
      * One paw on the ground. Its speed is not a speed: x is the direction in radians, y is 0 for a dark print and 1 for a
      * pale one.
      */
-    public static final SimpleParticleType PAWPRINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
-            Spellbeasts.id("pawprint"), FabricParticleTypes.simple(true));
+    public static final SimpleParticleType PRINT = Registry.register(BuiltInRegistries.PARTICLE_TYPE,
+            Spellbeasts.id("gone_cat_print"), FabricParticleTypes.simple(true));
 
     public static final BeastType<GoneCat> TYPE = BeastType.builder("gone_cat", GoneCat::new)
             .size(0.7F, 0.9F).health(45).speed(3.2F)

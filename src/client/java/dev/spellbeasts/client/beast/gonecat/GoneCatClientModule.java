@@ -15,7 +15,7 @@ public final class GoneCatClientModule {
     public static void register() {
         ModelLayerRegistry.registerModelLayer(LAYER, GoneCatShape::createLayer);
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, GoneCatModule.TYPE.entity(), GoneCatRenderer::new);
-        ParticleProviderRegistry.getInstance().register(GoneCatModule.PAWPRINT, PawprintParticle.Provider::new);
+        ParticleProviderRegistry.getInstance().register(GoneCatModule.PRINT, CatPrintParticle.Provider::new);
     }
 
     private GoneCatClientModule() {
