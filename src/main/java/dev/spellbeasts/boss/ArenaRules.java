@@ -16,10 +16,12 @@ import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** While a boss is awake, nobody can break or place blocks in its arena. Only the switches of its trick can be used. */
 public final class ArenaRules {
@@ -55,8 +57,11 @@ public final class ArenaRules {
 
     /** Whether a bucket would be emptied into an arena, for example through the bars from outside. */
     private static boolean looksAtProtected(Player player) {
-        return player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult hit
-                && (isProtected(player.level(), hit.getBlockPos()) || isProtected(player.level(), hit.getBlockPos().relative(hit.getDirection())));
+        // Aimed as the bucket does it. Player.pick follows the head, which on the server turns a tick later.
+        Vec3 eye = player.getEyePosition();
+        Vec3 reach = eye.add(Player.calculateViewVector(player.getXRot(), player.getYRot()).scale(player.blockInteractionRange()));
+        BlockHitResult hit = player.level().clip(new ClipContext(eye, reach, ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player));
+        return isProtected(player.level(), hit.getBlockPos()) || isProtected(player.level(), hit.getBlockPos().relative(hit.getDirection()));
     }
 
     private static boolean isProtected(Level level, BlockPos pos) {
