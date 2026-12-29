@@ -338,6 +338,18 @@ Colour `#52D6D0`. Particles `soul_fire_flame`. Sound `particle.soul_escape` 0.7.
 
 **As a helper:** kicks your target. It carries nobody.
 
+### Rattlequill: thorns
+Colour `#E86A8C`. Particles `crit`. Sound `enchant.thorns.hit`.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee, ranged | Full swings and shots also prick other enemies within 2.5 blocks of the target, like Sweeping Edge | 2/2/3/3/4/5/6 others, 15/20/25/30/40/50/65 % of the damage |
+| Tools | Reaches blocks farther away | +0.5/0.75/1/1.25/1.5/2/2.5 blocks |
+| Guard | Quills fly at the creature and at all enemies in front of you within 5 blocks | 1.5/2/2.5/3/4/5/6.5, once every 3 s |
+| Armour | Whoever hits you by hand is pricked | 1/1.5/2/2.5/3/4/5, once every second |
+| *Chestplate, elytra, too* | Projectile Protection | -12/16/20/24/28/34/42 % |
+
+**As a helper:** shoots volleys at your target from up to 12 blocks away and rushes it when it is close. Its quills vanish where they land.
+
 ### Kitefox: wind burst, punch and feather falling
 Colour `#B4E07A`. Particles `small_gust`. Sound `kitefox/burst`.
 | Family | Effect | Numbers |
@@ -381,7 +393,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
-| Projectile Protection | Kitefox | Armour | Partly: now and then a shot does nothing at all, instead of each one a little less |
+| Projectile Protection | Rattlequill | Chestplate, elytra | Like it. A Kitefox in armour is partly it: now and then a shot does nothing at all |
 | Protection | Gravemare, Anvilback, Clinger | Armour | Partly: against the undead, while you stand still, or as more armour |
 | Punch | Kitefox | Bow, crossbow | Like it, and stronger |
 | Quick Charge | Quarrymole | Crossbow | Like it |
@@ -390,9 +402,9 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Silk Touch | Hushmoth | Tool | Like it |
 | Smite | Gravemare | Weapon | Like it |
 | Soul Speed | Gravemare | Boots | Like it, without wearing them out |
-| Sweeping Edge | Stormheron, Emberwolf | Weapon | Partly: lightning and fire jump to others |
+| Sweeping Edge | Rattlequill | Weapon | Like it, and on every weapon. With a Stormheron or Emberwolf lightning and fire jump to others |
 | Swift Sneak | Hushmoth | Leggings | Like it, and unheard |
-| Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
+| Thorns | Rattlequill | Armour | Like it, without wearing the armour out. With an Emberwolf attackers burn, and a Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |
 | Wind Burst | Kitefox | Weapon | Like it, with a critical hit of any weapon |
 | **No beast yet** | | | |

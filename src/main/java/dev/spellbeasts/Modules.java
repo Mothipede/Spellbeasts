@@ -16,6 +16,7 @@ import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
@@ -54,6 +55,7 @@ final class Modules {
             RiptailModule::register,
             LeadtoadModule::register,
             GravemareModule::register,
+            RattlequillModule::register,
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,

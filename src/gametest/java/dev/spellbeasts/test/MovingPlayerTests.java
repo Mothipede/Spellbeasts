@@ -12,6 +12,7 @@ import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
@@ -32,6 +33,13 @@ public final class MovingPlayerTests {
     public void rimehare(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, RimehareModule.TYPE);
         rates.measure(() -> rates.assertFair("track"));
+    }
+
+    /** The rain has its own tests: the answer to it is to stop and then go on, and nobody here does that. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void rattlequill(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, RattlequillModule.TYPE);
+        rates.measure(() -> rates.assertFair("volley", "rush"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

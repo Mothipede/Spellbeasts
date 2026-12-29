@@ -1,0 +1,19 @@
+# One quill of the Rattlequill, in the ground, in the air or on its way back. Tip towards -z, 4 pixels up; the tip is the end that sticks.
+model rattlequill_spine
+class RattlequillSpine dev.spellbeasts.client.beast.rattlequill
+texture 32 32
+
+part whole 0 4 0
+  box shaft -0.5 3.5 -3 1 1 13
+  part vane_a 0 4 9 0 0 45
+    box vane_a 0 2.5 6 0 3 5
+  part vane_b 0 4 9 0 0 -45
+    box vane_b 0 2.5 6 0 3 5 like=vane_a
+
+# It has been called: it trembles in the ground and wants to be off. A quill that wasn't called stands still.
+anim idle 8 loop
+  whole wave rot 6,6,0 times=2
+
+# Shivers until it stands still, after it has hit the ground.
+anim stick 12
+  whole rot 0:0,0,0 1:10,0,0/l 3:-8,0,0 5:5,0,0 7:-3,0,0 9:1.5,0,0 12:0,0,0

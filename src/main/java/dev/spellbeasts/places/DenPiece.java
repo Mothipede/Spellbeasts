@@ -44,6 +44,7 @@ final class DenPiece extends PlacePiece {
             "stormheron", List.of(Blocks.PRISMARINE, Blocks.LAPIS_BLOCK),
             "anvilback", List.of(Blocks.CRACKED_STONE_BRICKS, Blocks.RAW_IRON_BLOCK),
             "mending_stag", List.of(Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT),
+            "rattlequill", List.of(Blocks.ROOTED_DIRT, Blocks.BAMBOO_BLOCK),
             "goldwing", List.of(Blocks.HAY_BLOCK, Blocks.RAW_GOLD_BLOCK),
             "rimehare", List.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE));
 

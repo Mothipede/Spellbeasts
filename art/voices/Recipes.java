@@ -16,6 +16,7 @@ final class Recipes {
         emberwolf();
         razorback();
         rimehare();
+        rattlequill();
         quarrymole();
         anvilback();
         leadtoad();
@@ -106,6 +107,24 @@ final class Recipes {
         make("razorback/charge", 2, WARNING, t -> t.voice(.95).pitch("0:75 .4:140 .8:230 1:160").mouth(1.5, "uoAAo").growl(1).tense(1).breath(".7").loud("0:0 .1:.6 .7:1 1:0").sound().drive(3));
     }
 
+    /** A porcupine: it grumbles through its nose, wails like a child when it is hurt, and shakes its hollow quills like dry reeds. */
+    private static void rattlequill() {
+        make("rattlequill/ambient", 4, IDLE, t -> t.voice(t.pick(.45, .7)).pitch(t.pick("0:130 .3:175 1:115", "0:160 .5:120 .7:170 1:125")).mouth(.85, t.pick("umu", "mom", "muam", "omu")).growl(.35).tense(.5).breath("1")
+            .loud(t.pick("0:0 .15:1 .6:.6 1:0", "0:0 .1:1 .4:.2 .55:.9 1:0")).sound().add(t.about(.3), .25, t.snaps(.2, 40, 2600, "0:0 .3:1 1:0")));
+        make("rattlequill/hurt", 3, HURT, t -> t.voice(.42).pitch("0:330 .2:470 .6:380 1:210").mouth(.8, t.pick("uAo", "oAu", "eAu")).growl(.45).tense(.8).breath(".6").unsteady(.05)
+            .loud("0:0 .05:1 .6:.6 1:0").sound().add(.03, .5, quills(t, .3, 45)));
+        make("rattlequill/death", 2, DEATH, t -> t.voice(1.2).pitch("0:480 .15:520 .5:300 1:130").mouth(.85, "uAoum").growl(.4).tense(.6).breath("0:.4 1:1.8").unsteady(.07)
+            .loud("0:0 .04:1 .5:.6 1:0").sound().add(.75, .7, quills(t, .6, 30)));
+        make("rattlequill/rattle", 3, WARNING, t -> quills(t, .95, 38).loud("0:.2 .5:.8 .9:1 1:0").add(.1, .3, t.voice(.7).pitch("0:85 1:120").mouth(1, "om").growl(.8).tense(.8).breath("1").loud("0:0 .6:1 1:0").sound()));
+        make("rattlequill/call", 2, WARNING, t -> quills(t, 1.35, 26).loud("0:.3 .6:.7 .95:1 1:0").add(.05, .6, t.voice(1.25).pitch("0:190 .5:260 1:430").mouth(.85, "moAA").growl(.5).tense(.8).breath(".7").loud("0:0 .2:.5 .9:1 1:0").sound()));
+    }
+
+    /** Hollow quills that knock against each other. @param beats how often the tail goes to and fro in a second */
+    private static Sound quills(Take t, double seconds, double beats) {
+        Sound all = t.snaps(seconds, beats * 2, 3400, "0:1 1:1");
+        for (double at = 0; at < seconds; at += 1 / t.about(beats)) all.add(at, t.about(.6), t.ring(.05, t.about(1500), "1 1.7 2.6"));
+        return all;
+    }
     /** Small lungs, thin cold air, and a tooth that chatters. Its body is a hare's, its breath a draught. */
     private static void rimehare() {
         make("rimehare/ambient", 4, IDLE - 1, t -> chirps(t, 2 + t.number % 2, .09, 950, 1350).add(.05, .25, t.noise(.4, "0:7000 1:5000", 2, "0:0 .3:1 1:0")));
