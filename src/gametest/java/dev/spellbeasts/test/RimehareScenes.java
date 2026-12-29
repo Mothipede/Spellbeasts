@@ -123,8 +123,11 @@ public final class RimehareScenes implements FabricClientGameTest {
             // The husk must not end the scene.
             player.setPermanentlyInvulnerable(true);
         });
-        command("fill -10 -61 -10 10 -61 10 water");
         command("gamemode survival @a");
+        command("tp @p 0.5 -60 0.5");
+        // The game asks the armour only every 10 ticks, and not at all in Spectator mode.
+        context.waitTicks(15);
+        command("fill -10 -61 -10 10 -61 10 water");
         // A block up, so that the water is frozen before the player is in it.
         command("tp @p 0.5 -59 0.5 20 20");
         context.waitTicks(30);

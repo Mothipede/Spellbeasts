@@ -235,6 +235,14 @@ public final class RimehareTests {
         assertStaysOnTheStrip(helper, player);
     }
 
+    /** Too high for it, though there is room on top. */
+    @GameTest(structure = ARENA, maxTicks = 500)
+    public void theTrackStaysBetweenWalls(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        BlockPos.betweenClosed(0, 2, 0, 8, 3, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        BlockPos.betweenClosed(17, 2, 0, SIZE - 1, 3, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        assertStaysOnTheStrip(helper, player);
+    }
     /** Leaves only a strip of the floor, 8 blocks wide, with this on both sides of it as far as the edge. */
     private static void beside(GameTestHelper helper, int edge, Block block) {
         BlockPos.betweenClosed(edge, 1, edge, 8, 1, SIZE - 1 - edge).forEach(pos -> helper.setBlock(pos, block));
