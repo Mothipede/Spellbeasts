@@ -204,26 +204,22 @@ final class Recipes {
         return low.even().add(.015, .6, t.voice(seconds).pitch(pitch).mouth(1.4, vowels).tense(.7).growl(growl).breath(".3").loud("0:0 .1:1 .6:.7 1:0").sound());
     }
 
-    /** It talks all the time and laughs at you: quick high syllables, never two alike. */
+    /** Mandrills: hoarse barks from a deep chest, and a scream that tears at the top. */
     private static void mockmonkey() {
-        make("mockmonkey/ambient", 5, IDLE, t -> babble(t, 3 + t.number % 3, .11, 420, 760, .15));
-        make("mockmonkey/hurt", 3, HURT, t -> t.voice(.34).pitch("0:700 .2:1150 .5:900 1:560").mouth(.55, t.pick("iAe", "AiA", "eAi")).growl(.5).tense(.85).breath(".3").loud("0:0 .04:1 .5:.7 1:0").sound());
-        make("mockmonkey/death", 2, DEATH, t -> t.voice(1.1).pitch("0:1150 .15:1250 .3:800 .45:950 .7:480 1:210").mouth(.6, "iAeaou").growl(.4).tense(.7).breath("0:.3 1:1.6").unsteady(.05).loud("0:0 .03:1 .5:.6 1:0").sound());
-        make("mockmonkey/chatter", 3, WARNING, t -> babble(t, 6, .065, 620, 980, .7));
-        make("mockmonkey/laugh", 3, HURT, t -> {
-            Sound all = t.silence(.05);
-            for (int i = 0; i < 6; i++) all.add(t.about(i * .13 + .001), 1 - i * .11, t.voice(.1).pitch("0:" + (900 - i * 70) + " 1:" + (620 - i * 55)).mouth(.58, i % 2 == 0 ? "Aa" : "ea").tense(.6).breath(".7").loud("0:0 .15:1 1:0").sound());
-            return all;
-        });
-        make("mockmonkey/splat", 2, HURT - 3, t -> t.noise(.16, "0:1600 1:420", 1.3, "0:1 .3:.5 1:0").add(.03, .6, bubbles(t, .16, 360)));
+        make("mockmonkey/ambient", 5, IDLE, t -> barks(t, 1 + t.number % 3, .17, 210, 130, .55));
+        make("mockmonkey/hurt", 3, HURT, t -> t.voice(.4).pitch("0:260 .15:520 .5:380 1:190").mouth(.95, t.pick("aAo", "AaA", "eAo")).growl(.7).tense(.9).breath(".5").loud("0:0 .04:1 .5:.7 1:0").sound());
+        make("mockmonkey/death", 2, DEATH, t -> t.voice(1.3).pitch("0:480 .12:620 .4:340 .7:190 1:85").mouth(1, "aAAou").growl(.7).tense(.75).breath("0:.4 1:1.8").unsteady(.06).loud("0:0 .03:1 .5:.6 1:0").sound());
+        make("mockmonkey/chatter", 3, WARNING, t -> t.voice(.62).pitch("0:95 .5:125 1:230").mouth(1, t.pick("oaA", "uoA", "oAA")).growl(.9).tense(.8).breath(".6").loud("0:0 .2:.6 .8:1 1:0").sound());
+        make("mockmonkey/scream", 3, WARNING, t -> t.voice(1.05).pitch("0:300 .12:780 .3:" + (int) t.about(860) + " .7:700 1:260").mouth(.9, t.pick("aAAa", "eAAo", "aAea")).growl(.8).tense(.95).breath(".8").unsteady(.07).loud("0:0 .06:1 .7:.8 1:0").sound());
+        make("mockmonkey/slam", 2, HURT, t -> t.thud(.35, 62).add(.01, .5, t.noise(.3, "0:900 1:200", 1.2, "0:1 .3:.4 1:0")));
     }
 
-    private static Sound babble(Take t, int count, double each, double low, double high, double growl) {
+    /** @param each seconds that one bark lasts */
+    private static Sound barks(Take t, int count, double each, double high, double low, double growl) {
         Sound all = t.silence(.05);
-        String[] vowels = {"ua", "ie", "Ao", "ei", "ou"};
         for (int i = 0; i < count; i++) {
-            double from = t.about(i % 2 == 0 ? low : high), to = t.about(i % 3 == 0 ? high : low);
-            all.add(i * each * 1.35 + .001, t.about(.8), t.voice(each).pitch("0:" + from + " 1:" + to).mouth(.58, vowels[(i + t.number) % 5]).growl(growl).tense(.65).breath(".25").loud("0:0 .15:1 .6:.8 1:0").sound());
+            all.add(i * each * 1.7 + .001, t.about(.85), t.voice(each).pitch("0:" + t.about(low) + " .25:" + t.about(high) + " 1:" + t.about(low)).mouth(1, t.pick("uAo", "oAu", "uao"))
+                .growl(growl).tense(.75).breath(".5").loud("0:0 .1:1 .5:.7 1:0").sound());
         }
         return all;
     }

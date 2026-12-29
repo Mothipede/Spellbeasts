@@ -100,7 +100,7 @@ public final class MovingPlayerTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void mockmonkey(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, MockmonkeyModule.TYPE).withTrees();
-        rates.measure(() -> rates.assertFair("fruit", "three"));
+        rates.measure(() -> rates.assertFair("stone", "three", "pounce"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

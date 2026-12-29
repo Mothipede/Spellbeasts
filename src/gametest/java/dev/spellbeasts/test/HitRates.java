@@ -61,7 +61,7 @@ final class HitRates {
     private static final int LATE = 7;
 
     /** Throws something in an arc to where one will be. */
-    private static final String THROWN = "fruit";
+    private static final String THROWN = "stone";
     /** Throws three things in a row across one's view, so to stop is no answer. */
     private static final String THROWN_ACROSS = "three";
 
@@ -131,7 +131,8 @@ final class HitRates {
     private int ticks;
 
     HitRates(GameTestHelper helper, BeastType<?> type) {
-        this(helper, type.entity(), type.attacks());
+        // It isn't a rare one, so it would never come to the attacks of those.
+        this(helper, type.entity(), type.attacks().stream().filter(attack -> !type.rareAttacks().contains(attack)).toList());
     }
 
     HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
@@ -400,7 +401,7 @@ final class HitRates {
         now.wasWindingUp = beast.isWindingUp();
     }
 
-    /** A stone or fruit can still be on its way when its attack is over, so this counts for the last one that began. */
+    /** A stone can still be on its way when its attack is over, so this counts for the last one that began. */
     private void countHit(@Nullable Entity by) {
         Doing now = by instanceof Fighter beast ? doing.get(beast) : null;
         if (now != null && now.attack != null && !now.hasHit && harmful.contains(now.attack)) {

@@ -3,7 +3,7 @@ package dev.spellbeasts.client.beast.mockmonkey;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.mockmonkey.MonkeyFruit;
+import dev.spellbeasts.beast.mockmonkey.MonkeyStone;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -18,27 +18,27 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
-/** Draws the fruit in the air, tumbling. It looks like the one in the monkey's hand. */
-final class MonkeyFruitRenderer extends EntityRenderer<MonkeyFruit, EntityRenderState> {
+/** Draws the stone in the air, tumbling. It looks like the one in the monkey's hand. */
+final class MonkeyStoneRenderer extends EntityRenderer<MonkeyStone, EntityRenderState> {
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/mockmonkey/mockmonkey.png");
     /** Degrees a tick. */
     private static final float SPIN = 25;
     /** Bigger than in the hand, so that it is easy to see against leaves. */
-    private static final float SCALE = 1.5F;
+    private static final float SCALE = 1.3F;
 
-    private final ModelPart fruit;
+    private final ModelPart stone;
 
-    MonkeyFruitRenderer(EntityRendererProvider.Context context) {
+    MonkeyStoneRenderer(EntityRendererProvider.Context context) {
         super(context);
-        fruit = context.bakeLayer(MockmonkeyClientModule.FRUIT_LAYER);
+        stone = context.bakeLayer(MockmonkeyClientModule.STONE_LAYER);
         shadowRadius = 0.15F;
     }
 
-    /** The box of {@code fruit_l} in {@link MockmonkeyShape}, around its middle. */
+    /** The box of {@code stone_l} in {@link MockmonkeyShape}, around its middle. */
     static LayerDefinition createLayer() {
         MeshDefinition mesh = new MeshDefinition();
-        mesh.getRoot().addOrReplaceChild("fruit", CubeListBuilder.create().texOffs(82, 8).addBox(-1.5F, -1.5F, -1.5F, 3, 3, 3), PartPose.ZERO);
-        return LayerDefinition.create(mesh, 128, 32);
+        mesh.getRoot().addOrReplaceChild("stone", CubeListBuilder.create().texOffs(88, 22).addBox(-2, -2, -2, 4, 4, 4), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 128, 64);
     }
 
     @Override
@@ -53,7 +53,7 @@ final class MonkeyFruitRenderer extends EntityRenderer<MonkeyFruit, EntityRender
         poseStack.scale(SCALE, SCALE, SCALE);
         poseStack.rotateDegrees(Axis.XP, state.ageInTicks * SPIN);
         poseStack.rotateDegrees(Axis.ZP, state.ageInTicks * SPIN / 2);
-        collector.submitModelPart(fruit, poseStack, RenderTypes.entityCutout(TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, null);
+        collector.submitModelPart(stone, poseStack, RenderTypes.entityCutout(TEXTURE), state.lightCoords, OverlayTexture.NO_OVERLAY, null);
         poseStack.popPose();
         super.submit(state, poseStack, collector, camera);
     }

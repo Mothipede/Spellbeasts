@@ -1,6 +1,6 @@
 package dev.spellbeasts.beast.mockmonkey;
 
-import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -9,15 +9,15 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableProjectile;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The fruit a Mockmonkey throws. It bursts on whatever it hits and leaves nothing behind. */
-public final class MonkeyFruit extends ThrowableProjectile {
-    /** Of a fruit and of an arrow that a monkey throws back, in blocks a tick. */
+/** The stone a Mockmonkey throws. It breaks on whatever it hits and leaves nothing behind. */
+public final class MonkeyStone extends ThrowableProjectile {
+    /** Of a stone and of an arrow that a monkey throws back, in blocks a tick. */
     static final double GRAVITY = 0.05;
     private static final double DRAG = 0.99;
     /** About how far something thrown gets in a tick. */
@@ -25,17 +25,17 @@ public final class MonkeyFruit extends ThrowableProjectile {
     /** Even from close by it can be seen coming, and there is time to stop. */
     private static final int SHORTEST_FLIGHT = 12;
 
-    public MonkeyFruit(EntityType<? extends MonkeyFruit> type, Level level) {
+    public MonkeyStone(EntityType<? extends MonkeyStone> type, Level level) {
         super(type, level);
     }
 
     /** Throws one from this hand so that it comes down at this place. */
     static void fling(ServerLevel level, Mockmonkey monkey, Vec3 hand, Vec3 at) {
-        MonkeyFruit fruit = new MonkeyFruit(MockmonkeyModule.FRUIT, level);
-        fruit.setOwner(monkey);
-        fruit.setPos(hand);
-        fruit.setDeltaMovement(throwTo(at.subtract(hand), true));
-        level.addFreshEntity(fruit);
+        MonkeyStone stone = new MonkeyStone(MockmonkeyModule.STONE, level);
+        stone.setOwner(monkey);
+        stone.setPos(hand);
+        stone.setDeltaMovement(throwTo(at.subtract(hand), true));
+        level.addFreshEntity(stone);
     }
 
     /** How long something thrown this far is in the air. */
@@ -46,7 +46,7 @@ public final class MonkeyFruit extends ThrowableProjectile {
     /**
      * The speed with which something has to leave the hand to get this far, in an arc.
      *
-     * @param fallsFirst whether gravity acts before the first step, as on a fruit, or after it, as on an arrow
+     * @param fallsFirst whether gravity acts before the first step, as on a stone, or after it, as on an arrow
      */
     static Vec3 throwTo(Vec3 way, boolean fallsFirst) {
         int ticks = flightTicks(way);
@@ -81,7 +81,7 @@ public final class MonkeyFruit extends ThrowableProjectile {
 
     /**
      * Flies past the other monkeys, and that of a helper past everyone who isn't hostile. A pet or villager in the way of a
-     * wild one's fruit isn't hurt either, but the fruit bursts there.
+     * wild one's stone isn't hurt either, but the stone bursts there.
      */
     @Override
     protected boolean canHitEntity(Entity entity) {
@@ -92,7 +92,7 @@ public final class MonkeyFruit extends ThrowableProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (hit.getEntity() instanceof LivingEntity victim && getOwner() instanceof Mockmonkey monkey) {
-            monkey.onFruitHit(this, victim);
+            monkey.onStoneHit(this, victim);
         }
     }
 
@@ -100,8 +100,8 @@ public final class MonkeyFruit extends ThrowableProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel level) {
-            level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.MELON_SLICE), getX(), getY(0.5), getZ(), 12, 0.1, 0.1, 0.1, 0.08);
-            playSound(MockmonkeyModule.SPLAT, 1, 0.9F + random.nextFloat() * 0.2F);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSSY_COBBLESTONE.defaultBlockState()), getX(), getY(0.5), getZ(), 12, 0.1, 0.1, 0.1, 0.08);
+            playSound(MockmonkeyModule.CRACK, 1, 0.9F + random.nextFloat() * 0.2F);
             discard();
         }
     }
