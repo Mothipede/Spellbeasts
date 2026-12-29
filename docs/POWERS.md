@@ -73,9 +73,9 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 Colour `#F5C63C`. Particles gold `dust`. Sound `entity.experience_orb.pickup`.
 | Family | Effect | Numbers |
 |---|---|---|
-| Melee | Looting | 1/1/2/3/4/5/6 |
+| Melee | Looting. The half is a chance of one level more | 1/2/2.5/3/4/5/6 |
 | Ranged | The same, and the drops fly to you | As melee |
-| Tools | Fortune | 1/1/2/3/4/5/6 |
+| Tools | Fortune, in the same way | 1/2/2.5/3/4/5/6 |
 | Guard | Rips the item from the creature's hand. Each mob can be robbed once | 15/25/35/50/65/80/100 % chance |
 | Armour | Items drift to you if you have room for them. Sneak to stop. What other players threw or lost by dying stays for 30 s. Experience drifts in the game already, from 8 blocks | From 2/2.5/3/3.5/4/5/6 blocks |
 
@@ -97,10 +97,10 @@ Colour `#8E9A78`. Particles iron `block` dust. Sound `block.anvil.land` 0.2 pitc
 **In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it: no damage, no armour, no enchantments, no powers. Mending and a Mending Stag still repair it.
 | Family | Effect | Numbers |
 |---|---|---|
-| Melee, ranged | Ignores part of the target's armour | 6/10/15/20/25/32/40 % |
+| Melee, ranged | More damage to whoever has armour, and ignores part of that armour | +0.5/1/1.5/2/2.5/3/4, 6/10/15/20/25/32/40 % |
 | Tools | Durability is the effect | |
 | Guard | Axes can't shut the shield | |
-| Armour | Stand your ground: less damage while you haven't moved for 10 t | -6/9/13/16/20/25/32 % |
+| Armour | Less damage. Stand your ground, and it is twice as much once you haven't moved for 10 t | -3/4.5/6.5/8/10/12.5/16 %, standing -6/9/13/16/20/25/32 % |
 
 ### Quarrymole: efficiency
 Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.break` pitch 0.6.
@@ -125,7 +125,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 ### Mending Stag: mending
 Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_leaves.place`.
 
-**In any item:** it repairs itself by 1/1/2/2/3/4/5 durability every 10 s while held or worn.
+**In any item:** it repairs itself by 1/2/3/4/5/6/8 durability every 5 s while held or worn.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | A kill heals you | 1/1/1.5/2/2.5/3/4 HP, once every 2 s |
@@ -289,7 +289,7 @@ Colour `#D98A3D`. Particles `cloud`. Sound `item.trident.throw` pitch 1.3.
 |---|---|---|
 | Melee | **Throw your weapon:** sneak and swing at nothing. It hits up to 3 creatures with its beasts and comes back. A hot throw can take a beast | 10/11/12/14/16/18/22 blocks, 70/75/80/85/90/95/100 % damage, once every 3 s |
 | Ranged | Extra ghost shots in a fan. They set off no beasts and can't be picked up. They fly through whoever isn't hostile, and only one of a shot hurts the same creature, for at most 20 | 1/1/2/2/2/3/4, each 40/50/50/60/70/80/90 % damage |
-| Tools | The next blocks of the same kind in the row break too: straight ahead, or along the ground when you look down at the last one. Ripe crops only take ripe ones with them | 1/1/2/2/2/3/4 |
+| Tools | The next blocks of the same kind in the row break too: straight ahead, or along the ground when you look down at the last one. Ripe crops only take ripe ones with them | 1/2/3/4/5/6/7 |
 | Guard | The creature is hit with its own strength | 40/50/60/75/90/110/140 % of its attack damage, at most 20, once every 3 s |
 | Armour | **Jump once more in the air.** The fall until then doesn't hurt | 0.8/0.9/1/1.1/1.2/1.35/1.6 of a jump |
 

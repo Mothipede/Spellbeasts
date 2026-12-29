@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Mends the item it lives in and heals its owner. In a hoe it also replants crops. */
 final class MendingStagPower extends BeastPower {
-    private static final ByLevel REPAIR = new ByLevel(1, 1, 2, 2, 3, 4, 5);
+    private static final ByLevel REPAIR = new ByLevel(1, 2, 3, 4, 5, 6, 8);
     private static final ByLevel KILL = new ByLevel(1, 1, 1.5F, 2, 2.5F, 3, 4);
     private static final ByLevel FRIEND = new ByLevel(2, 2.5F, 3.5F, 4.5F, 5.5F, 7, 10);
     private static final ByLevel GUARD = new ByLevel(0.5F, 0.5F, 1, 1, 1.5F, 2, 3);
@@ -41,7 +41,7 @@ final class MendingStagPower extends BeastPower {
     private static final ByLevel CALM = new ByLevel(10, 9, 8, 7, 6, 5, 4);
     private static final ByLevel PULSE = new ByLevel(6, 5, 4, 3.5F, 3, 2.5F, 1.5F);
 
-    private static final int REPAIR_INTERVAL = 200;
+    private static final int REPAIR_INTERVAL = 100;
     private static final int KILL_PAUSE = 40;
     private static final int GUARD_PAUSE = 80;
 

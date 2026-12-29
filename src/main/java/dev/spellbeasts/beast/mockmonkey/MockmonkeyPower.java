@@ -29,8 +29,10 @@ import org.jspecify.annotations.Nullable;
 
 /** Does everything once more: a weapon that hits from afar, extra shots, extra blocks, a blow given back, a second jump. */
 final class MockmonkeyPower extends BeastPower {
-    /** How many ghost shots, and how many more blocks. */
-    private static final ByLevel MORE = new ByLevel(1, 1, 2, 2, 2, 3, 4);
+    /** How many ghost shots. */
+    private static final ByLevel GHOSTS = new ByLevel(1, 1, 2, 2, 2, 3, 4);
+    /** How many more blocks. */
+    private static final ByLevel ROW = new ByLevel(1, 2, 3, 4, 5, 6, 7);
     // In percent of the real shot, of the creature's own strength, and of an ordinary jump.
     private static final ByLevel GHOST = new ByLevel(40, 50, 50, 60, 70, 80, 90);
     private static final ByLevel GUARD = new ByLevel(40, 50, 60, 75, 90, 110, 140);
@@ -55,7 +57,7 @@ final class MockmonkeyPower extends BeastPower {
         // Another side each time, or a single ghost would always fly to the same one.
         int side = use.count(2) == 1 ? 1 : -1;
         Set<LivingEntity> struck = new HashSet<>();
-        for (int i = 0; i < (int) use.at(MORE); i++) {
+        for (int i = 0; i < (int) use.at(GHOSTS); i++) {
             GhostShot.beside(use.player(), shot, side * (i / 2 + 1) * FAN, use.at(GHOST) / 100, struck);
             side = -side;
         }
@@ -75,7 +77,7 @@ final class MockmonkeyPower extends BeastPower {
     /** The next blocks of the same kind behind this one, as many as this level mines, up to the first that is different. */
     private static List<BlockPos> row(PowerUse use, BlockPos pos, BlockState state, Direction direction) {
         List<BlockPos> row = new ArrayList<>();
-        for (int i = 1; i <= (int) use.at(MORE); i++) {
+        for (int i = 1; i <= (int) use.at(ROW); i++) {
             BlockPos next = pos.relative(direction, i);
             // Not a crop that isn't as ripe.
             if (!use.world().isLoaded(next) || (state.getBlock() instanceof CropBlock ? use.world().getBlockState(next) != state
@@ -134,8 +136,8 @@ final class MockmonkeyPower extends BeastPower {
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
             case MELEE -> new Object[] {ThrownWeapon.RANGE.text(level), ThrownWeapon.DAMAGE.text(level)};
-            case RANGED -> new Object[] {MORE.text(level), GHOST.text(level)};
-            case TOOLS -> new Object[] {MORE.text(level)};
+            case RANGED -> new Object[] {GHOSTS.text(level), GHOST.text(level)};
+            case TOOLS -> new Object[] {ROW.text(level)};
             case GUARD -> new Object[] {GUARD.text(level)};
             case ARMOUR -> new Object[] {JUMP.text(level)};
         };
