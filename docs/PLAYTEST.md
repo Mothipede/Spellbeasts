@@ -216,6 +216,9 @@ No test can judge these.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
 - [ ] The Riptail: do you want to run for its stone, and can you win the race? Is it fun from the bank, or do you feel you have to swim?
 - [ ] A spear with a Razorback: is the leap behind every stab fun, or does it carry you where you don't want to go? Is it too hungry?
+- [ ] Binders and curses do the same. Run from a Guard: do you see the dust where he will land, and can you still turn round? Is the Scribe's ink still slow enough, now that he throws two drops at runners? Can you get between them?
+- [ ] The Catcher now steps into his slap. Do you still get away when you back off as soon as the book swings? He must not be able to rob you without giving you a chance.
+- [ ] On a cursed night, just run. The Clinger is a little faster than a sprint, the Glutton Hound keeps up, and the Gone Cat's prints get ahead of you. Is that frightening or only annoying?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.

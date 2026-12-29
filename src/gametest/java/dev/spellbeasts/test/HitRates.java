@@ -2,9 +2,12 @@ package dev.spellbeasts.test;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
+import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.boss.Runner;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -17,12 +20,14 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -32,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Lets one kind of beast fight a player who never stands still, and counts how often each of its attacks hits: first
+ * Lets one kind of beast or Binder fight a player who never stands still, and counts how often each of its attacks hits: first
  * someone who only runs about, in the three ways of {@link Runner.Way}, and then someone who circles it but heeds its
  * warnings. The beast decides everything itself, so an attack that it hardly ever finds a use for counts less often.
  */
@@ -57,8 +62,15 @@ final class HitRates {
     /** The attacks that throw something in an arc. */
     private static final Set<String> THROWN = Set.of("fruit", "three");
 
+    /** Short blows that come along with their target, and one that goes all round: nobody gets past those, but they end soon. */
+    private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep");
+    /** Degrees between two of the Keymaster's keys. */
+    private static final double KEY_ANGLE = 16;
+
     /** The Rimehare's leap ends its race. The two are one try, or each race would count twice. */
     private static final String FOLLOW_UP = "leap";
+    /** What a Clinger does once its leap or drop has hit. That is no try of its own. */
+    private static final String HOLD = "cling";
 
     /** How often an attack began, and how often it hurt the player. */
     static final class Count {
@@ -94,10 +106,10 @@ final class HitRates {
     }
 
     private final GameTestHelper helper;
-    private final BeastType<?> type;
+    private final EntityType<? extends Fighter> type;
     /** For each attack one count for each way of moving, and the last one for {@link #HEEDS}. */
     private final Map<String, List<Count>> counts = new LinkedHashMap<>();
-    private final Map<BeastEntity, Doing> doing = new HashMap<>();
+    private final Map<Fighter, Doing> doing = new HashMap<>();
     private final Set<Attack> harmful = new HashSet<>();
     private ServerPlayer player;
     private Runner runner;
@@ -107,10 +119,14 @@ final class HitRates {
     private int ticks;
 
     HitRates(GameTestHelper helper, BeastType<?> type) {
+        this(helper, type.entity(), type.attacks());
+    }
+
+    HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
         this.helper = helper;
         this.type = type;
-        type.attacks().stream().filter(attack -> attack.damage() > 0).forEach(harmful::add);
-        for (Attack attack : type.attacks()) {
+        attacks.stream().filter(attack -> attack.damage() > 0 && !attack.name().equals(HOLD)).forEach(harmful::add);
+        for (Attack attack : attacks) {
             if (harmful.contains(attack)) {
                 counts.put(attack.name(), Stream.generate(Count::new).limit(HEEDS + 1).toList());
             }
@@ -147,7 +163,7 @@ final class HitRates {
                 if (++way <= HEEDS) {
                     begin();
                 } else {
-                    counts.forEach((attack, row) -> Spellbeasts.LOGGER.info("RATE {} {} {}", type.id().getPath(), attack, row));
+                    counts.forEach((attack, row) -> Spellbeasts.LOGGER.info("RATE {} {} {}", BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), attack, row));
                     afterwards.run();
                     helper.succeed();
                 }
@@ -197,7 +213,7 @@ final class HitRates {
     /** As with a command, so that a pack brings the others. */
     private void spawn() {
         ServerLevel level = helper.getLevel();
-        BeastEntity beast = type.entity().create(level, EntitySpawnReason.COMMAND);
+        Fighter beast = type.create(level, EntitySpawnReason.COMMAND);
         Vec3 at = helper.absoluteVec(MIDDLE.add(8, 0, 0));
         beast.snapTo(at.x, at.y, at.z, 90, 0);
         beast.setBeastLevel(3);
@@ -206,8 +222,8 @@ final class HitRates {
         beast.setTarget(player);
     }
 
-    private List<? extends BeastEntity> beasts() {
-        return helper.getLevel().getEntitiesOfClass(BeastEntity.class, reach(), beast -> beast.getType() == type.entity());
+    private List<Fighter> beasts() {
+        return helper.getLevel().getEntitiesOfClass(Fighter.class, reach(), beast -> beast.getType() == type);
     }
 
     private List<MendingHind> hinds() {
@@ -220,12 +236,12 @@ final class HitRates {
     }
 
     private void tick() {
-        List<? extends BeastEntity> beasts = beasts();
+        List<Fighter> beasts = beasts();
         if (beasts.isEmpty()) {
             spawn();
             return;
         }
-        for (BeastEntity beast : beasts) {
+        for (Fighter beast : beasts) {
             if (!beast.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
                 // It has what it wanted and would leave the player alone for a minute.
                 beast.discard();
@@ -248,7 +264,7 @@ final class HitRates {
         player.clearFire();
         player.removeAllEffects();
         player.doTick();
-        BeastEntity nearest = nearest(beasts);
+        Fighter nearest = nearest(beasts);
         // First all of them, because each call also notes what the player sees of that beast.
         Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).toList().stream().filter(Objects::nonNull).findFirst().orElse(null) : null;
         if (answer == null) {
@@ -260,10 +276,12 @@ final class HitRates {
 
     /**
      * Where to go from an attack that this beast has begun, or null if the player hasn't noticed one yet. Nearly always the
-     * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it.
-     * Things that are thrown fly to where one will be, so at each throw one stops, or runs on if one stood.
+     * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it, and
+     * from some blows straight back.
+     * Things that are thrown fly to where one will be, so at each throw one stops, or runs on if one stood. Between keys there
+     * is room.
      */
-    private @Nullable Vec3 answerTo(BeastEntity beast) {
+    private @Nullable Vec3 answerTo(Fighter beast) {
         Deque<Seen> seen = doing.get(beast).seen;
         seen.addLast(new Seen(beast.currentAttack(), beast.isWindingUp(), beast.position(), Vec3.directionFromRotation(0, beast.yBodyRot)));
         if (seen.size() <= LATE) {
@@ -281,25 +299,36 @@ final class HitRates {
         }
         Vec3 from = player.position().subtract(then.at);
         Vec3 left = then.facing.yRot(Mth.HALF_PI);
+        if (then.attack == Keymaster.KEY_FAN) {
+            double angle = Math.toDegrees(Mth.atan2(from.dot(left), from.dot(then.facing)));
+            double gap = (Math.floor(angle / KEY_ANGLE) + 0.5) * KEY_ANGLE;
+            return then.at.add(then.facing.yRot((float) Math.toRadians(gap)).scale(from.horizontalDistance()));
+        }
         boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
-        Vec3 way = isAbove ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
+        Vec3 way = isAbove || BACK_OFF.contains(then.attack.name()) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
         return player.position().add(way.normalize().scale(3));
     }
 
-    private BeastEntity nearest(List<? extends BeastEntity> beasts) {
-        BeastEntity best = beasts.getFirst();
-        for (BeastEntity beast : beasts) {
+    private Fighter nearest(List<Fighter> beasts) {
+        Fighter best = beasts.getFirst();
+        for (Fighter beast : beasts) {
             best = beast.distanceToSqr(player) < best.distanceToSqr(player) ? beast : best;
         }
         return best;
     }
 
     /** Notes when a new attack begins. The same one can follow itself without a pause, but its wind-up comes back. */
-    private void watch(BeastEntity beast) {
+    private void watch(Fighter beast) {
         Doing now = doing.computeIfAbsent(beast, key -> new Doing());
+        if (beast.currentAttack() != null && beast.currentAttack().name().equals(HOLD)) {
+            // The hit is counted now, for the attack that brought it here. The player shakes it off at once.
+            countHit(beast);
+            Poses.idle(beast);
+        }
         boolean isNew = beast.currentAttack() != null
                 && (beast.currentAttack() != now.attack || beast.isWindingUp() && !now.wasWindingUp);
-        if (isNew && !beast.currentAttack().name().equals(FOLLOW_UP)) {
+        boolean isFollowUp = isNew && type == RimehareModule.TYPE.entity() && beast.currentAttack().name().equals(FOLLOW_UP);
+        if (isNew && !isFollowUp) {
             now.attack = beast.currentAttack();
             now.hasHit = false;
             if (harmful.contains(now.attack)) {
@@ -311,7 +340,7 @@ final class HitRates {
 
     /** A stone or fruit can still be on its way when its attack is over, so this counts for the last one that began. */
     private void countHit(@Nullable Entity by) {
-        Doing now = by instanceof BeastEntity beast ? doing.get(beast) : null;
+        Doing now = by instanceof Fighter beast ? doing.get(beast) : null;
         if (now != null && now.attack != null && !now.hasHit && harmful.contains(now.attack)) {
             now.hasHit = true;
             counts.get(now.attack.name()).get(way).hits++;

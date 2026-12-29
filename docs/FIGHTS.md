@@ -295,13 +295,13 @@ A stone lost in lava or the void is back in its paws after 60 t. It is part of t
 
 **Look:** a wet hide coat with nobody in it, 0.9 x 1.7, flat when it creeps. Hood 9x9x8 with two pale dots inside, three hide panels 12x16x2, long arms 3x20x3 with thin fingers. Hide `#6E5F58` `#87766E`, lining `#8A4F52`, dots `#F4F0DC`.
 **Sound:** `entity.spider.step` (0.6), `item.armor.equip_leather` (0.6).
-**Health** 33. **Speed** 5.0, climbs like a spider.
+**Health** 33. **Speed** 6.0, a little faster than you sprint, and climbs like a spider.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Drop (from above) | 16/15/20 | Straight down | 2.5, clings | Dust falls on you, a creak | Take two steps |
-| Leap | 18/12/20 | 9 | 2.5, clings | Folds flat, arms spread | Sidestep, or shield |
-| Arm lash (close) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
+| Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 2.5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
+| Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 2.5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
+| Arm lash (within 2.5) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
 
 **Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
@@ -313,12 +313,12 @@ A stone lost in lava or the void is back in its paws after 60 t. It is part of t
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
 **Health** 45. **Speed** 3.2 stalking.
 
-Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and drips in rain. It circles at 7 to 9 blocks, stops for 20 t, then pounces.
+Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and drips in rain. It circles at 7 to 9 blocks, stops for 20 t, then pounces. If you run, it circles the place you are running to, and hurries there at 8.2 b/s, so the prints get ahead of you.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Pounce | 16/9/40 | Leaps 7 | 8 | The prints stop. **Two amber eyes open**, a hiss | Sidestep. It stays visible for the 40 t, 80 t after a shield |
-| Rake (visible, close) | 12/8/12 | 2, two swipes | 4 | Ears flat, paw up | Step back |
+| Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 8 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
+| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 4 | Ears flat, paw up | Step back |
 
 **Trick: strike first.** Hit it while it is unseen: **open 60 t**, and visible. Swing where the prints lead. A snowball or splash bottle that hits it counts too.
 **Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. Then it stands panting: open 60 t. **Extras:** string, phantom membrane.
@@ -328,13 +328,13 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 **Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`, sick tint `#8FA85A`.
 **Sound:** belly `entity.ravager.ambient` (0.6, quiet), bite `entity.fox.bite` (0.5).
-**Health** 78. **Speed** 3.6, after food 5.0.
+**Health** 78. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp | 16/5/16 | 3.5 | 5, and eats one food from your hotbar | Jaw drops open | Sidestep, or shield |
-| Belly flop | 26/3/26 | Hops 5, radius 2.5 | 10.5 | Squats and looks up | Walk out from under it |
-| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in | 8 at the mouth | Plants its feet, chest swells | Get behind it or a block |
+| Gulp | 16/5/16 | 3.5, and lunges 1 | 5, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
+| Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 10.5 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
+| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 8 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
 
 Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
@@ -357,8 +357,8 @@ Whoever shoots at them from far away has them coming. In Peaceful they stay wher
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Book slap | 14/4/16 | 2.5 | 4, and one chain | Book swings back, open | Step back, or block: no chain |
-| Chain throw (6 to 12 away) | 20/10/20 | 12 in a line, up to pillars too | 2.5, pulls you 5 | Chain whirls overhead | Sidestep |
+| Book slap (from up to 3.5 away) | 14/4/16 | 2.5, and comes 2.5 along with it | 4, and one chain | Book swings back, open | Back off at once, or block: no chain |
+| Chain throw (6 to 12 away) | 20/10/20 | 16 in a line, 1.8 b/t, up to pillars too | 2.5, pulls you 5 | Chain whirls overhead | Sidestep, against the way you were running |
 
 **Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and it comes back to you as a beast book.** It also comes back if he gets left behind, goes through a portal, or the server stops. No beast in your hand: Weakness for 10 s instead.
 
@@ -368,10 +368,10 @@ Whoever shoots at them from far away has them coming. In Peaceful they stay wher
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Shield shove | 14/4/12 | 2.5 | 4, long throw | Shield pulls in | Step back |
-| Leaping smash (every 6 s) | 22/10/34 | Leaps 8, radius 2.5 | 10.5 | Bends his knees, shield drops | Go under him, then hit: **open for the 34 t** |
+| Shield shove (from up to 3.5 away) | 14/4/12 | 2.5, and pushes 2 forward | 4, long throw | Shield pulls in | Step back |
+| Leaping smash (every 6 s) | 22/10/34 | Leaps up to 8 to the place you are running to, radius 2.5 | 10.5 | Bends his knees, shield drops. 16 t before he lands, dust jumps up where he will | Turn round and go under him, then hit: **open for the 34 t** |
 
-The raised shield stops everything from the front. **Trick:** a fully charged axe hit shuts it for 100 t, or get behind him: he turns slowly.
+The raised shield stops everything from the front. **Trick:** a fully charged axe hit shuts it for 100 t, or get behind him: he turns slowly, except to aim a smash.
 
 ### Scribe (`binder_scribe`)
 **Knock his ink back at him.** Bent over a small writing desk on his chest, with a long white quill.
@@ -379,8 +379,8 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Ink shot (every 60 t) | 18/8/14 | 0.6 b/t, 24 far | 4, Blindness 2 s | Dips the quill | Sidestep, or **hit it back** like a ghast's fireball: he is **open 80 t** |
-| Blot (every 8 s) | 24/20/14 | Puddle, radius 2.5, lies 100 t while he moves on | 1.5 every 20 t, slows | A dark stain spreads under you | Walk off it |
+| Ink shot (every 60 t) | 18/8/14 | 0.6 b/t, 24 far. If you run, two drops: one to where you are, one to where you are running | 4, Blindness 2 s | Dips the quill | Get between the two or turn, or **hit it back** like a ghast's fireball: he is **open 80 t** |
+| Blot (every 8 s) | 24/20/14 | Puddle, radius 2.5, lies 100 t while he moves on | 1.5 every 20 t, slows | He lifts his inkwell. For 14 t a dark stain spreads where you are running to, or under you if you stand | Turn round, or walk off it |
 
 ---
 
@@ -398,8 +398,8 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Key fan | 16/2/16 | 5 keys, 16 far | 6 | Five keys turn to you | Between two keys, or behind a pillar |
-| Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump: only the first of its two rounds hurts |
+| Key fan | 16/2/16 | 5 keys, 16 far, 1 b/t. Every second fan flies to where you are running | 6 | Five keys turn to you | Between two keys, or behind a pillar |
+| Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump, or run straight away from him: only the first of its two rounds hurts |
 | **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand, 24 away | - | A great key turns three times at your weapon | Choose what you hold |
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
@@ -572,6 +572,7 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
 11. Each beast fights a player who circles it, runs away or strafes without watching. Its main attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The Hushmoth's are only measured, because it can't catch a sprinter, and nobody heeds the Stormheron's yet. The log has the numbers.
+11. Each beast, curse and Binder fights a player who circles it, runs away or strafes without watching. Its attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The log has the numbers.
 
 ## 8. The beasts of the expansion
 

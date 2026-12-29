@@ -30,12 +30,16 @@ public final class Scribe extends Binder {
     private static final int SHOT_REST = 20;
     private static final double SHOT_SPEED = 0.6;
     private static final int BLIND = 40;
+    /** He flicks a second drop if the place his target runs to is at least so far off the target: the cosine of 8 degrees. */
+    private static final double APART = 0.99;
 
     /** From the start of one stain to the next. The last one has dried by then. */
     private static final int BLOT_PAUSE = 160;
     /** How long he keeps writing after the ink has been poured. The stain lies there for the whole active time, without him. */
     private static final int WRITING = 20;
     private static final double BLOT_RADIUS = 2.5;
+    /** So many ticks before it hurts, the stain begins to spread where his target will be by then. That is time to turn round. */
+    private static final int BLOT_SPREADS = 14;
     private static final int BLOT_EVERY = 20;
     private static final DustParticleOptions STAIN = new DustParticleOptions(0x17141C, 2);
     /** Hurts whoever stands in the stain. Without a push, or it would throw people out of it. */
@@ -79,6 +83,11 @@ public final class Scribe extends Binder {
     }
 
     @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == INK_SHOT ? AIM_LOCK + distance / SHOT_SPEED : BLOT_SPREADS;
+    }
+
+    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == BLOT) {
             tickBlot(tick);
@@ -87,22 +96,35 @@ public final class Scribe extends Binder {
         }
     }
 
+    /** One drop to where his target runs, and one to where it is now, for those who turn back. Between the two is room. */
     private void flick(ServerLevel level) {
         Vec3 from = getEyePosition().add(aim().scale(0.6));
-        new InkShot(BinderModule.INK_SHOT, level).shoot(this, INK_SHOT, from, towardsTarget(from).scale(SHOT_SPEED));
+        Vec3 ahead = towardsTarget(from);
+        throwInk(level, from, ahead);
+        LivingEntity target = getTarget();
+        if (target != null) {
+            Vec3 straight = target.position().add(0, target.getBbHeight() * 0.6, 0).subtract(from).normalize();
+            if (straight.dot(ahead) < APART) {
+                throwInk(level, from, straight);
+            }
+        }
         playSound(BinderSounds.INK_SHOT, 1, 1);
     }
 
+    private void throwInk(ServerLevel level, Vec3 from, Vec3 direction) {
+        new InkShot(BinderModule.INK_SHOT, level).shoot(this, INK_SHOT, from, direction.scale(SHOT_SPEED));
+    }
+
     private void tickBlot(int tick) {
-        int settled = BLOT.windUp() - AIM_LOCK;
+        int settled = BLOT.windUp() - BLOT_SPREADS;
         if (tick <= settled) {
-            // Follows him while the ink is still in the well.
+            // Goes with his target while the ink is still in the well.
             LivingEntity target = getTarget();
-            stain = groundBelow(target == null ? position() : target.position());
+            stain = groundBelow(target == null ? position() : aimedPlace(BLOT, target));
         }
         if (tick == settled) {
             playSound(BinderSounds.BLOT, 1, 1);
-            stainTicks = AIM_LOCK + BLOT.active();
+            stainTicks = BLOT_SPREADS + BLOT.active();
         } else if (tick == BLOT.windUp() + WRITING) {
             endEarly();
         }
@@ -112,8 +134,8 @@ public final class Scribe extends Binder {
     private void tickStain(ServerLevel level) {
         int sinceHurting = BLOT.active() - stainTicks--;
         if (stainTicks % 2 == 0) {
-            // Spreads during the last of the wind-up, and is as wide as it looks once it hurts.
-            double radius = BLOT_RADIUS * Math.min(1, 1 + sinceHurting / (double) AIM_LOCK);
+            // It is as wide as it looks once it hurts.
+            double radius = BLOT_RADIUS * Math.min(1, 1 + sinceHurting / (double) BLOT_SPREADS);
             for (int i = 0; i < 12; i++) {
                 double angle = random.nextDouble() * Mth.TWO_PI;
                 double out = radius * Math.sqrt(random.nextDouble());

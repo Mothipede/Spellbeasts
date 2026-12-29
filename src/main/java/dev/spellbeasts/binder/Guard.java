@@ -28,6 +28,8 @@ public final class Guard extends Binder {
     public static final Attack SMASH = new Attack("smash", 22, 10, 34, 8, 10.5F);
     public static final List<Attack> ATTACKS = List.of(SHOVE, SMASH);
 
+    /** Blocks a tick that he pushes forward behind his shield, because nobody stands still in front of it. */
+    private static final double SHOVE_STEP = 0.6;
     /** About 5 blocks far. */
     private static final double SHOVE_THROW = 0.75;
     private static final double SMASH_RADIUS = 2.5;
@@ -37,6 +39,8 @@ public final class Guard extends Binder {
     private static final int JAMMED = 100;
     /** Degrees a tick. Someone who runs round him gets behind him in about two seconds. */
     private static final float TURN = 4;
+    /** Without the shield, which is down during a smash, he is quicker. Slower than this he could not aim ahead of anybody. */
+    private static final float TURN_FOR_SMASH = 12;
     /** The shield covers 70 degrees to either side. */
     private static final double COVER = Math.cos(Math.toRadians(70));
 
@@ -76,14 +80,20 @@ public final class Guard extends Binder {
             return SMASH;
         }
         // Someone behind him has to be turned to first.
-        return distance < SHOVE.reach() && jammedTicks <= 0 && isInFront(target.position(), 0.5) ? SHOVE : null;
+        return distance < SHOVE.reach() + 1 && jammedTicks <= 0 && isInFront(target.position(), 0.5) ? SHOVE : null;
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return AIM_LOCK + (attack == SMASH ? SMASH.active() : SHOVE.active() / 2.0);
     }
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == SHOVE) {
             if (attack.isActive(tick)) {
-                strikeInFront(attack, 100);
+                strikeInFront(attack, 70);
+                dash(SHOVE_STEP);
             }
         } else {
             tickSmash(level, tick);
@@ -101,10 +111,15 @@ public final class Guard extends Binder {
     private void tickSmash(ServerLevel level, int tick) {
         int landing = SMASH.windUp() + SMASH.active();
         if (tick == SMASH.windUp() - AIM_LOCK) {
-            // From here on he will land where his target is now, so there is time to run under him.
+            // From here on it is fixed that he lands where his target would be by then. Dust jumps up there, so there is
+            // time to turn round and run under him.
             LivingEntity target = getTarget();
-            double distance = target == null ? SMASH.reach() / 2 : target.position().subtract(position()).horizontalDistance();
-            leapSpeed = Math.min(distance, SMASH.reach()) / SMASH.active();
+            double distance = target == null ? SMASH.reach() / 2
+                    : Math.min(aimedPlace(SMASH, target).subtract(position()).horizontalDistance(), SMASH.reach());
+            leapSpeed = distance / SMASH.active();
+            Vec3 place = position().add(aim().scale(distance));
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()),
+                    place.x, place.y + 0.1, place.z, 40, SMASH_RADIUS / 2, 0.05, SMASH_RADIUS / 2, 0.1);
         } else if (tick == SMASH.windUp()) {
             playSound(BinderSounds.LEAP, 1, 1);
         }
@@ -198,7 +213,7 @@ public final class Guard extends Binder {
 
     @Override
     protected float turnSpeed() {
-        return TURN;
+        return currentAttack() == SMASH ? TURN_FOR_SMASH : TURN;
     }
 
     @Override
