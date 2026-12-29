@@ -7,10 +7,13 @@ import dev.spellbeasts.boss.BossTests;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.phys.Vec3;
 
 /** Grandmother Shell's plates, her back, and the answer to each of her attacks. */
 public final class GrandmotherShellTests {
+    /** Seen from the middle, a line towards the door that passes the lectern and the plates. */
+    private static final double FREE_LINE = 2.2;
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
     public void plateClampsHerAndHerBackIsTheWeakSpot(GameTestHelper helper) {
@@ -35,7 +38,9 @@ public final class GrandmotherShellTests {
                     helper.assertTrue(fight.boss.isOpen(), "Clamped, she is open");
                     helper.assertTrue(Math.abs(fight.boss.getBbHeight() - 1.9F) < 0.01F, "She is on her knees, not " + fight.boss.getBbHeight());
                     helper.assertValueEqual(fight.lossFrom(7, -1, 10), 4F, "damage from the ground, even now");
-                    fight.player.snapTo(fight.boss.position().add(0, 2, 0));
+                    fight.player.snapTo(fight.boss.position().add(0, 2.3, 0));
+                    // A test player only falls when told to.
+                    fight.player.move(MoverType.SELF, new Vec3(0, -1, 0));
                 })
                 .thenIdle(20)
                 .thenExecute(() -> {
@@ -97,37 +102,37 @@ public final class GrandmotherShellTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void sweepHits(GameTestHelper helper) {
         // Her right, when she looks to the south, is the west.
-        attack(helper, GrandmotherShell.HEAD_SWEEP, 0, 0, -2, -1.5, true);
+        attack(helper, GrandmotherShell.HEAD_SWEEP, FREE_LINE, 0, 0.2, -1.5, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void sweepMissesHerOtherSide(GameTestHelper helper) {
-        attack(helper, GrandmotherShell.HEAD_SWEEP, 0, 0, 3.5, -2.5, false);
+        attack(helper, GrandmotherShell.HEAD_SWEEP, FREE_LINE, 0, 5.7, -2.5, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void ploughHits(GameTestHelper helper) {
-        attack(helper, GrandmotherShell.PLOUGH, 0, 3, 0, 3, true);
+        attack(helper, GrandmotherShell.PLOUGH, FREE_LINE, 3, FREE_LINE, 3, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void ploughCanBeSidestepped(GameTestHelper helper) {
-        attack(helper, GrandmotherShell.PLOUGH, 0, 3, 3, 3, false);
+        attack(helper, GrandmotherShell.PLOUGH, FREE_LINE, 3, 5.2, 3, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void stampHits(GameTestHelper helper) {
-        attack(helper, GrandmotherShell.STAMP, 0, 2, 0, 2, true);
+        attack(helper, GrandmotherShell.STAMP, FREE_LINE, 2, FREE_LINE, 2, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void stampEndsAfterTenBlocks(GameTestHelper helper) {
-        attack(helper, GrandmotherShell.STAMP, 0, 2, 0, 12.5, false);
+        attack(helper, GrandmotherShell.STAMP, FREE_LINE, 2, FREE_LINE, 12.5, false);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void stonesHit(GameTestHelper helper) {
-        attack(helper, GrandmotherShell.STONES, 0, 2, 0, 2, true);
+        attack(helper, GrandmotherShell.STONES, FREE_LINE, 2, FREE_LINE, 2, true);
     }
 
     /** She attacks a player at the first place, who goes to the second one when the aim no longer follows. */
@@ -136,8 +141,9 @@ public final class GrandmotherShellTests {
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
-                    fight.place(0, -4);
+                    fight.place(FREE_LINE, -4);
                     fight.player.snapTo(fight.at(x, z));
+                    fight.player.setOnGround(true);
                     fight.boss.setTarget(fight.player);
                     Poses.attack(fight.boss, attack);
                 })
