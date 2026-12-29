@@ -220,13 +220,28 @@ public final class RimehareTests {
         });
     }
 
-    /** Water on one side and a hole on the other: only a strip of 8 blocks is left. */
-    @GameTest(structure = ARENA, maxTicks = 500)
-    public void theTrackStaysOnFirmGround(GameTestHelper helper) {
+    @GameTest(structure = ARENA, maxTicks = ONE_RUN)
+    public void theTrackStaysOutOfTheWater(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        BlockPos.betweenClosed(16, 0, 0, SIZE - 1, 0, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
-        BlockPos.betweenClosed(17, 1, 1, SIZE - 2, 1, SIZE - 2).forEach(pos -> helper.setBlock(pos, Blocks.WATER));
-        BlockPos.betweenClosed(0, 1, 0, 8, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.AIR));
+        BlockPos.betweenClosed(0, 0, 0, SIZE - 1, 0, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        beside(helper, 1, Blocks.WATER);
+        assertStaysOnTheStrip(helper, player);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = ONE_RUN)
+    public void theTrackStaysAwayFromADrop(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        beside(helper, 0, Blocks.AIR);
+        assertStaysOnTheStrip(helper, player);
+    }
+
+    /** Leaves only a strip of the floor, 8 blocks wide, with this on both sides of it as far as the edge. */
+    private static void beside(GameTestHelper helper, int edge, Block block) {
+        BlockPos.betweenClosed(edge, 1, edge, 8, 1, SIZE - 1 - edge).forEach(pos -> helper.setBlock(pos, block));
+        BlockPos.betweenClosed(17, 1, edge, SIZE - 1 - edge, 1, SIZE - 1 - edge).forEach(pos -> helper.setBlock(pos, block));
+    }
+
+    private static void assertStaysOnTheStrip(GameTestHelper helper, ServerPlayer player) {
         Rimehare hare = hare(helper, player, START, 3);
         helper.onEachTick(() -> {
             for (RimePlate plate : plates(helper)) {
@@ -240,7 +255,6 @@ public final class RimehareTests {
             helper.succeed();
         });
     }
-
     @GameTest(structure = ARENA, maxTicks = ONE_RUN)
     public void theTrackLiesOnTheSnowAndGoesUpSteps(GameTestHelper helper) {
         ServerPlayer player = arena(helper);

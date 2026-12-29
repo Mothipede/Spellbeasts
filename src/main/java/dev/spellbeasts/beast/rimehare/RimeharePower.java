@@ -51,6 +51,7 @@ public final class RimeharePower extends BeastPower {
     private static final int GUARD_PAUSE = 100;
     /** Without another hit for this long, the chill is gone. */
     private static final int CHILL_LASTS = 100;
+    private static final int FLAKES_INTERVAL = 4;
     /** Weaker swings neither chill nor break the ice, so that clicking fast doesn't pay. */
     private static final float FULL_SWING = 0.9F;
     /** Armour is asked every 10 ticks, but a runner is over open water long before that. */
@@ -149,6 +150,14 @@ public final class RimeharePower extends BeastPower {
             }
         }
         show(level, creature, 1);
+        // Flakes for as long as the next hit shatters the ice, or nobody could tell when it is over.
+        for (int wait = FLAKES_INTERVAL; wait < ticks; wait += FLAKES_INTERVAL) {
+            Later.run(wait, () -> {
+                if (creature.isAlive() && level.getGameTime() < Chill.of(creature).frozenUntil) {
+                    level.sendParticles(ParticleTypes.SNOWFLAKE, creature.getX(), creature.getY(0.5), creature.getZ(), 5, 0.35, 0.5, 0.35, 0);
+                }
+            });
+        }
     }
 
     private static void shatter(ServerLevel level, LivingEntity creature) {

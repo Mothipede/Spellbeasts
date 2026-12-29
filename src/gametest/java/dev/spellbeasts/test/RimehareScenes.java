@@ -126,7 +126,7 @@ public final class RimehareScenes implements FabricClientGameTest {
         command("fill -10 -61 -10 10 -61 10 water");
         command("gamemode survival @a");
         // A block up, so that the water is frozen before the player is in it.
-        command("tp @p 0.5 -59 0.5 20 35");
+        command("tp @p 0.5 -59 0.5 20 20");
         context.waitTicks(30);
         sheet.shoot("on the water, after 1.5 s");
         world.getServer().runOnServer(server -> {
@@ -147,8 +147,11 @@ public final class RimehareScenes implements FabricClientGameTest {
             player.level().addFreshEntity(husk);
             PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, RimehareModule.TYPE, 5), husk);
         });
+        // Level V: 1.5 seconds.
         context.waitTicks(5);
         sheet.shoot("a frozen husk");
+        context.waitTicks(20);
+        sheet.shoot("a frozen husk, a second later");
     }
 
     /** Waits until this is true of the one hare there is. Fails if that never happens. */
