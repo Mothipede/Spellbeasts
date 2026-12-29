@@ -515,7 +515,7 @@ public class Leadtoad extends BeastEntity {
 
     /** Small stones from the ground roll towards it. */
     private void rollStones() {
-        for (int i = 0; i < 3; i++) {
+        for (int i = 0; i < 6; i++) {
             float angle = random.nextFloat() * Mth.TWO_PI;
             double distance = 1.5 + random.nextDouble() * (HEAVY.reach() - 1.5);
             Vec3 out = new Vec3(Mth.cos(angle), 0, Mth.sin(angle));

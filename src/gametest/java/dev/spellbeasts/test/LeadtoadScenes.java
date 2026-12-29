@@ -51,6 +51,10 @@ public final class LeadtoadScenes implements FabricClientGameTest {
             context.waitTicks(40);
             command("fill -14 " + Y + " -14 14 " + (Y + 22) + " 14 air");
             command("fill -14 " + (Y - 2) + " -14 14 " + (Y - 1) + " 14 netherrack");
+            // As bright as beside a lake of lava.
+            for (String at : List.of("-5 64 2", "5 64 2", "0 64 9", "0 64 -5")) {
+                command("setblock " + at + " light[level=12]");
+            }
             world.getConnection().waitForChunksRender();
             List<Attack> attacks = LeadtoadModule.TYPE.attacks();
             String side = "6 61.5 2.5 facing 0.5 60.5 2.5";
@@ -59,11 +63,12 @@ public final class LeadtoadScenes implements FabricClientGameTest {
             scene("high hop", "3 61 10 facing 0.5 61 5.5", toad -> Poses.attack(toad, attacks.get(1)), 26, 40, 52, 65);
             scene("tongue", side, toad -> Poses.attack(toad, attacks.get(2)), 10, 15, 18, 26);
             scene("heavy", "5 62 5 facing 0.5 60.5 1.5", toad -> Poses.attack(toad, attacks.get(3)), 15, 35, 55, 67);
-            // The camera is the one who hits it.
-            scene("batted", "0.5 60 -3 facing 0.5 60.5 5", toad -> {
+            scene("batted", "7 62 5.5 facing 0.5 60.5 5.5", toad -> {
                 Poses.attack(toad, attacks.get(0));
                 Later.run(18, () -> {
                     ServerPlayer player = toad.level().getServer().getPlayerList().getPlayers().getFirst();
+                    // It flies where the player looks, but only for the server, so the camera stays as it is.
+                    player.setYRot(0);
                     toad.hurtServer(player.level(), player.damageSources().playerAttack(player), 4);
                 });
             }, 17, 22, 28, 50);
@@ -74,6 +79,7 @@ public final class LeadtoadScenes implements FabricClientGameTest {
                 husk(player.level(), 3.7, 0.5);
                 husk(player.level(), -2.7, 1.5);
                 husk(player.level(), 0.5, -2.7);
+                toad.getTarget().discard();
                 toad.discard();
                 Later.run(10, () -> middle.hurtServer(player.level(), player.damageSources().playerAttack(player), 1));
             }, 9, 13, 18, 30);
@@ -120,6 +126,7 @@ public final class LeadtoadScenes implements FabricClientGameTest {
         command("tp @p " + camera);
         // Until the old ones have fallen over, and their smoke is gone.
         context.waitTicks(60);
+        command("kill @e[type=minecraft:item]");
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.getLevel(Level.NETHER);
             Mob villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
