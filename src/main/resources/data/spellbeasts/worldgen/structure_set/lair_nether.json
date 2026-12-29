@@ -1,0 +1,7 @@
+{
+  "placement": {
+    "type": "spellbeasts:lair", "salt": 440170611, "spacing": 16, "separation": 7,
+    "away_from": [{"other_set": "minecraft:nether_complexes", "chunk_count": 7}]
+  },
+  "structures": [{"structure": "spellbeasts:lair_nether", "weight": 1}]
+}

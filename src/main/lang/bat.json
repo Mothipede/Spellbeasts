@@ -1,0 +1,16 @@
+{
+  "entity.spellbeasts.bat": "Shriekwing",
+  "subtitles.spellbeasts.beast.bat.ambient": "Shriekwing chatters",
+  "subtitles.spellbeasts.beast.bat.breath": "Shriekwing draws breath",
+  "subtitles.spellbeasts.beast.bat.shriek": "Shriekwing screams",
+  "subtitles.spellbeasts.beast.bat.bounce": "A scream comes back",
+  "subtitles.spellbeasts.beast.bat.wings": "Leather wings beat",
+  "subtitles.spellbeasts.beast.bat.clap": "Wings clap shut",
+  "subtitles.spellbeasts.beast.bat.thud": "Hooks hit the ground",
+  "subtitles.spellbeasts.beast.bat.hurt": "Shriekwing hurts",
+  "subtitles.spellbeasts.beast.bat.death": "Shriekwing dies",
+  "journal.spellbeasts.bat.signs": "Clicks in the dark, faster and faster.",
+  "journal.spellbeasts.bat.hint": "Its scream went past me, hit the wall, and the bat shook its head.",
+  "journal.spellbeasts.bat.trick": "Let it scream at a wall that is close by.",
+  "journal.spellbeasts.bat.enchantments": "Sweeping Edge"
+}

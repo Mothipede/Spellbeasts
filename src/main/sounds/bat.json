@@ -1,0 +1,11 @@
+{
+  "beast.bat.ambient": {"subtitle": "subtitles.spellbeasts.beast.bat.ambient", "sounds": ["spellbeasts:bat/ambient1", "spellbeasts:bat/ambient2", "spellbeasts:bat/ambient3", "spellbeasts:bat/ambient4"]},
+  "beast.bat.breath": {"subtitle": "subtitles.spellbeasts.beast.bat.breath", "sounds": ["spellbeasts:bat/breath1", "spellbeasts:bat/breath2"]},
+  "beast.bat.shriek": {"subtitle": "subtitles.spellbeasts.beast.bat.shriek", "sounds": ["spellbeasts:bat/shriek1", "spellbeasts:bat/shriek2", "spellbeasts:bat/shriek3"]},
+  "beast.bat.bounce": {"subtitle": "subtitles.spellbeasts.beast.bat.bounce", "sounds": ["spellbeasts:bat/bounce1", "spellbeasts:bat/bounce2"]},
+  "beast.bat.wings": {"subtitle": "subtitles.spellbeasts.beast.bat.wings", "sounds": ["spellbeasts:bat/wings1", "spellbeasts:bat/wings2", "spellbeasts:bat/wings3"]},
+  "beast.bat.clap": {"subtitle": "subtitles.spellbeasts.beast.bat.clap", "sounds": ["spellbeasts:bat/clap1", "spellbeasts:bat/clap2"]},
+  "beast.bat.thud": {"subtitle": "subtitles.spellbeasts.beast.bat.thud", "sounds": ["spellbeasts:bat/thud1", "spellbeasts:bat/thud2"]},
+  "beast.bat.hurt": {"subtitle": "subtitles.spellbeasts.beast.bat.hurt", "sounds": ["spellbeasts:bat/hurt1", "spellbeasts:bat/hurt2", "spellbeasts:bat/hurt3"]},
+  "beast.bat.death": {"subtitle": "subtitles.spellbeasts.beast.bat.death", "sounds": ["spellbeasts:bat/death1", "spellbeasts:bat/death2"]}
+}
