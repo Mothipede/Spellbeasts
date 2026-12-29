@@ -15,7 +15,7 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. In the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the End and the Bookwild III to V. VI and VII only in fortresses.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
