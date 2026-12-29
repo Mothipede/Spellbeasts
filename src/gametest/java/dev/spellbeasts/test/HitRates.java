@@ -62,8 +62,8 @@ final class HitRates {
     /** The attacks that throw something in an arc. */
     private static final Set<String> THROWN = Set.of("fruit", "three");
 
-    /** The attack that goes all round, so the only way out is straight away from it. */
-    private static final String ALL_ROUND = "chain_sweep";
+    /** Short blows that come along with their target, and one that goes all round: nobody gets past those, but they end soon. */
+    private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep");
     /** Degrees between two of the Keymaster's keys. */
     private static final double KEY_ANGLE = 16;
 
@@ -273,7 +273,8 @@ final class HitRates {
 
     /**
      * Where to go from an attack that this beast has begun, or null if the player hasn't noticed one yet. Nearly always the
-     * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it.
+     * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it, and
+     * from some blows straight back.
      * Things that are thrown fly to where one is running, so once they are in the air one stops. Between keys there is room.
      */
     private @Nullable Vec3 answerTo(Fighter beast) {
@@ -297,7 +298,7 @@ final class HitRates {
             return then.at.add(then.facing.yRot((float) Math.toRadians(gap)).scale(from.horizontalDistance()));
         }
         boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
-        Vec3 way = isAbove || then.attack.name().equals(ALL_ROUND) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
+        Vec3 way = isAbove || BACK_OFF.contains(then.attack.name()) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
         return player.position().add(way.normalize().scale(3));
     }
 
