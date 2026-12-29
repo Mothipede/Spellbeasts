@@ -83,7 +83,7 @@ public final class GoneCatTests {
         });
     }
 
-    @GameTest(structure = Arena.STRUCTURE, maxTicks = 220)
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 160)
     public void aShieldKeepsItVisible(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
@@ -96,7 +96,8 @@ public final class GoneCatTests {
         helper.runAfterDelay(8, () -> Poses.attack(cat, POUNCE));
         int[] seen = {0};
         helper.onEachTick(() -> seen[0] += helper.getTick() > 20 && !cat.isUnseen() ? 1 : 0);
-        helper.runAfterDelay(210, () -> {
+        // Before it can pounce again, which it would do from the side.
+        helper.runAfterDelay(150, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health behind the shield");
             helper.assertTrue(seen[0] >= 80, "It was seen for only " + seen[0] + " ticks");
             Fixtures.leave(player);
