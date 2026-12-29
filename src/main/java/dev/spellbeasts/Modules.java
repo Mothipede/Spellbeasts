@@ -36,6 +36,7 @@ import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.places.Places;
+import dev.spellbeasts.vanillaboss.VanillaBossModule;
 
 /**
  * Every feature module, in the order they register. A module is one class with a {@code register()} method; this list is
@@ -80,6 +81,7 @@ final class Modules {
             CursedNight::register,
             MockmonkeyModule::register,
             KitefoxModule::register,
+            VanillaBossModule::register,
     };
 
     static void registerAll() {
