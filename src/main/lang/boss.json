@@ -1,0 +1,8 @@
+{
+  "spellbeasts.arena.needs_key": "It waits for the %s",
+  "spellbeasts.arena.needs_essence": "%s %s Essence would wake it again",
+  "spellbeasts.arena.peaceful": "It won't wake in Peaceful",
+  "commands.spellbeasts.boss": "Built the arena of %s around %s, %s, %s",
+  "subtitles.spellbeasts.arena.shut": "Arena is locked",
+  "subtitles.spellbeasts.arena.open": "Arena opens"
+}

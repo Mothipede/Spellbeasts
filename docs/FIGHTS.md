@@ -30,8 +30,9 @@ Solving a trick makes the creature **open**: it can't act and takes **double dam
 At a quarter of its health a beast limps and sheds scraps of paper. A chained book works now.
 
 ### Where they come from
-- At nightfall and every 3 minutes, roll 35 % for each player without a beast within 128 blocks. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit. Tracks lead there. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
+- **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
+- **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
 - **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
@@ -61,7 +62,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 
 **Look:** a lean wolf, 0.9 x 1.1, 1.6 long, charred, with embers in the cracks of its coat and a low mane of fire. Body 8x8x15, ruff 10x9x7, head 7x6x6, snout 3x3x5, legs 3x9x3, tail 3x3x10, three flame planes 8x6 along the neck. Coat `#2B2320` `#3D302A` `#54413A`, glow `#FF7A1F`, eyes `#FFE08A`. **The leader's mane is white** `#FFF3C4`.
 **Sound:** `entity.wolf.growl` (0.7), `block.fire.ambient`.
-**Lives in** plains, savanna, taiga. Night, dry weather. A leader and 2 others, 3 from level III.
+**Lives in** plains, savanna, taiga, groves and snowy plains. Night, dry weather. A leader and 2 others, 3 from level III.
 **Health** 30, others 18. **Speed** 5.0.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -81,7 +82,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 **Look:** a wild boar, 1.3 x 1.4, 2.1 long, heavy in the shoulder, with a ridge of steel-edged bristles. Shoulders 17x15x12, rump 13x12x11, head 10x10x10 carried low, snout 6x5x3, two curved tusks, legs 5x7x5, five ridge plates getting smaller. Bristle `#4A3528` `#5E4433` `#7A5A42`, tusks `#EFE6CF`, steel `#B9C0C4`, eyes `#D9412E`.
 **Sound:** `entity.pig.ambient` (0.5), charge `entity.hoglin.angry` (0.7).
-**Lives in** forest, birch and dark forest, swamp. Night. Leaves you alone until you come within 10.
+**Lives in** forest, birch and dark forest, swamp, old growth taiga, jungles, mushroom fields. Night. Leaves you alone until you come within 10.
 **Health** 60. **Speed** 2.1, charge 0.6 b/t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -98,7 +99,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
-**Lives in** windswept hills and forests, savanna plateau, cherry grove. Night to noon.
+**Lives in** windswept hills and forests, savanna plateau, cherry grove, snowy slopes and all peaks. Night to noon.
 **Health** 36. **Speed** flying 5.2, a little slower than your sprint.
 **Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
@@ -136,7 +137,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 
 **Look:** a heavy tortoise, 1.6 x 1.4, 2.1 long, with a shell worn flat like an anvil. Shell base 25x8x28, top 20x7x22, flat crown 13x3x15 with a small horn, head 8x7x9, neck 5x5x6, legs 7x7x7. Iron `#3E4347` `#575E62` `#737C80`, moss `#8E9A78`, skin `#6B6A4F`, belly `#E8C98F`, eyes `#F2B84B`.
 **Sound:** steps `entity.ravager.step` (0.8), a hit on the shell `block.anvil.land` (1.6, quiet).
-**Lives in** badlands, desert, stony shore. Night. Leaves you alone until you come within 5.
+**Lives in** badlands, desert, stony shore, windswept savanna. Night. Leaves you alone until you come within 5.
 **Health** 90. **Speed** 1.2, and it can't be pushed.
 **Armour:** hits do 10 % and wear your weapon 4 extra, except from its front, on the head: 50 %.
 
@@ -175,7 +176,7 @@ It stays out for 60 t, then digs back in (16 t).
 
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
-**Lives in** lush caves, dripstone caves and near the deep dark. Any time.
+**Lives in** lush caves, dripstone caves, sulfur caves and near the deep dark. Any time.
 **Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -210,7 +211,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 
 ## 3. The curses
 
-**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. At dusk the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player until sunrise. Sleeping through the night ends it.
+**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### Clinger
 **It is on your back. Use the world to get it off.**
@@ -225,7 +226,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 | Leap | 18/12/20 | 9 | 2.5, clings | Folds flat, arms spread | Sidestep, or shield |
 | Arm lash (close) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
 
-**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you.
+**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -258,7 +259,7 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 | Belly flop | 26/3/26 | Hops 5, radius 2.5 | 10.5 | Squats and looks up | Walk out from under it |
 | Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in | 8 at the mouth | Plants its feet, chest swells | Get behind it or a block |
 
-Each meal heals it 6 %. Food lying within 10 blocks comes before you. It never takes golden or named food.
+Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
 **Trick: spoiled food.** Rotten flesh, spider eyes, poisonous potatoes, pufferfish or raw chicken make it sick, whether you throw it, it inhales it, or it bites it from your hotbar: **open 100 t**. For 200 t afterwards it won't pick spoiled food off the ground.
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
@@ -270,8 +271,8 @@ Each meal heals it 6 %. Food lying within 10 blocks comes before you. It never t
 People in iron masks who want every beast in a book. Player-sized, long coat, chain belt, a flat mask with one slit. Coat `#2E2A33` `#433D4A`, trim `#8A2F2F`, mask `#6C7074` `#9BA1A5`, slit glow `#F2D27A`. One model, three sets of gear. **Sound:** `entity.vindicator.ambient` (0.6), `block.chain.step`.
 They fight wild beasts too. They come from camps, fortresses and the Bookwild, level I to III in the normal world and III to V in the Bookwild.
 
-**Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages.
-Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage.
+**Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages and ravines.
+Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage, even with the door open.
 
 ### Catcher (`binder_catcher`)
 **He steals your power. Don't let him touch you three times.** Hood up, an open book on a chain in his hand, more on his belt.
@@ -280,9 +281,9 @@ Whoever shoots at them from far away has them coming. In Peaceful they stay wher
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Book slap | 14/4/16 | 2.5 | 4, and one chain | Book swings back, open | Step back, or block: no chain |
-| Chain throw (6 to 12 away) | 20/10/20 | 12 in a line | 2.5, pulls you 5 | Chain whirls overhead | Sidestep |
+| Chain throw (6 to 12 away) | 20/10/20 | 12 in a line, up to pillars too | 2.5, pulls you 5 | Chain whirls overhead | Sidestep |
 
-**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and it comes back to you as a beast book.** He is saved with the world and never vanishes with your beast. No beast in your hand: Weakness for 10 s instead.
+**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and it comes back to you as a beast book.** It also comes back if he gets left behind, goes through a portal, or the server stops. No beast in your hand: Weakness for 10 s instead.
 
 ### Guard (`binder_warden`)
 **A closed door with a mace. Get round it.** ("Binder Guard" in the game text, so nobody thinks of the Warden.) Broad, with a tall shield made from a book cover.
@@ -322,11 +323,11 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 |---|---|---|---|---|---|
 | Key fan | 16/2/16 | 5 keys, 16 far | 6 | Five keys turn to you | Between two keys, or behind a pillar |
 | Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump: only the first of its two rounds hurts |
-| **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand | - | A great key turns three times at your weapon | Choose what you hold |
+| **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand, 24 away | - | A great key turns three times at your weapon | Choose what you hold |
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
-**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. In Peaceful the duel ends and it jumps back in. An Elder too, but its book can only be set free.
+**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
 **Drops:** the key for each player who fought, 2 to 4 runesilver ingots, a chained book.
 
 ---
@@ -336,11 +337,13 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
 - **One normal hitbox each.** None needs extra parts.
-- Damage is in plain numbers on Normal. Health +50 % for each extra player.
+- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
-- **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
-- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row.
-- Nobody can break or place blocks in the arena while the boss is awake.
+- **Open means x1.5, for 100 t** unless its sheet says otherwise. Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
+- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits.
+- Nobody can break or place blocks in the arena while the boss is awake, and explosions do it no damage.
+- **Only players hurt a boss,** and the beasts from their books. Golems, tamed wolves and creepers do nothing to it.
+- **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
 - **If everyone inside is dead for 10 s,** the boss heals, sleeps again and the door opens. Gear drops as usual, and your broken-out beast stands over it.
 - **Drops:** its hammer, 16 essence, 4 to 8 runesilver ingots. A hot weapon takes the Elder.
 - **Again:** 8 essence of its kind on the lectern wakes a dead Elder once more.
@@ -350,8 +353,9 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Look:** an old Emberwolf the size of a ravager, 2.0 x 2.2, 3.6 long, ribs glowing through its flanks, one ear torn. Body 24x20x38, ruff 28x25x15, head 16x14x15, snout 8x7x11, legs 6x16x6, tail 6x6x24, flame planes 22x16. Slag `#1C1715` `#2F2622` `#463831`, glow `#FF5A14`. Its mane goes from orange to yellow to white with each phase.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
-**Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x2 hang 5 up at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
-**Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
+**Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
+**Health** 600. **Speed** 4.8. **Dry it takes x0.4.**
+**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:30, opened 6 times. The same sword without Sharpness and critical hits: 2:11, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -359,10 +363,10 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Paw swipe | all | 14/4/14 | 3.5 in front | 10 | Paw lifts | Go round to its flank |
 | Tail | all | 14/6/14 | 3.5 behind | 8 | Tail curls high | Step out |
 | Ember breath | all | 26/40/20 | Cone of 8, turning slowly | 4 every 10 t, burns | Chest swells and glows | Run round it, faster than it turns |
-| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too |
+| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too. Water on him during the wind-up only delays it |
 | Wildfire run | 3 | 28/60/30 | Round the wall, then through the middle, leaving fire for 80 t | 13 | Backs up to the wall, claws screech | Middle first, then the wall |
 
-**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open**. The tank refills in 30 s. The water is an effect, not blocks.
+**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open for 80 t**. The tank refills in 30 s. The water is an effect, not blocks.
 
 ### Grandmother Shell
 **Lead her onto the scale, then climb on her back.**

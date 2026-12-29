@@ -19,6 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -55,7 +56,6 @@ public abstract class BeastEntity extends Fighter {
     private static final ByLevel HELPER_HEALTH = new ByLevel(20, 25, 30, 36, 43, 52, 64);
     private static final ByLevel HELPER_DAMAGE = new ByLevel(3, 3.5F, 4.5F, 5.5F, 6.5F, 8, 10);
 
-    private static final int BURN_CREDIT = 15 * 20;
     private static final int LEAVE_AFTER = 60 * 20;
     private static final double LONELY_RANGE = 128;
     private static final double HELPER_RANGE = 16;
@@ -76,10 +76,6 @@ public abstract class BeastEntity extends Fighter {
     private @Nullable BlockPos cage;
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
-
-    /** The hot weapon that hit it last, and when. */
-    private @Nullable Weapon hotWeapon;
-    private long hotWeaponTime;
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
@@ -161,6 +157,11 @@ public abstract class BeastEntity extends Fighter {
     protected void onAppear(ServerLevel level) {
     }
 
+    /** What it sounds like when it isn't fighting. Null if it makes no sound. */
+    final @Nullable SoundEvent voice() {
+        return getAmbientSound();
+    }
+
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
     public void onReeled(ServerPlayer player) {
     }
@@ -215,8 +216,13 @@ public abstract class BeastEntity extends Fighter {
             if (isHelper()) {
                 tickHelper(level);
             }
-            if (cage != null && tickCount % 10 == 0 && Cage.breakOpen(level, cage)) {
-                comeOut(level);
+            if (cage != null && tickCount % 10 == 0) {
+                // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
+                setOnGround(true);
+                // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
+                if (level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
+                    comeOut(level);
+                }
             }
         }
     }
@@ -237,10 +243,15 @@ public abstract class BeastEntity extends Fighter {
             }
             return;
         }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
         if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
             return;
         }
-        lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
         if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
@@ -254,15 +265,14 @@ public abstract class BeastEntity extends Fighter {
     // Prisoner of the Binders
 
     /**
-     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage.
+     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage. Called while the
+     * world is being made, so nothing in here may ask the world for a block: the game would wait for that for ever.
      *
      * @param middle the middle of the room, at the height of its feet
      */
     public final void shutIn(BlockPos middle) {
         cage = middle;
         setNoAi(true);
-        // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
-        setOnGround(true);
         setPermanentlyInvulnerable(true);
         setPersistenceRequired();
     }
@@ -372,43 +382,19 @@ public abstract class BeastEntity extends Fighter {
         setPersistenceRequired();
     }
 
-    /** Called for every hit by a player, just before it lands. */
-    public final void rememberHit(Weapon weapon) {
-        Capture.warn(this, weapon);
-        // A cold hit changes nothing: the beast may still be burning from the hot one before.
-        if (BeastItems.isHot(weapon.stack(), level())) {
-            // A copy, because the player may move the item before the beast dies, and that empties the old stack.
-            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
-            hotWeaponTime = level().getGameTime();
-        }
+    /** Whether it broke out of this player's gear and hasn't been caught since. */
+    final boolean isOwedTo(ServerPlayer player) {
+        return player.getUUID().equals(escapedFrom);
     }
 
-    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
     @Override
-    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
-        Player responsible = super.resolvePlayerResponsibleForDamage(source);
-        if (source.getEntity() instanceof Player player) {
-            setLastHurtByPlayer(player, BURN_CREDIT);
-        }
-        return responsible;
+    protected final @Nullable BoundBeast powerToTake() {
+        return holdsPower() ? asBound() : null;
     }
 
     /** Whether it broke out of a player's gear and goes back to them unless a player kills or catches it. */
     final boolean isOwed() {
         return escapedFrom != null;
-    }
-
-    /**
-     * The weapon that set it alight. A hot weapon burns what it hits, so the beast often dies from the fire and not from
-     * the blade; then this weapon gets it. Null if that was too long ago or its player has left.
-     */
-    final @Nullable Weapon recentHotWeapon() {
-        if (hotWeapon == null || level().getGameTime() - hotWeaponTime >= BURN_CREDIT) {
-            return null;
-        }
-        // Looked up again, because the game makes a new player object after a death or a new login.
-        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
-        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
     }
 
     @Override

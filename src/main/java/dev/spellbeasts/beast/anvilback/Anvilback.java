@@ -2,11 +2,9 @@ package dev.spellbeasts.beast.anvilback;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.power.Weapon;
-import java.util.HashSet;
-import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +13,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -23,11 +20,9 @@ import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
 import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -51,11 +46,6 @@ public class Anvilback extends BeastEntity {
     /** This part of its health, lost through the belly in one stamp, topples it. */
     private static final float TOPPLES_AT = 0.2F;
     private static final int TOPPLED = 100;
-    /**
-     * The ring hits this many ticks after it has passed under someone, and only if they didn't leave the ground in all
-     * that time. A jump that looked right to the player still counts when it reaches the server late.
-     */
-    private static final int RING_GRACE = 3;
 
     /** Cosine of 60 degrees: the front is the third of the circle that it faces. */
     private static final double FRONT = 0.5;
@@ -82,8 +72,7 @@ public class Anvilback extends BeastEntity {
     /** Whether this is the second of two stamps in a row, which it does when it is weak. */
     private boolean secondStamp;
     private float bellyDamage;
-    /** Everyone who has jumped over the current ring. */
-    private final Set<Entity> jumpedOver = new HashSet<>();
+    private final GroundRing ring = new GroundRing(this, STAMP);
 
     // Client: how far it has rolled onto its back, 0 to 1, now and a tick ago.
     private float rolled;
@@ -123,16 +112,12 @@ public class Anvilback extends BeastEntity {
     }
 
     private void tickStamp(ServerLevel level, int tick) {
-        int ringTick = tick - STAMP.windUp();
+        ring.tick(level, tick);
         if (tick == 0) {
             bellyDamage = 0;
-            jumpedOver.clear();
             playSound(AnvilbackModule.REAR);
-        } else if (ringTick >= 0 && ringTick < STAMP.active() + RING_GRACE) {
-            if (ringTick == 0) {
-                playSound(AnvilbackModule.SLAM);
-            }
-            tickRing(level, ringTick);
+        } else if (tick == STAMP.windUp()) {
+            playSound(AnvilbackModule.SLAM);
         } else if (tick == STAMP.length() - 1) {
             if (isWeak() && !secondStamp) {
                 secondStamp = true;
@@ -140,31 +125,6 @@ public class Anvilback extends BeastEntity {
             } else {
                 secondStamp = false;
                 nextStampAt = level.getGameTime() + STAMP_PAUSE;
-            }
-        }
-    }
-
-    /** How far the ring has run, in blocks from the middle of the beast. */
-    private static double ringRadius(int ringTick) {
-        return STAMP.reach() * (ringTick + 1) / STAMP.active();
-    }
-
-    private void tickRing(ServerLevel level, int ringTick) {
-        double reached = Math.min(ringRadius(ringTick), STAMP.reach());
-        double due = ringRadius(ringTick - RING_GRACE);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(STAMP.reach(), 1, STAMP.reach()))) {
-            double distance = victim.position().subtract(position()).horizontalDistance();
-            // A rider stands and jumps on the feet of the horse.
-            Entity feet = victim.getRootVehicle();
-            // It runs along the ground: it doesn't climb a pillar of two blocks.
-            if (distance > reached || Math.abs(feet.getY() - getY()) >= 2) {
-                continue;
-            }
-            // Boats and minecarts can't jump, whatever they say about the ground.
-            if (!feet.onGround() && !(feet instanceof VehicleEntity)) {
-                jumpedOver.add(victim);
-            } else if (distance <= due && !jumpedOver.contains(victim) && hasLineOfSight(victim)) {
-                strike(victim, STAMP);
             }
         }
     }
@@ -177,13 +137,13 @@ public class Anvilback extends BeastEntity {
             playSound(AnvilbackModule.RAKE);
         }
         // By then the aim no longer follows the target, so the stone comes up where it will roll from.
-        if (tick == BOULDER.windUp() - Boulder.RISES_IN && !Boulder.raise(level, this, aim())) {
+        if (tick == BOULDER.windUp() - Boulder.RISES_IN && !Boulder.raise(level, this, aim(), this::onBoulderHit)) {
             stopAttack();
         }
     }
 
     /** Called when its boulder rolls into someone. @return whether that stops the boulder */
-    boolean onBoulderHit(LivingEntity victim) {
+    private boolean onBoulderHit(LivingEntity victim) {
         return strike(victim, BOULDER) || victim.isBlocking();
     }
 
@@ -302,39 +262,14 @@ public class Anvilback extends BeastEntity {
                 // If it dies on its back, it stays there.
                 rolled = Math.clamp(rolled + (isOpen() ? ROLL_SPEED : -ROLL_SPEED), 0, 1);
             }
-            int ringTick = shownAttack() == STAMP ? attackTicks() - STAMP.windUp() : -1;
-            if (ringTick >= 0 && ringTick < STAMP.active()) {
-                showRing(ringRadius(ringTick));
-            }
+            ring.show();
+
         }
     }
 
     /** How far it lies on its back, 0 to 1. Client only. */
     public float rolled(float partialTicks) {
         return Mth.lerp(partialTicks, rolledBefore, rolled);
-    }
-
-    /** Throws up the ground along the ring. Done by each client, so it moves smoothly and costs no network traffic. */
-    private void showRing(double radius) {
-        int points = 8 + (int) (radius * 12);
-        for (int i = 0; i < points; i++) {
-            double angle = (i + random.nextDouble()) * Mth.TWO_PI / points;
-            throwUpGround(getX() + Math.cos(angle) * radius, getZ() + Math.sin(angle) * radius);
-        }
-    }
-
-    private void throwUpGround(double x, double z) {
-        for (int down = 1; down >= -2; down--) {
-            BlockPos pos = BlockPos.containing(x, getY() + down, z);
-            BlockState state = level().getBlockState(pos);
-            VoxelShape shape = state.getCollisionShape(level(), pos);
-            if (!shape.isEmpty()) {
-                // These stay low, so the edge that has to be jumped is easy to see.
-                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state),
-                        x, pos.getY() + shape.max(Direction.Axis.Y) + 0.1, z, 0, 0.2, 0);
-                return;
-            }
-        }
     }
 
     // Helping from a book

@@ -10,6 +10,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Keymaster;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -175,6 +177,38 @@ public final class KeymasterTests {
             beat(duel.player, duel.beast);
             helper.runAfterDelay(3, () -> {
                 hasBackOnce(helper, duel.player, EMBERWOLF);
+                duel.end(duel.player);
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void thrownTridentGetsItsBeastBack(GameTestHelper helper) {
+        duel(helper, ELDER, duel -> {
+            duel.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            // Any item can be thrown like this.
+            ThrownTrident trident = new ThrownTrident(helper.getLevel(), duel.player, duel.sword);
+            helper.getLevel().addFreshEntity(trident);
+            duel.beast.hurtServer(helper.getLevel(), duel.player.damageSources().trident(trident, duel.player), 10000);
+            helper.runAfterDelay(3, () -> {
+                helper.assertValueEqual(BeastItems.beasts(trident.getWeaponItem()), List.of(ELDER), "beasts in the trident");
+                helper.assertTrue(books(duel.player).isEmpty(), "There must be no book as well");
+                trident.discard();
+                duel.end(duel.player);
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void itemOnTheMousePointerGetsItsBeastBack(GameTestHelper helper) {
+        duel(helper, EMBERWOLF, duel -> {
+            duel.player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            duel.player.containerMenu.setCarried(duel.sword);
+            beat(duel.player, duel.beast);
+            helper.runAfterDelay(3, () -> {
+                helper.assertValueEqual(BeastItems.beasts(duel.sword), List.of(EMBERWOLF), "beasts in the sword");
+                helper.assertTrue(books(duel.player).isEmpty(), "There must be no book as well");
+                duel.player.containerMenu.setCarried(ItemStack.EMPTY);
                 duel.end(duel.player);
             });
         });
@@ -346,6 +380,63 @@ public final class KeymasterTests {
                 helper.assertTrue(keymaster.isOpen(), "He should be open now");
                 keymaster.discard();
                 Fixtures.leave(player);
+                helper.succeed();
+            });
+        });
+    }
+
+    /** In Peaceful there is no Turnkey, so there his health has nothing to stop for. */
+    @GameTest
+    public void canBeBeatenInPeaceful(GameTestHelper helper) {
+        Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        BinderTests.inPeaceful(helper, () -> {
+            beat(player, keymaster);
+            return null;
+        });
+        helper.assertFalse(keymaster.isAlive(), "He should be beaten");
+        keymaster.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Far from the other tests, because any of their players would do for him. */
+    @GameTest(maxTicks = 300)
+    public void turnkeyWaitsForAPlayerNearby(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos hall = new BlockPos(38008, 80, 8);
+        CampTests.load(level, hall, true);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.with(Items.DIAMOND_SWORD, EmberwolfModule.TYPE, 4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        helper.runAfterDelay(20, () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(hall.offset(-10, -1, -10), hall.offset(10, -1, 10))) {
+                level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+            Keymaster keymaster = BinderModule.KEYMASTER.create(level, EntitySpawnReason.COMMAND);
+            keymaster.snapTo(Vec3.atBottomCenterOf(hall), 0, 0);
+            keymaster.finalizeSpawn(level, level.getCurrentDifficultyAt(hall), EntitySpawnReason.COMMAND, null);
+            level.addFreshEntity(keymaster);
+            BeastEntity beast = AnvilbackModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
+            beast.setBeastLevel(3);
+            beast.setNoAi(true);
+            beast.snapTo(Vec3.atBottomCenterOf(hall.north(5)), 0, 0);
+            level.addFreshEntity(beast);
+            // Just out of reach.
+            player.snapTo(Vec3.atBottomCenterOf(hall.south(30)), 180, 0);
+            keymaster.setTarget(beast);
+            keymaster.setHealth(1);
+            helper.runAfterDelay(60, () -> {
+                helper.assertTrue(keymaster.currentAttack() != Keymaster.TURNKEY && !keymaster.isWaiting(), "There is nobody to pull from");
+                helper.assertTrue(BeastItems.hasBeasts(sword), "The player is too far away");
+                player.snapTo(Vec3.atBottomCenterOf(hall.south(6)), 180, 0);
+                keymaster.setTarget(beast);
+            });
+            helper.runAfterDelay(60 + Keymaster.TURNKEY.windUp() + 5, () -> {
+                helper.assertTrue(keymaster.isWaiting(), "Now something should fight for him");
+                helper.assertFalse(BeastItems.hasBeasts(sword), "The beast should be out of the sword");
+                Fixtures.leave(player);
+                CampTests.clear(level, hall);
                 helper.succeed();
             });
         });

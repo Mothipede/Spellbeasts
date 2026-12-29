@@ -40,10 +40,10 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `hushmoth` | silk touch | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
 | `mending_stag` | mending | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can catch it alone. |
 
-**The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a cursed night can come instead of normal tracks, at most once every 3 nights. The sky warns at dusk.
+**The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins. Ten seconds of fire lift any curse from an item.
 | Id | Gift and catch | Fight |
 |---|---|---|
-| `clinger` | Armour that can't be taken off, but stays with you through death | Drops onto your back; shake it off by jumping into a wall or water |
+| `clinger` | An item that can't be thrown away or taken off, but stays with you through death | Drops onto your back; shake it off by jumping into a wall or water |
 | `gone_cat` | Blade makes you invisible while you stand still; you take more damage while moving | Invisible until it pounces; leaves pawprints and moves grass particles |
 | `glutton_hound` | Hits feed you; you get hungry twice as fast | Eats food from your hotbar mid-fight and heals; poisoned or rotten food makes it sick |
 

@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Breakout;
+import dev.spellbeasts.beast.clinger.Grip;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerLevel;
@@ -14,6 +15,7 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Player.class)
@@ -37,10 +39,16 @@ abstract class PlayerMixin {
         return critical;
     }
 
+    @ModifyVariable(method = "causeFoodExhaustion", at = @At("HEAD"), argsOnly = true)
+    private float spellbeasts$onExhaustion(float amount) {
+        return (Object) this instanceof ServerPlayer player ? PowerEvents.exhaustion(player, amount) : amount;
+    }
+
     /** The last moment at which a dead player still has their things. */
     @Inject(method = "dropEquipment", at = @At("HEAD"))
     private void spellbeasts$beforeDrop(ServerLevel level, CallbackInfo info) {
         if ((Object) this instanceof ServerPlayer player) {
+            Grip.beforeDeath(player);
             Breakout.onDeath(player);
         }
     }

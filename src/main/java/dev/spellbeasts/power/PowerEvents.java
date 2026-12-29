@@ -1,12 +1,13 @@
 package dev.spellbeasts.power;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.journal.JournalKeeper;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,7 +22,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -122,7 +122,10 @@ public final class PowerEvents {
     }
 
     private static void runEach(ServerPlayer player, ItemStack stack, Family family, BiConsumer<BeastPower, PowerUse> call) {
-        guarded(() -> each(player, stack, family, call));
+        guarded(() -> each(player, stack, family, (power, use) -> {
+            JournalKeeper.used(use);
+            call.accept(power, use);
+        }));
     }
 
     /** Calls this once for each beast in the player's armour, for the piece where its level is highest. */
@@ -130,30 +133,58 @@ public final class PowerEvents {
         Map<BeastType<?>, PowerUse> best = new HashMap<>();
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
             if (slot.isArmor()) {
-                each(player, player.getItemBySlot(slot), Family.ARMOUR,
-                        (power, use) -> best.merge(use.beast(), use, (a, b) -> a.level() >= b.level() ? a : b));
+                each(player, player.getItemBySlot(slot), Family.ARMOUR, (power, use) -> keepHighest(best, use));
             }
         }
+        best.values().forEach(use -> {
+            JournalKeeper.used(use);
+            call.accept(use.beast().power(), use);
+        });
+    }
+
+    /** Calls this for each beast in each item that is worn or in a hand, whatever its family. Also for worn out items. */
+    private static void eachItem(ServerPlayer player, BiConsumer<BeastPower, PowerUse> call) {
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            ItemStack stack = player.getItemBySlot(slot);
+            if (BeastItems.hasBeasts(stack)) {
+                // One call for each item: an axe is in two families, but must not repair itself twice.
+                Family.of(stack).stream().findFirst().ifPresent(family -> eachEvenWornOut(player, stack, family, call));
+            }
+        }
+    }
+
+    /** Like {@link #eachItem}, but once for each beast, for the item where its level is highest, and not for worn out items. */
+    private static void eachCarried(ServerPlayer player, BiConsumer<BeastPower, PowerUse> call) {
+        Map<BeastType<?>, PowerUse> best = new HashMap<>();
+        eachItem(player, (power, use) -> {
+            if (!AnvilbackPower.isWornOut(use.stack())) {
+                keepHighest(best, use);
+            }
+        });
         best.values().forEach(use -> call.accept(use.beast().power(), use));
+    }
+
+    private static void keepHighest(Map<BeastType<?>, PowerUse> best, PowerUse use) {
+        best.merge(use.beast(), use, (a, b) -> a.level() >= b.level() ? a : b);
     }
 
     private static void tickWorn(ServerPlayer player) {
         guarded(() -> {
-            for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-                ItemStack stack = player.getItemBySlot(slot);
-                if (BeastItems.hasBeasts(stack)) {
-                    boolean wornOut = AnvilbackPower.isWornOut(stack);
-                    // One call for each item: an axe is in two families, but must not repair itself twice.
-                    Family.of(stack).stream().findFirst().ifPresent(family -> eachEvenWornOut(player, stack, family, (power, use) -> {
-                        if (!wornOut || power.repairs()) {
-                            power.wornTick(use);
-                        }
-                    }));
+            eachItem(player, (power, use) -> {
+                if (!AnvilbackPower.isWornOut(use.stack()) || power.repairs()) {
+                    power.wornTick(use);
                 }
-            }
+            });
             eachWorn(player, BeastPower::armourTick);
         });
         PlayerPowers.of(player).applyAsked(player);
+    }
+
+    /** How much hunger the player really gets from something tiring. The curse that makes hungry counts from any item. */
+    public static float exhaustion(ServerPlayer player, float amount) {
+        float[] result = {amount};
+        eachCarried(player, (power, use) -> result[0] *= power.exhaustionFactor(use));
+        return result[0];
     }
 
     // Hits
@@ -209,9 +240,9 @@ public final class PowerEvents {
             amount += victim instanceof Player ? hit.extra() / 2 : hit.extra();
         }
 
-        // Remembered first, because this very hit may kill the beast.
-        if (weapon != null && victim instanceof BeastEntity beast) {
-            beast.rememberHit(weapon);
+        // Remembered first, because this very hit may kill it.
+        if (weapon != null && victim instanceof Fighter fighter) {
+            fighter.rememberHit(weapon);
         }
         boolean landed = original.call(level, source, amount);
         if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level) && Targets.mayHarm(weapon.player(), victim)) {
@@ -247,10 +278,13 @@ public final class PowerEvents {
         return hit;
     }
 
-    /** Asks the player's armour about damage that a shield didn't stop. Returns what is left of it. */
+    /** Asks the player's armour, and the curses they carry, about damage that a shield didn't stop. Returns what is left of it. */
     public static float onHurt(ServerPlayer player, DamageSource source, float amount) {
         Hurt hurt = new Hurt(source, amount);
-        guarded(() -> eachWorn(player, (power, use) -> power.onHurt(use, hurt)));
+        guarded(() -> {
+            eachWorn(player, (power, use) -> power.onHurt(use, hurt));
+            eachCarried(player, (power, use) -> power.carriedHurt(use, hurt));
+        });
         return hurt.amount();
     }
 
@@ -335,6 +369,7 @@ public final class PowerEvents {
             if (creature instanceof ServerPlayer player
                     && context.getOptional(LootContextParams.TOOL) instanceof ItemStack tool) {
                 each(player, tool, Family.TOOLS, (power, use) -> power.modifyDrops(use, context, drops));
+                each(player, tool, Family.TOOLS, (power, use) -> power.collectDrops(use, drops));
             }
             return;
         }

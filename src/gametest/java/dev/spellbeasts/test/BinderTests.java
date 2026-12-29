@@ -15,10 +15,13 @@ import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.journal.Journal;
+import dev.spellbeasts.journal.Page;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -37,6 +40,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** The fights against the three Binders. */
 public final class BinderTests {
+    private static boolean knowsTrick(ServerPlayer player, Fighter foe) {
+        return Journal.of(player).page(BuiltInRegistries.ENTITY_TYPE.getKey(foe.getType())).has(Page.Note.TRICK);
+    }
+
     /** A Binder of level III that looks to the south. */
     static <T extends Fighter> T binder(GameTestHelper helper, EntityType<T> type, Vec3 at) {
         T binder = helper.spawn(type, at);
@@ -123,14 +130,15 @@ public final class BinderTests {
         });
     }
 
+    /** He is saved without it, because from the robbery on it is owed to the player anyway. */
     @GameTest(maxTicks = 200)
-    public void savedCatcherKeepsTheBeast(GameTestHelper helper) {
+    public void unloadedCatcherGivesTheBeastBackOnce(GameTestHelper helper) {
         afterRobbery(helper, (player, catcher) -> {
             TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
             catcher.saveWithoutId(saved);
-            catcher.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            helper.assertTrue(books(player).isEmpty(), "Unloading him gives nothing back");
-            // In Peaceful the game leaves out every monster that isn't allowed there, and his loot would be gone with him.
+            catcher.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            hasItBackOnce(helper, player);
+            // In Peaceful the game leaves out every monster that isn't allowed there.
             Entity loaded = inPeaceful(helper, () -> {
                 Entity again = EntityType.create(BinderModule.CATCHER, TagValueInput.create(ProblemReporter.DISCARDING,
                         helper.getLevel().registryAccess(), saved.buildResult()), helper.getLevel(), EntitySpawnReason.LOAD).orElseThrow();
@@ -138,14 +146,14 @@ public final class BinderTests {
                 again.checkDespawn();
                 return again;
             });
-            helper.assertTrue(loaded.isAlive() && books(player).isEmpty(), "He should still be there, with the beast");
+            helper.assertTrue(loaded.isAlive(), "He should still be there");
+            helper.assertFalse(loaded.isCurrentlyGlowing(), "He has nothing any more that would be worth a chase");
             loaded.kill(helper.getLevel());
             hasItBackOnce(helper, player);
             Fixtures.leave(player);
             helper.succeed();
         });
     }
-
     /** Does something in a Peaceful world. All within one tick, so that the other tests don't notice. */
     static <T> T inPeaceful(GameTestHelper helper, Supplier<T> what) {
         MinecraftServer server = helper.getLevel().getServer();
@@ -216,6 +224,7 @@ public final class BinderTests {
             helper.assertValueEqual(Chains.on(player), 1, "chains after a slap");
             hit(player, catcher);
             helper.assertValueEqual(Chains.on(player), 0, "chains after hitting back");
+            helper.assertTrue(knowsTrick(player, catcher), "The journal should know how");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -249,10 +258,12 @@ public final class BinderTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
         hit(player, guard);
         helper.assertValueEqual(guard.getHealth(), guard.getMaxHealth(), "health after a hit from the front");
+        helper.assertFalse(knowsTrick(player, guard), "Nothing learned from the front");
         Vec3 behind = helper.absoluteVec(MIDDLE.add(0, 0, -2));
         player.setPos(behind);
         hit(player, guard);
         helper.assertTrue(guard.getHealth() < guard.getMaxHealth(), "His back should be bare");
+        helper.assertTrue(knowsTrick(player, guard), "The journal should know how");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -270,6 +281,7 @@ public final class BinderTests {
             }
             player.attack(guard);
             helper.assertValueEqual(guard.getHealth(), guard.getMaxHealth(), "health after the hit that jams the shield");
+            helper.assertTrue(knowsTrick(player, guard), "The journal should know how");
             // The next swing isn't charged, but nothing is in its way.
             player.attack(guard);
             helper.assertTrue(guard.getHealth() < guard.getMaxHealth(), "The jammed shield still blocks");
