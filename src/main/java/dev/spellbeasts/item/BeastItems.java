@@ -1,6 +1,7 @@
 package dev.spellbeasts.item;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.hammer.Tempering;
 import java.util.ArrayList;
@@ -11,6 +12,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Unit;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -60,11 +62,23 @@ public final class BeastItems {
     /** How many beasts fit into this stack; 0 if it can't hold any. */
     public static int capacity(ItemStack stack) {
         if (!canHold(stack)) return 0;
+        // An item holds no beast twice, so this is as many as there can ever be.
+        if (isOpenToEveryBeast(stack)) return BeastTypes.all().size();
         int extra = Tempering.extraPlaces(stack);
         if (stack.is(CAPACITY_5)) return 5 + extra;
         if (stack.is(CAPACITY_3)) return 3 + extra;
         if (stack.is(CAPACITY_2)) return 2 + extra;
         return 1 + extra;
+    }
+
+    /** Whether it has killed Hundredhide, and so can hold one of every beast. */
+    public static boolean isOpenToEveryBeast(ItemStack stack) {
+        return stack.has(ModComponents.EVERY_HIDE);
+    }
+
+    /** Gives it room for one of every beast, for good. */
+    public static void openToEveryBeast(ItemStack stack) {
+        stack.set(ModComponents.EVERY_HIDE, Unit.INSTANCE);
     }
 
     /** The beasts in this stack, oldest first. Never null, can't be changed, may contain unknown types. */

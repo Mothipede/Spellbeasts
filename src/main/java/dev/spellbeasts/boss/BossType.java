@@ -26,30 +26,34 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Everything about a boss that is data. {@link #register} also registers its entity, its key and the lectern of its arena.
  *
  * @param attacks all its attacks, {@link Boss#PHASE_CHANGE} included; clients are sent the number
- * @param beast   the beast it is the Elder of
+ * @param beast   the beast it is the Elder of. Null for Hundredhide, which came before all of them
  * @param music   played to everyone in the arena during the fight
  * @param lectern stands in the middle of the arena and runs the fight, see {@link ArenaLecternBlockEntity}
- * @param key     wakes it, and is not used up
+ * @param key     wakes it, and is not used up. Null for one that isn't an Elder: the keys of the Elders wake it
  */
-public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List<Attack> attacks, BeastType<?> beast,
-                                       ArenaPlan arena, Holder<SoundEvent> music, BossEvent.BossBarColor barColor,
-                                       LecternBlock lectern, Item key) {
+public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List<Attack> attacks,
+                                       @Nullable BeastType<?> beast, ArenaPlan arena, Holder<SoundEvent> music,
+                                       BossEvent.BossBarColor barColor, LecternBlock lectern, @Nullable Item key) {
     private static final Map<EntityType<?>, BossType<?>> ALL = new LinkedHashMap<>();
 
     /**
-     * Registers a boss under {@code path}, its key as {@code <path>_key} and its lectern as {@code <path>_lectern}.
+     * Registers a boss under {@code path}, its lectern as {@code <path>_lectern} and, for an Elder, its key as
+     * {@code <path>_key}.
      *
      * @param width      of its one hitbox, in blocks
      * @param attributes start from {@link Boss#attributes}
+     * @param beast      the beast it is the Elder of, or null
      */
     public static <T extends Boss> BossType<T> register(
             String path, EntityType.EntityFactory<T> factory, float width, float height, AttributeSupplier.Builder attributes,
-            List<Attack> attacks, BeastType<?> beast, ArenaPlan arena, Holder<SoundEvent> music, BossEvent.BossBarColor barColor) {
+            List<Attack> attacks, @Nullable BeastType<?> beast, ArenaPlan arena, Holder<SoundEvent> music,
+            BossEvent.BossBarColor barColor) {
         Identifier id = Spellbeasts.id(path);
         ResourceKey<EntityType<?>> entityKey = ResourceKey.create(Registries.ENTITY_TYPE, id);
         // Not saved: the lectern alone remembers how things stand, so a boss can't be lost or be there twice.
@@ -63,7 +67,7 @@ public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List
         ArenaLecternBlockEntity.TYPE.addValidBlock(lectern);
 
         BossType<T> type = new BossType<>(id, entity, attacks, beast, arena, music, barColor, lectern,
-                ModItems.register(path + "_key", Item::new, new Item.Properties().stacksTo(1).fireResistant()));
+                beast == null ? null : ModItems.register(path + "_key", Item::new, new Item.Properties().stacksTo(1).fireResistant()));
         ALL.put(entity, type);
         return type;
     }

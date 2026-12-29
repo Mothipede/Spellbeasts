@@ -29,7 +29,8 @@ public final class Elders {
 
     /** What the power of its own does, from the text {@code elder.<boss id>}, or null if this isn't an Elder. */
     public static @Nullable Component describe(BoundBeast beast) {
-        return !beast.elder() ? null : BossType.all().stream().filter(boss -> boss.beast().id().equals(beast.type())).findFirst()
+        return !beast.elder() ? null : BossType.all().stream()
+                .filter(boss -> boss.beast() != null && boss.beast().id().equals(beast.type())).findFirst()
                 .map(boss -> Component.translatable(boss.id().toLanguageKey("elder"))).orElse(null);
     }
 

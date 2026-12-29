@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"wood": "spellbeasts:block/shelf_planks", "particle": "spellbeasts:block/shelf_planks"},
+  "elements": [
+    {"from": [2, 0, 2], "to": [14, 2, 14], "faces": {
+      "up": {"texture": "#wood"}, "down": {"texture": "#wood", "cullface": "down"},
+      "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}
+    }},
+    {"from": [5, 2, 5], "to": [11, 11, 11], "faces": {
+      "north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}
+    }},
+    {"from": [2, 11, 2], "to": [14, 14, 14], "faces": {
+      "up": {"texture": "#cover"}, "down": {"texture": "#cover"},
+      "north": {"texture": "#cover"}, "south": {"texture": "#cover"}, "west": {"texture": "#cover"}, "east": {"texture": "#cover"}
+    }}
+  ]
+}

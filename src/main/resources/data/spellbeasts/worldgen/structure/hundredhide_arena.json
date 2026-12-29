@@ -1,0 +1,6 @@
+{
+  "type": "spellbeasts:hundredhide_arena",
+  "biomes": "spellbeasts:blank_page",
+  "spawn_overrides": {},
+  "step": "top_layer_modification"
+}

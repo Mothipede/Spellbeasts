@@ -26,6 +26,7 @@ import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
+import dev.spellbeasts.boss.hundredhide.HundredhideModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.nineswords.NineSwordsModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
@@ -67,6 +68,8 @@ final class Modules {
             FatherFathomModule::register,
             SlowWinterModule::register,
             NineSwordsModule::register,
+            // After the four Elders whose keys wake it.
+            HundredhideModule::register,
             BossModule::register,
             BookwildModule::register,
             Fortresses::register,

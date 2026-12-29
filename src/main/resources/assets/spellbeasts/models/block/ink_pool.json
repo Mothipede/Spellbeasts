@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"ink": "spellbeasts:block/ink_still", "paper": "spellbeasts:block/pressed_paper", "particle": "spellbeasts:block/ink_still"},
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 14, 16], "faces": {
+      "up": {"texture": "#ink", "uv": [0, 0, 16, 16]},
+      "down": {"texture": "#paper", "cullface": "down"},
+      "north": {"texture": "#paper", "cullface": "north"},
+      "south": {"texture": "#paper", "cullface": "south"},
+      "west": {"texture": "#paper", "cullface": "west"},
+      "east": {"texture": "#paper", "cullface": "east"}
+    }}
+  ]
+}

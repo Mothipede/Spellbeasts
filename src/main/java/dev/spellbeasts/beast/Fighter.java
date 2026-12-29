@@ -41,6 +41,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
@@ -469,6 +470,10 @@ public abstract class Fighter extends Monster {
 
     /** Whether its attacks hurt this creature, which is alive and not itself. */
     protected abstract boolean canStrike(LivingEntity victim);
+
+    /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
+    public void onSplash(PotionContents potion) {
+    }
 
     // The power in it
 

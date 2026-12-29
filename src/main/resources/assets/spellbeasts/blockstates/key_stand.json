@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    {"when": {"elder": "1"}, "apply": {"model": "spellbeasts:block/key_stand_1"}},
+    {"when": {"elder": "2"}, "apply": {"model": "spellbeasts:block/key_stand_2"}},
+    {"when": {"elder": "3"}, "apply": {"model": "spellbeasts:block/key_stand_3"}},
+    {"when": {"elder": "4"}, "apply": {"model": "spellbeasts:block/key_stand_4"}},
+    {"when": {"key": "true"}, "apply": {"model": "spellbeasts:block/key_stand_key"}}
+  ]
+}

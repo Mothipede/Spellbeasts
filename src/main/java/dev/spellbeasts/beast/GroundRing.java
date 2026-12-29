@@ -29,38 +29,46 @@ public final class GroundRing {
     private final Fighter owner;
     private final Attack attack;
     private final boolean closesIn;
+    /** Ticks between the stamp and the moment this ring sets off. */
+    private final int delay;
     /** Everyone who has jumped over it. */
     private final Set<Entity> jumpedOver = new HashSet<>();
 
     public GroundRing(Fighter owner, Attack attack) {
-        this(owner, attack, false);
+        this(owner, attack, false, 0);
     }
 
-    private GroundRing(Fighter owner, Attack attack, boolean closesIn) {
+    private GroundRing(Fighter owner, Attack attack, boolean closesIn, int delay) {
         this.owner = owner;
         this.attack = attack;
         this.closesIn = closesIn;
+        this.delay = delay;
     }
 
     /** One that begins at the reach of the attack and ends at its owner. */
     public static GroundRing closingIn(Fighter owner, Attack attack) {
-        return new GroundRing(owner, attack, true);
+        return new GroundRing(owner, attack, true, 0);
     }
 
-    /** How far it has run, in blocks from the middle of its owner, this many ticks after the stamp. */
+    /** One that follows this many ticks after the stamp. The attack has to go on until it is through. */
+    public GroundRing(Fighter owner, Attack attack, int delay) {
+        this(owner, attack, false, delay);
+    }
+
+    /** How far it has run, in blocks from the middle of its owner, this many ticks after it set off. */
     private double radius(int ticks) {
         double run = attack.reach() * (ticks + 1) / attack.active();
         return closesIn ? attack.reach() - run : run;
     }
 
-    /** Whether it has passed someone at this distance, so many ticks after the stamp. */
+    /** Whether it has passed someone at this distance, so many ticks after it set off. */
     private boolean hasPassed(double distance, int ticks) {
         return closesIn ? distance >= radius(ticks) : distance <= radius(ticks);
     }
 
     /** Server: call it in every tick of the attack. */
     public void tick(ServerLevel level, int attackTick) {
-        int ticks = attackTick - attack.windUp();
+        int ticks = attackTick - attack.windUp() - delay;
         if (attackTick == 0) {
             jumpedOver.clear();
         }
@@ -87,7 +95,7 @@ public final class GroundRing {
 
     /** Client: call it every tick. Done by each client, so it moves smoothly and costs no network traffic. */
     public void show() {
-        int ticks = owner.shownAttack() == attack ? owner.attackTicks() - attack.windUp() : -1;
+        int ticks = owner.shownAttack() == attack ? owner.attackTicks() - attack.windUp() - delay : -1;
         if (ticks < 0 || ticks >= attack.active()) {
             return;
         }

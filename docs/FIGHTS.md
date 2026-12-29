@@ -445,6 +445,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys will wake Hundredhide, once it is built.
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide.
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up, and once it has woken the Elder this lectern works without one, so dying with it costs nothing. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
+- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide, which has no key of its own.
 - **One normal hitbox each.** None needs extra parts.
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
@@ -595,33 +596,37 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Not built yet: this is the plan.**
 **The first beast. Everything you have learned, in one fight.**
 
-**Look:** one skin sewn from every hide, over folded paper. It reuses three models with its own textures: **wolf** (Old Cinder's), **tortoise** (Anvilback's at 1.5, 2.4 x 2.1) and **heron** (Long Thunder's). Paper `#F4F0E4` `#DDD6C4`, ink `#14131A`, dulled patches in the eight beasts' colours, gold stitches `#D9B95C`. The eyes are the same in every shape: ink rings with a gold point `#FFD96A`. On the white plain it is the one dark thing.
-**Sound:** folding `item.book.page_turn` (0.4), voice of its shape at 0.4.
-**Waking:** four glowing keys on the four lecterns in the middle of the Blank Page. They are used up.
-**Arena:** 33 across, a rim of curled paper 4 high, four ink pools 5x5, half a block deep. **Health** 600.
+**Look:** one skin sewn from every hide, over folded paper. It reuses three models with its own textures: **wolf** (Old Cinder's, 2.0 x 2.2), **tortoise** (Anvilback's at 1.5, 2.4 x 2.1) and **heron** (Long Thunder's, 1.4 x 3.4). Paper `#F4F0E4` `#DDD6C4`, ink `#14131A`, dulled patches in the eight beasts' colours, gold stitches `#D9B95C`. The eyes are the same in every shape: ink rings with a gold point `#FFD96A`. On the white plain it is the one dark thing.
+**Sound:** paper, brushes and binding tools: folding `item.book.page_turn` (0.4), its strips `block.bamboo_wood.break`.
+**Waking:** a glowing key of each Elder on the four stands round the lectern, in the middle of the Blank Page. The last one wakes it. The keys wait in their stands until it falls, so a lost fight costs none. Then they are used up.
+**Arena:** round and flat under the open sky, 33 across with its rim of curled paper 4 high. Four ink pools 5x5, their middles at (+-8, +-8), an ankle deep. They slow whoever wades in them.
+**Health** 600. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
 
-It folds from one shape into the next in 40 t. The outline of the new shape shows first.
+It folds from one shape into the next in 40 t. The new shape is there from the 16th on. **It reads your steps:** "ahead" below means the place where you will be if you go on like this. So running straight on is no answer, but turning is.
 
-| Shape | Attack | Timing | Reach | Damage | You see | You do |
-|---|---|---|---|---|---|---|
-| Wolf | Fold-leap | 16/12/20 | Leaps 9, radius 2 | 12 | Crouches | Sidestep |
-| Wolf | Run-through | 20/20/18 | 12 in a line | 10 | Head low, paper fire streams | Step aside |
-| Tortoise | Page stamp | 34/20/26 | Ground ring to 10 | 13 | Rears up, **belly shows** | Hit it, then jump |
-| Tortoise | Slam shut | 20/4/24 | 4 in front | 12 | Shell opens like a book | Get behind it |
-| Heron | Quill fan | 18/10/14 | Three quills that stick in the ground for 200 t | 6 | Crest rattles | Between them |
-| Heron | Ink bolt | 30/1/18 | Ring of radius 2 | 13 | Ring fills | Walk out of it |
+| Shape | Attack | Phase | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|---|---|
+| Wolf | Fold-leap | all. In 2 up to two, in 3 up to three in a row, until one hits | 16/12/20 | Leaps up to 9, radius 2. The first and third come down ahead of you, the second where you are | 12 | Crouches | Turn when it takes off. In a row: turn, then keep running |
+| Wolf | Run-through | all | 20/20/18 | 12 in a line, ahead of you. 14 t after it sets off, the paper on both sides of its track snaps shut, 2.4 wide | 10 | A strip fills, then one on each side | Out of the strip, then back into its track behind it |
+| Wolf | Paw swipe | all | 14/4/14 | 3.5 in front | 9 | Paw lifts | Go round to its flank |
+| Tortoise | Page stamp | all | 34/20/26 | Ground ring to 10. From phase 2 on a second one, 14 t later | 13 | Rears up, **belly shows** | Hit it, then jump, and jump again |
+| Tortoise | Slam shut | all | 20/4/24 | 4 in front | 12 | Shell opens like a book | Get behind it |
+| Tortoise | Torn pages | all | 20/17/11 | Eight strips to the rim, one of them at you. When they snap, eight more fill in the gaps for 16 t | 9 | Strips fan out | Into a gap, then to where the last strip was |
+| Heron | Quill fan | all | 18/10/14 | Three quills, five in phase 3, the middle one ahead of you. They stick in the ground for 200 t | 6 | Crest rattles | Between them |
+| Heron | Ink bolt | all | 30/21/10 | Three rings of radius 2, 10 t apart: on you, ahead of you, on you | 13 | Rings fill | Keep walking, and turn once |
+| Heron | Lined paper | 3 | 30/17/14 | The floor in six bands: every second one snaps, 16 t later the others | 11 | Bands fill | Into an empty band, then back |
 
 **Tricks: the ones you know.**
 
 | Shape | Takes | Opens when |
 |---|---|---|
-| Wolf | x0.5 | It lands in or runs through an **ink pool**, or a splash bottle hits it: wet paper doesn't burn |
-| Tortoise | x0.2 | You deal 30 HP to its **belly** in one stamp |
-| Heron | x0.4 | A bolt lands within 6 blocks of one of its own **quills**, which works as a lightning rod |
+| Wolf | x0.5 | It lands in or runs through an **ink pool**, or a splash bottle hits it: wet paper doesn't hold a fold |
+| Tortoise | x0.2, its belly x1 | You deal 14 HP to its **belly** in one stamp, from in front. That is two blows with a plain diamond sword |
+| Heron | x0.4 | One of its own **quills** stands in the ring of a bolt. The quill catches the bolt, which hurts nobody, and throws it back. That uses the quill up |
 
-**Phase 1:** wolf and tortoise, 30 s each. **Phase 2:** all three, 20 s each. **Phase 3:** a new shape every 12 s. After an opening it always changes shape.
-**Drops:** its hammer, 32 mixed essence, 8 to 16 runesilver ingots. The weapon that kills it gains *Every hide*, hot or not. Waking it again needs four new keys, crafted from 8 essence and 4 runesilver ingots each.
-
+**Phase 1:** wolf and tortoise, 30 s each. **Phase 2** begins with the heron: all three, 20 s each. **Phase 3:** a new shape every 12 s, and you can't know which. After an opening it always changes shape.
+**Drops:** its hammer, 32 mixed essence (4 each of eight beasts), 8 to 16 runesilver ingots. The weapon that kills it gains *Every hide*, hot or not.
+**Again:** four new keys. A key is crafted from 4 essence of its beast and 4 runesilver ingots, and begins to glow when it touches the lectern of the Elder you have beaten.
 ---
 
 ## 7. Game tests

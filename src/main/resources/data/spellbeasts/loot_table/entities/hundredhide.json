@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:entity",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "spellbeasts:hundredhide_hammer"}]
+    },
+    {
+      "rolls": 1,
+      "entries": [{"type": "minecraft:item", "name": "spellbeasts:runesilver_ingot", "modifier": [
+        {"type": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": 8, "max": 16}}
+      ]}]
+    }
+  ]
+}

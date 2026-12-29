@@ -23,6 +23,7 @@ import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.boss.fatherfathom.FatherFathomClientModule;
 import dev.spellbeasts.client.boss.BossClientModule;
 import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
+import dev.spellbeasts.client.boss.hundredhide.HundredhideClientModule;
 import dev.spellbeasts.client.boss.longthunder.LongThunderClientModule;
 import dev.spellbeasts.client.boss.nineswords.NineSwordsClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
@@ -61,6 +62,7 @@ final class ClientModules {
             FatherFathomClientModule::register,
             SlowWinterClientModule::register,
             NineSwordsClientModule::register,
+            HundredhideClientModule::register,
             GoneCatClientModule::register,
             ClingerClientModule::register,
             GluttonHoundClientModule::register,

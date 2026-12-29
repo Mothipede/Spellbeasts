@@ -79,7 +79,10 @@ final class BeastTooltips {
             lines.add(Component.translatable("spellbeasts.tooltip.curse").withStyle(ChatFormatting.DARK_RED));
         }
         int free = BeastItems.freePlaces(stack);
-        if (free > 0 && (hot || BeastItems.hasBeasts(stack))) {
+        if (BeastItems.isOpenToEveryBeast(stack)) {
+            // Instead of a number of free places, which wouldn't mean anything here.
+            lines.add(Component.translatable("spellbeasts.tooltip.every_hide").withStyle(ChatFormatting.GOLD));
+        } else if (free > 0 && (hot || BeastItems.hasBeasts(stack))) {
             lines.add(Component.translatable("spellbeasts.tooltip.free", free).withStyle(ChatFormatting.DARK_GRAY));
         }
         return lines;

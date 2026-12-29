@@ -2,13 +2,8 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
-import dev.spellbeasts.beast.hushmoth.HushmothModule;
-import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
-import dev.spellbeasts.beast.razorback.RazorbackModule;
-import dev.spellbeasts.beast.rimehare.RimehareModule;
-import dev.spellbeasts.beast.stormheron.StormheronModule;
+    protected final GameTestHelper helper;
+    protected ItemStack sword;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -44,8 +39,7 @@ public abstract class Hunter<T extends Boss> {
     protected final ServerPlayer player;
     protected final T boss;
     protected final Legs legs;
-    private final GameTestHelper helper;
-    private ItemStack sword;
+
     private final boolean isWellEquipped;
     private final Set<Integer> phases = new HashSet<>();
     private final Set<Attack> seen = new HashSet<>();
@@ -65,7 +59,7 @@ public abstract class Hunter<T extends Boss> {
         this.isWellEquipped = isWellEquipped;
         lectern = BossTests.arena(helper, type);
         player = BossTests.playerIn(helper, lectern);
-        sword = Fixtures.with(Items.DIAMOND_SWORD, type.beast(), 3);
+        sword = Fixtures.with(Items.DIAMOND_SWORD, beast(type), 3);
         player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
         player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
@@ -80,13 +74,18 @@ public abstract class Hunter<T extends Boss> {
         helper.assertFalse(BossTests.isDoorOpen(lectern), "The door shuts");
     }
 
+    /** The beast for the sword: the boss's own kind, or a wolf against the one that is no kind of beast. */
+    private static BeastType<?> beast(BossType<?> type) {
+        return type.beast() == null ? EmberwolfModule.TYPE : type.beast();
+    }
+
     /**
      * Swaps the sword for about the best that a player can make: netherite, one level more of Sharpness than the game allows, as
      * an improved anvil gives it, and a level V beast of each kind that does more damage. Then the fight must still last a minute.
      */
     public final void takeBestSword() {
         hasBestSword = true;
-        sword = Fixtures.with(Items.NETHERITE_SWORD, boss.type().beast(), 5);
+        sword = Fixtures.with(Items.NETHERITE_SWORD, beast(boss.type()), 5);
         for (BeastType<?> beast : List.of(RazorbackModule.TYPE, HushmothModule.TYPE, QuarrymoleModule.TYPE, StormheronModule.TYPE,
                 EmberwolfModule.TYPE, RimehareModule.TYPE)) {
             BeastItems.put(sword, new BoundBeast(beast, 5));
@@ -130,14 +129,11 @@ public abstract class Hunter<T extends Boss> {
                     helper.assertTrue(seen.containsAll(expected), "It used what it has");
                     helper.assertTrue(openings >= 2, "Its trick works in the middle of a fight");
                     helper.assertTrue(BossTests.isBeaten(lectern) && BossTests.isDoorOpen(lectern), "The door opens");
-                    helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     // Not every Elder has one.
                     BuiltInRegistries.ITEM.getOptional(boss.type().id().withSuffix("_hammer"))
                             .ifPresent(hammer -> helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers"));
-                    int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
-                    helper.assertTrue(ingots >= 4 && ingots <= 8, "4 to 8 runesilver ingots, not " + ingots);
                     helper.assertFalse(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, inside()).isEmpty(), "It leaves experience");
-                    helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
+                    assertSpoils();
                     afterwards.run();
                 })
                 .thenIdle(45)
@@ -146,6 +142,19 @@ public abstract class Hunter<T extends Boss> {
                     BossTests.leave(player, lectern);
                 })
                 .thenSucceed();
+    }
+
+    /** What an Elder leaves besides its hammer. The last blow was struck with the hot {@link #sword}. */
+    protected void assertSpoils() {
+        assertDrops(16, 4, 8);
+        helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
+    }
+
+    protected final void assertDrops(int essence, int fewestIngots, int mostIngots) {
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), essence, "essence");
+        int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
+        helper.assertTrue(ingots >= fewestIngots && ingots <= mostIngots,
+                fewestIngots + " to " + mostIngots + " runesilver ingots, not " + ingots);
     }
 
     /** Everything within the walls. */
