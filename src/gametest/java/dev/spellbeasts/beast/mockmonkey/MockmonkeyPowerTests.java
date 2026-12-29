@@ -309,9 +309,9 @@ public final class MockmonkeyPowerTests {
         PowerEvents.onGuard(player, player.getMainHandItem(), golem);
         PowerEvents.onGuard(player, player.getMainHandItem(), golem);
         PowerEvents.onGuard(second, second.getMainHandItem(), beast);
-        // 15 and 2.5, times 1.4, but at most 20.
+        // 15 and 8, times 1.4, but at most 20.
         helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 20F, "what the golem lost");
-        helper.assertTrue(Math.abs(beast.getMaxHealth() - beast.getHealth() - 3.5) < 0.01, "The beast lost " + (beast.getMaxHealth() - beast.getHealth()));
+        helper.assertTrue(Math.abs(beast.getMaxHealth() - beast.getHealth() - 11.2) < 0.01, "The beast lost " + (beast.getMaxHealth() - beast.getHealth()));
         Fixtures.leave(second);
         done(helper, player);
     }

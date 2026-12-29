@@ -82,7 +82,12 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
     @Override
     public Identifier getTextureLocation(S state) {
-        return texture(state.isAsleep() && hasAsleepSkin ? id.getPath() + "_asleep" : state.isRare && hasRareSkin ? id.getPath() + "_rare" : skin(state));
+        if (state.isAsleep() && hasAsleepSkin) {
+            return texture(id.getPath() + "_asleep");
+        }
+        String skin = skin(state);
+        // What it shows for a while, such as being wet, matters more than being rare.
+        return texture(state.isRare && hasRareSkin && skin.equals(id.getPath()) ? id.getPath() + "_rare" : skin);
     }
 
     private Identifier texture(String name) {
@@ -123,7 +128,10 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-            String glow = !state.isAsleep() ? state.isRare && hasRareGlow ? id.getPath() + "_rare_glow" : glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+            String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+            if (glow != null && state.isRare && hasRareGlow && !state.isAsleep()) {
+                glow = id.getPath() + "_rare_glow";
+            }
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
                 String frame = glowMoves && !state.isAsleep() ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";

@@ -1,0 +1,11 @@
+{
+  "beast.switchtail.ambient": {"subtitle": "subtitles.spellbeasts.beast.switchtail.ambient", "sounds": ["spellbeasts:switchtail/ambient1", "spellbeasts:switchtail/ambient2", "spellbeasts:switchtail/ambient3", "spellbeasts:switchtail/ambient4"]},
+  "beast.switchtail.hurt": {"subtitle": "subtitles.spellbeasts.beast.switchtail.hurt", "sounds": ["spellbeasts:switchtail/hurt1", "spellbeasts:switchtail/hurt2", "spellbeasts:switchtail/hurt3"]},
+  "beast.switchtail.death": {"subtitle": "subtitles.spellbeasts.beast.switchtail.death", "sounds": ["spellbeasts:switchtail/death1", "spellbeasts:switchtail/death2"]},
+  "beast.switchtail.attack": {"subtitle": "subtitles.spellbeasts.beast.switchtail.attack", "sounds": ["spellbeasts:switchtail/attack1", "spellbeasts:switchtail/attack2", "spellbeasts:switchtail/attack3"]},
+  "beast.switchtail.crack": {"subtitle": "subtitles.spellbeasts.beast.switchtail.crack", "sounds": ["spellbeasts:switchtail/crack1", "spellbeasts:switchtail/crack2"]},
+  "beast.switchtail.tremble": {"subtitle": "subtitles.spellbeasts.beast.switchtail.tremble", "sounds": ["spellbeasts:switchtail/tremble"]},
+  "beast.switchtail.trade": {"subtitle": "subtitles.spellbeasts.beast.switchtail.trade", "sounds": ["spellbeasts:switchtail/trade1", "spellbeasts:switchtail/trade2"]},
+  "beast.switchtail.ring_ready": {"subtitle": "subtitles.spellbeasts.beast.switchtail.ring_ready", "sounds": ["spellbeasts:switchtail/ring_ready1", "spellbeasts:switchtail/ring_ready2"]},
+  "beast.switchtail.ring_snap": {"subtitle": "subtitles.spellbeasts.beast.switchtail.ring_snap", "sounds": ["spellbeasts:switchtail/ring_snap1", "spellbeasts:switchtail/ring_snap2"]}
+}

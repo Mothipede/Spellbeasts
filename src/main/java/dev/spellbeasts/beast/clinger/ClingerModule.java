@@ -13,7 +13,7 @@ public final class ClingerModule {
     static final SoundEvent GRIP = ModSounds.register("power.clinger.grip");
 
     public static final BeastType<Clinger> TYPE = BeastType.builder("clinger", Clinger::new)
-            .size(0.9F, 1.7F).health(33).speed(6)
+            .size(0.9F, 1.7F).health(60).speed(6)
             .color(0xB7A3A0)
             .attacks(Clinger.DROP, Clinger.LEAP, Clinger.ARM_LASH, Clinger.CLING)
             .power(new ClingerPower())

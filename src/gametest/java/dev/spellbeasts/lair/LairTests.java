@@ -114,6 +114,30 @@ public final class LairTests {
         }
     }
 
+    /** Caves, water or lava may lie right behind every wall of the temple, so none of its rooms may touch the land. */
+    @GameTest(maxTicks = 1200)
+    public void theTempleIsClosedOnAllSides(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Built lair = new Built(level, Lairs.designs(BeastGroup.DESERT).getFirst(), new BlockPos(56005, GROUND, 5), Direction.EAST);
+        helper.startSequence()
+                .thenExecute(() -> lair.keepLoaded(true))
+                .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
+                .thenExecute(() -> {
+                    lair.land();
+                    lair.build(List.of(lair.land));
+                    for (BlockPos pos : blocks(lair.land)) {
+                        // The land is stone, which the temple never uses. Further up are the open stairs.
+                        if (pos.getY() < GROUND - 3 && isOpen(level, pos)) {
+                            for (Direction side : Direction.values()) {
+                                helper.assertFalse(level.getBlockState(pos.relative(side)).is(Blocks.STONE), "The land shows at " + pos.relative(side));
+                            }
+                        }
+                    }
+                    lair.keepLoaded(false);
+                })
+                .thenSucceed();
+    }
+
     /** From the first visit to the win. */
     @GameTest(maxTicks = 1200)
     public void theBeastMovesInAndTheWallsHoldUntilItIsBeaten(GameTestHelper helper) {
