@@ -113,8 +113,14 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         return null;
     }
 
-    /** The glow of the look that it shows, flared up if there is a picture of that. */
-    private @Nullable String awakeGlow(S state) {
+    /**
+     * The glow of the look that it shows, flared up if there is a picture of that. Override it for a beast whose light changes in
+     * all of its skins in a way of its own.
+     */
+    protected @Nullable String shownGlow(S state) {
+        if (state.isAsleep()) {
+            return glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+        }
         String glow = glow(state);
         if (glow == null) {
             return null;
@@ -188,7 +194,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-            String glow = !state.isAsleep() ? awakeGlow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+            String glow = shownGlow(state);
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
                 String ending = state.isAsleep() ? "" : glowEnding(state);

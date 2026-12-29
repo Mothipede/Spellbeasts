@@ -1,5 +1,6 @@
 package beasts;
 
+import java.util.ArrayList;
 import java.util.List;
 import kit.Creature;
 import kit.Model.Face;
@@ -8,147 +9,162 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * A gaunt fox the colour of dried blood, with black legs, a pale muzzle, green eyes and torn green skins. The veins are lit only in the "wind" look, so you
- * can tell at night when it rides the air. The rare one is as white as a bone that has lain in the sun, with black skins.
+ * A big mountain fox: russet with black stockings, white throat and white tip to its brush. The veins in its skins show how much wind is in them:
+ * faint while it glides ("wind"), bright when it is about to let go of it ("charged"). The rare one is pale as the snow line, and the second skins
+ * are the dark foxes: a cross fox, and a silver fox for the rare one.
  */
 public final class Kitefox implements Creature {
-    private static final Ramp FUR = Ramp.of("#2B1512", "#48221A", "#6A3322", "#8A482B", "#A8623A");
-    private static final Ramp PALE = Ramp.of("#5F5A50", "#8A8474", "#B0AA95", "#CFCAB3", "#E6E2CD");
-    private static final Ramp WHITE = Ramp.of("#6F6E72", "#9C9B9B", "#C4C2BC", "#E0DED5", "#F5F3EA");
-    private static final Ramp SOOT = Ramp.of("#0C0A0F", "#17141B", "#252029", "#37303C");
-    private static final Ramp SKIN = Ramp.of("#38452A", "#4C5C36", "#637545", "#7D9058");
-    private static final Ramp BLACK_SKIN = Ramp.of("#120F16", "#1E1923", "#2C2532", "#3D3444");
-    private static final Ramp TOOTH = Ramp.of("#7A6A48", "#B39F73", "#DCCB9F", "#F3E8C8");
-    private static final Ramp BONE = Ramp.of("#6E6350", "#A2957A", "#CFC3A5", "#EDE4CC");
-    private static final Ramp CLOTH = Ramp.of("#3D0F12", "#641A1B", "#8C2824", "#AB3D31");
-    private static final Ramp WOOD = Ramp.of("#3B2A1C", "#5A412B", "#7A5B3C", "#94744E");
+    /** The colours of one skin. */
+    private record Coat(Ramp fur, Ramp back, Ramp bib, Ramp legs, Ramp skin, String vein, String eye) { }
+
+    private static final Ramp WHITE = Ramp.of("#9A8F86", "#C2B8AD", "#DED6CB", "#F1ECE3", "#FBF8F2");
+    private static final Ramp SOOT = Ramp.of("#141014", "#1F1A1E", "#2D262A", "#3D3437");
+    private static final Ramp CLAW = Ramp.of("#3A332F", "#5E544C", "#8C7F72", "#B8AB9A");
+
+    private static final Coat RED = new Coat(Ramp.of("#5B2614", "#803818", "#A54D1E", "#C5672B", "#DC8640"), Ramp.of("#3F1D13", "#5B2817", "#79371B", "#964A22"),
+        WHITE, SOOT, Ramp.of("#3E2622", "#573630", "#734A40", "#8F6153"), "#B48A74", "#F2A52E");
+    private static final Coat CROSS = new Coat(Ramp.of("#33241D", "#4A3427", "#664833", "#866142", "#A67E58"), Ramp.of("#15110F", "#211A17", "#302622", "#43352D"),
+        Ramp.of("#5B5048", "#7F7266", "#A39583", "#C2B5A0", "#D8CDB9"), SOOT, Ramp.of("#23201F", "#33302E", "#474340", "#5D5853"), "#8D8579", "#E8C24A");
+    private static final Coat PALE = new Coat(Ramp.of("#77787F", "#9A9BA0", "#BDBDBF", "#D9D8D6", "#EFEEEA"), Ramp.of("#4C5059", "#666B75", "#838892", "#A2A6AD"),
+        Ramp.of("#A9A9AB", "#C9C9C8", "#E2E1DD", "#F3F2EE", "#FFFFFF"), Ramp.of("#24262D", "#343740", "#474B55", "#5D626D"),
+        Ramp.of("#2A3440", "#3B4856", "#50606F", "#687A8A"), "#93A9B8", "#7FC4E8");
+    private static final Coat SILVER = new Coat(Ramp.of("#131419", "#1E2027", "#2B2E37", "#3D414C", "#5A5F6C"), Ramp.of("#4A4E59", "#696E7A", "#8E939E", "#B9BDC4"),
+        Ramp.of("#3B3E48", "#575B66", "#7C818C", "#A5A9B1", "#CACDD2"), Ramp.of("#0C0D11", "#14151A", "#1E2026", "#2B2D35"),
+        Ramp.of("#1C2230", "#2A3344", "#3C475B", "#525F75"), "#7F93AB", "#F0D070");
 
     @Override public String id() { return "kitefox"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("usual", "kitefox", "kitefox_glow", 1), new Look("wind", "kitefox", "kitefox_wind_glow", 1),
-            new Look("rare", "kitefox_rare", "kitefox_rare_glow", 1));
+        List<Look> looks = new ArrayList<>();
+        for (String skin : List.of("", "b", "rare", "rare_b")) {
+            String file = skin.isEmpty() ? "kitefox" : "kitefox_" + skin, name = skin.isEmpty() ? "" : skin + "_";
+            looks.add(new Look(skin.isEmpty() ? "usual" : skin, file, file + "_glow", 1));
+            looks.add(new Look(name + "wind", file, file + "_wind_glow", 1));
+            looks.add(new Look(name + "charged", file, file + "_charged_glow", 1));
+        }
+        return looks;
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().equals("rare") ? List.of() : List.of("spine_*", "stick_*", "cloth", "string", "tusk_*", "blade_*");
+        return look.name().startsWith("rare") ? List.of() : List.of("rib_*", "sail_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean rare = look.name().equals("rare");
-        coat(t, rare ? WHITE : FUR, rare);
-        face(t, rare);
+        Coat coat = switch (look.base()) { case "kitefox_b" -> CROSS; case "kitefox_rare" -> PALE; case "kitefox_rare_b" -> SILVER; default -> RED; };
+        coat(t, coat);
+        face(t, coat);
         claws(t);
-        // The wreck and the bones are painted always, but only a rare one shows them.
-        wreck(t);
-        skins(t, rare, rare || look.name().equals("wind"));
+        int light = look.name().endsWith("charged") ? 2 : look.name().endsWith("wind") ? 1 : 0;
+        skins(t, coat, light);
+        sails(t, coat, light);
     }
 
-    /** Ribs and the bones of the back show through a thin coat, and the hair stands up in spikes along the whole spine. */
-    private static void coat(Tex t, Ramp fur, boolean rare) {
-        t.fill("*", p -> p.box.plane() ? 0 : fur.at(p.tone() + 0.08 - spine(p) - ribs(p) + 0.26 * Pattern.coat(p, 0.6, 4)));
-        t.fill("chest:bottom,waist:bottom", p -> (rare ? WHITE : PALE).at(p.tone() + 0.05));
-        t.fill("shin_l,paw_l,hock_l,foot_l,shank_l", p -> SOOT.at(p.tone() + 0.1));
-        for (String crest : List.of("hackles", "mane")) t.fill(crest + ":left", p -> {
-            int spike = Math.floorMod(p.back, 4), top = spike == 1 ? 0 : spike == 2 ? 1 : spike == 3 ? 3 : 2;
-            return p.fy < top ? 0 : SOOT.at(0.15 + 0.16 * (p.fh - 1 - p.fy));
+    /** Thick winter fur, darker down the back, and white from the chin to the belly. */
+    private static void coat(Tex t, Coat c) {
+        t.fill("*", p -> p.box.plane() ? 0 : fur(p, isBack(p) ? c.back : c.fur));
+        t.fill("chest:bottom,waist:bottom,ruff:bottom", p -> fur(p, c.bib));
+        // The bib ends in points, like hair does.
+        t.fill("ruff:front", p -> Math.abs(p.x) < 3.6 - (p.fy % 3 == 2 ? 1 : 0) ? fur(p, c.bib) : Tex.KEEP);
+        t.fill("chest:front", p -> Math.abs(p.x) < 3 ? fur(p, c.bib) : Tex.KEEP);
+        t.fill("ruff:left+right", p -> p.down > 5 + (p.back % 3 == 1 ? 1 : 0) - (p.back < 2 ? 2 : 0) ? fur(p, c.bib) : Tex.KEEP);
+        // Black stockings with a ragged upper end.
+        t.fill("shin_l,paw_l,hock_l,foot_l", p -> fur(p, c.legs));
+        t.fill("arm_l,shank_l", p -> p.side() && p.down > p.fh - 4 + (p.fx % 3 == 1 ? 1 : p.fx % 3 == 2 ? -1 : 0) ? fur(p, c.legs) : Tex.KEEP);
+        t.fill("hackles:left", p -> {
+            int top = Math.floorMod(p.back, 3) == 1 ? 0 : 1;
+            return p.fy < top || p.back == 0 && p.fy < 2 || p.back > p.fw - 3 && p.fy < 2 ? 0 : c.back.at(0.75 - 0.2 * p.fy);
         });
-        t.fringe("tail_hair:left", fur, true, 0.5);
-        t.fringe("tail_mid_hair:left", fur, true, 0.5);
-        t.fringe("cheek_l:left", rare ? WHITE : PALE, true, 0.75);
-        // The end of the tail is a rag of skin on three quills.
-        Ramp rag = rare ? BLACK_SKIN : SKIN;
-        t.fill("tail_tip:top", p -> p.down > (p.fx % 3 == 1 ? 7 : p.fx % 3 == 2 ? 6 : 5) - (p.fx == 6 ? 2 : 0) || p.down < 2 && Math.abs(p.fx - 3.5) > 2 + p.down ? 0
-            : p.fx % 3 == 1 ? SOOT.at(0.8) : rag.at(0.8 - 0.1 * p.down));
+        // Three pointed locks on each cheek, the middle one the longest.
+        t.fill("cheek_l:left", p -> p.fy > new int[] {3, 5, 7, 5, 4, 2}[p.back] ? 0 : (p.fy < 2 ? c.fur : c.bib).at(0.9 - 0.07 * p.fy - (p.back % 2 == 0 ? 0.12 : 0)));
+        t.fill("tail_tip", p -> fur(p, c.bib));
+        t.fill("tail_end", p -> p.back + p.down % 2 > 4 && p.face != Face.FRONT && p.face != Face.BACK || p.face == Face.BACK ? fur(p, c.bib) : fur(p, c.back));
     }
 
-    /** Soot along the back, and at the tail. */
-    private static double spine(Tex.Px p) {
+    private static int fur(Tex.Px p, Ramp ramp) {
+        return ramp.at(p.tone() + 0.1 + 0.24 * Pattern.coat(p, 0.55, 4));
+    }
+
+    /** The dark saddle, with an uneven lower edge. */
+    private static boolean isBack(Tex.Px p) {
         String box = p.box.name;
-        return box.startsWith("ear") ? 0 : p.face == Face.TOP && Math.abs(p.x) < 1.6 ? 0.35 : box.equals("tail_end") ? 0.3 : 0;
+        if (!List.of("chest", "waist", "rump", "ruff", "tail", "tail_mid").contains(box)) return false;
+        return p.face == Face.TOP || (p.face == Face.LEFT || p.face == Face.RIGHT) && p.down < 1 + (p.back % 4 == 1 ? 1 : 0);
     }
 
-    private static double ribs(Tex.Px p) {
-        if (p.face != Face.LEFT && p.face != Face.RIGHT) return 0;
-        return p.box.name.equals("chest") && p.back > 2 && p.back % 2 == 1 && p.fy > 1 ? 0.25 : p.box.name.equals("waist") ? 0.16 : 0;
-    }
-
-    /** A pale snout like a bare skull, wrinkled in a snarl, with black round eyes that burn. */
-    private static void face(Tex t, boolean rare) {
-        Ramp pale = rare ? BONE : PALE;
-        String eye = rare ? "#E9FFF0/#D8FFE4" : "#C6F04A/#C6F85A";
-        t.pens("k", "#0B090E", "p", rare ? "#CFC3A5" : "#B0AA95", "d", rare ? "#6E6350" : "#5F5A50", "r", "#6B1D22", "e", eye);
-        if (rare) t.fill("skull:front+left+right,brow_l", p -> BONE.at(p.tone() + 0.1));
-        t.stamp("skull", Face.FRONT, 0, 0, "...k...", "kkk.kkk", "kkkkkkk", "pkk.kkp");
-        t.flanks("skull", 0, 0, "", "kkk", "kkkk", "pkk", "ppk");
-        t.fill("brow_l", p -> p.face == Face.FRONT ? SOOT.at(rare ? 0.9 : 0.3) : Tex.KEEP);
-        t.fill("eye_l", p -> Ramp.hex(eye.split("/")[0]));
-        t.light("eye_l", p -> p.side() ? Ramp.hex(eye.split("/")[1]) : 0);
-        t.fill("snout,snout_tip,bridge", p -> p.face == Face.BOTTOM ? Ramp.hex("#3A0F14") : pale.at(p.tone() + 0.14 + 0.2 * Pattern.coat(p, 0.4, 9)));
-        t.flanks("snout", 0, 0, "d.d", ".d.", "rrr");
-        t.flanks("snout_tip", 0, 0, "..d.", "rrrr");
-        t.stamp("snout_tip", Face.FRONT, 0, 0, "...", "rkr");
-        t.fill("nose", p -> Ramp.hex(p.up > 0.5 ? "#2A242E" : "#0B090E"));
-        // Every second pixel is a tooth, above and below, so the rows bite into each other.
-        t.fill("gums", p -> p.side() && p.face != Face.BACK && (p.face == Face.FRONT ? p.fx % 2 == 0 : p.back % 2 == 0) ? TOOTH.at(0.95) : 0);
-        t.fill("teeth_low", p -> p.side() && p.face != Face.BACK && (p.face == Face.FRONT ? p.fx % 2 == 0 : p.back % 2 == 1) ? TOOTH.at(0.8) : 0);
-        t.fill("jaw", p -> p.up > 0.5 ? Ramp.hex("#6B1D22") : pale.at(p.tone() - 0.05));
-        t.fill("fang_l,tusk_l", p -> TOOTH.at(1 - 0.18 * p.fy));
-        ears(t, rare);
-    }
-
-    /** Long and thin like a bat's, dark red inside, with bites out of the edges. */
-    private static void ears(Tex t, boolean rare) {
-        t.stamp("ear_l", Face.FRONT, 0, 0, "__k_", "_kk_", "_rkk", "krr_", "krrk", "_rrk", "krrk", "krrk", "krrk");
-        t.fill("ear_l:back", p -> {
-            int x = p.fw - 1 - p.fx;
-            boolean gone = p.fy == 0 ? x != 2 : p.fy == 1 ? x == 0 || x == 3 : x == 0 && (p.fy == 2 || p.fy == 5) || x == 3 && p.fy == 3;
-            return gone ? 0 : Tex.KEEP;
-        });
-        t.fill("ear_l:left+right+top", p -> p.up > 0.5 || p.fy < 2 || p.fy == 3 || p.fy == 5 ? 0 : SOOT.at(0.5));
+    /** A long muzzle, white below, with a dark line from the eye to the nose, and eyes that look forward from under a heavy brow. */
+    private static void face(Tex t, Coat c) {
+        t.fill("skull:left+right", p -> p.down > 3 && p.back + (p.down - 4) < 6 ? fur(p, c.bib) : Tex.KEEP);
+        t.fill("skull:front", p -> p.down > 4 && Math.abs(p.x) > 2 ? fur(p, c.bib) : Tex.KEEP);
+        t.fill("skull:bottom,snout:bottom,snout_tip:bottom", p -> fur(p, c.bib));
+        t.fill("snout:left+right+front", p -> p.down > 1 ? fur(p, c.bib) : Tex.KEEP);
+        t.fill("snout_tip:left+right+front", p -> p.down > 0 ? fur(p, c.bib) : Tex.KEEP);
+        t.pens("k", "#120E10", "l", "#2A2024");
+        t.flanks("snout", 0, 0, "...l", "..ll");
+        t.stamp("snout_tip", Face.FRONT, 0, 0, "....", ".kk.", ".ll.");
+        t.fill("nose", p -> Ramp.hex(p.up > 0.5 ? "#3A3136" : "#151114"));
+        t.fill("brow_l", p -> fur(p, c.back));
+        // The eye itself is small: amber towards the outside, a black pupil towards the nose, and a dark lid below.
+        t.fill("eye_l", p -> Ramp.hex("#120E10"));
+        t.fill("eye_l:front,eye_l:left+right", p -> p.fy == 0 && (p.face == Face.FRONT ? p.x > 0 == p.fx < 1 : p.back == 0) ? Ramp.hex(c.eye) : Tex.KEEP);
+        t.fill("jaw", p -> p.face == Face.TOP ? Ramp.hex("#7A3B40") : fur(p, c.bib));
+        t.light("eye_l:front", p -> t.base[p.v * t.w + p.u] == Ramp.hex(c.eye) ? dim(Ramp.hex(c.eye), 0.75) : 0);
+        // Ears: black behind, pale hair inside.
+        t.fill("ear_l,ear_tip_l", p -> fur(p, c.legs));
+        t.fill("ear_l:front", p -> p.fx > 0 && p.fx < 3 ? c.bib.at(0.55 - 0.1 * p.fy) : fur(p, c.fur));
+        t.fill("ear_tip_l:front", p -> p.fy > 1 ? c.bib.at(0.35) : fur(p, c.legs));
     }
 
     private static void claws(Tex t) {
-        t.fill("claw_l,toe_l", p -> p.face == Face.BACK || (!p.side() || p.face == Face.FRONT) && p.fx % 2 == 1 ? 0
-            : p.side() && p.face != Face.FRONT ? TOOTH.at(0.25 + 0.2 * p.back) : TOOTH.at(0.25 + 0.2 * p.down));
+        t.fill("claw_l,toe_l", p -> p.face == Face.BACK || (!p.side() || p.face == Face.FRONT) && p.fx % 2 == 1 ? 0 : CLAW.at(0.3 + 0.25 * (p.side() ? 1 : p.down)));
     }
 
-    /** Blades of bone, and a red kite broken over its back with the string still round its ribs. */
-    private static void wreck(Tex t) {
-        t.fill("spine_*,blade_l", p -> BONE.at(p.tone() + 0.25 - (p.side() && p.fh > 1 ? 0.06 * p.fy : 0)));
-        t.fill("stick_*", p -> WOOD.at(p.tone() + 0.15));
-        t.fill("cloth:front", p -> {
-            // A diamond, of which the wind has left the upper part and some rags.
-            double wide = p.fy < 5 ? 6 - 0.6 * p.fy : 6 - 1.0 * p.fy;
-            boolean torn = Pattern.hash(p.fx / 2, p.fy, 8) < 0.16 + 0.07 * p.fy;
-            return Math.abs(p.fx - 5.5) > wide || torn && p.fy > 0 ? 0 : CLOTH.at(0.85 - 0.08 * p.fy - (p.fx % 4 == 0 ? 0.25 : 0));
-        });
-        t.fill("string:left", p -> p.back == (p.fy / 2) % 3 ? BONE.at(0.7) : 0);
-    }
-
-    /** One sheet over two boxes: veins fan out from the flank, and the free edge hangs in rags between the paws. */
-    private static void skins(Tex t, boolean rare, boolean wind) {
-        Ramp skin = rare ? BLACK_SKIN : SKIN;
-        t.fill("skin_l:top,hem_l:top", p -> outside(p) ? 0 : vein(p) ? Ramp.hex(rare ? "#6F8C80" : "#93B15C") : skin.at(0.95 - 0.07 * out(p)));
-        t.light("skin_l:top,hem_l:top", p -> !wind || outside(p) || !vein(p) ? 0
-            : Ramp.hex(rare ? out(p) < 7 ? "#D8FFE4" : "#8FD8B4" : out(p) < 7 ? "#E6FFB0" : "#B4E07A"));
+    /** One sheet over two boxes: dark veins fan out from the flank to the paws, and the edge is drawn in between them. */
+    private static void skins(Tex t, Coat c, int light) {
+        t.fill("skin_l:top,hem_l:top", p -> isOutside(p) ? 0 : isVein(p) ? Ramp.hex(c.vein) : c.skin.at(0.95 - 0.05 * out(p) - (p.down % 4 == 0 ? 0.1 : 0)));
+        if (light > 0) t.light("skin_l:top,hem_l:top", p -> isOutside(p) || !isVein(p) ? 0 : wind(out(p) / 16.0, light));
     }
 
     /** Pixels from the flank. The sheets are folded at rest, so their place on the creature says nothing. */
     private static int out(Tex.Px p) {
-        return p.fx + (p.box.name.startsWith("hem") ? 6 : 0);
+        return p.fx + (p.box.name.startsWith("hem") ? 8 : 0);
     }
 
-    /** The torn edge, and holes. */
-    private static boolean outside(Tex.Px p) {
-        int edge = p.down < 2 || p.down > 13 ? 11 : 10 - (int) (4 * Pattern.hash(p.down / 2, 3, 40));
-        boolean hole = out(p) > 3 && !vein(p) && Pattern.hash(out(p) / 2, p.down / 2, 12) < 0.16;
-        return out(p) > edge || hole;
+    /** The free edge is a curve from paw to paw. */
+    private static boolean isOutside(Tex.Px p) {
+        double middle = 1 - Math.abs(p.down - 10.5) / 10.5;
+        return out(p) > 15.5 - 4.5 * Math.sin(Math.PI / 2 * middle);
     }
 
-    /** A middle vein, and two to each paw. */
-    private static boolean vein(Tex.Px p) {
-        double side = Math.abs(p.down - 7.5);
-        return side < 1 && p.down == 7 && out(p) > 0 || (int) side == 2 + out(p) / 3 || (int) side == 4 + out(p) / 3 && out(p) > 2;
+    /** One in the middle, and two that run to each paw. */
+    private static boolean isVein(Tex.Px p) {
+        double side = Math.abs(p.down - 10.5);
+        return p.down == 10 && out(p) > 1 || (int) side == 3 + out(p) / 3 || (int) side == 6 + out(p) / 4 && out(p) > 2;
+    }
+
+    /** What only the rare one has: a spar, and a sheet of the same skin behind it that is widest halfway up. */
+    private static void sails(Tex t, Coat c, int light) {
+        t.fill("rib_1", p -> c.legs.at(p.tone() + 0.2));
+        t.fill("sail_1:left", p -> {
+            int up = p.fh - 1 - p.fy;
+            boolean vein = (up - p.back / 3) % 4 == 2;
+            if (p.back > sailWidth(up)) return 0;
+            return vein ? Ramp.hex(c.vein) : c.skin.at(0.85 - 0.06 * p.back);
+        });
+        if (light > 0) t.light("sail_1:left", p -> t.base[p.v * t.w + p.u] == Ramp.hex(c.vein) ? wind(p.back / 8.0, light) : 0);
+        if (light > 1) t.light("rib_1", p -> p.side() ? wind(1 - p.fy / 12.0, 2) : 0);
+    }
+
+    private static double sailWidth(int up) {
+        return up < 7 ? 7.5 - 0.3 * Math.abs(up - 4) : 7 - 1.7 * (up - 6);
+    }
+
+    /** The light of the wind: nearly white at the root, blue towards the edge. */
+    private static int wind(double out, int light) {
+        int full = Ramp.hex(out < 0.35 ? "#EAF8FF" : out < 0.7 ? "#BDE4F7" : "#8CC4E4");
+        return light == 2 ? full : dim(full, 0.38);
+    }
+
+    private static int dim(int colour, double by) {
+        return 0xFF000000 | (int) ((colour >> 16 & 255) * by) << 16 | (int) ((colour >> 8 & 255) * by) << 8 | (int) ((colour & 255) * by);
     }
 }

@@ -26,8 +26,8 @@ public final class KitefoxModule {
     static final SoundEvent POWER = ModSounds.register("power.kitefox");
 
     public static final BeastType<Kitefox> TYPE = BeastType.builder("kitefox", Kitefox::new)
-            .size(1, 1).health(115).speed(4.2F)
-            .color(0xB4E07A)
+            .size(1.3F, 1.3F).health(115).speed(4.2F)
+            .color(0xC5672B)
             .attacks(Kitefox.GUST, Kitefox.DIVE, Kitefox.WHIRL, Kitefox.RAZOR, Kitefox.DOWNBURST)
             .rareAttacks(Kitefox.RAZOR, Kitefox.DOWNBURST)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))

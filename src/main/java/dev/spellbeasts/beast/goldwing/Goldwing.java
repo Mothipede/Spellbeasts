@@ -49,8 +49,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * A magpie that dives at players, takes a gem or ingot and flies home with it from perch to perch.
  * In the base mod it guards a lair instead: it attacks on sight, and goes on fighting with the loot in its beak until somebody
- * takes that from it. A rare one, armed with blades from its hoard, dives three times in a row, throws feathers through the
- * gaps between the first ones, and spins with its wings spread.
+ * takes that from it. A rare one, armed with blades from its hoard, dives three times in a row with a steel spur on each foot,
+ * throws feathers and the blades of its wings three times, through the gaps between the first ones, and spins with wings and tail
+ * spread.
  *
  * <p>What it stole is the item in its main hand. So the game itself saves it, and shows it to clients. It leaves the hand
  * in only two ways: into the nest, or onto the ground with {@link #dropLoot}, which every end of the bird goes through.
@@ -58,7 +59,7 @@ import org.jspecify.annotations.Nullable;
 public final class Goldwing extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 13);
     static final Attack FEATHERS = new Attack("feathers", 16, 2, 20, 16, 10);
-    static final Attack PECK = new Attack("peck", 12, 3, 10, 2, 10);
+    static final Attack PECK = new Attack("peck", 12, 3, 10, 1.8F, 10);
     /** Rare: three dives without a rest. */
     static final Attack REAP = new Attack("reap", 20, 64, 26, 1, 12);
     /** Rare: three fans, the second through the gaps of the others. */
@@ -75,6 +76,8 @@ public final class Goldwing extends BeastEntity {
     private static final double FASTEST_DIVE = 1.6;
     private static final double CIRCLE = 6;
     private static final int CIRCLE_TICKS = 50;
+    /** From higher above its target than this it comes down before anything else. */
+    private static final double HIGHEST = 9;
     /** How long it tries to get to a place from where it can throw. */
     private static final int LANDS_WITHIN = 100;
     /** Without a nest it comes down this far from its target to throw feathers. */
@@ -85,6 +88,8 @@ public final class Goldwing extends BeastEntity {
     private static final int REAP_CLIMBS = 15;
     private static final int STORM_EVERY = 12;
     private static final int TIMES = 3;
+    /** How long the gold on its feathers gleams before each throw. */
+    private static final int GLEAMS = 9;
     /** Degrees between two of the five feathers: wide enough to stand between them from 5 blocks on. */
     private static final int FEATHER_SPREAD = 18;
 
@@ -119,6 +124,8 @@ public final class Goldwing extends BeastEntity {
     private boolean feathersNext = true;
     /** A rare one: how many attacks it has made. After two that all of them can do come two that only it can. */
     private int turns;
+    /** Where it flies in a straight line, because it found no other way there. */
+    private @Nullable Vec3 straightTo;
     /** Whether it holds its height without a place to go. */
     private boolean hovering;
     /** From the start of a swoop until it can't hurt any more. A hit in this time spoils it. */
@@ -157,17 +164,22 @@ public final class Goldwing extends BeastEntity {
             @Override
             protected @Nullable Vec3 getPosition() {
                 // In a lair there are no treetops, only a way out through the roof.
-                return canFly() && SpellbeastsConfig.isExtended() ? somewhereToSit() : null;
+                return canFly() && !guardsLair() ? somewhereToSit() : null;
             }
         });
     }
 
     // Whom it bothers
 
-    /** In the wild it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
+    /** Whether it lives in a lair or den and fights whoever comes in, instead of roaming about to steal. In the base mod all do. */
+    private boolean guardsLair() {
+        return !SpellbeastsConfig.isExtended() || hasHome();
+    }
+
+    /** Outside of a lair it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
     @Override
     public boolean canAttack(LivingEntity target) {
-        return super.canAttack(target) && (isBorrowed() || !SpellbeastsConfig.isExtended() || !(target instanceof Player player)
+        return super.canAttack(target) && (isBorrowed() || guardsLair() || !(target instanceof Player player)
                 || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
     }
 
@@ -225,7 +237,7 @@ public final class Goldwing extends BeastEntity {
      * Gives up when it gets no clear throw.
      */
     private boolean wantsToThrow(LivingEntity target) {
-        return feathersNext && waited < LANDS_WITHIN && (!SpellbeastsConfig.isExtended() || isNear(nest, target, FEATHERS.reach()));
+        return feathersNext && waited < LANDS_WITHIN && (guardsLair() || isNear(nest, target, FEATHERS.reach()));
     }
 
     /** A place on the ground on its own side of the target, at a good distance for throwing. */
@@ -254,17 +266,27 @@ public final class Goldwing extends BeastEntity {
         }
         boolean lands = wantsToThrow(target);
         hovering = !lands;
-        if (tickCount % 10 != 0) {
-            return;
+        if (tickCount % 10 == 0) {
+            Vec3 place = !lands ? placeInTheAir(target) : nest == null ? placeToThrowFrom(target) : above(nest);
+            // High up, a search for a way often finds none, and it would hang there for ever, out of reach of everybody.
+            boolean isTooHigh = getY() > target.getY() + HIGHEST && hasLineOfSight(target);
+            boolean hasWay = !isTooHigh && getNavigation().moveTo(place.x, place.y, place.z, nest == null || !lands ? 1.4 : 1);
+            straightTo = hasWay ? null : place;
+            if (!hasWay) {
+                getNavigation().stop();
+            }
         }
-        if (lands) {
-            Vec3 place = nest == null ? placeToThrowFrom(target) : above(nest);
-            getNavigation().moveTo(place.x, place.y, place.z, nest == null ? 1.4 : 1);
-        } else {
-            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.9F : -0.9F).scale(CIRCLE));
-            getNavigation().moveTo(next.x, target.getY() + headroom(target), next.z, 1.4);
+        if (straightTo != null) {
+            getMoveControl().setWantedPosition(straightTo.x, straightTo.y, straightTo.z, 1.4);
         }
+    }
+
+    /** The next place on its circle round the target. Between walls the circle is smaller. */
+    private Vec3 placeInTheAir(LivingEntity target) {
+        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize().yRot(getId() % 2 == 0 ? 0.9F : -0.9F);
+        Vec3 over = target.position().add(0, headroom(target), 0);
+        Vec3 wall = clip(over, over.add(out.scale(CIRCLE + getBbWidth())));
+        return wall.subtract(out.scale(getBbWidth()));
     }
 
     /** How high above the target it can fly: 6 blocks, or less under a roof. */
@@ -418,7 +440,7 @@ public final class Goldwing extends BeastEntity {
     }
 
     /**
-     * Five feathers in a fan. The middle one goes where the aim was fixed, so it hits whoever stands still.
+     * Five feathers in a fan. In a {@link #STORM} the two beside the middle are blades, one out of each wing. The middle one goes where the aim was fixed, so it hits whoever stands still.
      *
      * @param turned how far the whole fan is turned to the side, in degrees
      */
@@ -429,7 +451,7 @@ public final class Goldwing extends BeastEntity {
         for (int i = -2; i <= 2; i++) {
             double angle = Math.toRadians(i * FEATHER_SPREAD + turned);
             Vec3 way = ahead.scale(Math.cos(angle)).add(side.scale(Math.sin(angle)));
-            level.addFreshEntity(new GoldFeather(level, this, attack, from, way));
+            level.addFreshEntity(new GoldFeather(level, this, attack, from, way, attack == STORM && Math.abs(i) == 1));
         }
         playSound(GoldwingModule.FEATHERS, 1, 1);
     }
@@ -590,7 +612,7 @@ public final class Goldwing extends BeastEntity {
     public void aiStep() {
         if (level() instanceof ServerLevel level && isAlive()) {
             // A bird that guards a lair needs no other home.
-            if (!lookedForNest && !isBorrowed() && SpellbeastsConfig.isExtended()) {
+            if (!lookedForNest && !isBorrowed() && !guardsLair()) {
                 lookedForNest = true;
                 nest = findOrBuildNest(level);
             }
@@ -647,6 +669,16 @@ public final class Goldwing extends BeastEntity {
     /** Client: how much it is flying in this frame, 0 to 1. */
     public float flight(float partialTicks) {
         return flightBefore + (flight - flightBefore) * partialTicks;
+    }
+
+    /** Whether it holds feathers ready to throw in this moment. Works on both sides. */
+    public boolean isAboutToThrow() {
+        Attack attack = shownAttack();
+        if (attack != FEATHERS && attack != STORM) {
+            return false;
+        }
+        int untilLast = attack.windUp() + (attack == STORM ? (TIMES - 1) * STORM_EVERY : 0) - attackTicks();
+        return untilLast >= 0 && untilLast % STORM_EVERY < GLEAMS;
     }
 
     /** Steers it through the air at an even speed, with soft turns. The game's own control is far too slow for a chase. */
@@ -770,7 +802,7 @@ public final class Goldwing extends BeastEntity {
         @Override
         public boolean canUse() {
             // In a lair it has nowhere to bring it, and fights on.
-            return SpellbeastsConfig.isExtended() && !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
+            return !guardsLair() && !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
         }
 
         @Override

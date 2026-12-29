@@ -19,6 +19,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Goldwing as it guards a lair: it fights everybody, needs no nest, and doesn't run off with its loot. Only with {@code -Pbase}. */
 public final class BaseGoldwingTests {
+    /** What it does only to someone next to it. */
+    private static final Set<String> CLOSE = Set.of("peck", "whirl");
+
     /** Against someone with empty pockets, who also comes near when it sits on the ground. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000)
     public void aRareOneUsesAllItKnowsAgainstAnyone(GameTestHelper helper) {
@@ -70,7 +73,11 @@ public final class BaseGoldwingTests {
         Vec3 stand = player.position();
         helper.onEachTick(() -> {
             player.setHealth(player.getMaxHealth());
-            boolean comesNear = helper.getTick() % 400 > 200 && bird.onGround();
+            // Once it has shown all that it does from afar, the player stays at it, or it might take turns with them for too long.
+            Set<Attack> left = new HashSet<>(GoldwingModule.TYPE.attacks());
+            left.removeAll(used);
+            boolean onlyCloseOnesLeft = left.stream().allMatch(attack -> CLOSE.contains(attack.name()) || !isRare && GoldwingModule.TYPE.rareAttacks().contains(attack));
+            boolean comesNear = bird.onGround() && (onlyCloseOnesLeft || helper.getTick() % 400 > 200);
             player.snapTo(comesNear ? bird.position().add(1.5, 0, 0) : stand);
             // What it did before it had its loot doesn't count.
             if (bird.currentAttack() != null && (!steals || !bird.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty())) {
