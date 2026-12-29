@@ -242,10 +242,15 @@ public abstract class BeastEntity extends Fighter {
             }
             return;
         }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
         if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
             return;
         }
-        lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
         if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
