@@ -39,6 +39,11 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final boolean glowsAsleep;
     private final boolean hasRareSkin;
     private final boolean hasRareGlow;
+    /** A second skin to choose from: {@code <id>_b.png} and {@code <id>_rare_b.png}, each with a glow of its own if it has one. */
+    private final boolean hasSecondSkin;
+    private final boolean hasSecondGlow;
+    private final boolean hasSecondRareSkin;
+    private final boolean hasSecondRareGlow;
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
@@ -57,6 +62,10 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         glowsAsleep = has(context, "_asleep_glow");
         hasRareSkin = has(context, "_rare");
         hasRareGlow = has(context, glowMoves ? "_rare_glow_0" : "_rare_glow");
+        hasSecondSkin = has(context, "_b");
+        hasSecondGlow = has(context, glowMoves ? "_b_glow_0" : "_b_glow");
+        hasSecondRareSkin = has(context, "_rare_b");
+        hasSecondRareGlow = has(context, glowMoves ? "_rare_b_glow_0" : "_rare_b_glow");
         for (Attack attack : attacks) {
             if (!model.hasAnimationFor(attack.name())) {
                 throw new IllegalStateException(id + " has no animation for its attack " + attack.name());
@@ -87,7 +96,11 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         }
         String skin = skin(state);
         // What it shows for a while, such as being wet, matters more than being rare.
-        return texture(state.isRare && hasRareSkin && skin.equals(id.getPath()) ? id.getPath() + "_rare" : skin);
+        if (!skin.equals(id.getPath())) {
+            return texture(skin);
+        }
+        boolean isRare = state.isRare && hasRareSkin;
+        return texture(skin + (isRare ? "_rare" : "") + (state.isSecond && (isRare ? hasSecondRareSkin : hasSecondSkin) ? "_b" : ""));
     }
 
     private Identifier texture(String name) {
@@ -103,6 +116,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         if (fighter instanceof BeastEntity beast) {
             state.isWeak = beast.isWeak();
             state.isRare = beast.isRare();
+            state.isSecond = beast.showsSecondSkin();
             state.eating = beast.eating.getFactor(partialTicks);
             state.sleeping = beast.sleeping.getFactor(partialTicks);
         }
@@ -130,7 +144,9 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
             String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
             if (glow != null && state.isRare && hasRareGlow && !state.isAsleep()) {
-                glow = id.getPath() + "_rare_glow";
+                glow = id.getPath() + (state.isSecond && hasSecondRareGlow ? "_rare_b_glow" : "_rare_glow");
+            } else if (glow != null && state.isSecond && hasSecondGlow && glow.equals(id.getPath() + "_glow")) {
+                glow = id.getPath() + "_b_glow";
             }
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
