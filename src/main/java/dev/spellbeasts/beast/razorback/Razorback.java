@@ -34,8 +34,8 @@ public final class Razorback extends BeastEntity {
     static final Attack CHARGE = new Attack("charge", 30, 28, 24, 16, 18);
     static final Attack SWEEP = new Attack("sweep", 12, 4, 14, 2.5F, 12);
     /** Onto its side, with the blades on its back first, for whoever is beside or behind it. Then it has to get up again. */
-    static final Attack WALLOW_LEFT = new Attack("wallow_left", 14, 5, 27, 2.2F, 13);
-    static final Attack WALLOW_RIGHT = new Attack("wallow_right", 14, 5, 27, 2.2F, 13);
+    static final Attack WALLOW_LEFT = new Attack("wallow_left", 16, 4, 26, 2.2F, 13);
+    static final Attack WALLOW_RIGHT = new Attack("wallow_right", 16, 4, 26, 2.2F, 13);
 
     // Only a rare one.
     /** A short charge, up to {@link #RUNS} times in a row and each with a new aim, until one hits somebody or a wall. */
@@ -291,7 +291,7 @@ public final class Razorback extends BeastEntity {
                 strikeAround(position(), attack.reach() + getBbWidth() / 2, attack);
             }
         } else if (isWallow(attack)) {
-            if (tick == attack.windUp() + 2) {
+            if (tick == attack.windUp() + 1) {
                 // Now it lies on the ground.
                 playSound(THUD, 1, 1);
                 kickUpDust(level, 20);
@@ -515,7 +515,7 @@ public final class Razorback extends BeastEntity {
             } else if (drivenFor % 8 == 0 && level() instanceof ServerLevel level) {
                 // It snorts.
                 Vec3 snout = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(getBbWidth() / 2 + SNOUT + 0.2));
-                level.sendParticles(ParticleTypes.POOF, snout.x, getY(0.35), snout.z, 2, 0.1, 0.05, 0.1, 0.02);
+                level.sendParticles(ParticleTypes.WHITE_SMOKE, snout.x, getY(0.35), snout.z, 3, 0.1, 0.05, 0.1, 0.01);
             }
         }
     }

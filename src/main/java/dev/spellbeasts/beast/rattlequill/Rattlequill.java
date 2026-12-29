@@ -73,6 +73,8 @@ public final class Rattlequill extends BeastEntity {
 
     private static final double RUSH_RANGE = 4;
     private static final double RUSH_SPEED = RUSH.reach() / RUSH.active();
+    /** Degrees a tick, enough to turn right round before the aim is fixed. */
+    private static final float RUSH_TURN = 25;
     private static final double LANCES_SPEED = 0.45;
     /** Degrees a tick. Whoever steps aside late gets away. */
     private static final float LANCES_TURN = 1.5F;
@@ -320,6 +322,12 @@ public final class Rattlequill extends BeastEntity {
     @Override
     protected float facing(Attack attack) {
         return attack == VOLLEY || attack == RUSH || attack == LANCES ? 180 : 0;
+    }
+
+    /** A rush leaves it little time to turn its back, and it nearly always faces its target before. */
+    @Override
+    protected float turnSpeed() {
+        return currentAttack() == RUSH ? RUSH_TURN : super.turnSpeed();
     }
 
     // The rush

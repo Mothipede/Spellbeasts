@@ -243,7 +243,7 @@ anim sweep 30 marks=12,4,14
 
 # For whoever stands beside or behind it. It leans away and the ridge on its back stands up, then it throws itself onto its left side as in a wallow:
 # the blades come down like an axe. After that it lies there for a moment with its legs in the air.
-anim wallow_left 46 marks=14,5,27
+anim wallow_left 46 marks=16,4,26
   whole pos 0:0,0,0 6:-1.5,-1.2,0 12:-2.5,-1.5,0 14:-1,1,0 17:3,9.6,0/l 19:4,11,0 22:4,9.4,0 32:4,9,0 40:1.5,1.5,0 46:0,0,0
   whole rot 0:0,0,0 6:0,0,-9 12:0,0,-15 14:0,0,4 17:0,0,98/l 19:0,0,108 22:0,0,101 32:0,0,97 40:0,0,24 46:0,0,0
   head rot 0:0,0,0 6:2,-26,-8 12:0,-34,-12 17:-12,12,-22 22:8,14,-12 32:-8,10,-14 40:6,0,0 46:0,0,0
@@ -268,7 +268,7 @@ anim wallow_left 46 marks=14,5,27
   haunch_r rot 0:0,0,0 12:0,0,10 17:24,0,14 22:-22,0,14 27:22,0,12 32:-16,0,8 40:8,0,4 46:0,0,0
 
 # The same onto its right side.
-anim wallow_right 46 marks=14,5,27
+anim wallow_right 46 marks=16,4,26
   whole pos 0:0,0,0 6:1.5,-1.2,0 12:2.5,-1.5,0 14:1,1,0 17:-3,9.6,0/l 19:-4,11,0 22:-4,9.4,0 32:-4,9,0 40:-1.5,1.5,0 46:0,0,0
   whole rot 0:0,0,0 6:0,0,9 12:0,0,15 14:0,0,-4 17:0,0,-98/l 19:0,0,-108 22:0,0,-101 32:0,0,-97 40:0,0,-24 46:0,0,0
   head rot 0:0,0,0 6:2,26,8 12:0,34,12 17:-12,-12,22 22:8,-14,12 32:-8,-10,14 40:6,0,0 46:0,0,0

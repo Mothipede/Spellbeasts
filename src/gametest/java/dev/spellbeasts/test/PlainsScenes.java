@@ -6,6 +6,8 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.util.Later;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -13,9 +15,11 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Pictures of the Razorback and the Rattlequill that the shared ones can't take, because there the beast doesn't act: how the ridge,
@@ -25,7 +29,7 @@ import net.minecraft.world.entity.Mob;
 public final class PlainsScenes implements FabricClientGameTest {
     /** The height of the ground. */
     private static final int Y = -60;
-    private static final String FROM_ITS_LEFT = "4.6 -59.4 2.6 facing 0.5 -59.6 0.9";
+    private static final String FROM_ITS_LEFT = "3.6 -59.6 2.6 facing 0.5 -60.1 0.9";
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -60,30 +64,62 @@ public final class PlainsScenes implements FabricClientGameTest {
     private void razorback() {
         type = RazorbackModule.TYPE;
         sheet = new Sheet(context, "razorback_scenes", 480, 360);
-        scene("charge", false, 0, 9, "7 -59 5 facing 0.5 -59.4 3", 0, 12, 26, 38);
-        scene("sweep", false, 0, 2.2, FROM_ITS_LEFT, 0, 9, 14, 20);
-        scene("wallow_left", false, 2.4, 0, "3.4 -58.8 4.6 facing 1 -59.6 0.5", 6, 13, 18, 30);
-        scene("wallow_right", false, -2.4, 0, "-2.4 -58.8 4.6 facing 0 -59.6 0.5", 6, 13, 18, 30);
-        scene("rampage", true, 0, 9, "7 -59 5 facing 0.5 -59.4 3", 6, 14, 22, 30);
-        scene("sword_spin", true, 0, 2.2, "3.4 -58 3.4 facing 0.5 -59.6 0.5", 12, 17, 20, 24);
-        scene("quake", true, 0, 5, FROM_ITS_LEFT, 0, 12, 17, 20, 24, 30, 44, 62);
+        scene("charge", false, 0, 9, "5 -59.4 6 facing 0.5 -59.6 4", 10, 22, 34, 40);
+        scene("sweep", false, 0, 2.2, FROM_ITS_LEFT, 5, 11, 14, 20);
+        scene("wallow_left", false, 2.4, 0, "2 -59.2 3.8 facing 1.2 -59.8 0.5", 6, 13, 18, 30);
+        scene("wallow_right", false, -2.4, 0, "-1 -59.2 3.8 facing -0.2 -59.8 0.5", 6, 13, 18, 30);
+        scene("rampage", true, 0, 9, "5 -59.4 6 facing 0.5 -59.6 4", 6, 14, 22, 30);
+        scene("sword_spin", true, 0, 2.2, "2.8 -58.6 2.8 facing 0.5 -59.7 0.5", 12, 17, 20, 24);
+        scene("quake", true, 0, 5, FROM_ITS_LEFT, 6, 12, 17, 20, 24, 30, 46, 66);
         sheet.save();
-        choose("razorback_choose", 3.6);
+        choose("razorback_choose", 2.6);
     }
 
     private void rattlequill() {
         type = RattlequillModule.TYPE;
         sheet = new Sheet(context, "rattlequill_scenes", 480, 360);
         // It turns its back to its target.
-        scene("volley", false, 0, 7, "6 -58.8 3 facing 0.5 -59.6 2", 12, 21, 25, 36);
+        scene("volley", false, 0, 7, "4.6 -59.2 2.6 facing 0.5 -59.7 1.6", 12, 21, 25, 36);
         scene("rain", false, 0, 7, "7 -58.5 4 facing 0.5 -59 3", 18, 23, 34, 46);
         scene("rush", false, 0, 4, "5 -59 3 facing 0.5 -59.6 2", 4, 12, 17, 23);
-        scene("recall", false, 0, 7, "5 -59 3 facing 0.5 -59.6 1", 10, 26, 32, 50);
-        scene("volley", true, 0, 7, "6 -58.8 3 facing 0.5 -59.6 2", 12, 21, 25, 36);
-        scene("burst", true, 0, 6, "6 -57.8 5 facing 0.5 -59.6 0.5", 14, 23, 28, 36);
-        scene("lances", true, 0, 9, "7 -59 5 facing 0.5 -59.4 3", 10, 19, 26, 34);
+        recall();
+        scene("volley", true, 0, 7, "4.6 -59.2 2.6 facing 0.5 -59.7 1.6", 12, 21, 25, 36);
+        scene("burst", true, 0, 6, "3.4 -58.4 3.6 facing 0.5 -59.8 0.5", 14, 23, 28, 36);
+        scene("lances", true, 0, 9, "4.6 -59.4 4.5 facing 0.5 -59.7 3", 10, 19, 26, 32);
         sheet.save();
-        choose("rattlequill_choose", 3.2);
+        choose("rattlequill_choose", 2.4);
+    }
+
+    /** It has to shoot all its quills first: the two that are open to it here, one after the other. */
+    private void recall() {
+        clear();
+        command("tp @p 4.6 -58.4 4.5 facing 0.5 -59.8 2.5");
+        world.getServer().runOnServer(server -> {
+            BeastEntity beast = spawn(server.overworld(), false);
+            Mob villager = villager(server.overworld(), 0, 5);
+            beast.setTarget(villager);
+            villager.setInvulnerable(true);
+            List<Attack> attacks = type.attacks();
+            Poses.attack(beast, attacks.get(0));
+            Later.run(50, () -> Poses.attack(beast, attacks.get(0)));
+            Later.run(100, () -> Poses.attack(beast, attacks.get(3)));
+        });
+        context.waitTicks(95);
+        sheet.shoot("bald, all quills in the ground");
+        context.waitTicks(20);
+        sheet.shoot("recall, tick 15");
+        context.waitTicks(16);
+        sheet.shoot("recall, tick 31");
+        context.waitTicks(22);
+        sheet.shoot("recall, tick 53");
+    }
+
+    private static Mob villager(ServerLevel level, double x, double z) {
+        Mob villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+        villager.removeFreeWill();
+        villager.snapTo(0.5 + x, Y, 0.5 + z, 180, 0);
+        level.addFreshEntity(villager);
+        return villager;
     }
 
     /** Both skins, ordinary and rare: from the front, and then from the side. */
@@ -94,8 +130,8 @@ public final class PlainsScenes implements FabricClientGameTest {
                 boolean rare = i >= 2;
                 boolean second = i % 2 == 1;
                 clear();
-                command("tp @p " + (fromTheSide ? (0.5 + away) + " -60.2 0.7 facing 0.5 -59.4 0.7"
-                        : (0.5 + away * 0.65) + " -59.9 " + (0.5 + away * 0.85) + " facing 0.5 -59.4 0.5"));
+                command("tp @p " + (fromTheSide ? (0.5 + away) + " -60.4 0.7 facing 0.5 -59.2 0.7"
+                        : (0.5 + away * 0.65) + " -60.1 " + (0.5 + away * 0.85) + " facing 0.5 -59.2 0.5"));
                 world.getServer().runOnServer(server -> {
                     BeastEntity beast = spawn(server.overworld(), rare);
                     beast.setNoAi(true);
@@ -115,11 +151,14 @@ public final class PlainsScenes implements FabricClientGameTest {
         world.getServer().runCommand(command);
     }
 
+    /** Takes everything away at once, without the smoke of dying. */
     private void clear() {
-        command("kill @e[type=!minecraft:player]");
-        // Until the old ones have fallen over, and their smoke is gone.
-        context.waitTicks(50);
-        command("kill @e[type=!minecraft:player]");
+        world.getServer().runOnServer(server -> {
+            List<Entity> all = new ArrayList<>();
+            server.overworld().getAllEntities().forEach(all::add);
+            all.stream().filter(entity -> !(entity instanceof Player)).forEach(Entity::discard);
+        });
+        context.waitTicks(20);
     }
 
     /** A new one in the middle that looks to the south. */
@@ -150,10 +189,7 @@ public final class PlainsScenes implements FabricClientGameTest {
         Attack attack = type.attacks().stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
-            Mob villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
-            villager.removeFreeWill();
-            villager.snapTo(0.5 + x, Y, 0.5 + z, 180, 0);
-            level.addFreshEntity(villager);
+            Mob villager = villager(level, x, z);
             BeastEntity beast = spawn(level, rare);
             beast.setTarget(villager);
             Poses.attack(beast, attack);

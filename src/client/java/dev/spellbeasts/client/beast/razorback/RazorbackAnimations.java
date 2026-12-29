@@ -185,7 +185,7 @@ public final class RazorbackAnimations {
             .addAnimation("hoof_r", rot(line(0, -3.33, 0, 0), line(2, -13.98, 0, 0.09), line(4, -21.12, 0, 0.28), line(6, -25.78, 0, 0.3), line(9, -29.68, 0, -0.18), line(11, -35.56, 0, -2.73), line(12, -40.7, 0, -6.42), line(13, -29.15, 0, -4.44), line(14, 0.35, 0, 0.23), line(15, 19.3, 0, 5.69), line(18, 20.1, 0, 6.54), line(23, 17.81, 0, 3.78), line(24, 12.67, 0, 2.66), line(25, -7.83, 0, 1.63), line(26, -16.87, 0, 0.91), line(28, -16.43, 0, 0.28), line(29, -13.54, 0, 0.1), line(30, -3.33, 0, 0)))
             .build();
 
-    /** 46 ticks: wind-up 14, active 5, recovery 27. */
+    /** 46 ticks: wind-up 16, active 4, recovery 26. */
     public static final AnimationDefinition WALLOW_LEFT = AnimationDefinition.Builder.withLength(2.3F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(6, -1.5, -1.2, 0), key(12, -2.5, -1.5, 0), key(14, -1, 1, 0), line(17, 3, 9.6, 0), key(19, 4, 11, 0), key(22, 4, 9.4, 0), key(32, 4, 9, 0), key(40, 1.5, 1.5, 0), key(46, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(6, 0, 0, -9), key(12, 0, 0, -15), key(14, 0, 0, 4), line(17, 0, 0, 98), key(19, 0, 0, 108), key(22, 0, 0, 101), key(32, 0, 0, 97), key(40, 0, 0, 24), key(46, 0, 0, 0)))
@@ -212,7 +212,7 @@ public final class RazorbackAnimations {
             .addAnimation("haunch_r", rot(key(0, 0, 0, 0), key(12, 0, 0, 10), key(17, 24, 0, 14), key(22, -22, 0, 14), key(27, 22, 0, 12), key(32, -16, 0, 8), key(40, 8, 0, 4), key(46, 0, 0, 0)))
             .build();
 
-    /** 46 ticks: wind-up 14, active 5, recovery 27. */
+    /** 46 ticks: wind-up 16, active 4, recovery 26. */
     public static final AnimationDefinition WALLOW_RIGHT = AnimationDefinition.Builder.withLength(2.3F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(6, 1.5, -1.2, 0), key(12, 2.5, -1.5, 0), key(14, 1, 1, 0), line(17, -3, 9.6, 0), key(19, -4, 11, 0), key(22, -4, 9.4, 0), key(32, -4, 9, 0), key(40, -1.5, 1.5, 0), key(46, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(6, 0, 0, 9), key(12, 0, 0, 15), key(14, 0, 0, -4), line(17, 0, 0, -98), key(19, 0, 0, -108), key(22, 0, 0, -101), key(32, 0, 0, -97), key(40, 0, 0, -24), key(46, 0, 0, 0)))

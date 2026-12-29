@@ -124,7 +124,19 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 |---|---|---|---|---|---|
 | Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** with its head up. With the third it roars and drops its head | Step aside after the third scrape. If you run, turn round: it cuts off your way, unless a tree or wall is in between |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
-| Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
+| Wallow (beside or behind it) | 16/4/26 | 2.2, to that side | 13 | Leans away from you, and the ridge on its back stands up | Step back. It lies on its side for a second: hit it |
+
+The ridge stands up like the hackles of any angry boar: before a charge, while it runs, and when it is about to come down on you.
+
+**A rare one** has nine old swords in its back, and fights with them.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Rampage | 16/20/8 | 16, up to three runs, each with a new aim | 14 | One scrape | Step aside each time, best with a wall behind you |
+| Sword spin (close) | 14/10/16 | 2.6 all round | 14 | Winds itself up. The swords fly out level | Step back |
+| Quake (up to 5.5) | 20/14/26 | 8, a ring along the ground | 12 | Rears up and throws itself on its back, onto the swords | Jump the ring, then run in: for 24 t it is belly up and takes x1.5 |
+
+**The swords.** Landing on them drives them in deeper, and for 10 s it hardly rests and only runs, tusks or wallows. A wall that holds its tusks jolts them loose again.
 
 **Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 50 t**, about four blows of an iron sword, so it takes two crashes. It doesn't charge at all when something solid is in the way already. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
 **Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
@@ -756,6 +768,10 @@ Each of them catches one arrow in its life, the first that comes while it has it
 | Rain (last two rows, from level III; below that a second volley) | 20/32/14 | A row of 7 across your way, 20 t in the air, and 10 t later 3 on top of you | 5.5 | Makes itself round, every quill on end. Pink dust where they come down | Stop in front of the row, then go on |
 | Rush (within 4, never twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back and ducks, quills flat towards you, stamps twice | Step aside |
 | Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | It is bald, throws its head back, shakes itself and wails. The quills tremble, and sparks run along their ways | Pull them out, or stand where no line goes through |
+| Burst (only a rare one) | 22/14/14 | 12, a ring of 8 quills, and 10 t later 8 into the gaps | 12 | Stands up tall with every quill spread, and shakes | Stand in a gap and step into the next one |
+| Lances (only a rare one) | 20/32/14 | 14 at 0.45 b/t, backwards, turns 1.5 degrees a tick | 15, throws you | Turns its back, stamps its hind feet, then drops its seven long quills level towards you | Step aside late. If it misses, it shoots almost at once |
+
+The long quills of a rare one also fly with the others and stand in the ground like them.
 
 **It aims ahead**, at where you will be when the quills arrive, and the rain falls across the way you are running. A blow by hand from behind pricks you for 2 as long as it has quills.
 
