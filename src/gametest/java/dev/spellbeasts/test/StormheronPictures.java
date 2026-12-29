@@ -45,7 +45,8 @@ public final class StormheronPictures implements FabricClientGameTest {
             if (!client.gui.hud.isHidden()) {
                 client.gui.hud.toggle();
             }
-        });        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+        });
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
             this.world = world;
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
@@ -75,10 +76,10 @@ public final class StormheronPictures implements FabricClientGameTest {
             for (int step = 0; step < 4; step++) {
                 command("fill " + (step - 1) + " " + (step - 60) + " -4 4 " + (step - 60) + " 4 grass_block");
             }
-            String level = camera;
+            String behindThePrey = camera;
             camera = "-4 -55 6 facing 0.5 -58 0.5";
             scene("slope", "call");
-            camera = level;
+            camera = behindThePrey;
             command("fill -4 -60 -4 4 -57 4 air");
             command("fill -4 -61 -4 4 -61 4 water");
             scene("water", "call");

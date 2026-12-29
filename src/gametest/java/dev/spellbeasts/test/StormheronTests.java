@@ -260,17 +260,17 @@ public final class StormheronTests {
         return times;
     }
 
-    /** Lets it fight a player who doesn't die, and writes down every attack it starts. */
+    /** Lets it fight a golem that doesn't die, and writes down every attack it starts. */
     private static List<String> fight(GameTestHelper helper, int level) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, PREY.add(0, 0, 2));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, PREY.add(0, 0, 2));
         Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), PERCH);
         heron.setBeastLevel(level);
         List<String> seen = new ArrayList<>();
         Attack[] last = new Attack[1];
         helper.onEachTick(() -> {
-            player.setHealth(player.getMaxHealth());
-            heron.setTarget(player);
+            golem.setHealth(golem.getMaxHealth());
+            heron.setTarget(golem);
             if (heron.currentAttack() != last[0]) {
                 last[0] = heron.currentAttack();
                 if (last[0] != null) {
