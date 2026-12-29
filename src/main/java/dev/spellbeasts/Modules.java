@@ -9,6 +9,7 @@ import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Fortresses;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.bookwild.BookwildModule;
@@ -35,7 +36,8 @@ final class Modules {
             BinderModule::register,
             OldCinderModule::register,
             BossModule::register,
-            BookwildModule::register
+            BookwildModule::register,
+            Fortresses::register
     );
 
     static void registerAll() {

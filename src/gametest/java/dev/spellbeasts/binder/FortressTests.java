@@ -1,0 +1,304 @@
+package dev.spellbeasts.binder;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.boss.Arena;
+import dev.spellbeasts.boss.ArenaLecternBlockEntity;
+import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Predicate;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** Finds each fortress the way {@code /locate} does, lets the world make it, and goes through it to the end. */
+public final class FortressTests {
+    private static final BlockPos SEARCH_FROM = new BlockPos(3000, 0, 3000);
+    private static final int SEARCH_RADIUS = 60;
+    /** Creatures of new chunks appear a little later than the blocks. */
+    private static final int SETTLING = 40;
+
+    @GameTest(maxTicks = 4000)
+    public void oldCinder(GameTestHelper helper) {
+        visit(helper, Fortress.OLD_CINDER);
+    }
+
+    @GameTest(maxTicks = 4000)
+    public void grandmotherShell(GameTestHelper helper) {
+        visit(helper, Fortress.GRANDMOTHER_SHELL);
+    }
+
+    @GameTest(maxTicks = 4000)
+    public void theQuietOne(GameTestHelper helper) {
+        visit(helper, Fortress.THE_QUIET_ONE);
+    }
+
+    @GameTest(maxTicks = 4000)
+    public void longThunder(GameTestHelper helper) {
+        visit(helper, Fortress.LONG_THUNDER);
+    }
+
+    static Holder.Reference<Structure> structure(ServerLevel level, Fortress fortress) {
+        return level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(fortress.id() + "_fortress")));
+    }
+
+    /** The nearest fortress, or null if there is none nearby. */
+    static StructureStart find(ServerLevel wild, Fortress fortress, BlockPos from, int radius) {
+        Holder<Structure> structure = structure(wild, fortress);
+        BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), from, radius, false);
+        return found == null ? null
+                : wild.getChunk(found.getX() >> 4, found.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
+    }
+
+    private static void visit(GameTestHelper helper, Fortress fortress) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        BossType<?> boss = Fortresses.boss(fortress);
+        if (boss == null) {
+            helper.assertTrue(find(wild, fortress, SEARCH_FROM, 5) == null, "A fortress without a boss");
+            helper.succeed();
+            return;
+        }
+        long time = System.nanoTime();
+        StructureStart start = find(wild, fortress, SEARCH_FROM, SEARCH_RADIUS);
+        helper.assertTrue(start != null, "/locate finds no fortress");
+        List<StructurePiece> pieces = start.getPieces();
+        System.out.println("FORTRESS " + fortress.id() + " " + (int) Math.sqrt(start.getChunkPos().getWorldPosition().distSqr(SEARCH_FROM))
+                + " blocks away, found in " + (System.nanoTime() - time) / 1000000 + " ms, at " + pieces.getFirst().getBoundingBox());
+        checkPlan(helper, start);
+
+        BoundingBox box = start.getBoundingBox().inflatedBy(16);
+        time = System.nanoTime();
+        load(wild, box, true);
+        box.intersectingChunks().forEach(chunk -> wild.getChunk(chunk.x(), chunk.z()));
+        System.out.println("FORTRESS made in " + (System.nanoTime() - time) / 1000000 + " ms with its surroundings");
+
+        GatePiece gate = (GatePiece) pieces.getFirst();
+        Arena arena = ((ArenaPiece) pieces.getLast()).arena();
+        helper.assertTrue(wild.getBlockEntity(arena.lectern()) instanceof ArenaLecternBlockEntity, "No lectern in the arena");
+        BlockPos yard = gate.world(4, gate.getBoundingBox().getYSpan() - 7, 0);
+        // Backwards, because up is the hard way.
+        Set<BlockPos> way = walk(wild, arena.lectern().relative(arena.door()), false, box);
+        helper.assertTrue(way.contains(yard), "One can't walk between the yard at " + yard + " and the lectern at " + arena.lectern());
+        for (StructurePiece piece : pieces) {
+            helper.assertTrue(way.stream().anyMatch(piece.getBoundingBox()::isInside), "One can't get into " + piece.getBoundingBox());
+        }
+        helper.assertTrue(walk(wild, yard, true, box).stream().anyMatch(pos -> pos.distManhattan(yard) > 14
+                && !gate.getBoundingBox().isInside(pos) && wild.canSeeSky(pos)), "The yard at " + yard + " is cut off from the land");
+        checkBarrels(helper, wild, pieces);
+
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        helper.runAfterDelay(SETTLING, () -> {
+            checkPeople(helper, wild, fortress, pieces);
+            Keymaster keymaster = in(wild, start.getBoundingBox(), Keymaster.class).getFirst();
+            keymaster.hurtServer(wild, wild.damageSources().genericKill(), Float.MAX_VALUE);
+            ItemStack key = in(wild, start.getBoundingBox(), ItemEntity.class).stream().map(ItemEntity::getItem)
+                    .filter(stack -> stack.is(boss.key())).findFirst().orElseThrow(() -> helper.assertionException("He dropped no key"));
+            player.teleportTo(wild, arena.lectern().getX() + 0.5, arena.lectern().getY(), arena.lectern().getZ() + 2.5, Set.of(), 180, 0, true);
+            player.setItemInHand(InteractionHand.MAIN_HAND, key);
+            player.gameMode.useItemOn(player, wild, key, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(arena.lectern()), Direction.UP, arena.lectern(), false));
+            ArenaLecternBlockEntity lectern = (ArenaLecternBlockEntity) wild.getBlockEntity(arena.lectern());
+            helper.assertTrue(lectern.boss() != null, "His key doesn't wake the boss");
+            lectern.boss().discard();
+            Fixtures.leave(player);
+        });
+        helper.runAfterDelay(SETTLING + 5, () -> {
+            in(wild, box, Entity.class).forEach(Entity::discard);
+            load(wild, box, false);
+            helper.succeed();
+        });
+    }
+
+    private static void load(ServerLevel level, BoundingBox box, boolean awake) {
+        box.intersectingChunks().forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), awake));
+    }
+
+    private static <T extends Entity> List<T> in(ServerLevel level, BoundingBox box, Class<T> type) {
+        return level.getEntitiesOfClass(type, AABB.of(box));
+    }
+
+    /** The parts and their order, that none runs into another, that the game would load all of it, and that saving loses nothing. */
+    private static void checkPlan(GameTestHelper helper, StructureStart start) {
+        List<StructurePiece> pieces = start.getPieces();
+        long rooms = pieces.stream().filter(RoomPiece.class::isInstance).count();
+        helper.assertTrue(rooms >= 4 && rooms <= 6 && pieces.size() == rooms + 3, "The parts are " + pieces);
+        helper.assertTrue(pieces.getFirst() instanceof GatePiece && pieces.get(pieces.size() - 2) instanceof KeyHallPiece
+                && pieces.getLast() instanceof ArenaPiece, "The order is " + pieces);
+        for (int i = 0; i < pieces.size(); i++) {
+            for (int j = 0; j < i; j++) {
+                helper.assertFalse(pieces.get(i).getBoundingBox().intersects(pieces.get(j).getBoundingBox()), "Part " + i + " runs into part " + j);
+            }
+            helper.assertTrue(pieces.get(i).getBoundingBox().intersectingChunks()
+                    .allMatch(chunk -> chunk.getChessboardDistance(start.getChunkPos()) <= 8), "Part " + i + " is too far away");
+        }
+        var context = StructurePieceSerializationContext.fromLevel(helper.getLevel());
+        for (StructurePiece piece : pieces) {
+            CompoundTag saved = piece.createTag(context);
+            helper.assertValueEqual(piece.getType().load(context, saved).createTag(context), saved, "a part after a restart");
+        }
+    }
+
+    /**
+     * Everywhere one gets from here without a door or a tool.
+     *
+     * @param jumps whether steps as high as a block are allowed. Otherwise only stairs lead up and down
+     */
+    private static Set<BlockPos> walk(ServerLevel level, BlockPos from, boolean jumps, BoundingBox within) {
+        Set<BlockPos> seen = new HashSet<>(Set.of(from));
+        ArrayDeque<BlockPos> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty()) {
+            BlockPos at = open.poll();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = at.relative(side);
+                BlockPos found = null;
+                if (canStand(level, next)) {
+                    found = next;
+                } else if (canStand(level, next.above()) && isFree(level, at.above(2)) && (jumps || isStairs(level, next))) {
+                    found = next.above();
+                } else if (canStand(level, next.below()) && isFree(level, next.above()) && (jumps || isStairs(level, at.below()))) {
+                    found = next.below();
+                }
+                if (found != null && within.isInside(found) && seen.add(found)) {
+                    open.add(found);
+                }
+            }
+        }
+        return seen;
+    }
+
+    private static boolean isStairs(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof StairBlock;
+    }
+
+    private static boolean isFree(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getCollisionShape(level, pos).isEmpty() && state.getFluidState().isEmpty();
+    }
+
+    private static boolean canStand(ServerLevel level, BlockPos pos) {
+        return isFree(level, pos) && isFree(level, pos.above()) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
+    }
+
+    private static void checkPeople(GameTestHelper helper, ServerLevel wild, Fortress fortress, List<StructurePiece> pieces) {
+        for (StructurePiece piece : pieces) {
+            List<Binder> binders = in(wild, piece.getBoundingBox(), Binder.class);
+            if (piece instanceof KeyHallPiece) {
+                helper.assertTrue(binders.size() == 1 && binders.getFirst() instanceof Keymaster keymaster && keymaster.fortress() == fortress,
+                        "In the Key Hall are " + binders);
+            } else if (piece instanceof RoomPiece room) {
+                helper.assertFalse(binders.isEmpty(), "Nobody is in the " + room.kind());
+                List<BeastEntity> captives = in(wild, piece.getBoundingBox(), BeastEntity.class);
+                helper.assertValueEqual(captives.size(), room.kind() == RoomPiece.Kind.CELLS ? 2 : 0, "beasts in the " + room.kind());
+                helper.assertTrue(captives.stream().allMatch(beast -> beast.isNoAi() && beast.isPermanentlyInvulnerable() && beast.beastLevel() == 6),
+                        "They should be shut in, at level VI");
+            }
+            helper.assertTrue(binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome()), "They should live here: " + binders);
+        }
+    }
+
+    /** Each barrel that opens upwards has something in it. */
+    private static void checkBarrels(GameTestHelper helper, ServerLevel wild, List<StructurePiece> pieces) {
+        int barrels = 0;
+        for (StructurePiece piece : pieces) {
+            for (BlockPos pos : find(wild, piece.getBoundingBox(), state -> state.is(Blocks.BARREL) && state.getValue(BarrelBlock.FACING) == Direction.UP)) {
+                BarrelBlockEntity barrel = (BarrelBlockEntity) wild.getBlockEntity(pos);
+                barrel.unpackLootTable(null);
+                helper.assertFalse(barrel.isEmpty(), "Nothing is in the barrel at " + pos);
+                barrels++;
+            }
+        }
+        helper.assertTrue(barrels >= 2, "Only " + barrels + " barrels");
+    }
+
+    private static List<BlockPos> find(ServerLevel level, BoundingBox box, Predicate<BlockState> what) {
+        return BlockPos.betweenClosedStream(box).filter(pos -> what.test(level.getBlockState(pos))).map(BlockPos::immutable).toList();
+    }
+
+    /** How far a traveller has to go, from many places. */
+    @GameTest(maxTicks = 4000)
+    public void fortressesAreNeitherRareNorEverywhere(GameTestHelper helper) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        for (Fortress fortress : Fortress.values()) {
+            if (Fortresses.boss(fortress) == null) {
+                continue;
+            }
+            int sum = 0;
+            int places = 8;
+            StringBuilder all = new StringBuilder();
+            for (int i = 0; i < places; i++) {
+                BlockPos from = new BlockPos(-20000 + i * 4000, 0, -20000);
+                StructureStart start = find(wild, fortress, from, SEARCH_RADIUS);
+                helper.assertTrue(start != null, "No " + fortress.id() + " near " + from);
+                int distance = (int) Math.sqrt(start.getChunkPos().getWorldPosition().distSqr(from));
+                sum += distance;
+                all.append(' ').append(distance);
+            }
+            System.out.println("FORTRESS distances to the next " + fortress.id() + ":" + all);
+            helper.assertTrue(sum / places > 200 && sum / places < 1500, fortress.id() + " is " + sum / places + " blocks away on average");
+        }
+        helper.succeed();
+    }
+
+    /** While a world is being made, a piece may only touch the chunk it is asked for. */
+    @GameTest(maxTicks = 200)
+    public void piecesStayInTheChunkTheyAreGiven(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos door = new BlockPos(36004, 100, 4);
+        ChunkPos chunk = ChunkPos.containing(door);
+        BoundingBox around = new BoundingBox(chunk.getMinBlockX() - 16, 60, chunk.getMinBlockZ() - 16, chunk.getMaxBlockX() + 16, 125, chunk.getMaxBlockZ() + 16);
+        load(level, around, true);
+        BoundingBox given = new BoundingBox(chunk.getMinBlockX(), level.getMinY(), chunk.getMinBlockZ(), chunk.getMaxBlockX(), level.getMaxY(), chunk.getMaxBlockZ());
+        helper.runAfterDelay(20, () -> {
+            for (Direction ahead : Direction.Plane.HORIZONTAL) {
+                List<StructurePiece> pieces = new ArrayList<>(List.of(new GatePiece(Fortress.OLD_CINDER, door, ahead, 4),
+                        new ArenaPiece(Fortress.OLD_CINDER, Arena.behind(Fortresses.boss(Fortress.OLD_CINDER), door, ahead))));
+                for (RoomPiece.Kind kind : RoomPiece.Kind.values()) {
+                    pieces.add(new RoomPiece(Fortress.OLD_CINDER, kind, door, ahead, ahead.getClockWise()));
+                }
+                for (StructurePiece piece : pieces) {
+                    piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), given, chunk, door);
+                    helper.assertFalse(find(level, around, state -> !state.isAir()).isEmpty(), "Nothing was built");
+                    helper.assertTrue(find(level, around, state -> !state.isAir()).stream().allMatch(given::isInside), "Built outside its chunk: " + piece);
+                }
+            }
+            find(level, around, state -> !state.isAir()).forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2 | 16));
+            in(level, around, Entity.class).forEach(Entity::discard);
+            load(level, around, false);
+            helper.succeed();
+        });
+    }
+}
