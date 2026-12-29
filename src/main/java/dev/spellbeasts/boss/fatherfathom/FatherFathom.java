@@ -53,8 +53,8 @@ public final class FatherFathom extends Boss {
     private static final double RISE = 0.2;
     /** This near its target it stays where it is. */
     private static final double NEAR = 3.5;
-    /** No runner is faster than this. What is, was carried or teleported. */
-    private static final double FASTEST = 0.45;
+    /** More than two steps of a sprinter, which can arrive in one tick. What is faster was carried or teleported. */
+    private static final double FASTEST = 1;
 
     // Ink jet
     private static final double JET_SPEED = 3.5;
@@ -88,7 +88,9 @@ public final class FatherFathom extends Boss {
     private static final int TASTES_AFTER = 8;
 
     // Flood
-    private static final double WAVE_SPEED = 0.55;
+    private static final double WAVE_SPEED = 0.65;
+    /** It rises this far behind him, or whoever fights him at close range would only have to step past him. */
+    private static final double WAVE_FROM = -4;
     private static final double WAVE_DEPTH = 1.2;
     private static final double WAVE_HEIGHT = 2;
     static final double GAP_HALF = 2;
@@ -147,6 +149,9 @@ public final class FatherFathom extends Boss {
 
     @Override
     public void aiStep() {
+        if (level() instanceof ServerLevel level && isAlive()) {
+            tickBasins(level);
+        }
         super.aiStep();
         if (level().isClientSide()) {
             ring.show();
@@ -154,14 +159,18 @@ public final class FatherFathom extends Boss {
         }
     }
 
-    @Override
-    protected void customServerAiStep(ServerLevel level) {
+    /** Also while it is open, so that ink always clears after the same time. */
+    private void tickBasins(ServerLevel level) {
         if (basins == null && arena() != null) {
             basins = new Basins(level, arena());
         }
         if (basins != null) {
             basins.tick();
         }
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
         watchTarget();
         super.customServerAiStep(level);
     }
@@ -233,6 +242,9 @@ public final class FatherFathom extends Boss {
     protected void onPhase(ServerLevel level, int phase) {
         super.onPhase(level, phase);
         isNewPhase = phase > 1;
+        // The change may have stopped a jet before any ink flew, so it counts from the start again.
+        sinceDrink = 0;
+        hasSprayed = false;
     }
 
     @Override
@@ -484,7 +496,9 @@ public final class FatherFathom extends Boss {
             for (LivingEntity victim : victims(level)) {
                 Vec3 to = victim.position().subtract(position()).multiply(1, 0, 1);
                 double angle = Math.toDegrees(Math.atan2(to.dot(left(aim())), to.dot(aim())));
-                boolean isPassed = angle <= Math.max(before, now) && angle >= Math.min(before, now);
+                // Their own width counts, or someone running against the arm would be past it between two ticks.
+                double width = Math.toDegrees(Math.atan2(victim.getBbWidth() / 2, to.length()));
+                boolean isPassed = angle <= Math.max(before, now) + width && angle >= Math.min(before, now) - width;
                 if (isPassed && to.length() < sweep.reach() + victim.getBbWidth() / 2 && victim.getY() < middle().y + ARM_HEIGHT) {
                     strike(victim, sweep);
                 }
@@ -669,7 +683,7 @@ public final class FatherFathom extends Boss {
         for (LivingEntity victim : victims(level)) {
             Vec3 to = victim.position().subtract(position());
             double along = to.dot(aim());
-            boolean isReached = along > Math.max(0, front - WAVE_DEPTH) && along <= front;
+            boolean isReached = along > front - WAVE_DEPTH && along <= front;
             // A shoulder in the wave is forgiven.
             if (isReached && !isInGap(to.dot(left(aim())), GAP_HALF + 0.2) && victim.getY() < middle().y + WAVE_HEIGHT) {
                 strike(victim, FLOOD);
@@ -678,7 +692,7 @@ public final class FatherFathom extends Boss {
     }
 
     private static double waveFront(int tick) {
-        return WAVE_SPEED * (tick - FLOOD.windUp() + 1);
+        return WAVE_FROM + WAVE_SPEED * Math.max(0, tick - FLOOD.windUp() + 1);
     }
 
     /** One gap is a short run to one side of its target, the other far on the other side, where a friend may be. */
@@ -706,9 +720,10 @@ public final class FatherFathom extends Boss {
         if (tick < GAPS_SHOW + 2 || tick >= FLOOD.windUp() + FLOOD.active()) {
             return;
         }
-        Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+        // Not the body's turn: clients work that out by themselves, and here it would lag behind the server's aim.
+        Vec3 ahead = Vec3.directionFromRotation(0, getYRot());
         Vec3 left = left(ahead);
-        double front = tick < FLOOD.windUp() ? 0 : waveFront(tick);
+        double front = waveFront(tick);
         if (tick % 2 == 0) {
             for (float gap : new float[] {entityData.get(DATA_GAP_1), entityData.get(DATA_GAP_2)}) {
                 for (double along = front + 1; along < 24; along += 0.8) {

@@ -97,6 +97,17 @@ public final class FatherFathomTests {
         }, () -> helper.assertValueEqual(scene.hits, 1, "hits"));
     }
 
+    /** Runs round him from the front, as someone with a sword would. The wave rises behind him. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
+    public void behindHimItIsNotDry(GameTestHelper helper) {
+        Scene scene = new Scene(helper);
+        scene.player.snapTo(scene.place(1.7, -2.5));
+        scene.start(FatherFathom.FLOOD, 0, -6);
+        int[] ticks = {0};
+        scene.eachTickUntilItsEnd(FatherFathom.FLOOD, () -> scene.legs.walkTo(++ticks[0] < 14 ? scene.place(1.7, -6) : scene.place(0, -9), 0, false),
+                () -> helper.assertValueEqual(scene.hits, 1, "hits"));
+    }
+
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
     public void sweepIsJumped(GameTestHelper helper) {
         sweep(helper, true, 0);

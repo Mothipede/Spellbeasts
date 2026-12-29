@@ -492,10 +492,12 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Shot backwards | all | 22/12/18 | 13 in a line | 12 | It turns its back on you and folds its arms | Change direction late |
 | Grasp, then crush | all; at once after a shot in 3 | 26/20/0, then 14/4/24 | A ring that closes in from 8, then 4 around it | 6 and a pull, then 12 | All arms lie flat, a dark ring on the floor. Then they rise | Jump the ring, then get away |
 | Ink rain | 2, 3 | 24/61/14 | Six drops, one every 12 t, radius 1.7, each where you will be | 7 | A dark ring for each drop, 18 t before it lands | Never run straight on |
-| Flood | all, after it has drunk clear water | 26/40/16 | A wave through the whole room, with two gaps 4 wide | 10, and a push | Bright lines on the floor mark the gaps | Run to a gap |
+| Flood | all, after it has drunk clear water | 26/40/16 | A wave through the whole room, from 4 behind it, with two gaps 4 wide | 10, and a push | Bright lines on the floor mark the gaps | Run to a gap |
 
 **Trick: spoil the water.** After two attacks, three from phase 2 on, it is thirsty and glides to the **nearest basin** to drink (36/24/6). One of the attacks before that is always the ink jet, and **ink that crosses a basin turns it black**, as does a drop of the rain. So stand where the jet has to cross a basin, step aside, and stay near that basin. If it drinks black water it chokes: **open**. If the water is clear, the flood follows. Black water clears after 30 s, 20 s and 15 s in the three phases, or once it has been drunk.
 **New phases** begin with what is new in them: the rain in 2, the shot with the grasp right after it in 3.
+**How long:** measured like Old Cinder, once each; the player always keeps a basin between the two of them. With Sharpness V and critical hits 1:19, opened twice, one flood on the way. Without: 1:59, opened 4 times.
+
 ### Hundredhide
 **The first beast. Everything you have learned, in one fight.**
 
