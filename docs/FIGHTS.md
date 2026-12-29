@@ -511,7 +511,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an old giant squid out of the ink lakes, 2.4 x 2.6, about 5 across with its arms spread. It walks on eight arms and carries its mantle behind it like a hood. Head 16x13x14 with one large eye on each side, mantle in three pieces up to 20x18x14, fins 14 wide at its end, arms in four joints, two long tentacles with clubs that stretch when they strike. Skin `#2E1524` `#6B2F42` `#A35E62`, underside `#D8B7A6`, eyes `#E8C46A`, rows of small lights `#7FE3E0`.
 **Sound:** a deep hollow call, wet arms, water drawn in and thrown out.
 **Arena:** round, 27 across, 8 high, prismarine walls and a pale floor on which ink stands out. Four basins 3x3, 7 from the middle along both axes, one deep, with lamps under the water: a clear one shines, a black one is dark. Nobody can drown here, one can always stand.
-**Health** 600. **Speed** 4.6. **It takes x0.35, open x1.5.** It aims where a runner will be, not where they are.
+**Health** 700. **Speed** 4.6. **It takes x0.35, open x1.5.** It aims where a runner will be, not where they are.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -524,7 +524,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Trick: spoil the water.** After two attacks, three from phase 2 on, it is thirsty and glides to the **nearest basin** to drink (36/24/6). One of the attacks before that is always the ink jet, and **ink that crosses a basin turns it black**, as does a drop of the rain. So stand where the jet has to cross a basin, step aside, and stay near that basin. If it drinks black water it chokes: **open**. If the water is clear, the flood follows. Black water clears after 30 s, 20 s and 15 s in the three phases, or once it has been drunk.
 **New phases** begin with what is new in them: the rain in 2, the shot with the grasp right after it in 3.
-**How long:** measured like Old Cinder, once each; the player always keeps a basin between the two of them. With Sharpness V and critical hits 1:19, opened twice, one flood on the way. Without: 1:59, opened 4 times.
+**How long:** measured like Old Cinder, but with 600 health; the player always keeps a basin between the two of them. With Sharpness V and critical hits 1:10 and 1:19, opened 2 or 3 times. Without: 1:58 and 1:59, opened 4 times. That was a little short, so it has 700 now.
 
 ### Hundredhide
 **Not built yet: this is the plan.**

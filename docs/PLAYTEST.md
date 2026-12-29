@@ -116,7 +116,7 @@ A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet
 
 ### Father Fathom
 
-A giant old squid with 600 health in a round cistern with four basins. `/spellbeasts boss father_fathom`, then the Fathom Key on the lectern. Key, door, hammer, runesilver, essence and waking him again work as with Old Cinder. 8 Riptail essence wake him again.
+A giant old squid with 700 health in a round cistern with four basins. `/spellbeasts boss father_fathom`, then the Fathom Key on the lectern. Key, door, hammer, runesilver, essence and waking him again work as with Old Cinder. 8 Riptail essence wake him again.
 
 **His trick:** every few attacks he is thirsty and drinks from the nearest basin. Clear water comes back as a flood across the whole room, so run to one of the two gaps between the bright lines. Ink in the water chokes him: **open** for 5 seconds. So stand behind a basin when he sprays, and the ink turns it black for a while. He aims at where you will be, so running straight on is no way out: turn round when the line on the floor stops moving. Jump his arms and the ring that closes in.
 
