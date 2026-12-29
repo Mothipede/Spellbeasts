@@ -8,9 +8,11 @@ import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.util.ByLevel;
 import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
@@ -39,6 +41,9 @@ public final class HushmothPower extends BeastPower {
 
     /** For the pair Light Fingers. By id, so that the two beasts don't need each other's code. */
     private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
+    /** For the pair Backstab. */
+    private static final Identifier RAZORBACK = Spellbeasts.id("razorback");
+    private static final int BACKSTAB_PAUSE = 3 * 20;
     /** Ores and crops. */
     private static final TagKey<Block> LOVES_FORTUNE = TagKey.create(Registries.BLOCK, Spellbeasts.id("loves_fortune"));
 
@@ -54,14 +59,34 @@ public final class HushmothPower extends BeastPower {
 
     private static void sneakAttack(PowerUse use, Hit hit) {
         LivingEntity target = hit.target();
+        boolean behind = isBehind(use.player(), target);
+        if (behind && backstab(use, hit)) {
+            return;
+        }
         boolean unnoticed = target instanceof Mob mob && mob.getTarget() != use.player();
-        if (unnoticed || isBehind(use.player(), target)) {
+        if (unnoticed || behind) {
             hit.add(hit.damage() * use.at(SNEAK_ATTACK));
             hit.afterwards(() -> {
                 use.world().sendParticles(ParticleTypes.WHITE_ASH, target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.3, 0.3, 0);
                 playSound(use);
             });
         }
+    }
+
+    /** Backstab: triples the weapon's own damage, instead of the usual bonus. Returns false if the pair isn't there or ready. */
+    private static boolean backstab(PowerUse use, Hit hit) {
+        // A hasty blow gets the usual bonus and leaves the pause alone.
+        if (use.family() != Family.MELEE || hit.charge() < 0.9F || BeastItems.level(use.stack(), RAZORBACK) == 0
+                || !use.tryUse(BACKSTAB_PAUSE)) {
+            return false;
+        }
+        LivingEntity target = hit.target();
+        hit.add(hit.damage() * 2);
+        hit.afterwards(() -> {
+            use.world().sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 20, 0.3, 0.3, 0.3, 0.4);
+            use.world().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7F);
+        });
+        return true;
     }
 
     /** Whether someone stands in the half that a creature doesn't face, the half where a shield wouldn't help it either. */
@@ -133,6 +158,12 @@ public final class HushmothPower extends BeastPower {
             }
         }
         return best;
+    }
+
+    @Override
+    public @Nullable Component describePair(ItemStack stack, Family family, int level) {
+        return family == Family.MELEE && BeastItems.level(stack, RAZORBACK) > 0
+                ? Component.translatable("power.spellbeasts.backstab").withStyle(ChatFormatting.GOLD) : null;
     }
 
     @Override

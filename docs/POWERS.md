@@ -195,7 +195,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Beast | How it helps |
 |---|---|
 | Emberwolf | Lunges at your target every 2 s and sets it alight for 3 s |
-| Razorback | Charges your target every 4 s: double damage and a long knockback |
+| Razorback | Charges your target every 4 s: double damage and a long knockback. It never gets stuck |
 | Goldwing | Rips held items from mobs, one every 5 s, and brings you all drops within 12 blocks. It doesn't fight |
 | Stormheron | Stays back and calls a bolt on your target every 3 s, range 16 |
 | Anvilback | Mobs within 8 blocks go for it instead of you. It takes only 30 % damage |
