@@ -9,7 +9,7 @@ Companion to `SPEC.md` and `FIGHTS.md`.
 | Melee | sword, axe, mace, spear, trident in hand | You hit or kill something |
 | Ranged | bow, crossbow, thrown trident | Your shot hits or kills something |
 | Tools | pickaxe, axe, shovel, hoe | You break a block |
-| Guard | shield, fishing rod | You block a melee attacker, or reel in a creature: the same thing happens to that creature |
+| Guard | shield, fishing rod | You block a melee attacker, or reel in something hostile: the same thing happens to that creature |
 | Armour | helmet, chestplate, leggings, boots, elytra | While worn |
 
 An axe is melee against creatures and a tool on blocks.
@@ -25,10 +25,11 @@ An axe is melee against creatures and a tool on blocks.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
-8. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
-9. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
-10. **Armour** comes after the shield: a blow you block completely uses up nothing.
-11. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
+8. **Friends stay friends.** Hit or shoot a pet, a villager, a friend, or a player whom the server protects, and nothing happens that vanilla wouldn't do: no fire, no extra damage, not even from a hot weapon. The one exception is good for them: the Mending Stag's shots heal. A rod pulls cows, pets and beasts that haven't noticed you as in vanilla.
+9. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
+10. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
+11. **Armour** comes after the shield: a blow you block completely uses up nothing.
+12. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
 
 **Tooltip:** one line for each beast with its real number, for example "Emberwolf III: burns for 6 seconds".
 **Particles:** at most 12 for a hit, 40 for an area.
@@ -37,7 +38,7 @@ An axe is melee against creatures and a tool on blocks.
 | Family | Hooks from SPEC |
 |---|---|
 | Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
-| Ranged | `onProjectileHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
+| Ranged | `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
 | Armour | `armourTick`, `onHurt`, `glideTick` |
