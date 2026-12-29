@@ -30,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -342,8 +343,10 @@ public final class HuntTests {
             this.helper = helper;
             this.level = helper.getLevel();
             this.chunks = chunks;
-            // The ground of the test world ends at 3.
-            middle = new BlockPos(number * 512, 4, 2048);
+            // The test world stays for the next run, but each run has its tests elsewhere, so nobody has been here before. The
+            // ground ends at 3.
+            ChunkPos chunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
+            middle = new BlockPos(chunk.getMinBlockX() + number * 512, 4, chunk.getMinBlockZ() + 2048);
             var plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
             // A chunk only comes to life once those around it are there. Waiting for them could take longer than the test may.
             for (int x = -chunks - 2; x < chunks + 2; x++) {
@@ -412,6 +415,7 @@ public final class HuntTests {
 
         /** Lets go of its players and chunks. */
         private void close(ServerPlayer... players) {
+            beasts().forEach(BeastEntity::discard);
             for (ServerPlayer player : players) {
                 Fixtures.leave(player);
             }
