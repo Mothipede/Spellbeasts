@@ -108,9 +108,10 @@ public final class QuietRoomTest implements FabricClientGameTest {
         // From behind, where the player doesn't look.
         stand(0, 0, 0, -8);
         attack(TheQuietOne.KISS, 0, -6);
-        context.waitTicks(TheQuietOne.FIRST_BEAT + 2);
+        // The first beat has paled the edge by now, and the second has just begun.
+        context.waitTicks(TheQuietOne.SECOND_BEAT);
         picture("heartbeat");
-        context.waitTicks(TheQuietOne.SECOND_BEAT - TheQuietOne.FIRST_BEAT);
+        context.waitTicks(2);
         stand(0, 0, 0, 8);
         context.waitTicks(4);
         picture("kiss_caught");

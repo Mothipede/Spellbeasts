@@ -69,7 +69,7 @@ public final class TheQuietOne extends Boss {
     /** It hovers on this circle, where every place is in reach of a bell. */
     private static final double HOVER_AT = 6.5;
     /** For so many ticks it hovers before it attacks, in each phase. That is the time to find it. */
-    private static final int[] HOVERS = {0, 50, 45, 40};
+    private static final int[] HOVERS = {0, 70, 60, 50};
     /** If something is in its way for this long, it stays where it is. */
     private static final int LONGEST_FLIGHT = 100;
     /**

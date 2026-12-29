@@ -753,14 +753,14 @@ public final class TheQuietOneTests {
         wholeFight(helper, 60, 15, false);
     }
 
-    /** Someone who hears at once where it is, and jumps for every blow. */
+    /** Someone who sees at once where it is, and jumps for every blow. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
     public void aWholeFightOfAnExpert(GameTestHelper helper) {
         wholeFight(helper, 20, 6, true);
     }
 
     /**
-     * The whole fight as it is played, with nothing arranged: a hunter who listens, rings and hits.
+     * The whole fight as it is played, with nothing arranged: a hunter who looks for it, walks to its bell, rings and hits.
      *
      * @param finds   how many ticks it takes to find out where it hovers
      * @param reacts  how many ticks it takes to run after it has fallen
@@ -800,6 +800,7 @@ public final class TheQuietOneTests {
                     helper.assertTrue(attacks.contains(TheQuietOne.SILK) && attacks.contains(TheQuietOne.FALSE_MOTHS), "Each phase brings something new");
                     helper.assertTrue(openings[0] >= 3, "Bells brought it down " + openings[0] + " times");
                     helper.assertTrue(lost[0] > 0, "It fights back");
+                    helper.assertTrue(BeastItems.isHot(sword, helper.getLevel()), "A sword stays hot for as long as a fight takes");
                     helper.assertTrue(BeastItems.get(sword, HushmothModule.TYPE.id()).elder(), "The hot sword holds the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     helper.assertValueEqual(Fixtures.count(helper, HammersModule.THE_QUIET_ONE), 1, "hammers");
@@ -857,6 +858,7 @@ public final class TheQuietOneTests {
             }
         }
     }
+
     /** One player and the Quiet One, awake. */
     private static final class Fight {
         private final GameTestHelper helper;
@@ -864,9 +866,12 @@ public final class TheQuietOneTests {
         private final ServerPlayer player;
         private final TheQuietOne boss;
 
-        /** For {@link #hunt}: how long it has been in reach of a bell, and on the floor, and when it last lay there. */
-        private int heard;
+        /** For {@link #hunt}: where they last saw it and when, how long they have followed it, and how long it has lain on the floor. */
+        private Vec3 seen = Vec3.ZERO;
+        private int seenAt;
+        private int tracked;
         private int down;
+        /** When it last lay on the floor. */
         private int gotUp = -TheQuietOne.FEARLESS;
         /** The flames that leaned over last, and when. */
         private List<ClientboundLevelParticlesPacket> flames = List.of();
@@ -931,9 +936,12 @@ public final class TheQuietOneTests {
          * @return whether it fell
          */
         private boolean hunt(int finds, int reacts, boolean crits) {
-            Vec3 seen = findIt();
+            Vec3 now = findIt();
+            if (now != null) {
+                seen = now;
+                seenAt = boss.tickCount;
+            }
             if (boss.isOpen()) {
-                heard = 0;
                 gotUp = boss.tickCount;
                 // It takes a moment to see where it fell.
                 if (++down > reacts) {
@@ -947,13 +955,16 @@ public final class TheQuietOneTests {
                 return false;
             }
             down = 0;
-            BlockPos bell = seen == null ? null : TheQuietOneArena.BELLS.stream()
+            BlockPos bell = TheQuietOneArena.BELLS.stream()
                     .filter(plan -> isReady(plan.getX(), plan.getZ()) && distance(seen, plan) < 6.3)
                     .min(Comparator.comparingDouble(plan -> distance(seen, plan))).orElse(null);
-            heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE || boss.kisses(player) ? 0 : heard + 1;
-            // It takes a moment to be sure where it is. Meanwhile they free a bell from the silk.
-            if (heard < finds) {
-                wrapped().stream().findFirst().ifPresent(this::tearSilk);
+            // After a kiss they have to look for it again, or when nothing showed it for a second.
+            boolean isLost = boss.kisses(player) || boss.currentAttack() == Boss.PHASE_CHANGE || boss.tickCount > seenAt + 20;
+            tracked = isLost ? 0 : tracked + 1;
+            // It takes a moment to find it. Meanwhile they free a bell from the silk, or go to the middle, from
+            // where no bell is far.
+            if (tracked < finds || bell == null) {
+                wrapped().stream().findFirst().ifPresentOrElse(this::tearSilk, () -> runTo(at(0, 0), 2));
                 return false;
             }
             runTo(at(bell.getX(), bell.getZ()), 1);
@@ -961,7 +972,6 @@ public final class TheQuietOneTests {
             if (boss.tickCount < gotUp + TheQuietOne.FEARLESS || !ringByHand(bell)) {
                 return false;
             }
-            heard = 0;
             return boss.isOpen();
         }
 
