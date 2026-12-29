@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
  * Takes pictures of every beast and Binder, from all sides, by night, and in the middle of each attack. Needs nothing
  * from the mobs: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
  *
- * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one.
+ * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one; several names go with commas.
  */
 public final class Pictures implements FabricClientGameTest {
     private static final int WIDTH = 480;
@@ -53,7 +53,7 @@ public final class Pictures implements FabricClientGameTest {
             for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
                 String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath();
                 boolean isWanted = Spellbeasts.id(name).equals(BuiltInRegistries.ENTITY_TYPE.getKey(type))
-                        && (only.isEmpty() || name.equals(only));
+                        && (only.isEmpty() || List.of(only.split(",")).contains(name));
                 if (isWanted && world.getServer().computeOnServer(server ->
                         type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof Fighter)) {
                     new Session(context, world, type, name).run();
