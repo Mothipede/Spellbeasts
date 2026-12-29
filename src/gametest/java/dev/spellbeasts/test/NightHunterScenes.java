@@ -14,12 +14,13 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -31,8 +32,9 @@ import org.jspecify.annotations.Nullable;
 public final class NightHunterScenes implements FabricClientGameTest {
     private static final Vec3 STAGE = new Vec3(0.5, -60, 0.5);
     private static final int SHOTS = 8;
+    private static final int FIELD_OF_VIEW = 45;
     private static final int NOON = 6000;
-    private static final int MIDNIGHT = 18000;
+    private static final int NIGHT = 13100;
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -58,6 +60,7 @@ public final class NightHunterScenes implements FabricClientGameTest {
             world = created;
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
+            command("gamerule minecraft:send_command_feedback false");
             command("gamemode spectator @a");
             command("time set " + NOON);
             if (fights) {
@@ -83,16 +86,21 @@ public final class NightHunterScenes implements FabricClientGameTest {
     }
 
     private void fight(String name, EntityType<? extends Fighter> type, Scene... scenes) {
-        Sheet sheet = new Sheet(context, "hunter_scenes_" + name, 480, 300);
+        Sheet sheet = new Sheet(context, "hunter_scenes_" + name, 480, 320);
         for (Scene scene : scenes) {
             double away = Math.abs(scene.distance);
-            look(STAGE.add(4.5 + away * 0.45, 2, scene.distance / 2), 90, 18);
+            if (scene.distance > 0) {
+                look(STAGE.add(2.4 + away * 0.4, 1.4, scene.distance / 2), 90, 16);
+            } else {
+                // From above, to see all round it.
+                look(STAGE.add(3, 4, 0), 90, 52);
+            }
             Attack attack = world.getServer().computeOnServer(server -> begin(server.overworld(), type, scene));
-            // The end of its wind-up, all of the strike, and a little more.
-            int every = Math.max(1, (attack.active() + 10) / (SHOTS - 1));
+            // The end of its wind-up, all of the strike, and a little more. A picture takes a tick by itself.
+            int every = Math.max(1, (attack.active() + 6) / (SHOTS - 1));
             context.waitTicks(attack.windUp() - 4);
             for (int i = 0; i < SHOTS; i++) {
-                sheet.shoot(scene.attack + " " + (attack.windUp() - 4 + i * every) + " of " + attack.windUp() + "/" + attack.active() + ", hurt " + hurt());
+                sheet.shoot(scene.attack + " " + shownTick() + ", strikes from " + attack.windUp() + " for " + attack.active() + ", hurt " + hurt());
                 context.waitTicks(every);
             }
             clear();
@@ -115,6 +123,18 @@ public final class NightHunterScenes implements FabricClientGameTest {
         return attack;
     }
 
+    /** How far its animation is on the screen. */
+    private int shownTick() {
+        return context.computeOnClient(client -> {
+            for (Entity entity : client.level.entitiesForRendering()) {
+                if (entity instanceof Fighter fighter) {
+                    return Poses.attackTicks(fighter);
+                }
+            }
+            return -1;
+        });
+    }
+
     /** What the target has lost so far. */
     private int hurt() {
         return world.getServer().computeOnServer(server -> server.overworld().getEntities(EntityTypes.HUSK, husk -> true).stream()
@@ -124,28 +144,29 @@ public final class NightHunterScenes implements FabricClientGameTest {
     // The skins
 
     private void skins() {
-        choose("clinger", List.of(ClingerModule.TYPE.entity()), "leap", "cling");
-        choose("gone_cat", List.of(GoneCatModule.TYPE.entity()), "rake", "pounce");
-        choose("glutton_hound", List.of(GluttonHoundModule.TYPE.entity()), "gulp", "inhale");
-        choose("binder", List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE));
-        choose("keymaster", List.of(BinderModule.KEYMASTER), "key_fan", "chain_sweep");
+        // A narrow view, which shows both from the same side.
+        context.runOnClient(client -> client.options.fov().set(FIELD_OF_VIEW));
+        choose("clinger", List.of(ClingerModule.TYPE.entity()), "leap");
+        choose("gone_cat", List.of(GoneCatModule.TYPE.entity()), "pounce");
+        choose("glutton_hound", List.of(GluttonHoundModule.TYPE.entity()), "gulp");
+        choose("binder", List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE), null);
+        choose("keymaster", List.of(BinderModule.KEYMASTER), "chain_sweep");
     }
 
-    /** By day, from the side, by night, and in the middle of some attacks. The A is always on the left. */
-    private void choose(String name, List<EntityType<? extends Fighter>> types, String... attacks) {
+    /** By day, from the side, in the middle of an attack or from behind, and by night. The A is always on the left. */
+    private void choose(String name, List<EntityType<? extends Fighter>> types, @Nullable String attack) {
         Sheet sheet = new Sheet(context, "choose_" + name, 800, 520);
         for (EntityType<? extends Fighter> type : types) {
             command("time set " + NOON);
             String prefix = types.size() == 1 ? "" : type.toShortString() + ", ";
             pair(sheet, type, prefix + "from the front", 25, null);
             pair(sheet, type, prefix + "from the side", 70, null);
-            for (String attack : attacks) {
+            if (attack == null) {
+                pair(sheet, type, prefix + "from behind", 205, null);
+            } else {
                 pair(sheet, type, prefix + attack, 25, attack);
             }
-            if (types.size() > 1) {
-                pair(sheet, type, prefix + "from behind", 205, null);
-            }
-            command("time set " + MIDNIGHT);
+            command("time set " + NIGHT);
             pair(sheet, type, prefix + "at night", 25, null);
         }
         sheet.save();
@@ -154,15 +175,18 @@ public final class NightHunterScenes implements FabricClientGameTest {
     private void pair(Sheet sheet, EntityType<? extends Fighter> type, String label, float turned, @Nullable String attack) {
         double size = Math.max(type.getWidth() * 1.7, type.getHeight());
         double apart = size * 0.55 + 0.25;
-        look(STAGE.add(0, type.getHeight() * 0.55 + 0.5, 1.2 + size * 1.35), 180, 14);
+        double away = 1.2 + size * 1.35;
+        // Each is turned to the camera, so that both show the same side.
+        float inward = (float) Math.toDegrees(Math.atan2(apart, away));
+        look(STAGE.add(0, type.getHeight() * 0.55 + 0.5, away), 180, 17);
         int windUp = world.getServer().computeOnServer(server -> {
             int ticks = 5;
             for (int i = 0; i < 2; i++) {
-                Fighter fighter = put(server.overworld(), type, STAGE.add(i == 0 ? -apart : apart, 0, 0), turned, i == 0 ? "A" : "B");
+                Fighter fighter = put(server.overworld(), type, STAGE.add(i == 0 ? -apart : apart, 0, 0), turned + (i == 0 ? -inward : inward), i == 0 ? "A" : "B");
                 Attack shown = fighter.attacks().stream().filter(each -> each.name().equals(attack)).findFirst().orElse(null);
                 if (shown != null) {
                     Poses.attack(fighter, shown);
-                    ticks = shown.windUp() + 2;
+                    ticks = shown.windUp() - 2;
                 }
             }
             return ticks;
@@ -203,11 +227,8 @@ public final class NightHunterScenes implements FabricClientGameTest {
     }
 
     private void clear() {
-        world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(entity -> {
-            if (entity instanceof LivingEntity && !(entity instanceof net.minecraft.world.entity.player.Player)) {
-                entity.discard();
-            }
-        }));
-        context.waitTicks(12);
+        world.getServer().runOnServer(server -> server.overworld().getEntities(EntityTypeTest.forClass(Mob.class), mob -> true).forEach(Entity::discard));
+        // Until the last of the dust has settled, too.
+        context.waitTicks(30);
     }
 }

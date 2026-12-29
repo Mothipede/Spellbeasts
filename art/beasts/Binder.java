@@ -27,6 +27,7 @@ public final class Binder implements Creature {
     private Ramp coat;
     private Ramp trim;
     private Ramp plate;
+    private Ramp cover;
 
     @Override public String id() { return "binder"; }
 
@@ -50,6 +51,7 @@ public final class Binder implements Creature {
         coat = second ? TANNED : COAT;
         trim = second ? GREEN : TRIM;
         plate = second ? BRONZE : IRON;
+        cover = second ? GREEN : BOOK_RED;
         coat(t);
         mask(t);
         catcher(t);
@@ -116,14 +118,14 @@ public final class Binder implements Creature {
         t.fill("catcher_brow:front", p -> p.fy == 1 ? trim.at(0.6) : Tex.KEEP);
         t.fill("catcher_cheek_l:front", p -> trim.at(0.55 - 0.06 * p.fy));
         t.fill("catcher_brow:bottom,catcher_cheek_l:right,catcher_hood:front", p -> coat.step(0));
-        book(t, "catcher_cover_*,catcher_back", BOOK_RED);
+        book(t, "catcher_cover_*,catcher_back", cover);
         t.fill("catcher_page_*", p -> p.face == Face.FRONT ? PAPER.at(0.82 - 0.1 * (p.fx == 0 || p.fx == p.fw - 1 ? 1 : 0)) : PAPER.at(p.side() ? (p.fx & 1) * 0.3 + 0.3 : 0.4 + (p.fx & 1) * 0.2));
         // An empty cage drawn on one page, lines of writing on the other.
         t.pens("i", "#3B2E3A", "r", "#8A2F2F");
         t.stamp("catcher_page_r", Face.FRONT, 0, 0, ".....", ".iii.", "i.i.i", "i.i.i", "i.i.i", "iiiii", "", ".rr..");
         t.stamp("catcher_page_l", Face.FRONT, 0, 0, ".....", "iii..", "", "ii.i.", "", "iiii.", "", "ii...");
-        book(t, "catcher_book_l", BOOK_GREEN);
-        book(t, "catcher_book_r", BOOK_RED);
+        book(t, "catcher_book_l", cover == GREEN ? BOOK_RED : BOOK_GREEN);
+        book(t, "catcher_book_r", cover);
         // Two crossed sheets, so that the chain never vanishes edge on.
         t.fill("catcher_chain", p -> chain(p.fx - 1, p.fy + 1, 99));
         t.fill("catcher_chain_side", p -> chain(p.fx - 1, p.fy + 3, 99));
@@ -149,10 +151,10 @@ public final class Binder implements Creature {
         t.stamp("guard_cuirass", Face.FRONT, 0, 0, "l........l", "....ld....", "....ld....", "....ld....", "...l..d...", "tTttTttTtt", "ttTttTttTt", "dsdsdsdsds");
         t.stamp("guard_cuirass", Face.BACK, 0, 0, "", "....ds....", "....ds....", "....ds....", "", "tTttTttTtt", "ttTttTttTt", "dsdsdsdsds");
         t.flanks("guard_cuirass", 0, 5, "tTttTtt", "ttTttTt", "dsdsdsd");
-        t.fill("guard_cover", p -> BOOK_RED.at(p.tone() + 0.05 + 0.16 * Pattern.patches(p.x, p.y, 0, 4, 21)));
+        t.fill("guard_cover", p -> cover.at(p.tone() + 0.05 + 0.16 * Pattern.patches(p.x, p.y, 0, 4, 21)));
         t.fill("guard_cover:back", p -> PAPER.at(0.3 + 0.12 * Pattern.patches(p.x, p.y, 0, 4, 22)));
-        t.fill("guard_spine", p -> p.side() && p.fy % 5 == 2 ? LEATHER.at(0.85) : BOOK_RED.at(p.tone() - 0.1 - (p.side() && p.fy % 5 == 3 ? 0.2 : 0)));
-        t.pens("l", "#A3A9AD", "m", "#6C7074", "d", "#44494D", "k", "#17171A", "g", "#B08D3C", "r", "#5A2122");
+        t.fill("guard_spine", p -> p.side() && p.fy % 5 == 2 ? LEATHER.at(0.85) : cover.at(p.tone() - 0.1 - (p.side() && p.fy % 5 == 3 ? 0.2 : 0)));
+        t.pens("l", "#A3A9AD", "m", "#6C7074", "d", "#44494D", "k", "#17171A", "g", "#B08D3C", "r", hex(cover, 1));
         t.stamp("guard_cover", Face.FRONT, 0, 0, "lllmmmmmmmmll", "llm........ml", "lm..........m", "m...........m", "m..rrrrrrr..m", "m..r.....r..m", "m..r.....r..m", "m..r.....r..m",
             "mmmmmmmmmmmmm", "ddddddddddddd", "m...........m", "m..r.....r..m", "m..r.....r..m", "m..r.....r..m", "m..r.....r..m", "m..rrrrrrr..m", "m...........m", "m...........m", "lm..........m", "llm........md", "dddmmmmmmmmdd");
         t.fill("guard_boss", p -> IRON.at(p.tone() + 0.1));

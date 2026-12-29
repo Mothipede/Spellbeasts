@@ -481,4 +481,27 @@ public final class BinderTests {
             });
         });
     }
+
+    /** What he does when somebody has got to him. */
+    @GameTest(maxTicks = 100)
+    public void scribeBurnsWhoStaysClose(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Scribe scribe = binder(helper, BinderModule.SCRIBE, MIDDLE.add(0, 0, -1));
+        ServerPlayer stays = Fixtures.player(helper, MIDDLE.add(0, 0, 1));
+        ServerPlayer leaves = Fixtures.player(helper, MIDDLE.add(1, 0, 1));
+        scribe.setTarget(stays);
+        helper.onEachTick(() -> {
+            if (scribe.currentAttack() == Scribe.BURN && Poses.attackTicks(scribe) == Scribe.BURN.windUp() - 2) {
+                leaves.setPos(helper.absoluteVec(MIDDLE.add(1, 0, 4)));
+            }
+            helper.assertTrue(leaves.getHealth() == leaves.getMaxHealth() && !leaves.isOnFire(), "It should miss whoever steps back");
+            if (stays.getHealth() < stays.getMaxHealth()) {
+                helper.assertValueEqual(scribe.currentAttack(), Scribe.BURN, "what hurt");
+                helper.assertTrue(stays.isOnFire(), "The paper burns");
+                Fixtures.leave(stays);
+                Fixtures.leave(leaves);
+                helper.succeed();
+            }
+        });
+    }
 }

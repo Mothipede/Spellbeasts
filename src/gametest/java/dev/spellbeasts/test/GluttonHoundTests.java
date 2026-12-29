@@ -31,6 +31,7 @@ public final class GluttonHoundTests {
     private static final Attack GULP = Arena.attack(GluttonHoundModule.TYPE, "gulp");
     private static final Attack BELLY_FLOP = Arena.attack(GluttonHoundModule.TYPE, "belly_flop");
     private static final Attack INHALE = Arena.attack(GluttonHoundModule.TYPE, "inhale");
+    private static final Attack WHIRL = Arena.attack(GluttonHoundModule.TYPE, "whirl");
     private static final Attack EAT = Arena.attack(GluttonHoundModule.TYPE, "eat");
 
     // The fight
@@ -58,6 +59,48 @@ public final class GluttonHoundTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    /** The chain reaches who stays at its back, and nobody who backs off in time. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
+    public void whirlHitsWhoStaysBehindIt(GameTestHelper helper) {
+        ServerPlayer stays = Arena.enter(helper);
+        ServerPlayer leaves = Fixtures.player(helper, CENTRE.add(1, 0, 0));
+        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, stays, CENTRE.add(0, 0, 2.4));
+        lookSouth(hound);
+        Poses.attack(hound, WHIRL);
+        helper.runAfterDelay(WHIRL.windUp() - 2, () -> {
+            helper.assertValueEqual(stays.getHealth(), 20F, "health before the chain flies");
+            Arena.stand(helper, leaves, CENTRE.add(1, 0, -2));
+        });
+        helper.runAfterDelay(WHIRL.length() - 1, () -> {
+            helper.assertValueEqual(stays.getHealth(), 10F, "health of the one who stayed");
+            helper.assertValueEqual(leaves.getHealth(), 20F, "health of the one who backed off");
+            Fixtures.leave(stays);
+            Fixtures.leave(leaves);
+            helper.succeed();
+        });
+    }
+
+    /** To run round it is right while it breathes in. To stay there afterwards is not. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 140)
+    public void whirlsAtWhoStaysBehindItAfterABreath(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        GluttonHound hound = Arena.hunter(helper, GluttonHoundModule.TYPE, player, CENTRE.add(0, 0, -6));
+        lookSouth(hound);
+        Poses.attack(hound, INHALE);
+        helper.runAfterDelay(INHALE.windUp() + INHALE.active(), () -> Arena.stand(helper, player, CENTRE.add(0, 0, -8.4)));
+        helper.runAfterDelay(INHALE.length() + 3, () -> {
+            helper.assertValueEqual(hound.currentAttack(), WHIRL, "its answer");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void lookSouth(GluttonHound hound) {
+        hound.setYRot(0);
+        hound.setYHeadRot(0);
+        hound.setYBodyRot(0);
     }
 
     /** Golden food, named food, a fish in a bucket and things that aren't food, in the hotbar and on the ground. */

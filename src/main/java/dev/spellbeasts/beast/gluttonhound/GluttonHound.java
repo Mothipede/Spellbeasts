@@ -46,6 +46,8 @@ public final class GluttonHound extends BeastEntity {
     private static final double GULP_FROM = 3.5;
     /** Blocks a tick that it lunges with a bite, because nobody stands still in front of its jaws. */
     private static final double GULP_STEP = 0.5;
+    /** Its jaws fall shut this many ticks into the lunge. */
+    private static final int JAWS_SHUT = 2;
     private static final double WHIRL_FROM = 3.2;
     private static final int WHIRL_EVERY = 100;
     /** Degrees, clockwise from its nose: where the chain lies when the whirl begins, and how far it flies. See the animation. */
@@ -320,8 +322,10 @@ public final class GluttonHound extends BeastEntity {
             }
         } else if (attack == GULP) {
             if (attack.isActive(tick)) {
-                strikeInFront(attack, 60);
                 dash(GULP_STEP);
+                if (tick >= attack.windUp() + JAWS_SHUT) {
+                    strikeInFront(attack, 60);
+                }
             }
         } else if (attack == INHALE) {
             tickInhale(level, tick);
