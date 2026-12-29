@@ -42,6 +42,7 @@ final class Recipes {
         rockBeetle();
         penguin();
         newt();
+        iceBear();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -525,6 +526,20 @@ final class Recipes {
         make("newt/burst", 2, WARNING, t -> t.noise(.5, "0:4200 .2:1900 1:500", 1.1, "0:1 .3:.5 1:0").add(0, .9, t.thud(.25, 80)).add(.05, .7, bubbles(t, .5, 420)));
         make("newt/tail_off", 2, WARNING + 1, t -> t.snaps(.25, 60, 1500, "0:1 1:.2").add(0, .8, t.noise(.3, "0:800 .4:2600 1:600", 1.3, "0:0 .1:1 1:0")).add(.12, .8, t.voice(.6).pitch("0:330 .2:390 1:150").mouth(1.5, "iAo").growl(.9).tense(.9).breath("1").loud("0:0 .05:1 1:0").sound()));
         make("newt/regrow", 1, HURT, t -> bubbles(t, 1, 300).loud("0:.3 .8:1 1:0").add(.1, .5, t.voice(.9).pitch("0:70 1:190").mouth(1.7, "muoa").growl(.4).tense(.5).breath(".8").loud("0:0 .8:1 1:0").sound()));
+    }
+
+    /** A polar bear in its prime: Slow Winter's chest, but awake and angry, and the ice on it only ticks. */
+    private static void iceBear() {
+        make("ice_bear/ambient", 3, IDLE + 1, t -> t.voice(.95).pitch(t.pick("0:66 .3:88 1:54", "0:78 .5:60 1:70", "0:60 .6:82 1:50")).mouth(1.8, t.pick("oau", "uoa", "aou")).growl(.85).tense(.7).breath(".9")
+            .loud("0:0 .1:1 .6:.6 1:0").sound().add(.3, .15, ice(t, .4, 9)));
+        make("ice_bear/hurt", 3, HURT, t -> t.voice(.45).pitch("0:150 .2:225 1:96").mouth(1.6, t.pick("eAo", "aAu", "Aeo")).growl(.7).tense(.9).breath(".6").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.6).add(0, .2, ice(t, .25, 30)));
+        make("ice_bear/death", 1, DEATH, t -> t.voice(2.2).pitch("0:190 .12:205 .45:105 .8:56 1:34").mouth(1.8, "AAaoum").growl(.65).tense(.75).breath("0:.6 .6:1.2 1:2.6").unsteady(.05).loud("0:0 .03:1 .45:.75 .8:.35 1:0").sound().drive(1.5)
+            .add(1.7, 1, t.thud(.6, 46)).add(1.7, .35, ice(t, .7, 24)));
+        // As long as the wind-up of a slide, and highest right before it lets go.
+        make("ice_bear/roar", 2, WARNING + 1, t -> t.voice(1.15).pitch("0:84 .3:150 .75:172 1:80").mouth(1.7, "uAAeo").growl(.85).tense(.95).breath(".9").unsteady(.04).loud("0:0 .15:.8 .75:1 1:0").sound().drive(2.6));
+        // Breaks off right before the frost comes.
+        make("ice_bear/inhale", 1, WARNING, t -> t.noise(1.2, "0:560 .9:3200 1:3500", 1.8, "0:0 .4:.5 .95:1 1:0").add(0, .5, t.voice(1.1).pitch("0:62 1:124").mouth(1.8, "uoa").growl(.8).tense(.6).breath("1.8").loud("0:0 .9:1 1:0").sound()));
+        make("ice_bear/breath", 2, WARNING - 1, t -> t.noise(.8, "0:7200 .3:5600 1:3400", 1.2, "0:0 .06:1 .7:.7 1:0").pulse(11, .3).add(0, .55, t.noise(.8, "0:1100 1:460", 1.3, "0:0 .1:1 1:0")).add(.05, .3, ice(t, .7, 26)));
     }
 
     private Recipes() {}

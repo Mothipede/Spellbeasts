@@ -10,6 +10,7 @@ import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.gravemare.GravemareModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.icebear.IceBearModule;
 import dev.spellbeasts.beast.kitefox.KitefoxModule;
 import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
@@ -92,6 +93,7 @@ final class Modules {
             PenguinModule::register,
             NewtModule::register,
             DeathCurse::register,
+            IceBearModule::register,
     };
 
     static void registerAll() {
