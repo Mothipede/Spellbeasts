@@ -127,8 +127,8 @@ final class SpellbeastsCommand {
         wear(player, EquipmentSlot.FEET, Items.DIAMOND_BOOTS);
         for (ItemStack stack : List.of(new ItemStack(Items.NETHERITE_SWORD), new ItemStack(Items.NETHERITE_AXE),
                 new ItemStack(Items.NETHERITE_PICKAXE), new ItemStack(Items.BOW), new ItemStack(Items.SHIELD),
-                new ItemStack(Items.FISHING_ROD), new ItemStack(Items.CAMPFIRE, 4), new ItemStack(Items.WATER_BUCKET), new ItemStack(ModItems.CHAINED_BOOK, 8),
-                new ItemStack(Items.GOLDEN_CARROT, 32), new ItemStack(Items.ARROW, 64))) {
+                new ItemStack(Items.FISHING_ROD), new ItemStack(Items.CAMPFIRE, 4), new ItemStack(Items.WATER_BUCKET),
+                new ItemStack(ModItems.CHAINED_BOOK, 8), new ItemStack(Items.GOLDEN_CARROT, 32), new ItemStack(Items.ARROW, 64))) {
             player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         }
         return 1;

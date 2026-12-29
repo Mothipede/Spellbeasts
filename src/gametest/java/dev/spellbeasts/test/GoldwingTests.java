@@ -35,6 +35,7 @@ import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -447,24 +448,40 @@ public final class GoldwingTests {
         });
     }
 
-    // Alone, because it flies further than its own area, and other tests could be in its way.
-    @GameTest(maxTicks = 500, skyAccess = true, environment = "spellbeasts_test:alone")
+    /**
+     * In free air, because it flies out of its own area. The padding keeps other tests away and lifts this one off the ground,
+     * so the bird starts under it, where no walls are. The land around is loaded, or it would find no place to sit.
+     */
+    @GameTest(maxTicks = 500, padding = 24, environment = "spellbeasts_test:alone")
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
-        Fixtures.floor(helper);
+        ServerLevel level = helper.getLevel();
+        ChunkPos middle = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
+        List<ChunkPos> land = ChunkPos.rangeClosed(middle, 2).toList();
+        land.forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), true));
+        // Stops the clock until it has loaded. On a busy computer that can take longer than this test may last.
+        level.waitForEntities(middle, 2);
         Goldwing bird = birdWithNest(helper, null);
+        bird.snapTo(helper.absoluteVec(new Vec3(4.5, -19, 4.5)));
         Vec3 start = bird.position();
         // Looking down must not shorten its flight.
         bird.setXRot(80);
         // Something that no other test uses, because it flies out of this one.
         bird.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RESIN_BRICK, 2));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
-            List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2, 60);
-            helper.assertTrue(found.getFirst().distanceTo(bird) < 6, "The bricks are not where it landed");
-            helper.assertTrue(bird.position().distanceTo(start) > 10, "It flew only " + bird.position().distanceTo(start) + " blocks");
-            found.forEach(Entity::discard);
-            bird.discard();
-        });
+        bird.setNoAi(true);
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(land.stream().allMatch(chunk -> level.isPositionEntityTicking(chunk.getMiddleBlockPosition(0))),
+                        "The land isn't awake yet"))
+                .thenExecute(() -> bird.setNoAi(false))
+                .thenWaitUntil(() -> {
+                    helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
+                    List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2, 30);
+                    helper.assertTrue(found.getFirst().distanceTo(bird) < 6, "The bricks are not where it landed");
+                    double flown = bird.position().subtract(start).horizontalDistance();
+                    helper.assertTrue(flown > 10 && flown < 23, "It should fly once, not " + flown + " blocks");
+                    found.forEach(Entity::discard);
+                    bird.discard();
+                })
+                .thenSucceed();
     }
 
     @GameTest(maxTicks = 500)

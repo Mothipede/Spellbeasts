@@ -123,14 +123,15 @@ public final class BinderTests {
         });
     }
 
+    /** He is saved without it, because from the robbery on it is owed to the player anyway. */
     @GameTest(maxTicks = 200)
-    public void savedCatcherKeepsTheBeast(GameTestHelper helper) {
+    public void unloadedCatcherGivesTheBeastBackOnce(GameTestHelper helper) {
         afterRobbery(helper, (player, catcher) -> {
             TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
             catcher.saveWithoutId(saved);
-            catcher.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
-            helper.assertTrue(books(player).isEmpty(), "Unloading him gives nothing back");
-            // In Peaceful the game leaves out every monster that isn't allowed there, and his loot would be gone with him.
+            catcher.setRemoved(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+            hasItBackOnce(helper, player);
+            // In Peaceful the game leaves out every monster that isn't allowed there.
             Entity loaded = inPeaceful(helper, () -> {
                 Entity again = EntityType.create(BinderModule.CATCHER, TagValueInput.create(ProblemReporter.DISCARDING,
                         helper.getLevel().registryAccess(), saved.buildResult()), helper.getLevel(), EntitySpawnReason.LOAD).orElseThrow();
@@ -138,14 +139,14 @@ public final class BinderTests {
                 again.checkDespawn();
                 return again;
             });
-            helper.assertTrue(loaded.isAlive() && books(player).isEmpty(), "He should still be there, with the beast");
+            helper.assertTrue(loaded.isAlive(), "He should still be there");
+            helper.assertFalse(loaded.isCurrentlyGlowing(), "He has nothing any more that would be worth a chase");
             loaded.kill(helper.getLevel());
             hasItBackOnce(helper, player);
             Fixtures.leave(player);
             helper.succeed();
         });
     }
-
     /** Does something in a Peaceful world. All within one tick, so that the other tests don't notice. */
     static <T> T inPeaceful(GameTestHelper helper, Supplier<T> what) {
         MinecraftServer server = helper.getLevel().getServer();

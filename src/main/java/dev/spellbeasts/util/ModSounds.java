@@ -17,7 +17,7 @@ public final class ModSounds {
     public static final SoundEvent ITEM_QUENCH = register("item.quench");
     /** A beast goes into the item that killed it. */
     public static final SoundEvent BEAST_BIND = register("beast.bind");
-    /** A beast breaks out of a dead player's gear. */
+    /** A beast breaks out of a dead player's gear or of an item that broke. */
     public static final SoundEvent BEAST_BREAKOUT = register("beast.breakout");
     /** A trick has worked: the beast is open and takes double damage. */
     public static final SoundEvent BEAST_OPEN = register("beast.open");
