@@ -226,10 +226,12 @@ public final class AnvilbackPowerTests {
         ItemStack wings = Fixtures.with(Items.ELYTRA, AnvilbackModule.TYPE, 3);
         player.setItemSlot(EquipmentSlot.CHEST, wings);
         float shell = lostToExplosion(helper, player);
-        helper.assertTrue(Math.abs(shell - plain * 0.8F) < 0.01F, "Expected 80 % of " + plain + ", got " + shell);
+        // What it takes off any blow to somebody who hasn't stood still for long, and then its share of an explosion.
+        float kept = 0.935F * 0.8F;
+        helper.assertTrue(Math.abs(shell - plain * kept) < 0.01F, "Expected 74.8 % of " + plain + ", got " + shell);
         enchant(helper, wings, Enchantments.BLAST_PROTECTION, 4);
         float both = lostToExplosion(helper, player);
-        helper.assertTrue(Math.abs(both - plain * 0.8F * 0.68F) < 0.01F, "Blast Protection IV should take off 32 % more, but left " + both);
+        helper.assertTrue(Math.abs(both - plain * kept * 0.68F) < 0.01F, "Blast Protection IV should take off 32 % more, but left " + both);
         helper.runAfterDelay(15, () -> {
             // Only then does the game look at the enchantments of what is worn.
             Fixtures.tick(player, 1);

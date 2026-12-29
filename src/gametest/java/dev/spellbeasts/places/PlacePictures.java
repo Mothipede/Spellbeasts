@@ -186,7 +186,8 @@ public final class PlacePictures implements FabricClientGameTest {
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in %s run tp @p %.2f %.2f %.2f %.1f %.1f",
                 found.dimension(), from.x, from.y - 1.62, from.z, yaw, pitch));
         context.waitTicks(10);
-        world.getConnection().waitForChunksRender();
+        // Up to 60 seconds, because each place is far from the last, and all the land there is new.
+        world.getConnection().waitForChunksRender(false, 20 * 60);
         context.waitTicks(name.isEmpty() ? 2 : 10);
         if (!name.isEmpty()) {
             context.takeScreenshot(TestScreenshotOptions.of(found.name() + "_" + name).withSize(960, 600).disableCounterPrefix()

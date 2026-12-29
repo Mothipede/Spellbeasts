@@ -16,6 +16,7 @@ import java.util.Optional;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ServerboundClientCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -191,7 +192,12 @@ public final class OldFoeTests {
     /** Lets this beast kill the player, and returns the player after coming back. */
     private static ServerPlayer dieBy(BeastEntity beast, ServerPlayer player) {
         player.hurtServer(player.level(), beast.damageSources().mobAttack(beast), 10000);
-        ServerPlayer next = player.level().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        if (!player.isDeadOrDying()) {
+            throw new IllegalStateException("The blow did nothing");
+        }
+        // Like the button on the screen. Without it the game goes on protecting its player.
+        player.connection.handleClientCommand(new ServerboundClientCommandPacket(ServerboundClientCommandPacket.Action.PERFORM_RESPAWN));
+        ServerPlayer next = player.connection.player;
         // Until a client says this, the game protects its player from all damage.
         next.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
         next.setPos(player.position());
