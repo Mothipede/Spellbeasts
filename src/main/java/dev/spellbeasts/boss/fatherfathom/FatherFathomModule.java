@@ -25,7 +25,7 @@ public final class FatherFathomModule {
     static final SoundEvent FOULED = ModSounds.register("boss.father_fathom.fouled");
     static final SoundEvent CLEARED = ModSounds.register("boss.father_fathom.cleared");
 
-    public static final BossType<FatherFathom> TYPE = BossType.register("father_fathom", FatherFathom::new, 2.4F, 2.6F, Boss.attributes(600, 4.6),
+    public static final BossType<FatherFathom> TYPE = BossType.register("father_fathom", FatherFathom::new, 2.4F, 2.6F, Boss.attributes(700, 4.6),
             List.of(Boss.PHASE_CHANGE, FatherFathom.INK_JET, FatherFathom.SWEEP_LEFT, FatherFathom.SWEEP_RIGHT, FatherFathom.SHOT,
                     FatherFathom.GRASP, FatherFathom.CRUSH, FatherFathom.INK_RAIN, FatherFathom.DRINK_UP, FatherFathom.FLOOD),
             RiptailModule.TYPE, new FatherFathomArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.PURPLE);
