@@ -52,7 +52,7 @@ public final class NewtTail extends Entity {
     static void drop(ServerLevel level, Newt newt, Vec3 at) {
         NewtTail tail = create(level, newt, at);
         // It jumps a little to a side, each of a rare one's to another.
-        tail.setDeltaMovement((newt.getRandom().nextDouble() - 0.5) * 0.3, 0.3, (newt.getRandom().nextDouble() - 0.5) * 0.3);
+        tail.setDeltaMovement((newt.getRandom().nextDouble() - 0.5) * 0.7, 0.3, (newt.getRandom().nextDouble() - 0.5) * 0.7);
         level.addFreshEntity(tail);
     }
 

@@ -338,7 +338,7 @@ public class Newt extends BeastEntity {
         if (hurt && isAtTail && isAlive()) {
             tailWounds += before - getHealth();
             // Sparks of its light, so that one sees where a blow counts.
-            Vec3 tail = tailPlace(1.2);
+            Vec3 tail = tailPlace(1.6);
             level.sendParticles(GREEN, tail.x, tail.y, tail.z, 12, 0.2, 0.2, 0.2, 0);
             if (tailWounds >= getMaxHealth() * TAIL_HEALTH) {
                 loseTail(level);
@@ -349,7 +349,7 @@ public class Newt extends BeastEntity {
 
     /** A place in its tail, this many blocks behind its middle. */
     private Vec3 tailPlace(double behind) {
-        return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(-behind)).add(0, 0.4, 0);
+        return position().add(Vec3.directionFromRotation(0, yBodyRot).scale(-behind)).add(0, 0.5, 0);
     }
 
     private void loseTail(ServerLevel level) {
@@ -358,7 +358,7 @@ public class Newt extends BeastEntity {
         entityData.set(DATA_TAIL, 0F);
         playSound(NewtModule.TAIL_OFF);
         for (int i = 0; i < (isRare() ? 3 : 1); i++) {
-            NewtTail.drop(level, this, tailPlace(1.4));
+            NewtTail.drop(level, this, tailPlace(1.8));
         }
         open(OPEN);
     }
@@ -368,7 +368,7 @@ public class Newt extends BeastEntity {
             // Little by little, but only where a wound is, so that it shows.
             if (tickCount % 20 == 0 && getHealth() < getMaxHealth()) {
                 heal(getMaxHealth() * HEALS);
-                Vec3 tail = tailPlace(1);
+                Vec3 tail = tailPlace(1.4);
                 level.sendParticles(ParticleTypes.HAPPY_VILLAGER, tail.x, tail.y, tail.z, 4, 0.4, 0.3, 0.4, 0);
             }
             return;

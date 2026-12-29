@@ -1,5 +1,6 @@
 package dev.spellbeasts.client.beast.newt;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import dev.spellbeasts.beast.newt.Newt;
 import dev.spellbeasts.beast.newt.NewtModule;
 import dev.spellbeasts.client.beast.BeastAnimations;
@@ -14,9 +15,11 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws the newt with as much of its tail as it has. */
 final class NewtRenderer extends BeastRenderer<Newt, NewtRenderer.State> {
+    /** It is drawn this much larger than its model: long enough to block a path. */
+    static final float SIZE = 1.3F;
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             NewtAnimations.IDLE,
-            new Gait(NewtAnimations.WALK, 7, 0.58F),
+            new Gait(NewtAnimations.WALK, 7 * SIZE, 0.58F),
             null,
             NewtAnimations.OPEN,
             NewtAnimations.DEATH,
@@ -24,12 +27,17 @@ final class NewtRenderer extends BeastRenderer<Newt, NewtRenderer.State> {
                     "arch", NewtAnimations.ARCH, "flail", NewtAnimations.FLAIL, "cast", NewtAnimations.CAST));
 
     NewtRenderer(EntityRendererProvider.Context context) {
-        super(context, NewtModule.TYPE, new Model(context.bakeLayer(NewtClientModule.LAYER)), 0.6F);
+        super(context, NewtModule.TYPE, new Model(context.bakeLayer(NewtClientModule.LAYER)), 0.8F);
     }
 
     @Override
     public State createRenderState() {
         return new State();
+    }
+
+    @Override
+    protected void scale(State state, PoseStack pose) {
+        pose.scale(SIZE, SIZE, SIZE);
     }
 
     @Override

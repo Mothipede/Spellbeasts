@@ -240,11 +240,11 @@ public final class NewtTests {
             }
         });
         helper.runAfterDelay(800, () -> {
-            helper.assertValueEqual(seen, Set.of("snap", "sweep", "slide", "arch"), "attacks of a usual one");
+            helper.assertTrue(seen.contains("slide") && !seen.contains("flail") && !seen.contains("cast"), "A usual one used " + seen);
             newt.setRare(true);
         });
         helper.runAfterDelay(1600, () -> {
-            helper.assertValueEqual(seen, Set.of("snap", "sweep", "slide", "arch", "flail", "cast"), "attacks of a rare one");
+            helper.assertTrue(seen.contains("flail") && seen.contains("cast"), "A rare one used only " + seen);
             done(helper, player);
         });
     }

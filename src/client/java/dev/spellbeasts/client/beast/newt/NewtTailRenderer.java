@@ -49,7 +49,7 @@ final class NewtTailRenderer extends EntityRenderer<NewtTail, NewtTailRenderer.S
         pose.pushPose();
         pose.rotateDegrees(Axis.YP, 180 - state.yRot);
         // The same steps that turn the model of any mob the right way up.
-        pose.scale(-1, -1, 1);
+        pose.scale(-NewtRenderer.SIZE, -NewtRenderer.SIZE, NewtRenderer.SIZE);
         pose.translate(0, -1.501F, 0);
         collector.submitModel(model, state, pose, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         // Like the glow of the beasts, see BeastRenderer.
