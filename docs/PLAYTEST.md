@@ -85,7 +85,7 @@ He drops his hammer and 16 essence. Finish him with a hot item and he goes into 
 
 An old Stormheron with 500 health on an open roof with four rods. `/spellbeasts boss long_thunder` on open ground, then the Thunder Key on the lectern. The door, the shield, dying, the hammer and the 16 essence work as with Old Cinder. 8 Stormheron essence wake it again.
 
-It takes only a sixth of the damage. **Its trick:** once it has used all its attacks, it circles under the clouds, and the small clouds over the rods light up one after another. When sparks fly from all four rods, use the rods in the same order. Get it right and the bolt hits the bird: **open** for 5 seconds. The song has three notes, then four, then five. You have 4 seconds, and 2 more for each note.
+It takes only a tenth of the damage. **Its trick:** once it has used all its attacks, it circles under the clouds, and the small clouds over the rods light up one after another. When sparks fly from all four rods, use the rods in the same order. Get it right and the bolt hits the bird: **open** for 5 seconds, and it takes double damage. The song has three notes, then four, then five. You have 4 seconds, and 2 more for each note.
 
 Lightning goes past a shield, so walk out of the rings and lines. Walk against the gale. A raised rod catches a ball of lightning.
 

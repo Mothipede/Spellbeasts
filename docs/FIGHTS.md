@@ -438,8 +438,8 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** a storm-dark heron, 1.4 x 3.4, wings 6 across, with a comb of seven quills that spark. Body 14x13x24, neck in three pieces 4x9x4, head 6x5x8, beak 2x2x15, quills 1x1x14, legs 3x24x3, wings in two sections 22x1x15 and 20x1x12. Storm `#2E3A4F` `#465872` `#6B82A0`, belly `#C9D8E2`, beak `#D9A62E`, sparks `#6FC7F2`.
 **Sound:** `item.trident.thunder` (0.5), wings `entity.phantom.flap` (0.6), the song `block.note_block.bell`.
 **Arena:** an open roof, 29x29, with a wall 4 high. Four rods 8.5 from the middle, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
-**Health** 500. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.15**, and x1.5 while open.
-**How long:** measured like Old Cinder. Well equipped 1:38 to 1:43, with the plain sword 2:00 to 2:03, opened 3 times each.
+**Health** 500. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.1**, and x2 while open.
+**How long:** measured like Old Cinder. Well equipped 1:42 to 1:43, opened 3 times. With the plain sword 2:14 to 2:32, opened 3 or 4 times. Without ever solving the song 4:12 and 7:28.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|

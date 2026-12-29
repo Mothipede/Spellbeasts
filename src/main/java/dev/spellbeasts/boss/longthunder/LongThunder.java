@@ -146,7 +146,7 @@ public final class LongThunder extends Boss {
     @Override
     protected float share(DamageSource source) {
         // So little while closed that the song pays off even with the best sword.
-        return isOpen() ? 1.5F : 0.15F;
+        return isOpen() ? 2 : 0.1F;
     }
 
     // The arena

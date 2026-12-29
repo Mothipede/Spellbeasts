@@ -52,7 +52,7 @@ public final class LongThunderTests {
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
                     fight.boss.setNoAi(true);
-                    helper.assertValueEqual(fight.lossFrom(10), 1.5F, "damage while closed");
+                    helper.assertValueEqual(fight.lossFrom(10), 1F, "damage while closed");
                     fight.use(1);
                     helper.assertTrue(fight.isRaised(1), "A rod works between two songs, and the arena lets it");
                 })
@@ -80,7 +80,7 @@ public final class LongThunderTests {
                     helper.assertTrue(fight.boss.isOpen(), "The bolt strikes it down");
                     helper.assertFalse(fight.isRaised(notes.get(2)), "The rods go down");
                     fight.boss.damageCooldownTime = 0;
-                    helper.assertValueEqual(fight.lossFrom(10), 15F, "damage while open");
+                    helper.assertValueEqual(fight.lossFrom(10), 20F, "damage while open");
                     fight.leave();
                 })
                 .thenSucceed();
