@@ -244,6 +244,13 @@ public final class DartfrogTests {
         watch(helper, true, Set.copyOf(DartfrogModule.TYPE.attacks()));
     }
 
+    /** The answer to the great spray is to jump or to burst it, and nobody here does that. The log has its numbers. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void itHitsWhoOnlyRunsAbout(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, DartfrogModule.TYPE);
+        rates.measure(() -> rates.assertFair("darts", "leap"));
+    }
+
     /** Lets it fight someone who can't die and changes places, until it has used all of these and nothing else. */
     private static void watch(GameTestHelper helper, boolean rare, Set<Attack> expected) {
         Fixtures.floor(helper);
@@ -279,13 +286,17 @@ public final class DartfrogTests {
 
     private static Dartfrog frog(GameTestHelper helper, Vec3 at) {
         Fixtures.floor(helper);
-        Dartfrog frog = helper.spawn(DartfrogModule.TYPE.entity(), at);
-        // It carries out what it is told, and nothing else.
-        frog.removeFreeWill();
+        // Without goals it carries out what it is told, and nothing else.
+        Dartfrog frog = new Dartfrog(DartfrogModule.TYPE.entity(), helper.getLevel()) {
+            @Override
+            protected void registerGoals() {
+            }
+        };
         frog.setBeastLevel(3);
-        frog.setYRot(0);
+        frog.snapTo(helper.absoluteVec(at), 0, 0);
         frog.setYHeadRot(0);
         frog.setYBodyRot(0);
+        helper.getLevel().addFreshEntity(frog);
         return frog;
     }
 

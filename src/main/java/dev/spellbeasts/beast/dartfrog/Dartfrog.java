@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  * Spits darts that no shield stops, leaps on whoever keeps away and lashes whoever comes close. Before its great spray the
  * throat swells up like a balloon: any hit from the front bursts it, and it lies there open.
  */
-public final class Dartfrog extends BeastEntity {
+public class Dartfrog extends BeastEntity {
     /** Three single darts, each aimed anew. */
     static final Attack DARTS = new Attack("darts", 16, 21, 10, 18, 8);
     static final Attack LEAP = new Attack("leap", 14, 18, 12, 10, 11);
