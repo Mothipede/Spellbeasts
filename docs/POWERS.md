@@ -232,6 +232,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Hushmoth | Every 4 s makes the mob nearest you forget you for 3 s |
 | Mending Stag | Heals you 1 HP every 2 s while you are within 8 blocks |
 | Leadtoad | Hops onto your target every 4 s: double damage |
+| Kitefox | Dives at your target every 5 s and throws it up |
 
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
@@ -296,3 +297,15 @@ Colour `#D98A3D`. Particles `cloud`. Sound `item.trident.throw` pitch 1.3.
 | Armour | **Jump once more in the air.** The fall until then doesn't hurt | 0.8/0.9/1/1.1/1.2/1.35/1.6 of a jump |
 
 What flies is a picture. The weapon stays in your hand on cooldown, so it can't be lost. Put it away and the picture vanishes.
+
+### Kitefox: wind burst, punch and feather falling
+Colour `#B4E07A`. Particles `small_gust`. Sound `kitefox/burst`.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee | **A critical hit throws you up again,** ready for the next one. The fall back doesn't hurt. Sneak to stay down | 1/1.5/2/2.5/3/4/6 blocks |
+| Ranged | Shots blow the target back | 3/4/5/6/7/8/10 blocks |
+| Tools | **Digs well off the ground:** in a jump, on a ladder, on wings. Not under water | 40/55/70/85/100/115/140 % of the usual speed, where the game leaves 20 % |
+| Guard | Throws the creature straight up, and the fall is its own | 3/4/5/6/7/9/12 blocks, once every 4 s |
+| Armour | The wind turns a shot aside. In **boots** it also softens every fall | Once every 15/12/10/8/6.5/5/3 s. Boots: -24/36/48/55/62/70/80 % fall damage |
+
+In boots it is the beast for falls: the Hushmoth does less, and only the Gone Cat, a curse, does more. Wild beasts and Binders are thrown a third as fast, and bosses not at all.
