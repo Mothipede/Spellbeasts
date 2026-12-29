@@ -76,7 +76,7 @@ Colour `#F5C63C`. Particles gold `dust`. Sound `entity.experience_orb.pickup`.
 | Ranged | The same, and the drops fly to you | As melee |
 | Tools | Fortune | 1/1/2/3/4/5/6 |
 | Guard | Rips the item from the creature's hand. Each mob can be robbed once | 15/25/35/50/65/80/100 % chance |
-| Armour | Items and experience drift to you. Sneak to stop | From 2/2.5/3/3.5/4/5/6 blocks |
+| Armour | Items drift to you. Sneak to stop. Experience does that in the game already, from 8 blocks | From 2/2.5/3/3.5/4/5/6 blocks |
 
 ### Stormheron: lightning
 Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 pitch 1.8.
