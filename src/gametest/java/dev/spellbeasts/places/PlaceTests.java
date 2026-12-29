@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.Catcher;
+import dev.spellbeasts.map.LairMapItem;
 import dev.spellbeasts.places.PlaceStructure.Kind;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
@@ -22,6 +23,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -60,8 +62,8 @@ public final class PlaceTests {
     }
 
     @GameTest(maxTicks = 2000)
-    public void binderCamp(GameTestHelper helper) {
-        everyLook(helper, Kind.BINDER_CAMP, 44000);
+    public void sunkenReadingRoom(GameTestHelper helper) {
+        everyLook(helper, Kind.SUNKEN_READING_ROOM, 44000);
     }
 
     private static void everyLook(GameTestHelper helper, Kind kind, int x) {
@@ -78,7 +80,7 @@ public final class PlaceTests {
                         // Each look the other way round, so that all four directions are tried as well.
                         PlacePiece piece = kind.maker.make(corner, Direction.from2DDataValue(look), look);
                         String name = kind.getSerializedName() + " " + look + ": ";
-                        Map<BlockPos, BlockState> before = land(level, around, kind == Kind.DROWNED_READING_ROOM);
+                        Map<BlockPos, BlockState> before = land(level, around, kind.isInLake());
                         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), around,
                                 ChunkPos.containing(corner), corner);
                         staysInside(helper, level, name, piece, before);
@@ -121,7 +123,7 @@ public final class PlaceTests {
     }
 
     /** Everything has to touch something that touches the ground, if only at a corner. */
-    private static void nothingFloats(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
+    public static void nothingFloats(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
         Set<BlockPos> held = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
         BlockPos start = new BlockPos(around.minX(), around.minY(), around.minZ());
@@ -156,6 +158,11 @@ public final class PlaceTests {
         helper.assertValueEqual(stores.size(), 1, name + "stores");
         RandomizableContainerBlockEntity store = (RandomizableContainerBlockEntity) level.getBlockEntity(stores.getFirst());
         store.unpackLootTable(null);
+        if (kind == Kind.HUNTERS_HIDE || kind == Kind.SUNKEN_READING_ROOM) {
+            // Exactly as the game makes them elsewhere, or it would show the wrong colour.
+            helper.assertTrue(store.hasAnyMatching(stack -> LairMapItem.groupOf(stack) != null
+                    && ItemStack.isSameItemSameComponents(stack, LairMapItem.of(LairMapItem.groupOf(stack)))), name + "no map to a lair");
+        }
         int stacks = 0;
         for (int slot = 0; slot < store.getContainerSize(); slot++) {
             stacks += store.getItem(slot).isEmpty() ? 0 : 1;
@@ -183,8 +190,7 @@ public final class PlaceTests {
                 }
             }
             case BROKEN_WAGON -> helper.assertValueEqual(entities(level, box, Catcher.class).size(), 1, name + "Catchers");
-            case DROWNED_READING_ROOM -> helper.assertValueEqual(books, 1L, name + "books on a lectern");
-            case BINDER_CAMP -> helper.assertValueEqual(beasts.size(), 1, name + "beasts in the cage");
+            case DROWNED_READING_ROOM, SUNKEN_READING_ROOM -> helper.assertValueEqual(books, 1L, name + "books on a lectern");
         }
     }
 

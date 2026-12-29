@@ -1,0 +1,8 @@
+{
+  "values": [
+    "#spellbeasts:has_structure/binder_camp",
+    "#minecraft:is_badlands",
+    "minecraft:swamp",
+    "minecraft:desert"
+  ]
+}

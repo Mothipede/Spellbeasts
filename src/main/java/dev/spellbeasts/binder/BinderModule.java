@@ -13,6 +13,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /** The Binders: people in iron masks who want every beast in a book. */
@@ -25,7 +27,14 @@ public final class BinderModule {
     public static final EntityType<ChainHook> CHAIN_HOOK = shot("chain_hook", ChainHook::new);
     public static final EntityType<KeyShot> KEY_SHOT = shot("key_shot", KeyShot::new);
 
+    public static final EntityType<KeyTrap> KEY_TRAP = trap();
+    public static final Item CAGE_KEY = ModItems.register("cage_key", CageKey::new,
+            new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
+
+    static final StructureType<BinderStructure> SITE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Spellbeasts.id("binder_site"),
+            () -> BinderStructure.CODEC);
     static final StructurePieceType CAMP_PIECE = piece("binder_camp", CampPiece::new);
+    static final StructurePieceType HOLD_PIECE = piece("keymaster_hold", HoldPiece::new);
     static final StructurePieceType KEY_HALL = piece("key_hall", KeyHallPiece::new);
 
     /** @param health and speed in blocks a second, as in {@code docs/FIGHTS.md}, at level III */
@@ -47,6 +56,12 @@ public final class BinderModule {
                 .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(1).noSave().noSummon().noLootTable().build(key));
     }
 
+    private static EntityType<KeyTrap> trap() {
+        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("key_trap"));
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(KeyTrap::new, MobCategory.MISC)
+                .sized(0.5F, 0.5F).clientTrackingRange(4).noSave().noSummon().noLootTable().build(key));
+    }
+
     private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
         return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Spellbeasts.id(path), type);
     }
@@ -55,6 +70,8 @@ public final class BinderModule {
         BinderSounds.register();
         Chains.register();
         BinderCommands.register();
+        CageKey.register();
+        BinderLoot.register();
     }
 
     private BinderModule() {

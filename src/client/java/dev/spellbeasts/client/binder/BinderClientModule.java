@@ -18,7 +18,7 @@ public final class BinderClientModule {
     static final ModelLayerLocation BINDER = new ModelLayerLocation(Spellbeasts.id("binder"), "main");
     static final ModelLayerLocation KEYMASTER = new ModelLayerLocation(Spellbeasts.id("keymaster"), "main");
     private static final ModelLayerLocation INK_SHOT = new ModelLayerLocation(Spellbeasts.id("ink_shot"), "main");
-    private static final ModelLayerLocation FLYING_KEY = new ModelLayerLocation(Spellbeasts.id("flying_key"), "main");
+    static final ModelLayerLocation FLYING_KEY = new ModelLayerLocation(Spellbeasts.id("flying_key"), "main");
 
     private static final BeastAnimations CATCHER = new BeastAnimations(
             BinderAnimations.IDLE,
@@ -59,6 +59,7 @@ public final class BinderClientModule {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BinderModule.KEY_SHOT,
                 context -> new ShotRenderer<>(context, FLYING_KEY, FlyingKeyAnimations.IDLE));
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BinderModule.CHAIN_HOOK, ChainHookRenderer::new);
+        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BinderModule.KEY_TRAP, KeyTrapRenderer::new);
         ChainsHud.register();
     }
 

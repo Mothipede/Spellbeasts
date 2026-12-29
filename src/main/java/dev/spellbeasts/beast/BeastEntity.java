@@ -54,6 +54,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -106,6 +107,8 @@ public abstract class BeastEntity extends Fighter {
 
     /** The middle of the Binders' cage it sits in, or null. */
     private @Nullable BlockPos cage;
+    /** Whether that cage stays shut until somebody comes with its key. */
+    private boolean isLockedIn;
     /** Its pack lies in its den, and comes out when the fight begins. */
     private boolean hasPackInDen;
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
@@ -406,7 +409,7 @@ public abstract class BeastEntity extends Fighter {
                 // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
                 setOnGround(true);
                 // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
-                if (level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
+                if (!isLockedIn && level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
                     comeOut(level);
                 }
             }
@@ -478,6 +481,24 @@ public abstract class BeastEntity extends Fighter {
         setNoAi(true);
         setPermanentlyInvulnerable(true);
         setPersistenceRequired();
+    }
+
+    /** As {@link #shutIn}, but neither the door nor a hole lets it out, only {@link #unlock}. */
+    public final void lockIn(BlockPos middle) {
+        shutIn(middle);
+        isLockedIn = true;
+    }
+
+    /** Opens the lock and the door. */
+    public final void unlock(ServerLevel level) {
+        isLockedIn = false;
+        Cage.openDoor(level, cage);
+    }
+
+    /** The beast whose locked cage this block belongs to, or null. */
+    public static @Nullable BeastEntity lockedBehind(ServerLevel level, BlockPos pos) {
+        return level.getEntitiesOfClass(BeastEntity.class, new AABB(pos).inflate(4), beast -> beast.isLockedIn && Cage.holds(beast.cage, pos))
+                .stream().findFirst().orElse(null);
     }
 
     /** It is free, and goes for the nearest Binder first. */
@@ -759,6 +780,7 @@ public abstract class BeastEntity extends Fighter {
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
         output.storeNullable("Cage", BlockPos.CODEC, cage);
+        output.putBoolean("LockedIn", isLockedIn);
         output.putBoolean("PackInDen", hasPackInDen);
     }
 
@@ -776,6 +798,7 @@ public abstract class BeastEntity extends Fighter {
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);
+        isLockedIn = input.getBooleanOr("LockedIn", false);
         hasPackInDen = input.getBooleanOr("PackInDen", false);
     }
 }

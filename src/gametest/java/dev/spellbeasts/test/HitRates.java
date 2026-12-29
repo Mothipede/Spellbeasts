@@ -9,6 +9,7 @@ import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
 import dev.spellbeasts.beast.switchtail.TailRing;
+import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.boss.Runner;
@@ -326,6 +327,9 @@ final class HitRates {
             // What it leaves on the ground tells where to go, not the way it faces.
             return null;
         }
+        if (then.attack == Keymaster.SHUT) {
+            return outOfTheRing();
+        }
         if (then.attack.name().equals(THROWN)) {
             if (then.isWindingUp && !seen.getFirst().isWindingUp) {
                 stands = !stands;
@@ -348,6 +352,15 @@ final class HitRates {
         boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
         Vec3 way = isAbove || isAcross || BACK_OFF.contains(then.attack.name()) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
         return player.position().add(way.normalize().scale(3));
+    }
+
+    /** The shortest way out of a ring of keys, once the player has noticed one around them. */
+    private @Nullable Vec3 outOfTheRing() {
+        return helper.getLevel().getEntitiesOfClass(KeyTrap.class, reach(), ring -> ring.tickCount > LATE && ring.distanceTo(player) < KeyTrap.RADIUS + 0.5)
+                .stream().findFirst().map(ring -> {
+                    Vec3 out = player.position().subtract(ring.position()).multiply(1, 0, 1);
+                    return ring.position().add(out.normalize().scale(KeyTrap.RADIUS + 3));
+                }).orElse(null);
     }
 
     /** Ink is poured out where one is running to, and lies there for a while. Whoever sees it turns round instead of running into it. */

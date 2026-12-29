@@ -3,9 +3,11 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.journal.Deed;
+import dev.spellbeasts.rune.RuneItems;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -28,6 +30,8 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
@@ -38,7 +42,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -47,19 +53,32 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Guards the key to an Elder's arena. At three points of the fight he pulls the strongest beast out of the item in his
- * enemy's hand and lets it fight for him, and can't be hurt until it is beaten.
+ * Keeps the keys of the Binders. In his own hold he guards a caged beast. He stabs his great key into the floor, and a ring of
+ * keys rises where his enemy will be and snaps shut. Run at him then, and it shuts on himself.
  *
- * <p>From the moment he pulls the beast, {@link LostBeasts} owes it to the player, until it is back in its item. So whatever
+ * <p>In a fortress he guards the key to an Elder's arena instead. At three points of that fight he pulls the strongest beast out
+ * of the item in his enemy's hand and lets it fight for him, and can't be hurt until it is beaten. From the moment he pulls the beast, {@link LostBeasts} owes it to the player, until it is back in its item. So whatever
  * ends the fight, a server that stops included, it comes back at least as a book.
  */
 public final class Keymaster extends Binder {
     public static final Attack KEY_FAN = new Attack("key_fan", 16, 2, 16, 16, 6);
     public static final Attack CHAIN_SWEEP = new Attack("chain_sweep", 20, 14, 18, 5, 8);
     public static final Attack TURNKEY = new Attack("turnkey", 50, 20, 0, 24, 0);
-    public static final List<Attack> ATTACKS = List.of(KEY_FAN, CHAIN_SWEEP, TURNKEY);
+    /** He stabs the floor at {@link #STAB}, and turns the key when the ring shuts. Active for as long as a second one may take. */
+    public static final Attack SHUT = new Attack("shut", 30, 14, 16, 16, 8);
+    public static final List<Attack> ATTACKS = List.of(KEY_FAN, CHAIN_SWEEP, TURNKEY, SHUT);
 
-    private static final int LEVEL = 3;
+    static final int LEVEL = 3;
+    /** In his hold there is nobody else to beat, so he has more of both there than in a fortress. */
+    private static final float HOLD_HEALTH = 240;
+    private static final float HOLD_DAMAGE = 1.5F;
+    private static final int STAB = 10;
+    /** Between two rings, once he is hurt enough to call two. */
+    private static final int SECOND_RING = 14;
+    /** Someone nearer than this gets the chain, or it would be too easy to stand beside him and let him trap himself. */
+    private static final double SHUT_FROM = 4.5;
+    private static final int SHUT_PAUSE = 130;
+    private static final int SHUT_SLOWS = 50;
     private static final int REST = 30;
     private static final int KEYS = 5;
     /** Between two keys. From 5 blocks away there is room to stand there. */
@@ -81,11 +100,14 @@ public final class Keymaster extends Binder {
     /** Reaches the corners of his hall. */
     private static final int HOME = 12;
 
+    /** Which {@link Fortress} he serves, or {@link #HOLD}. */
     private static final EntityDataAccessor<Integer> DATA_FORTRESS =
             SynchedEntityData.defineId(Keymaster.class, EntityDataSerializers.INT);
     /** Whether something fights for him right now. */
     private static final EntityDataAccessor<Boolean> DATA_WAITING =
             SynchedEntityData.defineId(Keymaster.class, EntityDataSerializers.BOOLEAN);
+
+    private static final int HOLD = -1;
 
     /**
      * What fights for him, and against whom.
@@ -127,6 +149,7 @@ public final class Keymaster extends Binder {
     private int turnkeysLeft;
     private @Nullable Duel duel;
     private int untilSweep;
+    private int untilShut;
     /** Whether this fan aims ahead of his enemy. */
     private boolean cutsOff;
     /** Since he last had an enemy. The boss bar shows only while there is a fight. */
@@ -136,6 +159,9 @@ public final class Keymaster extends Binder {
 
     public Keymaster(EntityType<? extends Keymaster> type, Level level) {
         super(type, level);
+        if (SpellbeastsConfig.isExtended() && !level.isClientSide()) {
+            entityData.set(DATA_FORTRESS, Fortress.OLD_CINDER.ordinal());
+        }
     }
 
     @Override
@@ -146,13 +172,31 @@ public final class Keymaster extends Binder {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_FORTRESS, 0);
+        builder.define(DATA_FORTRESS, HOLD);
         builder.define(DATA_WAITING, false);
     }
 
-    /** Which key he has, and what colour he wears. */
-    public Fortress fortress() {
-        return Fortress.values()[entityData.get(DATA_FORTRESS)];
+    /** Which key he has, and what colour he wears. Null in his own hold. */
+    public @Nullable Fortress fortress() {
+        int number = entityData.get(DATA_FORTRESS);
+        return number == HOLD ? null : Fortress.values()[number];
+    }
+
+    /** Makes him the master of a {@link HoldPiece}. */
+    public void keepHold() {
+        entityData.set(DATA_FORTRESS, HOLD);
+        turnkeysLeft = 0;
+        setBeastLevel(LEVEL);
+    }
+
+    @Override
+    protected float maxHealthAt(int beastLevel) {
+        return fortress() == null ? HOLD_HEALTH : super.maxHealthAt(beastLevel);
+    }
+
+    @Override
+    protected float damageOf(Attack attack) {
+        return super.damageOf(attack) * (fortress() == null ? HOLD_DAMAGE : 1);
     }
 
     public void setFortress(Fortress fortress) {
@@ -170,7 +214,7 @@ public final class Keymaster extends Binder {
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                                   EntitySpawnReason reason, @Nullable SpawnGroupData group) {
         setBeastLevel(LEVEL);
-        turnkeysLeft = TURNKEYS;
+        turnkeysLeft = turnkeys();
         setPersistenceRequired();
         if (!hasHome()) {
             setHomeTo(blockPosition(), HOME);
@@ -184,6 +228,10 @@ public final class Keymaster extends Binder {
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (duel != null) {
             return null;
+        }
+        if (fortress() == null && untilShut <= 0 && distance > SHUT_FROM && distance < SHUT.reach() && hasLineOfSight(target)) {
+            untilShut = SHUT_PAUSE;
+            return SHUT;
         }
         if (untilSweep <= 0 && distance < CHAIN_SWEEP.reach()) {
             untilSweep = SWEEP_PAUSE;
@@ -213,6 +261,8 @@ public final class Keymaster extends Binder {
             }
         } else if (attack == CHAIN_SWEEP) {
             tickSweep(level, tick);
+        } else if (attack == SHUT) {
+            tickShut(tick);
         } else {
             tickTurnkey(level, tick);
         }
@@ -251,7 +301,55 @@ public final class Keymaster extends Binder {
         }
     }
 
+    // The ring of keys
+
+    /** One ring, and below half his health a second one right after it. */
+    private void tickShut(int tick) {
+        boolean hasTwo = getHealth() < getMaxHealth() / 2;
+        if (tick == STAB || hasTwo && tick == STAB + SECOND_RING) {
+            playSound(BinderSounds.STAB, 1.2F, 1);
+            LivingEntity target = getTarget();
+            if (target != null) {
+                KeyTrap.set(this, placeForRing(target));
+            }
+        }
+    }
+
+    /** Where his target will be when the ring shuts. Whoever runs at him or past him leads it onto himself. */
+    private Vec3 placeForRing(LivingEntity target) {
+        Vec3 place = ahead(target, KeyTrap.SHUTS_AFTER);
+        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
+        if (place.subtract(position()).dot(way) <= 0) {
+            place = position();
+        }
+        // On the floor below someone who jumps.
+        return level().clip(new ClipContext(place.add(0, 0.5, 0), place.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getLocation();
+    }
+
+    /** A ring shuts. It holds everyone in it for a moment, and if he is one of them, he is stuck in his own lock. */
+    void shut(KeyTrap trap) {
+        nextStrike();
+        strikeAround(trap.position(), KeyTrap.RADIUS, SHUT);
+        if (trap.holds(this)) {
+            open(OPEN);
+        }
+    }
+
+    @Override
+    protected void onStrike(LivingEntity victim, Attack attack) {
+        super.onStrike(victim, attack);
+        if (attack == SHUT) {
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SHUT_SLOWS, 2), this);
+        }
+    }
+
     // Turnkey
+
+    /** How many there are in a whole fight. Only in a fortress, because it takes a beast in one's item. */
+    private int turnkeys() {
+        return fortress() == null ? 0 : TURNKEYS;
+    }
 
     private float turnkeyHealth() {
         return getMaxHealth() * turnkeysLeft / (TURNKEYS + 1);
@@ -411,6 +509,7 @@ public final class Keymaster extends Binder {
             return;
         }
         untilSweep--;
+        untilShut--;
         bossBar.setProgress(getHealth() / getMaxHealth());
         bossBar.setVisible(ticksAlone < FORGET);
         if (duel != null) {
@@ -427,7 +526,7 @@ public final class Keymaster extends Binder {
         if (ticksAlone > FORGET && ticksAlone % 20 == 0 && getHealth() < getMaxHealth()) {
             // Whoever comes back later starts from the beginning.
             heal(getMaxHealth() / 10);
-            turnkeysLeft = Math.min(TURNKEYS, (int) (getHealth() / getMaxHealth() * (TURNKEYS + 1)));
+            turnkeysLeft = Math.min(turnkeys(), (int) (getHealth() / getMaxHealth() * (TURNKEYS + 1)));
             if (getHealth() >= getMaxHealth()) {
                 fighters.clear();
             }
@@ -461,17 +560,28 @@ public final class Keymaster extends Binder {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
-        for (int i = 0; i < Math.max(1, fighters.size()); i++) {
-            ItemEntity key = spawnAtLocation(level, fortress().key());
-            if (key != null) {
-                // There is no other way to get one in this fortress.
-                key.setUnlimitedLifetime();
-            }
+        int shares = Math.max(1, fighters.size());
+        if (fortress() != null) {
+            dropForGood(level, fortress().key(), shares);
+        } else {
+            // One is enough for all: there is only one cage.
+            dropForGood(level, BinderModule.CAGE_KEY, 1);
+            dropForGood(level, RuneItems.RUNE, SpellbeastsConfig.get().runes ? shares : 0);
         }
         for (UUID id : fighters) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null) {
                 Deed.KEYMASTER_BEATEN.done(player);
+            }
+        }
+    }
+
+    /** Drops what one gets nowhere else around here, so it lies there until somebody takes it. */
+    private void dropForGood(ServerLevel level, Item item, int count) {
+        for (int i = 0; i < count; i++) {
+            ItemEntity drop = spawnAtLocation(level, item);
+            if (drop != null) {
+                drop.setUnlimitedLifetime();
             }
         }
     }
@@ -521,7 +631,7 @@ public final class Keymaster extends Binder {
     @Override
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putString("Fortress", fortress().id());
+        output.putString("Fortress", fortress() == null ? "" : fortress().id());
         output.putInt("TurnkeysLeft", turnkeysLeft);
         output.store("Fighters", UUIDUtil.CODEC.listOf(), List.copyOf(fighters));
     }
@@ -529,7 +639,12 @@ public final class Keymaster extends Binder {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        setFortress(Fortress.byId(input.getStringOr("Fortress", "")));
+        String fortress = input.getStringOr("Fortress", "");
+        if (fortress.isEmpty()) {
+            entityData.set(DATA_FORTRESS, HOLD);
+        } else {
+            setFortress(Fortress.byId(fortress));
+        }
         turnkeysLeft = input.getIntOr("TurnkeysLeft", 0);
         fighters.clear();
         fighters.addAll(input.read("Fighters", UUIDUtil.CODEC.listOf()).orElse(List.of()));
