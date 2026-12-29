@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -124,6 +125,11 @@ public final class BeastBook extends Item {
 
     private static InteractionResult setFree(ServerLevel level, ServerPlayer player, InteractionHand hand, BoundBeast beast,
                                              BeastType<?> type) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            // Wild beasts vanish at once in Peaceful, so it would be lost.
+            player.sendOverlayMessage(Component.translatable("spellbeasts.book.peaceful"));
+            return InteractionResult.FAIL;
+        }
         BeastEntity wild = type.entity().create(level, EntitySpawnReason.MOB_SUMMONED);
         if (wild == null) {
             return InteractionResult.FAIL;

@@ -1,0 +1,279 @@
+# Long Thunder: the first Stormheron. Stooped and ragged, with its wings hanging behind it like a torn coat,
+# and seven long quills that stand up from its nape like a comb: three on the head, two and two down the neck.
+model long_thunder
+class LongThunder dev.spellbeasts.client.boss.longthunder
+texture 256 128
+
+part whole 0 32 0
+  part body 0 33 0 -16 0 0
+    box torso -6 27 -11 12 13 22
+    box hump -5 38.4 -9 10 4 13
+    box breast -4.5 27.5 -13.4 9 10 3
+    box rump -4 30 10.4 8 8 5
+    box plume 0 14 -13 0 16 9
+    box plume_l 3.4 17 -11 0 12 9
+    box plume_r -3.4 17 -11 0 12 9 like=plume_l
+    box skirt_l 5.6 20 -5 0 8 16
+    box skirt_r -5.6 20 -5 0 8 16 like=skirt_l
+    part tail 0 36 14 12 0 0
+      box tail -3.5 35.6 13 7 1 7
+      box tail_fan -5 35.5 17 10 0 11
+    part wing_l 5.6 39.4 -8 -98 -92 0
+      box wing_arm_l 5.6 38.4 -10 22 2 4
+      box coverts_l 5.6 38.8 -8 22 0 16
+      part hand_l 27.6 39.4 -8 0 -58 0
+        box hand_l 27.6 38.5 -9.8 9 2 3 grow=-0.05
+        box primaries_l 27.6 39.1 -8 20 0 16
+    mirror wing_l
+    part neck_1 0 37 -9 66 0 0
+      box neck_1 -3 35 -12 6 10 6
+      box mane 0 36 -6.4 0 8 6
+      part neck_2 0 43.4 -9 -80 0 0
+        box neck_2 -2 42.4 -11 4 9 4
+        part comb_c 0 46 -7.4 0 0 0
+          part quill_6 0.8 49 -7.4 38 16 0
+            box quill_6 0.3 48.5 -8 1 1 14 grow=-0.1
+          part quill_7 -0.8 47 -7.4 26 -18 0
+            box quill_7 -1.3 46.5 -8 1 1 12 grow=-0.1
+        part neck_3 0 50.4 -9 36 0 0
+          box neck_3 -2 49.4 -11 4 8 4 grow=-0.06
+          part comb_b 0 54 -7.4 0 0 0
+            part quill_4 0.8 55 -7.4 14 16 0
+              box quill_4 0.3 54.5 -8 1 1 14 grow=-0.1
+            part quill_5 -0.8 52 -7.4 -2 -16 0
+              box quill_5 -1.3 51.5 -8 1 1 14 grow=-0.1
+          part head 0 56.4 -9 -2 0 0
+            box skull -3 54.6 -14.4 6 5 8
+            box cap -2.5 59.2 -13.6 5 1 7
+            box beard 0 50.6 -14 0 4 6
+            box beak_base -1.5 55 -17.6 3 3 4 grow=-0.1
+            box beak -1 55.7 -26.6 2 2 9
+            box beak_tip -0.5 56 -31.6 1 1 5
+            part jaw 0 55.4 -14 0 0 0
+              box jaw -0.5 54.4 -28 1 1 14
+            part comb_a 0 59 -7 0 0 0
+              part quill_1 0 59.6 -7 52 0 0
+                box quill_1 -0.5 59.1 -8 1 1 14 grow=-0.1
+              part quill_2 1.4 58.8 -7 34 16 0
+                box quill_2 0.9 58.3 -8 1 1 14 grow=-0.1
+              part quill_3 -1.4 58 -7 16 -16 0
+                box quill_3 -1.9 57.5 -8 1 1 13 grow=-0.1
+  part thigh_l 3.4 31 0 14 0 0
+    box thigh_l 0.9 22 -3 5 10 6
+    box drum_l 1.9 17.4 -1.5 3 6 3
+    part shin_l 3.4 17.4 0 -26 0 0
+      box knee_l 1.9 15.8 -1.6 3 3 3 grow=-0.1
+      box shin_l 2.4 1 -1 2 15 2
+      part foot_l 3.4 1 0 12 0 0
+        box toe_l 2.9 0 -8 1 1 8
+        box spur_l 2.9 0.05 0 1 1 5 grow=-0.05
+        part toe_out_l 3.4 0.6 0 0 -34 0
+          box toe_out_l 2.9 0 -7 1 1 7 grow=-0.05
+        part toe_in_l 3.4 0.6 0 0 34 0
+          box toe_in_l 2.9 0 -5 1 1 5 grow=-0.14
+  mirror thigh_l
+
+leg l thigh_l shin_l foot_l
+leg r thigh_r shin_r foot_r
+
+# Stands stooped and listens. A shiver runs down the comb now and then, and the coat of feathers sways.
+anim idle 100 loop
+  body wave rot 0.8,0,0 times=2
+  neck_1 wave rot 1.5,0,0 times=2 phase=0.2
+  neck_3 rot 0:0,0,0 30:0,0,0 34:0,14,0/l 60:0,14,0 64:0,-10,0/l 86:0,-10,0 91:0,0,0 100:0,0,0
+  head rot 0:0,0,0 30:0,0,0 34:3,20,6/l 60:3,20,6 64:-4,-14,-4/l 86:-4,-14,-4 91:0,0,0 100:0,0,0
+  comb_a rot 0:0,0,0 40:0,0,0 42:22,0,0/l 46:-3,0,0 50:0,0,0 100:0,0,0
+  comb_b rot 0:0,0,0 42:0,0,0 44:22,0,0/l 48:-3,0,0 52:0,0,0 100:0,0,0
+  comb_c rot 0:0,0,0 44:0,0,0 46:22,0,0/l 50:-3,0,0 54:0,0,0 100:0,0,0
+  wing_l wave rot 1.5,0,0 times=2 phase=0.3
+  wing_r same wing_l
+  hand_l wave rot 0,3,2 times=2 phase=0.1
+  hand_r same hand_l
+  tail wave rot 3,0,0 times=2 phase=0.4
+  foot l,r stay
+# Long, careful steps; the head is thrown forward and then waits for the body.
+anim walk 13 loop
+  whole wave pos 0,0.8,0 bias=0,-0.8,0 times=2
+  whole wave rot 0,0,2
+  body wave rot 1.5,0,0 times=2 phase=0.2
+  neck_1 wave rot 9,0,0 times=2 phase=0.05
+  neck_2 wave rot 7,0,0 times=2 phase=0.05
+  neck_3 wave rot -12,0,0 times=2 phase=0.05
+  head wave rot -4,0,0 times=2 phase=0.05
+  comb_a,comb_b,comb_c wave rot 4,0,0 times=2 phase=0.7
+  wing_l wave rot 3,0,0 times=2 phase=0.4
+  wing_r same wing_l
+  hand_l wave rot 0,5,0 times=2 phase=0.3
+  hand_r same hand_l
+  foot l step stride=22 lift=9 phase=0 duty=0.6
+  foot r step stride=22 lift=9 phase=0.5 duty=0.6
+
+# Neck drawn in, legs trailing, slow deep strokes with a hitch at the wrist.
+anim fly 22 loop
+  whole wave pos 0,2,0 phase=0.45
+  body wave rot 3,0,0 bias=10,0,0 phase=0.5
+  neck_1 wave rot -3,0,0 bias=6,0,0 phase=0.5
+  neck_2 rot 0:-40,0,0
+  neck_3 rot 0:44,0,0
+  head wave rot 2,0,0 bias=-6,0,0 phase=0.6
+  comb_a,comb_b wave rot 5,0,0 bias=-24,0,0 times=2
+  comb_c rot 0:-34,0,0
+  wing_l wave rot 6,0,34 bias=98,92,-8 phase=0.25
+  wing_r same wing_l
+  hand_l wave rot 0,0,26 bias=0,58,0 phase=0.07
+  hand_r same hand_l
+  tail wave rot 6,0,0 bias=-6,0,0 phase=0.6
+  thigh_l wave rot 3,0,0 bias=66,0,0
+  thigh_r wave rot 3,0,0 bias=62,0,0 phase=0.2
+  shin_l,shin_r rot 0:28,0,0
+  foot_l,foot_r rot 0:56,0,0
+
+# Struck by its own bolt: folded up on the roof with one wing out, twitching.
+anim open 50 loop
+  whole pos 0:0,-25.5,0
+  body rot 0:16,0,0
+  body wave pos 0,0.4,0 times=2
+  neck_1 rot 0:36,14,0 20:36,14,0 22:30,10,0/l 26:36,14,0 50:36,14,0
+  neck_2 rot 0:64,0,8
+  neck_3 rot 0:-38,-16,0
+  head rot 0:-66,0,16 20:-66,0,16 22:-60,8,4/l 26:-66,0,16 50:-66,0,16
+  jaw rot 0:10,0,0 20:10,0,0 22:22,0,0/l 28:10,0,0 50:10,0,0
+  comb_a rot 0:-30,0,0 8:-30,0,0 10:20,0,0/l 14:-30,0,0 32:-30,0,0 34:6,0,0/l 38:-30,0,0 50:-30,0,0
+  comb_b,comb_c rot 0:-20,0,0 10:-20,0,0 12:16,0,0/l 16:-20,0,0 50:-20,0,0
+  wing_l rot 0:94,62,18 7:94,66,8/l 11:94,62,18 50:94,62,18
+  wing_r rot 0:60,-30,-20 34:60,-30,-20 36:66,-36,-10/l 40:60,-30,-20 50:60,-30,-20
+  hand_l rot 0:0,34,4 8:0,40,-6/l 12:0,34,4 50:0,34,4
+  hand_r rot 0:0,-20,0
+  foot l,r path 0:0,0,-3
+
+# It staggers, opens its wings once more to the sky, and topples like a cut tree. The comb goes out last.
+anim death 40
+  whole pos 0:0,0,0 8:0,-3,1 16:0,0.6,0 24:7,-14,0 29:13,-25.6,0/l 32:13,-24.6,0 35:13,-25.6,0/l 40:13,-25.6,0
+  whole rot 0:0,0,0 8:0,0,5 16:-4,0,-6 24:0,0,-46 29:0,0,-86/l 32:0,0,-82 35:0,0,-86/l 40:0,0,-86
+  neck_1 rot 0:0,0,0 8:20,0,0 16:-34,0,0 24:-20,0,-10 30:14,0,12/l 34:8,0,4 40:12,0,6
+  neck_2 rot 0:0,0,0 8:-16,0,0 16:60,0,0 24:60,0,0 32:44,0,0 40:46,0,0
+  neck_3 rot 0:0,0,0 16:-40,0,0 24:-30,0,0 32:-24,0,0 40:-26,0,0
+  head rot 0:0,0,0 8:10,0,0 16:-36,0,0 24:-20,0,0 32:-40,0,0 40:-44,0,0
+  jaw rot 0:0,0,0 8:4,0,0 16:26,0,0 32:10,0,0 40:12,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 8:-20,0,0 16:50,0,0 28:10,0,0 40:-34,0,0
+  wing_l rot 0:0,0,0 8:40,20,0 16:98,92,-36 24:90,70,-24 32:60,40,0 40:50,34,0
+  wing_r rot 0:0,0,0 8:40,-20,0 16:98,-92,36 24:98,-92,30 30:96,-88,4/l 40:96,-86,4
+  hand_l rot 0:0,0,0 16:0,58,-10 24:0,50,-20 32:0,20,0 40:0,16,0
+  hand_r rot 0:0,0,0 16:0,-58,10 24:0,-58,24 32:0,-50,0 40:0,-48,0
+  thigh_l rot 0:0,0,0 8:-20,0,0 16:0,0,0 24:-24,0,0 40:-34,0,0
+  shin_l rot 0:0,0,0 8:40,0,0 16:4,0,0 24:50,0,0 40:72,0,0
+  thigh_r rot 0:0,0,0 8:-10,0,0 16:0,0,0 24:-14,0,0 40:4,0,0
+  shin_r rot 0:0,0,0 8:24,0,0 16:4,0,0 24:30,0,0 40:30,0,0
+
+# It hunches under its wings, the comb rattles faster and faster, and then the lightning goes out of it into the sky.
+anim phase 60
+  whole pos 0:0,0,0 12:0,-7,1 30:0,-9,1.5 35:0,1.5,0/l 48:0,1,0 60:0,0,0
+  body rot 0:0,0,0 12:18,0,0 30:22,0,0 35:-26,0,0/l 48:-24,0,0 60:0,0,0
+  neck_1 rot 0:0,0,0 12:20,0,0 30:26,0,0 35:-28,0,0/l 48:-26,0,0 60:0,0,0
+  neck_2 rot 0:0,0,0 12:-24,0,0 30:-30,0,0 35:68,0,0/l 48:66,0,0 60:0,0,0
+  neck_3 rot 0:0,0,0 12:30,0,0 30:36,0,0 35:-34,0,0/l 48:-34,0,0 60:0,0,0
+  head rot 0:0,0,0 30:10,0,0 35:-46,0,0/l 48:-44,0,0 60:0,0,0
+  jaw rot 0:0,0,0 30:0,0,0 35:34,0,0/l 48:28,0,0 60:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 12:-10,0,0 30:20,0,0 35:52,0,0/l 48:46,0,0 60:0,0,0
+  comb_a,comb_b,comb_c wave rot 12,0,0 times=6 from=12 to=34
+  wing_l rot 0:0,0,0 14:70,40,20 30:74,46,26 35:98,92,-52/l 40:98,92,-42 48:98,92,-44 60:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 14:0,20,0 30:0,24,0 35:0,58,-20/l 41:0,58,-6 48:0,58,-10 60:0,0,0
+  hand_r same hand_l
+  tail rot 0:0,0,0 30:-20,0,0 36:24,0,0 60:0,0,0
+  foot l,r stay
+
+# The beak climbs to the sky with the comb spread; at 30 it stabs down and the three bolts follow.
+anim volley 47 marks=30,1,16 look=charged
+  whole pos 0:0,0,0 24:0,0.8,1 29:0,1,1.5 31:0,-3,-2/l 36:0,-2.4,-1.5 47:0,0,0
+  body rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:16,0,0/l 36:12,0,0 47:0,0,0
+  neck_1 rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:-6,0,0/l 36:-4,0,0 47:0,0,0
+  neck_2 rot 0:0,0,0 22:64,0,0 29:68,0,0 31:58,0,0/l 36:48,0,0 47:0,0,0
+  neck_3 rot 0:0,0,0 22:-42,0,0 29:-48,0,0 31:-12,0,0/l 36:-14,0,0 47:0,0,0
+  head rot 0:0,0,0 22:-34,0,0 29:-40,0,0 31:-6,0,0/l 36:-14,0,0 47:0,0,0
+  jaw rot 0:0,0,0 20:0,0,0 25:18,0,0 29:20,0,0 31:0,0,0/l 47:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 8:-10,0,0 22:46,0,0 29:54,0,0 31:-20,0,0/l 47:0,0,0
+  wing_l rot 0:0,0,0 10:30,20,10 22:70,50,10 29:76,56,8 31:98,92,20/l 36:92,84,16 47:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 22:0,20,0 29:0,24,0 31:0,58,20/l 36:0,50,10 47:0,0,0
+  hand_r same hand_l
+  foot l,r stay
+
+# Folds up like a knife with its wings above it, then goes down behind its beak. The beak sticks: three tugs to get it out.
+anim spear_dive 74 marks=24,10,40
+  whole pos 0:0,0,0 14:0,6,4 24:0,8,6 29:0,-4,-4/l 34:0,-13,-6/l 41:0,-13,-6 44:0,-11,-5/l 47:0,-13,-6 50:0,-10.6,-5/l 53:0,-13,-6 57:0,-9,-4/l 62:0,-1,3 74:0,0,0
+  whole rot 0:0,0,0 14:-14,0,0 24:-10,0,0 28:44,0,0/l 34:44,0,0 41:44,0,0 44:40,0,3/l 47:44,0,0 50:39,0,-4/l 53:44,0,0 57:30,0,0/l 62:-10,0,0 74:0,0,0
+  neck_1 rot 0:0,0,0 14:16,0,0 24:20,0,0 28:-8,0,0/l 34:-8,0,0 41:-8,0,0 44:-18,0,0/l 47:-8,0,0 50:-20,0,0/l 53:-8,0,0 58:-20,0,0/l 74:0,0,0
+  neck_2 rot 0:0,0,0 14:-44,0,0 24:-54,0,0 28:74,0,0/l 53:74,0,0 58:50,0,0/l 74:0,0,0
+  neck_3 rot 0:0,0,0 14:40,0,0 24:48,0,0 28:-36,0,0/l 53:-36,0,0 58:-20,0,0/l 74:0,0,0
+  head rot 0:0,0,0 14:-4,0,0 24:-10,0,0 28:-24,0,0/l 53:-24,0,0 58:-50,0,0/l 64:20,14,0 68:10,-14,0 74:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 24:36,0,0 28:-30,0,0/l 36:-16,0,0 44:10,0,0 53:-10,0,0 58:30,0,0 74:0,0,0
+  wing_l rot 0:0,0,0 8:98,92,-10 14:98,92,-56 24:98,92,-74 28:98,40,-16/l 35:98,60,-30/l 43:98,88,6 47:98,80,-20 50:98,90,10 54:98,80,-24 58:98,92,24/l 66:60,50,0 74:0,0,0
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 8:0,58,20 14:0,58,-10 24:0,58,-4 28:0,20,0/l 43:0,40,10 50:0,40,10 58:0,58,20/l 66:0,30,0 74:0,0,0
+  hand_r same hand_l
+  tail rot 0:0,0,0 24:20,0,0 29:-10,0,0 74:0,0,0
+  thigh_l rot 0:0,0,0 12:-46,0,0 24:-50,0,0 29:50,0,0/l 34:0,0,0/l 41:-4,0,0 57:-6,0,0 62:-20,0,0 66:0,0,0 74:0,0,0
+  thigh_r rot 0:0,0,0 12:-40,0,0 24:-44,0,0 29:40,0,0/l 34:-40,0,0/l 41:-44,0,0 57:-40,0,0 62:-14,0,0 66:0,0,0 74:0,0,0
+  shin_l rot 0:0,0,0 12:90,0,0 24:96,0,0 29:30,0,0/l 34:10,0,0/l 57:12,0,0 62:44,0,0 66:0,0,0 74:0,0,0
+  shin_r rot 0:0,0,0 12:84,0,0 24:90,0,0 29:36,0,0/l 34:60,0,0/l 57:60,0,0 62:34,0,0 66:0,0,0 74:0,0,0
+  foot_l,foot_r rot 0:0,0,0 12:30,0,0 24:36,0,0 29:40,0,0/l 34:-50,0,0/l 57:-46,0,0 62:0,0,0 74:0,0,0
+
+# Opens both wings as wide as they go, leans back, and beats the wind across the roof with great strokes.
+anim gale 66 marks=20,30,16
+  whole pos 0:0,0,0 12:0,-2,1 20:0,0,3 24:0,-2,-2/l 50:0,-2,-2 66:0,0,0
+  whole wave pos 0,1.6,1 times=4 from=22 to=52
+  body rot 0:0,0,0 12:-20,0,0 20:-30,0,0 24:-14,0,0/l 50:-14,0,0 66:0,0,0
+  neck_1 rot 0:0,0,0 20:16,0,0 24:14,0,0 50:14,0,0 66:0,0,0
+  neck_2 rot 0:0,0,0 20:-20,0,0 24:10,0,0/l 50:10,0,0 66:0,0,0
+  neck_3 rot 0:0,0,0 20:20,0,0 24:0,0,0 66:0,0,0
+  head rot 0:0,0,0 20:12,0,0 50:12,0,0 66:0,0,0
+  jaw rot 0:0,0,0 20:0,0,0 24:24,0,0/l 50:20,0,0 66:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 20:20,0,0 24:-10,0,0/l 50:-10,0,0 66:0,0,0
+  wing_l rot 0:0,0,0 10:98,92,16 20:70,64,-40 24:70,124,-6/l 50:70,110,-10 66:0,0,0
+  wing_l wave rot 0,26,16 times=4 phase=0.25 from=24 to=52
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 10:0,58,10 20:0,50,-14 24:0,58,16/l 50:0,58,0 66:0,0,0
+  hand_l wave rot 0,14,14 times=4 phase=0.05 from=24 to=52
+  hand_r same hand_l
+  tail rot 0:0,0,0 20:-20,0,0 50:-20,0,0 66:0,0,0
+  foot l path 0:0,0,0 14:0,0,0 17:1,3,-4 20:2,0,-7/l 54:2,0,-7 59:1,3,-3 63:0,0,0/l 66:0,0,0
+  foot r path 0:0,0,0 7:0,0,0 10:-1,3,3 13:-1,0,5/l 54:-1,0,5 60:0,0,0 66:0,0,0
+
+# Drives its beak into the middle of the roof and holds it there with its wings half open while the lines run out from it.
+anim spokes 88 marks=28,40,20 look=charged
+  whole pos 0:0,0,0 18:0,1,3 26:0,1.4,4 29:0,-11,1/l 33:0,-10,1 38:0,-10.6,1/l 68:0,-10.6,1 78:0,-2,1 88:0,0,0
+  body rot 0:0,0,0 18:-20,0,0 26:-24,0,0 29:34,0,0/l 68:34,0,0 78:4,0,0 88:0,0,0
+  neck_1 rot 0:0,0,0 18:-16,0,0 26:-20,0,0 29:26,0,0/l 68:26,0,0 88:0,0,0
+  neck_2 rot 0:0,0,0 18:40,0,0 26:44,0,0 29:60,0,0/l 68:60,0,0 78:10,0,0 88:0,0,0
+  neck_3 rot 0:0,0,0 18:-10,0,0 26:-14,0,0 29:-10,0,0/l 68:-10,0,0 88:0,0,0
+  head rot 0:0,0,0 18:20,0,0 26:26,0,0 29:-18,0,0/l 68:-18,0,0 78:-10,0,0 88:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 18:40,0,0 26:50,0,0 30:20,0,0/l 36:40,0,0 68:40,0,0 88:0,0,0
+  comb_a,comb_b,comb_c wave rot 8,0,0 times=10 from=30 to=70
+  wing_l rot 0:0,0,0 14:98,92,-10 26:98,92,-50 30:98,92,24/l 36:98,86,-6 68:98,86,-6 88:0,0,0
+  wing_l wave rot 0,0,4 times=9 from=34 to=70
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 14:0,58,10 26:0,58,-14 30:0,58,30/l 36:0,58,16 68:0,58,16 88:0,0,0
+  hand_r same hand_l
+  tail rot 0:0,0,0 26:-10,0,0 30:24,0,0/l 68:20,0,0 88:0,0,0
+  foot l,r stay
+
+# Draws the storm in: neck coiled, wings cupped round the comb while sparks gather there; then it stands with raised comb and steers.
+anim ball_lightning 164 marks=24,120,20 look=charged
+  whole pos 0:0,0,0 12:0,-3,1 21:0,-4,1.5 25:0,1,-1/l 34:0,0,0 144:0,0,0 164:0,0,0
+  body rot 0:0,0,0 12:10,0,0 21:12,0,0 25:-14,0,0/l 34:-8,0,0 144:-8,0,0 164:0,0,0
+  neck_1 rot 0:0,0,0 21:14,0,0 25:-16,0,0/l 144:-10,0,0 164:0,0,0
+  neck_1 wave rot 0,12,0 times=2 from=30 to=144
+  neck_2 rot 0:0,0,0 21:-34,0,0 25:30,0,0/l 144:20,0,0 164:0,0,0
+  neck_3 rot 0:0,0,0 21:36,0,0 25:-14,0,0/l 144:-8,0,0 164:0,0,0
+  head rot 0:0,0,0 21:10,0,0 25:6,0,0/l 144:4,0,0 164:0,0,0
+  head wave rot 0,14,6 times=2 phase=0.9 from=30 to=144
+  jaw rot 0:0,0,0 22:0,0,0 25:26,0,0/l 32:4,0,0 144:0,0,0 164:0,0,0
+  comb_a,comb_b,comb_c rot 0:0,0,0 21:40,0,0 25:56,0,0/l 32:36,0,0 144:36,0,0 164:0,0,0
+  comb_a,comb_b,comb_c wave rot 6,0,0 times=12 from=26 to=144
+  wing_l rot 0:0,0,0 12:98,120,-24 21:98,134,-34 25:98,86,-20/l 36:60,50,6 144:60,50,6 164:0,0,0
+  wing_l wave rot 3,3,3 times=4 from=36 to=144
+  wing_r same wing_l
+  hand_l rot 0:0,0,0 12:0,84,0 21:0,96,0 25:0,58,-10/l 36:0,30,0 144:0,30,0 164:0,0,0
+  hand_r same hand_l
+  foot l,r stay
