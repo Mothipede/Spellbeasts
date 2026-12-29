@@ -19,7 +19,7 @@ final class IceBearRenderer extends BeastRenderer<IceBear, IceBearRenderState> {
     @Override
     public void extractRenderState(IceBear bear, IceBearRenderState state, float partialTicks) {
         super.extractRenderState(bear, state, partialTicks);
-        // Its ice falls off when it dies.
-        state.isBare = bear.isBare() || bear.deathTime > 0;
+        // Its ice also falls off when it dies, and it is never open with its coat on.
+        state.isBare = bear.isBare() || state.isOpen || bear.deathTime > 0;
     }
 }
