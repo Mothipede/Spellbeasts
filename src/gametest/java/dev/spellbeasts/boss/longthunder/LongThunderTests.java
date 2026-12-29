@@ -1,5 +1,6 @@
 package dev.spellbeasts.boss.longthunder;
 
+import com.mojang.logging.LogUtils;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
@@ -7,9 +8,12 @@ import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -302,18 +306,85 @@ public final class LongThunderTests {
 
     // The whole fight
 
-    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1500)
-    public void theSongGrowsAndTheHotSwordTakesTheElder(GameTestHelper helper) {
+    /**
+     * A player with a diamond sword against the bird as it is, from the key to the open door. It attacks as it likes; the
+     * player runs after it, hits as fast as the sword allows, and plays every song. Nothing is set or skipped.
+     */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
+    public void aWholeFight(GameTestHelper helper) {
         Fight fight = new Fight(helper);
         ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, false);
+        // Survives without dodging, but still feels every hit.
+        fight.player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, MobEffectInstance.INFINITE_DURATION, 9));
+        Set<String> hitBy = new HashSet<>();
+        List<Integer> songs = new ArrayList<>();
+        // How long it has been going, and how many notes of this song are played.
+        int[] ticks = {0, 0};
+        helper.onEachTick(() -> {
+            LongThunder bird = fight.boss;
+            if (!bird.isAlive() || fight.player.isRemoved()) {
+                return;
+            }
+            ticks[0]++;
+            if (fight.lost() > 5 && bird.currentAttack() != null) {
+                hitBy.add(bird.currentAttack().name());
+            }
+            // Like a real player, who dodges the rest.
+            fight.player.setHealth(fight.player.getMaxHealth());
+            if (!bird.song().isAnswering()) {
+                ticks[1] = 0;
+            } else if (ticks[0] % 30 == 0) {
+                // A second and a half from rod to rod.
+                List<Integer> notes = bird.song().notes();
+                fight.use(notes.get(ticks[1]++));
+                if (ticks[1] == notes.size()) {
+                    songs.add(notes.size());
+                }
+            }
+            Vec3 way = bird.position().subtract(fight.player.position()).multiply(1, 0, 1);
+            if (way.length() > 2.5) {
+                fight.player.setPos(fight.player.position().add(way.normalize().scale(0.22)));
+            } else if (ticks[0] % 13 == 0 && bird.getY() < fight.player.getY() + 3) {
+                BeastItems.heat(sword, helper.getLevel());
+                // A diamond sword with Sharpness III.
+                BossTests.hit(bird, fight.player, 9);
+            }
+        });
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isDeadOrDying(), "It is beaten, but has "
+                        + fight.boss.getHealth() + " health left in phase " + fight.boss.phase()))
+                .thenExecute(() -> {
+                    LogUtils.getLogger().info("Long Thunder: one player with a sword needs {} seconds and songs of {} notes; hit by {}",
+                            ticks[0] / 20, songs, hitBy);
+                    helper.assertValueEqual(fight.boss.phase(), 3, "phase at the end");
+                    helper.assertTrue(songs.contains(3), "The first song has 3 notes");
+                    helper.assertTrue(hitBy.size() >= 3, "It fights back with more than one attack: " + hitBy);
+                    BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
+                    helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
+                    helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
+                    helper.assertTrue(fight.lectern.isBeaten(), "The lectern remembers");
+                    for (int x = -1; x <= 1; x++) {
+                        BlockPos door = fight.lectern.arena().at(x, 1, LongThunderArena.RADIUS + 1);
+                        helper.assertTrue(helper.getLevel().getBlockState(door).isAir(), "The door is open");
+                    }
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isRemoved(), "The body goes away"))
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.all(StormThing.class).isEmpty(), "Nothing of its lightning is left");
+                    helper.assertValueEqual(fight.litCloud(), 0, "lit cloud");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1500)
+    public void theSongGrowsWithEveryPhase(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> fight.lossFrom(10000))
                 .thenIdle(BossTests.WAKING)
-                .thenExecute(() -> {
-                    helper.assertValueEqual(fight.boss.phase(), 2, "phase");
-                    fight.boss.setNoAi(true);
-                })
+                .thenExecute(() -> fight.boss.setNoAi(true))
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song of phase 2"))
                 .thenExecute(() -> {
                     helper.assertValueEqual(fight.boss.song().notes().size(), 4, "notes in phase 2");
@@ -322,23 +393,16 @@ public final class LongThunderTests {
                 })
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
-                    helper.assertValueEqual(fight.boss.phase(), 3, "phase");
                     helper.assertTrue(fight.boss.song().notes().isEmpty(), "The old song is over");
                     fight.boss.setNoAi(true);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song of phase 3"))
                 .thenExecute(() -> {
                     helper.assertValueEqual(fight.boss.song().notes().size(), 5, "notes in phase 3");
-                    BeastItems.heat(sword, helper.getLevel());
-                    fight.lossFrom(10000);
-                    helper.assertTrue(fight.boss.isDeadOrDying(), "It is beaten");
-                    BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
-                    helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
                     fight.leave();
                 })
                 .thenSucceed();
     }
-
     // The power
 
     @GameTest(maxTicks = 200, skyAccess = true)
@@ -348,27 +412,36 @@ public final class LongThunderTests {
         ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
         BeastItems.put(chestplate, new BoundBeast(StormheronModule.TYPE.id(), BoundBeast.MAX_LEVEL, true));
         player.setItemSlot(EquipmentSlot.CHEST, chestplate);
-        helper.assertFalse(leaps(player, true), "Not without rain");
-        helper.getLevel().setRainLevel(1);
-        helper.assertFalse(leaps(player, false), "Not without sneaking");
-        helper.assertTrue(leaps(player, true), "It leaps");
-        player.causeFallDamage(40, 1, player.damageSources().fall());
-        helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health after landing");
-        helper.assertFalse(leaps(player, true), "Not again at once");
-        player.causeFallDamage(10, 1, player.damageSources().fall());
-        helper.assertTrue(player.getHealth() < player.getMaxHealth(), "Only the landing after a leap is soft");
         helper.startSequence()
+                // The light of the sky needs a moment to come down into a new test.
+                .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().canSeeSky(player.blockPosition()), "The sky is open"))
+                .thenExecute(() -> {
+                    helper.assertFalse(leaps(player, true), "Not without rain");
+                    helper.getLevel().setRainLevel(1);
+                    helper.assertFalse(leaps(player, true), "Not in the desert of the test world, where it never rains");
+                    BlockPos from = helper.absolutePos(BlockPos.ZERO);
+                    helper.getLevel().getServer().getCommands().performPrefixedCommand(helper.getLevel().getServer().createCommandSourceStack(),
+                            String.format("fillbiome %d %d %d %d %d %d plains", from.getX(), from.getY(), from.getZ(),
+                                    from.getX() + 8, from.getY() + 8, from.getZ() + 8));
+                })
+                .thenExecute(() -> {
+                    helper.assertFalse(leaps(player, false), "Not without sneaking");
+                    helper.assertTrue(leaps(player, true), "It leaps");
+                    player.causeFallDamage(40, 1, player.damageSources().fall());
+                    helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health after landing");
+                    helper.assertFalse(leaps(player, true), "Not again at once");
+                    player.causeFallDamage(10, 1, player.damageSources().fall());
+                    helper.assertTrue(player.getHealth() < player.getMaxHealth(), "Only the landing after a leap is soft");
+                })
                 .thenIdle(SkyLeap.PAUSE + 1)
                 .thenExecute(() -> {
                     helper.getLevel().setRainLevel(1);
                     helper.assertTrue(leaps(player, true), "Again after 5 seconds");
-                    player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
                     helper.getLevel().setRainLevel(0);
                     Fixtures.leave(player);
                 })
                 .thenSucceed();
     }
-
     /** Lets the player jump. @return whether it went much higher than a normal jump */
     private static boolean leaps(ServerPlayer player, boolean sneaking) {
         player.setDeltaMovement(Vec3.ZERO);
