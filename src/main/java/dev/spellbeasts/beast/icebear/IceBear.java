@@ -97,12 +97,10 @@ public final class IceBear extends BeastEntity {
     // Breath
     private static final float BREATH_DEGREES = 40;
     /** How far it turns while it breathes, in degrees a tick. Whoever runs round it close by is faster. */
-    private static final float BREATH_TURN = 1.8F;
+    private static final float BREATH_TURN = 1.5F;
     /** The same while it breathes in. */
-    private static final float BREATH_AIM = 3;
+    private static final float BREATH_AIM = 2;
     private static final int BREATH_EVERY = 10;
-    /** It begins on the side that its target runs to: so many ticks ahead of them. */
-    private static final int BREATH_AHEAD = 6;
     /** Three breaths freeze someone, as if they stood in powder snow. */
     private static final int CHILL = 60;
 
@@ -234,7 +232,8 @@ public final class IceBear extends BeastEntity {
             options.add(SLIDE);
             options.add(SLIDE);
         }
-        if (distance < BREATH.reach()) {
+        if (distance < BREATH.reach() - 2) {
+            // Further out nobody could get round it in time.
             options.add(BREATH);
         }
         if (isRare() && distance < SLAM.reach() - 1) {
@@ -254,10 +253,7 @@ public final class IceBear extends BeastEntity {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        if (attack == SLIDE || attack == REBOUND) {
-            return AIM_LOCK + distance / SLIDE_SPEED;
-        }
-        return attack == BREATH ? BREATH_AHEAD : 0;
+        return attack == SLIDE || attack == REBOUND ? AIM_LOCK + distance / SLIDE_SPEED : 0;
     }
 
     /** With its chest full of cold it turns slowly, so that one can get round it before the frost comes. */
