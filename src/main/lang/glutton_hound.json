@@ -1,0 +1,17 @@
+{
+  "entity.spellbeasts.glutton_hound": "Glutton Hound",
+  "power.spellbeasts.glutton_hound.gift": "it feeds you",
+  "power.spellbeasts.glutton_hound.catch": "You get hungry twice as fast",
+  "power.spellbeasts.glutton_hound.melee": "hitting a hostile mob gives you %s food",
+  "power.spellbeasts.glutton_hound.ranged": "shooting a hostile mob gives you %s food",
+  "power.spellbeasts.glutton_hound.guard": "blocking or reeling in a hostile mob gives you %s food",
+  "power.spellbeasts.glutton_hound.tools": "eats the stone, dirt and gravel you dig: 1 food for every %s. Sneak to keep them",
+  "power.spellbeasts.glutton_hound.armour": "eats plain food from your hotbar when you get hungry, once every %s s",
+  "subtitles.spellbeasts.beast.glutton_hound.belly": "A belly rumbles",
+  "subtitles.spellbeasts.beast.glutton_hound.bite": "Glutton Hound eats",
+  "subtitles.spellbeasts.beast.glutton_hound.flop": "Glutton Hound lands",
+  "subtitles.spellbeasts.beast.glutton_hound.inhale": "Glutton Hound breathes in",
+  "subtitles.spellbeasts.beast.glutton_hound.hurt": "Glutton Hound hurts",
+  "subtitles.spellbeasts.beast.glutton_hound.death": "Glutton Hound dies",
+  "subtitles.spellbeasts.power.glutton_hound.feed": "Something eats for you"
+}

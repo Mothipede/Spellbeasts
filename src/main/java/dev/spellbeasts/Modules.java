@@ -2,6 +2,7 @@ package dev.spellbeasts;
 
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import java.util.List;
 
@@ -13,7 +14,8 @@ final class Modules {
     private static final List<Runnable> ALL = List.of(
             EmberwolfModule::register,
             GoneCatModule::register,
-            ClingerModule::register
+            ClingerModule::register,
+            GluttonHoundModule::register
     );
 
     static void registerAll() {

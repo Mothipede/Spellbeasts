@@ -2,6 +2,7 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.clinger.ClingerClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
+import dev.spellbeasts.client.beast.gluttonhound.GluttonHoundClientModule;
 import dev.spellbeasts.client.beast.gonecat.GoneCatClientModule;
 import java.util.List;
 
@@ -10,7 +11,8 @@ final class ClientModules {
     private static final List<Runnable> ALL = List.of(
             EmberwolfClientModule::register,
             GoneCatClientModule::register,
-            ClingerClientModule::register
+            ClingerClientModule::register,
+            GluttonHoundClientModule::register
     );
 
     static void registerAll() {
