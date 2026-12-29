@@ -236,6 +236,30 @@ The high hop and the heavy only come after a small attack. At a target more than
 
 ---
 
+## 2c. The beasts of the snow
+
+### Rimehare
+**It races back along the ice it has just laid. Break the ice.**
+
+**Look:** a tall, lean snow hare, mostly legs and ears, with ice crystals along its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 0.8 x 1.1.
+**Sound:** thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
+**Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
+**Health** 40. **Speed** 7.0 while it lays ice, 4.0 otherwise.
+
+It runs past you in a curve and leaves a track of ice plates, up to 24. At the far end it thumps three times, then races back along the same line. Standing on the plates freezes you slowly, like powder snow.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Get off the ice, or break it |
+| Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
+| Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
+
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. Gaps from before the first thump it can still mend.
+**Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
+Plates are small entities, gone after 10 s, never saved, and change no blocks.
+
+---
+
 ## 3. The curses
 
 **Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
