@@ -146,6 +146,12 @@ processGametestResources {
     filesMatching('fabric.mod.json') { expand 'tests': tests }
 }
 
+// The test server keeps its world. Without this, a second run would test the land that an older version made.
+runGameTest {
+    def world = layout.buildDirectory.dir('run/gameTest/world').get().asFile
+    doFirst { world.deleteDir() }
+}
+
 // Pictures end up in build/pictures. "-Pbeast=emberwolf" takes only those of one beast.
 runClientGameTest {
     jvmArgs "-Dspellbeasts.pictures=${layout.buildDirectory.dir('pictures').get().asFile}",
