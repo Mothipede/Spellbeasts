@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
@@ -27,7 +28,8 @@ final class Modules {
             AnvilbackModule::register,
             MendingStagModule::register,
             GoldwingModule::register,
-            HammersModule::register
+            HammersModule::register,
+            BinderModule::register
     );
 
     static void registerAll() {
