@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
@@ -29,10 +30,12 @@ public final class Targets {
 
     /** Whether this mob is a threat: always hostile, or after a player right now. Never true for players, pets and villagers. */
     public static boolean isHostile(LivingEntity entity) {
-        if (!(entity instanceof Mob mob) || entity instanceof BeastEntity beast && beast.isHelper()) {
+        if (!(entity instanceof Mob mob) || entity instanceof BeastEntity beast && beast.isHelper()
+                || entity instanceof OwnableEntity pet && pet.getOwnerReference() != null) {
             return false;
         }
-        return mob instanceof Enemy && !(mob instanceof NeutralMob) || mob.getTarget() instanceof Player;
+        // A beast that hasn't noticed anyone is left alone, or a power would start the fight.
+        return mob instanceof Enemy && !(mob instanceof NeutralMob || mob instanceof BeastEntity) || mob.getTarget() instanceof Player;
     }
 
     /** The hostile mobs around a point, nearest first, at most 8. For every power that works on an area. */

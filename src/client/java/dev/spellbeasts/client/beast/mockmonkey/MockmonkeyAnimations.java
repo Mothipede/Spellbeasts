@@ -146,6 +146,26 @@ public final class MockmonkeyAnimations {
             .addAnimation("tail_4", rot(key(0, 60, 0, 0), key(40, 60, 0, 0)))
             .build();
 
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("whole", pos(key(0, 0, -1.2, 0), key(40, 0, -1.2, 0)))
+            .addAnimation("body", rot(key(0, 16, 0, 0), key(40, 16, 0, 0)))
+            .addAnimation("head", rot(key(0, 22, 0, 0), key(14, 24, 0, 0), key(18, 18, 0, 10), key(26, 18, 0, 10), key(30, 22, 0, 0), key(40, 22, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 9, 0, 0), key(0.62, 15.36, 0, 0), key(1.25, 18, 0, 0), key(1.88, 15.36, 0, 0), key(2.5, 9, 0, 0), key(3.12, 2.64, 0, 0), key(3.75, 0, 0, 0), key(4.38, 2.64, 0, 0), key(5, 9, 0, 0), key(5.62, 15.36, 0, 0), key(6.25, 18, 0, 0), key(6.88, 15.36, 0, 0), key(7.5, 9, 0, 0), key(8.12, 2.64, 0, 0), key(8.75, 0, 0, 0), key(9.38, 2.64, 0, 0), key(10, 9, 0, 0), key(10.62, 15.36, 0, 0), key(11.25, 18, 0, 0), key(11.88, 15.36, 0, 0), key(12.5, 9, 0, 0), key(13.12, 2.64, 0, 0), key(13.75, 0, 0, 0), key(14.38, 2.64, 0, 0), key(15, 9, 0, 0), key(15.62, 15.36, 0, 0), key(16.25, 18, 0, 0), key(16.88, 15.36, 0, 0), key(17.5, 9, 0, 0), key(18.12, 2.64, 0, 0), key(18.75, 0, 0, 0), key(19.38, 2.64, 0, 0), key(20, 9, 0, 0), key(20.62, 15.36, 0, 0), key(21.25, 18, 0, 0), key(21.88, 15.36, 0, 0), key(22.5, 9, 0, 0), key(23.12, 2.64, 0, 0), key(23.75, 0, 0, 0), key(24.38, 2.64, 0, 0), key(25, 9, 0, 0), key(25.62, 15.36, 0, 0), key(26.25, 18, 0, 0), key(26.88, 15.36, 0, 0), key(27.5, 9, 0, 0), key(28.12, 2.64, 0, 0), key(28.75, 0, 0, 0), key(29.38, 2.64, 0, 0), key(30, 9, 0, 0), key(30.62, 15.36, 0, 0), key(31.25, 18, 0, 0), key(31.88, 15.36, 0, 0), key(32.5, 9, 0, 0), key(33.12, 2.64, 0, 0), key(33.75, 0, 0, 0), key(34.38, 2.64, 0, 0), key(35, 9, 0, 0), key(35.62, 15.36, 0, 0), key(36.25, 18, 0, 0), key(36.88, 15.36, 0, 0), key(37.5, 9, 0, 0), key(38.12, 2.64, 0, 0), key(38.75, 0, 0, 0), key(39.38, 2.64, 0, 0), key(40, 9, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, -44, 0, 0), key(1.25, -41.88, 0, 0), key(2.5, -41, 0, 0), key(3.75, -41.88, 0, 0), key(5, -44, 0, 0), key(6.25, -46.12, 0, 0), key(7.5, -47, 0, 0), key(8.75, -46.12, 0, 0), key(10, -44, 0, 0), key(11.25, -41.88, 0, 0), key(12.5, -41, 0, 0), key(13.75, -41.88, 0, 0), key(15, -44, 0, 0), key(16.25, -46.12, 0, 0), key(17.5, -47, 0, 0), key(18.75, -46.12, 0, 0), key(20, -44, 0, 0), key(21.25, -41.88, 0, 0), key(22.5, -41, 0, 0), key(23.75, -41.88, 0, 0), key(25, -44, 0, 0), key(26.25, -46.12, 0, 0), key(27.5, -47, 0, 0), key(28.75, -46.12, 0, 0), key(30, -44, 0, 0), key(31.25, -41.88, 0, 0), key(32.5, -41, 0, 0), key(33.75, -41.88, 0, 0), key(35, -44, 0, 0), key(36.25, -46.12, 0, 0), key(37.5, -47, 0, 0), key(38.75, -46.12, 0, 0), key(40, -44, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, -44, 0, 0), key(1.25, -41.88, 0, 0), key(2.5, -41, 0, 0), key(3.75, -41.88, 0, 0), key(5, -44, 0, 0), key(6.25, -46.12, 0, 0), key(7.5, -47, 0, 0), key(8.75, -46.12, 0, 0), key(10, -44, 0, 0), key(11.25, -41.88, 0, 0), key(12.5, -41, 0, 0), key(13.75, -41.88, 0, 0), key(15, -44, 0, 0), key(16.25, -46.12, 0, 0), key(17.5, -47, 0, 0), key(18.75, -46.12, 0, 0), key(20, -44, 0, 0), key(21.25, -41.88, 0, 0), key(22.5, -41, 0, 0), key(23.75, -41.88, 0, 0), key(25, -44, 0, 0), key(26.25, -46.12, 0, 0), key(27.5, -47, 0, 0), key(28.75, -46.12, 0, 0), key(30, -44, 0, 0), key(31.25, -41.88, 0, 0), key(32.5, -41, 0, 0), key(33.75, -41.88, 0, 0), key(35, -44, 0, 0), key(36.25, -46.12, 0, 0), key(37.5, -47, 0, 0), key(38.75, -46.12, 0, 0), key(40, -44, 0, 0)))
+            .addAnimation("fore_l", rot(key(0, -58, 0, 34)))
+            .addAnimation("fore_r", rot(key(0, -58, 0, -34)))
+            .addAnimation("tail", rot(key(0, 0, 0, 0), key(5, 0, 5.66, 0), key(10, 0, 8, 0), key(15, 0, 5.66, 0), key(20, 0, 0, 0), key(25, 0, -5.66, 0), key(30, 0, -8, 0), key(35, 0, -5.66, 0), key(40, 0, 0, 0)))
+            .addAnimation("tail_2", rot(key(0, 0, -6.47, 0), key(5, 0, -1.25, 0), key(10, 0, 4.7, 0), key(15, 0, 7.9, 0), key(20, 0, 6.47, 0), key(25, 0, 1.25, 0), key(30, 0, -4.7, 0), key(35, 0, -7.9, 0), key(40, 0, -6.47, 0)))
+            .addAnimation("thigh_l", rot(line(0, -14.76, 0, -4.79)))
+            .addAnimation("shin_l", rot(line(0, 23.85, 0, 0)))
+            .addAnimation("foot_l", rot(line(0, -9.09, 0, 4.79)))
+            .addAnimation("thigh_r", rot(line(0, -14.76, 0, 4.79)))
+            .addAnimation("shin_r", rot(line(0, 23.85, 0, 0)))
+            .addAnimation("foot_r", rot(line(0, -9.09, 0, -4.79)))
+            .build();
+
     /** 20 ticks. */
     public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(5, 0, 0.6, 0), line(10, 0, 2.4, 0), key(13, 0, 3, 0), key(16, 0, 2.6, 0), key(20, 0, 2.6, 0)))
@@ -164,26 +184,6 @@ public final class MockmonkeyAnimations {
             .addAnimation("tail", rot(key(0, 0, 0, 0), key(11, 20, 0, 0), key(20, -6, 0, 0)))
             .addAnimation("tail_3", rot(key(0, 0, 0, 0), key(11, 30, 0, 0), key(20, 50, 0, 0)))
             .addAnimation("tail_4", rot(key(0, 0, 0, 0), key(11, 30, 0, 0), key(20, 56, 0, 0)))
-            .build();
-
-    /** 60 ticks, looping. */
-    public static final AnimationDefinition CALM = AnimationDefinition.Builder.withLength(3F).looping()
-            .addAnimation("body", rot(key(0, 16, 0, 0), key(30, 13, 0, 0), key(60, 16, 0, 0)))
-            .addAnimation("head", rot(key(0, 30, 12, 10), key(30, 27, 12, 10), key(60, 30, 12, 10)))
-            .addAnimation("tail", rot(key(0, -50, 60, 0), key(60, -50, 60, 0)))
-            .addAnimation("tail_2", rot(key(0, 0, 40, 0), key(60, 0, 40, 0)))
-            .addAnimation("tail_3", rot(key(0, 62, 50, 0), key(60, 62, 50, 0)))
-            .addAnimation("tail_4", rot(key(0, 70, 50, 0), key(60, 70, 50, 0)))
-            .addAnimation("arm_l", rot(line(0, 2.14, 0, -5.34)))
-            .addAnimation("fore_l", rot(line(0, -24.96, 0, 0), line(30, -20.7, 0, 0), line(60, -24.96, 0, 0)))
-            .addAnimation("hand_l", rot(line(0, -31.19, 0, 5.34), line(30, -32.29, 0, 5.02), line(60, -31.19, 0, 5.34)))
-            .addAnimation("arm_r", rot(line(0, 2.14, 0, 5.34)))
-            .addAnimation("fore_r", rot(line(0, -24.96, 0, 0), line(30, -20.7, 0, 0), line(60, -24.96, 0, 0)))
-            .addAnimation("hand_r", rot(line(0, -31.19, 0, -5.34), line(30, -32.29, 0, -5.02), line(60, -31.19, 0, -5.34)))
-            .addAnimation("thigh_l", rot(line(0, 1.88, 0, -3.57)))
-            .addAnimation("foot_l", rot(line(0, -1.88, 0, 3.57)))
-            .addAnimation("thigh_r", rot(line(0, 1.88, 0, 3.57)))
-            .addAnimation("foot_r", rot(line(0, -1.88, 0, -3.57)))
             .build();
 
     /** 56 ticks: wind-up 14, active 30, recovery 12. */

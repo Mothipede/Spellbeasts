@@ -104,6 +104,23 @@ anim open 40 loop
   tail wave rot 0,10,0 bias=20,0,0 times=2
   foot back_l,back_r stay
 
+# Holds the food down with both hands and works it over with the star before each bite.
+anim eat 40 loop
+  whole rot 0:4,0,0
+  body wave scale 0.012,0.02,0 bias=1,1,1 times=2
+  head rot 0:8,0,0 5:11,4,0 10:8,0,0 15:11,-4,0 20:8,0,0 26:14,0,0 30:5,0,5 35:9,0,0 40:8,0,0
+  jaw wave rot 9,0,0 bias=9,0,0 times=5
+  star wave rot 0,0,12 times=5
+  ray_top,ray_down_l,ray_down_r wave rot 18,0,0 bias=-10,0,0 times=5
+  ray_side_l,ray_side_r,ray_low wave rot 18,0,0 bias=-10,0,0 times=5 phase=0.4
+  ray_up_l,ray_up_r wave rot 18,0,0 bias=-10,0,0 times=5 phase=0.7
+  paw_l rot 0:0,40,0
+  paw_r same paw_l
+  tail wave rot 4,8,0
+  foot front_l path 0:-1.5,0,-1.5 15:-1.5,0,-1.5 18:-2,0.8,-1.5 21:-2.5,0,-1.5 34:-2.5,0,-1.5 40:-1.5,0,-1.5
+  foot front_r path 0:1.5,0,-1.5 15:1.5,0,-1.5 18:2,0.8,-1.5 21:2.5,0,-1.5 34:2.5,0,-1.5 40:1.5,0,-1.5
+  foot back_l,back_r stay
+
 # Rolls right over and lies on its back, hands in the air.
 anim death 20
   whole pos 0:0,0,0 4:0,1,0 9:3,7.5,0 13:5,14.6,0 15:5,15.6,0 17:5,14.2,0/l 20:5,14.4,0

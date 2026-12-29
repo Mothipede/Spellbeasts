@@ -15,6 +15,7 @@
   "spellbeasts.bind.full": "Your %s is full",
   "spellbeasts.bind.weaker": "The beast in your %s is stronger",
   "spellbeasts.book.refuses": "It won't serve you",
+  "spellbeasts.book.peaceful": "It won't come out in a Peaceful world",
   "spellbeasts.tooltip.hot": "Red hot for %s",
   "spellbeasts.tooltip.beast": "%s: %s",
   "spellbeasts.tooltip.free": "Free places for beasts: %s",

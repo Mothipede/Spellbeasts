@@ -6,12 +6,17 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import io.netty.channel.embedded.EmbeddedChannel;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
@@ -37,7 +42,7 @@ public final class Fixtures {
     /** A real player in Survival, on the server's player list. Leaves again when the test calls {@link #leave}. */
     public static ServerPlayer player(GameTestHelper helper, Vec3 at) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "tester"), false);
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie.gameProfile(), cookie.clientInformation());
+        ServerPlayer player = new TestPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
@@ -47,6 +52,18 @@ public final class Fixtures {
         Vec3 pos = helper.absoluteVec(at);
         player.snapTo(pos.x, pos.y, pos.z, 0, 0);
         return player;
+    }
+
+    /** The messages shown above the player's hotbar so far. */
+    public static List<Component> messages(ServerPlayer player) {
+        return ((TestPlayer) player).messages;
+    }
+
+    /** Lets time pass for the player alone. The game only does this for players with a real connection. */
+    public static void tick(ServerPlayer player, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            player.doTick();
+        }
     }
 
     public static void leave(ServerPlayer player) {
@@ -90,6 +107,28 @@ public final class Fixtures {
 
     public static BlockPos middleBlock() {
         return BlockPos.containing(MIDDLE);
+    }
+
+    /** Runs a command as this player, but with the rights of an operator. */
+    public static void run(ServerPlayer player, String command) {
+        var server = player.level().getServer();
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withEntity(player).withLevel(player.level()).withPosition(player.position()), command);
+    }
+
+    /** A real player that also writes down what it is told. */
+    private static final class TestPlayer extends ServerPlayer {
+        private final List<Component> messages = new ArrayList<>();
+
+        private TestPlayer(MinecraftServer server, ServerLevel level, CommonListenerCookie cookie) {
+            super(server, level, cookie.gameProfile(), cookie.clientInformation());
+        }
+
+        @Override
+        public void sendOverlayMessage(Component message) {
+            messages.add(message);
+            super.sendOverlayMessage(message);
+        }
     }
 
     private Fixtures() {
