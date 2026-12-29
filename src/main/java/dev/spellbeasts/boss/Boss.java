@@ -311,7 +311,7 @@ public abstract class Boss extends Fighter {
      * The game cuts off the health of any creature at 1024. A boss that should have more, by itself or because of several
      * players, takes that much less damage instead. This is the part of its health that it really has.
      */
-    private float partOfItsHealth() {
+    protected final float partOfItsHealth() {
         AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
         AttributeModifier crowd = health.getModifier(MANY_PLAYERS);
         double wanted = health.getBaseValue() * (crowd == null ? 1 : 1 + crowd.amount());

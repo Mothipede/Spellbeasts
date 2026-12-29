@@ -367,12 +367,8 @@ public final class HundredhideTests {
             Poses.attack(boss, attack);
         }
 
-        /** Without the pause that the game makes between two blows. */
         private float lossFrom(float damage) {
-            float before = boss.getHealth();
-            boss.damageCooldownTime = 0;
-            BossTests.hit(boss, player, damage);
-            return before - boss.getHealth();
+            return BossTests.loss(boss, player, damage);
         }
 
         private float lost() {

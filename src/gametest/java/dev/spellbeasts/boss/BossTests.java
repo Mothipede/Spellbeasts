@@ -762,6 +762,14 @@ public final class BossTests {
         boss.hurtServer(player.level(), player.damageSources().playerAttack(player), damage);
     }
 
+    /** What it takes from a blow like this, without the pause that the game makes between two, and as if it had all its health. */
+    public static float loss(Boss boss, ServerPlayer player, float damage) {
+        boss.damageCooldownTime = 0;
+        float before = boss.getHealth();
+        hit(boss, player, damage);
+        return Math.round((before - boss.getHealth()) / boss.partOfItsHealth() * 100) / 100F;
+    }
+
     /** Ends the fight with the test, so that nothing of it is left for the next one. */
     public static void leave(ServerPlayer player, ArenaLecternBlockEntity lectern) {
         Fixtures.leave(player);

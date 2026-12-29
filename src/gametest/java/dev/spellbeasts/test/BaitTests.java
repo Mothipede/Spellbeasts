@@ -109,12 +109,15 @@ public final class BaitTests {
     }
 
     /** A pack comes to meat by night, and only one in five minutes. */
-    @GameTest(environment = "spellbeasts_test:night", maxTicks = 3600)
+    @GameTest(environment = "spellbeasts_test:night", maxTicks = 4200)
     public void baitBringsABeastThatFits(GameTestHelper helper) {
         Field field = new Field(helper, 16, 6);
         ServerPlayer player = field.player(0, 0);
         player.setPermanentlyInvulnerable(true);
-        helper.startSequence().thenWaitUntil(() -> assertReady(helper, field))
+        helper.startSequence().thenWaitUntil(() -> {
+            assertReady(helper, field);
+            helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The hunt every 3 minutes would get in the way");
+        })
                 .thenExecute(() -> bait(player, EmberwolfModule.TYPE.bait(), 5, field.middle(8, 0)))
                 .thenExecuteAfter(80, () -> helper.assertTrue(field.beasts().isEmpty(), "Too early"))
                 .thenWaitUntil(() -> helper.assertFalse(field.beasts().isEmpty(), "No beast came"))

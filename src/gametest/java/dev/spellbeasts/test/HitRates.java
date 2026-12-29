@@ -68,6 +68,9 @@ final class HitRates {
     private static final Set<String> BACK_OFF = Set.of("slap", "shove", "gulp", "arm_lash", "chain_sweep");
     /** Degrees between two of the Keymaster's keys. */
     private static final double KEY_ANGLE = 16;
+    /** The same for the Rattlequill's quills. Those of its second fan fly through the gaps of the first. */
+    private static final double QUILL_ANGLE = 18;
+    private static final String VOLLEY = "volley";
 
     /** The Rimehare's leap ends its race. The two are one try, or each race would count twice. */
     private static final String FOLLOW_UP = "leap";
@@ -307,13 +310,28 @@ final class HitRates {
         Vec3 from = player.position().subtract(then.at);
         Vec3 left = then.facing.yRot(Mth.HALF_PI);
         if (then.attack == Keymaster.KEY_FAN) {
-            double angle = Math.toDegrees(Mth.atan2(from.dot(left), from.dot(then.facing)));
-            double gap = (Math.floor(angle / KEY_ANGLE) + 0.5) * KEY_ANGLE;
-            return then.at.add(then.facing.yRot((float) Math.toRadians(gap)).scale(from.horizontalDistance()));
+            return between(then.at, then.facing, from, KEY_ANGLE, 0.5);
+        }
+        if (then.attack.name().equals(VOLLEY)) {
+            // It shoots backwards. Once the first fan flies, the next gap is where a quill was.
+            return between(then.at, then.facing.reverse(), from, QUILL_ANGLE, then.isWindingUp ? 0.5 : 0);
         }
         boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
         Vec3 way = isAbove || isAcross || BACK_OFF.contains(then.attack.name()) ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
         return player.position().add(way.normalize().scale(3));
+    }
+
+    /**
+     * The nearest gap in a fan that flies this way, as far from where it comes from as the player is now.
+     *
+     * @param from  from there to the player
+     * @param angle degrees between two of what flies
+     * @param shift where the gaps are, as a part of that angle: 0.5 if something flies straight ahead, 0 if a gap is there
+     */
+    private static Vec3 between(Vec3 at, Vec3 ahead, Vec3 from, double angle, double shift) {
+        double now = Math.toDegrees(Mth.atan2(from.dot(ahead.yRot(Mth.HALF_PI)), from.dot(ahead)));
+        double gap = (Math.round(now / angle - shift) + shift) * angle;
+        return at.add(ahead.yRot((float) Math.toRadians(gap)).scale(from.horizontalDistance()));
     }
 
     private Fighter nearest(List<Fighter> beasts) {

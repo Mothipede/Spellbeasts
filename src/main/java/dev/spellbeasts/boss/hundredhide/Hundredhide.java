@@ -513,7 +513,8 @@ public final class Hundredhide extends Boss {
         float before = getHealth();
         boolean hurt = super.hurtServer(level, source, damage);
         if (atBelly && hurt) {
-            bellyDamage += before - getHealth();
+            // In full, so that it is two blows however much health it should have.
+            bellyDamage += (before - getHealth()) / partOfItsHealth();
             // The sum may be a hair off.
             if (bellyDamage > BELLY_HEALTH - 0.01F && open(OPEN)) {
                 welcomeNextBlow();

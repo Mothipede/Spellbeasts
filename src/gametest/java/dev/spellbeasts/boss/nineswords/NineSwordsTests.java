@@ -424,11 +424,7 @@ public final class NineSwordsTests {
         }
 
         private void assertLoses(float damage, float expected, String message) {
-            boss.damageCooldownTime = 0;
-            float before = boss.getHealth();
-            BossTests.hit(boss, player, damage);
-            float lost = before - boss.getHealth();
-            helper.assertTrue(Math.abs(lost - expected) < 0.01F, "It lost " + lost + " and not " + expected + ": " + message);
+            helper.assertValueEqual(BossTests.loss(boss, player, damage), expected, "damage " + message);
         }
 
         private void heal() {
