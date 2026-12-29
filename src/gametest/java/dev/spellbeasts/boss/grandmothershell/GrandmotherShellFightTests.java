@@ -1,0 +1,60 @@
+package dev.spellbeasts.boss.grandmothershell;
+
+import dev.spellbeasts.boss.BossTests;
+import dev.spellbeasts.boss.Hunter;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.phys.Vec3;
+
+/** One whole fight against Grandmother Shell. */
+public final class GrandmotherShellFightTests {
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
+    public void wholeFight(GameTestHelper helper) {
+        new Climber(helper).fight(Set.of(GrandmotherShell.STAMP, GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL, GrandmotherShell.BUCK), () -> {
+        });
+    }
+
+    /** Keeps a rested plate between the two of them, and climbs on her back when it has caught her. */
+    private static final class Climber extends Hunter<GrandmotherShell> {
+        private static final double KNEELING_HEIGHT = 1.9;
+
+        private Climber(GameTestHelper helper) {
+            super(helper, GrandmotherShellModule.TYPE);
+        }
+
+        @Override
+        protected void play() {
+            // A test player doesn't fall by itself.
+            player.setOnGround(true);
+            double floor = lectern.arena().standAt(0, 1, 0).y;
+            Vec3 toHer = boss.position().subtract(player.position()).multiply(1, 0, 1);
+            if (boss.isOpen()) {
+                walkTo(boss.position(), 0.5);
+                if (toHer.length() < 2) {
+                    player.setPos(player.getX(), boss.getY() + KNEELING_HEIGHT, player.getZ());
+                }
+                return;
+            }
+            if (player.getY() > floor) {
+                // Down again before she bucks.
+                Vec3 away = toHer.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : toHer.normalize().scale(-1);
+                player.setPos(boss.getX() + away.x * 2.5, floor, boss.getZ() + away.z * 2.5);
+            }
+            nearestRestedPlate().ifPresent(plate -> {
+                Vec3 beyond = plate.subtract(boss.position()).multiply(1, 0, 1).normalize();
+                walkTo(plate.add(beyond.scale(4.5)), 0);
+            });
+        }
+
+        private Optional<Vec3> nearestRestedPlate() {
+            return GrandmotherShellArena.PLATES.stream()
+                    .filter(plate -> !player.level().getBlockState(lectern.arena().at(plate.getX(), 0, plate.getZ())).getValue(PlateBlock.SUNK))
+                    .map(plate -> lectern.arena().standAt(plate.getX(), 1, plate.getZ()))
+                    .min(Comparator.comparingDouble(plate -> plate.distanceTo(player.position())));
+        }
+    }
+}

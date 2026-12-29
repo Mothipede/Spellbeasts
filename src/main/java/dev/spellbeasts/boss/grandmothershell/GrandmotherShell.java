@@ -274,7 +274,7 @@ public final class GrandmotherShell extends Boss {
 
     /** One of her stones rolls into someone. @return whether that stops it */
     private boolean onStone(LivingEntity victim) {
-        return strike(victim, STONES) || victim.isBlocking();
+        return strike(victim, STONES, strikeSource()) || victim.isBlocking();
     }
 
     @Override
