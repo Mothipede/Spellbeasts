@@ -472,7 +472,7 @@ public final class Hushmoth extends BeastEntity {
         if (tick == 2 || tick == 12) {
             playSound(HushmothModule.HEARTBEAT, 1, 1);
         }
-        if (tick < DUST_KISS.windUp() - 6) {
+        if (tick < DUST_KISS.windUp() - AIM_LOCK) {
             // It stays behind a walking player, until its aim is fixed.
             Vec3 place = placeBehind(target);
             if (place != null) {
@@ -490,7 +490,7 @@ public final class Hushmoth extends BeastEntity {
 
     private boolean canKiss(LivingEntity target) {
         Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
-        return isBehind(target) && to.length() < DUST_KISS.reach() + target.getBbWidth() / 2
+        return isBehind(target) && hasLineOfSight(target) && to.length() < DUST_KISS.reach() + target.getBbWidth() / 2
                 && Math.abs(target.getEyeY() - getEyeY()) < 2 && to.normalize().dot(aim()) > SEEN_COS;
     }
 
