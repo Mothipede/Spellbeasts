@@ -19,7 +19,7 @@ import net.minecraft.world.level.Level;
  * <p>These run in environments of their own, where it is night. The one that lets the sun rise has one to itself.
  */
 public final class CursedNightTests {
-    private static final String EVENING = "spellbeasts_test:evening";
+    private static final String CURSED = "spellbeasts_test:cursed_night";
     private static final long DAY = 24000;
 
     /** With a hot item, but not with a cold one. */
@@ -38,7 +38,7 @@ public final class CursedNightTests {
         helper.succeed();
     }
 
-    @GameTest(environment = EVENING)
+    @GameTest(environment = CURSED)
     public void needsThreeCatchesAndThreeNights(GameTestHelper helper) {
         ServerPlayer player = visitor(helper);
         player.awardStat(ModStats.BEASTS_CAUGHT, 2);
@@ -61,7 +61,7 @@ public final class CursedNightTests {
     }
 
     /** The dice are thrown once a night, whatever an operator or a bed does to the clock. */
-    @GameTest(environment = EVENING)
+    @GameTest(environment = CURSED)
     public void eachNightBeginsOnce(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         long now = level.getDefaultClockTime();
@@ -84,7 +84,7 @@ public final class CursedNightTests {
     }
 
     /** Goes through what the game calls every tick, first with no chance and then with a certain one. */
-    @GameTest(environment = EVENING)
+    @GameTest(environment = CURSED)
     public void nightfallCursesOnlyWhoIsDue(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer due = visitor(helper);
@@ -108,13 +108,13 @@ public final class CursedNightTests {
     }
 
     /** By logging out. The curse must not go for the friend who stands there. */
-    @GameTest(environment = EVENING, maxTicks = 300)
+    @GameTest(environment = CURSED, maxTicks = 300)
     public void itLeavesWithWhoLogsOut(GameTestHelper helper) {
         ServerPlayer player = visitor(helper);
         leaveBehind(helper, player, () -> Fixtures.leave(player));
     }
 
-    @GameTest(environment = EVENING, maxTicks = 300)
+    @GameTest(environment = CURSED, maxTicks = 300)
     public void itLeavesWithWhoGoesToTheNether(GameTestHelper helper) {
         ServerPlayer player = visitor(helper);
         leaveBehind(helper, player, () -> {
@@ -139,7 +139,7 @@ public final class CursedNightTests {
         });
     }
 
-    @GameTest(environment = EVENING, maxTicks = 300)
+    @GameTest(environment = CURSED, maxTicks = 300)
     public void whoeverKillsTheCurseLiftsIt(GameTestHelper helper) {
         ServerPlayer player = visitor(helper);
         CursedNight.start(player);
@@ -162,7 +162,7 @@ public final class CursedNightTests {
         });
     }
 
-    @GameTest(environment = EVENING, maxTicks = 300)
+    @GameTest(environment = CURSED, maxTicks = 300)
     public void itLeavesWhenItHasGotItsPrey(GameTestHelper helper) {
         ServerPlayer player = visitor(helper);
         CursedNight.start(player);
