@@ -152,6 +152,8 @@ processGametestResources {
 runGameTest {
     def world = layout.buildDirectory.dir('run/gameTest/world').get().asFile
     doFirst { world.deleteDir() }
+    // "-Ptests=mockmonkey" runs only the tests of MockmonkeyTests, "-Ptests=mockmonkey_tests_the_arrow*" only some of them.
+    providers.gradleProperty('tests').getOrNull()?.with { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test:${it.contains('_tests') ? it : it + '_tests*'}" }
 }
 
 // Pictures end up in build/pictures. "-Pbeast=emberwolf" takes only those of one beast.
