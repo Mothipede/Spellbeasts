@@ -187,17 +187,21 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 **Look:** a fat mole, 1.0 x 0.9, 1.4 long, with digging claws and a pink star nose. Body 15x13x18, head 9x8x8, eight nose fingers 1x1x2, front paws 8x2x7 with four claws 2x1x5. Fur `#3B322F` `#4F4440` `#695B54`, nose `#D98C8C`, claws `#D8D3C4` with a faint ore glint `#7FD6C2`.
 **Sound:** digging `block.stone.break` (0.7), sniff `entity.sniffer.sniffing` (1.5).
 **Lives** below y 45, near a player who mined 24 stone blocks in the last 3 minutes. Any time. You hear scratching for 5 s before it first attacks.
-**Health** 54. **Speed** 3.0 in the open.
+**Health** 115. **Speed** 3.0 in the open.
 
 It moves inside natural stone and dirt **without changing a block**: it is simply hidden and can't be hit there. Particles and a cracking overlay show where it is.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
-| Rake (twice) | 12/4/8 | 2.5 | 5 | A paw lifts high | Step back |
-| Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 8, throws you up | A hump of earth comes at you | Step aside |
+| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 16 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
+| Rake (twice) | 12/4/8 | 2.5 | 11 | A paw lifts high | Step back |
+| Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 15, throws you up | A hump of earth comes at you | Step aside |
+| Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Rears up with both paws, then the ground cracks 8 t before it bursts | Stand between two lines |
+| Upheaval (rare, instead of every second digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives, dust runs to you, and a round patch cracks for 20 t | Walk off the patch |
 
-It stays out for 60 t, then digs back in (16 t).
+It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and fights on foot where it finds no rock to burst out of.
+
+**Rare:** old and scarred, with miners' picks in its back, redstone grown through its fur, and red claws and eyes.
 
 **Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
@@ -248,21 +252,24 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 **Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, a blow counts in a box of 1 x 0.8. For shots the game itself is as generous as with any mob.
 **Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
 **Lives in** basalt deltas, nether wastes, crimson forest.
-**Health** 50. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
+**Health** 120. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
 
-On the ground it takes a **quarter** of the damage, and nothing pushes it.
+On the ground it takes **40 %** of the damage, and nothing pushes it.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Hop | 14/18/12 | 6, lands in radius 1.8 | 6.5 | Squats down | Step aside, or hit it in the air |
-| High hop (from III, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 9 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still in a ring of light | Don't run into it, or shoot it down |
-| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 2.5, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
-| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 5 | Small stones roll towards it | Walk away |
+| Hop | 14/18/12 | 6, lands in radius 1.8 | 14 | Squats down | Step aside, or hit it in the air |
+| High hop (from III, in the base mod at any level, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 18 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still in a ring of light | Don't run into it, or shoot it down |
+| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 7, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 13 | Small stones roll towards it | Walk away |
+| Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Squats, then jumps on the spot | Jump the ring, or hit it while it is in the air |
+| Lash (rare) | 18/24/16 | Its tongue goes round once to its right, 6 long | 11, throws you 3 blocks | Its throat swells and it turns to its left | Jump over the tongue, or step back |
 
 The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
 
 **Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
 **Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
+**Rare:** black slag that never cooled down, with molten cracks, spikes, a torn chain and the mace that somebody broke on it. Its two attacks take turns with the high hop and the heavy.
 
 ---
 

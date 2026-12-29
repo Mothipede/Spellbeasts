@@ -2,6 +2,8 @@ package dev.spellbeasts.beast.leadtoad;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundRing;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -33,10 +35,14 @@ import org.jspecify.annotations.Nullable;
  * it away like a ball. It lands on its back.
  */
 public class Leadtoad extends BeastEntity {
-    static final Attack HOP = new Attack("hop", 14, 18, 12, 6, 6.5F);
-    static final Attack HIGH_HOP = new Attack("high_hop", 22, 44, 24, 16, 9);
-    static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 2.5F);
-    static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 5);
+    static final Attack HOP = new Attack("hop", 14, 18, 12, 6, 14);
+    static final Attack HIGH_HOP = new Attack("high_hop", 22, 44, 24, 16, 18);
+    static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 7);
+    static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 13);
+    /** Rare: it jumps on the spot, and a shock runs along the ground from where it comes down. Jump over it. */
+    static final Attack QUAKE = new Attack("quake", 26, 22, 16, 9, 14);
+    /** Rare: it spins once around with its tongue out, just above the ground. Jump over that too, or step back. */
+    static final Attack LASH = new Attack("lash", 18, 24, 16, 6, 11);
 
     /** Times its usual speed attribute. The game squares it, so this makes 4.6 blocks a second out of 2.5. */
     private static final double HURRY = 1.356;
@@ -77,8 +83,20 @@ public class Leadtoad extends BeastEntity {
     private static final double DRAG = 0.1;
     private static final double STAMP_RADIUS = 2.5;
 
+    // What only a rare one does
+    /** From this tick of the quake on it is in the air, and comes down just before the shock sets off. */
+    static final int QUAKE_JUMPS = 11;
+    private static final double QUAKE_RISE = 0.5;
+    /** How far the tongue turns in a tick, in degrees: once around. */
+    private static final float LASH_TURN = 360F / LASH.active();
+    /** Whoever has their feet this high above its own is over the tongue. */
+    private static final double LASH_HEIGHT = 0.5;
+    /** How far it throws, in blocks. */
+    private static final double LASH_THROW = 3;
+
     // The trick
-    private static final float ON_THE_GROUND = 0.25F;
+    /** The part of a blow that gets through the lead. Enough to win without the trick, but slowly. */
+    private static final float ON_THE_GROUND = 0.4F;
     /** How far it flies, in blocks, and the speeds that carry it there. */
     private static final double BAT_LENGTH = 8;
     private static final double BAT_SPEED = 1.05;
@@ -103,6 +121,11 @@ public class Leadtoad extends BeastEntity {
     private long nextHopAt;
     private long nextHighHopAt;
     private long nextHeavyAt;
+    /** A rare one uses its own big attacks in turn with those that every toad has. */
+    private boolean isRareTurn = true;
+    /** Whether its last rare attack was the quake. The two take turns. */
+    private boolean hasQuaked;
+    private final GroundRing ring = new GroundRing(this, QUAKE);
     private int hopsInRow;
     /** Whether the current hop or high hop has come down. */
     private boolean landed;
@@ -151,14 +174,22 @@ public class Leadtoad extends BeastEntity {
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
         long now = level().getGameTime();
         boolean isAfterSmallOne = lastAttack == HOP || lastAttack == TONGUE;
+        if (isRare() && isRareTurn && isAfterSmallOne && now >= nextHopAt && distance <= LASH.reach()) {
+            isRareTurn = false;
+            hasQuaked = !hasQuaked;
+            return hasQuaked ? QUAKE : LASH;
+        }
         // Before the high hop, because its pause is longer. The high hop is ready every time and would never let it have a turn.
         if (isAfterSmallOne && now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
-            nextHeavyAt = now + HEAVY_PAUSE;
+            // A rare one has fewer turns for it, and would never get round to the high hop.
+            nextHeavyAt = now + (isRare() ? 2 : 1) * HEAVY_PAUSE;
+            isRareTurn = true;
             return HEAVY;
         }
-        if ((isAfterSmallOne || isFar(distance)) && beastLevel() >= HIGH_HOP_FROM_LEVEL && now >= nextHighHopAt && now >= nextHopAt
+        if ((isAfterSmallOne || isFar(distance)) && (beastLevel() >= HIGH_HOP_FROM_LEVEL || !SpellbeastsConfig.isExtended()) && now >= nextHighHopAt && now >= nextHopAt
                 && distance <= HIGH_HOP.reach() && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
             nextHighHopAt = now + HIGH_HOP_PAUSE;
+            isRareTurn = true;
             return HIGH_HOP;
         }
         if (lastAttack != TONGUE && distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target)) {
@@ -227,6 +258,10 @@ public class Leadtoad extends BeastEntity {
             tickHighHop(level, tick);
         } else if (attack == TONGUE) {
             tickTongue(level, tick);
+        } else if (attack == QUAKE) {
+            tickQuake(level, tick);
+        } else if (attack == LASH) {
+            tickLash(level, tick);
         } else {
             tickHeavy(level, tick);
         }
@@ -367,8 +402,50 @@ public class Leadtoad extends BeastEntity {
                 && isLevelWith(victim);
     }
 
+    private void tickQuake(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(LeadtoadModule.SQUAT, 1, 0.6F);
+        } else if (tick == QUAKE_JUMPS) {
+            takeOff();
+            setDeltaMovement(0, QUAKE_RISE, 0);
+        } else if (tick == QUAKE.windUp()) {
+            playSound(LeadtoadModule.LAND, 1.5F, 0.8F);
+        }
+        ring.tick(level, tick);
+    }
+
+    /** The tongue goes round to the right, beginning where it aims. */
+    private void tickLash(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(LeadtoadModule.SWELL, 1, 0.8F);
+        } else if (tick == LASH.windUp()) {
+            playSound(LeadtoadModule.TONGUE, 1.5F, 0.8F);
+        }
+        if (!LASH.isActive(tick)) {
+            return;
+        }
+        float turned = (tick - LASH.windUp()) * LASH_TURN;
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(LASH.reach(), 1, LASH.reach()))) {
+            Vec3 to = victim.position().subtract(position());
+            if (to.horizontalDistance() > LASH.reach() + victim.getBbWidth() / 2 || to.y > LASH_HEIGHT || !hasLineOfSight(victim)) {
+                continue;
+            }
+            // How far to the right of its aim the victim is, 0 to 360.
+            double right = Math.toDegrees(Mth.atan2(aim().x * to.z - aim().z * to.x, aim().dot(to.multiply(1, 0, 1))));
+            double passed = Mth.positiveModulo(right - turned, 360);
+            if (passed < LASH_TURN) {
+                strike(victim, LASH);
+            }
+        }
+    }
+
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == LASH) {
+            // Along with the tongue.
+            Vec3 out = victim.position().subtract(position());
+            toss(victim, new Vec3(-out.z, 0, out.x), LASH_THROW / Targets.THROW_LENGTH);
+        }
         if (attack == TONGUE) {
             Vec3 back = position().subtract(victim.position());
             // Up to its mouth and no further.
@@ -416,7 +493,8 @@ public class Leadtoad extends BeastEntity {
     /** Whether it is hopping right now, so that a hit bats it away. Works on both sides. */
     private boolean isWeightless() {
         Attack shown = shownAttack();
-        return (shown == HOP || shown == HIGH_HOP) && attackTicks() >= shown.windUp() && !isDown();
+        int flies = shown == QUAKE ? QUAKE_JUMPS : shown == HOP || shown == HIGH_HOP ? shown.windUp() : Integer.MAX_VALUE;
+        return attackTicks() >= flies && !isDown();
     }
 
     /** Whether this damage meets solid lead. Works on both sides. */
@@ -485,6 +563,7 @@ public class Leadtoad extends BeastEntity {
             }
             return;
         }
+        ring.show();
         shadowHeight = shownAttack() == HIGH_HOP && isWeightless()
                 ? groundHeight(level(), getX(), getY(), getZ(), 2 * HIGHEST) : Double.NaN;
         if (!Double.isNaN(shadowHeight) && attackTicks() >= HIGH_HOP.windUp() + FOLLOWS_FOR) {

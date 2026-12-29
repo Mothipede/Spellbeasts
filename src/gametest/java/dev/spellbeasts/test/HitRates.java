@@ -131,7 +131,8 @@ final class HitRates {
     private int ticks;
 
     HitRates(GameTestHelper helper, BeastType<?> type) {
-        this(helper, type.entity(), type.attacks());
+        // It isn't a rare one, so it would never come to the attacks of those.
+        this(helper, type.entity(), type.attacks().stream().filter(attack -> !type.rareAttacks().contains(attack)).toList());
     }
 
     HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
