@@ -17,6 +17,7 @@ import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.rattlequill.RattlequillClientModule;
 import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
 import dev.spellbeasts.client.beast.riptail.RiptailClientModule;
+import dev.spellbeasts.client.beast.rockbeetle.RockBeetleClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
@@ -69,6 +70,7 @@ final class ClientModules {
             MockmonkeyClientModule::register,
             KitefoxClientModule::register,
             BookwildClientModule::register,
+            RockBeetleClientModule::register,
     };
 
     static void registerAll() {
