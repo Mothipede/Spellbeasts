@@ -120,14 +120,16 @@ final class WagonPiece extends PlacePiece {
     }
 
     private void cage(WorldGenLevel level, BoundingBox chunk, RandomSource random, Block frame, Block planks) {
+        int middle = (REAR + FRONT) / 2;
         for (int z = REAR; z <= FRONT; z++) {
-            boolean isPost = z == REAR || z == FRONT || z == (REAR + FRONT) / 2;
+            boolean isPost = z == REAR || z == FRONT || z == middle;
             for (int y = BED + 1; y < ROOF; y++) {
                 part(level, chunk, isPost ? frame : Blocks.IRON_BARS, EAST, y, z);
                 // On this side it came out.
-                if (isPost && z != (REAR + FRONT) / 2) {
+                if (isPost && z != middle) {
                     part(level, chunk, frame, WEST, y, z);
-                } else if (z < (REAR + FRONT) / 2 && random.nextInt(3) > 0) {
+                } else if (z < middle && (random.nextInt(3) > 0 || y == ROOF - 1 && z == middle - 1)) {
+                    // The last one always, because it holds the end of the middle hoop.
                     part(level, chunk, Blocks.IRON_BARS, WEST, y, z);
                 }
             }
