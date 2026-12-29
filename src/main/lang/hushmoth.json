@@ -1,0 +1,13 @@
+{
+  "entity.spellbeasts.hushmoth": "Hushmoth",
+  "power.spellbeasts.hushmoth.melee": "%s%% more damage from behind or while unnoticed",
+  "power.spellbeasts.hushmoth.ranged": "%s%% more damage from behind or while unnoticed",
+  "power.spellbeasts.hushmoth.tools": "Silk Touch unless you sneak, %s%% of uses are free",
+  "power.spellbeasts.hushmoth.guard": "the creature forgets you for %s seconds",
+  "power.spellbeasts.hushmoth.armour": "mobs notice you %s%% later, silent steps",
+  "subtitles.spellbeasts.beast.hushmoth.heartbeat": "Heart beats behind you",
+  "subtitles.spellbeasts.beast.hushmoth.burst": "Hushmoth falls to dust",
+  "subtitles.spellbeasts.beast.hushmoth.hurt": "Hushmoth hurts",
+  "subtitles.spellbeasts.beast.hushmoth.death": "Hushmoth dies",
+  "subtitles.spellbeasts.beast.hushmoth.silence": "Silence"
+}

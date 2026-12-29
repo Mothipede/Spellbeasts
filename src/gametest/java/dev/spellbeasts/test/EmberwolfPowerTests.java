@@ -214,6 +214,19 @@ public final class EmberwolfPowerTests {
         done(helper, player);
     }
 
+    @GameTest
+    public void shieldAndArmourSparePets(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, Items.SHIELD, 3);
+        player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.IRON_CHESTPLATE, EmberwolfModule.TYPE, 3));
+        Wolf pet = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        pet.tame(player);
+        PowerEvents.onGuard(player, player.getMainHandItem(), pet);
+        helper.assertFalse(pet.isOnFire(), "The shield burnt it");
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().mobAttack(pet), 1);
+        helper.assertFalse(pet.isOnFire(), "The armour burnt it");
+        done(helper, player);
+    }
+
     @GameTest(maxTicks = 80)
     public void armourBurnsAttackersEveryTwoSeconds(GameTestHelper helper) {
         Fixtures.floor(helper);

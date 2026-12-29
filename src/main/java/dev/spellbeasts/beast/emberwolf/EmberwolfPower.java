@@ -103,9 +103,6 @@ public final class EmberwolfPower extends BeastPower {
 
     private static void strike(PowerUse use, Hit hit, boolean heavy) {
         LivingEntity target = hit.target();
-        if (!Targets.mayHarm(use.player(), target)) {
-            return;
-        }
         UUID player = use.player().getUUID();
         float seconds = bonusFor(target, use.at(WEAPON)) + enchantedFire(use, hit);
         if (target instanceof Player || target instanceof AbstractGolem) {
@@ -231,13 +228,20 @@ public final class EmberwolfPower extends BeastPower {
 
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        ignite(creature, use.player().getUUID(), bonusFor(creature, use.at(GUARD_AND_ARMOUR)));
+        burnAttacker(use, creature);
     }
 
     @Override
     public void onHurt(PowerUse use, Hurt hurt) {
         LivingEntity attacker = hurt.meleeAttacker();
-        if (attacker != null && !attacker.fireImmune() && Targets.mayHarm(use.player(), attacker) && use.tryUse(ARMOUR_PAUSE)) {
+        if (attacker != null && !attacker.fireImmune() && use.tryUse(ARMOUR_PAUSE)) {
+            burnAttacker(use, attacker);
+        }
+    }
+
+    /** Not a pet or a friend: unlike with weapons and rods, nobody has asked about that before a shield or armour. */
+    private static void burnAttacker(PowerUse use, LivingEntity attacker) {
+        if (Targets.mayHarm(use.player(), attacker)) {
             ignite(attacker, use.player().getUUID(), bonusFor(attacker, use.at(GUARD_AND_ARMOUR)));
         }
     }
