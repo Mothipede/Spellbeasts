@@ -11,8 +11,10 @@ import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.Targets;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -24,6 +26,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -468,12 +471,19 @@ public final class LeadtoadTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 1200)
+    @GameTest(maxTicks = 200)
     public void aHuntBringsItInTheNether(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
-        // The Nether of the test server is flat: basalt deltas everywhere, with the ground at 4. It loads around the player.
-        player.teleportTo(nether, 1000, 4, 1000, Set.of(), 0, 0, false);
+        // The Nether of the test server is flat: basalt deltas everywhere, with the ground at 4.
+        BlockPos at = new BlockPos(1000, 4, 1000);
+        // Beasts appear up to 40 blocks away, but only where creatures move. On the test server that is just the player's own chunk.
+        ChunkPos middle = ChunkPos.containing(at);
+        List<ChunkPos> land = ChunkPos.rangeClosed(middle, 3).toList();
+        land.forEach(chunk -> nether.setChunkForced(chunk.x(), chunk.z(), true));
+        // Stops the clock until it has loaded, however busy the computer is.
+        nether.waitForEntities(middle, 3);
+        player.teleportTo(nether, at.getX(), at.getY(), at.getZ(), Set.of(), 0, 0, false);
         helper.succeedWhen(() -> {
             BeastEntity beast = Hunts.start(player);
             helper.assertTrue(beast != null, "Nothing has come");
@@ -483,6 +493,7 @@ public final class LeadtoadTests {
             helper.assertTrue(nether.getBiome(beast.blockPosition()).is(LeadtoadModule.TYPE.biomes()), "It came where it doesn't live");
             double distance = beast.position().subtract(player.position()).horizontalDistance();
             helper.assertTrue(distance > 18 && distance < 42, "It came " + distance + " blocks away");
+            land.forEach(chunk -> nether.setChunkForced(chunk.x(), chunk.z(), false));
             Fixtures.leave(player);
         });
     }
