@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:so_thats_how",
   "display": {
     "icon": {"id": "spellbeasts:journal", "components": {"minecraft:item_model": "spellbeasts:journal_gold"}},

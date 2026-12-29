@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "type": "minecraft:smelting",
   "category": "misc",
   "group": "runesilver_ingot",
