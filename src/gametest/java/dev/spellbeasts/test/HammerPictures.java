@@ -75,6 +75,7 @@ public final class HammerPictures implements FabricClientGameTest {
             mouse(160, 8);
             shoot("enchanting_weak_marker");
             hammerTooltip();
+            smithing("smithing_untouched");
 
             strike(HammersModule.HUNDREDHIDE, Blocks.ANVIL);
             context.waitTicks(5);
@@ -217,13 +218,12 @@ public final class HammerPictures implements FabricClientGameTest {
         context.waitTicks(10);
     }
 
-    /** Every kind has this tier, on the server and in what its save says to a client that has just joined. */
+    /** Every kind has this tier. The client isn't asked, because in singleplayer it reads the server's own field. */
     private void expectTiers(int tier) {
         for (TieredBlock kind : TieredBlock.values()) {
-            int onServer = world.getServer().computeOnServer(server -> kind.tier());
-            int onClient = context.computeOnClient(client -> kind.tier());
-            if (onServer != tier || onClient != tier) {
-                throw new AssertionError(kind + " should have tier " + tier + ", but the server says " + onServer + " and the client " + onClient);
+            int found = world.getServer().computeOnServer(server -> kind.tier());
+            if (found != tier) {
+                throw new AssertionError(kind + " should have tier " + tier + ", but has " + found);
             }
         }
         System.out.println("[hammers] all four kinds have tier " + tier);

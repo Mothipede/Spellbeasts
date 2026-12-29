@@ -32,12 +32,15 @@ import org.jspecify.annotations.Nullable;
 /** Adds a beast whose power uses every hook, so that the tests don't depend on what the real beasts do. */
 public final class TestMod implements ModInitializer {
     static BeastType<Emberwolf> testBeast;
+    static BeastType<Emberwolf> testCurse;
 
     @Override
     public void onInitialize() {
         // Only for the server tests. It has no renderer, so a client couldn't show it.
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             testBeast = BeastType.builder("test_beast", Emberwolf::new).health(30).speed(5).noticesWithin(0).power(new TestPower()).register();
+            testCurse = BeastType.builder("test_curse", Emberwolf::new).health(30).speed(5).noticesWithin(0).power(new BeastPower() {
+            }).curse().register();
         }
     }
 

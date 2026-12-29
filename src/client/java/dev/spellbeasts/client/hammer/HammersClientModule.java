@@ -3,8 +3,10 @@ package dev.spellbeasts.client.hammer;
 import dev.spellbeasts.hammer.AnvilRules;
 import dev.spellbeasts.hammer.BlockTiers;
 import dev.spellbeasts.hammer.EnchantingOffers;
+import dev.spellbeasts.hammer.Tempering;
 import dev.spellbeasts.hammer.TieredBlock;
 import java.util.List;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -38,7 +40,16 @@ public final class HammersClientModule {
     private static @Nullable EnchantingOffers offers;
 
     public static void register() {
-        ClientPlayNetworking.registerGlobalReceiver(BlockTiers.Sync.TYPE, (tiers, context) -> tiers.receive());
+        ClientPlayNetworking.registerGlobalReceiver(BlockTiers.Sync.TYPE, (tiers, context) -> {
+            if (!context.client().hasSingleplayerServer()) {
+                tiers.receive();
+            }
+        });
+        ClientPlayConnectionEvents.DISCONNECT.register((connection, minecraft) -> {
+            if (!minecraft.hasSingleplayerServer()) {
+                BlockTiers.forget();
+            }
+        });
         ClientPlayNetworking.registerGlobalReceiver(EnchantingOffers.TYPE, (received, context) -> offers = received);
         ScreenEvents.AFTER_INIT.register(HammersClientModule::addTo);
     }
@@ -60,18 +71,25 @@ public final class HammersClientModule {
         if (screen instanceof GrindstoneScreen grindstone) {
             Screens.getWidgets(screen).add(new NextMoveButton(minecraft, grindstone.getMenu(), left, top));
         }
-        if (kind == TieredBlock.ANVIL || kind == TieredBlock.GRINDSTONE) {
-            AbstractContainerMenu menu = ((AbstractContainerScreen<?>) screen).getMenu();
-            ScreenEvents.afterForeground(screen).register((drawn, graphics) -> {
-                ItemStack first = menu.getSlot(0).getItem();
-                ItemStack second = menu.getSlot(1).getItem();
-                Component refusal = kind == TieredBlock.ANVIL
-                        ? AnvilRules.refusal(first, second, minecraft.player.hasInfiniteMaterials()) : AnvilRules.loss(first, second);
-                if (refusal != null) {
-                    drawRefusal(graphics, minecraft.font, refusal, left, top);
-                }
-            });
-        }
+        AbstractContainerMenu menu = ((AbstractContainerScreen<?>) screen).getMenu();
+        ScreenEvents.afterForeground(screen).register((drawn, graphics) -> {
+            Component refusal = refusal(kind, menu, minecraft.player.hasInfiniteMaterials());
+            if (refusal != null) {
+                drawRefusal(graphics, minecraft.font, refusal, left, top);
+            }
+        });
+    }
+
+    /** Why the block makes nothing of what lies in its slots, or null if it is no rule of this mod. */
+    private static @Nullable Component refusal(TieredBlock kind, AbstractContainerMenu menu, boolean creative) {
+        ItemStack first = menu.getSlot(0).getItem();
+        ItemStack second = menu.getSlot(1).getItem();
+        return switch (kind) {
+            case ANVIL -> AnvilRules.refusal(first, second, creative);
+            case SMITHING_TABLE -> Tempering.refusal(first, second, menu.getSlot(2).getItem());
+            case ENCHANTING_TABLE -> null;
+            case GRINDSTONE -> AnvilRules.loss(first, second);
+        };
     }
 
     /** Where an anvil writes its price, and in the same style. */

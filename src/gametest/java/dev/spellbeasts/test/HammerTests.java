@@ -111,6 +111,13 @@ public final class HammerTests {
         RegistryFriendlyByteBuf wire = new RegistryFriendlyByteBuf(Unpooled.buffer(), helper.getLevel().registryAccess());
         BlockTiers.Sync.STREAM_CODEC.encode(wire, changed);
         helper.assertValueEqual(BlockTiers.Sync.STREAM_CODEC.decode(wire), changed, "tiers after the network");
+        // The client's half: what it does with that packet, and when it leaves the server again.
+        BlockTiers.forget();
+        helper.assertFalse(BlockTiers.isKnown(), "Nothing is known without the packet");
+        assertTiers(helper, 0, 0, 0, 0);
+        changed.receive();
+        helper.assertTrue(BlockTiers.isKnown(), "Known after the packet");
+        assertTiers(helper, 2, 1, 0, 2);
         finish(helper, player);
     }
 
@@ -208,8 +215,14 @@ public final class HammerTests {
         sword.setDamageValue(100);
         tiers(helper, 0, 0, 0, 0);
         helper.assertTrue(smith(helper, player, RUNESILVER, sword, Items.NETHERITE_INGOT).isEmpty(), "Needs tier 1");
+        ItemStack runesilver = new ItemStack(RUNESILVER);
+        ItemStack netherite = new ItemStack(Items.NETHERITE_INGOT);
+        helper.assertTrue(Tempering.refusal(runesilver, sword, netherite) != null, "The screen says what is missing");
+        helper.assertTrue(Tempering.refusal(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE), new ItemStack(Items.DIAMOND_SWORD), netherite) == null,
+                "but not about other recipes");
 
         tiers(helper, 0, 1, 0, 0);
+        helper.assertTrue(Tempering.refusal(runesilver, sword, netherite) == null, "Nothing is missing at tier 1");
         int usualPlaces = BeastItems.capacity(sword);
         ItemStack tempered = smith(helper, player, RUNESILVER, sword, Items.NETHERITE_INGOT);
         helper.assertValueEqual(tempered.getMaxDamage(), Math.round(sword.getMaxDamage() * 1.25F), "durability");
@@ -233,6 +246,20 @@ public final class HammerTests {
         ItemStack boots = new ItemStack(Items.NETHERITE_BOOTS);
         ItemStack temperedBoots = smith(helper, player, RUNESILVER, boots, Items.NETHERITE_INGOT);
         helper.assertValueEqual(attribute(temperedBoots, EquipmentSlot.FEET, false) - attribute(boots, EquipmentSlot.FEET, false), 1.0, "toughness");
+        // The bonuses of several pieces add up, and stay when another piece comes off.
+        ItemStack helmet = new ItemStack(Items.NETHERITE_HELMET);
+        player.setItemSlot(EquipmentSlot.FEET, boots.copy());
+        player.setItemSlot(EquipmentSlot.HEAD, helmet.copy());
+        Fixtures.tick(player, 1);
+        double untempered = player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
+        player.setItemSlot(EquipmentSlot.FEET, temperedBoots.copy());
+        player.setItemSlot(EquipmentSlot.HEAD, smith(helper, player, RUNESILVER, helmet, Items.NETHERITE_INGOT));
+        Fixtures.tick(player, 1);
+        helper.assertValueEqual(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS), untempered + 2, "toughness of two tempered pieces");
+        player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
+        Fixtures.tick(player, 1);
+        helper.assertValueEqual(player.getAttributeValue(Attributes.ARMOR_TOUGHNESS), attribute(temperedBoots, EquipmentSlot.FEET, false),
+                "toughness of the piece that is left");
 
         tiers(helper, 0, 2, 0, 0);
         helper.assertValueEqual(BeastItems.capacity(tempered), usualPlaces + 2, "places in a tempered sword at tier 2");
@@ -338,11 +365,39 @@ public final class HammerTests {
         helper.assertValueEqual(Fixtures.count(helper, Items.ENCHANTED_BOOK), 1, "books thrown out");
         helper.assertValueEqual(player.containerMenu.getSlot(0).getItem().getCount(), 1, "books left above the sword");
         helper.assertTrue(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, helper.getBounds()).isEmpty(), "Moving pays no experience");
+        // A number key takes one too, into its own slot.
+        player.getInventory().clearContent();
+        put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(Items.BOOK, 2));
+        player.containerMenu.clicked(2, 4, ContainerInput.SWAP, player);
+        helper.assertTrue(player.getInventory().getItem(4).is(Items.ENCHANTED_BOOK), "The book is in slot 4");
+        helper.assertValueEqual(player.containerMenu.getSlot(1).getItem().getCount(), 1, "books left after a number key");
         // Closing the screen gives everything back.
         player.getInventory().clearContent();
         player.closeContainer();
         helper.assertValueEqual(player.getInventory().countItem(Items.BOOK), 1, "books given back");
         helper.assertValueEqual(player.getInventory().countItem(Items.IRON_SWORD), 1, "swords given back");
+        finish(helper, player);
+    }
+
+    /** Books keep what earlier work on an anvil adds to their price, and a book that comes out empty is like new. */
+    @GameTest
+    public void grindstoneMovesFromBookToBook(GameTestHelper helper) {
+        tiers(helper, 0, 0, 0, 1);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack worked = book(helper, Enchantments.SHARPNESS, 5);
+        worked.set(DataComponents.REPAIR_COST, 7);
+        ItemStack moved = put(helper, player, Blocks.GRINDSTONE, worked, new ItemStack(Items.BOOK));
+        helper.assertValueEqual(level(helper, moved, Enchantments.SHARPNESS), 5, "level in the new book");
+        helper.assertValueEqual(moved.getOrDefault(DataComponents.REPAIR_COST, 0), 7, "earlier work on the new book");
+        player.containerMenu.clicked(2, 0, ContainerInput.PICKUP, player);
+        ItemStack emptied = player.containerMenu.getSlot(0).getItem();
+        helper.assertTrue(ItemStack.isSameItemSameComponents(emptied, new ItemStack(Items.BOOK)), "The old book stacks with new ones");
+        // From gear the book starts new, as the enchantment does.
+        ItemStack sword = new ItemStack(Items.IRON_SWORD);
+        sword.enchant(holder(helper, Enchantments.SHARPNESS), 5);
+        sword.set(DataComponents.REPAIR_COST, 7);
+        helper.assertValueEqual(put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(Items.BOOK)).getOrDefault(DataComponents.REPAIR_COST, 0), 0,
+                "earlier work on a book from a sword");
         finish(helper, player);
     }
 
@@ -382,6 +437,16 @@ public final class HammerTests {
         });
         helper.runAfterDelay(43, () -> {
             helper.assertValueEqual(level(helper, player.containerMenu.getSlot(2).getItem(), Enchantments.SHARPNESS), 5, "the next result");
+            // Closing the screen before the next result comes must neither lose nor double anything.
+            player.getInventory().clearContent();
+            put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(Items.BOOK, 2));
+            player.containerMenu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
+            player.closeContainer();
+        });
+        helper.runAfterDelay(46, () -> {
+            helper.assertValueEqual(player.getInventory().countItem(Items.ENCHANTED_BOOK), 1, "enchanted books after closing early");
+            helper.assertValueEqual(player.getInventory().countItem(Items.BOOK), 1, "books after closing early");
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_SWORD), 1, "swords after closing early");
             finish(helper, player);
         });
     }
@@ -404,7 +469,8 @@ public final class HammerTests {
         helper.assertValueEqual(BeastItems.level(rest, WOLF.id()), 0, "level of the moved beast in the sword");
         helper.assertValueEqual(BeastItems.level(rest, TestMod.testBeast.id()), 7, "level of the Elder in the sword");
         helper.assertValueEqual(player.containerMenu.getSlot(1).getItem().getCount(), 1, "chained books left");
-        finish(helper, player);
+        helper.assertTrue(put(helper, player, Blocks.GRINDSTONE, Fixtures.with(Items.NETHERITE_SWORD, TestMod.testCurse, 2),
+                new ItemStack(ModItems.CHAINED_BOOK)).isEmpty(), "A curse doesn't let go");        finish(helper, player);
     }
 
     // Vanilla

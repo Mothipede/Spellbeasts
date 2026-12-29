@@ -1,6 +1,7 @@
 package dev.spellbeasts.client.hammer;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.hammer.BlockTiers;
 import dev.spellbeasts.hammer.TieredBlock;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +37,7 @@ final class TierMarker extends AbstractWidget {
     /** Untouched blocks look like vanilla. Only the enchanting table shows itself, because it is weaker than in vanilla. */
     @Override
     public boolean isVisible() {
-        return super.isVisible() && (kind.tier() > 0 || kind == TieredBlock.ENCHANTING_TABLE);
+        return super.isVisible() && (kind.tier() > 0 || kind == TieredBlock.ENCHANTING_TABLE && BlockTiers.isKnown());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package dev.spellbeasts.hammer;
 
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -7,6 +8,7 @@ import dev.spellbeasts.item.ModItems;
 import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -72,17 +74,28 @@ public record GrindstoneMove(ItemStack result, ItemStack rest, int sourceSlot, i
         result.enchant(chosen, EnchantmentHelper.getEnchantmentsForCrafting(source).getLevel(chosen));
         ItemStack rest = source.copy();
         EnchantmentHelper.updateEnchantments(rest, enchantments -> enchantments.removeIf(chosen::equals));
-        if (rest.is(Items.ENCHANTED_BOOK) && !EnchantmentHelper.hasAnyEnchantments(rest)) {
-            rest = rest.transmuteCopy(Items.BOOK);
+        if (source.is(Items.ENCHANTED_BOOK)) {
+            // Going from book to book must not be a way to get rid of what earlier work on an anvil adds to the price.
+            result.set(DataComponents.REPAIR_COST, source.getOrDefault(DataComponents.REPAIR_COST, 0));
+            if (!EnchantmentHelper.hasAnyEnchantments(rest)) {
+                rest = rest.transmuteCopy(Items.BOOK);
+                // As in vanilla. Otherwise it wouldn't stack with other books.
+                rest.set(DataComponents.REPAIR_COST, 0);
+            }
         }
         return new GrindstoneMove(result, rest, sourceSlot, index, all.size());
     }
 
+    /** Elders don't fit in a book, curses don't let go, and a beast of a missing add-on couldn't be used from a book. */
+    private static boolean canMove(BoundBeast beast) {
+        BeastType<?> type = beast.resolve();
+        return type != null && !type.curse() && !beast.elder();
+    }
+
     @Nullable
     private static GrindstoneMove moveBeast(ItemStack source, int sourceSlot, int choice) {
-        // Elders don't fit in a book, and a beast of a missing add-on couldn't be used from one.
         List<BoundBeast> all = !BeastItems.canHold(source) ? List.of()
-                : BeastItems.beasts(source).stream().filter(beast -> !beast.elder() && beast.resolve() != null).toList();
+                : BeastItems.beasts(source).stream().filter(GrindstoneMove::canMove).toList();
         if (all.isEmpty()) {
             return null;
         }

@@ -45,11 +45,22 @@ public final class BlockTiers extends SavedData {
     static void register() {
         PayloadTypeRegistry.clientboundPlay().register(Sync.TYPE, Sync.STREAM_CODEC);
         ServerLifecycleEvents.SERVER_STARTED.register(server -> current = server.getDataStorage().computeIfAbsent(TYPE).effective());
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> forget());
         ServerPlayerEvents.JOIN.register(player -> ServerPlayNetworking.send(player, new Sync(current)));
     }
 
     static int of(TieredBlock kind) {
         return current.getOrDefault(kind, 0);
+    }
+
+    /** Whether this game is in a world with this mod. A client can also be on a server that doesn't have it. */
+    public static boolean isKnown() {
+        return !current.isEmpty();
+    }
+
+    /** When the game leaves a world, so that the next one doesn't get its tiers. */
+    public static void forget() {
+        current = Map.of();
     }
 
     /** Sets the tier of every block of this kind, for everyone and for good. */
@@ -62,12 +73,14 @@ public final class BlockTiers extends SavedData {
     }
 
     /**
-     * The tiers as they work. Where the config leaves enchanting tables alone they already do what their first tier gives,
-     * so they count as having it and no hammer is wasted on nothing.
+     * The tiers as they work, of all four kinds. Where the config leaves enchanting tables alone they already do what their
+     * first tier gives, so they count as having it and no hammer is wasted on nothing.
      */
     private Map<TieredBlock, Integer> effective() {
         Map<TieredBlock, Integer> tiers = new EnumMap<>(TieredBlock.class);
-        tiers.putAll(struck);
+        for (TieredBlock kind : TieredBlock.values()) {
+            tiers.put(kind, struck.getOrDefault(kind, 0));
+        }
         if (!SpellbeastsConfig.get().weakEnchantingTables) {
             tiers.merge(TieredBlock.ENCHANTING_TABLE, 1, Math::max);
         }
@@ -82,7 +95,7 @@ public final class BlockTiers extends SavedData {
                         size -> new EnumMap<>(TieredBlock.class), TieredBlock.STREAM_CODEC, ByteBufCodecs.VAR_INT)
                 .map(Sync::new, Sync::tiers);
 
-        /** On the client. In singleplayer this only repeats what the server in the same game has already set. */
+        /** On a client whose server is another game. A server in the same game has already set them, maybe to newer ones. */
         public void receive() {
             current = tiers;
         }

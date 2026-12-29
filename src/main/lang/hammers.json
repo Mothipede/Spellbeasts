@@ -16,7 +16,7 @@
   "spellbeasts.tier.anvil": "Anvils",
   "spellbeasts.tier.anvil.1": "They never wear, and nothing is Too Expensive.",
   "spellbeasts.tier.anvil.1.short": "never wear, nothing is Too Expensive",
-  "spellbeasts.tier.anvil.2": "Two books that share an enchantment at its limit combine to 1 level past it. One such enchantment for each item.",
+  "spellbeasts.tier.anvil.2": "Two books that share exactly 1 enchantment at its limit combine to 1 level past it. One such enchantment for each item.",
   "spellbeasts.tier.anvil.2.short": "books combine to 1 level past the limit",
   "spellbeasts.tier.smithing_table": "Smithing tables",
   "spellbeasts.tier.smithing_table.1": "Runesilver ingot + netherite or runesilver gear + netherite ingot tempers the gear: +25%% durability, and +1 attack damage or +1 armor toughness.",
@@ -37,6 +37,7 @@
   "spellbeasts.grindstone.next": "Show the next one (%1$s of %2$s)",
   "spellbeasts.tempered": "Tempered: +25%% durability",
   "spellbeasts.tempered.places": "Tempered: +25%% durability, %s more beasts",
+  "spellbeasts.refusal.hammer": "Needs a boss's hammer",
   "spellbeasts.refusal.beasts": "Would lose its beasts",
   "spellbeasts.refusal.tempering": "Would lose its tempering",
   "spellbeasts.refusal.past_limit": "Only 1 past its limit"
