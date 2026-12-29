@@ -62,8 +62,9 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
 | **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
 | **Gravemare** | Plains, savanna, dark forest, swamp. Night | A black horse with a skull for a nose and a mane of blue fire. It paws the ground twice, then gallops through where you would be | Jump over the ring when it stamps, then get on its back. Three times it turns its head to one side: hold left or right to that side, and it kneels | More damage to the undead |
+| **Rattlequill** | Savanna, savanna plateau, wooded badlands, sparse and bamboo jungle. Night | A black porcupine with glowing pink tips. It turns its back, rattles and shoots its quills, which stay in the ground | Walk over the quills and pull out at least half of them before it calls them back: it sits there bald | Also pricks other enemies around your target |
 
-Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. Boots are special for two beasts: a Hushmoth in them softens falls, and a Gravemare makes you fast on soul sand.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. Boots are special for two beasts: a Hushmoth in them softens falls, and a Gravemare makes you fast on soul sand. A Rattlequill pricks attackers from any piece, and also stops arrows in a chestplate and blasts in leggings.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
 
@@ -170,6 +171,7 @@ No test can judge these.
 - [ ] Step off the ice and wait: the Rimehare skids to a halt and leaps at you. Do you see it coming in time?
 - [ ] Beasts now aim at where you are running to. Do you get hit when you just run on, and does it feel fair when you turn or stop in time? Try the Emberwolf, Razorback, Leadtoad and Mending Stag.
 - [ ] The Gravemare: can you see from the saddle to which side its head turns, and is there time to answer? Do you find out by yourself that you can get on? Is a pass fair when you run?
+- [ ] The Rattlequill: do you find out that its quills can be pulled out, and can you see them in tall grass? Can you get half of them while it shoots? Do you slip through the gaps of a volley, and stop in time for the rain?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
 - [ ] Looks: models, glow and animations at night, by day and in caves.
@@ -193,6 +195,7 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
 | Rimehare | `beast.rimehare.` ambient, hurt, death, kick |
+| Rattlequill | `beast.rattlequill.` ambient, hurt, death, **rattle**, **call** |
 | Stormheron | `beast.stormheron.` ambient, hurt, death, **spear**; `power.stormheron.wing_beat` |
 | Anvilback | `beast.anvilback.` ambient, hurt, death, step, butt, **rear** |
 | Quarrymole | `beast.quarrymole.` sniff, hurt, death, **rumble** |

@@ -310,6 +310,20 @@ Colour `#52D6D0`. Particles `soul_fire_flame`. Sound `particle.soul_escape` 0.7.
 
 **As a helper:** kicks your target. It carries nobody.
 
+### Rattlequill: thorns
+Colour `#E86A8C`. Particles `crit`. Sound `enchant.thorns.hit`.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee | Full swings also prick other enemies within 2.5 blocks of the target, like Sweeping Edge | 2/2/3/3/4/5/6 others, 15/20/25/30/40/50/65 % of the weapon's damage |
+| Ranged | A chance not to use up an arrow, like Infinity. Plain arrows only, and that shot can't be picked up | 30/40/50/60/75/90/100 % |
+| Tools | Reaches blocks farther away | +0.5/0.75/1/1.25/1.5/2/2.5 blocks |
+| Guard | Quills fly at the creature and at all enemies in front of you within 5 blocks | 1.5/2/2.5/3/4/5/6.5, once every 3 s |
+| Armour | Whoever hits you by hand is pricked | 1/1.5/2/2.5/3/4/5, once every second |
+| *Chestplate, too* | Projectile Protection | -12/16/20/24/28/34/42 % |
+| *Leggings, too* | Blast Protection | -12/16/20/24/28/34/42 % |
+
+**As a helper:** shoots volleys at your target from up to 12 blocks away and rushes it when it is close. Its quills vanish where they land.
+
 ## 10. Which beast for which enchantment
 
 What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. "In work" means that the beast isn't in the mod yet. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
@@ -317,6 +331,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
 | Aqua Affinity | Riptail | Helmet | In work |
+| Blast Protection | Rattlequill | Leggings | Like it |
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
 | Channeling | Stormheron | Weapon, bow | Like it, in any weather |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
@@ -328,6 +343,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Fortune | Goldwing | Tool | Like it |
 | Frost Walker | Rimehare | Armour | Like it |
 | Impaling | Riptail | Weapon, trident | In work |
+| Infinity | Rattlequill | Bow | Like it, but only an Elder never uses up an arrow. Also on a crossbow |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
 | Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
@@ -335,21 +351,22 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
-| Protection | Gravemare, Anvilback, Clinger | Armour | Partly: against the undead, while you stand still, or as more armour |
+| Projectile Protection | Rattlequill | Chestplate | Like it |
+| Protection | Gravemare, Anvilback, Clinger, Rattlequill | Armour | Partly: against the undead, while you stand still, as more armour, or against arrows and blasts |
 | Respiration | Riptail | Helmet | In work |
 | Sharpness | Razorback | Weapon | Like it |
 | Silk Touch | Hushmoth | Tool | Like it |
 | Smite | Gravemare | Weapon | Like it |
 | Soul Speed | Gravemare | Boots | Like it, without wearing them out |
-| Sweeping Edge | Stormheron, Emberwolf | Weapon | Partly: lightning and fire jump to others |
+| Sweeping Edge | Rattlequill | Weapon | Like it, and on every weapon. With a Stormheron or Emberwolf lightning and fire jump to others |
 | Swift Sneak | Hushmoth | Armour | Partly: you sneak unheard, but not faster |
-| Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
+| Thorns | Rattlequill | Armour | Like it, without wearing the armour out. With an Emberwolf attackers burn, and a Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |
 | **No beast yet** | | | |
 | Bane of Arthropods, Lunge | - | Weapon | Gap |
 | Density, Wind Burst | - | Mace | Gap. A Leadtoad drags enemies together, but adds no damage to a fall |
-| Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
-| Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
+| Fire Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
+| Punch, Quick Charge | - | Bow, crossbow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |

@@ -1,5 +1,5 @@
-# Rattlequill: a crested porcupine, low and wide, that is more quill than beast. The quills lie in four rows; `row_1` and `row_2` fly first.
-# A shot row is hidden by the game, so everything under the rows has to look finished without them.
+# Rattlequill: a crested porcupine, low and wide, that is more quill than beast. The quills lie in four rows, and
+# `row_1` flies first. A shot row is hidden by the game, so everything under the rows has to look finished without them.
 model rattlequill
 class Rattlequill dev.spellbeasts.client.beast.rattlequill
 texture 128 64
@@ -143,14 +143,14 @@ anim open 60 loop look=bald
   foot back_l path 0:1.5,0,-3
   foot back_r path 0:-1.5,0,-3
 
-# Its back to you: the quills go up, the tail rattles, it leans in. The front rows fly at 22, the others at 30.
+# Its back to you: the quills go up, the tail rattles, it leans in. One row flies at 22, the next at 30.
 anim volley 47 marks=22,9,16
   whole pos 0:0,0,0 14:0,0.4,-1.5 20:0,-0.6,-2.5 23:0,-0.4,1.5/l 28:0,-0.6,-1 31:0,-0.4,1.8/l 47:0,0,0
   whole rot 0:0,0,0 14:4,0,0 20:12,0,0 23:-5,0,0/l 28:9,0,0 31:-6,0,0/l 38:0,0,0 47:0,0,0
   head rot 0:0,0,0 10:-10,-52,-8 20:-6,-58,-10 24:6,-30,0 30:-4,-50,-6 40:0,0,0 47:0,0,0
   row_1 rot 0:0,0,0 10:44,0,0 20:50,0,0 22:-34,0,0/l 30:-20,0,0 47:0,0,0
-  row_2 rot 0:0,0,0 11:44,0,0 20:52,0,0 22:-32,0,0/l 30:-18,0,0 47:0,0,0
-  row_3 rot 0:0,0,0 12:42,0,0 28:50,0,0 30:-26,0,0/l 38:-12,0,0 47:0,0,0
+  row_2 rot 0:0,0,0 11:44,0,0 28:52,0,0 30:-32,0,0/l 38:-18,0,0 47:0,0,0
+  row_3 rot 0:0,0,0 12:42,0,0 20:50,0,0 22:-26,0,0/l 30:-12,0,0 47:0,0,0
   row_4 rot 0:0,0,0 13:42,0,0 28:50,0,0 30:-16,0,0/l 38:-8,0,0 47:0,0,0
   crest rot 0:0,0,0 10:24,0,0 31:24,0,0 47:0,0,0
   tail rot 0:0,0,0 8:-34,0,0 32:-34,0,0 47:0,0,0
@@ -159,14 +159,14 @@ anim volley 47 marks=22,9,16
   skirt_r same skirt_l
   foot front_l,front_r,back_l,back_r stay
 
-# Faces you, makes itself round and stands every quill on end. Two jolts throw them up: at 20 the row ahead of you, at 30 the ones on you.
+# Faces you, makes itself round and stands every quill on end. Two jolts throw them up: at 20 those that come down ahead of you, at 30 those that come down on you.
 anim rain 66 marks=20,32,14
   whole pos 0:0,0,0 12:0,-1.6,0 18:0,-2.2,0 21:0,1.6,0/l 27:0,-2,0 31:0,1.6,0/l 38:0,-0.6,0 54:0,-0.4,0 66:0,0,0
   whole rot 0:0,0,0 12:-6,0,0 18:-9,0,0 21:4,0,0/l 27:-8,0,0 31:4,0,0/l 40:0,0,0 66:0,0,0
   head rot 0:0,0,0 12:34,0,0 18:40,0,0 21:-14,0,0/l 27:34,0,0 31:-14,0,0/l 40:-22,0,0 54:-18,0,0 66:0,0,0
   row_1 rot 0:0,0,0 12:62,0,0 18:70,0,0 20:46,0,0/l 36:10,0,0 66:0,0,0
-  row_2 rot 0:0,0,0 12:60,0,0 18:66,0,0 20:50,0,0/l 36:10,0,0 66:0,0,0
-  row_3 rot 0:0,0,0 12:56,0,0 28:60,0,0 30:44,0,0/l 46:10,0,0 66:0,0,0
+  row_2 rot 0:0,0,0 12:60,0,0 28:66,0,0 30:50,0,0/l 46:10,0,0 66:0,0,0
+  row_3 rot 0:0,0,0 12:56,0,0 18:60,0,0 20:44,0,0/l 36:10,0,0 66:0,0,0
   row_4 rot 0:0,0,0 12:56,0,0 28:58,0,0 30:44,0,0/l 46:10,0,0 66:0,0,0
   crest rot 0:0,0,0 12:30,0,0 31:30,0,0 66:0,0,0
   skirt_l rot 0:0,0,0 12:0,0,-54 30:0,0,-54 50:0,0,0 66:0,0,0
