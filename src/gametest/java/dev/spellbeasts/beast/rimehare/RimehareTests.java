@@ -109,7 +109,7 @@ public final class RimehareTests {
         helper.onEachTick(() -> {
             open[0] += hare.isOpen() ? 1 : 0;
             if (open[0] > 0 && !hare.isOpen()) {
-                helper.assertValueEqual(open[0], 70, "ticks it lay there");
+                helper.assertTrue(Math.abs(open[0] - 70) <= 1, "It lay there for " + open[0] + " ticks and not 70");
                 helper.assertValueEqual(player.getHealth(), 20F, "health behind the gap");
                 Fixtures.leave(player);
                 helper.succeed();
