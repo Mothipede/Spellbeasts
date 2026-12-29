@@ -214,22 +214,23 @@ public final class RattlequillTests {
     // What only a rare one does
 
     @GameTest(structure = ARENA, maxTicks = 600)
-    public void aRareOneRollsAndShootsAllRound(GameTestHelper helper) {
+    public void aRareOneRunsAtYouAndShootsAllRound(GameTestHelper helper) {
         ServerPlayer player = arena(helper, CENTRE);
         Rattlequill beast = rattlequill(helper, player, START, 3);
         beast.setRare(true);
-        boolean[] rolled = {false};
+        boolean[] ran = {false};
         boolean[] burst = {false};
         helper.onEachTick(() -> {
             Attack attack = beast.currentAttack();
-            if (attack == Rattlequill.ROLL && !beast.isWindingUp() && player.getHealth() < 20) {
-                helper.assertValueEqual(player.getHealth(), 20 - 15 * 1.15F, "health after it rolled into the player");
-                rolled[0] = true;
+            if (attack == Rattlequill.LANCES && !beast.isWindingUp() && player.getHealth() < 20) {
+                helper.assertValueEqual(player.getHealth(), 20 - 15 * 1.15F, "health after its lances");
+                ran[0] = true;
             }
             burst[0] |= attack == Rattlequill.BURST;
             if (burst[0] && attack == null) {
-                helper.assertTrue(rolled[0], "It should have rolled first");
+                helper.assertTrue(ran[0], "It should have run first");
                 helper.assertValueEqual(quills(helper).size(), 16, "quills of two rings");
+                helper.assertValueEqual((int) quills(helper).stream().filter(RattlequillSpine::isLong).count(), 4, "long ones among them");
                 helper.assertValueEqual(beast.rows(), 2, "rows of quills left");
                 Fixtures.leave(player);
                 helper.succeed();

@@ -47,6 +47,8 @@ public final class RattlequillSpine extends Projectile {
 
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(RattlequillSpine.class, EntityDataSerializers.INT);
 
+    private static final EntityDataAccessor<Boolean> DATA_LONG = SynchedEntityData.defineId(RattlequillSpine.class, EntityDataSerializers.BOOLEAN);
+
     /** Client: how long ago it hit the ground. */
     public final AnimationState sticking = new AnimationState();
 
@@ -68,11 +70,14 @@ public final class RattlequillSpine extends Projectile {
      * @param to    where it comes down if nothing is in its way
      * @param ticks how long it takes to get there
      * @param marks whether that place is shown on the ground
+     * @param isLong whether it is one of the long ones of a rare beast
      */
-    static RattlequillSpine shoot(ServerLevel level, Rattlequill beast, Attack attack, Vec3 from, Vec3 to, int ticks, boolean marks) {
+    static RattlequillSpine shoot(ServerLevel level, Rattlequill beast, Attack attack, Vec3 from, Vec3 to, int ticks, boolean marks,
+                                  boolean isLong) {
         RattlequillSpine quill = new RattlequillSpine(RattlequillModule.SPINE, level);
         quill.setOwner(beast);
         quill.attack = attack;
+        quill.entityData.set(DATA_LONG, isLong);
         quill.mark = marks ? to : null;
         quill.snapTo(from.x, from.y, from.z);
         // It falls by one, two, three ... times the gravity, and that together has to be made up for.
@@ -91,6 +96,11 @@ public final class RattlequillSpine extends Projectile {
         entityData.set(DATA_STATE, state.ordinal());
         // Place and speed have changed with it, and clients shouldn't have to wait for them.
         needsSync = true;
+    }
+
+    /** Whether it is one of the long quills of a rare beast. It only looks longer. Works on both sides. */
+    public boolean isLong() {
+        return entityData.get(DATA_LONG);
     }
 
     /** Whether it is in the ground, where a player can pull it out. Works on both sides. */
@@ -274,5 +284,6 @@ public final class RattlequillSpine extends Projectile {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_STATE, State.FLYING.ordinal());
+        builder.define(DATA_LONG, false);
     }
 }

@@ -9,12 +9,11 @@ import kit.Tex;
 
 /**
  * Crested porcupine: a coat nearly black, a pale mane, and ivory quills in dark rings whose tips glow like a cactus flower. A rare one is
- * black as soot with an ashen mane, its eyes burn, and the old bone on its longest quills isn't its own.
+ * black as soot with an ashen mane, its eyes burn, and seven of its quills are half as long again.
  */
 public final class Rattlequill implements Creature {
     private static final Ramp COAT = Ramp.of("#191413", "#29211F", "#3B302C", "#51433C", "#6B5A4F");
     private static final Ramp SOOT = Ramp.of("#0C0A0A", "#161213", "#221C1D", "#322A2A", "#463C3B");
-    private static final Ramp BONE = Ramp.of("#6F6350", "#A89A7F", "#CFC3A6", "#E6DDC6");
     private static final Ramp ASH = Ramp.of("#4C4648", "#70686A", "#958C8D", "#B8AFAE", "#D3CCCA");
     private static final Ramp MANE = Ramp.of("#8C8073", "#BDB1A2", "#DDD3C4", "#F4EDE0", "#FFFBF2");
     private static final Ramp IVORY = Ramp.of("#A3937B", "#CBBCA2", "#E5D9C1", "#F8F1E1");
@@ -54,7 +53,6 @@ public final class Rattlequill implements Creature {
         // On every look: the parts of a rare one are in the same model file. Their tips are twice as long.
         t.fill("rare_1", p -> quill(fromTip(p) / 2, p.tone()));
         t.light("rare_1", p -> tip(fromTip(p) / 2));
-        skulls(t);
         t.fill("veil_*", p -> inVeil(p) < 0 ? 0 : quill(inVeil(p), 0.45));
         t.light("veil_*", p -> inVeil(p) < 0 ? 0 : tip(inVeil(p)));
         // Along the flank they lie one above the other and point backwards.
@@ -92,17 +90,6 @@ public final class Rattlequill implements Creature {
 
     private static int inSkirt(Tex.Px p) {
         return p.fy % 2 == 0 ? p.fw - 1 - p.back - (int) (Pattern.hash(p.fy, 5, 36) * 4) : -1;
-    }
-
-    /** A man's skull and a fox's, yellow with age. */
-    private static void skulls(Tex t) {
-        t.fill("rare_skull_*,rare_jaw_big,rare_snout_small", p -> BONE.at(p.tone() + 0.2 + (Pattern.hash(p.u, p.v, 37) > 0.8 ? -0.25 : 0)));
-        t.pens("k", "#17110F", "t", "#8C7D63");
-        t.stamp("rare_skull_big", Face.FRONT, 0, 1, "kk.kk", "kk.kk", "..k..");
-        t.stamp("rare_jaw_big", Face.FRONT, 0, 0, "t.t.");
-        t.stamp("rare_skull_small", Face.FRONT, 0, 0, "k.k");
-        t.flanks("rare_skull_small", 0, 1, "k");
-        t.stamp("rare_snout_small", Face.FRONT, 0, 0, "kk");
     }
 
     /** Small eyes in a pale ring, a broad grey nose and yellow teeth. */
