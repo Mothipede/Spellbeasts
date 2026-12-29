@@ -294,8 +294,8 @@ public final class EmberwolfTests {
                 leader.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
                 helper.assertTrue(leader.currentAttack() == null, "It should have stopped");
             });
-            // When the answer would be going on, and before anyone's next turn.
-            helper.runAfterDelay(HOWL.windUp() + HOWL.active() + 2, () -> {
+            // One tick after the answer would begin, and one before the next wolf may take its turn.
+            helper.runAfterDelay(HOWL.windUp() + HOWL.active() + 1, () -> {
                 helper.assertTrue(pack.stream().allMatch(wolf -> wolf.currentAttack() == null), "The pack should have lost its turn");
                 Fixtures.leave(player);
                 helper.succeed();

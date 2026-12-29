@@ -404,7 +404,8 @@ public final class JournalTests {
         helper.assertFalse(has(player, "not_just_for_swords"), "A sword is a sword");
         expect(helper, player, "good_appetite", () -> {
             SimpleContainer box = new SimpleContainer(sword);
-            Essence.of(TestMod.testBeast, 4).overrideStackedOnOther(new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
+            Essence.of(TestMod.testBeast, 4).overrideStackedOnOther(
+                    new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
         });
         helper.assertValueEqual(page(player).level(), 2, "level after feeding");
         BeastEntity open = Fixtures.beast(helper, TestMod.testBeast, 1, NEXT);
@@ -440,8 +441,8 @@ public final class JournalTests {
     /** Each one the tab shows, so that a file with a mistake doesn't just go missing. */
     @GameTest
     public void everyAdvancementLoads(GameTestHelper helper) {
-        for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how", "not_just_for_swords",
-                "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet"}) {
+        for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how",
+                "not_just_for_swords", "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
             var display = advancement.value().display().orElseThrow();
@@ -461,7 +462,8 @@ public final class JournalTests {
     }
 
     private static boolean has(ServerPlayer player, String advancement) {
-        return player.getAdvancements().getOrStartProgress(player.level().getServer().getAdvancements().get(id(advancement))).isDone();
+        var holder = player.level().getServer().getAdvancements().get(id(advancement));
+        return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
     private static Identifier id(String path) {
@@ -473,7 +475,8 @@ public final class JournalTests {
     }
 
     private static long told(ServerPlayer player, String hint) {
-        String text = Component.translatable("spellbeasts.hint." + hint, Component.keybind("key.sneak"), Component.keybind("key.use")).getString();
+        String text = Component.translatable("spellbeasts.hint." + hint, Component.keybind("key.sneak"), Component.keybind("key.use"))
+                .getString();
         return Fixtures.messages(player).stream().filter(message -> message.getString().equals(text)).count();
     }
 

@@ -1,6 +1,7 @@
 package dev.spellbeasts.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.spellbeasts.beast.Breakout;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.power.PowerEvents;
 import java.util.function.Consumer;
@@ -21,6 +22,14 @@ abstract class ItemStackMixin {
     @ModifyReturnValue(method = "processDurabilityChange", at = @At("RETURN"))
     private int spellbeasts$onDurabilityLoss(int amount) {
         return amount > 0 ? PowerEvents.onDurabilityLoss((ItemStack) (Object) this, amount) : amount;
+    }
+
+    /** The item has just broken. An Anvilback in it would have prevented that. */
+    @Inject(method = "applyDamage", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;shrink(I)V"))
+    private void spellbeasts$onBreak(int damage, @Nullable ServerPlayer player, Consumer<ItemStack> onBreak, CallbackInfo info) {
+        if (player != null) {
+            Breakout.onItemBreak(player, (ItemStack) (Object) this);
+        }
     }
 
     // The Anvilback keeps its item from breaking. Worn out, the item does nothing until it is repaired.

@@ -24,9 +24,9 @@ public final class ExtraBlocks {
     private static final TagKey<Block> IRREPLACEABLE = TagKey.create(Registries.BLOCK, Spellbeasts.id("irreplaceable"));
 
     /**
-     * Mines these blocks in this order, 4 a tick, the first ones at once. Call it from {@code onBlockMined}. Does nothing
-     * while the player sneaks or when {@code mobGriefing} is off. Blocks the tool can't harvest are left out, and those that
-     * nobody could get back, such as budding amethyst.
+     * Mines these blocks in this order, 4 a tick, the first ones at once. In the first tick it can be 8, because the next 4 may
+     * come at its end. Call it from {@code onBlockMined}. Does nothing while the player sneaks or when {@code mobGriefing} is
+     * off. Blocks the tool can't harvest are left out, and those that nobody could get back, such as budding amethyst.
      */
     public static void mine(PowerUse use, List<BlockPos> positions) {
         if (use.world().getGameRules().get(GameRules.MOB_GRIEFING)) {
