@@ -9,6 +9,7 @@ import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.kitefox.KitefoxModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
@@ -61,7 +62,8 @@ final class Modules {
             GluttonHoundModule::register,
             CurseRemoval::register,
             CursedNight::register,
-            MockmonkeyModule::register
+            MockmonkeyModule::register,
+            KitefoxModule::register
     );
 
     static void registerAll() {

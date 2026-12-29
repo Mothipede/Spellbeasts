@@ -21,6 +21,7 @@ final class Recipes {
         leadtoad();
         mendingStag();
         mockmonkey();
+        kitefox();
         stormheron();
         goldwing();
         hushmoth();
@@ -200,6 +201,24 @@ final class Recipes {
             all.add(i * each * 1.35 + .001, t.about(.8), t.voice(each).pitch("0:" + from + " 1:" + to).mouth(.58, vowels[(i + t.number) % 5]).growl(growl).tense(.65).breath(".25").loud("0:0 .15:1 .6:.8 1:0").sound());
         }
         return all;
+    }
+
+    /** A fennec: thin yaps that end in a purr, and a whistle through its teeth when it folds. The rest is the wind it makes. */
+    private static void kitefox() {
+        make("kitefox/ambient", 4, IDLE, t -> chirps(t, 1 + t.number % 3, .13, 620, 1050)
+            .add(t.about(.3), .5, t.voice(.45).pitch("0:260 1:210").mouth(.5, "eu").tense(.3).breath("1").loud("0:0 .2:1 1:0").sound().pulse(24, .8)));
+        make("kitefox/hurt", 3, HURT, t -> t.voice(.32).pitch("0:760 .15:1320 .5:1100 1:640").mouth(.48, t.pick("iAe", "eAi", "iAu")).growl(.4).tense(.8).breath(".5").loud("0:0 .05:1 .5:.7 1:0").sound());
+        make("kitefox/death", 2, DEATH, t -> t.voice(1.0).pitch("0:1250 .12:1400 .5:820 1:330").mouth(.5, "iAeou").growl(.3).tense(.6).breath("0:.4 1:2.2").unsteady(.05).loud("0:0 .04:1 .5:.55 1:0")
+            .sound().add(.4, .5, t.noise(.8, "0:1400 1:350", 1.4, "0:0 .3:1 1:0")));
+        // As long as the wind-up, and it breaks off right before the wind comes.
+        make("kitefox/inhale", 2, WARNING, t -> t.noise(.78, "0:500 1:2300", 2, "0:0 .5:.5 .95:1 1:0").add(0, .4, t.voice(.75).pitch("0:420 1:980").mouth(.5, "ui").tense(.1).breath("5").loud("0:0 .9:1 1:0").sound()));
+        make("kitefox/gust", 2, HURT + 1, t -> t.noise(1.2, "0:1900 .2:1100 1:420", 1.1, "0:0 .05:1 .5:.6 1:0").pulse(7, .25).add(0, .5, t.noise(1.2, "0:300 1:170", 1.5, "0:0 .08:1 1:0")));
+        // The higher it whistles, the nearer it is.
+        make("kitefox/fold", 2, WARNING, t -> t.noise(.12, "0:1500 1:700", 1.3, "0:1 1:0").add(.15, 1, t.voice(1.2).pitch("0:900 .6:1500 1:2300").mouth(.45, "ui").tense(.1).breath("2").loud("0:0 .2:.6 .9:1 1:0").sound()));
+        make("kitefox/land", 2, HURT, t -> t.thud(.3, 95).add(.01, .7, t.noise(.5, "0:1300 1:380", 1.2, "0:1 .3:.5 1:0")));
+        // Round and round, faster and faster.
+        make("kitefox/whirl", 1, WARNING, t -> t.noise(1.2, "0:500 1:1500", 1.6, "0:.2 .9:1 1:0").pulse(6, .8).add(1.15, 1, t.noise(1.4, "0:1500 1:900", 1.6, "0:1 .7:.8 1:0").pulse(11, .8)));
+        make("kitefox/burst", 2, HURT - 2, t -> t.noise(.35, "0:800 .2:2200 1:600", 1.2, "0:0 .1:1 .4:.5 1:0"));
     }
 
     /** A wading bird: a harsh croak out of a long neck, dry like a wooden rattle. */
