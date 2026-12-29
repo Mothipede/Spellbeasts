@@ -19,6 +19,8 @@ public final class HushmothModule {
     static final SoundEvent DEATH = ModSounds.register("beast.hushmoth.death");
     /** Can't be heard. The client plays it for its subtitle, "Silence". */
     public static final SoundEvent SILENCE = ModSounds.register("beast.hushmoth.silence");
+    /** Its power at work: wings right beside the ear. */
+    static final SoundEvent POWER = ModSounds.register("power.hushmoth");
 
     /** In the air speed grows with the square of the attribute: thrust is its square, and drag takes 9 % of the speed a tick. */
     private static final double SPEED = Math.sqrt(Hushmoth.SPEED * 0.09);

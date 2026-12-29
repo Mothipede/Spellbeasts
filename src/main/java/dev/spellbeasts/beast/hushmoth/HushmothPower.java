@@ -141,7 +141,7 @@ public final class HushmothPower extends BeastPower {
     }
 
     private static void playSound(PowerUse use) {
-        use.world().playSound(null, use.player().blockPosition(), SoundEvents.BAT_TAKEOFF, SoundSource.PLAYERS, 0.2F, 1);
+        use.world().playSound(null, use.player().blockPosition(), HushmothModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
     }
 
     // Armour. The game asks these questions itself, through mixins, so nothing has to be remembered about the player.

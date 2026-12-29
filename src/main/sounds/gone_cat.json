@@ -1,6 +1,6 @@
 {
-  "beast.gone_cat.hiss": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hiss", "sounds": [{"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.gone_cat.hurt": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hurt", "sounds": [{"name": "minecraft:entity.cat.hurt", "type": "event", "pitch": 0.6, "volume": 0.8}]},
-  "beast.gone_cat.death": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.death", "sounds": [{"name": "minecraft:entity.cat.death", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "power.gone_cat.hide": {"subtitle": "subtitles.spellbeasts.power.gone_cat.hide", "sounds": [{"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.5, "volume": 0.4}]}
+  "beast.gone_cat.hiss": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hiss", "sounds": ["spellbeasts:gone_cat/hiss1", "spellbeasts:gone_cat/hiss2"]},
+  "beast.gone_cat.hurt": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hurt", "sounds": ["spellbeasts:gone_cat/hurt1", "spellbeasts:gone_cat/hurt2", "spellbeasts:gone_cat/hurt3"]},
+  "beast.gone_cat.death": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.death", "sounds": ["spellbeasts:gone_cat/death1", "spellbeasts:gone_cat/death2"]},
+  "power.gone_cat.hide": {"subtitle": "subtitles.spellbeasts.power.gone_cat.hide", "sounds": ["spellbeasts:gone_cat/hide1", "spellbeasts:gone_cat/hide2"]}
 }

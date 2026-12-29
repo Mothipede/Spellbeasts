@@ -36,7 +36,10 @@ public final class BinderSounds {
     /** The Scribe's stain starts to spread. */
     static final SoundEvent BLOT = ModSounds.register("binder.blot");
 
+    /** The same mask as the others, on a bigger throat. */
     static final SoundEvent KEYMASTER_AMBIENT = ModSounds.register("keymaster.ambient");
+    static final SoundEvent KEYMASTER_HURT = ModSounds.register("keymaster.hurt");
+    static final SoundEvent KEYMASTER_DEATH = ModSounds.register("keymaster.death");
     /** Five keys fly. */
     static final SoundEvent KEYS = ModSounds.register("keymaster.keys");
     static final SoundEvent KEY_LANDS = ModSounds.register("keymaster.key_lands");
