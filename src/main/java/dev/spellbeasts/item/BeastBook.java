@@ -31,7 +31,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A book that holds one beast. Use it and the beast helps you for a while; sneak and use it and the beast goes free.
+ * A book that holds one beast. Use it and the beast helps you for a while, unless it is a curse or an Elder; sneak and use it
+ * and the beast goes free.
  * While it helps, the book still holds it, so it can never be lost.
  */
 public final class BeastBook extends Item {

@@ -129,15 +129,33 @@ public final class Targets {
      * @param speed blocks a tick; see {@link #THROW_LENGTH}
      */
     public static void toss(LivingEntity creature, Vec3 direction, double speed) {
-        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
-                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
-        double left = speed * share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+        double left = speed * shareOfThrow(creature);
         if (left > 0) {
             Vec3 flat = direction.multiply(1, 0, 1).normalize().scale(left);
-            creature.setDeltaMovement(flat.x, Math.min(0.4, left / 2), flat.z);
-            // Players move themselves, so they have to be told.
-            creature.syncVelocity = true;
+            fling(creature, new Vec3(flat.x, Math.min(0.4, left / 2), flat.z));
         }
+    }
+
+    /** Throws a creature straight up, wherever it was going, as weakly or strongly as {@link #toss}. */
+    public static void tossUp(LivingEntity creature, double speed) {
+        double left = speed * shareOfThrow(creature);
+        if (left > 0) {
+            Vec3 motion = creature.getDeltaMovement();
+            fling(creature, new Vec3(motion.x, left, motion.z));
+        }
+    }
+
+    /** The part of a throw that this creature doesn't resist, 0 to 1. */
+    private static double shareOfThrow(LivingEntity creature) {
+        double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
+                : creature instanceof Player || canControl(creature) ? 1 : 1 / 3.0;
+        return share * (1 - creature.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+    }
+
+    private static void fling(LivingEntity creature, Vec3 motion) {
+        creature.setDeltaMovement(motion);
+        // Players move themselves, so they have to be told.
+        creature.syncVelocity = true;
     }
 
     private Targets() {
