@@ -169,6 +169,7 @@ final class Recipes {
         make("mending_stag/lower", 2, WARNING, t -> t.voice(.75).pitch("0:120 1:68").mouth(1.6, "oum").growl(.8).tense(.8).breath(".9").loud("0:0 .1:1 .7:.8 1:0").sound().add(.35, .5, t.snaps(.4, 30, 1100, "0:.2 1:1")));
         make("mending_stag/leap", 2, HURT, t -> t.voice(.3).pitch("0:110 1:165").mouth(1.6, "oA").growl(.5).tense(.8).breath("1").loud("0:0 .2:1 1:0").sound().add(.05, .7, t.thud(.25, 70)));
         make("mending_stag/strike", 2, HURT + 1, t -> t.thud(.3, 75).add(0, .8, t.snaps(.12, 70, 1300, "0:1 1:0")).add(0, .3, t.ring(.2, 760, "1 1.6 2.3")));
+        make("mending_stag/graze", 3, IDLE - 5, t -> t.noise(.12, "0:2600 1:1500", 1.4, "0:0 .5:1 1:0").add(.14, .8, t.snaps(.3, 45, 1700, "0:1 1:.2")));
         make("mending_hind/kneel", 2, IDLE + 2, t -> reed(t, .7, "0:260 .4:300 1:210", t.pick("eum", "oem"), .1));
     }
 
@@ -232,15 +233,16 @@ final class Recipes {
 
     /** It has no voice, that is the point. Only a heart and dry wings, both too close. */
     private static void hushmoth() {
-        make("hushmoth/heartbeat", 1, HURT - 2, t -> heart(t, 1, 68));
+        make("hushmoth/heartbeat", 1, HURT - 2, t -> heart(t, .6, 68));
         make("hushmoth/burst", 2, HURT - 1, t -> wings(t, .7, 23, 1500).loud("0:1 .5:.6 1:0").add(0, .7, t.noise(.8, "0:3800 1:1500", 1, "0:0 .05:1 .3:.4 1:0")));
         make("hushmoth/wings", 2, IDLE, t -> wings(t, .4, 23, 1700));
     }
 
-    /** Two soft knocks behind a rib cage. The third harmonic makes them heard on small loudspeakers. */
+    /** Two soft knocks behind a rib cage, close enough together that two beats in a second can still be counted. The third harmonic makes them heard on small loudspeakers. */
     private static Sound heart(Take t, double seconds, double hertz) {
+        double second = 11.5 / hertz;
         return t.silence(seconds).add(.02, 1, t.thud(.3, hertz)).add(.04, .35, t.noise(.12, "" + hertz * 3, 3, "0:1 1:0"))
-            .add(.32, .7, t.thud(.35, hertz * .86)).add(.34, .25, t.noise(.12, "" + hertz * 2.6, 3, "0:1 1:0"));
+            .add(.02 + second, .7, t.thud(.35, hertz * .86)).add(.04 + second, .25, t.noise(.12, "" + hertz * 2.6, 3, "0:1 1:0"));
     }
 
     /** The three small ones that cling to armour: a thing of leather, a cat that isn't there, a dog that is all belly. */
@@ -300,7 +302,7 @@ final class Recipes {
         make("the_quiet_one/death", 1, DEATH + 1, t -> t.voice(3.0).pitch("0:330 .2:290 1:85").mouth(1.6, "ieaoum").tense(.15).breath("0:3 1:9").loud("0:0 .08:1 .5:.6 1:0").sound().add(.2, .7, wings(t, 2.4, 13, 700).loud("0:1 .6:.6 1:0")).echo(1.9, 1));
         make("the_quiet_one/flutter", 3, HURT - 4, t -> wings(t, .8, 9, 520));
         make("the_quiet_one/swoop", 2, WARNING, t -> t.noise(1.1, "0:240 .7:760 1:300", 1.6, "0:0 .65:1 1:0").add(0, .5, t.voice(1.1).pitch("0:120 .7:180 1:110").mouth(1.6, "uou").tense(0).breath("5").loud("0:0 .7:1 1:0").sound()));
-        make("the_quiet_one/heartbeat", 1, WARNING - 1, t -> heart(t, 1.3, 52).echo(.5, .4));
+        make("the_quiet_one/heartbeat", 1, WARNING - 1, t -> heart(t, .8, 52).echo(.5, .4));
         make("the_quiet_one/caught", 2, WARNING, t -> wings(t, .9, 19, 1000).loud("0:1 .5:.7 1:0").add(0, .9, t.voice(.6).pitch("0:380 .2:520 1:260").mouth(1.3, "iAe").tense(.3).breath("4").loud("0:0 .05:1 1:0").sound()).echo(.6, .5));
         // It swallows the noise: air drawn inwards, and one deep content hum.
         make("the_quiet_one/fed", 1, WARNING, t -> t.noise(.9, "0:3000 1:500", 2.5, "0:0 .8:1 1:0").add(.7, 1, t.voice(1.3).pitch("0:78 1:58").mouth(2, "omm").tense(.3).breath(".8").sound()).echo(.8, .6));
@@ -312,6 +314,39 @@ final class Recipes {
         make("beast/breakout", 1, WARNING, t -> t.voice(1.2).pitch("0:70 .4:150 1:90").mouth(1.5, "mrAAo").growl(.9).tense(.9).breath("1.2").loud("0:0 .3:1 1:0").sound().drive(2).add(0, .7, t.snaps(.5, 70, 1800, "0:.3 .6:1 1:0")).echo(.8, .5));
         // It has lost its footing: three dazed tones, going down, the same for all beasts so that a player learns it.
         make("beast/open", 1, WARNING, t -> t.thud(.3, 80).add(.05, .8, t.ring(.5, 1180, "1 2.01 3.02")).add(.23, .8, t.ring(.5, 940, "1 2.01 3.02")).add(.41, .8, t.ring(.8, 700, "1 2.01 3.02")));
+    }
+
+    /** Beasts that aren't in this branch yet: {@code art\run.ps1 voices riptail} makes the files once they are. */
+    static void waiting() {
+        // An otter: thin whistles, a stone on a stone, and begging that nobody can refuse.
+        make("riptail/ambient", 4, IDLE, t -> chirps(t, 2 + t.number % 3, .12, 1150, 1900));
+        make("riptail/hurt", 3, HURT, t -> t.voice(.3).pitch("0:800 .2:1350 1:620").mouth(.55, t.pick("iAe", "eAi", "eiA")).growl(.55).tense(.8).breath(".5").loud("0:0 .05:1 .6:.6 1:0").sound());
+        make("riptail/death", 2, DEATH, t -> t.voice(.95).pitch("0:1300 .2:1150 .6:600 1:260").mouth(.6, "iAeou").growl(.35).tense(.6).breath("0:.3 1:1.6").unsteady(.05).loud("0:0 .04:1 .5:.6 1:0").sound().add(.5, .5, bubbles(t, .6, 380)));
+        make("riptail/tap", 2, WARNING, t -> t.ring(.12, 1650, "1 1.71 2.6").add(.001, .5, t.snaps(.03, 60, 3000, "0:1 1:0")).add(t.about(.17), .9, t.ring(.12, 1720, "1 1.71 2.6")));
+        make("riptail/beg", 3, IDLE + 2, t -> chirps(t, 3, .22, 900, 1500));
+        // A dead horse: the neigh is there, but most of it is wind through a skull.
+        make("gravemare/ambient", 4, IDLE, t -> t.voice(1.1).pitch("0:150 .3:190 1:80").mouth(1.6, t.pick("eoum", "oum", "reou")).growl(.6).tense(.4).breath("3").unsteady(.06).loud("0:0 .2:1 .6:.6 1:0").sound().echo(.8, .7));
+        make("gravemare/hurt", 3, HURT, t -> neigh(t, .55, "0:330 .2:520 1:230").echo(.5, .5));
+        make("gravemare/death", 1, DEATH, t -> neigh(t, 2.0, "0:560 .15:620 .6:260 1:70").echo(1.3, .8).add(1.5, .7, t.snaps(.6, 30, 1100, "0:1 1:.1")));
+        make("gravemare/neigh", 2, WARNING, t -> neigh(t, 1.5, "0:300 .15:640 .5:560 1:210").echo(1, .6));
+        make("gravemare/snort", 2, IDLE + 3, t -> t.noise(.45, "0:1100 .3:1900 1:700", 1.2, "0:0 .1:1 1:0").pulse(27, .7).add(0, .4, t.voice(.4).pitch("0:80 1:55").mouth(1.7, "mu").growl(.7).sound()));
+        make("gravemare/kick", 2, HURT, t -> t.voice(.3).pitch("0:190 1:260").mouth(1.6, "oA").growl(.8).tense(.8).breath("1.5").loud("0:0 .2:1 1:0").sound().add(.15, .8, t.noise(.2, "0:500 1:1300", 1.2, "0:0 .5:1 1:0")));
+        make("gravemare/stamp", 2, HURT, t -> t.thud(.4, 58).add(.01, .5, t.ring(.2, 540, "1 1.7 2.8")));
+        make("gravemare/gallop", 2, HURT - 3, t -> t.thud(.2, 85).add(.09, .8, t.thud(.2, 78)).add(.2, 1, t.thud(.24, 70)));
+        make("gravemare/held", 2, WARNING, t -> neigh(t, .9, "0:420 .3:300 .5:380 1:150").echo(.9, .8));
+        // Father Fathom, the squid of the ink lakes. Pressure and slow bubbles, and far below them something that sings.
+        make("father_fathom/voice", 3, WARNING, t -> t.voice(2.4).pitch(t.pick("0:58 .5:82 1:49", "0:74 .4:52 1:66", "0:50 .7:90 1:60")).mouth(2.6, t.pick("muoum", "uoau", "moum")).growl(.15).tense(.45).breath(".4").unsteady(.02)
+            .loud("0:0 .25:1 .7:.8 1:0").sound().low(1500).add(.4, .5, bubbles(t, 1.6, 120)).echo(1.6, 1));
+        make("father_fathom/hurt", 3, HURT + 1, t -> t.voice(.7).pitch("0:120 .2:175 1:70").mouth(2.3, t.pick("oau", "uAo", "aou")).growl(.4).tense(.6).breath(".5").loud("0:0 .06:1 .5:.6 1:0").sound().low(2200).add(.05, .6, bubbles(t, .5, 190)).echo(.7, .6));
+        make("father_fathom/death", 1, BOSS, t -> t.voice(3.6).pitch("0:180 .15:160 .5:80 1:28").mouth(2.6, "Aoaouum").growl(.4).tense(.6).breath("0:.4 1:1.6").unsteady(.05).loud("0:0 .05:1 .5:.75 1:0").sound().low(2000).add(1.2, .7, bubbles(t, 2.4, 95)).echo(1.8, 1));
+        make("father_fathom/swell", 2, WARNING, t -> t.voice(1.2).pitch("0:44 .8:105 1:130").mouth(2.4, "muoa").growl(.5).tense(.7).breath(".8").loud("0:0 .4:.6 .9:1 1:0").sound().add(.1, .6, bubbles(t, 1, 230)));
+        make("father_fathom/jet", 2, WARNING + 1, t -> t.noise(.9, "0:350 .15:1900 1:500", 1.5, "0:0 .06:1 .5:.5 1:0").add(.05, .5, bubbles(t, .7, 310)));
+        make("father_fathom/choke", 2, WARNING, t -> bubbles(t, 1.4, 150).add(0, .8, t.voice(1.3).pitch("0:90 .5:62 1:105").mouth(2.3, "uaou").growl(1).tense(.8).breath("1").loud("0:0 .1:1 .4:.3 .6:1 1:0").sound()));
+    }
+
+    /** The shiver of a horse's voice, about eleven times a second. */
+    private static Sound neigh(Take t, double seconds, String pitch) {
+        return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
     }
 
     private Recipes() {}

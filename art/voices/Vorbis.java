@@ -17,6 +17,8 @@ final class Vorbis {
     private static final int BLOCK = 1024, HALF = BLOCK / 2;
     /** Coefficients that share a quantiser class. */
     private static final int PARTITION = 16, PARTITIONS = HALF / PARTITION, PER_WORD = 4;
+    /** Coefficients from here up are left out: at 32 kHz, everything above 11 kHz. There is only hiss, and it would take a fifth of each file. */
+    private static final int TOP = 352;
     /** Largest value and vector length of the residue books. Class 0 has no book, because all its values are 0. */
     private static final int[] PEAK = {0, 1, 2, 7, 127}, DIM = {0, 4, 2, 2, 1};
     private static final int CLASSES = PEAK.length;
@@ -156,7 +158,7 @@ final class Vorbis {
         for (int c = 1; c < CLASSES; c++) values[c] = new Book(DIM[c], (int) Math.pow(2 * PEAK[c] + 1, DIM[c]), PEAK[c]);
     }
 
-    /** @param quality decibels between the sound and the coding noise at the lowest frequencies; it gets less higher up */
+    /** @param quality decibels between the sound and the size of a coding step at the lowest frequencies; it gets less higher up. The noise itself is 11 lower */
     static byte[] encode(float[] sound, int rate, double quality) {
         return new Vorbis(rate, quality).run(sound);
     }
@@ -205,7 +207,7 @@ final class Vorbis {
         double[] curve = curve(y, used);
 
         int[] q = new int[HALF], classes = new int[PARTITIONS], entries = new int[HALF];
-        for (int k = 0; k < HALF; k++) q[k] = Math.clamp(Math.round(spectrum[k] / curve[k]), -127, 127);
+        for (int k = 0; k < TOP; k++) q[k] = Math.clamp(Math.round(spectrum[k] / curve[k]), -127, 127);
         for (int p = 0; p < PARTITIONS; p++) {
             int peak = 0;
             for (int k = p * PARTITION; k < (p + 1) * PARTITION; k++) peak = Math.max(peak, Math.abs(q[k]));
@@ -239,7 +241,7 @@ final class Vorbis {
             for (int k = from; k < to; k++) energy += spectrum[k] * spectrum[k];
             double level = 10 * Math.log10(energy / (to - from) + 1e-12);
             // Noise next to a loud sound is masked. Up high the ear asks for less, and below -68 dB nobody hears it in a game.
-            double noise = Math.max(level - quality * (1 - 0.8 * Math.sqrt(x / (double) HALF)), -68);
+            double noise = Math.max(level - quality * (1 - 0.9 * Math.sqrt(x / (double) HALF)), -68);
             if (level > -80) silent = false;
             heights[i] = Math.clamp(Math.round((noise / 0.5469 + 255) / MULTIPLIER), 1, RANGE - 1);
         }

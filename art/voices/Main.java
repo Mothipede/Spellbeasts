@@ -15,8 +15,8 @@ import kit.Render;
 /** Makes the creatures' sounds, see art/README.md. Every file comes out the same on each run, so git shows only what was changed. */
 public final class Main {
     private static final Path SOUNDS = Path.of("src/main/resources/assets/spellbeasts/sounds"), PREVIEW = Path.of("build/art/voices");
-    /** Coding noise lies this many decibels below the sound. */
-    private static final double QUALITY = 11;
+    /** See {@link Vorbis#encode}. At 8 the coding noise lies 19 decibels below the sound at the bottom and 11 at the top. */
+    private static final double QUALITY = 8;
 
     /** A creature's pictures, and its first take of each sound for the comparison. */
     private static final Map<String, List<BufferedImage>> TILES = new LinkedHashMap<>();
@@ -30,6 +30,8 @@ public final class Main {
         only = args.length == 0 ? "" : args[0];
         System.out.println("sound                                    seconds  peak   loud  pitch  edge   bytes");
         Recipes.all();
+        // Their beasts are built on other branches. Asked for by name, so that no file lies in the mod that nothing plays.
+        if (!only.isEmpty()) Recipes.waiting();
         for (String creature : TILES.keySet()) {
             Files.createDirectories(PREVIEW);
             ImageIO.write(Render.grid(6, TILES.get(creature), CAPTIONS.get(creature)), "png", PREVIEW.resolve(creature + ".png").toFile());
