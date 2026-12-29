@@ -1,6 +1,7 @@
 # Dunesting: a scorpion as big as a horse. Pincers held out in front, and a tail that arches over its back to above a
 # player's head. The legs hang on `whole` and everything else on `body`, so it can crouch and lunge while its feet stay.
-# The rare one's tail forks (rare_1), carries the pierced helmet of somebody it has killed (rare_2), and its back has spines.
+# The rare one's tail forks (rare_1) and has run through a helmet (rare_2), which sits loose and swings out like the head of a
+# mace when it whirls. The spines on its back (rare_3) stand up when it burrows, and cut through the sand like a fin.
 model scorpion
 class Scorpion dev.spellbeasts.client.beast.scorpion
 texture 128 128
@@ -106,6 +107,9 @@ anim idle 80 loop
   thumb_r rot 0:0,0,0 52:0,0,0 55:0,-16,0 57:0,12,0/l 62:0,0,0 80:0,0,0
   jaw_l wave rot 0,14,0 times=8
   jaw_r wave rot 0,-14,0 times=8 phase=0.5
+  # The helmet slides a little on its tail and settles again.
+  rare_2 wave rot 0,0,5 phase=0.4 times=2
+  rare_3 wave scale 0,0.06,0 times=2
 
 # Four feet on the ground at a time. The body hardly moves, only the tail nods.
 anim walk 16 loop
@@ -133,6 +137,7 @@ anim walk 16 loop
   tail_3 wave rot 3,0,0 times=2
   stinger wave rot 4,0,0 times=2 phase=0.5
   rare_1 wave rot 3,4,0 phase=0.4
+  rare_2 wave rot 0,0,7 times=2 phase=0.2
 
 # Flooded out of its hole: flat on its belly, the tail in the sand behind it, legs paddling at nothing.
 anim open 40 loop
@@ -198,34 +203,41 @@ anim death 20
 anim snip 32 marks=12,3,17
   body pos 0:0,0,0 9:0,-1,4 12:0,-1,4.6 14:0,0,-6/l 19:0,0,-5 32:0,0,0
   body rot 0:0,0,0 12:-7,0,0 14:4,0,0/l 32:0,0,0
-  arm_l rot 0:0,0,0 9:-10,-30,0 12:-10,-34,0 14:4,34,0/l 19:4,30,0 32:0,0,0
+  arm_l rot 0:0,0,0 9:-10,-30,0 12:-10,-34,0 14:4,34,0/l 25:4,32,0 32:0,0,0
   arm_r same arm_l
-  fore_l rot 0:0,0,0 9:0,16,0 12:0,18,0 14:0,-40,0/l 19:0,-36,0 32:0,0,0
+  fore_l rot 0:0,0,0 9:0,16,0 12:0,18,0 14:0,-40,0/l 25:0,-38,0 32:0,0,0
   fore_r same fore_l
   palm_l rot 0:0,0,0 12:0,-10,0 14:0,16,0/l 32:0,0,0
   palm_r same palm_l
-  thumb_l rot 0:0,0,0 8:0,36,0 12:0,40,0 14:0,-14,0/l 22:0,-14,0 32:0,0,0
+  thumb_l rot 0:0,0,0 8:0,36,0 12:0,40,0 14:0,-14,0/l 26:0,-14,0 32:0,0,0
   thumb_r same thumb_l
   tail_1 rot 0:0,0,0 12:8,0,0 14:-10,0,0/l 32:0,0,0
   tail_3 rot 0:0,0,0 12:8,0,0 15:-12,0,0 32:0,0,0
 
-# The body sinks, the pincers spread, the tail draws back and hangs there. Then it comes down over the head like a pickaxe.
+# The body sinks, the pincers open, the tail draws back and trembles there while the bulb fills. Then the pincers close on whoever
+# is in front, the tail comes down over the head like a pickaxe, and the bulb pumps itself empty.
 anim sting 45 marks=16,3,26
-  body pos 0:0,0,0 10:0,-2,4 16:0,-2.4,5 18:0,0,-9/l 32:0,0,-8 45:0,0,0
-  body rot 0:0,0,0 10:-5,0,0 16:-7,0,0 18:9,0,0/l 32:7,0,0 45:0,0,0
-  tail_1 rot 0:0,0,0 10:28,0,0 16:34,0,0 18:70,0,0/l 20:67,0,0 32:66,0,0 38:20,0,0 45:0,0,0
-  tail_2 rot 0:0,0,0 10:-8,0,0 16:-10,0,0 18:0,0,0/l 20:0,0,0 32:1,0,0 38:0,0,0 45:0,0,0
-  tail_3 rot 0:0,0,0 10:-14,0,0 16:-16,0,0 18:-5,0,0/l 20:-5,0,0 32:-5,0,0 38:0,0,0 45:0,0,0
-  tail_4 rot 0:0,0,0 10:-10,0,0 16:-12,0,0 18:-12,0,0/l 20:-12,0,0 32:-12,0,0 38:0,0,0 45:0,0,0
-  tail_5 rot 0:0,0,0 10:-6,0,0 16:-8,0,0 18:-20,0,0/l 20:-20,0,0 32:-18,0,0 38:0,0,0 45:0,0,0
-  stinger rot 0:0,0,0 10:16,0,0 16:20,0,0 18:-23,0,0/l 20:-23,0,0 32:-20,0,0 38:0,0,0 45:0,0,0
-  rare_1 rot 0:0,0,0 16:-14,14,0 18:10,18,0/l 32:8,16,0 45:0,0,0
-  arm_l rot 0:0,0,0 10:0,-24,0 16:0,-28,0 18:6,-10,0/l 32:4,-8,0 45:0,0,0
+  body pos 0:0,0,0 10:0,-2,4 16:0,-2.4,5 17:0,0,-9/l 32:0,0,-8 45:0,0,0
+  body rot 0:0,0,0 10:-5,0,0 16:-7,0,0 17:9,0,0/l 32:7,0,0 45:0,0,0
+  tail_1 rot 0:0,0,0 10:28,0,0 16:34,0,0 17:70,0,0/l 20:67,0,0 32:66,0,0 38:20,0,0 45:0,0,0
+  tail_2 rot 0:0,0,0 10:-8,0,0 16:-10,0,0 17:0,0,0/l 20:0,0,0 32:1,0,0 38:0,0,0 45:0,0,0
+  tail_3 rot 0:0,0,0 10:-14,0,0 16:-16,0,0 17:-5,0,0/l 20:-5,0,0 32:-5,0,0 38:0,0,0 45:0,0,0
+  tail_4 rot 0:0,0,0 10:-10,0,0 16:-12,0,0 17:-12,0,0/l 20:-12,0,0 32:-12,0,0 38:0,0,0 45:0,0,0
+  tail_5 rot 0:0,0,0 10:-6,0,0 16:-8,0,0 17:-20,0,0/l 20:-20,0,0 32:-18,0,0 38:0,0,0 45:0,0,0
+  stinger rot 0:0,0,0 10:16,0,0 16:20,0,0 17:-23,0,0/l 20:-23,0,0 32:-20,0,0 38:0,0,0 45:0,0,0
+  rare_1 rot 0:0,0,0 16:-14,14,0 17:10,18,0/l 32:8,16,0 45:0,0,0
+  arm_l rot 0:0,0,0 10:-4,-22,0 15:-4,-24,0 17:4,30,0/l 30:4,28,0 45:0,0,0
   arm_r same arm_l
-  thumb_l rot 0:0,0,0 10:0,26,0 32:0,22,0 45:0,0,0
+  thumb_l rot 0:0,0,0 10:0,34,0 15:0,36,0 17:0,-10,0/l 30:0,-8,0 45:0,0,0
   thumb_r same thumb_l
+  fore_l rot 0:0,0,0 10:0,12,0 15:0,14,0 17:0,-34,0/l 30:0,-32,0 45:0,0,0
+  fore_r same fore_l
+  stinger scale 0:1,1,1 12:1.3,1.3,1.2 15:1.35,1.35,1.2 17:1.3,1.3,1.2/l 20:0.85,0.85,1/l 22:1,1,1/l 25:0.78,0.78,1/l 34:0.8,0.8,1 45:1,1,1
+  tail_5 wave rot 0,7,0 from=9 to=15 times=4
+  rare_2 pos 0:0,0,0 15:0,0,-1 17:0,0,3/l 24:0,0,2.4 40:0,0,0 45:0,0,0
 
-# It shovels itself under in a second. After that only the stinger is above the ground, and comes on like a fin.
+# It shovels itself under in a second. After that only the stinger is above the ground. The rare one's spines stand up as well,
+# and cut through the sand like a fin. They leave the back for that, which nobody can see down there.
 anim burrow 77 marks=16,60,1
   whole pos 0:0,0,0 4:0,1.5,0 16:0,-24,0 77:0,-24,0
   whole rot 0:0,0,0 5:9,0,0 11:-7,0,0 16:0,0,0 77:0,0,0
@@ -242,6 +254,9 @@ anim burrow 77 marks=16,60,1
   hip_3_r wave rot 0,20,0 phase=0.0 from=0 to=16 times=4
   hip_4_l wave rot 0,20,0 phase=0.0 from=0 to=16 times=4
   hip_4_r wave rot 0,20,0 phase=0.5 from=0 to=16 times=4
+  rare_3 pos 0:0,0,0 9:0,0,0 16:0,12.4,0 77:0,12.4,0
+  rare_3 scale 0:1,1,1 6:1,1.5,1 16:1.2,1.9,1.1 77:1.2,1.9,1.1
+  rare_3 wave rot 0,0,5 from=16 to=77 times=9
 
 # The stinger goes under. The sand heaves, and then all of it comes up at once.
 anim erupt 42 marks=18,4,20
@@ -266,6 +281,8 @@ anim erupt 42 marks=18,4,20
   leg_3_r same leg_3_l
   leg_4_l rot 0:0,0,0 16:0,0,20 20:0,0,-26/l 25:0,0,0/l 42:0,0,0
   leg_4_r same leg_4_l
+  rare_3 pos 0:0,12.4,0 5:0,10,0 12:0,0,0 42:0,0,0
+  rare_3 scale 0:1.2,1.9,1.1 16:1,1.5,1 26:1,1.5,1 36:1,1,1 42:1,1,1
 
 # Rare. One tail stabs, and while it is pulled out the other one is already coming.
 anim twin_sting 52 marks=14,14,24
@@ -285,6 +302,9 @@ anim twin_sting 52 marks=14,14,24
   arm_r same arm_l
   thumb_l rot 0:0,0,0 12:0,30,0 38:0,24,0 52:0,0,0
   thumb_r same thumb_l
+  stinger scale 0:1,1,1 12:1.3,1.3,1.2 16:1.3,1.3,1.2/l 19:0.8,0.8,1/l 36:0.85,0.85,1 52:1,1,1
+  fork_stinger scale 0:1,1,1 14:1.1,1.1,1.1 23:1.35,1.35,1.2 26:1.3,1.3,1.2/l 29:0.8,0.8,1/l 38:0.85,0.85,1 52:1,1,1
+  rare_2 pos 0:0,0,0 14:0,0,-1 16:0,0,3/l 22:0,0,0 26:0,0,3/l 34:0,0,2 48:0,0,0 52:0,0,0
 
 # Rare. The pincers dig in, both bulbs swell, and the tails whip forward and spray.
 anim venom 46 marks=20,10,16
@@ -303,8 +323,9 @@ anim venom 46 marks=20,10,16
   fork_stinger scale 0:1,1,1 10:1.1,1.1,1.1 20:1.45,1.45,1.3 23:0.9,0.9,1.1/l 30:0.8,0.8,1 46:1,1,1
   arm_l rot 0:0,0,0 10:26,-14,0 20:28,-14,0 32:16,-10,0 46:0,0,0
   arm_r same arm_l
+  rare_2 pos 0:0,0,0 20:0,0,-1 22:0,0,3/l 30:0,0,2 44:0,0,0 46:0,0,0
 
-# Rare. Winds up like a spring with the tails stretched out low behind it, and whips once all the way round.
+# Rare. Winds up like a spring with the tails stretched out low behind it, and whips once all the way round. The helmet flies out to the bulb.
 anim whirl 42 marks=14,6,22
   whole rot 0:0,0,0 10:0,44,0 14:0,50,0 20:0,-360,0/l 42:0,-360,0
   body pos 0:0,0,0 12:0,-2.5,0 20:0,-1.5,0 42:0,0,0
@@ -329,3 +350,5 @@ anim whirl 42 marks=14,6,22
   hip_3_r wave rot 0,20,0 phase=0.0 from=6 to=24 times=3
   hip_4_l wave rot 0,20,0 phase=0.0 from=6 to=24 times=3
   hip_4_r wave rot 0,20,0 phase=0.5 from=6 to=24 times=3
+  rare_2 pos 0:0,0,0 11:0,0,0 14:0,0,1 16:0,0,8/l 24:0,0,8 32:0,0,2 38:0,0,0 42:0,0,0
+  rare_2 scale 0:1,1,1 14:1,1,1 16:1.15,1.15,1.15/l 24:1.15,1.15,1.15 34:1,1,1 42:1,1,1
