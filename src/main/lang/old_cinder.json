@@ -1,0 +1,16 @@
+{
+  "entity.spellbeasts.old_cinder": "Old Cinder",
+  "item.spellbeasts.old_cinder_key": "Cinder Key",
+  "block.spellbeasts.old_cinder_lectern": "Old Cinder's Lectern",
+  "block.spellbeasts.water_tank": "Water Tank",
+  "subtitles.spellbeasts.boss.old_cinder.growl": "Old Cinder growls",
+  "subtitles.spellbeasts.boss.old_cinder.roar": "Old Cinder roars",
+  "subtitles.spellbeasts.boss.old_cinder.hurt": "Old Cinder hurts",
+  "subtitles.spellbeasts.boss.old_cinder.death": "Old Cinder dies",
+  "subtitles.spellbeasts.boss.old_cinder.swing": "Old Cinder strikes",
+  "subtitles.spellbeasts.boss.old_cinder.flare": "Old Cinder leaps",
+  "subtitles.spellbeasts.boss.old_cinder.inhale": "Old Cinder breathes in",
+  "subtitles.spellbeasts.boss.old_cinder.breath": "Old Cinder breathes fire",
+  "subtitles.spellbeasts.boss.old_cinder.claws": "Claws screech",
+  "subtitles.spellbeasts.boss.old_cinder.tank": "Tank tips over"
+}
