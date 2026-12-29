@@ -31,7 +31,7 @@ final class Icons {
             String[] w = lines.get(i).trim().split("\\s+");
             switch (w[0]) {
                 case "pens" -> mix(pens, w, 1);
-                case "icon", "block", "particle", "gui", "mod" -> {
+                case "icon", "block", "particle", "gui", "mod", "mob_effect" -> {
                     Drawing drawing;
                     if (w.length > 2) {
                         Drawing other = icons.get(w[3]);

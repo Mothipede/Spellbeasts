@@ -4,6 +4,7 @@
   "beast.mending_stag.hurt": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.hurt", "sounds": ["spellbeasts:mending_stag/hurt1", "spellbeasts:mending_stag/hurt2", "spellbeasts:mending_stag/hurt3"]},
   "beast.mending_stag.death": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.death", "sounds": ["spellbeasts:mending_stag/death"]},
   "beast.mending_stag.bellow": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.bellow", "sounds": ["spellbeasts:mending_stag/bellow1", "spellbeasts:mending_stag/bellow2"]},
+  "beast.mending_stag.roar": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.roar", "sounds": ["spellbeasts:mending_stag/roar1", "spellbeasts:mending_stag/roar2"]},
   "beast.mending_stag.lower": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.lower", "sounds": ["spellbeasts:mending_stag/lower1", "spellbeasts:mending_stag/lower2"]},
   "beast.mending_stag.leap": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.leap", "sounds": ["spellbeasts:mending_stag/leap1", "spellbeasts:mending_stag/leap2"]},
   "beast.mending_stag.strike": {"subtitle": "subtitles.spellbeasts.beast.mending_stag.strike", "sounds": ["spellbeasts:mending_stag/strike1", "spellbeasts:mending_stag/strike2"]},
