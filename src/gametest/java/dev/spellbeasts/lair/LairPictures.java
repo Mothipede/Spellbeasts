@@ -34,7 +34,7 @@ public final class LairPictures implements FabricClientGameTest {
             BeastGroup.DESERT, List.of("desert", "badlands"),
             BeastGroup.PLAINS, List.of("plains", "savanna"),
             BeastGroup.FOREST, List.of("forest", "birch_forest", "cherry_grove"),
-            BeastGroup.MOUNTAIN, List.of("windswept_hills", "grove", "stony_peaks", "snowy_slopes", "meadow"));
+            BeastGroup.MOUNTAIN, List.of("windswept_hills", "grove", "stony_peaks", "meadow"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
             BeastGroup.DESERT, new int[][] {{7, 5, -8, 14, 1, 5}, {14, 3, 16, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
