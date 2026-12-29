@@ -402,6 +402,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
 **Health** 330. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**How long:** measured like Old Cinder. With Sharpness V and critical hits: 1:27, opened 3 times. Without: 1:58, opened 6 times.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|

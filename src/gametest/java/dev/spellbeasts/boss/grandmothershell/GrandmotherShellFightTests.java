@@ -1,8 +1,10 @@
 package dev.spellbeasts.boss.grandmothershell;
 
+import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.boss.Hunter;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -23,7 +25,12 @@ public final class GrandmotherShellFightTests {
     }
 
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
-        new Climber(helper, isWellEquipped).fight(Set.of(GrandmotherShell.STAMP, GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL, GrandmotherShell.BUCK), () -> {
+        Set<Attack> expected = new HashSet<>(Set.of(GrandmotherShell.STAMP, GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL));
+        if (!isWellEquipped) {
+            // With the best gear one opening can end a phase, and then she has no time to shake anyone off.
+            expected.add(GrandmotherShell.BUCK);
+        }
+        new Climber(helper, isWellEquipped).fight(expected, () -> {
         });
     }
 
