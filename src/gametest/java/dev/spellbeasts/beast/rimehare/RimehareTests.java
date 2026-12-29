@@ -101,7 +101,7 @@ public final class RimehareTests {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);
         afterThumps(helper, hare, () -> {
-            RimePlate plate = betweenThem(helper, hare, player);
+            RimePlate plate = betweenThem(helper, player);
             helper.assertTrue(plate.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1), "A fist should break it");
             helper.assertFalse(plate.isPickable(), "Broken ice should be in nobody's way");
         });
@@ -141,7 +141,7 @@ public final class RimehareTests {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);
         afterThumps(helper, hare, () -> {
-            BlockPos pos = betweenThem(helper, hare, player).blockPosition();
+            BlockPos pos = betweenThem(helper, player).blockPosition();
             helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             helper.getLevel().setBlockAndUpdate(pos.above(), Blocks.STONE.defaultBlockState());
         });
@@ -499,7 +499,7 @@ public final class RimehareTests {
     }
 
     /** A plate that the hare will run over before it comes to the player. */
-    private static RimePlate betweenThem(GameTestHelper helper, Rimehare hare, ServerPlayer player) {
+    private static RimePlate betweenThem(GameTestHelper helper, ServerPlayer player) {
         List<RimePlate> track = plates(helper);
         return track.get(track.indexOf(nearest(helper, player)) + 3);
     }
