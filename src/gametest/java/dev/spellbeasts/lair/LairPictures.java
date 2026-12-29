@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -34,7 +35,10 @@ public final class LairPictures implements FabricClientGameTest {
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
             BeastGroup.DESERT, new int[][] {{14, 3, 12, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
                     {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}});
-    private static final int VIEW = 8;
+    /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
+    private static final int VIEW = 6;
+    /** So many squares of the structure set are searched to each side at most. */
+    private static final int REACH = 12;
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -75,28 +79,52 @@ public final class LairPictures implements FabricClientGameTest {
                 show(group, biome, start);
                 last = start.getBoundingBox().getCenter().offset(2000, 0, 0);
             }
-        } finally {
-            sheet.save();
         }
+        sheet.save();
     }
 
     private static StructureStart find(MinecraftServer server, BeastGroup group, String biome, BlockPos from) {
         ServerLevel level = level(server, group);
         BlockPos near = from;
+        Spellbeasts.LOGGER.info("LAIRS looking for {} {}", group.getSerializedName(), biome);
         if (!biome.isEmpty()) {
             var found = level.findClosestBiome3d(candidate -> candidate.is(Identifier.withDefaultNamespace(biome)), from, 6400, 32, 64);
             near = found == null ? from : found.getFirst();
         }
         Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + group.getSerializedName()));
+        RandomSpreadStructurePlacement spread = level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).stream()
+                .filter(set -> set.structures().stream().anyMatch(entry -> entry.structure().value() == structure))
+                .map(set -> (RandomSpreadStructurePlacement) set.placement()).findFirst().orElseThrow();
         long before = System.nanoTime();
-        BlockPos at = level.findNearestMapStructure(group.lairs(), near, 100, false);
-        Spellbeasts.LOGGER.info("LAIRS {} {} from {}: found {} in {} ms, {} blocks away", group.getSerializedName(), biome, near, at,
-                (System.nanoTime() - before) / 1_000_000, at == null ? -1 : Math.round(Math.hypot(at.getX() - near.getX(), at.getZ() - near.getZ())));
-        if (at == null) {
-            return null;
+        StructureStart nearest = null;
+        int count = 0;
+        int asked = 0;
+        int middleX = Math.floorDiv(near.getX() >> 4, spread.spacing());
+        int middleZ = Math.floorDiv(near.getZ() >> 4, spread.spacing());
+        // Not the game's own search, because this one also tells how often there is one in the right biome.
+        for (int ring = 0; ring <= REACH && (nearest == null || ring <= 3); ring++) {
+            for (int x = -ring; x <= ring; x++) {
+                for (int z = -ring; z <= ring; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != ring) {
+                        continue;
+                    }
+                    ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
+                            (middleX + x) * spread.spacing(), (middleZ + z) * spread.spacing());
+                    if (!structure.biomes().contains(level.getUncachedBiome(chunk.getMiddleBlockX(), 70, chunk.getMiddleBlockZ()))) {
+                        continue;
+                    }
+                    asked++;
+                    StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+                    if (start != null) {
+                        count++;
+                        nearest = nearest == null ? start : nearest;
+                    }
+                }
+            }
         }
-        ChunkPos chunk = ChunkPos.containing(at);
-        return level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
+        Spellbeasts.LOGGER.info("LAIRS {} {} from {}: {} in {} squares of the right biome, {} ms, nearest {}", group.getSerializedName(), biome, near,
+                count, asked, (System.nanoTime() - before) / 1_000_000, nearest == null ? null : nearest.getBoundingBox());
+        return nearest;
     }
 
     private static ServerLevel level(MinecraftServer server, BeastGroup group) {
