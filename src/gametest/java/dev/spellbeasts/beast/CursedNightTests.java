@@ -1,15 +1,13 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.test.Fixtures;
-import dev.spellbeasts.util.ModStats;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
@@ -22,29 +20,14 @@ public final class CursedNightTests {
     private static final String CURSED = "spellbeasts_test:cursed_night";
     private static final long DAY = 24000;
 
-    /** With a hot item, but not with a cold one. */
-    @GameTest
-    public void catchesAreCounted(GameTestHelper helper) {
-        ServerPlayer player = visitor(helper);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
-        Fixtures.kill(player, Fixtures.beast(helper, GoneCatModule.TYPE, 1, Fixtures.MIDDLE.add(2, 0, 0)));
-        int cold = player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT));
-        Fixtures.hold(player, Items.IRON_SWORD, true);
-        Fixtures.kill(player, Fixtures.beast(helper, GoneCatModule.TYPE, 1, Fixtures.MIDDLE.add(2, 0, 0)));
-        int hot = player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT));
-        helper.assertValueEqual(cold, 0, "catches after a cold kill");
-        helper.assertValueEqual(hot, 1, "catches after a hot kill");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     @GameTest(environment = CURSED)
-    public void needsThreeCatchesAndThreeNights(GameTestHelper helper) {
+    public void needsThreeWinsAndThreeNights(GameTestHelper helper) {
         ServerPlayer player = visitor(helper);
-        player.awardStat(ModStats.BEASTS_CAUGHT, 2);
-        helper.assertFalse(CursedNight.isDue(player), "Two catches are too few");
-        player.awardStat(ModStats.BEASTS_CAUGHT);
-        helper.assertTrue(CursedNight.isDue(player), "Three catches should do");
+        win(player, 2);
+        helper.assertFalse(CursedNight.isDue(player), "Two wins are too few");
+        // By a real blow, so that this also checks what the game counts.
+        Fixtures.kill(player, Fixtures.beast(helper, EmberwolfModule.TYPE, 1, Fixtures.MIDDLE.add(2, 0, 0)));
+        helper.assertTrue(CursedNight.isDue(player), "Three wins should do");
         long now = helper.getLevel().getDefaultClockTime();
         CursedNight.start(player);
         // All within one tick, so that no other test notices.
@@ -88,19 +71,19 @@ public final class CursedNightTests {
     public void nightfallCursesOnlyWhoIsDue(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         ServerPlayer due = visitor(helper);
-        due.awardStat(ModStats.BEASTS_CAUGHT, 3);
+        win(due, 3);
         ServerPlayer beginner = Fixtures.player(helper, Fixtures.MIDDLE);
         level.removeAttached(CursedNight.LAST_NIGHTFALL);
-        CursedNight.tick(level, 0);
+        CursedNight.tick(level, 0, 0);
         boolean spared = !CursedNight.isCursed(due);
-        CursedNight.tick(level, 1);
+        CursedNight.tick(level, 1, 0);
         boolean onlyOnce = !CursedNight.isCursed(due);
         level.removeAttached(CursedNight.LAST_NIGHTFALL);
-        CursedNight.tick(level, 1);
+        CursedNight.tick(level, 1, 0);
         helper.assertTrue(spared, "Not without a chance");
         helper.assertTrue(onlyOnce, "The dice are thrown once a night");
         helper.assertTrue(CursedNight.isCursed(due), "Nightfall should curse who is due");
-        helper.assertFalse(CursedNight.isCursed(beginner), "It should spare who has caught nothing");
+        helper.assertFalse(CursedNight.isCursed(beginner), "It should spare who has beaten nothing");
         due.kill(level);
         Fixtures.leave(due);
         Fixtures.leave(beginner);
@@ -148,7 +131,7 @@ public final class CursedNightTests {
             BeastEntity curse = CursedNight.follower(player);
             if (killedAt[0] == 0 && curse != null) {
                 double distance = curse.distanceTo(player);
-                helper.assertTrue(curse.beastType().curse() && curse.beastLevel() >= 2, "It should be a curse of level II or higher");
+                helper.assertTrue(curse.beastType().curse() && curse.beastLevel() >= 3, "It should be a curse of level III or higher");
                 helper.assertTrue(distance > 20 && distance < 45, "It appeared " + distance + " blocks away");
                 helper.assertTrue(curse.getTarget() == player, "It should hunt the player");
                 Fixtures.kill(player, curse);
@@ -211,6 +194,11 @@ public final class CursedNightTests {
             helper.assertTrue(now < 350, "Appeared at " + leftAt[0] + ", sunrise at " + sunriseAt[0] + ", cursed: "
                     + CursedNight.isCursed(player) + ", follower: " + curse);
         });
+    }
+
+    /** Counts this many beasts as beaten by the player. */
+    private static void win(ServerPlayer player, int times) {
+        player.awardStat(Stats.ENTITY_KILLED.get(EmberwolfModule.TYPE.entity()), times);
     }
 
     /** A player who has the ground around loaded, as in a real game. The test server only loads the place of the test. */

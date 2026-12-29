@@ -1,71 +1,116 @@
-# Mending Stag: a red deer with a heavy mane and young branches for antlers, in leaf.
-# The game hides parts: "antlers" and "mane" on a hind; leaf_low, then leaf_mid, then leaf_top (both sides) as the stag loses health.
+# Stag: a red deer in the rut, black with peat. A bull's neck carried low and forward, and antlers wider than the body is long,
+# still hung with the velvet they are being rubbed out of.
+# The game hides parts: velvet_low, then velvet_mid, then velvet_top (both sides) as it loses health, and all rare_* on a usual one.
 model mending_stag
 class MendingStag dev.spellbeasts.client.beast.mendingstag
 texture 128 128
 
 part whole 0 0 0
   part body 0 19 0
-    box chest -5 14.5 -9 10 10 9
-    box withers -3 24.2 -7.5 6 2 9
-    box loin -4 16.3 -0.5 8 8 8
-    box rump -5 15.4 6.6 10 9 6
-    box brisket 0 12.5 -8 0 3 8
-    part tail 0 23.4 12.4 14 0 0
-      box tail -1.5 18.4 12 3 6 2
-    part neck 0 21.5 -6.5 30 0 0
-      box neck -3 19 -11 6 15 7
-      box nape 0 24 -4 0 9 2
+    box chest -6 13.5 -9.5 12 12 10
+    box hump -4 25.2 -8.6 8 3 10
+    box loin -4.5 15.8 0.3 9 9 8
+    box rump -5 15.2 6.6 10 10 7
+    box brisket 0 8.7 -9 0 5 10
+    box ridge 0 24.6 1.2 0 3 10
+    part shag_l 6 18 -5 0 0 -5
+      box shag_l 6.2 9.6 -9.3 0 9 9
+    mirror shag_l
+    part tail 0 24.2 13.2 14 0 0
+      box tail -1.5 19.2 12.8 3 6 2
+    # Rare: the arrows of everyone who has tried.
+    part rare_2 4 26 -3 -34 0 -28
+      box shaft_a 3.5 24.5 -3.5 1 10 1
+      box feather_a 2.5 31.5 -3 3 4 0
+      box vane_a 4 31.5 -4.5 0 4 3
+    part rare_3 -3 26.5 -5.5 -22 0 34
+      box shaft_b -3.5 25 -6 1 9 1 like=shaft_a
+      box feather_b -4.5 31 -5.5 3 4 0 like=feather_a
+      box vane_b -3 31 -7 0 4 3 like=vane_a
+    part rare_4 5 21 1 -30 0 -74
+      box shaft_c 4.5 19.5 0.5 1 9 1 like=shaft_a
+      box feather_c 3.5 25.5 1 3 4 0 like=feather_a
+      box vane_c 5 25.5 -0.5 0 4 3 like=vane_a
+    part rare_5 -5 22.5 9 -40 0 62
+      box shaft_d -5.5 21 8.5 1 10 1 like=shaft_a
+      box feather_d -6.5 28 9 3 4 0 like=feather_a
+      box vane_d -5 28 7.5 0 4 3 like=vane_a
+    part rare_6 2 24.5 10 -48 0 -20
+      box shaft_e 1.5 23 9.5 1 8 1 like=shaft_a
+      box feather_e 0.5 28 10 3 4 0 like=feather_a
+      box vane_e 2 28 8.5 0 4 3 like=vane_a
+    part neck 0 21.5 -6.5 46 0 0
+      box neck -3.5 18.5 -11.5 7 16 8
+      box nape 0 25 -3.8 0 10 3
       part mane 0 22 -10
-        box mane -4 18.4 -11.8 8 9 8
-        box mane_front -4 15.4 -11.7 8 4 0
-        box mane_throat 0 18 -14.8 0 10 3
-      part head 0 32.4 -8 -19 0 0
-        box skull -2.5 29.6 -13.4 5 5 6
-        box snout -2 29.4 -18.4 4 4 5
-        box nose -1.5 31.6 -18.9 3 2 1
-        part jaw 0 29.8 -13 4 0 0
-          box jaw -1.5 28.4 -17.6 3 1 6
-        part ear_l 2.2 33.4 -8.8 -10 -20 64
-          box ear_l 0.7 33.4 -9.4 3 5 1
+        box mane -4.5 17.5 -12.4 9 13 9
+        box mane_front -4.5 13.5 -12.3 9 4 0
+        box mane_throat 0.15 16.5 -16.3 0 14 4
+      part head 0 32.8 -8 -32 0 0
+        box skull -3 29.8 -14 6 6 7
+        box brow -3.5 33.9 -14.6 7 2 3
+        box snout -2.5 29.6 -20.4 5 4 7
+        box bridge -1.5 33.2 -19.8 3 1 6
+        box nose -2 31.9 -20.9 4 2 1
+        part jaw 0 30 -13 5 0 0
+          box jaw -2 28.2 -19.4 4 2 8
+        part ear_l 2.7 34 -8.6 -34 -20 76
+          box ear_l 1.2 34 -9.2 3 6 1
         mirror ear_l
-        part antlers 0 34.4 -9.6
-          part antler_l 1.4 34.4 -9.6 -26 0 30
-            box beam_l 0.4 34 -10.6 2 7 2
-            part brow_l 1.4 35.6 -10 72 0 6
-              box brow_l 0.9 35.6 -10.5 1 5 1
-            part leaf_low_l 1.4 38 -9.6 0 24 0
-              box leaf_low_a_l -2.4 36.4 -9.6 7 6 0
-              box leaf_low_b_l 1.4 36.4 -13 0 6 7
-            part beam_high_l 1.4 40.6 -9.6 34 0 -26
-              box beam_high_l 0.5 40.4 -10.6 2 6 2 grow=-0.1
-              part leaf_mid_l 1.4 43 -10 0 -18 0
-                box leaf_mid_a_l -2 41.6 -10 7 6 0 like=leaf_low_a_l
-                box leaf_mid_b_l 1.4 41.6 -13.4 0 6 7 like=leaf_low_b_l
-              part leaf_top_l 1.4 47 -9.6 0 34 0
-                box leaf_top_a_l -2 45.6 -9.6 7 6 0
-                box leaf_top_b_l 1.4 45.6 -13 0 6 7
-              part tine_l 1.4 42.4 -9.8 46 0 20
-                box tine_l 0.9 42.4 -10.3 1 5 1
-              part crown_front_l 1.4 45.8 -9.8 24 0 10
-                box crown_front_l 0.9 45.6 -10.3 1 4 1
-              part crown_back_l 1.4 45.8 -9.4 -34 0 14
-                box crown_back_l 0.9 45.6 -9.9 1 4 1
+        part antlers 0 35 -9.6
+          part antler_l 1.7 35 -9.6 -24 0 56
+            box beam_l 0.7 34 -10.6 2 10 2 grow=0.2
+            part brow_l 1.7 36.5 -10 74 0 -34
+              box brow_l 1.2 36.5 -10.5 1 8 1
+            part bez_l 1.7 40 -10 66 0 -40
+              box bez_l 1.2 40 -10.5 1 7 1
+            part velvet_low_l 1.7 40 -9.4 24 0 -56
+              box velvet_low_l -0.8 33.6 -9.4 5 7 0
+            part beam_mid_l 1.7 43.6 -9.6 14 0 -22
+              box beam_mid_l 0.7 43 -10.6 2 9 2
+              part trez_l 1.7 48 -10 66 0 -26
+                box trez_l 1.2 48 -10.5 1 7 1
+              part velvet_mid_l 1.7 49 -9.4 10 20 -34
+                box velvet_mid_l -0.3 41.4 -9.4 4 8 0
+              part beam_high_l 1.7 51.4 -9.6 20 0 -40
+                box beam_high_l 0.7 51 -10.6 2 7 2 grow=-0.15
+                part tine_front_l 1.7 54.5 -9.8 52 0 0
+                  box tine_front_l 1.2 54.5 -10.3 1 6 1
+                part crown_l 1.7 57.4 -9.6 20 0 -24
+                  box crown_l 1.2 57 -10.1 1 6 1
+                part crown_out_l 1.7 57.4 -9.6 -24 0 26
+                  box crown_out_l 1.2 57 -10.1 1 5 1
+                part velvet_top_l 1.7 56 -9.4 -10 -24 6
+                  box velvet_top_l 0.2 49.4 -9.4 3 7 0
           mirror antler_l
+          # Rare: the head of the last one that fought it. Their antlers locked, and it has carried this around ever since.
+          part rare_1 -12 42 -9 24 28 -22
+            box rival -14.5 33.4 -12 5 5 6
+            box rival_snout -14 33.6 -17.6 4 3 6
+            part rival_antler_l -10.6 38 -8 -30 0 40
+              box rival_beam_l -11.6 37.6 -9 2 9 2 grow=-0.15
+              part rival_tine_l -10.6 41 -8.4 70 0 0
+                box rival_tine_l -11.1 41 -8.9 1 6 1
+              part rival_top_l -10.6 46 -8 30 0 -44
+                box rival_top_l -11.1 45.6 -8.5 1 7 1
+            part rival_antler_r -13.4 38 -8 -20 0 -30
+              box rival_beam_r -14.4 37.6 -9 2 6 2 grow=-0.15
+              part rival_tine_r -13.4 40 -8.4 60 0 0
+                box rival_tine_r -13.9 40 -8.9 1 5 1
   part arm_l 3.4 19.5 -5.6 -5 0 0
-    box arm_l 1.9 11 -8 3 9 5
+    box arm_l 1.7 11 -8.4 4 10 6
     part shin_l 3.4 11.4 -5.6 9 0 0
-      box shin_l 2.4 2.4 -6.6 2 9 2
+      box shin_l 2.4 2.4 -6.6 2 9 2 grow=0.2
       part hoof_l 3.4 3 -5.6 -4 0 0
-        box pastern_l 2.4 1.4 -6.7 2 2 2 grow=0.1
+        box pastern_l 2.4 1.4 -6.7 2 2 2 grow=0.35
         box hoof_l 1.9 0 -7.7 3 2 3
   mirror arm_l
   part thigh_l 3.4 20.5 8.4 -28 0 0
-    box thigh_l 1.6 12.6 5 4 9 6
+    box thigh_l 1.7 12.6 4.6 4 10 7
     part shank_l 3.4 13.7 8.4 68 0 0
       box shank_l 2 5.2 6.8 3 9 3
       part hock_l 3.4 5.7 8.4 -40 0 0
-        box cannon_l 2.4 -1 7.4 2 8 2
+        box cannon_l 2.4 -1 7.4 2 8 2 grow=0.15
         box hoof_back_l 1.9 -2.67 6.6 3 2 3
   mirror thigh_l
 
@@ -86,8 +131,8 @@ anim idle 80 loop
 
 # For a stag or hind that is left in peace: tears grass, chews, and looks up once.
 anim graze 100 loop
-  neck rot 0:86,0,0 30:88,8,0 44:86,8,0 54:20,0,0 78:18,-10,0 90:84,0,0 100:86,0,0
-  head rot 0:-20,0,0 10:-14,0,0 14:-24,0,6 24:-14,0,0 28:-24,0,-6 44:-18,0,0 54:-14,0,0 78:-10,-6,0 90:-22,0,0 100:-20,0,0
+  neck rot 0:72,0,0 30:74,8,0 44:72,8,0 54:6,0,0 78:4,-10,0 90:70,0,0 100:72,0,0
+  head rot 0:-9,0,0 10:-3,0,0 14:-13,0,6 24:-3,0,0 28:-13,0,-6 44:-7,0,0 54:-3,0,0 78:1,-6,0 90:-11,0,0 100:-9,0,0
   jaw wave rot 7,0,0 bias=7,0,0 times=10
   ear_l wave rot 0,-10,0 bias=0,-8,0 times=2
   ear_r wave rot 0,10,0 bias=0,8,0 times=3
@@ -128,8 +173,8 @@ anim open 40 loop
   whole wave pos 0.8,0.3,0 bias=0,-2,0
   whole wave rot 0,0,3
   body wave scale 0.03,0.02,0 times=4
-  neck wave rot 3,12,0 bias=54,0,0 phase=0.2
-  head wave rot 0,0,8 bias=6,0,0 phase=0.35
+  neck wave rot 3,12,0 bias=40,0,0 phase=0.2
+  head wave rot 0,0,8 bias=17,0,0 phase=0.35
   jaw rot 0:16,0,0
   ear_l rot 0:0,0,30
   ear_r rot 0:0,0,-30
@@ -142,8 +187,8 @@ anim open 40 loop
 anim sleep 100 loop look=asleep
   whole pos 0:0,-14,0 100:0,-14,0
   body wave scale 0.018,0.02,0 bias=1,1,1
-  neck rot 0:82,14,0 50:81,14,0 100:82,14,0
-  head rot 0:-84,8,0 50:-83,8,0 100:-84,8,0
+  neck rot 0:68,14,0 50:67,14,0 100:68,14,0
+  head rot 0:-73,8,0 50:-72,8,0 100:-73,8,0
   ear_l rot 0:0,0,16 64:0,0,16 67:0,-26,20 71:0,0,16 100:0,0,16
   ear_r rot 0:0,0,-16
   arm_l rot 0:-74,0,0
@@ -174,27 +219,12 @@ anim death 20
   shank_l rot 0:0,0,0 12:-10,0,0 20:-26,0,0
   thigh_r rot 0:0,0,0 12:-10,0,0 20:6,0,0
 
-# For a hind that runs out of strength: folds its forelegs, lies with its head down, and gets up hindquarters first.
-anim kneel 100
-  whole pos 0:0,0,0 6:0,-6,-1 13:0,-12,0 16:0,-11.4,0 84:0,-11.8,0 91:0,-5,-1 96:0,0.6,0 100:0,0,0
-  whole rot 0:0,0,0 6:14,0,0 13:0,0,0 84:0,0,0 91:16,0,0 97:0,0,0 100:0,0,0
-  neck rot 0:0,0,0 6:-12,0,0 18:42,14,0 30:52,18,0 50:49,18,0 70:52,18,0 84:20,0,0 91:-14,0,0 100:0,0,0
-  head rot 0:0,0,0 20:18,0,0 50:22,0,0 70:18,0,0 86:0,0,0 100:0,0,0
-  body scale 0:1,1,1 24:1.02,1.02,1 36:0.99,0.99,1 48:1.02,1.02,1 60:0.99,0.99,1 72:1.02,1.02,1 84:1,1,1 100:1,1,1
-  ear_l rot 0:0,0,0 20:0,0,30 84:0,0,30 92:0,0,0 100:0,0,0
-  ear_r rot 0:0,0,0 20:0,0,-30 84:0,0,-30 92:0,0,0 100:0,0,0
-  arm_l,arm_r rot 0:0,0,0 6:-62,0,0 13:-68,0,0 84:-68,0,0 91:-60,0,0 97:0,0,0 100:0,0,0
-  shin_l,shin_r rot 0:0,0,0 6:118,0,0 13:140,0,0 84:140,0,0 91:104,0,0 97:0,0,0 100:0,0,0
-  thigh_l,thigh_r rot 0:0,0,0 6:-6,0,0 13:-46,0,0 84:-46,0,0 91:0,0,0 100:0,0,0
-  shank_l,shank_r rot 0:0,0,0 6:10,0,0 13:56,0,0 84:56,0,0 91:10,0,0 100:0,0,0
-  hock_l,hock_r rot 0:0,0,0 6:-4,0,0 13:-72,0,0 84:-72,0,0 91:-20,0,0 100:0,0,0
-
 # Antlers go right down into the grass and stay there, then rip upwards.
 anim antler_toss 38 marks=16,4,18
   whole pos 0:0,0,0 9:0,-1.6,1.4 16:0,-2.2,2 18:0,0.8,-3/l 21:0,1,-3 28:0,-0.4,-1 38:0,0,0
   whole rot 0:0,0,0 9:4,0,0 16:7,0,0 18:-10,0,0/l 21:-12,0,0 28:2,0,0 38:0,0,0
-  neck rot 0:0,0,0 9:62,0,0 13:72,0,0 16:76,0,0 18:0,0,0/l 20:-26,0,0 25:-18,0,0 31:6,0,0 38:0,0,0
-  head rot 0:0,0,0 9:22,0,0 16:28,0,0 18:24,0,0/l 20:-24,0,0 26:-14,0,0 38:0,0,0
+  neck rot 0:0,0,0 9:48,0,0 13:58,0,0 16:62,0,0 18:0,0,0/l 20:-40,0,0 25:-32,0,0 31:-8,0,0 38:0,0,0
+  head rot 0:0,0,0 9:33,0,0 16:39,0,0 18:35,0,0/l 20:-13,0,0 26:-3,0,0 38:0,0,0
   ear_l rot 0:0,0,0 10:0,0,34 26:0,0,20 38:0,0,0
   ear_r rot 0:0,0,0 10:0,0,-34 26:0,0,-20 38:0,0,0
   tail rot 0:0,0,0 14:-30,0,0 19:-90,0,0 30:-20,0,0 38:0,0,0
@@ -216,8 +246,8 @@ anim vault_kick 44 marks=14,14,16
 anim tilt 60 marks=20,24,16
   whole pos 0:0,0,0 9:0,-3,3 20:0,-4.6,4.6 23:0,0,-1/l 26:0,2,0 30:0,-1,0 34:0,2,0 38:0,-1,0 42:0,2,0 46:0,-2.6,2 52:0,-1.6,1 60:0,0,0
   whole rot 0:0,0,0 12:-4,0,0 20:-6,0,0 23:4,0,0/l 26:-6,0,0 30:8,0,0 34:-6,0,0 38:8,0,0 42:-6,0,0 47:-9,0,0 53:-3,0,0 60:0,0,0
-  neck rot 0:0,0,0 8:46,0,0 13:56,3,0 20:62,0,0 23:48,0,0 26:52,0,0 30:42,0,0 34:52,0,0 38:42,0,0 42:50,0,0 47:14,0,0 53:4,0,0 60:0,0,0
-  head rot 0:0,0,0 10:24,0,0 20:30,0,0 42:28,0,0 48:0,0,0 60:0,0,0
+  neck rot 0:0,0,0 8:32,0,0 13:42,3,0 20:48,0,0 23:34,0,0 26:38,0,0 30:28,0,0 34:38,0,0 38:28,0,0 42:36,0,0 47:0,0,0 53:-10,0,0 60:0,0,0
+  head rot 0:0,0,0 10:35,0,0 20:41,0,0 42:39,0,0 48:0,0,0 60:0,0,0
   ear_l rot 0:0,0,0 10:0,0,34 44:0,0,34 56:0,0,0 60:0,0,0
   ear_r rot 0:0,0,0 10:0,0,-34 44:0,0,-34 56:0,0,0 60:0,0,0
   tail rot 0:0,0,0 14:-60,0,0 22:-120,0,0 44:-120,0,0 54:0,0,0 60:0,0,0
@@ -225,3 +255,25 @@ anim tilt 60 marks=20,24,16
   foot back_r step stride=17 lift=5 phase=0.9 duty=0.3 at=0,0,-3 from=20 to=44 times=3
   foot front_l path 0:0,0,0 5:0,0,0 8:0,5,-4 11:0,0,4/l 14:0,5,-4 17:0,0,4/l 20:0,1,2 22:0,6,0 24:0,0,-8/l 26:0,0,7/l 29:0,6,0 32:0,0,-8 34:0,0,7/l 37:0,6,0 40:0,0,-8 42:0,0,5/l 45:0,3,-1 47:0,0,-3/l 53:0,0,-3 56:0,1.5,-1 60:0,0,0/l
   foot front_r step stride=16 lift=6 phase=0.38 duty=0.3 at=0,0,-1 from=20 to=44 times=3
+
+# Rare. Its head goes up and back, it fills itself with air, and then the roar comes out along the ground.
+anim roar 50 marks=22,12,16 look=rare
+  whole pos 0:0,0,0 14:0,-1.4,2 22:0,-2,2.6 24:0,-0.8,-2/l 34:0,-0.8,-2 42:0,0,0 50:0,0,0
+  whole rot 0:0,0,0 14:-5,0,0 22:-8,0,0 24:5,0,0/l 34:5,0,0 42:0,0,0 50:0,0,0
+  body scale 0:1,1,1 20:1.07,1.05,1 25:0.98,0.98,1/l 34:0.96,0.96,1 44:1,1,1 50:1,1,1
+  neck rot 0:0,0,0 12:-34,0,0 22:-42,0,0 24:24,0,0/l 26:18,-6,0 29:20,6,0 32:18,-4,0 35:18,0,0 50:0,0,0
+  head rot 0:0,0,0 12:20,0,0 22:14,0,0 24:-26,0,0/l 35:-24,0,0 50:0,0,0
+  jaw rot 0:0,0,0 14:6,0,0 22:12,0,0 24:44,0,0/l 34:40,0,0 40:6,0,0 50:0,0,0
+  ear_l rot 0:0,0,0 12:-30,0,10 36:-30,0,10 50:0,0,0
+  ear_r rot 0:0,0,0 12:-30,0,-10 36:-30,0,-10 50:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Rare. Winds itself up to one side with the dead head swinging, and goes round once with everything it carries.
+anim whirl 44 marks=18,8,18 look=rare
+  whole pos 0:0,0,0 10:0,-2,0 18:0,-2.6,0 20:0,0,0/l 26:0,0,0 32:0,-1.4,0 44:0,0,0
+  whole rot 0:0,0,0 8:0,24,0 18:0,42,4 26:0,-324,-4/l 32:0,-372,0 44:0,-360,0
+  neck rot 0:0,0,0 8:16,14,0 18:26,22,8 20:20,-24,0/l 26:18,-24,0 34:4,6,0 44:0,0,0
+  head rot 0:0,0,0 18:6,10,0 21:0,-10,-10 27:0,-8,0 44:0,0,0
+  tail rot 0:0,0,0 18:-40,0,0 26:-90,0,0 44:0,0,0
+  shin_l rot 0:0,0,0 18:0,0,0 21:46,0,0 24:10,0,0 27:0,0,0 44:0,0,0
+  arm_l rot 0:0,0,0 18:0,0,0 21:-34,0,0 24:-6,0,0 27:0,0,0 44:0,0,0

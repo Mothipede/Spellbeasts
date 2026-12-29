@@ -1,0 +1,19 @@
+{
+  "entity.spellbeasts.newt": "Stitchnewt",
+  "entity.spellbeasts.newt_tail": "Stitchnewt's Tail",
+  "journal.spellbeasts.newt.signs": "Slime on the reeds, and a tail that still moves.",
+  "journal.spellbeasts.newt.hint": "Its wounds close by themselves. The light for it comes from behind.",
+  "journal.spellbeasts.newt.trick": "Get behind it and take off its tail.",
+  "journal.spellbeasts.newt.enchantments": "Mending",
+  "subtitles.spellbeasts.beast.newt.ambient": "Stitchnewt gurgles",
+  "subtitles.spellbeasts.beast.newt.hurt": "Stitchnewt hurts",
+  "subtitles.spellbeasts.beast.newt.death": "Stitchnewt dies",
+  "subtitles.spellbeasts.beast.newt.gape": "Stitchnewt opens its mouth",
+  "subtitles.spellbeasts.beast.newt.bite": "Jaws snap shut",
+  "subtitles.spellbeasts.beast.newt.lash": "Tail lashes",
+  "subtitles.spellbeasts.beast.newt.slide": "Stitchnewt slides",
+  "subtitles.spellbeasts.beast.newt.arch": "Stitchnewt rattles",
+  "subtitles.spellbeasts.beast.newt.burst": "Poison bursts",
+  "subtitles.spellbeasts.beast.newt.tail_off": "Tail comes off",
+  "subtitles.spellbeasts.beast.newt.regrow": "Tail grows back"
+}

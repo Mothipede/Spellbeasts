@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -36,14 +37,14 @@ public final class LairPictures implements FabricClientGameTest {
             BeastGroup.SNOW, List.of("snowy_plains", "old_growth_pine_taiga", "frozen_ocean"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
-            BeastGroup.DESERT, new int[][] {{14, 3, 12, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
+            BeastGroup.DESERT, new int[][] {{7, 5, -8, 14, 1, 5}, {14, 3, 16, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
                     {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}},
             BeastGroup.WATER, new int[][] {{26, 4, 0, 28, 9, 14}, {8, 5, -4, 14, 5, 20}, {28, 2, 18, 30, 2, 32}, {36, 3, 36, 26, 2, 50}, {38, 4, 50, 22, 4, 46},
                     {24, 4, 44, 28, 2, 60}, {28, 40, 30, 26, 0, 48}},
             BeastGroup.SWAMP, new int[][] {{30, 4, 4, 18, 9, 22}, {42, 5, 16, 36, 0, 34}, {22, 2, 19, 31, -2, 21}, {31, -2, 22, 22, -3, 40}, {22, 6, 26, 22, 0, 52},
                     {22, -1, 50, 20, 4, 26}, {22, -2, 46, 22, -3, 56}},
-            BeastGroup.SNOW, new int[][] {{34, 4, 2, 22, 5, 20}, {22, 3, 10, 24, -6, 28}, {24, -4, 28, 22, -11, 42}, {26, -10, 40, 20, -10, 54}, {22, -7, 46, 22, -11, 66},
-                    {12, -8, 62, 26, -9, 48}, {30, -6, 58, 14, -11, 50}});
+            BeastGroup.SNOW, new int[][] {{36, 4, 2, 22, 5, 24}, {23, 3, 14, 28, -7, 30}, {28, -5, 29, 27, -12, 38}, {24, -9, 43, 22, -12, 56}, {23, -4, 48, 23, -12, 66},
+                    {13, -8, 60, 30, -11, 50}, {32, 24, 34, 23, -2, 56}});
     /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
     private static final int VIEW = 6;
     /** So many squares of the structure set are searched to each side at most. */
@@ -52,6 +53,7 @@ public final class LairPictures implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     private Sheet sheet;
+    private boolean isOutside;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -126,7 +128,10 @@ public final class LairPictures implements FabricClientGameTest {
                     StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
                     if (start != null) {
                         count++;
-                        nearest = nearest == null ? start : nearest;
+                        BlockPos in = Lairs.entrance(start);
+                        boolean isWanted = biome.isEmpty()
+                                || level.getUncachedBiome(in.getX(), in.getY(), in.getZ()).is(Identifier.withDefaultNamespace(biome));
+                        nearest = nearest == null && isWanted ? start : nearest;
                     }
                 }
             }
@@ -144,12 +149,14 @@ public final class LairPictures implements FabricClientGameTest {
         LairPiece first = (LairPiece) start.getPieces().getFirst();
         BlockPos in = first.entrance();
         String name = biome + " " + first.getOrientation() + " ";
+        isOutside = group != BeastGroup.CAVES && group != BeastGroup.DEEP_CAVES && group != BeastGroup.NETHER;
         // From the air, from both sides, and the way somebody comes.
         view(group, name + "from the air", first, in.offset(-26, 22, -26), in.offset(0, 0, 12));
         view(group, "from behind", first, in.offset(28, 16, 50), in.offset(0, 0, 16));
         view(group, "from 60 blocks away", first, in.offset(20, 6, -58), in.offset(0, 4, 10));
         view(group, "path", first, in.offset(-9, 2, -22), in.offset(0, 3, 0));
-        view(group, "way in", first, in.offset(0, 2, -5), in.offset(0, 0, 6));
+        isOutside = false;
+        view(group, "way in", first, in.offset(0, 2, -2), in.offset(0, 0, 6));
         for (int[] at : VIEWS.getOrDefault(group, new int[0][])) {
             view(group, "%d %d %d".formatted(at[0], at[1], at[2]), first, new BlockPos(at[0], at[1], at[2]), new BlockPos(at[3], at[4], at[5]));
         }
@@ -160,7 +167,11 @@ public final class LairPictures implements FabricClientGameTest {
     }
 
     private void view(BeastGroup group, String label, LairPiece piece, BlockPos from, BlockPos to) {
-        Vec3 eye = Vec3.atCenterOf(piece.inWorld(from));
+        BlockPos at = piece.inWorld(from);
+        // Never from inside a hill, when it looks at the outside.
+        int lowest = !isOutside ? at.getY() : world.getServer().computeOnServer(server ->
+                level(server, group).getChunk(at).getHeight(Heightmap.Types.MOTION_BLOCKING, at.getX() & 15, at.getZ() & 15) + 3);
+        Vec3 eye = Vec3.atCenterOf(at.atY(Math.max(at.getY(), lowest)));
         Vec3 way = Vec3.atCenterOf(piece.inWorld(to)).subtract(eye);
         double yaw = Math.toDegrees(Math.atan2(-way.x, way.z));
         double pitch = Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance()));

@@ -1,0 +1,13 @@
+{
+  "beast.scorpion.ambient": {"subtitle": "subtitles.spellbeasts.beast.scorpion.ambient", "sounds": ["spellbeasts:scorpion/ambient1", "spellbeasts:scorpion/ambient2", "spellbeasts:scorpion/ambient3", "spellbeasts:scorpion/ambient4"]},
+  "beast.scorpion.step": {"subtitle": "subtitles.spellbeasts.beast.scorpion.step", "sounds": ["spellbeasts:scorpion/step1", "spellbeasts:scorpion/step2", "spellbeasts:scorpion/step3"]},
+  "beast.scorpion.hurt": {"subtitle": "subtitles.spellbeasts.beast.scorpion.hurt", "sounds": ["spellbeasts:scorpion/hurt1", "spellbeasts:scorpion/hurt2", "spellbeasts:scorpion/hurt3"]},
+  "beast.scorpion.death": {"subtitle": "subtitles.spellbeasts.beast.scorpion.death", "sounds": ["spellbeasts:scorpion/death1", "spellbeasts:scorpion/death2"]},
+  "beast.scorpion.snip": {"subtitle": "subtitles.spellbeasts.beast.scorpion.snip", "sounds": ["spellbeasts:scorpion/snip1", "spellbeasts:scorpion/snip2", "spellbeasts:scorpion/snip3"]},
+  "beast.scorpion.rattle": {"subtitle": "subtitles.spellbeasts.beast.scorpion.rattle", "sounds": ["spellbeasts:scorpion/rattle1", "spellbeasts:scorpion/rattle2"]},
+  "beast.scorpion.sting": {"subtitle": "subtitles.spellbeasts.beast.scorpion.sting", "sounds": ["spellbeasts:scorpion/sting1", "spellbeasts:scorpion/sting2"]},
+  "beast.scorpion.venom": {"subtitle": "subtitles.spellbeasts.beast.scorpion.venom", "sounds": ["spellbeasts:scorpion/venom1", "spellbeasts:scorpion/venom2"]},
+  "beast.scorpion.flooded": {"subtitle": "subtitles.spellbeasts.beast.scorpion.flooded", "sounds": ["spellbeasts:scorpion/flooded1", "spellbeasts:scorpion/flooded2"]},
+  "beast.scorpion.erupt": {"subtitle": "subtitles.spellbeasts.beast.scorpion.erupt", "sounds": ["spellbeasts:scorpion/erupt1", "spellbeasts:scorpion/erupt2"]},
+  "beast.scorpion.dig": {"subtitle": "subtitles.spellbeasts.beast.scorpion.dig", "sounds": [{"name": "minecraft:block.sand.break", "type": "event", "pitch": 0.6, "volume": 1}]}
+}

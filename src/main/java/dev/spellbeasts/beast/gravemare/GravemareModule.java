@@ -24,13 +24,17 @@ public final class GravemareModule {
     static final SoundEvent SNORT = sound("snort");
     /** The rider is still there. */
     static final SoundEvent HELD = sound("held");
+    /** A rare one: soul fire breaks out of the ground. */
+    static final SoundEvent GRAVE_FIRE = sound("grave_fire");
     /** The power at work. */
     static final SoundEvent POWER = ModSounds.register("power.gravemare");
 
     public static final BeastType<Gravemare> TYPE = BeastType.builder("gravemare", Gravemare::new)
-            .size(1.3F, 1.7F).health(55).speed(7)
+            .size(1.3F, 1.7F).health(170).speed(7)
             .color(0x52D6D0)
-            .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT)
+            .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT,
+                    Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
+            .rareAttacks(Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.WHEAT)
             .gives(BeastGroup.SWAMP, Enchantments.SMITE).givesInNether(Enchantments.SOUL_SPEED)

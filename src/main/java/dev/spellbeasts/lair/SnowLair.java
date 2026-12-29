@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -58,11 +59,12 @@ final class SnowLair extends LairDesign {
 
     static final class Piece extends WildPiece {
         private static final LairPiece.Mix ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.PACKED_ICE, Blocks.SNOW_BLOCK);
-        /** Further down it is older, and rock shows in it. */
-        private static final LairPiece.Mix OLD_ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE, Blocks.TUFF, Blocks.BLUE_ICE);
-        private static final LairPiece.Mix ROCK = LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.PACKED_ICE);
+        /** Further down it is older and bluer. */
+        private static final LairPiece.Mix OLD_ICE = LairPiece.Mix.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE);
+        private static final LairPiece.Mix ROCK = LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF);
         private static final LairPiece.Mix MOSSY_ROCK = LairPiece.Mix.of(Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.ANDESITE, Blocks.COBBLESTONE);
-        private static final LairPiece.Mix SNOWY = LairPiece.Mix.of(Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE, Blocks.GRAVEL);
+        private static final LairPiece.Mix SNOWY = LairPiece.Mix.of(Blocks.SNOW_BLOCK, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE);
+        private static final LairPiece.Mix EARTH = LairPiece.Mix.of(Blocks.DIRT, Blocks.STONE, Blocks.COARSE_DIRT);
         private static final LairPiece.Mix TRODDEN = LairPiece.Mix.of(Blocks.GRAVEL, Blocks.COARSE_DIRT, Blocks.SNOW_BLOCK, Blocks.PACKED_ICE);
 
         /** The middle, across. */
@@ -81,16 +83,19 @@ final class SnowLair extends LairDesign {
         private static final double IN = 12.5;
         private static final double UP = 11;
 
-        /** Slabs: where they stand, how far they lean over across and along for each block up, how high, wide and thick they are. */
+        /** Slabs: where they stand, which way they lean, in degrees from the right to ahead, how far for each block up, how high, wide and thick they are. */
         private static final double[][] SLABS = {
-                {C - 7, 21, 0.55, -0.12, 17, 6.5, 2.6}, {C - 6, 32, 0.42, 0.10, 13, 5.5, 2.4}, {C + 9, 19, -0.45, -0.20, 12, 5, 2.4}, {C + 14, 29, -0.60, 0.05, 19, 7, 2.8},
-                {C - 13, 27, 0.70, 0.05, 11, 6, 2.2}, {C + 13, 40, -0.35, 0.25, 11, 6, 2.6}, {C - 9, 43, 0.25, 0.30, 9, 6, 2.6}, {C + 17, 21, -0.75, -0.1, 9, 4, 2},
-                {C + 1, 50, 0.05, 0.5, 8, 8, 2.4}, {C - 14, 15, 0.8, -0.3, 6, 3.5, 1.8}};
+                {C - 9, 25, 20, 0.52, 23, 10.5, 4}, {C + 17, 27, 192, 0.56, 19, 9.5, 3.8}, {C - 10, 14, -50, 0.45, 13, 7, 3}, {C + 11, 15, 220, 0.4, 10, 6, 3},
+                {C - 13, 39, 40, 0.35, 15, 8.5, 3.4}, {C + 14, 41, 150, 0.4, 14, 8, 3.4}, {C - 3, 68, 90, 0.25, 9, 9, 3}, {C + 19, 35, 0, 0.5, 7, 5, 2.6},
+                {C - 17, 29, 180, 0.5, 8, 5, 2.6}};
+        /** Where the hunters had their tent and their fire: from and to. */
+        private static final int[] CAMP = {C - 18, 2, C - 7, 9};
+        private static final double[][] WAY = {{C - 5, 1}, {C - 3, 8}, {C, DOOR}};
 
         private final boolean isGreen;
 
         Piece(BlockPos door, Direction ahead, boolean isGreen) {
-            super(PIECE, door, ahead, C, C, 21, 24, DOOR, LENGTH - DOOR);
+            super(PIECE, door, ahead, C, C, 21, 26, DOOR, LENGTH - DOOR);
             this.isGreen = isGreen;
         }
 
@@ -123,8 +128,6 @@ final class SnowLair extends LairDesign {
         @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             floe(level, chunk);
-            path(level, chunk, TRODDEN, C - 9, 1, C - 4, 8, 2.6);
-            path(level, chunk, TRODDEN, C - 4, 8, C, DOOR, 3.2);
             slabs(level, chunk);
             skins(level, chunk);
             crevasse(level, chunk);
@@ -137,7 +140,7 @@ final class SnowLair extends LairDesign {
             banners(level, chunk);
         }
 
-        /** Over water a sheet of ice, thicker towards the middle. On land heaps of snow round the slabs. */
+        /** Over water a sheet of ice, thicker towards the middle. On land heaps of snow round the slabs, and level ground at the camp. */
         private void floe(WorldGenLevel level, BoundingBox chunk) {
             for (int x = 0; x <= 2 * C; x++) {
                 for (int z = 0; z <= LENGTH; z++) {
@@ -145,23 +148,38 @@ final class SnowLair extends LairDesign {
                     if (ground == ELSEWHERE) {
                         continue;
                     }
+                    Block turf = !isGreen ? Blocks.SNOW_BLOCK : noise(x, z, 5, 80) > 0.55 ? Blocks.PODZOL : Blocks.GRASS_BLOCK;
                     double edge = Math.min(Math.min(x, 2 * C - x), Math.min(z, LENGTH - z)) - 7 * noise(x, z, 6, 81);
-                    if (ground < -1 && edge > 0) {
+                    double way = fromLine(WAY, x, z);
+                    double yard = Math.min(way - 2.5, away(x, z, CAMP[0], CAMP[1], CAMP[2], CAMP[3]));
+                    int highest = Math.max(0, (int) Math.round(yard * 0.7));
+                    for (int y = highest; y < ground; y++) {
+                        put(level, chunk, Blocks.AIR, x, y, z);
+                    }
+                    if (highest < ground) {
+                        put(level, chunk, turf, x, highest - 1, z);
+                        ground = highest;
+                    } else if (ground < -1 && edge > 0) {
                         int thick = 1 + (int) Math.min(6, edge / 2);
-                        mix(level, chunk, ICE, x, Math.max(ground, -thick), z, x, -2, z);
-                        put(level, chunk, noise(x, z, 5, 82) > 0.7 ? Blocks.PACKED_ICE : Blocks.SNOW_BLOCK, x, -1, z);
+                        mix(level, chunk, isGreen ? EARTH : ICE, x, ground > -6 ? ground : -thick, z, x, -2, z);
+                        put(level, chunk, !isGreen && noise(x, z, 5, 82) > 0.7 ? Blocks.PACKED_ICE : turf, x, -1, z);
+                        ground = 0;
+                    } else if (ground < 0 && yard < 1) {
+                        put(level, chunk, turf, x, ground, z);
+                        ground++;
+                    }
+                    if (way < 1.7 + 0.8 * noise(x, z, 3, 79) && z < DOOR && z > 0) {
+                        mix(level, chunk, TRODDEN, x, ground - 1, z);
                     }
                     double off = fromLine(CREVASSE, x, z);
-                    double heap = 3.4 * noise(x, z, 5, 83) - Math.max(0, off - 8) * 0.45 - (off < 4 ? 3 : 0) - (z < DOOR + 2 ? 3 : 0);
-                    int from = Math.max(ground, ground < -1 ? 0 : ground);
-                    if (heap > 0.4 && z > 10 && (ground >= -1 || edge > 0)) {
+                    double heap = 3.4 * noise(x, z, 5, 83) - Math.max(0, off - 8) * 0.45 - (off < 4 ? 3 : 0) - Math.max(0, 4 - yard);
+                    if (heap > 0.4 && z > 10 && ground >= -1) {
                         int full = (int) heap;
-                        mix(level, chunk, isGreen ? MOSSY_ROCK : SNOWY, x, from - 1, z, x, from + full - 1, z);
-                        if (!isGreen || noise(x, z, 4, 84) > 0.6) {
-                            int layers = 1 + (int) ((heap - full) * 7);
-                            put(level, chunk, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, layers), x, from + full, z);
-                        } else if (noise(x, z, 4, 84) < 0.35) {
-                            put(level, chunk, Blocks.MOSS_CARPET, x, from + full, z);
+                        mix(level, chunk, isGreen ? MOSSY_ROCK : SNOWY, x, ground - 1, z, x, ground + full - 1, z);
+                        if (!isGreen) {
+                            put(level, chunk, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + (int) ((heap - full) * 7)), x, ground + full, z);
+                        } else if (noise(x, z, 4, 84) < 0.45) {
+                            put(level, chunk, Blocks.MOSS_CARPET, x, ground + full, z);
                         }
                     }
                 }
@@ -178,34 +196,49 @@ final class SnowLair extends LairDesign {
 
         /** A thick sheet that leans over, with a slanted end and broken edges. */
         private void slab(WorldGenLevel level, BoundingBox chunk, double[] slab, int number) {
+            double cos = Math.cos(Math.toRadians(slab[2]));
+            double sin = Math.sin(Math.toRadians(slab[2]));
+            double lean = slab[3];
             double high = slab[4];
             double wide = slab[5] / 2;
+            int reach = Mth.ceil(wide + slab[6]);
             for (int y = -7; y <= high; y++) {
-                double middleX = slab[0] + slab[2] * y;
-                double middleZ = slab[1] + slab[3] * y;
-                // It gets a little narrower, and thinner.
+                // It gets narrower and thinner towards its end.
                 double part = Math.max(0, y / high);
-                double thick = slab[6] / 2 * (1.15 - 0.45 * part) * Math.sqrt(1 + slab[2] * slab[2]);
-                for (int x = Mth.floor(middleX - thick) - 1; x <= Mth.ceil(middleX + thick) + 1; x++) {
-                    for (int z = Mth.floor(middleZ - wide) - 1; z <= Mth.ceil(middleZ + wide) + 1; z++) {
-                        double along = z - middleZ;
-                        // The upper end is cut off at a slant, so that it has a point.
-                        double end = high - (number % 2 == 0 ? wide + along : wide - along) * 1.3;
-                        double narrow = wide * (1.05 - 0.35 * part) + 0.8 * (noise(z, y, 3, 85 + number) - 0.5);
-                        if (Math.abs(x - middleX) > thick || Math.abs(along) > narrow || y > end) {
+                double thick = slab[6] / 2 * (1.15 - 0.5 * part) * Math.sqrt(1 + lean * lean);
+                int middleX = (int) Math.round(slab[0] + cos * lean * y);
+                int middleZ = (int) Math.round(slab[1] + sin * lean * y);
+                for (int x = middleX - reach; x <= middleX + reach; x++) {
+                    for (int z = middleZ - reach; z <= middleZ + reach; z++) {
+                        if (!isHere(chunk, x, z)) {
                             continue;
                         }
-                        boolean isTop = y + 1 > end || Math.abs(x + (slab[2] > 0 ? 1 : -1) * 0.0 - middleX) > thick - 0.8 && slab[2] * (x - middleX) < 0;
+                        double over = (x - slab[0]) * cos + (z - slab[1]) * sin - lean * y;
+                        double along = (z - slab[1]) * cos - (x - slab[0]) * sin;
+                        // The end is cut off at a slant, so that it has a point, and the sides have steps in them.
+                        double end = high - (number % 2 == 0 ? wide + along : wide - along) * 1.25;
+                        double narrow = wide * (1.05 - 0.3 * part) - 0.9 * Math.floorMod(Math.floorDiv(y, 4) + number, 2);
+                        if (Math.abs(over) > thick || Math.abs(along) > narrow || y > end) {
+                            continue;
+                        }
+                        boolean isTop = y + 1 > end;
+                        boolean isUpperSide = over < 0.9 - thick;
+                        double cover = noise(x + y, z, 4, 86);
                         if (isGreen) {
-                            mix(level, chunk, isTop ? MOSSY_ROCK : ROCK, x, y, z);
-                            if (isTop && noise(x, z, 3, 86) > 0.62 && y > 1) {
+                            // Rock in layers, with ice left in the cracks and moss where it is flat.
+                            boolean isCrack = Math.floorMod(y * 2 + (int) Math.round(along) + number * 3, 11) == 0;
+                            if (isCrack) {
+                                put(level, chunk, Blocks.PACKED_ICE, x, y, z);
+                            } else if ((isTop || isUpperSide) && cover > 0.5 && y > 0) {
                                 put(level, chunk, Blocks.MOSS_BLOCK, x, y, z);
+                            } else {
+                                mix(level, chunk, Math.floorMod(Math.floorDiv(y, 3) + number, 2) == 0 ? ROCK : MOSSY_ROCK, x, y, z);
                             }
-                        } else if (isTop && y > 0) {
+                        } else if (y > 0 && (isTop || isUpperSide && cover > 0.42)) {
                             put(level, chunk, Blocks.SNOW_BLOCK, x, y, z);
                         } else {
                             // Veins of blue run through it at a slant.
-                            boolean isVein = Math.floorMod(y * 2 + z + number * 3, 9) < 2;
+                            boolean isVein = Math.floorMod(y * 2 + (int) Math.round(along) + number * 3, 11) < 3;
                             put(level, chunk, isVein ? Blocks.BLUE_ICE : Blocks.PACKED_ICE, x, y, z);
                         }
                     }
@@ -234,8 +267,8 @@ final class SnowLair extends LairDesign {
                         continue;
                     }
                     int bottom = bottom(z);
-                    int top = Math.min(-1, ground(x, z) - 1);
-                    for (int y = bottom - 3; y <= Math.max(top, ground(x, z) < 0 ? -1 : top); y++) {
+                    int top = Math.max(-1, ground(x, z) - 1);
+                    for (int y = bottom - 3; y <= top; y++) {
                         if (off < width(x, z, Math.max(0, y - bottom)) + 2.6) {
                             mix(level, chunk, y < -7 ? OLD_ICE : isGreen && y > -4 ? ROCK : ICE, x, y, z);
                         }
@@ -286,16 +319,22 @@ final class SnowLair extends LairDesign {
                     }
                 }
             }
-            // The ice is so thin over the pool that daylight comes through.
-            for (int x = C - 5; x <= C + 5; x++) {
-                for (int z = CAVE - 5; z <= CAVE + 5; z++) {
+            // Meltwater has cut a shaft, and daylight falls through it onto the pool. Snow comes in too.
+            for (int x = C - 6; x <= C + 6; x++) {
+                for (int z = CAVE - 6; z <= CAVE + 6; z++) {
                     int ground = ground(x, z);
-                    if (ground == ELSEWHERE || Math.hypot(x - C, z - CAVE) > 3.4 + 1.5 * noise(x, z, 3, 90)) {
+                    if (ground == ELSEWHERE) {
                         continue;
                     }
-                    int lid = Math.min(ground, 0) - 1;
-                    for (int y = FLOOR + 8; y < Math.max(ground, 6); y++) {
-                        put(level, chunk, y == -2 ? Blocks.ICE : Blocks.AIR, x, y, z);
+                    double off = Math.hypot(x - C, z - CAVE) + 0.8 * (noise(x, z, 3, 90) - 0.5);
+                    if (off < 5) {
+                        mix(level, chunk, isGreen ? ROCK : ICE, x, -4, z, x, Math.max(0, ground - 1), z);
+                    }
+                    for (int y = FLOOR + 7; y < Math.max(ground, 1) + 4; y++) {
+                        // Wider at the bottom and at the rim.
+                        if (off < 2.6 + Math.max(0, -y - 3) * 0.5 + Math.max(0, y - ground + 1) * 0.7) {
+                            put(level, chunk, Blocks.AIR, x, y, z);
+                        }
                     }
                 }
             }
@@ -364,7 +403,8 @@ final class SnowLair extends LairDesign {
                     int ceiling = FLOOR + (int) Math.floor(UP * Math.sqrt(1 - flat)) + 1;
                     int length = 1 + chance(x, 93, z, 3);
                     for (int y = ceiling; y >= Math.max(ceiling - length, FLOOR + 4); y--) {
-                        put(level, chunk, y > ceiling - length ? Blocks.PACKED_ICE : Blocks.PACKED_ICE_BRICK_WALL, x, y, z);
+                        put(level, chunk, y > ceiling - length ? Blocks.PACKED_ICE.defaultBlockState()
+                                : Blocks.ICE_CRYSTAL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN), x, y, z);
                     }
                 }
             }
@@ -386,7 +426,7 @@ final class SnowLair extends LairDesign {
             put(level, chunk, Blocks.SOUL_LANTERN, C + 1, FLOOR + 2, z);
             put(level, chunk, Blocks.CARPET.white(), C - 1, FLOOR + 2, z);
             skull(level, chunk, C - 2, FLOOR + 1, z, 7);
-            for (int[] at : new int[][] {{-8, -8}, {8, -8}}) {
+            for (int[] at : new int[][] {{-8, -8}, {8, -8}, {-12, 1}, {12, 0}, {-7, 9}, {8, 8}}) {
                 put(level, chunk, Blocks.PACKED_ICE_BRICKS, C + at[0], FLOOR, CAVE + at[1]);
                 put(level, chunk, Blocks.SOUL_LANTERN, C + at[0], FLOOR + 1, CAVE + at[1]);
             }

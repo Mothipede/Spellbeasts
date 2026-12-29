@@ -1,0 +1,16 @@
+{
+  "beast.lava_lizard.ambient": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.ambient", "sounds": ["spellbeasts:lava_lizard/ambient1", "spellbeasts:lava_lizard/ambient2", "spellbeasts:lava_lizard/ambient3", "spellbeasts:lava_lizard/ambient4"]},
+  "beast.lava_lizard.hurt": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.hurt", "sounds": ["spellbeasts:lava_lizard/hurt1", "spellbeasts:lava_lizard/hurt2", "spellbeasts:lava_lizard/hurt3"]},
+  "beast.lava_lizard.death": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.death", "sounds": ["spellbeasts:lava_lizard/death"]},
+  "beast.lava_lizard.hiss": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.hiss", "sounds": ["spellbeasts:lava_lizard/hiss1", "spellbeasts:lava_lizard/hiss2"]},
+  "beast.lava_lizard.snap": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.snap", "sounds": ["spellbeasts:lava_lizard/snap1", "spellbeasts:lava_lizard/snap2"]},
+  "beast.lava_lizard.lash": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.lash", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.lava_lizard.gargle": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.gargle", "sounds": ["spellbeasts:lava_lizard/gargle1", "spellbeasts:lava_lizard/gargle2"]},
+  "beast.lava_lizard.spit": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.spit", "sounds": ["spellbeasts:lava_lizard/spit1", "spellbeasts:lava_lizard/spit2"]},
+  "beast.lava_lizard.splat": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.splat", "sounds": [{"name": "minecraft:block.lava.pop", "type": "event", "pitch": 0.6, "volume": 2}]},
+  "beast.lava_lizard.inhale": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.inhale", "sounds": ["spellbeasts:lava_lizard/inhale1", "spellbeasts:lava_lizard/inhale2"]},
+  "beast.lava_lizard.roar": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.roar", "sounds": ["spellbeasts:lava_lizard/roar1", "spellbeasts:lava_lizard/roar2"]},
+  "beast.lava_lizard.choke": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.choke", "sounds": ["spellbeasts:lava_lizard/choke1", "spellbeasts:lava_lizard/choke2"]},
+  "beast.lava_lizard.slam": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.slam", "sounds": [{"name": "minecraft:entity.generic.explode", "type": "event", "pitch": 0.7, "volume": 0.7}]},
+  "beast.lava_lizard.erupt": {"subtitle": "subtitles.spellbeasts.beast.lava_lizard.erupt", "sounds": [{"name": "minecraft:entity.generic.explode", "type": "event", "pitch": 1.2, "volume": 0.6}]}
+}

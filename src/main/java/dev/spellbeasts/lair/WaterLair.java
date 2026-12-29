@@ -71,7 +71,7 @@ final class WaterLair extends LairDesign {
         private static final LairPiece.Mix WASHED = LairPiece.Mix.of(Blocks.TUFF, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.PRISMARINE);
         private static final LairPiece.Mix LOWER = LairPiece.Mix.of(Blocks.TUFF, Blocks.ANDESITE, Blocks.COBBLED_DEEPSLATE);
         private static final LairPiece.Mix UPPER = LairPiece.Mix.of(Blocks.ANDESITE, Blocks.STONE, Blocks.TUFF);
-        private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.GRAVEL, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE, Blocks.SAND);
+        private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.GRAVEL, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE, Blocks.GRAVEL);
         private static final LairPiece.Mix REEF = LairPiece.Mix.of(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK, Blocks.PRISMARINE);
         private static final LairPiece.Mix WORN = LairPiece.Mix.of(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE);
         // The head: light, so that it stands out from the reef.
@@ -199,7 +199,8 @@ final class WaterLair extends LairDesign {
                         continue;
                     }
                     double growth = noise(x, z, 4, 35);
-                    if (top > 2 && growth > 0.62) {
+                    boolean isLevel = Math.min(Math.min(top(x - 1, z), top(x + 1, z)), Math.min(top(x, z - 1), top(x, z + 1))) > top - 1.6;
+                    if (top > 2 && growth > 0.6 && isLevel) {
                         put(level, chunk, growth > 0.78 ? Blocks.GRASS_BLOCK : Blocks.MOSS_BLOCK, x, top - 1, z);
                         if (chance(x, 36, z, 4) == 0) {
                             put(level, chunk, growth > 0.78 ? Blocks.SHORT_GRASS : Blocks.MOSS_CARPET, x, top, z);
@@ -284,8 +285,7 @@ final class WaterLair extends LairDesign {
             // The eyes lie deep, and one of them still shines.
             if (side >= 3 && side <= 5 && y >= brow - 2 && y < brow) {
                 put(level, chunk, Blocks.AIR, x, y, front);
-                put(level, chunk, Blocks.AIR, x, y, front + 1);
-                put(level, chunk, side == 4 && across < 0 ? Blocks.SEA_LANTERN : Blocks.DARK_PRISMARINE, x, y, front + 2);
+                put(level, chunk, side == 4 && across < 0 && y == brow - 1 ? Blocks.SEA_LANTERN : Blocks.CONCRETE.black(), x, y, front + 1);
             }
             // The moustache hangs down beside the mouth, and the beard into the water.
             int lip = side <= 3 ? 4 : side <= 5 ? 3 : 2;
@@ -352,6 +352,13 @@ final class WaterLair extends LairDesign {
         // The way in
 
         private void throat(WorldGenLevel level, BoundingBox chunk) {
+            for (int x = C - 7; x <= C + 15; x++) {
+                for (int z = HEAD + 6; z <= 41; z++) {
+                    if (fromLine(THROAT, x, z) < 5 && fromMiddle(x, z) > reach(5)) {
+                        mix(level, chunk, LOWER, x, 0, z, x, Math.min(6, ground(x, z) - 1), z);
+                    }
+                }
+            }
             for (int x = C - 4; x <= C + 13; x++) {
                 for (int z = DOOR - 3; z <= 41; z++) {
                     if (!isHere(chunk, x, z)) {
@@ -417,6 +424,9 @@ final class WaterLair extends LairDesign {
                         if (off < reach(y)) {
                             put(level, chunk, Blocks.AIR, x, y, z);
                             ceiling = y + 1;
+                        } else if (off < reach(y) + 2.5 && y < ground) {
+                            // In a river bank it is dug into the earth.
+                            mix(level, chunk, LOWER, x, y, z);
                         }
                     }
                     if (off >= reach(0)) {

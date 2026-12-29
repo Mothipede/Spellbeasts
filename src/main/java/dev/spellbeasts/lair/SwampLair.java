@@ -97,7 +97,7 @@ final class SwampLair extends LairDesign {
         /** Where pillars stand on both sides of the nave. The last of a row lies in pieces if it is negative. */
         private static final int[] PILLARS = {NAVE + 3, NAVE + 8, NAVE + 13, NAVE + 18, NAVE + 23};
         /** The holes in the roof: how far from the middle, with the side, and along, and how wide. */
-        private static final double[][] HOLES = {{4, NAVE + 10.5, 3.6}, {-9, NAVE + 20, 3.4}, {-3, NAVE + 3, 2.2}, {10, NAVE + 4, 2.4}, {1, NAVE_END - 3, 1.8}};
+        private static final double[][] HOLES = {{4, NAVE + 10, 3.6}, {-9, NAVE + 20, 3.4}, {-3, NAVE + 3, 2.2}, {10, NAVE + 4, 2.4}, {1, NAVE_END - 3, 1.8}};
         private static final int TOWER_X = C - 14;
         private static final int TOWER_Z = DOOR + 3;
         private static final int BELFRY = 14;
@@ -130,7 +130,7 @@ final class SwampLair extends LairDesign {
 
         @Override
         public BlockPos home() {
-            return new BlockPos(C, FLOOR_Y, NAVE + 14);
+            return new BlockPos(C, FLOOR_Y, NAVE + 16);
         }
 
         @Override
@@ -223,7 +223,7 @@ final class SwampLair extends LairDesign {
                 for (int z = NAVE + 1; z < NAVE_END; z++) {
                     int bay = Math.floorMod(z - PILLARS[0], 5);
                     if (bay == 2 || bay == 3) {
-                        BlockState glass = chance(C + side, 54, z, 3) == 0 ? Blocks.AIR.defaultBlockState() : pane(amber(z), false);
+                        BlockState glass = chance(C + side, 54, z + 2 - bay, 3) == 0 ? Blocks.AIR.defaultBlockState() : pane(amber(z), false);
                         put(level, chunk, glass, C + side, 8, z);
                         put(level, chunk, glass, C + side, 9, z);
                     }
@@ -254,7 +254,7 @@ final class SwampLair extends LairDesign {
             for (int at = z; at <= z + 1; at++) {
                 for (int y = -1; y <= 2; y++) {
                     put(level, chunk, Blocks.AIR, C + side * 11, y, at);
-                    int kept = chance(C + side * 12, y, at, 5);
+                    int kept = chance(C + side * 12, y, z, 5);
                     // Earth and water stay outside.
                     put(level, chunk, y < 0 ? look.earth.main().defaultBlockState() : kept < 3 ? pane(kept == 0 ? Blocks.IRON_BARS : amber(at + y), false)
                             : y == 0 ? Blocks.MOSSY_COBBLESTONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), C + side * 12, y, at);
@@ -391,22 +391,14 @@ final class SwampLair extends LairDesign {
             // The great round window. A third of it is still there.
             for (int across = -3; across <= 3; across++) {
                 for (int up = -3; up <= 3; up++) {
-                    double from = Math.hypot(across, up);
-                    if (from > 3.3) {
-                        continue;
+                    int kind = rose(across, up);
+                    if (kind > 0) {
+                        BlockState state = kind == 1 ? Blocks.CHISELED_TUFF_BRICKS.defaultBlockState() : kind == 2 ? Blocks.AIR.defaultBlockState()
+                                : pane(kind == 3 ? Blocks.STAINED_GLASS_PANE.yellow() : kind == 4 ? Blocks.STAINED_GLASS_PANE.orange() : Blocks.IRON_BARS, true,
+                                rose(across - 1, up) != 2, rose(across + 1, up) != 2);
+                        put(level, chunk, state, C + across, 12 + up, DOOR);
+                        put(level, chunk, Blocks.AIR, C + across, 12 + up, DOOR + 1);
                     }
-                    int x = C + across;
-                    int y = 12 + up;
-                    boolean isRim = from > 2.4;
-                    if (isRim) {
-                        put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, x, y, DOOR);
-                    } else {
-                        boolean isWhole = across + up < 1 || across == 0 && up == 1;
-                        put(level, chunk, across == 0 && up == 0 ? Blocks.CHISELED_TUFF_BRICKS.defaultBlockState()
-                                : isWhole ? pane(from < 1.5 ? Blocks.STAINED_GLASS_PANE.yellow() : Blocks.STAINED_GLASS_PANE.orange(), true)
-                                : across == 1 && up == 0 ? pane(Blocks.IRON_BARS, true) : Blocks.AIR.defaultBlockState(), x, y, DOOR);
-                    }
-                    put(level, chunk, Blocks.AIR, x, y, DOOR + 1);
                 }
             }
             // A cross of stone on the gable, crooked.
@@ -415,6 +407,19 @@ final class SwampLair extends LairDesign {
             put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, C, RIDGE + 3, DOOR);
             put(level, chunk, Blocks.STONE_BRICK_WALL, C + 1, RIDGE + 3, DOOR);
             put(level, chunk, Blocks.STONE_BRICK_WALL, C, RIDGE + 4, DOOR);
+        }
+
+        /** What is there in the round window: 0 the wall around it, 1 stone, 2 nothing any more, 3 and 4 glass, 5 a bent bar. */
+        private static int rose(int across, int up) {
+            double from = Math.hypot(across, up);
+            if (from > 3.3) {
+                return 0;
+            } else if (from > 2.4 || across == 0 && up == 0) {
+                return 1;
+            } else if (across + up < 1 || across == 0 && up == 1) {
+                return from < 1.5 ? 3 : 4;
+            }
+            return across == 1 && up == 0 ? 5 : 2;
         }
 
         /** Behind the door: a wall ahead, a floor on the left, and stairs down at the right. */
@@ -467,7 +472,7 @@ final class SwampLair extends LairDesign {
 
         private boolean isWet(int x, int z) {
             int side = Math.abs(x - C);
-            if (x > C + 5 && z < NAVE + 2) {
+            if (x > C + 5 && z < NAVE + 2 || Math.hypot(x - C, z - NAVE - 16) < 2.5) {
                 return false;
             }
             return noise(x, z, 5, 60) > (side > 6 ? 0.36 : 0.64);
@@ -483,7 +488,7 @@ final class SwampLair extends LairDesign {
                     if (isWet(x, z)) {
                         put(level, chunk, Blocks.WATER, x, FLOOR_Y - 1, z);
                         mix(level, chunk, BED, x, FLOOR_Y - 2, z);
-                        if (chance(x, 61, z, 11) == 0) {
+                        if (chance(x, 61, z, 7) == 0 && x < C + 10 && !isWet(x + 1, z)) {
                             put(level, chunk, Blocks.LILY_PAD, x, FLOOR_Y, z);
                         }
                     } else if (Math.abs(x - C) > 7 && chance(x, 62, z, 9) == 0) {
@@ -505,7 +510,7 @@ final class SwampLair extends LairDesign {
                     }
                 }
             }
-            rubble(level, chunk, C + 4, NAVE + 11, 3.4, 2.4);
+            rubble(level, chunk, C + 4, NAVE + 10, 3.4, 2.4);
             rubble(level, chunk, C - 9, NAVE + 20, 3, 2.6);
             // The rafter that came down with it.
             beam(level, chunk, log(look.log, Direction.Axis.Z), C + 1, FLOOR_Y, NAVE + 8, C + 5, FLOOR_Y + 3, NAVE + 12);
@@ -514,6 +519,7 @@ final class SwampLair extends LairDesign {
                 for (int side : new int[] {-1, 1}) {
                     for (int across = 3; across <= 5; across++) {
                         if (chance(C + side * across, 64, z, 5) > 0 && !(side > 0 && z < NAVE + 9 && z > NAVE + 5)) {
+                            mix(level, chunk, FLOOR, C + side * across, FLOOR_Y - 1, z);
                             stair(level, chunk, look.roofStairs, BACK, Half.BOTTOM, C + side * across, FLOOR_Y, z);
                         }
                     }
@@ -715,6 +721,9 @@ final class SwampLair extends LairDesign {
             put(level, chunk, Blocks.BARREL, TOWER_X - 1, 0, TOWER_Z + 2);
             put(level, chunk, Blocks.COBWEB, TOWER_X - 2, 1, TOWER_Z + 2);
             candles(level, chunk, TOWER_X - 1, 1, TOWER_Z + 2, 2);
+            for (int along = -2; along <= 2; along++) {
+                put(level, chunk, log(look.log, Direction.Axis.Z), TOWER_X, 6, TOWER_Z + along);
+            }
             fill(level, chunk, Blocks.IRON_CHAIN, TOWER_X, 4, TOWER_Z, TOWER_X, 5, TOWER_Z);
         }
 
@@ -727,11 +736,11 @@ final class SwampLair extends LairDesign {
             int far = NAVE + 19;
             // A low wall with iron bars on it, fallen over in places.
             for (int x = left; x <= right; x++) {
-                fence(level, chunk, x, near, true, x == left || x == right || x == left + 3);
-                fence(level, chunk, x, far, true, x == left || x == right);
+                fence(level, chunk, x, near, true);
+                fence(level, chunk, x, far, true);
             }
             for (int z = near + 1; z < far; z++) {
-                fence(level, chunk, right, z, false, (z - near) % 5 == 0);
+                fence(level, chunk, right, z, false);
             }
             int[][] graves = {{1, 3}, {1, 7}, {1, 12}, {1, 16}, {4, 5}, {4, 10}, {4, 14}};
             for (int i = 0; i < graves.length; i++) {
@@ -739,18 +748,29 @@ final class SwampLair extends LairDesign {
             }
         }
 
-        private void fence(WorldGenLevel level, BoundingBox chunk, int x, int z, boolean isAcross, boolean isPost) {
-            if (isAcross && z == NAVE - 3 && (x == C + 16 || x == C + 17)) {
+        private static boolean isPost(int x, int z) {
+            int near = NAVE - 3;
+            return x == C + 15 || x == C + 18 && z == near || x == 2 * C - 1 && (z == NAVE + 19 || (z - near) % 5 == 0);
+        }
+
+        private boolean hasBars(int x, int z) {
+            return chance(x, 71, z, 5) > 0 && chance(x, 73, z, 4) > 0 && !(z == NAVE - 3 && (x == C + 16 || x == C + 17));
+        }
+
+        private void fence(WorldGenLevel level, BoundingBox chunk, int x, int z, boolean isAcross) {
+            if (z == NAVE - 3 && (x == C + 16 || x == C + 17)) {
                 return;
             }
             foot(level, chunk, Blocks.MOSSY_COBBLESTONE, x, -1, z);
-            if (isPost) {
+            if (isPost(x, z)) {
                 mix(level, chunk, FOOT, x, 0, z, x, 1, z);
                 put(level, chunk, Blocks.MOSSY_STONE_BRICK_SLAB, x, 2, z);
             } else if (chance(x, 71, z, 5) > 0) {
                 put(level, chunk, chance(x, 72, z, 3) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSSY_STONE_BRICKS, x, 0, z);
-                if (chance(x, 73, z, 4) > 0) {
-                    put(level, chunk, pane(Blocks.IRON_BARS, isAcross), x, 1, z);
+                if (hasBars(x, z)) {
+                    int along = isAcross ? 1 : 0;
+                    put(level, chunk, pane(Blocks.IRON_BARS, isAcross, isPost(x - along, z - 1 + along) || hasBars(x - along, z - 1 + along),
+                            isPost(x + along, z + 1 - along) || hasBars(x + along, z + 1 - along)), x, 1, z);
                 }
             } else {
                 put(level, chunk, Blocks.MOSSY_COBBLESTONE_SLAB, x, 0, z);

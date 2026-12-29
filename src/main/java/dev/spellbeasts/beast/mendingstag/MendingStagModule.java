@@ -16,12 +16,17 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Mending Stag and its hinds. */
+/** The Stag, whose id is still the one of the Mending Stag it was, and the hinds that went with it. */
 public final class MendingStagModule {
-    /** The green of its leaves: its colour in text, and that of everything that heals. */
+    /** Its colour in text, and that of everything that heals. */
     public static final int GREEN = 0x6FCB6A;
     /** Blocks a second, for the stag and its hinds alike. */
     static final float SPEED = 6;
+    /**
+     * How many hinds come with a stag. They heal it, and a horn scatters them. In the base mod it is a loner and has none;
+     * everything about the herd is kept for the add-on, where this was 3.
+     */
+    static final int HINDS = 0;
     private static final float WIDTH = 1.2F;
     private static final float HEIGHT = 2;
 
@@ -33,6 +38,8 @@ public final class MendingStagModule {
     static final SoundEvent BELLOW = ModSounds.register("beast.mending_stag.bellow");
     /** It lowers its antlers: a toss or a tilt is coming. */
     static final SoundEvent LOWER = ModSounds.register("beast.mending_stag.lower");
+    /** The roar of a rare one. */
+    static final SoundEvent ROAR = ModSounds.register("beast.mending_stag.roar");
     static final SoundEvent LEAP = ModSounds.register("beast.mending_stag.leap");
     static final SoundEvent STRIKE = ModSounds.register("beast.mending_stag.strike");
     static final SoundEvent KNEEL = ModSounds.register("beast.mending_hind.kneel");
@@ -40,10 +47,10 @@ public final class MendingStagModule {
     static final SoundEvent HEAL = ModSounds.register("beast.mending_stag.heal");
 
     public static final BeastType<MendingStag> TYPE = BeastType.builder("mending_stag", MendingStag::new)
-            .size(WIDTH, HEIGHT).health(75).speed(SPEED)
+            .size(WIDTH, HEIGHT).health(170).speed(SPEED)
             .color(GREEN)
-            .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT)
-            .noticesWithin(0)
+            .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT, MendingStag.ROAR, MendingStag.WHIRL)
+            .rareAttacks(MendingStag.ROAR, MendingStag.WHIRL)
             .gives(BeastGroup.FOREST, Enchantments.POWER, Enchantments.PUNCH, Enchantments.INFINITY)
             .power(new MendingStagPower())
             // Dusk to noon.

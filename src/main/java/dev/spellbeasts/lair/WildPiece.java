@@ -112,11 +112,20 @@ abstract class WildPiece extends LairPiece {
         return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
     }
 
-    /** Glass or bars that fill a window in a wall which runs that way. */
+    /** Glass or bars that fill a window in a wall which runs that way. Something has to stand on both sides of it. */
     protected static BlockState pane(Block pane, boolean isAcross) {
+        return pane(pane, isAcross, true, true);
+    }
+
+    /**
+     * It has to be told what it touches, because the game only looks at what is built after it, and that differs from chunk to chunk.
+     *
+     * @param before whether something stands beside it on the side of the lower x or z
+     */
+    protected static BlockState pane(Block pane, boolean isAcross, boolean before, boolean after) {
         BlockState state = pane.defaultBlockState();
-        return isAcross ? state.setValue(IronBarsBlock.EAST, true).setValue(IronBarsBlock.WEST, true)
-                : state.setValue(IronBarsBlock.NORTH, true).setValue(IronBarsBlock.SOUTH, true);
+        return isAcross ? state.setValue(IronBarsBlock.WEST, before).setValue(IronBarsBlock.EAST, after)
+                : state.setValue(IronBarsBlock.SOUTH, before).setValue(IronBarsBlock.NORTH, after);
     }
 
     // Small things

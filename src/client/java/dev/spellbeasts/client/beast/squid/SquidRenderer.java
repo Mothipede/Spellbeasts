@@ -1,0 +1,75 @@
+package dev.spellbeasts.client.beast.squid;
+
+import dev.spellbeasts.beast.squid.Squid;
+import dev.spellbeasts.beast.squid.SquidModule;
+import dev.spellbeasts.client.beast.BeastAnimations;
+import dev.spellbeasts.client.beast.BeastAnimations.Gait;
+import dev.spellbeasts.client.beast.BeastModel;
+import dev.spellbeasts.client.beast.BeastRenderState;
+import dev.spellbeasts.client.beast.BeastRenderer;
+import java.util.Map;
+import net.minecraft.client.animation.KeyframeAnimation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.phys.AABB;
+
+/** Draws the Inkhook, on its arms or swimming. */
+final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
+    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
+            SquidAnimations.IDLE,
+            new Gait(SquidAnimations.WALK, 14, 0.5F),
+            null,
+            SquidAnimations.OPEN,
+            SquidAnimations.DEATH,
+            Map.of("lash", SquidAnimations.LASH, "jet", SquidAnimations.JET, "dart", SquidAnimations.DART, "whirl", SquidAnimations.WHIRL,
+                    "ink_rain", SquidAnimations.INK_RAIN, "grasp", SquidAnimations.GRASP, "crush", SquidAnimations.CRUSH),
+            null, null);
+    /** How much further than its arms the tentacle reaches, in blocks. */
+    private static final double TENTACLE = 5;
+
+    SquidRenderer(EntityRendererProvider.Context context) {
+        super(context, SquidModule.TYPE, new Model(context.bakeLayer(SquidClientModule.LAYER)), 0.7F);
+    }
+
+    @Override
+    public State createRenderState() {
+        return new State();
+    }
+
+    @Override
+    public void extractRenderState(Squid squid, State state, float partialTicks) {
+        super.extractRenderState(squid, state, partialTicks);
+        state.isAfloat = squid.isAfloat();
+    }
+
+    /** Someone who looks only at the end of the tentacle must still see it. */
+    @Override
+    protected AABB getBoundingBoxForCulling(Squid squid, float partialTicks) {
+        return super.getBoundingBoxForCulling(squid, partialTicks).inflate(TENTACLE, 0, TENTACLE);
+    }
+
+    /** What else shows on it. */
+    static final class State extends BeastRenderState {
+        private boolean isAfloat;
+    }
+
+    /** Swims where the water is deep. */
+    private static final class Model extends BeastModel<State> {
+        private final KeyframeAnimation swim;
+
+        private Model(ModelPart root) {
+            super(root, ANIMATIONS, "body");
+            swim = SquidAnimations.SWIM.bake(root);
+        }
+
+        @Override
+        public void setupAnim(State state) {
+            super.setupAnim(state);
+            if (state.isAfloat && state.deathTime == 0 && !state.isOpen && state.attack == null) {
+                // Instead of standing or walking, which has been applied already.
+                resetPose();
+                swim.apply((long) (state.ageInTicks * 50), 1);
+            }
+        }
+    }
+}
