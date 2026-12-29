@@ -81,6 +81,51 @@ Some beasts also do one thing more in one kind of item. The tooltip has a line o
 | Chestplate, elytra | Anvilback | Explosions hurt and throw you less | Blast Protection |
 | Leggings | Hushmoth | You sneak faster | Swift Sneak |
 
+### Which beast for which enchantment
+
+Finish the beast with this item while it is hot. "Partly" means close, but not the same. [POWERS.md](POWERS.md) says how. Nobody has Bane of Arthropods, Luck of the Sea, Lure or Riptide yet.
+
+| Enchantment | Beast | Put it in |
+|---|---|---|
+| Aqua Affinity | Riptail | Helmet |
+| Blast Protection | Anvilback | Chestplate, elytra |
+| Breach | Anvilback | Weapon |
+| Channeling (partly) | Stormheron | Weapon, bow |
+| Curse of Binding | Clinger | Armour |
+| Density | Leadtoad | Mace |
+| Depth Strider | Riptail | Boots |
+| Efficiency | Quarrymole | Tool |
+| Feather Falling | Kitefox | Boots |
+| Fire Aspect | Emberwolf | Weapon |
+| Fire Protection | Emberwolf | Chestplate, elytra |
+| Flame | Emberwolf | Bow |
+| Fortune | Goldwing | Tool |
+| Frost Walker | Rimehare | Armour |
+| Impaling | Riptail | Weapon, trident |
+| Infinity (partly) | Goldwing | Bow |
+| Knockback (partly) | Razorback | Shield, armour |
+| Looting | Goldwing | Weapon, bow |
+| Loyalty (partly) | Mockmonkey | Weapon |
+| Lunge | Razorback | Spear |
+| Mending | Mending Stag | Anything |
+| Multishot | Mockmonkey | Bow, crossbow |
+| Piercing | Gravemare | Bow, crossbow |
+| Power | Razorback | Bow |
+| Projectile Protection (partly) | Kitefox | Armour |
+| Protection (partly) | Gravemare, Anvilback, Clinger | Armour |
+| Punch | Kitefox | Bow, crossbow |
+| Quick Charge | Quarrymole | Crossbow |
+| Respiration | Riptail | Helmet |
+| Sharpness | Razorback | Weapon |
+| Silk Touch | Hushmoth | Tool |
+| Smite | Gravemare | Weapon |
+| Soul Speed | Gravemare | Boots |
+| Sweeping Edge (partly) | Stormheron, Emberwolf | Weapon |
+| Swift Sneak | Hushmoth | Leggings |
+| Thorns (partly) | Emberwolf | Armour |
+| Unbreaking | Anvilback | Anything |
+| Wind Burst | Kitefox | Weapon |
+
 ## 5. What else is in the jar
 
 - **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest. *Flash Freeze* (Rimehare + Riptail, weapons and bows): whatever is wet freezes at the first hit.

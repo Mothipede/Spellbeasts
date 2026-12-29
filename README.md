@@ -8,14 +8,16 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 
 ## What is in it
 
-- **Eleven beasts** in the Overworld and the Nether, each with its own places, signs and one trick that beats it
+- **Fourteen beasts** in the Overworld and the Nether, each with its own places, signs and one trick that beats it
 - **A different power for each kind of item**: weapons, bows, tools, shields and rods, armor
 - **Pairs**: some beasts do more together in one item
 - **Beast books**: catch a weak beast in a chained book and let it fight beside you
 - **Cursed nights**: three curses with a gift and a catch
 - **Binders**, who camp in the wild and steal beasts from your weapon
 - **The Bookwild**, a world of giant bookcases, paper trees and ink, with its own metal
-- **Four bosses** in fortresses there. Their hammers improve anvils, smithing tables, enchanting tables and grindstones for the whole world
+- **Five bosses** in fortresses there. Their hammers improve anvils, smithing tables, enchanting tables and grindstones for the whole world
+- **Small places to discover**: hides, dens, broken wagons and drowned reading rooms
+- **Bait**, and beasts that remember whom they have beaten
 - **A journal** that writes itself as you learn
 
 ## Install
@@ -40,7 +42,7 @@ Want to try things quickly? With cheats on, `/spellbeasts kit` gives you gear an
 
 - Enchanting tables offer nothing above level II until a boss's hammer improves them. To turn that off, set `weakEnchantingTables` to `false`.
 - Settings are in `config/spellbeasts.json`. Restart the game after a change.
-- Binder camps only appear in newly made land.
+- Binder camps, dens and the other places only appear in newly made land.
 - In Peaceful, wild beasts vanish.
 - Shader packs haven't been tested yet.
 
