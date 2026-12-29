@@ -4,7 +4,7 @@
   "spellbeasts.emberwolf.not_the_leader": "Nothing in this one. The power is in the wolf with the white mane",
   "power.spellbeasts.emberwolf.melee": "burns for %s seconds, and the fire jumps on when the target dies",
   "power.spellbeasts.emberwolf.ranged": "shots burn for %s seconds, and the fire jumps on when the target dies",
-  "power.spellbeasts.emberwolf.tools": "smelts what you mine %s%% of the time%s. Sneak to keep it raw",
+  "power.spellbeasts.emberwolf.tools": "smelts what you mine %s%% of the time%s. Sneak to keep it raw (with a Hushmoth: to smelt it)",
   "power.spellbeasts.emberwolf.tools.extra": ", with one more ingot from %s%% of ores",
   "power.spellbeasts.emberwolf.guard": "whoever you block or reel in burns for %s seconds",
   "power.spellbeasts.emberwolf.armour": "attackers burn for %s seconds. Elytra rise over fire up to %s blocks below",
