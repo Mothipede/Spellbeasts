@@ -10,6 +10,7 @@ import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -318,9 +319,22 @@ public final class JournalTests {
         helper.assertTrue(BeastItems.level(pick, QuarrymoleModule.TYPE.id()) > 0, "Both in the pickaxe");
         helper.assertValueEqual(Journal.of(player).pairs().keySet(), Set.of("power.spellbeasts.pair.wide_bore"), "pairs");
         helper.assertTrue(has(player, "better_together") && has(player, "not_just_for_swords"), "Both advancements");
-        feed(player, pick, QuarrymoleModule.TYPE, 64);
-        Component line = QuarrymoleModule.TYPE.power().describePair(pick, Family.TOOLS, 3);
-        helper.assertValueEqual(Journal.of(player).pairs().values().iterator().next().getString(), line.getString(), "the pair after feeding");
+        done(helper, player);
+    }
+
+    /** What this pair does depends on the lower of the two levels. */
+    @GameTest
+    public void pairGetsItsNewNumbers(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.DIAMOND_SWORD, true);
+        BeastItems.put(sword, new BoundBeast(StormheronModule.TYPE, 5));
+        Fixtures.kill(player, holder(helper, EmberwolfModule.TYPE));
+        for (int level = 3; level <= 4; level++) {
+            helper.assertValueEqual(BeastItems.level(sword, EmberwolfModule.TYPE.id()), level, "level of the wolf");
+            String line = EmberwolfModule.TYPE.power().describePair(sword, Family.MELEE, level).getString();
+            helper.assertValueEqual(Journal.of(player).pairs().get("power.spellbeasts.thunderhead").getString(), line, "the pair at this level");
+            feed(player, sword, EmberwolfModule.TYPE, 64);
+        }
         done(helper, player);
     }
 
@@ -435,7 +449,7 @@ public final class JournalTests {
         });
     }
 
-    @GameTest
+    @GameTest(maxTicks = 40)
     public void journalLineComesAfterADeathToo(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         hurtBy(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT), 10000);
