@@ -1,0 +1,14 @@
+{
+  "beast.dart_frog.ambient": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.ambient", "sounds": ["spellbeasts:dart_frog/ambient1", "spellbeasts:dart_frog/ambient2", "spellbeasts:dart_frog/ambient3", "spellbeasts:dart_frog/ambient4"]},
+  "beast.dart_frog.hurt": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.hurt", "sounds": ["spellbeasts:dart_frog/hurt1", "spellbeasts:dart_frog/hurt2", "spellbeasts:dart_frog/hurt3"]},
+  "beast.dart_frog.death": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.death", "sounds": ["spellbeasts:dart_frog/death"]},
+  "beast.dart_frog.gulp": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.gulp", "sounds": ["spellbeasts:dart_frog/gulp1", "spellbeasts:dart_frog/gulp2"]},
+  "beast.dart_frog.spit": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.spit", "sounds": ["spellbeasts:dart_frog/spit1", "spellbeasts:dart_frog/spit2", "spellbeasts:dart_frog/spit3"]},
+  "beast.dart_frog.stick": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.stick", "sounds": [{"name": "minecraft:entity.arrow.hit", "type": "event", "pitch": 1.3, "volume": 0.6}]},
+  "beast.dart_frog.leap": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.leap", "sounds": ["spellbeasts:dart_frog/leap1", "spellbeasts:dart_frog/leap2"]},
+  "beast.dart_frog.land": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.land", "sounds": [{"name": "minecraft:entity.frog.step", "type": "event", "pitch": 0.5, "volume": 2.0}]},
+  "beast.dart_frog.lash": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.lash", "sounds": ["spellbeasts:dart_frog/lash1", "spellbeasts:dart_frog/lash2"]},
+  "beast.dart_frog.swell": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.swell", "sounds": ["spellbeasts:dart_frog/swell"]},
+  "beast.dart_frog.burst": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.burst", "sounds": ["spellbeasts:dart_frog/burst"]},
+  "beast.dart_frog.bones": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.bones", "sounds": ["spellbeasts:dart_frog/bones1", "spellbeasts:dart_frog/bones2"]}
+}

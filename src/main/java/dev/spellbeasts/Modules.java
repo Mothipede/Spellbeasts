@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.CurseRemoval;
 import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.beast.dartfrog.DartfrogModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
@@ -104,6 +105,7 @@ final class Modules {
             ScorpionModule::register,
             VanillaBossModule::register,
             SwitchtailModule::register,
+            DartfrogModule::register,
     };
 
     static void registerAll() {
