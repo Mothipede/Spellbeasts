@@ -9,8 +9,9 @@ import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import org.jspecify.annotations.Nullable;
 
-/** Draws the Gravemare. */
+/** Draws the Gravemare. Its fire flares up for each attack: the animations make it grow, and a hotter picture of it shows. */
 final class GravemareRenderer extends BeastRenderer<Gravemare, BeastRenderState> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             GravemareAnimations.IDLE,
@@ -25,6 +26,11 @@ final class GravemareRenderer extends BeastRenderer<Gravemare, BeastRenderState>
 
     GravemareRenderer(EntityRendererProvider.Context context) {
         super(context, GravemareModule.TYPE, new BeastModel<>(context.bakeLayer(GravemareClientModule.LAYER), ANIMATIONS, "head"), 0.7F);
+    }
+
+    @Override
+    protected @Nullable String flare(BeastRenderState state) {
+        return state.attack == null || state.isOpen ? null : "flare";
     }
 
     @Override

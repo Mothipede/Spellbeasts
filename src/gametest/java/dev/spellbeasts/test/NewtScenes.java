@@ -63,6 +63,9 @@ public final class NewtScenes implements FabricClientGameTest {
             scene("swims", "4 151.5 3 facing 0.5 149.5 1", false, newt -> { }, 20, 24, 28, 32);
         }
         sheet.save();
+        List<Attack> attacks = NewtModule.TYPE.attacks();
+        SkinChoice.take(context, NewtModule.TYPE, 3.3, 0.85, List.of(new SkinChoice.Moment("at rest", null, 8),
+                new SkinChoice.Moment("about to bite", attacks.get(0), 11), new SkinChoice.Moment("about to burst with poison", attacks.get(3), 21)));
     }
 
     private static void hitTail(Newt newt) {

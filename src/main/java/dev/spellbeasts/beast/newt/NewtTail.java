@@ -33,6 +33,8 @@ public final class NewtTail extends Entity {
     private static final int FLYING = 1;
     private static final int SWELLING = 2;
     private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(NewtTail.class, EntityDataSerializers.INT);
+    /** Whether it comes from a newt that shows its second skin. */
+    private static final EntityDataAccessor<Boolean> DATA_SECOND = SynchedEntityData.defineId(NewtTail.class, EntityDataSerializers.BOOLEAN);
 
     /** Client: how long it has been swelling. */
     public final AnimationState swelling = new AnimationState();
@@ -73,7 +75,13 @@ public final class NewtTail extends Entity {
     private static NewtTail create(ServerLevel level, Newt newt, Vec3 at) {
         NewtTail tail = new NewtTail(NewtModule.TAIL, level);
         tail.snapTo(at.x, at.y, at.z, newt.getRandom().nextFloat() * 360, 0);
+        tail.entityData.set(DATA_SECOND, newt.showsSecondSkin());
         return tail;
+    }
+
+    /** Whether it has the second skin, like its newt. Works on both sides. */
+    public boolean showsSecondSkin() {
+        return entityData.get(DATA_SECOND);
     }
 
     /** Works on both sides. */
@@ -165,6 +173,7 @@ public final class NewtTail extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_STATE, LYING);
+        builder.define(DATA_SECOND, false);
     }
 
     // Never saved, see NewtModule.

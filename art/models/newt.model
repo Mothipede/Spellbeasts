@@ -1,6 +1,7 @@
 # Newt (Stitchnewt to players): a crested newt as long as a horse, flat-headed, on sprawling legs, with a ragged comb down its back.
 # Its high tail holds the light it heals with. `tail` shrinks to nothing when it is struck off, and then `stump` shows.
-# `rare_1` to `rare_9` are only there on a rare one: whatever it lost grew back once too often.
+# Its comb is what one sees of its mood: it stands up before every attack and lies flat in a slide.
+# `rare_1` to `rare_4` are only there on a rare one: its tail grew back once too often, and its comb is a sail.
 model newt
 class Newt dev.spellbeasts.client.beast.newt
 texture 128 128
@@ -9,41 +10,35 @@ part whole 0 5 2
   part body 0 6.5 6
     box hips -4 3 1.4 8 7 9
     box ridge_hips -1.5 9.6 1.6 3 1 8
-    box comb_hips 0 10.4 2.7 0 5 7
+    part crest_hips 0 10.4 2.7
+      box comb_hips 0 10.4 2.7 0 5 7
+      part rare_2 0 10.4 2.7
+        part sail_hips_l 0.8 10 2.7 0 0 -24
+          box extra_sail_hips_l 0.8 10 2.2 0 7 7
+        mirror sail_hips_l
     part chest 0 6.5 2
       box chest -5 2.6 -8 10 8 11
       box ridge -2 10.2 -7.6 4 1 10
-      box comb 0 11 -7.4 0 7 10
+      part crest 0 11 -7.4
+        box comb 0 11 -7.4 0 7 10
+        part rare_1 0 11 -7.4
+          part sail_l 0.9 10.6 -7.4 0 0 -24
+            box extra_sail_l 0.9 10.6 -7.8 0 10 10
+          mirror sail_l
       part neck 0 7 -7
         box neck -3.5 3.2 -10 7 6 4
         part head 0 7 -9.4
           box skull -4.5 5 -16 9 4 7
           box snout -3.5 5.2 -19 7 3 3
           box crown -2.5 8.8 -15.4 5 1 6
-          box comb_head 0 9.6 -14.6 0 3 6
+          part crest_head 0 9.6 -14.6
+            box comb_head 0 9.6 -14.6 0 3 6
           box eye_l 3 7.4 -16.4 2 3 3
           box eye_r -5 7.4 -16.4 2 3 3 like=eye_l flip
           box teeth_top -3 4 -18.6 6 1 8
           part jaw 0 4.6 -9.6
             box jaw -4 3 -18 8 2 8
             box teeth_low -3 5 -17.6 6 1 7
-          part rare_1 0 8 -13
-            box extra_eye_a 1 9.5 -15.9 2 1 2
-            box extra_eye_b -3.2 9.3 -13.9 2 1 2 like=extra_eye_a
-            box extra_eye_c -4.9 6.2 -13 1 2 2
-      part rare_2 1.6 9.6 -2 24 10 -14
-        box extra_blade 1.6 10 -3 0 9 3
-        box extra_guard 0.6 18.4 -4.5 2 1 6
-        box extra_grip 1.1 19 -2 1 4 1
-      part rare_3 -3 9 -5.5 -30 0 34
-        box extra_arrow -3 9 -6.5 0 10 3
-        box extra_arrow_b -4.5 9 -5 3 10 0
-      part rare_4 -4.4 8 0.4 0 20 0
-        box extra_arm -9 7 -1 5 3 3
-        part rare_5 -8.2 8.6 0.4 0 0 -28
-          box extra_fore -9.2 8.4 -0.6 2 6 2
-          box extra_hand -10.2 14 -1.5 4 1 3
-          box extra_claws -10.2 14.6 -1.3 4 3 0
       part arm_l 4 7 -4
         box arm_l 3.6 5 -5.4 5 3 5
         part fore_l 7.6 5.6 -1.6
@@ -65,16 +60,16 @@ part whole 0 5 2
           box tail_3 -1 4.6 22.4 2 4 8
           box fin_top_3 0 8.4 23.7 0 4 9
           box fin_low_3 0 1.8 23.7 0 3 9
-      part rare_6 2 7 11 14 46 0
+      part rare_3 2 7 11 14 46 0
         box extra_tail_a 0.2 5 11 4 4 7
         box extra_fin_a 2.2 8.8 11 0 4 7
-        part rare_7 2.2 7 17.6 14 -26 0
+        part rare_4 2.2 7 17.6 14 -26 0
           box extra_tail_a2 1.2 5.6 17.2 2 3 8
           box extra_fin_a2 2.2 8.4 17.4 0 3 9
-      part rare_8 -2 7 11 22 -48 0
+      part rare_5 -2 7 11 22 -48 0
         box extra_tail_b -4.2 5.2 11 4 4 6
         box extra_fin_b -2.2 9 11 0 4 6
-        part rare_9 -2.2 7 16.6 18 28 0
+        part rare_6 -2.2 7 16.6 18 28 0
           box extra_tail_b2 -3.2 5.8 16.2 2 3 7
           box extra_fin_b2 -2.2 8.6 16.4 0 3 8
     part thigh_l 3.4 6.6 6.6
@@ -101,6 +96,8 @@ anim idle 80 loop
   tail_2 wave rot 0,14,0 times=2 phase=0.85
   tail_3 wave rot 0,20,0 times=2 phase=0.7
   foot front_l,front_r,back_l,back_r stay
+  crest,crest_hips wave scale 0,0.06,0 bias=1,0.75,1 times=2
+  crest_head scale 0:1,0.7,1
 
 # The whole body is one snake-like bend, and the legs only follow it.
 anim walk 14 loop
@@ -116,6 +113,7 @@ anim walk 14 loop
   foot back_r step stride=7 lift=2 phase=0.06 duty=0.58
   foot front_r step stride=7 lift=2.4 phase=0.5 duty=0.58
   foot back_l step stride=7 lift=2 phase=0.56 duty=0.58
+  crest,crest_hips,crest_head scale 0:1,0.75,1
 
 # Legs laid back, driven by the tail alone.
 anim swim 14 loop
@@ -129,6 +127,7 @@ anim swim 14 loop
   arm_l,arm_r rot 0:64,0,0 14:64,0,0
   thigh_l,thigh_r rot 0:64,0,0 14:64,0,0
   fore_l,fore_r,shin_l,shin_r wave rot 10,0,0 bias=-10,0,0
+  crest,crest_hips,crest_head scale 0:1,0.45,1
 
 # Without its tail it doesn't know where its end is: it bends round to look for it, first on one side, then on the other, gasping.
 anim open 40 loop
@@ -140,6 +139,7 @@ anim open 40 loop
   head rot 0:12,16,12 14:12,16,12 20:12,-16,-12 34:12,-16,-12 40:12,16,12
   jaw wave rot 14,0,0 bias=18,0,0 times=5
   foot front_l,front_r,back_l,back_r stay
+  crest,crest_hips,crest_head scale 0:1,0.35,1
 
 # Rears once, then rolls onto its back and shows the belly.
 anim death 20
@@ -155,6 +155,7 @@ anim death 20
   tail rot 0:0,0,0 5:14,30,0 12:0,-30,0 20:0,-14,0
   tail_2 rot 0:0,0,0 5:10,30,0 12:0,-34,0 20:0,-20,0
   tail_3 rot 0:0,0,0 5:10,30,0 12:0,-20,0 20:0,-26,0
+  crest,crest_hips,crest_head scale 0:1,0.75,1 5:1,1.2,1 12:1,0.5,1 20:1,0.4,1
 
 # Head drawn back and low to one side, mouth wide open for all of the wind-up. Then it is shut on you.
 anim snap 30 marks=12,4,14
@@ -168,6 +169,7 @@ anim snap 30 marks=12,4,14
   tail_3 rot 0:0,0,0 9:0,24,0 14:0,-24,0 30:0,0,0
   foot front_l,front_r path 0:0,0,0 12:0,0,0 14:0,0,-3/l 18:0,0,-3 30:0,0,0
   foot back_l,back_r stay
+  crest,crest_hips,crest_head scale 0:1,0.75,1 9:1,1.3,1 12:1,1.35,1 14:1,0.9,1/l 30:1,0.75,1
 
 # Bends into a hook, with the tail drawn right round beside its head, and whips a whole turn.
 anim sweep 35 marks=14,5,16
@@ -180,6 +182,7 @@ anim sweep 35 marks=14,5,16
   tail rot 0:0,0,0 10:8,44,0 14:8,50,0 17:0,-30,0/l 21:0,-20,0 35:0,0,0
   tail_2 rot 0:0,0,0 10:4,42,0 14:4,46,0 17:0,-24,0/l 21:0,-26,0 35:0,0,0
   tail_3 rot 0:0,0,0 10:0,36,0 14:0,40,0 17:0,-20,0/l 21:0,-30,0 35:0,0,0
+  crest,crest_hips,crest_head scale 0:1,0.75,1 10:1,1.25,1 14:1,1.35,1 20:1,1,1 35:1,0.75,1
 
 # Presses its chest to the ground and lashes its tail from side to side like a cat, then shoots off on its belly with its legs laid back.
 anim slide 46 marks=16,12,18
@@ -197,9 +200,10 @@ anim slide 46 marks=16,12,18
   tail_3 wave rot 0,30,0 from=17 to=29 times=2 phase=0.6
   arm_l,arm_r rot 0:0,0,0 12:-20,0,0 16:-24,0,0 18:66,0,0/l 28:66,0,0 36:0,0,0 46:0,0,0
   thigh_l,thigh_r rot 0:0,0,0 12:-14,0,0 16:-16,0,0 18:66,0,0/l 28:66,0,0 36:0,0,0 46:0,0,0
+  crest,crest_hips,crest_head scale 0:1,0.75,1 10:1,1.3,1 16:1,1.3,1 18:1,0.3,1/l 28:1,0.3,1 36:1,0.6,1 46:1,0.75,1
 
 # What a newt does to warn you: head and tail bent up to each other until the orange belly shows. Then it drops, and its skin bursts with poison.
-anim arch 50 marks=24,6,20
+anim arch 50 marks=24,6,20 look=usual_poison
   whole pos 0:0,0,0 14:0,2,0 24:0,3,0 26:0,-1.6,0/l 32:0,-1.6,0 50:0,0,0
   whole rot 0:0,0,0 14:0,0,0 16:0,0,4 18:0,0,-4 20:0,0,4 22:0,0,-4 24:0,0,0 50:0,0,0
   body rot 0:0,0,0 14:-10,0,0 24:-12,0,0 26:0,0,0/l 50:0,0,0
@@ -213,9 +217,10 @@ anim arch 50 marks=24,6,20
   arm_l rot 0:0,0,0 14:0,0,30 24:0,0,38 26:0,0,-16/l 32:0,0,-10 50:0,0,0
   arm_r same arm_l
   foot back_l,back_r stay
+  crest,crest_hips,crest_head scale 0:1,0.75,1 14:1,1.35,1 18:1,1.25,1 21:1,1.45,1 24:1,1.5,1 26:1.1,0.7,1/l 34:1,0.45,1 50:1,0.75,1
 
 # Rare. All its tails spread like a fan, then two whole turns while it comes at you.
-anim flail 56 marks=16,24,16
+anim flail 56 marks=16,24,16 look=rare
   whole pos 0:0,0,0 11:0,-1.6,0 16:0,-1.8,0 19:0,1,0/l 40:0,1,0 46:0,0,0 56:0,0,0
   whole rot 0:0,0,0 11:0,-40,0 16:0,-50,0 28:0,360,0/l 40:0,720,0/l 45:0,736,0 56:0,720,0
   body rot 0:0,0,0 11:0,20,0 16:0,24,0 19:0,-12,0/l 40:0,-12,0 56:0,0,0
@@ -224,11 +229,12 @@ anim flail 56 marks=16,24,16
   tail rot 0:0,0,0 11:26,-30,0 16:30,-34,0 19:2,24,0/l 40:2,24,0 56:0,0,0
   tail_2 rot 0:0,0,0 11:16,-30,0 16:18,-34,0 19:0,20,0/l 40:0,20,0 56:0,0,0
   tail_3 rot 0:0,0,0 11:10,-30,0 16:10,-30,0 19:0,20,0/l 40:0,20,0 56:0,0,0
-  rare_6 rot 0:0,0,0 11:6,20,0 40:0,10,0 56:0,0,0
-  rare_8 rot 0:0,0,0 11:6,-20,0 40:0,-10,0 56:0,0,0
+  rare_3 rot 0:0,0,0 11:6,20,0 40:0,10,0 56:0,0,0
+  rare_5 rot 0:0,0,0 11:6,-20,0 40:0,-10,0 56:0,0,0
+  crest,crest_hips,crest_head scale 0:1,0.75,1 11:1,1.35,1 16:1,1.4,1 40:1,1.25,1 56:1,0.75,1
 
-# Rare. Lifts all its tails over its back, shaking, and cracks them forward: the tips fly off.
-anim cast 40 marks=18,6,16
+# Rare. Lifts all its tails over its back, shaking, and cracks them forward: they fly off, and grow again from the stumps.
+anim cast 40 marks=18,6,16 look=rare_mend
   whole pos 0:0,0,0 12:0,-1,2 18:0,-1,2.6 20:0,0,-2/l 28:0,0,0 40:0,0,0
   body rot 0:0,0,0 12:12,0,0 18:14,0,0 20:20,0,0/l 28:4,0,0 40:0,0,0
   chest rot 0:0,0,0 12:-10,0,0 18:-12,0,0 20:-10,0,0/l 40:0,0,0
@@ -238,3 +244,5 @@ anim cast 40 marks=18,6,16
   tail_3 rot 0:0,0,0 12:-20,0,0 18:-34,0,0 20:50,0,0/l 23:40,0,0 30:-10,0,0 40:0,0,0
   jaw rot 0:0,0,0 14:20,0,0 24:20,0,0 40:0,0,0
   foot front_l,front_r,back_l,back_r stay
+  crest,crest_hips,crest_head scale 0:1,0.75,1 12:1,1.3,1 18:1,1.4,1 20:1,0.8,1/l 40:1,0.75,1
+  tail_2,rare_3,rare_5 scale 0:1,1,1 20:1,1,1 20.5:0,0,0/l 27:0,0,0 34:0.5,0.5,0.55 38:0.9,0.9,0.9 40:1,1,1

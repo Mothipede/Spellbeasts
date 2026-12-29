@@ -1,7 +1,10 @@
 package dev.spellbeasts.beast.gravemare;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Sheet;
+import dev.spellbeasts.test.SkinChoice;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -51,6 +54,9 @@ public final class GravemareScenes implements FabricClientGameTest {
             ride();
         }
         sheet.save();
+        SkinChoice.take(context, GravemareModule.TYPE, 3.9, 1.15, List.of(new SkinChoice.Moment("at rest", null, 8),
+                new SkinChoice.Moment("about to gallop", Gravemare.PASS, 18), new SkinChoice.Moment("about to stamp", Gravemare.REAR, 23),
+                new SkinChoice.Moment("kicks", Gravemare.KICK, 14)));
     }
 
     private void fight() {
@@ -83,6 +89,34 @@ public final class GravemareScenes implements FabricClientGameTest {
         sheet.shoot("the ring");
         context.waitTicks(20);
         sheet.shoot("rests, now one can get on");
+        command("kill @e[type=spellbeasts:gravemare]");
+        command("tp @p 6 -58.5 2 facing 0 -59.5 2.5");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            Cow cow = level.getEntities(EntityTypes.COW, LivingEntity::isAlive).getFirst();
+            // Without a will it keeps the speed of a blow for ever, and would count as running.
+            cow.setDeltaMovement(Vec3.ZERO);
+            cow.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+            spawn(level, new Vec3(0.5, -60, 2.1), cow);
+        });
+        waitUntil(mare -> mare.currentAttack() == Gravemare.KICK);
+        context.waitTicks(9);
+        sheet.shoot("whirls round");
+        context.waitTicks(4);
+        sheet.shoot("kicks");
+        command("kill @e[type=spellbeasts:gravemare]");
+        command("tp @p 9 -56 2 facing 0 -59.5 1");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            spawn(level, new Vec3(0.5, -60, -4.5), level.getEntities(EntityTypes.COW, LivingEntity::isAlive).getFirst());
+            Gravemare mare = mare(level);
+            mare.setRare(true);
+            Poses.attack(mare, Gravemare.GRAVE_FIRE);
+        });
+        context.waitTicks(25);
+        sheet.shoot("rare: fire runs from its hoof");
+        context.waitTicks(13);
+        sheet.shoot("rare: and breaks out");
         command("kill @e[type=!player]");
         context.waitTicks(30);
     }

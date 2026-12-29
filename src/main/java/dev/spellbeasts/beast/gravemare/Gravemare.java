@@ -27,6 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Gallops at where its target will be, wheels round and does it again, and stamps a ring of soul fire out of the ground.
+ * Whoever stays at its side after that gets its hind hooves, like behind any horse: it whirls round and kicks.
  * While it rests after the stamp, a player can get on its back. Whoever leans to the side its head turns to, three times in a
  * row, stays there, and it kneels. A rare one stamps three times, and calls fire out of the ground under those who run from it.
  */
@@ -57,7 +58,7 @@ public final class Gravemare extends BeastEntity {
     /** It paws the ground at these ticks, see the animation. */
     private static final int FIRST_PAW = 10;
     private static final int SECOND_PAW = 18;
-    /** Between two passes of one attack: just long enough to turn. */
+    /** Between two passes of one attack, and from the stamp to the kick: just long enough to turn. */
     private static final int TURN = 4;
     private static final int PATH_INTERVAL = 10;
 
@@ -83,7 +84,9 @@ public final class Gravemare extends BeastEntity {
     static final int SMOULDERS = 14;
     private static final double FIRE_RADIUS = 1.6;
 
-    private static final double KICK_RANGE = 2.6;
+    private static final double KICK_RANGE = 2.9;
+    /** Fast enough to turn its back to whoever stands in front of it before the aim is fixed. */
+    private static final float WHIRL = 30;
     /** A target that is faster than this is on its way somewhere. Blocks a tick; a player walks 0.22. */
     private static final double RUNNING = 0.15;
 
@@ -100,6 +103,9 @@ public final class Gravemare extends BeastEntity {
 
     /** How far away it circles its target, and how far ahead of a runner it cuts in. */
     private static final double CIRCLE = 7;
+
+    /** How long its soul fire burns on whoever it has caught, in seconds. */
+    private static final float BURNS = 3;
 
     /** How many passes are still to come in this attack. Server only, like everything below. */
     private int passesLeft;
@@ -131,8 +137,10 @@ public final class Gravemare extends BeastEntity {
         }
         Vec3 to = target.position().subtract(position());
         // Whoever runs past is gone before the hooves are there, so it keeps those for its other attacks.
+        // Between two stamps it also kicks whoever is in front of it: it whirls round for that.
         boolean isRunning = target.getKnownMovement().horizontalDistance() > RUNNING;
-        if (distance < KICK_RANGE && !isRunning && to.dot(Vec3.directionFromRotation(0, yBodyRot)) < 0) {
+        if (distance < KICK_RANGE && !isRunning && (hasJustReared || to.dot(Vec3.directionFromRotation(0, yBodyRot)) < 0)) {
+            hasJustReared = false;
             return KICK;
         }
         if (distance < STAMP_RANGE && !hasJustReared && onGround()) {
@@ -160,7 +168,12 @@ public final class Gravemare extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isVehicle() ? BREATH : attack == PASS && passesLeft > 0 ? TURN : REST;
+        if (isVehicle()) {
+            return BREATH;
+        }
+        // Whoever is still beside it when its head comes up again gets the hooves at once.
+        boolean isCrowded = (attack == REAR || attack == TRIPLE) && getTarget() != null && distanceTo(getTarget()) < KICK_RANGE;
+        return isCrowded || attack == PASS && passesLeft > 0 ? TURN : REST;
     }
 
     /** Under a rider it is right there. Otherwise it would think that there is no way to them, and retreat. */
@@ -203,6 +216,8 @@ public final class Gravemare extends BeastEntity {
         } else if (attack == KICK) {
             if (tick == KICK.windUp()) {
                 playSound(GravemareModule.KICK, 1, 1);
+                Vec3 hooves = position().add(aim().scale(1.8));
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, hooves.x, getY() + 1, hooves.z, 16, 0.3, 0.3, 0.3, 0.06);
             }
             if (KICK.isActive(tick)) {
                 strikeInFront(KICK, 100);
@@ -215,7 +230,7 @@ public final class Gravemare extends BeastEntity {
     /** It aims by itself in a pass, and under a rider it doesn't turn at all. */
     @Override
     protected float turnSpeed() {
-        return isVehicle() || currentAttack() == PASS ? 0 : 20;
+        return isVehicle() || currentAttack() == PASS ? 0 : currentAttack() == KICK ? WHIRL : 20;
     }
 
     /** It kicks with its hind legs. */
@@ -277,7 +292,9 @@ public final class Gravemare extends BeastEntity {
         if (tick % 4 == 0) {
             playSound(GravemareModule.GALLOP, 1, 1);
         }
+        // From its mane, and from the ground where its hooves have been.
         level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY(0.6), getZ(), 2, 0.3, 0.3, 0.3, 0.01);
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, getX(), getY() + 0.1, getZ(), 3, 0.3, 0.02, 0.3, 0.005);
     }
 
     private void tickRear(ServerLevel level, int tick) {
@@ -285,10 +302,22 @@ public final class Gravemare extends BeastEntity {
             playSound(GravemareModule.NEIGH, 1.5F, 1);
         } else if (tick == REAR.windUp()) {
             playSound(GravemareModule.STAMP, 1.5F, 1);
+            burstAtHooves(level);
         }
         if (REAR.isActive(tick)) {
             ring(level, REAR, 1 + (tick - REAR.windUp()) * RING_SPEED);
         }
+    }
+
+    /** The fire of its fetlocks goes into the ground under its front hooves, and the ring comes out of it. */
+    private void burstAtHooves(ServerLevel level) {
+        Vec3 hooves = frontHooves();
+        level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, hooves.x, hooves.y + 0.2, hooves.z, 40, 0.4, 0.1, 0.4, 0.08);
+        level.sendParticles(ParticleTypes.SOUL, hooves.x, hooves.y + 0.2, hooves.z, 6, 0.4, 0.1, 0.4, 0.04);
+    }
+
+    private Vec3 frontHooves() {
+        return position().add(aim().scale(0.7));
     }
 
     /** Three rings, each to be jumped. */
@@ -304,13 +333,17 @@ public final class Gravemare extends BeastEntity {
         if (inRing == 0) {
             nextStrike();
             playSound(GravemareModule.STAMP, 1.5F, 1 - since / NEXT_STAMP * 0.1F);
+            burstAtHooves(level);
         }
         if (inRing < REAR.active()) {
             ring(level, TRIPLE, 1 + inRing * RING_SPEED);
         }
     }
 
-    /** Sets the ground alight where its target is running to, four times. Whoever turns when the ground begins to glow isn't there. */
+    /**
+     * Beats the ground four times, and each time fire runs from its hoof to where its target is running to, and breaks out there.
+     * Whoever turns when the ground begins to glow isn't there.
+     */
     private void tickFires(ServerLevel level, int tick) {
         if (tick == 0) {
             fires.clear();
@@ -327,6 +360,9 @@ public final class Gravemare extends BeastEntity {
             Vec3 at = fires.get(i);
             int age = since - i * NEXT_FIRE;
             if (age < SMOULDERS) {
+                // It gets there halfway through, so that one sees where it comes from and still has time.
+                Vec3 runner = frontHooves().lerp(at, Math.min(2.0 * (age + 1) / SMOULDERS, 1));
+                level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, runner.x, runner.y + 0.1, runner.z, 6, 0.25, 0.02, 0.25, 0.005);
                 for (int spark = 0; spark < 8; spark++) {
                     Vec3 edge = at.add(Vec3.directionFromRotation(0, spark * 45 + age * 10).scale(FIRE_RADIUS));
                     WarningParticles.send(level, ParticleTypes.SOUL_FIRE_FLAME, edge.x, edge.y + 0.1, edge.z, 1, 0.03, 0, 0.03, 0);
@@ -360,6 +396,9 @@ public final class Gravemare extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
+        if (attack == REAR || attack == TRIPLE || attack == GRAVE_FIRE) {
+            victim.igniteForSeconds(BURNS);
+        }
         // A helper keeps the monster near, or its player would have to run after it.
         if (attack == GRAVE_FIRE) {
             Targets.lift(victim, 1);
@@ -386,6 +425,8 @@ public final class Gravemare extends BeastEntity {
         if (player instanceof ServerPlayer rider && !isBorrowed() && rider.startRiding(this)) {
             // They got on from in front of it, and have to see its head to know what it is up to.
             rider.forceSetRotation(yBodyRot, false, RIDERS_PITCH, false);
+            // Its fire doesn't burn its rider. Flames before their eyes would also hide the head.
+            rider.clearFire();
             bucksHeld = 0;
             setTarget(player);
             stopAttack();
