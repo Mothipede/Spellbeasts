@@ -223,6 +223,11 @@ public abstract class Fighter extends Monster {
         return attack;
     }
 
+    /** Whether an attack of its is still coming. Server only. */
+    public final boolean isWindingUp() {
+        return attack != null && attackTick < attack.windUp();
+    }
+
     /** How many ticks {@link #shownAttack} has been going. Works on both sides. */
     protected final int attackTicks() {
         return level().isClientSide() ? (int) (actionAnimation.getTimeInMillis(tickCount) / 50) : attackTick;

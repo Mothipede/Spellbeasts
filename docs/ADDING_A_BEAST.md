@@ -80,7 +80,7 @@ final class EmberwolfPower extends BeastPower {
 ```
 
 - Text: `"power.spellbeasts.<id>.<family>": "burns for %s s"` for `melee`, `ranged`, `tools`, `guard` and `armour`. All five are shown to players, so all five are needed.
-- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing with `Targets.toss`. More blocks with `ExtraBlocks.mine`.
+- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing or pulling with `Targets.toss`, and only if `Targets.tryThrow` allows it. More blocks with `ExtraBlocks.mine`.
 - `use.tryUse(ticks)` is a pause, `use.count(n)` counts to n, `use.modify(attribute, ...)` lasts while the item is worn.
 - Nothing a power causes sets off another power.
 

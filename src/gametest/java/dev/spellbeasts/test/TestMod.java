@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.power.AirMoves;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.ExtraBlocks;
 import dev.spellbeasts.power.Hit;
@@ -95,6 +96,16 @@ public final class TestMod implements ModInitializer {
         public void onHurt(PowerUse use, Hurt hurt) {
             CALLS.add("hurt " + use.level());
             hurt.multiply(0.5F);
+        }
+
+        @Override
+        public void onAirKey(PowerUse use, AirMoves.Key key) {
+            CALLS.add(key + " " + AirMoves.start(use));
+        }
+
+        @Override
+        public void onLanding(PowerUse use) {
+            CALLS.add("down");
         }
 
         @Override

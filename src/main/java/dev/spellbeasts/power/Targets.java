@@ -2,8 +2,11 @@ package dev.spellbeasts.power;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import java.util.Comparator;
 import java.util.List;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +32,9 @@ public final class Targets {
     private static final TagKey<EntityType<?>> IGNORES_CONTROL =
             TagKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("ignores_control"));
     private static final int MOST_AT_ONCE = 8;
+    private static final int THROW_PAUSE = 60;
+    /** The game time from which a wild beast or Binder can be thrown again. */
+    private static final AttachmentType<Long> NEXT_THROW = AttachmentRegistry.create(Spellbeasts.id("next_throw"));
     /** On flat ground, a creature lands about this many times the speed of {@link #toss} away. */
     public static final double THROW_LENGTH = 7;
 
@@ -77,6 +83,25 @@ public final class Targets {
     public static boolean hold(LivingEntity entity, int ticks) {
         // Slowness of this strength takes away more than all of its speed.
         return canControl(entity) && entity.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 9, false, false));
+    }
+
+    /**
+     * Whether a power may throw or pull this creature now. If so, that counts as done. Wild beasts and Binders can only be
+     * moved every 3 seconds, and never while they wind up: a shield must not be a way round every attack. The Razorback is
+     * all about throwing, so it doesn't ask.
+     */
+    public static boolean tryThrow(LivingEntity creature) {
+        if (creature.is(ConventionalEntityTypeTags.BOSSES)) {
+            return false;
+        }
+        if (creature instanceof Fighter fighter) {
+            long now = fighter.level().getGameTime();
+            if (fighter.isWindingUp() || now < fighter.getAttachedOrElse(NEXT_THROW, 0L)) {
+                return false;
+            }
+            fighter.setAttached(NEXT_THROW, now + THROW_PAUSE);
+        }
+        return true;
     }
 
     /**
