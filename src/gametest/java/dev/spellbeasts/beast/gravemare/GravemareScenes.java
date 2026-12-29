@@ -54,7 +54,7 @@ public final class GravemareScenes implements FabricClientGameTest {
             ride();
         }
         sheet.save();
-        SkinChoice.take(context, GravemareModule.TYPE, 3.9, 1.05, List.of(new SkinChoice.Moment("at rest", null, 8),
+        SkinChoice.take(context, GravemareModule.TYPE, 3.9, 1.15, List.of(new SkinChoice.Moment("at rest", null, 8),
                 new SkinChoice.Moment("about to gallop", Gravemare.PASS, 18), new SkinChoice.Moment("about to stamp", Gravemare.REAR, 23),
                 new SkinChoice.Moment("kicks", Gravemare.KICK, 14)));
     }

@@ -64,7 +64,7 @@ public final class NewtScenes implements FabricClientGameTest {
         }
         sheet.save();
         List<Attack> attacks = NewtModule.TYPE.attacks();
-        SkinChoice.take(context, NewtModule.TYPE, 3.4, 0.8, List.of(new SkinChoice.Moment("at rest", null, 8),
+        SkinChoice.take(context, NewtModule.TYPE, 3.3, 0.85, List.of(new SkinChoice.Moment("at rest", null, 8),
                 new SkinChoice.Moment("about to bite", attacks.get(0), 11), new SkinChoice.Moment("about to burst with poison", attacks.get(3), 21)));
     }
 

@@ -22,6 +22,10 @@ import org.jspecify.annotations.Nullable;
  * other, at rest and in the middle of some attacks.
  */
 public final class SkinChoice {
+    /** Where the camera looks, in degrees: half from the front, a little from above. The beast looks along positive z. */
+    private static final float AROUND = 128;
+    private static final float DOWN = 12;
+
     /** One row: an attack, or null for standing still, and how many ticks into it. */
     public record Moment(String label, @Nullable Attack attack, int tick) {
     }
@@ -38,9 +42,9 @@ public final class SkinChoice {
                     "gamemode spectator @a")) {
                 world.getServer().runCommand(command);
             }
-            // The command places the feet; the eyes of a standing player are 1.62 higher. Half from the front, a little from above.
-            world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f facing 0.5 %.3f 0.5",
-                    0.5 + distance * 0.78, -60 + middle + distance * 0.2 - 1.62, 0.5 + distance * 0.6, -60 + middle));
+            // The command places the feet; the eyes of a standing player are 1.62 higher.
+            Vec3 eyes = new Vec3(0.5, -60 + middle, 0.5).add(Vec3.directionFromRotation(DOWN, AROUND).scale(-distance));
+            world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.1f %.1f", eyes.x, eyes.y - 1.62, eyes.z, AROUND, DOWN));
             for (Moment moment : moments) {
                 for (int i = 0; i < 4; i++) {
                     boolean isRare = i >= 2;

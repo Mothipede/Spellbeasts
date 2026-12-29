@@ -425,6 +425,8 @@ public final class Gravemare extends BeastEntity {
         if (player instanceof ServerPlayer rider && !isBorrowed() && rider.startRiding(this)) {
             // They got on from in front of it, and have to see its head to know what it is up to.
             rider.forceSetRotation(yBodyRot, false, RIDERS_PITCH, false);
+            // Its fire doesn't burn its rider. Flames before their eyes would also hide the head.
+            rider.clearFire();
             bucksHeld = 0;
             setTarget(player);
             stopAttack();
