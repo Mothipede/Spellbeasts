@@ -73,7 +73,7 @@ public final class PlainsScenes implements FabricClientGameTest {
         scene("sword_spin", true, 0, 2.2, "2.8 -58.6 2.8 facing 0.5 -59.7 0.5", 12, 17, 20, 24);
         scene("quake", true, 0, 5, FROM_ITS_LEFT, 6, 12, 17, 20, 24, 30, 46, 66);
         sheet.save();
-        choose("razorback_choose", 2.6);
+        choose("razorback_choose", 2.9);
     }
 
     private void rattlequill() {
@@ -88,7 +88,7 @@ public final class PlainsScenes implements FabricClientGameTest {
         scene("burst", true, 0, 6, "3.4 -58.4 3.6 facing 0.5 -59.8 0.5", 14, 23, 28, 36);
         scene("lances", true, 0, 9, "4.6 -59.4 4.5 facing 0.5 -59.7 3", 10, 19, 26, 32);
         sheet.save();
-        choose("rattlequill_choose", 2.4);
+        choose("rattlequill_choose", 2.5);
     }
 
     /** It has to shoot all its quills first: the two that are open to it here, one after the other. */
@@ -133,8 +133,9 @@ public final class PlainsScenes implements FabricClientGameTest {
                 boolean rare = i >= 2;
                 boolean second = i % 2 == 1;
                 clear();
-                command("tp @p " + (fromTheSide ? (0.5 + away) + " -60.4 0.7 facing 0.5 -59.2 0.7"
-                        : (0.5 + away * 0.65) + " -60.1 " + (0.5 + away * 0.85) + " facing 0.5 -59.2 0.5"));
+                // "facing" is reckoned from the feet, 1.62 below the eyes, so what it looks at has to be that much lower too.
+                command("tp @p " + (fromTheSide ? (0.5 + away) + " -60.4 0.6 facing 0.5 -60.9 0.6"
+                        : (0.5 + away * 0.65) + " -60.1 " + (0.5 + away * 0.85) + " facing 0.5 -60.9 0.5"));
                 world.getServer().runOnServer(server -> {
                     BeastEntity beast = spawn(server.overworld(), rare);
                     beast.setNoAi(true);
