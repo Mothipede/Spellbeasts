@@ -53,7 +53,7 @@ public final class Lairs {
         return DESIGNS.values().stream().flatMap(List::stream).toList();
     }
 
-    /** For the pieces of a lair. The id is saved in worlds. */
+    /** For the pieces of a lair. The id is saved in worlds. Call it from a constant of the {@link LairDesign}, not of the piece: it has to run while the game starts. */
     static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
         return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Spellbeasts.id(path), type);
     }

@@ -116,8 +116,7 @@ public final class Site {
     /** The biome at this height. */
     public Holder<Biome> biome(int across, int y, int in) {
         BlockPos at = at(across, in);
-        return context.chunkGenerator().getBiomeSource().getNoiseBiome(QuartPos.fromBlock(at.getX()), QuartPos.fromBlock(y),
-                QuartPos.fromBlock(at.getZ()), context.climateSampler());
+        return context.noiseBiomeResolver().getNoiseBiome(QuartPos.fromBlock(at.getX()), QuartPos.fromBlock(y), QuartPos.fromBlock(at.getZ()));
     }
 
     /** Whether the lair would be in one of its own biomes there. */

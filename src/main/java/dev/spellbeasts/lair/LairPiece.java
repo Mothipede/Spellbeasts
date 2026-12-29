@@ -129,7 +129,7 @@ public abstract class LairPiece extends BuiltPiece {
 
     /** Leaves out trees, plants, snow and water. */
     private static boolean isGround(BlockState state) {
-        return state.blocksMotion() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)
+        return state.isSolid() && !state.is(BlockTags.LEAVES) && !state.is(BlockTags.LOGS)
                 && !state.is(Blocks.CACTUS);
     }
 
@@ -251,7 +251,7 @@ public abstract class LairPiece extends BuiltPiece {
                 if (y == ELSEWHERE) {
                     continue;
                 }
-                double along = Mth.clamp(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / (length * length), 0, 1);
+                double along = Math.clamp(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / (length * length), 0, 1);
                 double away = Math.hypot(x - x0 - along * (x1 - x0), z - z0 - along * (z1 - z0));
                 double half = width / 2 + 0.6 * Math.sin(along * length * 0.7);
                 if (away <= half - 0.7 || away <= half + 0.4 && chance(x, 7, z, 3) > 0) {

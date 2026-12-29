@@ -31,6 +31,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  * broken corner of the roof.
  */
 final class DesertLair extends LairDesign {
+    /** Here and not in the piece, because this class is loaded while the game starts, and later it is too late. */
+    private static final StructurePieceType PIECE = Lairs.piece("lair_desert", Piece::new);
+
     DesertLair() {
         super("desert", BeastGroup.DESERT);
     }
@@ -66,7 +69,6 @@ final class DesertLair extends LairDesign {
     }
 
     static final class Piece extends LairPiece {
-        static final StructurePieceType TYPE = Lairs.piece("lair_desert", Piece::new);
         /** The middle, across. */
         private static final int C = 14;
         /** Where the stairs begin, and the door is. */
@@ -84,19 +86,19 @@ final class DesertLair extends LairDesign {
         private static final int HALL_RIGHT = 24;
         private static final int CEILING = FLOOR + 8;
         /** Height of the backbone at some places along the way. */
-        private static final int[][] BACK = {{10, 5}, {14, 8}, {20, 11}, {27, 13}, {36, 12}, {44, 9}, {50, 5}, {56, 1}, {61, -1}};
+        private static final int[][] SPINE = {{10, 5}, {14, 8}, {20, 11}, {27, 13}, {36, 12}, {44, 9}, {50, 5}, {56, 1}, {61, -1}};
 
         private final boolean isRed;
         private final Stone stone;
 
         Piece(BlockPos door, Direction ahead, boolean isRed) {
-            super(TYPE, door, ahead, C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS);
+            super(PIECE, door, ahead, C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS);
             this.isRed = isRed;
             stone = isRed ? Stone.RED : Stone.YELLOW;
         }
 
         Piece(CompoundTag tag) {
-            super(TYPE, tag);
+            super(PIECE, tag);
             isRed = tag.getBooleanOr("Red", false);
             stone = isRed ? Stone.RED : Stone.YELLOW;
         }
@@ -408,15 +410,15 @@ final class DesertLair extends LairDesign {
         // The skeleton
 
         private static double back(double z) {
-            for (int i = 1; i < BACK.length; i++) {
-                if (z <= BACK[i][0]) {
-                    double part = Math.max(0, (z - BACK[i - 1][0]) / (BACK[i][0] - BACK[i - 1][0]));
+            for (int i = 1; i < SPINE.length; i++) {
+                if (z <= SPINE[i][0]) {
+                    double part = Math.max(0, (z - SPINE[i - 1][0]) / (SPINE[i][0] - SPINE[i - 1][0]));
                     // Smooth at the points in between.
                     part = part * part * (3 - 2 * part) * 0.5 + part * 0.5;
-                    return Mth.lerp(part, BACK[i - 1][1], BACK[i][1]);
+                    return Mth.lerp(part, SPINE[i - 1][1], SPINE[i][1]);
                 }
             }
-            return BACK[BACK.length - 1][1];
+            return SPINE[SPINE.length - 1][1];
         }
 
         /** The tail lies in a bend, clear of the well. */
