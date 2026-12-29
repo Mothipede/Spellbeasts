@@ -116,7 +116,7 @@ public final class Scorpion extends BeastEntity {
                 return stab();
             }
         }
-        if (isRare() && gap < WHIRL.reach() - 0.5 && (isBehind(target) || getRandom().nextInt(60) == 0)) {
+        if (isRare() && gap < WHIRL.reach() - 0.5 && (isBehind(target) || getRandom().nextInt(4) == 0)) {
             return WHIRL;
         }
         if (gap < SNIP.reach()) {
