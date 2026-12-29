@@ -12,6 +12,7 @@ import net.fabricmc.loader.api.FabricLoader;
 /** {@code config/spellbeasts.json}, read once at start. Missing or broken values fall back to safe defaults. */
 public final class SpellbeastsConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final boolean FORCED = Boolean.getBoolean("spellbeasts.extended");
     private static SpellbeastsConfig instance = new SpellbeastsConfig();
 
     /** How long a heated item stays red hot, in seconds. */
@@ -22,7 +23,7 @@ public final class SpellbeastsConfig {
     public double spawnRate = 1.0;
     /** Blocks from the world spawn for each extra beast level (at most three levels). */
     public int blocksPerLevel = 1200;
-    /** Highest level at which wild beasts appear, in every dimension (1 to 7). The curses of a cursed night have at least 2. */
+    /** Highest level at which wild beasts appear, in every dimension (1 to 7). The night hunters have at least 3. */
     public int maxWildLevel = 5;
     /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
     public boolean hints = true;
@@ -31,6 +32,12 @@ public final class SpellbeastsConfig {
      * never touched. Turn it off to keep vanilla enchanting, for example in an old world.
      */
     public boolean weakEnchantingTables = true;
+
+    /**
+     * Turns on what is saved for the add-on: hunts at night, powers, heat, essence, beast books, the journal, hammers, the big
+     * bosses and the Bookwild. The base mod has none of it. Best chosen before a world is made.
+     */
+    public boolean extended = false;
 
     // The base mod. Each of these turns one change off, for packs that want something else there.
     /** Whether a win over a beast raises an enchantment on items with a rune, and anvils put runes on items. */
@@ -57,6 +64,11 @@ public final class SpellbeastsConfig {
 
     public static SpellbeastsConfig get() {
         return instance;
+    }
+
+    /** Whether the parts for the add-on are on. The tests turn them on without a file. */
+    public static boolean isExtended() {
+        return FORCED || instance.extended;
     }
 
     public static void load() {
@@ -87,7 +99,7 @@ public final class SpellbeastsConfig {
         spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
         blocksPerLevel = Math.max(blocksPerLevel, 1);
         maxWildLevel = Math.clamp(maxWildLevel, 1, 7);
-        runeCost = Math.clamp(runeCost, 0, 39);
+        runeCost = Math.clamp(runeCost, 1, 39);
         rareLairOneIn = Math.max(rareLairOneIn, 0);
     }
 }

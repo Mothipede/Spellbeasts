@@ -31,8 +31,8 @@ public final class BeastTests {
     public void levelSetsHealthAndSize(GameTestHelper helper) {
         BeastEntity weak = Fixtures.beast(helper, EmberwolfModule.TYPE, 1, MIDDLE);
         BeastEntity strong = Fixtures.beast(helper, EmberwolfModule.TYPE, 5, MIDDLE.add(2, 0, 0));
-        helper.assertValueEqual(Math.round(weak.getMaxHealth() * 2), 39, "twice the health at level I");
-        helper.assertValueEqual(Math.round(strong.getHealth() * 2), 87, "twice the health at level V");
+        helper.assertValueEqual(Math.round(weak.getMaxHealth() * 2), 91, "twice the health at level I");
+        helper.assertValueEqual(Math.round(strong.getHealth() * 2), 203, "twice the health at level V");
         // The game updates the hitbox in the next tick.
         helper.runAfterDelay(2, () -> {
             helper.assertTrue(strong.getBbWidth() > weak.getBbWidth(), "A stronger beast should be bigger");

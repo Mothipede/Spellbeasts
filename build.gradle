@@ -155,6 +155,10 @@ processGametestResources {
 runGameTest {
     def world = layout.buildDirectory.dir('run/gameTest/world').get().asFile
     doFirst { world.deleteDir() }
+    // The tests of what is saved for the add-on need it switched on. "-Pbase" tests the game as players get it: only BaseTests.
+    def base = providers.gradleProperty('base').present
+    jvmArgs "-Dspellbeasts.extended=${!base}"
+    if (base) { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test:base_*" }
     // "-Ptests=mockmonkey" runs only the tests of MockmonkeyTests, "-Ptests=mockmonkey_tests_the_arrow*" only some of them.
     providers.gradleProperty('tests').getOrNull()?.with { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test:${it.contains('_tests') ? it : it + '_tests*'}" }
 }
@@ -163,7 +167,7 @@ runGameTest {
 runClientGameTest {
     // Fabric's test library sometimes locks up while the game starts, and would then wait for ever.
     // One beast takes a few minutes. The Bookwild, the places and the five fortresses take longer because they make a lot of land.
-    timeout = Duration.ofMinutes(providers.gradleProperty('beast').getOrElse('').split(',').sum { [bookwild: 15, places: 15, fortresses: 12, '': 25].getOrDefault(it, 6) })
+    timeout = Duration.ofMinutes(providers.gradleProperty('beast').getOrElse('').split(',').sum { [bookwild: 15, places: 15, fortresses: 12, '': 25].getOrDefault(it, it.startsWith('lair_') ? 10 : 6) })
     jvmArgs "-Dspellbeasts.pictures=${layout.buildDirectory.dir('pictures').get().asFile}",
             "-Dspellbeasts.beast=${providers.gradleProperty('beast').getOrElse('')}"
 }

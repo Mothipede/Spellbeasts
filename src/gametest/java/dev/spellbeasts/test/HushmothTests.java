@@ -1,5 +1,6 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
@@ -12,6 +13,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -104,9 +106,9 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         turn(player, NORTH);
         Hushmoth moth = awake(helper, 3, new Vec3(4, 2.7, 2.5), player);
-        helper.runAfterDelay(45, () -> helper.assertTrue(moth.isOpen(), "It should stay frozen while it is watched"));
-        helper.runAfterDelay(56, () -> {
-            helper.assertFalse(moth.isOpen(), "50 ticks are the limit");
+        helper.runAfterDelay(32, () -> helper.assertTrue(moth.isOpen(), "It should stay frozen while it is watched"));
+        helper.runAfterDelay(42, () -> {
+            helper.assertFalse(moth.isOpen(), "36 ticks are the limit");
             helper.assertTrue(moth.currentAttack() != null && moth.currentAttack().name().equals("scale_cloud"), "It should shake off dust");
             helper.assertFalse(moth.isDust(), "The cloud has a warning");
             // Into the cloud, looking away.
@@ -114,16 +116,16 @@ public final class HushmothTests {
             player.snapTo(cloud.x, helper.absoluteVec(PLAYER).y, cloud.z + 2, SOUTH, 0);
             turn(player, SOUTH);
         });
-        helper.runAfterDelay(74, () -> {
+        helper.runAfterDelay(60, () -> {
             helper.assertTrue(moth.isDust() && !moth.isPickable(), "It should be dust by now");
             float health = moth.getHealth();
             moth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 5);
             helper.assertValueEqual(moth.getHealth(), health, "health of dust");
         });
-        helper.runAfterDelay(88, () -> helper.assertValueEqual(player.getHealth(), 18.5F, "health after one breath of the cloud"));
+        helper.runAfterDelay(74, () -> helper.assertValueEqual(player.getHealth(), 15F, "health after one breath of the cloud"));
         helper.succeedWhen(() -> {
-            helper.assertTrue(helper.getTick() > 100 && !moth.isDust(), "It should have come back");
-            helper.assertTrue(helper.getTick() > 145, "It came back too soon");
+            helper.assertTrue(helper.getTick() > 86 && !moth.isDust(), "It should have come back");
+            helper.assertTrue(helper.getTick() > 101, "It came back too soon");
             Vec3 to = moth.position().subtract(player.position());
             helper.assertTrue(to.dot(player.getLookAngle()) < 0, "It should come back behind the player, not at " + to);
             Fixtures.leave(player);
@@ -247,7 +249,7 @@ public final class HushmothTests {
         Vec3 back = helper.absoluteVec(new Vec3(4, 2, 1.3));
         player.snapTo(back.x, back.y, back.z, SOUTH, 0);
         turn(player, SOUTH);
-        Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 5), player);
+        Hushmoth moth = awake(helper, 3, new Vec3(4, 2.7, 5), player);
         helper.runAfterDelay(320, () -> {
             helper.assertTrue(moth.isDust(), "It should not come back in front of the player");
             helper.assertValueEqual(player.getHealth(), 20F, "health with a wall behind");
@@ -269,7 +271,7 @@ public final class HushmothTests {
         Poses.attack(moth, moth.beastType().attacks().getFirst());
         helper.runAfterDelay(19, () -> helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up"));
         helper.runAfterDelay(26, () -> {
-            helper.assertValueEqual(player.getHealth(), 11F, "health after the kiss");
+            helper.assertValueEqual(player.getHealth(), 2F, "health after the kiss");
             helper.assertTrue(player.hasEffect(MobEffects.DARKNESS), "It should take the light away");
             finish(helper, player);
         });
@@ -318,16 +320,121 @@ public final class HushmothTests {
         moth.setBeastLevel(3);
         moth.removeAllGoals(goal -> true);
         // It takes a second to get going, more than the room is long. So it starts fast and has to keep its speed.
-        moth.setDeltaMovement(0, 0, 0.24);
+        moth.setDeltaMovement(0, 0, 0.255);
         Vec3 goal = helper.absoluteVec(new Vec3(4, 3, 7.4));
         double[] start = new double[1];
         helper.onEachTick(() -> moth.getMoveControl().setWantedPosition(goal.x, goal.y, goal.z, 1));
         helper.runAfterDelay(3, () -> start[0] = moth.getZ());
         helper.runAfterDelay(13, () -> {
             double speed = (moth.getZ() - start[0]) * 2;
-            helper.assertTrue(speed > 4.4 && speed < 5.3, "Expected about 4.8 blocks a second, got " + speed);
+            helper.assertTrue(speed > 4.9 && speed < 5.55, "Expected about 5.3 blocks a second, got " + speed);
             helper.succeed();
         });
+    }
+
+    // What it answers when it is stared at
+
+    /** One of level III, 3.5 blocks behind the player. Whoever looked at it now would only freeze it. */
+    private static Hushmoth behind(GameTestHelper helper, ServerPlayer player, boolean rare) {
+        Hushmoth moth = awake(helper, 3, new Vec3(4, 2.7, 2), player);
+        moth.setRare(rare);
+        return moth;
+    }
+
+    @GameTest(maxTicks = 60)
+    public void theNeedleHitsWhoStandsStill(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Poses.attack(behind(helper, player, false), attack("needle"));
+        helper.runAfterDelay(13, () -> helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up"));
+        helper.runAfterDelay(24, () -> {
+            helper.assertValueEqual(player.getHealth(), 6F, "health after the needle");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void steppingAsideDodgesTheNeedle(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = behind(helper, player, false);
+        Poses.attack(moth, attack("needle"));
+        // As far as a walking player gets while its aim is fixed.
+        helper.runAfterDelay(12, () -> player.snapTo(player.getX() + 1.7, player.getY(), player.getZ(), SOUTH, 0));
+        helper.runAfterDelay(24, () -> helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside"));
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(moth.isDust(), "It should fall to dust afterwards");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 60)
+    public void aRareOneBlowsAwayWhoIsBeforeIt(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Poses.attack(behind(helper, player, true), attack("gale"));
+        helper.runAfterDelay(26, () -> {
+            helper.assertTrue(Math.abs(player.getHealth() - (20 - 11 * 1.15F)) < 0.01F, "health after the gale: " + player.getHealth());
+            helper.assertTrue(player.hasEffect(MobEffects.DARKNESS), "It should take the light away");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void theFalseMothsOfARareOneBite(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = behind(helper, player, true);
+        Poses.attack(moth, attack("brood"));
+        helper.runAfterDelay(24, () -> {
+            List<Hushmoth> copies = falseMoths(helper);
+            helper.assertValueEqual(copies.size(), 2, "false moths");
+            helper.assertTrue(copies.stream().noneMatch(Hushmoth::isRare), "They look like ordinary false ones");
+            copies.getLast().discard();
+            Vec3 behind = helper.absoluteVec(BEHIND);
+            copies.getFirst().snapTo(behind.x, behind.y, behind.z);
+            Poses.attack(copies.getFirst(), attack("dust_kiss"));
+        });
+        helper.runAfterDelay(50, () -> {
+            helper.assertValueEqual(player.getHealth(), 14F, "health after a false kiss");
+            finish(helper, player);
+        });
+    }
+
+    /** It answers in turn: first the cloud, then the needle, and a rare one has an answer of its own every other time. */
+    @GameTest(maxTicks = 900)
+    public void itAnswersInTurn(GameTestHelper helper) {
+        answersInTurn(helper, false, List.of("scale_cloud", "needle", "scale_cloud"));
+    }
+
+    @GameTest(maxTicks = 900)
+    public void aRareOneAnswersInTurn(GameTestHelper helper) {
+        answersInTurn(helper, true, List.of("gale", "scale_cloud", "brood", "needle"));
+    }
+
+    private static void answersInTurn(GameTestHelper helper, boolean rare, List<String> expected) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = behind(helper, player, rare);
+        List<String> answers = new ArrayList<>();
+        String[] before = {null};
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            // Stays where it is, and keeps the moth in view.
+            Vec3 at = helper.absoluteVec(PLAYER);
+            Vec3 to = moth.position().subtract(at);
+            player.snapTo(at.x, at.y, at.z, 0, 0);
+            turn(player, (float) Math.toDegrees(Math.atan2(-to.x, to.z)) + (moth.isDust() ? 180 : 0));
+            String now = moth.currentAttack() == null ? null : moth.currentAttack().name();
+            if (now != null && !now.equals(before[0]) && !now.equals("dust_kiss")) {
+                answers.add(now);
+            }
+            before[0] = now;
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(answers.size() >= expected.size(), "Only " + answers);
+            helper.assertValueEqual(answers.subList(0, expected.size()), expected, "answers");
+            Fixtures.leave(player);
+        });
+    }
+
+    private static Attack attack(String name) {
+        return HushmothModule.TYPE.attacks().stream().filter(attack -> attack.name().equals(name)).findFirst().orElseThrow();
     }
 
     // Several players
@@ -360,7 +467,7 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         turn(player, NORTH);
         Hushmoth moth = awake(helper, 1, new Vec3(4, 2.7, 2.5), player);
-        moth.setHealth(5);
+        moth.setHealth(moth.getMaxHealth() / 8);
         helper.runAfterDelay(8, () -> turn(player, SOUTH));
         helper.runAfterDelay(20, () -> {
             List<Hushmoth> copies = falseMoths(helper);

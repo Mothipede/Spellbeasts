@@ -2,6 +2,7 @@ package dev.spellbeasts.beast;
 
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.util.Later;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -30,7 +31,7 @@ final class Bait {
     static void register() {
         // Also comes when a chunk is loaded, and an unloaded item counts as removed, so nothing runs without need.
         ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
-            if (entity instanceof ItemEntity item && BeastTypes.all().stream().anyMatch(type -> likes(type, item))) {
+            if (SpellbeastsConfig.isExtended() && entity instanceof ItemEntity item && BeastTypes.all().stream().anyMatch(type -> likes(type, item))) {
                 Later.run(LIES_FOR, () -> call(item));
             }
         });

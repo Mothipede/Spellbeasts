@@ -3,7 +3,6 @@ package dev.spellbeasts.client.beast.mendingstag;
 import dev.spellbeasts.beast.mendingstag.MendingStag;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Puts the stag's shape, animations and textures together. */
@@ -11,10 +10,7 @@ final class MendingStagRenderer extends BeastRenderer<MendingStag, MendingStagRe
     static final float SHADOW = 0.7F;
 
     MendingStagRenderer(EntityRendererProvider.Context context) {
-        super(context, MendingStagModule.TYPE, new MendingStagModel(context.bakeLayer(MendingStagClientModule.LAYER), Map.of(
-                "antler_toss", MendingStagAnimations.ANTLER_TOSS,
-                "vault_kick", MendingStagAnimations.VAULT_KICK,
-                "tilt", MendingStagAnimations.TILT)), SHADOW);
+        super(context, MendingStagModule.TYPE, new MendingStagModel(context.bakeLayer(MendingStagClientModule.LAYER)), SHADOW);
     }
 
     @Override
@@ -25,7 +21,7 @@ final class MendingStagRenderer extends BeastRenderer<MendingStag, MendingStagRe
     @Override
     public void extractRenderState(MendingStag stag, MendingStagRenderState state, float partialTicks) {
         super.extractRenderState(stag, state, partialTicks);
-        state.leaves = stag.leaves();
+        state.velvet = stag.velvet();
         lowerHead(state, stag.grazing.getFactor(partialTicks));
     }
 
