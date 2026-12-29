@@ -58,8 +58,10 @@ public final class MountainScenes implements FabricClientGameTest {
         boolean isGrounded = GROUNDED.contains(attack.name()) || type == GoldwingModule.TYPE && attack.name().equals("whirl");
         double away = CLOSE.contains(attack.name()) ? 2.2 : 6;
         world.getServer().runCommand("kill @e[type=!minecraft:player]");
+        // The fox flies on while it whirls.
+        boolean isFar = away > 3 || !isGrounded;
         world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.1f %d %.1f facing 0.5 %.1f %.1f",
-                away > 3 ? 8.5 : 5.0, FLOOR + 1, away / 2 - 0.5, FLOOR + (away > 3 ? 2.4 : 1.2), away / 2 + 0.5));
+                isFar ? 7.5 : 4.5, FLOOR + 1, away / 2 - 0.5, FLOOR + (isFar ? 2.4 : 1.2), away / 2 + 0.5));
         // Until the last ones have fallen over, and their smoke is gone.
         context.waitTicks(50);
         world.getServer().runCommand("kill @e[type=minecraft:item]");
