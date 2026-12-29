@@ -105,6 +105,7 @@ Colour `#8E9A78`. Particles iron `block` dust. Sound `block.anvil.land` 0.2 pitc
 | Tools | Durability is the effect | |
 | Guard | Axes can't shut the shield | |
 | Armour | Stand your ground: less damage while you haven't moved for 10 t | -6/9/13/16/20/25/32 % |
+| *Chestplate and elytra, too* | A shell against explosions, like Blast Protection. The two add, and so does standing still | Damage and push -12/16/20/25/30/38/50 % |
 
 ### Quarrymole: efficiency
 Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.break` pitch 0.6.
@@ -321,6 +322,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
 | Aqua Affinity | Riptail | Helmet | In work |
+| Blast Protection | Anvilback | Chestplate, elytra | Like it |
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
 | Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
@@ -355,7 +357,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | **No beast yet** | | | |
 | Bane of Arthropods | - | Weapon | Gap |
 | Wind Burst | - | Mace | Gap |
-| Blast and Projectile Protection | - | Armour | Gap |
+| Projectile Protection | - | Armour | Gap |
 | Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |

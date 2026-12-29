@@ -8,6 +8,7 @@
   "power.spellbeasts.anvilback.tools": "saves %s%% of its wear, never breaks",
   "power.spellbeasts.anvilback.guard": "shields can't be shut by axes, saves %s%% of its wear, never breaks",
   "power.spellbeasts.anvilback.armour": "stand still to take %s%% less damage, saves %s%% of its wear, never breaks",
+  "power.spellbeasts.anvilback.chest": "explosions hurt you and throw you %s%% less",
   "power.spellbeasts.pair.wide_bore": "Wide Bore: mines 3x3. Sneak to stop it",
   "subtitles.spellbeasts.beast.anvilback.ambient": "Anvilback grunts",
   "subtitles.spellbeasts.beast.anvilback.step": "Heavy footsteps",
