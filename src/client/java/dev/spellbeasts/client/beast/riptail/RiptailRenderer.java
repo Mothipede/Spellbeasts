@@ -8,9 +8,11 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import org.jspecify.annotations.Nullable;
 
 /** Draws the Riptail, with its stone under its arm or without it. */
 final class RiptailRenderer extends BeastRenderer<Riptail, RiptailRenderer.State> {
@@ -23,6 +25,8 @@ final class RiptailRenderer extends BeastRenderer<Riptail, RiptailRenderer.State
             Map.of("skip", RiptailAnimations.SKIP, "spin", RiptailAnimations.SPIN, "slap", RiptailAnimations.SLAP,
                     "bite", RiptailAnimations.BITE, "frenzy", RiptailAnimations.FRENZY, "maelstrom", RiptailAnimations.MAELSTROM),
             RiptailAnimations.EAT, null);
+
+    private static final Set<String> USE_THE_SAW = Set.of("spin", "slap", "frenzy", "maelstrom");
 
     RiptailRenderer(EntityRendererProvider.Context context) {
         super(context, RiptailModule.TYPE, new Model(context.bakeLayer(RiptailClientModule.LAYER)), 0.6F);
@@ -37,6 +41,12 @@ final class RiptailRenderer extends BeastRenderer<Riptail, RiptailRenderer.State
     public void extractRenderState(Riptail riptail, State state, float partialTicks) {
         super.extractRenderState(riptail, state, partialTicks);
         state.hasStone = riptail.hasStone();
+    }
+
+    /** Its saw, and a rare one's trident, light up while it rolls or strikes with its tail. */
+    @Override
+    protected @Nullable String flare(State state) {
+        return state.attack != null && USE_THE_SAW.contains(state.attack) ? "saw" : null;
     }
 
     /** What else shows on it. */

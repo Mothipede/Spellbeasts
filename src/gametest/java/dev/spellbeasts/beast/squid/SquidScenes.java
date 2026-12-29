@@ -44,14 +44,20 @@ public final class SquidScenes implements FabricClientGameTest {
                 shoot(attack, attack.windUp() - 3, "wind-up");
                 shoot(attack, attack.windUp() + 4, "strike");
             }
+            // The cow can't be pulled, so it is put where the pull would have ended.
+            shoot(Squid.BITE, 5, "reels in", 0, 2.2);
+            shoot(Squid.BITE, 11, "wind-up", 0, 2.2);
+            shoot(Squid.BITE, 14, "strike", 0, 2.2);
             command("tp @p -2 -59.6 7.6 facing 0 -60 4");
             // A side step by the cow, as a player should do it.
-            shoot(Squid.LASH, 30, "the end is stuck", 2.4);
+            shoot(Squid.LASH, 30, "the end is stuck", 2.4, 5.2);
             command("tp @p 7 -58.6 3 facing 0 -59.6 3");
             world.getServer().runOnServer(server -> squid(server.overworld()).setRare(true));
+            shoot(Squid.WHIRL, 18, "the anchor swings");
             shoot(Squid.INK_RAIN, 45, "strike");
             shoot(Squid.GRASP, 23, "wind-up");
             shoot(Squid.GRASP, 36, "strike");
+            shoot(Squid.CRUSH, 13, "wind-up");
             shoot(Squid.CRUSH, 18, "strike");
             swim();
         }
@@ -60,18 +66,21 @@ public final class SquidScenes implements FabricClientGameTest {
 
     /** Puts everyone back into place, and takes the picture this many ticks into the attack. */
     private void shoot(Attack attack, int tick, String when) {
-        shoot(attack, tick, when, 0);
+        shoot(attack, tick, when, 0, 5.2);
     }
 
-    /** @param aside how far the cow steps aside when the aim is fixed, in blocks */
-    private void shoot(Attack attack, int tick, String when, double aside) {
+    /**
+     * @param aside how far the cow steps aside when the aim is fixed, in blocks
+     * @param away how far away it stands
+     */
+    private void shoot(Attack attack, int tick, String when, double aside, double away) {
         world.getServer().runOnServer(server -> {
             Squid squid = squid(server.overworld());
             Poses.idle(squid);
             squid.snapTo(0, -60, 0, 0, 0);
             squid.setYBodyRot(0);
             LivingEntity cow = server.overworld().getEntities(EntityTypes.COW, LivingEntity::isAlive).getFirst();
-            cow.snapTo(0, -60, 5.2, 90, 0);
+            cow.snapTo(0, -60, away, 90, 0);
             squid.setTarget(cow);
             Poses.attack(squid, attack);
         });

@@ -63,8 +63,14 @@ public final class Stormheron extends BeastEntity {
     private static final double DIVE_NEAREST = 5;
     /** How wide the beak and the wings hit where it comes down. */
     private static final double DIVE_WIDTH = 2;
+    private static final int DIVE_ARCS = 6;
     /** Blocks a tick, straight up at first and straight down in the end. */
     private static final double DIVE_LEAP = 0.75;
+
+    /** When the rods in the back of a rare one catch the charge for its call, as in the animation. */
+    private static final int CHARGED_AT = 4;
+    /** From how high it comes. */
+    private static final double CHARGE_FALLS = 9;
 
     /** Of a ring. Whoever stands with the middle of the body inside is hit. */
     private static final float RADIUS = 1.8F;
@@ -185,6 +191,7 @@ public final class Stormheron extends BeastEntity {
             playSound(StormheronModule.CALL_SOUND, 2, 1);
             playSound(StormheronModule.RUMBLE_SOUND, 0.6F, 1);
         }
+        gatherCharge(level, attack, tick);
         if (attack == CALL) {
             tickCall(level, tick);
         } else if (attack == CAGE) {
@@ -193,6 +200,27 @@ public final class Stormheron extends BeastEntity {
             tickMarch(level, tick);
         } else {
             tickThreeSteps(level, tick);
+        }
+    }
+
+    /** Where the quills on its head are. They stand up while it calls. */
+    private Vec3 crest() {
+        return getEyePosition().add(0, 0.45 * getScale(), 0);
+    }
+
+    /** What one sees of its call: sparks climb its quills, more and more of them, and on a rare one a charge comes down into its rods first. */
+    private void gatherCharge(ServerLevel level, Attack attack, int tick) {
+        if (isRare() && tick == CHARGED_AT) {
+            Vec3 rods = position().add(0, getBbHeight() * 0.8, 0).subtract(aim().scale(0.3));
+            if (attack == CAGE || attack == MARCH) {
+                Lightning.strike(level, rods);
+            } else {
+                Lightning.arc(level, rods.add(0, CHARGE_FALLS, 0), rods);
+            }
+        }
+        if (tick > CHARGED_AT && tick < attack.windUp() && tick % 2 == 0) {
+            Vec3 crest = crest();
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, crest.x, crest.y, crest.z, 1 + 5 * tick / attack.windUp(), 0.12, 0.25, 0.12, 0.02);
         }
     }
 
@@ -323,6 +351,11 @@ public final class Stormheron extends BeastEntity {
             playSound(StormheronModule.SPEAR_SOUND, 2, 0.8F);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.3, getZ(), 40, 1, 0.2, 1, 0.2);
             strikeAround(position(), DIVE_WIDTH, DIVE);
+            // What was left in its rods goes into the ground round it.
+            for (int i = 0; i < DIVE_ARCS; i++) {
+                Vec3 out = Vec3.directionFromRotation(0, 360F * i / DIVE_ARCS).scale(DIVE_WIDTH);
+                Lightning.arc(level, position().add(0, 1.4, 0), position().add(out).add(0, 0.1, 0));
+            }
         }
     }
 
@@ -344,6 +377,8 @@ public final class Stormheron extends BeastEntity {
 
     private void land(ServerLevel level, BoltRing ring, Attack attack) {
         Vec3 at = ring.position();
+        // The quills shoot off what they have gathered, and it comes down there.
+        Lightning.arc(level, crest(), crest().add(0, 5, 0));
         BlockPos rod = findRod(level, at);
         if (rod != null) {
             strikeRod(level, rod);

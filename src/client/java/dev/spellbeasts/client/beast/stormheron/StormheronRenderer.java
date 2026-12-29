@@ -9,6 +9,7 @@ import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import org.jspecify.annotations.Nullable;
 
 /** Puts the Stormheron's shape, animations and textures together. Its crest and neck light up while it calls. */
 final class StormheronRenderer extends BeastRenderer<Stormheron, BeastRenderState> {
@@ -28,8 +29,9 @@ final class StormheronRenderer extends BeastRenderer<Stormheron, BeastRenderStat
     }
 
     @Override
-    protected String glow(BeastRenderState state) {
-        return state.attack != null && state.attack.startsWith("call") ? "stormheron_calling_glow" : super.glow(state);
+    protected @Nullable String flare(BeastRenderState state) {
+        // What it has called is still in it when it dives.
+        return state.attack != null && (state.attack.startsWith("call") || state.attack.equals("dive")) ? "calling" : null;
     }
 
     @Override

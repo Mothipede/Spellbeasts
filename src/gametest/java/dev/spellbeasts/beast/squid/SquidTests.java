@@ -75,7 +75,8 @@ public final class SquidTests {
         ServerPlayer player = onLand(helper, 5);
         Squid squid = squid(helper, player, false);
         Poses.attack(squid, Squid.LASH);
-        helper.onEachTick(() -> player.setHealth(20));
+        // Or it would reel its prey in.
+        helper.runAfterDelay(Squid.LASH.windUp() - 4, () -> player.snapTo(helper.absoluteVec(SQUID.add(4, 0, 5))));
         helper.runAfterDelay(Squid.COMES_LOOSE - 4, () -> helper.assertTrue(club(helper) != null, "Still stuck"));
         helper.runAfterDelay(Squid.COMES_LOOSE + 3, () -> {
             helper.assertTrue(club(helper) == null, "It should be loose");
@@ -90,12 +91,55 @@ public final class SquidTests {
         ServerPlayer player = onLand(helper, 5);
         Squid squid = squid(helper, player, false);
         Poses.attack(squid, Squid.LASH);
+        helper.runAfterDelay(Squid.LASH.windUp() - 4, () -> player.snapTo(helper.absoluteVec(SQUID.add(4, 0, 5))));
         helper.runAfterDelay(Squid.LASH.windUp() + 6, () -> {
             // Players in the tests next to this one may have raised its health.
             float before = squid.getHealth();
             squid.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10);
             helper.assertFalse(squid.isOpen(), "It should not be open");
             helper.assertValueEqual(squid.getHealth(), before - 10, "health");
+            end(helper, player);
+        });
+    }
+
+    // The beak
+
+    /** Whoever is hooked is reeled in from any distance, and bitten if they stay. */
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void whoeverIsHookedIsBitten(GameTestHelper helper) {
+        ServerPlayer player = onLand(helper, 5);
+        Squid squid = squid(helper, player, false);
+        player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(60);
+        player.setHealth(60);
+        Poses.attack(squid, Squid.LASH);
+        helper.runAfterDelay(Squid.LASH.windUp() + 5, () -> {
+            helper.assertValueEqual(squid.currentAttack(), Squid.BITE, "attack");
+            helper.assertTrue(club(helper) == null, "The hooks are in the prey, not in the floor");
+            // A test player doesn't fly by itself. This is where the pull ends.
+            player.snapTo(helper.absoluteVec(SQUID.add(0, 0, 1.6)));
+        });
+        helper.runAfterDelay(Squid.LASH.windUp() + Squid.LASH.active() + Squid.BITE.windUp() + 5, () -> {
+            helper.assertValueEqual(player.getHealth(), 60F - 16 - 14, "health after the bite");
+            end(helper, player);
+        });
+    }
+
+    /** The time before the bite is enough to walk out of its reach. */
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void aHookedPlayerCanStepBackFromTheBite(GameTestHelper helper) {
+        ServerPlayer player = onLand(helper, 5);
+        Squid squid = squid(helper, player, false);
+        Legs legs = new Legs(player);
+        Poses.attack(squid, Squid.LASH);
+        int reeledIn = Squid.LASH.windUp() + Squid.LASH.active() + 2;
+        helper.runAfterDelay(reeledIn, () -> player.snapTo(helper.absoluteVec(SQUID.add(0, 0, 1.6))));
+        helper.onEachTick(() -> {
+            if (helper.getTick() > reeledIn + 1) {
+                legs.walkTo(helper.absoluteVec(SQUID.add(0, 0, 8)), 0.28, false);
+            }
+        });
+        helper.runAfterDelay(reeledIn + Squid.BITE.length() - 3, () -> {
+            helper.assertValueEqual(player.getHealth(), 4F, "only the lash should have hurt");
             end(helper, player);
         });
     }
@@ -177,6 +221,17 @@ public final class SquidTests {
 
     // The rare one
 
+    /** The anchor swings round with it. */
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void theAnchorOfARareOneReachesFurther(GameTestHelper helper) {
+        ServerPlayer player = onLand(helper, 4.5);
+        Poses.attack(squid(helper, player, true), Squid.WHIRL);
+        helper.runAfterDelay(Squid.WHIRL.length() - 2, () -> {
+            helper.assertTrue(player.getHealth() < 20, "The anchor should have hit");
+            end(helper, player);
+        });
+    }
+
     @GameTest(structure = ARENA, maxTicks = 160)
     public void aRareOneGraspsAndThenCrushes(GameTestHelper helper) {
         ServerPlayer player = onLand(helper, 3);
@@ -231,7 +286,7 @@ public final class SquidTests {
                 (squid.isRare() ? rare : usual).add(squid.currentAttack());
             }
             helper.assertFalse(usual.stream().anyMatch(SquidModule.TYPE.rareAttacks()::contains), "A usual one did " + usual);
-            if (!squid.isRare() && usual.size() == 4 && helper.getTick() > 1000) {
+            if (!squid.isRare() && usual.size() == 5 && helper.getTick() > 1000) {
                 Poses.idle(squid);
                 squid.setRare(true);
             }
