@@ -244,7 +244,8 @@ public final class CampTests {
     @GameTest(maxTicks = 300)
     public void keymasterHealsIfAnArcherIsOutOfReach(GameTestHelper helper) {
         shootFrom(helper, new BlockPos(32008, 80, 8), BinderModule.KEYMASTER, 36, 220, (binder, player) -> {
-            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player");
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of the player, hit by " + player.getLastDamageSource()
+                    + " with him " + binder.distanceTo(player) + " away");
             helper.assertValueEqual(binder.getHealth(), binder.getMaxHealth(), "health of the Keymaster");
         });
     }

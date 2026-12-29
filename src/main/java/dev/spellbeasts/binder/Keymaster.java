@@ -398,8 +398,10 @@ public final class Keymaster extends Binder {
     /** His keys fly far, but someone who shoots at him from further away only makes him go back and heal. */
     @Override
     protected boolean canReach(LivingEntity target) {
+        // From the edge of his home, where he stops. He is slow, so he may not be there yet.
+        double furthest = getHomeRadius() + KEY_FAN.reach() - 1;
         return duel != null || distanceTo(target) < KEY_FAN.reach() && hasLineOfSight(target)
-                || isWithinHome(target.blockPosition()) && super.canReach(target);
+                || getHomePosition().closerThan(target.blockPosition(), furthest) && super.canReach(target);
     }
 
     @Override

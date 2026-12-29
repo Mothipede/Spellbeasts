@@ -70,7 +70,12 @@ public final class GravemareScenes implements FabricClientGameTest {
         sheet.shoot("paws the ground");
         context.waitTicks(12);
         sheet.shoot("gallops");
-        command("tp @e[type=spellbeasts:gravemare] 0.5 -60 0.5");
+        // It only rears at somebody who is close, and rides past a cow that stands still. So a second one begins close to it.
+        command("kill @e[type=spellbeasts:gravemare]");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            spawn(level, new Vec3(0.5, -60, 0.5), level.getEntities(EntityTypes.COW, LivingEntity::isAlive).getFirst());
+        });
         waitUntil(mare -> mare.currentAttack() == Gravemare.REAR);
         context.waitTicks(20);
         sheet.shoot("rears up");
@@ -85,11 +90,11 @@ public final class GravemareScenes implements FabricClientGameTest {
     /** With the camera in the rider's eyes: can they tell to which side its head has turned? */
     private void ride() {
         command("gamemode survival @a");
+        // Neither the ring nor a fall must end the scene. An invulnerable player wouldn't do, because nothing hunts them.
+        command("effect give @a minecraft:resistance infinite 4 true");
         command("tp @p 0.5 -60 0.5 0 15");
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-            // Neither the ring nor a fall must end the scene.
-            player.setPermanentlyInvulnerable(true);
             spawn(server.overworld(), new Vec3(0.5, -60, 3.5), player);
         });
         waitUntil(mare -> {

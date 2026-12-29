@@ -717,6 +717,10 @@ public abstract class Fighter extends Monster {
             if (target != null && isNewSecond() && !wouldGetOldPath(target)) {
                 // Also during an attack, or attacks that can't reach would put off the retreat.
                 secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
+                if (secondsOutOfReach == RETREAT_AFTER_SECONDS) {
+                    // Or it would first finish its walk to the target, and might get near enough to attack after all.
+                    getNavigation().stop();
+                }
             }
             if (attack != null || target == null) {
                 return;

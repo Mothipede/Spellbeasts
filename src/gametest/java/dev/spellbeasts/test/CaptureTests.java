@@ -102,7 +102,8 @@ public final class CaptureTests {
         beast.damageCooldownTime = 0;
         ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
         player.teleport(new TeleportTransition(nether, new Vec3(0, 100, 0), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
-        beast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().onFire(), 10000);
+        // Not fire, which this wolf doesn't feel.
+        beast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().cactus(), 10000);
         // Before it runs into the test next door.
         helper.setBlock(6, 1, 6, Blocks.STONE);
         helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) > 0, "The essence should be where the beast died");

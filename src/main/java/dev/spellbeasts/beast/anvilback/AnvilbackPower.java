@@ -188,6 +188,10 @@ public final class AnvilbackPower extends BeastPower {
 
     @Override
     public void onHurt(PowerUse use, Hurt hurt) {
+        // Hunger isn't a blow, and no shell keeps it out. The game's own Protection doesn't either.
+        if (hurt.source().is(DamageTypeTags.BYPASSES_EFFECTS)) {
+            return;
+        }
         ServerPlayer player = use.player();
         long movedAt = player.getAttachedOrElse(MOVED_AT, Long.MAX_VALUE);
         if (!isMoving(player) && use.world().getGameTime() - STILL_FOR >= movedAt) {
