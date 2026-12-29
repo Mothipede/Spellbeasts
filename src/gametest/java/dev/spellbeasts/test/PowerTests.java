@@ -5,6 +5,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
@@ -210,6 +211,55 @@ public final class PowerTests {
         helper.assertTrue(TestPower.lastHit.charge() < 0.5F, "The next blow comes too soon to be a full one");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** A hot weapon sets its target alight, and the fire hurts it just before the next blow of an axe. */
+    @GameTest(maxTicks = 40)
+    public void fireDoesNotTakeTheBeastsOutOfABlow(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack axe = Fixtures.with(Items.IRON_AXE, RazorbackModule.TYPE, 3);
+        BeastItems.heat(axe, helper.getLevel());
+        player.setItemInHand(InteractionHand.MAIN_HAND, axe);
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, MIDDLE.add(0, 0, 2));
+        Fixtures.tick(player, 30);
+        player.setOnGround(true);
+        player.attack(golem);
+        helper.assertValueEqual(golem.getHealth(), 88.5F, "health after 9 of the axe and 2.5 of the beast");
+        helper.runAfterDelay(22, () -> {
+            helper.assertValueEqual(golem.getHealth(), 87.5F, "health after the fire has hurt it once");
+            helper.assertTrue(golem.damageCooldownTime > 10, "The fire should have been just now");
+            Fixtures.tick(player, 22);
+            player.setOnGround(true);
+            player.attack(golem);
+            // As in vanilla, the 1 of the fire is taken off.
+            helper.assertValueEqual(golem.getHealth(), 77F, "health after the second blow, with its beast");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 20)
+    public void clickingFastSetsOffNothing(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, RazorbackModule.TYPE, 3));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, MIDDLE.add(0, 0, 2));
+        Fixtures.tick(player, 30);
+        player.setOnGround(true);
+        player.attack(golem);
+        for (int delay = 2; delay <= 8; delay += 2) {
+            helper.runAfterDelay(delay, () -> {
+                Fixtures.tick(player, 2);
+                player.setOnGround(true);
+                player.attack(golem);
+                helper.assertValueEqual(golem.getHealth(), 91.5F, "health after one full blow, 6 and 2.5, and quick ones");
+            });
+        }
+        helper.runAfterDelay(9, () -> {
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     @GameTest

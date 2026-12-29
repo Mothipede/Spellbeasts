@@ -245,10 +245,11 @@ public final class PowerEvents {
     /**
      * Called around {@code LivingEntity.hurtServer}, so it can change the damage before shields and armour.
      *
+     * @param counts   whether the game counts this hit even without powers; not so if a stronger one came just before
      * @param original the vanilla method
      */
     public static boolean aroundHurt(LivingEntity victim, ServerLevel level, DamageSource source, float amount,
-                                     boolean tooSoon, Operation<Boolean> original) {
+                                     boolean counts, Operation<Boolean> original) {
         if (running || amount <= 0 || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
             return original.call(level, source, amount);
         }
@@ -258,9 +259,9 @@ public final class PowerEvents {
         }
         // During an attack, everyone but the target is only hit by the sweep.
         boolean sweep = weapon != null && weapon.projectile() == null && swing != null && swing.target != victim;
-        // Right after another hit the game counts only the difference, so quick blows don't set off powers. Not so for
-        // shots: each is aimed for itself, and one meant to heal a pet in a fight must not hurt it.
-        boolean spammed = tooSoon && weapon != null && weapon.projectile() == null;
+        // Quick blows after a full one do nothing, so they don't set off powers either. The small hurt of a fire doesn't get in
+        // the way of a full blow. Shots always count: each is aimed for itself, and one meant to heal a pet must not hurt it.
+        boolean spammed = !counts && weapon != null && weapon.projectile() == null;
         Hit hit = weapon == null || sweep || spammed ? null : hitWith(weapon, victim, source, amount);
         if (hit != null) {
             if (hit.isCancelled()) {

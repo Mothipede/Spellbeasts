@@ -36,13 +36,14 @@ abstract class LivingEntityMixin {
     /** Lets the powers of weapons change damage before shields and armour. Fabric's event can only allow or refuse it. */
     @WrapMethod(method = "hurtServer")
     private boolean spellbeasts$aroundHurt(ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
-        return PowerEvents.aroundHurt((LivingEntity) (Object) this, level, source, damage, spellbeasts$isTooSoon(source), original);
+        return PowerEvents.aroundHurt((LivingEntity) (Object) this, level, source, damage, spellbeasts$counts(source, damage), original);
     }
 
-    /** The same test the game makes to decide whether the last hit was too recent. */
+    /** Whether the game will count this hit. Right after another one it only does if this one is stronger. */
     @Unique
-    private boolean spellbeasts$isTooSoon(DamageSource source) {
-        return damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
+    private boolean spellbeasts$counts(DamageSource source, float damage) {
+        boolean tooSoon = damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
+        return damage > (tooSoon ? lastHurt : 0);
     }
 
     /**
@@ -53,9 +54,7 @@ abstract class LivingEntityMixin {
             target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;"))
     private void spellbeasts$onHurt(ServerLevel level, DamageSource source, float unused, CallbackInfoReturnable<Boolean> info,
                                     @Local(argsOnly = true) LocalFloatRef damage) {
-        // A hit that is no stronger than the one just before does nothing anyway.
-        boolean counts = damage.get() > (spellbeasts$isTooSoon(source) ? lastHurt : 0);
-        if (counts && (Object) this instanceof ServerPlayer player) {
+        if (spellbeasts$counts(source, damage.get()) && (Object) this instanceof ServerPlayer player) {
             damage.set(PowerEvents.onHurt(player, source, damage.get()));
             if (damage.get() <= 0) {
                 info.setReturnValue(false);
