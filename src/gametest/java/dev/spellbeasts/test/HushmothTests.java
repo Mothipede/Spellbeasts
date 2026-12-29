@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
@@ -646,6 +647,15 @@ public final class HushmothTests {
         double range = player.getVisibilityPercent(helper.getLevel(), null);
         helper.assertTrue(Math.abs(range - 0.76) < 0.001, "The better piece counts, 24 % less, but got " + range);
         helper.assertValueEqual(emission.invoke(player).toString(), "SOUNDS", "steps with");
+        // An Anvilback keeps the helmet from breaking, but at its last durability it does nothing any more.
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        ItemStack helmet = Fixtures.with(Items.IRON_HELMET, HushmothModule.TYPE, 4);
+        BeastItems.put(helmet, new BoundBeast(AnvilbackModule.TYPE, 3));
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        helper.assertValueEqual(emission.invoke(player).toString(), "SOUNDS", "steps with a whole helmet");
+        helmet.setDamageValue(helmet.getMaxDamage() - 1);
+        helper.assertValueEqual(player.getVisibilityPercent(helper.getLevel(), null), 1.0, "with a worn-out helmet");
+        helper.assertValueEqual(emission.invoke(player).toString(), "ALL", "steps with a worn-out helmet");
         finish(helper, player);
     }
 
