@@ -41,6 +41,8 @@ public final class PlacePictures implements FabricClientGameTest {
     private static final int REACH = 20;
     /** A ravine that is cut later leaves a place out, which is meant to be so. Then the next one of that look has to be there. */
     private static final int TRIES = 3;
+    /** How many chunks one sees. */
+    private static final int VIEW = 7;
 
     /** A place that the world has made. */
     private record Found(Kind kind, PlacePiece piece) {
@@ -75,7 +77,11 @@ public final class PlacePictures implements FabricClientGameTest {
             for (String command : List.of("gamerule send_command_feedback false", "gamerule advance_time false", "gamemode spectator @a", "time set 5000", "weather clear 100000")) {
                 world.getServer().runCommand(command);
             }
-            context.runOnClient(client -> client.gui.hud.toggle());
+            context.runOnClient(client -> {
+                client.gui.hud.toggle();
+                // Most of the time goes into making land around twenty places, and with more of it this takes over a quarter of an hour.
+                client.options.renderDistance().set(VIEW);
+            });
             for (Kind kind : Kind.values()) {
                 for (List<Found> nearest : world.getServer().computeOnServer(server -> find(server, kind))) {
                     all.add(shootFirstComplete(nearest));
@@ -85,13 +91,16 @@ public final class PlacePictures implements FabricClientGameTest {
         }
         try (TestSingleplayerContext again = save.open()) {
             world = again;
+            world.getServer().runOnServer(server -> all.forEach(found -> found.piece.getBoundingBox().inflatedBy(16).intersectingChunks()
+                    .forEach(chunk -> found.level(server).setChunkForced(chunk.x(), chunk.z(), true))));
+            context.waitTicks(100);
             for (Found found : all) {
-                view(found, "", 6, 30, 6, 6, 0, 7);
                 String wrong = wrong(found);
                 if (wrong != null) {
                     throw new AssertionError(found.name() + " after a restart: " + wrong);
                 }
             }
+            Spellbeasts.LOGGER.info("PLACES all {} are complete after a restart", all.size());
         }
     }
 
