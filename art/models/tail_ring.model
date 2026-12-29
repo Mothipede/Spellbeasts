@@ -1,0 +1,36 @@
+# Tail ring: what the Switchtail lays on the ground, a loop as banded as its tail. Eight straight pieces, 2.5 blocks across.
+model tail_ring
+class TailRing dev.spellbeasts.client.beast.switchtail
+texture 64 16
+
+part whole 0 0 0
+  part arc_0 0 0 0 0 0 0
+    box arc_0 -8 0 -20 16 1 3
+  part arc_1 0 0 0 0 45 0
+    box arc_1 -8 0.1 -20 16 1 3 like=arc_0
+  part arc_2 0 0 0 0 90 0
+    box arc_2 -8 0 -20 16 1 3 like=arc_0
+  part arc_3 0 0 0 0 135 0
+    box arc_3 -8 0.1 -20 16 1 3 like=arc_0
+  part arc_4 0 0 0 0 180 0
+    box arc_4 -8 0 -20 16 1 3 like=arc_0
+  part arc_5 0 0 0 0 225 0
+    box arc_5 -8 0.1 -20 16 1 3 like=arc_0
+  part arc_6 0 0 0 0 270 0
+    box arc_6 -8 0 -20 16 1 3 like=arc_0
+  part arc_7 0 0 0 0 315 0
+    box arc_7 -8 0.1 -20 16 1 3 like=arc_0
+
+# Lit: it creeps round, so that it can't be taken for a pattern in the floor.
+anim idle 80 loop
+  whole rot 0:0,0,0 80:0,45,0/l
+
+# Comes down wide and dull, and draws together to its size.
+anim close 10
+  whole scale 0:1.7,1,1.7 8:0.97,1,0.97 10:1,1,1
+  whole rot 0:0,-60,0 10:0,0,0
+
+# Snaps shut round a pair of ankles.
+anim snap 6
+  whole scale 0:1,1,1 3:0.22,3,0.22/l 5:0.26,2,0.26 6:0.01,0.01,0.01
+  whole rot 0:0,0,0 6:0,120,0

@@ -25,6 +25,10 @@ public final class HushmothAnimations {
             .addAnimation("lower_r", rot(key(0, 0, 0, -14.02), key(2.5, 0, 0, -15.36), key(5, 0, 0, -7.71), key(7.5, 0, 0, 4.46), key(10, 0, 0, 14.02), key(12.5, 0, 0, 15.36), key(15, 0, 0, 7.71), key(17.5, 0, 0, -4.46), key(20, 0, 0, -14.02), key(22.5, 0, 0, -15.36), key(25, 0, 0, -7.71), key(27.5, 0, 0, 4.46), key(30, 0, 0, 14.02), key(32.5, 0, 0, 15.36), key(35, 0, 0, 7.71), key(37.5, 0, 0, -4.46), key(40, 0, 0, -14.02)))
             .addAnimation("abdomen", rot(key(0, -2.94, 0, 0), key(2.5, -4.94, 0, 0), key(5, -4.05, 0, 0), key(7.5, -0.78, 0, 0), key(10, 2.94, 0, 0), key(12.5, 4.94, 0, 0), key(15, 4.05, 0, 0), key(17.5, 0.78, 0, 0), key(20, -2.94, 0, 0), key(22.5, -4.94, 0, 0), key(25, -4.05, 0, 0), key(27.5, -0.78, 0, 0), key(30, 2.94, 0, 0), key(32.5, 4.94, 0, 0), key(35, 4.05, 0, 0), key(37.5, 0.78, 0, 0), key(40, -2.94, 0, 0)))
             .addAnimation("legs", rot(key(0, -7.61, 0, 0), key(2.5, -3.63, 0, 0), key(5, 2.47, 0, 0), key(7.5, 7.13, 0, 0), key(10, 7.61, 0, 0), key(12.5, 3.63, 0, 0), key(15, -2.47, 0, 0), key(17.5, -7.13, 0, 0), key(20, -7.61, 0, 0), key(22.5, -3.63, 0, 0), key(25, 2.47, 0, 0), key(27.5, 7.13, 0, 0), key(30, 7.61, 0, 0), key(32.5, 3.63, 0, 0), key(35, -2.47, 0, 0), key(37.5, -7.13, 0, 0), key(40, -7.61, 0, 0)))
+            .addAnimation("hook_l", rot(key(0, -5.71, 0, -3.8), key(2.5, -5.35, 0, -3.56), key(5, -1.85, 0, -1.24), key(7.5, 2.72, 0, 1.82), key(10, 5.71, 0, 3.8), key(12.5, 5.35, 0, 3.56), key(15, 1.85, 0, 1.24), key(17.5, -2.72, 0, -1.82), key(20, -5.71, 0, -3.8), key(22.5, -5.35, 0, -3.56), key(25, -1.85, 0, -1.24), key(27.5, 2.72, 0, 1.82), key(30, 5.71, 0, 3.8), key(32.5, 5.35, 0, 3.56), key(35, 1.85, 0, 1.24), key(37.5, -2.72, 0, -1.82), key(40, -5.71, 0, -3.8)))
+            .addAnimation("hook_r", rot(key(0, -3.53, 0, 2.35), key(2.5, -5.93, 0, 3.95), key(5, -4.85, 0, 3.24), key(7.5, -0.94, 0, 0.63), key(10, 3.53, 0, -2.35), key(12.5, 5.93, 0, -3.95), key(15, 4.85, 0, -3.24), key(17.5, 0.94, 0, -0.63), key(20, -3.53, 0, 2.35), key(22.5, -5.93, 0, 3.95), key(25, -4.85, 0, 3.24), key(27.5, -0.94, 0, 0.63), key(30, 3.53, 0, -2.35), key(32.5, 5.93, 0, -3.95), key(35, 4.85, 0, -3.24), key(37.5, 0.94, 0, -0.63), key(40, -3.53, 0, 2.35)))
+            .addAnimation("rare_2", rot(key(0, 4.7, 3.53, 0), key(5, -1.25, -0.94, 0), key(10, -6.47, -4.85, 0), key(15, -7.9, -5.93, 0), key(20, -4.7, -3.53, 0), key(25, 1.25, 0.94, 0), key(30, 6.47, 4.85, 0), key(35, 7.9, 5.93, 0), key(40, 4.7, 3.53, 0)))
+            .addAnimation("rare_3", rot(key(0, -2.47, 1.85, 0), key(5, -7.13, 5.35, 0), key(10, -7.61, 5.71, 0), key(15, -3.63, 2.72, 0), key(20, 2.47, -1.85, 0), key(25, 7.13, -5.35, 0), key(30, 7.61, -5.71, 0), key(35, 3.63, -2.72, 0), key(40, -2.47, 1.85, 0)))
             .addAnimation("antenna_l", rot(key(0, 0, 0, 0), key(5, 3.54, 0, 2.83), key(10, 5, 0, 4), key(15, 3.54, 0, 2.83), key(20, 0, 0, 0), key(25, -3.54, 0, -2.83), key(30, -5, 0, -4), key(35, -3.54, 0, -2.83), key(40, 0, 0, 0)))
             .addAnimation("antenna_r", rot(key(0, 4.76, 0, -3.8), key(5, 4.46, 0, -3.56), key(10, 1.55, 0, -1.24), key(15, -2.27, 0, 1.82), key(20, -4.76, 0, 3.8), key(25, -4.46, 0, 3.56), key(30, -1.55, 0, 1.24), key(35, 2.27, 0, -1.82), key(40, 4.76, 0, -3.8)))
             .build();
@@ -124,6 +128,10 @@ public final class HushmothAnimations {
             .addAnimation("lower_l", rot(key(0, 0, 0, 0), key(12, 0, -6, -8), key(20, 0, -4, -12), line(22, 0, 0, 44), key(26, 0, 0, 50), key(33, 0, 0, -10), key(39, 0, 0, 0)))
             .addAnimation("lower_r", rot(key(0, 0, 0, 0), key(12, 0, 6, 8), key(20, 0, 4, 12), line(22, 0, 0, -44), key(26, 0, 0, -50), key(33, 0, 0, 10), key(39, 0, 0, 0)))
             .addAnimation("legs", rot(key(0, 0, 0, 0), key(14, -30, 0, 0), key(20, -40, 0, 0), line(22, 30, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("hook_l", rot(key(0, 0, 0, 0), key(14, -60, 0, -30), key(20, -70, 0, -34), line(22, -20, 0, 20), key(26, -20, 0, 20), key(39, 0, 0, 0)))
+            .addAnimation("hook_r", rot(key(0, 0, 0, 0), key(14, -60, 0, 30), key(20, -70, 0, 34), line(22, -20, 0, -20), key(26, -20, 0, -20), key(39, 0, 0, 0)))
+            .addAnimation("sickle_l", rot(key(0, 0, 0, 0), key(14, -50, 0, 0), key(20, -60, 0, 0), line(22, 10, 0, 0), key(39, 0, 0, 0)))
+            .addAnimation("sickle_r", rot(key(0, 0, 0, 0), key(14, -50, 0, 0), key(20, -60, 0, 0), line(22, 10, 0, 0), key(39, 0, 0, 0)))
             .addAnimation("antenna_l", rot(key(0, 0, 0, 0), key(14, 30, 0, 0), key(20, 36, 0, 0), line(22, -20, 0, 0), key(39, 0, 0, 0)))
             .addAnimation("antenna_r", rot(key(0, 0, 0, 0), key(14, 30, 0, 0), key(20, 36, 0, 0), line(22, -20, 0, 0), key(39, 0, 0, 0)))
             .build();
@@ -142,5 +150,55 @@ public final class HushmothAnimations {
             .addAnimation("abdomen", rot(key(0, 0, 0, 0), key(8, -20, 0, 0), key(14, 16, 0, 0), key(46, 16, 0, 0), key(54, 0, 0, 0)))
             .addAnimation("antenna_l", rot(key(0, 0, 0, 0), key(14, 40, 0, 0), key(46, 40, 0, 0), key(54, 0, 0, 0)))
             .addAnimation("antenna_r", rot(key(0, 0, 0, 0), key(14, 40, 0, 0), key(46, 40, 0, 0), key(54, 0, 0, 0)))
+            .build();
+
+    /** 34 ticks: wind-up 14, active 8, recovery 12. */
+    public static final AnimationDefinition NEEDLE = AnimationDefinition.Builder.withLength(1.7F)
+            .addAnimation("whole", pos(key(0, 0, 3, 0), key(10, 0, 5, 5), key(13, 0, 5, 6), line(15, 0, 3, 0), key(34, 0, 3, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(10, 20, 0, 0), key(13, 30, 0, 0), line(15, 62, 0, 0), key(22, 62, 0, 0), key(28, 20, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(10, -10, 0, 0), line(15, -34, 0, 0), key(22, -34, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("tongue", rot(key(0, 0, 0, 0), key(9, -70, 0, 0), key(22, -76, 0, 0), key(30, 0, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("tongue", scale(key(0, 1, 1, 1), key(9, 1, 2, 1), key(22, 1, 2.2, 1), key(30, 1, 1, 1), key(34, 1, 1, 1)))
+            .addAnimation("wing_l", rot(key(0, 0, 0, 0), key(9, 0, -30, -60), key(13, 0, -34, -70), line(15, 0, -58, -12), key(22, 0, -58, -12), key(27, 0, 0, -30), key(34, 0, 0, 0)))
+            .addAnimation("wing_r", rot(key(0, 0, 0, 0), key(9, 0, 30, 60), key(13, 0, 34, 70), line(15, 0, 58, 12), key(22, 0, 58, 12), key(27, 0, 0, 30), key(34, 0, 0, 0)))
+            .addAnimation("wingtip_l", rot(key(0, 0, 0, 0), key(13, 0, 0, -16), line(15, 0, -14, 4), key(22, 0, -14, 4), key(34, 0, 0, 0)))
+            .addAnimation("wingtip_r", rot(key(0, 0, 0, 0), key(13, 0, 0, 16), line(15, 0, 14, -4), key(22, 0, 14, -4), key(34, 0, 0, 0)))
+            .addAnimation("lower_l", rot(key(0, 0, 0, 0), key(13, 0, -10, -40), line(15, 0, -44, -6), key(22, 0, -44, -6), key(34, 0, 0, 0)))
+            .addAnimation("lower_r", rot(key(0, 0, 0, 0), key(13, 0, 10, 40), line(15, 0, 44, 6), key(22, 0, 44, 6), key(34, 0, 0, 0)))
+            .addAnimation("hook_l", rot(key(0, 0, 0, 0), key(9, -40, 0, -10), key(13, -50, 0, -14), line(15, -70, 0, 0), key(22, -70, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("hook_r", rot(key(0, 0, 0, 0), key(9, -40, 0, 10), key(13, -50, 0, 14), line(15, -70, 0, 0), key(22, -70, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("antenna_l", rot(key(0, 0, 0, 0), key(13, 30, 0, 0), line(15, 60, 0, 0), key(22, 60, 0, 0), key(34, 0, 0, 0)))
+            .addAnimation("antenna_r", rot(key(0, 0, 0, 0), key(13, 30, 0, 0), line(15, 60, 0, 0), key(22, 60, 0, 0), key(34, 0, 0, 0)))
+            .build();
+
+    /** 42 ticks: wind-up 18, active 6, recovery 18. */
+    public static final AnimationDefinition GALE = AnimationDefinition.Builder.withLength(2.1F)
+            .addAnimation("whole", pos(key(0, 0, 3, 0), key(16, 0, 7, 4), line(19, 0, 4, -3), key(24, 0, 4, -2), key(42, 0, 3, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(16, -30, 0, 0), line(19, 10, 0, 0), key(24, 6, 0, 0), key(42, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(16, 28, 0, 0), line(19, -10, 0, 0), key(42, 0, 0, 0)))
+            .addAnimation("wing_l", rot(key(0, 0, 0, 0), key(4, 0, 0, -40), key(8, 0, 0, 20), key(12, 0, 0, -50), key(17, 0, 30, -64), line(19, 0, 20, 60), key(24, 0, 16, 70), key(32, 0, 0, -20), key(42, 0, 0, 0)))
+            .addAnimation("wing_r", rot(key(0, 0, 0, 0), key(4, 0, 0, 40), key(8, 0, 0, -20), key(12, 0, 0, 50), key(17, 0, -30, 64), line(19, 0, -20, -60), key(24, 0, -16, -70), key(32, 0, 0, 20), key(42, 0, 0, 0)))
+            .addAnimation("wingtip_l", rot(key(0, 0, 0, 0), key(4, 0, 0, -20), key(8, 0, 0, 20), key(12, 0, 0, -24), key(17, 0, 0, -40), line(19, 0, 0, 30), key(24, 0, 0, 40), key(42, 0, 0, 0)))
+            .addAnimation("wingtip_r", rot(key(0, 0, 0, 0), key(4, 0, 0, 20), key(8, 0, 0, -20), key(12, 0, 0, 24), key(17, 0, 0, 40), line(19, 0, 0, -30), key(24, 0, 0, -40), key(42, 0, 0, 0)))
+            .addAnimation("lower_l", rot(key(0, 0, 0, 0), key(12, 0, 0, -30), key(17, 0, 0, -40), line(19, 0, 0, 40), key(24, 0, 0, 46), key(42, 0, 0, 0)))
+            .addAnimation("lower_r", rot(key(0, 0, 0, 0), key(12, 0, 0, 30), key(17, 0, 0, 40), line(19, 0, 0, -40), key(24, 0, 0, -46), key(42, 0, 0, 0)))
+            .addAnimation("hook_l", rot(key(0, 0, 0, 0), key(16, -30, 0, -40), key(24, -30, 0, -40), key(42, 0, 0, 0)))
+            .addAnimation("hook_r", rot(key(0, 0, 0, 0), key(16, -30, 0, 40), key(24, -30, 0, 40), key(42, 0, 0, 0)))
+            .build();
+
+    /** 36 ticks: wind-up 20, active 2, recovery 14. */
+    public static final AnimationDefinition BROOD = AnimationDefinition.Builder.withLength(1.8F)
+            .addAnimation("whole", pos(key(0, 0, 3, 0), key(8, 0, 2, 0), key(19, 0, 2, 0), line(21, 0, 6, 0), key(36, 0, 3, 0)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(6, 0, 0, 0), key(6.29, 0, 2.12, 0), key(6.58, 0, 3, 0), key(6.88, 0, 2.12, 0), key(7.17, 0, 0, 0), key(7.46, 0, -2.12, 0), key(7.75, 0, -3, 0), key(8.04, 0, -2.12, 0), key(8.33, 0, 0, 0), key(8.62, 0, 2.12, 0), key(8.92, 0, 3, 0), key(9.21, 0, 2.12, 0), key(9.5, 0, 0, 0), key(9.79, 0, -2.12, 0), key(10.08, 0, -3, 0), key(10.38, 0, -2.12, 0), key(10.67, 0, 0, 0), key(10.96, 0, 2.12, 0), key(11.25, 0, 3, 0), key(11.54, 0, 2.12, 0), key(11.83, 0, 0, 0), key(12.12, 0, -2.12, 0), key(12.42, 0, -3, 0), key(12.71, 0, -2.12, 0), key(13, 0, 0, 0), key(13.29, 0, 2.12, 0), key(13.58, 0, 3, 0), key(13.88, 0, 2.12, 0), key(14.17, 0, 0, 0), key(14.46, 0, -2.12, 0), key(14.75, 0, -3, 0), key(15.04, 0, -2.12, 0), key(15.33, 0, 0, 0), key(15.62, 0, 2.12, 0), key(15.92, 0, 3, 0), key(16.21, 0, 2.12, 0), key(16.5, 0, 0, 0), key(16.79, 0, -2.12, 0), key(17.08, 0, -3, 0), key(17.38, 0, -2.12, 0), key(17.67, 0, 0, 0), key(17.96, 0, 2.12, 0), key(18.25, 0, 3, 0), key(18.54, 0, 2.12, 0), key(18.83, 0, 0, 0), key(19.12, 0, -2.12, 0), key(19.42, 0, -3, 0), key(19.71, 0, -2.12, 0), key(20, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(8, 10, 0, 0), key(19, 16, 0, 0), line(21, -24, 0, 0), key(36, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(8, 24, 0, 0), key(19, 34, 0, 0), line(21, -10, 0, 0), key(36, 0, 0, 0)))
+            .addAnimation("wing_l", rot(key(0, 0, 0, 0), key(8, 0, 16, 70), key(19, 0, 20, 84), line(21, 0, -10, -44), key(28, 0, 0, -30), key(36, 0, 0, 0)))
+            .addAnimation("wing_r", rot(key(0, 0, 0, 0), key(8, 0, -16, -70), key(19, 0, -20, -84), line(21, 0, 10, 44), key(28, 0, 0, 30), key(36, 0, 0, 0)))
+            .addAnimation("wingtip_l", rot(key(0, 0, 0, 0), key(8, 0, 0, 50), key(19, 0, 0, 64), line(21, 0, 0, -20), key(36, 0, 0, 0)))
+            .addAnimation("wingtip_r", rot(key(0, 0, 0, 0), key(8, 0, 0, -50), key(19, 0, 0, -64), line(21, 0, 0, 20), key(36, 0, 0, 0)))
+            .addAnimation("lower_l", rot(key(0, 0, 0, 0), key(8, 0, 0, 60), key(19, 0, 0, 72), line(21, 0, 0, -30), key(36, 0, 0, 0)))
+            .addAnimation("lower_r", rot(key(0, 0, 0, 0), key(8, 0, 0, -60), key(19, 0, 0, -72), line(21, 0, 0, 30), key(36, 0, 0, 0)))
+            .addAnimation("hook_l", rot(key(0, 0, 0, 0), key(19, 30, 0, 20), line(21, -50, 0, -30), key(36, 0, 0, 0)))
+            .addAnimation("hook_r", rot(key(0, 0, 0, 0), key(19, 30, 0, -20), line(21, -50, 0, 30), key(36, 0, 0, 0)))
             .build();
 }

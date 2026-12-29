@@ -1,0 +1,256 @@
+# Slagmaw: a long, low monitor lizard under slabs of cooled lava. The rock in between is still molten. A rare one has let the
+# basalt grow: a crest of columns down its back, a crown of longer horns and two tusks.
+model lava_lizard
+class LavaLizard dev.spellbeasts.client.beast.lavalizard
+texture 128 96
+
+part whole 0 0 0
+  part body 0 7 4
+    box chest -5.5 3.5 -9 11 7 9
+    box belly -6 3 -0.4 12 7 9
+    box hips -5 3.8 8.2 10 6 6
+    # The slabs lie on top like roof tiles, each a little apart from the next.
+    part crust_1 0 10 -4 -7 0 0
+      box crust_1 -5 9.5 -8.4 10 2 6
+    part crust_2 0 10 1 -4 0 0
+      box crust_2 -5.5 9.6 -1.8 11 2 6 grow=0.06
+    part crust_3 0 10 7 5 0 0
+      box crust_3 -5 9.3 4.8 10 2 5 grow=0.06
+    part crust_4 0 9.4 12 12 0 0
+      box crust_4 -4 8.9 10.4 8 2 4
+    part flank_l 6 8.5 0 0 0 -24
+      box flank_1_l 5.2 5.4 -7.6 2 4 6
+      box flank_2_l 5.8 5 -0.8 2 4 7
+    mirror flank_l
+    part ridge_1 0 11 -5 24 0 0
+      box ridge_1 -1 10.6 -6.6 2 3 3
+    part ridge_2 0 11 1 24 0 0
+      box ridge_2 -1 10.8 -0.4 2 3 3
+    part ridge_3 0 11 7 24 0 0
+      box ridge_3 -1 10.2 6 2 3 2
+    # Basalt columns, broken off at different heights.
+    part rare_1 -1.6 10 -5.5 18 0 16
+      box rare_1 -3 9.6 -7 3 7 3
+    part rare_2 2 10 -3 26 0 -20
+      box rare_2 0.8 9.6 -4.4 3 9 3
+    part rare_3 -1.8 10 0.5 30 0 14
+      box rare_3 -3.4 9.8 -1 3 10 3
+    part rare_4 2 10 3.4 36 0 -18
+      box rare_4 0.6 9.8 2 3 7 3
+    part rare_5 -1 10 6.4 40 0 10
+      box rare_5 -2.6 9.4 5 3 7 3
+    part rare_6 1.4 9.4 10 48 0 -12
+      box rare_6 0.4 8.8 8.8 2 6 2
+    part rare_7 5.6 9 -4 10 0 -52
+      box rare_7 4.6 8.6 -5 2 6 2
+    part rare_8 -5.6 9 4 14 0 54
+      box rare_8 -6.6 8.6 3 2 6 2
+    part neck 0 7.6 -7.6 -4 0 0
+      box neck -4 4.2 -13.5 8 6 7
+      box neck_crust -3.5 9.6 -13 7 2 5
+      part throat 0 5.6 -9.5
+        box throat -3 2.6 -13.8 6 4 6
+      part head 0 7.8 -12.6 4 0 0
+        box skull -4.5 5.6 -19.4 9 5 7
+        box snout -3.5 5.7 -26.4 7 3 8
+        box nose -2.5 8.4 -26 5 1 7
+        box gums -3.5 4.8 -26.3 7 1 9 grow=-0.06
+        part brow_l 3 10.4 -18 0 -8 -10
+          box brow_l 1.8 9.9 -20.2 3 2 6
+        mirror brow_l
+        part horn_l 3.4 9.6 -13 14 16 0
+          box horn_l 2.4 8.8 -13.4 2 2 5
+          part horn_tip_l 3.4 9.8 -8.8 12 0 0
+            box horn_tip_l 2.9 9.2 -8.8 1 1 4
+        mirror horn_l
+        part cheek_l 4.4 7 -14 0 26 0
+          box cheek_l 3.8 5.4 -14.4 1 2 4
+        mirror cheek_l
+        part rare_9 3.4 10.4 -13 34 22 -10
+          box rare_9 2.4 10 -13.4 2 2 9
+          box rare_9_tip 2.9 10.6 -4.8 1 1 4
+        part rare_10 -3.4 10.4 -13 34 -22 10
+          box rare_10 -4.4 10 -13.4 2 2 6
+        part jaw 0 5.8 -13.6 3 0 0
+          box jaw -3.5 3 -25.6 7 2 12
+          box teeth_low -3.5 4.8 -25.5 7 1 8 grow=-0.12
+          part tongue 0 5 -14.5
+            box tongue -1 4.6 -23 2 1 9
+          part rare_11 2.8 4.4 -23.6 14 0 -14
+            box rare_11 2.4 4 -24.4 1 5 1
+          part rare_12 -2.8 4.4 -23.6 14 0 14
+            box rare_12 -3.4 4 -24.4 1 4 1
+    part tail 0 7.6 13 -8 0 0
+      box tail -3.5 4.4 13 7 5 8
+      box tail_crust -3 9 13.6 6 1 6
+      part tail_2 0 7 20.6 4 0 0
+        box tail_2 -2.5 4.8 20.2 5 4 8
+        box tail_crust_2 -2 8.4 21.2 4 1 6
+        part tail_3 0 6.8 27.8 6 0 0
+          box tail_3 -1.5 5.2 27.4 3 3 7
+          # A lump of rock with splinters: what it strikes with.
+          box club -2.5 4.4 33.2 5 5 5
+          box shard_top -1 9 34 2 2 3
+          part shard_l 2.4 6.8 35 0 0 -14
+            box shard_l 2.2 6 34 3 2 3
+          mirror shard_l
+          part rare_13 0 9 35 -30 0 0
+            box rare_13 -1.5 8.6 34.6 2 6 2
+          part rare_14 1.6 7 36 -20 0 -60
+            box rare_14 0.8 7 35.4 2 6 2
+          part rare_15 -1.6 7 36 -20 0 60
+            box rare_15 -2.8 7 35.4 2 6 2
+  part arm_l 5 6.6 -5
+    box arm_l 4 4.8 -7 6 4 4
+    part fore_l 8.6 7.4 -2.8
+      box fore_l 7 1 -5.8 3 6 3 grow=0.06
+      part hand_l 8.6 1.4 -5
+        box hand_l 6.5 0 -8.4 4 2 5
+        box claws_l 6.5 0 -9.8 4 1 2 grow=-0.05
+  mirror arm_l
+  part thigh_l 4.6 6.8 10
+    box thigh_l 3.8 4.6 7.4 6 5 5
+    part shank_l 8.4 7.6 7.6
+      box shank_l 6.9 1 7.6 3 6 3
+      part foot_l 8.4 1.4 9.6
+        box foot_l 6.3 0 5.8 4 2 6
+        box nails_l 6.3 0 4.4 4 1 2 grow=-0.05
+  mirror thigh_l
+
+leg front_l arm_l fore_l hand_l
+leg front_r arm_r fore_r hand_r
+leg back_l thigh_l shank_l foot_l
+leg back_r thigh_r shank_r foot_r
+
+# Breathes slowly, tastes the air, and the tip of the tail is never quite still.
+anim idle 80 loop
+  body wave scale 0.02,0.03,0 bias=1,1,1 times=2
+  throat scale 0:1,1,1 20:1.08,1.2,1.05 40:1,1,1 60:1.08,1.2,1.05 80:1,1,1
+  head rot 0:0,0,0 26:0,0,0 30:3,16,6 50:3,16,6 54:0,0,0 80:0,0,0
+  jaw wave rot 1.5,0,0 bias=2,0,0 times=2
+  tongue pos 0:0,0,0 34:0,0,0 37:0,0,-6 40:0,0,-4 43:0,0,-6 46:0,0,0 80:0,0,0
+  tail wave rot 0,6,0
+  tail_2 wave rot 0,9,0 phase=0.85
+  tail_3 wave rot 0,12,0 phase=0.7
+  foot front_l,front_r,back_l,back_r stay
+
+# The body bends from side to side with every step, and the tail trails behind the bend.
+anim walk 12 loop
+  whole wave pos 0,0.4,0 bias=0,-0.3,0 times=2
+  body wave rot 0,8,3
+  neck wave rot 0,-9,-2 bias=3,0,0
+  head wave rot 0,-3,0
+  tail wave rot 0,-14,0 phase=0.9 bias=5,0,0
+  tail_2 wave rot 0,-16,0 phase=0.75
+  tail_3 wave rot 0,-16,0 phase=0.6
+  foot front_l step stride=9 lift=2.6 phase=0 duty=0.55
+  foot back_r step stride=9 lift=2.2 phase=0.04 duty=0.55
+  foot front_r step stride=9 lift=2.6 phase=0.5 duty=0.55
+  foot back_l step stride=9 lift=2.2 phase=0.54 duty=0.55
+
+# Flat on its belly with the legs out to all sides, coughing smoke. The glowing throat lies in front of you.
+anim open 40 loop
+  whole wave pos 0,0.2,0 bias=0,-2.8,0 times=2
+  neck wave rot 2,8,0 bias=1,0,0
+  head wave rot 0,0,9 bias=-6,0,8 phase=0.3
+  jaw rot 0:12,0,0 8:17,0,0 12:7,0,0 16:17,0,0 40:12,0,0
+  tongue pos 0:0,0,-4 40:0,0,-4
+  tongue rot 0:14,20,0 40:14,20,0
+  throat scale 0:1,0.8,1 8:1.2,1.3,1.1 12:0.9,0.7,1 16:1.2,1.3,1.1 40:1,0.8,1
+  tail wave rot 0,5,0 bias=-2,0,0
+  tail_2 wave rot 0,9,0 phase=0.8
+  foot front_l path 0:2,0,-1.5 40:2,0,-1.5
+  foot front_r path 0:-2,0,1 40:-2,0,1
+  foot back_l path 0:2,0,2 40:2,0,2
+  foot back_r path 0:-2,0,0 40:-2,0,0
+
+# Rears up once more, falls on its side and goes out.
+anim death 20
+  whole pos 0:0,0,0 5:0,1,1 10:0,2,0 14:-3,3.4,0/l 20:-3,3,0
+  whole rot 0:0,0,0 5:-14,0,-6 10:-4,0,40 14:0,0,96/l 17:0,0,90 20:0,0,94
+  neck rot 0:0,0,0 5:-24,0,0 14:10,0,-10 20:16,0,-6
+  head rot 0:0,0,0 5:-10,0,0 20:6,0,0
+  jaw rot 0:0,0,0 5:34,0,0 14:20,0,0 20:14,0,0
+  tongue pos 0:0,0,0 14:0,0,0 20:0,0,-4
+  tail rot 0:0,0,0 6:0,24,0 14:0,0,0 20:-6,2,0
+  tail_2 rot 0:0,0,0 6:0,20,0 14:0,2,0 20:-14,2,0
+  arm_l rot 0:0,0,0 14:-20,0,-14 20:-26,0,-20
+  arm_r rot 0:0,0,0 14:16,0,30 20:10,0,34
+  thigh_l rot 0:0,0,0 14:20,0,-10 20:26,0,-16
+  thigh_r rot 0:0,0,0 14:-10,0,30 20:-6,0,34
+
+# Draws the head back and to the side with the jaws wide open, then clamps shut.
+anim bite 27 marks=12,3,12
+  whole pos 0:0,0,0 9:0,0.4,2.6 12:0,0.4,3 14:0,-0.6,-3/l 18:0,-0.4,-2 27:0,0,0
+  neck rot 0:0,0,0 8:-24,16,0 12:-28,18,0 14:4,-6,0/l 18:3,-4,0 27:0,0,0
+  head rot 0:0,0,0 8:4,6,-14 12:4,8,-18 14:0,-4,8/l 18:0,0,4 27:0,0,0
+  jaw rot 0:0,0,0 7:36,0,0 12:42,0,0 13:42,0,0 14:0,0,0/l 27:0,0,0
+  tail rot 0:0,0,0 12:-6,-14,0 14:4,10,0/l 27:0,0,0
+  tail_2 rot 0:0,0,0 12:0,-14,0 15:0,14,0 27:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Curls the tail up round one side like a whip, looks back over the shoulder, and lets go.
+anim tail 32 marks=14,4,14
+  body rot 0:0,0,0 11:0,-14,-3 14:0,-16,-4 17:0,16,4/l 22:0,10,0 32:0,0,0
+  neck rot 0:0,0,0 10:0,-34,0 14:0,-38,0 18:0,20,0 32:0,0,0
+  head rot 0:0,0,0 10:0,-24,0 14:0,-26,0 18:0,8,0 32:0,0,0
+  jaw rot 0:0,0,0 10:14,0,0 18:10,0,0 32:0,0,0
+  tail rot 0:0,0,0 11:24,44,0 14:26,50,0 16:8,0,0/l 18:2,-50,0/l 23:0,-36,0 32:0,0,0
+  tail_2 rot 0:0,0,0 11:14,46,0 14:14,52,0 16:4,20,0/l 18:0,-38,0/l 23:0,-30,0 32:0,0,0
+  tail_3 rot 0:0,0,0 11:10,44,0 14:10,50,0 16:0,40,0/l 18:0,-26,0/l 23:0,-30,0 32:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# A lump comes up the throat; the head goes back with the mouth shut, and flings it.
+anim spit 36 marks=16,6,14
+  whole pos 0:0,0,0 13:0,0.6,2 16:0,0.6,2.4 18:0,0,-2/l 24:0,0,-1 36:0,0,0
+  neck rot 0:0,0,0 6:12,0,0 13:-34,0,0 16:-38,0,0 18:8,0,0/l 24:4,0,0 36:0,0,0
+  head rot 0:0,0,0 6:6,0,0 13:-8,0,0 16:-10,0,0 18:6,0,0/l 36:0,0,0
+  jaw rot 0:0,0,0 15:0,0,0 17:38,0,0/l 23:34,0,0 28:0,0,0 36:0,0,0
+  throat scale 0:1,1,1 6:1.1,1.2,1 10:1.3,1.6,0.9 14:1.3,1.4,1.3 17:0.9,0.8,0.9/l 36:1,1,1
+  throat pos 0:0,0,0 6:0,0,1.5 14:0,0,-2 17:0,0,0/l 36:0,0,0
+  tail rot 0:0,0,0 14:-6,0,0 18:8,0,0/l 36:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Stands up on straight forelegs with its head held high, and the throat fills like a bellows until it glows as a ball of
+# fire. Then the head comes down and the fire comes out.
+anim furnace 79 marks=30,33,16
+  whole pos 0:0,0,0 12:0,1.4,1 26:0,1.8,1.6 30:0,1.8,1.8 33:0,-0.6,-1.6/l 62:0,-0.6,-1.6 79:0,0,0
+  body rot 0:0,0,0 12:-10,0,0 26:-13,0,0 30:-14,0,0 33:3,0,0/l 62:3,0,0 79:0,0,0
+  body wave rot 0,0,1.2 from=32 to=62 times=14
+  neck rot 0:0,0,0 12:-22,0,0 26:-28,0,0 30:-30,0,0 33:2,0,0/l 62:2,0,0 79:0,0,0
+  head rot 0:0,0,0 12:20,0,0 26:26,0,0 30:28,0,0 33:-14,0,0/l 62:-14,0,0 79:0,0,0
+  head wave rot 0,7,0 from=33 to=62 times=2
+  jaw rot 0:0,0,0 8:10,0,0 24:14,0,0 30:4,0,0 33:30,0,0/l 60:28,0,0 68:6,0,0 79:0,0,0
+  throat scale 0:1,1,1 6:1.15,1.3,1.1 10:1.1,1.2,1.1 16:1.35,1.7,1.25 20:1.3,1.6,1.2 28:1.6,2.2,1.45 30:1.6,2.2,1.45 34:1.2,1.3,1.1 62:0.9,0.8,0.9 79:1,1,1
+  throat pos 0:0,0,0 28:0,1,-0.4 34:0,0,0 79:0,0,0
+  tail rot 0:0,0,0 12:12,0,0 26:18,0,0 30:19,0,0 33:0,0,0/l 79:0,0,0
+  tail_2 rot 0:0,0,0 26:4,0,0 33:0,0,0/l 79:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+
+# Presses itself flat with the tail straight up, then flies with all claws out.
+anim pounce 48 marks=16,16,16
+  whole pos 0:0,0,0 12:0,-2.6,2.6 16:0,-2.8,3.2 18:0,1,-1/l 30:0,0,0 33:0,-1.8,0/l 40:0,-1,0 48:0,0,0
+  whole rot 0:0,0,0 12:3,0,0 16:4,0,0 18:-18,0,0/l 24:0,0,0 30:14,0,0 33:2,0,0/l 48:0,0,0
+  neck rot 0:0,0,0 12:-10,0,0 16:-12,0,0 18:-4,0,0 30:-20,0,0 34:2,0,0/l 48:0,0,0
+  jaw rot 0:0,0,0 12:5,0,0 18:40,0,0/l 32:40,0,0 34:0,0,0/l 48:0,0,0
+  tail rot 0:0,0,0 12:34,0,0 16:36,0,0 20:6,0,0/l 34:-4,0,0 48:0,0,0
+  tail_2 rot 0:0,0,0 12:26,0,0 16:28,0,0 21:4,0,0/l 48:0,0,0
+  tail_3 rot 0:0,0,0 12:18,0,0 16:20,0,0 22:0,0,0/l 48:0,0,0
+  foot front_l,front_r path 0:0,0,0 16:0,0,0 18:0,3,-5/l 28:0,3,-6 32:0,0,-3/l 40:0,0,-3 45:0,0,0 48:0,0,0
+  foot back_l,back_r path 0:0,0,0 16:0,0,0 18:0,1.5,4/l 28:0,2,3 32:0,0,-1/l 40:0,0,-1 45:0,0,0 48:0,0,0
+
+# Rises on its hind legs and comes down with both hands. Then it leans on them and presses its fire into the ground.
+anim eruption 100 marks=22,64,14
+  whole pos 0:0,0,0 14:0,3,3 19:0,3.6,3.6 22:0,-1.4,-1/l 30:0,-1.4,0 86:0,-1.4,0 100:0,0,0
+  body rot 0:0,0,0 14:-32,0,0 19:-38,0,0 22:6,0,0/l 30:4,0,0 86:4,0,0 100:0,0,0
+  body wave rot 0,0,1.5 from=26 to=86 times=28
+  neck rot 0:0,0,0 14:-10,0,0 19:-14,0,0 22:4,0,0/l 30:0,0,0 86:0,0,0 100:0,0,0
+  head rot 0:0,0,0 14:16,0,0 19:16,0,0 22:0,0,0/l 100:0,0,0
+  jaw rot 0:0,0,0 14:30,0,0 19:36,0,0 22:10,0,0/l 40:12,0,0 86:12,0,0 100:0,0,0
+  throat scale 0:1,1,1 14:1.2,1.4,1.1 22:1,1,1 32:1.3,1.6,1.1 42:1,1,1 52:1.3,1.6,1.1 62:1,1,1 72:1.3,1.6,1.1 82:1,1,1 100:1,1,1
+  tail rot 0:0,0,0 14:22,0,0 19:26,0,0 22:-6,0,0/l 100:0,0,0
+  tail_2 rot 0:0,0,0 14:10,0,0 19:10,0,0 23:-4,0,0/l 100:0,0,0
+  tail_3 wave rot 0,12,0 from=24 to=90 times=6
+  foot front_l path 0:0,0,0 14:-1,11,-5 19:-1,13,-6 22:1,0,-3/l 86:1,0,-3 93:0.5,1.5,-1.5 99:0,0,0/l 100:0,0,0/l
+  foot front_r path 0:0,0,0 14:1,11,-5 19:1,13,-6 22:-1,0,-3/l 86:-1,0,-3 93:-0.5,1.5,-1.5 99:0,0,0/l 100:0,0,0/l
+  foot back_l,back_r stay

@@ -1,0 +1,16 @@
+{
+  "beast.rock_beetle.ambient": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.ambient", "sounds": ["spellbeasts:rock_beetle/ambient1", "spellbeasts:rock_beetle/ambient2", "spellbeasts:rock_beetle/ambient3", "spellbeasts:rock_beetle/ambient4"]},
+  "beast.rock_beetle.hurt": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.hurt", "sounds": ["spellbeasts:rock_beetle/hurt1", "spellbeasts:rock_beetle/hurt2", "spellbeasts:rock_beetle/hurt3"]},
+  "beast.rock_beetle.death": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.death", "sounds": ["spellbeasts:rock_beetle/death"]},
+  "beast.rock_beetle.snap": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.snap", "sounds": ["spellbeasts:rock_beetle/snap1", "spellbeasts:rock_beetle/snap2"]},
+  "beast.rock_beetle.chew": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.chew", "sounds": ["spellbeasts:rock_beetle/chew1", "spellbeasts:rock_beetle/chew2", "spellbeasts:rock_beetle/chew3"]},
+  "beast.rock_beetle.spew": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.spew", "sounds": ["spellbeasts:rock_beetle/spew1", "spellbeasts:rock_beetle/spew2"]},
+  "beast.rock_beetle.choke": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.choke", "sounds": ["spellbeasts:rock_beetle/choke1", "spellbeasts:rock_beetle/choke2"]},
+  "beast.rock_beetle.wings": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.wings", "sounds": ["spellbeasts:rock_beetle/wings1", "spellbeasts:rock_beetle/wings2"]},
+  "beast.rock_beetle.strain": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.strain", "sounds": ["spellbeasts:rock_beetle/strain1", "spellbeasts:rock_beetle/strain2"]},
+  "beast.rock_beetle.step": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.step", "sounds": [{"name": "minecraft:block.deepslate.step", "type": "event", "pitch": 1.3, "volume": 0.5}]},
+  "beast.rock_beetle.tear": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.tear", "sounds": [{"name": "minecraft:block.deepslate.break", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.rock_beetle.crack": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.crack", "sounds": [{"name": "minecraft:block.deepslate.break", "type": "event", "pitch": 0.9, "volume": 1}]},
+  "beast.rock_beetle.pound": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.pound", "sounds": [{"name": "minecraft:item.mace.smash_ground_heavy", "type": "event", "pitch": 0.7, "volume": 0.8}]},
+  "beast.rock_beetle.shatter": {"subtitle": "subtitles.spellbeasts.beast.rock_beetle.shatter", "sounds": [{"name": "minecraft:block.amethyst_cluster.break", "type": "event", "pitch": 0.7, "volume": 1}]}
+}

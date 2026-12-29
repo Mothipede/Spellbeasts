@@ -38,6 +38,17 @@ final class Recipes {
         slowWinter();
         nineSwords();
         hundredhide();
+        lavaLizard();
+        rockBeetle();
+        penguin();
+        newt();
+        iceBear();
+        owl();
+        webSpider();
+        scorpion();
+        switchtail();
+        dartfrog();
+        squid();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -197,6 +208,7 @@ final class Recipes {
         make("mending_stag/hurt", 3, HURT, t -> reed(t, .5, "0:180 .3:235 1:130", t.pick("eAo", "Aoe", "oAo"), .5));
         make("mending_stag/death", 1, DEATH, t -> reed(t, 1.9, "0:230 .2:210 .6:120 1:58", "Aaoum", .5).echo(.8, .5));
         make("mending_stag/bellow", 2, WARNING, t -> reed(t, 1.5, "0:95 .2:150 .7:172 1:110", "uoaaou", .35).echo(.8, .5));
+        make("mending_stag/roar", 2, WARNING + 1, t -> t.voice(1.7).pitch("0:62 .15:98 .6:84 1:46").mouth(1.9, "oAAou").growl(1).tense(.9).breath("1.2").loud("0:0 .08:1 .7:.9 1:0").sound().overtones(2).echo(.9, .6));
         make("mending_stag/lower", 2, WARNING, t -> t.voice(.75).pitch("0:120 1:68").mouth(1.6, "oum").growl(.8).tense(.8).breath(".9").loud("0:0 .1:1 .7:.8 1:0").sound().overtones(2).add(.35, .5, t.snaps(.4, 30, 1100, "0:.2 1:1")));
         make("mending_stag/leap", 2, HURT, t -> t.voice(.3).pitch("0:110 1:165").mouth(1.6, "oA").growl(.5).tense(.8).breath("1").loud("0:0 .2:1 1:0").sound().add(.05, .7, t.thud(.25, 70)));
         make("mending_stag/strike", 2, HURT + 1, t -> t.thud(.3, 75).add(0, .8, t.snaps(.12, 70, 1300, "0:1 1:0")).add(0, .3, t.ring(.2, 760, "1 1.6 2.3")));
@@ -209,26 +221,22 @@ final class Recipes {
         return low.even().add(.015, .6, t.voice(seconds).pitch(pitch).mouth(1.4, vowels).tense(.7).growl(growl).breath(".3").loud("0:0 .1:1 .6:.7 1:0").sound());
     }
 
-    /** It talks all the time and laughs at you: quick high syllables, never two alike. */
+    /** Mandrills: hoarse barks from a deep chest, and a scream that tears at the top. */
     private static void mockmonkey() {
-        make("mockmonkey/ambient", 5, IDLE, t -> babble(t, 3 + t.number % 3, .11, 420, 760, .15));
-        make("mockmonkey/hurt", 3, HURT, t -> t.voice(.34).pitch("0:700 .2:1150 .5:900 1:560").mouth(.55, t.pick("iAe", "AiA", "eAi")).growl(.5).tense(.85).breath(".3").loud("0:0 .04:1 .5:.7 1:0").sound());
-        make("mockmonkey/death", 2, DEATH, t -> t.voice(1.1).pitch("0:1150 .15:1250 .3:800 .45:950 .7:480 1:210").mouth(.6, "iAeaou").growl(.4).tense(.7).breath("0:.3 1:1.6").unsteady(.05).loud("0:0 .03:1 .5:.6 1:0").sound());
-        make("mockmonkey/chatter", 3, WARNING, t -> babble(t, 6, .065, 620, 980, .7));
-        make("mockmonkey/laugh", 3, HURT, t -> {
-            Sound all = t.silence(.05);
-            for (int i = 0; i < 6; i++) all.add(t.about(i * .13 + .001), 1 - i * .11, t.voice(.1).pitch("0:" + (900 - i * 70) + " 1:" + (620 - i * 55)).mouth(.58, i % 2 == 0 ? "Aa" : "ea").tense(.6).breath(".7").loud("0:0 .15:1 1:0").sound());
-            return all;
-        });
-        make("mockmonkey/splat", 2, HURT - 3, t -> t.noise(.16, "0:1600 1:420", 1.3, "0:1 .3:.5 1:0").add(.03, .6, bubbles(t, .16, 360)));
+        make("mockmonkey/ambient", 5, IDLE, t -> barks(t, 1 + t.number % 3, .17, 210, 130, .55));
+        make("mockmonkey/hurt", 3, HURT, t -> t.voice(.4).pitch("0:260 .15:520 .5:380 1:190").mouth(.95, t.pick("aAo", "AaA", "eAo")).growl(.7).tense(.9).breath(".5").loud("0:0 .04:1 .5:.7 1:0").sound());
+        make("mockmonkey/death", 2, DEATH, t -> t.voice(1.3).pitch("0:480 .12:620 .4:340 .7:190 1:85").mouth(1, "aAAou").growl(.7).tense(.75).breath("0:.4 1:1.8").unsteady(.06).loud("0:0 .03:1 .5:.6 1:0").sound());
+        make("mockmonkey/chatter", 3, WARNING, t -> t.voice(.62).pitch("0:95 .5:125 1:230").mouth(1, t.pick("oaA", "uoA", "oAA")).growl(.9).tense(.8).breath(".6").loud("0:0 .2:.6 .8:1 1:0").sound());
+        make("mockmonkey/scream", 3, WARNING, t -> t.voice(1.05).pitch("0:300 .12:780 .3:" + (int) t.about(860) + " .7:700 1:260").mouth(.9, t.pick("aAAa", "eAAo", "aAea")).growl(.8).tense(.95).breath(".8").unsteady(.07).loud("0:0 .06:1 .7:.8 1:0").sound());
+        make("mockmonkey/slam", 2, HURT, t -> t.thud(.35, 62).add(.01, .5, t.noise(.3, "0:900 1:200", 1.2, "0:1 .3:.4 1:0")));
     }
 
-    private static Sound babble(Take t, int count, double each, double low, double high, double growl) {
+    /** @param each seconds that one bark lasts */
+    private static Sound barks(Take t, int count, double each, double high, double low, double growl) {
         Sound all = t.silence(.05);
-        String[] vowels = {"ua", "ie", "Ao", "ei", "ou"};
         for (int i = 0; i < count; i++) {
-            double from = t.about(i % 2 == 0 ? low : high), to = t.about(i % 3 == 0 ? high : low);
-            all.add(i * each * 1.35 + .001, t.about(.8), t.voice(each).pitch("0:" + from + " 1:" + to).mouth(.58, vowels[(i + t.number) % 5]).growl(growl).tense(.65).breath(".25").loud("0:0 .15:1 .6:.8 1:0").sound());
+            all.add(i * each * 1.7 + .001, t.about(.85), t.voice(each).pitch("0:" + t.about(low) + " .25:" + t.about(high) + " 1:" + t.about(low)).mouth(1, t.pick("uAo", "oAu", "uao"))
+                .growl(growl).tense(.75).breath(".5").loud("0:0 .1:1 .5:.7 1:0").sound());
         }
         return all;
     }
@@ -288,6 +296,8 @@ final class Recipes {
     private static void hushmoth() {
         make("hushmoth/heartbeat", 1, HURT - 2, t -> heart(t, .6, 68, .17));
         make("hushmoth/burst", 2, HURT - 1, t -> wings(t, .7, 23, 1500).loud("0:1 .5:.6 1:0").add(0, .7, t.noise(.8, "0:3800 1:1500", 1, "0:0 .05:1 .3:.4 1:0")));
+        make("hushmoth/needle", 2, HURT, t -> wings(t, .3, 46, 2300).loud("0:.3 .4:1 1:0").add(.08, .9, t.noise(.3, "0:5200 1:1500", 2.2, "0:0 .15:1 1:0")));
+        make("hushmoth/gale", 2, HURT, t -> t.noise(.8, "0:300 .2:1300 1:260", 1.2, "0:0 .15:1 .4:.5 1:0").add(0, .6, t.thud(.4, 48)));
         make("hushmoth/wings", 2, IDLE, t -> wings(t, .4, 23, 1700));
     }
 
@@ -370,13 +380,14 @@ final class Recipes {
         make("beast/open", 1, WARNING, t -> t.thud(.3, 80).add(.05, .8, t.ring(.5, 1180, "1 2.01 3.02")).add(.23, .8, t.ring(.5, 940, "1 2.01 3.02")).add(.41, .8, t.ring(.8, 700, "1 2.01 3.02")));
     }
 
-    /** An otter: thin whistles, a stone on a stone, and begging that nobody can refuse. */
+    /** A river wolf: a wet growl from a long throat, teeth that meet, and a stone on a stone. */
     private static void riptail() {
-        make("riptail/ambient", 4, IDLE, t -> chirps(t, 2 + t.number % 3, .12, 1150, 1900));
-        make("riptail/hurt", 3, HURT, t -> t.voice(.3).pitch("0:800 .2:1350 1:620").mouth(.55, t.pick("iAe", "eAi", "eiA")).growl(.55).tense(.8).breath(".5").loud("0:0 .05:1 .6:.6 1:0").sound());
-        make("riptail/death", 2, DEATH, t -> t.voice(.95).pitch("0:1300 .2:1150 .6:600 1:260").mouth(.6, "iAeou").growl(.35).tense(.6).breath("0:.3 1:1.6").unsteady(.05).loud("0:0 .04:1 .5:.6 1:0").sound().add(.5, .5, bubbles(t, .6, 380)));
+        make("riptail/ambient", 4, IDLE, t -> t.voice(.75).pitch("0:105 .3:135 1:80").mouth(.85, t.pick("rAr", "urA", "rAo", "oAr")).growl(.95).tense(.9).breath(".9").loud("0:0 .15:1 .7:.7 1:0").sound().add(.1, .3, bubbles(t, .5, 300)));
+        make("riptail/hurt", 3, HURT, t -> t.voice(.34).pitch("0:420 .2:690 1:260").mouth(.75, t.pick("iAe", "eAi", "eiA")).growl(.85).tense(1).breath(".7").loud("0:0 .05:1 .6:.6 1:0").sound().drive(1.6));
+        make("riptail/death", 2, DEATH, t -> t.voice(1.15).pitch("0:620 .2:540 .6:240 1:80").mouth(.8, "iAeou").growl(.8).tense(.8).breath("0:.4 1:1.8").unsteady(.06).loud("0:0 .04:1 .5:.6 1:0").sound().add(.5, .5, bubbles(t, .6, 380)));
         make("riptail/tap", 2, WARNING, t -> t.ring(.14, 1650, "1 1.71 2.6").add(.001, .5, t.snaps(.03, 60, 3000, "0:1 1:0")));
-        make("riptail/beg", 3, IDLE + 2, t -> chirps(t, 3, .22, 900, 1500));
+        make("riptail/bite", 2, WARNING, t -> t.voice(.22).pitch("0:210 1:330").mouth(.8, "rA").growl(.9).tense(1).breath(".6").loud("0:0 .2:1 1:0").sound().add(.14, 1, t.snaps(.05, 70, 1500, "0:1 1:0")));
+        make("riptail/snarl", 3, WARNING, t -> t.voice(.9).pitch("0:130 .3:260 .7:230 1:120").mouth(.85, t.pick("rAAe", "reAr", "rAeA")).growl(1).tense(1).breath("1").unsteady(.05).loud("0:0 .12:1 .7:.9 1:0").sound().drive(2));
     }
 
     /** A dead horse: the neigh is there, but most of it is wind through a skull. */
@@ -463,5 +474,240 @@ final class Recipes {
         return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
     }
 
+    /** A chest like a boiler: slow breath over grit, no real voice until it is angry, and always something that simmers. */
+    private static void lavaLizard() {
+        make("lava_lizard/ambient", 4, IDLE, t -> t.noise(1.1, t.pick("0:500 .5:900 1:420", "0:420 .4:760 1:600", "0:640 .6:480 1:380"), 1.4, "0:0 .3:1 .6:.6 1:0").pulse(t.about(13), .45)
+            .add(.1, .8, t.voice(.9).pitch(t.pick("0:44 .5:52 1:38", "0:50 .4:40 1:46")).mouth(1.8, t.pick("ou", "um", "uo")).growl(1).tense(.7).breath("1.4").loud("0:0 .3:1 1:0").sound()).add(.1, .3, bubbles(t, .8, 150)));
+        make("lava_lizard/hurt", 3, HURT, t -> t.voice(.42).pitch("0:120 .2:185 1:78").mouth(1.7, t.pick("eAo", "Aeu", "eao")).growl(.9).tense(.95).breath("1.1").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.8)
+            .add(0, .4, t.snaps(.2, 60, 1400, "0:1 1:0")));
+        make("lava_lizard/death", 1, DEATH, t -> t.voice(2).pitch("0:170 .15:190 .5:84 1:30").mouth(1.8, "eAaoum").growl(.9).tense(.8).breath("0:.6 .6:1.4 1:3").unsteady(.07).loud("0:0 .04:1 .5:.7 1:0").sound().drive(1.5)
+            .add(.9, .7, t.noise(1.3, "0:5200 1:1100", 1, "0:0 .15:1 1:0")).add(1.3, .8, t.thud(.5, 48)).add(1.2, .4, t.snaps(1, 16, 1800, "0:1 1:.1")));
+        make("lava_lizard/hiss", 2, WARNING, t -> t.noise(.7, "0:2600 .5:4200 1:3300", 1.2, "0:0 .15:.7 .8:1 1:0").pulse(31, .35).add(0, .6, t.voice(.7).pitch("0:62 1:98").mouth(1.7, "mrA").growl(1).tense(.9).breath("1.5").loud("0:0 .8:1 1:0").sound()));
+        make("lava_lizard/snap", 2, HURT + 1, t -> t.voice(.2).pitch("0:130 1:84").mouth(1.7, "Ao").growl(.9).tense(1).breath(".9").loud("0:.3 .3:1 1:0").sound().add(.1, 1, t.thud(.14, 120)).add(.1, .7, t.ring(.08, 1100, "1 1.7 2.6")));
+        // It gurgles upwards: something is about to come out.
+        make("lava_lizard/gargle", 2, WARNING, t -> bubbles(t, .75, 190).loud("0:.3 .8:1 1:0").add(0, .8, t.voice(.8).pitch("0:48 .7:92 1:124").mouth(1.8, "umoA").growl(1).tense(.7).breath("1").loud("0:0 .2:.5 .9:1 1:0").sound()));
+        make("lava_lizard/spit", 2, HURT + 1, t -> t.noise(.3, "0:500 .2:2100 1:600", 1.6, "0:0 .08:1 .5:.4 1:0").add(0, .8, t.voice(.24).pitch("0:150 1:70").mouth(1.7, "uA").growl(.8).tense(1).breath("1.5").loud("0:0 .1:1 1:0").sound()).add(.05, .4, bubbles(t, .2, 240)));
+        // As long as its wind-up, and louder and higher to the end, like a fire that gets air.
+        make("lava_lizard/inhale", 2, WARNING, t -> t.noise(1.45, "0:380 .6:1100 1:2300", 1.8, "0:0 .3:.4 .95:1 1:0").pulse(17, .3).add(0, .6, t.voice(1.45).pitch("0:40 .6:66 1:112").mouth(1.9, "uoA").growl(.9).tense(.6).breath("2.2").loud("0:0 .5:.5 .95:1 1:0").sound())
+            .add(.2, .35, t.snaps(1.2, 34, 2400, "0:.1 1:1")));
+        make("lava_lizard/roar", 2, WARNING + 1, t -> t.voice(1.7).pitch("0:88 .2:126 .7:104 1:58").mouth(1.9, "AAoAo").growl(1).tense(1).breath("1.3").unsteady(.03).loud("0:0 .05:1 .75:.8 1:0").sound().drive(2.4).add(0, .9, t.noise(1.7, "0:700 .3:1300 1:500", .8, "0:0 .06:1 .8:.8 1:0")));
+        make("lava_lizard/choke", 2, HURT + 1, t -> t.voice(.3).pitch("0:230 .4:120 1:160").mouth(1.6, "eAu").growl(.9).tense(1).breath(".6").loud("0:0 .08:1 .7:.3 1:0").sound().add(.28, 1, bubbles(t, .6, 170)).add(.34, .8, t.voice(.26).pitch("0:140 1:64").mouth(1.7, "ou").growl(1).tense(.9).breath("1.5").loud("0:0 .15:1 1:0").sound())
+            .add(.7, .6, t.noise(.7, "0:4200 1:1300", 1, "0:0 .15:1 1:0")));
+    }
+
+    // Spearbill
+
+    /** A bird with the chest of an ox. Its throat has two voices at once that don't quite agree, as those of real penguins do. */
+    private static void penguin() {
+        make("penguin/ambient", 4, IDLE, t -> t.voice(t.pick(.5, .8)).pitch(t.pick("0:92 .3:120 1:80", "0:84 .5:104 1:76")).mouth(1.25, t.pick("rom", "ora", "uro", "mor")).growl(.85).tense(.8).breath("1").loud("0:0 .1:1 .4:.5 .6:.9 1:0")
+            .sound().pulse(17, .6).add(t.about(.5), .35, clack(t)));
+        make("penguin/hurt", 3, HURT, t -> twoVoices(t, .4, "0:260 .2:390 .6:310 1:170", t.pick("eAo", "iAe", "rAo")).drive(1.7));
+        make("penguin/death", 2, DEATH, t -> twoVoices(t, 1.5, "0:330 .15:370 .45:210 .8:95 1:50", "eAoum").pulse(9, .4).add(1.15, .9, t.thud(.45, 52)));
+        // Before every slide: short and rising, so that it can be told from all the rest without looking.
+        make("penguin/warn", 2, WARNING, t -> twoVoices(t, .7, "0:150 .5:220 1:340", "orA").pulse(21, .4).drive(2));
+        make("penguin/bray", 2, WARNING + 1, t -> twoVoices(t, 1.5, "0:190 .15:300 .6:330 .85:280 1:150", "orAAo").pulse(13, .7).drive(2.5).add(0, .5, t.noise(1.4, "0:3000 .3:5600 1:2600", 1.3, "0:0 .1:1 .7:.6 1:0")).echo(1, .5));
+        make("penguin/jab", 3, HURT - 1, t -> t.noise(.14, "0:1500 .5:4200 1:2400", 1.6, "0:0 .5:1 1:0").add(.1, 1, clack(t)));
+    }
+
+    /** The same call twice, the second a little sharper, so that they beat against each other. */
+    private static Sound twoVoices(Take t, double seconds, String pitch, String vowels) {
+        StringBuilder sharper = new StringBuilder();
+        for (String point : pitch.split(" ")) {
+            String[] part = point.split(":");
+            sharper.append(part[0]).append(':').append(Double.parseDouble(part[1]) * 1.19).append(' ');
+        }
+        String loud = "0:0 .05:1 .6:.7 1:0";
+        return t.voice(seconds).pitch(pitch).mouth(1.2, vowels).growl(.5).tense(.95).breath(".5").unsteady(.03).loud(loud).sound()
+            .add(0, .8, t.voice(seconds).pitch(sharper.toString().trim()).mouth(1.05, vowels).growl(.35).tense(.95).breath(".4").unsteady(.03).loud(loud).sound());
+    }
+
+    /** The two halves of a long beak shut. */
+    private static Sound clack(Take t) {
+        return t.ring(.07, t.about(1050), "1 1.62 2.7 3.9").add(0, .8, t.noise(.03, "0:3400 1:1500", 1.4, "0:1 1:0"));
+    }
+
+    /** Something long and wet that breathes through a hole full of water: slow gurgles, a hiss with bubbles in it, and skin that slaps on mud. */
+    private static void newt() {
+        make("newt/ambient", 3, IDLE, t -> t.voice(1.2).pitch(t.pick("0:62 .4:84 1:50", "0:54 .6:76 1:58", "0:80 .5:58 1:46")).mouth(1.8, t.pick("muou", "ouom", "umuo")).growl(.6).tense(.4).breath("1.4").loud("0:0 .2:1 .6:.5 .8:.8 1:0").sound()
+            .add(.15, .7, bubbles(t, .8, 190)));
+        make("newt/hurt", 3, HURT, t -> t.voice(.45).pitch("0:210 .2:290 1:120").mouth(1.5, t.pick("iAo", "eAu", "iao")).growl(.8).tense(.8).breath("1.3").loud("0:0 .05:1 .5:.6 1:0").sound().add(.04, .5, bubbles(t, .3, 330)));
+        make("newt/death", 1, DEATH, t -> t.voice(1.8).pitch("0:260 .15:220 .5:120 1:40").mouth(1.7, "iAaoum").growl(.8).tense(.6).breath("0:.8 .5:1.5 1:3").unsteady(.07).loud("0:0 .04:1 .5:.7 1:0").sound().add(.7, .7, bubbles(t, 1, 150)).add(1.2, .8, t.thud(.35, 70)));
+        // Its mouth stands open for as long as this lasts.
+        make("newt/gape", 2, WARNING, t -> t.noise(.6, "0:2100 .7:3600 1:1500", 1.6, "0:0 .3:.7 .95:1 1:0").pulse(38, .5).add(0, .6, t.voice(.6).pitch("0:70 1:128").mouth(1.8, "oA").growl(1).tense(.6).breath("2").loud("0:0 .8:1 1:0").sound()));
+        make("newt/lash", 2, HURT, t -> t.noise(.3, "0:500 .4:2200 1:700", 1.6, "0:0 .4:1 1:0").add(.12, .9, t.thud(.2, 95)).add(.13, .5, t.noise(.12, "0:2600 1:900", 1.2, "0:1 1:0")));
+        make("newt/slide", 2, WARNING - 1, t -> t.noise(.8, "0:350 .2:1100 .7:800 1:300", 1.4, "0:0 .08:1 .7:.7 1:0").pulse(30, .4).add(0, .6, bubbles(t, .7, 240)));
+        // As long as its body stays bent: a rattle in the throat that climbs.
+        make("newt/arch", 1, WARNING, t -> t.voice(1.2).pitch("0:48 .7:96 1:170").mouth(1.7, "uoiA").growl(1).tense(.8).breath("1.8").loud("0:0 .2:.5 .95:1 1:0").sound().pulse(21, .7).add(0, .4, t.noise(1.2, "0:900 1:4200", 1.8, "0:0 .95:1 1:0").pulse(21, .6)));
+        make("newt/burst", 2, WARNING, t -> t.noise(.5, "0:4200 .2:1900 1:500", 1.1, "0:1 .3:.5 1:0").add(0, .9, t.thud(.25, 80)).add(.05, .7, bubbles(t, .5, 420)));
+        make("newt/tail_off", 2, WARNING + 1, t -> t.snaps(.25, 60, 1500, "0:1 1:.2").add(0, .8, t.noise(.3, "0:800 .4:2600 1:600", 1.3, "0:0 .1:1 1:0")).add(.12, .8, t.voice(.6).pitch("0:330 .2:390 1:150").mouth(1.5, "iAo").growl(.9).tense(.9).breath("1").loud("0:0 .05:1 1:0").sound()));
+        make("newt/regrow", 1, HURT, t -> bubbles(t, 1, 300).loud("0:.3 .8:1 1:0").add(.1, .5, t.voice(.9).pitch("0:70 1:190").mouth(1.7, "muoa").growl(.4).tense(.5).breath(".8").loud("0:0 .8:1 1:0").sound()));
+    }
+
+    /** A polar bear in its prime: Slow Winter's chest, but awake and angry, and the ice on it only ticks. */
+    private static void iceBear() {
+        make("ice_bear/ambient", 3, IDLE + 1, t -> t.voice(.95).pitch(t.pick("0:66 .3:88 1:54", "0:78 .5:60 1:70", "0:60 .6:82 1:50")).mouth(1.8, t.pick("oau", "uoa", "aou")).growl(.85).tense(.7).breath(".9")
+            .loud("0:0 .1:1 .6:.6 1:0").sound().add(.3, .15, ice(t, .4, 9)));
+        make("ice_bear/hurt", 3, HURT, t -> t.voice(.45).pitch("0:150 .2:225 1:96").mouth(1.6, t.pick("eAo", "aAu", "Aeo")).growl(.7).tense(.9).breath(".6").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.6).add(0, .2, ice(t, .25, 30)));
+        make("ice_bear/death", 1, DEATH, t -> t.voice(2.2).pitch("0:190 .12:205 .45:105 .8:56 1:34").mouth(1.8, "AAaoum").growl(.65).tense(.75).breath("0:.6 .6:1.2 1:2.6").unsteady(.05).loud("0:0 .03:1 .45:.75 .8:.35 1:0").sound().drive(1.5)
+            .add(1.7, 1, t.thud(.6, 46)).add(1.7, .35, ice(t, .7, 24)));
+        // As long as the wind-up of a slide, and highest right before it lets go.
+        make("ice_bear/roar", 2, WARNING + 1, t -> t.voice(1.15).pitch("0:84 .3:150 .75:172 1:80").mouth(1.7, "uAAeo").growl(.85).tense(.95).breath(".9").unsteady(.04).loud("0:0 .15:.8 .75:1 1:0").sound().drive(2.6));
+        // Breaks off right before the frost comes.
+        make("ice_bear/inhale", 1, WARNING, t -> t.noise(1.2, "0:560 .9:3200 1:3500", 1.8, "0:0 .4:.5 .95:1 1:0").add(0, .5, t.voice(1.1).pitch("0:62 1:124").mouth(1.8, "uoa").growl(.8).tense(.6).breath("1.8").loud("0:0 .9:1 1:0").sound()));
+        make("ice_bear/breath", 2, WARNING - 1, t -> t.noise(.8, "0:7200 .3:5600 1:3400", 1.2, "0:0 .06:1 .7:.7 1:0").pulse(11, .3).add(0, .55, t.noise(.8, "0:1100 1:460", 1.3, "0:0 .1:1 1:0")).add(.05, .3, ice(t, .7, 26)));
+    }
+
+    /** An owl as tall as a man: a hoot from deep in the chest, a scream like tearing metal, and no sound at all from its wings. */
+    private static void owl() {
+        make("owl/hoot", 4, IDLE + 1, t -> hoot(t, .32, 175).add(t.about(.5), .75, hoot(t, .2, 165)).add(t.about(.78), 1, hoot(t, .7, 158)).echo(.5, .25));
+        // Two short ones that climb: now it comes.
+        make("owl/call", 2, WARNING, t -> hoot(t, .22, 205).add(.3, 1, hoot(t, .34, 262)).echo(.4, .2));
+        make("owl/screech", 3, WARNING + 1, t -> t.voice(.75).pitch("0:620 .15:1180 .6:1040 1:560").mouth(.75, t.pick("iAe", "eAe", "iAi")).growl(.8).tense(1).breath("1.4").loud("0:0 .05:1 .6:.8 1:0").sound().drive(2));
+        make("owl/hiss", 2, WARNING, t -> t.noise(1.2, "0:1800 .5:3000 1:4200", 1.4, "0:0 .2:.6 .85:1 1:0").pulse(17, .35).add(0, .4, t.voice(1.2).pitch("0:120 1:210").mouth(.9, "ue").growl(1).tense(.9).breath("2").loud("0:0 .8:1 1:0").sound()));
+        make("owl/talons", 2, HURT, t -> t.noise(.16, "0:900 .4:2800 1:1200", 1.2, "0:0 .3:1 1:0").add(.08, .8, t.ring(.1, 1900, "1 1.7 2.6")).add(.08, .6, t.thud(.14, 120)));
+        make("owl/gust", 2, HURT, t -> t.noise(.7, "0:220 .25:640 1:180", 1, "0:0 .15:1 .4:.7 1:0").add(0, .9, t.thud(.35, 62)));
+        make("owl/stare", 1, WARNING, t -> t.voice(1.6).pitch("0:90 .7:150 1:310").mouth(1.2, "uoA").growl(.7).tense(.9).breath(".8").unsteady(.04).loud("0:0 .5:.5 .92:1 1:0").sound().drive(1.6).add(0, .4, hoot(t, 1.6, 120)).echo(.8, .3));
+        make("owl/hurt", 3, HURT, t -> t.voice(.36).pitch("0:480 .2:820 1:360").mouth(.8, t.pick("Aer", "eAr", "iAe")).growl(.8).tense(1).breath(".9").loud("0:0 .04:1 .6:.6 1:0").sound().drive(1.8));
+        make("owl/death", 2, DEATH, t -> t.voice(1.3).pitch("0:1000 .2:760 .6:320 1:110").mouth(.85, "iAeou").growl(.8).tense(.9).breath("0:.6 1:2").unsteady(.07).loud("0:0 .03:1 .5:.6 1:0").sound().drive(1.6).add(.95, .5, t.thud(.3, 80)));
+    }
+
+    /** One round note that swells and sinks. */
+    private static Sound hoot(Take t, double seconds, double hertz) {
+        return t.voice(seconds).pitch("0:" + hertz * .92 + " .3:" + hertz + " 1:" + hertz * .88).mouth(1.35, "uou").tense(.25).breath(".5").loud("0:0 .2:1 .7:.8 1:0").sound();
+    }
+
+    /** No voice at all, only air through a hard shell, joints that click, and dry thread. */
+    private static void webSpider() {
+        make("web_spider/ambient", 3, IDLE, t -> clicks(t, .7, t.pick("0:14 .5:30 1:10", "0:26 .4:8 1:22", "0:10 1:32")).add(.15, .35, t.noise(.6, "0:900 .5:1500 1:700", 2, "0:0 .4:1 1:0").pulse(31, .7)));
+        make("web_spider/hurt", 3, HURT, t -> t.noise(.36, "0:2300 .2:3900 1:1300", 1.8, "0:0 .05:1 .5:.5 1:0").pulse(54, .7).add(0, .6, t.voice(.34).pitch("0:260 .2:390 1:170").mouth(.8, t.pick("iea", "eia", "iae")).growl(1).tense(.9).breath("2").loud("0:0 .06:1 1:0").sound()).add(.04, .6, clicks(t, .25, "50")));
+        make("web_spider/death", 1, DEATH, t -> t.noise(1.5, "0:3600 .3:2400 1:500", 1.6, "0:0 .04:1 .5:.5 1:0").pulse(38, .7).add(0, .6, t.voice(1.3).pitch("0:420 .3:260 1:70").mouth(.85, "ieaou").growl(1).tense(.8).breath("0:1.5 1:4").loud("0:0 .05:1 .6:.5 1:0").sound()).add(.7, .8, clicks(t, .9, "0:40 1:7")).add(1.1, .6, t.thud(.35, 80)));
+        make("web_spider/step", 3, IDLE - 5, t -> clicks(t, .2, "28"));
+        make("web_spider/hiss", 2, WARNING, t -> t.noise(.65, "0:1700 .7:4300 1:3000", 1.5, "0:0 .2:.6 .85:1 1:0").pulse(46, .45).add(0, .4, clicks(t, .6, "0:12 1:46")));
+        make("web_spider/bite", 2, HURT + 1, t -> t.snaps(.09, 90, 1500, "0:1 1:0").add(.02, .9, t.thud(.2, 120)).add(.03, .5, t.noise(.12, "0:2600 1:700", 1.4, "0:1 1:0")));
+        // The shell creaks like a rope as it bends its legs.
+        make("web_spider/crouch", 2, WARNING - 1, t -> t.snaps(.7, 34, 620, "0:.3 .9:1 1:0").add(0, .6, t.noise(.7, "0:300 1:900", 3, "0:0 .8:1 1:0").pulse(19, .8)));
+        make("web_spider/leap", 2, HURT + 1, t -> t.noise(.42, "0:600 .25:2900 1:800", 1.4, "0:0 .15:1 1:0").add(0, .6, clicks(t, .15, "60")).add(0, .5, t.thud(.2, 90)));
+        make("web_spider/rear", 2, WARNING, t -> t.voice(.85).pitch("0:120 .6:240 1:330").mouth(.9, "uei").growl(1).tense(.9).breath("0:1 1:3").loud("0:0 .3:.6 .9:1 1:0").sound().add(0, .7, clicks(t, .8, "0:10 1:58")));
+        make("web_spider/thread", 2, HURT, t -> t.noise(.4, "0:900 .2:5200 1:2300", 2.2, "0:0 .1:1 .5:.5 1:0").add(.02, .3, t.ring(.35, 620, "1 2.02 3.05")));
+        make("web_spider/taut", 2, WARNING - 2, t -> t.snaps(.5, 46, 900, "0:.4 .5:1 1:.2").add(0, .6, t.ring(.5, t.about(210), "1 2.01 3.03 4.1")));
+        make("web_spider/snap", 2, WARNING + 1, t -> t.noise(.12, "0:5200 1:1400", 1.2, "0:1 1:0").add(0, 1, t.ring(.55, 330, "1 2.02 3.06 4.2")).add(.01, .7, t.thud(.12, 190)));
+        make("web_spider/spin", 2, WARNING - 2, t -> t.noise(.7, "0:1500 1:3600", 3, "0:0 .3:.7 .9:1 1:0").pulse(27, .9).add(0, .4, clicks(t, .65, "24")));
+        make("web_spider/brood", 1, WARNING, t -> clicks(t, 1.3, "0:14 1:110").loud("0:.3 .9:1 1:0").add(0, .6, t.noise(1.3, "0:700 .8:2600 1:3400", 2, "0:0 .8:1 1:0").pulse(61, .8)));
+    }
+
+    /** Joints and jaws that tick. @param rate how many in a second, as a curve */
+    private static Sound clicks(Take t, double seconds, String rate) {
+        Curve often = Curve.of(rate);
+        Sound all = t.silence(seconds);
+        for (double at = .001; at < seconds - .03; at += t.about(1 / often.at(at / seconds))) all.add(at, t.about(.7), t.noise(.018, "" + t.about(2500), 3, "0:1 1:0"));
+        return all;
+    }
+
+    /** A scorpion has no voice. It rubs its legs against its shell, hisses through eight slits, and its armour clicks. */
+    private static void scorpion() {
+        make("scorpion/ambient", 4, IDLE, t -> chirr(t, t.pick(.7, .5, .9, .6), t.pick(34, 46, 28, 40), 2300).loud(t.pick("0:0 .3:1 .7:.8 1:0", "0:0 .2:1 .5:.2 .7:.9 1:0", "0:0 .6:1 1:0", "0:0 .15:1 1:0")));
+        make("scorpion/step", 3, IDLE - 4, t -> t.snaps(.16, 45, 2900, "0:1 1:.6").add(.01, .5, t.ring(.04, t.about(1900), "1 1.7 2.9")));
+        make("scorpion/hurt", 3, HURT, t -> t.noise(.36, "0:4200 .2:6200 1:2600", 1.4, "0:0 .05:1 .4:.6 1:0").pulse(52, .7).add(0, .8, t.ring(.12, t.about(980), "1 1.62 2.7 4.1"))
+            .add(.01, .7, t.voice(.3).pitch("0:300 .2:520 1:190").mouth(.7, t.pick("ieA", "eAr", "iAr")).growl(1).tense(1).breath("2.5").loud("0:0 .06:1 1:0").sound()));
+        make("scorpion/death", 2, DEATH, t -> chirr(t, 1.3, 42, 2600).loud("0:1 .4:.8 .8:.2 1:0").add(0, .9, t.voice(1.2).pitch("0:420 .15:560 .5:240 1:70").mouth(.8, "ieArm").growl(1).tense(.9).breath("0:1.5 1:4").unsteady(.08).loud("0:0 .04:1 .5:.6 1:0").sound())
+            .add(1.0, .7, t.thud(.3, 80)).add(1.0, .6, t.snaps(.4, 26, 1900, "0:1 1:.1")));
+        // Two hard edges meet, and the shell of the hand rings after them.
+        make("scorpion/snip", 3, HURT, t -> t.noise(.05, "0:3400 1:1100", 1.2, "0:1 .3:.5 1:0").add(0, .9, t.ring(.13, t.about(760), "1 1.53 2.6 3.9")).add(.07, .8, t.ring(.09, t.about(1050), "1 1.7 2.8")).add(0, .5, t.thud(.12, 150)));
+        make("scorpion/rattle", 2, WARNING, t -> chirr(t, .75, 58, 3000).loud("0:.2 .7:1 1:0").add(0, .6, t.noise(.75, "0:3800 1:7000", 1.5, "0:0 .8:1 1:0")));
+        make("scorpion/sting", 2, HURT + 1, t -> t.noise(.16, "0:900 .5:3800 1:1500", 2, "0:0 .5:1 1:0").add(.09, 1, t.thud(.22, 120)).add(.1, .7, t.ring(.1, 1350, "1 1.8 3.1")));
+        make("scorpion/venom", 2, WARNING, t -> t.noise(.75, "0:2200 .15:6200 1:3400", 1.1, "0:0 .06:1 .6:.6 1:0").add(.02, .5, bubbles(t, .6, 420)));
+        make("scorpion/erupt", 2, WARNING + 1, t -> t.thud(.6, 55).add(0, .9, t.noise(1, "0:700 .2:2600 1:1500", .8, "0:1 .3:.6 1:0")).add(.05, .5, chirr(t, .6, 50, 2600)).overtones(.6));
+        make("scorpion/flooded", 2, WARNING, t -> bubbles(t, .9, 330).add(.1, .9, t.noise(.8, "0:5200 .4:3000 1:5600", 1.6, "0:0 .1:1 .4:.3 .6:1 1:0").pulse(19, .8)));
+    }
+
+    /** Ridges drawn over a comb. @param strokes in a second; @param hertz of the shell that sings with them */
+    private static Sound chirr(Take t, double seconds, double strokes, double hertz) {
+        Sound all = t.silence(seconds + .05);
+        for (double at = 0; at < seconds; at += 1 / t.about(strokes)) {
+            all.add(at, t.about(.7), t.ring(.035, t.about(hertz), "1 1.36 2.1 3.3")).add(at, .35, t.noise(.018, "" + t.about(hertz * 1.8), 1.6, "0:1 1:0"));
+        }
+        return all;
+    }
+
+    /** A lemur: it mews through its nose like a cat with a cold, and screeches when it is angry. The rest is the whip of its tail, and light that rings. */
+    private static void switchtail() {
+        make("switchtail/ambient", 4, IDLE, t -> t.voice(t.pick(.42, .6)).pitch(t.pick("0:520 .4:760 1:470", "0:610 .3:560 .7:820 1:640", "0:480 .6:690 1:430")).mouth(.62, t.pick("mieu", "meau", "miau")).growl(.12).tense(.55).breath(".4").loud("0:0 .2:1 .6:.8 1:0").sound());
+        make("switchtail/hurt", 3, HURT, t -> t.voice(.36).pitch("0:820 .15:1280 .6:930 1:600").mouth(.6, t.pick("eAu", "iAe", "Aeu")).growl(.65).tense(.95).breath(".5").loud("0:0 .05:1 .5:.7 1:0").sound());
+        make("switchtail/death", 2, DEATH, t -> t.voice(1.2).pitch("0:1180 .15:1340 .45:860 .7:560 1:240").mouth(.64, "iAeaum").growl(.45).tense(.7).breath("0:.4 1:2").unsteady(.05).loud("0:0 .04:1 .5:.6 1:0").sound().add(.75, .35, glass(t, .7, 900)));
+        make("switchtail/attack", 3, WARNING, t -> t.voice(.55).pitch("0:700 .3:1240 .7:1380 1:900").mouth(.66, t.pick("eAAe", "iAAu")).growl(.95).tense(1).breath(".7").loud("0:0 .1:.8 .6:1 1:0").sound().drive(1.8));
+        // A whip: the air first, then the tip.
+        make("switchtail/crack", 2, HURT + 1, t -> t.noise(.12, "0:700 1:3200", 1.5, "0:0 1:1").add(.11, 1, t.noise(.09, "0:5200 1:1600", 1.1, "0:1 .3:.4 1:0")).add(.115, .6, t.thud(.18, 120)));
+        // As long as the wind-up of a trade, and it breaks off when the two are gone.
+        make("switchtail/tremble", 1, WARNING, t -> t.voice(1.4).pitch("0:380 .7:760 1:1180").mouth(.6, "mui").growl(.3).tense(.6).breath(".8").loud("0:0 .3:.5 .95:1 1:0").sound().pulse(17, .7).add(0, .4, t.noise(1.4, "0:900 1:3600", 2, "0:0 .9:1 1:0")));
+        make("switchtail/trade", 2, HURT + 1, t -> t.noise(.22, "0:3400 .4:900 1:2600", 1.4, "0:1 .4:.3 .7:.8 1:0").add(.01, .7, t.thud(.2, 150)).add(.03, .5, glass(t, .5, 1250)));
+        make("switchtail/ring_ready", 2, IDLE + 2, t -> glass(t, .5, 1050).add(.06, .8, glass(t, .5, 1570)));
+        make("switchtail/ring_snap", 2, HURT, t -> t.noise(.08, "0:4200 1:900", 1.2, "0:1 1:0").add(.02, .9, t.thud(.2, 170)).add(.02, .7, glass(t, .4, 760)));
+    }
+
+    /** Light that sounds like a glass that somebody has touched. */
+    private static Sound glass(Take t, double seconds, double pitch) {
+        return t.ring(seconds, t.about(pitch), "1 2.01 3.9");
+    }
+
+    /** Real dart frogs trill like crickets. This one has the body of a wolf, so the trill is slow enough to hear each click in it. */
+    private static void dartfrog() {
+        make("dart_frog/ambient", 4, IDLE + 1, t -> t.voice(t.pick(.7, .95, .55, .8)).pitch(t.pick("0:210 .5:255 1:235", "0:240 1:200", "0:190 .8:270 1:260", "0:225 .3:205 1:250")).mouth(.95, t.pick("ie", "eie", "ei", "iei"))
+            .tense(.95).growl(.2).breath(".2").loud("0:0 .15:.8 .8:1 1:0").sound().pulse(t.pick(17, 21, 15, 19), .95).echo(.3, .3));
+        make("dart_frog/hurt", 3, HURT, t -> t.voice(.32).pitch("0:330 .25:480 1:190").mouth(.95, t.pick("iAe", "eAi", "iAi")).growl(.6).tense(.95).breath(".4").loud("0:0 .05:1 .6:.7 1:0").sound().add(0, .4, bubbles(t, .15, 500)));
+        make("dart_frog/death", 1, DEATH, t -> t.voice(1.4).pitch("0:460 .12:520 .5:210 1:70").mouth(1.1, "iAeou").growl(.6).tense(.8).breath("0:.4 1:2").unsteady(.05).loud("0:0 .04:1 .5:.7 1:0").sound().pulse(13, .5).add(1.15, .8, t.thud(.35, 70)));
+        make("dart_frog/gulp", 2, WARNING - 1, t -> t.voice(.35).pitch("0:95 .6:170 1:240").mouth(1.3, "muo").tense(.8).growl(.3).breath(".4").loud("0:0 .3:.7 .85:1 1:0").sound().add(.12, .5, bubbles(t, .16, 380)));
+        make("dart_frog/spit", 3, HURT, t -> t.noise(.2, "0:1300 .25:4200 1:1900", 1.8, "0:0 .08:1 .4:.4 1:0").add(0, .7, t.voice(.1).pitch("0:260 1:140").mouth(1, "ue").tense(.9).breath("1").loud("0:1 1:0").sound()));
+        make("dart_frog/leap", 2, HURT - 1, t -> t.voice(.3).pitch("0:170 1:330").mouth(1.1, "oi").growl(.5).tense(.85).breath(".6").loud("0:0 .2:1 1:0").sound().add(.05, .5, t.noise(.35, "0:350 .4:1100 1:500", 1.2, "0:0 .3:1 1:0")));
+        make("dart_frog/lash", 2, HURT + 1, t -> t.noise(.24, "0:600 .5:3400 1:1500", 2.2, "0:0 .5:1 1:0").add(.13, .8, t.snaps(.06, 90, 2100, "0:1 1:0")).add(.02, .5, bubbles(t, .15, 450)));
+        // As long as the wind-up of the spray, 1.8 seconds: air is pumped in, gulp by gulp, and the skin creaks higher and higher.
+        make("dart_frog/swell", 1, WARNING + 1, t -> t.voice(1.8).pitch("0:80 .25:120 .3:105 .5:165 .55:145 .75:235 .8:210 1:340").mouth(1.3, "muouo").tense(.95).growl(.3).breath(".4").loud("0:0 .1:.5 .6:.8 .97:1 1:0").sound().pulse(9, .4)
+            .add(.6, .4, t.noise(1.2, "0:700 1:2600", 3, "0:0 .9:1 1:0")));
+        make("dart_frog/burst", 1, HURT + 2, t -> t.thud(.25, 120).add(0, 1, t.noise(.3, "0:3800 .3:1500 1:500", 1.1, "0:1 .3:.6 1:0")).add(.06, .9, bubbles(t, .5, 520)));
+        make("dart_frog/bones", 2, WARNING, t -> t.snaps(.6, 24, 1500, "0:.4 .7:1 1:.2").add(0, .7, t.voice(.65).pitch("0:120 1:210").mouth(1.1, "oe").growl(.9).tense(.8).breath("1").loud("0:0 .7:1 1:0").sound()));
+    }
+
+    /** The Inkhook: wet clicks of a hard beak, a gurgle in a tight throat, and a shriek like a wet finger on glass. */
+    private static void squid() {
+        make("squid/ambient", 3, IDLE, t -> t.voice(1.1).pitch(t.pick("0:92 .4:120 1:74", "0:110 .6:80 1:98")).mouth(1.5, t.pick("uou", "oum", "muo")).growl(.8).tense(.5).breath("1.2").loud("0:0 .2:1 .6:.6 1:0").sound().add(.1, .7, bubbles(t, .9, 260)).add(t.about(.6), .7, beak(t, 3, .09)));
+        make("squid/hurt", 3, HURT, t -> t.voice(.45).pitch("0:340 .2:560 1:190").mouth(1.1, t.pick("eAu", "iAo", "Aeu")).growl(.8).tense(.9).breath(".9").loud("0:0 .05:1 .5:.6 1:0").sound().drive(1.6).add(.05, .6, bubbles(t, .35, 340)));
+        make("squid/death", 1, DEATH, t -> t.voice(2.2).pitch("0:620 .12:700 .4:260 1:52").mouth(1.3, "iAeoum").growl(.8).tense(.8).breath("0:.5 1:2.6").unsteady(.07).loud("0:0 .04:1 .5:.7 1:0").sound().drive(1.5).add(.8, .8, bubbles(t, 1.5, 170)).add(1.7, .5, beak(t, 3, .16)));
+        // The beak clatters faster and faster until the blow comes.
+        make("squid/warn", 2, WARNING, t -> beak(t, 9, .075).add(0, .7, t.voice(.8).pitch("0:80 1:190").mouth(1.4, "uoA").growl(1).tense(.9).breath("1").loud("0:0 .9:1 1:0").sound()));
+        make("squid/swell", 2, WARNING, t -> t.noise(.95, "0:300 .9:1500 1:1700", 1.8, "0:0 .4:.5 .95:1 1:0").add(0, .8, bubbles(t, .9, 420)).add(0, .5, t.voice(.95).pitch("0:70 1:210").mouth(1.5, "mu").growl(.7).tense(.7).breath("1").loud("0:0 .9:1 1:0").sound()));
+        make("squid/jet", 2, WARNING, t -> t.noise(.6, "0:700 .1:3600 1:900", 1.3, "0:0 .05:1 .5:.5 1:0").add(.05, .5, bubbles(t, .5, 520)));
+        make("squid/shriek", 2, WARNING + 1, t -> t.voice(.9).pitch("0:700 .15:1450 .5:1250 1:480").mouth(.9, "iAie").growl(.85).tense(1).breath(".8").unsteady(.06).loud("0:0 .04:1 .7:.8 1:0").sound().drive(2.2).add(.3, .4, bubbles(t, .6, 380)));
+    }
+
+    /** A hard beak that clatters. @param apart seconds between the first two claps; each gap is a little shorter than the last */
+    private static Sound beak(Take t, int claps, double apart) {
+        Sound all = t.silence(.1);
+        double at = .001;
+        for (int i = 0; i < claps; i++, at += t.about(apart * Math.pow(.93, i))) {
+            all.add(at, t.about(.8), t.ring(.06, t.about(980), "1 1.62 2.7")).add(at, .5, t.noise(.03, "0:2400 1:900", 1.4, "0:1 1:0"));
+        }
+        return all;
+    }
+
     private Recipes() {}
+
+    /** A beetle has no throat. It rasps its wing cases against its belly, clicks, and grinds whatever is between its jaws. */
+    private static void rockBeetle() {
+        make("rock_beetle/ambient", 4, IDLE, t -> rasp(t, t.pick(.5, .8), t.pick(34, 26, 40), 1500).add(t.about(.55), .5, rasp(t, .25, 44, 1900)).add(0, .35, t.voice(.8).pitch("0:44 .5:56 1:38").mouth(2, "um").growl(.8).tense(.6).breath("1.4").loud("0:0 .3:1 1:0").sound()));
+        make("rock_beetle/hurt", 3, HURT, t -> rasp(t, .4, 62, 2300).loud("0:.6 .1:1 1:0").add(0, .8, t.voice(.4).pitch("0:120 .2:190 1:74").mouth(1.5, t.pick("iAe", "eAi", "iAr")).growl(1).tense(1).breath(".9").unsteady(.08).loud("0:0 .05:1 .5:.6 1:0").sound().drive(2)).add(0, .4, t.snaps(.12, 60, 900, "0:1 1:0")));
+        make("rock_beetle/death", 1, DEATH, t -> rasp(t, 1.7, 50, 2000).loud("0:1 .5:.6 1:0").add(0, .9, t.voice(1.8).pitch("0:170 .15:210 .5:90 1:30").mouth(1.7, "iAerum").growl(1).tense(.9).breath("0:.6 1:2").unsteady(.08).loud("0:0 .04:1 .5:.6 1:0").sound().drive(1.8))
+            .add(.65, .9, t.thud(.5, 56)).add(1.1, .5, t.snaps(.8, 14, 1300, "0:1 1:.2")));
+        // Two hard edges that meet, and the head that shakes with it.
+        make("rock_beetle/snap", 2, HURT + 1, t -> t.ring(.22, 520, "1 1.7 2.9 4.1").add(0, .9, t.thud(.22, 110)).add(0, .8, t.noise(.06, "0:3200 1:1200", 1.2, "0:1 1:0")));
+        make("rock_beetle/chew", 3, HURT - 1, t -> t.snaps(.32, 70, 760, "0:.5 .3:1 .5:.3 .7:1 1:0").add(0, .5, t.noise(.32, "0:420 .5:700 1:380", 1.4, "0:.3 .3:1 .5:.2 .75:1 1:0").pulse(38, .8)).add(.02, .3, t.ring(.1, 640, "1 1.9 3.1")));
+        make("rock_beetle/spew", 2, WARNING, t -> t.voice(.6).pitch("0:70 .25:150 1:58").mouth(1.8, "uAAo").growl(1).tense(1).breath("1.6").loud("0:0 .08:1 .5:.7 1:0").sound().drive(2.4).add(.04, .7, t.snaps(.4, 60, 1000, "0:1 1:0")));
+        make("rock_beetle/choke", 2, WARNING, t -> t.voice(.35).pitch("0:90 1:210").mouth(1.6, "moe").growl(1).tense(1).breath("1").loud("0:0 .3:1 .8:.9 1:0").sound().add(.42, .9, t.voice(.4).pitch("0:80 .4:120 1:50").mouth(1.6, "euo").growl(1).tense(.9).breath("1.6").loud("0:0 .1:1 1:0").sound()).add(.2, .6, t.snaps(.6, 24, 820, "0:1 1:.3")).drive(1.6));
+        make("rock_beetle/wings", 2, WARNING - 1, t -> t.voice(1.05).pitch("0:52 .25:96 .8:104 1:70").mouth(1.1, "ruur").tense(1).growl(.4).breath("1.2").loud("0:0 .2:1 .85:1 1:0").sound().add(0, .4, t.noise(1, "0:900 .3:1700 1:1000", 1.2, "0:0 .2:1 .85:.9 1:0").pulse(52, .8)).add(0, .5, t.snaps(.08, 60, 1500, "0:1 1:0")));
+        // Rock under strain, before it gives.
+        make("rock_beetle/strain", 2, WARNING - 1, t -> t.voice(1).pitch("0:24 .6:38 1:72").mouth(2.2, "rorA").tense(1).growl(.3).breath(".4").unsteady(.12).loud("0:.2 .8:1 1:0").sound().overtones(1.5).add(.2, .5, t.snaps(.8, 22, 1700, "0:.2 1:1")));
+    }
+
+    /** A file drawn over a hard edge. @param teeth how many it passes in a second */
+    private static Sound rasp(Take t, double seconds, double teeth, double hertz) {
+        return t.noise(seconds, "0:" + hertz * .8 + " .4:" + hertz * 1.2 + " 1:" + hertz * .7, 2.6, "0:0 .15:1 .7:.7 1:0").pulse(teeth, .95);
+    }
 }

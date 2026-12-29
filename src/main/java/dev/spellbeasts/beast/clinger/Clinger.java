@@ -34,11 +34,11 @@ import org.jspecify.annotations.Nullable;
  * it on the host's back every tick instead.
  */
 public final class Clinger extends BeastEntity {
-    static final Attack DROP = new Attack("drop", 16, 15, 20, 3, 2.5F);
-    static final Attack LEAP = new Attack("leap", 18, 12, 20, 9, 2.5F);
-    static final Attack ARM_LASH = new Attack("arm_lash", 12, 4, 14, 3.5F, 5);
+    static final Attack DROP = new Attack("drop", 16, 15, 20, 3, 5);
+    static final Attack LEAP = new Attack("leap", 18, 12, 20, 9, 5);
+    static final Attack ARM_LASH = new Attack("arm_lash", 12, 4, 14, 3.5F, 10);
     /** Holding on. As long as it lasts at most; the first squeeze comes at the end of the wind-up. */
-    static final Attack CLING = new Attack("cling", 27, 173, 0, 0, 2.5F);
+    static final Attack CLING = new Attack("cling", 27, 173, 0, 0, 5);
 
     /** Blocks a tick. */
     private static final double LEAP_SPEED = 0.9;

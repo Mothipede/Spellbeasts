@@ -15,7 +15,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Riptail: an otter that throws its favourite stone. Get to the stone first and it follows you, even onto land. */
+/** The Riptail: a river wolf with a tail like a saw. It is at home in the water, and stranded when its roll ends on dry land. */
 public final class RiptailModule {
     static final SoundEvent AMBIENT = sound("ambient");
     static final SoundEvent HURT = sound("hurt");
@@ -26,16 +26,17 @@ public final class RiptailModule {
     static final SoundEvent SKIP = sound("skip");
     static final SoundEvent SPIN = sound("spin");
     static final SoundEvent SLAP = sound("slap");
-    /** Someone else has its stone. */
-    static final SoundEvent BEG = sound("beg");
+    static final SoundEvent BITE = sound("bite");
+    /** Someone else has its stone, or a rare one is about to lose its temper. */
+    static final SoundEvent SNARL = sound("snarl");
     /** The power at work: a wave. */
     static final SoundEvent POWER = ModSounds.register("power.riptail");
 
     public static final BeastType<Riptail> TYPE = BeastType.builder("riptail", Riptail::new)
-            .size(0.8F, 0.8F).health(48).speed(2.4F)
+            .size(1.1F, 1).health(110).speed(4.2F)
             .color(0x2F9E9A)
-            .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP)
-            .noticesWithin(12)
+            .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP, Riptail.BITE, Riptail.FRENZY, Riptail.MAELSTROM)
+            .rareAttacks(Riptail.FRENZY, Riptail.MAELSTROM)
             .swims()
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
             .bait(Items.SALMON)

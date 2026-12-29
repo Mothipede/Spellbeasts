@@ -23,7 +23,7 @@ public final class SpellbeastsConfig {
     public double spawnRate = 1.0;
     /** Blocks from the world spawn for each extra beast level (at most three levels). */
     public int blocksPerLevel = 1200;
-    /** Highest level at which wild beasts appear, in every dimension (1 to 7). The curses of a cursed night have at least 2. */
+    /** Highest level at which wild beasts appear, in every dimension (1 to 7). The night hunters have at least 3. */
     public int maxWildLevel = 5;
     /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
     public boolean hints = true;

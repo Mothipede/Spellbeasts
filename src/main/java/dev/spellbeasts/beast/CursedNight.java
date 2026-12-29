@@ -5,9 +5,9 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.curse.DeathCurse;
 import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModSounds;
-import dev.spellbeasts.util.ModStats;
 import java.util.List;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -41,14 +41,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Some nights a curse follows a player who has caught a few beasts. It is over at sunrise, when the curse is gone, or when
- * it has got its prey. Each player has nights of their own; the others see and hear nothing of the warning.
+ * Some nights a night hunter, the Clinger, the Gone Cat or the Glutton Hound, follows a player who has beaten a few beasts.
+ * The code calls them curses. It is over at sunrise, when the hunter is gone, or when it has got its prey. Each player has nights of their own; the others see and hear nothing of the warning.
  */
 public final class CursedNight {
-    private static final int CATCHES = 3;
+    private static final int BEATEN = 3;
     private static final double CHANCE = 0.2;
+    /** For a player whom one of them has cursed: they need another to get rid of it, so it doesn't keep them waiting. */
+    private static final double CHANCE_WHEN_HAUNTED = 0.5;
     private static final int NIGHTS_BETWEEN = 3;
-    private static final int MIN_LEVEL = 2;
+    /** The level the fights are made for. Whoever is hunted has beaten beasts already. */
+    private static final int MIN_LEVEL = 3;
     private static final int RINGS = 3;
     private static final int RING_EVERY = 35;
     /** If its prey is farther away than this, it comes after them another way. */
@@ -77,7 +80,7 @@ public final class CursedNight {
             new SimpleCommandExceptionType(Component.translatable("commands.spellbeasts.cursednight.not_now"));
 
     public static void register() {
-        ServerTickEvents.END_LEVEL_TICK.register(level -> tick(level, CHANCE * SpellbeastsConfig.get().spawnRate));
+        ServerTickEvents.END_LEVEL_TICK.register(level -> tick(level, CHANCE, CHANCE_WHEN_HAUNTED));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             // It has what it came for. Without this it would wait for them at every respawn.
             if (entity instanceof ServerPlayer player && isCursed(player)) {
@@ -105,14 +108,17 @@ public final class CursedNight {
         return level.getDefaultClockTime() / 24000;
     }
 
-    /** @param chance that a night is cursed for a player who is due */
-    static void tick(ServerLevel level, double chance) {
+    /**
+     * @param chance  that a night is cursed for a player who is due
+     * @param haunted the same for one who has the curse of a night hunter
+     */
+    static void tick(ServerLevel level, double chance, double haunted) {
         if (!SpawnRule.hasDays(level)) {
             return;
         }
         if (hasNightBegun(level)) {
             for (ServerPlayer player : level.players()) {
-                if (isDue(player) && level.getRandom().nextDouble() < chance) {
+                if (isDue(player) && level.getRandom().nextDouble() < (DeathCurse.isHaunted(player) ? haunted : chance)) {
                     start(player);
                 }
             }
@@ -139,10 +145,15 @@ public final class CursedNight {
     static boolean isDue(ServerPlayer player) {
         ServerLevel level = player.level();
         Long last = player.getAttached(LAST);
-        return player.canBeSeenAsEnemy() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL
-                && player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT)) >= CATCHES
+        return SpellbeastsConfig.get().nightHunters && player.canBeSeenAsEnemy() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL
+                && beaten(player) >= BEATEN
                 // An operator may have set the time back.
-                && (last == null || Math.abs(day(level) - last) >= NIGHTS_BETWEEN);
+                && (last == null || DeathCurse.isHaunted(player) || Math.abs(day(level) - last) >= NIGHTS_BETWEEN);
+    }
+
+    /** How many beasts the player has killed, by the game's own statistics. */
+    private static int beaten(ServerPlayer player) {
+        return BeastTypes.all().stream().mapToInt(type -> player.getStats().getValue(Stats.ENTITY_KILLED.get(type.entity()))).sum();
     }
 
     /** The warning. The curse itself appears within a second, and needs a while to get to the player. */

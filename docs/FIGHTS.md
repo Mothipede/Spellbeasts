@@ -46,7 +46,7 @@ Every beast has one food it can't resist. Throw it on the ground and step back. 
 |---|---|---|---|---|---|
 | raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first |
 
-| Hushmoth | Mending Stag | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
+| Hushmoth | Stag | Leadtoad | Mockmonkey | Rimehare | Riptail | Gravemare | Kitefox |
 |---|---|---|---|---|---|---|---|
 | sugar | sweet berries | magma cream | melon slice | carrot | raw salmon | wheat | raw rabbit |
 
@@ -55,7 +55,7 @@ The owner of a den only comes to what lies within 12 blocks of its home.
 The journal names the bait of a beast as soon as you have found its first track.
 
 ### Sleep
-A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare and the Kitefox never sleep, and nothing sleeps where there are no days. Only the Riptail sleeps at any time, afloat on its back, and its voice is still heard. The hinds keep watch while their stag lies there, but don't warn it.
+A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare, the Kitefox and the Riptail never sleep, and nothing sleeps where there are no days. The hinds keep watch while their stag lies there, but don't warn it.
 
 **On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
 
@@ -94,17 +94,21 @@ A wild beast that kills a player gets a name, and that player will meet it again
 **Look:** a lean wolf, 0.9 x 1.1, 1.6 long, charred, with embers in the cracks of its coat and a low mane of fire. Body 8x8x15, ruff 10x9x7, head 7x6x6, snout 3x3x5, legs 3x9x3, tail 3x3x10, three flame planes 8x6 along the neck. Coat `#2B2320` `#3D302A` `#54413A`, glow `#FF7A1F`, eyes `#FFE08A`. **The leader's mane is white** `#FFF3C4`.
 **Sound:** `entity.wolf.growl` (0.7), `block.fire.ambient`.
 **Lives in** plains, savanna, taiga, groves and snowy plains. Night, dry weather. A leader and 2 others, 3 from level III.
-**Health** 30, others 18. **Speed** 5.0.
+**Health** 70, others 42. **Speed** 5.0.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Lunge | 14/8/18 | Leaps 6 at 0.8 b/t | 5, burns 3 s | Crouch, mane flares, growl | Sidestep. On a shield it bounces off: open 30 t |
-| Snap | 12/3/10 | 2 | 2.5 | Head pulls back | Step back |
+| Lunge | 14/8/18 | Leaps 6 at 0.8 b/t | 12, burns 3 s | Crouch, mane flares, growl | Sidestep. On a shield it bounces off: open 30 t |
+| Snap | 12/3/10 | 2 | 7 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
+| Stamp (rare) | 24/14/18 | Ring to 9 | 14, burns 4 s | Rears up, fire streams back | Jump the ring |
+| Fire breath (rare) | 20/32/20 | 7, 50 degrees | 7 every 10 t, burns 4 s | Draws in air, chest low | Run round it: it turns slowly |
+
+**Rare:** its fire is blue, its coat ash. Spears of old hunts stand in its back, and a torn chain hangs from its collar. One of the two rare attacks every 6 s, never while wet. The rest of the pack is ordinary.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
-**Trick: put them out.** Rain, water, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
+**Trick: put them out.** Rain, water, a snowball, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
 **The power is in the leader.** If a cold hit kills it, another wolf's mane turns white, and that wolf keeps its wounds. Only the last one leaves essence. If a hot hit takes it, the rest go out and run.
 **Low health:** the leader lunges twice in a row. **Extras:** coal.
 
@@ -149,15 +153,19 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 **Artillery. Keep moving, or turn its own bolt on it.**
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, crest of three quills 1x1x8, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
+**A rare one** is charred, with light running in branches under its feathers and the lightning rods of its hunters in its back.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
-**Health** 50. **Speed** 3.4. Stays 10 to 14 away.
+**Health** 115. **Speed** 3.4. Stays 10 to 14 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
-| Three steps (every 2nd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
-| Spear (close) | 14/4/20 | 4 in a line | 6.5 | Neck folds into an S | Step aside, then hit it |
+| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 17 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
+| Three steps (every 2nd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 12 | Crest lifts three times | Turn round |
+| Spear (close) | 14/4/20 | 4 in a line | 13 | Neck folds into an S | Step aside, then hit it |
+| Rare: cage | 30/21/20 | Six rings in a circle round you, shown after 10 t, then one in the middle at 50 t | 14 | Wings and beak go up and stay up | Stand still in the middle, then walk out |
+| Rare: march | 30/29/16 | Eight rings in a row from the bird through you, 3 apart, one every 4 t | 14 | Neck straight out, nods with every bolt | Step out of the row |
+| Rare: dive (from 5 to 16 away) | 22/14/26 | Comes down where you will be, 2 wide | 16 | Crouches, wings straight up | Turn round, then hit it while its beak is stuck |
 
 **Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
 Bolts need open sky. Under a roof it comes in with the spear, also as a helper. On a ladder or the edge of a pillar you are out of its reach.
@@ -203,40 +211,48 @@ It stays out for 60 t, then digs back in (16 t).
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth
-**It is only there when you aren't looking. Listen for silence.**
+**It is only there when you aren't looking. Look, strike, and get out of the way.**
 
-**Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
+**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. Its own eyes glow a little.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
-**Lives in** lush caves, dripstone caves, sulfur caves and near the deep dark. Any time.
-**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
+**Lives in** the lairs of the upper caves.
+**Health** 100. **Speed** 5.3, flying: it catches a walking player, and only just not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Dust kiss | 20/3/16 | 2.5, only from behind | 9, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
-| Scale cloud (as it leaves, from III) | 14/40/0 | Radius 2.5 | 1.5 every 20 t | Wings tremble, dust pours off | Step out |
+| Dust kiss | 20/3/16 | 2.5, only from behind | 18, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
+| Scale cloud (as it tears loose, from III) | 14/40/0 | Radius 2.5 | 5 every 20 t | Wings tremble, dust pours off | Step out |
+| Needle (as it tears loose while you still stare) | 14/8/12 | 7.5 at 0.9 b/t, to where you are running | 14 | Wings fold back, the tongue points at you | Step aside, then hit it before it is dust |
+| Gale (**rare**) | 18/6/18 | 7, 80 degrees | 11, throws you back, Darkness 3 s | Three slow beats, wings wide | Get out from in front of it |
+| Brood (**rare**) | 20/2/14 | - | - | Wraps itself in its wings | Two false moths fly out, and theirs bite for a third: strike them |
 
-**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t** or until it has lost a third of its health. Then it bursts into dust and flits off to come back after 80 t.
+**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **36 t** or until it has lost a third of its health. Then it answers, first with the cloud, the next time with the needle, and so on; a rare one puts an answer of its own before each of these. Then it falls to dust and comes back after 50 t. Who looks away early is spared the needle.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
+**The rare one** is black, its rings and the skull on its back burn red, and two torn streamers trail behind it.
 
-### Mending Stag
-**First break up the family, then fight the father.**
+### Stag
+**A duel. It rides at you three times, and a raised shield catches its antlers.**
 
-**Look:** a red deer stag, 1.2 x 2.0, 1.9 long, with antlers like small budding trees. Body 12x12x22, neck 6x12x7, head 6x6x10, legs 3x16x3, antlers of 2 px branches with a few leaf planes. Coat `#A8774A` `#C08F5C` `#8A5F3B`, throat `#EFE0C2`, leaves `#6FCB6A`, blossom `#F2A7C3`. Hinds use the same model at 0.8 without antlers. Leaves fall from the antlers as it loses health.
-**Sound:** `entity.horse.breathe` (0.8), bellow `entity.ravager.ambient` (1.5).
-**Lives in** flower forest, birch forest, meadow. Dusk to noon. A stag and 3 hinds. They leave you alone unless you hurt one.
-**Health** 75, hinds 18. **Speed** 6.0.
-
-Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. A hind at 0 HP kneels for 100 t, then gets up. Hinds never die and drop nothing.
+**Look:** a red deer stag in the rut, 1.2 x 2.0, black with the peat it has rolled in, with a shaggy neck, a scowl and scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with bloody rags of velvet that fall as it loses health. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
+**Rare:** grey with age, full of old arrows, and the skull of the last stag that fought it still hangs locked in its antlers.
+**Sound:** deep snorts, a bellow before the first tilt. The rare one roars.
+**Lives in** forests. Attacks on sight.
+**Health** 170. **Speed** 6.0. **Rest** 24 t, 44 t after the last tilt.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Antler toss | 16/4/18 | 3, 100 degrees | 6.5, throws you up | Head goes down to the grass | Step back |
-| Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 8 | Sits back on its haunches | Run under it |
-| Tilt (**alone only**) | 20/24/16 | Three passes straight through you at 0.65 b/t | 9 | Lowers its antlers and turns to face you | Sidestep and hit it as it passes, or raise a shield: that stops it, open 40 t |
+| Tilt | 20/24/16 | Three passes straight through you at 0.65 b/t, four at low health | 16 | Lowers its antlers and scrapes the ground | Sidestep, get behind a tree, or raise a shield |
+| Antler toss | 16/4/18 | 3, 100 degrees | 12, throws you up. **Tears a raised shield aside** for 5 s | Head goes down into the grass | Step back |
+| Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 14 | Sits back on its haunches | Run under it |
+| Roar (rare) | 22/12/16 | 9, 100 degrees, not through trees | 7, pushes you off and slows you 2.5 s. The tilts follow at once | Head up and back, breath like smoke | Get beside it or behind a tree |
+| Whirl (rare) | 18/8/18 | 3.6 all round | 14, throws you off | Winds itself up to one side | Step back |
 
-**Trick: a goat horn.** Any goat horn or bell within 16 blocks of the stag sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
-**Low health:** it runs for its hinds. If it reaches one it heals 20 %, once. **Extras:** leather, flowers.
+After its tilts it comes close for two attacks, and then makes room again for the next run. At somebody 8 or more blocks away it tilts at once.
+
+**Trick: lock antlers with it.** A raised shield stops the tilt and holds it fast: **open 60 t**. **Extras:** leather, flowers.
+
+**The herd** is switched off in the base mod (`MendingStagModule.HINDS`) and kept for the add-on: three hinds heal it, it doesn't tilt while they are near, and a goat horn or a bell scatters them.
 
 ---
 
@@ -294,45 +310,53 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 ## 2d. The beast of the water
 
 ### Riptail
-**An otter with a favourite stone. Get to the stone first, and it follows you anywhere.**
+**A river wolf. Water carries it, dry land doesn't: step aside from its roll, and it lies stranded.**
 
-**Look:** a sleek sea otter with a pale face and a broad tail, 0.6 x 0.5 (hitbox 0.8 x 0.8), its stone under one arm. Colour `#2F9E9A`. When nothing is going on it floats on its back, asleep.
-**Sound:** chirps `entity.dolphin.play` (1.6), taps `entity.turtle.egg_crack` (1.4), begs `entity.dolphin.ambient_water` (1.7).
-**Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It appears on the water too.
-**Health** 48. **Speed** 7.0 in the water, 2.4 on land, 5.0 behind its stone.
+**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, fangs that no lip covers, and a tail that ends in a glowing saw. Fur `#2E231D`, saw and eyes `#2F9E9A` `#7BF0E6`. Its stone is under its left arm.
+**A rare one** has gone grey, is blind in one eye, and carries harpoons, a trident, an iron collar and a hook that others have left in it.
+**Sound:** a wet growl, teeth, and three taps on a stone.
+**Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
+**Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
 
-It swims from place to place, 5 to 10 blocks off you, and fights just as well someone who stays on the bank. Without water near you it comes after you on foot. It never dives, never pulls you under, and its tail throws you away from it.
+It swims round you, 4 to 8 blocks off, and after about every second attack it comes straight for you, on land too. After the others it goes back to the water first. It never dives and never pulls you under.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 5, soaks | Three taps on the stone, each higher | Turn round after the last tap, or raise a shield |
-| Spin (if you or it is in the water) | 16/20/24 | 10, 0.5 b/t, turns after you 2 degrees a tick | 6.5, soaks | Swims a ring of spray | Step aside late, then hit it while it drifts |
-| Tail slap | 12/24/6 | 2.8 in front | 4, long throw, soaks | Lifts its tail | Step back |
-| ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 4, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
+| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 12, soaks | Rears up, whets the stone on its teeth three times, each higher | Turn round after the last tap, or raise a shield |
+| Roll | 16/20/24 | 11, 0.58 b/t, turns after you 3 degrees a tick | 15, soaks | Coils into a ring of spray | Step aside late |
+| Bites (close) | 12/10/12 | 2.4, two of them, 7 t apart | 8 each | Head back and to one side, jaws wide open | Step back twice |
+| Tail slap | 12/24/6 | 2.8 in front | 9, long throw, soaks | Lifts its tail | Step back |
+| ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 9, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
+| Rare: frenzy | 18/55/24 | Three rolls of 8 blocks, aimed anew each time, 21 t apart | 12 each | Snarls, tail up, jaws wide open | Step aside three times |
+| Rare: maelstrom | 20/36/16 | Two rings of water to 9 blocks, 14 t apart, 0.42 b/t | 11 each | Tail over its back like a scorpion | Jump each of them |
 
-**Trick: take its stone.** The stone skips up to 6 blocks past you and lies there, on land or afloat, in a ring of bubbles. The otter leaves it for 50 t. Touch it first and it hovers over your head: the otter stops fighting and runs after you, as far up the beach as you like, for 160 t at most. When it reaches you it sits up and begs: **open 100 t**. Then it snatches the stone back. A shield drops the stone 3 blocks in front of you.
-**Low health:** the stone turns round behind you and comes back along the same line. **Extras:** salmon, prismarine shards.
-A stone lost in lava or the void is back in its paws after 60 t. It is part of the otter, no item, and never saved.
+**Trick: strand it.** A roll or a frenzy that hits nobody and ends on dry land leaves it lying there: **open 60 t**. In the water nothing happens.
+**Its stone brings it ashore.** It skips up to 6 blocks past you and lies there in a ring of bubbles; the otter leaves it for 50 t. Touch it first and it hovers over your head: for up to 200 t the otter does nothing but roll at you, with only 8 t of rest, wherever you run, until it has hit you or reached you. A shield drops the stone 3 blocks in front of you, and stops a roll: open 30 t.
+**Low health, and always if it is rare:** the stone turns round behind you and comes back along the same line. **Extras:** salmon, prismarine shards.
+A stone lost in lava or the void is back after 60 t. It is part of the otter, no item, and never saved.
 
 ---
 
 ## 3. The curses
-**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+**Cursed night:** once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+
+### The death curse
+Whoever is killed by a beast loses a use of every rune, gets Curse of Binding on one worn piece of armour, and suffers one of these: 15 % slower (Clinger's Grip), two hearts fewer (Gone Cat's Toll), or hungry twice as fast (Hound's Gut). A night hunter leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts both, for everyone within 32 blocks; for a night hunter's, any night hunter will do. The armour is freed even if it lay somewhere else. One curse for each kind, three at most. For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
 
 ### Clinger
 **It is on your back. Use the world to get it off.**
 
 **Look:** a wet hide coat with nobody in it, 0.9 x 1.7, flat when it creeps. Hood 9x9x8 with two pale dots inside, three hide panels 12x16x2, long arms 3x20x3 with thin fingers. Hide `#6E5F58` `#87766E`, lining `#8A4F52`, dots `#F4F0DC`.
 **Sound:** `entity.spider.step` (0.6), `item.armor.equip_leather` (0.6).
-**Health** 33. **Speed** 6.0, a little faster than you sprint, and climbs like a spider.
+**Health** 60. **Speed** 6.0, a little faster than you sprint, and climbs like a spider.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 2.5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
-| Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 2.5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
-| Arm lash (within 2.5) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
+| Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
+| Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
+| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back | Step back |
 
-**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
+**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -340,14 +364,14 @@ A stone lost in lava or the void is back in its paws after 60 t. It is part of t
 
 **Look:** a thin lynx, 0.7 x 0.9, 1.4 long, whose tail fades to nothing. Body 6x6x16, head 6x5x6, tufted ears, legs 2x9x2, tail 2x2x13. Smoke `#3A434E` `#4C5764` `#5F6B7A`, stripes `#262C34`, eyes `#FFC24A` glowing.
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
-**Health** 45. **Speed** 3.2 stalking.
+**Health** 75. **Speed** 3.2 stalking.
 
 Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and drips in rain. It circles at 7 to 9 blocks, stops for 20 t, then pounces. If you run, it circles the place you are running to, and hurries there at 8.2 b/s, so the prints get ahead of you.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 8 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
-| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 4 | Ears flat, paw up | Step back |
+| Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 16 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
+| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up | Step back |
 
 **Trick: strike first.** Hit it while it is unseen: **open 60 t**, and visible. Swing where the prints lead. A snowball or splash bottle that hits it counts too.
 **Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. Then it stands panting: open 60 t. **Extras:** string, phantom membrane.
@@ -357,13 +381,13 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 **Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`, sick tint `#8FA85A`.
 **Sound:** belly `entity.ravager.ambient` (0.6, quiet), bite `entity.fox.bite` (0.5).
-**Health** 78. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
+**Health** 120. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp | 16/5/16 | 3.5, and lunges 1 | 5, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
-| Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 10.5 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
-| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 8 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
+| Gulp | 16/5/16 | 3.5, and lunges 1 | 11, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
+| Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 17 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
+| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 14 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
 
 Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
@@ -653,41 +677,52 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ## 8. The beasts of the expansion
 
 ### Mockmonkey
-**Three small monkeys copy everything you do. Use that.**
+**Three mandrills copy everything you do, and come down for you. Use that.**
 
-**Look:** a long-armed macaque, 0.5 x 0.7 (hitbox 0.8 x 0.8). Body 6x7x5, head 7x6x6 with a pale heart-shaped face, arms 2x9x2, legs 2x5x2, tail 2x2x12 that curls round branches. Fur `#5A3A22` `#7A5230` `#9C6E40`, face `#E9C9A0`, shoulders glow `#D98A3D` when it copies you.
-**Sound:** chatter `entity.fox.ambient` (1.7), laugh the same, four quick (1.9). Before an attack `entity.fox.aggro` (1.7).
-**Lives in** all jungles, day and night. Always three, on leaves or logs 3 to 7 above you, and only where three such perches are near. Whoever has the only perch hops on the spot, and without trees they hop on any block. They wobble there too.
-**Health** 18 each. **Speed** 4.5.
+**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle with fangs in a mask like a skull, blood red down the nose, long arms with claws and a whip of a tail. Fur `#1B1617` `#292122` `#3A2E2C`, mask `#DDD2BD`, red `#AE2B25`, eyes `#E8542A`. The mane glows when it copies you.
+**Sound:** hoarse barks, a rising growl before each attack, a scream when you didn't fool it.
+**Lives in** jungle lairs, day and night. Always three, on leaves or logs 3 to 7 above you if there are any. Whoever has the only perch hops on the spot, and without trees they hop on any block.
+**Health** 44 each. **Speed** 5.5.
 
-Shortly after you, each monkey sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
+Shortly after you, each one sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Fruit | 14/30/12 | 20, in an arc, to where you are running | 2.5 | Arm goes back | Turn or stop when it is in the air |
-| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
-| Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
+| Stone | 14/30/12 | 20, in an arc, to where you are running | 8 | Arm goes back | Turn or stop when it is in the air |
+| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 8 | All rear up with a stone in each hand | Go forwards or back |
+| Pounce (one of them every 4.5 s) | 14/10/20 | 3 to 11, to where you are running | 12, throws you | Draws itself together, teeth bare | Step aside, or raise a shield: that throws it on its back, open 40 t |
+| Rake (on the ground) | 12/3/12 | 2.4, 110 degrees | 9 | One arm goes out wide | Step back |
+| Drop (you stand under it) | 14/10/24 | Straight down | 13 | Hangs by its tail, looks down | Step away, then hit it |
+| Barrage (**rare**) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Rears up, a stone in each hand | Turn with each one |
+| Slam (**rare**) | 20/12/24 | Like the pounce, and 3.5 all round where it lands | 14, throws you up | Both fists over its head | Get well away |
+| Frenzy (**rare**, on the ground) | 14/24/16 | 2.6, three blows with a step after each | 8 each | One arm out wide, screaming teeth | Walk round it or back off |
+
+After a pounce it fights on the ground for 5 s, then climbs again. That is the time to hit it.
 
 Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
 
-**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
-**The power is in the last one standing.** The others leave neither it nor essence.
-**Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.
+**Trick: jump at the right moment.** One that has just landed has to catch itself for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again, beats the ground and screams. Only your first jump in 30 t counts, so holding the key does nothing.
+**The win is in the last one standing.** The others leave nothing but cocoa and melon.
+**Low health:** the last one throws all three stones itself and hops more often. **Extras:** cocoa beans, melon slices.
+**A rare troop** is rare altogether: grey manes, pale eyes, old arrows in their backs, and a cord with three small skulls round the neck.
 
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**
 
 **Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`. It is undead.
+**Rare:** it still wears a saddle and drags its last rider by the stirrup, with a lance and a sword stuck in it and the fire showing between its ribs.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
 **Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
-**Health** 55. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
+**Health** 170. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 7, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
-| Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 6 | Neighs, up on its hind legs | **Jump** as the hooves come down |
-| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 6, long throw | Ears flat, looks over its shoulder | Step away |
-| Buck (you sit on it) | 18/5/17 | Its rider | 5, throws you off | Its head turns to one side and stays there | Hold the key to that side |
+| Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 15, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
+| Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 12 | Neighs, up on its hind legs | **Jump** as the hooves come down |
+| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 12, long throw | Ears flat, looks over its shoulder | Step away |
+| Buck (you sit on it) | 18/5/17 | Its rider | 9, throws you off | Its head turns to one side and stays there | Hold the key to that side |
+| Threefold stamp (rare) | 26/44/30 | Three rings to 9, 16 t apart | 11 each | Rears and stays up longer | Jump three times. Then get on |
+| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up. A ring of small flames 14 t before each fire | Turn round when a ring appears |
 
 **A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
 

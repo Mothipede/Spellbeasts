@@ -8,13 +8,14 @@
   "power.spellbeasts.riptail.armour": "you hold your breath for %s s",
   "power.spellbeasts.riptail.head": "you dig under water at %s%% of your speed on land",
   "power.spellbeasts.riptail.feet": "water slows you %s%% less",
-  "subtitles.spellbeasts.beast.riptail.ambient": "Riptail chirps",
+  "subtitles.spellbeasts.beast.riptail.ambient": "Riptail growls",
   "subtitles.spellbeasts.beast.riptail.hurt": "Riptail hurts",
   "subtitles.spellbeasts.beast.riptail.death": "Riptail dies",
   "subtitles.spellbeasts.beast.riptail.tap": "Riptail taps its stone",
   "subtitles.spellbeasts.beast.riptail.skip": "Stone skips",
   "subtitles.spellbeasts.beast.riptail.spin": "Riptail spins",
   "subtitles.spellbeasts.beast.riptail.slap": "Tail slaps",
-  "subtitles.spellbeasts.beast.riptail.beg": "Riptail begs",
+  "subtitles.spellbeasts.beast.riptail.bite": "Riptail bites",
+  "subtitles.spellbeasts.beast.riptail.snarl": "Riptail snarls",
   "subtitles.spellbeasts.power.riptail": "Wave breaks"
 }
