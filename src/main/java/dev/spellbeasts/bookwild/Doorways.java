@@ -3,6 +3,7 @@ package dev.spellbeasts.bookwild;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.journal.Deed;
 import java.util.Map;
@@ -89,7 +90,7 @@ public final class Doorways {
         // The next world opened in the same game must not wait for this one's land.
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> NOT_READY.clear());
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-            if (!opens(player, player.getItemInHand(hand)) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
+            if (!SpellbeastsConfig.isExtended() || !opens(player, player.getItemInHand(hand)) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
                 || player.isSpectator() || !player.mayBuild()) {
                 return InteractionResult.PASS;
             }

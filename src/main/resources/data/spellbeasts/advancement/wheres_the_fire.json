@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:between_the_lines",
   "display": {
     "icon": {"id": "minecraft:campfire"},

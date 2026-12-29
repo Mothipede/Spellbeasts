@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:into_the_blade",
   "display": {
     "icon": {"id": "spellbeasts:chained_book"},
