@@ -1,0 +1,73 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Hunts;
+import dev.spellbeasts.beast.SpawnRule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.ModItems;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Beasts that appear by themselves, and the command. */
+public final class HuntTests {
+
+    @GameTest
+    public void surfaceSpotsAreFreeAndFarEnough(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        for (int i = 0; i < 20; i++) {
+            BlockPos pos = Hunts.surfaceNear(player, 5, 12);
+            if (pos == null) {
+                continue;
+            }
+            double distance = Math.sqrt(pos.distToCenterSqr(player.getX(), pos.getY(), player.getZ()));
+            helper.assertTrue(distance > 3.5 && distance < 13.5, "A spot " + distance + " blocks away");
+            helper.assertTrue(helper.getLevel().isEmptyBlock(pos), "Not free");
+            helper.assertFalse(helper.getLevel().isEmptyBlock(pos.below()), "Nothing to stand on");
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void timesOfDay(GameTestHelper helper) {
+        long now = helper.getLevel().getDefaultClockTime() % 24000;
+        helper.assertTrue(SpawnRule.isBetween(helper.getLevel(), (int) now, (int) now + 1), "Now is now");
+        helper.assertFalse(SpawnRule.isBetween(helper.getLevel(), (int) now + 1, (int) now), "All day but now");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void commandSummonsHeatsAndGives(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        run(player, "spellbeasts heat");
+        helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "heat");
+        run(player, "spellbeasts give emberwolf 4");
+        helper.assertValueEqual(BeastItems.beasts(sword).getFirst().level(), 4, "level in the sword");
+        player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+        run(player, "spellbeasts give emberwolf");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 1, "books");
+        run(player, "spellbeasts summon emberwolf 5");
+        BeastEntity beast = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(9)).getFirst();
+        helper.assertValueEqual(beast.beastLevel(), 5, "level of the summoned beast");
+        beast.discard();
+        run(player, "spellbeasts kit");
+        helper.assertValueEqual(player.getInventory().countItem(Items.CAMPFIRE), 4, "campfires");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Runs a command as this player, but with the rights of an operator. */
+    private static void run(ServerPlayer player, String command) {
+        var server = player.level().getServer();
+        server.getCommands().performPrefixedCommand(
+                server.createCommandSourceStack().withEntity(player).withLevel(player.level()).withPosition(player.position()), command);
+    }
+}

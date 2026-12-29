@@ -33,6 +33,7 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -211,9 +212,14 @@ public abstract class BeastEntity extends Fighter {
             return;
         }
         lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
-        if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && SpawnRule.isBetween(level, 6000, 6100)) {
+        if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
+    }
+
+    /** At noon. Where the sun never rises, after 10 minutes. */
+    private boolean isTimeToLeave(ServerLevel level) {
+        return SpawnRule.hasDays(level) ? SpawnRule.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
     }
 
     // Being caught
@@ -226,6 +232,18 @@ public abstract class BeastEntity extends Fighter {
     /** What goes into an item or book when it is caught. */
     public final BoundBeast asBound() {
         return new BoundBeast(beastType().id(), beastLevel(), elder);
+    }
+
+    /** Moves it into a book and takes it out of the world. Null if it is still too strong or holds no power. */
+    final @Nullable ItemStack catchInBook() {
+        if (isHelper() || !isWeak() || !holdsPower()) {
+            return null;
+        }
+        ItemStack book = BeastBook.of(asBound());
+        // The book has it now, so it is no longer owed to anyone.
+        escapedFrom = null;
+        discard();
+        return book;
     }
 
     /**

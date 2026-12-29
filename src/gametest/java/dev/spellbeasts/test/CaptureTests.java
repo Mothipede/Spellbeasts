@@ -7,7 +7,9 @@ import com.mojang.serialization.JsonOps;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.beast.ThrownChainedBook;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
@@ -45,6 +47,33 @@ public final class CaptureTests {
         helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void chainedBookCatchesOnlyWeakBeasts(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 4, MIDDLE.add(2, 0, 0));
+        throwBook(helper, player, beast);
+        helper.assertTrue(beast.isAlive(), "A healthy beast must not be caught");
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.CHAINED_BOOK), 1, "books on the ground");
+        beast.setHealth(beast.getMaxHealth() / 4);
+        throwBook(helper, player, beast);
+        throwBook(helper, player, beast);
+        helper.assertTrue(beast.isRemoved(), "Caught");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 1, "beast books");
+        ItemStack book = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(BeastBook.of(new BoundBeast(WOLF, 4))));
+        helper.assertValueEqual(BeastItems.level(book, WOLF.id()), 4, "level in the book");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Lets a thrown book reach the beast at once. */
+    private static void throwBook(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
+        ThrownChainedBook book = new ThrownChainedBook(helper.getLevel(), player, new ItemStack(ModItems.CHAINED_BOOK));
+        book.snapTo(beast.getX(), beast.getY(0.5), beast.getZ() - 1.5);
+        helper.getLevel().addFreshEntity(book);
+        book.shoot(0, 0, 1, 3, 0);
+        book.tick();
     }
 
     @GameTest
