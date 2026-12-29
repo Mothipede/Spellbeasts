@@ -37,8 +37,11 @@ public final class Legs {
         if (isStanding) {
             rise = jumps || isBlocked && step > 0 ? JUMP : -GRAVITY;
         }
+        Vec3 before = player.position();
         // Not setPos, which would put the player into walls.
         player.move(MoverType.SELF, way.normalize().scale(step).add(0, rise, 0));
+        // A client tells the server this, and creatures that aim ahead go by it.
+        player.setKnownMovement(player.position().subtract(before));
         isStanding = player.verticalCollisionBelow;
         isBlocked = player.horizontalCollision;
         rise = (rise - GRAVITY) * DRAG;

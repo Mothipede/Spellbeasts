@@ -77,13 +77,10 @@ public final class Runner {
 
     /** One tick towards this place, for a test that knows better than to run on. It looks where it goes. */
     public void walkTo(Vec3 place) {
-        Vec3 before = player.position();
-        Vec3 ahead = place.subtract(before);
+        Vec3 ahead = place.subtract(player.position());
         player.setYRot((float) Math.toDegrees(Mth.atan2(-ahead.x, ahead.z)));
         player.setYHeadRot(player.getYRot());
         legs.walkTo(place, 0, false);
-        // A client tells the server this, and creatures that aim ahead go by it.
-        player.setKnownMovement(player.position().subtract(before));
     }
 
     private Vec3 roundIt(Entity foe) {
