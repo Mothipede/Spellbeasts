@@ -6,7 +6,7 @@ Spellbeasts are wild beasts with magic in them. Kill one with a red-hot weapon a
 
 1. In the CurseForge app, create a **new custom profile** just for this test: Minecraft **26.4.1**, mod loader **Fabric 0.20.0** or newer. Don't add the mod to a pack you play.
 2. Add **Fabric API 0.170.1+26.4.1** or newer to that profile. Nothing else is needed.
-3. Open the profile's folder and put the Spellbeasts jar into `mods`. Take the one with the highest stage number, and only one. **Never stage 11:** it freezes while it makes new land.
+3. Open the profile's folder and put the Spellbeasts jar into `mods`. Only one version of it at a time.
 4. Leave shaders off for the first round.
 
 ## 2. The core loop
@@ -64,14 +64,14 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice.
 
-Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
+Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the Bookwild they are level III to V.
 
 ## 5. What else is in the jar
 
 - **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest.
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast. In Old Cinder's hall he drops the Cinder Key, in the Quiet One's the Hushed Key.
-- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and twelve advancements follow the same path.
+- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain the basics, once each and heating up to three times, and twelve advancements follow the same path.
 - **Hammers** improve all anvils, smithing tables, enchanting tables or grindstones in the world, two steps each, for everyone and for good. Until then enchanting tables offer nothing above level II.
 
 ### Old Cinder
@@ -80,11 +80,11 @@ An old Emberwolf with 600 health in a dark hall. Dry, he takes less than half th
 
 He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. He doesn't wake in Peaceful.
 
-He drops his hammer and 16 essence. Finish him with a hot item and he goes into it at level VII: while you wear or hold it, fire and lava can't hurt you, and you swim in lava. 8 Emberwolf essence on the lectern wake him again.
+He drops his hammer, 4 to 8 runesilver ingots and 16 essence. Finish him with a hot item and he goes into it at level VII: while you wear or hold it, fire and lava can't hurt you, and you swim in lava. 8 Emberwolf essence on the lectern wake him again.
 
 ### Long Thunder
 
-An old Stormheron with 500 health on an open roof with four rods. `/spellbeasts boss long_thunder` on open ground, then the Thunder Key on the lectern. The door, the shield, dying, the hammer and the 16 essence work as with Old Cinder. 8 Stormheron essence wake it again.
+An old Stormheron with 500 health on an open roof with four rods. `/spellbeasts boss long_thunder` on open ground, then the Thunder Key on the lectern. The door, the shield, dying and everything it drops work as with Old Cinder. 8 Stormheron essence wake it again.
 
 It takes only a tenth of the damage. **Its trick:** once it has used all its attacks, it circles under the clouds, and the small clouds over the rods light up one after another. When sparks fly from all four rods, use the rods in the same order. Get it right and the bolt hits the bird: **open** for 5 seconds, and it takes double damage. The song has three notes, then four, then five. You have 4 seconds, and 2 more for each note.
 
@@ -102,7 +102,7 @@ Finish her with a hot item, and while you wear or hold it, sneaking stops the ne
 
 ### The Quiet One
 
-A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet_one`, then the Hushed Key on the lectern. Key, door, hammer, essence and waking it again work as with Old Cinder.
+A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet_one`, then the Hushed Key on the lectern. Key, door, hammer, runesilver, essence and waking it again work as with Old Cinder.
 
 **Its trick:** you hardly see it, only falling dust and candle flames that lean away. Find it, and ring the bell whose ring on the floor it hovers over. It drops: **open** for 5 seconds. A bell that can reach it hums and shows a note. Don't guess: it feeds on the noise of a wrong bell, gets health back and comes for you, and that bell rests for 20 seconds. Arrows ring them too. Two heartbeats mean that it is behind you: turn round.
 

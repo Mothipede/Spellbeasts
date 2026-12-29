@@ -159,7 +159,6 @@ Colour `#A9DDF0`. Particles `snowflake`. Sound `entity.ice_ball.break` 0.7.
 | Armour | Walk on water. Sneak to sink. Not when you fall from more than 3 blocks up | Ice 1/2/2/3/3/4/5 blocks around you |
 
 **Arrow extra:** a shot into water freezes a raft, 1/1/1/2/2/2/3 blocks each way. The ice is Frost Walker's, and melts like it.
-**As a helper:** runs round your target, slows it and kicks it.
 
 ## 3. The curses
 
@@ -230,6 +229,8 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Hushmoth | Every 4 s makes the mob nearest you forget you for 3 s |
 | Mending Stag | Heals you 1 HP every 2 s while you are within 8 blocks |
 | Leadtoad | Hops onto your target every 4 s: double damage |
+| Rimehare | Runs round your target, slows it and kicks it |
+| Mockmonkey | Throws a fruit at your target about every 1.5 s, range 20 |
 
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
@@ -241,7 +242,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 - Bosses can be fought with it. The Keymaster and Binders can't take it.
 - **Curses refuse:** "It won't serve you."
 
-**Sneak and use it: set it free.** The beast comes out wild, at full health and its own level, and the book is empty again. Finish it with a hot item to put it there. This is how you move a beast into an item. Curses can be set free too.
+**Sneak and use it: set it free.** The beast comes out wild, at full health and its own level, and only a plain book is left. Finish it with a hot item to put it there. This is how you move a beast into an item. Curses can be set free too.
 
 ## 6. Elder powers
 
