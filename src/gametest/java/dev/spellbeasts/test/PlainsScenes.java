@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -98,7 +99,9 @@ public final class PlainsScenes implements FabricClientGameTest {
             BeastEntity beast = spawn(server.overworld(), false);
             Mob villager = villager(server.overworld(), 0, 5);
             beast.setTarget(villager);
-            villager.setInvulnerable(true);
+            // Without a target it would grow its quills back.
+            villager.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
+            villager.setHealth(200);
             List<Attack> attacks = type.attacks();
             Poses.attack(beast, attacks.get(0));
             Later.run(50, () -> Poses.attack(beast, attacks.get(0)));
