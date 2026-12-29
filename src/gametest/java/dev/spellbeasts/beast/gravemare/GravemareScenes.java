@@ -70,7 +70,12 @@ public final class GravemareScenes implements FabricClientGameTest {
         sheet.shoot("paws the ground");
         context.waitTicks(12);
         sheet.shoot("gallops");
-        command("tp @e[type=spellbeasts:gravemare] 0.5 -60 0.5");
+        // It only rears at somebody who is close, and rides past a cow that stands still. So a second one begins close to it.
+        command("kill @e[type=spellbeasts:gravemare]");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            spawn(level, new Vec3(0.5, -60, 0.5), level.getEntities(EntityTypes.COW, LivingEntity::isAlive).getFirst());
+        });
         waitUntil(mare -> mare.currentAttack() == Gravemare.REAR);
         context.waitTicks(20);
         sheet.shoot("rears up");
