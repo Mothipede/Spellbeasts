@@ -65,7 +65,8 @@ public class BeastPower {
 
     /**
      * Guard: a shield has stopped this creature's blow, or a rod has reeled in something hostile. {@code use.stack()} tells
-     * which. Everyone else on a hook is only pulled, as in vanilla. Ask {@link Targets#canControl} before taking away its
+     * which. Everyone else on a hook is only pulled, as in vanilla, and a shield does nothing to those that
+     * {@link Targets#mayHarm} protects. Ask {@link Targets#canControl} before taking away its
      * control.
      */
     public void onGuard(PowerUse use, LivingEntity creature) {

@@ -244,7 +244,7 @@ public final class EmberwolfPower extends BeastPower {
         }
     }
 
-    /** Not a pet or a friend: unlike with weapons and rods, nobody has asked about that before a shield or armour. */
+    /** Not a pet or a friend: unlike with weapons, shields and rods, nobody has asked about that before armour. */
     private static void burnAttacker(PowerUse use, LivingEntity attacker) {
         if (Targets.mayHarm(use.player(), attacker)) {
             ignite(attacker, use.player().getUUID(), bonusFor(attacker, use.at(GUARD_AND_ARMOUR)));
