@@ -1,8 +1,12 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -23,12 +27,12 @@ public final class TrackPictures implements FabricClientGameTest {
     /** The player's feet on the grass of the flat world. The tracks lead south. */
     private static final BlockPos STAND = new BlockPos(0, -60, 0);
     private static final int NOON = 6000;
-    private static final int DUSK = 12500;
     private static final int MIDNIGHT = 18000;
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
     private Sheet sheet;
+    private BeastEntity beast;
 
     @Override
     public void runTest(ClientGameTestContext testContext) {
@@ -37,44 +41,55 @@ public final class TrackPictures implements FabricClientGameTest {
             return;
         }
         context = testContext;
-        sheet = new Sheet(context, "tracks", 640, 360);
+        sheet = new Sheet(context, "tracks", 960, 540);
         try (TestSingleplayerContext created = context.worldBuilder().create()) {
             world = created;
             command("gamerule minecraft:spawn_mobs false");
             command("gamerule minecraft:advance_time false");
             command("gamemode creative @p");
             world.getConnection().waitForChunksRender();
-            world.getServer().runOnServer(server -> {
-                BeastEntity beast = EmberwolfModule.TYPE.entity().create(server.overworld(), EntitySpawnReason.COMMAND);
-                beast.snapTo(0.5, STAND.getY(), 50.5, 180, 0);
-                beast.setNoAi(true);
-                beast.setPersistenceRequired();
-                server.overworld().addFreshEntity(beast);
-                Poses.tracks(beast, server.getPlayerList().getPlayers().getFirst());
-            });
-            shoot("grass, noon", NOON, 0, 12);
-            shoot("grass, dusk", DUSK, 0, 12);
-            shoot("grass, midnight", MIDNIGHT, 0, 12);
-            shoot("midnight, looking half away", MIDNIGHT, 45, 5);
-            cover(Blocks.SHORT_GRASS.defaultBlockState(), 0.35F);
-            shoot("tall grass, midnight", MIDNIGHT, 0, 12);
+            command("tp @p 0.5 -60 0.5 0 0");
+            ground("grass", EmberwolfModule.TYPE);
+            command("fill -20 -61 -5 20 -61 45 minecraft:podzol");
+            cover(Blocks.FERN.defaultBlockState(), 0.2F);
+            ground("forest floor", RazorbackModule.TYPE);
             cover(Blocks.SNOW.defaultBlockState(), 1);
-            shoot("snow, noon", NOON, 0, 12);
-            shoot("snow, midnight", MIDNIGHT, 0, 12);
+            ground("snow", StormheronModule.TYPE);
             cover(Blocks.AIR.defaultBlockState(), 1);
             command("fill -20 -61 -5 20 -61 45 minecraft:sand");
-            shoot("sand, noon", NOON, 0, 12);
-            shoot("sand, midnight", MIDNIGHT, 0, 12);
+            ground("sand", AnvilbackModule.TYPE);
             // One block up every four.
             for (int step = 0; step < 6; step++) {
                 command(String.format(Locale.ROOT, "fill -20 %d %d 20 %d 45 minecraft:grass_block", -60 + step, 8 + 4 * step, -60 + step));
             }
+            lay(EmberwolfModule.TYPE);
             shoot("slope, midnight", MIDNIGHT, 0, 0);
             context.runOnClient(client -> client.options.particles().set(ParticleStatus.MINIMAL));
             shoot("slope, fewest particles", MIDNIGHT, 0, 0);
             context.runOnClient(client -> client.options.particles().set(ParticleStatus.ALL));
         }
         sheet.save();
+    }
+
+    private void ground(String label, BeastType<?> type) {
+        lay(type);
+        shoot(label + ", noon", NOON, 0, 12);
+        shoot(label + ", midnight", MIDNIGHT, 0, 12);
+    }
+
+    /** Puts a beast 50 blocks away, instead of the last one, and lays its tracks over the ground as it is now. */
+    private void lay(BeastType<?> type) {
+        world.getServer().runOnServer(server -> {
+            if (beast != null) {
+                beast.discard();
+            }
+            beast = type.entity().create(server.overworld(), EntitySpawnReason.COMMAND);
+            beast.snapTo(0.5, STAND.getY(), 50.5, 180, 0);
+            beast.setNoAi(true);
+            beast.setPersistenceRequired();
+            server.overworld().addFreshEntity(beast);
+            Poses.tracks(beast, server.getPlayerList().getPlayers().getFirst());
+        });
     }
 
     /** @param yaw 0 looks along the tracks */

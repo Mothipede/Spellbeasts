@@ -17,7 +17,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 - **Works with shader packs.** Vanilla render types only: no own shaders, post effects or render targets.
 
 ## The core loop
-1. **Track.** At night, glowing pawprints lead towards a beast nearby. Each beast also has a sound you learn to recognise.
+1. **Track.** At night, pawprints in its colour lead towards a beast nearby. Each beast also has a sound you learn to recognise.
 2. **Heat your weapon.** Sneak and use a weapon or tool on a lit campfire, fire, lava or a lava cauldron: it glows **red hot** for 5 minutes. It lights things it hits, and it can hold a beast. Water or rain cools it (rain slowly). Heated items show a glow and a timer in the tooltip.
 3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while you are on fire puts it in the chestplate you wear, hot or not. Without one it is a cold kill.
 4. **Use it.** A beast does one good thing for each family of items: melee, ranged, tools, shield and rod, armour. Emberwolf burns what you hit, smelts what you mine and scorches whoever hits you.

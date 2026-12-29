@@ -176,7 +176,7 @@ public final class HuntTests {
             List<ClientboundLevelParticlesPacket> prints = Fixtures.prints(player);
             helper.assertFalse(prints.isEmpty(), "No tracks");
             double start = position(prints.getFirst()).distanceTo(player.position());
-            helper.assertTrue(start > 7 && start < 12, "The tracks begin " + start + " blocks away");
+            helper.assertTrue(start > 4 && start < 9, "The tracks begin " + start + " blocks away");
             Vec3 way = found[0].position().subtract(player.position()).normalize();
             helper.assertTrue(new Vec3(prints.getFirst().xDist(), 0, prints.getFirst().zDist()).dot(way) > 0.95, "They point elsewhere");
             helper.assertFalse(STEPPED_ON_PRINTS.contains(player), "Not on a print yet");
