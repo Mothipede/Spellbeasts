@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.anvilback;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -31,13 +32,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The stone an Anvilback rolls: comes up out of the ground, rolls in a straight line and falls apart. Takes and leaves no
- * blocks. Server and client move it the same way, from the direction it is sent with.
+ * The stone an Anvilback or Grandmother Shell rolls: comes up out of the ground, rolls in a straight line and falls
+ * apart. Takes and leaves no blocks. Server and client move it the same way, from the direction it is sent with.
  */
 public final class Boulder extends Entity {
     static final float SIZE = 0.9F;
     /** How long it takes to come out of the ground, at the end of the wind-up. */
-    static final int RISES_IN = 6;
+    public static final int RISES_IN = 6;
     private static final double SPEED = Anvilback.BOULDER.reach() / Anvilback.BOULDER.active();
     /** How far down it looks for stone, for example under the sand of a desert. */
     private static final int DEPTH = 6;
@@ -45,8 +46,10 @@ public final class Boulder extends Entity {
     private BlockState stone = Blocks.STONE.defaultBlockState();
     /** Its direction and speed along the ground. The game's own movement stops at the first obstacle. */
     private Vec3 path = Vec3.ZERO;
-    /** Server only. */
-    private @Nullable Anvilback thrower;
+    /** Server only, like the next one. */
+    private @Nullable LivingEntity thrower;
+    /** Hurts whoever it rolls into, and says whether that stops it. */
+    private Predicate<LivingEntity> onHit = victim -> false;
 
     // For the renderer: how far it has rolled, now and a tick ago.
     private float rolled;
@@ -56,8 +59,13 @@ public final class Boulder extends Entity {
         super(type, level);
     }
 
-    /** Brings one up in front of the beast. @return false if there is no room */
-    static boolean raise(ServerLevel level, Anvilback thrower, Vec3 aim) {
+    /**
+     * Brings one up in front of the thrower.
+     *
+     * @param onHit hurts whoever it rolls into, and says whether that stops it
+     * @return false if there is no room
+     */
+    public static boolean raise(ServerLevel level, LivingEntity thrower, Vec3 aim, Predicate<LivingEntity> onHit) {
         Boulder boulder = new Boulder(AnvilbackModule.BOULDER, level);
         Vec3 at = thrower.position().add(aim.scale(thrower.getBbWidth() / 2 + SIZE));
         boulder.setPos(at);
@@ -69,6 +77,7 @@ public final class Boulder extends Entity {
             }
         }
         boulder.thrower = thrower;
+        boulder.onHit = onHit;
         boulder.stone = stoneBelow(level, boulder.blockPosition());
         boulder.path = aim.scale(SPEED);
         boulder.setDeltaMovement(boulder.path);
@@ -110,7 +119,7 @@ public final class Boulder extends Entity {
         }
         boolean stopped = horizontalCollision || tickCount >= RISES_IN + Anvilback.BOULDER.active() || thrower == null || !thrower.isAlive();
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.1), victim -> victim != thrower)) {
-            stopped |= thrower != null && thrower.onBoulderHit(victim);
+            stopped |= onHit.test(victim);
         }
         if (stopped) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, stone), getX(), getY(0.5), getZ(), 40, 0.25, 0.25, 0.25, 0.1);

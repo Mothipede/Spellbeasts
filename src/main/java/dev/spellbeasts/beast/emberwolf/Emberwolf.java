@@ -149,7 +149,7 @@ public final class Emberwolf extends BeastEntity {
     }
 
     /** Makes it an ordinary member of this pack. Set the level first. */
-    private void follow(UUID pack) {
+    public void follow(UUID pack) {
         this.pack = pack;
         entityData.set(DATA_LEADER, false);
         getAttribute(Attributes.MAX_HEALTH).addPermanentModifier(PACKMATE_HEALTH);
@@ -416,7 +416,7 @@ public final class Emberwolf extends BeastEntity {
     }
 
     /** Puts the fire out for a while, and ends a lunge that has begun. */
-    private void soak() {
+    public void soak() {
         soakedTicks = SOAKED;
         if (isSoaked() || !(level() instanceof ServerLevel level)) {
             return;
