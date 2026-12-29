@@ -147,10 +147,8 @@ public final class ThrownWeapon extends Entity {
                 break;
             }
         }
+        // Without a trail: its thrower looks along it and would see nothing else.
         setPos(to);
-        if (tickCount % 2 == 0) {
-            level.sendParticles(ParticleTypes.CLOUD, getX(), getY(), getZ(), 1, 0, 0, 0, 0);
-        }
     }
 
     /** Everyone it may hurt and hasn't hit yet between these two points, nearest first. Of the Ender Dragon it finds the parts. */

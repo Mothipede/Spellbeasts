@@ -76,8 +76,7 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         context.getInput().holdKeyFor(options -> options.keyJump, 2);
         await(Mockmonkey.SLIP);
         shots("slip", 3, 8, 11);
-        context.waitTicks(15);
-        sheet.shoot("open");
+        shots("open", 5, 20);
         clear();
     }
 
@@ -204,12 +203,22 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         world.getServer().waitFor(server -> troop.stream().anyMatch(monkey -> monkey.currentAttack() == attack), 600);
     }
 
+    /** Turns the player to the monkey, if this scene has just one. */
+    private void follow() {
+        boolean hasMonkey = world.getServer().computeOnServer(server -> troop.size() == 1);
+        if (hasMonkey) {
+            command("rotate @p facing entity @e[type=spellbeasts:mockmonkey,limit=1]");
+        }
+    }
+
     /** Takes one picture at each of these ticks from now on. */
     private void shots(String label, int... ticks) {
         int now = 0;
         for (int tick : ticks) {
-            context.waitTicks(tick - now);
-            now = tick;
+            for (; now < tick; now++) {
+                follow();
+                context.waitTicks(1);
+            }
             sheet.shoot(label + ", tick " + tick);
         }
     }

@@ -666,6 +666,8 @@ public final class Mockmonkey extends BeastEntity {
         } else {
             AbstractArrow shot = arrow;
             letGo();
+            // From where the fruit leaves as well. Beside it there may be a wall.
+            shot.setPos(hand());
             shot.setOwner(this);
             Vec3 speed = MonkeyFruit.throwTo(target.position().add(0, target.getBbHeight() / 2, 0).subtract(shot.position()), false);
             shot.shoot(speed.x, speed.y, speed.z, (float) speed.length(), 0);
@@ -689,8 +691,11 @@ public final class Mockmonkey extends BeastEntity {
         // Without this it would fall, or stick in a block.
         arrow.setNoPhysics(true);
         arrow.setCritArrow(false);
-        arrow.setDeltaMovement(Vec3.ZERO);
-        arrow.setPos(hand());
+        // In the right hand, which the animation holds out to the side.
+        Vec3 right = aim().yRot((float) -Math.PI / 2);
+        arrow.setPos(position().add(right.scale(0.5).subtract(aim().scale(0.15)).add(0, 0.5, 0).scale(getScale())));
+        // Hardly any movement, but the game turns such an arrow against it, so this points it at the player.
+        arrow.setDeltaMovement(aim().scale(-0.01));
         arrow.needsSync = true;
     }
 
