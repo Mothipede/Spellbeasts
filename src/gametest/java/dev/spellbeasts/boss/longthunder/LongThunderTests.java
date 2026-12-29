@@ -4,7 +4,9 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
+import dev.spellbeasts.boss.ArenaThing;
 import dev.spellbeasts.boss.BossTests;
+import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.test.Fixtures;
@@ -410,7 +412,7 @@ public final class LongThunderTests {
                 .thenExecute(() -> fight.attack(LongThunder.SPOKES, 0, 8))
                 .thenIdle(LongThunder.SPOKES.windUp() - 2)
                 .thenExecute(() -> {
-                    List<StormLine> lines = fight.all(StormLine.class);
+                    List<FloorLine> lines = fight.all(FloorLine.class);
                     helper.assertValueEqual(lines.size(), 6, "lines");
                     helper.assertTrue(fight.boss.position().distanceTo(fight.at(0, 0)) < 3, "It stands at the middle");
                     fight.player.snapTo(fight.onSpoke(30));
@@ -430,7 +432,7 @@ public final class LongThunderTests {
                 .thenExecute(() -> fight.assertUnhurt("Only once"))
                 .thenIdle(20)
                 .thenExecute(() -> {
-                    helper.assertTrue(fight.all(StormLine.class).isEmpty(), "The lines go away");
+                    helper.assertTrue(fight.all(FloorLine.class).isEmpty(), "The lines go away");
                     fight.leave();
                 })
                 .thenSucceed();
@@ -542,13 +544,13 @@ public final class LongThunderTests {
                 .thenExecute(() -> fight.attack(LongThunder.SPOKES, 3, 0))
                 .thenIdle(LongThunder.SPOKES.windUp() + 5)
                 .thenExecute(() -> {
-                    helper.assertValueEqual(fight.all(StormThing.class).size(), 6, "lines");
+                    helper.assertValueEqual(fight.all(ArenaThing.class).size(), 6, "lines");
                     // The next phase interrupts it, as its death does.
                     fight.lossFrom(10000);
                 })
                 .thenIdle(2)
                 .thenExecute(() -> {
-                    helper.assertTrue(fight.all(StormThing.class).isEmpty(), "Nothing of its lightning is left");
+                    helper.assertTrue(fight.all(ArenaThing.class).isEmpty(), "Nothing of its lightning is left");
                     fight.leave();
                 })
                 .thenSucceed();
@@ -675,11 +677,11 @@ public final class LongThunderTests {
 
         /** 8 blocks from the middle, this many degrees to the side of a line. */
         private Vec3 onSpoke(float degrees) {
-            StormLine line = all(StormLine.class).getFirst();
+            FloorLine line = all(FloorLine.class).getFirst();
             return line.position().add(Vec3.directionFromRotation(0, line.getYRot() + degrees).scale(8));
         }
 
-        private <T extends StormThing> List<T> all(Class<T> kind) {
+        private <T extends ArenaThing> List<T> all(Class<T> kind) {
             return helper.getLevel().getEntitiesOfClass(kind, AABB.of(lectern.arena().bounds()));
         }
 

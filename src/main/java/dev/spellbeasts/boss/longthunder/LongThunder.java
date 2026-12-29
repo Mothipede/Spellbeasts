@@ -3,6 +3,8 @@ package dev.spellbeasts.boss.longthunder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.Boss;
+import dev.spellbeasts.boss.FloorLine;
+import dev.spellbeasts.boss.MarkLook;
 import dev.spellbeasts.lightning.BoltRing;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
@@ -95,7 +97,7 @@ public final class LongThunder extends Boss {
     /** What it has done since its last song. */
     private final Set<Attack> used = new HashSet<>();
     private final List<BoltRing> rings = new ArrayList<>();
-    private final List<StormLine> lines = new ArrayList<>();
+    private final List<FloorLine> lines = new ArrayList<>();
     private final List<BallLightning> balls = new ArrayList<>();
     /** Where the dive began and where it ends, both on the floor. */
     private Vec3 diveFrom = Vec3.ZERO;
@@ -429,7 +431,7 @@ public final class LongThunder extends Boss {
                 diveTo = inside(diveFrom.add(aim().scale(length)));
                 Vec3 end = diveTo.add(aim().scale(BEAK_AHEAD));
                 if (lines.isEmpty()) {
-                    lines.add(StormLine.draw(this, diveFrom, end, left));
+                    lines.add(FloorLine.draw(this, MarkLook.STORM, diveFrom, end, left));
                 }
                 lines.getFirst().place(diveFrom, end);
             }
@@ -524,7 +526,7 @@ public final class LongThunder extends Boss {
             float first = random.nextFloat() * 360;
             for (int i = 0; i < SPOKE_COUNT; i++) {
                 Vec3 way = Vec3.directionFromRotation(0, first + i * 360F / SPOKE_COUNT);
-                lines.add(StormLine.draw(this, middle(), wallAt(way), SPOKES.windUp() - SPOKES_SHOW));
+                lines.add(FloorLine.draw(this, MarkLook.STORM, middle(), wallAt(way), SPOKES.windUp() - SPOKES_SHOW));
             }
         } else if (tick == SPOKES.windUp()) {
             setFlying(false);
@@ -532,11 +534,11 @@ public final class LongThunder extends Boss {
             // The bolt that runs out through the lines.
             Lightning.strike(level, middle());
         } else if (tick == SPOKES.windUp() + SPOKES.active()) {
-            lines.forEach(StormLine::discard);
+            lines.forEach(FloorLine::discard);
         }
         if (SPOKES.isActive(tick)) {
             for (LivingEntity victim : victims(level)) {
-                for (StormLine line : lines) {
+                for (FloorLine line : lines) {
                     // As high as this, so that nobody is safe on a rod or the lectern.
                     if (victim.getY() < middle().y + 1.2 && line.covers(victim.position())) {
                         strike(victim, SPOKES, Lightning.damage(line, this));
