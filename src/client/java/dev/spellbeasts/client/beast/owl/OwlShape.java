@@ -34,31 +34,37 @@ public final class OwlShape {
                 .texOffs(98, 36).mirror(true).addBox(-1.5F, -0.4F, 0F, 4F, 1F, 9F, new CubeDeformation(-0.2F)),
                 PartPose.offsetAndRotation(-1.5F, 0.2F, 0F, -0.05236F, -0.20944F, 0F));
         PartDefinition wingL = body.addOrReplaceChild("wing_l", CubeListBuilder.create()
-                .texOffs(0, 50).addBox(0F, -1.5F, -1.2F, 11F, 2F, 5F)
-                .texOffs(64, 55).addBox(0.5F, 0.4F, -0.6F, 8F, 1F, 5F),
+                .texOffs(24, 50).addBox(0F, -1.5F, -1.2F, 11F, 2F, 5F)
+                .texOffs(56, 56).addBox(0.5F, 0.4F, -0.6F, 8F, 1F, 5F),
                 PartPose.offsetAndRotation(5F, 0.5F, -8.5F, 1.46608F, -1.69297F, 0F));
         wingL.addOrReplaceChild("feathers_l", CubeListBuilder.create()
                 .texOffs(0, 40).addBox(-4F, 0F, -0.2F, 11F, 0F, 10F),
                 PartPose.offsetAndRotation(4F, -0.2F, 3.8F, -1.15192F, 0F, 0F));
         PartDefinition handL = wingL.addOrReplaceChild("hand_l", CubeListBuilder.create()
-                .texOffs(90, 55).addBox(0F, -0.4F, -1F, 9F, 1F, 4F),
+                .texOffs(24, 57).addBox(0F, -0.4F, -1F, 9F, 1F, 4F),
                 PartPose.offsetAndRotation(10.4F, -0.2F, 0F, 0F, 0.03491F, 0F));
-        handL.addOrReplaceChild("tips_l", CubeListBuilder.create()
+        PartDefinition tipsL = handL.addOrReplaceChild("tips_l", CubeListBuilder.create()
                 .texOffs(20, 29).addBox(0F, 0F, 0F, 16F, 0F, 11F),
                 PartPose.offsetAndRotation(0F, 0.1F, 2.8F, -1.29154F, 0F, 0F));
+        tipsL.addOrReplaceChild("rare_5", CubeListBuilder.create()
+                .texOffs(56, 47).addBox(1F, -0.5F, 1F, 9F, 1F, 8F, new CubeDeformation(-0.3F)),
+                PartPose.offset(0F, 0F, 0F));
         PartDefinition wingR = body.addOrReplaceChild("wing_r", CubeListBuilder.create()
-                .texOffs(0, 50).mirror(true).addBox(-11F, -1.5F, -1.2F, 11F, 2F, 5F)
-                .texOffs(64, 55).addBox(-8.5F, 0.4F, -0.6F, 8F, 1F, 5F),
+                .texOffs(24, 50).mirror(true).addBox(-11F, -1.5F, -1.2F, 11F, 2F, 5F)
+                .texOffs(56, 56).addBox(-8.5F, 0.4F, -0.6F, 8F, 1F, 5F),
                 PartPose.offsetAndRotation(-5F, 0.5F, -8.5F, 1.46608F, 1.69297F, 0F));
         wingR.addOrReplaceChild("feathers_r", CubeListBuilder.create()
                 .texOffs(0, 40).mirror(true).addBox(-7F, 0F, -0.2F, 11F, 0F, 10F),
                 PartPose.offsetAndRotation(-4F, -0.2F, 3.8F, -1.15192F, 0F, 0F));
         PartDefinition handR = wingR.addOrReplaceChild("hand_r", CubeListBuilder.create()
-                .texOffs(90, 55).mirror(true).addBox(-9F, -0.4F, -1F, 9F, 1F, 4F),
+                .texOffs(24, 57).mirror(true).addBox(-9F, -0.4F, -1F, 9F, 1F, 4F),
                 PartPose.offsetAndRotation(-10.4F, -0.2F, 0F, 0F, -0.03491F, 0F));
-        handR.addOrReplaceChild("tips_r", CubeListBuilder.create()
+        PartDefinition tipsR = handR.addOrReplaceChild("tips_r", CubeListBuilder.create()
                 .texOffs(20, 29).mirror(true).addBox(-16F, 0F, 0F, 16F, 0F, 11F),
                 PartPose.offsetAndRotation(0F, 0.1F, 2.8F, -1.29154F, 0F, 0F));
+        tipsR.addOrReplaceChild("rare_17", CubeListBuilder.create()
+                .texOffs(56, 47).mirror(true).addBox(-10F, -0.5F, 1F, 9F, 1F, 8F, new CubeDeformation(-0.3F)),
+                PartPose.offset(0F, 0F, 0F));
         PartDefinition neck = body.addOrReplaceChild("neck", CubeListBuilder.create(), PartPose.offsetAndRotation(0F, -0.5F, -12F, 1.0821F, 0F, 0F));
         neck.addOrReplaceChild("rare_2", CubeListBuilder.create()
                 .texOffs(42, 40).addBox(0F, -6F, 0F, 7F, 10F, 0F),
@@ -69,105 +75,105 @@ public final class OwlShape {
         PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(44, 0).addBox(-5F, -8F, -4.5F, 10F, 8F, 9F)
                 .texOffs(98, 46).addBox(-4F, -0.7F, -4.1F, 8F, 2F, 7F)
-                .texOffs(40, 50).addBox(-1F, -4.9F, -7.7F, 2F, 3F, 3F)
-                .texOffs(12, 57).addBox(-0.5F, -2.9F, -7.9F, 1F, 3F, 2F),
+                .texOffs(118, 55).addBox(-1F, -4.9F, -7.7F, 2F, 3F, 3F)
+                .texOffs(82, 56).addBox(-0.5F, -2.9F, -7.9F, 1F, 3F, 2F),
                 PartPose.offset(0F, 0F, 0F));
         head.addOrReplaceChild("disc_l", CubeListBuilder.create()
-                .texOffs(56, 40).addBox(0F, -7.5F, -0.6F, 6F, 8F, 1F),
+                .texOffs(0, 50).addBox(0F, -7.5F, -0.6F, 6F, 8F, 1F),
                 PartPose.offsetAndRotation(0.2F, 0F, -4.9F, 0F, -0.24435F, 0F));
         head.addOrReplaceChild("disc_r", CubeListBuilder.create()
-                .texOffs(56, 40).mirror(true).addBox(-6F, -7.5F, -0.6F, 6F, 8F, 1F),
+                .texOffs(0, 50).mirror(true).addBox(-6F, -7.5F, -0.6F, 6F, 8F, 1F),
                 PartPose.offsetAndRotation(-0.2F, 0F, -4.9F, 0F, 0.24435F, 0F));
         head.addOrReplaceChild("brow_l", CubeListBuilder.create()
-                .texOffs(40, 56).addBox(-0.4F, -1.2F, -1.6F, 7F, 2F, 3F),
+                .texOffs(0, 59).addBox(-0.4F, -1.2F, -1.6F, 7F, 2F, 3F),
                 PartPose.offsetAndRotation(0.4F, -5.9F, -5.5F, 0F, -0.13963F, -0.34907F));
         head.addOrReplaceChild("brow_r", CubeListBuilder.create()
-                .texOffs(40, 56).mirror(true).addBox(-6.6F, -1.2F, -1.6F, 7F, 2F, 3F),
+                .texOffs(0, 59).mirror(true).addBox(-6.6F, -1.2F, -1.6F, 7F, 2F, 3F),
                 PartPose.offsetAndRotation(-0.4F, -5.9F, -5.5F, 0F, 0.13963F, 0.34907F));
         PartDefinition hornL = head.addOrReplaceChild("horn_l", CubeListBuilder.create()
-                .texOffs(70, 47).addBox(-1F, -4.4F, -1F, 2F, 5F, 3F)
-                .texOffs(60, 56).addBox(-0.5F, -7.4F, 0F, 1F, 3F, 1F),
+                .texOffs(14, 50).addBox(-1F, -4.4F, -1F, 2F, 5F, 3F)
+                .texOffs(52, 57).addBox(-0.5F, -7.4F, 0F, 1F, 3F, 1F),
                 PartPose.offsetAndRotation(4F, -7.5F, -2.5F, -0.31416F, 0F, -0.34907F));
         hornL.addOrReplaceChild("rare_1", CubeListBuilder.create()
-                .texOffs(56, 49).addBox(-1F, -4.4F, -1.5F, 2F, 5F, 2F, new CubeDeformation(-0.2F))
-                .texOffs(34, 57).addBox(-0.5F, -7F, -0.5F, 1F, 3F, 1F, new CubeDeformation(0.05F)),
+                .texOffs(102, 55).addBox(-1F, -4.4F, -1.5F, 2F, 5F, 2F, new CubeDeformation(-0.2F))
+                .texOffs(52, 61).addBox(-0.5F, -7F, -0.5F, 1F, 3F, 1F, new CubeDeformation(0.05F)),
                 PartPose.offsetAndRotation(0F, -4F, 0.5F, -0.27925F, 0F, 0.69813F));
         PartDefinition hornR = head.addOrReplaceChild("horn_r", CubeListBuilder.create()
-                .texOffs(70, 47).mirror(true).addBox(-1F, -4.4F, -1F, 2F, 5F, 3F)
-                .texOffs(60, 56).addBox(-0.5F, -7.4F, 0F, 1F, 3F, 1F),
+                .texOffs(14, 50).mirror(true).addBox(-1F, -4.4F, -1F, 2F, 5F, 3F)
+                .texOffs(52, 57).addBox(-0.5F, -7.4F, 0F, 1F, 3F, 1F),
                 PartPose.offsetAndRotation(-4F, -7.5F, -2.5F, -0.31416F, 0F, 0.34907F));
         hornR.addOrReplaceChild("rare_13", CubeListBuilder.create()
-                .texOffs(56, 49).mirror(true).addBox(-1F, -4.4F, -1.5F, 2F, 5F, 2F, new CubeDeformation(-0.2F))
-                .texOffs(34, 57).addBox(-0.5F, -7F, -0.5F, 1F, 3F, 1F, new CubeDeformation(0.05F)),
+                .texOffs(102, 55).mirror(true).addBox(-1F, -4.4F, -1.5F, 2F, 5F, 2F, new CubeDeformation(-0.2F))
+                .texOffs(52, 61).addBox(-0.5F, -7F, -0.5F, 1F, 3F, 1F, new CubeDeformation(0.05F)),
                 PartPose.offsetAndRotation(0F, -4F, 0.5F, -0.27925F, 0F, -0.69813F));
         head.addOrReplaceChild("jaw", CubeListBuilder.create()
-                .texOffs(108, 60).addBox(-1F, 0.2F, -1.5F, 2F, 1F, 2F),
+                .texOffs(66, 62).addBox(-1F, 0.2F, -1.5F, 2F, 1F, 2F),
                 PartPose.offset(0F, -1.9F, -5F));
         PartDefinition thighL = whole.addOrReplaceChild("thigh_l", CubeListBuilder.create()
                 .texOffs(0, 21).addBox(-2.4F, -1.4F, -2.6F, 5F, 7F, 5F),
                 PartPose.offsetAndRotation(3.2F, 1F, 0F, 0.31416F, 0F, 0F));
         PartDefinition shinL = thighL.addOrReplaceChild("shin_l", CubeListBuilder.create()
-                .texOffs(32, 50).addBox(-1F, -0.9F, -1F, 2F, 5F, 2F),
+                .texOffs(110, 55).addBox(-1F, -0.9F, -1F, 2F, 5F, 2F),
                 PartPose.offsetAndRotation(0F, 5F, 0.2F, -0.59341F, 0F, 0F));
         PartDefinition footL = shinL.addOrReplaceChild("foot_l", CubeListBuilder.create()
-                .texOffs(98, 60).addBox(-1.5F, 0.1F, -1.2F, 3F, 1F, 2F, new CubeDeformation(0.25F)),
+                .texOffs(56, 62).addBox(-1.5F, 0.1F, -1.2F, 3F, 1F, 2F, new CubeDeformation(0.25F)),
                 PartPose.offsetAndRotation(0F, 3.6F, 0F, 0.27925F, 0F, 0F));
         PartDefinition toeL = footL.addOrReplaceChild("toe_l", CubeListBuilder.create()
-                .texOffs(116, 55).addBox(-1F, -0.5F, -3.8F, 2F, 1F, 4F, new CubeDeformation(0.1F))
-                .texOffs(18, 57).addBox(-0.5F, -0.3F, -6.6F, 1F, 1F, 3F),
+                .texOffs(20, 62).addBox(-1F, -0.5F, -3.8F, 2F, 1F, 4F, new CubeDeformation(0.1F))
+                .texOffs(82, 61).addBox(-0.5F, -0.3F, -6.6F, 1F, 1F, 3F),
                 PartPose.offset(0F, 0.9F, -1F));
         toeL.addOrReplaceChild("rare_3", CubeListBuilder.create()
-                .texOffs(80, 47).addBox(-0.5F, -1.65F, -4F, 1F, 2F, 5F, new CubeDeformation(0.12F))
-                .texOffs(116, 60).addBox(-0.5F, -0.2F, -5.4F, 1F, 1F, 2F),
+                .texOffs(90, 55).addBox(-0.5F, -1.65F, -4F, 1F, 2F, 5F, new CubeDeformation(0.12F))
+                .texOffs(74, 62).addBox(-0.5F, -0.2F, -5.4F, 1F, 1F, 2F),
                 PartPose.offset(0F, -0.1F, -3.6F));
         PartDefinition toeOutL = footL.addOrReplaceChild("toe_out_l", CubeListBuilder.create()
-                .texOffs(0, 57).addBox(-0.8F, -0.5F, -3.4F, 2F, 1F, 4F)
-                .texOffs(26, 57).addBox(-0.3F, -0.4F, -6.2F, 1F, 1F, 3F, new CubeDeformation(-0.05F)),
+                .texOffs(32, 62).addBox(-0.8F, -0.5F, -3.4F, 2F, 1F, 4F)
+                .texOffs(118, 61).addBox(-0.3F, -0.4F, -6.2F, 1F, 1F, 3F, new CubeDeformation(-0.05F)),
                 PartPose.offsetAndRotation(0.5F, 0.9F, -0.6F, 0F, -0.69813F, 0F));
         toeOutL.addOrReplaceChild("rare_4", CubeListBuilder.create()
-                .texOffs(80, 47).addBox(-0.5F, -1.7F, -4F, 1F, 2F, 5F, new CubeDeformation(0.08F))
-                .texOffs(116, 60).addBox(-0.5F, -0.25F, -5.4F, 1F, 1F, 2F, new CubeDeformation(-0.04F)),
+                .texOffs(90, 55).addBox(-0.5F, -1.7F, -4F, 1F, 2F, 5F, new CubeDeformation(0.08F))
+                .texOffs(74, 62).addBox(-0.5F, -0.25F, -5.4F, 1F, 1F, 2F, new CubeDeformation(-0.04F)),
                 PartPose.offset(0.2F, -0.1F, -3.2F));
         footL.addOrReplaceChild("toe_in_l", CubeListBuilder.create()
-                .texOffs(90, 60).addBox(-1F, -0.5F, -3F, 1F, 1F, 3F, new CubeDeformation(0.05F))
-                .texOffs(122, 60).addBox(-1F, -0.4F, -5F, 1F, 1F, 2F, new CubeDeformation(-0.06F)),
+                .texOffs(44, 62).addBox(-1F, -0.5F, -3F, 1F, 1F, 3F, new CubeDeformation(0.05F))
+                .texOffs(90, 62).addBox(-1F, -0.4F, -5F, 1F, 1F, 2F, new CubeDeformation(-0.06F)),
                 PartPose.offsetAndRotation(-0.3F, 0.9F, -0.6F, 0F, 0.34907F, 0F));
         footL.addOrReplaceChild("toe_back_l", CubeListBuilder.create()
-                .texOffs(18, 61).addBox(-0.5F, -0.5F, -0.2F, 1F, 1F, 2F, new CubeDeformation(0.02F))
-                .texOffs(24, 61).addBox(-0.5F, -0.4F, 1.8F, 1F, 1F, 2F, new CubeDeformation(-0.08F)),
+                .texOffs(96, 62).addBox(-0.5F, -0.5F, -0.2F, 1F, 1F, 2F, new CubeDeformation(0.02F))
+                .texOffs(102, 62).addBox(-0.5F, -0.4F, 1.8F, 1F, 1F, 2F, new CubeDeformation(-0.08F)),
                 PartPose.offset(0F, 0.9F, 0.8F));
         PartDefinition thighR = whole.addOrReplaceChild("thigh_r", CubeListBuilder.create()
                 .texOffs(0, 21).mirror(true).addBox(-2.6F, -1.4F, -2.6F, 5F, 7F, 5F),
                 PartPose.offsetAndRotation(-3.2F, 1F, 0F, 0.31416F, 0F, 0F));
         PartDefinition shinR = thighR.addOrReplaceChild("shin_r", CubeListBuilder.create()
-                .texOffs(32, 50).mirror(true).addBox(-1F, -0.9F, -1F, 2F, 5F, 2F),
+                .texOffs(110, 55).mirror(true).addBox(-1F, -0.9F, -1F, 2F, 5F, 2F),
                 PartPose.offsetAndRotation(0F, 5F, 0.2F, -0.59341F, 0F, 0F));
         PartDefinition footR = shinR.addOrReplaceChild("foot_r", CubeListBuilder.create()
-                .texOffs(98, 60).mirror(true).addBox(-1.5F, 0.1F, -1.2F, 3F, 1F, 2F, new CubeDeformation(0.25F)),
+                .texOffs(56, 62).mirror(true).addBox(-1.5F, 0.1F, -1.2F, 3F, 1F, 2F, new CubeDeformation(0.25F)),
                 PartPose.offsetAndRotation(0F, 3.6F, 0F, 0.27925F, 0F, 0F));
         PartDefinition toeR = footR.addOrReplaceChild("toe_r", CubeListBuilder.create()
-                .texOffs(116, 55).mirror(true).addBox(-1F, -0.5F, -3.8F, 2F, 1F, 4F, new CubeDeformation(0.1F))
-                .texOffs(18, 57).addBox(-0.5F, -0.3F, -6.6F, 1F, 1F, 3F),
+                .texOffs(20, 62).mirror(true).addBox(-1F, -0.5F, -3.8F, 2F, 1F, 4F, new CubeDeformation(0.1F))
+                .texOffs(82, 61).addBox(-0.5F, -0.3F, -6.6F, 1F, 1F, 3F),
                 PartPose.offset(0F, 0.9F, -1F));
         toeR.addOrReplaceChild("rare_15", CubeListBuilder.create()
-                .texOffs(80, 47).mirror(true).addBox(-0.5F, -1.65F, -4F, 1F, 2F, 5F, new CubeDeformation(0.12F))
-                .texOffs(116, 60).addBox(-0.5F, -0.2F, -5.4F, 1F, 1F, 2F),
+                .texOffs(90, 55).mirror(true).addBox(-0.5F, -1.65F, -4F, 1F, 2F, 5F, new CubeDeformation(0.12F))
+                .texOffs(74, 62).addBox(-0.5F, -0.2F, -5.4F, 1F, 1F, 2F),
                 PartPose.offset(0F, -0.1F, -3.6F));
         PartDefinition toeOutR = footR.addOrReplaceChild("toe_out_r", CubeListBuilder.create()
-                .texOffs(0, 57).mirror(true).addBox(-1.2F, -0.5F, -3.4F, 2F, 1F, 4F)
-                .texOffs(26, 57).addBox(-0.7F, -0.4F, -6.2F, 1F, 1F, 3F, new CubeDeformation(-0.05F)),
+                .texOffs(32, 62).mirror(true).addBox(-1.2F, -0.5F, -3.4F, 2F, 1F, 4F)
+                .texOffs(118, 61).addBox(-0.7F, -0.4F, -6.2F, 1F, 1F, 3F, new CubeDeformation(-0.05F)),
                 PartPose.offsetAndRotation(-0.5F, 0.9F, -0.6F, 0F, 0.69813F, 0F));
         toeOutR.addOrReplaceChild("rare_16", CubeListBuilder.create()
-                .texOffs(80, 47).mirror(true).addBox(-0.5F, -1.7F, -4F, 1F, 2F, 5F, new CubeDeformation(0.08F))
-                .texOffs(116, 60).addBox(-0.5F, -0.25F, -5.4F, 1F, 1F, 2F, new CubeDeformation(-0.04F)),
+                .texOffs(90, 55).mirror(true).addBox(-0.5F, -1.7F, -4F, 1F, 2F, 5F, new CubeDeformation(0.08F))
+                .texOffs(74, 62).addBox(-0.5F, -0.25F, -5.4F, 1F, 1F, 2F, new CubeDeformation(-0.04F)),
                 PartPose.offset(-0.2F, -0.1F, -3.2F));
         footR.addOrReplaceChild("toe_in_r", CubeListBuilder.create()
-                .texOffs(90, 60).mirror(true).addBox(0F, -0.5F, -3F, 1F, 1F, 3F, new CubeDeformation(0.05F))
-                .texOffs(122, 60).addBox(0F, -0.4F, -5F, 1F, 1F, 2F, new CubeDeformation(-0.06F)),
+                .texOffs(44, 62).mirror(true).addBox(0F, -0.5F, -3F, 1F, 1F, 3F, new CubeDeformation(0.05F))
+                .texOffs(90, 62).addBox(0F, -0.4F, -5F, 1F, 1F, 2F, new CubeDeformation(-0.06F)),
                 PartPose.offsetAndRotation(0.3F, 0.9F, -0.6F, 0F, -0.34907F, 0F));
         footR.addOrReplaceChild("toe_back_r", CubeListBuilder.create()
-                .texOffs(18, 61).mirror(true).addBox(-0.5F, -0.5F, -0.2F, 1F, 1F, 2F, new CubeDeformation(0.02F))
-                .texOffs(24, 61).addBox(-0.5F, -0.4F, 1.8F, 1F, 1F, 2F, new CubeDeformation(-0.08F)),
+                .texOffs(96, 62).mirror(true).addBox(-0.5F, -0.5F, -0.2F, 1F, 1F, 2F, new CubeDeformation(0.02F))
+                .texOffs(102, 62).addBox(-0.5F, -0.4F, 1.8F, 1F, 1F, 2F, new CubeDeformation(-0.08F)),
                 PartPose.offset(0F, 0.9F, 0.8F));
         return LayerDefinition.create(mesh, 128, 128);
     }

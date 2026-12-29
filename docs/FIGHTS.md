@@ -238,8 +238,8 @@ With several players it goes for someone nobody is covering.
 ### Stag
 **A duel. It rides at you three times, and a raised shield catches its antlers.**
 
-**Look:** a red deer stag in the rut, 1.2 x 2.0, black with the peat it has rolled in, with a shaggy neck, a scowl and scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with bloody rags of velvet that fall as it loses health. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
-**Rare:** grey with age, full of old arrows, and the skull of the last stag that fought it still hangs locked in its antlers.
+**Look:** a red deer stag in the rut, 1.2 x 2.0, dark as peat, with a shaggy neck, a scowl and pale old scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with dry rags of velvet that fall as it loses health. Its antlers and hooves tear up the ground. Skin B is a red deer. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
+**Rare:** grey with age (skin B: white), with a bramble hedge torn out by its antlers. The strands hang down, trail behind it when it runs, blow forward when it roars and fly out in the whirl.
 **Sound:** deep snorts, a bellow before the first tilt. The rare one roars.
 **Lives in** forests. Attacks on sight.
 **Health** 170. **Speed** 6.0. **Rest** 24 t, 44 t after the last tilt.
@@ -250,7 +250,7 @@ With several players it goes for someone nobody is covering.
 | Antler toss | 16/4/18 | 3, 100 degrees | 12, throws you up. **Tears a raised shield aside** for 5 s | Head goes down into the grass | Step back |
 | Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 14 | Sits back on its haunches | Run under it |
 | Roar (rare) | 22/12/16 | 9, 100 degrees, not through trees | 7, pushes you off and slows you 2.5 s. The tilts follow at once | Head up and back, breath like smoke | Get beside it or behind a tree |
-| Whirl (rare) | 18/8/18 | 3.6 all round | 14, throws you off | Winds itself up to one side | Step back |
+| Whirl (rare) | 18/8/18 | 3.6 all round | 14. **The brambles drag you in** and slow you 1.5 s, and the toss follows at once | Lays its antlers down and winds itself up to one side | Step back or raise a shield. Once caught, get behind it before the toss |
 
 After its tilts it comes close for two attacks, and then makes room again for the next run. At somebody 8 or more blocks away it tilts at once.
 

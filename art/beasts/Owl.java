@@ -42,7 +42,7 @@ public final class Owl implements Creature {
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().startsWith("rare") ? List.of() : List.of("ruff_*", "horn_long_*", "horn_end_*", "hook_*");
+        return look.name().startsWith("rare") ? List.of() : List.of("ruff_*", "horn_long_*", "horn_end_*", "hook_*", "wing_eye_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -84,17 +84,17 @@ public final class Owl implements Creature {
         int black = skin.dark.step(0) , eye = Ramp.hex(skin.eye), heart = Ramp.hex(skin.heart);
         String[] rows = {"..kkkkk..", ".kpppppk.", "kpeeeeepk", "kpekkhepk", "kpekkkepk", "kpeeeeepk", ".kpppppk.", "..kkkkk.."};
         // When it is not lit it is only a pattern in the feathers.
-        t.fill("primaries_l:top", p -> {
-            char c = at(rows, p.fx - 1, p.fy - 2);
+        t.fill("wing_eye_l", p -> {
+            char c = p.side() ? '.' : at(rows, p.fx, p.fy);
             return switch (c) {
                 case 'k' -> black;
                 case 'p' -> skin.pale.at(0.75);
                 case 'e' -> Ramp.hex(dim(skin.eye));
                 case 'h' -> skin.pale.at(0.95);
-                default -> Tex.KEEP;
+                default -> 0;
             };
         });
-        if (lit) t.light("primaries_l:top", p -> switch (at(rows, p.fx - 1, p.fy - 2)) {
+        if (lit) t.light("wing_eye_l:top+bottom", p -> switch (at(rows, p.fx, p.fy)) {
             case 'e' -> eye;
             case 'h' -> heart;
             default -> 0;

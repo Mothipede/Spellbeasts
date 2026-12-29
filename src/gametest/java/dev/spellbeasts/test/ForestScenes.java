@@ -53,7 +53,7 @@ public final class ForestScenes implements FabricClientGameTest {
             sheet = new Sheet(context, id + "_scenes", 480, 360);
             scenes.run();
             sheet.save();
-            sheet = new Sheet(context, id + "_choose", 800, 720);
+            sheet = new Sheet(context, id + "_choose", 1600, 1200);
             choose(type);
             sheet.save();
         }
@@ -138,10 +138,10 @@ public final class ForestScenes implements FabricClientGameTest {
         leave();
     }
 
-    /** Both skins of the ordinary one and of the rare one. */
+    /** Both skins of the ordinary one and of the rare one, from so far away that the name tag stays hidden. */
     private void choose(BeastType<?> type) {
         boolean isOwl = type == OwlModule.TYPE;
-        camera(isOwl ? "1.9 -60.2 3.1 facing 0.5 -60.75 0.5" : "2.9 -59.4 3.9 facing 0.6 -60.05 0.9");
+        camera(isOwl ? "4.7 -59.7 8.3 facing 0.5 -60.7 0.5" : "5.9 -59.2 8.6 facing 0.6 -60.1 0.9");
         for (int i = 0; i < 4; i++) {
             boolean isRare = i >= 2;
             boolean isSecond = i % 2 == 1;
@@ -159,7 +159,7 @@ public final class ForestScenes implements FabricClientGameTest {
         }
         if (isOwl) {
             // The wings are the other half of it.
-            camera("0.9 -59.9 4.2 facing 0.5 -60.3 0.5");
+            camera("1.3 -59.5 8.6 facing 0.5 -60.7 0.5");
             for (int i = 0; i < 2; i++) {
                 boolean isSecond = i == 1;
                 world.getServer().runOnServer(server -> {
