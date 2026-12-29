@@ -4,6 +4,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.SpawnRule;
@@ -29,6 +30,7 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -499,6 +501,18 @@ public final class HuntTests {
             }
             force(false);
         }
+    }
+
+    /** Only the pale garden, which has its own fright, and the oceans have none. */
+    @GameTest
+    public void everyLandHasABeast(GameTestHelper helper) {
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(BiomeTags.IS_OVERWORLD).forEach(biome -> {
+            boolean lived = BeastTypes.all().stream()
+                    .anyMatch(type -> type.spawns() != null && !type.underground() && biome.is(type.biomes()));
+            boolean land = !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_CAVE) && !biome.is(Biomes.PALE_GARDEN);
+            helper.assertTrue(lived || !land, "No beast lives in " + biome.getRegisteredName());
+        });
+        helper.succeed();
     }
 
     @GameTest
