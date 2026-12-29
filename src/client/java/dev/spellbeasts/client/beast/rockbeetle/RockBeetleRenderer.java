@@ -43,7 +43,7 @@ final class RockBeetleRenderer extends BeastRenderer<RockBeetle, RockBeetleRende
     }
 
     @Override
-    protected String flare(State state) {
+    protected String glowEnding(State state) {
         return state.isFull ? "_full" : state.isRare && state.blazes ? "_hot" : "";
     }
 

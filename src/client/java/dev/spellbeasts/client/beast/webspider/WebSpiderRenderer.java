@@ -42,7 +42,7 @@ final class WebSpiderRenderer extends BeastRenderer<WebSpider, WebSpiderRenderer
     }
 
     @Override
-    protected String flare(State state) {
+    protected String glowEnding(State state) {
         return state.isSpinning ? "_silk" : "";
     }
 

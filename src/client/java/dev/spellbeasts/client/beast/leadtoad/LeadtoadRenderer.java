@@ -49,7 +49,7 @@ final class LeadtoadRenderer extends BeastRenderer<Leadtoad, LeadtoadRenderer.St
     }
 
     @Override
-    protected String flare(State state) {
+    protected String glowEnding(State state) {
         return state.isRare && state.blazes ? "_hot" : "";
     }
 

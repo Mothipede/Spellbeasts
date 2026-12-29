@@ -93,7 +93,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
      * What to add to the file name of the glow while part of it flares up, for example {@code _hot}, or nothing. It is added for
      * every skin, so each glow of this beast needs such a file as well: {@code <id>_rare_b_glow_hot.png}.
      */
-    protected String flare(S state) {
+    protected String glowEnding(S state) {
         return "";
     }
 
@@ -158,9 +158,9 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
             }
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
-                String flare = state.isAsleep() ? "" : flare(state);
+                String ending = state.isAsleep() ? "" : glowEnding(state);
                 String frame = glowMoves && !state.isAsleep() ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";
-                collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(texture(glow + flare + frame)),
+                collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(texture(glow + ending + frame)),
                         light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }
         }
