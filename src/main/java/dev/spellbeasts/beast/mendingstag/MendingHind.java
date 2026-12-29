@@ -322,7 +322,7 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
             } else if (father.isRunningTo(MendingHind.this)) {
                 getNavigation().stop();
             } else {
-                // Three hinds have three ids in a row, so each gets her own place: left, middle and right.
+                // Left, middle and right, so that they rarely stand in each other's way.
                 float side = (getId() % 3 - 1) * 0.8F;
                 Vec3 behind = father.position().subtract(enemy.position()).multiply(1, 0, 1).normalize().yRot(side);
                 Vec3 place = father.position().add(behind.scale(SHELTER));

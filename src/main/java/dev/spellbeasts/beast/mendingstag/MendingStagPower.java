@@ -25,6 +25,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
@@ -88,6 +89,8 @@ final class MendingStagPower extends BeastPower {
     public void onProjectileHit(PowerUse use, Hit hit) {
         if (isFriend(use.player(), hit.target())) {
             hit.cancel();
+            // The game has just told your wolves that you attacked this one.
+            use.player().setLastHurtMob(null);
             heal(use.world(), hit.target(), use.at(FRIEND));
         }
     }
@@ -159,7 +162,8 @@ final class MendingStagPower extends BeastPower {
         if (crop.getBlock() instanceof CropBlock block) {
             return block.isMaxAge(crop) ? block.getStateForAge(0) : null;
         }
-        if (crop.is(REPLANTS)) {
+        // A stem isn't used up by its fruit, so whoever breaks one wants it gone.
+        if (crop.is(REPLANTS) && !(crop.getBlock() instanceof StemBlock)) {
             for (Property<?> property : crop.getProperties()) {
                 if (property instanceof IntegerProperty age && age.getName().equals("age")) {
                     List<Integer> ages = age.getPossibleValues();

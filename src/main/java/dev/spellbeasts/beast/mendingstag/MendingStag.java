@@ -33,9 +33,9 @@ import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.gameevent.GameEventListener;
 import net.minecraft.world.level.gameevent.PositionSource;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -61,6 +61,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private static final double VAULT_BEYOND = 2.2;
 
     private static final int TILTS = 3;
+    /** After the last tilt it stands there for this long, out of breath: the chance to hit it. */
+    private static final int BREATH = 60;
     private static final double TILT_SPEED = 0.65;
     /** A raised shield stops a tilt and opens it for this long. */
     private static final int STOPPED = 40;
@@ -82,6 +84,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private double vaultSpeed;
     /** How many tilts of this run are still to come after the current one. */
     private int tiltsLeft;
+    /** Game time until which it stands still after its last tilt. */
+    private long outOfBreathUntil;
     /** The hind it is running to for help, at low health. */
     private @Nullable MendingHind refuge;
     /** Whether a hind has helped it up at low health. Only once in its life. */
@@ -195,11 +199,11 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (refuge != null) {
             return null;
         }
-        boolean seesTarget = hasLineOfSight(target);
+        boolean seesTarget = getSensing().hasLineOfSight(target);
         if (tiltsLeft > 0 && seesTarget || isAlone() && seesTarget && distance >= 4 && distance < TILT.reach()) {
             return TILT;
         }
-        boolean canVault = onGround() && distance < 7 && seesTarget && hasRoomAbove();
+        boolean canVault = onGround() && distance < 7 && seesTarget && hasRoomAbove() && !isCliffBehind(target, distance);
         if (distance >= TOSS.reach() + 0.5) {
             return canVault ? VAULT : null;
         }
@@ -260,6 +264,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     }
 
     private void tickTilt(ServerLevel level, int tick) {
+        if (tiltsLeft == 0 && tick > 0) {
+            outOfBreathUntil = level.getGameTime() + BREATH;
+        }
         if (tick == 0) {
             boolean first = tiltsLeft == 0;
             tiltsLeft = first ? TILTS - 1 : tiltsLeft - 1;
@@ -268,7 +275,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (!TILT.isActive(tick)) {
             return;
         }
-        if (horizontalCollision && tick > TILT.windUp() || isCliffAhead(level)) {
+        if (horizontalCollision && tick > TILT.windUp() || onGround() && isCliffAt(aim().scale(1.5))) {
             stopAttack();
             return;
         }
@@ -278,10 +285,15 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         }
     }
 
-    /** Whether the ground ends in front of it, more than a jump deep. */
-    private boolean isCliffAhead(ServerLevel level) {
-        AABB ahead = getBoundingBox().move(aim().scale(1.5));
-        return onGround() && level.noCollision(this, ahead.expandTowards(0, -4, 0));
+    /** Whether a vault over this target would end in a drop. */
+    private boolean isCliffBehind(LivingEntity target, double distance) {
+        Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
+        return isCliffAt(to.scale(distance + VAULT_BEYOND));
+    }
+
+    /** Whether there is no ground this far from it, down to 4 blocks below its feet. */
+    private boolean isCliffAt(Vec3 offset) {
+        return level().noCollision(this, getBoundingBox().move(offset).expandTowards(0, -4, 0));
     }
 
     @Override
@@ -319,19 +331,23 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         if (attack != TILT) {
             return super.restAfter(attack);
         }
-        // Between two tilts it only turns round. After the last one it stands there, out of breath.
-        return tiltsLeft > 0 ? 4 : 60;
+        // Between two tilts it only turns round.
+        return tiltsLeft > 0 ? 4 : BREATH;
     }
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
+        // Alone it waits for you at a distance, like in a duel. If it has lost sight of you it comes looking instead.
+        boolean duel = isAlone() && getSensing().hasLineOfSight(target);
         if (isHelper()) {
             stayWith(owner());
         } else if (refuge != null) {
             runToRefuge(refuge);
-        } else if (isAlone() && distance < 6) {
+        } else if (level().getGameTime() < outOfBreathUntil) {
+            getNavigation().stop();
+        } else if (duel && distance < 6) {
             makeRoom(target);
-        } else if (isAlone() ? distance > 10 : distance > 2.5) {
+        } else if (duel ? distance > 10 : distance > 2.5) {
             super.moveInFight(target, distance);
         } else {
             getNavigation().stop();
@@ -364,12 +380,17 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         ((ServerLevel) level()).sendParticles(ParticleTypes.HEART, getX(), getY(1), getZ(), 8, 0.6, 0.4, 0.6, 0);
     }
 
-    /** The nearest hind that is on her feet and not running away, or null if it doesn't need one now. */
+    /** The nearest hind that can heal and that it can get to, or null if it doesn't need one now. */
     private @Nullable MendingHind findRefuge() {
         if (!isWeak() || wasComforted || getTarget() == null || isHelper()) {
             return null;
         }
-        return hindsWithin(24).stream().filter(MendingHind::canHeal).findFirst().orElse(null);
+        return hindsWithin(24).stream().filter(MendingHind::canHeal).filter(this::hasPathTo).findFirst().orElse(null);
+    }
+
+    private boolean hasPathTo(MendingHind hind) {
+        Path path = getNavigation().createPath(hind, 1);
+        return path != null && path.canReach();
     }
 
     // Helping from a book
@@ -395,6 +416,20 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             level.sendParticles(new TrailParticleOption(owner.getEyePosition().add(0, -0.4, 0), MendingStagModule.GREEN, 12),
                     getX(), getY(1.1), getZ(), 8, 0.4, 0.3, 0.4, 0);
         }
+    }
+
+    // In peace
+
+    /** Golems and others only see a monster in it while it fights, so a grazing herd is left alone. */
+    @Override
+    public boolean canBeSeenAsEnemy() {
+        return super.canBeSeenAsEnemy() && getTarget() != null;
+    }
+
+    /** You can sleep next to a grazing herd. */
+    @Override
+    public boolean isPreventingPlayerRest(ServerLevel level, Player player) {
+        return getTarget() != null;
     }
 
     // Every tick

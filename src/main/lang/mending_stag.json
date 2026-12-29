@@ -2,7 +2,7 @@
   "entity.spellbeasts.mending_stag": "Mending Stag",
   "entity.spellbeasts.mending_hind": "Mending Hind",
   "power.spellbeasts.mending_stag.melee": "kills heal you by %s, and it repairs itself by %s every 10 seconds",
-  "power.spellbeasts.mending_stag.ranged": "shots heal pets, villagers, golems and team mates by %s, and it repairs itself by %s every 10 seconds",
+  "power.spellbeasts.mending_stag.ranged": "shots heal pets, villagers and golems by %s, and it repairs itself by %s every 10 seconds",
   "power.spellbeasts.mending_stag.tools": "repairs itself by %s every 10 seconds. A hoe replants ripe crops unless you sneak",
   "power.spellbeasts.mending_stag.guard": "blocking a blow or reeling in a creature heals you by %s, and it repairs itself by %s every 10 seconds",
   "power.spellbeasts.mending_stag.armour": "after %s seconds without being hurt you heal by 1 every %s seconds, and it repairs itself by %s every 10 seconds",

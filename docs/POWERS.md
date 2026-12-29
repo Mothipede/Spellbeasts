@@ -127,7 +127,7 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | A kill heals you | 1/1/1.5/2/2.5/3/4 HP, once every 2 s |
-| Ranged | Shooting a pet, villager, golem or team mate heals it instead | 2/2.5/3.5/4.5/5.5/7/10 HP |
+| Ranged | Shooting a pet, villager, golem or team mate heals it instead. Arrows only reach team mates if friendly fire is on | 2/2.5/3.5/4.5/5.5/7/10 HP |
 | Tools | Self-repair is the effect | |
 | Guard | Heals you | 0.5/0.5/1/1/1.5/2/3 HP, once every 4 s |
 | Armour | Slow healing when nothing has hurt you for a while | After 10/9/8/7/6/5/4 s, 1 HP every 6/5/4/3.5/3/2.5/1.5 s |
