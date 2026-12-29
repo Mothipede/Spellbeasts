@@ -43,7 +43,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class QuarrymolePower extends BeastPower {
     private static final ByLevel ATTACK_SPEED = new ByLevel(4, 7, 10, 13, 17, 22, 30);
-    /** Percent of the time that loading a crossbow still takes. A level of Quick Charge saves a quarter of a second of 1.25. */
+    /** Percent less time to load a crossbow. A level of Quick Charge saves a quarter of a second of 1.25. */
     private static final ByLevel QUICK_CHARGE = new ByLevel(12, 18, 24, 30, 38, 48, 60);
     private static final ByLevel HOLD_SECONDS = new ByLevel(0.5F, 0.7F, 0.9F, 1.1F, 1.4F, 1.7F, 2.2F);
     private static final ByLevel MINING_SPEED = new ByLevel(3, 6, 12, 19, 28, 38, 50);

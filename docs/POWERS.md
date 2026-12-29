@@ -342,8 +342,8 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Infinity | Goldwing | Bow | Partly: not every shot, but tipped arrows too, and it goes with Mending |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
-| Lunge | Razorback | Spear | Like it, and less hungry |
 | Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
+| Lunge | Razorback | Spear | Like it, and less hungry |
 | Mending | Mending Stag | Anything | Like it, but with time instead of experience |
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
