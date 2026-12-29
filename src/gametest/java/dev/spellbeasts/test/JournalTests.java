@@ -63,6 +63,7 @@ public final class JournalTests {
         helper.assertValueEqual(page(player).notes(), Set.of(Note.MET), "notes");
         helper.assertValueEqual(Journal.of(player).latest().orElse(null), TEST.id(), "where it opens");
         helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals, only one ever");
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "Not in the hand that is fighting");
         done(helper, player);
     }
 
@@ -319,7 +320,7 @@ public final class JournalTests {
         for (BeastType<?> type : BeastTypes.all()) {
             for (String part : new String[] {"signs", "hint", "trick"}) {
                 String key = "journal." + type.id().toLanguageKey() + "." + part;
-                helper.assertTrue(type == TEST || Language.getInstance().has(key), "No text for " + key);
+                helper.assertTrue(type.id().getPath().startsWith("test_") || Language.getInstance().has(key), "No text for " + key);
             }
         }
         helper.succeed();
@@ -407,7 +408,9 @@ public final class JournalTests {
             Essence.of(TEST, 4).overrideStackedOnOther(new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
         });
         helper.assertValueEqual(page(player).level(), 2, "level after feeding");
-        expect(helper, player, "so_thats_how", () -> Fixtures.beast(helper, TEST, 1, NEXT).open(20));
+        BeastEntity open = Fixtures.beast(helper, TEST, 1, NEXT);
+        expect(helper, player, "so_thats_how", () -> open.open(20));
+        open.discard();
         expect(helper, player, "on_a_short_chain", () -> {
             BeastEntity weak = Fixtures.beast(helper, TEST, 1, NEXT);
             weak.setHealth(1);

@@ -22,7 +22,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Prediction;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
@@ -116,12 +116,26 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
                 SoundSource.PLAYERS, player, 1, 1, player.getRandom().nextLong()));
     }
 
+    /**
+     * Never the slot in use, because this happens in the middle of a fight. -1 if there is none, also for a dead player: the
+     * first thing in the journal may be what killed them, and then it lies with the rest of what they carried.
+     */
+    private static int freeSlot(ServerPlayer player) {
+        Inventory inventory = player.getInventory();
+        for (int slot = 0; player.isAlive() && slot < Inventory.INVENTORY_SIZE; slot++) {
+            if (slot != inventory.getSelectedSlot() && inventory.getItem(slot).isEmpty()) {
+                return slot;
+            }
+        }
+        return -1;
+    }
+
     private static void give(ServerPlayer player) {
         ItemStack book = new ItemStack(JournalItem.JOURNAL);
-        if (player.isAlive()) {
-            player.getInventory().placeItemBackInInventory(book, Prediction.SERVER_ONLY);
+        int slot = freeSlot(player);
+        if (slot >= 0) {
+            player.getInventory().setItem(slot, book);
         } else {
-            // The first thing in it may be what killed them. Then it lies with the rest of what they carried.
             player.spawnAtLocation(player.level(), book);
         }
         Deed.JOURNAL_BEGUN.done(player);
