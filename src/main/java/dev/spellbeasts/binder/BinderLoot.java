@@ -39,9 +39,11 @@ final class BinderLoot {
             FRAGMENTS.put(table("chests/" + place), table("rune_fragments/small_place"));
         }
         OLD_CHESTS.forEach(chest -> FRAGMENTS.put(chest, table("rune_fragments/old_chest")));
-        for (String place : List.of("binder_camp", "broken_wagon", "hunters_hide", "drowned_reading_room")) {
+        for (String place : List.of("binder_camp", "broken_wagon", "drowned_reading_room")) {
             CHAINED_BOOKS.put(table("chests/" + place), table("chained_books/one"));
         }
+        // With a map to a den, which is what the add-on has besides lairs.
+        CHAINED_BOOKS.put(table("chests/hunters_hide"), table("chained_books/hunters_hide"));
         CHAINED_BOOKS.put(table("entities/keymaster"), table("chained_books/one"));
         LootTableEvents.MODIFY.register((key, builder, source, registries) -> {
             if (SpellbeastsConfig.get().runes) {

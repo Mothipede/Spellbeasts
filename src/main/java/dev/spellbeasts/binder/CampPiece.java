@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.bookwild.Finds;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -373,8 +374,10 @@ public final class CampPiece extends SitePiece {
         BlockPos book = at.world(3, 0, 4);
         if (at.chunk.isInside(book)) {
             Direction toFire = at.isTurned ? getOrientation() : getOrientation().getOpposite();
+            // Only with the add-on is there more behind the page than a story.
+            String text = SpellbeastsConfig.isExtended() ? "text" : "camp";
             Finds.lectern(at.level, book, toFire, Component.translatable("book.spellbeasts.binders_ledger.title"),
-                    Component.translatable("book.spellbeasts.binders_ledger.camp"));
+                    Component.translatable("book.spellbeasts.binders_ledger." + text));
         }
     }
 

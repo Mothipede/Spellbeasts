@@ -156,7 +156,7 @@ public final class PlacePictures implements FabricClientGameTest {
     }
 
     private void shoot(Found found) {
-        int ground = found.kind == Kind.DROWNED_READING_ROOM ? ReadingRoomPiece.DEPTH : 0;
+        int ground = found.kind.isInLake() ? ReadingRoomPiece.DEPTH : 0;
         if (found.kind != Kind.HUNTERS_HIDE) {
             view(found, "air", -9, ground + 13, -9, 6, ground + 2, 6);
         }
@@ -174,7 +174,7 @@ public final class PlacePictures implements FabricClientGameTest {
             }
             case BEAST_DEN -> view(found, "inside", 6, 1, 3, 6, 0, 9);
             case BROKEN_WAGON -> view(found, "side", -7, 3, 5, 6, 2, 5);
-            case DROWNED_READING_ROOM -> view(found, "inside", 6, ground + 2, 2, 6, ground, 9);
+            case DROWNED_READING_ROOM, SUNKEN_READING_ROOM -> view(found, "inside", 6, ground + 2, 2, 6, ground, 9);
         }
     }
 

@@ -59,6 +59,11 @@ public final class PlaceTests {
         everyLook(helper, Kind.DROWNED_READING_ROOM, 43000);
     }
 
+    @GameTest(maxTicks = 2000)
+    public void sunkenReadingRoom(GameTestHelper helper) {
+        everyLook(helper, Kind.SUNKEN_READING_ROOM, 44000);
+    }
+
     private static void everyLook(GameTestHelper helper, Kind kind, int x) {
         ServerLevel level = helper.getLevel();
         BlockPos corner = new BlockPos(x + 1, GROUND, 1);
@@ -73,7 +78,7 @@ public final class PlaceTests {
                         // Each look the other way round, so that all four directions are tried as well.
                         PlacePiece piece = kind.maker.make(corner, Direction.from2DDataValue(look), look);
                         String name = kind.getSerializedName() + " " + look + ": ";
-                        Map<BlockPos, BlockState> before = land(level, around, kind == Kind.DROWNED_READING_ROOM);
+                        Map<BlockPos, BlockState> before = land(level, around, kind.isInLake());
                         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), around,
                                 ChunkPos.containing(corner), corner);
                         staysInside(helper, level, name, piece, before);
@@ -178,7 +183,7 @@ public final class PlaceTests {
                 }
             }
             case BROKEN_WAGON -> helper.assertValueEqual(entities(level, box, Catcher.class).size(), 1, name + "Catchers");
-            case DROWNED_READING_ROOM -> helper.assertValueEqual(books, 1L, name + "books on a lectern");
+            case DROWNED_READING_ROOM, SUNKEN_READING_ROOM -> helper.assertValueEqual(books, 1L, name + "books on a lectern");
         }
     }
 

@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LadderBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
@@ -26,21 +27,23 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
- * An old hunter's hide: a look-out on stilts over a trodden run with a feeding place and a target to shoot at. His notes on a
- * beast from around here lie open up there, and in his barrel is a map to a den.
+ * An old hunter's hide over a trodden run with a feeding place and a target to shoot at: a look-out on stilts, a platform in a
+ * tree, a canvas on a heap of boulders, or an old tower that is coming down. His notes on a beast from around here lie open up
+ * there, and in his barrel is a map to where one lives.
  *
  * <p>The ladder is at the back, at low z, and the view goes ahead.
  */
 final class HidePiece extends PlacePiece {
     private static final int HEIGHT = 16;
     /** How high the floor lies, for each look. */
-    private static final int[] FLOORS = {7, 4, 6, 5};
+    private static final int[] FLOORS = {7, 6, 4, 6};
     // The corner posts.
     private static final int WEST = 4;
     private static final int EAST = 8;
     private static final int REAR = 2;
     private static final int FRONT = 6;
     private static final int MIDDLE = 6;
+    private static final List<Block> ROCKS = List.of(Blocks.STONE, Blocks.STONE, Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE);
 
     HidePiece(BlockPos corner, Direction facing, int look) {
         super(Places.HIDE, corner, HEIGHT, facing, look);
@@ -57,12 +60,19 @@ final class HidePiece extends PlacePiece {
         run(level, chunk, random);
         tower(level, chunk, wood, floor);
         switch (look) {
-            case 0 -> gable(level, chunk, random, wood, floor + 3, false);
-            case 1 -> branches(level, chunk, random, wood, floor + 3);
+            case 0 -> gable(level, chunk, wood, floor + 3, false);
+            case 1 -> tree(level, chunk, wood, floor);
             case 2 -> canvas(level, chunk, floor + 3);
-            default -> gable(level, chunk, random, wood, floor + 3, true);
+            default -> gable(level, chunk, wood, floor + 3, true);
         }
-        under(level, chunk, wood, floor);
+        if (look == 2) {
+            boulders(level, chunk, floor);
+        } else {
+            under(level, chunk, wood, floor);
+        }
+        if (look == 3) {
+            decay(level, chunk, wood, floor);
+        }
         inside(level, chunk, random, floor + 1);
         fire(level, chunk, wood);
     }
@@ -163,14 +173,15 @@ final class HidePiece extends PlacePiece {
     }
 
     /** A pitched roof, with one broken end if it is old. */
-    private void gable(WorldGenLevel level, BoundingBox chunk, RandomSource random, Wood wood, int roof, boolean isOld) {
+    private void gable(WorldGenLevel level, BoundingBox chunk, Wood wood, int roof, boolean isOld) {
         BlockState left = wood.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);
         BlockState right = left.setValue(StairBlock.FACING, Direction.WEST);
         for (int z = REAR - 1; z <= FRONT + 1; z++) {
             int gone = !isOld || z > REAR + 1 ? 0 : 3 - (z - REAR + 1);
             for (int step = 0; step < 3 - gone; step++) {
                 placeBlock(level, left, WEST - 1 + step, roof + step, z, chunk);
-                if (!isOld || random.nextInt(4) > 0) {
+                // Holes that never leave a piece alone in the air.
+                if (!isOld || (z + step) % 4 != 1) {
                     placeBlock(level, right, EAST + 1 - step, roof + step, z, chunk);
                 }
             }
@@ -185,26 +196,72 @@ final class HidePiece extends PlacePiece {
         }
     }
 
-    /** Cut branches instead of a roof, so that the hide itself is hard to see from close by. */
-    private void branches(WorldGenLevel level, BoundingBox chunk, RandomSource random, Wood wood, int roof) {
+    /**
+     * A living tree goes up through one corner, with a crown over everything. From further away there is only a tree with a
+     * light in it.
+     */
+    private void tree(WorldGenLevel level, BoundingBox chunk, Wood wood, int floor) {
         BlockState leaves = wood.leaves().defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
-        fill(level, chunk, wood.fence(), WEST, roof, REAR, WEST, roof, FRONT);
-        fill(level, chunk, wood.fence(), EAST, roof, REAR, EAST, roof, FRONT);
-        for (int x = WEST - 1; x <= EAST + 1; x++) {
-            for (int z = REAR - 1; z <= FRONT + 1; z++) {
-                boolean isRim = x < WEST || x > EAST || z < REAR || z > FRONT;
-                if (!isRim || random.nextBoolean()) {
-                    placeBlock(level, leaves, x, roof + 1, z, chunk);
-                }
-                // They hang down over the sides, but not over the view and the ladder.
-                if ((x < WEST || x > EAST) && random.nextInt(3) == 0) {
-                    placeBlock(level, leaves, x, roof, z, chunk);
+        int crown = floor + 6;
+        for (int x = 0; x < 11; x++) {
+            for (int z = 0; z < 11; z++) {
+                for (int y = floor + 4; y < HEIGHT; y++) {
+                    // Flat like the crown of an old tree, and thinner towards the outside.
+                    double out = Math.hypot(Math.hypot(x - 4.5, z - 5.5), (y - crown) * 1.7);
+                    if (out < 4.6 || out < 5.6 && chance(x, y, z, 3) > 0) {
+                        placeBlock(level, leaves, x, y, z, chunk);
+                    }
                 }
             }
         }
-        for (int x : new int[] {MIDDLE - 1, MIDDLE + 1}) {
-            placeBlock(level, leaves, x, roof + 2, MIDDLE - 2, chunk);
+        for (int x : new int[] {WEST, WEST + 1}) {
+            for (int z : new int[] {FRONT - 1, FRONT}) {
+                fill(level, chunk, wood.log(), x, 0, z, x, crown + 1, z);
+                fillColumnDown(level, wood.log().defaultBlockState(), x, -1, z, chunk);
+            }
         }
+        // Roots, a branch that holds the crown, and lights in it.
+        for (int[] root : new int[][] {{3, 5}, {3, 6}, {4, 7}, {5, 7}, {6, 6}}) {
+            drop(level, chunk, wood.bark().defaultBlockState(), root[0], root[1]);
+        }
+        BlockState branch = wood.log().defaultBlockState();
+        generateBox(level, chunk, 1, crown, 5, WEST - 1, crown, 5, branch.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
+                branch.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), false);
+        generateBox(level, chunk, 5, crown, 2, 5, crown, 4, branch.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z),
+                branch.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), false);
+        placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 2, crown - 1, 5, chunk);
+        placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 5, crown - 1, 3, chunk);
+    }
+
+    /** The posts stand in a heap of boulders, which hides everything but the canvas on top. */
+    private void boulders(WorldGenLevel level, BoundingBox chunk, int floor) {
+        for (int y = 0; y < floor; y++) {
+            for (int x = WEST - 2; x <= EAST + 2; x++) {
+                for (int z = REAR; z <= FRONT + 2; z++) {
+                    // How far this is outside of the tower. The heap gets wider towards the ground.
+                    int out = Math.max(Math.max(WEST - x, x - EAST), z - FRONT);
+                    boolean isLadder = x == MIDDLE && z == REAR;
+                    if (!isLadder && out <= (floor - y) / 2 && (out <= 0 || chance(x, y / 2, z, 4) > 0)) {
+                        put(level, chunk, ROCKS.get(chance(x / 2, y / 2, z / 2, ROCKS.size())), x, y, z);
+                        if (y == 0) {
+                            fillColumnDown(level, Blocks.STONE.defaultBlockState(), x, -1, z, chunk);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** What the years do: webs, and boards that came down with the back of the roof. */
+    private void decay(WorldGenLevel level, BoundingBox chunk, Wood wood, int floor) {
+        put(level, chunk, Blocks.COBWEB, WEST + 1, floor + 3, FRONT - 1);
+        put(level, chunk, Blocks.COBWEB, EAST - 1, floor + 3, FRONT - 1);
+        put(level, chunk, Blocks.AIR, WEST, floor + 1, REAR + 2);
+        put(level, chunk, Blocks.AIR, EAST, floor + 1, FRONT - 2);
+        drop(level, chunk, wood.slab().defaultBlockState(), 3, 1);
+        drop(level, chunk, wood.stairs().defaultBlockState().setValue(StairBlock.FACING, Direction.WEST), 9, 1);
+        drop(level, chunk, wood.planks().defaultBlockState(), 10, 2);
+        drop(level, chunk, wood.slab().defaultBlockState(), 10, 4);
     }
 
     /** A sheet of canvas that slopes down to the back. */

@@ -18,7 +18,7 @@ public final class PlaceGallery implements FabricClientGameTest {
         }
         List<Exhibit> exhibits = new ArrayList<>();
         for (Kind kind : Kind.values()) {
-            boolean isLake = kind == Kind.DROWNED_READING_ROOM;
+            boolean isLake = kind.isInLake();
             int up = isLake ? ReadingRoomPiece.DEPTH : 0;
             for (int look = 0; look < PlacePiece.LOOKS; look++) {
                 int chosen = look;
