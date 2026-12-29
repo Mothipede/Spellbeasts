@@ -1,0 +1,7 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread", "salt": 440170602, "spacing": 20, "separation": 8,
+    "exclusion_zone": {"other_set": "minecraft:ocean_monuments", "chunk_count": 6}
+  },
+  "structures": [{"structure": "spellbeasts:lair_water", "weight": 1}]
+}
