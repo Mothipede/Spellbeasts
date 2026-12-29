@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
  * The first beast: one hide that folds itself into a wolf, a tortoise and a heron. Each shape has its own attacks and falls
  * to the trick of its own kind.
  *
- * <p>It never aims at somebody who stands still. {@link #ahead} says where its target will be, so that running straight on is
+ * <p>It never aims at somebody who stands still. {@link #aheadInside} says where its target will be, so that running straight on is
  * no answer to anything, and most attacks have a second part for those who only step aside.
  */
 public final class Hundredhide extends Boss {
@@ -91,11 +91,7 @@ public final class Hundredhide extends Boss {
     private static final double KEEPS_FROM_RIM = 1;
     /** Nobody is out of reach on a stand or on the lectern. */
     private static final double MARKS_REACH_UP = 2.5;
-    /** How much of a new step goes into {@link #pace}. Small enough that a dodge to and fro doesn't make it jump. */
-    private static final double LEARNS = 0.3;
-    /** Nobody walks this far in a tick. It was a pearl. */
-    private static final double NOT_A_STEP = 1;
-    /** How fast it turns while it follows somebody with {@link #ahead}, in degrees a tick. */
+    /** How fast it turns while it follows somebody with {@link #aheadInside}, in degrees a tick. */
     private static final float FOLLOWS = 25;
 
     // Wolf
@@ -148,10 +144,6 @@ public final class Hundredhide extends Boss {
     private int inShape;
     /** Whether its trick worked in this shape. Then it is time for another. */
     private boolean wasOpened;
-    /** Whom it watches, where they were a tick ago, and how far they go in a tick. */
-    private @Nullable LivingEntity watched;
-    private Vec3 seenAt = Vec3.ZERO;
-    private Vec3 pace = Vec3.ZERO;
     /** How many times in a row it has leaped, and how far it goes this time. */
     private int leaps;
     private double leap;
@@ -267,18 +259,9 @@ public final class Hundredhide extends Boss {
                 victim -> mayStrike(victim) && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(victim));
     }
 
-    // Reading its target
-
-    private void watch(@Nullable LivingEntity target) {
-        Vec3 step = target == null || target != watched ? Vec3.ZERO : target.position().subtract(seenAt).multiply(1, 0, 1);
-        pace = target != watched || step.length() > NOT_A_STEP ? Vec3.ZERO : pace.lerp(step, LEARNS);
-        watched = target;
-        seenAt = target == null ? Vec3.ZERO : target.position();
-    }
-
-    /** Where its target will be in this many ticks, if it goes on as it does now. */
-    private Vec3 ahead(LivingEntity target, double ticks) {
-        return inside(target.position().add(pace.scale(ticks)));
+    /** Where its target will be in this many ticks if it just keeps going, but never outside of the rim. */
+    private Vec3 aheadInside(LivingEntity target, double ticks) {
+        return inside(ahead(target, ticks));
     }
 
     // Every tick
@@ -297,7 +280,6 @@ public final class Hundredhide extends Boss {
         }
         inShape++;
         wasOpened |= isOpen();
-        watch(getTarget());
         quills.removeIf(Quill::isRemoved);
     }
 
@@ -413,7 +395,7 @@ public final class Hundredhide extends Boss {
             leap = SHORTEST_LEAP;
         }
         if (tick < FOLD_LEAP.windUp() - AIM_LOCK && target != null) {
-            Vec3 goal = leaps == 2 ? target.position() : ahead(target, left);
+            Vec3 goal = leaps == 2 ? target.position() : aheadInside(target, left);
             turnAim(goal, FOLLOWS);
             leap = Math.clamp(goal.subtract(position()).horizontalDistance(), SHORTEST_LEAP, FOLD_LEAP.reach());
         } else if (tick == FOLD_LEAP.windUp()) {
@@ -451,7 +433,7 @@ public final class Hundredhide extends Boss {
             marks.add(strip(position(), aim(), RUN_THROUGH.reach(), RUN_HALF_WIDTH, RUN_THROUGH.windUp()));
         }
         if (left > AIM_LOCK && target != null) {
-            turnAim(ahead(target, left + distanceTo(target) / RUN_SPEED), FOLLOWS);
+            turnAim(aheadInside(target, left + distanceTo(target) / RUN_SPEED), FOLLOWS);
             marks.getFirst().place(onFloor(position()), aim(), inArena(position(), aim(), RUN_THROUGH.reach()));
         } else if (left == 0) {
             playSound(HundredhideModule.LEAP, 1.5F, 0.8F);
@@ -547,7 +529,7 @@ public final class Hundredhide extends Boss {
             playSound(HundredhideModule.REAR, 1.5F, 1.2F);
         } else if (tick == TORN_SHOWS) {
             int left = TORN_PAGES.windUp() - TORN_SHOWS;
-            Vec3 way = target == null ? aim() : ahead(target, left).subtract(position()).multiply(1, 0, 1).normalize();
+            Vec3 way = target == null ? aim() : aheadInside(target, left).subtract(position()).multiply(1, 0, 1).normalize();
             tear(way.lengthSqr() < 0.5 ? aim() : way, left);
         } else if (tick == TORN_PAGES.windUp() && !marks.isEmpty()) {
             Vec3 between = marks.getFirst().way().yRot(Mth.PI / TORN_STRIPS);
@@ -613,7 +595,7 @@ public final class Hundredhide extends Boss {
             playSound(HundredhideModule.RATTLE, 2, 1);
         }
         if (left > AIM_LOCK && target != null) {
-            turnAim(ahead(target, left + QUILL_FLIGHT), FOLLOWS);
+            turnAim(aheadInside(target, left + QUILL_FLIGHT), FOLLOWS);
         } else if (left == 0) {
             playSound(HundredhideModule.THROW, 2, 1);
             // They come down around their target, and that is where its bolts will fall.
@@ -658,7 +640,7 @@ public final class Hundredhide extends Boss {
     }
 
     private Vec3 ringAt(LivingEntity target, int index) {
-        return index == 1 ? ahead(target, BoltRing.FILL) : inside(target.position());
+        return index == 1 ? aheadInside(target, BoltRing.FILL) : inside(target.position());
     }
 
     /** One bolt. If a quill stands in the ring, it takes all of it and hands it back. */
@@ -720,7 +702,7 @@ public final class Hundredhide extends Boss {
         if (isFirstTime && level() instanceof ServerLevel level) {
             if (arena() != null) {
                 // Only now are the keys used up.
-                KeyStandBlock.setKeys(level, arena().lectern(), false);
+                KeyStandBlock.useUpKeys(level, arena().lectern());
             }
             EveryHide.give(level, this, source);
         }

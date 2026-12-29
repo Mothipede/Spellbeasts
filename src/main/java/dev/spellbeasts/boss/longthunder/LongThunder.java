@@ -534,11 +534,11 @@ public final class LongThunder extends Boss {
                 double back = toWall(lane, wind.scale(-1));
                 double ahead = toWall(lane, wind);
                 if (back + ahead > 0) {
-                    lines.add(StormLine.draw(this, lane.add(wind.scale(-back)), lane.add(wind.scale(ahead)), LANES_STRIKE - LANES_SHOW));
+                    lines.add(FloorLine.draw(this, MarkLook.STORM, lane.add(wind.scale(-back)), lane.add(wind.scale(ahead)), LANES_STRIKE - LANES_SHOW));
                 }
             }
         } else if (tick == LANES_STRIKE) {
-            for (StormLine line : lines) {
+            for (FloorLine line : lines) {
                 Vec3 end = line.position().add(wind.scale(line.length()));
                 Lightning.arc(level, line.position().add(0, 0.3, 0), end.add(0, 0.3, 0));
                 line.playSound(LongThunderModule.BURST, 1, 1);

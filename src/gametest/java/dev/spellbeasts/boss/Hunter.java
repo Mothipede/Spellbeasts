@@ -2,8 +2,13 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
-    protected final GameTestHelper helper;
-    protected ItemStack sword;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -39,7 +44,8 @@ public abstract class Hunter<T extends Boss> {
     protected final ServerPlayer player;
     protected final T boss;
     protected final Legs legs;
-
+    protected final GameTestHelper helper;
+    protected ItemStack sword;
     private final boolean isWellEquipped;
     private final Set<Integer> phases = new HashSet<>();
     private final Set<Attack> seen = new HashSet<>();

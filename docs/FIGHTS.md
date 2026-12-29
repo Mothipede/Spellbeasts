@@ -442,10 +442,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ## 6. Bosses
 
 ### Rules
-- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys will wake Hundredhide, once it is built.
-- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide.
-- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up, and once it has woken the Elder this lectern works without one, so dying with it costs nothing. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
-- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide, which has no key of its own.
+- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up, and once it has woken the Elder this lectern works without one, so dying with it costs nothing. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide, which has no key of its own.
 - **One normal hitbox each.** None needs extra parts.
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
@@ -598,7 +595,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Look:** one skin sewn from every hide, over folded paper. It reuses three models with its own textures: **wolf** (Old Cinder's, 2.0 x 2.2), **tortoise** (Anvilback's at 1.5, 2.4 x 2.1) and **heron** (Long Thunder's, 1.4 x 3.4). Paper `#F4F0E4` `#DDD6C4`, ink `#14131A`, dulled patches in the eight beasts' colours, gold stitches `#D9B95C`. The eyes are the same in every shape: ink rings with a gold point `#FFD96A`. On the white plain it is the one dark thing.
 **Sound:** paper, brushes and binding tools: folding `item.book.page_turn` (0.4), its strips `block.bamboo_wood.break`.
-**Waking:** a glowing key of each Elder on the four stands round the lectern, in the middle of the Blank Page. The last one wakes it. The keys wait in their stands until it falls, so a lost fight costs none. Then they are used up.
+**Waking:** four glowing keys of different Elders, whichever you have, on the stands round the lectern, in the middle of the Blank Page. The last one wakes it. The keys wait in their stands until it falls, so a lost fight costs none. Then they are used up.
 **Arena:** round and flat under the open sky, 33 across with its rim of curled paper 4 high. Four ink pools 5x5, their middles at (+-8, +-8), an ankle deep. They slow whoever wades in them.
 **Health** 600. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
 

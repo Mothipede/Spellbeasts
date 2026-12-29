@@ -7,9 +7,17 @@ import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.boss.BossType;
 import dev.spellbeasts.boss.Legs;
+import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
+import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
+import dev.spellbeasts.boss.longthunder.LongThunderModule;
+import dev.spellbeasts.boss.nineswords.NineSwordsModule;
+import dev.spellbeasts.boss.oldcinder.OldCinderModule;
+import dev.spellbeasts.boss.quietone.TheQuietOneModule;
+import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -33,13 +41,19 @@ public final class HundredhideTests {
     public void fourGlowingKeysWakeIt(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = BossTests.arena(helper, HundredhideModule.TYPE);
         ServerPlayer player = BossTests.playerIn(helper, lectern);
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos stand = lectern.getBlockPos().relative(side);
-            BossType<?> elder = KeyStandBlock.elder(helper.getLevel().getBlockState(stand));
+        // Not the first four, because any will do.
+        List<BossType<?>> elders = List.of(NineSwordsModule.TYPE, TheQuietOneModule.TYPE, FatherFathomModule.TYPE, SlowWinterModule.TYPE);
+        for (int i = 0; i < 4; i++) {
+            BlockPos stand = lectern.getBlockPos().relative(Direction.from2DDataValue(i));
+            BossType<?> elder = elders.get(i);
             use(player, stand, new ItemStack(elder.key()));
             helper.assertFalse(isFilled(player, stand), "A key that doesn't glow stays out");
             use(player, stand, new ItemStack(Items.STICK));
             helper.assertFalse(isFilled(player, stand), "Nothing else goes in");
+            if (i > 0) {
+                use(player, stand, BossTests.glowingKey(elders.get(i - 1)));
+                helper.assertFalse(isFilled(player, stand), "The same key twice stays out");
+            }
             helper.assertTrue(lectern.boss() == null, "It sleeps until all four are there");
             ItemStack key = BossTests.glowingKey(elder);
             use(player, stand, key);
@@ -66,9 +80,9 @@ public final class HundredhideTests {
     public void theWeaponThatKillsItHoldsEveryBeast(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = BossTests.arena(helper, HundredhideModule.TYPE);
         ServerPlayer player = BossTests.playerIn(helper, lectern);
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos stand = lectern.getBlockPos().relative(side);
-            use(player, stand, BossTests.glowingKey(KeyStandBlock.elder(helper.getLevel().getBlockState(stand))));
+        List<BossType<?>> elders = List.of(OldCinderModule.TYPE, GrandmotherShellModule.TYPE, TheQuietOneModule.TYPE, LongThunderModule.TYPE);
+        for (int i = 0; i < 4; i++) {
+            use(player, lectern.getBlockPos().relative(Direction.from2DDataValue(i)), BossTests.glowingKey(elders.get(i)));
         }
         Hundredhide boss = (Hundredhide) lectern.boss();
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
@@ -97,7 +111,7 @@ public final class HundredhideTests {
 
     private static boolean isFilled(ServerPlayer player, BlockPos stand) {
         BlockState state = player.level().getBlockState(stand);
-        return state.is(HundredhideModule.KEY_STAND) && state.getValue(KeyStandBlock.KEY);
+        return state.is(HundredhideModule.KEY_STAND) && state.getValue(KeyStandBlock.KEY) > 0;
     }
 
     private static void assertStands(ServerPlayer player, ArenaLecternBlockEntity lectern, boolean filled, String message) {

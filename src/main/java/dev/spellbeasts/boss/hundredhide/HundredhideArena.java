@@ -23,7 +23,7 @@ final class HundredhideArena extends ArenaPlan {
     static final int POOL_AT = 8;
     private static final int POOL_HALF_WIDTH = 2;
 
-    /** Round the lectern, in the order of the Elders' numbers. */
+    /** Round the lectern. */
     private static final List<BlockPos> STANDS = List.of(new BlockPos(-1, 1, 0), new BlockPos(0, 1, -1), new BlockPos(1, 1, 0), new BlockPos(0, 1, 1));
 
     HundredhideArena() {
@@ -49,8 +49,7 @@ final class HundredhideArena extends ArenaPlan {
         if (!isInside) {
             return rim(x, y, z);
         }
-        int stand = STANDS.indexOf(new BlockPos(x, y, z)) + 1;
-        return stand > 0 ? HundredhideModule.KEY_STAND.defaultBlockState().setValue(KeyStandBlock.ELDER, stand) : Blocks.AIR.defaultBlockState();
+        return (STANDS.contains(new BlockPos(x, y, z)) ? HundredhideModule.KEY_STAND : Blocks.AIR).defaultBlockState();
     }
 
     private static BlockState floor(int x, int z, double distance) {

@@ -57,7 +57,7 @@ public final class HundredhideModule {
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).sound(BlockSoundSets.SLIME_BLOCK).speedFactor(0.6F));
     static final Block KEY_STAND = registerBlock("key_stand", KeyStandBlock::new,
             BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).sound(BlockSoundSets.WOOD).noOcclusion()
-                    .lightLevel(state -> state.getValue(KeyStandBlock.KEY) ? 9 : 0));
+                    .lightLevel(state -> state.getValue(KeyStandBlock.KEY) > 0 ? 9 : 0));
 
     public static final EntityType<InkMark> MARK = registerThing("ink_mark", InkMark::new, 0.1F);
     public static final EntityType<Quill> QUILL = registerThing("quill", Quill::new, 0.4F);

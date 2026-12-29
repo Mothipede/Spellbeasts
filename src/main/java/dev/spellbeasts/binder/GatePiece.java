@@ -312,6 +312,14 @@ final class GatePiece extends FortressPiece {
                 square(level, chunk, fortress.wall, 1, roof + 8, roof + 8);
                 yield 8;
             }
+            // A tenth blade, driven into the roof up to a third.
+            case NINE_SWORDS -> {
+                square(level, chunk, fortress.wall, 1, roof + 3, roof + 3);
+                fill(level, chunk, Blocks.POLISHED_ANDESITE, MIDDLE - 1, roof + 4, YARD + MIDDLE, MIDDLE + 1, roof + 7, YARD + MIDDLE);
+                fill(level, chunk, fortress.trim, MIDDLE - 3, roof + 8, YARD + MIDDLE, MIDDLE + 3, roof + 8, YARD + MIDDLE);
+                fill(level, chunk, fortress.pillar, MIDDLE, roof + 9, YARD + MIDDLE, MIDDLE, roof + 10, YARD + MIDDLE);
+                yield 11;
+            }
         };
     }
 

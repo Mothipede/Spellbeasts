@@ -77,9 +77,8 @@ Each Elder has its own arena, three phases, a boss bar, music cue, at least five
 | `grandmother_shell` | First Anvilback | Lead her onto a plate that clamps her feet, then climb on her back and hit the crack in her shell | Sneak to shrug off one hit every 20 s |
 | `the_quiet_one` | First Hushmoth | The room goes silent; a bell rung near it brings it down | Silent, even to a Warden |
 | `long_thunder` | First Stormheron | Raise the rods in the order the clouds light up | Leap into the sky in rain |
-| `hundredhide` (not built yet) | The first beast, on the Blank Page, woken by four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
 | `father_fathom` | First Riptail | It drinks from the nearest basin; its own ink in the water chokes it | Breathe and see under water |
-| `hundredhide` | The first beast, on the Blank Page, woken by any four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
+| `hundredhide` | The first beast, on the Blank Page, woken by any four keys | Shifts between wolf, tortoise and heron, each beaten by its beast's trick: ink pool, belly, its own quill as a lightning rod | The weapon that kills it can hold every beast |
 | `slow_winter` | First Rimehare | Break its coat of ice with a red-hot weapon, while it blows the fires out | The ice of a shattered creature jumps to the next |
 | `nine_swords` | First Razorback | Pull out the old blade that has come loose. Those you have pulled fly back at it later | Each hit makes the next one stronger until you are hurt |
 

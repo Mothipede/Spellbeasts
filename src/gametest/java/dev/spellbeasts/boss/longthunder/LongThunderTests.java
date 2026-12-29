@@ -286,9 +286,9 @@ public final class LongThunderTests {
                 .thenExecute(() -> fight.attack(LongThunder.GALE, 3, 0))
                 .thenIdle(LongThunder.GALE.windUp())
                 .thenExecute(() -> {
-                    List<StormLine> lanes = fight.all(StormLine.class);
+                    List<FloorLine> lanes = fight.all(FloorLine.class);
                     helper.assertTrue(lanes.size() >= 6, "Lanes across the whole roof, not only " + lanes.size());
-                    StormLine lane = lanes.get(lanes.size() / 2);
+                    FloorLine lane = lanes.get(lanes.size() / 2);
                     Vec3 along = Vec3.directionFromRotation(0, lane.getYRot());
                     Vec3 on = lane.position().add(along.scale(lane.length() / 2));
                     fight.player.setHealth(fight.player.getMaxHealth());
@@ -301,7 +301,7 @@ public final class LongThunderTests {
                 .thenExecute(() -> {
                     helper.assertValueEqual(fight.lost(), LongThunder.SPOKES.damage(), "damage in a lane");
                     helper.assertValueEqual(friend.getHealth(), friend.getMaxHealth(), "health between two lanes");
-                    helper.assertTrue(fight.all(StormLine.class).isEmpty(), "The lanes are gone");
+                    helper.assertTrue(fight.all(FloorLine.class).isEmpty(), "The lanes are gone");
                     Fixtures.leave(friend);
                     fight.leave();
                 })

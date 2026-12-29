@@ -53,12 +53,12 @@ public final class BossModule {
         return BossType.all().stream().<Item>map(BossType::key).filter(Objects::nonNull).toList();
     }
 
-    /** What wakes this boss: its own key, or the glowing ones of all Elders. */
+    /** What wakes this boss: its own key, or four glowing ones of other Elders. */
     static List<ItemStack> keysFor(BossType<?> type) {
         if (type.key() != null) {
             return List.of(new ItemStack(type.key()));
         }
-        List<ItemStack> keys = keys().stream().map(ItemStack::new).toList();
+        List<ItemStack> keys = keys().stream().limit(4).map(ItemStack::new).toList();
         keys.forEach(ArenaLecternBlockEntity::glow);
         return keys;
     }

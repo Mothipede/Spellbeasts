@@ -221,8 +221,8 @@ An old polar bear with 600 health and a coat of ice, in a round den with four ca
 - [ ] Is there time to reach a fire and heat the weapon between two attacks?
 - [ ] Can you see the slide and the kerb coming while you run?
 ### Hundredhide
-The first beast, with 600 health, on a round white page under the open sky. It has no key of its own: the glowing keys of all four Elders wake it. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
-`/spellbeasts boss hundredhide` on open ground builds the arena and gives you four glowing keys. Put each on its stand beside the lectern. They stay there until it falls, however often you try.
+The first beast, with 600 health, on a round white page under the open sky. It has no key of its own: four glowing keys of different Elders wake it, whichever you have. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
+`/spellbeasts boss hundredhide` on open ground builds the arena and gives you four glowing keys. Put one on each stand beside the lectern. They stay there until it falls, however often you try.
 It folds itself from one shape into another, and always after its trick has worked. All its attacks aim at the place you are running to, so change your direction when it stops turning.
 | Shape | Its trick | Look out for |
 | **Wolf** | Stand behind a pool of ink and let it leap or run into it, or throw a splash bottle of water at it | After its run, the paper on both sides of its track snaps shut. In later phases it leaps two or three times in a row |
