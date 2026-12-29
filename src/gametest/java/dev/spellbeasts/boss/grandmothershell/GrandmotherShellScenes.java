@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.client.CameraType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -61,8 +62,12 @@ public final class GrandmotherShellScenes implements FabricClientGameTest {
             shoot("open");
             stand(3, 2, 10, 0, 2.5, PLATE);
             shoot("from_the_kerb");
-            stand(0, 2.9, PLATE + 1, 0, 2.9, PLATE - 1);
+            stand(0, 2.9, PLATE + 1, 0, 1.9, PLATE - 0.5);
             shoot("on_her_back");
+            context.runOnClient(client -> client.options.setCameraType(CameraType.THIRD_PERSON_BACK));
+            context.waitTicks(2);
+            shoot("on_her_back_from_outside");
+            context.runOnClient(client -> client.options.setCameraType(CameraType.FIRST_PERSON));
             context.waitTicks(20);
             onLectern(lectern -> lectern.boss().hurtServer(world(lectern), world(lectern).damageSources().playerAttack(
                     world(lectern).players().getFirst()), 10));
