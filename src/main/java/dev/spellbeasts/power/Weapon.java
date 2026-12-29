@@ -15,7 +15,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The item a player used to hurt something.
  *
- * @param stack      the item. For an arrow this is the copy of the bow that it was fired with; see {@link #original}
+ * @param stack      the item as it was when it hit. Often a copy; see {@link #original}
  * @param projectile what hit, or null for a blow by hand
  */
 public record Weapon(ServerPlayer player, ItemStack stack, @Nullable Projectile projectile) {
@@ -50,9 +50,15 @@ public record Weapon(ServerPlayer player, ItemStack stack, @Nullable Projectile 
         return null;
     }
 
-    /** The real item, so that changes to it last. Null if the weapon was hot when it fired and the player lost it since. */
+    /**
+     * The real item, where it is now, so that changes to it last. It may have moved since it hit: into another slot, or
+     * from the ground into the player's hand, and the game makes a new stack each time. Null if the player no longer has
+     * it.
+     */
     public @Nullable ItemStack original() {
-        boolean isReal = projectile == null || projectile instanceof ThrownTrident || projectile instanceof FireworkRocketEntity;
-        return isReal ? stack : BeastItems.findOriginal(player, stack);
+        if (projectile instanceof ThrownTrident && !projectile.isRemoved()) {
+            return projectile.getWeaponItem();
+        }
+        return BeastItems.findOriginal(player, stack);
     }
 }
