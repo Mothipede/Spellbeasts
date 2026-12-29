@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -17,6 +18,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -617,10 +619,23 @@ public final class Quarrymole extends BeastEntity {
         if (tick == rake.windUp()) {
             playSound(QuarrymoleModule.RAKE, 0.8F, 1);
         }
+        if (tick == rake.windUp() + 1 && level() instanceof ServerLevel level) {
+            strikeSparks(level, position().add(aim().scale(1.3)), 6);
+        }
         if (rake.isActive(tick)) {
             strikeInFront(rake, 120);
         } else if (rake == RAKE && tick == RAKE.length() - 1) {
             startAttack(RAKE_LEFT);
+        }
+    }
+
+    /** Its claws, or its picks, scrape over the stone: crumbs of it fly, and sparks of the ore that sticks to them. */
+    private void strikeSparks(ServerLevel level, Vec3 at, int sparks) {
+        BlockPos ground = BurstSpot.groundNear(level, at);
+        if (ground != null) {
+            dust(level, new BurstSpot(ground, Direction.UP), 10);
+            level.sendParticles(isRare() ? DustParticleOptions.REDSTONE : ParticleTypes.SCRAPE, at.x, ground.getY() + 1.2, at.z, sparks,
+                    0.4, 0.15, 0.4, isRare() ? 0 : 2);
         }
     }
 
@@ -639,12 +654,17 @@ public final class Quarrymole extends BeastEntity {
 
     // What only a rare one does
 
-    /** Both hands go into the ground, and three lines of cracks run out from there. Each piece of them bursts soon after. */
+    /** It drives two of the picks from its back into the ground, and three lines of cracks run out from there. Each piece of them bursts soon after. */
     private void tickFissure(ServerLevel level, int tick) {
         int run = tick - FISSURE.windUp();
         if (tick == 0) {
             cracksMade = 0;
             playSound(QuarrymoleModule.RUMBLE, 1.5F, 0.8F);
+        }
+        if (run == 0) {
+            // The picks go in.
+            playSound(SoundEvents.ANVIL_LAND, 0.6F, 0.6F);
+            strikeSparks(level, position().add(aim().scale(1.2)), 24);
         }
         if (run >= 0 && run < FISSURE.active() - CRACKS_FOR) {
             for (int side = -1; side <= 1; side++) {
@@ -658,7 +678,7 @@ public final class Quarrymole extends BeastEntity {
         tickCracks(level, tick, FISSURE);
     }
 
-    /** Under the ground and after its target, then up again with all that lies above it. */
+    /** Under the ground and after its target, with only the shafts in its back above it, then up again with all that lies there. */
     private void tickUpheaval(ServerLevel level, int tick) {
         int below = tick - UPHEAVAL.windUp();
         if (below < 0) {
@@ -695,6 +715,10 @@ public final class Quarrymole extends BeastEntity {
         }
         Vec3 now = position();
         Vec3 way = ahead(target, UPHEAVAL.active() - FOLLOWS_BELOW).subtract(now).multiply(1, 0, 1);
+        if (way.lengthSqr() > 0.1) {
+            // The shafts cut through the ground the way it goes.
+            turnAim(now.add(way), 25);
+        }
         Vec3 next = way.length() <= FOLLOW_SPEED ? now.add(way) : now.add(way.normalize().scale(FOLLOW_SPEED));
         BlockPos ground = BurstSpot.groundNear(level, new Vec3(next.x, target.getY(), next.z));
         // Where the ground isn't natural or lies at another height, it can't come up. The last good place has to do then.
