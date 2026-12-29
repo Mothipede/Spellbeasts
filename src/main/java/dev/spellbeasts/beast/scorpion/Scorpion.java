@@ -98,7 +98,11 @@ public final class Scorpion extends BeastEntity {
 
     private static final double VENOM_FROM = 3.5;
     private static final int VENOM_PAUSE = 160;
+    /** How far behind its middle the bulbs hang while they fill, in blocks. */
+    private static final double BULBS_BACK = 1.6;
     private static final ParticleOptions VENOM_DROP = new DustParticleOptions(0x4FD9B4, 1.6F);
+    /** For the second skin, whose venom is amber. */
+    private static final ParticleOptions VENOM_DROP_B = new DustParticleOptions(0xF2B436, 1.6F);
 
     private long nextBurrowAt;
     private long nextVenomAt;
@@ -320,7 +324,8 @@ public final class Scorpion extends BeastEntity {
         }
         if (tick < VENOM.windUp()) {
             // It drips from the bulbs, high over its back.
-            WarningParticles.send(level, VENOM_DROP, getX(), getY() + 2.6, getZ(), 2, 0.2, 0.2, 0.2, 0);
+            Vec3 bulbs = position().subtract(aim().scale(BULBS_BACK));
+            WarningParticles.send(level, venomDrop(), bulbs.x, bulbs.y + 2.4, bulbs.z, 2, 0.2, 0.1, 0.2, 0);
             return;
         }
         if (tick == VENOM.windUp()) {
@@ -334,7 +339,7 @@ public final class Scorpion extends BeastEntity {
         double height = 2.2 - 0.18 * from;
         for (int i = -4; i <= 4; i++) {
             Vec3 drop = aim().yRot((float) Math.toRadians(i * VENOM_WIDTH / 8)).scale(from + 1).add(position());
-            WarningParticles.send(level, VENOM_DROP, drop.x, drop.y + height, drop.z, 3, 0.25, 0.25, 0.25, 0);
+            WarningParticles.send(level, venomDrop(), drop.x, drop.y + height, drop.z, 3, 0.25, 0.25, 0.25, 0);
         }
         double limit = Math.cos(Math.toRadians(VENOM_WIDTH / 2));
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(VENOM.reach(), 2, VENOM.reach()))) {
@@ -345,6 +350,10 @@ public final class Scorpion extends BeastEntity {
                 strike(victim, VENOM, strikeSource());
             }
         }
+    }
+
+    private ParticleOptions venomDrop() {
+        return showsSecondSkin() ? VENOM_DROP_B : VENOM_DROP;
     }
 
     private void tickWhirl(ServerLevel level, int tick) {

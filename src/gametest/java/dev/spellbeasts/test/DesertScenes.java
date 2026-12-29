@@ -7,14 +7,17 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import java.util.List;
+import java.util.stream.StreamSupport;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -45,8 +48,10 @@ public final class DesertScenes implements FabricClientGameTest {
                 skins(type, name);
                 sheet = new Sheet(context, name + "_near", 640, 480);
                 for (Attack attack : type.attacks()) {
-                    scene(type, attack);
+                    scene(type, attack, type.rareAttacks().contains(attack));
                 }
+                // Those that a rare one does in its own way.
+                scene(type, type.attacks().get(type == ScorpionModule.TYPE ? 2 : 1), true);
                 sheet.save();
             }
         }
@@ -60,7 +65,7 @@ public final class DesertScenes implements FabricClientGameTest {
 
     /** The two skins from the side one meets it on, ordinary and rare, and by night. */
     private void skins(BeastType<?> type, String name) {
-        sheet = new Sheet(context, name + "_skins", 640, 480);
+        sheet = new Sheet(context, name + "_skins", 960, 720);
         for (boolean rare : new boolean[] {false, true}) {
             for (int time : new int[] {6000, 18000}) {
                 run("time set " + time);
@@ -77,22 +82,24 @@ public final class DesertScenes implements FabricClientGameTest {
     }
 
     /** Four moments of one attack: before it lands, just when it does, a little later, and when it is over. Somebody stands in its way. */
-    private void scene(BeastType<?> type, Attack attack) {
+    private void scene(BeastType<?> type, Attack attack, boolean rare) {
         clear("5 -59.4 2.6 105 14");
-        spawn(type, type.rareAttacks().contains(attack), false, attack);
+        spawn(type, rare, false, attack);
         int now = 0;
         for (int tick : new int[] {attack.windUp() - 2, attack.windUp() + 2, attack.windUp() + Math.max(8, attack.active() / 2), attack.windUp() + attack.active() + 6}) {
             context.waitTicks(tick - now);
             now = tick;
-            sheet.shoot(attack.name() + ", tick " + tick);
+            sheet.shoot(attack.name() + (rare ? ", rare" : "") + ", tick " + tick);
         }
     }
 
     /** @param camera where its feet are and where it looks, as in the command {@code tp} */
     private void clear(String camera) {
-        run("kill @e[type=!minecraft:player]", "tp @p " + camera);
-        // Until the old ones have fallen over, and their smoke is gone.
-        context.waitTicks(45);
+        run("tp @p " + camera);
+        // Taken away and not killed, so that no smoke and no drops lie about. Until then nothing can be in the picture.
+        world.getServer().runOnServer(server -> StreamSupport.stream(server.overworld().getAllEntities().spliterator(), false)
+                .filter(entity -> !(entity instanceof Player)).toList().forEach(Entity::discard));
+        context.waitTicks(25);
     }
 
     private void spawn(BeastType<?> type, boolean rare, boolean second, Attack attack) {
