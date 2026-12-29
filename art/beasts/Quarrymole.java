@@ -51,6 +51,7 @@ public final class Quarrymole implements Creature {
         t.fill("eye_l", p -> Ramp.hex("#FF5A3C"));
         t.light("eye_l", p -> Ramp.hex("#FF5A3C"));
         t.fill("claw_*", p -> p.face == Face.FRONT || p.back < 2 ? REDSTONE.at(0.35 + 0.2 * p.tone()) : IRON.at(p.tone() - 0.1));
+        t.light("claw_*", p -> 0);
         t.light("claw_*:front+left+right+top", p -> p.face == Face.FRONT || p.back == 0 ? Ramp.hex("#C41E14") : 0);
         t.pens("r", "#C41E14/#C41E14", "h", "#F04A2E/#FF6A48", "s", "#8F4A48", "d", "#5A2C2C");
         t.flanks("shoulders", 1, 0, "r....s", ".hr..ds", "...r..ds", "....h..d", "..rr", ".h");

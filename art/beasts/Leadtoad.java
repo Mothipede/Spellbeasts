@@ -62,18 +62,18 @@ public final class Leadtoad implements Creature {
 
     /** How far a pixel is from the middle of the nearest crack: thin lines that carry on round the corners. */
     private static double crackAt(Tex.Px p) {
-        return Math.abs(Pattern.field(p.x / 3.2, p.y / 3.2, p.z / 3.2, 21) - 0.5);
+        return Math.abs(Pattern.field(p.x / 2.6, p.y / 2.6, p.z / 2.6, 21) - 0.5);
     }
 
     /** Cracks full of molten metal, hottest under the plates. The eyes are two holes into the same fire. */
     private static void melt(Tex t) {
         t.light("plate_*:sides+top,torso:sides+back,rump:sides+top,head:sides+top,thigh_l", p -> {
             double crack = crackAt(p);
-            return crack < 0.05 ? MELT.at(0.7) : crack < 0.09 ? MELT.at(0.3) : 0;
+            return crack < 0.02 ? MELT.at(0.7) : crack < 0.045 ? MELT.at(0.25) : 0;
         });
         t.fill("plate_*:sides+top,torso:sides+back,rump:sides+top,head:sides+top,thigh_l", p -> {
             double crack = crackAt(p);
-            return crack < 0.05 ? MELT.at(0.7) : crack < 0.09 ? MELT.at(0.3) : Tex.KEEP;
+            return crack < 0.02 ? MELT.at(0.7) : crack < 0.045 ? MELT.at(0.25) : Tex.KEEP;
         });
         t.fill("core:top", p -> MELT.at(0.5 + 0.5 * Pattern.hash(p.fx, p.fy, 2)));
         t.light("core:top", p -> MELT.at(0.5 + 0.5 * Pattern.hash(p.fx, p.fy, 2)));
