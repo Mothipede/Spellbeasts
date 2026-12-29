@@ -2,18 +2,24 @@ package dev.spellbeasts.boss.oldcinder;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.emberwolf.Emberwolf;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
+import dev.spellbeasts.test.Fixtures;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LeverBlock;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -158,6 +164,51 @@ public final class OldCinderTests {
                 .thenSucceed();
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
+    public void howlCallsTwoWolvesThatGoWithIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        AABB arena = AABB.of(fight.lectern.arena().bounds());
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.boss.options(fight.player, 6).size() > 1, "In phase 1 it fights alone");
+                    BossTests.hit(fight.boss, fight.player, 10000);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.currentAttack() == OldCinder.HOWL, "The howl comes first in phase 2"))
+                .thenIdle(OldCinder.HOWL.windUp() - 2)
+                .thenExecute(() -> helper.assertValueEqual(fight.wolves(arena).size(), 0, "wolves during the wind-up"))
+                .thenIdle(4)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.wolves(arena).size(), 2, "wolves");
+                    helper.assertFalse(fight.wolves(arena).stream().anyMatch(Emberwolf::isLeader), "None of them has a power to take");
+                    helper.assertFalse(fight.boss.options(fight.player, 6).contains(OldCinder.HOWL), "It howls once in a phase");
+                    // The tanks put them out too.
+                    fight.wolves(arena).getFirst().snapTo(fight.at(8, 8));
+                    fight.pull(8, 8);
+                })
+                .thenIdle(OldCinder.WATER_AFTER + 5)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.wolves(arena).stream().anyMatch(Emberwolf::isSoaked), "The water soaks a wolf");
+                    fight.boss.kill(helper.getLevel());
+                    helper.assertValueEqual(fight.wolves(arena).size(), 0, "wolves after its death");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest
+    public void wolfLeftBehindByARestartGoes(GameTestHelper helper) {
+        // What the game does when it loads a wolf that was saved in the middle of a fight.
+        Emberwolf wolf = EmberwolfModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.LOAD);
+        wolf.snapTo(helper.absoluteVec(Fixtures.MIDDLE));
+        wolf.addTag(OldCinder.CALLED);
+        helper.getLevel().addFreshEntity(wolf);
+        helper.runAfterDelay(2, () -> {
+            helper.assertTrue(wolf.isRemoved(), "It has no boss any more");
+            helper.succeed();
+        });
+    }
+
     /** It attacks a player at the first place, who goes to the second one when the aim no longer follows. */
     private static void attack(GameTestHelper helper, Attack attack, double x, double z, double dodgeX, double dodgeZ, boolean hits) {
         Fight fight = new Fight(helper);
@@ -225,6 +276,10 @@ public final class OldCinderTests {
             float before = boss.getHealth();
             BossTests.hit(boss, player, damage);
             return before - boss.getHealth();
+        }
+
+        private List<Emberwolf> wolves(AABB arena) {
+            return helper.getLevel().getEntitiesOfClass(Emberwolf.class, arena, Emberwolf::isAlive);
         }
 
         private void assertUnhurt(String message) {

@@ -25,7 +25,7 @@ An axe is melee against creatures and a tool on blocks.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, are never touched.
-8. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
+8. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
 9. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
 10. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
 
@@ -51,7 +51,7 @@ Colour `#FF7A1F`. Particles `flame`. Sound `item.firecharge.use`.
 |---|---|---|
 | Melee | Sets the target alight. If it dies burning, the fire jumps to the nearest hostile within 4 blocks | 3/4/6/7/9/11/14 s |
 | Ranged | Burning shots | As melee |
-| Tools | Drops come out smelted: ores, sand, clay, potatoes. Sneak to keep them raw | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from an ore |
+| Tools | Drops come out smelted: ores, sand, clay, potatoes (the item tag `emberwolf_smelts`). Sneak to keep them raw | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from an ore |
 | Guard | Sets the creature alight | 2/3/4/5/6/7/9 s |
 | Armour | Melee attackers catch fire | 2/3/4/5/6/7/9 s, once every 2 s |
 
@@ -92,7 +92,7 @@ Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 p
 ### Anvilback: unbreaking
 Colour `#8E9A78`. Particles iron `block` dust. Sound `block.anvil.land` 0.2 pitch 1.6.
 
-**In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it.
+**In any item:** a use costs no durability 40/55/70/75/80/88/95 % of the time, and the item never breaks: at 1 durability it stops working until you repair it: no damage, no armour, no enchantments, no powers. Mending and a Mending Stag still repair it.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged | Ignores part of the target's armour | 6/10/15/20/25/32/40 % |
