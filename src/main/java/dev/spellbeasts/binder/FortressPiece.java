@@ -48,7 +48,7 @@ abstract class FortressPiece extends StructurePiece {
     /** Light that belongs into the walls, the same kind as in the arena. */
     final Block lamp() {
         return switch (fortress) {
-            case OLD_CINDER -> Blocks.SHROOMLIGHT;
+            case OLD_CINDER, NINE_SWORDS -> Blocks.SHROOMLIGHT;
             case GRANDMOTHER_SHELL -> Blocks.OCHRE_FROGLIGHT;
             case THE_QUIET_ONE -> Blocks.PEARLESCENT_FROGLIGHT;
             case LONG_THUNDER -> Blocks.SEA_LANTERN;
@@ -60,7 +60,7 @@ abstract class FortressPiece extends StructurePiece {
         return switch (fortress) {
             case OLD_CINDER -> Blocks.LAVA;
             case GRANDMOTHER_SHELL, THE_QUIET_ONE -> BookwildBlocks.INK;
-            case LONG_THUNDER -> Blocks.WATER;
+            case LONG_THUNDER, NINE_SWORDS -> Blocks.WATER;
         };
     }
 

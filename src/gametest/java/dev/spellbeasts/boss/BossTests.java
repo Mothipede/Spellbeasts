@@ -9,6 +9,7 @@ import dev.spellbeasts.binder.Fortress;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
+import dev.spellbeasts.boss.nineswords.NineSwordsModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.boss.quietone.TheQuietOneModule;
 import dev.spellbeasts.item.BeastItems;
@@ -531,7 +532,8 @@ public final class BossTests {
 
     @GameTest
     public void keymasterHasItsKey(GameTestHelper helper) {
-        for (BossType<?> type : List.of(OldCinderModule.TYPE, LongThunderModule.TYPE, GrandmotherShellModule.TYPE, TheQuietOneModule.TYPE)) {
+        for (BossType<?> type : List.of(OldCinderModule.TYPE, LongThunderModule.TYPE, GrandmotherShellModule.TYPE, TheQuietOneModule.TYPE,
+                NineSwordsModule.TYPE)) {
             Keymaster keymaster = BinderModule.KEYMASTER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
             keymaster.snapTo(helper.absoluteVec(Fixtures.MIDDLE));
             keymaster.setFortress(Fortress.valueOf(type.id().getPath().toUpperCase(Locale.ROOT)));

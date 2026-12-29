@@ -8,12 +8,13 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 
-/** The four fortresses, named after the Elders in them. Decides the look of the Key Hall and which key its Keymaster has. */
+/** The fortresses, named after the Elders in them. Decides the look of the Key Hall and which key its Keymaster has. */
 public enum Fortress {
     OLD_CINDER(BossBarColor.RED, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CHISELED_POLISHED_BLACKSTONE, Blocks.POLISHED_BASALT, Blocks.POLISHED_BLACKSTONE),
     GRANDMOTHER_SHELL(BossBarColor.GREEN, Blocks.MOSSY_STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.STONE_BRICKS),
     THE_QUIET_ONE(BossBarColor.WHITE, Blocks.TUFF_BRICKS, Blocks.CHISELED_TUFF_BRICKS, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.POLISHED_TUFF),
-    LONG_THUNDER(BossBarColor.BLUE, Blocks.DEEPSLATE_BRICKS, Blocks.CHISELED_DEEPSLATE, Blocks.STRIPPED_SPRUCE_LOG, Blocks.POLISHED_DEEPSLATE);
+    LONG_THUNDER(BossBarColor.BLUE, Blocks.DEEPSLATE_BRICKS, Blocks.CHISELED_DEEPSLATE, Blocks.STRIPPED_SPRUCE_LOG, Blocks.POLISHED_DEEPSLATE),
+    NINE_SWORDS(BossBarColor.RED, Blocks.MUD_BRICKS, Blocks.CHISELED_STONE_BRICKS, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.PACKED_MUD);
 
     final BossBarColor barColor;
     final Block wall;

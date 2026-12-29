@@ -152,15 +152,16 @@ Another world of giant bookcases, paper trees and ink.
 
 ### Fortresses
 
-In the Bookwild, a small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.
+A small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.
 
 | Fortress | Place |
 |---|---|
 | Old Cinder, Long Thunder | Shelf Cliffs |
 | Grandmother Shell | Ink Fen |
 | The Quiet One | Paper Forest |
+| Nine Swords | Dark forest and old growth taiga in the normal world |
 
-**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress` or `spellbeasts:the_quiet_one_fortress`.
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress` or `spellbeasts:the_quiet_one_fortress`. In the normal world, `/locate structure spellbeasts:nine_swords_fortress`.
 
 ## 6. Please look at this especially
 

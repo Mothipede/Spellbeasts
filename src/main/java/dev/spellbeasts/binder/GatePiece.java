@@ -127,6 +127,7 @@ final class GatePiece extends FortressPiece {
             case GRANDMOTHER_SHELL -> Blocks.MOSSY_STONE_BRICK_STAIRS;
             case THE_QUIET_ONE -> Blocks.TUFF_BRICK_STAIRS;
             case LONG_THUNDER -> Blocks.DEEPSLATE_BRICK_STAIRS;
+            case NINE_SWORDS -> Blocks.MUD_BRICK_STAIRS;
         }).defaultBlockState();
     }
 

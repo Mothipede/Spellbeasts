@@ -7,5 +7,5 @@
 - **Against a running player:** `RunningPlayerTests` comes with the branch `boss-attacks-against-moving-players`. Add Nine Swords there in the three ways of running, and `cross` for the gallop: whoever runs on is hit, whoever turns back when it has begun to run isn't.
 - **Pictures** in its arena: loose hilt, blades in the ground, rings and lines on the brown floor.
 - **Sounds** are the game's own pig, slowed down, and iron. It should get a voice of its own from the generator of `own-creature-sounds`.
-- **No place in the world yet.** The key only comes from the command and the Creative menu.
+- **Its place in the world is written but has never been made.** Its fortress stands in the normal world (dark forest, old growth taiga) with a structure set of its own. Not proven: caves and water that cut into the rooms, and slopes. Try `/locate structure spellbeasts:nine_swords_fortress` in new normal worlds and look at it from all sides. The tests and pictures of the fortresses only know the Bookwild and leave this one out.
 - When it is merged with Slow Winter, one sentence in `docs/SPEC.md` has to name both as bosses without a hammer.

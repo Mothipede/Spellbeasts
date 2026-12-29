@@ -362,7 +362,7 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 
 ## 5. Fortresses and the Keymaster
 
-Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All four kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's in the `ink_fen`, the Quiet One's in the `paper_forest`. A lit campfire stands beside every arena door, so you can go in hot.
+Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's in the `ink_fen`, the Quiet One's in the `paper_forest`. Nine Swords' stands in the normal world, in dark forest and old growth taiga. A lit campfire stands beside every arena door, so you can go in hot.
 
 ### Keymaster (`keymaster`)
 **Your own power, fighting you.**

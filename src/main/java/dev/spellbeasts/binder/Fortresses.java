@@ -9,9 +9,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The fortresses as part of the Bookwild. Where they stand and how often is data: {@code worldgen/structure/<elder>_fortress.json}
- * and {@code worldgen/structure_set/fortresses.json}. All four are there from the start, but one is only built once its boss
- * is registered under the same id, so a new boss needs nothing here.
+ * The fortresses as part of the world. Where they stand and how often is data: {@code worldgen/structure/<elder>_fortress.json},
+ * and in {@code worldgen/structure_set} the file {@code fortresses.json} for those of the Bookwild and
+ * {@code overworld_fortresses.json} for those in the normal world. A fortress is only built once its boss is registered under the
+ * same id, so a new boss needs nothing here.
  */
 public final class Fortresses {
     static final StructureType<FortressStructure> FORTRESS =
