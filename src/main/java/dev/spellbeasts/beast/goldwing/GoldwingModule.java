@@ -7,6 +7,7 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModSounds;
 import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -61,6 +62,7 @@ public final class GoldwingModule {
 
     public static void register() {
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> output.accept(NEST_ITEM));
+        ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> Fetch.reserveDrops(dead));
     }
 
     private GoldwingModule() {

@@ -5,7 +5,11 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -87,6 +91,9 @@ public final class Goldwing extends BeastEntity {
     private @Nullable BlockPos nest;
     private boolean lookedForNest;
     private long nextTheft;
+    /** Whose things it took last. */
+    private @Nullable UUID robbed;
+    private @Nullable BlockPos lastGround;
 
     /** Ticks since the last attack, spent circling or standing guard. */
     private int waited;
@@ -146,7 +153,13 @@ public final class Goldwing extends BeastEntity {
     /** Whether this player has something for it, and it is free to take it. */
     private boolean wantsToRob(Player player) {
         return canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
-                && player.getInventory().contains(LOOT);
+                && !lootOf(player).isEmpty();
+    }
+
+    /** Every stack it could steal from: the whole inventory and the off hand, but nothing that is worn. */
+    private static List<ItemStack> lootOf(Player player) {
+        return Stream.concat(player.getInventory().getNonEquipmentItems().stream(), Stream.of(player.getOffhandItem()))
+                .filter(stack -> stack.is(LOOT)).toList();
     }
 
     /** False if there is no such place. */
@@ -238,7 +251,7 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
-    /** Hangs in the air, dives at the fixed point and robs the first one it touches, then pulls up. */
+    /** Hangs in the air, dives at the fixed point and robs the first player it touches, then pulls up. */
     private void swoop(ServerLevel level, int tick) {
         if (tick < SWOOP.windUp()) {
             // Hangs in the air, rising a little, with a glint of gold just before it folds its wings.
@@ -262,7 +275,9 @@ public final class Goldwing extends BeastEntity {
             setDeltaMovement(aim().scale(0.3 * left).add(0, 0.3 * left, 0));
         }
         if (stealing) {
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4))) {
+            // It dives past everyone else, or a cow beside you would keep your things safe.
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4),
+                    one -> one instanceof Player || one == getTarget())) {
                 if (strike(victim, SWOOP)) {
                     stealing = false;
                     if (victim instanceof ServerPlayer player && player.isAlive() && wantsToRob(player)) {
@@ -279,13 +294,11 @@ public final class Goldwing extends BeastEntity {
 
     /** Takes one gem or ingot, two of the same from level III, out of the inventory and into its beak. */
     private void rob(ServerPlayer player) {
-        List<ItemStack> wanted = player.getInventory().getNonEquipmentItems().stream().filter(stack -> stack.is(LOOT)).toList();
-        if (wanted.isEmpty()) {
-            return;
-        }
+        List<ItemStack> wanted = lootOf(player);
         ItemStack loot = wanted.get(random.nextInt(wanted.size())).split(beastLevel() < 3 ? 1 : 2);
         player.sendOverlayMessage(Component.translatable("spellbeasts.goldwing.stole", loot.getHoverName()));
         setItemSlot(EquipmentSlot.MAINHAND, loot);
+        robbed = player.getUUID();
         playSound(GoldwingModule.STEAL, 1, 1);
     }
 
@@ -333,11 +346,13 @@ public final class Goldwing extends BeastEntity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         boolean spoiled = stealing;
+        float before = getHealth();
         boolean hurt = super.hurtServer(level, source, damage);
         if (hurt && !isHelper() && source.getEntity() instanceof Player) {
             if (spoiled) {
                 spoilTheft();
-            } else if (source.getDirectEntity() instanceof AbstractArrow && damage >= HARD_SHOT) {
+            } else if (source.getDirectEntity() instanceof AbstractArrow && before - getHealth() >= HARD_SHOT) {
+                // The health it lost counts, because powers add their damage only inside of super.
                 open(SHOT_DOWN);
             }
         }
@@ -376,14 +391,38 @@ public final class Goldwing extends BeastEntity {
         if (loot().isEmpty() || isHelper() || !(level() instanceof ServerLevel level)) {
             return;
         }
-        // Over the void the ground is where it came from.
-        boolean overVoid = level.getHeight(Heightmap.Types.MOTION_BLOCKING, getBlockX(), getBlockZ()) <= level.getMinY();
-        layDown(level, overVoid ? Vec3.atBottomCenterOf(appearedAt()) : position(), takeLoot());
+        layDown(level, isOverVoid(level, position()) ? safePlace(level) : position(), takeLoot());
     }
 
-    /** Puts a player's belongings on the ground so that neither lava, fire, explosions nor time destroy them. */
+    /** Where the loot goes from the void: to the player it belongs to, or else to the last ground the bird stood on. */
+    private Vec3 safePlace(ServerLevel level) {
+        Player victim = robbed == null ? null : level.getPlayerByUUID(robbed);
+        if (victim != null && !isOverVoid(level, victim.position())) {
+            return victim.position();
+        }
+        return Vec3.atBottomCenterOf(lastGround == null ? appearedAt() : lastGround);
+    }
+
+    /** Whether something that falls here falls out of the world. */
+    private static boolean isOverVoid(ServerLevel level, Vec3 at) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(at).mutable();
+        while (pos.getY() >= level.getMinY()) {
+            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                return false;
+            }
+            pos.move(Direction.DOWN);
+        }
+        return true;
+    }
+
+    /** Puts a player's belongings on the ground so that neither lava, fire, explosions, the void nor time destroy them. */
     static void layDown(ServerLevel level, Vec3 at, ItemStack stack) {
         ItemEntity item = new ItemEntity(level, at.x, at.y + 0.25, at.z, stack);
+        if (isOverVoid(level, at)) {
+            // Better hanging in the air than gone.
+            item.setNoGravity(true);
+            item.setDeltaMovement(Vec3.ZERO);
+        }
         item.setPermanentlyInvulnerable(true);
         item.setUnlimitedLifetime();
         item.setDefaultPickUpDelay();
@@ -435,7 +474,9 @@ public final class Goldwing extends BeastEntity {
                 nest = findOrBuildNest(level);
             }
             useWingsOrLegs();
-            if (!onGround() && !isOpen()) {
+            if (onGround()) {
+                lastGround = blockPosition();
+            } else if (!isOpen()) {
                 if (tickCount % 12 == 0) {
                     playSound(GoldwingModule.WINGS, 0.4F, 1);
                 }
@@ -517,7 +558,10 @@ public final class Goldwing extends BeastEntity {
         return Vec3.atBottomCenterOf(nest.above());
     }
 
-    /** A nest that is there already, or a new one on natural leaves, or null. Looks once at the top of each column around. */
+    /**
+     * A nest that is there already, so that they don't pile up, or a new one on natural leaves, or null. Looks once at the top
+     * of each column around.
+     */
     private @Nullable BlockPos findOrBuildNest(ServerLevel level) {
         BlockPos best = null;
         int candidates = 0;
@@ -529,10 +573,11 @@ public final class Goldwing extends BeastEntity {
             if (!above.closerThan(appearedAt(), NEST_RANGE)) {
                 continue;
             }
-            BlockState top = level.getBlockState(above.below());
-            if (top.is(GoldwingModule.NEST_BLOCK)) {
-                return above.below();
+            // For the heightmap the top is what a nest lies on, so the nest itself is one higher.
+            if (level.getBlockState(above).is(GoldwingModule.NEST_BLOCK)) {
+                return above;
             }
+            BlockState top = level.getBlockState(above.below());
             boolean natural = top.is(BlockTags.LEAVES) && !top.getValueOrElse(LeavesBlock.PERSISTENT, true);
             // Every place gets the same chance.
             if (natural && level.getBlockState(above).canBeReplaced() && random.nextInt(++candidates) == 0) {
@@ -642,7 +687,7 @@ public final class Goldwing extends BeastEntity {
             }
         }
 
-    /** Chooses the next perch, or the nest if that is close enough. */
+        /** Chooses the next perch, or the nest if that is close enough. */
         private void takeOff(ServerLevel level) {
             GoldwingNestEntity home = home(level);
             if (home == null) {
@@ -661,7 +706,7 @@ public final class Goldwing extends BeastEntity {
             }
         }
 
-    /** Rests on the perch. On the last one it lets go of the loot, into the nest if it still has one. */
+        /** Rests on the perch. On the last one it lets go of the loot, into the nest if it still has one. */
         private void land(ServerLevel level) {
             getNavigation().stop();
             stop = null;
@@ -739,6 +784,9 @@ public final class Goldwing extends BeastEntity {
         super.addAdditionalSaveData(output);
         output.storeNullable("Nest", BlockPos.CODEC, nest);
         output.putBoolean("LookedForNest", lookedForNest);
+        output.putLong("NextTheft", nextTheft);
+        output.storeNullable("Robbed", UUIDUtil.CODEC, robbed);
+        output.storeNullable("LastGround", BlockPos.CODEC, lastGround);
     }
 
     @Override
@@ -746,5 +794,8 @@ public final class Goldwing extends BeastEntity {
         super.readAdditionalSaveData(input);
         nest = input.read("Nest", BlockPos.CODEC).orElse(null);
         lookedForNest = input.getBooleanOr("LookedForNest", false);
+        nextTheft = input.getLongOr("NextTheft", 0);
+        robbed = input.read("Robbed", UUIDUtil.CODEC).orElse(null);
+        lastGround = input.read("LastGround", BlockPos.CODEC).orElse(null);
     }
 }

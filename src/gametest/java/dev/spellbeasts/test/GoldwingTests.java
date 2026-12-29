@@ -6,14 +6,17 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.Goldwing;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.Container;
@@ -21,17 +24,22 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.entity.BaseContainerBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +76,23 @@ public final class GoldwingTests {
             assertCarries(helper, stronger, Items.DIAMOND, 2);
             helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 7, "diamonds left");
             finish(helper, player, bird, stronger);
+        });
+    }
+
+    /** An animal beside you is no shield, and your other hand is no safe place. */
+    @GameTest(maxTicks = 60)
+    public void swoopPassesACowAndTakesFromTheOffHand(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = rich(helper, Items.STICK, 1);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.EMERALD, 3));
+        Mob cow = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(4.5, 2, 5.6));
+        Goldwing bird = bird(helper, 3, IN_THE_AIR);
+        begin(bird, player, "swoop");
+        helper.runAfterDelay(35, () -> {
+            assertCarries(helper, bird, Items.EMERALD, 2);
+            helper.assertValueEqual(player.getOffhandItem().getCount(), 1, "emeralds left in the off hand");
+            helper.assertValueEqual(cow.getHealth(), cow.getMaxHealth(), "health of the cow");
+            finish(helper, player, bird);
         });
     }
 
@@ -179,28 +204,72 @@ public final class GoldwingTests {
     }
 
     @GameTest
+    public void leavesCreativePlayersAlone(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        nest(helper);
+        ServerPlayer player = rich(helper, Items.DIAMOND, 5);
+        player.setGameMode(GameType.CREATIVE);
+        Goldwing bird = birdWithNest(helper, NEST);
+        bird.setTarget(player);
+        helper.assertTrue(bird.getTarget() == null, "It attacks a creative player");
+        finish(helper, player, bird);
+    }
+
+    @GameTest
+    public void waitsAfterATheftAlsoWhenReloaded(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = rich(helper, Items.DIAMOND, 5);
+        Goldwing bird = carrier(helper, IN_THE_AIR);
+        bird.open(40);
+        helper.assertFalse(bird.canAttack(player), "It steals again at once");
+        Goldwing again = bird(helper, 3, IN_THE_AIR);
+        helper.assertTrue(again.canAttack(player), "Another bird should want the diamonds");
+        load(again, save(bird));
+        helper.assertFalse(again.canAttack(player), "After loading it steals again at once");
+        finish(helper, player, bird, again);
+    }
+
+    /** Someone with nothing to steal comes too close: it flies to its nest and throws feathers from there. */
+    @GameTest(maxTicks = 300)
     public void guardsItsNest(GameTestHelper helper) {
         Fixtures.floor(helper);
         nest(helper);
         ServerPlayer player = rich(helper, Items.STICK, 5);
         Goldwing bird = birdWithNest(helper, NEST);
-        helper.assertTrue(bird.canAttack(player), "It should defend its nest");
-        finish(helper, player, bird);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "No feather has hit yet");
+            helper.assertTrue(bird.position().distanceTo(helper.absoluteVec(Vec3.atBottomCenterOf(NEST))) < 1.5, "It isn't on its nest");
+            bird.discard();
+            Fixtures.leave(player);
+        });
     }
 
     // The trick, and its low health
 
-    @GameTest
+    /** With a real hook on a real line. */
+    @GameTest(maxTicks = 140)
     public void rodTearsTheLootAwayAndGroundsIt(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = rich(helper, Items.STICK, 1);
+        ItemStack rod = new ItemStack(Items.FISHING_ROD);
+        player.setItemInHand(InteractionHand.MAIN_HAND, rod);
         Goldwing bird = carrier(helper, IN_THE_AIR);
-        bird.onReeled(player);
-        helper.assertTrue(bird.isOpen(), "It should be open");
-        assertOnTheGround(helper, 2);
-        helper.runAfterDelay(15, () -> {
+        FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 0);
+        hook.snapTo(bird.position().add(0, 0.5, 1));
+        hook.setDeltaMovement(0, 0, -0.9);
+        helper.getLevel().addFreshEntity(hook);
+        helper.runAfterDelay(4, () -> {
+            helper.assertTrue(hook.getHookedIn() == bird, "The hook missed");
+            hook.retrieve(rod);
+            helper.assertTrue(bird.isOpen(), "It should be open");
+            assertOnTheGround(helper, 2);
+        });
+        helper.runAfterDelay(100, () -> {
             helper.assertTrue(bird.onGround(), "It should have fallen");
             helper.assertTrue(bird.isOpen(), "It got up too early");
+        });
+        helper.runAfterDelay(108, () -> {
+            helper.assertFalse(bird.isOpen(), "It should have got up after 100 ticks");
             finish(helper, player, bird);
         });
     }
@@ -281,6 +350,41 @@ public final class GoldwingTests {
         helper.succeed();
     }
 
+    /** Under the floor of the world: to the player it was taken from, or else to where the bird last stood. */
+    @GameTest
+    public void lootComesBackFromTheVoid(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = rich(helper, Items.STICK, 1);
+        Vec3 stood = helper.absoluteVec(new Vec3(1.5, 2, 1.5));
+        for (boolean isHere : new boolean[] {true, false}) {
+            Goldwing bird = carrier(helper, IN_THE_AIR);
+            CompoundTag data = save(bird);
+            data.store("Robbed", UUIDUtil.CODEC, isHere ? player.getUUID() : UUID.randomUUID());
+            data.store("LastGround", BlockPos.CODEC, BlockPos.containing(stood));
+            load(bird, data);
+            bird.snapTo(bird.getX(), helper.getLevel().getMinY() - 5, bird.getZ());
+            bird.discard();
+            List<ItemEntity> found = onTheGroundAround(helper, Items.AMETHYST_SHARD, 2, 1);
+            Vec3 expected = isHere ? player.position() : stood;
+            helper.assertTrue(found.getFirst().position().distanceTo(expected) < 1, "It came out in the wrong place");
+            found.forEach(Entity::discard);
+        }
+        finish(helper, player);
+    }
+
+    @GameTest
+    public void takesTheLootToAnotherDimension(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Goldwing bird = carrier(helper, IN_THE_AIR);
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        Entity there = bird.teleport(new TeleportTransition(nether, new Vec3(0.5, 100, 0.5), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+        assertCarries(helper, (Goldwing) there, Items.AMETHYST_SHARD, 2);
+        assertOnTheGround(helper, 0);
+        ((Goldwing) there).setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+        there.discard();
+        helper.succeed();
+    }
+
     @GameTest
     public void droppedLootSurvivesLava(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -333,7 +437,7 @@ public final class GoldwingTests {
         bird.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.RESIN_BRICK, 2));
         helper.succeedWhen(() -> {
             helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
-            List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2);
+            List<ItemEntity> found = onTheGroundAround(helper, Items.RESIN_BRICK, 2, 60);
             helper.assertTrue(found.getFirst().distanceTo(bird) < 6, "The bricks are not where it landed");
             helper.assertTrue(bird.position().distanceTo(start) > 10, "It flew only " + bird.position().distanceTo(start) + " blocks");
             found.forEach(Entity::discard);
@@ -354,7 +458,7 @@ public final class GoldwingTests {
         helper.succeedWhen(() -> {
             helper.assertBlockNotPresent(GoldwingModule.NEST_BLOCK, NEST);
             helper.assertTrue(bird.getMainHandItem().isEmpty(), "It is still carrying");
-            onTheGroundAround(helper, Items.ECHO_SHARD, 2).forEach(Entity::discard);
+            onTheGroundAround(helper, Items.ECHO_SHARD, 2, 60).forEach(Entity::discard);
             bird.discard();
         });
     }
@@ -416,31 +520,44 @@ public final class GoldwingTests {
         finish(helper, player);
     }
 
-    @GameTest(skyAccess = true)
-    public void nestsOnlyOnNaturalLeaves(GameTestHelper helper) {
+    /**
+     * Three birds one after the other: the first finds only planted leaves, the second builds, and the third moves in. Not at
+     * the same time as the other tests, because these birds would also move into nests that those have left behind.
+     */
+    @GameTest(skyAccess = true, environment = "spellbeasts_test:alone")
+    public void nestsOnlyOnNaturalLeavesAndSharesThem(GameTestHelper helper) {
         Fixtures.floor(helper);
         BlockPos planted = new BlockPos(2, 4, 2);
-        BlockPos natural = new BlockPos(6, 4, 6);
+        List<BlockPos> natural = List.of(new BlockPos(6, 4, 6), new BlockPos(6, 4, 2), new BlockPos(2, 4, 6), new BlockPos(4, 4, 4));
         helper.setBlock(planted, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
-        Goldwing first = helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
+        helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
         helper.runAfterDelay(3, () -> {
             helper.assertBlockPresent(Blocks.AIR, planted.above());
-            first.discard();
+            helper.killAllEntitiesOfClass(Goldwing.class);
             // Next to a trunk as far as the leaves know, so they don't wither.
-            helper.setBlock(natural, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1));
+            natural.forEach(pos -> helper.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.DISTANCE, 1)));
             helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
         });
         helper.runAfterDelay(6, () -> {
-            helper.assertBlockPresent(GoldwingModule.NEST_BLOCK, natural.above());
-            Container nest = helper.getBlockEntity(natural.above(), BaseContainerBlockEntity.class);
+            helper.assertValueEqual(nestsOn(helper, natural).size(), 1, "nests after the second bird");
+            Container nest = helper.getBlockEntity(nestsOn(helper, natural).getFirst(), BaseContainerBlockEntity.class);
             helper.assertValueEqual(nest.countItem(Items.GOLD_INGOT), 1, "ingots in a new nest");
             helper.killAllEntitiesOfClass(Goldwing.class);
-            // Gone before the birds of other tests find it.
-            helper.setBlock(natural, Blocks.AIR);
+            helper.spawn(GoldwingModule.TYPE.entity(), IN_THE_AIR);
+        });
+        helper.runAfterDelay(9, () -> {
+            List<BlockPos> nests = nestsOn(helper, natural);
+            helper.assertValueEqual(nests.size(), 1, "nests after the third bird");
+            Goldwing third = helper.getEntities(GoldwingModule.TYPE.entity()).getFirst();
+            helper.assertValueEqual(save(third).read("Nest", BlockPos.CODEC).orElse(null), helper.absolutePos(nests.getFirst()), "nest of the third bird");
+            third.discard();
             helper.succeed();
         });
     }
 
+    private static List<BlockPos> nestsOn(GameTestHelper helper, List<BlockPos> leaves) {
+        return leaves.stream().map(BlockPos::above).filter(pos -> helper.getBlockState(pos).is(GoldwingModule.NEST_BLOCK)).toList();
+    }
     // Helpers
 
     /** A player with this in the pocket, who can be robbed. */
@@ -486,7 +603,7 @@ public final class GoldwingTests {
         bird.load(TagValueInput.create(ProblemReporter.DISCARDING, bird.registryAccess(), data));
     }
 
-    /** Leaves with a nest on them. The birds of other tests can't see it, because tests have a roof unless they say so. */
+    /** Leaves with a nest on them. */
     private static void nest(GameTestHelper helper) {
         helper.setBlock(NEST.below(), Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true));
         helper.setBlock(NEST, GoldwingModule.NEST_BLOCK);
@@ -504,12 +621,12 @@ public final class GoldwingTests {
     }
 
     private static void hit(GameTestHelper helper, Goldwing bird, ServerPlayer player, float damage) {
-        bird.setInvulnerableTime(0);
+        bird.damageCooldownTime = 0;
         bird.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), damage);
     }
 
     private static void shoot(GameTestHelper helper, Goldwing bird, ServerPlayer player, float damage) {
-        bird.setInvulnerableTime(0);
+        bird.damageCooldownTime = 0;
         Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
         bird.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), damage);
     }
@@ -523,9 +640,9 @@ public final class GoldwingTests {
         helper.assertValueEqual(Fixtures.count(helper, Items.AMETHYST_SHARD), shards, "shards on the ground");
     }
 
-    /** Finds an item that only one test uses, also far outside of the test, and checks how many there are. */
-    private static List<ItemEntity> onTheGroundAround(GameTestHelper helper, Item item, int count) {
-        List<ItemEntity> found = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(60),
+    /** Finds these items up to so far outside of the test, and checks how many there are. */
+    private static List<ItemEntity> onTheGroundAround(GameTestHelper helper, Item item, int count, int range) {
+        List<ItemEntity> found = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(range),
                 entity -> entity.getItem().is(item));
         helper.assertValueEqual(found.stream().mapToInt(entity -> entity.getItem().getCount()).sum(), count, "things on the ground");
         return found;

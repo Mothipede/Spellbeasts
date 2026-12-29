@@ -2,9 +2,9 @@ package dev.spellbeasts.test;
 
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.goldwing.Goldwing;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerEvents;
@@ -12,8 +12,10 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -31,6 +33,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** What the Goldwing does in items, with its numbers and limits. */
@@ -130,6 +134,53 @@ public final class GoldwingPowerTests {
         });
     }
 
+    /** Drops of the dead and gifts wait half a minute for whom they belong to. */
+    @GameTest(maxTicks = 130)
+    public void armourLeavesOtherPlayersThingsAlone(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
+        player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.IRON_CHESTPLATE, GoldwingModule.TYPE, 7));
+        ServerPlayer other = Fixtures.player(helper, new Vec3(5, 2, 1));
+        ItemEntity gift = item(helper, Items.BONE, new Vec3(1, 2, 5));
+        gift.setThrower(other);
+        other.getInventory().setItem(3, new ItemStack(Items.STRING));
+        other.hurtServer(helper.getLevel(), other.damageSources().genericKill(), 1000);
+        ItemEntity lost = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(),
+                one -> one.getItem().is(Items.STRING)).getFirst();
+        // It hops a little when it falls out of a player, so only what happens later counts. It can be picked up after 40 ticks.
+        helper.runAfterDelay(75, () -> {
+            helper.assertTrue(gift.distanceTo(player) > 3.8, "The gift drifts away");
+            helper.assertTrue(lost.distanceTo(player) > 2.4, "The things of a dead player drift away");
+            setAge(gift, 600);
+            setAge(lost, 600);
+        });
+        helper.runAfterDelay(125, () -> {
+            helper.assertTrue(gift.distanceTo(player) < 2, "After 30 s the gift is for everyone");
+            helper.assertTrue(lost.distanceTo(player) < 2, "After 30 s the lost things are for everyone");
+            Fixtures.leave(other);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 50)
+    public void armourPullsOnlyWhatYouHaveRoomFor(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 1));
+        player.setItemSlot(EquipmentSlot.CHEST, Fixtures.with(Items.IRON_CHESTPLATE, GoldwingModule.TYPE, 7));
+        for (int slot = 0; slot < 36; slot++) {
+            player.getInventory().setItem(slot, new ItemStack(Items.DIRT, slot == 0 ? 63 : 64));
+        }
+        ItemEntity bone = item(helper, Items.BONE, new Vec3(5, 2, 1));
+        ItemEntity dirt = item(helper, Items.DIRT, new Vec3(1, 2, 5));
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(bone.distanceTo(player) > 3.8, "There is no room for the bone, but it drifts");
+            helper.assertTrue(dirt.distanceTo(player) < 2, "One more dirt fits, but it doesn't come");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     // Motherlode
 
     @GameTest(maxTicks = 40)
@@ -174,7 +225,7 @@ public final class GoldwingPowerTests {
 
     // Helping from a book
 
-    /** Not at the same time as the other tests, because it would bring their drops as well. */
+    /** Not at the same time as most other tests, because it would bring their drops as well. */
     @GameTest(maxTicks = 200, environment = "spellbeasts_test:alone")
     public void helperRobsAndFetches(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -202,11 +253,11 @@ public final class GoldwingPowerTests {
         return stack;
     }
 
-    /** A player with a netherite pickaxe that holds both beasts of the pair. */
+    /** A player with a netherite pickaxe that holds both beasts of the pair, the real Quarrymole too. */
     private static ServerPlayer motherlode(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(6.5, 2, 6.5));
-        BeastItems.put(hold(player, Items.NETHERITE_PICKAXE, 7), new BoundBeast(Spellbeasts.id("quarrymole"), 1, false));
+        BeastItems.put(hold(player, Items.NETHERITE_PICKAXE, 7), new BoundBeast(QuarrymoleModule.TYPE, 1));
         return player;
     }
 
@@ -230,6 +281,15 @@ public final class GoldwingPowerTests {
         husk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOLDEN_SWORD));
         husk.setDropChance(EquipmentSlot.MAINHAND, 0.085F);
         return husk;
+    }
+
+    /** Items keep their age to themselves, except when they are saved. */
+    private static void setAge(ItemEntity item, int ticks) {
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, item.registryAccess());
+        item.saveWithoutId(output);
+        CompoundTag data = output.buildResult();
+        data.putShort("Age", (short) ticks);
+        item.load(TagValueInput.create(ProblemReporter.DISCARDING, item.registryAccess(), data));
     }
 
     private static ItemEntity item(GameTestHelper helper, Item item, Vec3 at) {
