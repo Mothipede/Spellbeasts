@@ -15,6 +15,7 @@ import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
@@ -47,6 +48,7 @@ final class Modules {
             MendingStagModule::register,
             GoldwingModule::register,
             RimehareModule::register,
+            RiptailModule::register,
             LeadtoadModule::register,
             HammersModule::register,
             BinderModule::register,

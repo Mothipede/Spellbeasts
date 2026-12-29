@@ -659,6 +659,31 @@ public final class HushmothTests {
         finish(helper, player);
     }
 
+    /** Only its level in the boots counts for a fall, and nothing but a fall. */
+    @GameTest
+    public void bootsSoftenAFall(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        // Armour never helps against a fall, so every number here is the moth's.
+        player.setItemSlot(EquipmentSlot.HEAD, Fixtures.with(Items.LEATHER_HELMET, HushmothModule.TYPE, 7));
+        player.hurtServer(helper.getLevel(), player.damageSources().fall(), 10);
+        helper.assertValueEqual(player.getHealth(), 10F, "health with a moth in the helmet only");
+        float[] taken = {9.2F, 8.8F, 8.4F, 8, 7.6F, 7, 6.4F};
+        for (int level = 1; level <= 7; level++) {
+            player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.LEATHER_BOOTS, HushmothModule.TYPE, level));
+            player.setHealth(20);
+            player.damageCooldownTime = 0;
+            player.hurtServer(helper.getLevel(), player.damageSources().fall(), 10);
+            helper.assertTrue(Math.abs(20 - taken[level - 1] - player.getHealth()) < 0.01F,
+                    "Level " + level + " took " + (20 - player.getHealth()) + " and not " + taken[level - 1]);
+        }
+        player.setHealth(20);
+        player.damageCooldownTime = 0;
+        player.hurtServer(helper.getLevel(), player.damageSources().magic(), 10);
+        helper.assertValueEqual(player.getHealth(), 10F, "health after something else than a fall");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 120)
     public void helperHidesItsOwner(GameTestHelper helper) {
         ServerPlayer player = room(helper);
