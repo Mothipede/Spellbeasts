@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:wheres_the_fire",
   "display": {
     "icon": {"id": "spellbeasts:old_cinder_key"},

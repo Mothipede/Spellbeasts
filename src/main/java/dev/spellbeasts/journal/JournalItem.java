@@ -1,6 +1,7 @@
 package dev.spellbeasts.journal;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.component.DataComponents;
@@ -20,7 +21,11 @@ public final class JournalItem extends Item {
     }
 
     static void register() {
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> output.prepend(JOURNAL));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            if (SpellbeastsConfig.isExtended()) {
+                output.prepend(JOURNAL);
+            }
+        });
     }
 
     @Override
