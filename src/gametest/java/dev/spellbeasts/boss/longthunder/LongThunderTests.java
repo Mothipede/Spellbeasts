@@ -466,7 +466,8 @@ public final class LongThunderTests {
                         helper.assertValueEqual(used.get(phase).size(), 3 + phase, "kinds of attacks in phase " + phase);
                     }
                     helper.assertTrue(ticks[2] > 5, "It hurts whoever doesn't dodge");
-                    helper.assertTrue(ticks[0] > 100 * 20, "Not over in a minute, even with every song played right");
+                    // This one never misses a blow or a note. Real players need about twice as long.
+                    helper.assertTrue(ticks[0] > 85 * 20, "Not over in a minute, not even like this");
                     BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
                     helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");

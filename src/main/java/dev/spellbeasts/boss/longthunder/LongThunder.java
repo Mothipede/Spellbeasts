@@ -440,11 +440,11 @@ public final class LongThunder extends Boss {
             boolean lands = ticksLeft <= 2;
             Vec3 way = diveTo.add(0, lands ? 0 : DIVE_CLEARS, 0).subtract(position());
             setDeltaMovement(way.x / ticksLeft, way.y / (lands ? ticksLeft : Math.max(1, DIVE_DROP + left)), way.z / ticksLeft);
-            // Seen from near the floor from the start, so that no part of the line is a false alarm.
-            Vec3 body = new Vec3(getX(), Math.min(getY(), diveTo.y + DIVE_CLEARS), getZ());
-            strikeAround(body, SPEAR_WIDTH, DIVE);
-            strikeAround(body.add(aim().scale(BEAK_AHEAD)), SPEAR_WIDTH, DIVE);
+            spear();
+
         } else if (tick == DIVE.windUp() + DIVE.active()) {
+            // Where its last step has brought it.
+            spear();
             setDeltaMovement(Vec3.ZERO);
             setFlying(false);
             playSound(LongThunderModule.STUCK, 2, 1);
@@ -452,6 +452,14 @@ public final class LongThunder extends Boss {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(BlockPos.containing(beak).below())),
                     beak.x, beak.y + 0.1, beak.z, 20, 0.3, 0.1, 0.3, 0.1);
         }
+    }
+
+    /** Hits whoever is at its body or its beak. */
+    private void spear() {
+        // Seen from near the floor, however high it is, so that no part of the line is a false alarm.
+        Vec3 body = new Vec3(getX(), Math.min(getY(), diveTo.y + DIVE_CLEARS), getZ());
+        strikeAround(body, SPEAR_WIDTH, DIVE);
+        strikeAround(body.add(aim().scale(BEAK_AHEAD)), SPEAR_WIDTH, DIVE);
     }
 
     /** Four strokes of its wings push everyone the same way, and the wall behind them hurts. */
