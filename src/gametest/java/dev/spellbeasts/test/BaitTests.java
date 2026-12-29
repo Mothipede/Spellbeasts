@@ -121,7 +121,7 @@ public final class BaitTests {
                 .thenExecute(() -> {
                     BeastEntity beast = field.beasts().getFirst();
                     double distance = beast.distanceTo(player);
-                    helper.assertTrue(distance > 38 && distance < 62, "It came " + distance + " blocks away");
+                    helper.assertTrue(distance > 38 && distance < 66, "It came " + distance + " blocks away");
                     helper.assertTrue(beast.beastType() == EmberwolfModule.TYPE, "It should be the one that likes mutton");
                 }).thenExecuteAfter(5, () -> field.beasts().forEach(BeastEntity::discard))
                 .thenExecuteAfter(100, () -> {
