@@ -1,7 +1,9 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
@@ -597,6 +599,28 @@ public final class HushmothTests {
     }
 
     @GameTest
+    public void aRazorbackInTheShieldDoesNotRemindTheMob(GameTestHelper helper) {
+        // Whichever of the two was caught first acts first.
+        razorbackAndForgetting(helper, HushmothModule.TYPE, RazorbackModule.TYPE);
+        razorbackAndForgetting(helper, RazorbackModule.TYPE, HushmothModule.TYPE);
+        helper.succeed();
+    }
+
+    /** Blocks a husk with a shield that holds these two beasts, in this order. */
+    private static void razorbackAndForgetting(GameTestHelper helper, BeastType<?> first, BeastType<?> second) {
+        ServerPlayer player = room(helper);
+        ItemStack shield = Fixtures.with(Items.SHIELD, first, 3);
+        BeastItems.put(shield, new BoundBeast(second, 3));
+        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4, 2, 2));
+        husk.setTarget(player);
+        PowerEvents.onGuard(player, shield, husk);
+        helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "The Razorback should have hurt it");
+        helper.assertTrue(husk.getTarget() == null && !husk.canAttack(player), "It should have forgotten the player");
+        husk.discard();
+        Fixtures.leave(player);
+    }
+
+    @GameTest
     public void beastsAndTheWardenDoNotForget(GameTestHelper helper) {
         ServerPlayer player = room(helper);
         BeastEntity moth = Fixtures.beast(helper, HushmothModule.TYPE, 3, BEHIND);
@@ -623,6 +647,15 @@ public final class HushmothTests {
         double range = player.getVisibilityPercent(helper.getLevel(), null);
         helper.assertTrue(Math.abs(range - 0.76) < 0.001, "The better piece counts, 24 % less, but got " + range);
         helper.assertValueEqual(emission.invoke(player).toString(), "SOUNDS", "steps with");
+        // An Anvilback keeps the helmet from breaking, but at its last durability it does nothing any more.
+        player.setItemSlot(EquipmentSlot.FEET, ItemStack.EMPTY);
+        ItemStack helmet = Fixtures.with(Items.IRON_HELMET, HushmothModule.TYPE, 4);
+        BeastItems.put(helmet, new BoundBeast(AnvilbackModule.TYPE, 3));
+        player.setItemSlot(EquipmentSlot.HEAD, helmet);
+        helper.assertValueEqual(emission.invoke(player).toString(), "SOUNDS", "steps with a whole helmet");
+        helmet.setDamageValue(helmet.getMaxDamage() - 1);
+        helper.assertValueEqual(player.getVisibilityPercent(helper.getLevel(), null), 1.0, "with a worn-out helmet");
+        helper.assertValueEqual(emission.invoke(player).toString(), "ALL", "steps with a worn-out helmet");
         finish(helper, player);
     }
 
