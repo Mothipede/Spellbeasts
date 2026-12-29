@@ -327,7 +327,7 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 **A river wolf. Water carries it, dry land doesn't: step aside from its roll, and it lies stranded.**
 
 **Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, a broad blunt muzzle, and a tail that ends in a saw. The teeth of the saw lie flat and dull; for the roll and the tail slap they spread and light up. Its hackles stand up before it bites. Fur `#2E231D`, saw `#2F9E9A` `#A6F2EA`, eyes amber. Its stone is under its left arm. Second skin: chestnut.
-**A rare one** has gone grey, is blind in one eye, and has a trident and two harpoons in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. All its irons whirl along, so its rolls hit 0.4 blocks wider. Second skin: overgrown with weed.
+**A rare one** has gone grey, is blind in one eye, and has a trident and two harpoons in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three all its irons whirl along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.) Second skin: overgrown with weed.
 **Sound:** a wet growl, teeth, and three taps on a stone.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
 **Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
