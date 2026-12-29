@@ -98,9 +98,28 @@ public final class Heating {
             }
         }
         if (wentCold) {
-            level.playSound(null, player.blockPosition(), ModSounds.ITEM_QUENCH, SoundSource.PLAYERS, 1, 1);
-            level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(0.6), player.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
+            hiss(player);
         }
+    }
+
+    /** Everything that the player carries goes cold at once. */
+    public static void quenchAll(ServerPlayer player) {
+        boolean wentCold = false;
+        for (ItemStack stack : player.getInventory()) {
+            if (stack.has(ModComponents.HEAT)) {
+                BeastItems.quench(stack);
+                wentCold = true;
+            }
+        }
+        if (wentCold) {
+            hiss(player);
+        }
+    }
+
+    private static void hiss(ServerPlayer player) {
+        ServerLevel level = player.level();
+        level.playSound(null, player.blockPosition(), ModSounds.ITEM_QUENCH, SoundSource.PLAYERS, 1, 1);
+        level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(0.6), player.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
     }
 
     private Heating() {
