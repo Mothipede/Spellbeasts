@@ -101,7 +101,7 @@ public final class OwlTests {
     // The rare one
 
     /** Up by the shoulders, and then the fall. */
-    @GameTest(maxTicks = 120)
+    @GameTest(maxTicks = 120, skyAccess = true)
     public void snatchCarriesItsPreyUp(GameTestHelper helper) {
         carried(helper, 0, 5.5, 8);
     }
