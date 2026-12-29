@@ -28,8 +28,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Glowing pawprints in a beast's colour that lead one player to it. They are only particles, so nothing is left behind.
- * They stop while the beast has a target, and come back when it is calm again and that player is near.
+ * Glowing pawprints in a beast's colour that lead one player to it. Whoever is with that player sees them too. They are
+ * only particles, so nothing is left behind. They stop while the beast has a target, and come back when it is calm again and
+ * that player is near.
  */
 public final class Tracks {
     /** Its velocity isn't a movement but the direction the print points in. */
@@ -89,12 +90,19 @@ public final class Tracks {
         beast.setAttached(HUNTER, hunter.getUUID());
     }
 
+    /** The old beast is dead, and its hunter is after this one now. */
+    public static void passOn(BeastEntity old, BeastEntity heir) {
+        heir.setAttached(HUNTER, old.getAttached(HUNTER));
+        heir.setAttached(PRINTS, old.getAttached(PRINTS));
+        heir.setAttached(FOUND, old.getAttached(FOUND));
+    }
+
     /** Whether this beast appeared for this player. */
     static boolean leadTo(BeastEntity beast, ServerPlayer hunter) {
         return hunter.getUUID().equals(beast.getAttached(HUNTER));
     }
 
-    /** Shows the prints near the hunter, if there is anything to hunt right now. */
+    /** Shows the prints near each player, if there is anything to hunt right now. */
     private static void tick(ServerLevel level, BeastEntity beast) {
         // Looked up again, because the game makes a new player object after a death or a new login.
         ServerPlayer hunter = level.getServer().getPlayerList().getPlayer(beast.getAttached(HUNTER));
@@ -114,16 +122,17 @@ public final class Tracks {
         ColorParticleOption print = ColorParticleOption.create(beast.givenName().isPresent() ? NICKED_PAWPRINT : PAWPRINT, ARGB.opaque(beast.beastType().color()));
         for (int i = 1; i < prints.size(); i++) {
             Vec3 at = prints.get(i);
-            if (!at.closerThan(hunter.position(), SEEN_WITHIN)) {
-                continue;
-            }
             Vec3 ahead = at.subtract(prints.get(i - 1)).multiply(1, 0, 1).normalize();
             // Left and right foot by turns.
             double side = i % 2 == 0 ? 0.2 : -0.2;
-            // A count of 0 sends one particle with exactly this velocity. "true" shows it whatever the player's Particles
-            // setting is, because without the tracks there is no hunt.
-            level.sendParticles(hunter, print, true, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
-                    0, ahead.x, 0, ahead.z, 1);
+            for (ServerPlayer player : level.players()) {
+                if (at.closerThan(player.position(), SEEN_WITHIN)) {
+                    // A count of 0 sends one particle with exactly this velocity. "true" shows it whatever the player's
+                    // Particles setting is, because without the tracks there is no hunt.
+                    level.sendParticles(player, print, true, false, at.x - ahead.z * side, at.y + 0.02, at.z + ahead.x * side,
+                            0, ahead.x, 0, ahead.z, 1);
+                }
+            }
             if (at.closerThan(hunter.position(), STEPPED_ON_WITHIN) && !beast.hasAttached(FOUND)) {
                 beast.setAttached(FOUND, true);
                 PRINT_FOUND.invoker().onPrintFound(hunter, beast);
@@ -137,7 +146,12 @@ public final class Tracks {
         Vec3 way = beast.subtract(hunter).multiply(1, 0, 1);
         for (double distance = BEGINS_AT; distance < way.length(); distance += STEP) {
             Vec3 at = hunter.add(way.normalize().scale(distance));
-            prints.add(onGround(level, at.x, level.getMaxY(), at.z));
+            // Asking for the ground would load or wait for a chunk that isn't there. The rest is laid when the hunter gets
+            // near. Not isLoaded, because that is already true for a chunk that is still being made.
+            BlockPos column = BlockPos.containing(at);
+            if (level.getChunkSource().getChunkNow(column.getX() >> 4, column.getZ() >> 4) != null) {
+                prints.add(onGround(level, at.x, level.getMaxY(), at.z));
+            }
         }
         return prints;
     }

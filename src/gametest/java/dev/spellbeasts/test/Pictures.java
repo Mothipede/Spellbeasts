@@ -126,6 +126,9 @@ public final class Pictures implements FabricClientGameTest {
             }
             pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
             sheet.save();
+            // Until it is gone, or its drops and its smoke would be in the next one's pictures.
+            context.waitTicks(60);
+            world.getServer().runCommand("kill @e[type=minecraft:item]");
         }
 
         private void time(int ticks) {

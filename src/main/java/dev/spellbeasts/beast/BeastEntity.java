@@ -346,8 +346,13 @@ public abstract class BeastEntity extends Fighter {
             if (isHelper()) {
                 tickHelper(level);
             }
-            if (cage != null && tickCount % 10 == 0 && Cage.breakOpen(level, cage)) {
-                comeOut(level);
+            if (cage != null && tickCount % 10 == 0) {
+                // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
+                setOnGround(true);
+                // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
+                if (level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
+                    comeOut(level);
+                }
             }
         }
     }
@@ -356,7 +361,8 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     public void checkDespawn() {
-        if (isBorrowed()) {
+        // A caged one waits for whoever opens the cage, in Peaceful too, like the Binders around it.
+        if (isBorrowed() || cage != null) {
             return;
         }
         if (level().getDifficulty() == Difficulty.PEACEFUL) {
@@ -367,10 +373,15 @@ public abstract class BeastEntity extends Fighter {
             }
             return;
         }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
         if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
             return;
         }
-        lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
         if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
@@ -384,15 +395,14 @@ public abstract class BeastEntity extends Fighter {
     // Prisoner of the Binders
 
     /**
-     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage.
+     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage. Called while the
+     * world is being made, so nothing in here may ask the world for a block: the game would wait for that for ever.
      *
      * @param middle the middle of the room, at the height of its feet
      */
     public final void shutIn(BlockPos middle) {
         cage = middle;
         setNoAi(true);
-        // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
-        setOnGround(true);
         setPermanentlyInvulnerable(true);
         setPersistenceRequired();
     }
@@ -402,8 +412,9 @@ public abstract class BeastEntity extends Fighter {
         cage = null;
         setNoAi(false);
         setPermanentlyInvulnerable(false);
+        // As if he had hurt it: that goal comes before the one for the nearest player, who is the one at the door.
         level.getEntitiesOfClass(Fighter.class, getBoundingBox().inflate(24), other -> !(other instanceof BeastEntity)).stream()
-                .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setTarget);
+                .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setLastHurtByMob);
     }
 
     /**
@@ -458,7 +469,7 @@ public abstract class BeastEntity extends Fighter {
         return new BoundBeast(beastType().id(), beastLevel(), elder, givenName());
     }
 
-    /** Moves it into a book and takes it out of the world. Null if it is too strong, an Elder, or holds no power. */
+    /** Moves it into a book and takes it out of the world. Null if it is too strong, borrowed, an Elder, or holds no power. */
     final @Nullable ItemStack catchInBook() {
         if (isBorrowed() || elder || !isWeak() || !holdsPower()) {
             return null;

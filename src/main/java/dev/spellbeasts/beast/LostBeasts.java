@@ -24,8 +24,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * Gives beasts back that something took out of a player's gear and then lost. They come as beast books: at once, or if the
  * player is dead or away, after the respawn or the next login. Saved with the world, so none is ever lost.
  *
- * <p>A beast that is out of its item only for a fight is lent: it is noted here from the start, so that it comes back even
- * if the server stops in the middle.
+ * <p>A beast that is out of its item only for a while is lent: it is noted here from the start, so that it comes back even
+ * if the server stops or crashes in the middle. A beast that broke out and runs free is not in here, but saved with the
+ * land it is on. That happens at other times, so a crash can still lose or double one of those.
  */
 public final class LostBeasts extends SavedData {
     static final Codec<LostBeasts> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, BoundBeast.CODEC.listOf())
@@ -36,7 +37,7 @@ public final class LostBeasts extends SavedData {
 
     private final Map<UUID, List<BoundBeast>> waiting;
 
-    /** Out of their items right now. After a restart they are simply waiting, because their fight is over then. */
+    /** Out of their items right now. After a restart they are simply waiting, because whoever had them has them no more. */
     private final Map<UUID, List<BoundBeast>> lent = new HashMap<>();
 
     private LostBeasts(Map<UUID, List<BoundBeast>> waiting) {
@@ -45,6 +46,13 @@ public final class LostBeasts extends SavedData {
 
     public static void register() {
         ServerPlayerEvents.JOIN.register(player -> deliver(player));
+        // The game writes down at once what a leaving player carries, but this only every few minutes. After a crash in
+        // between, a beast would be in both or in neither. This holds the beasts of all players, so they are all written.
+        ServerPlayerEvents.LEAVE.register(player -> {
+            MinecraftServer server = player.level().getServer();
+            server.getPlayerList().saveAll();
+            server.getDataStorage().scheduleSave();
+        });
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> deliver(newPlayer));
     }
 
