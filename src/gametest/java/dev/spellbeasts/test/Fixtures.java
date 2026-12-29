@@ -15,6 +15,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -72,6 +74,16 @@ public final class Fixtures {
             }
         }
         return prints;
+    }
+
+    /** The packets of this kind that the mod has sent to the player so far, oldest first. */
+    public static <T extends CustomPacketPayload> List<T> sent(ServerPlayer player, Class<T> kind) {
+        EmbeddedChannel channel = ((TestPlayer) player).channel;
+        channel.runPendingTasks();
+        return channel.outboundMessages().stream()
+                .filter(ClientboundCustomPayloadPacket.class::isInstance)
+                .map(packet -> ((ClientboundCustomPayloadPacket) packet).payload())
+                .filter(kind::isInstance).map(kind::cast).toList();
     }
 
     /** The messages shown above the player's hotbar so far. */
@@ -139,7 +151,7 @@ public final class Fixtures {
     /** A real player that also writes down what it is told. */
     private static final class TestPlayer extends ServerPlayer {
         private final List<Component> messages = new ArrayList<>();
-        /** Keeps everything the server sends. */
+        /** Keeps every packet that a client would get. */
         private final EmbeddedChannel channel;
 
         private TestPlayer(ServerLevel level, CommonListenerCookie cookie, EmbeddedChannel channel) {

@@ -30,7 +30,6 @@ public final class BoltRing extends Entity {
             SynchedEntityData.defineId(BoltRing.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_RADIUS =
             SynchedEntityData.defineId(BoltRing.class, EntityDataSerializers.FLOAT);
-
     private static final EntityDataAccessor<Integer> DATA_FILL =
             SynchedEntityData.defineId(BoltRing.class, EntityDataSerializers.INT);
 
@@ -64,7 +63,11 @@ public final class BoltRing extends Entity {
         return entityData.get(DATA_RADIUS);
     }
 
-    /** Starts to fill it now, for one that stands still earlier than usual. @param ticks until the bolt falls */
+    /**
+     * Starts to fill it now, for one that stands still earlier than usual.
+     *
+     * @param ticks until the bolt falls
+     */
     public void fillFor(int ticks) {
         entityData.set(DATA_FILL, ticks);
     }
