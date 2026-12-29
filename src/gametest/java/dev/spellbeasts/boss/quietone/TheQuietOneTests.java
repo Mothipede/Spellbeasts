@@ -10,6 +10,7 @@ import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.Comparator;
@@ -601,9 +602,63 @@ public final class TheQuietOneTests {
                 .thenSucceed();
     }
 
-    /** The whole fight as it is played, with nothing arranged: a hunter who listens, rings and hits. */
+    /** Pressed into the round wall, a player is still in the room. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void aNicheInTheWallIsInTheRoom(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.player.snapTo(fight.at(9.2, 10.2));
+                    helper.assertTrue(fight.lectern.arena().contains(fight.player.position()), "It should count as inside");
+                    helper.assertTrue(fight.lossFrom(10) > 0, "Hits from there should count");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void essenceWakesItAgain(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.boss.kill(helper.getLevel()))
+                .thenIdle(45)
+                .thenExecute(() -> {
+                    ItemStack essence = Essence.of(HushmothModule.TYPE, 8);
+                    BlockPos lectern = fight.lectern.getBlockPos();
+                    fight.player.gameMode.useItemOn(fight.player, helper.getLevel(), essence, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(Vec3.atCenterOf(lectern), Direction.UP, lectern, false));
+                    helper.assertTrue(fight.lectern.boss() != null, "It should be awake");
+                })
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    helper.assertTrue(((TheQuietOne) fight.lectern.boss()).hushes(fight.player), "The room should be quiet");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** Someone who knows the trick, but needs three seconds to find it. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
     public void aWholeFight(GameTestHelper helper) {
+        wholeFight(helper, 60, 15, false);
+    }
+
+    /** Someone who hears at once where it is, and jumps for every blow. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
+    public void aWholeFightOfAnExpert(GameTestHelper helper) {
+        wholeFight(helper, 20, 6, true);
+    }
+
+    /**
+     * The whole fight as it is played, with nothing arranged: a hunter who listens, rings and hits.
+     *
+     * @param finds   how many ticks it takes to find out where it hovers
+     * @param reacts  how many ticks it takes to run after it has fallen
+     * @param crits   whether every blow is a critical hit
+     */
+    static void wholeFight(GameTestHelper helper, int finds, int reacts, boolean crits) {
         Fight fight = new Fight(helper);
         ItemStack sword = Fixtures.with(Items.DIAMOND_SWORD, EmberwolfModule.TYPE, 3);
         sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.SHARPNESS), 5);
@@ -623,15 +678,15 @@ public final class TheQuietOneTests {
                         }
                         lost[0] += fight.loss();
                         fight.heal();
-                        openings[0] += fight.hunt() ? 1 : 0;
+                        openings[0] += fight.hunt(finds, reacts, crits) ? 1 : 0;
                         // It could cool down in a long fight, and then it wouldn't take the Elder.
                         BeastItems.heat(sword, helper.getLevel());
                     }
                     helper.assertFalse(boss.isAlive(), "It still lives, in phase " + boss.phase() + " with " + boss.getHealth() + " health");
                 })
                 .thenExecute(() -> {
-                    Spellbeasts.LOGGER.info("The Quiet One fell after {} s: opened {} times, {} damage taken, attacks {}",
-                            fight.boss.tickCount / 20, openings[0], lost[0], attacks.stream().map(Attack::name).toList());
+                    Spellbeasts.LOGGER.info("The Quiet One (found in {} ticks) fell after {} s: opened {} times, {} damage taken, attacks {}",
+                            finds, fight.boss.tickCount / 20, openings[0], lost[0], attacks.stream().map(Attack::name).toList());
                     helper.assertTrue(phases.containsAll(List.of(1, 2, 3)), "It should go through all phases, not only " + phases);
                     helper.assertTrue(attacks.contains(TheQuietOne.SILK) && attacks.contains(TheQuietOne.FALSE_MOTHS), "Each phase brings something new");
                     helper.assertTrue(openings[0] >= 3, "Bells brought it down " + openings[0] + " times");
@@ -757,14 +812,16 @@ public final class TheQuietOneTests {
         }
 
         /** One tick of a player who runs to the bell it hovers at, rings, and hits it on the floor. @return whether it fell */
-        private boolean hunt() {
+        private boolean hunt(int finds, int reacts, boolean crits) {
             if (boss.isOpen()) {
                 heard = 0;
                 // It takes a moment to see where it fell.
-                if (++down > 12) {
+                if (++down > reacts) {
                     runTo(boss.position(), 2);
                 }
                 if (boss.distanceTo(player) < 3 && player.getAttackStrengthScale(0) >= 1) {
+                    player.setOnGround(!crits);
+                    player.fallDistance = crits ? 0.5 : 0;
                     player.attack(boss);
                 }
                 return false;
@@ -774,7 +831,7 @@ public final class TheQuietOneTests {
                     .min(Comparator.comparingDouble(this::distanceTo)).orElse(null);
             heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE ? 0 : heard + 1;
             // It takes a moment to find out where it is.
-            if (heard < 30) {
+            if (heard < finds) {
                 return false;
             }
             Vec3 below = at(bell.getX(), bell.getZ());
