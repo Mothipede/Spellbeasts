@@ -122,7 +122,7 @@ public final class ArenaPictures implements FabricClientGameTest {
             Boss boss = lectern(level).boss();
             Arena arena = lectern(level).arena();
             Vec3 there = arena.standAt(0, 1, -7);
-            boss.close();
+            Poses.idle(boss);
             boss.snapTo(there.x, there.y, there.z, arena.door().toYRot(), 0);
             boss.setTarget(player(level));
             Poses.attack(boss, attack);
