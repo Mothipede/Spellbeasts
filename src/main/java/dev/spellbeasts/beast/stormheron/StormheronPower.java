@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.stormheron;
 
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;

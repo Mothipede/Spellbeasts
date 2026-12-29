@@ -2,6 +2,9 @@ package dev.spellbeasts.beast.stormheron;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.lightning.BoltRing;
+import dev.spellbeasts.lightning.Lightning;
+import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.util.Later;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -39,6 +42,9 @@ public final class Stormheron extends BeastEntity {
     private static final int BETWEEN_BOLTS = 12;
     /** However fast the target rides or flies, a step is never further ahead than this. */
     private static final double FURTHEST_STEP = 10;
+
+    /** Of a ring. Whoever stands with the middle of the body inside is hit. */
+    private static final float RADIUS = 1.8F;
 
     private static final int CALL_EVERY = 70;
     private static final int WEAK_CALL_EVERY = 45;
@@ -131,13 +137,14 @@ public final class Stormheron extends BeastEntity {
                 stopAttack();
                 return;
             }
-            rings.add(BoltRing.place(this, CALL, target.position(), CALL.windUp()));
+            rings.add(BoltRing.place(this, CALL, onGround(level, target.position()), RADIUS, CALL.windUp()));
         }
         BoltRing ring = rings.getFirst();
         // Mobs don't step aside for a helper's bolt, but they walk, so its ring follows them to the end.
         int stopsAt = isHelper() ? CALL.windUp() : CALL.windUp() - BoltRing.FILL;
         if (tick < stopsAt && target != null) {
-            ring.follow(target.position());
+            // A little behind the target, so running always helps.
+            ring.setPos(onGround(level, ring.position().lerp(target.position(), 0.4)));
         }
         if (tick == CALL.windUp() - BoltRing.FILL) {
             warn(level, ring);
@@ -160,7 +167,7 @@ public final class Stormheron extends BeastEntity {
                     return;
                 }
                 int life = strikesAt - tick;
-                BoltRing ring = BoltRing.place(this, THREE_STEPS, ahead(target, life), life);
+                BoltRing ring = BoltRing.place(this, THREE_STEPS, onGround(level, ahead(target, life)), RADIUS, life);
                 rings.add(ring);
                 warn(level, ring);
             } else if (tick == strikesAt) {
@@ -176,9 +183,14 @@ public final class Stormheron extends BeastEntity {
         return target.position().add(length > FURTHEST_STEP ? way.scale(FURTHEST_STEP / length) : way);
     }
 
+    /** What lightning from above would hit in this column: ground, roof or water. Leaves let it through. */
+    private static Vec3 onGround(ServerLevel level, Vec3 at) {
+        return new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)), at.z);
+    }
+
     /** A click when a ring stands still, and sparks to the rod if one is going to catch the bolt. */
     private void warn(ServerLevel level, BoltRing ring) {
-        ring.playSound(StormheronModule.RING_SOUND, 1, 1);
+        ring.playSound(LightningModule.RING_SOUND, 1, 1);
         BlockPos rod = findRod(level, ring.position());
         if (rod != null) {
             Lightning.arc(level, ring.position(), Vec3.atCenterOf(rod));
@@ -196,9 +208,9 @@ public final class Stormheron extends BeastEntity {
             return;
         }
         Lightning.strike(level, at);
-        AABB box = AABB.ofSize(at, BoltRing.RADIUS * 2, 6, BoltRing.RADIUS * 2);
+        AABB box = AABB.ofSize(at, RADIUS * 2, 6, RADIUS * 2);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, Stormheron::canCallOn)) {
-            if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(BoltRing.RADIUS)) {
+            if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(RADIUS)) {
                 strike(victim, attack);
             }
         }

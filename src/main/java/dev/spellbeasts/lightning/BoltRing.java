@@ -1,6 +1,7 @@
-package dev.spellbeasts.beast.stormheron;
+package dev.spellbeasts.lightning;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Fighter;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -9,7 +10,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -17,18 +17,18 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The ring on the ground where a bolt is about to fall. An entity, so that every client draws it smoothly at the right
- * place. The Stormheron moves it and decides when the bolt comes; the ring goes away by itself when that attack ends.
+ * place. Its owner may move it, and decides when the bolt comes; the ring goes away by itself when that attack ends.
  */
 public final class BoltRing extends Entity {
-    /** Whoever stands with the middle of the body inside is hit. */
-    public static final float RADIUS = 1.8F;
-    /** It stands still and fills up during its last ticks. Enough to notice it and walk out. */
+    /** It fills up during its last ticks. A ring for a player must stand still by then, so that there is time to walk out. */
     public static final int FILL = 15;
 
     private static final EntityDataAccessor<Integer> DATA_LIFE =
             SynchedEntityData.defineId(BoltRing.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Float> DATA_RADIUS =
+            SynchedEntityData.defineId(BoltRing.class, EntityDataSerializers.FLOAT);
 
-    private @Nullable Stormheron heron;
+    private @Nullable Fighter owner;
     private @Nullable Attack attack;
 
     public BoltRing(EntityType<? extends BoltRing> type, Level level) {
@@ -36,25 +36,26 @@ public final class BoltRing extends Entity {
         noPhysics = true;
     }
 
-    /** @param life ticks until the bolt falls */
-    static BoltRing place(Stormheron heron, Attack attack, Vec3 at, int life) {
-        BoltRing ring = new BoltRing(StormheronModule.RING, heron.level());
-        ring.heron = heron;
+    /**
+     * Puts a new ring into the world.
+     *
+     * @param attack the owner's attack that it belongs to
+     * @param at     a spot at about the height of the ground; each piece of the ring finds its own block from there
+     * @param life   ticks until the bolt falls
+     */
+    public static BoltRing place(Fighter owner, Attack attack, Vec3 at, float radius, int life) {
+        BoltRing ring = new BoltRing(LightningModule.RING, owner.level());
+        ring.owner = owner;
         ring.attack = attack;
         ring.entityData.set(DATA_LIFE, life);
-        ring.snapTo(onGround(heron.level(), at));
-        heron.level().addFreshEntity(ring);
+        ring.entityData.set(DATA_RADIUS, radius);
+        ring.snapTo(at);
+        owner.level().addFreshEntity(ring);
         return ring;
     }
 
-    /** Glides after its target. A little behind it, so running always helps. */
-    void follow(Vec3 target) {
-        setPos(onGround(level(), position().lerp(target, 0.4)));
-    }
-
-    /** What lightning from above would hit in this column: ground, roof or water. Leaves let it through. */
-    private static Vec3 onGround(Level level, Vec3 at) {
-        return new Vec3(at.x, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(at.x), (int) Math.floor(at.z)), at.z);
+    public float radius() {
+        return entityData.get(DATA_RADIUS);
     }
 
     /** How full it is, 0 to 1. Below 0 it hasn't started to fill and may still move. */
@@ -72,7 +73,7 @@ public final class BoltRing extends Entity {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && (heron == null || !heron.isAlive() || heron.currentAttack() != attack)) {
+        if (!level().isClientSide() && (owner == null || !owner.isAlive() || owner.currentAttack() != attack)) {
             discard();
         }
     }
@@ -80,6 +81,7 @@ public final class BoltRing extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_LIFE, FILL);
+        builder.define(DATA_RADIUS, 1F);
     }
 
     @Override
@@ -87,7 +89,7 @@ public final class BoltRing extends Entity {
         return false;
     }
 
-    // Never saved: without its heron it means nothing.
+    // Never saved: without its owner it means nothing.
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
