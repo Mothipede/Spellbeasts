@@ -72,6 +72,7 @@ public abstract class BeastEntity extends Fighter {
     private static final double HELPER_RANGE = 16;
     private static final double HELPER_LEASH = 24;
     private static final int CALM_DOWN_TICKS = 12;
+    private static final int ON_SIGHT = 24;
 
     private static final EntityDataAccessor<Integer> DATA_CALM =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
@@ -143,7 +144,13 @@ public abstract class BeastEntity extends Fighter {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, BeastEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(beastType().noticeRange())));
+                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(noticeRange())));
+    }
+
+    /** In the base mod every beast attacks on sight, also those that only want to be left alone in the wild. */
+    private int noticeRange() {
+        int range = beastType().noticeRange();
+        return SpellbeastsConfig.isExtended() ? range : Math.max(range, ON_SIGHT);
     }
 
     // Level
@@ -336,7 +343,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** In the morning, if it came by night. One that has a home goes back there first. */
     protected boolean isTimeToSleep() {
-        return beastType().sleeps() && Boolean.TRUE.equals(cameByNight) && onGround() && isWithinHome() && level() instanceof ServerLevel level
+        return SpellbeastsConfig.isExtended() && beastType().sleeps() && Boolean.TRUE.equals(cameByNight) && onGround() && isWithinHome() && level() instanceof ServerLevel level
                 && SpawnRule.hasDays(level) && SpawnRule.isBetween(level, 23000, 6100);
     }
 
