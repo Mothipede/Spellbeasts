@@ -52,7 +52,10 @@ public final class Razorback implements Creature {
             + (p.side() && p.y < 8.5 ? 0.1 : 0) - (p.up > 0.5 && p.y > 16 && Math.abs(p.x) < 2.6 ? 0.3 : 0)));
         if (second) markings(t, rare);
         t.fringe("mantle_l:left", coat, true, 0.6);
-        if (second && rare) t.fill("mantle_l:left", p -> p.down < 1 + 4 * Pattern.hash(p.back, 5, 54) ? WHITE_MANE.at(0.75 - 0.12 * p.down) : Tex.KEEP);
+        if (second && rare) t.fill("mantle_l:left", p -> {
+            double left = 1 + 7 * Pattern.hash(p.back, 5, 54) - p.down;
+            return left > 0 ? WHITE_MANE.at(0.42 + 0.35 * Pattern.hash(p.back, 6, 55) - 0.03 * p.down - (left < 1.5 ? 0.2 : 0)) : Tex.KEEP;
+        });
         t.fringe("belly_fur:left,flank_fur_l:left,beard:left,tail_tuft:left", coat, true, 0.62);
         t.fringe("cheek_l:left", coat, false, 0.78);
         head(t, look.name().equals("asleep"), second);
