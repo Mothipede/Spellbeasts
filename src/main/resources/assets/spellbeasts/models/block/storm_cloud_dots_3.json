@@ -1,0 +1,11 @@
+{
+  "textures": {"particle": "minecraft:block/white_concrete", "dot": "minecraft:block/white_concrete"},
+  "elements": [
+    {"from": [-2.5, 1.5, -11.2], "to": [2.5, 6.5, 27.2], "light_emission": 10, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-11.2, 1.5, -2.5], "to": [27.2, 6.5, 2.5], "light_emission": 10, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [5.5, 1.5, -11.2], "to": [10.5, 6.5, 27.2], "light_emission": 10, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-11.2, 1.5, 5.5], "to": [27.2, 6.5, 10.5], "light_emission": 10, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}},
+    {"from": [13.5, 1.5, -11.2], "to": [18.5, 6.5, 27.2], "light_emission": 10, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [-11.2, 1.5, 13.5], "to": [27.2, 6.5, 18.5], "light_emission": 10, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}}
+  ]
+}

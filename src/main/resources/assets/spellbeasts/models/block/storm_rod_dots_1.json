@@ -1,0 +1,7 @@
+{
+  "textures": {"particle": "minecraft:block/white_concrete", "dot": "minecraft:block/white_concrete"},
+  "elements": [
+    {"from": [7, 6.5, 1.8], "to": [9, 8.5, 14.2], "light_emission": 10, "faces": {"north": {"texture": "#dot"}, "south": {"texture": "#dot"}}},
+    {"from": [1.8, 6.5, 7], "to": [14.2, 8.5, 9], "light_emission": 10, "faces": {"east": {"texture": "#dot"}, "west": {"texture": "#dot"}}}
+  ]
+}

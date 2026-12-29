@@ -1,0 +1,477 @@
+package dev.spellbeasts.boss.longthunder;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.boss.ArenaLecternBlockEntity;
+import dev.spellbeasts.boss.BossTests;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.test.Fixtures;
+import java.util.ArrayList;
+import java.util.List;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** Long Thunder's attacks, each with the way out of it, its song, and the power it leaves. */
+public final class LongThunderTests {
+    // The song
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 700)
+    public void theRightSongOpensIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        List<Integer> seen = new ArrayList<>();
+        helper.onEachTick(() -> {
+            int lit = fight.litCloud();
+            if (lit > 0 && (seen.isEmpty() || seen.getLast() != lit)) {
+                seen.add(lit);
+            }
+        });
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.boss.setNoAi(true);
+                    helper.assertValueEqual(fight.lossFrom(10), 4F, "damage while closed");
+                    fight.use(1);
+                    helper.assertTrue(fight.isRaised(1), "A rod works between two songs, and the arena lets it");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isPlaying(), "The song begins"))
+                .thenExecute(() -> {
+                    helper.assertFalse(fight.isRaised(1), "All rods go down for the song");
+                    fight.use(fight.boss.song().notes().getFirst());
+                    helper.assertFalse(fight.isRaised(fight.boss.song().notes().getFirst()), "No rod moves while the clouds play");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song ends"))
+                .thenExecute(() -> {
+                    List<Integer> notes = fight.boss.song().notes();
+                    helper.assertValueEqual(notes.size(), 3, "notes in phase 1");
+                    helper.assertValueEqual(seen, notes, "clouds that lit up");
+                    fight.use(notes.get(0));
+                    // Twice by mistake, which is forgiven.
+                    fight.use(notes.get(0));
+                    fight.use(notes.get(1));
+                    helper.assertFalse(fight.boss.isOpen(), "Not before the last note");
+                    fight.use(notes.get(2));
+                    helper.assertTrue(fight.boss.isOpen(), "The bolt strikes it down");
+                    helper.assertFalse(fight.isRaised(notes.get(2)), "The rods go down");
+                    fight.boss.damageCooldownTime = 0;
+                    helper.assertValueEqual(fight.lossFrom(10), 15F, "damage while open");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1200)
+    public void aWrongOrLateSongDoesNothing(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.boss.setNoAi(true))
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The first song ends"))
+                .thenExecute(() -> {
+                    fight.use(fight.boss.song().notes().get(1));
+                    helper.assertTrue(fight.boss.song().notes().isEmpty(), "One wrong rod ends it");
+                    helper.assertFalse(fight.isRaised(1) || fight.isRaised(2) || fight.isRaised(3) || fight.isRaised(4), "The rods go down");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The next song comes all the same"))
+                .thenExecute(() -> fight.use(fight.boss.song().notes().getFirst()))
+                .thenIdle(190)
+                .thenExecute(() -> helper.assertTrue(fight.boss.song().isAnswering(), "10 seconds for 3 notes"))
+                .thenIdle(12)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.boss.song().notes().isEmpty(), "Not longer");
+                    helper.assertFalse(fight.boss.isOpen(), "It doesn't open");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    // The attacks
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void volleyHits(GameTestHelper helper) {
+        attack(helper, LongThunder.VOLLEY, 0, 0, 0, 0, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void volleyHitsWhoeverStepsAside(GameTestHelper helper) {
+        attack(helper, LongThunder.VOLLEY, 0, 0, 3.4, 0, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void volleyMissesWhoeverGoesForward(GameTestHelper helper) {
+        attack(helper, LongThunder.VOLLEY, 0, 0, 0, -2.2, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void diveHits(GameTestHelper helper) {
+        attack(helper, LongThunder.DIVE, 0, 0, 0, 0, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void diveCanBeSidestepped(GameTestHelper helper) {
+        attack(helper, LongThunder.DIVE, 0, 0, 1.4, 0, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void galeHurtsAtTheWall(GameTestHelper helper) {
+        attack(helper, LongThunder.GALE, 0, 0, 0, 14.2, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void galeOnlyPushesInTheMiddle(GameTestHelper helper) {
+        attack(helper, LongThunder.GALE, 0, 0, 0, 0, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void divesIntoTheFloorAndSticks(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.DIVE, 0, 0))
+                .thenIdle(LongThunder.DIVE.windUp() - 1)
+                .thenExecute(() -> helper.assertTrue(fight.boss.getY() > fight.at(0, 0).y + 3, "It dives from above"))
+                .thenIdle(LongThunder.DIVE.active() + 3)
+                .thenExecute(() -> {
+                    Vec3 stuck = fight.boss.position();
+                    helper.assertTrue(stuck.distanceTo(fight.at(0, 2)) < 0.7, "It sticks behind its victim, not at " + stuck.subtract(fight.at(0, 0)));
+                    helper.assertFalse(fight.boss.isFlying(), "It stands");
+                })
+                .thenIdle(LongThunder.DIVE.recovery() - 6)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.boss.currentAttack() == LongThunder.DIVE, "It can be hit for a while");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void galePushesEveryoneTheSameWay(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.GALE, 0, 0))
+                .thenIdle(LongThunder.GALE.windUp() - 2)
+                .thenExecute(() -> {
+                    fight.player.setDeltaMovement(Vec3.ZERO);
+                    fight.player.snapTo(fight.at(-5, -10));
+                })
+                .thenIdle(4)
+                .thenExecute(() -> {
+                    Vec3 push = fight.player.getDeltaMovement();
+                    helper.assertTrue(push.z > 0.4 && Math.abs(push.x) < 0.1, "Pushed along the wind, also behind the bird: " + push);
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void spokesHurtOnlyOnTheirLines(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.SPOKES, 0, 8))
+                .thenIdle(LongThunder.SPOKES.windUp() - 2)
+                .thenExecute(() -> {
+                    List<StormLine> lines = fight.all(StormLine.class);
+                    helper.assertValueEqual(lines.size(), 6, "lines");
+                    helper.assertTrue(fight.boss.position().distanceTo(fight.at(0, 0)) < 3, "It stands at the middle");
+                    fight.player.snapTo(fight.onSpoke(30));
+                })
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    fight.assertUnhurt("Between two lines is safe");
+                    fight.player.snapTo(fight.onSpoke(0));
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.lost(), LongThunder.SPOKES.damage(), "damage on a line");
+                    fight.player.setHealth(fight.player.getMaxHealth());
+                    fight.player.damageCooldownTime = 0;
+                })
+                .thenIdle(5)
+                .thenExecute(() -> fight.assertUnhurt("Only once"))
+                .thenIdle(20)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.all(StormLine.class).isEmpty(), "The lines go away");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void ballsFollowAndHit(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.BALLS, 0, 0))
+                .thenIdle(LongThunder.BALLS.windUp() + 2)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.all(BallLightning.class).size(), 2, "balls");
+                    fight.player.snapTo(fight.at(5, 0));
+                })
+                .thenIdle(LongThunder.BALLS.active())
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.lost() >= LongThunder.BALLS.damage(), "They find the player");
+                    helper.assertTrue(fight.all(BallLightning.class).isEmpty(), "Nothing of them is left");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void aRaisedRodCatchesABall(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        // Rod 3 stands at 6, 6, on the way to the player.
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.attack(LongThunder.BALLS, 8.5, 8.5);
+                    fight.use(3);
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(fight.all(BallLightning.class).size(), 2, "balls"))
+                .thenWaitUntil(() -> helper.assertValueEqual(fight.all(BallLightning.class).size(), 1, "balls after one was caught"))
+                .thenExecute(() -> {
+                    fight.assertUnhurt("The rod took it");
+                    helper.assertFalse(fight.isRaised(3), "The rod goes down");
+                    fight.use(3);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.all(BallLightning.class).isEmpty(), "The second one is caught too"))
+                .thenExecute(() -> {
+                    fight.assertUnhurt("The rod took both");
+                    helper.assertTrue(fight.boss.currentAttack() == null, "The attack ends with its last ball");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    // Its flight
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1700)
+    public void neverLeavesAndNeverStaysOutOfReach(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        fight.player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 4));
+        int[] inTheAir = {0, 0};
+        Vec3[] corners = {fight.at(13, 13), fight.at(-13, -13), fight.at(13, -13), fight.at(-13, 13)};
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecuteFor(1500, () -> {
+                    if (helper.getTick() % 100 == 0) {
+                        // As far from it as one can get.
+                        fight.player.snapTo(corners[(int) helper.getTick() / 100 % 4]);
+                    }
+                    Vec3 at = fight.boss.position().subtract(fight.at(0, 0));
+                    helper.assertTrue(Math.abs(at.x) < 14 && Math.abs(at.z) < 14 && at.y > -0.1 && at.y < 6, "It stays in its arena, not at " + at);
+                    inTheAir[0] = fight.boss.isFlying() ? inTheAir[0] + 1 : 0;
+                    inTheAir[1] = Math.max(inTheAir[1], inTheAir[0]);
+                    // The longest is a flight, then a dive or a song.
+                    helper.assertTrue(inTheAir[0] < 240, "It has been out of reach for " + inTheAir[0] + " ticks");
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(inTheAir[1] > 20, "It does fly");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void nobodyStaysOnTheWall(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        fight.player.snapTo(fight.at(0, 14.3).add(0, 4, 0));
+        helper.startSequence()
+                .thenIdle(6)
+                .thenExecute(() -> {
+                    Vec3 push = fight.player.getDeltaMovement();
+                    helper.assertTrue(push.z < -0.2 && push.y < 0, "The storm throws them back: " + push);
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    // The whole fight
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1500)
+    public void theSongGrowsAndTheHotSwordTakesTheElder(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, false);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.lossFrom(10000))
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.boss.phase(), 2, "phase");
+                    fight.boss.setNoAi(true);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song of phase 2"))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.boss.song().notes().size(), 4, "notes in phase 2");
+                    fight.boss.setNoAi(false);
+                    fight.lossFrom(10000);
+                })
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.boss.phase(), 3, "phase");
+                    helper.assertTrue(fight.boss.song().notes().isEmpty(), "The old song is over");
+                    fight.boss.setNoAi(true);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song of phase 3"))
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.boss.song().notes().size(), 5, "notes in phase 3");
+                    BeastItems.heat(sword, helper.getLevel());
+                    fight.lossFrom(10000);
+                    helper.assertTrue(fight.boss.isDeadOrDying(), "It is beaten");
+                    BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
+                    helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    // The power
+
+    @GameTest(maxTicks = 200)
+    public void leapsIntoTheSkyInRain(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        ItemStack chestplate = new ItemStack(Items.DIAMOND_CHESTPLATE);
+        BeastItems.put(chestplate, new BoundBeast(StormheronModule.TYPE.id(), BoundBeast.MAX_LEVEL, true));
+        player.setItemSlot(EquipmentSlot.CHEST, chestplate);
+        helper.assertFalse(leaps(player, true), "Not without rain");
+        helper.getLevel().setRainLevel(1);
+        helper.assertFalse(leaps(player, false), "Not without sneaking");
+        helper.assertTrue(leaps(player, true), "It leaps");
+        player.causeFallDamage(40, 1, player.damageSources().fall());
+        helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health after landing");
+        helper.assertFalse(leaps(player, true), "Not again at once");
+        player.causeFallDamage(10, 1, player.damageSources().fall());
+        helper.assertTrue(player.getHealth() < player.getMaxHealth(), "Only the landing after a leap is soft");
+        helper.startSequence()
+                .thenIdle(SkyLeap.PAUSE + 1)
+                .thenExecute(() -> {
+                    helper.getLevel().setRainLevel(1);
+                    helper.assertTrue(leaps(player, true), "Again after 5 seconds");
+                    player.setItemSlot(EquipmentSlot.CHEST, ItemStack.EMPTY);
+                    helper.getLevel().setRainLevel(0);
+                    Fixtures.leave(player);
+                })
+                .thenSucceed();
+    }
+
+    /** Lets the player jump. @return whether it went much higher than a normal jump */
+    private static boolean leaps(ServerPlayer player, boolean sneaking) {
+        player.setDeltaMovement(Vec3.ZERO);
+        player.setShiftKeyDown(sneaking);
+        player.jumpFromGround();
+        return player.getDeltaMovement().y > 1;
+    }
+
+    // Helpers
+
+    /** It attacks a player at the first place, who goes to the second one when the marks no longer follow. */
+    private static void attack(GameTestHelper helper, Attack attack, double x, double z, double dodgeX, double dodgeZ, boolean hits) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(attack, x, z))
+                .thenIdle(attack.windUp() - 4)
+                .thenExecute(() -> {
+                    fight.assertUnhurt("Nothing hurts during the wind-up");
+                    fight.player.snapTo(fight.at(dodgeX, dodgeZ));
+                })
+                .thenIdle(attack.active() + 5)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.lost(), hits ? attack.damage() : 0F, "damage of " + attack.name());
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** One player and Long Thunder, awake. */
+    private static final class Fight {
+        private final GameTestHelper helper;
+        private final ArenaLecternBlockEntity lectern;
+        private final ServerPlayer player;
+        private final LongThunder boss;
+
+        private Fight(GameTestHelper helper) {
+            this.helper = helper;
+            lectern = BossTests.arena(helper, LongThunderModule.TYPE);
+            player = BossTests.playerIn(helper, lectern);
+            boss = BossTests.wake(lectern, player);
+        }
+
+        /** A place on the floor, seen from the middle, with the door at plus z. */
+        private Vec3 at(double x, double z) {
+            return lectern.arena().standAt(0, 1, 0).add(x, 0, z);
+        }
+
+        /** Starts an attack from the far side of the arena on a player at this place. */
+        private void attack(Attack attack, double x, double z) {
+            boss.snapTo(at(0, -7).x, at(0, -7).y, at(0, -7).z, 0, 0);
+            boss.yBodyRot = 0;
+            player.snapTo(at(x, z));
+            boss.setTarget(player);
+            Poses.attack(boss, attack);
+        }
+
+        /** 8 blocks from the middle, this many degrees to the side of a line. */
+        private Vec3 onSpoke(float degrees) {
+            StormLine line = all(StormLine.class).getFirst();
+            return line.position().add(Vec3.directionFromRotation(0, line.getYRot() + degrees).scale(8));
+        }
+
+        private <T extends StormThing> List<T> all(Class<T> kind) {
+            return helper.getLevel().getEntitiesOfClass(kind, AABB.of(lectern.arena().bounds()));
+        }
+
+        private void use(int rod) {
+            BlockPos pos = LongThunderArena.rod(lectern.arena(), rod);
+            player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        }
+
+        private boolean isRaised(int rod) {
+            return StormRodBlock.isRaised(helper.getLevel(), LongThunderArena.rod(lectern.arena(), rod));
+        }
+
+        /** The number of the cloud that is lit, or 0. */
+        private int litCloud() {
+            for (int number = 1; number <= LongThunderArena.RODS; number++) {
+                if (helper.getLevel().getBlockState(LongThunderArena.cloud(lectern.arena(), number)).getOptionalValue(StormCloudBlock.LIT).orElse(false)) {
+                    return number;
+                }
+            }
+            return 0;
+        }
+
+        private float lossFrom(float damage) {
+            float before = boss.getHealth();
+            BossTests.hit(boss, player, damage);
+            return before - boss.getHealth();
+        }
+
+        private float lost() {
+            return player.getMaxHealth() - player.getHealth();
+        }
+
+        private void assertUnhurt(String message) {
+            helper.assertValueEqual(lost(), 0F, message);
+        }
+
+        private void leave() {
+            BossTests.leave(player, lectern);
+        }
+    }
+}
