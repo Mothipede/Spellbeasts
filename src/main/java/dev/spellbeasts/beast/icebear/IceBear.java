@@ -437,7 +437,7 @@ public final class IceBear extends BeastEntity {
         }
         int since = tick - SHAKE.windUp();
         if (since >= 0 && since % FAN_EVERY == 0 && since / FAN_EVERY < FANS) {
-            throwFan(tick, since / FAN_EVERY);
+            throwFan(level, tick, since / FAN_EVERY);
         }
         if (shards.isEmpty()) {
             return;
@@ -456,8 +456,11 @@ public final class IceBear extends BeastEntity {
     }
 
     /** Every second fan is turned by half a gap, so that it flies through the gaps of the one before. */
-    private void throwFan(int tick, int fan) {
+    private void throwFan(ServerLevel level, int tick, int fan) {
         playSound(SHARDS, 1.5F, 1 + 0.1F * fan);
+        // The ice that breaks off its rump, then its shoulders, and at last all over, as in the animation.
+        Vec3 breaks = position().add(aim().scale(fan * 0.6 - 0.8));
+        level.sendParticles(ICE, breaks.x, getY(1), breaks.z, 40, 0.5, 0.4, 0.5, 0.2);
         // The next fan can hurt someone again who was hit by the last.
         nextStrike();
         double middle = (SHARDS_IN_FAN - 1) / 2.0 + (fan % 2 == 0 ? 0 : 0.5);

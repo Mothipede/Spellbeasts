@@ -110,7 +110,7 @@ public final class Rimehare implements Creature {
         t.pens("k", "#17191F", "e", asleep ? "#2A2B33" : "#F2B23E/#C07A1C", "d", hex(coat.mask, 1), "m", hex(coat.mask, 2), "n", "#3A2F33");
         t.flanks("head", 0, 1, "kkk.", "keek", ".kkd", "d.d.");
         t.stamp("head", Face.FRONT, 0, 1, "kk...kk", "ek...ke", "kd...dk");
-        t.fill("brow_l", p -> coat.mask.at(p.tone() - 0.22));
+        t.fill("brow_l", p -> coat.mask.at(p.tone() - 0.32));
         // The roots of its whiskers, and the split in the lip.
         t.flanks("muzzle", 0, 1, "d.d.", ".d..", "mmm.");
         t.stamp("muzzle", Face.FRONT, 0, 1, ".dnd.", "..n..", "mmnmm");
