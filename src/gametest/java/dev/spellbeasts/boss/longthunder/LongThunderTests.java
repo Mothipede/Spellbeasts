@@ -408,7 +408,27 @@ public final class LongThunderTests {
                 .thenSucceed();
     }
 
-    // The whole fight
+    // Its phases
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void itsLightningEndsWithTheAttack(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.SPOKES, 3, 0))
+                .thenIdle(LongThunder.SPOKES.windUp() + 5)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.all(StormThing.class).size(), 6, "lines");
+                    // The next phase interrupts it, as its death does.
+                    fight.lossFrom(10000);
+                })
+                .thenIdle(2)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.all(StormThing.class).isEmpty(), "Nothing of its lightning is left");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1500)
     public void theSongGrowsWithEveryPhase(GameTestHelper helper) {

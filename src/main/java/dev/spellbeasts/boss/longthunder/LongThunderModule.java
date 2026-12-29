@@ -55,7 +55,7 @@ public final class LongThunderModule {
     public static final EntityType<StormLine> LINE = registerThing("storm_line", StormLine::new, 0.1F);
     public static final EntityType<BallLightning> BALL = registerThing("ball_lightning", BallLightning::new, 0.6F);
 
-    public static final BossType<LongThunder> TYPE = BossType.register("long_thunder", LongThunder::new, 1.4F, 3.4F, Boss.attributes(400, 3.6),
+    public static final BossType<LongThunder> TYPE = BossType.register("long_thunder", LongThunder::new, 1.4F, 3.4F, Boss.attributes(500, 3.6),
             List.of(Boss.PHASE_CHANGE, LongThunder.VOLLEY, LongThunder.DIVE, LongThunder.GALE, LongThunder.SPOKES, LongThunder.BALLS),
             StormheronModule.TYPE, new LongThunderArena(), SoundEvents.MUSIC_DISC_CREATOR, BossEvent.BossBarColor.BLUE);
 

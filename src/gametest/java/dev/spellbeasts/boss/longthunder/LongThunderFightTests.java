@@ -38,7 +38,6 @@ public final class LongThunderFightTests {
                 // Three attacks, one more in each new phase, and the change to it. The first one follows the waking instead.
                 helper.assertValueEqual(hunter.used.get(phase).size(), 3 + phase, "kinds of attacks in phase " + phase);
             }
-            helper.assertTrue(helper.getLevel().getEntitiesOfClass(StormThing.class, hunter.inside()).isEmpty(), "Nothing of its lightning is left");
         });
     }
 

@@ -25,7 +25,8 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * player is dead or away, after the respawn or the next login. Saved with the world, so none is ever lost.
  *
  * <p>A beast that is out of its item only for a fight is lent: it is noted here from the start, so that it comes back even
- * if the server stops in the middle.
+ * if the server stops in the middle. A crash is not quite as safe: this is saved for everybody at once, and what a player
+ * carries is saved for each alone, so one who is still there when another leaves can end up with a beast twice.
  */
 public final class LostBeasts extends SavedData {
     static final Codec<LostBeasts> CODEC = Codec.unboundedMap(UUIDUtil.STRING_CODEC, BoundBeast.CODEC.listOf())
@@ -45,6 +46,9 @@ public final class LostBeasts extends SavedData {
 
     public static void register() {
         ServerPlayerEvents.JOIN.register(player -> deliver(player));
+        // The game writes down at once what a leaving player carries, but this only every few minutes. After a crash in
+        // between, a beast would be in both or in neither.
+        ServerPlayerEvents.LEAVE.register(player -> player.level().getServer().getDataStorage().scheduleSave());
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> deliver(newPlayer));
     }
 

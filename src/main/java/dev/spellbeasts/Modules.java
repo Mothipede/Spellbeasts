@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
@@ -31,6 +32,7 @@ final class Modules {
             MendingStagModule::register,
             GoldwingModule::register,
             HammersModule::register,
+            BinderModule::register,
             OldCinderModule::register,
             LongThunderModule::register,
             BossModule::register
