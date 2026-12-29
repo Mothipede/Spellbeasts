@@ -254,7 +254,9 @@ public final class FortressTests {
         }
         int ground = gate.getBoundingBox().getYSpan() - 7;
         // Three wide and four high.
-        if (!BlockPos.betweenClosedStream(gate.world(3, ground, GatePiece.YARD), gate.world(5, ground + 3, GatePiece.YARD)).allMatch(pos -> isFree(wild, pos))) {
+        // The arch at the top rounds off its corners.
+        if (!isFree(wild, gate.world(4, ground + 3, GatePiece.YARD))
+                || !BlockPos.betweenClosedStream(gate.world(3, ground, GatePiece.YARD), gate.world(5, ground + 2, GatePiece.YARD)).allMatch(pos -> isFree(wild, pos))) {
             return "Something lies in the door of the hut";
         }
         BlockPos yard = gate.world(4, ground, 0);
