@@ -21,8 +21,10 @@ import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -450,6 +452,10 @@ public final class BinderTests {
             helper.assertTrue(stays.getHealth() <= stays.getMaxHealth() - 3, "Two blows should have landed");
             helper.assertTrue(stays.hasEffect(MobEffects.SLOWNESS), "The stain should slow");
             helper.assertValueEqual(walks.getHealth(), walks.getMaxHealth(), "health of the one who walked off");
+            List<ClientboundLevelParticlesPacket> stain = Fixtures.take(stays, ClientboundLevelParticlesPacket.class).stream()
+                    .filter(packet -> packet.particle().getType() == ParticleTypes.DUST).toList();
+            helper.assertTrue(!stain.isEmpty() && stain.stream().allMatch(ClientboundLevelParticlesPacket::overrideLimiter),
+                    "The Particles setting would hide the stain");
             Fixtures.leave(stays);
             Fixtures.leave(walks);
             helper.succeed();

@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.Comparator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -518,7 +519,7 @@ public class Leadtoad extends BeastEntity {
             float angle = random.nextFloat() * Mth.TWO_PI;
             double x = getX() + Mth.cos(angle) * HIGH_HOP_RADIUS;
             double z = getZ() + Mth.sin(angle) * HIGH_HOP_RADIUS;
-            level().addParticle(GLOW, x, groundHeight(level(), x, shadowHeight + 2, z, 4) + 0.15, z, 0, 0, 0);
+            WarningParticles.add(level(), GLOW, x, groundHeight(level(), x, shadowHeight + 2, z, 4) + 0.15, z, 0, 0, 0);
         }
     }
 
@@ -533,7 +534,8 @@ public class Leadtoad extends BeastEntity {
             if (!Double.isNaN(ground)) {
                 BlockState stone = level().getBlockState(BlockPos.containing(at.x, ground - 0.01, at.z));
                 // The game adds some chance to the direction. This is so much that hardly any of it shows.
-                level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, stone), at.x, ground + 0.1, at.z, -4 * out.x, 0, -4 * out.z);
+                WarningParticles.add(level(), new BlockParticleOption(ParticleTypes.BLOCK, stone),
+                        at.x, ground + 0.1, at.z, -4 * out.x, 0, -4 * out.z);
             }
         }
     }

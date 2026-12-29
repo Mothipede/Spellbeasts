@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.Boss;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -166,7 +167,7 @@ public final class OldCinder extends Boss {
         if (tick == 0) {
             playSound(OldCinderModule.INHALE, 2, 1);
         } else if (tick < BREATH.windUp()) {
-            level.sendParticles(ParticleTypes.SMOKE, mouth.x, mouth.y, mouth.z, 2, 0.2, 0.2, 0.2, 0.01);
+            WarningParticles.send(level, ParticleTypes.SMOKE, mouth.x, mouth.y, mouth.z, 2, 0.2, 0.2, 0.2, 0.01);
         }
         if (!BREATH.isActive(tick)) {
             return;
@@ -183,7 +184,7 @@ public final class OldCinder extends Boss {
         for (int i = 0; i < 6; i++) {
             // Without a count the three offsets are a direction.
             Vec3 way = aim().yRot((random.nextFloat() - 0.5F) * (float) Math.toRadians(50)).add(0, -0.12, 0);
-            level.sendParticles(ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 0, way.x, way.y, way.z, 0.45);
+            WarningParticles.send(level, ParticleTypes.FLAME, mouth.x, mouth.y, mouth.z, 0, way.x, way.y, way.z, 0.45);
         }
     }
 
@@ -278,7 +279,7 @@ public final class OldCinder extends Boss {
             // A line of sparks shows where it will cross the room.
             for (double along = -1; along <= 1; along += 0.1) {
                 Vec3 spark = middle.add(wall(middle, runFrom).subtract(middle).scale(along));
-                level.sendParticles(ParticleTypes.SMALL_FLAME, spark.x, spark.y + 0.1, spark.z, 1, 0.3, 0.05, 0.3, 0);
+                WarningParticles.send(level, ParticleTypes.SMALL_FLAME, spark.x, spark.y + 0.1, spark.z, 1, 0.3, 0.05, 0.3, 0);
             }
         }
         if (WILDFIRE.isActive(tick)) {
@@ -318,7 +319,7 @@ public final class OldCinder extends Boss {
         // Looked for once and not at every flame, because there are up to sixty.
         List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, AABB.of(arena().bounds()), this::burns);
         for (Flame flame : trail) {
-            level.sendParticles(ParticleTypes.FLAME, flame.at.x, flame.at.y + 0.1, flame.at.z, 1, 0.4, 0.05, 0.4, 0.01);
+            WarningParticles.send(level, ParticleTypes.FLAME, flame.at.x, flame.at.y + 0.1, flame.at.z, 1, 0.4, 0.05, 0.4, 0.01);
             AABB fire = AABB.ofSize(flame.at, 1.6, 1, 1.6);
             inside.stream().filter(victim -> victim.getBoundingBox().intersects(fire)).forEach(victim -> victim.igniteForSeconds(3));
         }

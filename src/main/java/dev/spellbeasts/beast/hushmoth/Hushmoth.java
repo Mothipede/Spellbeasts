@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.hushmoth;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -315,7 +316,8 @@ public final class Hushmoth extends BeastEntity {
     /** The scales it shook off, which hang in the air where it was. It doesn't move while they do. */
     private void tickCloud(ServerLevel level) {
         if (dustTicks % 2 == 0) {
-            level.sendParticles(DUST, getX(), getY(0.5), getZ(), 8, SCALE_CLOUD.reach() * 0.45, 0.5, SCALE_CLOUD.reach() * 0.45, 0);
+            WarningParticles.send(level, DUST, getX(), getY(0.5), getZ(), 8,
+                    SCALE_CLOUD.reach() * 0.45, 0.5, SCALE_CLOUD.reach() * 0.45, 0);
         }
         // After 10 ticks and 30, so there is time to step out.
         if (dustTicks % 20 == 10) {
@@ -464,7 +466,7 @@ public final class Hushmoth extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         LivingEntity target = getTarget();
         if (attack == SCALE_CLOUD) {
-            level.sendParticles(DUST, getX(), getY(0.4), getZ(), 3, 0.6, 0.1, 0.6, 0);
+            WarningParticles.send(level, DUST, getX(), getY(0.4), getZ(), 3, 0.6, 0.1, 0.6, 0);
             if (tick == attack.windUp()) {
                 turnToDust(level, true);
             }

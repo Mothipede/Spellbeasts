@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.quarrymole;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -442,7 +443,7 @@ public final class Quarrymole extends BeastEntity {
         if (!state.isAir()) {
             Vec3 at = spot.surface().add(spot.face().getUnitVec3().scale(0.1));
             Vec3 flat = new Vec3(1, 1, 1).subtract(spot.face().getUnitVec3().multiply(spot.face().getUnitVec3())).scale(0.3);
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, amount,
+            WarningParticles.send(level, new BlockParticleOption(ParticleTypes.BLOCK, state), at.x, at.y, at.z, amount,
                     flat.x, flat.y, flat.z, 0.05);
         }
     }

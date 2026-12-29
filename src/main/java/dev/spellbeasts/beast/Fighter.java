@@ -9,6 +9,7 @@ import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
@@ -560,7 +561,7 @@ public abstract class Fighter extends Monster {
         } else if (--openTicks <= 0) {
             close();
         } else if (openTicks % 5 == 0) {
-            level.sendParticles(ParticleTypes.CRIT, getX(), getY(1.15), getZ(), 3, 0.25, 0.1, 0.25, 0.05);
+            WarningParticles.send(level, ParticleTypes.CRIT, getX(), getY(1.15), getZ(), 3, 0.25, 0.1, 0.25, 0.05);
         }
     }
 

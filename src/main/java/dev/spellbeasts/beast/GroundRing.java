@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -87,7 +88,7 @@ public final class GroundRing {
             VoxelShape shape = state.getCollisionShape(owner.level(), pos);
             if (!shape.isEmpty()) {
                 // These stay low, so the edge that has to be jumped is easy to see.
-                owner.level().addParticle(new BlockParticleOption(ParticleTypes.BLOCK, state),
+                WarningParticles.add(owner.level(), new BlockParticleOption(ParticleTypes.BLOCK, state),
                         x, pos.getY() + shape.max(Direction.Axis.Y) + 0.1, z, 0, 0.2, 0);
                 return;
             }

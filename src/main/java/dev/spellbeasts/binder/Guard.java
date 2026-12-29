@@ -3,6 +3,7 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -124,7 +125,7 @@ public final class Guard extends Binder {
                     getX(), getY(), getZ(), 60, SMASH_RADIUS / 2, 0.1, SMASH_RADIUS / 2, 0.15);
         } else if (tick > landing && tick % 5 == 0) {
             // The sign that he is open, as for every solved trick.
-            level.sendParticles(ParticleTypes.CRIT, getX(), getY(1.15), getZ(), 3, 0.25, 0.1, 0.25, 0.05);
+            WarningParticles.send(level, ParticleTypes.CRIT, getX(), getY(1.15), getZ(), 3, 0.25, 0.1, 0.25, 0.05);
         }
         hasLanded = tick >= landing;
     }

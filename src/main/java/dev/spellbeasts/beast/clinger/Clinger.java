@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.clinger;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -349,7 +350,7 @@ public final class Clinger extends BeastEntity {
         BlockPos above = BlockPos.containing(getX(), getBoundingBox().maxY + 0.3, getZ());
         BlockState ceiling = level.getBlockState(above);
         if (tick % 2 == 0 && !ceiling.isAir()) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.FALLING_DUST, ceiling),
+            WarningParticles.send(level, new BlockParticleOption(ParticleTypes.FALLING_DUST, ceiling),
                     getX(), getY(), getZ(), 6, 0.35, 0.1, 0.35, 0);
         }
     }

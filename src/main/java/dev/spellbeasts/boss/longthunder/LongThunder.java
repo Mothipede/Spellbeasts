@@ -6,6 +6,7 @@ import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.lightning.BoltRing;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -479,7 +480,8 @@ public final class LongThunder extends Boss {
             // A few wisps show where it will blow, and many when it does.
             for (int i = 0; i < (tick < GALE.windUp() ? 2 : 8); i++) {
                 Vec3 at = position().add(wind.scale(random.nextDouble() * 12)).add(wind.yRot(Mth.HALF_PI).scale(random.nextDouble() * 16 - 8));
-                level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.3 + random.nextDouble() * 1.5, at.z, 0, wind.x, 0, wind.z, 0.6);
+                WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.3 + random.nextDouble() * 1.5, at.z,
+                        0, wind.x, 0, wind.z, 0.6);
             }
         }
         if (!GALE.isActive(tick)) {

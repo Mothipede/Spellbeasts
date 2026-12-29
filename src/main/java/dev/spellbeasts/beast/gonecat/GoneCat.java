@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.gonecat;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -324,9 +325,9 @@ public final class GoneCat extends BeastEntity {
         }
     }
 
-    /** Shown even with minimal particles, because a player must have something to go by. */
+    /** A player must have something to go by. */
     private void show(ParticleOptions particle, double x, double y, double z, double xd, double yd, double zd) {
-        level().addParticle(particle, true, true, x, y, z, xd, yd, zd);
+        WarningParticles.add(level(), particle, x, y, z, xd, yd, zd);
     }
 
     @Override
