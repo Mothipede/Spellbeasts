@@ -53,7 +53,7 @@ Colour `#FF7A1F`. Particles `flame`. Sound `item.firecharge.use`.
 |---|---|---|
 | Melee | Sets the target alight. If it dies burning, the fire jumps to the nearest hostile within 4 blocks | 3/4/6/7/9/11/14 s |
 | Ranged | Burning shots | As melee |
-| Tools | Drops come out smelted: ores, sand, clay, potatoes. Sneak to keep them raw | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from an ore |
+| Tools | Drops come out smelted: ores, sand, clay, potatoes (the item tag `emberwolf_smelts`). Sneak to keep them raw. What Silk Touch mined stays as it is | 40/60/80/100/100/100/100 % chance. From V, 10/20/35 % chance of one more ingot from a raw metal |
 | Guard | Sets the creature alight | 2/3/4/5/6/7/9 s |
 | Armour | Melee attackers catch fire | 2/3/4/5/6/7/9 s, once every 2 s |
 
@@ -66,7 +66,7 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 | Melee | More damage | +1/1.5/2.5/3/3.5/4.5/6 |
 | Ranged | More damage at full draw | +2/3.5/6/7.5/9.5/12/15 |
 | Tools | Momentum: each block you break makes the next one faster. Lost after 2 s without breaking one | +4 % a block, up to 20/30/45/60/75/90/120 % |
-| Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage. A rod hurts only enemies |
+| Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage |
 | Armour | Headbutt: sprint into a hostile to hit and knock it back | 2/2.5/3/4/5/6/8, once every 4 s |
 
 ### Goldwing: fortune
@@ -87,7 +87,7 @@ Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 p
 | Ranged | Marks the target. A bolt falls on it 1 s later | 3/3.5/5/6/7/8.5/11, once every 6 s |
 | Tools | Mining an ore sends a spark to the nearest other ore, so you see where to dig | Within 3/4/5/6/7/8/9 blocks, once every 2 s |
 | Guard | Shocks the creature and stuns it for 10 t | 1.5/2/3/3.5/4.5/5.5/7, once every 3 s |
-| Armour | Lightning can't hurt you. In rain or water you move faster | +8/11/15/18/22/26/32 % |
+| Armour | Lightning can't hurt you, nor can its fire for 8 s. In rain or water you move faster | +8/11/15/18/22/26/32 % |
 
 **Elytra extra:** sneak while gliding for a wing beat, +0.4/0.5/0.6/0.7/0.8/0.95/1.2 speed the way you look. Every 10 s in rain, every 30 s otherwise.
 
