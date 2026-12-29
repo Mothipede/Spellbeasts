@@ -3,7 +3,9 @@ package dev.spellbeasts.beast.gravemare;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.RareFights;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -129,10 +131,92 @@ public final class GravemareTests {
                 helper.assertValueEqual(stands.getHealth(), 20F, "health 4 blocks away when the hooves come down");
             }
             if (tick == Gravemare.REAR.windUp() + Gravemare.REAR.active()) {
-                helper.assertValueEqual(stands.getHealth(), 14F, "health of the one who stood there");
+                helper.assertValueEqual(stands.getHealth(), 8F, "health of the one who stood there");
                 helper.assertValueEqual(jumps.getHealth(), 20F, "health of the one who jumped");
                 Fixtures.leave(stands);
                 Fixtures.leave(jumps);
+                helper.succeed();
+            }
+        });
+    }
+
+    // The rare one
+
+    @GameTest(structure = ARENA, maxTicks = 1700)
+    public void aRareOneHasTwoMoreAttacks(GameTestHelper helper) {
+        RareFights.assertUsesAll(helper, GravemareModule.TYPE, true, 1600);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 1700)
+    public void aUsualOneNeverUsesThem(GameTestHelper helper) {
+        RareFights.assertUsesAll(helper, GravemareModule.TYPE, false, 1600);
+    }
+
+    /** Whoever jumps each of the three rings is unhurt, and whoever only jumps the first is hit twice. */
+    @GameTest(structure = ARENA, maxTicks = 140)
+    public void eachOfTheThreeStampsHasToBeJumped(GameTestHelper helper) {
+        ServerPlayer once = arena(helper, CENTRE.add(0, 0, -4));
+        ServerPlayer always = Fixtures.player(helper, CENTRE.add(0, 0, 4));
+        Gravemare mare = mare(helper, once, CENTRE, 3);
+        Poses.attack(mare, Gravemare.TRIPLE);
+        Legs first = new Legs(once);
+        Legs all = new Legs(always);
+        int[] hits = {0};
+        int[] tick = {0};
+        helper.onEachTick(() -> {
+            int since = tick[0]++ - Gravemare.TRIPLE.windUp() + 1;
+            boolean jumps = since >= 0 && since < Gravemare.STAMPS * Gravemare.NEXT_STAMP && since % Gravemare.NEXT_STAMP <= 2;
+            first.walkTo(once.position(), 0, jumps && since < Gravemare.NEXT_STAMP);
+            once.setOnGround(first.isStanding());
+            all.walkTo(always.position(), 0, jumps);
+            always.setOnGround(all.isStanding());
+            if (once.getHealth() < 20) {
+                hits[0]++;
+                once.setHealth(20);
+                once.damageCooldownTime = 0;
+            }
+            helper.assertValueEqual(always.getHealth(), 20F, "health of the one who jumped them all");
+            if (tick[0] == Gravemare.TRIPLE.windUp() + Gravemare.TRIPLE.active() + 1) {
+                helper.assertValueEqual(hits[0], 2, "hits on the one who jumped once");
+                Fixtures.leave(once);
+                Fixtures.leave(always);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void theFireBurnsWhoeverStandsStill(GameTestHelper helper) {
+        graveFire(helper, false);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void theFireMissesWhoeverKeepsTurning(GameTestHelper helper) {
+        graveFire(helper, true);
+    }
+
+    /** @param runs whether the player runs, and turns round at each new fire */
+    private static void graveFire(GameTestHelper helper, boolean runs) {
+        ServerPlayer player = arena(helper, CENTRE);
+        Gravemare mare = mare(helper, player, START, 3);
+        Poses.attack(mare, Gravemare.GRAVE_FIRE);
+        Legs legs = new Legs(player);
+        int[] tick = {0};
+        int[] hits = {0};
+        helper.onEachTick(() -> {
+            if (runs) {
+                // A few ticks after each place has begun to glow.
+                boolean isTurned = (tick[0] - Gravemare.GRAVE_FIRE.windUp() + 6) / 10 % 2 == 1;
+                run(player, legs, helper.absoluteVec(CENTRE.add(isTurned ? -8 : 8, 0, 0)));
+            }
+            if (player.getHealth() < 20) {
+                hits[0]++;
+                player.setHealth(20);
+                player.damageCooldownTime = 0;
+            }
+            if (++tick[0] == Gravemare.GRAVE_FIRE.length()) {
+                Fixtures.leave(player);
+                helper.assertTrue(runs ? hits[0] == 0 : hits[0] >= 1, hits[0] + " fires hit");
                 helper.succeed();
             }
         });
@@ -184,7 +268,7 @@ public final class GravemareTests {
                 player.setLastClientInput(mare.currentAttack() == Gravemare.BUCK_LEFT ? RIGHT : LEFT);
             }
             if (rode[0] && !player.isPassenger()) {
-                helper.assertValueEqual(player.getHealth(), 15F, "health after the fall");
+                helper.assertValueEqual(player.getHealth(), 11F, "health after the fall");
                 helper.assertFalse(mare.isOpen(), "That was no trick");
                 helper.assertTrue(player.getDeltaMovement().horizontalDistance() > 0.5, "It should throw the rider off");
                 Fixtures.leave(player);
@@ -258,7 +342,7 @@ public final class GravemareTests {
         Vec3 away = mare.position().subtract(player.position());
         mare.setYBodyRot((float) Math.toDegrees(Math.atan2(-away.x, away.z)));
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(player.getHealth(), 14F, "health after the kick");
+            helper.assertValueEqual(player.getHealth(), 8F, "health after the kick");
             helper.assertTrue(mare.currentAttack() == Gravemare.KICK, "It should have kicked");
             Fixtures.leave(player);
         });

@@ -8,100 +8,115 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Red deer whose antlers are in leaf. The leaves are its health: the game hides them from the bottom up, and they glow like its eyes. */
+/**
+ * A stag in the rut: black with the peat it has rolled in, scarred by others of its kind, with raw antlers. The velvet on them hangs in
+ * bloody rags, and the game hides it from the bottom up as it loses health. A rare one is grey with age.
+ */
 public final class MendingStag implements Creature {
-    private static final Ramp COAT = Ramp.of("#5C3C27", "#7A5235", "#956A42", "#AD7E4F", "#C29664", "#D6B17F");
-    private static final Ramp HIND = Ramp.of("#6B4E38", "#866549", "#A07C5B", "#B8946F", "#CCAC87", "#DEC4A1");
-    private static final Ramp MANE = Ramp.of("#3F2A1E", "#543828", "#6B4A33", "#835D40", "#9A7250");
-    private static final Ramp CREAM = Ramp.of("#A28A6B", "#C4AF8E", "#DCCBAB", "#EFE0C2");
-    private static final Ramp BARK = Ramp.of("#43352A", "#5C4939", "#776048", "#937A5C", "#AE9675");
+    private static final Ramp COAT = Ramp.of("#1C1412", "#2B1E19", "#3D2A21", "#533A2B", "#6E4F39");
+    private static final Ramp OLD = Ramp.of("#1D1A1A", "#2C2827", "#413B38", "#5B534D", "#7B7268");
+    private static final Ramp MANE = Ramp.of("#120D0C", "#1E1613", "#2D201A", "#3F2D23");
+    private static final Ramp PALE = Ramp.of("#54483C", "#776755", "#9A8871", "#B8A78D");
+    private static final Ramp ANTLER = Ramp.of("#4A382A", "#6E5640", "#9A8064", "#C8B391", "#EBDFC4");
+    private static final Ramp VELVET = Ramp.of("#3A0F10", "#5C1816", "#84261F", "#A83A2C");
+    private static final Ramp BONE = Ramp.of("#5E5648", "#8F8570", "#BDB398", "#DCD4BC");
+    private static final Ramp WOOD = Ramp.of("#4A3422", "#6B4D31", "#8C6944");
+
+    private static final List<String> RARE = List.of("rival*", "shaft_*", "feather_*", "vane_*");
 
     @Override public String id() { return "mending_stag"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("stag", "mending_stag", "mending_stag_glow", 1), new Look("stag, half its health", "mending_stag", "mending_stag_glow", 1),
-            new Look("stag, last leaves gone", "mending_stag", "mending_stag_glow", 1), new Look("hind", "mending_hind", "mending_stag_glow", 1),
-            new Look("asleep", "mending_stag_asleep", "mending_stag_asleep_glow", 1), new Look("hind, asleep", "mending_hind_asleep", null, 1));
+        return List.of(new Look("stag", "mending_stag", "mending_stag_glow", 1), new Look("half its health", "mending_stag", "mending_stag_glow", 1),
+            new Look("rare", "mending_stag_rare", "mending_stag_rare_glow", 1), new Look("asleep", "mending_stag_asleep", null, 1));
     }
 
-    /** The same parts the game hides: leaves as health falls, and everything on the head and neck that a hind doesn't have. */
+    /** The same parts that the game hides. */
     @Override public List<String> hidden(Look look) {
-        List<String> parts = switch (look.name()) {
-            case "stag", "asleep" -> List.of();
-            case "stag, half its health" -> List.of("leaf_low", "leaf_mid");
-            case "stag, last leaves gone" -> List.of("leaf_low", "leaf_mid", "leaf_top");
-            default -> List.of("leaf_low", "leaf_mid", "leaf_top", "beam", "brow", "beam_high", "tine", "crown_front", "crown_back", "mane");
-        };
-        List<String> boxes = new ArrayList<>();
-        for (String p : parts) for (String side : new String[] {"_l", "_r"}) {
-            if (p.startsWith("leaf")) boxes.addAll(List.of(p + "_a" + side, p + "_b" + side));
-            else boxes.add(p + side);
-        }
-        if (parts.contains("mane")) boxes.addAll(List.of("mane", "mane_front", "mane_throat"));
+        List<String> boxes = new ArrayList<>(look.name().equals("rare") ? List.of() : RARE);
+        if (look.name().equals("half its health")) boxes.addAll(List.of("velvet_low*", "velvet_mid*"));
         return boxes;
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean hind = look.name().startsWith("hind"), asleep = look.name().endsWith("asleep");
-        coat(t, hind ? HIND : COAT, hind);
-        face(t, asleep);
-        // A hind has no leaves to dim, and nothing else of her glows once her eyes are shut.
-        if (!hind || !asleep) antlers(t, asleep);
+        boolean isRare = look.name().equals("rare");
+        coat(t, isRare ? OLD : COAT, isRare);
+        face(t, look.name().equals("asleep"), isRare);
+        antlers(t);
+        trophies(t, isRare);
     }
 
-    /** Warm on the back, pale below, with a cream rump that flashes when it turns away, and dark lower legs. */
-    private static void coat(Tex t, Ramp coat, boolean hind) {
-        t.fill("chest,withers,loin,rump,neck,skull,snout,jaw,ear_l,arm_l,thigh_l,shin_l,shank_l,cannon_l,pastern_l,tail", p -> {
-            // The mane throws shade on the neck, but a hind has none, so the neck is painted as if it stood free.
-            double tone = p.tone() + 0.05 + (p.box.name.equals("neck") ? 0.4 * p.shade : 0) + 0.012 * (p.y - 18) + 0.12 * Pattern.coat(p, 0.6, 4);
-            boolean trunk = p.box.name.equals("chest") || p.box.name.equals("loin") || p.box.name.equals("rump");
-            if (trunk && p.up < -0.5) return CREAM.at(tone + 0.2);
-            if (trunk && p.down >= p.fh - 1 - p.fx % 3 / 2) tone += 0.24;
-            if (p.box.name.equals("thigh_l") && (!p.side() || p.face == Face.FRONT)) tone -= 0.25;
-            if (p.box.name.equals("rump") && p.face == Face.BACK && Math.abs(p.x) < 4 && p.down < 8 || p.box.name.equals("tail")) return CREAM.at(tone + (p.face == Face.BACK ? 0.15 : 0.3));
-            if (hind && spotted(p)) return CREAM.at(tone + 0.25);
-            if (p.y < 12 && p.box.part.name.matches("shin_l|shank_l|hock_l|hoof_l")) tone -= 0.16;
+    /** Dark all over and darkest below, where it has lain in the mud, which has dried pale on its legs. */
+    private static void coat(Tex t, Ramp coat, boolean isRare) {
+        t.fill("chest,hump,loin,rump,neck,skull,brow,snout,bridge,jaw,ear_l,arm_l,thigh_l,shin_l,shank_l,cannon_l,pastern_l,tail", p -> {
+            double tone = p.tone() + 0.1 + 0.018 * (p.y - 18) + 0.2 * Pattern.coat(p, 0.7, 4);
+            if (p.box.name.equals("rump") && p.face == Face.BACK && Math.abs(p.x) < 3.5 && p.down < 7) return PALE.at(tone - 0.2);
+            if (p.box.name.equals("tail")) return MANE.at(tone + 0.2);
+            if (p.box.part.name.matches("shin_l|hock_l|hoof_l") && p.y < 7) return Pattern.hash(p.u, p.v / 2, 5) > 0.55 ? PALE.at(tone - 0.25) : MANE.at(tone + 0.1);
+            if (p.box.name.equals("thigh_l") && !p.side()) tone -= 0.2;
             return coat.at(tone);
         });
-        t.fill("chest:top,withers:top,loin:top,rump:top,nape", p -> Math.abs(p.x) < 1 ? coat.at(p.tone() - 0.32) : Tex.KEEP);
-        t.fill("hoof_l,hoof_back_l", p -> Ramp.hex(p.down == 0 && p.side() ? "#4A3C33" : p.up > 0.5 ? "#3B2F28" : "#2C2320"));
-        t.fill("mane", p -> MANE.at(p.tone() + 0.05 + 0.2 * Pattern.coat(p, 0.8, 7)));
-        // The pale throat shows between the ears and the dark chest.
-        t.fill("mane:front", p -> p.fy < 5 - Math.abs(p.fx - 3.5) * 0.8 ? CREAM.at(0.75 - 0.06 * p.fy) : Tex.KEEP);
-        t.fringe("mane_front:front", MANE, true, 0.7);
-        t.fringe("brisket:left", MANE, true, 0.6);
-        t.fill("mane_throat:left", p -> p.back < (p.fy % 3 == 0 ? 0 : p.fy % 3 == 1 ? 1 : 2) ? 0 : MANE.at(0.62 - 0.03 * p.fy));
-        t.fill("nape:left", p -> p.back > (p.fy % 3 == 1 ? 1 : 0) ? 0 : MANE.at(0.55));
-        t.fill("neck:front", p -> CREAM.at(0.75 - 0.03 * p.fy - (p.fx % 5 == 0 ? 0.25 : 0)));
+        t.fill("hoof_l,hoof_back_l", p -> Ramp.hex(p.down == 0 && p.side() ? "#3A302A" : p.up > 0.5 ? "#2A221E" : "#171210"));
+        t.fill("mane", p -> (isRare ? OLD : MANE).at(p.tone() - (isRare ? 0.15 : -0.1) + 0.3 * Pattern.coat(p, 0.8, 7)));
+        t.fringe("mane_front:front", MANE, true, 0.6);
+        t.fringe("brisket:left", MANE, true, 0.5);
+        t.fringe("shag_l:left", MANE, true, 0.7);
+        t.fill("mane_throat:left", p -> p.back < (p.fy % 3 == 0 ? 0 : p.fy % 3 == 1 ? 1 : 2) ? 0 : MANE.at(0.75 - 0.03 * p.fy));
+        t.fill("nape:left", p -> p.back > (p.fy % 3 == 1 ? 2 : p.fy % 3) ? 0 : MANE.at(0.7));
+        t.fill("ridge:left", p -> p.fy < 1 + Math.floorMod(p.back * 7, 3) - (p.back > 6 ? 0 : 1) ? 0 : MANE.at(0.75));
+        // Long scars from other antlers, healed pale, three and two next to each other.
+        t.fill("loin:left+right,rump:left+right,chest:left+right", p -> {
+            int slant = p.back - p.down / 2;
+            boolean isRump = p.box.name.equals("rump"), isChest = p.box.name.equals("chest");
+            boolean isCut = isRump ? slant == 1 && p.down > 1 && p.down < 6 : isChest ? slant == 3 && p.down > 2 && p.down < 7 : (slant == 0 || slant == 3) && p.down > 0 && p.down < 6;
+            return isCut ? Ramp.hex(isChest ? "#7C4438" : "#8A6A5B") : Tex.KEEP;
+        });
     }
 
-    /** Two staggered rows of fawn spots along the hind's flanks. */
-    private static boolean spotted(Tex.Px p) {
-        return (p.box.name.equals("chest") || p.box.name.equals("loin") || p.box.name.equals("rump") || p.box.name.equals("thigh_l")) && p.side()
-            && p.face != Face.FRONT && (p.fy == 2 && p.fx % 4 == 1 || p.fy == 4 && p.fx % 4 == 3);
-    }
-
-    /** Dark muzzle, pale chin and eye ring, and green light in the eyes. Asleep, only a dark line is left of the eye. */
-    private static void face(Tex t, boolean asleep) {
-        t.pens("k", "#1E1714", "g", asleep ? "#1E1714" : "#A9E39A/#8FDE84", "c", "#DCCBAB", "d", "#5C4030", "n", "#2B211D", "l", "#4A3A33", "p", "#C9A48C");
-        t.flanks("skull", 0, 0, "", ".cc", "ckg", ".kk", "..c");
-        t.flanks("snout", 0, 0, "ddd", "dd", "ddd", "ccccc");
-        t.stamp("snout", Face.TOP, 0, 0, ".dd.", ".dd.", "dddd", "dddd", "dddd");
-        t.stamp("snout", Face.FRONT, 0, 0, "dddd", "dddd", "cccc", "cccc");
-        t.fill("nose", p -> Ramp.hex(p.up > 0.5 ? "#4A3A33" : "#1E1714"));
-        t.fill("jaw", p -> CREAM.at(p.tone() + 0.1));
-        t.stamp("ear_l", Face.FRONT, 0, 1, ".p.", ".p.", ".p.");
+    /** A scowl over deep eyes that throw the light back, a wet black nose, and foam at the mouth. */
+    private static void face(Tex t, boolean asleep, boolean isRare) {
+        t.fill("snout", p -> p.z < -17 ? MANE.at(p.tone() + 0.05) : Tex.KEEP);
+        t.fill("nose", p -> Ramp.hex(p.up > 0.5 ? "#3A3130" : p.face == Face.FRONT && (p.fx == 0 || p.fx == 3) ? "#050404" : "#1B1514"));
+        t.fill("brow", p -> MANE.at(p.tone() + 0.15));
+        t.pens("k", "#080606", "g", asleep ? "#080606" : "#E4F7B8/#D6F29A", "w", "#B9AD9A", "d", "#2B211D");
+        t.flanks("skull", 0, 2, "kkkk", "kggk", ".kk.");
+        t.flanks("snout", 0, 3, "wdwdwww");
+        t.fill("jaw", p -> p.up > 0.5 ? Ramp.hex("#4A1A18") : p.face == Face.FRONT ? PALE.at(0.7) : PALE.at(p.tone() - 0.1));
+        t.stamp("ear_l", Face.FRONT, 0, 1, ".k.", ".k.", ".k.", ".k.");
+        // One ear has been torn in a fight.
         t.stamp("ear_l", Face.FRONT, 0, 0, "_._");
         t.stamp("ear_l", Face.BACK, 0, 0, "_._");
+        if (isRare) t.flanks("skull", 0, 1, "..w", "", "", "...w");
     }
 
-    /** Bark with a little moss at the root, and sprays of small leaves with a blossom here and there. The leaves dim while it sleeps. */
-    private static void antlers(Tex t, boolean asleep) {
-        t.fill("beam_*,brow_l,tine_l,crown_*", p -> BARK.at(p.tone() + 0.12 + 0.12 * Pattern.bristle(p.fx, p.fy, 3)));
-        t.pens("d", "#3F7A44", "g", "#58A457", "G", asleep ? "#5CAE5A/#24502A" : "#6FCB6A/#6FCB6A", "p", "#F2A7C3", "y", "#F7DDA0", "b", "#776048");
-        t.stamp("leaf_low_a_l", Face.FRONT, 0, 0, "_______", "_GG____", "_ggd___", "__d__GG", "GG__ggd", "ggd__d_");
-        t.stamp("leaf_low_b_l", Face.LEFT, 0, 0, "____GG_", "_p__ggd", "pyp__d_", "_p_____", "__GG___", "_dggd__");
-        t.stamp("leaf_top_a_l", Face.FRONT, 0, 0, "__GG_p_", "_dggpyp", "GG_d_p_", "ggd__GG", "_d__dgg", "_____d_");
-        t.stamp("leaf_top_b_l", Face.LEFT, 0, 0, "___GG__", "GG_ggd_", "ggd_d__", "_d__GG_", "____ggd", "__G__d_");
+    /** Dark and grooved at the root, polished to bone at the points, with blood where the velvet has just come off. */
+    private static void antlers(Tex t) {
+        t.fill("beam_l,beam_mid_l,beam_high_l", p -> {
+            double height = p.box.name.equals("beam_l") ? 0.15 : p.box.name.equals("beam_mid_l") ? 0.4 : 0.62;
+            boolean isRaw = Pattern.hash(p.fx / 2, p.fy / 3, p.box.name.length()) > 0.68;
+            return isRaw ? VELVET.at(p.tone() + 0.3) : ANTLER.at(height + 0.3 * p.tone() + (p.fx % 2 == 0 ? 0.08 : -0.08));
+        });
+        t.fill("brow_l,bez_l,trez_l,tine_front_l,crown_l,crown_out_l", p -> {
+            double toTip = p.side() ? 1 - (double) p.down / p.fh : 1;
+            return ANTLER.at(0.35 + 0.7 * toTip);
+        });
+        t.fill("velvet_*", p -> {
+            // Rags: some threads reach further down than others.
+            int length = p.fh - (int) (Pattern.hash(p.fx, p.box.name.length(), 9) * 5);
+            boolean isHole = p.fy > 2 && Pattern.hash(p.fx, p.fy, 13) > 0.84;
+            return p.fy >= length || isHole ? 0 : VELVET.at(0.95 - 0.09 * p.fy + 0.25 * (Pattern.hash(p.fx, p.fy / 2, 3) - 0.5));
+        });
+    }
+
+    /** The arrows, and a weathered skull with the same light in its sockets. */
+    private static void trophies(Tex t, boolean isRare) {
+        t.fill("shaft_a", p -> WOOD.at(p.tone() + 0.1));
+        t.fill("feather_a,vane_a", p -> Math.floorMod(p.fx - p.fy, 4) == 3 || p.fx == 1 ? Ramp.hex("#8B847A") : Ramp.hex(p.fy < 1 ? "#D8D2C4" : "#B9B1A2"));
+        t.fill("rival,rival_snout", p -> BONE.at(p.tone() + 0.1 + 0.2 * Pattern.patches(p.x, p.y, p.z, 2, 5)));
+        t.fill("rival_beam_*,rival_tine_*,rival_top_*", p -> BONE.at(p.tone() - 0.1 + 0.2 * Pattern.bristle(p.fx, p.fy, 3)));
+        t.pens("k", "#0B0908", "g", isRare ? "#0B0908/#7FA05A" : "#0B0908", "t", "#DCD4BC", "d", "#5E5648");
+        t.flanks("rival", 0, 1, ".kkk", ".kgk", ".kkk");
+        t.flanks("rival_snout", 0, 0, "kk", ".k", "tdtdt");
+        t.stamp("rival_snout", Face.FRONT, 0, 0, "kddk", "k..k", "tddt");
     }
 }
