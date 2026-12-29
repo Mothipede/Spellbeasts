@@ -19,7 +19,7 @@ import net.minecraft.world.entity.Mob;
 
 /**
  * Pictures of what the shared ones can't show, because there the beast doesn't act: the thread, the webs and the young, in a
- * dim cave of deepslate. Writes {@code build/pictures/web_spider_scenes.png}, one row for each scene. The last one also proves
+ * cave of deepslate. Writes {@code build/pictures/web_spider_scenes.png}, one row for each scene. The last one also proves
  * on a real client that the thread hauls a player in.
  */
 public final class WebSpiderScenes implements FabricClientGameTest {
@@ -50,7 +50,7 @@ public final class WebSpiderScenes implements FabricClientGameTest {
             command("fill -13 " + (Y - 1) + " -13 13 " + (Y + 9) + " 13 deepslate");
             command("fill -12 " + Y + " -12 12 " + (Y + 8) + " 12 air");
             for (String at : List.of("-6 -36 4", "6 -36 4", "0 -36 11", "0 -36 -6")) {
-                command("setblock " + at + " light[level=9]");
+                command("setblock " + at + " light[level=14]");
             }
             world.getConnection().waitForChunksRender();
             String side = "8.5 -38.5 4.5 facing 0.5 -39.5 4.5";
@@ -62,7 +62,9 @@ public final class WebSpiderScenes implements FabricClientGameTest {
             scene("web", side, false, spider -> Poses.attack(spider, attack("web")), 12, 20, 26, 40);
             scene("net", "7 -36 9 facing 0.5 -39.5 6", true, spider -> Poses.attack(spider, attack("net")), 18, 28, 36, 50);
             scene("brood", side, true, spider -> Poses.attack(spider, attack("brood")), 24, 28, 34, 50);
-            scene("rare", "-3.5 -38 -4 facing 0.5 -39.2 0.5", true, spider -> { }, 5);
+            scene("rare", "-1.8 -39.6 3 facing 0.5 -39.2 0.5", true, spider -> { }, 5);
+            scene("rare from behind", "2.6 -39 -2.4 facing 0.5 -39.1 0", true, spider -> { }, 5);
+            scene("rare flurry", "3.5 -39.8 3.5 facing 0.5 -39 0.8", true, spider -> Poses.attack(spider, attack("flurry")), 14, 19);
             hauled();
         }
         sheet.save();

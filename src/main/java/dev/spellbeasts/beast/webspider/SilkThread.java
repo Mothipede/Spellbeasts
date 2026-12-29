@@ -25,7 +25,7 @@ public final class SilkThread extends Projectile {
     /** Bigger than it looks, so that a swing at the thread nearly always finds it. */
     static final float SIZE = 0.9F;
     /** How far from its victim the knot sits, in blocks. */
-    private static final double BEFORE_THEM = 1.4;
+    private static final double BEFORE_THEM = 1.9;
 
     /** The number of the entity it holds, or 0. */
     private static final EntityDataAccessor<Integer> DATA_HELD = SynchedEntityData.defineId(SilkThread.class, EntityDataSerializers.INT);

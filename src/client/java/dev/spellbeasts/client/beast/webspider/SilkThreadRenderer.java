@@ -12,6 +12,9 @@ import net.minecraft.world.phys.Vec3;
 
 /** Draws the thread: from the spider's front legs to the knot, and on to whoever it holds. */
 final class SilkThreadRenderer extends EntityRenderer<SilkThread, SilkThreadRenderer.State> {
+    /** Smaller than a flying ball, because whoever hangs on the thread looks right at it. */
+    private static final float KNOT_SIZE = 0.6F;
+
     private final Silk silk;
 
     SilkThreadRenderer(EntityRendererProvider.Context context) {
@@ -41,6 +44,7 @@ final class SilkThreadRenderer extends EntityRenderer<SilkThread, SilkThreadRend
         silk.submitThread(state.knot, state.victim, pose, collector, state.lightCoords);
         pose.pushPose();
         pose.translate(0, (float) state.knot.y, 0);
+        pose.scale(KNOT_SIZE, KNOT_SIZE, KNOT_SIZE);
         silk.submitKnot(pose, collector, state.lightCoords);
         pose.popPose();
         super.submit(state, pose, collector, camera);
