@@ -157,6 +157,16 @@ public final class PowerEvents {
         PlayerPowers.of(player).applyAsked(player);
     }
 
+    // Shots
+
+    /** Called when an arrow or trident that somebody shot has been added to the world. */
+    public static void onShot(AbstractArrow shot) {
+        ItemStack weapon = shot.getWeaponItem();
+        if (weapon != null && shot.getOwner() instanceof ServerPlayer player) {
+            runEach(player, weapon, Family.RANGED, (power, use) -> power.onShot(use, shot));
+        }
+    }
+
     // Hits
 
     /** Called around {@code Player.attack}. */

@@ -38,7 +38,7 @@ An axe is melee against creatures and a tool on blocks.
 | Family | Hooks from SPEC |
 |---|---|
 | Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
-| Ranged | `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
+| Ranged | `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
 | Armour | `armourTick`, `onHurt`, `glideTick`, `onAirKey`, `onLanding` |
