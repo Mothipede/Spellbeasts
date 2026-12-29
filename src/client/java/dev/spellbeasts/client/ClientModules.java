@@ -16,6 +16,7 @@ import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
 import dev.spellbeasts.client.beast.penguin.PenguinClientModule;
 import dev.spellbeasts.client.beast.newt.NewtClientModule;
+import dev.spellbeasts.client.beast.owl.OwlClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.rattlequill.RattlequillClientModule;
@@ -81,6 +82,7 @@ final class ClientModules {
             NewtClientModule::register,
             DeathCurseClientModule::register,
             IceBearClientModule::register,
+            OwlClientModule::register,
     };
 
     static void registerAll() {
