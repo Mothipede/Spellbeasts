@@ -47,7 +47,7 @@ public final class HundredhideFightTests {
 
         private Vec3 nearestQuill() {
             return helper.getLevel().getEntitiesOfClass(Quill.class, inside(), Quill::isStuck).stream().map(Quill::position)
-                    .min(Comparator.comparingDouble(player::distanceToSqr)).orElse(null);
+                    .min(Comparator.comparingDouble((Vec3 at) -> player.distanceToSqr(at))).orElse(null);
         }
 
         @Override
