@@ -58,15 +58,10 @@ public final class GoldwingPower extends BeastPower {
     private static final ByLevel RIP_CHANCE = new ByLevel(15, 25, 35, 50, 65, 80, 100);
     private static final ByLevel DRIFT_RANGE = new ByLevel(2, 2.5F, 3, 3.5F, 4, 5, 6);
 
-
     @Override
     public int dropEnchantment(PowerUse use, ResourceKey<Enchantment> enchantment, @Nullable BlockState block) {
         ResourceKey<Enchantment> mine = use.family() == Family.TOOLS ? Enchantments.FORTUNE : Enchantments.LOOTING;
-        return enchantment == mine ? luck(use) : 0;
-    }
-
-    private static int luck(PowerUse use) {
-        return (int) use.at(LUCK);
+        return enchantment == mine ? (int) use.at(LUCK) : 0;
     }
 
     @Override

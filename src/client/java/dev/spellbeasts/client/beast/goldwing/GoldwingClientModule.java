@@ -17,7 +17,7 @@ public final class GoldwingClientModule {
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, GoldwingModule.TYPE.entity(), GoldwingRenderer::new);
         // At full brightness, so that the gaps between them can be seen at night.
         EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, GoldwingModule.FEATHER,
-                context -> new ThrownItemRenderer<>(context, 1, true));
+                context -> new ThrownItemRenderer<>(context, 1.5F, true));
     }
 
     private GoldwingClientModule() {

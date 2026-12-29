@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.goldwing;
 
 import dev.spellbeasts.Spellbeasts;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -43,7 +44,10 @@ public final class GoldFeather extends ThrowableItemProjectile {
     @Override
     public void tick() {
         super.tick();
-        if (!level().isClientSide() && tickCount > Goldwing.FEATHERS.reach() / SPEED) {
+        if (level().isClientSide()) {
+            // A thin golden line shows where the gaps are.
+            level().addParticle(new DustParticleOptions(GoldwingModule.GOLD, 0.6F), getX(), getY(0.5), getZ(), 0, 0, 0);
+        } else if (tickCount > Goldwing.FEATHERS.reach() / SPEED) {
             discard();
         }
     }

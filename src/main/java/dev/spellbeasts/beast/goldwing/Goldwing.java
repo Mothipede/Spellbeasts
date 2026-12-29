@@ -471,6 +471,7 @@ public final class Goldwing extends BeastEntity {
         return isNoGravity();
     }
 
+    /** It has wings, also when it falls out of the sky. */
     @Override
     protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
@@ -548,8 +549,8 @@ public final class Goldwing extends BeastEntity {
                 && level.getBlockEntity(nest) instanceof GoldwingNestEntity home ? home : null;
     }
 
+    /** Where it goes when nothing is happening: never far from its nest, or from the place where it appeared. */
     private @Nullable Vec3 somewhereToSit() {
-        // Never strays far from its nest or the place where it appeared.
         Vec3 middle = Vec3.atCenterOf(nest == null ? appearedAt() : nest);
         return findPerch(middle.subtract(position()).multiply(1, 0, 1).add(random.nextGaussian() * 8, 0, random.nextGaussian() * 8), HOP);
     }
