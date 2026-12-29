@@ -5,6 +5,7 @@ import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.util.ModStats;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.item.Items;
@@ -54,6 +55,29 @@ public final class CursedNightTests {
         helper.assertTrue(third, "Again three nights later");
         player.kill(helper.getLevel());
         Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** The dice are thrown once a night, whatever an operator or a bed does to the clock. */
+    @GameTest(environment = NIGHT)
+    public void eachNightBeginsOnce(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long now = level.getDefaultClockTime();
+        // The game may have asked already.
+        CursedNight.hasNightBegun(level);
+        boolean stopped = CursedNight.hasNightBegun(level);
+        // All within one tick, so that no other test notices.
+        helper.setTime(now / DAY * DAY + DAY + 6000);
+        boolean noon = CursedNight.hasNightBegun(level);
+        helper.setTime(now / DAY * DAY + DAY + 18000);
+        boolean jumped = CursedNight.hasNightBegun(level);
+        boolean again = CursedNight.hasNightBegun(level);
+        helper.setTime(now);
+        CursedNight.hasNightBegun(level);
+        helper.assertFalse(stopped, "Not again while the clock stands still");
+        helper.assertFalse(noon, "Not by day");
+        helper.assertTrue(jumped, "Also when the clock jumps to midnight");
+        helper.assertFalse(again, "Not twice in that night");
         helper.succeed();
     }
 

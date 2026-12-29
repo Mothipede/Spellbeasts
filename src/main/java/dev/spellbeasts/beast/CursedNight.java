@@ -35,7 +35,6 @@ import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -44,7 +43,6 @@ import org.jspecify.annotations.Nullable;
  * it has got its prey. Each player has nights of their own; the others see and hear nothing of the warning.
  */
 public final class CursedNight {
-    private static final int NIGHTFALL = 13000;
     private static final int CATCHES = 3;
     private static final double CHANCE = 0.2;
     private static final int NIGHTS_BETWEEN = 3;
@@ -56,6 +54,9 @@ public final class CursedNight {
     /** It doesn't appear above someone in a cave, or below someone on a tower. */
     private static final int SAME_HEIGHT = 16;
 
+    /** On the level: the day of the last night that has begun. */
+    private static final AttachmentType<Long> LAST_NIGHTFALL =
+            AttachmentRegistry.createPersistent(Spellbeasts.id("last_nightfall"), Codec.LONG);
     /** There while a player's night is cursed. The player's own game colours the sky by it. */
     public static final AttachmentType<Boolean> CURSED = AttachmentRegistry.create(Spellbeasts.id("cursed_night"),
             builder -> builder.persistent(Codec.BOOL).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
@@ -103,7 +104,7 @@ public final class CursedNight {
         if (!SpawnRule.hasDays(level)) {
             return;
         }
-        if (level.getDefaultClockTime() % 24000 == NIGHTFALL && level.getGameRules().get(GameRules.ADVANCE_TIME)) {
+        if (hasNightBegun(level)) {
             for (ServerPlayer player : level.players()) {
                 if (isDue(player) && level.getRandom().nextDouble() < CHANCE * SpellbeastsConfig.get().spawnRate) {
                     start(player);
@@ -113,6 +114,19 @@ public final class CursedNight {
         if (level.getGameTime() % 20 == 0) {
             level.players().stream().filter(CursedNight::isCursed).toList().forEach(CursedNight::follow);
         }
+    }
+
+    /**
+     * Whether a night has begun since the last call: true once for each night. It doesn't wait for a certain tick, because the
+     * clock may stop at it or jump over it.
+     */
+    static boolean hasNightBegun(ServerLevel level) {
+        long today = day(level);
+        if (!SpawnRule.isNight(level) || level.getAttachedOrElse(LAST_NIGHTFALL, -1L) == today) {
+            return false;
+        }
+        level.setAttached(LAST_NIGHTFALL, today);
+        return true;
     }
 
     /** Whether this night may be cursed for the player at all. */

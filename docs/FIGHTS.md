@@ -210,7 +210,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 
 ## 3. The curses
 
-**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. At dusk the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player.
+**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player.
 
 ### Clinger
 **It is on your back. Use the world to get it off.**
