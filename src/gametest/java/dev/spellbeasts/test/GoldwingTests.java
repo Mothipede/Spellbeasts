@@ -445,7 +445,8 @@ public final class GoldwingTests {
         });
     }
 
-    @GameTest(maxTicks = 500, skyAccess = true)
+    // Alone, because it flies further than its own area, and other tests would be in its way.
+    @GameTest(maxTicks = 500, skyAccess = true, environment = "spellbeasts_test:alone")
     public void withoutANestItDropsTheLootWhereItLands(GameTestHelper helper) {
         Fixtures.floor(helper);
         Goldwing bird = birdWithNest(helper, null);
