@@ -175,7 +175,7 @@ Two beasts in one item. The pair's level is the lower of the two.
 | Pair | Items | What happens | Numbers |
 |---|---|---|---|
 | Emberwolf + Stormheron: **Thunderhead** | melee, ranged | Critical hits, mace smashes and full-draw shots explode | Radius 3, damage 3/4/5/6/7/9/12, once every 3 s |
-| Hushmoth + Razorback: **Backstab** | melee | From behind, the weapon's own damage is tripled (instead of the Hushmoth's bonus) | Once every 3 s |
+| Hushmoth + Razorback: **Backstab** | melee | From behind, the weapon's own damage is tripled (instead of the Hushmoth's bonus). Like every bonus it is halved against players, and all bonuses together add at most 20 | Once every 3 s |
 | Quarrymole + Goldwing: **Motherlode** | pickaxe | Mines the whole ore vein with its fortune | Up to 32 blocks |
 | Quarrymole + Anvilback: **Wide Bore** | pickaxe, shovel | Mines 3x3. An ore with Motherlode goes first | Only blocks no harder than the one you broke |
 | Hushmoth + Goldwing: **Light Fingers** | tools | Fortune on ores and crops, Silk Touch on the rest | |

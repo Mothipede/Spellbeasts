@@ -4,6 +4,10 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.hushmoth.HushmothPower;
+import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
 import java.util.List;
@@ -19,6 +23,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -425,6 +430,63 @@ public final class HushmothTests {
         finish(helper, player);
     }
 
+    @GameTest(maxTicks = 100)
+    public void backstabWithRealSwings(GameTestHelper helper) {
+        ServerPlayer player = holdingBackstab(helper);
+        Mob golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new Vec3(4, 2, 3.5));
+        turnMob(golem, NORTH);
+        Mob bystander = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(5.5, 2, 3.5));
+        turnMob(bystander, NORTH);
+        // The player has only just taken the sword, so this blow has no strength, and it must not use up the pause.
+        helper.assertTrue(swingAt(player, golem) < 10, "A hasty blow is no stab");
+        Fixtures.tick(player, 30);
+        player.setOnGround(true);
+        bystander.setHealth(bystander.getMaxHealth());
+        bystander.damageCooldownTime = 0;
+        float stab = swingAt(player, golem);
+        helper.assertTrue(stab > 18 && stab < 24, "Expected three times the 6 of the sword and a little of the Razorback, got " + stab);
+        helper.assertTrue(bystander.getHealth() > bystander.getMaxHealth() - 3, "The sweep is no stab");
+        Fixtures.tick(player, 30);
+        helper.assertTrue(swingAt(player, golem) < 15, "Not twice in 3 seconds");
+        helper.runAfterDelay(62, () -> {
+            Fixtures.tick(player, 30);
+            helper.assertTrue(swingAt(player, golem) > 18, "After 3 seconds it should work again");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest
+    public void backstabHasLimits(GameTestHelper helper) {
+        ServerPlayer player = holdingBackstab(helper);
+        Mob golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, new Vec3(4, 2, 3.5));
+        turnMob(golem, NORTH);
+        golem.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 15);
+        helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 35F, "damage of a blow of 15, with at most 20 more");
+        golem.discard();
+        // Another attacker, because the first one has used up the pause.
+        ServerPlayer second = Fixtures.player(helper, PLAYER);
+        second.setItemInHand(InteractionHand.MAIN_HAND, player.getMainHandItem().copy());
+        ServerPlayer victim = Fixtures.player(helper, new Vec3(4, 2, 3.5));
+        turn(victim, NORTH);
+        victim.hurtServer(helper.getLevel(), second.damageSources().playerAttack(second), 4);
+        helper.assertValueEqual(victim.getHealth(), 10.75F, "health after 4 and half of the 8 and 2.5 that a mob would take");
+        Fixtures.leave(victim);
+        Fixtures.leave(second);
+        finish(helper, player);
+    }
+
+    @GameTest
+    public void theDragonIsStabbedInTheTail(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        // Not added to the world, where it would fly off through the other tests. At rotation 0 it flies to the north.
+        EnderDragon dragon = new EnderDragon(EntityTypes.ENDER_DRAGON, helper.getLevel());
+        dragon.snapTo(player.getX(), player.getY(), player.getZ() + 5, 0, 0);
+        helper.assertFalse(HushmothPower.isBehind(player, dragon), "This is where its head is");
+        dragon.snapTo(player.getX(), player.getY(), player.getZ() - 5, 0, 0);
+        helper.assertTrue(HushmothPower.isBehind(player, dragon), "This is where its tail is");
+        finish(helper, player);
+    }
+
     @GameTest
     public void bossesAlwaysNotice(GameTestHelper helper) {
         ServerPlayer player = room(helper);
@@ -614,6 +676,24 @@ public final class HushmothTests {
                     || pos.getY() == 1 || pos.getY() == 6;
             helper.setBlock(pos, shell ? Blocks.STONE : Blocks.AIR);
         }
+    }
+
+    /** A player in the room with a Razorback and a Hushmoth of level III in an iron sword. */
+    private static ServerPlayer holdingBackstab(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        turn(player, NORTH);
+        ItemStack sword = Fixtures.with(Items.IRON_SWORD, HushmothModule.TYPE, 3);
+        BeastItems.put(sword, new BoundBeast(RazorbackModule.TYPE, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        return player;
+    }
+
+    /** A real blow at a mob with full health. Returns what it lost. */
+    private static float swingAt(ServerPlayer player, Mob mob) {
+        mob.setHealth(mob.getMaxHealth());
+        mob.damageCooldownTime = 0;
+        player.attack(mob);
+        return mob.getMaxHealth() - mob.getHealth();
     }
 
     /** Between the player and the north end of the room. */

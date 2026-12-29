@@ -22,6 +22,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -86,7 +87,8 @@ public final class HushmothPower extends BeastPower {
         LivingEntity target = hit.target();
         hit.add(hit.damage() * 2);
         hit.afterwards(() -> {
-            use.world().sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 20, 0.3, 0.3, 0.3, 0.4);
+            // Few, because the Razorback adds 8 of its own to the same hit.
+            use.world().sendParticles(ParticleTypes.CRIT, target.getX(), target.getY(0.6), target.getZ(), 4, 0.3, 0.3, 0.3, 0.6);
             use.world().playSound(null, target.blockPosition(), SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 1, 0.7F);
         });
         return true;
@@ -95,7 +97,9 @@ public final class HushmothPower extends BeastPower {
     /** Whether someone stands in the half that a creature doesn't face, the half where a shield wouldn't help it either. */
     public static boolean isBehind(LivingEntity attacker, LivingEntity target) {
         Vec3 to = attacker.position().subtract(target.position());
-        return to.dot(Vec3.directionFromRotation(0, target.getYHeadRot())) < 0;
+        double inFront = to.dot(Vec3.directionFromRotation(0, target.getYHeadRot()));
+        // The Ender Dragon is the one creature whose rotation points to its tail.
+        return target instanceof EnderDragon ? inFront > 0 : inFront < 0;
     }
 
     @Override
