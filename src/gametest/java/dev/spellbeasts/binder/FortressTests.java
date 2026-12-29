@@ -299,6 +299,8 @@ public final class FortressTests {
     private static void checkPit(GameTestHelper helper, ServerLevel wild, BoundingBox arena) {
         BoundingBox pit = new BoundingBox(arena.minX(), arena.minY() + 1, arena.minZ(), arena.maxX(), wild.getMaxY(), arena.maxZ());
         helper.assertValueEqual(find(wild, pit, ArenaPiece::isPaleGround), List.of(), "pale walls of the pit");
+        BoundingBox sky = new BoundingBox(arena.minX() + 1, arena.maxY() + 1, arena.minZ() + 1, arena.maxX() - 1, wild.getMaxY(), arena.maxZ() - 1);
+        helper.assertValueEqual(find(wild, sky, state -> !state.isAir()), List.of(), "what hangs over the arena");
         // Four sides of 30, at least a few blocks high.
         helper.assertTrue(find(wild, pit, state -> state.is(Fortress.LONG_THUNDER.wall)).size() > 4 * 30 * 5, "The pit has dark walls");
     }

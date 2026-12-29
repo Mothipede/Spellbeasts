@@ -48,8 +48,8 @@ final class ArenaPiece extends FortressPiece {
         for (int x = Math.max(chunk.minX(), boundingBox.minX()); x <= Math.min(chunk.maxX(), boundingBox.maxX()); x++) {
             for (int z = Math.max(chunk.minZ(), boundingBox.minZ()); z <= Math.min(chunk.maxZ(), boundingBox.maxZ()); z++) {
                 boolean isSide = x == boundingBox.minX() || x == boundingBox.maxX() || z == boundingBox.minZ() || z == boundingBox.maxZ();
-                // Down from the top, so that nothing is left hanging.
-                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, x, z); y >= (isSide ? boundingBox.minY() : boundingBox.maxY()); y--) {
+                // Down from the top, so that nothing is left hanging. Not WORLD_SURFACE_WG, which doesn't count trees.
+                for (int y = level.getHeight(Heightmap.Types.WORLD_SURFACE, x, z); y >= (isSide ? boundingBox.minY() : boundingBox.maxY()); y--) {
                     pos.set(x, y, z);
                     if (!isSide) {
                         level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
