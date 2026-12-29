@@ -143,9 +143,9 @@ Bolts need open sky. Under a roof it comes in with the spear.
 |---|---|---|---|---|---|
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
-| Boulder (7 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
+| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
 
-**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A quarter of its health in one rearing (22 HP at level III) topples it: **open 100 t**, on its back.
+**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
 
 ### Quarrymole
@@ -160,13 +160,13 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4 | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
+| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 5 | A paw lifts high | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 8, throws you up | A hump of earth comes at you | Step aside |
 
 It stays out for 60 t, then digs back in (16 t).
 
-**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or other bright light in either hand for 10 t. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
+**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth
