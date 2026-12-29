@@ -3,6 +3,8 @@ package dev.spellbeasts.beast.gravemare;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Sheet;
+import dev.spellbeasts.test.SkinChoice;
+import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -52,6 +54,9 @@ public final class GravemareScenes implements FabricClientGameTest {
             ride();
         }
         sheet.save();
+        SkinChoice.take(context, GravemareModule.TYPE, 5, 1.2, List.of(new SkinChoice.Moment("at rest", null, 8),
+                new SkinChoice.Moment("about to gallop", Gravemare.PASS, 18), new SkinChoice.Moment("about to stamp", Gravemare.REAR, 23),
+                new SkinChoice.Moment("kicks", Gravemare.KICK, 14)));
     }
 
     private void fight() {

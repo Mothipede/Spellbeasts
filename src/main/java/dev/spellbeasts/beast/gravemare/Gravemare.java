@@ -58,7 +58,7 @@ public final class Gravemare extends BeastEntity {
     /** It paws the ground at these ticks, see the animation. */
     private static final int FIRST_PAW = 10;
     private static final int SECOND_PAW = 18;
-    /** Between two passes of one attack: just long enough to turn. */
+    /** Between two passes of one attack, and from the stamp to the kick: just long enough to turn. */
     private static final int TURN = 4;
     private static final int PATH_INTERVAL = 10;
 
@@ -168,7 +168,12 @@ public final class Gravemare extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isVehicle() ? BREATH : attack == PASS && passesLeft > 0 ? TURN : REST;
+        if (isVehicle()) {
+            return BREATH;
+        }
+        // Whoever is still beside it when its head comes up again gets the hooves at once.
+        boolean isCrowded = (attack == REAR || attack == TRIPLE) && getTarget() != null && distanceTo(getTarget()) < KICK_RANGE;
+        return isCrowded || attack == PASS && passesLeft > 0 ? TURN : REST;
     }
 
     /** Under a rider it is right there. Otherwise it would think that there is no way to them, and retreat. */

@@ -722,8 +722,8 @@ Each of them catches one arrow in its life, the first that comes while it has it
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**
 
-**Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`. It is undead.
-**Rare:** it still wears a saddle and drags its last rider by the stirrup, with a lance and a sword stuck in it and the fire showing between its ribs.
+**Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`, low at rest. **They flare up for every attack**, white at the root, and the fire shows between its ribs and in its nostrils; most of all where the attack comes from, like the front hooves for the stamp and the hind ones for the kick. After the stamp they burn down to almost nothing: then it is tired. It is undead.
+**Rare:** it is burning up from inside. The fire always shows between its ribs, stands along its croup and is higher behind the hooves, and it feeds the two rare attacks. It still wears a saddle, with empty stirrups that swing: a hint at the trick.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
 **Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
 **Health** 170. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
@@ -732,12 +732,14 @@ Each of them catches one arrow in its life, the first that comes while it has it
 |---|---|---|---|---|---|
 | Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 15, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
 | Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 12 | Neighs, up on its hind legs | **Jump** as the hooves come down |
-| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 12, long throw | Ears flat, looks over its shoulder | Step away |
+| Hind kick (you stand or creep behind it, or are still beside it when it has rested after the stamp) | 12/3/12 | 2 | 12, long throw | Whirls round, ears flat, looks over its shoulder, hind fetlocks flare | Step away. Get on it or get away before its head comes up |
 | Buck (you sit on it) | 18/5/17 | Its rider | 9, throws you off | Its head turns to one side and stays there | Hold the key to that side |
 | Threefold stamp (rare) | 26/44/30 | Three rings to 9, 16 t apart | 11 each | Rears and stays up longer | Jump three times. Then get on |
-| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up. A ring of small flames 14 t before each fire | Turn round when a ring appears |
+| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up and beats the ground. Fire runs from the hoof to a ring of small flames, 14 t before each fire | Turn round when a ring appears |
 
 **A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
+
+**Soul fire burns:** its rings and fires set you alight for 3 s.
 
 **Trick: ride it.** For the 30 t after the stamp its head hangs: use it to get on. Not when the Keymaster has pulled it out of your item. It bucks, left or right as it likes. Lean to the side its head turns to, by holding left or right when the back humps up. Stay on for **three** in a row and it kneels: **open 90 t**, and you stand beside it. Lean wrong, or not at all, and it throws you.
 **Low health:** three passes in a row. **Extras:** bones, leather.
