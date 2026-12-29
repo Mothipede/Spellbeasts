@@ -129,6 +129,43 @@ public final class BeastItems {
         return beast;
     }
 
+    /** The strongest known beast in this stack, or null if there is none. @param elders whether it may be an Elder */
+    public static @Nullable BoundBeast strongest(ItemStack stack, boolean elders) {
+        BoundBeast best = null;
+        for (BoundBeast beast : beasts(stack)) {
+            if ((elders || !beast.elder()) && beast.resolve() != null && (best == null || beast.isStrongerThan(best))) {
+                best = beast;
+            }
+        }
+        return best;
+    }
+
+    // Marks
+
+    /** Marks this stack, so that {@link #takeMark} finds it wherever the player has put it. Returns the mark, never 0. */
+    public static long mark(ItemStack stack) {
+        long mark = ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
+        stack.set(ModComponents.MARK, mark);
+        return mark;
+    }
+
+    /** Also true for the copy of a bow that an arrow carries. */
+    public static boolean hasMark(ItemStack stack, long mark) {
+        return stack.getOrDefault(ModComponents.MARK, 0L) == mark;
+    }
+
+    /** Finds the marked stack among the player's things and takes the mark off. Null if the player no longer has it. */
+    public static @Nullable ItemStack takeMark(Player player, long mark) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (hasMark(stack, mark)) {
+                stack.remove(ModComponents.MARK);
+                return stack;
+            }
+        }
+        return null;
+    }
+
     private static void store(ItemStack stack, BoundBeasts beasts) {
         if (beasts.beasts().isEmpty()) {
             stack.remove(ModComponents.BEASTS);
