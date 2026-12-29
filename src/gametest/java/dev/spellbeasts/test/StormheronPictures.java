@@ -83,6 +83,16 @@ public final class StormheronPictures implements FabricClientGameTest {
             command("fill -4 -60 -4 4 -57 4 air");
             command("fill -4 -61 -4 4 -61 4 water");
             scene("water", "call");
+            command("fill -4 -61 -4 4 -61 4 grass_block");
+            command("setblock 3 -60 1 lightning_rod");
+            scene("rod", "call");
+            command("setblock 3 -60 1 air");
+            // Three blocks deep, seen by someone at the bottom.
+            command("fill -6 -60 -6 6 -58 6 glass");
+            command("fill -5 -60 -5 5 -58 5 water");
+            camera = "3.5 -60 3.5 facing 0.5 -58 0.5";
+            scene("under_water", "call");
+            command("fill -6 -60 -6 6 -58 6 air");
             command("fill -4 -61 -4 4 -61 4 stone");
             oreSparks();
         }
@@ -116,6 +126,8 @@ public final class StormheronPictures implements FabricClientGameTest {
             cow.snapTo(0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0), 0.5, 200, 0);
             cow.removeFreeWill();
             cow.setNoAi(true);
+            // It stays where it is, but the three steps think that it walks to the right.
+            cow.setDeltaMovement(0.2, 0, 0);
             level.addFreshEntity(cow);
             Stormheron heron = StormheronModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
             heron.snapTo(-2.5, -60, -9.5, 0, 0);

@@ -122,12 +122,12 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills | Walk out of it |
-| Three steps (every 3rd call, from III) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
+| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
+| Three steps (every 3rd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
 | Spear (close) | 14/4/20 | 4 in a line | 6.5 | Neck folds into an S | Step aside, then hit it |
 
 **Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
-Bolts need open sky. Under a roof it comes in with the spear.
+Bolts need open sky. Under a roof it comes in with the spear, also as a helper. On a ladder or the edge of a pillar you are out of its reach.
 **Low health:** it stops backing away and calls every 45 t. **Extras:** feathers, raw copper.
 
 ### Anvilback

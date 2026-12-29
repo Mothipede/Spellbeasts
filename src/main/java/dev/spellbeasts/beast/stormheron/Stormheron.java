@@ -60,6 +60,8 @@ public final class Stormheron extends BeastEntity {
     private static final int STRUCK_DOWN = 80;
 
     private final List<BoltRing> rings = new ArrayList<>();
+    /** Whether the ring of the current {@link #CALL} has stopped following the target. */
+    private boolean ringStands;
     /** When each rod that caught a bolt works again, in game time. */
     private final Map<BlockPos, Long> restingRods = new HashMap<>();
     private int calls;
@@ -79,15 +81,17 @@ public final class Stormheron extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        // A helper stays back and only calls.
-        if (!isHelper() && distance < SPEAR.reach() && hasLineOfSight(target)) {
+        boolean canCall = canCallOn(target);
+        // A helper stays back and calls wherever it can.
+        if ((!isHelper() || !canCall) && distance < SPEAR.reach() && hasLineOfSight(target)) {
             return SPEAR;
         }
-        if (distance > CALL.reach() || !canCallOn(target)) {
+        if (distance > CALL.reach() || !canCall) {
             return null;
         }
         boolean third = calls % 3 == 2 && beastLevel() >= THREE_STEPS_FROM_LEVEL;
-        return third && !isHelper() ? THREE_STEPS : CALL;
+        // Nobody can wade out of the first step in time.
+        return third && !isHelper() && !target.isInWater() ? THREE_STEPS : CALL;
     }
 
     @Override
@@ -138,19 +142,26 @@ public final class Stormheron extends BeastEntity {
                 return;
             }
             rings.add(BoltRing.place(this, CALL, onGround(level, target.position()), RADIUS, CALL.windUp()));
+            ringStands = false;
         }
         BoltRing ring = rings.getFirst();
-        // Mobs don't step aside for a helper's bolt, but they walk, so its ring follows them to the end.
-        int stopsAt = isHelper() ? CALL.windUp() : CALL.windUp() - BoltRing.FILL;
-        if (tick < stopsAt && target != null) {
-            // A little behind the target, so running always helps.
-            ring.setPos(onGround(level, ring.position().lerp(target.position(), 0.4)));
-        }
-        if (tick == CALL.windUp() - BoltRing.FILL) {
-            warn(level, ring);
-        } else if (tick == CALL.windUp()) {
+        int left = CALL.windUp() - tick;
+        if (left == 0) {
             land(level, ring, CALL);
-        } else if (isWeak() && tick == WEAK_CALL_EVERY - 1) {
+        } else if (left > 0) {
+            // In water it stops at once, because wading is half as fast as walking.
+            boolean stops = left <= BoltRing.FILL || !isHelper() && target != null && target.isInWater();
+            if (stops && !ringStands) {
+                ringStands = true;
+                ring.fillFor(left);
+                warn(level, ring);
+            }
+            // Mobs don't step aside for a helper's bolt, but they walk, so its ring follows them to the end.
+            if (target != null && (isHelper() || !ringStands)) {
+                // A little behind the target, so running always helps.
+                ring.setPos(onGround(level, ring.position().lerp(target.position(), 0.4)));
+            }
+        } else if (isWeak() && !isHelper() && tick == WEAK_CALL_EVERY - 1) {
             stopAttack();
         }
     }
@@ -201,19 +212,21 @@ public final class Stormheron extends BeastEntity {
 
     private void land(ServerLevel level, BoltRing ring, Attack attack) {
         Vec3 at = ring.position();
-        ring.discard();
         BlockPos rod = findRod(level, at);
         if (rod != null) {
             strikeRod(level, rod);
-            return;
-        }
-        Lightning.strike(level, at);
-        AABB box = AABB.ofSize(at, RADIUS * 2, 6, RADIUS * 2);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, Stormheron::canCallOn)) {
-            if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(RADIUS)) {
-                strike(victim, attack);
+        } else {
+            Lightning.strike(level, at);
+            // A helper strikes in its owner's name.
+            DamageSource source = isHelper() ? strikeSource() : ring.damage();
+            AABB box = AABB.ofSize(at, RADIUS * 2, 6, RADIUS * 2);
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, Stormheron::canCallOn)) {
+                if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(RADIUS)) {
+                    strike(victim, attack, source);
+                }
             }
         }
+        ring.discard();
     }
 
     /** The bolt goes into the rod instead, and from there into the bird if it stands too close. */
@@ -249,11 +262,14 @@ public final class Stormheron extends BeastEntity {
         return null;
     }
 
-    /** Whether a bolt from the sky would reach it. Leaves and up to three blocks of water don't help. */
+    /**
+     * Whether a bolt from the sky would reach it. Leaves and up to three blocks of water don't help. High on a ladder or over
+     * the edge of a pillar the bolt would land far below, so there it is out of reach like for any other beast.
+     */
     private static boolean canCallOn(LivingEntity target) {
         BlockPos sky = target.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, target.blockPosition());
         double above = sky.getY() - target.getY();
-        return above <= 1 || above <= 3 && !target.level().getFluidState(sky.below()).isEmpty();
+        return above >= -2 && (above <= 1 || above <= 3 && !target.level().getFluidState(sky.below()).isEmpty());
     }
 
     @Override

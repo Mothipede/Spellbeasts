@@ -10,7 +10,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** Lightning to look at and listen to. It touches nothing; whoever calls it does the damage. */
 public final class Lightning {
-    private static final int MOST_SPARKS = 40;
+    private static final int SPARKS_PER_BLOCK = 2;
+    private static final int MOST_SPARKS = 24;
 
     /** A bolt from the sky with its crack, heard about 50 blocks away. Vanilla thunder would be heard everywhere. */
     public static void strike(ServerLevel level, Vec3 at) {
@@ -23,7 +24,7 @@ public final class Lightning {
 
     /** A crooked line of sparks from one point to another. */
     public static void arc(ServerLevel level, Vec3 from, Vec3 to) {
-        int sparks = Math.clamp((int) (from.distanceTo(to) * 4), 3, MOST_SPARKS);
+        int sparks = Math.clamp((int) (from.distanceTo(to) * SPARKS_PER_BLOCK), 3, MOST_SPARKS);
         for (int i = 0; i <= sparks; i++) {
             Vec3 at = from.lerp(to, i / (double) sparks).offsetRandom(level.getRandom(), 0.25F);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
