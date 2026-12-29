@@ -44,9 +44,9 @@ final class Capture {
             boolean passedOn = beast.onPowerLeaves(level, taken);
             // One that burns or falls to death after a player's blow is their kill too, unless it goes back to its owner.
             Player credited = killer != null || beast.isOwed() ? killer : beast.getLastHurtByPlayer();
-            if (credited != null && !taken && !passedOn) {
+            if (credited instanceof ServerPlayer player && !taken && !passedOn) {
                 dropEssence(level, beast);
-                JournalKeeper.lost(killer, beast, weapon == null || hotHolder(level, weapon) == null);
+                JournalKeeper.lost(player, beast, weapon == null || hotHolder(level, weapon) == null);
             }
         }
         return killer != null;

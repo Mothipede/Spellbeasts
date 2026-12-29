@@ -20,6 +20,7 @@ import dev.spellbeasts.journal.Journal;
 import dev.spellbeasts.journal.JournalItem;
 import dev.spellbeasts.journal.Page;
 import dev.spellbeasts.journal.Page.Note;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -224,6 +225,18 @@ public final class JournalTests {
     }
 
     @GameTest
+    public void fallingToDeathAfterAColdBlowIsAColdKill(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 2, NEXT);
+        hit(player, beast);
+        // Nobody is named as the killer here.
+        beast.die(helper.getLevel().damageSources().fall());
+        helper.assertValueEqual(page(player).notes(), Set.of(Note.MET, Note.LOST), "notes");
+        done(helper, player);
+    }
+
+    @GameTest
     public void fullWeaponIsNoColdKill(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
@@ -418,7 +431,7 @@ public final class JournalTests {
         });
         expect(helper, player, "it_remembers_you", () -> {
             BeastEntity loose = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
-            loose.escapeFrom(player, new BoundBeast(TestMod.testBeast, 3));
+            loose.escapeFrom(player.getUUID(), new BoundBeast(TestMod.testBeast, 3), List.of());
             Fixtures.hold(player, Items.IRON_SWORD, true);
             Fixtures.kill(player, loose);
         });
@@ -430,7 +443,7 @@ public final class JournalTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ServerPlayer other = Fixtures.player(helper, MIDDLE);
         BeastEntity loose = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
-        loose.escapeFrom(other, new BoundBeast(TestMod.testBeast, 3));
+        loose.escapeFrom(other.getUUID(), new BoundBeast(TestMod.testBeast, 3), List.of());
         Fixtures.hold(player, Items.IRON_SWORD, true);
         Fixtures.kill(player, loose);
         helper.assertFalse(has(player, "it_remembers_you"), "It broke out of somebody else's gear");
