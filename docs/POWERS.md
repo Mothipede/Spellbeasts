@@ -119,7 +119,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 |---|---|---|
 | Melee, ranged | More damage from behind, or to a mob that hasn't noticed you. Bosses always notice | +20/30/45/55/70/90/120 % of the weapon's own damage |
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
-| Guard | The creature forgets you until it is hit. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
+| Guard | The creature forgets you until you strike it; damage from a beast's power doesn't count as a blow. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
 
 ### Mending Stag: mending

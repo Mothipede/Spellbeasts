@@ -1,6 +1,7 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
@@ -594,6 +595,28 @@ public final class HushmothTests {
             Fixtures.leave(second);
             finish(helper, player);
         });
+    }
+
+    @GameTest
+    public void aRazorbackInTheShieldDoesNotRemindTheMob(GameTestHelper helper) {
+        // Whichever of the two was caught first acts first.
+        razorbackAndForgetting(helper, HushmothModule.TYPE, RazorbackModule.TYPE);
+        razorbackAndForgetting(helper, RazorbackModule.TYPE, HushmothModule.TYPE);
+        helper.succeed();
+    }
+
+    /** Blocks a husk with a shield that holds these two beasts, in this order. */
+    private static void razorbackAndForgetting(GameTestHelper helper, BeastType<?> first, BeastType<?> second) {
+        ServerPlayer player = room(helper);
+        ItemStack shield = Fixtures.with(Items.SHIELD, first, 3);
+        BeastItems.put(shield, new BoundBeast(second, 3));
+        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4, 2, 2));
+        husk.setTarget(player);
+        PowerEvents.onGuard(player, shield, husk);
+        helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "The Razorback should have hurt it");
+        helper.assertTrue(husk.getTarget() == null && !husk.canAttack(player), "It should have forgotten the player");
+        husk.discard();
+        Fixtures.leave(player);
     }
 
     @GameTest
