@@ -2,12 +2,14 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
+import dev.spellbeasts.client.beast.goldwing.GoldwingClientModule;
 import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
+import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
 import java.util.List;
 
@@ -22,6 +24,8 @@ final class ClientModules {
             StormheronClientModule::register,
             AnvilbackClientModule::register,
             MendingStagClientModule::register,
+            GoldwingClientModule::register,
+            HammersClientModule::register,
             OldCinderClientModule::register
     );
 

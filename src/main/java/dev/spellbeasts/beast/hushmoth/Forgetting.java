@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.hushmoth;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -13,7 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.warden.Warden;
 
-/** Mobs that have forgotten a player for a moment. Until then, or until that player hits them, they can't attack them. */
+/** Mobs that have forgotten a player for a moment. Until then, or until that player strikes them, they can't attack them. */
 public final class Forgetting {
     /** Not saved: after a restart every mob remembers. */
     private static final AttachmentType<Forgotten> TYPE = AttachmentRegistry.create(Spellbeasts.id("forgotten"));
@@ -25,7 +26,8 @@ public final class Forgetting {
     static void register() {
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, dealt, taken, blocked) -> {
             Forgotten forgotten = victim.getAttached(TYPE);
-            if (forgotten != null && source.getEntity() != null && source.getEntity().getUUID().equals(forgotten.player)) {
+            // What a beast does on its own is no blow: a Razorback in the same shield would undo the forgetting at once.
+            if (forgotten != null && !source.is(PowerDamage.BEAST_POWER) && source.getEntity() != null && source.getEntity().getUUID().equals(forgotten.player)) {
                 victim.removeAttached(TYPE);
             }
         });

@@ -567,9 +567,10 @@ public abstract class Fighter extends Monster {
             setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
         }
 
+        /** An attack that has begun goes on without a target. Otherwise a stroll could start and carry it off meanwhile. */
         @Override
         public boolean canUse() {
-            return getTarget() != null && getTarget().isAlive();
+            return attack != null || getTarget() != null && getTarget().isAlive();
         }
 
         @Override
