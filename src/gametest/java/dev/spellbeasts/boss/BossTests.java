@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
@@ -505,6 +506,19 @@ public final class BossTests {
         helper.assertValueEqual(friend.position(), place, "place of the friend");
         Fixtures.leave(friend);
         leave(player, lectern);
+        helper.succeed();
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void ownsItsWallsAndNotTheCornersOfARoundRoom(GameTestHelper helper) {
+        for (Direction door : Direction.Plane.HORIZONTAL) {
+            Arena round = new Arena(GrandmotherShellModule.TYPE, helper.absolutePos(new BlockPos(16, 3, 16)), door);
+            int wall = GrandmotherShellModule.TYPE.arena().radius + 1;
+            helper.assertTrue(round.owns(round.at(0, 0, 0)) && round.owns(round.at(wall, 1, 0)) && round.owns(round.at(0, 1, wall)),
+                    "Floor, wall and doorway");
+            helper.assertFalse(round.owns(round.at(wall, 1, wall)), "The corner outside");
+            helper.assertFalse(round.owns(round.at(0, 1, wall + 1)), "The place in front of the door");
+        }
         helper.succeed();
     }
 

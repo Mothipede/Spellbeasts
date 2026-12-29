@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -31,7 +32,8 @@ public final class GrandmotherShellModule {
     static final Block PLATE = registerPlate();
 
     public static final BossType<GrandmotherShell> TYPE = BossType.register("grandmother_shell", GrandmotherShell::new, 3, 2.6F,
-            Boss.attributes(400, 1.7),
+            // A sunk plate is a little lower, and she has to get over its kerb again.
+            Boss.attributes(500, 1.7).add(Attributes.STEP_HEIGHT, 1.25),
             List.of(Boss.PHASE_CHANGE, GrandmotherShell.STAMP, GrandmotherShell.HEAD_SWEEP, GrandmotherShell.PLOUGH, GrandmotherShell.STONES,
                     GrandmotherShell.BUCK, GrandmotherShell.KNEEL),
             AnvilbackModule.TYPE, new GrandmotherShellArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.YELLOW);

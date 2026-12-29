@@ -371,14 +371,14 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 **Look:** an ancient Anvilback, 3.0 x 2.6, 4.2 long, moss and a few crooked books grown into her shell, and a long glowing crack along its top. Shell base 46x15x54, dome 38x14x44, head 15x12x17 with a beard of moss, legs 13x13x13. Stone `#4A4F4C` `#636A64` `#7F8878`, moss `#6E7F45`, skin `#6E6248`, crack `#E0653F`.
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
-**Health** 400. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Stamp | all (twice in a row in 3) | 30/20/24 | Ground ring to 10 | 12 | One front leg rises slowly | Jump the ring |
 | Head sweep | all | 18/6/16 | 4 in front | 10 | Head swings far to one side | Go to the other |
 | Plough | all | 28/40/24 | Straight to the wall, 3 wide, 0.5 b/t | 13 | Head tucks under like a shovel | Step out of the lane |
-| Rolling stones | all | 24/40/16 | Three stones, one after another | 8 | Shell shakes | Move across |
+| Rolling stones | all | 24/40/16 | Three stones, one after another, 16 far. A kerb or the lectern stops them | 8 | Shell shakes | Move across |
 | Buck | after each opening | 24/6/20 | Everyone on her, radius 3 | 4, long throw | She trembles and creaks | Jump off |
 
 **Trick: weigh her, then climb.** When she stands on a plate it sinks for 20 t and clamps her feet: **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
