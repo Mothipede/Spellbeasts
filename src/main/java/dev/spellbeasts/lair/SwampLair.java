@@ -474,7 +474,8 @@ final class SwampLair extends LairDesign {
 
         private boolean isWet(int x, int z) {
             int side = Math.abs(x - C);
-            if (x > C + 5 && z < NAVE + 2 || Math.hypot(x - C, z - NAVE - 16) < 2.5) {
+            // Dry below the stairs, where the beast appears, and in front of the steps to the altar.
+            if (x > C + 5 && z < NAVE + 2 || side <= 4 && z > NAVE_END - 3 || Math.hypot(x - C, z - NAVE - 16) < 3.2) {
                 return false;
             }
             return noise(x, z, 5, 60) > (side > 6 ? 0.36 : 0.64);
@@ -517,9 +518,10 @@ final class SwampLair extends LairDesign {
             // The rafter that came down with it.
             beam(level, chunk, log(look.log, Direction.Axis.Z), C + 1, FLOOR_Y, NAVE + 8, C + 5, FLOOR_Y + 3, NAVE + 12);
             // Benches: some still stand in rows, for a service without a congregation.
-            for (int z : new int[] {NAVE + 4, NAVE + 6, NAVE + 17, NAVE + 20}) {
+            for (int z : new int[] {NAVE + 4, NAVE + 6, NAVE + 20}) {
                 for (int side : new int[] {-1, 1}) {
-                    for (int across = 3; across <= 5; across++) {
+                    // Never beside the foot of a pillar: stairs change their shape for their neighbours.
+                    for (int across = 2; across <= (z == NAVE + 4 ? 3 : 4); across++) {
                         if (chance(C + side * across, 64, z, 5) > 0 && !(side > 0 && z < NAVE + 9 && z > NAVE + 5)) {
                             mix(level, chunk, FLOOR, C + side * across, FLOOR_Y - 1, z);
                             stair(level, chunk, look.roofStairs, BACK, Half.BOTTOM, C + side * across, FLOOR_Y, z);
@@ -556,13 +558,19 @@ final class SwampLair extends LairDesign {
             put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, x, 4, z);
         }
 
+        /** The stairs round it take their shape from each other, so nothing may replace one of them. */
+        private static boolean isFootOfPillar(int x, int z) {
+            int bay = Math.floorMod(z - PILLARS[0], 5);
+            return Math.abs(Math.abs(x - C) - 6) <= 1 && (bay <= 1 || bay == 4) && z >= PILLARS[0] - 1 && z <= PILLARS[4] + 1;
+        }
+
         /** What fell from the roof, overgrown where the light comes in. */
         private void rubble(WorldGenLevel level, BoundingBox chunk, int middleX, int middleZ, double radius, double height) {
             for (int x = middleX - 5; x <= middleX + 5; x++) {
                 for (int z = middleZ - 5; z <= middleZ + 5; z++) {
                     double away = Math.hypot(x - middleX, z - middleZ);
                     double top = height * (1 - away / radius) + 0.8 * noise(x, z, 2, 66) - 0.2;
-                    if (Math.abs(x - C) > 10 || away > radius || top <= 0) {
+                    if (Math.abs(x - C) > 10 || away > radius || top <= 0 || isFootOfPillar(x, z)) {
                         continue;
                     }
                     int full = (int) Math.floor(top);
@@ -827,8 +835,11 @@ final class SwampLair extends LairDesign {
             foot(level, chunk, Blocks.MOSSY_COBBLESTONE, x, -1, z);
             fill(level, chunk, look.log, x, 0, z, x, 2, z);
             // The upper half stands beside the lower one.
-            fill(level, chunk, look.fence, x + side, 2, z, x + side, 4, z);
-            put(level, chunk, look.fence, x + 2 * side, 4, z);
+            Direction out = side > 0 ? Direction.EAST : Direction.WEST;
+            put(level, chunk, fence(look.fence, out.getOpposite()), x + side, 2, z);
+            put(level, chunk, look.fence, x + side, 3, z);
+            put(level, chunk, fence(look.fence, out), x + side, 4, z);
+            put(level, chunk, fence(look.fence, out.getOpposite()), x + 2 * side, 4, z);
             hang(level, chunk, Blocks.LANTERN, x + 2 * side, 3, z);
         }
 
