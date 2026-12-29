@@ -52,7 +52,7 @@ public final class MovingPlayerTests {
     public void rareRattlequill(GameTestHelper helper) {
         HitRates rates = HitRates.ofRare(helper, RattlequillModule.TYPE);
         rates.measure(() -> {
-            rates.assertFair("roll");
+            rates.assertFair("lances");
             rates.assertHitsCareless("burst");
         });
     }

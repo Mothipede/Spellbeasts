@@ -1,6 +1,6 @@
 # Rattlequill: a crested porcupine, low and wide, that is more quill than beast. The quills lie in four rows, and
 # `row_1` flies first. A shot row is hidden by the game, so everything under the rows has to look finished without them.
-# A rare one has seven overlong quills more, rare_1 to rare_7, with the skulls of two that came too close.
+# A rare one has seven overlong quills more, rare_1 to rare_7: it shoots them with the others and levels them like lances when it runs at you.
 model rattlequill
 class Rattlequill dev.spellbeasts.client.beast.rattlequill
 texture 128 64
@@ -34,9 +34,6 @@ part whole 0 0 0
       mirror quill_2b_l
       part rare_2 -1.4 13.4 0.6 0 0 -12
         box rare_2 -1.9 12.4 0.1 1 19 1 like=rare_1
-        part skull_big -1.4 24.4 0.8 48 14 0
-          box rare_skull_big -3.9 22.4 -1.7 5 4 5
-          box rare_jaw_big -3.4 21.4 -1.7 4 1 3
       part rare_3 3.9 12.6 0.6 0 0 40
         box rare_3 3.4 11.6 0.1 1 19 1 like=rare_1
     part row_3 0 13.6 5 -62 0 0
@@ -53,9 +50,6 @@ part whole 0 0 0
         box rare_4 -2.8 12.4 4.1 1 19 1 like=rare_1
       part rare_5 4.4 12.6 4.6 0 0 46
         box rare_5 3.9 11.6 4.1 1 19 1 like=rare_1
-        part skull_small 4.4 23.6 4.8 40 -30 -40
-          box rare_skull_small 2.9 22.1 3.3 3 3 4
-          box rare_snout_small 3.4 22.1 1.3 2 2 2
     part row_4 0 12.8 9 -72 0 0
       box veil_4 -7 12.2 9 14 8 0 like=veil_1
       part quill_4 -1 12.8 8.8 0 0 -7
@@ -164,19 +158,19 @@ anim open 60 loop look=bald
   foot back_l path 0:1.5,0,-3
   foot back_r path 0:-1.5,0,-3
 
-# Its back to you: the quills go up, the tail rattles, it leans in. One row flies at 22, the next at 30.
-anim volley 47 marks=22,9,16
-  whole pos 0:0,0,0 14:0,0.4,-1.5 20:0,-0.6,-2.5 23:0,-0.4,1.5/l 28:0,-0.6,-1 31:0,-0.4,1.8/l 47:0,0,0
-  whole rot 0:0,0,0 14:4,0,0 20:12,0,0 23:-5,0,0/l 28:9,0,0 31:-6,0,0/l 38:0,0,0 47:0,0,0
-  head rot 0:0,0,0 10:-10,-52,-8 20:-6,-58,-10 24:6,-30,0 30:-4,-50,-6 40:0,0,0 47:0,0,0
+# Its back to you: the quills go up, the tail rattles, it leans in. One row flies at 22, the next at 32.
+anim volley 47 marks=22,11,14
+  whole pos 0:0,0,0 14:0,0.4,-1.5 20:0,-0.6,-2.5 23:0,-0.4,1.5/l 29:0,-0.6,-1.6 33:0,-0.4,1.8/l 47:0,0,0
+  whole rot 0:0,0,0 14:4,0,0 20:12,0,0 23:-5,0,0/l 29:10,0,0 33:-6,0,0/l 40:0,0,0 47:0,0,0
+  head rot 0:0,0,0 10:-10,-52,-8 20:-6,-58,-10 24:6,-30,0 32:-4,-50,-6 41:0,0,0 47:0,0,0
   row_1 rot 0:0,0,0 10:44,0,0 20:50,0,0 22:-34,0,0/l 30:-20,0,0 47:0,0,0
-  row_2 rot 0:0,0,0 11:44,0,0 28:52,0,0 30:-32,0,0/l 38:-18,0,0 47:0,0,0
+  row_2 rot 0:0,0,0 11:44,0,0 30:52,0,0 32:-32,0,0/l 40:-18,0,0 47:0,0,0
   row_3 rot 0:0,0,0 12:42,0,0 20:50,0,0 22:-26,0,0/l 30:-12,0,0 47:0,0,0
-  row_4 rot 0:0,0,0 13:42,0,0 28:50,0,0 30:-16,0,0/l 38:-8,0,0 47:0,0,0
-  crest rot 0:0,0,0 10:24,0,0 31:24,0,0 47:0,0,0
-  tail rot 0:0,0,0 8:-34,0,0 32:-34,0,0 47:0,0,0
-  rattle wave rot 0,24,0 times=10 from=6 to=30
-  skirt_l rot 0:0,0,0 12:0,0,-30 30:0,0,-30 47:0,0,0
+  row_4 rot 0:0,0,0 13:42,0,0 30:50,0,0 32:-16,0,0/l 40:-8,0,0 47:0,0,0
+  crest rot 0:0,0,0 10:24,0,0 33:24,0,0 47:0,0,0
+  tail rot 0:0,0,0 8:-34,0,0 34:-34,0,0 47:0,0,0
+  rattle wave rot 0,24,0 times=10 from=6 to=32
+  skirt_l rot 0:0,0,0 12:0,0,-30 32:0,0,-30 47:0,0,0
   skirt_r same skirt_l
   foot front_l,front_r,back_l,back_r stay
 
@@ -263,18 +257,24 @@ anim burst 50 marks=22,14,14 look=rare
   rattle wave rot 0,26,0 times=9 from=2 to=24
   foot front_l,front_r,back_l,back_r stay
 
-# Only a rare one: tucks in its head and legs until it is a ball of quills, rocks back once, and rolls.
-anim roll 66 marks=20,32,14 look=rare
-  whole pos 0:0,0,0 10:0,-1.6,0 15:0,-1,3 20:0,2,0 50:0,2,0 53:0,-1,0 66:0,0,0
-  body rot 0:0,0,0 10:8,0,0 15:-26,0,0 20:0,0,0 22:96,0,0/l 24:192,0,0/l 26:288,0,0/l 28:384,0,0/l 30:480,0,0/l 32:576,0,0/l 34:672,0,0/l 36:768,0,0/l 38:864,0,0/l 40:960,0,0/l 42:1056,0,0/l 44:1152,0,0/l 46:1248,0,0/l 48:1344,0,0/l 50:1440,0,0/l 53:1456,0,0 58:1436,0,0 66:1440,0,0
-  head rot 0:0,0,0 10:58,0,0 20:78,0,0 50:78,0,0 55:20,0,0 66:0,0,0
-  head pos 0:0,0,0 10:0,-1,3 20:0,-2,5 50:0,-2,5 55:0,0,0 66:0,0,0
-  arm_l,arm_r scale 0:1,1,1 12:1,1,1 19:0.3,0.3,0.3 50:0.3,0.3,0.3 54:1,1,1 66:1,1,1
-  thigh_l,thigh_r scale 0:1,1,1 12:1,1,1 19:0.3,0.3,0.3 50:0.3,0.3,0.3 54:1,1,1 66:1,1,1
-  row_1 rot 0:0,0,0 12:30,0,0 20:14,0,0 50:14,0,0 66:0,0,0
-  row_2 rot 0:0,0,0 12:40,0,0 20:36,0,0 50:36,0,0 66:0,0,0
-  row_3 rot 0:0,0,0 12:34,0,0 20:26,0,0 50:26,0,0 66:0,0,0
-  row_4 rot 0:0,0,0 12:28,0,0 20:-8,0,0 50:-8,0,0 66:0,0,0
-  skirt_l rot 0:0,0,0 12:0,0,-40 50:0,0,-40 66:0,0,0
+# Only a rare one: turns its back, stands all quills up and rattles, stamps with one hind foot and the other, then drops them level. The seven long ones
+# reach out like lances, and it gallops backwards behind them.
+anim lances 66 marks=20,32,14 look=rare
+  whole pos 0:0,0,0 6:0,0.6,-1 13:0,0.4,-2 18:0,-2,-3 21:0,-0.6,1/l 51:0,-0.6,0 56:0,-1.8,-2 66:0,0,0
+  whole rot 0:0,0,0 6:3,0,0 13:4,0,0 18:9,0,0 21:3,0,0/l 51:3,0,0 56:-7,0,0 66:0,0,0
+  body wave rot 4,0,2 from=20 to=52 times=8
+  head rot 0:0,0,0 5:-10,54,8 18:-8,60,10 52:-8,54,8 66:0,0,0
+  jaw rot 0:0,0,0 6:14,0,0 18:22,0,0 52:16,0,0 66:0,0,0
+  row_1 rot 0:0,0,0 6:56,0,0 13:60,0,0 18:-22,0,0 21:-26,0,0/l 52:-26,0,0 58:14,0,0 66:0,0,0
+  row_2 rot 0:0,0,0 6:52,0,0 13:56,0,0 18:-24,0,0 21:-28,0,0/l 52:-28,0,0 58:14,0,0 66:0,0,0
+  row_3 rot 0:0,0,0 6:46,0,0 13:50,0,0 18:-20,0,0 21:-24,0,0/l 52:-24,0,0 58:12,0,0 66:0,0,0
+  row_4 rot 0:0,0,0 6:40,0,0 13:44,0,0 18:-12,0,0 21:-16,0,0/l 52:-16,0,0 58:10,0,0 66:0,0,0
+  crest rot 0:0,0,0 6:34,0,0 18:28,0,0 52:20,0,0 66:0,0,0
+  skirt_l rot 0:0,0,0 6:0,0,-60 18:0,0,-34 52:0,0,-34 66:0,0,0
   skirt_r same skirt_l
-  rattle wave rot 0,24,0 times=8 from=2 to=20
+  tail rot 0:0,0,0 6:-34,0,0 52:-20,0,0 66:0,0,0
+  rattle wave rot 0,26,0 times=16 from=2 to=52
+  foot back_l path 0:0,0,0 3:0,3.4,0 5:0,0,0/l 11:0,3.4,0 13:0,0,0/l 66:0,0,0 from=20 to=52 times=8 stride=-9 lift=2.2 duty=0.35
+  foot back_r path 0:0,0,0 7:0,3.4,0 9:0,0,0/l 15:0,3.4,0 17:0,0,0/l 66:0,0,0 from=20 to=52 times=8 stride=-9 lift=2.2 duty=0.35 phase=0.15
+  foot front_l path 0:0,0,0 66:0,0,0 from=20 to=52 times=8 stride=-9 lift=2.2 duty=0.35 phase=0.5
+  foot front_r path 0:0,0,0 66:0,0,0 from=20 to=52 times=8 stride=-9 lift=2.2 duty=0.35 phase=0.65

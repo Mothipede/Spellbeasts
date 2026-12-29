@@ -8,6 +8,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
@@ -23,19 +26,25 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. A rare one also charges several times
- * in a row, shakes the ground, and whirls round with the swords that are stuck in it.
+ * Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. Whoever gets round it is under the ridge
+ * of blades on its back when it throws itself down. A rare one also charges several times in a row, whirls round with the swords that
+ * are stuck in it, and throws itself onto them: that drives them deeper, and for a while it hardly rests.
  */
 public final class Razorback extends BeastEntity {
     static final Attack CHARGE = new Attack("charge", 30, 28, 24, 16, 18);
     static final Attack SWEEP = new Attack("sweep", 12, 4, 14, 2.5F, 12);
-    static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 10);
+    /** Onto its side, with the blades on its back first, for whoever is beside or behind it. Then it has to get up again. */
+    static final Attack WALLOW_LEFT = new Attack("wallow_left", 16, 4, 26, 2.2F, 13);
+    static final Attack WALLOW_RIGHT = new Attack("wallow_right", 16, 4, 26, 2.2F, 13);
 
     // Only a rare one.
     /** A short charge, up to {@link #RUNS} times in a row and each with a new aim, until one hits somebody or a wall. */
     static final Attack RAMPAGE = new Attack("rampage", 16, 20, 8, 16, 14);
-    /** Comes down with both front hooves. The shock runs along the ground, and whoever jumps it isn't hurt. */
-    static final Attack QUAKE = new Attack("quake", 20, 14, 18, 8, 12);
+    /**
+     * Throws itself flat on its back, onto its swords. The shock runs along the ground, and whoever jumps it isn't hurt and finds it
+     * belly up. But the swords go in deeper, see {@link #hasSwordsDriven}.
+     */
+    static final Attack QUAKE = new Attack("quake", 20, 14, 26, 8, 12);
     /** Hits all round. The answer is to step back. */
     static final Attack SWORD_SPIN = new Attack("sword_spin", 14, 10, 16, 2.6F, 14);
 
@@ -46,6 +55,7 @@ public final class Razorback extends BeastEntity {
     private static final SoundEvent SCRAPE = ModSounds.register("beast.razorback.scrape");
     private static final SoundEvent ANGRY = ModSounds.register("beast.razorback.charge");
     private static final SoundEvent SWORDS = ModSounds.register("beast.razorback.swords");
+    private static final SoundEvent THUD = ModSounds.register("beast.razorback.thud");
     private static final SoundEvent QUAKES = ModSounds.register("beast.razorback.quake");
     private static final SoundEvent CRASH = ModSounds.register("beast.razorback.crash");
 
@@ -77,13 +87,28 @@ public final class Razorback extends BeastEntity {
     /** A rare one shakes the ground when its target is this near, but not near enough for its tusks. */
     private static final double QUAKE_RANGE = 5.5;
     private static final double CLOSE = 3.2;
+    /** The same for its back, when they aren't in front of it. */
+    private static final double BESIDE = 2.8;
     private static final int REST = 30;
+    /** For so long the swords stay deep, unless a wall jolts them loose, and it rests this short between its attacks. */
+    private static final int DRIVEN = 200;
+    private static final int DRIVEN_REST = 10;
+    /** It lies on its back for so many ticks after it has come down, and takes this much more there. */
+    private static final int BELLY_UP = 24;
+    private static final float SOFT_BELLY = 1.5F;
     /** It steps into its sweep, in blocks a tick, or everyone who keeps walking would get past the tusks. */
     private static final double LUNGE = 0.35;
     /** For so long nobody can raise the shield that has stopped a charge, as after the blow of an axe. */
     private static final float SHIELD_DOWN = 5;
     /** Makes a helper charge about every 4 seconds, with the attack itself. */
     private static final int HELPER_REST = 20;
+
+    private static final EntityDataAccessor<Boolean> DATA_DRIVEN = SynchedEntityData.defineId(Razorback.class, EntityDataSerializers.BOOLEAN);
+
+    /** Client: how deep its swords are, 1 driven in and less than 0 flung out, and the same a tick ago. */
+    private float swordDepth;
+    private float lastSwordDepth;
+    private int drivenFor;
 
     private Vec3 chargeStart = Vec3.ZERO;
     private boolean chargeHit;
@@ -99,11 +124,54 @@ public final class Razorback extends BeastEntity {
         super(type, level);
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_DRIVEN, false);
+    }
+
+    // The swords of a rare one
+
+    /** Whether it has just driven its swords in deeper. Until they work loose again it hardly rests. Works on both sides. */
+    public boolean hasSwordsDriven() {
+        return entityData.get(DATA_DRIVEN);
+    }
+
+    private void driveSwords(boolean driven) {
+        if (driven != hasSwordsDriven()) {
+            entityData.set(DATA_DRIVEN, driven);
+            playSound(SWORDS, 1.2F, driven ? 0.7F : 1.2F);
+        }
+        drivenFor = driven ? DRIVEN : 0;
+    }
+
+    /** Client: how deep its swords are, 1 driven in, 0 as usual, and less while they swing out in its whirl. */
+    public float swordDepth(float partialTicks) {
+        return Mth.lerp(partialTicks, lastSwordDepth, swordDepth);
+    }
+
+    private void moveSwords() {
+        boolean swings = shownAttack() == SWORD_SPIN && SWORD_SPIN.isActive(attackTicks());
+        lastSwordDepth = swordDepth;
+        swordDepth = Mth.lerp(0.5F, swordDepth, hasSwordsDriven() ? 1 : swings ? -0.7F : 0);
+    }
+
+    /** Whether it lies on its back after it has thrown itself onto its swords. */
+    private boolean isBellyUp() {
+        return currentAttack() == QUAKE && attackTicks() >= QUAKE.windUp() && attackTicks() < QUAKE.windUp() + BELLY_UP;
+    }
+
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        return super.damageTaken(source, isBellyUp() ? amount * SOFT_BELLY : amount);
+    }
+
     // Choosing
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        boolean isSpecial = isRare() && wantsRareAttack && !isHelper();
+        // With its swords deep in it only runs, and neither whirls nor throws itself down again.
+        boolean isSpecial = isRare() && wantsRareAttack && !isHelper() && !hasSwordsDriven();
         if (!isHelper() && hasLineOfSight(target)) {
             if (isSpecial && distance < CLOSE) {
                 return SWORD_SPIN;
@@ -112,17 +180,18 @@ public final class Razorback extends BeastEntity {
                 return QUAKE;
             }
             Vec3 to = target.position().subtract(position());
-            boolean isBehind = to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3 * distance;
-            if (isBehind && distance < 2.8) {
-                return KICK;
+            Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
+            boolean isInFront = to.dot(ahead) > 0.3 * distance;
+            if (!isInFront && distance < BESIDE) {
+                return to.dot(ahead.yRot(Mth.HALF_PI)) > 0 ? WALLOW_LEFT : WALLOW_RIGHT;
             }
-            if (!isBehind && distance < CLOSE) {
+            if (isInFront && distance < CLOSE) {
                 return SWEEP;
             }
         }
         // Finding out whether there is a way to the target takes the game some work, so it isn't done every tick.
         if (tickCount % 10 == 0 && canCharge(target) && canReach(target)) {
-            if (isSpecial) {
+            if (isSpecial || hasSwordsDriven()) {
                 runsLeft = RUNS - 1;
                 return RAMPAGE;
             }
@@ -146,7 +215,7 @@ public final class Razorback extends BeastEntity {
     /** Cuts off the way of whoever runs, also with its tusks. It still never leaves its line. */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return isCharge(attack) ? AIM_LOCK + distance / speedOf(attack) : attack == SWEEP ? AIM_LOCK : 0;
+        return isCharge(attack) ? AIM_LOCK + distance / speedOf(attack) : attack == SWEEP || isWallow(attack) ? AIM_LOCK : 0;
     }
 
     /** Not where a tree or wall is in the way, or everyone who runs about in a wood would have it stuck all the time. */
@@ -159,7 +228,11 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : REST;
+        return isHelper() ? HELPER_REST : hasSwordsDriven() ? DRIVEN_REST : REST;
+    }
+
+    private static boolean isWallow(Attack attack) {
+        return attack == WALLOW_LEFT || attack == WALLOW_RIGHT;
     }
 
     private static boolean isCharge(Attack attack) {
@@ -183,10 +256,10 @@ public final class Razorback extends BeastEntity {
         return isHelper() ? super.damageOf(attack) * 2 : super.damageOf(attack);
     }
 
-    /** It kicks with its back to the target. */
+    /** It throws itself down with its side to the target. */
     @Override
     protected float facing(Attack attack) {
-        return attack == KICK ? 180 : 0;
+        return attack == WALLOW_LEFT ? 90 : attack == WALLOW_RIGHT ? -90 : 0;
     }
 
     // Attacking
@@ -206,6 +279,8 @@ public final class Razorback extends BeastEntity {
         if (attack == QUAKE) {
             if (tick == QUAKE.windUp()) {
                 playSound(QUAKES, 1.2F, 1);
+                kickUpDust(level, 30);
+                driveSwords(true);
             }
             ring.tick(level, tick);
         } else if (attack == SWORD_SPIN) {
@@ -214,6 +289,15 @@ public final class Razorback extends BeastEntity {
             }
             if (attack.isActive(tick)) {
                 strikeAround(position(), attack.reach() + getBbWidth() / 2, attack);
+            }
+        } else if (isWallow(attack)) {
+            if (tick == attack.windUp() + 1) {
+                // Now it lies on the ground.
+                playSound(THUD, 1, 1);
+                kickUpDust(level, 20);
+            }
+            if (attack.isActive(tick)) {
+                strikeInFront(attack, 150);
             }
         } else if (attack.isActive(tick)) {
             if (attack == SWEEP && !isHelper() && !isEdgeAhead()) {
@@ -317,6 +401,8 @@ public final class Razorback extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (isCharge(attack)) {
             toss(victim, aim(), THROW);
+        } else if (isWallow(attack)) {
+            toss(victim, aim(), 0.4);
         }
     }
 
@@ -327,6 +413,7 @@ public final class Razorback extends BeastEntity {
         // A helper is never stuck: that would only punish its owner.
         if (hasForce && !isHelper() && open(STUCK)) {
             playSound(CRASH, 1, 1);
+            driveSwords(false);
             Vec3 tusks = position().add(aim().scale(getBbWidth() / 2 + SNOUT));
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(wall)),
                     tusks.x, getY(0.4), tusks.z, 30, 0.3, 0.3, 0.3, 0.1);
@@ -421,6 +508,15 @@ public final class Razorback extends BeastEntity {
         super.aiStep();
         if (level().isClientSide()) {
             ring.show();
+            moveSwords();
+        } else if (drivenFor > 0) {
+            if (--drivenFor == 0) {
+                driveSwords(false);
+            } else if (drivenFor % 8 == 0 && level() instanceof ServerLevel level) {
+                // It snorts.
+                Vec3 snout = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(getBbWidth() / 2 + SNOUT + 0.2));
+                level.sendParticles(ParticleTypes.WHITE_SMOKE, snout.x, getY(0.35), snout.z, 3, 0.1, 0.05, 0.1, 0.01);
+            }
         }
     }
 

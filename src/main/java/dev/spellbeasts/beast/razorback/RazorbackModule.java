@@ -13,7 +13,8 @@ public final class RazorbackModule {
             .color(0xC9B79A)
             .gives(BeastGroup.PLAINS, Enchantments.SHARPNESS, Enchantments.LUNGE)
             .power(new RazorbackPower())
-            .attacks(Razorback.CHARGE, Razorback.SWEEP, Razorback.KICK, Razorback.RAMPAGE, Razorback.QUAKE, Razorback.SWORD_SPIN)
+            .attacks(Razorback.CHARGE, Razorback.SWEEP, Razorback.WALLOW_LEFT, Razorback.WALLOW_RIGHT,
+                    Razorback.RAMPAGE, Razorback.QUAKE, Razorback.SWORD_SPIN)
             .rareAttacks(Razorback.RAMPAGE, Razorback.QUAKE, Razorback.SWORD_SPIN)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.APPLE).sleepsAtSunrise()
