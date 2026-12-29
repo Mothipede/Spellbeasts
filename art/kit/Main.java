@@ -16,7 +16,8 @@ import javax.imageio.ImageIO;
  * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet.
  */
 public final class Main {
-    private static final Path PREVIEW = Path.of("build/art"), ASSETS = Path.of("src/main/resources/assets/spellbeasts/textures");
+    private static final Path PREVIEW = Path.of("build/art"), ASSETS = Path.of("src/main/resources/assets/spellbeasts/textures"),
+        JOURNAL = ASSETS.resolve(Journal.FOLDER);
 
     /** Where the camera of the frame strips stands, see {@link Render.Camera}. */
     private static double yaw = 62;
@@ -64,6 +65,8 @@ public final class Main {
     }
 
     private static void items() throws IOException {
+        save(Journal.book(false), JOURNAL.resolve("book.png"));
+        save(Journal.book(true), JOURNAL.resolve("book_gold.png"));
         save(Icons.make(Path.of("art/items.icons"), ASSETS), PREVIEW.resolve("items.png"));
     }
 
@@ -87,6 +90,8 @@ public final class Main {
             save(frames.getFirst().image(frames.getFirst().base), dir.resolve(look.base() + ".png"));
             looks.put(look, frames);
         }
+        BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
+        if (head != null) save(head, JOURNAL.resolve(c.id() + ".png"));
         Path java = Path.of("src/client/java").resolve(m.pkg.replace('.', '/'));
         Files.createDirectories(java);
         Files.writeString(java.resolve(m.className + "Shape.java"), JavaGen.shape(m));

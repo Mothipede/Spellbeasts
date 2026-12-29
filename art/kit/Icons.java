@@ -11,7 +11,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Turns the letter drawings of {@code art/items.icons} into item, block and particle textures and one preview sheet. */
+/** Turns the letter drawings of {@code art/items.icons} into item, block, particle and journal textures and one preview sheet. */
 final class Icons {
     /** Size of a preview; smaller drawings are blown up to it. */
     private static final int SIZE = 16;
@@ -31,7 +31,7 @@ final class Icons {
             String[] w = lines.get(i).trim().split("\\s+");
             switch (w[0]) {
                 case "pens" -> mix(pens, w, 1);
-                case "icon", "block", "particle" -> {
+                case "icon", "block", "particle", "gui" -> {
                     Drawing drawing;
                     if (w.length > 2) {
                         Drawing other = icons.get(w[3]);
@@ -42,7 +42,11 @@ final class Icons {
                         i += size;
                     }
                     icons.put(w[1], drawing);
-                    Main.save(image(w[1], drawing), textures.resolve(w[0].equals("icon") ? "item" : w[0]).resolve(w[1] + ".png"));
+                    Main.save(image(w[1], drawing), textures.resolve(switch (w[0]) {
+                        case "icon" -> "item";
+                        case "gui" -> Journal.FOLDER;
+                        default -> w[0];
+                    }).resolve(w[1] + ".png"));
                 }
                 case "show" -> {
                     BufferedImage stack = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
