@@ -215,7 +215,8 @@ public final class StormheronTests {
     @GameTest(maxTicks = 80, skyAccess = true)
     public void threeStepsLieAheadOfARunner(GameTestHelper helper) {
         Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, PREY);
+        // At one side, or the aim would end at the wall in front of them.
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 5));
         player.setKnownMovement(new Vec3(0.2, 0, 0));
         Stormheron heron = heron(helper, PERCH, player);
         // It needs a moment to see how fast they run.
