@@ -8,7 +8,12 @@
           "biome": "minecraft:plains",
           "features": false,
           "lakes": false,
-          "layers": [{ "block": "minecraft:stone", "height": 68 }]
+          "layers": [
+            {
+              "block": "minecraft:stone",
+              "height": 68
+            }
+          ]
         }
       }
     },
@@ -24,7 +29,10 @@
               "biome": "spellbeasts:shelf_cliffs",
               "parameters": {
                 "temperature": 0,
-                "humidity": 0,
+                "humidity": [
+                  -2,
+                  2
+                ],
                 "depth": 0,
                 "weirdness": 0,
                 "offset": 0,
@@ -42,7 +50,10 @@
               "biome": "spellbeasts:ink_fen",
               "parameters": {
                 "temperature": 0,
-                "humidity": 0,
+                "humidity": [
+                  -2,
+                  2
+                ],
                 "depth": 0,
                 "weirdness": 0,
                 "offset": 0,
@@ -60,7 +71,10 @@
               "biome": "spellbeasts:paper_forest",
               "parameters": {
                 "temperature": 0,
-                "humidity": 0,
+                "humidity": [
+                  -2,
+                  2
+                ],
                 "depth": 0,
                 "weirdness": 0,
                 "offset": 0,
@@ -70,15 +84,18 @@
                 ],
                 "erosion": [
                   -0.13,
-                  0.31
+                  0.27
                 ]
               }
             },
             {
-              "biome": "spellbeasts:blank_page",
+              "biome": "spellbeasts:paper_forest",
               "parameters": {
                 "temperature": 0,
-                "humidity": 0,
+                "humidity": [
+                  -0.2,
+                  2
+                ],
                 "depth": 0,
                 "weirdness": 0,
                 "offset": 0,
@@ -87,7 +104,28 @@
                   0.1
                 ],
                 "erosion": [
-                  0.31,
+                  0.27,
+                  2
+                ]
+              }
+            },
+            {
+              "biome": "spellbeasts:blank_page",
+              "parameters": {
+                "temperature": 0,
+                "humidity": [
+                  -2,
+                  -0.2
+                ],
+                "depth": 0,
+                "weirdness": 0,
+                "offset": 0,
+                "continentalness": [
+                  -2,
+                  0.1
+                ],
+                "erosion": [
+                  0.27,
                   2
                 ]
               }

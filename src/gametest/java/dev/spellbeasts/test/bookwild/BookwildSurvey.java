@@ -1,38 +1,48 @@
 package dev.spellbeasts.test.bookwild;
 
 import dev.spellbeasts.bookwild.BookwildBlocks;
-import dev.spellbeasts.bookwild.BookwildModule;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import javax.imageio.ImageIO;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.RandomState;
-import net.minecraft.world.level.material.MapColor;
 
-/** Makes a square of Bookwild chunks and tells what is in it: which biomes and blocks, and a map to look at. */
+/** Makes a square of Bookwild chunks and measures it: biomes, blocks, heights, and how far you walk without seeing anything. */
 final class BookwildSurvey {
     /** Cases stand on this height; see {@code BookcaseFeature}. */
     private static final int CASE_FLOOR = 47;
+    /** The surface of the lakes and of the Blank Page: the highest block, one lower than where you stand. */
+    private static final int INK_TOP = 39, PAGE_TOP = 53;
     /** Nothing reaches higher than this. */
     private static final int TOP = 90;
+
+    /** From this distance a small sight catches the eye. */
+    private static final int SEEN_WITHIN = 24;
 
     final Map<String, Integer> biomes = new TreeMap<>();
     final Map<String, Integer> blocks = new TreeMap<>();
     /** Paper where only shelf wood belongs: inside the plots of the bookcases. */
     final Map<String, Integer> paperInCases = new TreeMap<>();
+    /** The heights of the ground in each biome, from low to high. */
+    final Map<String, List<Integer>> heights = new TreeMap<>();
+    /** Columns of the fen that are lake, and columns of the Blank Page where you stand at y 54. */
+    int lakeColumns, flatPageColumns;
+    /** Ladders that begin on the lowest ledge, and those that you reach from the ground with one step. */
+    int lowestLadders, reachableLadders;
+    /** The longest straight walk without a chest, a lectern, a page or a drawing in sight, in blocks. */
+    int longestDullWalk;
 
     /** Generates the chunks one by one and returns the milliseconds each took on average. */
     static double generate(ServerLevel level, int chunkX, int chunkZ, int side) {
@@ -61,55 +71,110 @@ final class BookwildSurvey {
         return shares;
     }
 
-    /** Counts everything in the square and draws it from above, with two cuts from the side below. */
-    static BookwildSurvey of(ServerLevel wild, int chunkX, int chunkZ, int side, Path mapFile) {
+    /** Measures the square with this corner. The chunks are made if they don't exist yet. */
+    static BookwildSurvey of(ServerLevel wild, int chunkX, int chunkZ, int side) {
         BookwildSurvey survey = new BookwildSurvey();
         NoiseBiomeResolver exact = wild.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(wild.getChunkSource().randomState());
         int size = side * 16;
-        BufferedImage map = new BufferedImage(size, size + TOP * 2, BufferedImage.TYPE_INT_RGB);
+        boolean[][] sightNear = new boolean[size][size];
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int px = 0; px < size; px++) {
             for (int pz = 0; pz < size; pz++) {
                 int x = chunkX * 16 + px, z = chunkZ * 16 + pz;
                 LevelChunk chunk = wild.getChunk(x >> 4, z >> 4);
-                int top = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                map.setRGB(px, pz, shade(chunk.getBlockState(pos.set(x, top, z)).getMapColor(wild, pos), 0.55 + top / 110.0));
-                survey.biomes.merge(wild.getBiome(pos).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
-                boolean cliffPlot = exact.getNoiseBiome(QuartPos.fromBlock(x), 12, QuartPos.fromBlock(z)).is(BookwildModule.SHELF_CLIFFS);
+                String biome = exact.getNoiseBiome(QuartPos.fromBlock(x), 12, QuartPos.fromBlock(z)).unwrapKey().orElseThrow().identifier().getPath();
+                boolean cliffPlot = biome.equals("shelf_cliffs");
+                survey.biomes.merge(biome, 1, Integer::sum);
+                int ground = 0;
                 for (int y = 0; y < TOP; y++) {
-                    BlockState state = chunk.getBlockState(pos.setY(y));
-                    if (!state.isAir()) {
-                        survey.blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                    BlockState state = chunk.getBlockState(pos.set(x, y, z));
+                    if (state.isAir()) {
+                        continue;
+                    }
+                    survey.blocks.merge(BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath(), 1, Integer::sum);
+                    if (isGround(state)) {
+                        ground = y;
                     }
                     if (cliffPlot && y >= CASE_FLOOR && (state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PRESSED_PAPER))) {
                         survey.paperInCases.merge(state.getBlock() + " at height " + y, 1, Integer::sum);
                     }
-                    if (pz == size / 3 || pz == size * 2 / 3) {
-                        int bottom = size + (pz == size / 3 ? TOP : 2 * TOP) - 1;
-                        map.setRGB(px, bottom - y, state.isAir() ? 0x9FB7C9 : shade(state.getMapColor(wild, pos), 1.0));
+                    if (state.is(Blocks.CHEST) || state.is(Blocks.BARREL) || state.is(Blocks.LECTERN) || state.is(BookwildBlocks.DOORWAY)) {
+                        markNear(sightNear, px, pz);
                     }
+                    if (y == CASE_FLOOR && state.is(Blocks.LADDER)) {
+                        survey.countLadder(wild, pos.immutable(), state.getValue(LadderBlock.FACING));
+                    }
+                }
+                survey.heights.computeIfAbsent(biome, b -> new ArrayList<>()).add(ground);
+                if (biome.equals("ink_fen") && chunk.getFluidState(pos.set(x, INK_TOP, z)).is(BookwildBlocks.INK_TAG)) {
+                    survey.lakeColumns++;
+                }
+                if (biome.equals("blank_page") && ground == PAGE_TOP) {
+                    survey.flatPageColumns++;
                 }
             }
         }
-        try {
-            Files.createDirectories(mapFile.toAbsolutePath().getParent());
-            ImageIO.write(map, "png", mapFile.toFile());
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
+        survey.heights.values().forEach(Collections::sort);
+        survey.longestDullWalk = longestDullWalk(sightNear);
         return survey;
+    }
+
+    /** Whether you walk on this, and don't climb it. Barrels are here because drawings have one as an eye. */
+    private static boolean isGround(BlockState state) {
+        return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
+            || state.is(BookwildBlocks.PAGE_BLOCK) || state.is(Blocks.MUD) || state.is(Blocks.CONCRETE.black()) || state.is(Blocks.BARREL);
+    }
+
+    /** Looks at the ground just in front of the ledge that this ladder stands on. */
+    private void countLadder(ServerLevel wild, BlockPos ladder, Direction out) {
+        BlockPos front = ladder.relative(out);
+        // Inside a case or over ink nobody walks up to it.
+        if (!wild.isEmptyBlock(front) || !wild.getFluidState(front.atY(INK_TOP)).isEmpty()) {
+            return;
+        }
+        lowestLadders++;
+        // One block lower than the ledge is a step you can jump.
+        if (!wild.isEmptyBlock(front.below()) || !wild.isEmptyBlock(front.below(2))) {
+            reachableLadders++;
+        }
+    }
+
+    private static void markNear(boolean[][] sightNear, int px, int pz) {
+        for (int dx = -SEEN_WITHIN; dx <= SEEN_WITHIN; dx++) {
+            for (int dz = -SEEN_WITHIN; dz <= SEEN_WITHIN; dz++) {
+                int x = px + dx, z = pz + dz;
+                if (dx * dx + dz * dz <= SEEN_WITHIN * SEEN_WITHIN && x >= 0 && z >= 0 && x < sightNear.length && z < sightNear.length) {
+                    sightNear[x][z] = true;
+                }
+            }
+        }
+    }
+
+    /** Walks from every sixteenth block in all eight directions until something is in sight, or to the edge of the square. */
+    private static int longestDullWalk(boolean[][] sightNear) {
+        double longest = 0;
+        for (int startX = 0; startX < sightNear.length; startX += 16) {
+            for (int startZ = 0; startZ < sightNear.length; startZ += 16) {
+                for (int direction = 0; direction < 8; direction++) {
+                    int stepX = (int) Math.round(Math.cos(direction * Math.PI / 4)), stepZ = (int) Math.round(Math.sin(direction * Math.PI / 4));
+                    int steps = 0;
+                    for (int x = startX, z = startZ; x >= 0 && z >= 0 && x < sightNear.length && z < sightNear.length && !sightNear[x][z]; x += stepX, z += stepZ) {
+                        steps++;
+                    }
+                    longest = Math.max(longest, steps * Math.hypot(stepX, stepZ));
+                }
+            }
+        }
+        return (int) longest;
     }
 
     int count(String block) {
         return blocks.getOrDefault(block, 0);
     }
 
-    /** The block's colour on a vanilla map, lighter the higher it lies. */
-    private static int shade(MapColor colour, double brightness) {
-        double b = Math.min(1.25, brightness);
-        int red = (int) Math.min(255, (colour.col >> 16 & 255) * b);
-        int green = (int) Math.min(255, (colour.col >> 8 & 255) * b);
-        int blue = (int) Math.min(255, (colour.col & 255) * b);
-        return red << 16 | green << 8 | blue;
+    /** The height that this share of the biome's ground lies below. */
+    int height(String biome, double share) {
+        List<Integer> sorted = heights.get(biome);
+        return sorted.get((int) (sorted.size() * share));
     }
 }

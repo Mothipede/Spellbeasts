@@ -1,31 +1,40 @@
 package dev.spellbeasts.test.bookwild;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.bookwild.DoorwayBlock;
 import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.test.Fixtures;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -83,6 +92,36 @@ public class BookwildTests {
         helper.assertBlockPresent(Blocks.AIR, GAP);
         helper.assertBlockPresent(Blocks.AIR, GAP.above());
         helper.succeed();
+    }
+
+    /** Whoever arrived by it could be stranded otherwise. */
+    @GameTest
+    public void permanentPageCantBeDestroyed(GameTestHelper helper) {
+        BlockState page = BookwildBlocks.DOORWAY.defaultBlockState().setValue(DoorwayBlock.PERMANENT, true);
+        helper.setBlock(GAP, page);
+        helper.setBlock(GAP.above(), page.setValue(DoorwayBlock.HALF, DoubleBlockHalf.UPPER));
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(GAP);
+        ((BucketItem) Items.WATER_BUCKET).emptyContents(null, level, pos, null);
+        ((BucketItem) Items.LAVA_BUCKET).emptyContents(null, level, pos.above(), null);
+        level.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 2, Level.ExplosionInteraction.TNT);
+        helper.assertTrue(page.is(BlockTags.WITHER_IMMUNE) && page.is(BlockTags.DRAGON_IMMUNE), "bosses should not break it");
+        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
+        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP.above());
+        helper.succeed();
+    }
+
+    /** Beasts never go through a page. Anything else does; {@code BookwildWorldTests} tests that. */
+    @GameTest(maxTicks = 80)
+    public void beastsStayOnTheirSide(GameTestHelper helper) {
+        frame(helper);
+        open(helper);
+        BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Vec3.atBottomCenterOf(GAP));
+        helper.runAfterDelay(40, () -> {
+            helper.assertTrue(beast.isAlive() && beast.level() == helper.getLevel(), "a beast went through the page");
+            beast.discard();
+            helper.succeed();
+        });
     }
 
     @GameTest
@@ -161,8 +200,7 @@ public class BookwildTests {
         ItemStack silk = new ItemStack(Items.DIAMOND_PICKAXE);
         silk.enchant(enchantments.getOrThrow(Enchantments.SILK_TOUCH), 1);
         helper.assertTrue(drops(helper, BookwildBlocks.RUNESILVER_ORE, silk).getFirst().is(BookwildBlocks.RUNESILVER_ORE.asItem()), "silk touch should take the ore");
-        BlockState slabs = BookwildBlocks.SHELF_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.DOUBLE);
-        helper.assertValueEqual(Block.getDrops(slabs, helper.getLevel(), helper.absolutePos(BlockPos.ZERO), null, null, pickaxe).getFirst().getCount(), 2, "slabs from a double slab");        helper.succeed();
+        helper.succeed();
     }
 
     private static List<ItemStack> drops(GameTestHelper helper, Block block, ItemStack tool) {
@@ -175,9 +213,22 @@ public class BookwildTests {
             "ingot_from_block", "ingot_from_smelting", "ingot_from_blasting"}) {
             assertRecipe(helper, "runesilver_" + name);
         }
-        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "shelf_slab", "page_block", "crimson_book", "navy_book", "moss_book",
+        for (String name : new String[] {"page_glider", "shelf_planks", "shelf_stairs", "page_block", "crimson_book", "navy_book", "moss_book",
             "ochre_book", "plum_book", "paper_from_page_block", "paper_from_paper_log", "red_dye_from_wax_bloom", "ink_sac_from_inkcap", "feather_from_quill_reed"}) {
             assertRecipe(helper, name);
+        }
+        helper.succeed();
+    }
+
+    /** Otherwise the recipe book never shows it, and with the game rule limited_crafting nobody could make it at all. */
+    @GameTest
+    public void everyRecipeUnlocks(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        Set<ResourceKey<Recipe<?>>> unlocked = new HashSet<>();
+        server.getAdvancements().getAllAdvancements().forEach(advancement -> unlocked.addAll(advancement.value().rewards().recipes()));
+        for (RecipeHolder<?> recipe : server.getRecipeManager().getRecipes()) {
+            boolean ours = recipe.id().identifier().getNamespace().equals(Spellbeasts.MOD_ID);
+            helper.assertTrue(!ours || unlocked.contains(recipe.id()), "nothing unlocks the recipe " + recipe.id().identifier());
         }
         helper.succeed();
     }
@@ -196,7 +247,8 @@ public class BookwildTests {
             for (int i = 0; i < 20; i++) {
                 List<ItemStack> loot = table.getRandomItems(params, i + 1L);
                 helper.assertTrue(loot.size() >= 2, "an almost empty chest from " + name);
-                stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);            }
+                stacked |= loot.stream().anyMatch(stack -> stack.is(BookwildItems.RUNESILVER_INGOT) && stack.getCount() > 1);
+            }
         }
         helper.assertTrue(stacked, "some chests should hold several ingots");
         helper.succeed();

@@ -16,7 +16,7 @@
   "material_rule": "spellbeasts:bookwild",
   "noise_router": {
     "temperature": 0.0,
-    "vegetation": 0.0,
+    "vegetation": "spellbeasts:bookwild/cliff_near",
     "depth": 0.0,
     "ridges": 0.0,
     "chunk_surface_level": 0.0,

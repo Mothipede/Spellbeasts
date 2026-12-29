@@ -11,9 +11,9 @@
         "left": {
           "type": "minecraft:add",
           "left": "spellbeasts:bookwild/cliff_near",
-          "right": 0.5
+          "right": 0.2
         },
-        "right": 4.5
+        "right": 5.5
       }
     },
     "first": {
@@ -27,7 +27,7 @@
           "left": {
             "type": "minecraft:add",
             "left": "spellbeasts:bookwild/mood",
-            "right": -0.25
+            "right": -0.21
           },
           "right": 17.0
         }
@@ -43,9 +43,9 @@
             "left": {
               "type": "minecraft:add",
               "left": "spellbeasts:bookwild/mood",
-              "right": 0.08
+              "right": 0.1
             },
-            "right": -9.0
+            "right": -14.0
           }
         },
         "first": {
@@ -55,7 +55,7 @@
         },
         "second": {
           "type": "minecraft:add",
-          "left": 37.6,
+          "left": 38.0,
           "right": {
             "type": "minecraft:mul",
             "left": {
@@ -64,7 +64,7 @@
               "xz_scale": 1.2,
               "y_scale": 0.0
             },
-            "right": 11.0
+            "right": 13.0
           }
         }
       },
@@ -72,7 +72,7 @@
     },
     "second": {
       "type": "minecraft:add",
-      "left": 44.4,
+      "left": 45.55,
       "right": {
         "type": "minecraft:mul",
         "left": {
@@ -81,7 +81,7 @@
           "xz_scale": 0.5,
           "y_scale": 0.0
         },
-        "right": 1.8
+        "right": 0.9
       }
     }
   }

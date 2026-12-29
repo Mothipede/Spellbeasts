@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/slab",
-  "textures": {
-    "bottom": "spellbeasts:block/shelf_planks",
-    "top": "spellbeasts:block/shelf_planks",
-    "side": "spellbeasts:block/shelf_planks"
-  }
-}

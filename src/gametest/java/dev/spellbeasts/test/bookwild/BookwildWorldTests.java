@@ -3,6 +3,8 @@ package dev.spellbeasts.test.bookwild;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.DoorwayBlock;
@@ -10,18 +12,28 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
 import java.io.InputStreamReader;
-import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -44,8 +56,8 @@ public class BookwildWorldTests {
         return helper.absolutePos(GAP);
     }
 
-    private static TeleportTransition through(ServerLevel level, ServerPlayer player, BlockPos page) {
-        return ((DoorwayBlock) BookwildBlocks.DOORWAY).getPortalDestination(level, player, page);
+    private static TeleportTransition through(ServerLevel level, Entity traveller, BlockPos page) {
+        return ((DoorwayBlock) BookwildBlocks.DOORWAY).getPortalDestination(level, traveller, page);
     }
 
     @GameTest(maxTicks = 400)
@@ -55,7 +67,10 @@ public class BookwildWorldTests {
         Vec3 door = Vec3.atBottomCenterOf(gap);
         ServerLevel home = helper.getLevel();
 
+        // Opening the page has started to load the land, but the test goes through at once, so this is the longest anybody waits.
+        long start = System.nanoTime();
         TeleportTransition there = through(home, player, gap.above());
+        System.out.println("BOOKWILD first trip prepared in ms: " + (System.nanoTime() - start) / 1000000);
         ServerLevel wild = there.newLevel();
         helper.assertTrue(wild.dimension() == BookwildModule.DIMENSION, "should lead to the Bookwild");
         helper.assertTrue(there.position().y > 40, "should arrive on the ground, not at " + there.position());
@@ -83,9 +98,9 @@ public class BookwildWorldTests {
         BlockPos.betweenClosed(middle.offset(-4, -1, -4), middle.offset(4, 5, 4)).forEach(pos -> level.setBlockAndUpdate(pos, state));
     }
 
-    /** Two players, two doorways: whichever page they leave by, both come out where they went in. */
+    /** Two players, two doorways side by side: they share a page there, and both come out where they went in. */
     @GameTest(maxTicks = 400)
-    public void eachPlayerGoesBackToTheirOwnDoorway(GameTestHelper helper) {
+    public void doorwaysShareAPageButNotTheWayHome(GameTestHelper helper) {
         ServerPlayer first = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
         ServerPlayer second = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
         ServerLevel home = helper.getLevel();
@@ -98,7 +113,7 @@ public class BookwildWorldTests {
         ServerLevel wild = a.newLevel();
         BlockPos firstPage = findPage(helper, wild, a.position());
         BlockPos secondPage = findPage(helper, wild, b.position());
-        helper.assertFalse(firstPage.equals(secondPage), "each doorway should have its own page");
+        helper.assertValueEqual(secondPage, firstPage, "the page of a doorway close by");
         first.teleport(a);
         second.teleport(b);
         helper.assertTrue(through(wild, first, secondPage).position().distanceTo(Vec3.atBottomCenterOf(firstGap)) < 4,
@@ -108,6 +123,106 @@ public class BookwildWorldTests {
         Fixtures.leave(first);
         Fixtures.leave(second);
         helper.succeed();
+    }
+
+    /** Whoever rides through goes home the same way, not to where they once walked in. */
+    @GameTest(maxTicks = 400)
+    public void ridersGoBackToWhereTheyCameIn(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
+        ServerLevel home = helper.getLevel();
+        BlockPos walkedIn = openPage(helper, player);
+        BlockPos rodeIn = walkedIn.above(40);
+        BlockPos.betweenClosed(rodeIn.offset(-1, -1, -2), rodeIn.offset(1, -1, 2)).forEach(pos -> home.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+        through(home, player, walkedIn);
+        Entity pig = helper.spawn(EntityTypes.PIG, 3, 2, 6);
+        player.startRiding(pig, true, false);
+        TeleportTransition there = through(home, pig, rodeIn);
+        BlockPos page = findPage(helper, there.newLevel(), there.position());
+        player.stopRiding();
+        TeleportTransition back = through(there.newLevel(), player, page);
+        helper.assertTrue(back.position().distanceTo(Vec3.atBottomCenterOf(rodeIn)) < 4, "came home at " + back.position() + " instead of near " + rodeIn);
+        pig.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** The whole way as the game does it: something falls into the page and lies on the ground over there. */
+    @GameTest(maxTicks = 400)
+    public void thingsFallThroughThePage(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
+        BlockPos gap = openPage(helper, player);
+        Fixtures.leave(player);
+        ItemEntity thrown = helper.spawnItem(Items.CAKE, Vec3.atBottomCenterOf(GAP));
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(thrown.isRemoved(), "the cake is still here");
+            helper.assertFalse(wild.getEntities(EntityTypes.ITEM, item -> item.getItem().is(Items.CAKE)).isEmpty(), "no cake in the Bookwild");
+        });
+    }
+
+    /** With a small world border in the Bookwild, the page still stands inside it. All in one tick, because other tests are there too. */
+    @GameTest(maxTicks = 400)
+    public void arrivalStaysInsideTheBorder(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
+        BlockPos gap = openPage(helper, player);
+        WorldBorder border = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION).getWorldBorder();
+        double size = border.getSize(), x = border.getCenterX(), z = border.getCenterZ();
+        border.setCenter(-4000, -4000);
+        border.setSize(200);
+        try {
+            Vec3 arrival = through(helper.getLevel(), player, gap.above(80)).position();
+            helper.assertTrue(border.isWithinBounds(arrival), "arrived outside the border, at " + arrival);
+        } finally {
+            border.setCenter(x, z);
+            border.setSize(size);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /**
+     * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones, and never
+     * on top of a bookcase. Each biome is home to at least two kinds.
+     */
+    @GameTest(maxTicks = 3000)
+    public void beastsAppearInEveryBiome(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
+        List<ResourceKey<Biome>> biomes = List.of(BookwildModule.SHELF_CLIFFS, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE);
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        for (int i = 0; i < biomes.size(); i++) {
+            ResourceKey<Biome> biome = biomes.get(i);
+            helper.runAtTickTime(10 + i * 600, () -> {
+                BlockPos place = wild.findClosestBiome3d(b -> b.is(biome), new BlockPos(2000, 48, 2000), 3000, 32, 64).getFirst();
+                player.teleportTo(wild, place.getX(), wild.getChunk(place).getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ()) + 1, place.getZ(), Set.of(), 0, 0, true);
+            });
+            // By then the land around the player is awake.
+            helper.runAtTickTime(590 + i * 600, () -> huntIn(helper, player, biome));
+        }
+        helper.runAtTickTime(10 + biomes.size() * 600, () -> {
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void huntIn(GameTestHelper helper, ServerPlayer player, ResourceKey<Biome> biome) {
+        String name = biome.identifier().getPath();
+        List<String> living = BeastTypes.all().stream()
+            .filter(type -> type.spawns() != null && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
+            .map(type -> type.id().getPath()).toList();
+        helper.assertTrue(living.size() >= 2, "only " + living + " can live in " + name);
+        Map<String, Integer> seen = new TreeMap<>();
+        for (int i = 0; i < 40; i++) {
+            BeastEntity beast = Hunts.start(player);
+            if (beast == null) {
+                continue;
+            }
+            seen.merge(beast.beastType().id().getPath(), 1, Integer::sum);
+            helper.assertTrue(beast.level() == player.level() && beast.beastLevel() >= 3, "a weak beast in " + name + ": level " + beast.beastLevel());
+            helper.assertFalse(beast.level().getBlockState(beast.blockPosition().below()).is(BookwildBlocks.SHELF_PLANKS), "a beast on top of a bookcase");
+            beast.discard();
+        }
+        System.out.println("BOOKWILD 40 hunts in " + name + ", where " + living + " live: " + seen);
+        helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hunts in " + name + " find hardly any place: " + seen);
     }
 
     /** The test command goes there from anywhere, and home from anywhere there. */
@@ -152,7 +267,7 @@ public class BookwildWorldTests {
         throw helper.assertionException(Component.literal("no page near " + near));
     }
 
-    /** Every biome with everything that belongs in it. Also draws a map: {@code bookwild/map.png} in the test server's folder. */
+    /** Every biome with everything that belongs in it, in the shapes that other features and the texts in the game promise. */
     @GameTest(maxTicks = 400)
     public void landIsComplete(GameTestHelper helper) {
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
@@ -162,9 +277,23 @@ public class BookwildWorldTests {
             helper.assertTrue(shares.size() == 4, "a biome is missing on seed " + seed + ": " + shares);
         }
         System.out.println("BOOKWILD ms per chunk: " + BookwildSurvey.generate(wild, -12, -12, 24));
-        BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24, Path.of("bookwild", "map.png"));
+        BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24);
         System.out.println("BOOKWILD biomes " + land.biomes);
         System.out.println("BOOKWILD blocks " + land.blocks);
+        for (String biome : land.heights.keySet()) {
+            System.out.println("BOOKWILD ground in " + biome + ": " + land.height(biome, 0) + " to " + land.height(biome, 0.999) + ", tenths "
+                + land.height(biome, 0.1) + " / " + land.height(biome, 0.5) + " / " + land.height(biome, 0.9));
+        }
+        int fen = land.biomes.getOrDefault("ink_fen", 0), page = land.biomes.getOrDefault("blank_page", 0);
+        System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen; flat " + 100.0 * land.flatPageColumns / Math.max(1, page)
+            + " % of the Blank Page; ladders " + land.reachableLadders + " of " + land.lowestLadders + "; longest dull walk " + land.longestDullWalk);
+        helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
+        // The rest is the ground below things that stand on it.
+        helper.assertTrue(land.flatPageColumns >= page * 0.99, "the Blank Page isn't flat");
+        helper.assertTrue(land.height("paper_forest", 0.9) - land.height("paper_forest", 0.1) >= 6, "the forest is flat");
+        helper.assertTrue(land.reachableLadders >= land.lowestLadders * 0.9, "ladders that nobody can step up to");
+        // About a minute on foot.
+        helper.assertTrue(land.longestDullWalk < 260, "nothing to see for " + land.longestDullWalk + " blocks");
         helper.assertTrue(land.paperInCases.isEmpty(), "paper blocks inside bookcases: " + land.paperInCases);
         for (String block : new String[] {"crimson_book", "navy_book", "moss_book", "ochre_book", "plum_book", "runesilver_ore", "ladder", "chest", "barrel",
             "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_concrete"}) {

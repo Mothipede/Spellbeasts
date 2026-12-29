@@ -64,7 +64,9 @@ public class BookcaseFeature implements Feature {
         }
         for (int px = 1; px <= 2; px++) {
             for (int pz = 1; pz <= 2; pz++) {
-                tidyBorder(level, origin.getX() + (px - 1) * PLOT, origin.getZ() + (pz - 1) * PLOT, cliffs[px][pz]);
+                if (cliffs[px][pz]) {
+                    tidyBorder(level, origin.getX() + (px - 1) * PLOT, origin.getZ() + (pz - 1) * PLOT);
+                }
                 for (int s = 0; s < MAX_SHELVES; s++) {
                     Shelf shelf = new Shelf(level, origin.getX() + (px - 1) * PLOT, origin.getZ() + (pz - 1) * PLOT, s,
                         has(plots[px - 1][pz], s), has(plots[px + 1][pz], s), has(plots[px][pz - 1], s), has(plots[px][pz + 1], s));
@@ -87,29 +89,25 @@ public class BookcaseFeature implements Feature {
     }
 
     /**
-     * The surface rules see biomes with frayed borders, so near an edge some of a case is made of paper and some of the ground
-     * next to it of shelf wood. This swaps them back, plot by plot. In the cliffs the ground itself stays below the cases, so all paper up there is wrong.
+     * The surface rules see biomes with frayed borders, so near an edge some of a case is made of paper. This swaps it for wood.
+     * The ground in the cliffs stays below the cases, so all paper up there is wrong.
      */
-    private static void tidyBorder(WorldGenLevel level, int plotX, int plotZ, boolean cliff) {
+    private static void tidyBorder(WorldGenLevel level, int plotX, int plotZ) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = plotX; x < plotX + PLOT; x++) {
             for (int z = plotZ; z < plotZ + PLOT; z++) {
                 for (int y = BASE + MAX_SHELVES * SHELF_HEIGHT - 1; y >= BASE; y--) {
-                    BlockState state = level.getBlockState(pos.set(x, y, z));
-                    if (cliff && isPaper(state)) {
+                    if (isPaper(level.getBlockState(pos.set(x, y, z)))) {
                         level.setBlock(pos, BookwildBlocks.SHELF_PLANKS.defaultBlockState(), Block.UPDATE_CLIENTS);
-                    } else if (!cliff && state.is(BookwildBlocks.SHELF_PLANKS)) {
-                        boolean open = level.isEmptyBlock(pos.above());
-                        level.setBlock(pos, (open ? BookwildBlocks.PAPER_TURF : BookwildBlocks.PAPER_SOIL).defaultBlockState(), Block.UPDATE_CLIENTS);
                     }
                 }
             }
         }
     }
 
+    /** Whether the terrain is made of this. Not page blocks: they are the insides of fallen books here. */
     private static boolean isPaper(BlockState state) {
-        return state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PAPER_SOIL)
-            || state.is(BookwildBlocks.PAGE_BLOCK);
+        return state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PAPER_SOIL);
     }
 
     /** Looks at the board on top of each shelf. Dressing leaves boards alone, so chunks that are already done read the same. */

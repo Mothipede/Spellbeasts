@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.mojang.datafixers.util.Pair;
 import dev.spellbeasts.Spellbeasts;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -13,12 +14,15 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -46,8 +50,12 @@ public final class Doorways {
     private static final int CLIFF_SEARCH = 640;
     /** A view this long is as good as any. */
     private static final int VIEW = 24;
-    /** Pages in the Bookwild keep this far apart, so two doorways never share a spot. */
-    private static final int SPACING = 9;
+    /** The page on the other side stands this far from the edge of the cliffs. */
+    private static final int NEAREST = 12, FARTHEST = 28;
+    /** A doorway whose page would stand this close to another one uses that one. */
+    private static final int SHARE_WITHIN = 64;
+    /** Covers every place where the page may stand and what you can see from there. */
+    private static final int ARRIVAL_CHUNKS = 3;
 
     private Doorways() {
     }
@@ -58,7 +66,7 @@ public final class Doorways {
                 || player.isSpectator() || !player.mayBuild()) {
                 return InteractionResult.PASS;
             }
-            // Success on both sides also keeps the book from being shelved, or from calling its beast.
+            // Success on both sides also keeps the book from calling its beast.
             if (level instanceof ServerLevel server && !open(server, hit.getBlockPos())) {
                 player.sendOverlayMessage(Component.translatable("message.spellbeasts.doorway.no_frame"));
             }
@@ -88,11 +96,26 @@ public final class Doorways {
             if (level.isEmptyBlock(gap) && level.isEmptyBlock(gap.above())) {
                 placePage(level, gap, direction.getAxis(), false);
                 level.scheduleTick(gap, BookwildBlocks.DOORWAY, OPEN_TICKS);
+                prepareArrival(level, gap);
                 level.playSound(null, gap, BookwildSounds.DOORWAY_OPEN, SoundSource.BLOCKS, 1.0F, 1.0F);
                 return true;
             }
         }
         return false;
+    }
+
+    /** Starts loading the land on the other side as soon as the page opens, or the first one through would stop the server while it is made. */
+    private static void prepareArrival(ServerLevel level, BlockPos foot) {
+        ServerLevel wild = level.getServer().getLevel(BookwildModule.DIMENSION);
+        if (wild == null || wild == level) {
+            return;
+        }
+        BlockPos arrival = DoorwayLinks.of(level.getServer()).from(GlobalPos.of(level.dimension(), foot)).map(DoorwayLinks.Link::wild)
+            .orElseGet(() -> {
+                Cliffs cliffs = nearestCliffs(wild, foot);
+                return cliffs.edge().relative(cliffs.facing(), -(NEAREST + FARTHEST) / 2);
+            });
+        wild.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(arrival), ARRIVAL_CHUNKS);
     }
 
     private static void placePage(WorldGenLevel level, BlockPos foot, Direction.Axis axis, boolean permanent) {
@@ -123,11 +146,18 @@ public final class Doorways {
             // The first trip, or someone removed the page with commands.
             buildPermanentPage(wild, link.wild(), link.facing());
         }
-        if (entity instanceof ServerPlayer player) {
-            player.setAttached(LAST_ENTRY, outside);
-        }
+        playersWith(entity).forEach(player -> player.setAttached(LAST_ENTRY, outside));
         Vec3 spot = safeSpot(wild, entity, link.wild(), link.facing());
         return arriveAt(wild, spot != null ? spot : Vec3.atBottomCenterOf(link.wild()), link.facing().toYRot());
+    }
+
+    /** Every player this trip is for: whoever walks in, rides on it, or threw it, if it is an ender pearl. */
+    private static Stream<ServerPlayer> playersWith(Entity entity) {
+        Stream<Entity> travellers = entity.getSelfAndPassengers();
+        if (entity instanceof ThrownEnderpearl pearl && pearl.getOwner() != null) {
+            travellers = Stream.concat(travellers, Stream.of(pearl.getOwner()));
+        }
+        return travellers.filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast);
     }
 
     /**
@@ -135,7 +165,7 @@ public final class Doorways {
      * there is no safe place left there. Anything else follows the page's own link.
      */
     static @Nullable TeleportTransition leave(ServerLevel wild, Entity entity, BlockPos foot) {
-        GlobalPos home = entity.getAttached(LAST_ENTRY);
+        GlobalPos home = playersWith(entity).findFirst().map(player -> player.getAttached(LAST_ENTRY)).orElse(null);
         if (home == null) {
             home = DoorwayLinks.of(wild.getServer()).to(foot).map(DoorwayLinks.Link::outside).orElse(null);
         }
@@ -168,25 +198,36 @@ public final class Doorways {
         return null;
     }
 
+    /** A place just outside the shelf cliffs, and the direction in which they lie. */
+    private record Cliffs(BlockPos edge, Direction facing) {
+    }
+
+    /** The cliffs nearest to the same place outside. If there are none, any place will do. Needs no chunks. */
+    private static Cliffs nearestCliffs(ServerLevel wild, BlockPos outside) {
+        // Each dimension has its own world border.
+        BlockPos start = wild.getWorldBorder().clampToBounds(outside).atY(BookcaseFeature.BASE);
+        Pair<BlockPos, Holder<Biome>> found = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.SHELF_CLIFFS), start, CLIFF_SEARCH, 32, 64);
+        if (found == null || !wild.getWorldBorder().isWithinBounds(found.getFirst())) {
+            return new Cliffs(start, Direction.NORTH);
+        }
+        BlockPos edge = found.getFirst();
+        Direction facing = wayOutOf(wild, edge).getOpposite();
+        while (isCliff(wild, edge)) {
+            edge = edge.relative(facing, -4);
+        }
+        return new Cliffs(edge, facing);
+    }
+
     /** Picks open ground just outside the nearest shelf cliffs, with the page facing them and as little as possible in the way of the view. */
     private static DoorwayLinks.Link chooseArrival(ServerLevel wild, GlobalPos outside, DoorwayLinks links) {
-        BlockPos start = new BlockPos(outside.pos().getX(), BookcaseFeature.BASE, outside.pos().getZ());
-        Pair<BlockPos, Holder<Biome>> cliffs = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.SHELF_CLIFFS), start, CLIFF_SEARCH, 32, 64);
-        Direction facing = Direction.NORTH;
-        BlockPos view = start;
-        if (cliffs != null) {
-            view = cliffs.getFirst();
-            facing = wayOutOf(wild, view).getOpposite();
-            while (isCliff(wild, view)) {
-                view = view.relative(facing, -4);
-            }
-        }
+        Cliffs cliffs = nearestCliffs(wild, outside.pos());
+        Direction facing = cliffs.facing();
         BlockPos best = null;
         int bestView = -1;
-        for (int back = 12; back <= 28; back += 4) {
+        for (int back = NEAREST; back <= FARTHEST; back += 4) {
             for (int side = -16; side <= 16; side += 4) {
-                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, view.relative(facing, -back).relative(facing.getClockWise(), side));
-                if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && !links.isTaken(ground, SPACING)) {
+                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cliffs.edge().relative(facing, -back).relative(facing.getClockWise(), side));
+                if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && wild.getWorldBorder().isWithinBounds(ground)) {
                     int clear = clearView(wild, ground, facing);
                     if (clear > bestView) {
                         best = ground;
@@ -197,9 +238,10 @@ public final class Doorways {
         }
         if (best == null) {
             // Nothing but ink around here: buildPermanentPage lays a floor on it.
-            best = surface(wild, Heightmap.Types.MOTION_BLOCKING, view.relative(facing, -12));
+            best = surface(wild, Heightmap.Types.MOTION_BLOCKING, wild.getWorldBorder().clampToBounds(cliffs.edge().relative(facing, -NEAREST)));
         }
-        return new DoorwayLinks.Link(outside, best, facing);
+        DoorwayLinks.Link arrival = new DoorwayLinks.Link(outside, best, facing);
+        return links.near(best, SHARE_WITHIN).map(other -> new DoorwayLinks.Link(outside, other.wild(), other.facing())).orElse(arrival);
     }
 
     /** How many blocks you can see ahead from here before the first thing in the way, looking straight on and a little to both sides. */

@@ -35,13 +35,14 @@ public class DoorwayLinks extends SavedData {
         return links.stream().filter(link -> link.outside.equals(outside)).findFirst();
     }
 
+    /** The doorway outside that made this page. Later doorways may lead here too; then this is the oldest. */
     Optional<Link> to(BlockPos wild) {
         return links.stream().filter(link -> link.wild.equals(wild)).findFirst();
     }
 
-    /** Whether another page already stands within {@code distance} blocks of this place in the Bookwild. */
-    boolean isTaken(BlockPos wild, int distance) {
-        return links.stream().anyMatch(link -> link.wild.distManhattan(wild) < distance);
+    /** A page that already stands within {@code distance} blocks of this place in the Bookwild. */
+    Optional<Link> near(BlockPos wild, int distance) {
+        return links.stream().filter(link -> link.wild.closerThan(wild, distance)).findFirst();
     }
 
     void add(Link link) {
@@ -50,7 +51,7 @@ public class DoorwayLinks extends SavedData {
     }
 
     /**
-     * One pair of pages.
+     * One doorway outside and the page it leads to. Several doorways can share a page.
      *
      * @param outside the lower half of the page outside the Bookwild
      * @param wild    the lower half of its permanent page inside

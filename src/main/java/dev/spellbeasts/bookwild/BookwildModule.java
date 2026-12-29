@@ -28,9 +28,9 @@ import net.minecraft.world.level.portal.TeleportTransition;
  * <li>Is this the Bookwild? {@code level.dimension() == BookwildModule.DIMENSION}. It is always late afternoon there, so nothing
  *     may wait for night or noon.
  * <li>Beasts and camps: use the four biome keys below, or list the biomes in a {@code spellbeasts:spawns/<id>} tag. The biomes
- *     have no vanilla mob spawns.
+ *     have no vanilla mob spawns. Beasts never go through a page.
  * <li>Fortresses and arenas: add them as structures with {@code "terrain_adaptation"}; the terrain already honours it. Cases stand
- *     on y 47, the ground before them lies between 42 and 47, and the Blank Page is flat at y 54.
+ *     on y 47 and the ground before them is one step lower. The whole Blank Page biome is flat, and you stand at y 54.
  * <li>Moving players: {@link Doorways#enter} gives the trip in from any position and always leaves a way back.
  * </ul>
  */

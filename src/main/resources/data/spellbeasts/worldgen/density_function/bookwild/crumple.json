@@ -13,7 +13,7 @@
           "y_scale": 0.0
         }
       },
-      "right": -11.0
+      "right": -13.0
     },
     "right": {
       "type": "minecraft:mul",
@@ -26,7 +26,7 @@
           "y_scale": 0.0
         }
       },
-      "right": 6.0
+      "right": 7.0
     }
   }
 }

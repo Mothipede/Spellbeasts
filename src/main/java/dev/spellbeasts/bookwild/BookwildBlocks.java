@@ -20,7 +20,6 @@ import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.UntintedParticleLeavesBlock;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -37,7 +36,7 @@ import net.minecraft.world.level.material.PushReaction;
 public final class BookwildBlocks {
     private static final ResourceKey<Feature> SMALL_TREE = tree("paper_tree_small");
 
-    /** Paper trees from a sapling: the same three shapes that grow wild. */
+    /** Paper trees from a sapling: the small one, or now and then the broad one. */
     private static final TreeGrower PAPER_TREE = new TreeGrower(
         WeightedList.of(tree("paper_tree")), WeightedList.of(), WeightedList.of(), SMALL_TREE);
 
@@ -61,7 +60,6 @@ public final class BookwildBlocks {
 
     public static final Block SHELF_PLANKS = register("shelf_planks", Block::new, wood());
     public static final Block SHELF_STAIRS = register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
-    public static final Block SHELF_SLAB = register("shelf_slab", SlabBlock::new, wood());
 
     // Giant books, one block per cover colour.
     public static final Block CRIMSON_BOOK = book("crimson", MapColor.CRIMSON_NYLIUM);
@@ -102,7 +100,7 @@ public final class BookwildBlocks {
 
     /** Blocks that have an item, in the order of the creative tab. */
     static final List<Block> WITH_ITEMS = Stream.concat(BOOKS.stream(), Stream.of(
-        SHELF_PLANKS, SHELF_STAIRS, SHELF_SLAB, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
+        SHELF_PLANKS, SHELF_STAIRS, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED, RUNESILVER_ORE, RUNESILVER_BLOCK)).toList();
 
     /** Ink, still or flowing. */

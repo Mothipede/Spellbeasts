@@ -1,5 +1,6 @@
 package dev.spellbeasts.bookwild;
 
+import dev.spellbeasts.beast.BeastEntity;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -70,9 +72,16 @@ public class DoorwayBlock extends Block implements Portal {
         }
     }
 
+    /** Like any block without collision it would otherwise be washed away by a bucket of water. */
+    @Override
+    protected boolean canBeReplaced(BlockState state, Fluid fluid) {
+        return false;
+    }
+
     @Override
     protected void entityInside(BlockState state, Level level, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean precise) {
-        if (entity.canUsePortal(false)) {
+        // Beasts stay on their side, also those sitting in a boat, so none ever turns up between a player's shelves.
+        if (entity.canUsePortal(false) && entity.getSelfAndPassengers().noneMatch(BeastEntity.class::isInstance)) {
             entity.setAsInsidePortal(this, pos);
         }
     }
