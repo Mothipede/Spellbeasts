@@ -203,21 +203,25 @@ It stays out for 60 t, then digs back in (16 t).
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth
-**It is only there when you aren't looking. Listen for silence.**
+**It is only there when you aren't looking. Look, strike, and get out of the way.**
 
-**Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
+**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. Its own eyes glow a little.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
-**Lives in** lush caves, dripstone caves, sulfur caves and near the deep dark. Any time.
-**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
+**Lives in** the lairs of the upper caves.
+**Health** 100. **Speed** 5.3, flying: it catches a walking player, and only just not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Dust kiss | 20/3/16 | 2.5, only from behind | 9, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
-| Scale cloud (as it leaves, from III) | 14/40/0 | Radius 2.5 | 1.5 every 20 t | Wings tremble, dust pours off | Step out |
+| Dust kiss | 20/3/16 | 2.5, only from behind | 18, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
+| Scale cloud (as it tears loose, from III) | 14/40/0 | Radius 2.5 | 5 every 20 t | Wings tremble, dust pours off | Step out |
+| Needle (as it tears loose while you still stare) | 14/8/12 | 7.5 at 0.9 b/t, to where you are running | 14 | Wings fold back, the tongue points at you | Step aside, then hit it before it is dust |
+| Gale (**rare**) | 18/6/18 | 7, 80 degrees | 11, throws you back, Darkness 3 s | Three slow beats, wings wide | Get out from in front of it |
+| Brood (**rare**) | 20/2/14 | - | - | Wraps itself in its wings | Two false moths fly out, and theirs bite for a third: strike them |
 
-**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t** or until it has lost a third of its health. Then it bursts into dust and flits off to come back after 80 t.
+**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **36 t** or until it has lost a third of its health. Then it answers, first with the cloud, the next time with the needle, and so on; a rare one puts an answer of its own before each of these. Then it falls to dust and comes back after 50 t. Who looks away early is spared the needle.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
+**The rare one** is black, its rings and the skull on its back burn red, and two torn streamers trail behind it.
 
 ### Mending Stag
 **First break up the family, then fight the father.**
@@ -653,26 +657,34 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ## 8. The beasts of the expansion
 
 ### Mockmonkey
-**Three small monkeys copy everything you do. Use that.**
+**Three mandrills copy everything you do, and come down for you. Use that.**
 
-**Look:** a long-armed macaque, 0.5 x 0.7 (hitbox 0.8 x 0.8). Body 6x7x5, head 7x6x6 with a pale heart-shaped face, arms 2x9x2, legs 2x5x2, tail 2x2x12 that curls round branches. Fur `#5A3A22` `#7A5230` `#9C6E40`, face `#E9C9A0`, shoulders glow `#D98A3D` when it copies you.
-**Sound:** chatter `entity.fox.ambient` (1.7), laugh the same, four quick (1.9). Before an attack `entity.fox.aggro` (1.7).
-**Lives in** all jungles, day and night. Always three, on leaves or logs 3 to 7 above you, and only where three such perches are near. Whoever has the only perch hops on the spot, and without trees they hop on any block. They wobble there too.
-**Health** 18 each. **Speed** 4.5.
+**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle with fangs in a mask like a skull, blood red down the nose, long arms with claws and a whip of a tail. Fur `#1B1617` `#292122` `#3A2E2C`, mask `#DDD2BD`, red `#AE2B25`, eyes `#E8542A`. The mane glows when it copies you.
+**Sound:** hoarse barks, a rising growl before each attack, a scream when you didn't fool it.
+**Lives in** jungle lairs, day and night. Always three, on leaves or logs 3 to 7 above you if there are any. Whoever has the only perch hops on the spot, and without trees they hop on any block.
+**Health** 44 each. **Speed** 5.5.
 
-Shortly after you, each monkey sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
+Shortly after you, each one sneaks when you sneak and jumps when you jump. They hop from perch to perch, one at a time, every 40 t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Fruit | 14/30/12 | 20, in an arc, to where you are running | 2.5 | Arm goes back | Turn or stop when it is in the air |
-| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 2.5 | All raise their arms | Go forwards or back |
-| Drop (you stand under it) | 14/10/24 | Straight down | 4 | Hangs by its tail, looks down | Step away, then hit it |
+| Stone | 14/30/12 | 20, in an arc, to where you are running | 8 | Arm goes back | Turn or stop when it is in the air |
+| Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 8 | All rear up with a stone in each hand | Go forwards or back |
+| Pounce (one of them every 4.5 s) | 14/10/20 | 3 to 11, to where you are running | 12, throws you | Draws itself together, teeth bare | Step aside, or raise a shield: that throws it on its back, open 40 t |
+| Rake (on the ground) | 12/3/12 | 2.4, 110 degrees | 9 | One arm goes out wide | Step back |
+| Drop (you stand under it) | 14/10/24 | Straight down | 13 | Hangs by its tail, looks down | Step away, then hit it |
+| Barrage (**rare**) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Rears up, a stone in each hand | Turn with each one |
+| Slam (**rare**) | 20/12/24 | Like the pounce, and 3.5 all round where it lands | 14, throws you up | Both fists over its head | Get well away |
+| Frenzy (**rare**, on the ground) | 14/24/16 | 2.6, three blows with a step after each | 8 each | One arm out wide, screaming teeth | Walk round it or back off |
+
+After a pounce it fights on the ground for 5 s, then climbs again. That is the time to hit it.
 
 Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
 
-**Trick: jump at the right moment.** A monkey that has just landed wobbles for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again and laughs. Only your first jump in 30 t counts, so holding the key does nothing.
-**The power is in the last one standing.** The others leave neither it nor essence.
-**Low health:** the last one throws all three fruits itself and hops more often. **Extras:** cocoa beans, melon slices.
+**Trick: jump at the right moment.** One that has just landed has to catch itself for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again, beats the ground and screams. Only your first jump in 30 t counts, so holding the key does nothing.
+**The win is in the last one standing.** The others leave nothing but cocoa and melon.
+**Low health:** the last one throws all three stones itself and hops more often. **Extras:** cocoa beans, melon slices.
+**A rare troop** is rare altogether: grey manes, pale eyes, old arrows in their backs, and a cord with three small skulls round the neck.
 
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**

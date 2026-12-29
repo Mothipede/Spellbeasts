@@ -275,6 +275,8 @@ final class Recipes {
     private static void hushmoth() {
         make("hushmoth/heartbeat", 1, HURT - 2, t -> heart(t, .6, 68, .17));
         make("hushmoth/burst", 2, HURT - 1, t -> wings(t, .7, 23, 1500).loud("0:1 .5:.6 1:0").add(0, .7, t.noise(.8, "0:3800 1:1500", 1, "0:0 .05:1 .3:.4 1:0")));
+        make("hushmoth/needle", 2, HURT, t -> wings(t, .3, 46, 2300).loud("0:.3 .4:1 1:0").add(.08, .9, t.noise(.3, "0:5200 1:1500", 2.2, "0:0 .15:1 1:0")));
+        make("hushmoth/gale", 2, HURT, t -> t.noise(.8, "0:300 .2:1300 1:260", 1.2, "0:0 .15:1 .4:.5 1:0").add(0, .6, t.thud(.4, 48)));
         make("hushmoth/wings", 2, IDLE, t -> wings(t, .4, 23, 1700));
     }
 

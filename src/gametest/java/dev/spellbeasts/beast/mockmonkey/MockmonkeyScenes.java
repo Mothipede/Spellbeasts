@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Pictures of what the shared ones can't show, seen by the player: the hop, the wobble and the fall after a real jump,
- * the drop, three stones at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
+ * the drop, the leap at the player, three stones at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
  * {@code build/pictures/mockmonkey_scenes.png}.
  */
 public final class MockmonkeyScenes implements FabricClientGameTest {
@@ -53,6 +53,8 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             fall();
             look(70);
             drop();
+            pounce(false);
+            pounce(true);
             look(50);
             three();
             look(40);
@@ -87,6 +89,20 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         spawn(new Vec3(0.5, -54, 2.4));
         await(Mockmonkey.DROP);
         shots("drop", 3, 12, 14, 15, 17);
+        clear();
+    }
+
+    /** Down from its tree, claws first; a rare one with both fists. */
+    private void pounce(boolean rare) {
+        trees();
+        stand("0.5 -60 -1.5 0 -20");
+        spawn(new Vec3(0.5, -56, 6.5));
+        Attack leap = rare ? Mockmonkey.SLAM : Mockmonkey.POUNCE;
+        world.getServer().runOnServer(server -> {
+            troop.getFirst().setRare(rare);
+            Poses.attack(troop.getFirst(), leap);
+        });
+        shots(rare ? "slam, rare" : "pounce", 12, leap.windUp() + 4, leap.windUp() + 8, leap.windUp() + 13);
         clear();
     }
 
