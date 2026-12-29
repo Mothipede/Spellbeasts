@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.stream.IntStream;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
@@ -40,6 +41,12 @@ public final class TestMod implements ModInitializer {
         // Only for the server tests. It has no renderer, so a client couldn't show it.
         if (FabricLoader.getInstance().getEnvironmentType() == EnvType.SERVER) {
             testBeast = BeastType.builder("test_beast", Emberwolf::new).health(30).speed(5).noticesWithin(0).power(new TestPower()).register();
+            // The test world is kept between runs. Without this, noon, when beasts leave, or rain could come in the middle of any.
+            ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+                for (String command : List.of("gamerule advance_time false", "time set day", "gamerule advance_weather false", "weather clear")) {
+                    server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+                }
+            });
             testCurse = BeastType.builder("test_curse", Emberwolf::new).health(30).speed(5).noticesWithin(0).power(new BeastPower() {
             }).curse().register();
         }

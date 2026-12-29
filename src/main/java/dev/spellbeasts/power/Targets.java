@@ -38,14 +38,18 @@ public final class Targets {
     /** On flat ground, a creature lands about this many times the speed of {@link #toss} away. */
     public static final double THROW_LENGTH = 7;
 
-    /** Whether this mob is a threat: always hostile, or after a player right now. Never true for players, pets and villagers. */
+    /**
+     * Whether this mob is a threat: always hostile, or after a player or their helper right now. Never true for players, pets
+     * and villagers.
+     */
     public static boolean isHostile(LivingEntity entity) {
         if (!(entity instanceof Mob mob) || entity instanceof BeastEntity beast && beast.isHelper()
                 || entity instanceof OwnableEntity pet && pet.getOwnerReference() != null) {
             return false;
         }
         // A beast that hasn't noticed anyone is left alone, or a power would start the fight.
-        return mob instanceof Enemy && !(mob instanceof NeutralMob || mob instanceof BeastEntity) || mob.getTarget() instanceof Player;
+        return mob instanceof Enemy && !(mob instanceof NeutralMob || mob instanceof BeastEntity)
+                || mob.getTarget() instanceof Player || mob.getTarget() instanceof BeastEntity beast && beast.isHelper();
     }
 
     /**
