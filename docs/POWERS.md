@@ -77,7 +77,7 @@ Colour `#F5C63C`. Particles gold `dust`. Sound `entity.experience_orb.pickup`.
 | Ranged | The same, and the drops fly to you | As melee |
 | Tools | Fortune | 1/1/2/3/4/5/6 |
 | Guard | Rips the item from the creature's hand. Each mob can be robbed once | 15/25/35/50/65/80/100 % chance |
-| Armour | Items and experience drift to you. Sneak to stop | From 2/2.5/3/3.5/4/5/6 blocks |
+| Armour | Items drift to you if you have room for them. Sneak to stop. What other players threw or lost by dying stays for 30 s. Experience drifts in the game already, from 8 blocks | From 2/2.5/3/3.5/4/5/6 blocks |
 
 ### Stormheron: lightning
 Colour `#6FC7F2`. Particles `electric_spark`. Sound `item.trident.thunder` 0.4 pitch 1.8.
@@ -119,7 +119,7 @@ Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no 
 |---|---|---|
 | Melee, ranged | More damage from behind, or to a mob that hasn't noticed you. Bosses always notice | +20/30/45/55/70/90/120 % of the weapon's own damage |
 | Tools | Silk Touch. Sneak to mine normally | Free of durability 15/25/35/45/55/65/75 % of the time |
-| Guard | The creature forgets you until it is hit. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
+| Guard | The creature forgets you until you strike it; damage from a beast's power doesn't count as a blow. Not the Warden, which goes by its anger | 1/1.3/1.7/2/2.4/2.8/3.5 s, once every 8 s |
 | Armour | Mobs notice you later, and your steps make no vibrations | Range -8/12/18/24/30/38/50 % |
 
 ### Mending Stag: mending
