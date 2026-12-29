@@ -102,6 +102,8 @@ final class HitRates {
     private ServerPlayer player;
     private Runner runner;
     private int way;
+    /** Whether the player who heeds the warnings has stopped because of a throw. */
+    private boolean stands;
     private int ticks;
 
     HitRates(GameTestHelper helper, BeastType<?> type) {
@@ -177,6 +179,7 @@ final class HitRates {
 
     private void begin() {
         ticks = 0;
+        stands = false;
         player = Fixtures.player(helper, MIDDLE);
         // For the Goldwing.
         player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 64));
@@ -258,7 +261,7 @@ final class HitRates {
     /**
      * Where to go from an attack that this beast has begun, or null if the player hasn't noticed one yet. Nearly always the
      * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it.
-     * Things that are thrown fly to where one is running, so once they are in the air one stops.
+     * Things that are thrown fly to where one will be, so at each throw one stops, or runs on if one stood.
      */
     private @Nullable Vec3 answerTo(BeastEntity beast) {
         Deque<Seen> seen = doing.get(beast).seen;
@@ -271,7 +274,10 @@ final class HitRates {
             return null;
         }
         if (THROWN.contains(then.attack.name())) {
-            return then.isWindingUp ? null : player.position();
+            if (then.isWindingUp && !seen.getFirst().isWindingUp) {
+                stands = !stands;
+            }
+            return stands ? player.position() : null;
         }
         Vec3 from = player.position().subtract(then.at);
         Vec3 left = then.facing.yRot(Mth.HALF_PI);
