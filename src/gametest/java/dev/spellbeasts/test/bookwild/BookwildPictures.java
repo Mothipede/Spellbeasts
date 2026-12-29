@@ -120,6 +120,10 @@ public class BookwildPictures implements FabricClientGameTest {
         context.waitTicks(5);
         world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %d.5 %d %d.5 180 0", gap.getX(), gap.getY(), gap.getZ() + 3));
         shoot(context, world, "doorway");
+        // The Bookwild has no nights, but the way in has to look right in the dark too.
+        world.getServer().runCommand("execute in overworld run time set 18000");
+        shoot(context, world, "doorway_night");
+        world.getServer().runCommand("execute in overworld run time set 6000");
         walkInto(context, world, BookwildModule.DIMENSION);
         shoot(context, world, "arrival");
 
