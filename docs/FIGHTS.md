@@ -30,7 +30,7 @@ Solving a trick makes the creature **open**: it can't act and takes **double dam
 At a quarter of its health a beast limps and sheds scraps of paper. A chained book works now.
 
 ### Where they come from
-- **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
+- **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
 - **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
 - **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon.
@@ -271,8 +271,8 @@ Each meal heals it 6 %. Food lying within 10 blocks comes before you. It never t
 People in iron masks who want every beast in a book. Player-sized, long coat, chain belt, a flat mask with one slit. Coat `#2E2A33` `#433D4A`, trim `#8A2F2F`, mask `#6C7074` `#9BA1A5`, slit glow `#F2D27A`. One model, three sets of gear. **Sound:** `entity.vindicator.ambient` (0.6), `block.chain.step`.
 They fight wild beasts too. They come from camps, fortresses and the Bookwild, level I to III in the normal world and III to V in the Bookwild.
 
-**Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages.
-Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage.
+**Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages and ravines.
+Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage, even with the door open.
 
 ### Catcher (`binder_catcher`)
 **He steals your power. Don't let him touch you three times.** Hood up, an open book on a chain in his hand, more on his belt.
@@ -281,9 +281,9 @@ Whoever shoots at them from far away has them coming. In Peaceful they stay wher
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Book slap | 14/4/16 | 2.5 | 4, and one chain | Book swings back, open | Step back, or block: no chain |
-| Chain throw (6 to 12 away) | 20/10/20 | 12 in a line | 2.5, pulls you 5 | Chain whirls overhead | Sidestep |
+| Chain throw (6 to 12 away) | 20/10/20 | 12 in a line, up to pillars too | 2.5, pulls you 5 | Chain whirls overhead | Sidestep |
 
-**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and it comes back to you as a beast book.** He is saved with the world and never vanishes with your beast. No beast in your hand: Weakness for 10 s instead.
+**Trick: three chains.** The links show over your hotbar. Each hit you land takes one off, and they fall off after 10 s. At the third he pulls the strongest beast out of the item in your hand (never an Elder) and runs. **Kill him and it comes back to you as a beast book.** It also comes back if he gets left behind, goes through a portal, or the server stops. No beast in your hand: Weakness for 10 s instead.
 
 ### Guard (`binder_warden`)
 **A closed door with a mace. Get round it.** ("Binder Guard" in the game text, so nobody thinks of the Warden.) Broad, with a tall shield made from a book cover.
@@ -323,11 +323,11 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 |---|---|---|---|---|---|
 | Key fan | 16/2/16 | 5 keys, 16 far | 6 | Five keys turn to you | Between two keys, or behind a pillar |
 | Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump: only the first of its two rounds hurts |
-| **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand | - | A great key turns three times at your weapon | Choose what you hold |
+| **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand, 24 away | - | A great key turns three times at your weapon | Choose what you hold |
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
-**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. In Peaceful the duel ends and it jumps back in. An Elder too, but its book can only be set free.
+**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
 **Drops:** the key for each player who fought, 2 to 4 runesilver ingots, a chained book.
 
 ---

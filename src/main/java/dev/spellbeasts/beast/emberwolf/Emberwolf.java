@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Hunts;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.item.BeastItems;
 import java.util.Comparator;
 import java.util.List;
@@ -247,6 +248,7 @@ public final class Emberwolf extends BeastEntity {
     /** Takes the power over from a leader that died. It keeps its wounds, so nothing the players did was for nothing. */
     private void succeed(ServerLevel level, Emberwolf old) {
         entityData.set(DATA_LEADER, true);
+        Tracks.passOn(old, this);
         getAttribute(Attributes.MAX_HEALTH).removeModifier(PACKMATE_HEALTH);
         // It howls as soon as it can, so that everyone sees who leads now.
         nextHowl = 0;

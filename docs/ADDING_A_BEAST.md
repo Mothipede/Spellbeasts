@@ -109,6 +109,7 @@ gradlew build                                all of it, and the jar in build/lib
 ```
 - `Fixtures` has what tests need: a floor, a real player, beasts that stand still, hot items.
 - Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health, drops, and each family with its numbers.
+- Each test stands between barrier walls, with others right behind them and little land loaded. A beast that flies or runs out of its test needs `padding`, a start outside the walls and loaded chunks: see `GoldwingTests.withoutANestItDropsTheLootWhereItLands`.
 - The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
 - If the client sits at the title screen for minutes, the test library has locked up. Stop it and run it again.
 - In the game: `/spellbeasts summon <id> 3`, `/spellbeasts give <id> 5`, `/spellbeasts kit`, `/spellbeasts heat`, `/spellbeasts tracks`.

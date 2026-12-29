@@ -3,12 +3,15 @@ package dev.spellbeasts.item;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.hammer.Tempering;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -156,10 +159,18 @@ public final class BeastItems {
         return stack.getOrDefault(ModComponents.MARK, 0L) == mark;
     }
 
-    /** Finds the marked stack among the player's things and takes the mark off. Null if the player no longer has it. */
-    public static @Nullable ItemStack takeMark(Player player, long mark) {
+    /**
+     * Finds the marked stack and takes the mark off: among the player's things, on their mouse pointer, or in a trident they
+     * have thrown in this level. Null if the player no longer has it.
+     */
+    public static @Nullable ItemStack takeMark(ServerLevel level, Player player, long mark) {
+        List<ItemStack> places = new ArrayList<>();
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+            places.add(player.getInventory().getItem(slot));
+        }
+        places.add(player.containerMenu.getCarried());
+        level.getEntities(EntityTypes.TRIDENT, trident -> trident.getOwner() == player).forEach(trident -> places.add(trident.getWeaponItem()));
+        for (ItemStack stack : places) {
             if (hasMark(stack, mark)) {
                 stack.remove(ModComponents.MARK);
                 return stack;

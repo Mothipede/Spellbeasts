@@ -681,7 +681,8 @@ public final class Goldwing extends BeastEntity {
                 }
             } else if (stop == null) {
                 takeOff(level);
-            } else if (position().closerThan(stop, 1)) {
+            } else if (position().closerThan(stop, 1) || getNavigation().isDone() && position().closerThan(stop, 2.5)) {
+                // The game's paths may end a good block away from where they lead, and that is close enough.
                 land(level);
             } else if (++flying > 200 || flying > 10 && getNavigation().isDone()) {
                 fail();

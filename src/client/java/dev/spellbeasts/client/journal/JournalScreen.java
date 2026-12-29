@@ -98,7 +98,7 @@ final class JournalScreen extends Screen {
         for (BeastType<?> type : BeastTypes.all()) {
             beasts.add(new Subject(type.id(), type.entity(), type));
         }
-        // The registry has no fixed order, and a page should stay where the player found it.
+        // They can register in another order at the next start, and a page should stay where the player found it.
         beasts.sort(Comparator.comparing(Subject::id));
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);

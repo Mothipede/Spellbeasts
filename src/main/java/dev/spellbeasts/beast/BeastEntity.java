@@ -224,7 +224,8 @@ public abstract class BeastEntity extends Fighter {
             if (cage != null && tickCount % 10 == 0) {
                 // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
                 setOnGround(true);
-                if (Cage.breakOpen(level, cage)) {
+                // In Peaceful it would vanish the moment it is out, so the cage holds until that is over.
+                if (level.getDifficulty() != Difficulty.PEACEFUL && Cage.breakOpen(level, cage)) {
                     comeOut(level);
                 }
             }
@@ -247,10 +248,15 @@ public abstract class BeastEntity extends Fighter {
             }
             return;
         }
+        boolean lonely = level().getNearestPlayer(this, LONELY_RANGE) == null;
+        if (!lonely) {
+            // As the game does it for its own mobs. Without this it would stroll only for the first five seconds.
+            noActionTime = 0;
+        }
         if (isPersistenceRequired() || requiresCustomPersistence() || getTarget() != null) {
             return;
         }
-        lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
+        lonelyTicks = lonely ? lonelyTicks + 1 : 0;
         if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }

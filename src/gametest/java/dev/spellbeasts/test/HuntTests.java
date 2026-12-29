@@ -4,6 +4,7 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.Poses;
@@ -11,6 +12,7 @@ import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
@@ -34,6 +36,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -50,7 +53,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Beasts that appear by themselves, the tracks to them, and the command. A test that needs a time of day has an
- * environment for it, because all tests that run together share one clock, and that usually stands still.
+ * environment for it, because all tests that run together share one clock, and that usually stands still. Where it runs, it
+ * starts in the morning, so that a test can wait for something without missing the dusk.
  */
 public final class HuntTests {
     /** The first tick of the beasts' night. */
@@ -96,7 +100,7 @@ public final class HuntTests {
         // Checked at the end, so that a failure can't leave the clock or the settings changed for the other tests.
         List<String> found = new ArrayList<>();
         Runnable night = () -> Fixtures.run(player, "time set " + (DUSK - 3));
-        helper.startSequence().thenWaitUntil(() -> {
+        GameTestSequence sequence = helper.startSequence().thenWaitUntil(() -> {
             field.assertReady();
             helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
         }).thenExecute(() -> {
@@ -120,22 +124,31 @@ public final class HuntTests {
             found.add("fast " + hunts[0]);
             hunts[0] = 0;
             Fixtures.run(player, "time rate 1");
-            neighbour[0] = field.beast(9, 0);
-            neighbour[0].setPersistenceRequired();
-            night.run();
-        }).thenExecuteAfter(10, () -> {
-            found.add("beside one that never leaves " + hunts[0]);
-            hunts[0] = 0;
-            neighbour[0].discard();
-            neighbour[0] = field.beast(9, 0);
-            night.run();
-        }).thenExecuteAfter(10, () -> {
-            found.add("beside a wild one " + hunts[0]);
-            neighbour[0].discard();
+        });
+        for (String kind : List.of("one that never leaves", "one in a minecart", "a cave beast", "a wild one")) {
+            sequence.thenExecute(() -> {
+                neighbour[0] = field.beast(kind.equals("a cave beast") ? QuarrymoleModule.TYPE : EmberwolfModule.TYPE, 9, 0);
+                if (kind.equals("one that never leaves")) {
+                    neighbour[0].setPersistenceRequired();
+                } else if (kind.equals("one in a minecart")) {
+                    Entity cart = EntityTypes.MINECART.create(helper.getLevel(), EntitySpawnReason.LOAD);
+                    cart.snapTo(neighbour[0].position());
+                    helper.getLevel().addFreshEntity(cart);
+                    // Forced, as by the command "ride". By itself a beast gets into nothing.
+                    neighbour[0].startRiding(cart, true, false);
+                }
+                night.run();
+            }).thenIdle(10).thenExecute(() -> {
+                found.add("beside " + kind + " " + hunts[0]);
+                hunts[0] = 0;
+                neighbour[0].discard();
+            });
+        }
+        sequence.thenExecute(() -> {
             SpellbeastsConfig.get().spawnRate = usualRate;
             field.close(player);
-            helper.assertValueEqual(String.join(", ", found),
-                    "standing still 1, slow 1, fast 1, beside one that never leaves 1, beside a wild one 0", "hunts");
+            helper.assertValueEqual(String.join(", ", found), "standing still 1, slow 1, fast 1, beside one that never leaves 1, "
+                    + "beside one in a minecart 1, beside a cave beast 1, beside a wild one 0", "hunts");
         }).thenSucceed();
     }
 
@@ -370,7 +383,7 @@ public final class HuntTests {
             Poses.tracks(beast[0], first);
         }).thenExecuteAfter(SOON, () -> {
             helper.assertFalse(Fixtures.prints(first).isEmpty(), "No tracks to begin with");
-            helper.assertTrue(Fixtures.prints(friend).isEmpty(), "Tracks for somebody else");
+            helper.assertFalse(Fixtures.prints(friend).isEmpty(), "Whoever is with the hunter should see them too");
             beast[0].setTarget(friend);
         }).thenExecuteAfter(SOON, () -> Fixtures.prints(first)).thenExecuteAfter(SOON, () -> {
             helper.assertTrue(Fixtures.prints(first).isEmpty(), "Tracks to a beast that is fighting");
@@ -401,6 +414,28 @@ public final class HuntTests {
         }).thenExecuteAfter(SOON, () -> {
             helper.assertFalse(Fixtures.prints(second[0]).isEmpty(), "None after the beast was loaded again");
             field.close(second[0], friend);
+        }).thenSucceed();
+    }
+
+    /** The leader dies to a cold weapon, another wolf takes its place, and the tracks go on to that one. */
+    @GameTest(maxTicks = 1200)
+    public void tracksLeadToTheHeir(GameTestHelper helper) {
+        Field field = new Field(helper, 10, 5);
+        ServerPlayer player = field.player(0, 0);
+        player.setPermanentlyInvulnerable(true);
+        BeastEntity[] leader = new BeastEntity[1];
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
+            leader[0] = EmberwolfModule.TYPE.entity().spawn(helper.getLevel(), field.at(20, 0), EntitySpawnReason.NATURAL);
+            Poses.tracks(leader[0], player);
+        }).thenIdle(5).thenExecute(() -> Fixtures.kill(player, leader[0])).thenExecuteAfter(SOON, () -> {
+            // Those still under way when it died.
+            Fixtures.prints(player);
+            // Whoever was hit runs at the player, and then there are none.
+            field.beasts().forEach(beast -> beast.setTarget(null));
+        }).thenExecuteAfter(SOON, () -> {
+            helper.assertTrue(field.beasts().stream().anyMatch(beast -> beast != leader[0] && beast.holdsPower()), "No heir");
+            helper.assertFalse(Fixtures.prints(player).isEmpty(), "The tracks ended with the old leader");
+            field.close(player);
         }).thenSucceed();
     }
 
@@ -471,9 +506,13 @@ public final class HuntTests {
             return Fixtures.player(level, middle(x, z), new GameProfile(UUID.randomUUID(), "tester"));
         }
 
-        /** A beast that stands still. */
+        /** An Emberwolf that stands still. */
         private BeastEntity beast(int x, int z) {
-            BeastEntity beast = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.LOAD);
+            return beast(EmberwolfModule.TYPE, x, z);
+        }
+
+        private BeastEntity beast(BeastType<?> type, int x, int z) {
+            BeastEntity beast = type.entity().create(level, EntitySpawnReason.LOAD);
             beast.setNoAi(true);
             beast.setBeastLevel(3);
             beast.snapTo(middle(x, z));
