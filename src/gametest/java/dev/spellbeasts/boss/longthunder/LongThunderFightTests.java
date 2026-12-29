@@ -75,14 +75,14 @@ public final class LongThunderFightTests {
                 played = 0;
                 answering = 0;
                 sinceNote = 0;
-                walkTo(boss.position(), 2.2);
+                legs.walkTo(boss.position(), 2.2, false);
                 return;
             }
             answering++;
             sinceNote++;
             List<Integer> notes = boss.song().notes();
             BlockPos rod = LongThunderArena.rod(lectern.arena(), notes.get(played));
-            walkTo(Vec3.atBottomCenterOf(rod), 1.2);
+            legs.walkTo(Vec3.atBottomCenterOf(rod), 1.2, false);
             BlockHitResult aimedAt = aimAt(rod);
             if (aimedAt != null && sinceNote >= AIMING) {
                 if (played++ == 0) {
