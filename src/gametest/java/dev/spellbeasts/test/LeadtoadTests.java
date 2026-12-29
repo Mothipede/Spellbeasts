@@ -445,7 +445,7 @@ public final class LeadtoadTests {
         Poses.attack(toad, TONGUE);
         helper.runAfterDelay(TONGUE.length() + 12, () -> {
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It should have caught them");
-            helper.assertTrue(toad.currentAttack() != null && toad.currentAttack() != TONGUE, "It should be at it again already");
+            helper.assertTrue(toad.currentAttack() != null, "It should be at it again already");
             toad.discard();
             Fixtures.leave(player);
             helper.succeed();

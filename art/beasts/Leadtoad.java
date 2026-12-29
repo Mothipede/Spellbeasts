@@ -105,8 +105,13 @@ public final class Leadtoad implements Creature {
             return hot ? crack < 0.03 ? c.light.at(0.95) : crack < 0.055 ? c.light.at(0.55) : crack < 0.085 ? c.light.at(0.05) : 0
                 : crack < 0.02 ? c.light.at(0.45) : crack < 0.045 ? c.light.at(0.05) : 0;
         });
-        t.fill("throat", p -> c.light.at(0.1 + 0.25 * p.tone()));
-        t.light("throat", p -> c.light.at(hot ? 0.45 + 0.3 * p.tone() : 0.1 * p.tone()));
+        // The skin of the throat is thin: the melt shows between dark blotches, most where it hangs lowest.
+        t.fill("throat", p -> throat(p) < 0.42 ? c.belly.at(p.tone() * 0.6) : c.light.at(throat(p) < 0.62 ? 0.02 : 0.3));
+        t.light("throat", p -> throat(p) < 0.42 ? 0 : c.light.at((throat(p) < 0.62 ? 0.02 : 0.3) + (hot ? 0.3 : 0)));
+    }
+
+    private static double throat(Tex.Px p) {
+        return Pattern.hash((int) Math.floor(p.x), (int) Math.floor(p.y) * 57 + (int) Math.floor(p.z) * 131, 4) * 0.75 + (p.up < -0.5 ? 0.25 : p.fh > 1 ? 0.2 * p.fy / (p.fh - 1) : 0);
     }
 
     /** Round bumps two pixels wide, light on the upper left and dark below, scattered so that none touch. */
