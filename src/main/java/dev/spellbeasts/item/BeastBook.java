@@ -70,6 +70,8 @@ public final class BeastBook extends Item {
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines,
                                 TooltipFlag flag) {
+        // First, because a book whose beast is unknown opens a page as well.
+        lines.accept(Component.translatable("spellbeasts.tooltip.book.page").withStyle(ChatFormatting.GRAY));
         BoundBeast beast = BeastItems.beasts(stack).stream().findFirst().orElse(null);
         BeastType<?> type = beast == null ? null : beast.resolve();
         if (type == null) {

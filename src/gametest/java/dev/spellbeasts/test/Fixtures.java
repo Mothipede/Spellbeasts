@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import io.netty.channel.embedded.EmbeddedChannel;
@@ -13,11 +14,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -48,17 +50,37 @@ public final class Fixtures {
 
     /** The same for someone who has been here before. */
     public static ServerPlayer player(GameTestHelper helper, Vec3 at, GameProfile profile) {
+        return player(helper.getLevel(), helper.absoluteVec(at), profile);
+    }
+
+    /** The same anywhere in the world. */
+    public static ServerPlayer player(ServerLevel level, Vec3 pos, GameProfile profile) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(profile, false);
-        TestPlayer player = new TestPlayer(helper.getLevel().getServer(), helper.getLevel(), cookie);
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
-        player.channel = new EmbeddedChannel(connection);
-        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        ServerPlayer player = new TestPlayer(level, cookie, new EmbeddedChannel(connection));
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         player.setGameMode(GameType.SURVIVAL);
         // Until a client says this, the game protects its player from all damage.
         player.connection.handleAcceptPlayerLoad(new ServerboundPlayerLoadedPacket());
-        Vec3 pos = helper.absoluteVec(at);
         player.snapTo(pos.x, pos.y, pos.z, 0, 0);
         return player;
+    }
+
+    /** The pawprints shown to the player since the last call, from the player to the beast. */
+    public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
+        return take(player, ClientboundLevelParticlesPacket.class).stream()
+                .filter(packet -> packet.particle().getType() == Tracks.PAWPRINT).toList();
+    }
+
+    /** The packets of this kind sent to the player since the last call. Forgets all the others. */
+    public static <T extends Packet<?>> List<T> take(ServerPlayer player, Class<T> kind) {
+        List<T> packets = new ArrayList<>();
+        for (Object sent; (sent = ((TestPlayer) player).channel.readOutbound()) != null; ) {
+            if (kind.isInstance(sent)) {
+                packets.add(kind.cast(sent));
+            }
+        }
+        return packets;
     }
 
     /** The packets of this kind that the mod has sent to the player so far, oldest first. */
@@ -137,10 +159,11 @@ public final class Fixtures {
     private static final class TestPlayer extends ServerPlayer {
         private final List<Component> messages = new ArrayList<>();
         /** Keeps every packet that a client would get. */
-        private EmbeddedChannel channel;
+        private final EmbeddedChannel channel;
 
-        private TestPlayer(MinecraftServer server, ServerLevel level, CommonListenerCookie cookie) {
-            super(server, level, cookie.gameProfile(), cookie.clientInformation());
+        private TestPlayer(ServerLevel level, CommonListenerCookie cookie, EmbeddedChannel channel) {
+            super(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation());
+            this.channel = channel;
         }
 
         @Override

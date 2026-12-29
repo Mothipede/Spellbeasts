@@ -57,6 +57,8 @@ public final class CampPiece extends StructurePiece {
     private static final BlockPos CAGE = new BlockPos(2, 0, 10);
     /** How far the Binders walk from the fire. */
     private static final int STAY_WITHIN = 14;
+    /** If the ground is further down than this anywhere, it is no slope but a ravine. */
+    private static final int DEEPEST = 6;
 
     CampPiece(int west, int floor, int north, Direction facing) {
         super(BinderModule.CAMP_PIECE, 0, makeBoundingBox(west, floor, north, facing, SIZE, HEIGHT, SIZE));
@@ -75,6 +77,9 @@ public final class CampPiece extends StructurePiece {
     @Override
     public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
                             BoundingBox chunk, ChunkPos chunkPos, BlockPos reference) {
+        if (isOverARavine(level, chunk)) {
+            return;
+        }
         generateAirBox(level, chunk, 0, 0, 0, SIZE - 1, HEIGHT - 1, SIZE - 1);
         tent(level, chunk, 0);
         tent(level, chunk, 8);
@@ -83,6 +88,22 @@ public final class CampPiece extends StructurePiece {
         stores(level, chunk, random);
         ground(level, chunk, random);
         people(level);
+    }
+
+    /** Ravines are cut into the land only after the place for the camp was chosen, so this can't be asked any earlier. */
+    private boolean isOverARavine(WorldGenLevel level, BoundingBox chunk) {
+        for (int x = 0; x < SIZE; x++) {
+            for (int z = 0; z < SIZE; z++) {
+                int depth = 1;
+                while (depth <= DEEPEST && isReplaceableByStructures(getBlock(level, x, -depth, z, chunk))) {
+                    depth++;
+                }
+                if (depth > DEEPEST) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     // Blocks
@@ -162,9 +183,12 @@ public final class CampPiece extends StructurePiece {
                 boolean isFirm = below.isSolid();
                 if (Math.abs(x - CAGE.getX()) <= 1 && Math.abs(z - CAGE.getZ()) <= 1) {
                     put(level, chunk, Blocks.SPRUCE_PLANKS, x, -1, z);
+                } else if (x == BARREL.getX() && z == BARREL.getZ()) {
+                    // So that nobody quickly digs his way to it from below, where the Binders don't see him.
+                    put(level, chunk, Blocks.COBBLED_DEEPSLATE, x, -1, z);
                 } else if (!isFirm || !isEdge || random.nextBoolean()) {
-                    // A path under a block would turn into dirt.
-                    put(level, chunk, isCovered || random.nextInt(4) == 0 ? Blocks.COARSE_DIRT : Blocks.DIRT_PATH, x, -1, z);
+                    // A path under a block would turn into dirt. No kind of dirt, because the trees come after the camp.
+                    put(level, chunk, isCovered || random.nextInt(4) == 0 ? Blocks.PACKED_MUD : Blocks.DIRT_PATH, x, -1, z);
                 }
                 fillColumnDown(level, Blocks.DIRT.defaultBlockState(), x, -2, z, chunk);
             }

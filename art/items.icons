@@ -249,7 +249,7 @@ bdccbbaabbccbbca
 adeeddcbbcdeeddc
 bcddccbabbcddcba
 
-# ---- One print of a glowing track, toes up. The game tints it in the colour of the beast.
+# ---- One print of a track, toes up. The game tints it in the colour of the beast.
 pens w #FFFFFF l #D6D6D6
 particle pawprint
 ..w..w..

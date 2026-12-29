@@ -24,6 +24,8 @@ public final class SpellbeastsConfig {
     public int blocksPerLevel = 1200;
     /** Highest level that wild beasts reach in the normal world (1 to 7). */
     public int maxWildLevel = 5;
+    /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
+    public boolean hints = true;
     /**
      * Whether enchanting tables offer nothing above level II until a hammer improves them. Books, loot and villagers are
      * never touched. Turn it off to keep vanilla enchanting, for example in an old world.

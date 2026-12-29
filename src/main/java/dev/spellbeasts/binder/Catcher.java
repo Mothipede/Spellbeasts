@@ -1,15 +1,11 @@
 package dev.spellbeasts.binder;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.power.Targets;
 import java.util.List;
 import java.util.UUID;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,13 +18,12 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Puts chains on a player, and at the third takes the strongest beast out of the item in their hand and runs. Whatever
- * becomes of him after that, the beast goes back to its owner as a book.
+ * Puts chains on a player, and at the third takes the strongest beast out of the item in their hand and runs. From then on
+ * {@link LostBeasts} owes it to the player: whatever takes him out of the world, it goes back to its owner as a book.
  */
 public final class Catcher extends Binder {
     public static final Attack SLAP = new Attack("slap", 14, 4, 16, 2.5F, 4);
@@ -46,12 +41,8 @@ public final class Catcher extends Binder {
     /** He runs with his catch, but not further than this from where he took it. */
     private static final int RUNS_WITHIN = 32;
 
-    /** A beast in his book, and whose it is. */
+    /** A beast in his book, and whose it is. Never saved with him, or there would be two of it after a restart. */
     private record Loot(BoundBeast beast, UUID owner) {
-        private static final Codec<Loot> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                BoundBeast.CODEC.fieldOf("beast").forGetter(Loot::beast),
-                UUIDUtil.CODEC.fieldOf("owner").forGetter(Loot::owner)
-        ).apply(instance, Loot::new));
     }
 
     private @Nullable Loot loot;
@@ -107,7 +98,7 @@ public final class Catcher extends Binder {
         if (attack == CHAIN_THROW) {
             // Never past him.
             double speed = Math.min(PULL, (distanceTo(victim) - 1) / 7);
-            Targets.toss(victim, position().subtract(victim.position()), speed);
+            toss(victim, position().subtract(victim.position()), speed);
         } else if (victim instanceof ServerPlayer player) {
             int chains = Chains.on(player) + 1;
             playSound(BinderSounds.CHAIN_ON, 1, 0.8F + chains * 0.15F);
@@ -130,6 +121,7 @@ public final class Catcher extends Binder {
         }
         player.sendOverlayMessage(Component.translatable("spellbeasts.binder.robbed", beast.displayName(), held.getHoverName()));
         BeastItems.remove(held, beast.type());
+        LostBeasts.lend(player.level().getServer(), player.getUUID(), beast);
         loot = new Loot(beast, player.getUUID());
         setPersistenceRequired();
         setGlowingTag(true);
@@ -143,7 +135,8 @@ public final class Catcher extends Binder {
         if (loot != null) {
             Loot returned = loot;
             loot = null;
-            LostBeasts.giveBack(level.getServer(), returned.owner, returned.beast);
+            setGlowingTag(false);
+            LostBeasts.giveBackLent(level.getServer(), returned.owner, returned.beast);
         }
     }
 
@@ -155,13 +148,13 @@ public final class Catcher extends Binder {
         }
     }
 
-    /** Catches every other way to disappear, like a command. Unloading and changing dimension keep him, and his catch. */
+    /** Every other way to disappear, like a command, unloading or a portal. */
     @Override
-    public void remove(RemovalReason reason) {
-        if (reason.shouldDestroy() && level() instanceof ServerLevel level) {
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (level() instanceof ServerLevel level) {
             giveBack(level);
         }
-        super.remove(reason);
     }
 
     /** Each hit that a player lands on him takes a chain off. */
@@ -171,6 +164,7 @@ public final class Catcher extends Binder {
         if (hurt && source.getEntity() instanceof ServerPlayer player && Chains.on(player) > 0) {
             Chains.set(player, Chains.on(player) - 1);
             playSound(BinderSounds.CHAIN_OFF, 1, 1.2F);
+            trickWorked();
         }
         return hurt;
     }
@@ -179,17 +173,19 @@ public final class Catcher extends Binder {
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (loot != null || dartOut > 0 && distance < THROW_FROM) {
+        // From right below somebody he could neither slap nor throw.
+        boolean isTooHigh = target.getY() - getY() > SLAP.reach();
+        if (loot != null || (dartOut > 0 || isTooHigh) && distance < THROW_FROM) {
             runFrom(target);
         } else {
             super.moveInFight(target, distance);
         }
     }
 
-    /** He doesn't want to get at anybody once he has what he came for. */
+    /** His chain gets people down from where he can't go. Once he has what he came for, he doesn't want to get at anybody. */
     @Override
     protected boolean canReach(LivingEntity target) {
-        return loot != null || super.canReach(target);
+        return loot != null || distanceTo(target) <= CHAIN_THROW.reach() && hasLineOfSight(target) || super.canReach(target);
     }
 
     @Override
@@ -202,14 +198,9 @@ public final class Catcher extends Binder {
     // Saving
 
     @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
-        output.storeNullable("Loot", Loot.CODEC, loot);
-    }
-
-    @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        loot = input.read("Loot", Loot.CODEC).orElse(null);
+        // The glow shows where the beast is. It was saved with him, but the beast wasn't.
+        setGlowingTag(false);
     }
 }

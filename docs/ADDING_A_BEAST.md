@@ -53,8 +53,8 @@ protected void moveInFight(LivingEntity target, double distance) { ... }
 ```
 
 - `new Attack("snap", 12, 3, 10, 2, 2.5F)`: name, wind-up, active and recovery ticks, reach, damage at level III. A wind-up under 12 ticks is refused. The name must have an animation.
-- Hit with `strike`, `strikeInFront` or `strikeAround`, never with `hurtServer`: they handle levels, helpers pets and villagers next to the fight, walls, and hitting each victim once. For anything that isn't its own body, like a bolt or a stone, call `strike` with a damage source: that one goes wherever you say, and a shield only stops it from the side it comes from. `onStrike` is the place for fire, throws and the like.
-- `open(ticks)` when its trick is solved: it stands still and takes double damage.
+- Hit with `strike`, `strikeInFront` or `strikeAround`, never with `hurtServer`: they handle levels, helpers pets and villagers next to the fight, walls, and hitting each victim once. For anything that isn't its own body, like a bolt or a stone, call `strike` with a damage source: that one goes wherever you say, and a shield only stops it from the side it comes from. `onStrike` is the place for fire, throws and the like. Throw with `toss`: it never sends a player into lava or the void.
+- `open(ticks)` when its trick is solved: it stands still and takes double damage, and everyone who sees it learns the trick for their journal. `openByChance(ticks)` if something else opens it, like a shield anyone would raise. `trickWorked()` if the trick does something other than open it.
 - `onAppear` brings a pack. Spawn the others with `EntitySpawnReason.REINFORCEMENT`.
 - Clear up what it changed in the world when it dies *and* when it is unloaded.
 
@@ -80,9 +80,12 @@ final class EmberwolfPower extends BeastPower {
 ```
 
 - Text: `"power.spellbeasts.<id>.<family>": "burns for %s s"` for `melee`, `ranged`, `tools`, `guard` and `armour`. All five are shown to players, so all five are needed.
-- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing with `Targets.toss`. More blocks with `ExtraBlocks.mine`.
+- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing or pulling with `Targets.toss`, and only if `Targets.tryThrow` allows it. More blocks with `ExtraBlocks.mine`, or `mineSneaking` from `onSneakUse`.
 - `use.tryUse(ticks)` is a pause, `use.count(n)` counts to n, `use.modify(attribute, ...)` lasts while the item is worn.
 - Nothing a power causes sets off another power.
+
+## The journal
+It gets a page by itself. Its three texts are in `src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
 
 ## Art
 ```
@@ -106,6 +109,7 @@ gradlew build                                all of it, and the jar in build/lib
 ```
 - `Fixtures` has what tests need: a floor, a real player, beasts that stand still, hot items.
 - Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health, drops, and each family with its numbers.
+- Each test stands between barrier walls, with others right behind them and little land loaded. A beast that flies or runs out of its test needs `padding`, a start outside the walls and loaded chunks: see `GoldwingTests.withoutANestItDropsTheLootWhereItLands`.
 - The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.
 - If the client sits at the title screen for minutes, the test library has locked up. Stop it and run it again.
 - In the game: `/spellbeasts summon <id> 3`, `/spellbeasts give <id> 5`, `/spellbeasts kit`, `/spellbeasts heat`, `/spellbeasts tracks`.
