@@ -361,6 +361,22 @@ public final class QuarrymoleTests {
         });
     }
 
+    @GameTest
+    public void playerOnAPillarIsInReachWhereItCanDig(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        for (int y = 2; y < 6; y++) {
+            helper.setBlock(5, y, 5, Blocks.OAK_PLANKS);
+        }
+        ServerPlayer player = Fixtures.player(helper, new Vec3(5.5, 6, 5.5));
+        Quarrymole mole = mole(helper, new Vec3(1.5, 2, 1.5));
+        mole.setOnGround(true);
+        helper.setBlock(1, 0, 1, Blocks.STONE);
+        helper.assertTrue(mole.canReach(player), "It can come at the player through the rock");
+        helper.setBlock(1, 1, 1, Blocks.OAK_PLANKS);
+        helper.assertFalse(mole.canReach(player), "It can't dig through planks");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
     @GameTest(maxTicks = 300)
     public void healsWhereItCanNotComeOut(GameTestHelper helper) {
         rock(helper, Blocks.OAK_PLANKS);

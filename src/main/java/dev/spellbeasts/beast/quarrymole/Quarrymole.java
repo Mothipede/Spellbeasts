@@ -473,6 +473,12 @@ public final class Quarrymole extends BeastEntity {
         return onGround() && (isHelper() || BurstSpot.isDiggable(level, ground) && BurstSpot.isDiggable(level, ground.below()));
     }
 
+    /** From the rock it gets everywhere, so where it can dig in it never backs off from someone on a pillar. */
+    @Override
+    protected boolean canReach(LivingEntity target) {
+        return canDigHere() || super.canReach(target);
+    }
+
     /** Whether a mound can run all the way to the target: natural ground, with single steps at most. */
     private boolean hasEarthUpTo(LivingEntity target) {
         ServerLevel level = (ServerLevel) level();
