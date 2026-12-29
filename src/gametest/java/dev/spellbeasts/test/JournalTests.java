@@ -338,17 +338,19 @@ public final class JournalTests {
         done(helper, player);
     }
 
+    /** The curses are left out on purpose: the book turns to gold without them. */
     @GameTest
     public void goldOnlyForEverything(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        for (BeastType<?> type : BeastTypes.all()) {
+        helper.assertTrue(Journal.counted().size() < BeastTypes.all().size(), "The curses don't count");
+        for (BeastType<?> type : Journal.counted()) {
             helper.assertFalse(Journal.of(player).isComplete(), "Not yet");
             Fixtures.hold(player, Items.NETHERITE_SWORD, true);
             Fixtures.kill(player, holder(helper, type));
         }
         helper.assertTrue(Journal.of(player).isComplete(), "Every beast taken and clean");
         helper.assertTrue(has(player, "the_whole_alphabet"), "Advancement");
-        BeastTypes.all().forEach(type -> Fixtures.beast(helper, type, 1, NEXT).open(20));
+        Journal.counted().forEach(type -> Fixtures.beast(helper, type, 1, NEXT).open(20));
         helper.assertTrue(has(player, "old_hand"), "All tricks seen");
         ItemStack book = new ItemStack(JournalItem.JOURNAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, book);

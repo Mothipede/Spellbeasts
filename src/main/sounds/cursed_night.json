@@ -1,0 +1,3 @@
+{
+  "cursed_night.bell": {"subtitle": "subtitles.spellbeasts.cursed_night.bell", "sounds": [{"name": "minecraft:block.bell.use", "type": "event", "pitch": 0.5, "volume": 1}]}
+}

@@ -2,7 +2,6 @@ package dev.spellbeasts.journal;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.item.BeastItems;
@@ -189,7 +188,7 @@ public final class JournalKeeper {
         if (wonBack) {
             Deed.WON_BACK.done(player);
         }
-        if (Journal.of(player).count(Page.Note.TAKEN) == BeastTypes.all().size()) {
+        if (Journal.of(player).count(Page.Note.TAKEN) == Journal.counted().size()) {
             Deed.ALL_TAKEN.done(player);
         }
         if (!BeastItems.canHold(holder)) {

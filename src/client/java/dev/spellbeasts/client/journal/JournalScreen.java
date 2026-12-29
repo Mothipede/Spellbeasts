@@ -98,8 +98,8 @@ final class JournalScreen extends Screen {
         for (BeastType<?> type : BeastTypes.all()) {
             beasts.add(new Subject(type.id(), type.entity(), type));
         }
-        // They can register in another order at the next start, and a page should stay where the player found it.
-        beasts.sort(Comparator.comparing(Subject::id));
+        // They can register in another order at the next start, and a page should stay where the player found it. The curses come last.
+        beasts.sort(Comparator.comparing((Subject subject) -> subject.beast.curse()).thenComparing(Subject::id));
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
             if (id.getNamespace().equals(Spellbeasts.MOD_ID) && BeastTypes.get(id) == null && Language.getInstance().has(textKey(id, "trick"))) {
@@ -326,7 +326,7 @@ final class JournalScreen extends Screen {
             return;
         }
         if (tab == Tab.BEASTS) {
-            Component count = Component.translatable("spellbeasts.journal.count", journal.count(Page.Note.TAKEN), beasts.size());
+            Component count = Component.translatable("spellbeasts.journal.count", journal.count(Page.Note.TAKEN), Journal.counted().size());
             drawCentred(graphics, count, left() + LEFT_PAGE, top() + BUTTONS_TOP + 3);
         }
         if (chosen == null) {

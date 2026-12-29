@@ -3,9 +3,11 @@ package dev.spellbeasts.journal;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
@@ -64,14 +66,19 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
         return pages.getOrDefault(creature, Page.EMPTY);
     }
 
-    /** How many beasts have this note. Binders and Elders don't count, and neither do beasts that aren't installed. */
+    /** The beasts a full journal needs. Without the curses, because nobody should have to carry one. */
+    public static List<BeastType<?>> counted() {
+        return BeastTypes.all().stream().filter(type -> !type.curse()).toList();
+    }
+
+    /** How many beasts have this note. Curses, Binders and Elders don't count, and neither do beasts that aren't installed. */
     public int count(Page.Note note) {
-        return (int) BeastTypes.all().stream().filter(type -> page(type.id()).has(note)).count();
+        return (int) counted().stream().filter(type -> page(type.id()).has(note)).count();
     }
 
     /** Whether every beast there is has been taken, and beaten without a scratch. */
     public boolean isComplete() {
-        int beasts = BeastTypes.all().size();
+        int beasts = counted().size();
         return count(Page.Note.TAKEN) == beasts && count(Page.Note.CLEAN) == beasts;
     }
 

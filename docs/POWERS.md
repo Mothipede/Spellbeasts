@@ -140,16 +140,16 @@ Colour `#6FCB6A`. Particles `heart` and `happy_villager`. Sound `block.azalea_le
 
 Strong gifts with a catch. The catch is the same at every level and counts once.
 
+**Getting rid of one:** burn for 10 seconds in a row with the item worn or in your hand, also if it is a beast book. The curse jumps off, wild, and the fire goes out. Putting the item away or the fire out starts it over. In Peaceful it stays, and says so. For an operator, `/spellbeasts unbind` frees the item in the hand, or else the first cursed one, and gives the curse back in a book.
+
 ### Clinger
 Colour `#B7A3A0`. Sound `block.honey_block.slide`.
-**Gift:** the item stays with you through death, and never breaks out. **Catch:** you can't take it off or drop it until you have burned for 10 seconds in a row. Then the Clinger jumps off, wild.
+**Gift:** the item stays with you when you die, and nothing in it breaks out. If the item itself breaks, the Clinger comes out like any beast. **Catch:** you can't throw it away (Q), and can't take it off while you wear it.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged, guard | Slows the creature for 2 s | -10/14/18/22/28/34/42 % |
 | Tools | Drops go straight into your inventory | |
 | Armour | More armour | +1/1/1.5/1.5/2/2.5/3 |
-
-`/spellbeasts unbind` removes one for an operator.
 
 ### Gone Cat
 Colour `#5F6B7A`. Sound `entity.cat.hiss` 0.5.
@@ -162,7 +162,7 @@ Colour `#5F6B7A`. Sound `entity.cat.hiss` 0.5.
 
 ### Glutton Hound
 Colour `#C4574E`. Sound `entity.generic.eat` 0.4 pitch 0.7.
-**Gift:** it feeds you. **Catch:** you get hungry twice as fast.
+**Gift:** it feeds you. **Catch:** running, fighting and mining make you hungry twice as fast. Healing costs no more than usual.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee, ranged, guard | A hit on a hostile feeds you | 1/1/1/2/2/2/3 food, saturation 0.4/0.8/1.2/1.2/1.6/2.4/3, once every 1.5 s |

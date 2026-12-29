@@ -1,7 +1,1 @@
-{
-  "type": "minecraft:all_of",
-  "definitions": [
-    {"type": "minecraft:game_rules", "rules": {"minecraft:advance_time": true}},
-    {"type": "minecraft:clock_time", "clock": "minecraft:overworld", "time": 1000}
-  ]
-}
+{"type": "minecraft:clock_time", "clock": "minecraft:overworld", "time": 14000}

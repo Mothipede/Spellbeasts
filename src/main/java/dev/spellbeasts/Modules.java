@@ -1,8 +1,13 @@
 package dev.spellbeasts;
 
+import dev.spellbeasts.beast.CurseRemoval;
+import dev.spellbeasts.beast.CursedNight;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
@@ -35,7 +40,12 @@ final class Modules {
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,
-            BossModule::register
+            BossModule::register,
+            GoneCatModule::register,
+            ClingerModule::register,
+            GluttonHoundModule::register,
+            CurseRemoval::register,
+            CursedNight::register
     );
 
     static void registerAll() {

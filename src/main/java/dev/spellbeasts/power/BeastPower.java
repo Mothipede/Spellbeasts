@@ -56,6 +56,15 @@ public class BeastPower {
     public void onHurt(PowerUse use, Hurt hurt) {
     }
 
+    /** The player is about to be hurt. Called once for each beast in anything worn or held. For the curses' catches. */
+    public void carriedHurt(PowerUse use, Hurt hurt) {
+    }
+
+    /** What everything tiring is multiplied with, once for each beast in anything worn or held. For the curses' catches. */
+    public float exhaustionFactor(PowerUse use) {
+        return 1;
+    }
+
     /** Every 10 ticks for each item in a hand or worn, whatever its family. */
     public void wornTick(PowerUse use) {
     }
@@ -83,6 +92,10 @@ public class BeastPower {
     public void modifyDrops(PowerUse use, LootContext loot, List<ItemStack> drops) {
     }
 
+    /** Tools: take away what a block drops. Runs when every beast in the tool has changed the drops. */
+    public void collectDrops(PowerUse use, List<ItemStack> drops) {
+    }
+
     /**
      * Makes the item act as if it had a vanilla enchantment, for drops only: Fortune, Silk Touch or Looting. The higher
      * of this and the real enchantment counts.
@@ -108,6 +121,21 @@ public class BeastPower {
      */
     public final Component describe(BeastType<?> beast, Family family, int level) {
         return Component.translatable("power." + beast.id().toLanguageKey() + "." + family.key(), numbers(family, level));
+    }
+
+    /** Curses: the tooltip line for what it gives in any item, text {@code power.spellbeasts.<id>.gift}. Client only. */
+    public final Component describeGift(BeastType<?> beast, int level) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + ".gift", giftNumbers(level));
+    }
+
+    /** Curses: the tooltip line for the price, text {@code power.spellbeasts.<id>.catch}. The same at every level. */
+    public final Component describeCatch(BeastType<?> beast) {
+        return Component.translatable("power." + beast.id().toLanguageKey() + ".catch");
+    }
+
+    /** The numbers in the text of {@link #describeGift}. */
+    protected Object[] giftNumbers(int level) {
+        return new Object[0];
     }
 
     /**
