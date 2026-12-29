@@ -23,6 +23,7 @@ final class Song {
     /** Time to answer: this much, and more for each note, because each one is a run across the roof. */
     private static final int ANSWER = 4 * 20;
     private static final int ANSWER_FOR_EACH = 2 * 20;
+    private static final int SPARKS_EVERY = 3;
 
     private final LongThunder bird;
     /** The numbers of the rods, in order. Empty between two songs. */
@@ -72,13 +73,15 @@ final class Song {
         tick++;
         if (tick == length()) {
             play(level, LongThunderModule.YOUR_TURN);
-            for (int number = 1; number <= LongThunderArena.RODS; number++) {
-                // Also seen without sound.
-                Vec3 tip = Vec3.atCenterOf(LongThunderArena.rod(bird.roof(), number).above());
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 40, 0.3, 0.6, 0.3, 0.1);
-            }
         } else if (tick >= length() + ANSWER + ANSWER_FOR_EACH * notes.size()) {
             fail(level);
+        }
+        if (isAnswering() && tick % SPARKS_EVERY == 0) {
+            // As long as the rods may be used, for those who hear nothing.
+            for (int number = 1; number <= LongThunderArena.RODS; number++) {
+                Vec3 tip = Vec3.atCenterOf(LongThunderArena.rod(bird.roof(), number).above());
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y + 0.4, tip.z, 12, 0.3, 0.6, 0.3, 0.05);
+            }
         }
     }
 

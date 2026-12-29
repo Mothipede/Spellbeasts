@@ -625,6 +625,8 @@ public final class LongThunder extends Boss {
     void strikeDown(ServerLevel level) {
         Lightning.strike(level, position());
         open(OPEN);
+        // Otherwise a blow from just before would swallow the first good one.
+        damageCooldownTime = 0;
     }
 
     // The end

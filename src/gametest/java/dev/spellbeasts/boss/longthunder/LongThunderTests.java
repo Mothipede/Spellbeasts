@@ -76,11 +76,41 @@ public final class LongThunderTests {
                     fight.use(notes.get(0));
                     fight.use(notes.get(1));
                     helper.assertFalse(fight.boss.isOpen(), "Not before the last note");
+                    fight.boss.damageCooldownTime = 0;
+                    fight.lossFrom(10);
                     fight.use(notes.get(2));
                     helper.assertTrue(fight.boss.isOpen(), "The bolt strikes it down");
                     helper.assertFalse(fight.isRaised(notes.get(2)), "The rods go down");
-                    fight.boss.damageCooldownTime = 0;
-                    helper.assertValueEqual(fight.lossFrom(10), 20F, "damage while open");
+                    helper.assertValueEqual(fight.lossFrom(10), 20F, "damage while open, right after a blow while closed");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** Two players share the notes, press the same rod at once and strike at once. Neither spoils it for the other. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 700)
+    public void twoPlayersShareASong(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        ServerPlayer friend = BossTests.playerIn(helper, fight.lectern);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.boss.setNoAi(true);
+                    fight.boss.song().begin(helper.getLevel());
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song ends"))
+                .thenExecute(() -> {
+                    for (int note : fight.boss.song().notes()) {
+                        fight.use(note);
+                        fight.use(friend, note);
+                    }
+                    helper.assertTrue(fight.boss.isOpen(), "They strike it down together");
+                    float before = fight.boss.getHealth();
+                    BossTests.hit(fight.boss, friend, 2);
+                    BossTests.hit(fight.boss, fight.player, 10);
+                    BossTests.hit(fight.boss, friend, 2);
+                    helper.assertValueEqual(before - fight.boss.getHealth(), 20F, "damage of a strong blow between two weak ones");
+                    BossTests.leave(friend, fight.lectern);
                     fight.leave();
                 })
                 .thenSucceed();
@@ -654,8 +684,12 @@ public final class LongThunderTests {
         }
 
         private void use(int rod) {
+            use(player, rod);
+        }
+
+        private void use(ServerPlayer who, int rod) {
             BlockPos pos = LongThunderArena.rod(lectern.arena(), rod);
-            player.gameMode.useItemOn(player, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
+            who.gameMode.useItemOn(who, helper.getLevel(), ItemStack.EMPTY, InteractionHand.MAIN_HAND,
                     new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
         }
 

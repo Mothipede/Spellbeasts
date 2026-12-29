@@ -6,6 +6,7 @@ import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.boss.longthunder.LongThunder;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
+import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -22,6 +23,8 @@ public final class LongThunderScenes implements FabricClientGameTest {
     private static final BlockPos LECTERN = new BlockPos(0, -60, 3);
     /** Longer than two songs are ever apart. */
     private static final int LONGEST_PAUSE = 1000;
+
+    private static final Attack BALLS = LongThunderModule.TYPE.attacks().getLast();
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -47,6 +50,7 @@ public final class LongThunderScenes implements FabricClientGameTest {
             command("tp @p 0.5 -60 0.5 facing 0.5 -58.4 5");
             command("execute as @p at @s run spellbeasts boss long_thunder");
             context.waitTicks(40);
+            context.runOnClient(client -> client.gui.hud.toggle());
             command("gamemode survival @a");
             command("effect give @p resistance infinite 4 true");
             world.getServer().runOnServer(server -> BossTests.wake(lectern(server.overworld()), server.getPlayerList().getPlayers().getFirst()));
@@ -65,21 +69,38 @@ public final class LongThunderScenes implements FabricClientGameTest {
             switch (attack.name()) {
                 case "volley", "spokes" -> attack(label, attack, attack.windUp() - 5, attack.windUp() + 3);
                 case "spear_dive" -> attack(label, attack, attack.windUp() - 5, attack.windUp() + attack.active() + 5);
-                case "ball_lightning" -> attack(label, attack, attack.windUp() - 5, attack.windUp() + 20);
                 default -> {
                 }
             }
         }
+        // The balls need a living victim, so this one is seen by it.
+        world.getServer().runOnServer(server -> Poses.idle(bird(server.overworld())));
+        command("tp @p -2.5 -60 0.5 facing -2.5 -58 10.5");
+        context.waitTick();
+        world.getServer().runOnServer(server -> {
+            LongThunder bird = bird(server.overworld());
+            Vec3 there = lectern(server.overworld()).arena().standAt(3, 1, -7);
+            bird.snapTo(there.x, there.y, there.z, 180, 0);
+            bird.setTarget(server.getPlayerList().getPlayers().getFirst());
+            Poses.attack(bird, BALLS);
+        });
+        for (int i = 1; i <= 2; i++) {
+            context.waitTicks(BALLS.windUp());
+            sheet.shoot(label + ": ball_lightning " + i);
+        }
+        context.waitTicks(BALLS.length());
         for (int i = 0; i < LONGEST_PAUSE && !isSinging(); i++) {
             context.waitTick();
         }
         // By the door, where the whole roof and all clouds are in view.
         command("tp @p 0.5 -60 -9.5 facing 0.5 -57.5 3.5");
-        context.waitTicks(18);
         for (int note = 1; note <= 3; note++) {
+            waitForCloud(true);
+            context.waitTicks(2);
             sheet.shoot(label + ": note " + note);
-            context.waitTicks(16);
+            waitForCloud(false);
         }
+        context.waitTicks(12);
         sheet.shoot(label + ": your turn");
         command("tp @p 0.5 -60 1.5 facing -5.5 -54 -2.5");
         for (boolean isLit : new boolean[] {false, true}) {
@@ -94,6 +115,15 @@ public final class LongThunderScenes implements FabricClientGameTest {
         sheet.shoot(label + ": raised rod");
         // Until it is done with this song.
         context.waitTicks(200);
+    }
+
+    /** Until one of the clouds is lit, or until none is. */
+    private void waitForCloud(boolean lit) {
+        for (int i = 0; i < 40 && lit != world.getServer().computeOnServer(server -> List.of(new BlockPos(6, 6, 6), new BlockPos(6, 6, -6),
+                new BlockPos(-6, 6, 6), new BlockPos(-6, 6, -6)).stream().anyMatch(cloud ->
+                        server.overworld().getBlockState(LECTERN.offset(cloud)).getLightEmission() > 0)); i++) {
+            context.waitTick();
+        }
     }
 
     /** Attacks the player, who leaves the body behind just before the first picture and flies up to look down. */
