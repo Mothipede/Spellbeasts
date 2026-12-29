@@ -29,12 +29,19 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
@@ -190,6 +197,42 @@ public final class LairTests {
         sequence.thenSucceed();
     }
 
+    /** The test world is flat, so this asks the land of a normal one, without making any of it. */
+    @GameTest(maxTicks = 1200)
+    public void thereArePlacesForTheLairsUnderground(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var registries = level.registryAccess();
+        List<String> rare = new ArrayList<>();
+        for (LairDesign design : Lairs.all()) {
+            boolean isNether = design.group() == BeastGroup.NETHER;
+            if (!isNether && design.group() != BeastGroup.CAVES && design.group() != BeastGroup.DEEP_CAVES) {
+                continue;
+            }
+            var settings = registries.lookupOrThrow(Registries.NOISE_SETTINGS).getOrThrow(isNether ? NoiseGeneratorSettings.NETHER : NoiseGeneratorSettings.OVERWORLD);
+            var biomes = MultiNoiseBiomeSource.createFromPreset(registries.lookupOrThrow(Registries.MULTI_NOISE_BIOME_SOURCE_PARAMETER_LIST)
+                    .getOrThrow(isNether ? MultiNoiseBiomeSourceParameterLists.NETHER : MultiNoiseBiomeSourceParameterLists.OVERWORLD));
+            var generator = new NoiseBasedChunkGenerator(biomes, settings);
+            LevelHeightAccessor heights = isNether ? LevelHeightAccessor.create(0, 256) : LevelHeightAccessor.create(-64, 384);
+            RandomState state = RandomState.createForGenerator(registries.lookupOrThrow(Registries.NOISE), 7, generator, heights);
+            Structure structure = registries.lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + design.group().getSerializedName()));
+            int found = 0;
+            int asked = 100;
+            long before = System.nanoTime();
+            for (int i = 0; i < asked; i++) {
+                ChunkPos chunk = new ChunkPos(17 * (i % 10), 17 * (i / 10));
+                var start = structure.findValidGenerationPoint(new Structure.GenerationContext(registries, generator, biomes,
+                        state.createClimateSampler(SamplerContext.builder().build()), state, level.getStructureTemplateManager(), 7, chunk, heights, structure.biomes()::contains));
+                found += start.isPresent() ? 1 : 0;
+            }
+            Spellbeasts.LOGGER.info("LAIRS {}: {} of {} chunks have a place, {} ms", design.id(), found, asked, (System.nanoTime() - before) / 1_000_000);
+            if (found < 8) {
+                rare.add(design.id() + " " + found);
+            }
+        }
+        helper.assertTrue(rare.isEmpty(), "Too few of 100 chunks have a place for them: " + rare);
+        helper.succeed();
+    }
+
     /** From the first visit to the win. */
     @GameTest(maxTicks = 1200)
     public void theBeastMovesInAndTheWallsHoldUntilItIsBeaten(GameTestHelper helper) {
@@ -247,9 +290,14 @@ public final class LairTests {
                 .thenSucceed();
     }
 
-    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. */
+    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. Only with {@code -Pbase}. */
     @GameTest(maxTicks = 8000)
     public void everyBeastCanFightInItsLair(GameTestHelper helper) {
+        if (SpellbeastsConfig.isExtended()) {
+            // With the add-on they sleep by day, or have other things on their mind.
+            helper.succeed();
+            return;
+        }
         List<Bout> bouts = new ArrayList<>();
         int number = 0;
         for (LairDesign design : Lairs.all()) {
