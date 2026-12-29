@@ -204,9 +204,8 @@ final class JournalScreen extends Screen {
         List<Component> paragraphs = new ArrayList<>();
         if (tab == Tab.PAIRS) {
             for (Component pair : journal.pairs().values()) {
-                paragraphs.add(pair);
-                // A space, because an empty text gives no line at all.
-                paragraphs.add(Component.literal(" "));
+                // With an empty line below, which has to be a space: without any text there would be no line.
+                paragraphs.add(pair.copy().append("\n "));
             }
         } else if (chosen != null) {
             describe(chosen, page(chosen), paragraphs);
@@ -218,13 +217,17 @@ final class JournalScreen extends Screen {
         }
         narration = CommonComponents.joinLines(paragraphs);
 
-        List<FormattedCharSequence> lines = paragraphs.stream().flatMap(paragraph -> font.split(paragraph, PAGE_WIDTH).stream()).toList();
         text.clear();
-        for (int from = 0; from < lines.size(); ) {
-            int fits = from == 0 && tab != Tab.PAIRS ? LINES_BELOW_PICTURE : LINES;
-            int to = Math.min(lines.size(), from + fits);
-            text.add(lines.subList(from, to));
-            from = to;
+        int room = 0;
+        for (Component paragraph : paragraphs) {
+            List<FormattedCharSequence> lines = font.split(paragraph, PAGE_WIDTH);
+            // One that doesn't fit begins on the next page, so that nobody has to turn it in the middle of a sentence.
+            if (lines.size() > room) {
+                room = text.isEmpty() && tab != Tab.PAIRS ? LINES_BELOW_PICTURE : LINES;
+                text.add(new ArrayList<>());
+            }
+            text.getLast().addAll(lines);
+            room -= lines.size();
         }
         textPage = Math.min(textPage, Math.max(0, (text.size() - 1) / columns()));
     }
@@ -363,7 +366,7 @@ final class JournalScreen extends Screen {
         }
     }
 
-    /** The creature, turning slowly. Only its print while the player hasn't seen more than that. */
+    /** The creature, standing at the bottom and turning slowly. Only its print while the player hasn't seen more than that. */
     private void drawPicture(GuiGraphicsExtractor graphics, Page page, int x, int y) {
         if (model == null) {
             String name = page.has(Page.Note.TRACKED) ? "print" : "smudge";
@@ -377,14 +380,16 @@ final class JournalScreen extends Screen {
             state.shadowPieces.clear();
             state.outlineColor = 0;
             float bodyHeight = state.boundingBoxHeight / state.scale;
+            // Room above for antlers and wings, which stand out of the box in which it can be hit.
+            float tall = bodyHeight * 1.5F;
             // As long as it is wide twice, so that a wolf seen from the side still fits.
             float length = state.boundingBoxWidth / state.scale * 2.2F;
             state.scale = 1;
             state.bodyRot = 215 + (age + partialTick) * 1.5F;
             state.yRot = 0;
             state.xRot = 0;
-            float size = Math.min((PICTURE_HEIGHT - 6) / bodyHeight, PAGE_WIDTH / length);
-            graphics.entity(state, size, new Vector3f(0, bodyHeight / 2, 0), new Quaternionf().rotateZ((float) Math.PI), null,
+            float size = Math.min(PICTURE_HEIGHT / tall, PAGE_WIDTH / length);
+            graphics.entity(state, size, new Vector3f(0, (PICTURE_HEIGHT / 2F - 2) / size, 0), new Quaternionf().rotateZ((float) Math.PI), null,
                     x, y, x + PAGE_WIDTH, y + PICTURE_HEIGHT);
         }
     }

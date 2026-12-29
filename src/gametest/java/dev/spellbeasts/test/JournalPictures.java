@@ -88,7 +88,7 @@ public final class JournalPictures implements FabricClientGameTest {
         context.waitTicks(110);
         sheet.shoot("the journal, when the blows have stopped");
         server.runCommand("setblock 0 -60 3 campfire");
-        context.getInput().lookAt(0, 35);
+        context.getInput().lookAt(0, 30);
         context.waitTicks(85);
         sheet.shoot("looking at a campfire");
         server.runCommand("setblock 0 -60 3 air");
@@ -150,7 +150,8 @@ public final class JournalPictures implements FabricClientGameTest {
         sheet.shoot("one pair");
         close();
         pair(Items.NETHERITE_PICKAXE, "goldwing", "hushmoth", "quarrymole");
-        pair(Items.NETHERITE_SWORD, "stormheron", "razorback", "hushmoth", "emberwolf");
+        pair(Items.NETHERITE_SWORD, "stormheron", "emberwolf");
+        pair(Items.NETHERITE_SWORD, "razorback", "hushmoth");
         openPairs();
         sheet.shoot("every pair");
         close();
