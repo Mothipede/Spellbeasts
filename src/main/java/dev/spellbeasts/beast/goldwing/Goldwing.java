@@ -61,8 +61,6 @@ public final class Goldwing extends BeastEntity {
 
     /** Blocks a tick, a little slower than a sprinting player. */
     private static final double FLIGHT_SPEED = 5.2 / 20;
-    /** The aim is fixed this long before an attack lands, together with the turning in {@link BeastEntity}. */
-    private static final int AIM_LOCK = 6;
     private static final int DIVE_TICKS = 7;
     private static final double FASTEST_DIVE = 1.6;
     private static final double CIRCLE = 6;
@@ -316,8 +314,8 @@ public final class Goldwing extends BeastEntity {
     }
 
     /** Called by a feather that has hit someone. */
-    void featherHit(LivingEntity victim) {
-        strike(victim, FEATHERS);
+    void featherHit(GoldFeather feather, LivingEntity victim) {
+        strike(victim, FEATHERS, damageSources().mobProjectile(feather, this));
     }
 
     // Its trick, and what else brings it down

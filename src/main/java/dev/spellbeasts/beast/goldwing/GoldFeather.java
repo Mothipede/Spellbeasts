@@ -71,7 +71,7 @@ public final class GoldFeather extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (getOwner() instanceof Goldwing thrower && hit.getEntity() instanceof LivingEntity victim) {
-            thrower.featherHit(victim);
+            thrower.featherHit(this, victim);
         }
     }
 
