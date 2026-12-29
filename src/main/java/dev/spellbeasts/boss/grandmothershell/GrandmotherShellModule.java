@@ -24,6 +24,7 @@ public final class GrandmotherShellModule {
     static final SoundEvent STEP = ModSounds.register("boss.grandmother_shell.step");
     static final SoundEvent HURT = ModSounds.register("boss.grandmother_shell.hurt");
     static final SoundEvent CLANG = ModSounds.register("boss.grandmother_shell.clang");
+    static final SoundEvent CRACK = ModSounds.register("boss.grandmother_shell.crack");
     static final SoundEvent DEATH = ModSounds.register("boss.grandmother_shell.death");
     static final SoundEvent SWING = ModSounds.register("boss.grandmother_shell.swing");
     static final SoundEvent SLAM = ModSounds.register("boss.grandmother_shell.slam");
@@ -33,7 +34,7 @@ public final class GrandmotherShellModule {
 
     public static final BossType<GrandmotherShell> TYPE = BossType.register("grandmother_shell", GrandmotherShell::new, 3, 2.6F,
             // A sunk plate is a little lower, and she has to get over its kerb again.
-            Boss.attributes(400, 1.7).add(Attributes.STEP_HEIGHT, 1.25),
+            Boss.attributes(500, 1.7).add(Attributes.STEP_HEIGHT, 1.25),
             List.of(Boss.PHASE_CHANGE, GrandmotherShell.STAMP, GrandmotherShell.HEAD_SWEEP, GrandmotherShell.PLOUGH, GrandmotherShell.STONES,
                     GrandmotherShell.BUCK, GrandmotherShell.KNEEL),
             AnvilbackModule.TYPE, new GrandmotherShellArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.YELLOW);

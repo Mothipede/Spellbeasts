@@ -4,10 +4,14 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
+import dev.spellbeasts.boss.Legs;
+import dev.spellbeasts.test.Fixtures;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 
 /** Grandmother Shell's plates, her back, and the answer to each of her attacks. */
@@ -67,17 +71,126 @@ public final class GrandmotherShellTests {
                 .thenSucceed();
     }
 
-    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
-    public void laterOnlyThePloughTakesHerOntoAPlate(GameTestHelper helper) {
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
+    public void canBeClimbedAfterWalkingOntoAPlate(GameTestHelper helper) {
+        isCaughtAndClimbed(helper, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
+    public void canBeClimbedAfterChargingOntoAPlate(GameTestHelper helper) {
+        isCaughtAndClimbed(helper, true);
+    }
+
+    /** She comes over the kerb on her own feet and a little off the middle, and the player gets up by jumping. */
+    private static void isCaughtAndClimbed(GameTestHelper helper, boolean charges) {
         Fight fight = new Fight(helper);
+        double floor = fight.at(0, 0).y;
+        Climbing climbing = new Climbing(new Legs(fight.player), fight.player, fight.boss, floor);
+        boolean[] walks = new boolean[1];
+        helper.onEachTick(() -> {
+            fight.player.setHealth(fight.player.getMaxHealth());
+            if (fight.boss.isOpen() || fight.boss.currentAttack() == GrandmotherShell.KNEEL) {
+                walks[0] = false;
+                climbing.tick();
+            } else if (walks[0]) {
+                // At her usual speed.
+                fight.boss.move(MoverType.SELF, new Vec3(0, 0, 0.085));
+            }
+        });
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
-                    BossTests.hit(fight.boss, fight.player, 10000);
-                    // A blow to the shell doesn't end a phase, so finish it from the front.
-                    fight.place(0, -4);
-                    fight.lossFrom(0, 0, 10000);
+                    if (charges) {
+                        fight.endPhase();
+                    }
                 })
+                .thenIdle(charges ? BossTests.WAKING : 1)
+                .thenExecute(() -> {
+                    fight.place(1.2, 1);
+                    fight.player.snapTo(fight.at(1.2, 13));
+                    fight.boss.setTarget(fight.player);
+                    if (charges) {
+                        Poses.attack(fight.boss, GrandmotherShell.PLOUGH);
+                    } else {
+                        walks[0] = true;
+                    }
+                })
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isOpen(), "A plate catches her"))
+                .thenExecute(() -> {
+                    Vec3 off = fight.boss.position().subtract(fight.at(0, 8));
+                    helper.assertTrue(off.horizontalDistance() < 0.1 && Math.abs(off.y + 0.125) < 0.02, "She kneels down on the plate, not " + off + " from it");
+                })
+                .thenIdle(50)
+                .thenExecute(() -> {
+                    helper.assertTrue(Math.abs(fight.player.getY() - fight.boss.getY() - 1.9) < 0.05, "The player stands on her back, not at "
+                            + (fight.player.getY() - floor) + " over the floor");
+                    float before = fight.boss.getHealth();
+                    fight.boss.damageCooldownTime = 0;
+                    BossTests.hit(fight.boss, fight.player, 10);
+                    helper.assertValueEqual(before - fight.boss.getHealth(), 15F, "damage from on top");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 600)
+    public void risingPlateLiftsWhoeverStandsOnIt(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        Legs legs = new Legs(fight.player);
+        helper.onEachTick(() -> {
+            fight.player.setHealth(fight.player.getMaxHealth());
+            legs.walkTo(fight.player.position(), 0, false);
+        });
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.place(7, -4))
+                .thenIdle(GrandmotherShell.PLATE_RESTS - 5)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.isSunk(7, -4), "The plate still rests");
+                    fight.boss.snapTo(fight.at(7, -4).add(0, -0.125, 0));
+                    fight.player.snapTo(fight.at(9.2, -2).add(0, -0.125, 0));
+                })
+                .thenIdle(25)
+                .thenExecute(() -> {
+                    double floor = fight.at(0, 0).y;
+                    helper.assertTrue(fight.player.getY() > floor - 0.2, "The player doesn't fall through the floor");
+                    helper.assertTrue(fight.boss.getY() > floor - 0.2 && fight.boss.position().distanceTo(fight.at(7, -4)) < 4, "Nor does she");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void friendsBlowsDontProtectTheCrack(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        ServerPlayer friend = BossTests.playerIn(helper, fight.lectern);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.place(7, -4))
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isOpen(), "The plate catches her"))
+                .thenExecute(() -> {
+                    fight.player.snapTo(fight.boss.position().add(0, 1.9, 0));
+                    // On her shell and on her head.
+                    for (double z : new double[] {-7, -1}) {
+                        friend.snapTo(fight.at(7, z));
+                        fight.boss.damageCooldownTime = 0;
+                        BossTests.hit(fight.boss, friend, 20);
+                        float before = fight.boss.getHealth();
+                        BossTests.hit(fight.boss, fight.player, 10);
+                        helper.assertValueEqual(before - fight.boss.getHealth(), 15F, "damage from on top, after a harder blow from the ground");
+                    }
+                    Fixtures.leave(friend);
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void laterSheGoesRoundThePlates(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(fight::endPhase)
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
                     helper.assertValueEqual(fight.boss.phase(), 2, "phase");
@@ -85,15 +198,15 @@ public final class GrandmotherShellTests {
                 })
                 .thenIdle(5)
                 .thenExecute(() -> {
-                    helper.assertFalse(fight.isSunk(7, -4), "She minds the plates now");
-                    fight.place(0, 1);
-                    fight.player.snapTo(fight.at(0, 13));
-                    fight.boss.setTarget(fight.player);
-                    Poses.attack(fight.boss, GrandmotherShell.PLOUGH);
-                })
-                .thenIdle(GrandmotherShell.PLOUGH.windUp() + 20)
-                .thenExecute(() -> {
-                    helper.assertTrue(fight.isSunk(0, 8), "The plough takes her onto one");
+                    helper.assertFalse(fight.isSunk(7, -4), "On foot, no plate catches her now");
+                    // Straight ahead lies the plate in front of the door.
+                    fight.place(-6, 8);
+                    Path path = fight.boss.getNavigation().createPath(BlockPos.containing(fight.at(6, 8)), 1);
+                    helper.assertTrue(path != null && path.canReach(), "She finds a way");
+                    for (int i = 0; i < path.getNodeCount(); i++) {
+                        Vec3 off = path.getEntityPosAtNode(fight.boss, i).subtract(fight.at(0, 8));
+                        helper.assertTrue(Math.abs(off.x) >= 1.5 || Math.abs(off.z) >= 1.5, "Her way leads round the plate, not over " + off);
+                    }
                     fight.leave();
                 })
                 .thenSucceed();
@@ -197,6 +310,12 @@ public final class GrandmotherShellTests {
             float before = boss.getHealth();
             BossTests.hit(boss, player, damage);
             return before - boss.getHealth();
+        }
+
+        /** From the front, because her shell takes too little of it. */
+        private void endPhase() {
+            place(0, -4);
+            lossFrom(0, 0, 10000);
         }
 
         private void leave() {

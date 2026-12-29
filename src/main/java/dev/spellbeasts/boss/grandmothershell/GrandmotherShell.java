@@ -21,7 +21,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -40,8 +43,10 @@ public final class GrandmotherShell extends Boss {
 
     /** How long a plate rests after it has caught her, counted from then. */
     static final int PLATE_RESTS = 20 * 20;
-    /** How near its middle she has to be. */
+    /** How near its middle she has to be. She may still stand on the kerb then, so the plate pulls her in. */
     private static final double ON_PLATE = 1.5;
+    /** From phase 2 on a path over a plate counts as this many blocks more. */
+    private static final float DETOUR = 8;
 
     private static final float HEIGHT = 2.6F;
     private static final float KNEELING_HEIGHT = 1.9F;
@@ -58,7 +63,12 @@ public final class GrandmotherShell extends Boss {
     private boolean wasOpen;
     /** Whether her size is that of the floor she is while clamped. */
     private boolean isFloor;
+    /** The middle of the plate that has caught her. Null before the first one. */
+    private @Nullable Vec3 clampedAt;
+    /** The ready plate under her that doesn't catch her, or -1. */
+    private int steppingOver = -1;
     private boolean isSecondStamp;
+    /** Only those that a player can sit out behind a plate. */
     private int attacksSinceStamp;
 
     GrandmotherShell(EntityType<? extends GrandmotherShell> entityType, Level level) {
@@ -78,6 +88,33 @@ public final class GrandmotherShell extends Boss {
         }
         Vec3 from = attacker.position().subtract(position()).multiply(1, 0, 1).normalize();
         return from.dot(Vec3.directionFromRotation(0, yBodyRot)) > 0.5 ? 0.4F : 0.1F;
+    }
+
+    /** Shows how much a blow was worth, and keeps those that miss the crack from protecting it. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        // Asked first, because the blow itself can end the opening.
+        float share = share(source);
+        boolean isOpen = isOpen();
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (!hurt || source.getEntity() == null) {
+            return hurt;
+        }
+        if (share > 1) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SHROOMLIGHT.defaultBlockState()),
+                    getX(), getY(1), getZ(), 25, 0.4, 0.1, 0.4, 0.2);
+            return true;
+        }
+        if (share < 0.2F || isOpen) {
+            // The game compares two blows before the shell has weakened them. A friend's blow from the ground would
+            // swallow the next one of the player on her back.
+            damageCooldownTime = 0;
+        }
+        if (share < 0.2F && source.getSourcePosition() != null) {
+            Vec3 from = source.getSourcePosition().subtract(position()).multiply(1, 0, 1).normalize().scale(getBbWidth() * 0.55);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX() + from.x, getY(0.6), getZ() + from.z, 10, 0.1, 0.1, 0.1, 0.6);
+        }
+        return true;
     }
 
     private boolean isOnHerBack(Entity entity) {
@@ -144,26 +181,48 @@ public final class GrandmotherShell extends Boss {
             }
             return;
         }
-        Vec3 away = arena().standAt(plate.getX(), 1, plate.getZ()).subtract(position());
-        if (Math.abs(away.x) <= ON_PLATE && Math.abs(away.z) <= ON_PLATE && canBeCaught()) {
+        Vec3 middle = arena().standAt(plate.getX(), 1, plate.getZ());
+        Vec3 away = middle.subtract(position());
+        if (Math.abs(away.x) > ON_PLATE || Math.abs(away.z) > ON_PLATE) {
+            if (steppingOver == index) {
+                steppingOver = -1;
+            }
+        } else if (canBeCaught()) {
             resting[index] = PLATE_RESTS;
+            clampedAt = middle;
             setPlate(level, plate, true);
             startAttack(KNEEL);
-            setDeltaMovement(Vec3.ZERO);
+        } else if (steppingOver != index && getY() < middle.y + 0.5) {
+            // Off its kerb, she really stands on it. She goes round them where she can; where she can't, everyone hears and sees that this one didn't catch her.
+            steppingOver = index;
+            level.playSound(null, arena().at(plate.getX(), 1, plate.getZ()), GrandmotherShellModule.PLATE_MOVES, SoundSource.BLOCKS, 1.5F, 0.5F);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, GrandmotherShellModule.PLATE.defaultBlockState()),
+                    middle.x, middle.y + 0.1, middle.z, 40, 1.2, 0, 1.2, 0.1);
         }
     }
 
-    /** From phase 2 on she watches her step, and only the plough takes her onto a plate. */
+    /** From phase 2 on she goes round the plates, see {@link #onPhase}, and only the plough takes her onto one. */
     private boolean canBeCaught() {
         boolean isBusy = isOpen() || currentAttack() == KNEEL || currentAttack() == BUCK || currentAttack() == PHASE_CHANGE;
         return !isBusy && (phase() == 1 || currentAttack() == PLOUGH && attackTicks() >= PLOUGH.windUp());
+    }
+
+    @Override
+    protected void onPhase(ServerLevel level, int phase) {
+        super.onPhase(level, phase);
+        if (phase > 1) {
+            // The plates are in the tag of this path type.
+            setPathfindingMalus(PathType.DAMAGE_CAUTIOUS, DETOUR);
+        }
     }
 
     private void setPlate(ServerLevel level, BlockPos plate, boolean sunk) {
         BlockState state = GrandmotherShellModule.PLATE.defaultBlockState().setValue(PlateBlock.SUNK, sunk);
         for (int x = -2; x <= 2; x++) {
             for (int z = -2; z <= 2; z++) {
-                level.setBlockAndUpdate(arena().at(plate.getX() + x, 0, plate.getZ() + z), state);
+                BlockPos pos = arena().at(plate.getX() + x, 0, plate.getZ() + z);
+                // Whoever stands on it when it comes up would otherwise be inside it and fall through the floor.
+                level.setBlockAndUpdate(pos, Block.pushEntitiesUp(level.getBlockState(pos), state, level, pos));
             }
         }
         level.playSound(null, arena().at(plate.getX(), 1, plate.getZ()), GrandmotherShellModule.PLATE_MOVES, SoundSource.BLOCKS, 2, sunk ? 0.8F : 1.2F);
@@ -173,8 +232,9 @@ public final class GrandmotherShell extends Boss {
 
     @Override
     protected List<Attack> options(LivingEntity target, double distance) {
-        if (distance < STAMP_FROM && attacksSinceStamp >= 2) {
-            // Behind a plate the player is safe from her charge. The stamp comes often enough that nobody can rest there.
+        boolean isStampNear = distance < STAMP_FROM;
+        if (isStampNear && attacksSinceStamp >= 2) {
+            // Behind a plate the player is safe from her charge. Every third attack is a stamp, so nobody can rest there.
             return List.of(STAMP);
         }
         List<Attack> options = new ArrayList<>();
@@ -183,14 +243,12 @@ public final class GrandmotherShell extends Boss {
         if (distance < 5.5 && isInFront) {
             options.add(HEAD_SWEEP);
         }
-        if (distance < STAMP_FROM) {
-            options.add(STAMP);
-        }
         if (distance > 4) {
             options.add(PLOUGH);
             options.add(STONES);
         }
-        return options;
+        // Nothing else reaches someone close behind her.
+        return options.isEmpty() && isStampNear ? List.of(STAMP) : options;
     }
 
     @Override
@@ -205,7 +263,11 @@ public final class GrandmotherShell extends Boss {
             playSound(GrandmotherShellModule.VOICE, 2, 1);
         }
         if (tick == 0) {
-            attacksSinceStamp = attack == STAMP ? 0 : attacksSinceStamp + 1;
+            if (attack == STAMP) {
+                attacksSinceStamp = 0;
+            } else if (attack == HEAD_SWEEP || attack == PLOUGH || attack == STONES) {
+                attacksSinceStamp++;
+            }
         }
         if (attack == STAMP) {
             tickStamp(level, tick);
@@ -226,7 +288,18 @@ public final class GrandmotherShell extends Boss {
                 playSound(GrandmotherShellModule.SLAM, 2, 1.3F);
                 strikeAround(position(), attack.reach(), attack);
             }
-        } else if (attack == KNEEL && tick == KNEEL.windUp() - 1) {
+        } else if (attack == KNEEL) {
+            tickKneel(tick);
+        }
+    }
+
+    /** The plate pulls her off its kerb and into its middle. Up there her back would be out of reach. */
+    private void tickKneel(int tick) {
+        if (clampedAt != null) {
+            Vec3 way = clampedAt.subtract(position()).scale(0.25);
+            setDeltaMovement(way.x, getDeltaMovement().y, way.z);
+        }
+        if (tick == KNEEL.windUp() - 1) {
             open(OPEN);
         }
     }
@@ -309,7 +382,11 @@ public final class GrandmotherShell extends Boss {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return share(source) < 0.2F ? GrandmotherShellModule.CLANG : GrandmotherShellModule.HURT;
+        float share = share(source);
+        if (share > 1) {
+            return GrandmotherShellModule.CRACK;
+        }
+        return share < 0.2F ? GrandmotherShellModule.CLANG : GrandmotherShellModule.HURT;
     }
 
     @Override

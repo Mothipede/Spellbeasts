@@ -36,37 +36,26 @@ public final class GrandmotherShellFightTests {
 
     /** Keeps a rested plate between the two of them, and climbs on her back when it has caught her. */
     private static final class Climber extends Hunter<GrandmotherShell> {
-        private static final double KNEELING_HEIGHT = 1.9;
+        private final Climbing climbing;
 
         private Climber(GameTestHelper helper, boolean isWellEquipped) {
             super(helper, GrandmotherShellModule.TYPE, isWellEquipped);
+            climbing = new Climbing(legs, player, boss, lectern.arena().standAt(0, 1, 0).y);
         }
 
         @Override
         protected void play() {
-            // A test player doesn't fall by itself.
-            player.setOnGround(true);
-            double floor = lectern.arena().standAt(0, 1, 0).y;
-            Vec3 toHer = boss.position().subtract(player.position()).multiply(1, 0, 1);
-            if (boss.isOpen()) {
-                walkTo(boss.position(), 0.5);
-                if (player.getY() < boss.getY() + 1.5 && boss.getBoundingBox().inflate(0.5, 0, 0.5).intersects(player.getBoundingBox())) {
-                    // The jump from the kerb.
-                    player.setPos(boss.getX(), boss.getY() + KNEELING_HEIGHT, boss.getZ());
-                }
+            if (boss.isOpen() || boss.currentAttack() == GrandmotherShell.KNEEL) {
+                climbing.tick();
                 return;
             }
-            if (player.getY() > floor + 1.5) {
-                // Down again before she bucks.
-                Vec3 away = toHer.lengthSqr() < 0.01 ? new Vec3(0, 0, 1) : toHer.normalize().scale(-1);
-                player.setPos(boss.getX() + away.x * 2.5, floor, boss.getZ() + away.z * 2.5);
-            }
-            nearestRestedPlate().ifPresent(plate -> {
+            // Also the way down from her back while she trembles.
+            Vec3 goal = nearestRestedPlate().map(plate -> {
                 Vec3 beyond = plate.subtract(boss.position()).multiply(1, 0, 1).normalize();
-                walkTo(plate.add(beyond.scale(4.5)), 0);
-            });
+                return plate.add(beyond.scale(4.5));
+            }).orElse(player.position());
+            legs.walkTo(goal, 0, false);
         }
-
         private Optional<Vec3> nearestRestedPlate() {
             return GrandmotherShellArena.PLATES.stream()
                     .filter(plate -> !player.level().getBlockState(lectern.arena().at(plate.getX(), 0, plate.getZ())).getValue(PlateBlock.SUNK))

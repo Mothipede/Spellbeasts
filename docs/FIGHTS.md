@@ -401,8 +401,8 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an ancient Anvilback, 3.0 x 2.6, 4.2 long, moss and a few crooked books grown into her shell, and a long glowing crack along its top. Shell base 46x15x54, dome 38x14x44, head 15x12x17 with a beard of moss, legs 13x13x13. Stone `#4A4F4C` `#636A64` `#7F8878`, moss `#6E7F45`, skin `#6E6248`, crack `#E0653F`.
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
-**Health** 400. **Speed** 1.7. **Shell x0.1, head x0.4.**
-**How long:** measured like Old Cinder. With Sharpness V and critical hits: 1:13, opened 4 times. Without: 2:40, opened 6 times. One run each; the length swings with how soon she comes onto a plate.
+**Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**How long:** LENGTHS
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -412,8 +412,8 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Rolling stones | all | 24/40/16 | Three stones, one after another, 16 far. They roll over the kerbs; the lectern stops them | 8 | Shell shakes | Move across |
 | Buck | after each opening | 24/6/20 | Everyone on her, radius 3 | 4, long throw | She trembles and creaks | Jump off |
 
-**Trick: weigh her, then climb.** When she stands on a plate it sinks for 20 t and clamps her feet: **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
-**Near her,** at least every third attack is a stamp, so waiting behind a plate is no rest. **Phase 2:** walking, she now goes round the plates. Only the plough takes her onto one, so stand behind it.
+**Trick: weigh her, then climb.** When she comes within 1.5 of the middle of a plate, it sinks, pulls her in and clamps her feet for 20 t: then she is **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
+**Within 9 blocks** every third attack is a stamp, so waiting behind a plate is no rest. **Phase 2:** walking, she now goes round the plates. If she has to step over one, it clunks and doesn't catch her. Only the plough takes her onto one, so stand behind it.
 
 ### The Quiet One
 **A dark room, no sound, four bells.**
