@@ -26,6 +26,7 @@
   "commands.spellbeasts.tracks": "%s appeared %s blocks away",
   "spellbeasts.breakout": "%s broke out of your gear",
   "spellbeasts.lost.returned": "%s came back to you",
+  "stat.spellbeasts.beasts_caught": "Beasts Caught",
   "death.attack.spellbeasts.beast_power": "%1$s was killed by the power of a beast",
   "death.attack.spellbeasts.beast_power.player": "%1$s was killed by the beast of %2$s",
   "subtitles.spellbeasts.item.heat": "Item turns red hot",

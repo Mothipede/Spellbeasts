@@ -5,6 +5,7 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.ModStats;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -53,6 +54,7 @@ final class Capture {
                 player.sendOverlayMessage(Component.translatable(
                         result == BeastItems.BindResult.MERGED ? "spellbeasts.bind.merged" : "spellbeasts.bind.done",
                         now.displayName(), holder.getHoverName()));
+                player.awardStat(ModStats.BEASTS_CAUGHT);
                 level.playSound(null, beast.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
                 level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
             }
