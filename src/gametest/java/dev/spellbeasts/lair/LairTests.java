@@ -29,6 +29,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -90,12 +91,12 @@ public final class LairTests {
         lair.build(List.of(lair.land));
         Map<BlockPos, BlockState> whole = new HashMap<>();
         for (BlockPos pos : blocks(lair.land)) {
-            whole.put(pos.immutable(), level.getBlockState(pos));
+            whole.put(pos.immutable(), connected(level, pos));
         }
         lair.land();
         lair.build(lair.land.intersectingChunks().map(chunk -> new BoundingBox(chunk.getMinBlockX(), lair.land.minY(), chunk.getMinBlockZ(),
                 chunk.getMaxBlockX(), lair.land.maxY(), chunk.getMaxBlockZ())).toList());
-        whole.forEach((pos, state) -> helper.assertValueEqual(level.getBlockState(pos), state, name + "built in chunks, at " + pos));
+        whole.forEach((pos, state) -> helper.assertValueEqual(connected(level, pos), state, name + "built in chunks, at " + pos));
 
         nothingFloats(helper, level, name, lair.land);
         BlockPos entrance = Lairs.entrance(lair.start());
@@ -140,6 +141,40 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    /** The same for those in caves. They leave the rock as it is, so here they lie in water, up to the cave in front of the gate. */
+    @GameTest(maxTicks = 3000)
+    public void nothingRunsIntoTheLairsUnderground(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var sequence = helper.startSequence();
+        int number = 0;
+        for (LairDesign design : Lairs.all()) {
+            Built lair = new Built(level, design, new BlockPos(52005 + 400 * number++, GROUND, 5), Direction.SOUTH);
+            if (!lair.isUnderground()) {
+                continue;
+            }
+            sequence.thenExecute(() -> lair.keepLoaded(true))
+                    .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
+                    .thenExecute(() -> {
+                        for (BlockPos pos : blocks(lair.land)) {
+                            level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                        }
+                        lair.build(List.of(lair.land));
+                        for (BlockPos pos : blocks(lair.land)) {
+                            // Ahead is south. In front of the gate is the cave, which nobody can keep dry.
+                            if (pos.getZ() > lair.door.getZ() && level.getFluidState(pos).isEmpty() && isOpen(level, pos)) {
+                                for (Direction side : Direction.values()) {
+                                    helper.assertFalse(level.getBlockState(pos.relative(side)).is(Blocks.WATER),
+                                            design.id() + ": water at " + pos.relative(side).subtract(lair.door) + " from the door");
+                                }
+                            }
+                        }
+                        lair.land();
+                        lair.keepLoaded(false);
+                    });
+        }
+        sequence.thenSucceed();
     }
 
     /** From the first visit to the win. */
@@ -324,6 +359,10 @@ public final class LairTests {
             return level.getEntitiesOfClass(BeastEntity.class, AABB.of(land));
         }
 
+        boolean isUnderground() {
+            return design.group() == BeastGroup.CAVES || design.group() == BeastGroup.DEEP_CAVES || design.group() == BeastGroup.NETHER;
+        }
+
         void keepLoaded(boolean loaded) {
             land.intersectingChunks().forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), loaded));
         }
@@ -346,7 +385,7 @@ public final class LairTests {
          */
         void land() {
             level.getEntitiesOfClass(Entity.class, AABB.of(land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
-            boolean isBelow = design.group() == BeastGroup.CAVES || design.group() == BeastGroup.DEEP_CAVES || design.group() == BeastGroup.NETHER;
+            boolean isBelow = isUnderground();
             boolean isSea = design.group() == BeastGroup.WATER;
             Direction right = LairPiece.right(ahead);
             for (BlockPos pos : blocks(land)) {
@@ -374,6 +413,12 @@ public final class LairTests {
 
     private static Iterable<BlockPos> blocks(BoundingBox box) {
         return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
+    }
+
+    /** Fences and bars join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
+    private static BlockState connected(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof CrossCollisionBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {
