@@ -42,8 +42,9 @@ public final class OldCinderModule {
                 BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noLootTable().setId(key)));
     }
 
-    /** Loads this class, which registers the boss. */
+    /** Loading this class has already registered the boss. */
     public static void register() {
+        LavaSwimming.register();
     }
 
     private OldCinderModule() {

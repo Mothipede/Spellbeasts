@@ -13,7 +13,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /** What the powers remember about one player: pauses, counts and attribute changes. Not saved. */
-final class PlayerPowers {
+public final class PlayerPowers {
     private static final AttachmentType<PlayerPowers> TYPE =
             AttachmentRegistry.createDefaulted(Spellbeasts.id("powers"), PlayerPowers::new);
 
@@ -22,7 +22,7 @@ final class PlayerPowers {
     private Map<Key, AttributeModifier> active = new HashMap<>();
     private Map<Key, AttributeModifier> asked = new HashMap<>();
 
-    static PlayerPowers of(ServerPlayer player) {
+    public static PlayerPowers of(ServerPlayer player) {
         return player.getAttachedOrCreate(TYPE);
     }
 
@@ -30,7 +30,8 @@ final class PlayerPowers {
     static void register() {
     }
 
-    boolean tryUse(String power, long now, int pauseTicks) {
+    /** Starts a pause for this power. @return false, and nothing changes, while the last one still runs */
+    public boolean tryUse(String power, long now, int pauseTicks) {
         if (readyAt.getOrDefault(power, 0L) > now) {
             return false;
         }
