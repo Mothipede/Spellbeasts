@@ -179,6 +179,8 @@ public final class QuietRoomTest implements FabricClientGameTest {
     private void wake(ItemStack key) {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.overworld().players().getFirst();
+            // The game takes what is in the hand, not what it is given here.
+            player.setItemInHand(InteractionHand.MAIN_HAND, key);
             player.gameMode.useItemOn(player, server.overworld(), key, InteractionHand.MAIN_HAND,
                     new BlockHitResult(Vec3.atCenterOf(LECTERN), Direction.UP, LECTERN, false));
         });

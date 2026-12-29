@@ -627,6 +627,8 @@ public final class TheQuietOneTests {
                 .thenExecute(() -> {
                     ItemStack essence = Essence.of(HushmothModule.TYPE, 8);
                     BlockPos lectern = fight.lectern.getBlockPos();
+                    // The game takes what is in the hand, not what it is given here.
+                    fight.player.setItemInHand(InteractionHand.MAIN_HAND, essence);
                     fight.player.gameMode.useItemOn(fight.player, helper.getLevel(), essence, InteractionHand.MAIN_HAND,
                             new BlockHitResult(Vec3.atCenterOf(lectern), Direction.UP, lectern, false));
                     helper.assertTrue(fight.lectern.boss() != null, "It should be awake");
@@ -693,7 +695,7 @@ public final class TheQuietOneTests {
                     helper.assertTrue(lost[0] > 0, "It fights back");
                     helper.assertTrue(BeastItems.get(sword, HushmothModule.TYPE.id()).elder(), "The hot sword holds the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
-                    helper.assertTrue(fight.lectern.isBeaten(), "The lectern remembers");
+                    helper.assertTrue(BossTests.isBeaten(fight.lectern), "The lectern remembers");
                     helper.assertTrue(BossTests.isDoorOpen(fight.lectern), "The door opens");
                     fight.assertTidy();
                 })

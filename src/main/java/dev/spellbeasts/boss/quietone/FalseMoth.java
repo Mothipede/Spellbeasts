@@ -116,7 +116,9 @@ public final class FalseMoth extends Entity {
             return false;
         }
         burst(level);
-        player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS), moth);
+        if (!player.isCreative()) {
+            player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, DARKNESS), moth);
+        }
         return true;
     }
 
