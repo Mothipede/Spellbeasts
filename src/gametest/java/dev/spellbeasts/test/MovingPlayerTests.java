@@ -11,6 +11,7 @@ import dev.spellbeasts.beast.kitefox.KitefoxModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
+import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
@@ -107,6 +108,12 @@ public final class MovingPlayerTests {
     public void kitefox(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, KitefoxModule.TYPE);
         rates.measure(() -> rates.assertFair("gust", "dive"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void penguin(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, PenguinModule.TYPE);
+        rates.measure(() -> rates.assertFair("slide", "plunge"));
     }
 
     // The curses

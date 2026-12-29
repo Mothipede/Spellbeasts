@@ -40,6 +40,7 @@ final class Recipes {
         hundredhide();
         lavaLizard();
         rockBeetle();
+        penguin();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -475,6 +476,37 @@ final class Recipes {
         make("lava_lizard/roar", 2, WARNING + 1, t -> t.voice(1.7).pitch("0:88 .2:126 .7:104 1:58").mouth(1.9, "AAoAo").growl(1).tense(1).breath("1.3").unsteady(.03).loud("0:0 .05:1 .75:.8 1:0").sound().drive(2.4).add(0, .9, t.noise(1.7, "0:700 .3:1300 1:500", .8, "0:0 .06:1 .8:.8 1:0")));
         make("lava_lizard/choke", 2, HURT + 1, t -> t.voice(.3).pitch("0:230 .4:120 1:160").mouth(1.6, "eAu").growl(.9).tense(1).breath(".6").loud("0:0 .08:1 .7:.3 1:0").sound().add(.28, 1, bubbles(t, .6, 170)).add(.34, .8, t.voice(.26).pitch("0:140 1:64").mouth(1.7, "ou").growl(1).tense(.9).breath("1.5").loud("0:0 .15:1 1:0").sound())
             .add(.7, .6, t.noise(.7, "0:4200 1:1300", 1, "0:0 .15:1 1:0")));
+    }
+
+    // Spearbill
+
+    /** A bird with the chest of an ox. Its throat has two voices at once that don't quite agree, as those of real penguins do. */
+    private static void penguin() {
+        make("penguin/ambient", 4, IDLE, t -> t.voice(t.pick(.5, .8)).pitch(t.pick("0:92 .3:120 1:80", "0:84 .5:104 1:76")).mouth(1.25, t.pick("rom", "ora", "uro", "mor")).growl(.85).tense(.8).breath("1").loud("0:0 .1:1 .4:.5 .6:.9 1:0")
+            .sound().pulse(17, .6).add(t.about(.5), .35, clack(t)));
+        make("penguin/hurt", 3, HURT, t -> twoVoices(t, .4, "0:260 .2:390 .6:310 1:170", t.pick("eAo", "iAe", "rAo")).drive(1.7));
+        make("penguin/death", 2, DEATH, t -> twoVoices(t, 1.5, "0:330 .15:370 .45:210 .8:95 1:50", "eAoum").pulse(9, .4).add(1.15, .9, t.thud(.45, 52)));
+        // Before every slide: short and rising, so that it can be told from all the rest without looking.
+        make("penguin/warn", 2, WARNING, t -> twoVoices(t, .7, "0:150 .5:220 1:340", "orA").pulse(21, .4).drive(2));
+        make("penguin/bray", 2, WARNING + 1, t -> twoVoices(t, 1.5, "0:190 .15:300 .6:330 .85:280 1:150", "orAAo").pulse(13, .7).drive(2.5).add(0, .5, t.noise(1.4, "0:3000 .3:5600 1:2600", 1.3, "0:0 .1:1 .7:.6 1:0")).echo(1, .5));
+        make("penguin/jab", 3, HURT - 1, t -> t.noise(.14, "0:1500 .5:4200 1:2400", 1.6, "0:0 .5:1 1:0").add(.1, 1, clack(t)));
+    }
+
+    /** The same call twice, the second a little sharper, so that they beat against each other. */
+    private static Sound twoVoices(Take t, double seconds, String pitch, String vowels) {
+        StringBuilder sharper = new StringBuilder();
+        for (String point : pitch.split(" ")) {
+            String[] part = point.split(":");
+            sharper.append(part[0]).append(':').append(Double.parseDouble(part[1]) * 1.19).append(' ');
+        }
+        String loud = "0:0 .05:1 .6:.7 1:0";
+        return t.voice(seconds).pitch(pitch).mouth(1.2, vowels).growl(.5).tense(.95).breath(".5").unsteady(.03).loud(loud).sound()
+            .add(0, .8, t.voice(seconds).pitch(sharper.toString().trim()).mouth(1.05, vowels).growl(.35).tense(.95).breath(".4").unsteady(.03).loud(loud).sound());
+    }
+
+    /** The two halves of a long beak shut. */
+    private static Sound clack(Take t) {
+        return t.ring(.07, t.about(1050), "1 1.62 2.7 3.9").add(0, .8, t.noise(.03, "0:3400 1:1500", 1.4, "0:1 1:0"));
     }
 
     private Recipes() {}
