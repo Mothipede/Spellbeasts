@@ -1,6 +1,6 @@
 # Spellbeasts: master design and contracts
 
-**Every enchantment is a wild beast, and it goes into whatever you kill it with.** Finish the burning wolf with your sword, and your sword burns.
+**Magic lives in wild beasts, and it goes into whatever you kill them with.** Finish the burning wolf with your sword, and your sword burns.
 
 Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated), Java 25. The only dependency is Fabric API. It must run beside Sodium, Iris, Lithium, C2ME, Entity Texture Features and Distant Horizons.
 
