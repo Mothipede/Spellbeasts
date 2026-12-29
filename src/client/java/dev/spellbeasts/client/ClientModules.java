@@ -32,6 +32,7 @@ import dev.spellbeasts.client.boss.slowwinter.SlowWinterClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
+import dev.spellbeasts.client.map.MapsClientModule;
 
 /** The client half of every feature module; see {@code Modules} in the common code. */
 final class ClientModules {
@@ -69,6 +70,7 @@ final class ClientModules {
             MockmonkeyClientModule::register,
             KitefoxClientModule::register,
             BookwildClientModule::register,
+            MapsClientModule::register,
     };
 
     static void registerAll() {

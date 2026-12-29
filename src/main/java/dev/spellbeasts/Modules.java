@@ -35,6 +35,7 @@ import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
+import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.places.Places;
 
 /**
@@ -80,6 +81,7 @@ final class Modules {
             CursedNight::register,
             MockmonkeyModule::register,
             KitefoxModule::register,
+            MapsModule::register,
     };
 
     static void registerAll() {
