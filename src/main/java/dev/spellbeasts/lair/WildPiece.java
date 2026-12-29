@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SlabBlock;
@@ -126,6 +127,15 @@ abstract class WildPiece extends LairPiece {
         BlockState state = pane.defaultBlockState();
         return isAcross ? state.setValue(IronBarsBlock.WEST, before).setValue(IronBarsBlock.EAST, after)
                 : state.setValue(IronBarsBlock.SOUTH, before).setValue(IronBarsBlock.NORTH, after);
+    }
+
+    /** A fence that touches something on these sides, seen from the door. Like a {@link #pane}, it has to be told. */
+    protected static BlockState fence(Block fence, Direction... sides) {
+        BlockState state = fence.defaultBlockState();
+        for (Direction side : sides) {
+            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), true);
+        }
+        return state;
     }
 
     // Small things

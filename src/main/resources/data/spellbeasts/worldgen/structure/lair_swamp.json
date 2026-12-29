@@ -3,5 +3,5 @@
   "group": "swamp",
   "biomes": "#spellbeasts:lairs/swamp",
   "spawn_overrides": {"monster": {"bounding_box": "piece", "spawns": []}},
-  "step": "surface_structures"
+  "step": "underground_decoration"
 }

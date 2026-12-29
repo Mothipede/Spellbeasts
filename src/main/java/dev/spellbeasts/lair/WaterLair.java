@@ -572,7 +572,8 @@ final class WaterLair extends LairDesign {
                         }
                     }
                     if (up == 6 && along % 2 == 0) {
-                        put(level, chunk, Blocks.SPRUCE_FENCE, middle - side - lean, keel + 7, z);
+                        // The ends of the ribs stand up over the side.
+                        put(level, chunk, log(Blocks.STRIPPED_DARK_OAK_LOG, Direction.Axis.Y), middle - side - lean, keel + 7, z);
                     }
                 }
             }
