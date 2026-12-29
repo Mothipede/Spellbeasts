@@ -40,6 +40,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeManager;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.EnchantmentInstance;
@@ -187,6 +190,11 @@ public final class HammerTests {
             helper.assertValueEqual(BeastItems.level(put(helper, player, block, wild, plain), WOLF.id()), 3, "beast in the kept sword");
             helper.assertTrue(Tempering.isTempered(put(helper, player, block, tempered, plain)), "The kept sword stays tempered");
         }
+        RecipeManager recipes = helper.getLevel().getServer().getRecipeManager();
+        helper.assertTrue(recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(plain, plain)), helper.getLevel()).isPresent(),
+                "The crafting grid joins plain swords");
+        helper.assertFalse(recipes.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(tempered, plain)), helper.getLevel()).isPresent(),
+                "The crafting grid would lose the tempering");
         finish(helper, player);
     }
 

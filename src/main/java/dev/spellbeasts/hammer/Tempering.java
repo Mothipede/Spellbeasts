@@ -41,9 +41,7 @@ public final class Tempering {
     static ItemStack temper(ItemStack gear) {
         ItemStack result = gear.copyWithCount(1);
         result.set(TEMPERED, Unit.INSTANCE);
-        // From the item's own durability: repairing in the crafting grid keeps the bonus but not the mark, and must not add up.
-        int durability = Math.round(gear.getPrototype().getOrDefault(DataComponents.MAX_DAMAGE, 0) * DURABILITY);
-        result.set(DataComponents.MAX_DAMAGE, Math.max(gear.getMaxDamage(), durability));
+        result.set(DataComponents.MAX_DAMAGE, Math.round(gear.getMaxDamage() * DURABILITY));
         Equippable armour = gear.get(DataComponents.EQUIPPABLE);
         Holder<Attribute> attribute = armour == null ? Attributes.ATTACK_DAMAGE : Attributes.ARMOR_TOUGHNESS;
         EquipmentSlotGroup slot = armour == null ? EquipmentSlotGroup.MAINHAND : EquipmentSlotGroup.bySlot(armour.slot());
