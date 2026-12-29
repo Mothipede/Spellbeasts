@@ -5,6 +5,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import java.util.function.Consumer;
@@ -20,6 +21,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -314,6 +316,15 @@ public final class BossTests {
         });
     }
 
+    @GameTest
+    public void isKnownAsABoss(GameTestHelper helper) {
+        for (BossType<?> type : BossType.all()) {
+            helper.assertFalse(Targets.canControl(type.entity().create(helper.getLevel(), EntitySpawnReason.LOAD)),
+                    type.id() + " must be in the tag c:bosses, or powers could freeze or rob it");
+        }
+        helper.succeed();
+    }
+
     @GameTest(structure = STRUCTURE, environment = "spellbeasts_test:peaceful")
     public void sleepsInPeaceful(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
@@ -435,7 +446,7 @@ public final class BossTests {
         helper.succeed();
     }
 
-    private static boolean isDoorOpen(ArenaLecternBlockEntity lectern) {
+    public static boolean isDoorOpen(ArenaLecternBlockEntity lectern) {
         Arena arena = lectern.arena();
         boolean isOpen = true;
         for (int x = -1; x <= 1; x++) {
