@@ -49,7 +49,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 9);
 
     private static final int HINDS = 3;
-    /** How far a hind may be from it and still count as with it. A scattered one can be further away than this. */
+    /** How far away its hinds may be and still run from a horn that it hears. */
     private static final double HERD_RANGE = 48;
     /** The furthest the game carries the sound of a horn or a bell to a listener for certain. */
     private static final int HEARING = 16;
