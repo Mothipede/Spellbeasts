@@ -14,11 +14,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * The two skins of the beasts of the upper caves, large, to choose from. Only with
- * {@code -Pbeast=choose}. Written to {@code build/pictures/choose_<id>.png}: a row for each look, by day from
+ * {@code -Pbeast=choose}. Written to {@code build/pictures/choose_<id>.png}: a row for each look, bright from
  * the front and from behind, and twice at night as it strikes.
  */
 public final class SkinPictures implements FabricClientGameTest {
@@ -42,7 +43,7 @@ public final class SkinPictures implements FabricClientGameTest {
             command("gamemode spectator @a");
             world.getConnection().waitForChunksRender();
             take(HushmothModule.TYPE, "dust_kiss", "gale", 2.5, 0.75);
-            take(QuarrymoleModule.TYPE, "rake", "fissure", 2.6, 0.55);
+            take(QuarrymoleModule.TYPE, "rake", "fissure", 3.1, 0.5);
         }
     }
 
@@ -51,10 +52,10 @@ public final class SkinPictures implements FabricClientGameTest {
         for (boolean rare : new boolean[] {false, true}) {
             for (String skin : new String[] {"A", "B"}) {
                 String attack = rare ? rareStrike : strike;
-                shoot(sheet, type, rare, skin, null, 35, 8, distance, middle);
-                shoot(sheet, type, rare, skin, null, 205, 25, distance, middle);
-                shoot(sheet, type, rare, skin, attack, 50, 5, distance * 1.15, middle + 0.2);
-                shoot(sheet, type, rare, skin, attack, -20, 0, distance * 1.15, middle + 0.2);
+                shoot(sheet, type, rare, skin, null, 35, 8, distance * 0.7, middle);
+                shoot(sheet, type, rare, skin, null, 205, 25, distance * 0.7, middle);
+                shoot(sheet, type, rare, skin, attack, 50, 5, distance * 0.85, middle + 0.2);
+                shoot(sheet, type, rare, skin, attack, -20, 0, distance * 0.85, middle + 0.2);
             }
         }
         sheet.save();
@@ -63,10 +64,14 @@ public final class SkinPictures implements FabricClientGameTest {
     private void shoot(Sheet sheet, BeastType<?> type, boolean rare, String skin, String attack, double around, double up, double distance,
                        double middle) {
         // Killed, it would leave smoke and loot in the next picture.
-        world.getServer().runOnServer(server -> server.overworld().getEntities(type.entity(), one -> true).forEach(Entity::discard));
-        command("time set " + (attack == null ? "noon" : "midnight"));
+        world.getServer().runOnServer(server -> server.overworld()
+                .getEntities(EntityTypeTest.forClass(BeastEntity.class), one -> true).forEach(Entity::discard));
+        // By day they would go away. Only the last picture is dark, to see what glows.
+        boolean dark = attack != null && around < 0;
+        command("time set midnight");
+        command(dark ? "effect clear @p" : "effect give @p minecraft:night_vision infinite 0 true");
         // Until the dust of the last one has settled.
-        context.waitTicks(attack == null ? 40 : 15);
+        context.waitTicks(attack == null ? 40 : 20);
         double yaw = Math.toRadians(around);
         double pitch = Math.toRadians(up);
         Vec3 eye = new Vec3(0.5, -60 + middle, 0.5).add(new Vec3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
