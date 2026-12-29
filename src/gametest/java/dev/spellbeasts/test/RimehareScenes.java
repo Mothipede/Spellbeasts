@@ -17,6 +17,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -73,8 +74,9 @@ public final class RimehareScenes implements FabricClientGameTest {
             Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
             cow.snapTo(0.5, -60, 1.5, 30, 0);
             cow.setNoAi(true);
-            // So that it survives the race.
-            cow.setPermanentlyInvulnerable(true);
+            // So that it survives the race. Nothing hunts what can't be hurt.
+            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            cow.setHealth(1000);
             level.addFreshEntity(cow);
             Rimehare hare = RimehareModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
             hare.snapTo(0.5, -60, -4.5, 0, 0);
