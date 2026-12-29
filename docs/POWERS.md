@@ -312,7 +312,7 @@ Colour `#52D6D0`. Particles `soul_fire_flame`. Sound `particle.soul_escape` 0.7.
 
 ## 10. Which beast for which enchantment
 
-What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
+What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. "In work" means that the beast isn't in the mod yet. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
 
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
