@@ -121,8 +121,8 @@ public final class RimehareScenes implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
             player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.IRON_BOOTS, RimehareModule.TYPE, 5));
-            // It melts too slowly to be seen here, but it must not let go of the player.
-            player.setInvulnerable(true);
+            // The husk must not end the scene.
+            player.setPermanentlyInvulnerable(true);
         });
         context.waitTicks(30);
         sheet.shoot("on the water, after 1.5 s");
