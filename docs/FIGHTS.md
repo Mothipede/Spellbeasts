@@ -587,10 +587,10 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Two paws | all | 16/4/4, then 14/4/18 | 3.5, 120 degrees, with a step forward each | 9, 9 | One paw lifts, then the other | Round to its flank. Stepping back isn't enough |
-| Belly slide | all | 22/20/20 | 15 at 0.75 b/t, 2.4 wide, ahead of a runner | 12 | Drops on its chest, a white line on the floor | Turn round or step aside once the line stops |
+| Belly slide | all | 22/20/20 | 15 at 0.75 b/t, 2.4 wide, ahead of a runner | 12 | Drops on its chest, a wide blue lane fills on the floor | Turn round or step aside once the line stops |
 | ...and off the wall | 2, 3 | 14/20/20 | The same | 12 | It turns at the wall, claws in the ice | The same once more |
 | Winter breath | all; in 3 always after a slide | 24/40/18 | Cone of 9, turns 3 degrees a tick | 3 every 10 t, chills, and everything you carry goes cold | The chest fills, frost at its mouth | Run round it, away from the fire you need |
-| Ice kerb, then a slide | 2, 3 | 14/0/0 | A wall 5 wide and 1 high, across the way you run, for 60 t | - | A white line on the floor ahead of you | Jump it, or turn |
+| Ice kerb, then a slide | 2, 3 | 14/0/0 | A wall 5 wide and 1 high, across the way you run, for 60 t | - | A blue line across the floor ahead of you | Jump it, or turn |
 | Shaken shards | 2, 3 | 18/46/10 | Three fans of 11 shards, 14 far, 10 t apart. Each flies through the gaps of the last | 6 | Shakes itself like a wet dog | Stand between two, then half a step aside |
 
 **Trick: heat.** **A blow or shot with a red-hot item breaks the coat: open.** Sneak and use the item on one of the four fires. When the bear gets up, everything that everyone in the arena carries goes cold, its coat grows again, and the two fires nearest to it go out: so each opening takes another trip, and not to the same fire. Its breath puts out a fire it sweeps over for 20 s, but never the last one. A burning arrow lights it again. While it is open your blade stays hot, so the last blow can take it.

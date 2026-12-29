@@ -5,7 +5,9 @@ public enum MarkLook {
     /** Lightning. A line crackles for as long as it hurts. */
     STORM(0xFFE4F6FF, 0xD0102A44, 0x906FC7F2),
     /** Old blades and torn-up earth. Redder than rust, so that it stands out from bare earth. */
-    IRON(0xFFFFE9D6, 0xD02A160C, 0xA0E8452A);
+    IRON(0xFFFFE9D6, 0xD02A160C, 0xA0E8452A),
+    /** The way of something cold. A strong blue, because ice alone is lost on a grey floor. */
+    FROST(0xFFF4FCFF, 0xD00E2A3C, 0xA03FA9E6);
 
     public final int border;
     public final int edge;

@@ -9,10 +9,11 @@ import net.minecraft.world.phys.Vec3;
 
 /** A line on the floor, from here straight ahead, where something is about to hit. It fills up until it does. */
 public final class FloorLine extends ArenaThing {
-    /** From the middle of the line to its edge. Whoever stands with the middle of the body inside is hit. */
+    /** From the middle of most lines to their edge. Whoever stands with the middle of the body inside is hit. */
     public static final float HALF_WIDTH = 0.8F;
 
     private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(FloorLine.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> DATA_HALF_WIDTH = SynchedEntityData.defineId(FloorLine.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(FloorLine.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_LOOK = SynchedEntityData.defineId(FloorLine.class, EntityDataSerializers.INT);
 
@@ -22,7 +23,13 @@ public final class FloorLine extends ArenaThing {
 
     /** @param life ticks until it hits */
     public static FloorLine draw(Boss boss, MarkLook look, Vec3 from, Vec3 to, int life) {
+        return draw(boss, look, from, to, HALF_WIDTH, life);
+    }
+
+    /** One of another width. */
+    public static FloorLine draw(Boss boss, MarkLook look, Vec3 from, Vec3 to, float halfWidth, int life) {
         FloorLine line = new FloorLine(BossModule.LINE, boss.level());
+        line.entityData.set(DATA_HALF_WIDTH, halfWidth);
         line.entityData.set(DATA_LIFE, life);
         line.entityData.set(DATA_LOOK, look.ordinal());
         line.place(from, to);
@@ -42,11 +49,15 @@ public final class FloorLine extends ArenaThing {
         Vec3 along = Vec3.directionFromRotation(0, getYRot());
         Vec3 to = point.subtract(position()).multiply(1, 0, 1);
         double ahead = to.dot(along);
-        return ahead >= 0 && ahead <= length() && to.subtract(along.scale(ahead)).length() < HALF_WIDTH;
+        return ahead >= 0 && ahead <= length() && to.subtract(along.scale(ahead)).length() < halfWidth();
     }
 
     public float length() {
         return entityData.get(DATA_LENGTH);
+    }
+
+    public float halfWidth() {
+        return entityData.get(DATA_HALF_WIDTH);
     }
 
     public MarkLook look() {
@@ -61,6 +72,7 @@ public final class FloorLine extends ArenaThing {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_LENGTH, 0F);
+        builder.define(DATA_HALF_WIDTH, HALF_WIDTH);
         builder.define(DATA_LIFE, 1);
         builder.define(DATA_LOOK, 0);
     }

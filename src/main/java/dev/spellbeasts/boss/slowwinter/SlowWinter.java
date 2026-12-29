@@ -2,6 +2,8 @@ package dev.spellbeasts.boss.slowwinter;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.boss.Boss;
+import dev.spellbeasts.boss.FloorLine;
+import dev.spellbeasts.boss.MarkLook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Heating;
 import dev.spellbeasts.power.Weapon;
@@ -56,6 +58,8 @@ public final class SlowWinter extends Boss {
     // Slide
     private static final double SLIDE_SPEED = SLIDE.reach() / SLIDE.active();
     private static final double SLIDE_HALF_WIDTH = 1.2;
+    /** Wider by half a player, so that whoever stands beside the line is safe. */
+    private static final float LANE_HALF_WIDTH = 1.5F;
     /** Less than this in a tick means that something solid is in the way. */
     private static final double STUCK = 0.2;
 
@@ -70,6 +74,7 @@ public final class SlowWinter extends Boss {
 
     // Kerb
     private static final int KERB_PIECES = 5;
+    private static final float KERB_HALF_WIDTH = 0.5F;
     /** So many ticks of running in front of its target. They would reach it soon after it has risen. */
     private static final int KERB_AHEAD = 18;
     /** For someone who stands still it rises this many blocks behind them. */
@@ -101,6 +106,8 @@ public final class SlowWinter extends Boss {
     private boolean isNewPhase;
     private boolean wasOpen;
     private Vec3 slidFrom = Vec3.ZERO;
+    /** Shows where the slide will go. Only there from the start of its wind-up on. */
+    private @Nullable FloorLine lane;
     /** The middle of the kerb it is about to raise, and the direction in which the kerb runs. */
     private Vec3 kerbAt = Vec3.ZERO;
     private Vec3 kerbAlong = Vec3.ZERO;
@@ -254,12 +261,14 @@ public final class SlowWinter extends Boss {
         if (slid < 0) {
             if (tick == 0) {
                 playSound(SlowWinterModule.ROAR, 2, 1.1F);
-            } else if (tick % 2 == 0) {
-                showLane(level, slide);
+                lane = FloorLine.draw(this, MarkLook.FROST, position(), laneEnd(slide), LANE_HALF_WIDTH, slide.windUp());
+            } else {
+                lane.place(position(), laneEnd(slide));
             }
         } else if (slide.isActive(tick)) {
             if (slid == 0) {
                 playSound(SlowWinterModule.SLIDE, 2, 1);
+                lane.discard();
             } else if (horizontalCollision && position().subtract(slidFrom).horizontalDistance() < STUCK) {
                 hitWall(slide);
                 return;
@@ -284,20 +293,8 @@ public final class SlowWinter extends Boss {
         }
     }
 
-    /** Both edges of the way it will take. */
-    private void showLane(ServerLevel level, Attack slide) {
-        Vec3 side = aim().yRot(Mth.HALF_PI).scale(SLIDE_HALF_WIDTH);
-        for (double along = 1; along < slide.reach(); along += 0.8) {
-            Vec3 at = position().add(aim().scale(along + 0.8 * random.nextDouble()));
-            showFrost(level, at.add(side));
-            showFrost(level, at.subtract(side));
-        }
-    }
-
-    private void showFrost(ServerLevel level, Vec3 at) {
-        if (arena() != null && arena().contains(at)) {
-            level.sendParticles(FROST, true, false, at.x, at.y + 0.1, at.z, 1, 0.05, 0, 0.05, 0);
-        }
+    private Vec3 laneEnd(Attack slide) {
+        return position().add(aim().scale(slide.reach()));
     }
 
     // Breath
@@ -337,6 +334,8 @@ public final class SlowWinter extends Boss {
         if (tick == 0 && target != null) {
             placeKerb(target);
             playSound(SlowWinterModule.COAT_GROWS, 2, 1.3F);
+            Vec3 half = kerbAlong.scale(0.5 * KERB_PIECES);
+            FloorLine.draw(this, MarkLook.FROST, kerbAt.subtract(half), kerbAt.add(half), KERB_HALF_WIDTH, KERB.length());
         }
         if (tick == KERB.length() - 1) {
             playSound(SlowWinterModule.CRASH, 2, 1.4F);
@@ -347,10 +346,6 @@ public final class SlowWinter extends Boss {
                 }
             }
             startAttack(SLIDE);
-        } else {
-            for (double along = -0.5 * KERB_PIECES; along <= 0.5 * KERB_PIECES; along += 0.4) {
-                showFrost(level, kerbAt.add(kerbAlong.scale(along)));
-            }
         }
     }
 

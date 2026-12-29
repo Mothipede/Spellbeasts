@@ -46,6 +46,7 @@ final class FloorLineRenderer extends EntityRenderer<FloorLine, FloorLineRendere
     /** One line in one frame. */
     static final class State extends EntityRenderState {
         private float length;
+        private float halfWidth;
         private float filled;
         private MarkLook look;
         /** The direction it runs, along the ground. */
@@ -63,6 +64,7 @@ final class FloorLineRenderer extends EntityRenderer<FloorLine, FloorLineRendere
     public void extractRenderState(FloorLine line, State state, float partialTicks) {
         super.extractRenderState(line, state, partialTicks);
         state.length = line.length();
+        state.halfWidth = line.halfWidth();
         state.filled = line.filled(state.ageInTicks);
         state.look = line.look();
         float angle = line.getYRot(partialTicks) * Mth.DEG_TO_RAD;
@@ -83,13 +85,13 @@ final class FloorLineRenderer extends EntityRenderer<FloorLine, FloorLineRendere
     }
 
     private static void drawEdges(Pen pen) {
-        float half = FloorLine.HALF_WIDTH;
+        float half = pen.state.halfWidth;
         pen.flat(0, pen.state.length, -half - DARK_EDGE, -half, BORDER_LIFT, pen.state.look.edge);
         pen.flat(0, pen.state.length, half, half + DARK_EDGE, BORDER_LIFT, pen.state.look.edge);
     }
 
     private static void draw(Pen pen) {
-        float half = FloorLine.HALF_WIDTH;
+        float half = pen.state.halfWidth;
         float length = pen.state.length;
         MarkLook look = pen.state.look;
         pen.flat(0, length * Math.min(1, pen.state.filled), -half, half, LIFT, look.fill);
