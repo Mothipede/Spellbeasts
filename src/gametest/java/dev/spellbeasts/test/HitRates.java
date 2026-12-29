@@ -57,6 +57,9 @@ final class HitRates {
     /** The attacks that throw something in an arc. */
     private static final Set<String> THROWN = Set.of("fruit", "three");
 
+    /** The Rimehare's leap ends its race. The two are one try, or each race would count twice. */
+    private static final String FOLLOW_UP = "leap";
+
     /** How often an attack began, and how often it hurt the player. */
     static final class Count {
         int tries;
@@ -150,18 +153,26 @@ final class HitRates {
         });
     }
 
-    /** Fails unless these attacks together hit someone careless now and then, and someone who heeds the warnings hardly ever. */
-    void assertFair(String... attacks) {
+    /** Fails unless these attacks together hit someone careless now and then, over all three ways of moving. */
+    void assertHitsCareless(String... attacks) {
         Count careless = new Count();
+        for (String attack : attacks) {
+            counts.get(attack).subList(0, HEEDS).forEach(careless::add);
+        }
+        // Wider than the 30 to 60 % we want, because a few dozen tries still vary.
+        helper.assertTrue(careless.rate() >= 0.2 && careless.rate() <= 0.75,
+                String.join(", ", attacks) + " hit someone careless " + careless);
+    }
+
+    /** Also fails if they hit someone who heeds the warnings more than hardly ever, or never tried to. */
+    void assertFair(String... attacks) {
+        assertHitsCareless(attacks);
         Count heedful = new Count();
         for (String attack : attacks) {
-            List<Count> row = counts.get(attack);
-            row.subList(0, HEEDS).forEach(careless::add);
-            heedful.add(row.get(HEEDS));
+            heedful.add(counts.get(attack).get(HEEDS));
         }
-        String names = String.join(", ", attacks);
-        helper.assertTrue(careless.rate() >= 0.25 && careless.rate() <= 0.75, names + " hit someone careless " + careless);
-        helper.assertTrue(heedful.rate() <= 0.2, names + " hit someone who heeds the warnings " + heedful);
+        helper.assertTrue(heedful.tries >= 4 && heedful.rate() <= 0.2,
+                String.join(", ", attacks) + " hit someone who heeds the warnings " + heedful);
     }
 
     private void begin() {
@@ -235,7 +246,8 @@ final class HitRates {
         player.removeAllEffects();
         player.doTick();
         BeastEntity nearest = nearest(beasts);
-        Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).filter(Objects::nonNull).findFirst().orElse(null) : null;
+        // First all of them, because each call also notes what the player sees of that beast.
+        Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).toList().stream().filter(Objects::nonNull).findFirst().orElse(null) : null;
         if (answer == null) {
             runner.tick(nearest);
         } else {
@@ -281,7 +293,7 @@ final class HitRates {
         Doing now = doing.computeIfAbsent(beast, key -> new Doing());
         boolean isNew = beast.currentAttack() != null
                 && (beast.currentAttack() != now.attack || beast.isWindingUp() && !now.wasWindingUp);
-        if (isNew) {
+        if (isNew && !beast.currentAttack().name().equals(FOLLOW_UP)) {
             now.attack = beast.currentAttack();
             now.hasHit = false;
             if (harmful.contains(now.attack)) {

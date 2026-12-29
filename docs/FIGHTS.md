@@ -179,7 +179,7 @@ It stays out for 60 t, then digs back in (16 t).
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** lush caves, dripstone caves, sulfur caves and near the deep dark. Any time.
-**Health** 42. **Speed** 6.4, flying: a little faster than you sprint. Running away doesn't help, only looking does.
+**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -256,7 +256,7 @@ It runs past you in a curve and leaves a track of ice plates, up to 24. At the f
 | Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
 | Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
 
-**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps when a gap is close ahead, so a cut always works. Gaps from before the first thump it can still mend.
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps while a plate ahead of it is broken, so a cut always works. Gaps from before the first thump it can still mend.
 **Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
 Plates are small entities, gone after 10 s, never saved, and change no blocks.
 
