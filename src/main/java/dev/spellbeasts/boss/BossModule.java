@@ -3,6 +3,7 @@ package dev.spellbeasts.boss;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
@@ -45,7 +46,11 @@ public final class BossModule {
             dispatcher.register(Commands.literal(Spellbeasts.MOD_ID)
                     .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(boss));
         });
-        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> keys().forEach(output::accept));
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            if (SpellbeastsConfig.isExtended()) {
+                keys().forEach(output::accept);
+            }
+        });
     }
 
     /** The keys of all Elders. */
