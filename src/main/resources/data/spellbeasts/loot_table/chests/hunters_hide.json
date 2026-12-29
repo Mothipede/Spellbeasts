@@ -140,30 +140,126 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:filled_map",
+          "name": "spellbeasts:lair_map",
+          "weight": 3,
           "modifier": [
             {
-              "type": "minecraft:exploration_map",
-              "destination": "#spellbeasts:surface_lairs",
-              "decoration": "minecraft:red_x",
-              "zoom": 2
-            },
-            {
-              "type": "minecraft:filtered",
-              "item_filter": {
-                "predicates": {
-                  "minecraft:map_id": {}
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "plains",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    15254855
+                  ]
                 }
-              },
-              "on_fail": {
-                "type": "minecraft:discard"
               }
-            },
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 3,
+          "modifier": [
             {
-              "type": "minecraft:set_name",
-              "target": "item_name",
-              "name": {
-                "translate": "item.spellbeasts.lair_map"
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "forest",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    5020202
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "snow",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    14086655
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 2,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "mountain",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    11119032
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "swamp",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    8032060
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "desert",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    14711609
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "spellbeasts:lair_map",
+          "weight": 1,
+          "modifier": [
+            {
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "jungle",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    2080629
+                  ]
+                }
               }
             }
           ]

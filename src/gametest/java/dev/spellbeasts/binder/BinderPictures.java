@@ -21,6 +21,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -207,23 +208,19 @@ public final class BinderPictures implements FabricClientGameTest {
         clear();
     }
 
-    /** Proves that the camp's data works, because only the world's own generator places this one. */
+    /** Proves that the data works, because only the world's own generator places these. */
     private void camp() {
         command("gamemode spectator @a");
         command("time set " + NOON);
-        BlockPos camp = world.getServer().computeOnServer(server -> {
-            ServerLevel level = server.overworld();
-            var type = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
-                    .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("binder_camp")));
-            return level.findNearestMapStructure(HolderSet.direct(type), BlockPos.ZERO, 100, false);
-        });
-        if (camp == null) {
-            throw new AssertionError("The world has no Binders' camp");
-        }
-        // The answer has no height. Being near loads the chunk, and then its people say how high it is.
-        command(String.format(Locale.ROOT, "tp @p %d 200 %d", camp.getX(), camp.getZ()));
-        world.getConnection().waitForChunksRender();
-        Vec3 middle = new Vec3((camp.getX() >> 4) * 16 + 8.5, checkCamp("in the new world"), (camp.getZ() >> 4) * 16 + 8.5);
+        Vec3 hold = goTo("keymaster_hold").add(0, world.getServer().computeOnServer(server -> server.overworld()
+                .getEntitiesOfClass(Keymaster.class, around(server)).stream().findFirst().orElseThrow(() -> new AssertionError("Nobody keeps the hold")).getY()), 0);
+        Spellbeasts.LOGGER.info("The first hold stands at {}", hold);
+        look(hold.add(-20, 14, -24), -40, 24);
+        context.waitTicks(40);
+        shoot("hold");
+        // The last one, because after a restart the player is still here.
+        Vec3 middle = goTo("binder_camp");
+        middle = middle.add(0, checkCamp("in the new world"), 0);
         Spellbeasts.LOGGER.info("The first camp stands at {}", middle);
         for (int time : new int[] {NOON, MIDNIGHT}) {
             command("time set " + time);
@@ -237,6 +234,26 @@ public final class BinderPictures implements FabricClientGameTest {
         }
     }
 
+    /** Flies to the nearest one. Being near loads the land, and then its people say how high it is; the answer here has height 0. */
+    private Vec3 goTo(String place) {
+        BlockPos at = world.getServer().computeOnServer(server -> {
+            ServerLevel level = server.overworld();
+            var type = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                    .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(place)));
+            return level.findNearestMapStructure(HolderSet.direct(type), BlockPos.ZERO, 100, false);
+        });
+        if (at == null) {
+            throw new AssertionError("The world has no " + place);
+        }
+        command(String.format(Locale.ROOT, "tp @p %d 200 %d", at.getX(), at.getZ()));
+        world.getConnection().waitForChunksRender();
+        return new Vec3((at.getX() >> 4) * 16 + 8.5, 0, (at.getZ() >> 4) * 16 + 8.5);
+    }
+
+    private static AABB around(MinecraftServer server) {
+        return server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(48, 400, 48);
+    }
+
     /**
      * Checks the people of the camp the player is at. What the generator sets on a creature too late is lost, and that shows
      * nowhere else.
@@ -245,8 +262,7 @@ public final class BinderPictures implements FabricClientGameTest {
      */
     private double checkCamp(String when) {
         return world.getServer().computeOnServer(server -> {
-            AABB around = server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(48, 400, 48);
-            List<Binder> binders = server.overworld().getEntitiesOfClass(Binder.class, around);
+            List<Binder> binders = server.overworld().getEntitiesOfClass(Binder.class, around(server));
             if (binders.size() < 2 || !binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
                 throw new AssertionError("These should live in the camp " + when + ": " + binders);
             }

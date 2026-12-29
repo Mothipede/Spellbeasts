@@ -56,7 +56,7 @@ public final class SpellbeastsConfig {
     public boolean deathCurse = true;
     /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. */
     public boolean nightHunters = true;
-    /** Whether the Keymaster can be found in Binder camps. */
+    /** Whether the Keymaster and his hold can be found. */
     public boolean keymaster = true;
     /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
     public boolean strongerDragon = true;

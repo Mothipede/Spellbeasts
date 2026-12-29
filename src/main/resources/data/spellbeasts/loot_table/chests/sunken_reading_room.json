@@ -105,30 +105,18 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "minecraft:filled_map",
+          "name": "spellbeasts:lair_map",
+          "weight": 1,
           "modifier": [
             {
-              "type": "minecraft:exploration_map",
-              "destination": "#spellbeasts:lairs/water",
-              "decoration": "minecraft:red_x",
-              "zoom": 2
-            },
-            {
-              "type": "minecraft:filtered",
-              "item_filter": {
-                "predicates": {
-                  "minecraft:map_id": {}
+              "type": "minecraft:set_components",
+              "components": {
+                "spellbeasts:map_group": "water",
+                "minecraft:custom_model_data": {
+                  "colors": [
+                    4171734
+                  ]
                 }
-              },
-              "on_fail": {
-                "type": "minecraft:discard"
-              }
-            },
-            {
-              "type": "minecraft:set_name",
-              "target": "item_name",
-              "name": {
-                "translate": "item.spellbeasts.lair_map"
               }
             }
           ]

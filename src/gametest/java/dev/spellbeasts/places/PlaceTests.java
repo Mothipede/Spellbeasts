@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.Catcher;
+import dev.spellbeasts.map.LairMapItem;
 import dev.spellbeasts.places.PlaceStructure.Kind;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
@@ -22,6 +23,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -156,6 +158,11 @@ public final class PlaceTests {
         helper.assertValueEqual(stores.size(), 1, name + "stores");
         RandomizableContainerBlockEntity store = (RandomizableContainerBlockEntity) level.getBlockEntity(stores.getFirst());
         store.unpackLootTable(null);
+        if (kind == Kind.HUNTERS_HIDE || kind == Kind.SUNKEN_READING_ROOM) {
+            // Exactly as the game makes them elsewhere, or it would show the wrong colour.
+            helper.assertTrue(store.hasAnyMatching(stack -> LairMapItem.groupOf(stack) != null
+                    && ItemStack.isSameItemSameComponents(stack, LairMapItem.of(LairMapItem.groupOf(stack)))), name + "no map to a lair");
+        }
         int stacks = 0;
         for (int slot = 0; slot < store.getContainerSize(); slot++) {
             stacks += store.getItem(slot).isEmpty() ? 0 : 1;
