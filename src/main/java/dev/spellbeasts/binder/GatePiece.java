@@ -79,6 +79,8 @@ final class GatePiece extends FortressPiece {
             fill(level, chunk, fortress.floor, 1, y, YARD + 1, LAST - 1, y, YARD + LAST - 1);
         }
         fill(level, chunk, fortress.pillar, 3, 1, YARD + 3, 5, ground - 1, YARD + 5);
+        // Seen from the way out at the bottom.
+        put(level, chunk, lamp(), MIDDLE, 3, YARD + 5);
         stairs(level, chunk, ground);
         generateAirBox(level, chunk, MIDDLE - 1, ground + 1, YARD, MIDDLE + 1, ground + 4, YARD);
         generateAirBox(level, chunk, MIDDLE - 1, 1, YARD + LAST, MIDDLE + 1, 4, YARD + LAST);

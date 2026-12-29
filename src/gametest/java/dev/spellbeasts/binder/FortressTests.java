@@ -244,7 +244,12 @@ public final class FortressTests {
         if (!(wild.getBlockEntity(arena.lectern()) instanceof ArenaLecternBlockEntity)) {
             return "No lectern in the arena";
         }
-        BlockPos yard = gate.world(4, gate.getBoundingBox().getYSpan() - 7, 0);
+        int ground = gate.getBoundingBox().getYSpan() - 7;
+        // Three wide and four high.
+        if (!BlockPos.betweenClosedStream(gate.world(3, ground, GatePiece.YARD), gate.world(5, ground + 3, GatePiece.YARD)).allMatch(pos -> isFree(wild, pos))) {
+            return "Something lies in the door of the hut";
+        }
+        BlockPos yard = gate.world(4, ground, 0);
         // Backwards, because up is the hard way.
         Set<BlockPos> way = walk(wild, arena.lectern().relative(arena.door()), false, box);
         if (!way.contains(yard)) {
@@ -259,22 +264,28 @@ public final class FortressTests {
                 .anyMatch(pos -> pos.distManhattan(yard) > 14 && !gate.getBoundingBox().isInside(pos) && wild.canSeeSky(pos));
         return isOpen ? null : "The yard at " + yard + " is cut off from the land";
     }
-    /** What is wrong with the people in the rooms and the hall, or null. Shared with the pictures, which look again after a restart. */
+    /**
+     * What is wrong with the people in the rooms and the hall, or null. Shared with the pictures, which look again after a
+     * restart. Binders may visit the next room, so they count where their home is.
+     */
     static @Nullable String wrongPeople(ServerLevel wild, Fortress fortress, List<StructurePiece> pieces) {
+        BoundingBox all = StructurePiece.createBoundingBox(pieces.stream());
+        List<Binder> everybody = in(wild, all, Binder.class);
+        if (!everybody.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
+            return "These should live here: " + everybody;
+        }
         for (StructurePiece piece : pieces) {
-            List<Binder> binders = in(wild, piece.getBoundingBox(), Binder.class);
-            if (!binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
-                return "These should live here: " + binders;
-            }
+            List<Binder> binders = everybody.stream().filter(binder -> piece.getBoundingBox().isInside(binder.getHomePosition())).toList();
             if (piece instanceof KeyHallPiece
                     && !(binders.size() == 1 && binders.getFirst() instanceof Keymaster keymaster && keymaster.fortress() == fortress)) {
-                return "In the Key Hall are " + binders;
+                return "In the Key Hall live " + binders;
             }
             if (piece instanceof RoomPiece room) {
                 List<BeastEntity> captives = in(wild, piece.getBoundingBox(), BeastEntity.class);
                 boolean isShutIn = captives.stream().allMatch(beast -> beast.isNoAi() && beast.isPermanentlyInvulnerable() && beast.beastLevel() == 6);
-                if (binders.isEmpty() || !isShutIn || captives.size() != (room.kind() == RoomPiece.Kind.CELLS ? 2 : 0)) {
-                    return "In the " + room.kind() + " are " + binders + " and " + captives;
+                int living = room.kind() == RoomPiece.Kind.CELLS || room.kind() == RoomPiece.Kind.STORE ? 1 : 2;
+                if (binders.size() != living || !isShutIn || captives.size() != (room.kind() == RoomPiece.Kind.CELLS ? 2 : 0)) {
+                    return "In the " + room.kind() + " live " + binders + " and " + captives;
                 }
             }
         }

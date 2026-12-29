@@ -3,5 +3,5 @@
   "elder": "the_quiet_one",
   "biomes": "spellbeasts:paper_forest",
   "spawn_overrides": {},
-  "step": "surface_structures"
+  "step": "top_layer_modification"
 }

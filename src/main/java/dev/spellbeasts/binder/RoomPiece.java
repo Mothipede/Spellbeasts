@@ -103,6 +103,9 @@ final class RoomPiece extends FortressPiece {
             for (int wall : new int[] {0, LAST}) {
                 fill(level, chunk, fortress.pillar, along, FLOOR + 1, wall, along, CEILING - 1, wall);
                 fill(level, chunk, fortress.pillar, wall, FLOOR + 1, along, wall, CEILING - 1, along);
+                // As in the arena.
+                put(level, chunk, lamp(), along, FLOOR + 4, wall);
+                put(level, chunk, lamp(), wall, FLOOR + 4, along);
             }
         }
         fill(level, chunk, fortress.trim, MIDDLE - 1, CEILING, MIDDLE - 1, MIDDLE + 1, CEILING, MIDDLE + 1);

@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Lays out a fortress: a hut on the ground, stairs down, four or five rooms, the Key Hall and the arena. All but the hut lies
- * underground, so it fits into any land.
+ * underground, so it fits into any land. Its data puts it in the last step of generation, so that it also clears away the trees
+ * and piles of books that would block its door.
  *
  * <p>The way through leads ahead or to one side, which is the same for the whole fortress, and never back. All rooms are the
  * same size, so nothing can run into an earlier part, and even the longest stays within the 8 chunks that the game allows.

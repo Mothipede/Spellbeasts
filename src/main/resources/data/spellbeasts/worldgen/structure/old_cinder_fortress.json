@@ -3,5 +3,5 @@
   "elder": "old_cinder",
   "biomes": "spellbeasts:shelf_cliffs",
   "spawn_overrides": {},
-  "step": "surface_structures"
+  "step": "top_layer_modification"
 }

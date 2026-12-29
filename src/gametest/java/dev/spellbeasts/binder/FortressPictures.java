@@ -107,20 +107,20 @@ public final class FortressPictures implements FabricClientGameTest {
         Direction ahead = piece.getOrientation();
         if (piece instanceof GatePiece gate) {
             int ground = gate.getBoundingBox().getYSpan() - 7;
-            return List.of(new View(id + "_0_far", Vec3.atBottomCenterOf(gate.world(4, ground, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-45)).add(0, 20, 0), ahead, 18),
+            return List.of(new View(id + "_0_far", Vec3.atBottomCenterOf(gate.world(4, ground, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-30)).add(0, 26, 0), ahead, 38),
                     new View(id + "_0_front", Vec3.atBottomCenterOf(gate.world(8, ground + 3, 0)).add(Vec3.atLowerCornerOf(ahead.getUnitVec3i()).scale(-10)), ahead, 10),
                     new View(id + "_0_door", Vec3.atBottomCenterOf(gate.world(4, ground, 0)), ahead, 25),
-                    new View(id + "_0_stairs", Vec3.atBottomCenterOf(gate.world(7, ground - 2, 9)), ahead.getAxis() == Direction.Axis.Z ? Direction.WEST : Direction.NORTH, 35),
+                    new View(id + "_0_stairs", Vec3.atBottomCenterOf(gate.world(4, ground + 3, 5)), ahead, 65),
                     new View(id + "_0_bottom", Vec3.atBottomCenterOf(gate.world(4, 1, 11)), ahead.getOpposite(), -10));
         }
         if (piece instanceof RoomPiece room) {
-            return List.of(new View(id + "_" + number + "_" + room.kind().name().toLowerCase(Locale.ROOT), Vec3.atBottomCenterOf(room.world(5, 2, 0)), ahead, 12));
+            return List.of(new View(id + "_" + number + "_" + room.kind().name().toLowerCase(Locale.ROOT), Vec3.atBottomCenterOf(room.world(5, 3, 0)), ahead, 18));
         }
         if (piece instanceof ArenaPiece arena) {
             return List.of(new View(id + "_" + number + "_arena", Vec3.atBottomCenterOf(arena.arena().at(0, 1, 14)), ahead, 0));
         }
         BlockPos middle = piece.getBoundingBox().getCenter().atY(piece.getBoundingBox().minY() + 1);
-        return List.of(new View(id + "_" + number + "_hall", Vec3.atBottomCenterOf(middle.relative(ahead, -9)), ahead, 5),
+        return List.of(new View(id + "_" + number + "_hall", Vec3.atBottomCenterOf(middle.relative(ahead, -8).above(4)), ahead, 20),
                 new View(id + "_" + number + "_arena_door", Vec3.atBottomCenterOf(middle.relative(ahead, 3)), ahead, 5));
     }
 
