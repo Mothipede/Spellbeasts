@@ -5,7 +5,7 @@
   "beast.rimehare.thump": {"subtitle": "subtitles.spellbeasts.beast.rimehare.thump", "sounds": [{"name": "minecraft:block.brittle_ice.crack", "type": "event", "pitch": 0.6, "volume": 1}]},
   "beast.rimehare.run": {"subtitle": "subtitles.spellbeasts.beast.rimehare.run", "sounds": [{"name": "minecraft:block.ice.ambient", "type": "event", "pitch": 1.5, "volume": 1}]},
   "beast.rimehare.kick": {"subtitle": "subtitles.spellbeasts.beast.rimehare.kick", "sounds": ["spellbeasts:rimehare/kick1", "spellbeasts:rimehare/kick2"]},
-  "beast.rimehare.bite": {"subtitle": "subtitles.spellbeasts.beast.rimehare.bite", "sounds": ["spellbeasts:rimehare/bite1", "spellbeasts:rimehare/bite2"]},
+  "beast.rimehare.box": {"subtitle": "subtitles.spellbeasts.beast.rimehare.box", "sounds": ["spellbeasts:rimehare/box1", "spellbeasts:rimehare/box2"]},
   "beast.rimehare.snarl": {"subtitle": "subtitles.spellbeasts.beast.rimehare.snarl", "sounds": ["spellbeasts:rimehare/snarl1", "spellbeasts:rimehare/snarl2"]},
   "beast.rimehare.hum": {"subtitle": "subtitles.spellbeasts.beast.rimehare.hum", "sounds": [{"name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 0.7, "volume": 1}]},
   "beast.rimehare.bloom": {"subtitle": "subtitles.spellbeasts.beast.rimehare.bloom", "sounds": [{"name": "minecraft:entity.player.hurt_freeze", "type": "event", "pitch": 0.7, "volume": 1}]},

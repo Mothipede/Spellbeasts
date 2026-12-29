@@ -155,8 +155,8 @@ final class Recipes {
         make("rimehare/death", 2, DEATH, t -> t.voice(1.2).pitch("0:1150 .15:1300 .5:640 1:170").mouth(.6, "iAer").tense(.8).growl(.6).breath("0:.4 1:2").unsteady(.06).loud("0:0 .04:1 .5:.6 1:0")
             .sound().drive(1.5).add(.45, .4, t.ring(.7, 1900, "1 1.41 2.2 3.1")).add(.4, .3, t.snaps(.5, 30, 5200, "0:1 1:.1")));
         make("rimehare/kick", 2, HURT, t -> t.voice(.18).pitch("0:380 .4:620 1:320").mouth(.6, "eAe").tense(.9).breath(".8").growl(.8).loud("0:0 .1:1 1:0").sound().add(.07, .9, t.thud(.2, 85)));
-        make("rimehare/bite", 2, HURT + 1, t -> t.voice(.2).pitch("0:210 1:320").mouth(.7, "rA").growl(.9).tense(1).breath(".9").loud("0:.3 .7:1 1:0").sound().drive(2)
-            .add(.17, 1, t.ring(.05, 1500, "1 1.7 2.8")).add(.17, .9, t.thud(.08, 190)).add(.18, .5, t.snaps(.12, 70, 3200, "0:1 1:0")));
+        make("rimehare/box", 2, HURT + 1, t -> t.voice(.12).pitch("0:260 1:190").mouth(.7, "e").growl(.7).tense(.9).breath(".8").loud("0:.3 .3:1 1:0").sound()
+            .add(.03, 1, t.thud(.12, 130)).add(.03, .4, t.noise(.06, "0:1800 1:700", 1.3, "0:1 1:0")));
         make("rimehare/snarl", 2, WARNING, t -> t.voice(.62).pitch("0:140 .6:260 1:330").mouth(.8, "rAAe").growl(.95).tense(1).breath(".7").unsteady(.03).loud("0:0 .1:.7 .85:1 1:0").sound().drive(2.2));
     }
 

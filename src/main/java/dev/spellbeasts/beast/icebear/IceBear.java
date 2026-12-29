@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A polar bear whose coat of ice takes the force out of every blow. Any fire melts the coat: then it is open, and easier to hurt
- * until the ice has grown again. It fights like the boss Slow Winter, whose shape it has, but needs no arena and no hot weapon.
+ * until the ice has grown again. A rare one also throws its ice, and has none for a moment. It fights like the boss Slow Winter, whose shape it has, but needs no arena and no hot weapon.
  */
 public final class IceBear extends BeastEntity {
     static final Attack PAW = new Attack("paw", 16, 4, 4, 3.5F, 10);
@@ -153,7 +153,12 @@ public final class IceBear extends BeastEntity {
 
     @Override
     protected float damageTaken(DamageSource source, float amount) {
-        return super.damageTaken(source, isBare() ? amount : amount * WITH_COAT);
+        return super.damageTaken(source, isBare() || hasThrownItsIce() ? amount : amount * WITH_COAT);
+    }
+
+    /** Whether it has shaken off all its ice and new ice hasn't grown yet. The animation shows it. */
+    private boolean hasThrownItsIce() {
+        return currentAttack() == SHAKE && attackTicks() >= SHAKE.windUp() + (FANS - 1) * FAN_EVERY;
     }
 
     @Override

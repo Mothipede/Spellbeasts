@@ -202,6 +202,20 @@ public final class IceBearTests {
         });
     }
 
+    @GameTest(maxTicks = 90)
+    public void withItsIceThrownNothingProtectsIt(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
+        Fixtures.hold(player, Items.DIAMOND_SWORD, false);
+        IceBear bear = attack(helper, "shake", MIDDLE, true);
+        helper.runAtTickTime(30, () -> loses(helper, player, bear, 6, "of 10 while it still has ice"));
+        helper.runAtTickTime(50, () -> {
+            loses(helper, player, bear, 10, "of 10 after it has thrown all its ice");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 1300)
     public void anOrdinaryOneNeverUsesTheRareAttacks(GameTestHelper helper) {
         uses(helper, false);

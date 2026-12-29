@@ -1,5 +1,7 @@
 # The Icemaul: a polar bear under plates of ice, in the shape of the boss Slow Winter. High shoulders and a long low neck.
-# The parts rare_1 to rare_9 are ice and break off with the plates; rare_10 to rare_13 stay: old weapons in its hide.
+# Its ice works with it: the plates are its armour and the runners of its slide, and the spikes feed its breath. All the rare_*
+# parts are ice too and break off with the plates: a glacier on its back that it throws in splinters when it shakes itself, and
+# clubs of ice round its forepaws that burst when it slams them down.
 model ice_bear
 class IceBear dev.spellbeasts.client.beast.icebear
 texture 256 96
@@ -48,17 +50,6 @@ part whole 0 0 0
       box rare_ice_4 0 23 4 4 15 4
     part rare_5 -1.5 24 17 -56 0 -12
       box rare_ice_5 -3 22 15.5 3 13 3
-    part rare_10 7 22 1 6 0 48
-      box rare_shaft_1 6.5 18 0.5 1 23 1
-      box rare_rope_1 7 30 1 0 9 6
-    part rare_11 -7 24 3 -20 0 -56
-      box rare_blade_1 -8.5 20 2.6 3 13 1
-      box rare_guard_1 -10.5 33 2 7 1 2
-      box rare_grip_1 -7.5 34 2.6 1 5 1
-    part rare_12 6 22 18 -34 0 58
-      box rare_shaft_2 5.5 18 17.5 1 17 1
-    part rare_13 -6 22 16 -40 0 -44
-      box rare_shaft_3 -6.5 18 15.5 1 19 1
     part neck 0 23 -11 12 0 0
       box neck -4.5 16.4 -23 9 11 13
       box neck_fur 0 13 -21 0 4 10
@@ -70,14 +61,6 @@ part whole 0 0 0
         part jaw 0 18.4 -29 4 0 0
           box jaw -2.5 15.9 -36 5 2 8
           box beard 0 12.4 -34.6 0 4 6
-        part rare_6 2.4 18.4 -35 -6 0 -6
-          box rare_ice_6 1.6 11.4 -35.8 1 7 2
-        part rare_7 -2.4 18.4 -35 -6 0 6
-          box rare_ice_7 -2.6 12.4 -35.8 1 6 2
-        part rare_8 2.6 27 -27 -30 0 22
-          box rare_ice_8 1.6 26 -28 2 10 2
-        part rare_9 -2.4 27 -26 -38 0 -26
-          box rare_ice_9 -3.4 26 -27 2 9 2
         part ear_l 4 25.6 -23 -10 0 26
           box ear_l 2.6 25 -23.6 4 4 2
         mirror ear_l
@@ -93,9 +76,17 @@ part whole 0 0 0
       box shin_l 3.9 1.6 -10.4 5 11 7
       part paw_l 6.4 3.2 -7.2
         box paw_l 2.9 0 -13.4 7 4 9
-        box claw_l_1 3.2 0.1 -15.4 1 2 3
-        box claw_l_2 5.9 0.1 -15.8 1 2 3 like=claw_l_1
-        box claw_l_3 8.6 0.1 -15.4 1 2 3 like=claw_l_1
+        part claws_l 6.4 1.2 -12.8
+          box claw_l_1 3.2 0.1 -15.4 1 2 3
+          box claw_l_2 5.9 0.1 -15.8 1 2 3 like=claw_l_1
+          box claw_l_3 8.6 0.1 -15.4 1 2 3 like=claw_l_1
+        part rare_6 6.4 3 -8
+          box rare_club_l_1 2.4 0.4 -12.4 8 5 7
+          part club_l 6.4 5 -10 24 0 0
+            box rare_club_l_2 3 4 -12 2 4 2
+            box rare_club_l_3 5.6 4 -10.4 3 5 3
+          part club_out_l 9.6 3.4 -9 0 0 -50
+            box rare_club_l_4 8.8 3 -10 2 5 2
   mirror arm_l
   part thigh_l 5.8 21.5 15.4 -24 0 0
     box thigh_l 2.9 10 10.6 6 14 10
@@ -191,6 +182,7 @@ anim paw 24 marks=16,4,4
   shin_r rot 0:0,0,0 6:50,0,0 13:44,0,0 16:36,0,0 18:6,0,0/l 20:14,0,0 24:0,0,0
   paw_r rot 0:0,0,0 6:20,0,0 13:-30,0,0 16:-42,0,0 18:20,0,0/l 20:26,0,26 24:0,0,0
   foot front_l,back_l,back_r stay
+  claws_r scale 0:1,1,1 8:1,1,1 16:1.3,1.2,1.9 21:1.3,1.2,1.9 24:1,1,1
 
 anim other_paw 36 marks=14,4,18
   whole pos 0:0,0,0 9:-2,-0.6,2 14:-2.4,-0.6,3 17:1,-2.6,-4/l 21:1,-2.4,-3 36:0,0,0
@@ -202,6 +194,7 @@ anim other_paw 36 marks=14,4,18
   shin_l rot 0:0,0,0 5:50,0,0 11:44,0,0 14:36,0,0 16:6,0,0/l 18:14,0,0 24:10,0,0 31:26,0,0 36:0,0,0
   paw_l rot 0:0,0,0 5:20,0,0 11:-30,0,0 14:-42,0,0 16:20,0,0/l 18:26,0,-26 24:16,0,-20 31:-8,0,0 36:0,0,0
   foot front_r,back_l,back_r stay
+  claws_l scale 0:1,1,1 6:1,1,1 14:1.3,1.2,1.9 20:1.3,1.2,1.9 32:1,1,1 36:1,1,1
 
 # Gathers itself, throws its weight forward and goes over the floor on its belly like a sledge.
 anim slide 62 marks=22,20,20
@@ -214,6 +207,9 @@ anim slide 62 marks=22,20,20
   ear_l,ear_r rot 0:0,0,0 12:-26,0,0 46:-26,0,0 62:0,0,0
   foot front_l,front_r path 0:0,0,0 17:0,0,0 20:0,8,-8/l 22:0,3,-12/l 24:0,1,-13 42:0,1,-13 50:0,0,-9 55:0,3,-3 58:0,0,0/l 62:0,0,0/l
   foot back_l,back_r path 0:0,0,0 17:0,0,0 20:0,1,4/l 22:0,2,8/l 24:0,1,9 42:0,1,9 50:0,0,4 55:0,2,1 58:0,0,0/l 62:0,0,0/l
+  plate_brow scale 0:1,1,1 16:1.15,1.5,1.3 42:1.15,1.5,1.3 56:1,1,1 62:1,1,1
+  plate_side_l,plate_side_r scale 0:1,1,1 18:1,1,1 24:1.15,1.3,1.1/l 42:1.15,1.3,1.1 56:1,1,1 62:1,1,1
+  spike_1,spike_2,spike_3,spike_4 rot 0:0,0,0 20:14,0,0 24:-26,0,0/l 42:-26,0,0 56:0,0,0 62:0,0,0
 
 # Turns round low against the wall, digs in and goes again.
 anim rebound 54 marks=14,20,20
@@ -226,8 +222,12 @@ anim rebound 54 marks=14,20,20
   ear_l,ear_r rot 0:-26,0,0 38:-26,0,0 54:0,0,0
   foot front_l,front_r path 0:0,0,-8 5:0,2,-3 8:0,0,0 10:0,0,0 12:0,8,-8/l 14:0,3,-12/l 16:0,1,-13 34:0,1,-13 42:0,0,-9 47:0,3,-3 50:0,0,0/l 54:0,0,0/l
   foot back_l,back_r path 0:0,0,2 5:0,1,5 8:0,0,6 10:0,0,6 12:0,1,6/l 14:0,2,8/l 16:0,1,9 34:0,1,9 42:0,0,4 47:0,2,1 50:0,0,0/l 54:0,0,0/l
+  plate_brow scale 0:1,1,1 8:1.15,1.5,1.3 34:1.15,1.5,1.3 48:1,1,1 54:1,1,1
+  plate_side_l,plate_side_r scale 0:1,1,1 10:1,1,1 16:1.15,1.3,1.1/l 34:1.15,1.3,1.1 48:1,1,1 54:1,1,1
+  spike_1,spike_2,spike_3,spike_4 rot 0:0,0,0 12:14,0,0 16:-26,0,0/l 34:-26,0,0 48:0,0,0 54:0,0,0
 
-# The chest fills until it stands tall, then the head goes down and the cold comes out.
+# The chest fills until it stands tall and the ice on its back grows. Then the head goes down and the cold comes out, and the
+# spikes melt away with every breath until they are used up.
 anim breath 82 marks=24,40,18
   whole pos 0:0,0,0 12:0,0.4,3 24:0,0.6,4.4 28:0,-3,-2/l 62:0,-3.4,-2 68:0,-3,-1 82:0,0,0
   whole rot 0:0,0,0 12:-6,0,0 24:-9,0,0 28:4,0,0/l 64:5,0,0 82:0,0,0
@@ -239,9 +239,12 @@ anim breath 82 marks=24,40,18
   foot front_l path 0:0,0,0 24:0,0,0 26:1,2,-3/l 28:2,0,-4/l 66:2,0,-4 72:1,2,-2 77:0,0,0/l 82:0,0,0/l
   foot front_r path 0:0,0,0 28:-2,0,0 70:-2,0,0 82:0,0,0
   foot back_l,back_r stay
+  spike_1,spike_2,spike_3,spike_4 scale 0:1,1,1 24:1.5,2.2,1.5 28:1.5,2.2,1.5 62:0.7,0.15,0.7 82:1,1,1
+  plate_back_1,plate_back_2,plate_back_3 scale 0:1,1,1 24:1.08,1.5,1.05 28:1.08,1.5,1.05 62:1,0.8,1 82:1,1,1
 
-# Shakes itself from the nose to the tail like a wet dog, three times, and every time ice flies.
-anim shake 74 marks=18,46,10
+# Shakes itself from the nose to the tail like a wet dog, and three times ice flies: first from its rump, then from its shoulders,
+# and at last all that is left. Until it grows again, nothing protects it.
+anim shake 74 marks=18,46,10 look=rare
   whole pos 0:0,0,0 14:0,-4,1 18:0,-4.4,1 50:0,-4,1 74:0,0,0
   whole rot 0:0,0,0 12:3,0,0 18:3,0,-9 21:3,0,10/l 24:3,0,-10/l 27:3,0,10/l 30:3,0,-10/l 33:3,0,10/l 36:3,0,-10/l 39:3,0,10/l 42:3,0,-6/l 46:3,0,3 52:2,0,0 74:0,0,0
   neck rot 0:0,0,0 12:16,0,0 17:18,0,22 20:18,0,-26/l 23:18,0,26/l 26:18,0,-26/l 29:18,0,26/l 32:18,0,-26/l 35:18,0,26/l 38:18,0,-26/l 41:18,0,16/l 45:18,0,-6 54:12,0,0 74:0,0,0
@@ -250,9 +253,17 @@ anim shake 74 marks=18,46,10
   foot front_l path 0:0,0,0 12:2,0,-2 62:2,0,-2 74:0,0,0
   foot front_r path 0:0,0,0 12:-2,0,-2 62:-2,0,-2 74:0,0,0
   foot back_l,back_r stay
+  rare_4,rare_5 pos 0:0,0,0 18:0,0,0 22:0,16,0/l 23:0,0,0/l 74:0,0,0
+  rare_4,rare_5 scale 0:1,1,1 12:1.15,1.2,1.15 18:1.15,1.2,1.15 21:0.9,0.9,0.9/l 22:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
+  rare_2,rare_3 pos 0:0,0,0 28:0,0,0 32:0,16,0/l 33:0,0,0/l 74:0,0,0
+  rare_2,rare_3 scale 0:1,1,1 12:1.15,1.2,1.15 28:1.15,1.2,1.15 31:0.9,0.9,0.9/l 32:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
+  rare_1 pos 0:0,0,0 38:0,0,0 42:0,16,0/l 43:0,0,0/l 74:0,0,0
+  rare_1 scale 0:1,1,1 12:1.15,1.2,1.15 38:1.15,1.2,1.15 41:0.9,0.9,0.9/l 42:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
+  spike_1,spike_2,spike_3,spike_4,plate_back_1,plate_back_2,plate_back_3,plate_brow,plate_side_l,plate_side_r,plate_hip_l,plate_hip_r scale 0:1,1,1 38:1,1,1 41:0.8,0.1,0.8/l 42:0.01,0.01,0.01/l 58:0.01,0.01,0.01 74:1,1,1
 
-# Rears up as high as it can, hangs there, and comes down with both paws. The ground answers.
-anim slam 58 marks=20,18,20
+# Rears up as high as it can, as it does to break through the ice to a seal, and the ice round its paws grows into clubs. They
+# burst as they come down, and the ground answers.
+anim slam 58 marks=20,18,20 look=rare
   whole pos 0:0,0,0 10:0,8,-2 17:0,10.5,-4 20:0,-4,-3/l 24:0,-3.4,-3 40:0,-3,-2 58:0,0,0
   whole rot 0:0,0,0 10:-34,0,0 17:-42,0,0 20:9,0,0/l 24:6,0,0 40:4,0,0 58:0,0,0
   neck rot 0:0,0,0 10:14,0,0 17:22,0,0 20:16,0,0/l 28:14,0,0 40:10,6,0 58:0,0,0
@@ -262,3 +273,4 @@ anim slam 58 marks=20,18,20
   foot front_l path 0:0,0,0 10:2,24,-4 17:3,33,-4 20:2,0,-4/l 44:2,0,-4 52:1,2,-2 56:0,0,0/l 58:0,0,0/l
   foot front_r path 0:0,0,0 10:-2,23,-4 17:-3,32,-4 20:-2,0,-4/l 48:-2,0,-4 54:-1,2,-2 57:0,0,0/l 58:0,0,0/l
   foot back_l,back_r stay
+  rare_6,rare_18 scale 0:1,1,1 6:1,1,1 17:1.5,1.5,1.5 20:1.5,1.5,1.5 22:0.01,0.01,0.01/l 42:0.01,0.01,0.01 58:1,1,1

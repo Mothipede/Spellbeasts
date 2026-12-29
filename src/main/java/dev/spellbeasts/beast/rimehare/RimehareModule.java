@@ -25,7 +25,7 @@ public final class RimehareModule {
     static final SoundEvent THUMP = sound("thump");
     static final SoundEvent RUN = sound("run");
     static final SoundEvent KICK = sound("kick");
-    static final SoundEvent BITE = sound("bite");
+    static final SoundEvent BOX = sound("box");
     /** Before each leap of a rare one. */
     static final SoundEvent SNARL = sound("snarl");
     /** The plates before the frost bloom. */
@@ -39,7 +39,7 @@ public final class RimehareModule {
     public static final BeastType<Rimehare> TYPE = BeastType.builder("rimehare", Rimehare::new)
             .size(1, 1.3F).health(120).speed(4)
             .color(0xA9DDF0)
-            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BITE,
+            .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BOX,
                     Rimehare.FRENZY, Rimehare.THORNS)
             .rareAttacks(Rimehare.FRENZY, Rimehare.THORNS)
             // In a cave of ice it makes no difference what time it is.

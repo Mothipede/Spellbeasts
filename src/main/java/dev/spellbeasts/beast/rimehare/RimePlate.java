@@ -31,7 +31,7 @@ public final class RimePlate extends Entity {
     private static final EntityDataAccessor<Boolean> DATA_SHATTERED = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
 
     private static final EntityDataAccessor<Boolean> DATA_THORNS = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> DATA_RED = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_RARE = SynchedEntityData.defineId(RimePlate.class, EntityDataSerializers.BOOLEAN);
 
     /** Client: how long ago thorns grew out of it. */
     public final AnimationState piercing = new AnimationState();
@@ -50,7 +50,7 @@ public final class RimePlate extends Entity {
     static RimePlate lay(ServerLevel level, Rimehare maker, Vec3 at, float yaw) {
         RimePlate plate = new RimePlate(RimehareModule.PLATE, level);
         plate.maker = maker;
-        plate.entityData.set(DATA_RED, maker.isRare());
+        plate.entityData.set(DATA_RARE, maker.isRare());
         plate.snapTo(at.x, at.y, at.z, yaw, 0);
         level.addFreshEntity(plate);
         plate.playSound(RimehareModule.LAY_PLATE, 0.5F, 0.9F + level.getRandom().nextFloat() * 0.2F);
@@ -77,8 +77,8 @@ public final class RimePlate extends Entity {
     }
 
     /** Whether a rare one has laid it. Works on both sides. */
-    public boolean isRed() {
-        return entityData.get(DATA_RED);
+    public boolean isRare() {
+        return entityData.get(DATA_RARE);
     }
 
     /** Lets thorns shoot out of it. That only shows; the hare does the damage. */
@@ -150,7 +150,7 @@ public final class RimePlate extends Entity {
         builder.define(DATA_LIT, false);
         builder.define(DATA_SHATTERED, false);
         builder.define(DATA_THORNS, false);
-        builder.define(DATA_RED, false);
+        builder.define(DATA_RARE, false);
     }
 
     // Never saved, see RimehareModule.

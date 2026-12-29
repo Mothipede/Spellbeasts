@@ -1,4 +1,7 @@
 # Spearbill: a penguin as tall as a man, as there were long ago, with a beak like a lance and flippers like blades.
+# The rare_* parts are ice, and each has its work: the three spines on its back run through the ground as the three cracks of
+# `rift`, the blades on its flippers dig in when it turns in `rebound` and cut in `slap`, the lance on its beak breaks off in the
+# ground, and the crest stands up when it brays.
 # `glide` belongs to its speed: on its belly it is faster than anyone runs. `spin` plays by itself before `open`.
 model penguin
 class Penguin dev.spellbeasts.client.beast.penguin
@@ -22,32 +25,20 @@ part whole 0 0 0
       box ice_3 -4 13.5 4 2 8 2
     part rare_3 3 13 5 -70 -26 0
       box ice_4 2 12.5 4 2 6 2
-    part rare_4 0 9 5.4 -74 0 -6
-      box ice_5 -1 8.5 4.4 2 6 2
-    part rare_5 -3.4 18 3 -38 0 -26
-      box harpoon -3.9 15 2.5 1 19 1
-      box harpoon_ring -4.4 28 2 2 2 2 grow=-0.1
-      box harpoon_rope -3.4 21 3.5 0 8 4
     part wing_l 5 20 0.6 -4 0 -20
       box flipper_l 4.6 10.6 -2.2 2 10 6
       part hand_l 5.6 11 0.6 -8 0 4
         box hand_l 5.1 3 -1.8 1 8 5 grow=0.15
         box hand_tip_l 5.1 1.2 0 1 2 3 grow=0.1
-        part rare_6 5.6 9 -1.8
+        part rare_4 5.6 9 -1.8
           box teeth_l 5.6 1 -4.6 0 10 3
-      part rare_7 5.8 18 -2 -20 0 34
-        box ice_l 5 18 -1.4 2 6 2
-        box ice_tip_l 5.5 23.6 -0.9 1 3 1 grow=0.1
     part wing_r -5 20 0.6 -4 0 20
       box flipper_r -6.6 10.6 -2.2 2 10 6 like=flipper_l flip
       part hand_r -5.6 11 0.6 -8 0 -4
         box hand_r -6.1 3 -1.8 1 8 5 grow=0.15 like=hand_l flip
         box hand_tip_r -6.1 1.2 0 1 2 3 grow=0.1 like=hand_tip_l flip
-        part rare_8 -5.6 9 -1.8
+        part rare_5 -5.6 9 -1.8
           box teeth_r -5.6 1 -4.6 0 10 3 like=teeth_l flip
-      part rare_9 -5.8 18 -2 -20 0 -34
-        box ice_r -7 18 -1.4 2 6 2 like=ice_l flip
-        box ice_tip_r -6.5 23.6 -0.9 1 3 1 grow=0.1 like=ice_tip_l flip
     part neck 0 20 0 20 0 0
       box neck -3.5 18 -3.4 7 7 7 grow=-0.12
       part head 0 24 -0.6 -20 0 0
@@ -63,14 +54,15 @@ part whole 0 0 0
         box beak_tip -0.5 24.8 -20.4 1 1 6 grow=0.15
         part jaw 0 24 -5
           box jaw -1 23 -13.6 2 1 9
-        part rare_10 0 25.6 -12 10 0 18
-          box helm -3 22.4 -14.4 6 6 5
-          box helm_nose -0.5 21.2 -14.9 1 5 1
-          box helm_rim -3 21.4 -14.4 6 1 5 grow=0.25
-        part rare_11 0 28 -1 -26 0 0
-          box ice_crown -1 27.4 -2.4 2 6 2
-        part rare_12 0 28 1 -52 0 0
-          box ice_crown_2 -1.5 27.4 0 3 6 2
+        part rare_6 0 25.4 -13
+          box ice_beak -1.5 24.2 -17.6 3 3 5 grow=-0.25
+          box ice_lance -1 24.7 -24.4 2 2 7 grow=-0.2
+        part rare_7 0 28 -1 -48 0 0
+          box ice_crest_1 -1 27.4 -2.4 2 7 1
+          box ice_crest_2 -2.6 27.4 -1.8 1 5 1
+          box ice_crest_3 1.6 27.4 -1.8 1 5 1
+        part rare_8 0 28 1 -66 0 0
+          box ice_crest_4 -1.5 27.4 0 3 6 1
   part thigh_l 2.9 6 1.4
     box thigh_l 1.4 2.6 -0.8 3 4 4
     part shin_l 2.9 3 1.4
@@ -177,6 +169,7 @@ anim slide 62 marks=20,26,16
   foot_l rot 0:0,0,0 9:76,0,0 50:76,0,0 62:0,0,0
   foot_r rot 0:0,0,0 9:76,0,0 50:76,0,0 62:0,0,0
   tail rot 0:0,0,0 4:0,0,0 9:-70,0,0 50:-70,0,0 62:0,0,0
+  crest rot 0:0,0,0 4:34,0,0 9:30,0,0 22:-16,0,0/l 46:-16,0,0 62:0,0,0
 
 # Out of one slide into the next without getting up: it whips round on its belly with a flipper in the snow.
 anim rebound 54 marks=14,24,16
@@ -190,6 +183,7 @@ anim rebound 54 marks=14,24,16
   foot_l rot 0:76,0,0 42:76,0,0 54:0,0,0
   foot_r rot 0:76,0,0 42:76,0,0 54:0,0,0
   tail rot 0:-70,0,0 5:-70,30,0 10:-70,0,0 42:-70,0,0 54:0,0,0
+  rare_4,rare_5 scale 0:1,1,1 4:1,1.2,2.2 10:1,1.2,2.2 16:1,1,1 54:1,1,1
 
 # Sinks into its knees with the beak straight up, leaps, turns over at the top and comes down like a spear. Then it has to pull the beak out.
 anim plunge 60 marks=18,18,24
@@ -227,9 +221,12 @@ anim slap 32 marks=13,4,15
   hand_l rot 0:0,0,0 12:14,0,-10 15:-20,0,0/l 32:0,0,0
   hand_r same hand_l
   foot l,r stay
+  crest rot 0:0,0,0 11:34,0,0 15:-10,0,0/l 32:0,0,0
+  rare_4,rare_5 scale 0:1,1,1 12:1,1.2,2.4 19:1,1.2,2.4 32:1,1,1
 
-# Rare. Lifts the beak high over its head and drives it into the ground. The ground splits towards you.
-anim rift 56 marks=20,16,20
+# Rare. Lifts the beak high over its head and drives it into the ground. The spines on its back sink, and
+# come out of the ground as three cracks. The ice on its beak breaks off when it pulls it out.
+anim rift 56 marks=20,16,20 look=rare
   whole pos 0:0,0,0 14:0,0.8,2 18:0,1,2 21:0,-1.4,-2/l 40:0,-1.4,-2 56:0,0,0
   body rot 0:0,0,0 14:-20,0,0 18:-22,0,0 21:52,0,0/l 38:50,0,0 44:40,0,0 56:0,0,0
   neck rot 0:0,0,0 14:-40,0,0 18:-44,0,0 21:24,0,0/l 28:22,6,0 34:22,-6,0 40:20,0,0 56:0,0,0
@@ -238,9 +235,13 @@ anim rift 56 marks=20,16,20
   wing_r same wing_l
   tail rot 0:0,0,0 14:20,0,0 21:-20,0,0/l 56:0,0,0
   foot l,r stay
+  rare_1,rare_2,rare_3 rot 0:0,0,0 14:30,0,0 18:34,0,0 21:-10,0,0/l 56:0,0,0
+  rare_1,rare_2,rare_3 scale 0:1,1,1 18:1.4,1.8,1.4 20:1.4,1.8,1.4 24:0.8,0.02,0.8/l 40:0.8,0.02,0.8 56:1,1,1
+  rare_6 scale 0:1,1,1 18:1.3,1.3,1.4 38:1.3,1.3,1.4 40:0.01,0.01,0.01/l 46:0.01,0.01,0.01 56:1,1,1
 
-# Rare. Breathes in, throws head and flippers back and brays. A white wind bursts from it.
-anim bray 60 marks=24,16,20
+# Rare. Breathes in, throws head and flippers back and brays. Its crest stands up, the spines
+# on its back rattle, and a white wind bursts from it.
+anim bray 60 marks=24,16,20 look=rare
   whole pos 0:0,0,0 10:0,-1.6,0 20:0,-1.8,0 25:0,0.8,0/l 40:0,0.6,0 60:0,0,0
   body rot 0:0,0,0 10:4,0,0 20:6,0,0 25:-16,0,0/l 40:-16,0,0 60:0,0,0
   body scale 0:1,1,1 20:1.1,1,1.1 26:0.98,1,0.98/l 60:1,1,1
@@ -251,3 +252,7 @@ anim bray 60 marks=24,16,20
   wing_l rot 0:0,0,0 10:-30,0,-10 20:-34,0,-8 25:30,0,-110/l 40:26,0,-100 60:0,0,0
   wing_r same wing_l
   foot l,r stay
+  rare_7,rare_8 rot 0:0,0,0 20:-12,0,0 25:62,0,0/l 40:58,0,0 60:0,0,0
+  rare_7,rare_8 scale 0:1,1,1 20:0.9,0.9,0.9 25:1.4,1.8,1.4/l 40:1.4,1.8,1.4 60:1,1,1
+  rare_1,rare_2,rare_3 rot 0:0,0,0 25:26,0,0/l 40:22,0,0 60:0,0,0
+  rare_1,rare_2,rare_3 wave rot 0,0,10 from=26 to=40 times=5
