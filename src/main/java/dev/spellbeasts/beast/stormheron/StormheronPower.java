@@ -18,6 +18,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -43,6 +45,8 @@ final class StormheronPower extends BeastPower {
     private static final int ORE_PAUSE = 2 * 20;
     private static final int SHOCK_PAUSE = 3 * 20;
     private static final int STUN = 10;
+    /** As long as a fire burns on someone who has stepped out of it. */
+    private static final int SAFE_FROM_FIRE = 8 * 20;
     private static final int BEAT_PAUSE = 30 * 20;
     private static final int BEAT_PAUSE_IN_RAIN = 10 * 20;
 
@@ -143,8 +147,8 @@ final class StormheronPower extends BeastPower {
     public void onHurt(PowerUse use, Hurt hurt) {
         if (hurt.source().is(DamageTypeTags.IS_LIGHTNING)) {
             hurt.multiply(0);
-            // The bolt has set the player alight just before.
-            use.player().clearFire();
+            // The bolt also sets fire to the ground right here.
+            use.player().addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, SAFE_FROM_FIRE));
         }
     }
 
@@ -152,8 +156,10 @@ final class StormheronPower extends BeastPower {
     public void armourTick(PowerUse use) {
         ServerPlayer player = use.player();
         if (player.isInWater()) {
-            // At these low values this makes a swimmer about as many percent faster as the table says.
-            use.modify(Attributes.WATER_MOVEMENT_EFFICIENCY, use.at(RAIN_SPEED) / 100 * 1.5, AttributeModifier.Operation.ADD_VALUE);
+            // Worked out from how the game moves players, so that each is about as many percent faster as the table says:
+            // someone who swims, who wades, and who treads water.
+            double factor = player.isSwimming() ? 1.5 : player.onGround() ? 0.4 : 0.8;
+            use.modify(Attributes.WATER_MOVEMENT_EFFICIENCY, use.at(RAIN_SPEED) / 100 * factor, AttributeModifier.Operation.ADD_VALUE);
         } else if (player.isInWaterOrRain()) {
             use.modify(Attributes.MOVEMENT_SPEED, use.at(RAIN_SPEED) / 100, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
         }

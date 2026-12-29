@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -24,7 +25,8 @@ import net.minecraft.world.phys.AABB;
 
 /**
  * Draws the ring of a bolt. It has to be seen on white sand at noon and in tall grass at night, so it is a bright line
- * with a dark edge, and a curtain of light stands on it. It lies on every block by itself, so slopes don't hide it.
+ * with a dark edge, and a curtain of light stands on it. It lies on every block by itself, so slopes don't hide it. In the
+ * last half second the curtain shoots up and all of it turns white, which also shows in grass and from under water.
  */
 final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.State> {
     /** The vanilla layer for glowing eyes: bright at night, and shader packs know it. It needs a picture, so a plain white one. */
@@ -35,6 +37,9 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     private static final float EDGE = 0.1F;
     /** High enough to look out of tall grass. */
     private static final float CURTAIN = 1.3F;
+    private static final float CURTAIN_AT_THE_END = 2.6F;
+    /** The last half second, in ticks. */
+    private static final int END = 10;
     /** The filling is cut into this many rings, so that each piece can lie on its own block. */
     private static final int FILL_BANDS = 4;
     /** Above the ground, so that the two don't flicker. */
@@ -45,6 +50,8 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     private static final int CURTAIN_COLOR = 0xB06FC7F2;
     private static final int CURTAIN_TOP_COLOR = 0x006FC7F2;
     private static final int FILL_COLOR = 0x906FC7F2;
+    private static final int END_COLOR = 0xF0FFFFFF;
+    private static final int END_TOP_COLOR = 0x60FFFFFF;
 
     BoltRingRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -54,6 +61,8 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     static final class State extends EntityRenderState {
         /** See {@link BoltRing#filled}. */
         private float filled;
+        /** 0 until the last half second, then from 0.4 to 1, so that the change can't be missed. */
+        private float end;
         private float radius;
         /** Height of the ground below each piece, seen from the ring's own height. The last row is under the line. NaN: no ground. */
         private final float[][] ground = new float[FILL_BANDS + 1][SEGMENTS];
@@ -68,9 +77,12 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     public void extractRenderState(BoltRing ring, State state, float partialTicks) {
         super.extractRenderState(ring, state, partialTicks);
         state.filled = ring.filled(state.ageInTicks);
+        float left = ring.left(state.ageInTicks);
+        state.end = left > END ? 0 : Mth.clampedLerp(left / END, 1, 0.4F);
         state.radius = ring.radius();
         float fillRadius = state.radius - LINE;
-        for (int band = 0; band <= FILL_BANDS; band++) {
+        // The bands of the filling aren't drawn before it starts to fill.
+        for (int band = state.filled > 0 ? 0 : FILL_BANDS; band <= FILL_BANDS; band++) {
             float radius = band == FILL_BANDS ? state.radius - LINE / 2 : (band + 0.5F) * fillRadius / FILL_BANDS;
             for (int i = 0; i < SEGMENTS; i++) {
                 state.ground[band][i] = ground(ring.level(), state.x + x(i + 0.5F) * radius, state.y, state.z + z(i + 0.5F) * radius);
@@ -108,12 +120,13 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
     private static void draw(State state, PoseStack.Pose pose, VertexConsumer buffer) {
         boolean moving = state.filled < 0;
         float fillRadius = state.radius - LINE;
+        int fillColor = ARGB.srgbLerp(state.end, FILL_COLOR, END_COLOR);
         for (int i = 0; i < SEGMENTS; i++) {
             for (int band = 0; band < FILL_BANDS; band++) {
                 float inner = band * fillRadius / FILL_BANDS;
                 float outer = Math.min((band + 1) * fillRadius / FILL_BANDS, state.filled * fillRadius);
                 if (outer > inner) {
-                    flat(pose, buffer, i, inner, outer, state.ground[band][i], FILL_COLOR);
+                    flat(pose, buffer, i, inner, outer, state.ground[band][i], fillColor);
                 }
             }
             // While it follows someone it is a turning broken line, and a whole one once it stands still.
@@ -124,31 +137,38 @@ final class BoltRingRenderer extends EntityRenderer<BoltRing, BoltRingRenderer.S
             flat(pose, buffer, i, fillRadius, state.radius, ground, LINE_COLOR);
             flat(pose, buffer, i, state.radius, state.radius + EDGE, ground, EDGE_COLOR);
             // Both sides, because this layer draws only the front of a face.
-            curtain(pose, buffer, i, i + 1, state.radius, ground);
-            curtain(pose, buffer, i + 1, i, state.radius, ground);
+            curtain(pose, buffer, i, i + 1, state, ground);
+            curtain(pose, buffer, i + 1, i, state, ground);
         }
     }
 
-    /** A piece of a ring lying on the ground. */
+    /** A piece of a ring lying on the ground. Both sides again, for someone who looks up at it out of the water. */
     private static void flat(PoseStack.Pose pose, VertexConsumer buffer, int segment, float inner, float outer, float ground, int color) {
-        if (Float.isNaN(ground)) {
-            return;
+        if (!Float.isNaN(ground)) {
+            flatSide(pose, buffer, segment, segment + 1, inner, outer, ground + LIFT, color);
+            flatSide(pose, buffer, segment + 1, segment, inner, outer, ground + LIFT, color);
         }
-        vertex(pose, buffer, segment, inner, ground + LIFT, color);
-        vertex(pose, buffer, segment + 1, inner, ground + LIFT, color);
-        vertex(pose, buffer, segment + 1, outer, ground + LIFT, color);
-        vertex(pose, buffer, segment, outer, ground + LIFT, color);
+    }
+
+    private static void flatSide(PoseStack.Pose pose, VertexConsumer buffer, int from, int to, float inner, float outer, float y, int color) {
+        vertex(pose, buffer, from, inner, y, color);
+        vertex(pose, buffer, to, inner, y, color);
+        vertex(pose, buffer, to, outer, y, color);
+        vertex(pose, buffer, from, outer, y, color);
     }
 
     /** A piece of the light that stands on the line and fades upwards. */
-    private static void curtain(PoseStack.Pose pose, VertexConsumer buffer, int from, int to, float radius, float ground) {
+    private static void curtain(PoseStack.Pose pose, VertexConsumer buffer, int from, int to, State state, float ground) {
         if (Float.isNaN(ground)) {
             return;
         }
-        vertex(pose, buffer, from, radius, ground, CURTAIN_COLOR);
-        vertex(pose, buffer, to, radius, ground, CURTAIN_COLOR);
-        vertex(pose, buffer, to, radius, ground + CURTAIN, CURTAIN_TOP_COLOR);
-        vertex(pose, buffer, from, radius, ground + CURTAIN, CURTAIN_TOP_COLOR);
+        float top = ground + Mth.lerp(state.end, CURTAIN, CURTAIN_AT_THE_END);
+        int color = ARGB.srgbLerp(state.end, CURTAIN_COLOR, END_COLOR);
+        int topColor = ARGB.srgbLerp(state.end, CURTAIN_TOP_COLOR, END_TOP_COLOR);
+        vertex(pose, buffer, from, state.radius, ground, color);
+        vertex(pose, buffer, to, state.radius, ground, color);
+        vertex(pose, buffer, to, state.radius, top, topColor);
+        vertex(pose, buffer, from, state.radius, top, topColor);
     }
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer buffer, int segment, float radius, float y, int color) {

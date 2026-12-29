@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -16,6 +17,9 @@ public final class LightningModule {
     /** For when a ring stands still. */
     public static final SoundEvent RING_SOUND = ModSounds.register("lightning.ring");
     static final SoundEvent BOLT_SOUND = ModSounds.register("lightning.bolt");
+
+    /** See {@link Lightning#damage}. In the tag for damage that shields don't stop, because it comes from above. */
+    static final ResourceKey<DamageType> BOLT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("bolt"));
 
     // Sent every tick, so that a ring that follows someone moves without jerks.
     public static final EntityType<BoltRing> RING = register("bolt_ring",

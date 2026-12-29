@@ -4,15 +4,9 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.Stormheron;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,11 +19,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Pictures of the Stormheron's rings where they are hardest to see, as a player who stands behind the target sees them.
- * A cow is the target. The last picture shows its sparks in a mined wall. Written to {@code build/pictures/stormheron_<place>_<moment>.png}.
+ * A cow is the target. The last picture shows its sparks in a mined wall. Written to {@code build/pictures/stormheron_scenes.png}.
  */
-public final class StormheronPictures implements FabricClientGameTest {
+public final class StormheronScenes implements FabricClientGameTest {
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
+    private Sheet sheet;
     /** Where the player stands and looks, as the end of a {@code tp} command. */
     private String camera = "1.5 -58.6 6 facing 0 -60 0";
 
@@ -40,12 +35,8 @@ public final class StormheronPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        context.runOnClient(client -> {
-            // The other picture test may have hidden it already.
-            if (!client.gui.hud.isHidden()) {
-                client.gui.hud.toggle();
-            }
-        });        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+        sheet = new Sheet(context, "stormheron_scenes", 480, 270);
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
             this.world = world;
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
@@ -67,7 +58,7 @@ public final class StormheronPictures implements FabricClientGameTest {
             command("time set midnight");
             command("weather thunder");
             context.waitTicks(100);
-            scene("rainy_night", "call");
+            scene("rainy night", "call");
             command("weather clear");
             context.waitTicks(100);
             command("time set noon");
@@ -75,16 +66,27 @@ public final class StormheronPictures implements FabricClientGameTest {
             for (int step = 0; step < 4; step++) {
                 command("fill " + (step - 1) + " " + (step - 60) + " -4 4 " + (step - 60) + " 4 grass_block");
             }
-            String level = camera;
+            String behindThePrey = camera;
             camera = "-4 -55 6 facing 0.5 -58 0.5";
             scene("slope", "call");
-            camera = level;
+            camera = behindThePrey;
             command("fill -4 -60 -4 4 -57 4 air");
             command("fill -4 -61 -4 4 -61 4 water");
             scene("water", "call");
+            command("fill -4 -61 -4 4 -61 4 grass_block");
+            command("setblock 3 -60 1 lightning_rod");
+            scene("rod", "call");
+            command("setblock 3 -60 1 air");
+            // Three blocks deep, seen by someone at the bottom.
+            command("fill -6 -60 -6 6 -58 6 glass");
+            command("fill -5 -60 -5 5 -58 5 water");
+            camera = "3.5 -60 3.5 facing 0.5 -58 0.5";
+            scene("under water", "call");
+            command("fill -6 -60 -6 6 -58 6 air");
             command("fill -4 -61 -4 4 -61 4 stone");
             oreSparks();
         }
+        sheet.save();
     }
 
     /** Mines an ore out of a wall. Another one is hidden behind the stone to the right of it, so the sparks belong on the right. */
@@ -102,7 +104,7 @@ public final class StormheronPictures implements FabricClientGameTest {
             player.gameMode.destroyBlock(new BlockPos(0, -59, 0));
         });
         context.waitTicks(12);
-        shoot("ore_sparks");
+        sheet.shoot("ore sparks");
     }
 
     /** The prey in the middle, the heron ten blocks behind it, and the camera on this side. */
@@ -115,6 +117,8 @@ public final class StormheronPictures implements FabricClientGameTest {
             cow.snapTo(0.5, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, 0, 0), 0.5, 200, 0);
             cow.removeFreeWill();
             cow.setNoAi(true);
+            // It stays where it is, but the three steps think that it walks to the right.
+            cow.setDeltaMovement(0.2, 0, 0);
             level.addFreshEntity(cow);
             Stormheron heron = StormheronModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
             heron.snapTo(-2.5, -60, -9.5, 0, 0);
@@ -125,28 +129,18 @@ public final class StormheronPictures implements FabricClientGameTest {
             level.addFreshEntity(heron);
             Poses.attack(heron, attack);
         });
-        // Early on, just before the bolt, and just after it.
-        context.waitTicks(10);
-        shoot(place + "_follows");
-        context.waitTicks(attack.windUp() - 14);
-        shoot(place + "_fills");
-        context.waitTicks(6);
-        shoot(place + "_strikes");
+        // Early on, standing still, in the last half second, and just after the bolt.
+        int now = 0;
+        for (int tick : new int[] {10, attack.windUp() - 11, attack.windUp() - 3, attack.windUp() + 3}) {
+            context.waitTicks(tick - now);
+            now = tick;
+            sheet.shoot(place + ", tick " + tick);
+        }
         command("kill @e[type=!player]");
         context.waitTicks(30);
     }
 
     private void command(String command) {
         world.getServer().runCommand(command);
-    }
-
-    private void shoot(String name) {
-        Path picture = context.takeScreenshot(TestScreenshotOptions.of("stormheron_" + name).withSize(854, 480));
-        try {
-            Path folder = Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures")));
-            Files.copy(picture, folder.resolve("stormheron_" + name + ".png"), StandardCopyOption.REPLACE_EXISTING);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
     }
 }
