@@ -387,7 +387,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 **Look:** a pale moth, 1.6 x 1.4, wings 5 across with torn tails and a sleeping face in their pattern that opens when it is found. Body 14x13x30, ruff 19x13x10, head 10x9x9, upper wings 34x1x22, lower wings 22x1x16. Dust `#B8B2C4` `#D6D1DD`, pattern `#3A3350`, open eyes `#A79BC9`.
 **Sound:** the room is at 10 % volume, except the bells and the heartbeats. The sound comes back while it is open.
 **Arena:** round, 27 across, 8 high, dark oak and bookshelves, candles. Four bells, 6 blocks from the middle along both axes, each with a pale ring on the floor that shows its reach and a lamp above that burns while it can be rung. Two shelf pillars for cover, left and right.
-**Health** 420. **Speed** 5.5, flying low. **Until a bell brings it down it takes x0.4, open x1.5.** Hidden, you see only falling dust and leaning candle flames, and a bell that could reach it hums and shows a note. Between attacks it flies to a new place and hovers there for 50, 35, then 25 ticks: that is the time to find it. Once it gets up again it strikes back at once.
+**Health** 420. **Speed** 5.5, flying low. **Until a bell brings it down it takes x0.4, open x1.5.** Hidden, you see only falling dust and leaning candle flames, and a bell that could reach it hums every 2 s and shows a note. Between attacks it flies to a new place and hovers there for 50, 35, then 25 ticks: that is the time to find it. Once it gets up again it strikes back at once. Phase 2 begins with Silk and phase 3 with False moths.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
