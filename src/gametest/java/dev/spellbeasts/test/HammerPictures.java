@@ -1,5 +1,6 @@
 package dev.spellbeasts.test;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.hammer.TieredBlock;
@@ -140,7 +141,7 @@ public final class HammerPictures implements FabricClientGameTest {
         mouse(137, 42);
         shoot("grindstone_move");
         mouse(137, 61);
-        context.getInput().pressMouse(0);
+        context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(5);
         shoot("grindstone_next");
         ItemStack onClient = context.computeOnClient(client -> client.player.containerMenu.getSlot(2).getItem().copy());

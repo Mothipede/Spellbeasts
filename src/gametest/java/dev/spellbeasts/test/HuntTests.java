@@ -43,31 +43,33 @@ public final class HuntTests {
     }
 
     @GameTest
-    public void commandSummonsHeatsAndGives(GameTestHelper helper) {
-        Fixtures.floor(helper);
+    public void commandIsOnlyForOperators(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
-        run(player, "spellbeasts heat");
-        helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "heat");
-        run(player, "spellbeasts give emberwolf 4");
-        helper.assertValueEqual(BeastItems.beasts(sword).getFirst().level(), 4, "level in the sword");
-        player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
-        run(player, "spellbeasts give emberwolf");
-        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 1, "books");
-        run(player, "spellbeasts summon emberwolf 5");
-        BeastEntity beast = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(9)).getFirst();
-        helper.assertValueEqual(beast.beastLevel(), 5, "level of the summoned beast");
-        beast.discard();
-        run(player, "spellbeasts kit");
-        helper.assertValueEqual(player.getInventory().countItem(Items.CAMPFIRE), 4, "campfires");
+        player.level().getServer().getCommands().performPrefixedCommand(player.createCommandSourceStack(), "spellbeasts give emberwolf");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 0, "books");
         Fixtures.leave(player);
         helper.succeed();
     }
 
-    /** Runs a command as this player, but with the rights of an operator. */
-    private static void run(ServerPlayer player, String command) {
-        var server = player.level().getServer();
-        server.getCommands().performPrefixedCommand(
-                server.createCommandSourceStack().withEntity(player).withLevel(player.level()).withPosition(player.position()), command);
+    @GameTest
+    public void commandSummonsHeatsAndGives(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.run(player, "spellbeasts heat");
+        helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "heat");
+        Fixtures.run(player, "spellbeasts give emberwolf 4");
+        helper.assertValueEqual(BeastItems.beasts(sword).getFirst().level(), 4, "level in the sword");
+        player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
+        Fixtures.run(player, "spellbeasts give emberwolf");
+        helper.assertValueEqual(player.getInventory().countItem(ModItems.BEAST_BOOK), 1, "books");
+        Fixtures.run(player, "spellbeasts summon emberwolf 5");
+        BeastEntity beast = helper.getLevel().getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(9)).getFirst();
+        helper.assertValueEqual(beast.beastLevel(), 5, "level of the summoned beast");
+        beast.discard();
+        Fixtures.run(player, "spellbeasts kit");
+        helper.assertValueEqual(player.getInventory().countItem(Items.CAMPFIRE), 4, "campfires");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 }
