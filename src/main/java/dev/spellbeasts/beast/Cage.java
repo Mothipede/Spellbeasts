@@ -3,6 +3,7 @@ package dev.spellbeasts.beast;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
@@ -31,6 +32,24 @@ public final class Cage {
             }
         }
         return false;
+    }
+
+    /** Whether this block is part of the cage: its walls, its floor, its roof or what is inside. */
+    static boolean holds(BlockPos middle, BlockPos pos) {
+        return Math.abs(pos.getX() - middle.getX()) <= TO_WALL && Math.abs(pos.getZ() - middle.getZ()) <= TO_WALL
+                && pos.getY() >= middle.getY() - 1 && pos.getY() <= middle.getY() + HEIGHT;
+    }
+
+    /** Opens its door, of whatever wood or metal it is. */
+    static void openDoor(ServerLevel level, BlockPos middle) {
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            for (BlockPos pos : wall(middle, side)) {
+                BlockState state = level.getBlockState(pos);
+                if (state.getBlock() instanceof DoorBlock door) {
+                    door.setOpen(null, level, state, pos, true);
+                }
+            }
+        }
     }
 
     private static boolean hasHole(ServerLevel level, BlockPos middle, Direction side) {
