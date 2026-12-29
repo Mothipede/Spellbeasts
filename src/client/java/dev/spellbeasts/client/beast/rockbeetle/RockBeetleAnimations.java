@@ -14,9 +14,9 @@ public final class RockBeetleAnimations {
     private RockBeetleAnimations() { }
 
     /** 80 ticks, looping. */
-    public static final AnimationDefinition IDLE = makeIdle();
+    public static final AnimationDefinition IDLE = idle();
 
-    private static AnimationDefinition makeIdle() {
+    private static AnimationDefinition idle() {
         return AnimationDefinition.Builder.withLength(4F).looping()
             .addAnimation("body", rot(key(0, 0, 0, 0), key(5, 0.57, 0, 0), key(10, 0.8, 0, 0), key(15, 0.57, 0, 0), key(20, 0, 0, 0), key(25, -0.57, 0, 0), key(30, -0.8, 0, 0), key(35, -0.57, 0, 0), key(40, 0, 0, 0), key(45, 0.57, 0, 0), key(50, 0.8, 0, 0), key(55, 0.57, 0, 0), key(60, 0, 0, 0), key(65, -0.57, 0, 0), key(70, -0.8, 0, 0), key(75, -0.57, 0, 0), key(80, 0, 0, 0)))
             .addAnimation("belly", scale(key(0, 1, 1, 1), key(5, 1.01, 1.02, 1), key(10, 1.02, 1.03, 1), key(15, 1.01, 1.02, 1), key(20, 1, 1, 1), key(25, 0.99, 0.98, 1), key(30, 0.98, 0.97, 1), key(35, 0.99, 0.98, 1), key(40, 1, 1, 1), key(45, 1.01, 1.02, 1), key(50, 1.02, 1.03, 1), key(55, 1.01, 1.02, 1), key(60, 1, 1, 1), key(65, 0.99, 0.98, 1), key(70, 0.98, 0.97, 1), key(75, 0.99, 0.98, 1), key(80, 1, 1, 1)))
@@ -30,9 +30,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 14 ticks, looping. */
-    public static final AnimationDefinition WALK = makeWalk();
+    public static final AnimationDefinition WALK = walk();
 
-    private static AnimationDefinition makeWalk() {
+    private static AnimationDefinition walk() {
         return AnimationDefinition.Builder.withLength(0.7F).looping()
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(0.88, 0, 0.21, 0), key(1.75, 0, 0.3, 0), key(2.62, 0, 0.21, 0), key(3.5, 0, 0, 0), key(4.38, 0, -0.21, 0), key(5.25, 0, -0.3, 0), key(6.12, 0, -0.21, 0), key(7, 0, 0, 0), key(7.88, 0, 0.21, 0), key(8.75, 0, 0.3, 0), key(9.62, 0, 0.21, 0), key(10.5, 0, 0, 0), key(11.38, 0, -0.21, 0), key(12.25, 0, -0.3, 0), key(13.12, 0, -0.21, 0), key(14, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(1.75, 0, 1.77, 1.41), key(3.5, 0, 2.5, 2), key(5.25, 0, 1.77, 1.41), key(7, 0, 0, 0), key(8.75, 0, -1.77, -1.41), key(10.5, 0, -2.5, -2), key(12.25, 0, -1.77, -1.41), key(14, 0, 0, 0)))
@@ -63,9 +63,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 40 ticks, looping. */
-    public static final AnimationDefinition OPEN = makeOpen();
+    public static final AnimationDefinition OPEN = open();
 
-    private static AnimationDefinition makeOpen() {
+    private static AnimationDefinition open() {
         return AnimationDefinition.Builder.withLength(2F).looping()
             .addAnimation("whole", pos(key(0, 0, -1.6, 0), key(1.25, 0, -1.88, 0), key(2.5, 0, -2, 0), key(3.75, 0, -1.88, 0), key(5, 0, -1.6, 0), key(6.25, 0, -1.32, 0), key(7.5, 0, -1.2, 0), key(8.75, 0, -1.32, 0), key(10, 0, -1.6, 0), key(11.25, 0, -1.88, 0), key(12.5, 0, -2, 0), key(13.75, 0, -1.88, 0), key(15, 0, -1.6, 0), key(16.25, 0, -1.32, 0), key(17.5, 0, -1.2, 0), key(18.75, 0, -1.32, 0), key(20, 0, -1.6, 0), key(21.25, 0, -1.88, 0), key(22.5, 0, -2, 0), key(23.75, 0, -1.88, 0), key(25, 0, -1.6, 0), key(26.25, 0, -1.32, 0), key(27.5, 0, -1.2, 0), key(28.75, 0, -1.32, 0), key(30, 0, -1.6, 0), key(31.25, 0, -1.88, 0), key(32.5, 0, -2, 0), key(33.75, 0, -1.88, 0), key(35, 0, -1.6, 0), key(36.25, 0, -1.32, 0), key(37.5, 0, -1.2, 0), key(38.75, 0, -1.32, 0), key(40, 0, -1.6, 0)))
             .addAnimation("body", rot(key(0, 6, 0, 0), key(1.25, 8.83, 0, 2.12), key(2.5, 10, 0, 3), key(3.75, 8.83, 0, 2.12), key(5, 6, 0, 0), key(6.25, 3.17, 0, -2.12), key(7.5, 2, 0, -3), key(8.75, 3.17, 0, -2.12), key(10, 6, 0, 0), key(11.25, 8.83, 0, 2.12), key(12.5, 10, 0, 3), key(13.75, 8.83, 0, 2.12), key(15, 6, 0, 0), key(16.25, 3.17, 0, -2.12), key(17.5, 2, 0, -3), key(18.75, 3.17, 0, -2.12), key(20, 6, 0, 0), key(21.25, 8.83, 0, 2.12), key(22.5, 10, 0, 3), key(23.75, 8.83, 0, 2.12), key(25, 6, 0, 0), key(26.25, 3.17, 0, -2.12), key(27.5, 2, 0, -3), key(28.75, 3.17, 0, -2.12), key(30, 6, 0, 0), key(31.25, 8.83, 0, 2.12), key(32.5, 10, 0, 3), key(33.75, 8.83, 0, 2.12), key(35, 6, 0, 0), key(36.25, 3.17, 0, -2.12), key(37.5, 2, 0, -3), key(38.75, 3.17, 0, -2.12), key(40, 6, 0, 0)))
@@ -102,9 +102,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 20 ticks. */
-    public static final AnimationDefinition DEATH = makeDeath();
+    public static final AnimationDefinition DEATH = death();
 
-    private static AnimationDefinition makeDeath() {
+    private static AnimationDefinition death() {
         return AnimationDefinition.Builder.withLength(1F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(4, 0, 3, 0), key(10, 0, 15, 0), line(13, 0, 17, 0), key(15, 0, 17.6, 0), line(17, 0, 17, 0), key(20, 0, 17, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(4, -8, 0, 14), key(10, 0, 0, 130), line(13, 4, 0, 184), key(15, 0, 0, 174), key(17, 0, 0, 182), key(20, 0, 0, 180)))
@@ -128,9 +128,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 32 ticks: wind-up 14, active 4, recovery 14. */
-    public static final AnimationDefinition BITE = makeBite();
+    public static final AnimationDefinition BITE = bite();
 
-    private static AnimationDefinition makeBite() {
+    private static AnimationDefinition bite() {
         return AnimationDefinition.Builder.withLength(1.6F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(10, 0, 0, 2.6), key(13, 0, 0, 3), line(15, 0, 0, -5), key(20, 0, 0, -4), key(32, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(10, -9, 0, 0), key(13, -10, 0, 0), line(15, 6, 0, 0), key(20, 4, 0, 0), key(32, 0, 0, 0)))
@@ -162,9 +162,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 64 ticks: wind-up 34, active 10, recovery 20. */
-    public static final AnimationDefinition SPEW = makeSpew();
+    public static final AnimationDefinition SPEW = spew();
 
-    private static AnimationDefinition makeSpew() {
+    private static AnimationDefinition spew() {
         return AnimationDefinition.Builder.withLength(3.2F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(5, 0, -1.4, -1.5), key(9, 0, 0, 1), key(28, 0, 0, 1.5), key(33, 0, -0.6, 4), line(36, 0, 0, -3), key(46, 0, 0, -2), key(64, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(5, 13, 0, 0), key(9, -10, 0, 0), key(28, -13, 0, 0), key(33, -17, 0, 0), line(36, 8, 0, 0), key(46, 5, 0, 0), key(64, 0, 0, 0)))
@@ -199,9 +199,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 48 ticks: wind-up 18, active 10, recovery 20. */
-    public static final AnimationDefinition RUSH = makeRush();
+    public static final AnimationDefinition RUSH = rush();
 
-    private static AnimationDefinition makeRush() {
+    private static AnimationDefinition rush() {
         return AnimationDefinition.Builder.withLength(2.4F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(8, 0, -1.6, 1), key(17, 0, -1.6, 2.5), line(19, 0, 5, 0), key(26, 0, 5, 0), line(29, 0, 0, 0), key(32, 0, -1.4, 0), key(48, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(17, -5, 0, 0), line(19, 7, 0, 0), key(26, 7, 0, 0), line(29, -4, 0, 0), key(48, 0, 0, 0)))
@@ -240,9 +240,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 84 ticks: wind-up 24, active 40, recovery 20. */
-    public static final AnimationDefinition ROCKFALL = makeRockfall();
+    public static final AnimationDefinition ROCKFALL = rockfall();
 
-    private static AnimationDefinition makeRockfall() {
+    private static AnimationDefinition rockfall() {
         return AnimationDefinition.Builder.withLength(4.2F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(18, 0, 0, 2), key(23, 0, 0.2, 2), line(26, 0, 0, 1), key(32, 0, 0.4, 2), line(34, 0, 0, 1), key(40, 0, 0.4, 2), line(42, 0, 0, 1), key(48, 0, 0.4, 2), line(50, 0, 0, 1), key(56, 0, 0.4, 2), line(58, 0, 0, 1), key(66, 0, 0, 1), key(84, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(18, -30, 0, 0), key(23, -33, 0, 0), line(26, 3, 0, 0), key(32, -18, 0, 0), line(34, 3, 0, 0), key(40, -18, 0, 0), line(42, 3, 0, 0), key(48, -18, 0, 0), line(50, 3, 0, 0), key(56, -18, 0, 0), line(58, 3, 0, 0), key(66, 2, 0, 0), key(84, 0, 0, 0)))
@@ -276,9 +276,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 100 ticks: wind-up 20, active 54, recovery 26. */
-    public static final AnimationDefinition RAMPAGE = makeRampage();
+    public static final AnimationDefinition RAMPAGE = rampage();
 
-    private static AnimationDefinition makeRampage() {
+    private static AnimationDefinition rampage() {
         return AnimationDefinition.Builder.withLength(5F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(10, 0, -2, 1), key(19, 0, -2, 3), line(21, 0, 5, 0), key(30, 0, 5, 0), key(35, 0, 7, 2), key(41, 0, 6, 3), line(43, 0, 5, 0), key(52, 0, 5, 0), key(57, 0, 7, 2), key(63, 0, 6, 3), line(65, 0, 5, 0), key(74, 0, 5, 0), line(78, 0, 0, 0), key(82, 0, -2, 0), key(100, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(19, -8, 0, 0), line(21, 9, 0, 0), key(30, 9, 0, 0), key(35, -16, 0, 8), key(41, -18, 0, 0), line(43, 9, 0, 0), key(52, 9, 0, 0), key(57, -16, 0, -8), key(63, -18, 0, 0), line(65, 9, 0, 0), key(74, 9, 0, 0), line(78, -4, 0, 0), key(82, 4, 0, 0), key(100, 0, 0, 0)))
@@ -315,9 +315,9 @@ public final class RockBeetleAnimations {
     }
 
     /** 54 ticks: wind-up 26, active 3, recovery 25. */
-    public static final AnimationDefinition SHATTER = makeShatter();
+    public static final AnimationDefinition SHATTER = shatter();
 
-    private static AnimationDefinition makeShatter() {
+    private static AnimationDefinition shatter() {
         return AnimationDefinition.Builder.withLength(2.7F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(14, 0, -3, 0), key(25, 0, -3.2, 0), line(27, 0, 1.6, 0), key(32, 0, 0, 0), key(54, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(10, 0, 0, 0), key(10.29, 0, 0, 1.13), key(10.57, 0, 0, 1.6), key(10.86, 0, 0, 1.13), key(11.14, 0, 0, 0), key(11.43, 0, 0, -1.13), key(11.71, 0, 0, -1.6), key(12, 0, 0, -1.13), key(12.29, 0, 0, 0), key(12.57, 0, 0, 1.13), key(12.86, 0, 0, 1.6), key(13.14, 0, 0, 1.13), key(13.43, 0, 0, 0), key(13.71, 0, 0, -1.13), key(14, 0, 0, -1.6), key(14.29, 0, 0, -1.13), key(14.57, 0, 0, 0), key(14.86, 0, 0, 1.13), key(15.14, 0, 0, 1.6), key(15.43, 0, 0, 1.13), key(15.71, 0, 0, 0), key(16, 0, 0, -1.13), key(16.29, 0, 0, -1.6), key(16.57, 0, 0, -1.13), key(16.86, 0, 0, 0), key(17.14, 0, 0, 1.13), key(17.43, 0, 0, 1.6), key(17.71, 0, 0, 1.13), key(18, 0, 0, 0), key(18.29, 0, 0, -1.13), key(18.57, 0, 0, -1.6), key(18.86, 0, 0, -1.13), key(19.14, 0, 0, 0), key(19.43, 0, 0, 1.13), key(19.71, 0, 0, 1.6), key(20, 0, 0, 1.13), key(20.29, 0, 0, 0), key(20.57, 0, 0, -1.13), key(20.86, 0, 0, -1.6), key(21.14, 0, 0, -1.13), key(21.43, 0, 0, 0), key(21.71, 0, 0, 1.13), key(22, 0, 0, 1.6), key(22.29, 0, 0, 1.13), key(22.57, 0, 0, 0), key(22.86, 0, 0, -1.13), key(23.14, 0, 0, -1.6), key(23.43, 0, 0, -1.13), key(23.71, 0, 0, 0), key(24, 0, 0, 1.13), key(24.29, 0, 0, 1.6), key(24.57, 0, 0, 1.13), key(24.86, 0, 0, 0), key(25.14, 0, 0, -1.13), key(25.43, 0, 0, -1.6), key(25.71, 0, 0, -1.13), key(26, 0, 0, 0)))
