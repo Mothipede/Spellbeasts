@@ -135,13 +135,11 @@ public final class FortressTests {
         System.out.println("FORTRESS made in " + (System.nanoTime() - time) / 1000000 + " ms with its surroundings");
 
         Arena arena = ((ArenaPiece) pieces.getLast()).arena();
-        String blocked = wrongWay(wild, pieces);
-        helper.assertTrue(blocked == null, blocked);
+        assertNothing(helper, wrongWay(wild, pieces));
         checkBarrels(helper, wild, pieces);
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         helper.runAfterDelay(SETTLING, () -> {
-            String wrong = wrongPeople(wild, fortress, pieces);
-            helper.assertTrue(wrong == null, wrong);
+            assertNothing(helper, wrongPeople(wild, fortress, pieces));
             Keymaster keymaster = in(wild, start.getBoundingBox(), Keymaster.class).getFirst();
             keymaster.hurtServer(wild, wild.damageSources().genericKill(), Float.MAX_VALUE);
             ItemStack key = in(wild, start.getBoundingBox(), ItemEntity.class).stream().map(ItemEntity::getItem)
@@ -160,6 +158,12 @@ public final class FortressTests {
             load(wild, box, false);
             helper.succeed();
         });
+    }
+
+    private static void assertNothing(GameTestHelper helper, @Nullable String wrong) {
+        if (wrong != null) {
+            throw helper.assertionException(wrong);
+        }
     }
 
     static void load(ServerLevel level, BoundingBox box, boolean awake) {
