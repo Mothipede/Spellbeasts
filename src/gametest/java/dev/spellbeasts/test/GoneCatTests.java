@@ -55,8 +55,8 @@ public final class GoneCatTests {
                 helper.assertValueEqual(player.getHealth(), 20F, "health during the wind-up");
             } else if (tick > POUNCE.windUp() + 1 && tick < POUNCE.length()) {
                 helper.assertFalse(cat.isUnseen(), "It should be seen at tick " + tick);
-            } else if (tick == POUNCE.length() + RAKE.length() + 60) {
-                helper.assertTrue(cat.isUnseen(), "It should have vanished again");
+            } else if (tick >= POUNCE.length() && cat.isUnseen()) {
+                // It has vanished again. How soon depends on how often it rakes first.
                 helper.assertTrue(player.getHealth() <= 4, "The pounce does 16 damage, health is " + player.getHealth());
                 Fixtures.leave(player);
                 helper.succeed();

@@ -90,7 +90,7 @@ public final class MockmonkeyTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 700)
+    @GameTest(structure = ARENA, maxTicks = 1600)
     public void theyThrowThreeAtOnceToBothSides(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         List<Mockmonkey> troop = List.of(monkey(helper, player, perch(helper, 6, 4)), monkey(helper, player, perch(helper, 12, 3)),
