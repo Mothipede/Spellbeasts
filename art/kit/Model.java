@@ -68,6 +68,8 @@ public final class Model {
 
     public String id, className, pkg;
     public int texW, texH;
+    /** Whether shape and first movements come from another model file, named after "uses" in the first line of this one. */
+    public boolean borrowed;
     public final List<Part> roots = new ArrayList<>();
     public final Map<String, Part> parts = new LinkedHashMap<>();
     public final Map<String, Box> boxes = new LinkedHashMap<>();
@@ -81,15 +83,25 @@ public final class Model {
         Map<Anim, List<Legs.Order>> feet = new LinkedHashMap<>();
         Map<Anim, List<Steady.Order>> held = new LinkedHashMap<>();
         Anim anim = null;
+        List<String> lines = Files.readAllLines(file);
         int lineNo = 0;
-        for (String raw : Files.readAllLines(file)) {
-            lineNo++;
+        if (lines.getFirst().startsWith("uses ")) {
+            // The other file is read first; its lines get numbers up to 0, so the first own line is still line 1.
+            List<String> other = Files.readAllLines(file.resolveSibling(lines.getFirst().substring(5).trim() + ".model"));
+            lineNo = -other.size();
+            lines.addAll(0, other);
+            model.borrowed = true;
+        }
+        for (String raw : lines) {
+            // Looks belong to the painter of the other creature, so borrowed movements lose theirs.
+            if (++lineNo == 1) model.anims.values().forEach(a -> { a.borrowed = true; a.look = null; });
             String line = raw.contains("#") ? raw.substring(0, raw.indexOf('#')) : raw;
             if (line.isBlank()) continue;
             int indent = line.length() - line.stripLeading().length();
             String[] t = line.trim().split("\\s+");
             try {
                 switch (t[0]) {
+                    case "uses" -> { }
                     case "model" -> model.id = t[1];
                     case "class" -> { model.className = t[1]; model.pkg = t[2]; }
                     case "texture" -> { model.texW = Integer.parseInt(t[1]); model.texH = Integer.parseInt(t[2]); }

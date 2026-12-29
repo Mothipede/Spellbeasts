@@ -50,6 +50,8 @@ Box options: `grow=0.1` (puffs the box up without touching the texture), `like=o
 
 Texture places are worked out by the kit. Painters use box names.
 
+A file whose first line is `uses old_cinder` takes shape and movements from that model and adds textures and movements of its own. No second shape class is written: the game draws the new textures on `OldCinderShape`, and can play `OldCinderAnimations` too.
+
 ## Animations
 Times are ticks. `marks` are wind-up, active and recovery from `docs/FIGHTS.md`.
 ```
@@ -65,7 +67,9 @@ anim lunge 40 marks=14,8,18
 ```
 When several looks share a model, `look=guard` after the length says who makes the movement. `over=walk` marks one that is played on top of another.
 
-Waves and steps can be kept to a part of an animation with `from=24 to=52`. One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
+Waves and steps can be kept to a part of an animation with `from=24 to=52`. Such a wave adds to the part's other line, and a foot can have both a `path` and `from=24 to=52 times=4 stride=9`: that is how an attack holds a run.
+
+One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
 
 ## The painter
 Copy `beasts/Emberwolf.java` and add its name to `beasts/All.java`. `fill("body,leg_*:front+top", p -> colour)` colours boxes; the pixel `p` knows its place, and `p.tone()` gives the light a painter would start from. Pick colours from a `Ramp` and add a `Pattern` in a small dose. `stamp` and `flanks` draw by hand with letters. `fringe` gives flat sheets a ragged end of hair. `light` paints the glow layer, and a pen `"#base/#glow"` paints both.
