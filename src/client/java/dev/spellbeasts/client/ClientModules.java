@@ -3,6 +3,7 @@ package dev.spellbeasts.client;
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
+import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import java.util.List;
 
@@ -12,7 +13,8 @@ final class ClientModules {
             EmberwolfClientModule::register,
             QuarrymoleClientModule::register,
             AnvilbackClientModule::register,
-            OldCinderClientModule::register
+            OldCinderClientModule::register,
+            GrandmotherShellClientModule::register
     );
 
     static void registerAll() {

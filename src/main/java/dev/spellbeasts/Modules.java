@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.boss.BossModule;
+import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import java.util.List;
 
@@ -17,6 +18,7 @@ final class Modules {
             QuarrymoleModule::register,
             AnvilbackModule::register,
             OldCinderModule::register,
+            GrandmotherShellModule::register,
             BossModule::register
     );
 
