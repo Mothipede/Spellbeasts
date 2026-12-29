@@ -179,6 +179,7 @@ No test can judge these.
 ## 7. Known limits
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
+- The last boss isn't built yet. The key of a beaten boss glows, but that has no use so far.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
 - Shaders are untested, and nobody has listened to the sounds.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.
