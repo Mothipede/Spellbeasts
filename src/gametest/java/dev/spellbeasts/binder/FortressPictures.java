@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.boss.Arena;
 import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.List;
@@ -54,6 +55,9 @@ public final class FortressPictures implements FabricClientGameTest {
             context.runOnClient(client -> client.gui.hud.toggle());
             for (Fortress fortress : built) {
                 views(fortress).forEach(this::shoot);
+                if (fortress == Fortress.LONG_THUNDER) {
+                    shootSong();
+                }
                 check(fortress, "in the new world");
             }
             save = world.getWorldSave();
@@ -122,6 +126,15 @@ public final class FortressPictures implements FabricClientGameTest {
         BlockPos middle = piece.getBoundingBox().getCenter().atY(piece.getBoundingBox().minY() + 1);
         return List.of(new View(id + "_" + number + "_hall", Vec3.atBottomCenterOf(middle.relative(ahead, -8).above(4)), ahead, 20),
                 new View(id + "_" + number + "_arena_door", Vec3.atBottomCenterOf(middle.relative(ahead, 3)), ahead, 5));
+    }
+
+    /** From the middle of the floor, with one of the two far clouds lit, to see whether both stand out from the pit behind them. */
+    private void shootSong() {
+        Arena arena = world.getServer().computeOnServer(server -> ((ArenaPiece) locate(server, Fortress.LONG_THUNDER).getPieces().getLast()).arena());
+        BlockPos cloud = arena.at(-6, 7, -6);
+        world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run setblock %d %d %d spellbeasts:storm_cloud[number=1,lit=true]",
+                cloud.getX(), cloud.getY(), cloud.getZ()));
+        shoot(new View("long_thunder_song", Vec3.atBottomCenterOf(arena.at(0, 1, 3)), arena.door().getOpposite(), -20));
     }
 
     private void shoot(View view) {

@@ -14,11 +14,14 @@ import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
+import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
+import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.boss.quietone.TheQuietOneModule;
 import dev.spellbeasts.hammer.HammersModule;
@@ -42,10 +45,13 @@ final class Modules {
             JournalKeeper::register,
             MendingStagModule::register,
             GoldwingModule::register,
+            RimehareModule::register,
             LeadtoadModule::register,
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,
+            LongThunderModule::register,
+            GrandmotherShellModule::register,
             TheQuietOneModule::register,
             BossModule::register,
             BookwildModule::register,

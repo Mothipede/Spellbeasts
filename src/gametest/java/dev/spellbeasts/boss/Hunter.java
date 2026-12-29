@@ -2,6 +2,7 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
@@ -12,14 +13,11 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
-import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Fights a boss from the key to the open door, as an ordinary player would who knows the trick but never dodges. Nothing is
@@ -29,12 +27,12 @@ public abstract class Hunter<T extends Boss> {
     /** Five minutes. The log says how long a fight really took. */
     public static final int AT_MOST = 6000;
 
-    private static final double SPRINT = 0.28;
     private static final double REACH = 3;
 
     protected final ArenaLecternBlockEntity lectern;
     protected final ServerPlayer player;
     protected final T boss;
+    protected final Legs legs;
     private final GameTestHelper helper;
     private final ItemStack sword;
     private final boolean isWellEquipped;
@@ -61,8 +59,7 @@ public abstract class Hunter<T extends Boss> {
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
         player.setItemSlot(EquipmentSlot.MAINHAND, sword);
-        // Stands for jumping.
-        player.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.25);
+        legs = new Legs(player);
         if (isWellEquipped) {
             sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.SHARPNESS), 5);
         }
@@ -91,6 +88,8 @@ public abstract class Hunter<T extends Boss> {
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     Item hammer = BuiltInRegistries.ITEM.getValue(boss.type().id().withSuffix("_hammer"));
                     helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers");
+                    int ingots = Fixtures.count(helper, BookwildItems.RUNESILVER_INGOT);
+                    helper.assertTrue(ingots >= 4 && ingots <= 8, "4 to 8 runesilver ingots, not " + ingots);
                     helper.assertFalse(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, inside()).isEmpty(), "It leaves experience");
                     helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
                     afterwards.run();
@@ -125,17 +124,6 @@ public abstract class Hunter<T extends Boss> {
         Fixtures.tick(player, 1);
         play();
         hitIfPossible();
-    }
-
-    /** One step at sprinting speed, along the floor and up and down its kerbs. */
-    protected final void walkTo(Vec3 goal, double stopAt) {
-        Vec3 way = goal.subtract(player.position()).multiply(1, 0, 1);
-        double step = Math.min(SPRINT, way.length() - stopAt);
-        if (step > 0) {
-            // Not setPos, which would put the player into walls, and a blow could then throw them out on the other side.
-            player.move(MoverType.SELF, way.normalize().scale(step));
-            player.move(MoverType.SELF, new Vec3(0, -0.5, 0));
-        }
     }
 
     private void hitIfPossible() {

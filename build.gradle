@@ -139,11 +139,14 @@ processResources {
 }
 
 
-// Every class whose name ends in Tests is a server test, so nobody has to list them.
+// Every class whose name ends in Tests is a server test, so nobody has to list them. "-Phalf=1" and "-Phalf=2" each take every
+// second class, so that two checkouts can run all tests in half the time.
 processGametestResources {
     def folder = file('src/gametest/java')
+    def half = providers.gradleProperty('half').getOrNull()?.toInteger()
     def tests = fileTree(folder) { include '**/*Tests.java' }.files
-            .collect { '"' + (folder.toPath().relativize(it.toPath()).toString() - '.java').replaceAll('[/\\\\]', '.') + '"' }.sort().join(', ')
+            .collect { '"' + (folder.toPath().relativize(it.toPath()).toString() - '.java').replaceAll('[/\\\\]', '.') + '"' }.sort()
+            .withIndex().findAll { name, index -> half == null || index % 2 == half - 1 }.collect { it[0] }.join(', ')
     inputs.property 'tests', tests
     filesMatching('fabric.mod.json') { expand 'tests': tests }
 }

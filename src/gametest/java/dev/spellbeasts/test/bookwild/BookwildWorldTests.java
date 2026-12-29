@@ -116,7 +116,7 @@ public class BookwildWorldTests {
     }
 
     /** The page finds and makes its land in the background and lets nobody through before. Then the trip must not stop the server. */
-    @GameTest(maxTicks = 20000)
+    @GameTest(maxTicks = 3000)
     public void landIsReadyWhenThePageOpens(GameTestHelper helper) {
         ServerLevel home = helper.getLevel();
         // Far from the other tests, so nothing there is made yet.
@@ -130,7 +130,7 @@ public class BookwildWorldTests {
         helper.assertFalse(Doorways.isReady(home, gap), "nobody has been there, so the land can't be ready");
         long[] trip = {-1};
         helper.succeedWhen(() -> {
-            helper.assertTrue(Doorways.isReady(home, gap), "the land never got ready");
+            Fixtures.assertInTime(helper, Doorways.isReady(home, gap), "the land never got ready");
             // Only the first trip counts, also when this runs again because it took too long.
             if (trip[0] < 0) {
                 long start = System.nanoTime();
@@ -247,7 +247,7 @@ public class BookwildWorldTests {
     }
 
     /** The whole way as the game does it: something falls into the page and lies on the ground over there. */
-    @GameTest(maxTicks = 400)
+    @GameTest(maxTicks = 3000)
     public void thingsFallThroughThePage(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
         BlockPos gap = openPage(helper, player);
@@ -255,6 +255,7 @@ public class BookwildWorldTests {
         ItemEntity thrown = helper.spawnItem(Items.CAKE, Vec3.atBottomCenterOf(GAP));
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
         helper.succeedWhen(() -> {
+            Fixtures.assertInTime(helper, Doorways.isReady(helper.getLevel(), gap), "the land never got ready");
             helper.assertTrue(thrown.isRemoved(), "the cake is still here");
             helper.assertFalse(wild.getEntities(EntityTypes.ITEM, item -> item.getItem().is(Items.CAKE)).isEmpty(), "no cake in the Bookwild");
         });
@@ -298,8 +299,7 @@ public class BookwildWorldTests {
                 wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
                 player.teleportTo(wild, place.getX(), wild.getChunk(place).getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ()) + 1, place.getZ(), Set.of(), 0, 0, true);
             });
-            // The land is made in the background, so nobody knows how many ticks that takes.
-            sequence.thenWaitUntil(() -> helper.assertTrue(BlockPos.betweenClosedStream(-5, 0, -5, 5, 0, 5)
+            sequence.thenWaitUntil(() -> Fixtures.assertInTime(helper, BlockPos.betweenClosedStream(-5, 0, -5, 5, 0, 5)
                 .allMatch(chunk -> wild.isPositionEntityTicking(place.offset(chunk.getX() * 16, 0, chunk.getZ() * 16))), "the land isn't awake yet"));
             sequence.thenExecute(() -> {
                 huntIn(helper, player, biome).forEach((beast, count) -> all.merge(beast, count, Integer::sum));
@@ -341,7 +341,7 @@ public class BookwildWorldTests {
     }
 
     /** The test command goes there from anywhere, and home from anywhere there. */
-    @GameTest(maxTicks = 20000)
+    @GameTest(maxTicks = 3000)
     public void commandGoesThereAndBack(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
@@ -349,7 +349,7 @@ public class BookwildWorldTests {
         Fixtures.run(player, "spellbeasts bookwild");
         // The player goes when the land there is made, which happens in the background.
         helper.startSequence()
-            .thenWaitUntil(() -> helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild"))
+            .thenWaitUntil(() -> Fixtures.assertInTime(helper, player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild"))
             .thenExecute(() -> {
                 Fixtures.run(player, "spellbeasts bookwild");
                 helper.assertTrue(player.level() == helper.getLevel(), "the command should lead back home");

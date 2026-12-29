@@ -1,0 +1,4 @@
+{
+  "parent": "spellbeasts:block/storm_cloud_lit",
+  "textures": {"colour": "minecraft:block/magenta_concrete"}
+}

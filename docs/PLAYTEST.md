@@ -60,8 +60,9 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Mending Stag** | Flower forest, birch forest, meadow. Dusk until noon | A leafy stag with three hinds. Peaceful until you hurt one | A goat horn or a bell sends the hinds away. Then a raised shield stops its charge | Kills heal you, and the item repairs itself |
 | **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
+| **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A white hare lays plates of ice, thumps three times and races back along them | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
 
-Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice.
 
 Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
 
@@ -80,6 +81,24 @@ An old Emberwolf with 600 health in a dark hall. Dry, he takes less than half th
 He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. He doesn't wake in Peaceful.
 
 He drops his hammer and 16 essence. Finish him with a hot item and he goes into it at level VII: while you wear or hold it, fire and lava can't hurt you, and you swim in lava. 8 Emberwolf essence on the lectern wake him again.
+
+### Long Thunder
+
+An old Stormheron with 500 health on an open roof with four rods. `/spellbeasts boss long_thunder` on open ground, then the Thunder Key on the lectern. The door, the shield, dying, the hammer and the 16 essence work as with Old Cinder. 8 Stormheron essence wake it again.
+
+It takes only a tenth of the damage. **Its trick:** once it has used all its attacks, it circles under the clouds, and the small clouds over the rods light up one after another. When sparks fly from all four rods, use the rods in the same order. Get it right and the bolt hits the bird: **open** for 5 seconds, and it takes double damage. The song has three notes, then four, then five. You have 4 seconds, and 2 more for each note.
+
+Lightning goes past a shield, so walk out of the rings and lines. Walk against the gale. A raised rod catches a ball of lightning.
+
+**In an item:** at level VII, sneak and jump in the rain to leap about 13 blocks into the sky, without fall damage.
+
+### Grandmother Shell
+
+A giant old Anvilback with 500 health in a round sandstone hall with three bronze plates in the floor. `/spellbeasts boss grandmother_shell`, then the Shell Key on the lectern. Door, hammer, runesilver, essence and waking her again work as with Old Cinder.
+
+**Her trick:** lead her onto a plate. It sinks and holds her feet: **open** for 5 seconds. Jump from the kerb onto her back and hit the glowing crack on top. The crack shatters like a pot. Everywhere else her shell clangs and lets only a tenth of the damage through; her head takes a bit more. When she trembles, jump off. From the second phase on she walks round the plates, and one she steps over only clunks. Only her straight charge takes her onto one, so stand behind it. A plate needs 20 seconds until it works again.
+
+Finish her with a hot item, and while you wear or hold it, sneaking stops the next hit, once every 20 seconds.
 
 ### The Quiet One
 
@@ -119,11 +138,15 @@ Another world of giant bookcases, paper trees and ink.
 
 ### Fortresses
 
-In the Bookwild, a small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book. 
-| Fortress | Place | Find it in the Bookwild |
-|---|---|---|
-| Old Cinder | Shelf Cliffs | `/locate structure spellbeasts:old_cinder_fortress` |
-| The Quiet One | Paper Forest | `/locate structure spellbeasts:the_quiet_one_fortress` |
+In the Bookwild, a small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.
+
+| Fortress | Place |
+|---|---|
+| Old Cinder, Long Thunder | Shelf Cliffs |
+| Grandmother Shell | Ink Fen |
+| The Quiet One | Paper Forest |
+
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress` or `spellbeasts:the_quiet_one_fortress`.
 
 ## 6. Please look at this especially
 
@@ -134,12 +157,15 @@ No test can judge these.
 - [ ] Do hunts come too often or too rarely? The chance is one in two at dusk and about one in three every 3 minutes, while no beast is near.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
+- [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
+- [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?
 - [ ] The Quiet One: is its room too dark, or just right? Also with shaders. Do you find it by dust and candles, or only by the hum?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
 - [ ] The fortress: do you see its smoke from far enough away? Is the way through too long, too short, too full of Binders?
 - [ ] Can you find the Leadtoad by its croak alone?
+- [ ] Can you see the Rimehare's plates on snow, and do you find out that you can break them?
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] Sounds: nobody has listened to them yet. Too loud, too quiet, wrong?
 - [ ] Looks: models, glow and animations at night, by day and in caves.
@@ -155,7 +181,6 @@ No test can judge these.
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
 - Shaders are untested, and nobody has listened to the sounds.
-- Old Cinder and the Quiet One are the only bosses so far. The other two Key Halls only come with the command and have no key.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.
 - Binder camps only appear in land that is newly made. `/locate` can point to a camp that was left out because the ground there was too steep. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.

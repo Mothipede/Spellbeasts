@@ -1,0 +1,4 @@
+{
+  "parent": "spellbeasts:block/storm_cloud_dots_4",
+  "textures": {"dot": "minecraft:block/black_concrete"}
+}

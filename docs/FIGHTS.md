@@ -236,6 +236,30 @@ The high hop and the heavy only come after a small attack. At a target more than
 
 ---
 
+## 2c. The beasts of the snow
+
+### Rimehare
+**It races back along the ice it has just laid. Break the ice.**
+
+**Look:** a tall, lean snow hare, mostly legs and ears, with ice crystals along its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 0.8 x 1.1.
+**Sound:** thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
+**Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
+**Health** 40. **Speed** 7.0 while it lays ice, 4.0 otherwise.
+
+It runs past you in a curve and leaves a track of ice plates, up to 24. At the far end it thumps three times, then races back along the same line. Standing on the plates freezes you slowly, like powder snow.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Get off the ice, or break it |
+| Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
+| Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
+
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. Gaps from before the first thump it can still mend.
+**Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
+Plates are small entities, gone after 10 s, never saved, and change no blocks.
+
+---
+
 ## 3. The curses
 
 **Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
@@ -401,18 +425,19 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an ancient Anvilback, 3.0 x 2.6, 4.2 long, moss and a few crooked books grown into her shell, and a long glowing crack along its top. Shell base 46x15x54, dome 38x14x44, head 15x12x17 with a beard of moss, legs 13x13x13. Stone `#4A4F4C` `#636A64` `#7F8878`, moss `#6E7F45`, skin `#6E6248`, crack `#E0653F`.
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
-**Health** 400. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
+**How long:** measured like Old Cinder, twice each; the player gets onto her back with real jumps. With Sharpness V and critical hits: 1:48 and 2:00, opened 4 or 5 times. Without: 2:37 and 3:18, opened 7 or 8 times. With 450 health a single opening could end a phase.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
 | Stamp | all (twice in a row in 3) | 30/20/24 | Ground ring to 10 | 12 | One front leg rises slowly | Jump the ring |
 | Head sweep | all | 18/6/16 | 4 in front | 10 | Head swings far to one side | Go to the other |
 | Plough | all | 28/40/24 | Straight to the wall, 3 wide, 0.5 b/t | 13 | Head tucks under like a shovel | Step out of the lane |
-| Rolling stones | all | 24/40/16 | Three stones, one after another | 8 | Shell shakes | Move across |
+| Rolling stones | all | 24/40/16 | Three stones, one after another, 16 far. They roll over the kerbs; the lectern stops them | 8 | Shell shakes | Move across |
 | Buck | after each opening | 24/6/20 | Everyone on her, radius 3 | 4, long throw | She trembles and creaks | Jump off |
 
-**Trick: weigh her, then climb.** When she stands on a plate it sinks for 20 t and clamps her feet: **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
-**Phase 2:** walking, she now goes round the plates. Only the plough takes her onto one, so stand behind it.
+**Trick: weigh her, then climb.** When she comes within 1.5 of the middle of a plate, it sinks, pulls her in and clamps her feet for 20 t: then she is **open**, on her knees, 1.9 high. From the kerb you can jump onto her back. **Only hits from on top reach the crack and do full damage.** She stands still the whole time, so her shell is a normal floor. The plate rests 20 s.
+**Within 9 blocks** every third attack is a stamp, so waiting behind a plate is no rest. **Phase 2:** walking, she now goes round the plates. If she has to step over one, it clunks and doesn't catch her. Only the plough takes her onto one, so stand behind it.
 
 ### The Quiet One
 **A dark room, no sound, four bells.**
@@ -438,18 +463,19 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Look:** a storm-dark heron, 1.4 x 3.4, wings 6 across, with a comb of seven quills that spark. Body 14x13x24, neck in three pieces 4x9x4, head 6x5x8, beak 2x2x15, quills 1x1x14, legs 3x24x3, wings in two sections 22x1x15 and 20x1x12. Storm `#2E3A4F` `#465872` `#6B82A0`, belly `#C9D8E2`, beak `#D9A62E`, sparks `#6FC7F2`.
 **Sound:** `item.trident.thunder` (0.5), wings `entity.phantom.flap` (0.6), the song `block.note_block.bell`.
-**Arena:** an open roof, 29x29, with a wall 4 high. Four rods on a circle of 9, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
-**Health** 400. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.4.**
+**Arena:** an open roof, 29x29, with a wall 4 high. Four rods 8.5 from the middle, each with a colour, a note and one to four dots. A small cloud with the same marks hangs over each.
+**Health** 500. **Speed** 3.6 on foot, 6.5 flying 5 up. **It takes x0.1**, and x2 while open.
+**How long:** measured like Old Cinder, but blows and gusts push the player about. Well equipped 1:42 to 1:46, opened 3 times. With the plain sword 2:23 to 2:54, opened 3 or 4 times. Without ever solving the song and without being pushed 4:12 and 7:29.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Volley | all | 30/1/16 | Three rings: on you and at both sides | 11 | Rings fill | Forwards or back |
+| Volley | all | 30/1/16 | Three rings: on you and at both sides | 11, also through a shield | Rings fill | Forwards or back |
 | Spear dive | all | 24/10/40 | 12 in a line, beak sticks in the floor | 13 | Folds up, a thin line on the floor | Step aside, then hit it |
-| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall | Wings open wide | Walk against it |
+| Gale | all | 20/30/16 | Pushes everyone across the roof | 3 at the wall, also through armour | Wings open wide | Walk against it |
 | Spokes | 2, 3 | 28/40/20 | Six lines out from the middle | 10 | Lines crackle on the floor | Stand between |
-| Ball lightning | 3 | 24/120/20 | Two slow balls follow you | 8 | Sparks gather in its quills | Lead one into a raised rod |
+| Ball lightning | 3 | 24/120/20 | Two slow balls follow you, one slower than the other | 8 | Sparks gather in its quills | Lead one into a raised rod |
 
-**Trick: the song.** Every 20 s the clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). Use the rods in the same order within 10 s. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only uses Volley and Gale.
+**Trick: the song.** It starts every new phase with its newest attack, and sings once it has used each attack it knows. The clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). The first one hangs where its target looks. When sparks fly from all rods, use them in the same order. You have 4 s, and 2 s more for each note. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only circles, and while you answer it only uses Volley and Gale.
 
 ### Hundredhide
 **The first beast. Everything you have learned, in one fight.**
