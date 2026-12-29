@@ -19,7 +19,9 @@ import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /**
@@ -45,23 +47,27 @@ final class DenPiece extends PlacePiece {
             "goldwing", List.of(Blocks.HAY_BLOCK, Blocks.RAW_GOLD_BLOCK),
             "rimehare", List.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE));
 
-    /** What the rock here is made of: mostly the first, some of the second, and the third on top. */
-    private record Rock(Block main, Block other, Block cap) {
+    /** What the rock here is made of: mostly the first, some of the second and third, and the last on top. */
+    private record Rock(Block main, Block other, Block third, Block slab, Block cap) {
         static Rock of(Holder<Biome> biome) {
             if (biome.is(BiomeTags.IS_BADLANDS)) {
-                return new Rock(Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE);
+                return new Rock(Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_SANDSTONE_SLAB, Blocks.SMOOTH_RED_SANDSTONE);
             }
             if (biome.is(Biomes.DESERT)) {
-                return new Rock(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE);
+                return new Rock(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE_SLAB, Blocks.SMOOTH_SANDSTONE);
             }
             // Bare in the cold: the snow that falls there is enough, and with more of it a den looks like an igloo.
-            return biome.value().getBaseTemperature() < 0.2F ? new Rock(Blocks.STONE, Blocks.ANDESITE, Blocks.STONE)
-                    : new Rock(Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.GRASS_BLOCK);
+            return biome.value().getBaseTemperature() < 0.2F ? new Rock(Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.STONE_SLAB, Blocks.STONE)
+                    : new Rock(Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.ANDESITE, Blocks.STONE_SLAB, Blocks.GRASS_BLOCK);
         }
 
         /** In patches rather than as a chequered mix. */
         Block at(int x, int y, int z) {
-            return Math.floorMod(x / 2 * 7 + y / 2 * 5 + z / 2 * 3, 4) == 0 ? other : main;
+            return switch (Math.floorMod(x / 2 * 7 + y / 2 * 5 + z / 2 * 3, 7)) {
+                case 0, 1 -> other;
+                case 2 -> third;
+                default -> main;
+            };
         }
     }
 
@@ -83,16 +89,19 @@ final class DenPiece extends PlacePiece {
         BeastType<?> beast = local.get(random.nextInt(local.size()));
         Rock rock = Rock.of(biome);
         heap(level, chunk, random, rock);
+        boulders(level, chunk, rock);
         switch (look) {
             case 2 -> deadTree(level, chunk, Wood.of(biome));
             case 3 -> gate(level, chunk, rock);
             default -> { }
         }
         hollow(level, chunk, random);
+        mouth(level, chunk, rock);
+        plants(level, chunk, rock);
         traces(level, chunk, random, SIGNS.getOrDefault(beast.id().getPath(), List.of(Blocks.BONE_BLOCK)));
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, BACK), Places.loot("beast_den"), MIDDLE + 2, 0, 9);
         int beastLevel = Math.min(BoundBeast.MAX_LEVEL, BeastEntity.wildLevel(level, world(MIDDLE, 0, 2)) + 1);
-        settle(level, chunk, beast.entity(), beastLevel, MIDDLE, Math.max(0, surface(level, chunk, MIDDLE, 2)), 2,
+        settle(level, chunk, beast.entity(), beastLevel, MIDDLE, 0, 2,
                 owner -> owner.liveInDen(world(MIDDLE, 0, 4), STAY_WITHIN));
     }
 
@@ -116,7 +125,73 @@ final class DenPiece extends PlacePiece {
                 for (int y = 0; y < top; y++) {
                     put(level, chunk, y == top - 1 && across < 0.75 ? rock.cap() : rock.at(x, y, z), x, y, z);
                 }
+                // Half steps, so that it doesn't look stacked.
+                if (height - top > 0.1 && (across >= 0.75 || rock.cap() != Blocks.GRASS_BLOCK)) {
+                    put(level, chunk, rock.slab(), x, top, z);
+                }
                 fillColumnDown(level, rock.main().defaultBlockState(), x, -1, z, chunk);
+            }
+        }
+    }
+
+    /** Stones that have come down from it, around both sides of the mouth. */
+    private void boulders(WorldGenLevel level, BoundingBox chunk, Rock rock) {
+        for (int[] at : new int[][] {{0, 1}, {1, 2}, {0, 2}, {1, 2}, {11, 1}, {12, 1}, {12, 2}, {12, 2}, {0, 11}, {12, 12}, {11, 12}}) {
+            // Not two of them the same.
+            if (chance(at[0], 0, at[1], 5) > 0) {
+                drop(level, chunk, rock.at(at[0], at[1], look).defaultBlockState(), at[0], at[1]);
+            }
+        }
+        for (int[] at : new int[][] {{2, 2}, {10, 2}, {1, 0}, {11, 3}}) {
+            drop(level, chunk, rock.slab().defaultBlockState(), at[0], at[1]);
+        }
+    }
+
+    /** A brow of rock over the way in, with roots and webs hanging from it. */
+    private void mouth(WorldGenLevel level, BoundingBox chunk, Rock rock) {
+        for (int x = MIDDLE - 2; x <= MIDDLE + 2; x++) {
+            boolean isSide = Math.abs(x - MIDDLE) == 2;
+            if (look != 3) {
+                fill(level, chunk, rock.at(x, 3, 2), x, isSide ? 0 : 3, 2, x, 3, 2);
+                put(level, chunk, rock.at(x, 4, 3), x, 4, 3);
+                placeBlock(level, rock.slab().defaultBlockState().setValue(SlabBlock.TYPE, isSide ? SlabType.BOTTOM : SlabType.TOP), x, isSide ? 4 : 3, 1, chunk);
+            }
+        }
+        for (int x = MIDDLE - 1; x <= MIDDLE + 1; x++) {
+            for (int z = 2; z <= 9; z++) {
+                int y = getBlock(level, x, 3, z, chunk).isAir() ? 3 : 2;
+                if (chance(x, y, z, 5) == 0 && getBlock(level, x, y, z, chunk).isAir() && getBlock(level, x, y + 1, z, chunk).isSolid()) {
+                    put(level, chunk, Blocks.HANGING_ROOTS, x, y, z);
+                }
+            }
+        }
+        put(level, chunk, Blocks.COBWEB, MIDDLE - 2, 1, 9);
+        put(level, chunk, Blocks.COBWEB, MIDDLE + 2, 1, 6);
+    }
+
+    /** Grass and bushes on the back of the hill, moss on bare stones in the wet. Nothing grows on the rock of a desert. */
+    private void plants(WorldGenLevel level, BoundingBox chunk, Rock rock) {
+        if (rock.cap() != Blocks.GRASS_BLOCK) {
+            return;
+        }
+        for (int x = 0; x < SIZE; x++) {
+            for (int z = 2; z < SIZE; z++) {
+                int y = HEIGHT - 1;
+                while (y > 0 && getBlock(level, x, y - 1, z, chunk).isAir()) {
+                    y--;
+                }
+                BlockState below = getBlock(level, x, y - 1, z, chunk);
+                if (y == 0 || !getBlock(level, x, y, z, chunk).isAir()) {
+                    continue;
+                }
+                int kind = chance(x, 1, z, 10);
+                if (below.is(Blocks.GRASS_BLOCK)) {
+                    if (kind < 5) {
+                        put(level, chunk, kind == 0 ? Blocks.BUSH : kind == 1 ? Blocks.FERN : Blocks.SHORT_GRASS, x, y, z);
+                    }
+                } else if (kind < 3 && below.is(Blocks.MOSSY_COBBLESTONE)) {
+                    put(level, chunk, Blocks.MOSS_CARPET, x, y, z);
+                }
             }
         }
     }
@@ -176,6 +251,7 @@ final class DenPiece extends PlacePiece {
         drop(level, chunk, bone.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), 2, 1);
         drop(level, chunk, bone, 10, 0);
         drop(level, chunk, bone, 10, 0);
+        drop(level, chunk, Blocks.SKELETON_SKULL.defaultBlockState(), 3, 1);
         for (int x = MIDDLE - 2; x <= MIDDLE + 2; x++) {
             for (int z = 0; z < 2; z++) {
                 if (random.nextInt(4) > 0) {

@@ -12,6 +12,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
+import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
@@ -20,6 +21,7 @@ import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -60,6 +62,7 @@ final class HidePiece extends PlacePiece {
             case 2 -> canvas(level, chunk, floor + 3);
             default -> gable(level, chunk, random, wood, floor + 3, true);
         }
+        under(level, chunk, wood, floor);
         inside(level, chunk, random, floor + 1);
         fire(level, chunk, wood);
     }
@@ -113,6 +116,44 @@ final class HidePiece extends PlacePiece {
         // The ground may lie deeper behind the tower.
         for (int y = foot - 1; y >= surface(level, chunk, MIDDLE, REAR - 1); y--) {
             placeBlock(level, ladder, MIDDLE, y, REAR - 1, chunk);
+        }
+    }
+
+    /** What keeps the tower from swaying, and all that has piled up below it. */
+    private void under(WorldGenLevel level, BoundingBox chunk, Wood wood, int floor) {
+        for (int x : new int[] {WEST, EAST}) {
+            // Slanting from post to post along both sides.
+            for (int z = REAR + 1; z < FRONT; z++) {
+                put(level, chunk, wood.fence(), x, floor - 1 - Math.min(z - REAR, 2), z);
+            }
+            Direction out = x == WEST ? Direction.WEST : Direction.EAST;
+            for (int z : new int[] {REAR, FRONT}) {
+                // A stone at the foot of each post.
+                put(level, chunk, Blocks.COBBLESTONE, x, 0, z);
+                stair(level, chunk, Blocks.COBBLESTONE_STAIRS, out.getOpposite(), Half.BOTTOM, x + out.getStepX(), 0, z);
+            }
+        }
+        // Boards over the front of the rail, with a gap.
+        for (int x = WEST; x <= EAST; x++) {
+            if (x != MIDDLE + 1) {
+                board(level, chunk, wood.trapdoor(), AHEAD, x, floor + 1, FRONT + 1);
+            }
+        }
+        // Firewood on one side, stores on the other.
+        BlockState log = wood.log().defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        for (int z = REAR + 1; z < FRONT; z++) {
+            drop(level, chunk, log, WEST + 1, z);
+            if (z != FRONT - 1) {
+                drop(level, chunk, log, WEST + 1, z);
+            }
+        }
+        drop(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), EAST - 1, FRONT - 1);
+        drop(level, chunk, Blocks.FLETCHING_TABLE.defaultBlockState(), EAST - 1, FRONT - 2);
+        drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState(), EAST - 1, REAR + 1);
+        // Skins hung up to dry under the floor.
+        for (int x : new int[] {MIDDLE - 1, MIDDLE + 1}) {
+            put(level, chunk, Blocks.IRON_CHAIN, x, floor - 1, MIDDLE - 2);
+            put(level, chunk, Blocks.WOOL.pick(x < MIDDLE ? DyeColor.BROWN : DyeColor.LIGHT_GRAY), x, floor - 2, MIDDLE - 2);
         }
     }
 
@@ -182,6 +223,10 @@ final class HidePiece extends PlacePiece {
     private void inside(WorldGenLevel level, BoundingBox chunk, RandomSource random, int y) {
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Places.loot("hunters_hide"), WEST + 1, y, REAR + 1);
         put(level, chunk, Blocks.LANTERN, WEST + 1, y + 1, REAR + 1);
+        // Somewhere to wait for the night.
+        BlockState bed = Blocks.STRAW_BED.defaultBlockState().setValue(BedBlock.FACING, BACK);
+        placeBlock(level, bed.setValue(BedBlock.PART, BedPart.HEAD), EAST - 1, y, REAR + 1, chunk);
+        placeBlock(level, bed.setValue(BedBlock.PART, BedPart.FOOT), EAST - 1, y, REAR + 2, chunk);
         // Only from data that is there already, because the world is still being made.
         List<BeastType<?>> local = BeastTypes.onLandIn(level.getBiome(world(MIDDLE, 0, MIDDLE)));
         BlockPos desk = world(EAST - 1, y, FRONT - 1);

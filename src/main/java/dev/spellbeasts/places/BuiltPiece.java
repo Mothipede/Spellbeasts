@@ -14,6 +14,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
@@ -88,6 +89,11 @@ public abstract class BuiltPiece extends StructurePiece {
     /** @param facing the side where it is high */
     protected final void stair(WorldGenLevel level, BoundingBox chunk, Block stairs, Direction facing, Half half, int x, int y, int z) {
         placeBlock(level, stairs.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half), x, y, z, chunk);
+    }
+
+    /** A board upright against a wall, for shutters, boxes and tables. @param facing away from the wall */
+    protected final void board(WorldGenLevel level, BoundingBox chunk, Block trapdoor, Direction facing, int x, int y, int z) {
+        placeBlock(level, trapdoor.defaultBlockState().setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.OPEN, true), x, y, z, chunk);
     }
 
     /**

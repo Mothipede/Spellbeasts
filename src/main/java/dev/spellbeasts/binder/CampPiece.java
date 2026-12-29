@@ -25,10 +25,12 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 
@@ -80,6 +82,7 @@ public final class CampPiece extends PlacePiece {
         if (look == YARD) {
             yard(level, chunk);
         }
+        palisade(level, chunk);
         cage(level, chunk);
         fire(level, chunk);
         stores(level, chunk, random);
@@ -88,6 +91,32 @@ public final class CampPiece extends PlacePiece {
     }
 
     // Blocks
+
+    /** Pointed stakes at the back and along one side, with gaps where they got bored. */
+    private void palisade(WorldGenLevel level, BoundingBox chunk) {
+        for (int x = 5; x <= 7; x++) {
+            stake(level, chunk, x, 0);
+        }
+        for (int z = 5; z <= 10; z++) {
+            if (z != 8 && look != YARD) {
+                stake(level, chunk, 12, z);
+            }
+            if (z < 8 && look != YARD) {
+                stake(level, chunk, 0, z);
+            }
+        }
+    }
+
+    /** Every second one is a trunk, and there are only poles between them, so that it doesn't look like a wall. */
+    private void stake(WorldGenLevel level, BoundingBox chunk, int x, int z) {
+        int top = chance(x, 0, z, 2);
+        if ((x + z) % 2 == 0) {
+            fill(level, chunk, Blocks.SPRUCE_LOG, x, 0, z, x, top, z);
+            put(level, chunk, Blocks.SPRUCE_FENCE, x, top + 1, z);
+        } else {
+            fill(level, chunk, Blocks.SPRUCE_FENCE, x, 0, z, x, 1 - top, z);
+        }
+    }
 
     /** A mast with the Binders' red on it, up to this height. */
     private void flag(WorldGenLevel level, BoundingBox chunk, int x, int top, int z) {
@@ -174,6 +203,11 @@ public final class CampPiece extends PlacePiece {
         BlockState bed = Blocks.STRAW_BED.defaultBlockState().setValue(BedBlock.FACING, BACK);
         placeBlock(level, bed.setValue(BedBlock.PART, BedPart.FOOT), x + 2, 0, 2, chunk);
         placeBlock(level, bed.setValue(BedBlock.PART, BedPart.HEAD), x + 2, 0, 1, chunk);
+        // What he owns.
+        put(level, chunk, Blocks.DECORATED_POT, x + 1, 0, 1);
+        put(level, chunk, Blocks.CARPET.pick(DyeColor.RED), x + 1, 0, 2);
+        put(level, chunk, Blocks.LANTERN, x + 3, 0, 1);
+        put(level, chunk, Blocks.CARPET.pick(DyeColor.RED), x + 3, 0, 2);
     }
 
     private void cage(WorldGenLevel level, BoundingBox chunk) {
@@ -190,6 +224,11 @@ public final class CampPiece extends PlacePiece {
                 generateBox(level, chunk, x, 0, z, x, 2, z, post, post, false);
             }
         }
+        // A low roof with a rim, and a lamp beside the door to watch it by.
+        generateBox(level, chunk, west + 1, 4, north + 1, west + 3, 4, north + 3, Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), false);
+        for (int x : new int[] {west, west + 4}) {
+            put(level, chunk, Blocks.SPRUCE_FENCE, x, 4, north);
+        }
         BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
         placeBlock(level, door, CAGE.getX(), 0, north, chunk);
         placeBlock(level, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), CAGE.getX(), 1, north, chunk);
@@ -201,10 +240,28 @@ public final class CampPiece extends PlacePiece {
         BlockState lying = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         generateBox(level, chunk, 6, 0, 4, 7, 0, 4, lying, lying, false);
         placeBlock(level, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 9, 0, 6, chunk);
+        // A pot over the fire, which stays open to the sides.
+        for (int z : new int[] {FIRE.getZ() - 1, FIRE.getZ() + 1}) {
+            fill(level, chunk, Blocks.SPRUCE_FENCE, FIRE.getX(), 0, z, FIRE.getX(), 2, z);
+        }
+        BlockState beam = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+        generateBox(level, chunk, FIRE.getX(), 3, FIRE.getZ() - 1, FIRE.getX(), 3, FIRE.getZ() + 1, beam, beam, false);
+        put(level, chunk, Blocks.IRON_CHAIN, FIRE.getX(), 2, FIRE.getZ());
+        put(level, chunk, Blocks.CAULDRON, FIRE.getX(), 1, FIRE.getZ());
     }
 
     private void stores(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), BARREL_LOOT, BARREL.getX(), 0, BARREL.getZ());
+        // Crates and sacks behind the rack, and a table with tools.
+        for (int x = 7; x < SIZE; x++) {
+            int kind = chance(x, 0, 12, 4);
+            put(level, chunk, kind == 0 ? Blocks.HAY_BLOCK : kind == 1 ? Blocks.BARREL : kind == 2 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.AIR, x, 0, 12);
+        }
+        put(level, chunk, Blocks.BARREL, 12, 0, 12);
+        put(level, chunk, Blocks.HAY_BLOCK, 12, 1, 12);
+        placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), 11, 0, 8, chunk);
+        put(level, chunk, Blocks.FLOWER_POT, 11, 1, 8);
+        put(level, chunk, Blocks.STONECUTTER, 11, 0, 9);
         // The rack: two posts and a beam, with chains and a lantern hanging from it.
         for (int x : new int[] {8, 12}) {
             generateBox(level, chunk, x, 0, 11, x, 1, 11, Blocks.SPRUCE_FENCE.defaultBlockState(), Blocks.SPRUCE_FENCE.defaultBlockState(), false);
