@@ -3,6 +3,8 @@ package dev.spellbeasts.test.bookwild;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -111,15 +114,29 @@ public class BookwildTests {
         helper.succeed();
     }
 
-    /** Beasts never go through a page. Anything else does; {@code BookwildWorldTests} tests that. */
+    /** Ink boils away where water does. */
+    @GameTest
+    public void inkBoilsAwayInTheNether(GameTestHelper helper) {
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        BlockPos pos = new BlockPos(500, 50, 500);
+        helper.assertTrue(((BucketItem) BookwildItems.INK_BUCKET).emptyContents(null, nether, pos, null), "the bucket should be emptied");
+        helper.assertTrue(nether.getFluidState(pos).isEmpty(), "ink in the Nether");
+        helper.succeed();
+    }
+
+    /** Neither beasts nor Binders go through a page. Anything else does; {@code BookwildWorldTests} tests that. */
     @GameTest(maxTicks = 80)
-    public void beastsStayOnTheirSide(GameTestHelper helper) {
+    public void beastsAndBindersStayOnTheirSide(GameTestHelper helper) {
         frame(helper);
         open(helper);
         BeastEntity beast = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Vec3.atBottomCenterOf(GAP));
+        Catcher catcher = helper.spawn(BinderModule.CATCHER, Vec3.atBottomCenterOf(GAP));
+        catcher.setNoAi(true);
         helper.runAfterDelay(40, () -> {
-            helper.assertTrue(beast.isAlive() && beast.level() == helper.getLevel(), "a beast went through the page");
-            beast.discard();
+            for (Entity fighter : List.of(beast, catcher)) {
+                helper.assertTrue(fighter.isAlive() && fighter.level() == helper.getLevel(), fighter.getType() + " went through the page");
+                fighter.discard();
+            }
             helper.succeed();
         });
     }

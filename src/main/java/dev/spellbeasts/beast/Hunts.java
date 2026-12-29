@@ -30,6 +30,8 @@ public final class Hunts {
     private static final int NIGHTFALL = 13000;
     private static final int INTERVAL = 3 * 60 * 20;
     private static final double CHANCE = 0.35;
+    /** How much likelier a hunt is in the Bookwild. People go there for the beasts. */
+    private static final int BOOKWILD_CHANCE = 2;
     private static final int ALONE_WITHIN = 128;
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
@@ -53,7 +55,8 @@ public final class Hunts {
         }
         for (ServerPlayer player : level.players()) {
             boolean hunts = !player.isSpectator() && player.isAlive()
-                    && level.getRandom().nextDouble() < CHANCE * SpellbeastsConfig.get().spawnRate;
+                    && level.getRandom().nextDouble() < CHANCE * SpellbeastsConfig.get().spawnRate
+                    * (level.dimension() == BookwildModule.DIMENSION ? BOOKWILD_CHANCE : 1);
             if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(ALONE_WITHIN),
                     beast -> !beast.isHelper()).isEmpty()) {
                 start(player);
@@ -70,6 +73,7 @@ public final class Hunts {
         boolean inCave = roofed || !bookwild && !level.canSeeSky(player.blockPosition())
                 && player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 8;
         boolean anywhere = roofed || bookwild;
+        BeastType<?> chosen = null;
         for (int i = 0; i < SPOTS; i++) {
             BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80);
             if (pos == null) {
@@ -78,10 +82,16 @@ public final class Hunts {
             List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> type.spawns() != null
                     && (anywhere || type.underground() == inCave)
                     && level.getBiome(pos).is(type.biomes())
-                    && level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))
                     && type.spawns().fits(level, pos, player)).toList();
-            if (!fitting.isEmpty()) {
-                BeastEntity beast = Util.getRandom(fitting, level.getRandom()).entity().spawn(level, pos, EntitySpawnReason.NATURAL);
+            if (fitting.isEmpty()) {
+                continue;
+            }
+            // The choice stands until there is room for that beast, or the small ones would come far more often than the big ones.
+            if (!fitting.contains(chosen)) {
+                chosen = Util.getRandom(fitting, level.getRandom());
+            }
+            if (level.noCollision(chosen.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
+                BeastEntity beast = chosen.entity().spawn(level, pos, EntitySpawnReason.NATURAL);
                 if (beast != null && !inCave) {
                     Tracks.lay(beast, player);
                 }

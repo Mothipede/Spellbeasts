@@ -21,6 +21,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -29,7 +30,10 @@ import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
@@ -52,13 +56,25 @@ public class BookwildWorldTests {
         Fixtures.floor(helper);
         helper.setBlock(GAP.west(), Blocks.CHISELED_BOOKSHELF);
         helper.setBlock(GAP.east(), Blocks.CHISELED_BOOKSHELF);
-        var book = Fixtures.hold(player, ModItems.BEAST_BOOK, false);
-        BlockPos shelf = helper.absolutePos(GAP.east());
-        player.gameMode.useItemOn(player, helper.getLevel(), book, InteractionHand.MAIN_HAND,
-            new BlockHitResult(Vec3.atCenterOf(shelf), Direction.SOUTH, shelf, false));
+        useOnShelf(helper, player, ModItems.BEAST_BOOK);
         helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
         helper.assertTrue(player.getMainHandItem().is(ModItems.BEAST_BOOK), "the book should not be used up");
         return helper.absolutePos(GAP);
+    }
+
+    private static void useOnShelf(GameTestHelper helper, ServerPlayer player, Item item) {
+        ItemStack book = Fixtures.hold(player, item, false);
+        BlockPos shelf = helper.absolutePos(GAP.east());
+        player.gameMode.useItemOn(player, helper.getLevel(), book, InteractionHand.MAIN_HAND,
+            new BlockHitResult(Vec3.atCenterOf(shelf), Direction.SOUTH, shelf, false));
+    }
+
+    /** A second way in high above the first, close enough to share its page there. Only its place and the ground around it matter. */
+    private static BlockPos secondDoorway(GameTestHelper helper, BlockPos firstGap) {
+        BlockPos gap = firstGap.above(40);
+        BlockPos.betweenClosed(gap.offset(-1, -1, -2), gap.offset(1, -1, 2))
+            .forEach(pos -> helper.getLevel().setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+        return gap;
     }
 
     private static TeleportTransition through(ServerLevel level, Entity traveller, BlockPos page) {
@@ -138,9 +154,7 @@ public class BookwildWorldTests {
         ServerPlayer second = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
         ServerLevel home = helper.getLevel();
         BlockPos firstGap = openPage(helper, first);
-        // The second doorway hangs above the first; only its place and the ground around it matter here.
-        BlockPos secondGap = firstGap.above(40);
-        BlockPos.betweenClosed(secondGap.offset(-1, -1, -2), secondGap.offset(1, -1, 2)).forEach(pos -> home.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+        BlockPos secondGap = secondDoorway(helper, firstGap);
         TeleportTransition a = through(home, first, firstGap);
         TeleportTransition b = through(home, second, secondGap);
         ServerLevel wild = a.newLevel();
@@ -164,18 +178,70 @@ public class BookwildWorldTests {
         ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
         ServerLevel home = helper.getLevel();
         BlockPos walkedIn = openPage(helper, player);
-        BlockPos rodeIn = walkedIn.above(40);
-        BlockPos.betweenClosed(rodeIn.offset(-1, -1, -2), rodeIn.offset(1, -1, 2)).forEach(pos -> home.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState()));
+        BlockPos rodeIn = secondDoorway(helper, walkedIn);
         through(home, player, walkedIn);
         Entity pig = helper.spawn(EntityTypes.PIG, 3, 2, 6);
         player.startRiding(pig, true, false);
         TeleportTransition there = through(home, pig, rodeIn);
         BlockPos page = findPage(helper, there.newLevel(), there.position());
+        assertLeadsTo(helper, there.newLevel(), pig, page, rodeIn);
         player.stopRiding();
-        TeleportTransition back = through(there.newLevel(), player, page);
-        helper.assertTrue(back.position().distanceTo(Vec3.atBottomCenterOf(rodeIn)) < 4, "came home at " + back.position() + " instead of near " + rodeIn);
+        assertLeadsTo(helper, there.newLevel(), player, page, rodeIn);
         pig.discard();
         Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static void assertLeadsTo(GameTestHelper helper, ServerLevel wild, Entity traveller, BlockPos page, BlockPos gap) {
+        Vec3 home = through(wild, traveller, page).position();
+        helper.assertTrue(home.distanceTo(Vec3.atBottomCenterOf(gap)) < 4, traveller.getType() + " came home at " + home + " instead of near " + gap);
+    }
+
+    /** Pets and thrown things follow their owner's last trip. An empty boat goes back to where it came in itself. */
+    @GameTest(maxTicks = 400)
+    public void petsAndThingsGoToTheRightHome(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
+        ServerLevel home = helper.getLevel();
+        // The shared page belongs to the first doorway, and everybody here uses the second.
+        BlockPos first = openPage(helper, player);
+        BlockPos second = secondDoorway(helper, first);
+        TeleportTransition there = through(home, player, first);
+        BlockPos page = findPage(helper, there.newLevel(), there.position());
+        Entity boat = helper.spawn(EntityTypes.OAK_BOAT, 3, 2, 6);
+        through(home, boat, second);
+        assertLeadsTo(helper, there.newLevel(), boat, page, second);
+
+        Wolf dog = helper.spawn(EntityTypes.WOLF, 3, 2, 6);
+        dog.tame(player);
+        ItemEntity thrown = helper.spawnItem(Items.CAKE, new Vec3(3, 2, 6));
+        thrown.setThrower(player);
+        through(home, dog, first);
+        through(home, player, second);
+        assertLeadsTo(helper, there.newLevel(), dog, page, second);
+        assertLeadsTo(helper, there.newLevel(), thrown, page, second);
+        List.of(boat, dog, thrown).forEach(Entity::discard);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** After a death there, an empty chained book opens one page. Without that it is no use on a shelf. */
+    @GameTest(maxTicks = 400)
+    public void chainedBookOpensOnePageAfterADeath(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
+        BlockPos gap = openPage(helper, player);
+        player.teleport(through(helper.getLevel(), player, gap));
+        helper.setBlock(GAP, Blocks.AIR);
+        useOnShelf(helper, player, ModItems.CHAINED_BOOK);
+        helper.assertBlockNotPresent(BookwildBlocks.DOORWAY, GAP);
+        player.die(player.damageSources().generic());
+        // Through the respawn, because that makes a new player.
+        ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        useOnShelf(helper, again, ModItems.CHAINED_BOOK);
+        helper.assertBlockPresent(BookwildBlocks.DOORWAY, GAP);
+        helper.setBlock(GAP, Blocks.AIR);
+        useOnShelf(helper, again, ModItems.CHAINED_BOOK);
+        helper.assertBlockNotPresent(BookwildBlocks.DOORWAY, GAP);
+        Fixtures.leave(again);
         helper.succeed();
     }
 
@@ -218,30 +284,36 @@ public class BookwildWorldTests {
      * on top of a bookcase. Each biome is home to at least two kinds. The test server has a view distance of 0, so the test itself
      * keeps the land around the player awake.
      */
-    @GameTest(maxTicks = 3000)
+    @GameTest(maxTicks = 100000)
     public void beastsAppearInEveryBiome(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
         List<ResourceKey<Biome>> biomes = List.of(BookwildModule.SHELF_CLIFFS, BookwildModule.PAPER_FOREST, BookwildModule.INK_FEN, BookwildModule.BLANK_PAGE);
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
-        for (int i = 0; i < biomes.size(); i++) {
-            ResourceKey<Biome> biome = biomes.get(i);
+        Map<String, Integer> all = new TreeMap<>();
+        GameTestSequence sequence = helper.startSequence();
+        for (ResourceKey<Biome> biome : biomes) {
             BlockPos place = BookwildSurvey.middleOf(wild, biome);
-            helper.runAtTickTime(10 + i * 600, () -> {
+            sequence.thenExecute(() -> {
                 wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
                 player.teleportTo(wild, place.getX(), wild.getChunk(place).getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ()) + 1, place.getZ(), Set.of(), 0, 0, true);
             });
-            helper.runAtTickTime(590 + i * 600, () -> {
-                huntIn(helper, player, biome);
+            // The land is made in the background, so nobody knows how many ticks that takes.
+            sequence.thenWaitUntil(() -> helper.assertTrue(BlockPos.betweenClosedStream(-5, 0, -5, 5, 0, 5)
+                .allMatch(chunk -> wild.isPositionEntityTicking(place.offset(chunk.getX() * 16, 0, chunk.getZ() * 16))), "the land isn't awake yet"));
+            sequence.thenExecute(() -> {
+                huntIn(helper, player, biome).forEach((beast, count) -> all.merge(beast, count, Integer::sum));
                 wild.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
             });
         }
-        helper.runAtTickTime(10 + biomes.size() * 600, () -> {
+        sequence.thenExecute(() -> {
+            // About a third would be fair. The rest is luck.
+            int hunts = all.values().stream().mapToInt(Integer::intValue).sum();
+            helper.assertTrue(all.values().stream().allMatch(count -> count < hunts * 0.4), "one beast comes far too often: " + all);
             Fixtures.leave(player);
-            helper.succeed();
-        });
+        }).thenSucceed();
     }
 
-    private static void huntIn(GameTestHelper helper, ServerPlayer player, ResourceKey<Biome> biome) {
+    private static Map<String, Integer> huntIn(GameTestHelper helper, ServerPlayer player, ResourceKey<Biome> biome) {
         String name = biome.identifier().getPath();
         List<String> living = BeastTypes.all().stream()
             .filter(type -> type.spawns() != null && player.level().registryAccess().getOrThrow(biome).is(type.biomes()))
@@ -264,21 +336,26 @@ public class BookwildWorldTests {
         System.out.println("BOOKWILD 40 hunts in " + name + ", where " + living + " live: " + seen);
         helper.assertTrue(seen.keySet().containsAll(living), "some that live in " + name + " never come: " + seen);
         helper.assertTrue(seen.values().stream().mapToInt(Integer::intValue).sum() >= 30, "hunts in " + name + " find hardly any place: " + seen);
+        return seen;
     }
 
     /** The test command goes there from anywhere, and home from anywhere there. */
-    @GameTest(maxTicks = 400)
+    @GameTest(maxTicks = 20000)
     public void commandGoesThereAndBack(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
         Vec3 before = player.position();
         Fixtures.run(player, "spellbeasts bookwild");
-        helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild");
-        Fixtures.run(player, "spellbeasts bookwild");
-        helper.assertTrue(player.level() == helper.getLevel(), "the command should lead back home");
-        helper.assertTrue(player.position().distanceTo(before) < 4, "should come back where the command was used");
-        Fixtures.leave(player);
-        helper.succeed();
+        // The player goes when the land there is made, which happens in the background.
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild"))
+            .thenExecute(() -> {
+                Fixtures.run(player, "spellbeasts bookwild");
+                helper.assertTrue(player.level() == helper.getLevel(), "the command should lead back home");
+                helper.assertTrue(player.position().distanceTo(before) < 4, "should come back where the command was used");
+                Fixtures.leave(player);
+            })
+            .thenSucceed();
     }
 
     /** Wild beasts there are level III to V, even right at the start. */

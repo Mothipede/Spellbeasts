@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.dispenser.DispenseBehaviorIds;
@@ -16,6 +17,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.attribute.EnvironmentAttributes;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.DoubleHighBlockItem;
@@ -26,7 +29,10 @@ import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorMaterial;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.BlockHitResult;
+import org.jspecify.annotations.Nullable;
 
 /** The Bookwild's items: runesilver and its gear, the page glider, the ink bucket and an item for each block. */
 public final class BookwildItems {
@@ -42,6 +48,20 @@ public final class BookwildItems {
         18, SoundEvents.ARMOR_EQUIP_DIAMOND, 2.5F, 0.05F, RUNESILVER_REPAIRS,
         ResourceKey.create(EquipmentAssets.ROOT_ID, Spellbeasts.id("runesilver")));
 
+    /** A bucket of ink. Vanilla asks for water itself before it lets a bucket boil away, so where it is too hot this acts like one of water. */
+    private static final class InkBucket extends BucketItem {
+        InkBucket(Item.Properties properties) {
+            super(BookwildBlocks.INK_FLUID, properties);
+        }
+
+        @Override
+        public boolean emptyContents(@Nullable LivingEntity user, Level level, BlockPos pos, @Nullable BlockHitResult hit) {
+            return level.environmentAttributes().getValue(EnvironmentAttributes.WATER_EVAPORATES, pos)
+                ? ((BucketItem) Items.WATER_BUCKET).emptyContents(user, level, pos, hit)
+                : super.emptyContents(user, level, pos, hit);
+        }
+    }
+
     /** Everything below in the order of the creative tab. Filled while the fields register, so it has to come first. */
     private static final List<Item> TAB = new ArrayList<>();
 
@@ -54,7 +74,7 @@ public final class BookwildItems {
         }
     }
 
-    public static final Item INK_BUCKET = register("ink_bucket", p -> new BucketItem(BookwildBlocks.INK_FLUID, p),
+    public static final Item INK_BUCKET = register("ink_bucket", InkBucket::new,
         new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1).dispensed(DispenseBehaviorIds.FILLED_BUCKET));
     public static final Item RAW_RUNESILVER = register("raw_runesilver", Item::new, new Item.Properties());
     public static final Item RUNESILVER_INGOT = register("runesilver_ingot", Item::new, new Item.Properties());

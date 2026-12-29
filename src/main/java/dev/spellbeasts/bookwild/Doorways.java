@@ -1,15 +1,23 @@
 package dev.spellbeasts.bookwild;
 
 import com.mojang.datafixers.util.Pair;
+import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.ModItems;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -19,9 +27,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TraceableEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
@@ -42,10 +54,15 @@ public final class Doorways {
     /** Books that open a page. The beast book is in it. */
     public static final TagKey<Item> OPENS = TagKey.create(Registries.ITEM, Spellbeasts.id("opens_bookwild"));
 
-    /** The page outside that a player last went in by. Every page in the Bookwild leads that player back there. */
+    /** The page outside that a player, a pet or a thing last went in by. Every page in the Bookwild leads it back there. */
     private static final AttachmentType<GlobalPos> LAST_ENTRY = AttachmentRegistry.createPersistent(Spellbeasts.id("bookwild_entry"), GlobalPos.CODEC);
+    /** On players whose last death was in the Bookwild. Their only beast book may lie there, so an empty chained book opens one page. */
+    private static final AttachmentType<Boolean> DIED_THERE = AttachmentRegistry.create(Spellbeasts.id("died_in_bookwild"),
+        builder -> builder.persistent(Codec.BOOL).copyOnDeath());
 
     private static final int OPEN_TICKS = 30 * 20;
+    /** Keeps the arrival loaded as long as a page is open, and a little longer. The game's own portal ticket is only half as long. */
+    private static final TicketType ARRIVAL = new TicketType(OPEN_TICKS + 5 * 20, TicketType.FLAG_LOADING);
     /** How far to look for shelf cliffs, so that the first thing you see is worth it. */
     private static final int CLIFF_SEARCH = 640;
     /** A view this long is as good as any. */
@@ -61,17 +78,38 @@ public final class Doorways {
     }
 
     static void register() {
+        Registry.register(BuiltInRegistries.TICKET_TYPE, Spellbeasts.id("bookwild_arrival"), ARRIVAL);
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-            if (!player.getItemInHand(hand).is(OPENS) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
+            if (!opens(player, player.getItemInHand(hand)) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
                 || player.isSpectator() || !player.mayBuild()) {
                 return InteractionResult.PASS;
             }
-            // Success on both sides also keeps the book from calling its beast.
-            if (level instanceof ServerLevel server && !open(server, hit.getBlockPos())) {
-                player.sendOverlayMessage(Component.translatable("message.spellbeasts.doorway.no_frame"));
+            // Success on both sides also keeps the book from calling its beast, or from being thrown.
+            if (level instanceof ServerLevel server) {
+                if (!open(server, hit.getBlockPos())) {
+                    player.sendOverlayMessage(Component.translatable("message.spellbeasts.doorway.no_frame"));
+                } else if (!player.getItemInHand(hand).is(OPENS)) {
+                    player.removeAttached(DIED_THERE);
+                }
             }
             return InteractionResult.SUCCESS;
         });
+        ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
+            if (dead instanceof ServerPlayer player) {
+                boolean there = player.level().dimension() == BookwildModule.DIMENSION;
+                player.setAttached(DIED_THERE, there ? true : null);
+                if (there) {
+                    player.sendSystemMessage(Component.translatable("message.spellbeasts.doorway.died_there"));
+                }
+            }
+        });
+    }
+
+    /** Whether this player can open a page with this. Clients aren't told whether the page after a death is used up, so they only guess. */
+    private static boolean opens(Player player, ItemStack book) {
+        return book.is(OPENS) || book.is(ModItems.CHAINED_BOOK) && (player.level().isClientSide()
+            ? player.getLastDeathLocation().filter(place -> place.dimension() == BookwildModule.DIMENSION).isPresent()
+            : player.hasAttached(DIED_THERE));
     }
 
     /**
@@ -104,18 +142,23 @@ public final class Doorways {
         return false;
     }
 
-    /** Starts loading the land on the other side as soon as the page opens, or the first one through would stop the server while it is made. */
-    private static void prepareArrival(ServerLevel level, BlockPos foot) {
+    /**
+     * Starts loading the land where a trip from {@code foot} arrives. Done as soon as a page opens, or the first one through would
+     * stop the server while the land is made.
+     *
+     * @return done when the land is there
+     */
+    static CompletableFuture<?> prepareArrival(ServerLevel level, BlockPos foot) {
         ServerLevel wild = level.getServer().getLevel(BookwildModule.DIMENSION);
         if (wild == null || wild == level) {
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         BlockPos arrival = DoorwayLinks.of(level.getServer()).from(GlobalPos.of(level.dimension(), foot)).map(DoorwayLinks.Link::wild)
             .orElseGet(() -> {
                 Cliffs cliffs = nearestCliffs(wild, foot);
                 return cliffs.edge().relative(cliffs.facing(), -(NEAREST + FARTHEST) / 2);
             });
-        wild.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(arrival), ARRIVAL_CHUNKS);
+        return wild.getChunkSource().addTicketAndLoadWithRadius(ARRIVAL, ChunkPos.containing(arrival), ARRIVAL_CHUNKS);
     }
 
     private static void placePage(WorldGenLevel level, BlockPos foot, Direction.Axis axis, boolean permanent) {
@@ -146,18 +189,29 @@ public final class Doorways {
             // The first trip, or someone removed the page with commands.
             buildPermanentPage(wild, link.wild(), link.facing());
         }
-        playersWith(entity).forEach(player -> player.setAttached(LAST_ENTRY, outside));
+        Stream<Entity> travellers = entity.getSelfAndPassengers();
+        if (entity instanceof ThrownEnderpearl) {
+            // It brings its owner along.
+            travellers = Stream.concat(travellers, ownerOf(entity));
+        }
+        travellers.forEach(traveller -> traveller.setAttached(LAST_ENTRY, outside));
         Vec3 spot = safeSpot(wild, entity, link.wild(), link.facing());
         return arriveAt(wild, spot != null ? spot : Vec3.atBottomCenterOf(link.wild()), link.facing().toYRot());
     }
 
-    /** Every player this trip is for: whoever walks in, rides on it, or threw it, if it is an ender pearl. */
-    private static Stream<ServerPlayer> playersWith(Entity entity) {
-        Stream<Entity> travellers = entity.getSelfAndPassengers();
-        if (entity instanceof ThrownEnderpearl pearl && pearl.getOwner() != null) {
-            travellers = Stream.concat(travellers, Stream.of(pearl.getOwner()));
-        }
-        return travellers.filter(ServerPlayer.class::isInstance).map(ServerPlayer.class::cast);
+    /** Whoever tamed or threw this, wherever they are now. */
+    private static Stream<Entity> ownerOf(Entity entity) {
+        return Stream.ofNullable(entity instanceof OwnableEntity pet ? pet.getOwner()
+            : entity instanceof TraceableEntity thrown ? thrown.getOwner() : null);
+    }
+
+    /**
+     * Where this goes home to: with the players on it, else to its owner's shelves, else where it came in itself, such as an
+     * empty boat. Null if none of them ever came in by a page.
+     */
+    private static @Nullable GlobalPos homeOf(Entity entity) {
+        return Stream.of(entity.getSelfAndPassengers().filter(ServerPlayer.class::isInstance), ownerOf(entity), entity.getSelfAndPassengers())
+            .flatMap(Function.identity()).map(traveller -> traveller.getAttached(LAST_ENTRY)).filter(Objects::nonNull).findFirst().orElse(null);
     }
 
     /**
@@ -165,7 +219,7 @@ public final class Doorways {
      * there is no safe place left there. Anything else follows the page's own link.
      */
     static @Nullable TeleportTransition leave(ServerLevel wild, Entity entity, BlockPos foot) {
-        GlobalPos home = playersWith(entity).findFirst().map(player -> player.getAttached(LAST_ENTRY)).orElse(null);
+        GlobalPos home = homeOf(entity);
         if (home == null) {
             home = DoorwayLinks.of(wild.getServer()).to(foot).map(DoorwayLinks.Link::outside).orElse(null);
         }
@@ -227,7 +281,7 @@ public final class Doorways {
         for (int back = NEAREST; back <= FARTHEST; back += 4) {
             for (int side = -16; side <= 16; side += 4) {
                 BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cliffs.edge().relative(facing, -back).relative(facing.getClockWise(), side));
-                if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && wild.getWorldBorder().isWithinBounds(ground)) {
+                if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && isFree(wild, ground, facing) && wild.getWorldBorder().isWithinBounds(ground)) {
                     int clear = clearView(wild, ground, facing);
                     if (clear > bestView) {
                         best = ground;
@@ -238,7 +292,9 @@ public final class Doorways {
         }
         if (best == null) {
             // Nothing but ink around here: buildPermanentPage lays a floor on it.
-            best = surface(wild, Heightmap.Types.MOTION_BLOCKING, wild.getWorldBorder().clampToBounds(cliffs.edge().relative(facing, -NEAREST)));
+            // On top of the highest thing there, so that nothing is lost.
+            BlockPos foot = wild.getWorldBorder().clampToBounds(cliffs.edge().relative(facing, -NEAREST));
+            best = foot.atY(floorOf(foot, facing).mapToInt(column -> surface(wild, Heightmap.Types.MOTION_BLOCKING, column).getY()).max().orElseThrow());
         }
         DoorwayLinks.Link arrival = new DoorwayLinks.Link(outside, best, facing);
         return links.near(best, SHARE_WITHIN).map(other -> new DoorwayLinks.Link(outside, other.wild(), other.facing())).orElse(arrival);
@@ -285,23 +341,32 @@ public final class Doorways {
         return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.PAGE_BLOCK);
     }
 
+    /** The twelve columns that a permanent page takes: the page between its shelves, one step behind it and two in front. */
+    private static Stream<BlockPos> floorOf(BlockPos foot, Direction facing) {
+        Direction side = facing.getClockWise();
+        return BlockPos.betweenClosedStream(foot.relative(facing, -1).relative(side, -1), foot.relative(facing, 2).relative(side, 1));
+    }
+
+    /** Whether nothing but air and grass would give way to a page here. */
+    private static boolean isFree(ServerLevel wild, BlockPos foot, Direction facing) {
+        return floorOf(foot, facing).allMatch(column -> wild.getBlockState(column).canBeReplaced()
+            && wild.getBlockState(column.above()).canBeReplaced() && wild.getBlockState(column.above(2)).canBeReplaced());
+    }
+
     /**
      * A page that never closes, in the same frame players build: two chiseled bookshelves, here with candles, on a small
      * floor with room to step out. Also used when the terrain is made, for the pages scattered through the Bookwild.
      */
     static void buildPermanentPage(WorldGenLevel level, BlockPos foot, Direction facing) {
-        Direction side = facing.getClockWise();
-        for (int along = -1; along <= 2; along++) {
-            for (int across = -1; across <= 1; across++) {
-                BlockPos column = foot.relative(facing, along).relative(side, across);
-                for (int up = 0; up < 3; up++) {
-                    level.setBlock(column.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                }
-                if (!level.getBlockState(column.below()).isFaceSturdy(level, column.below(), Direction.UP)) {
-                    level.setBlock(column.below(), BookwildBlocks.SHELF_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
-                }
+        floorOf(foot, facing).forEach(column -> {
+            for (int up = 0; up < 3; up++) {
+                level.setBlock(column.above(up), Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
-        }
+            if (!level.getBlockState(column.below()).isFaceSturdy(level, column.below(), Direction.UP)) {
+                level.setBlock(column.below(), BookwildBlocks.SHELF_PLANKS.defaultBlockState(), Block.UPDATE_ALL);
+            }
+        });
+        Direction side = facing.getClockWise();
         for (int across = -1; across <= 1; across += 2) {
             BlockPos shelf = foot.relative(side, across);
             level.setBlock(shelf, Finds.shelf(facing), Block.UPDATE_ALL);
