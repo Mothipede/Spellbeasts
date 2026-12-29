@@ -331,7 +331,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
 | Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
-| Mending | Mending Stag | Anything | Partly: it repairs itself with time, not with experience |
+| Mending | Mending Stag | Anything | Like it, but with time instead of experience |
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
