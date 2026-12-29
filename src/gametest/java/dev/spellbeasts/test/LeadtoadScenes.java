@@ -47,6 +47,8 @@ public final class LeadtoadScenes implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
             command("gamemode spectator @a");
+            // So that the pictures show more than its glow.
+            command("effect give @a minecraft:night_vision infinite 0 true");
             command("execute in minecraft:the_nether run tp @p 0 " + (Y + 2) + " 6 180 0");
             context.waitTicks(40);
             command("fill -14 " + Y + " -14 14 " + (Y + 22) + " 14 air");
@@ -66,11 +68,11 @@ public final class LeadtoadScenes implements FabricClientGameTest {
             scene("quake", "5 62.5 7 facing 0.5 60.5 1.5", toad -> {
                 toad.setRare(true);
                 Poses.attack(toad, attacks.get(4));
-            }, 10, 18, 30, 40);
-            scene("lash", "4 65 6 facing 0.5 60.5 1", toad -> {
+            }, 10, 16, 21, 27, 36, 47, 52, 58);
+            scene("lash", "5 63 6 facing 0.5 60.5 1", toad -> {
                 toad.setRare(true);
                 Poses.attack(toad, attacks.get(5));
-            }, 14, 22, 30, 38);
+            }, 7, 10, 13, 16, 19, 24, 30, 36, 41, 45, 48, 54);
             scene("batted", "7 62 5.5 facing 0.5 60.5 5.5", toad -> {
                 Poses.attack(toad, attacks.get(0));
                 Later.run(18, () -> {

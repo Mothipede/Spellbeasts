@@ -39,6 +39,8 @@ public final class RockBeetleScenes implements FabricClientGameTest {
             world.getConnection().waitForChunksRender();
             command("gamerule minecraft:spawn_mobs false");
             command("gamemode spectator @a");
+            // So that the pictures show more than its glow.
+            command("effect give @a minecraft:night_vision infinite 0 true");
             command("tp @p 0 " + (Y + 2) + " 6 180 0");
             context.waitTicks(20);
             command("fill -12 " + (Y - 2) + " -12 12 " + (Y + 8) + " 12 deepslate");
@@ -48,13 +50,16 @@ public final class RockBeetleScenes implements FabricClientGameTest {
             }
             world.getConnection().waitForChunksRender();
             String side = "7 -59 3 facing 0.5 -59.5 2.5";
-            scene("bite", 3, false, "5 -59 3 facing 0.5 -59.5 1.5", "bite", 11, 15, 20, 28);
+            scene("bite", 3, false, "5 -59 3 facing 0.5 -59.5 1.5", "bite", 11, 15, 19, 26);
             scene("spew", 7, false, side, "spew", 6, 22, 33, 38);
             scene("rush", 6, false, side, "rush", 14, 20, 25, 34);
             scene("choking", 3, false, "4 -59 4.5 facing 0.5 -59.5 1.5", "spew", beetle -> Later.run(20, () -> beetle.open(50)), 19, 25, 35, 45);
             scene("rockfall", 6, true, "8 -58 5 facing 0.5 -58.5 3.5", "rockfall", 20, 36, 52, 64);
             scene("rampage", 7, true, side, "rampage", 17, 25, 38, 60);
-            scene("shatter", 4, true, "7 -56.5 6 facing 0.5 -59.5 1.5", "shatter", 22, 28, 32, 40);
+            scene("shatter", 4, true, "5 -57.5 5 facing 0.5 -59.5 1", "shatter", 4, 22, 28, 40);
+            // Its next meal, with a bare back.
+            scene("regrowing", 6, true, "5 -57.5 5 facing 0.5 -59.5 1", "shatter", beetle -> Later.run(55, () ->
+                    Poses.attack(beetle, RockBeetleModule.TYPE.attacks().get(1))), 50, 80, 95, 110);
         }
         sheet.save();
     }

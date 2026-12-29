@@ -1,5 +1,6 @@
 # Gritbeetle: a stag beetle as big as a boar that eats rock. Deepslate has grown over its wing cases, and what it swallows glows in its belly.
-# The rare one has eaten too much diamond ore: it breaks out through the shell, between the pickaxes of those who came to mine it.
+# The rare one has eaten so much diamond ore that it grows out of its shell and its fists. It can burst the ones on its back, and
+# grows new ones out of its next meal.
 model rock_beetle
 class RockBeetle dev.spellbeasts.client.beast.rockbeetle
 texture 128 128
@@ -38,11 +39,10 @@ part whole 0 0 0
       part rare_3 8.6 11 5 0 0 -72
         box rare_gem_e 7.6 10 4 2 6 2
         box rare_gem_e_tip 8.1 16 4.5 1 1 1
-      part rare_4 2.6 15 7 -50 -36 12
-        box rare_haft_a 2.1 9 6.5 1 15 1
-        box rare_pick_a 1.6 23 2.5 2 2 9 grow=-0.05
-        box rare_pick_a_low 1.6 21.6 0.7 2 2 2 grow=-0.15
-        box rare_pick_a_back 1.6 21.6 11.3 2 2 2 grow=-0.15
+      part rare_4 2 15 6 -12 0 -10
+        box rare_gem_j 1 14 5 3 8 3
+        box rare_gem_j_tip 1.5 22 5.5 2 2 2
+        box rare_gem_k 3 14 7 2 5 2 grow=-0.1
     part gems_r -1 15 -0.5
       part rare_5 -5 14 10 -26 0 34
         box rare_gem_f -6 13 8 2 10 2
@@ -51,11 +51,9 @@ part whole 0 0 0
       part rare_6 -8.6 11 9 -10 0 66
         box rare_gem_h -9.6 10 8 2 7 2
         box rare_gem_h_tip -9.1 17 8.5 1 1 1
-      part rare_7 -3.4 15 0 8 40 26
-        box rare_haft_b -3.9 9 -0.5 1 14 1
-        box rare_pick_b -4.4 22 -4.5 2 2 9 grow=-0.05
-        box rare_pick_b_low -4.4 20.6 -6.3 2 2 2 grow=-0.15
-        box rare_pick_b_back -4.4 20.6 4.3 2 2 2 grow=-0.15
+      part rare_7 -3.4 15 2 16 0 16
+        box rare_gem_l -4.6 14 1 2 7 2
+        box rare_gem_l_tip -4.1 21 1.5 1 2 1
     part collar 0 10 -1
       box collar -8 6 -8 16 8 8
       box collar_top -6 13.8 -7.4 12 2 7
@@ -101,6 +99,10 @@ part whole 0 0 0
         box front_spur_l 12.9 4 -7.3 2 1 1
       part front_foot_l 14 1.6 -8
         box front_foot_l 13 0 -11.2 3 2 5
+        # These it keeps: they are its hammers.
+        part rare_9 14.5 1.5 -10
+          box rare_fist_l 12.4 0.1 -12 4 3 4
+          box rare_fist_knob_l 13 2.9 -11.4 3 1 3
   mirror front_l
   part mid_l 6.6 7 3
     part mid_thigh_l 6.6 7 3 0 -10 -26
@@ -199,15 +201,19 @@ anim death 20
   back_r rot 0:0,0,0 13:0,0,-16 20:-12,0,-44
   back_shin_r rot 0:0,0,0 13:0,0,-20 20:0,0,-62
 
-# The jaws open as wide as they go, hang there, and shut like a trap.
+# The jaws open as wide as they go, hang there, and shut like a trap round whoever stands there. Then the way of all stag
+# beetles: horn under it, head up, and over its back it goes.
 anim bite 32 marks=14,4,14
-  whole pos 0:0,0,0 10:0,0,2.6 13:0,0,3 15:0,0,-5/l 20:0,0,-4 32:0,0,0
-  body rot 0:0,0,0 10:-9,0,0 13:-10,0,0 15:6,0,0/l 20:4,0,0 32:0,0,0
-  head rot 0:0,0,0 10:-14,0,0 13:-16,0,0 15:8,0,0/l 20:6,0,0 32:0,0,0
-  jaw_l rot 0:0,0,0 9:0,-42,0 13:0,-46,0 15:0,20,0/l 21:0,16,0 32:0,0,0
-  jaw_r rot 0:0,0,0 9:0,42,0 13:0,46,0 15:0,-20,0/l 21:0,-16,0 32:0,0,0
+  whole pos 0:0,0,0 10:0,0,2.6 13:0,-0.6,3 15:0,-0.6,-5/l 18:0,1,-3 21:0,1,-2.6 32:0,0,0
+  body rot 0:0,0,0 10:-5,0,0 13:-3,0,0 15:9,0,0/l 18:-20,0,0 21:-22,0,0 32:0,0,0
+  head rot 0:0,0,0 10:-10,0,0 13:-6,0,0 15:14,0,0/l 18:-42,0,0 21:-46,0,0 25:-20,0,0 32:0,0,0
+  jaw_l rot 0:0,0,0 9:0,-42,0 13:0,-46,0 15:0,20,0/l 17:0,18,0 20:0,-20,0 32:0,0,0
+  jaw_r rot 0:0,0,0 9:0,42,0 13:0,46,0 15:0,-20,0/l 17:0,-18,0 20:0,20,0 32:0,0,0
+  horn rot 0:0,0,0 13:16,0,0 15:16,0,0 18:-14,0,0 32:0,0,0
   mouth rot 0:0,0,0 10:26,0,0 15:0,0,0/l 32:0,0,0
-  feeler_l,feeler_r rot 0:0,0,0 10:-34,0,0 20:-20,0,0 32:0,0,0
+  feeler_l,feeler_r rot 0:0,0,0 10:-34,0,0 20:-50,0,0 32:0,0,0
+  case_l,gems_l rot 0:0,0,0 15:0,0,0 19:5,6,-6 32:0,0,0
+  case_r,gems_r rot 0:0,0,0 15:0,0,0 19:5,-6,6 32:0,0,0
   foot front_l path 0:0,0,0 13:0,0,0 14:0,1.5,-2/l 15:0,0,-3/l 24:0,0,-3 28:0,1.2,-1 32:0,0,0/l
   foot front_r,mid_l,mid_r,back_l,back_r stay
 
@@ -243,7 +249,7 @@ anim rush 48 marks=18,10,20
   foot back_l,back_r path 0:0,0,0 17:0,0,0 19:0,4,4/l 26:0,4,4 29:0,0,0/l 48:0,0,0
 
 # Rears up and beats the ground with its front legs until the ceiling comes down.
-anim rockfall 84 marks=24,40,20
+anim rockfall 84 marks=24,40,20 look=rare
   whole pos 0:0,0,0 18:0,0,2 23:0,0.2,2 26:0,0,1/l 32:0,0.4,2 34:0,0,1/l 40:0,0.4,2 42:0,0,1/l 48:0,0.4,2 50:0,0,1/l 56:0,0.4,2 58:0,0,1/l 66:0,0,1 84:0,0,0
   whole rot 0:0,0,0 18:-30,0,0 23:-33,0,0 26:3,0,0/l 32:-18,0,0 34:3,0,0/l 40:-18,0,0 42:3,0,0/l 48:-18,0,0 50:3,0,0/l 56:-18,0,0 58:3,0,0/l 66:2,0,0 84:0,0,0
   head rot 0:0,0,0 18:16,0,0 23:20,0,0 26:-10,0,0/l 58:-10,0,0 84:0,0,0
@@ -256,7 +262,7 @@ anim rockfall 84 marks=24,40,20
   foot mid_l,mid_r,back_l,back_r stay
 
 # The rush three times over. Between them it whips round in the air without landing.
-anim rampage 100 marks=20,54,26
+anim rampage 100 marks=20,54,26 look=rare
   whole pos 0:0,0,0 10:0,-2,1 19:0,-2,3 21:0,5,0/l 30:0,5,0 35:0,7,2 41:0,6,3 43:0,5,0/l 52:0,5,0 57:0,7,2 63:0,6,3 65:0,5,0/l 74:0,5,0 78:0,0,0/l 82:0,-2,0 100:0,0,0
   whole rot 0:0,0,0 19:-8,0,0 21:9,0,0/l 30:9,0,0 35:-16,0,8 41:-18,0,0 43:9,0,0/l 52:9,0,0 57:-16,0,-8 63:-18,0,0 65:9,0,0/l 74:9,0,0 78:-4,0,0/l 82:4,0,0 100:0,0,0
   head rot 0:0,0,0 10:14,0,0 19:16,0,0 21:-8,0,0/l 74:-8,0,0 82:18,0,0 92:14,0,0 100:0,0,0
@@ -273,7 +279,7 @@ anim rampage 100 marks=20,54,26
   foot back_l,back_r path 0:0,0,0 19:0,0,0 21:0,4,4/l 74:0,4,4 78:0,0,0/l 100:0,0,0
 
 # Draws in head and legs and strains until the shell creaks, then flings itself wide and the crystals fly.
-anim shatter 54 marks=26,3,25
+anim shatter 54 marks=26,3,25 look=rare
   whole pos 0:0,0,0 14:0,-3,0 25:0,-3.2,0 27:0,1.6,0/l 32:0,0,0 54:0,0,0
   whole wave rot 0,0,1.6 from=10 to=26 times=7
   body scale 0:1,1,1 14:0.95,0.92,0.95 25:0.93,0.88,0.93 27:1.08,1.12,1.06/l 34:1,1,1 54:1,1,1
