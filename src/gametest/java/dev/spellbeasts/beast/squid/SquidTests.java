@@ -90,9 +90,11 @@ public final class SquidTests {
         Squid squid = squid(helper, player, false);
         Poses.attack(squid, Squid.LASH);
         helper.runAfterDelay(Squid.LASH.windUp() + 6, () -> {
+            // Players in the tests next to this one may have raised its health.
+            float before = squid.getHealth();
             squid.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10);
             helper.assertFalse(squid.isOpen(), "It should not be open");
-            helper.assertValueEqual(squid.getHealth(), HEALTH - 10, "health");
+            helper.assertValueEqual(squid.getHealth(), before - 10, "health");
             end(helper, player);
         });
     }
