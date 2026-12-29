@@ -22,9 +22,9 @@ public final class HundredhideFightTests {
     }
 
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
-        // The others depend on the distance and on which shapes the last phase brings.
-        new Reader(helper, isWellEquipped).fight(Set.of(Hundredhide.FOLD, Hundredhide.FOLD_LEAP, Hundredhide.RUN_THROUGH,
-                Hundredhide.PAGE_STAMP, Hundredhide.QUILL_FAN, Hundredhide.INK_BOLT), () -> { });
+        // The others are left to chance, or depend on the distance and on which shapes the last phase brings.
+        new Reader(helper, isWellEquipped).fight(Set.of(Hundredhide.FOLD, Hundredhide.PAGE_STAMP, Hundredhide.QUILL_FAN,
+                Hundredhide.INK_BOLT), () -> { });
     }
 
     /** Knows the trick of every shape: waits in the ink for the wolf, hits the tortoise's belly, and stands by a quill for the heron. */

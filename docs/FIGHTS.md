@@ -415,8 +415,7 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 
 ## 5. Fortresses and the Keymaster
 
-Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All five kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's and Father Fathom's in the `ink_fen`, the Quiet One's in the `paper_forest`. A lit campfire stands beside every arena door, so you can go in hot.
-Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's in the `ink_fen`, the Quiet One's in the `paper_forest`. Nine Swords' stands in the normal world, in dark forest and old growth taiga. A lit campfire stands beside every arena door, so you can go in hot.
+Four to six small rooms from shared pieces, the Key Hall, and the Elder's arena behind a locked door. All kinds use the same pieces with their own blocks and mobs. Old Cinder's and Long Thunder's stand in the `shelf_cliffs`, Grandmother Shell's and Father Fathom's in the `ink_fen`, the Quiet One's in the `paper_forest`. Two stand in the normal world: Nine Swords' in dark forest and old growth taiga, Slow Winter's in snowy plains, snowy taiga and groves. A lit campfire stands beside every arena door, so you can go in hot.
 
 ### Keymaster (`keymaster`)
 **Your own power, fighting you.**
@@ -518,22 +517,23 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ### Nine Swords
 **Hunters have left nine blades in it. Pull them out.**
 
-**Look:** an old boar, 1.8 x 1.8, 2.9 long, huge in the shoulder and lean behind, with a grey muzzle, one torn ear and scars that have healed white. Nine hilts stand in its hide: four in each flank and one in the neck. Hide `#2B2320` `#4A3D36` `#6E5F55`, muzzle `#A39A90`, rust `#8A4B2A` `#B8693A`. The one glowing accent: the hilt that is loose glints `#FFB45A`.
-**Sound:** its own grunts, lower than a Razorback's, and iron: a loose hilt clinks.
+**Look:** an old wild bull, an aurochs, 1.8 x 1.8, 2.9 long, huge in the shoulder and lean behind, with wide horns that turn forward, a grey muzzle, one torn ear and scars that have healed white. Nine hilts stand in its hide: four in each flank and one in the neck. Hide `#2B2320` `#4A3D36` `#6E5F55`, muzzle `#A39A90`, rust `#8A4B2A` `#B8693A`. The one glowing accent: the hilt that is loose glints `#FFB45A`.
+**Sound:** it lows, snorts and bellows, and there is iron: a loose hilt clinks.
 **Arena:** round, 27 across, 7 high, trodden earth between roots as thick as a wall. Nothing in it but the lectern: this is the plain duel.
-**Health** 580. **Speed** 4.8. **It takes x0.4, open x1.5,** and x0.7 instead of x0.4 once all nine blades are out.
+**Health** 1100. **Speed** 4.8. **It takes x0.4, open x1.5,** and x0.7 instead of x0.4 once all nine blades are out.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Three tusks | all | 16/4/4, 12/4/6, then 22/5/26 | 3 in front, a half circle, with a step of 1.5 each | 7, 7, 11 | Head low to one side, low to the other, then high, and it holds | Wait for the held third one, then go in from its left |
+| Three hooks | all | 16/4/4, 12/4/6, then 22/5/26 | 3 in front, a half circle, with a step of 1.5 each | 7, 7, 11 | Head low to one side, low to the other, then high, and it holds. Its horns show the side | Wait for the held third one, then go in from its left |
 | Gallop | all | 24/30/16, back 16/24/26 | 18, then 14, at 0.6 b/t. It aims ahead and turns 2 degrees a tick | 11, throws | Two scrapes, ears flat. It brakes in a cloud of earth and comes back | Cross its nose late, both times |
 | Wallow | all, if you stay close | 14/8/22 | 3, on the side where you stand | 9 | The legs of that side fold | Off to the other side |
-| Bristle rain | 2, 3 | 22/42/14 | Three rings round it, 2.5 wide: 9 away, then 6.5, then 4, 20 t apart | 7 | It bristles and hisses. The rings fill on the floor, one after another | **Towards it**, inside the last ring |
-| Old iron | 3 | 30/34/16 | From every blade in the ground straight to the boar, 0.7 b/t | 8 | It bellows, the blades shake, and a line shows the way of each | Stand between the lines |
+| Clod rain | 2, 3 | 22/42/14 | Three rings round it, 2.5 wide: 9 away, then 6.5, then 4, 20 t apart | 7 | It tears the ground up with its horns. The rings fill on the floor, one after another | **Towards it**, inside the last ring |
+| Old iron | 3 | 30/34/16 | From every blade in the ground straight to the bull, 0.7 b/t | 8 | It bellows, the blades shake, and a line shows the way of each | Stand between the lines |
 
-**Trick: pull the loose blade.** After the third tusk a hilt in its left flank works loose, after the way back of a gallop one in its right, or on the other side once that flank is empty. It wobbles, glints and clinks for 36 t. **Use your hand on the boar,** with anything in it, anywhere on its body: the blade comes out and it is **open for 80 t**. The blade flies 5 to 8 blocks in the direction where you stand, and sticks in the ground. The one in the neck comes loose only in phase 3, after old iron, or when it is the last.
-**New phases:** 2 begins with bristle rain and a gallop right after it, 3 with old iron. The blades fly to the boar, glance off and fall back to where they were. So you have chosen the lines of phase 3 yourself, by where you pulled. Without a blade in the ground there is no old iron, and 3 begins like 2.
+**Trick: pull the loose blade.** After the third hook a hilt in its left flank works loose, after the way back of a gallop one in its right, or on the other side once that flank is empty. It wobbles, glints and clinks for 36 t. **Use your hand on the bull,** with anything in it, anywhere on its body: the blade comes out and it is **open for 80 t**. The blade flies 5 to 8 blocks in the direction where you stand, and sticks in the ground. The one in the neck comes loose only in phase 3, after old iron, or when it is the last.
+**New phases:** 2 begins with clod rain and a gallop right after it, 3 with old iron. The blades fly to the bull, glance off and fall back to where they were. So you have chosen the lines of phase 3 yourself, by where you pulled. Without a blade in the ground there is no old iron, and 3 begins like 2.
 **No hammer:** the other Elders and Hundredhide already raise every block to the top.
+
 ### Long Thunder
 **Remember the song, then play it on the rods.**
 
@@ -576,28 +576,33 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 ### Slow Winter
 **A coat of ice that only a red-hot blade breaks. It blows your fires out.**
+
 **Look:** a very old polar bear, 1.8 x 1.8, about 3 long, lean and high in the shoulder, one eye blind. Plates of clear ice lie on its brow, shoulders, back and rump; they are gone while it is open. Fur `#7E8B96` `#A9B4BA` `#D3D8D6`, ice `#A9DDF0`, eye and breath `#8FE3FF`.
-**Sound:** the game's own polar bear, lower, because it is one. Ice that creaks and breaks.
+**Sound:** a tired, wide chest, and ice that creaks with every sound it makes.
 **Arena:** round, 27 across, 8 high, packed ice and spruce, with a grey floor on which frost can be read. Four lit campfires in rings of stone, 8.5 from the middle on the diagonals.
-**Health** 600. **Speed** 4.4. **With its coat it takes x0.35, open x1.5.** Its fires, and any other, can't hurt it.
+**Health** 1350. **Speed** 4.4. **With its coat it takes x0.35, open x1.5.** Its fires, and any other, can't hurt it.
+
+| Attack | Phase | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|---|
 | Two paws | all | 16/4/4, then 14/4/18 | 3.5, 120 degrees, with a step forward each | 9, 9 | One paw lifts, then the other | Round to its flank. Stepping back isn't enough |
 | Belly slide | all | 22/20/20 | 15 at 0.75 b/t, 2.4 wide, ahead of a runner | 12 | Drops on its chest, a white line on the floor | Turn round or step aside once the line stops |
 | ...and off the wall | 2, 3 | 14/20/20 | The same | 12 | It turns at the wall, claws in the ice | The same once more |
 | Winter breath | all; in 3 always after a slide | 24/40/18 | Cone of 9, turns 3 degrees a tick | 3 every 10 t, chills, and everything you carry goes cold | The chest fills, frost at its mouth | Run round it, away from the fire you need |
 | Ice kerb, then a slide | 2, 3 | 14/0/0 | A wall 5 wide and 1 high, across the way you run, for 60 t | - | A white line on the floor ahead of you | Jump it, or turn |
 | Shaken shards | 2, 3 | 18/46/10 | Three fans of 11 shards, 14 far, 10 t apart. Each flies through the gaps of the last | 6 | Shakes itself like a wet dog | Stand between two, then half a step aside |
-**Trick: heat.** **A blow or shot with a red-hot item breaks the coat: open.** Sneak and use the item on one of the four fires. When the bear gets up, everything that everyone in the arena carries goes cold, and its coat grows again: so each opening takes another trip to a fire. Its breath puts out a fire it sweeps over for 20 s, but never the last one. A burning arrow lights it again. While it is open your blade stays hot, so the last blow can take it.
+
+**Trick: heat.** **A blow or shot with a red-hot item breaks the coat: open.** Sneak and use the item on one of the four fires. When the bear gets up, everything that everyone in the arena carries goes cold, its coat grows again, and the two fires nearest to it go out: so each opening takes another trip, and not to the same fire. Its breath puts out a fire it sweeps over for 20 s, but never the last one. A burning arrow lights it again. While it is open your blade stays hot, so the last blow can take it.
 **New phases** begin with what is new in them: the kerb in 2, the slide with the breath right after it in 3.
 **No hammer:** the other Elders and Hundredhide already raise every block to the top.
+
 ### Hundredhide
-**Not built yet: this is the plan.**
 **The first beast. Everything you have learned, in one fight.**
 
 **Look:** one skin sewn from every hide, over folded paper. It reuses three models with its own textures: **wolf** (Old Cinder's, 2.0 x 2.2), **tortoise** (Anvilback's at 1.5, 2.4 x 2.1) and **heron** (Long Thunder's, 1.4 x 3.4). Paper `#F4F0E4` `#DDD6C4`, ink `#14131A`, dulled patches in the eight beasts' colours, gold stitches `#D9B95C`. The eyes are the same in every shape: ink rings with a gold point `#FFD96A`. On the white plain it is the one dark thing.
-**Sound:** paper, brushes and binding tools: folding `item.book.page_turn` (0.4), its strips `block.bamboo_wood.break`.
+**Sound:** it has no throat, only pages. A library moves with it, and far below something breathes.
 **Waking:** four glowing keys of different Elders, whichever you have, on the stands round the lectern, in the middle of the Blank Page. The last one wakes it. The keys wait in their stands until it falls, so a lost fight costs none. Then they are used up.
 **Arena:** round and flat under the open sky, 33 across with its rim of curled paper 4 high. Four ink pools 5x5, their middles at (+-8, +-8), an ankle deep. They slow whoever wades in them.
-**Health** 600. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
+**Health** 1300. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
 
 It folds from one shape into the next in 40 t. The new shape is there from the 16th on. **It reads your steps:** "ahead" below means the place where you will be if you go on like this. So running straight on is no answer, but turning is.
 
@@ -624,6 +629,7 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 **Phase 1:** wolf and tortoise, 30 s each. **Phase 2** begins with the heron: all three, 20 s each. **Phase 3:** a new shape every 12 s, and you can't know which. After an opening it always changes shape.
 **Drops:** its hammer, 32 mixed essence (4 each of eight beasts), 8 to 16 runesilver ingots. The weapon that kills it gains *Every hide*, hot or not.
 **Again:** four new keys. A key is crafted from 4 essence of its beast and 4 runesilver ingots, and begins to glow when it touches the lectern of the Elder you have beaten.
+
 ---
 
 ## 7. Game tests
@@ -638,7 +644,6 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
-11. Each beast fights a player who circles it, runs away or strafes without watching. Its main attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The Hushmoth's are only measured, because it can't catch a sprinter, and nobody heeds the Stormheron's yet. The log has the numbers.
 11. Each beast, curse and Binder fights a player who circles it, runs away or strafes without watching. Its attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The log has the numbers.
 12. Each boss in its last phase fights the same three. At least a fifth of its attacks hit each of them. Lunge, dive, plough and dust line miss whoever turns back 7 t after the aim is fixed.
 

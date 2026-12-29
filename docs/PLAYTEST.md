@@ -141,8 +141,7 @@ Finish the beast with this item while it is hot. "Partly" means close, but not t
 
 An old Emberwolf with 750 health in a dark hall. Dry, he takes less than half the damage. Lure him onto the drain below a water tank, then pull the lever beside it or shoot the tank. The water puts him out: **open** for 4 seconds. A tank needs 30 seconds to fill again.
 
-He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. From then on you can wake him without the key. He doesn't wake in Peaceful.
-From a few blocks away he leaps to where you are running, so turn back once he crouches and no longer turns. Up close he leaps straight at you: keep running. From the second phase on he often leaps a second time. He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. He doesn't wake in Peaceful.
+From a few blocks away he leaps to where you are running, so turn back once he crouches and no longer turns. Up close he leaps straight at you: keep running. From the second phase on he often leaps a second time. He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. From then on you can wake him without the key. He doesn't wake in Peaceful.
 
 He drops his hammer, 4 to 8 runesilver ingots and 16 essence. Finish him with a hot item and he goes into it at level VII: while you wear or hold it, fire and lava can't hurt you, and you swim in lava. 8 Emberwolf essence on the lectern wake him again.
 
@@ -166,17 +165,17 @@ Finish her with a hot item, and while you wear or hold it, sneaking stops the ne
 
 ### Nine Swords
 
-The first Razorback, 580 health, in a round den of earth and roots with nothing in it to use. `/spellbeasts boss nine_swords` on open ground, then the Rusty Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+An old wild bull, an aurochs with 1100 health, in a round den of earth and roots with nothing in it to use. `/spellbeasts boss nine_swords` on open ground, then the Rusty Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
 
-**Its trick:** after its third tusk, and after the way back of a gallop, one of the nine hilts in its hide wobbles, glints and clinks for not quite 2 seconds. Click on the boar with anything in your hand: the blade comes out and it is **open** for 4 seconds. The blade sticks in the ground behind you. In phase 3 it calls them all back, along lines on the floor, so where you pulled decides where you can stand.
+**Its trick:** after its third hook, and after the way back of a gallop, one of the nine hilts in its hide wobbles, glints and clinks for not quite 2 seconds. Click on the bull with anything in your hand: the blade comes out and it is **open** for 4 seconds. The blade sticks in the ground behind you. In phase 3 it calls them all back, along lines on the floor, so where you pulled decides where you can stand.
 
 **In an item:** each hit makes the next one stronger, by up to 5, until you get hurt.
 
 - [ ] Do you see which hilt is loose, and is there time to get there? Also when you were on the other side?
 - [ ] The gallop turns a little while it runs. Does stepping aside late feel right, or like luck?
-- [ ] Bristle rain: do you understand that you have to run towards it?
+- [ ] Clod rain: do you understand that you have to run towards it?
 - [ ] Do the red lines and rings stand out from the brown floor?
-- [ ] A person has to listen: pigs, slowed down, and a lot of iron.
+- [ ] Does it look and sound like an old bull?
 
 ### The Quiet One
 
@@ -193,6 +192,38 @@ A giant old squid with 700 health in a round cistern with four basins. `/spellbe
 **His trick:** every few attacks he is thirsty and drinks from the nearest basin. Clear water comes back as a flood across the whole room, so run to one of the two gaps between the bright lines. Ink in the water chokes him: **open** for 5 seconds. So stand behind a basin when he sprays, and the ink turns it black for a while. He aims at where you will be, so running straight on is no way out: turn round when the line on the floor stops moving. Jump his arms and the ring that closes in.
 
 **In an item:** under water you breathe, see clearly and dig faster, as near a conduit.
+
+### Slow Winter
+
+An old polar bear with 1350 health and a coat of ice, in a round den with four campfires. `/spellbeasts boss slow_winter` on open ground, then the Winter Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+
+**Its trick:** only a red-hot weapon or a shot from a red-hot bow breaks the coat: **open** for 5 seconds. Sneak and use the weapon on one of the fires. When the bear gets up, everything you carry goes cold the coat grows again, and the two fires nearest to it go out. Its breath puts out the fires it sweeps over for 20 seconds, but never the last one.
+
+**In an item:** when you break a frozen creature, the ice jumps to hostile ones within 3 blocks.
+
+- [ ] Is there time to reach a fire and heat the weapon between two attacks?
+- [ ] Can you see the slide and the kerb coming while you run?
+
+### Hundredhide
+
+The first beast, with 1300 health, on a round white page under the open sky. It has no key of its own: four glowing keys of different Elders wake it, whichever you have. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
+
+`/spellbeasts boss hundredhide` on open ground builds the arena and gives you four glowing keys. Put one on each stand beside the lectern. They stay there until it falls, however often you try.
+
+It folds itself from one shape into another, and always after its trick has worked. All its attacks aim at the place you are running to, so change your direction when it stops turning.
+
+| Shape | Its trick | Look out for |
+|---|---|---|
+| **Wolf** | Stand behind a pool of ink and let it leap or run into it, or throw a splash bottle of water at it | After its run, the paper on both sides of its track snaps shut. In later phases it leaps two or three times in a row |
+| **Tortoise** | It rises for a stamp: hit its pale belly from in front, about two blows | Jump the ring, and from the second phase on a second one. Torn pages snap twice: first the strips, then the gaps |
+| **Heron** | Its quills stay in the floor. Stand by one when the ring of a bolt fills, then leave: the bolt runs back into it | Three bolts, and the second falls ahead of you. In the last phase the whole floor is ruled in bands: change over after the first snap |
+
+**It leaves** its hammer, 8 to 16 runesilver ingots and 4 essence each of eight beasts. The weapon that kills it, hot or not, can hold one of every beast from then on.
+
+**Find it:** in the Bookwild, on the Blank Page, `/locate structure spellbeasts:hundredhide_arena`.
+
+- [ ] Can you see in time where it will land, and is there always a way out while you keep moving?
+- [ ] Is it clear without this page what the pools, the belly and the quills are for?
 
 ### Bait, sleep and old foes
 
@@ -214,24 +245,6 @@ A giant old squid with 700 health in a round cistern with four basins. `/spellbe
 
 **The one that got away.** A wild beast that kills you gets a name and comes back for you one level higher: half the time when the next one of its kind appears for you. Beat it with a hot item, and the name stays in the item.
 
-### Slow Winter
-An old polar bear with 600 health and a coat of ice, in a round den with four campfires. `/spellbeasts boss slow_winter` on open ground, then the Winter Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
-**Its trick:** only a red-hot weapon or a shot from a red-hot bow breaks the coat: **open** for 5 seconds. Sneak and use the weapon on one of the fires. When the bear gets up, everything you carry goes cold and the coat grows again. Its breath puts out the fires it sweeps over for 20 seconds, but never the last one.
-**In an item:** when you break a frozen creature, the ice jumps to hostile ones within 3 blocks.
-- [ ] Is there time to reach a fire and heat the weapon between two attacks?
-- [ ] Can you see the slide and the kerb coming while you run?
-### Hundredhide
-The first beast, with 600 health, on a round white page under the open sky. It has no key of its own: four glowing keys of different Elders wake it, whichever you have. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
-`/spellbeasts boss hundredhide` on open ground builds the arena and gives you four glowing keys. Put one on each stand beside the lectern. They stay there until it falls, however often you try.
-It folds itself from one shape into another, and always after its trick has worked. All its attacks aim at the place you are running to, so change your direction when it stops turning.
-| Shape | Its trick | Look out for |
-| **Wolf** | Stand behind a pool of ink and let it leap or run into it, or throw a splash bottle of water at it | After its run, the paper on both sides of its track snaps shut. In later phases it leaps two or three times in a row |
-| **Tortoise** | It rises for a stamp: hit its pale belly from in front, about two blows | Jump the ring, and from the second phase on a second one. Torn pages snap twice: first the strips, then the gaps |
-| **Heron** | Its quills stay in the floor. Stand by one when the ring of a bolt fills, then leave: the bolt runs back into it | Three bolts, and the second falls ahead of you. In the last phase the whole floor is ruled in bands: change over after the first snap |
-**It leaves** its hammer, 8 to 16 runesilver ingots and 4 essence each of eight beasts. The weapon that kills it, hot or not, can hold one of every beast from then on.
-**Find it:** in the Bookwild, on the Blank Page, `/locate structure spellbeasts:hundredhide_arena`.
-- [ ] Can you see in time where it will land, and is there always a way out while you keep moving?
-- [ ] Is it clear without this page what the pools, the belly and the quills are for?
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
@@ -262,8 +275,7 @@ Another world of giant bookcases, paper trees and ink.
 
 ### Fortresses
 
-In the Bookwild, a small hut with red banners leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book. What stands on the roof under the smoke tells whose fortress it is: a chimney for Old Cinder, a mossy shell for Grandmother Shell, a belfry for The Quiet One, a spire with lightning rods for Long Thunder.
-A small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.
+A small hut with red banners and smoke over its roof leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book. What stands on the roof tells whose fortress it is: a chimney for Old Cinder, a mossy shell for Grandmother Shell, a belfry for The Quiet One, a spire with lightning rods for Long Thunder, the top of a lighthouse for Father Fathom, a great blade driven into the roof for Nine Swords, and a crown of ice for Slow Winter.
 
 | Fortress | Place |
 |---|---|
@@ -271,8 +283,9 @@ A small hut with red banners and smoke over its roof leads down to four or five 
 | Grandmother Shell, Father Fathom | Ink Fen |
 | The Quiet One | Paper Forest |
 | Nine Swords | Dark forest and old growth taiga in the normal world |
+| Slow Winter | Snowy plains, snowy taiga and groves in the normal world |
 
-**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress`, `spellbeasts:the_quiet_one_fortress` or `spellbeasts:father_fathom_fortress`.
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress`, `spellbeasts:the_quiet_one_fortress` or `spellbeasts:father_fathom_fortress`. In the normal world, `/locate structure spellbeasts:nine_swords_fortress` or `spellbeasts:slow_winter_fortress`.
 
 ### Places to find
 
@@ -290,7 +303,6 @@ Small places in newly made land. Each has four looks, and neighbours never look 
 - [ ] Does each map lead where it says?
 - [ ] Is the den worth the fight, and can you tell the beast before you see it?
 - [ ] Do you meet these places too often or too rarely?
-**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress`, `spellbeasts:grandmother_shell_fortress` or `spellbeasts:the_quiet_one_fortress`. In the normal world, `/locate structure spellbeasts:nine_swords_fortress`.
 
 ## 6. Please look at this especially
 
@@ -370,6 +382,9 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |
 | The Quiet One | `boss.the_quiet_one.` hurt, death, flutter, fed, **swoop**, **heartbeat**, **caught** |
 | Father Fathom | `boss.father_fathom.` ambient, hurt, death, jet, **voice**, **swell**, **choke** |
+| Slow Winter | `boss.slow_winter.` voice, hurt, death, **roar**, **inhale**, breath |
+| Nine Swords | `boss.nine_swords.` grunt, hurt, death, **bellow**, **snort**, **roar** |
+| Hundredhide | `boss.hundredhide.` rustle, hurt, death, **fold**, **crouch**, snap |
 | Every beast | `beast.open` (it is open now), `beast.breakout` |
 
 Bold ones are warnings or tell you that something has changed. Please ask yourself: does it fit the body? Would you know who it is with your eyes shut? Do you hear the bold ones in the middle of a fight? Is anything so loud, shrill or frequent that it gets on your nerves? Start with the Binders, `beast.open` and the Emberwolf, which you will hear most.
@@ -377,10 +392,10 @@ Bold ones are warnings or tell you that something has changed. Please ask yourse
 Stone, chains, water, fire, bells and swinging weapons are still the game's own sounds.
 
 **With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Bookwild and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
+
 ## 7. Known limits
 
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
-- The last boss isn't built yet. The key of a beaten boss glows, but that has no use so far.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
 - Shaders are untested, and nobody has listened to the sounds. The voices come from a program, not from animals.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.

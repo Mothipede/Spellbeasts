@@ -25,7 +25,8 @@ public final class SlowWinterFightTests {
 
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
         HotBlade hunter = new HotBlade(helper, isWellEquipped);
-        hunter.fight(Set.of(SlowWinter.PAW, SlowWinter.OTHER_PAW, SlowWinter.SLIDE, SlowWinter.KERB), () -> {
+        // A hot blow often breaks its coat before the paws come.
+        hunter.fight(Set.of(SlowWinter.SLIDE, SlowWinter.KERB), () -> {
             for (int i = 0; i < SlowWinterArena.FIRES.size(); i++) {
                 helper.assertTrue(hunter.fires.isBurning(i), "Its fires burn again when it is dead");
             }

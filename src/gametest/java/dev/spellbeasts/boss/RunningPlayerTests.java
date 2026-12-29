@@ -3,10 +3,14 @@ package dev.spellbeasts.boss;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
+import dev.spellbeasts.boss.hundredhide.HundredhideModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
+import dev.spellbeasts.boss.nineswords.NineSwordsModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.boss.quietone.TheQuietOneModule;
+import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.test.Fixtures;
 import java.util.Locale;
 import java.util.Map;
@@ -91,6 +95,66 @@ public final class RunningPlayerTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
     public void theQuietOneAgainstStrafing(GameTestHelper helper) {
         run(helper, TheQuietOneModule.TYPE, Runner.Way.STRAFES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void fatherFathomAgainstCircles(GameTestHelper helper) {
+        run(helper, FatherFathomModule.TYPE, Runner.Way.CIRCLES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void fatherFathomAgainstRunningAway(GameTestHelper helper) {
+        run(helper, FatherFathomModule.TYPE, Runner.Way.RUNS_AWAY);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void fatherFathomAgainstStrafing(GameTestHelper helper) {
+        run(helper, FatherFathomModule.TYPE, Runner.Way.STRAFES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void slowWinterAgainstCircles(GameTestHelper helper) {
+        run(helper, SlowWinterModule.TYPE, Runner.Way.CIRCLES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void slowWinterAgainstRunningAway(GameTestHelper helper) {
+        run(helper, SlowWinterModule.TYPE, Runner.Way.RUNS_AWAY);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void slowWinterAgainstStrafing(GameTestHelper helper) {
+        run(helper, SlowWinterModule.TYPE, Runner.Way.STRAFES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void nineSwordsAgainstCircles(GameTestHelper helper) {
+        run(helper, NineSwordsModule.TYPE, Runner.Way.CIRCLES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void nineSwordsAgainstRunningAway(GameTestHelper helper) {
+        run(helper, NineSwordsModule.TYPE, Runner.Way.RUNS_AWAY);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void nineSwordsAgainstStrafing(GameTestHelper helper) {
+        run(helper, NineSwordsModule.TYPE, Runner.Way.STRAFES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void hundredhideAgainstCircles(GameTestHelper helper) {
+        run(helper, HundredhideModule.TYPE, Runner.Way.CIRCLES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void hundredhideAgainstRunningAway(GameTestHelper helper) {
+        run(helper, HundredhideModule.TYPE, Runner.Way.RUNS_AWAY);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = AT_MOST)
+    public void hundredhideAgainstStrafing(GameTestHelper helper) {
+        run(helper, HundredhideModule.TYPE, Runner.Way.STRAFES);
     }
 
     // Aimed at where a running player will be: whoever runs on is hit, whoever turns back when the aim stands still isn't
