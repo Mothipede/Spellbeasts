@@ -15,7 +15,7 @@ Spellbeasts are wild beasts with magic in them. Kill one with a red-hot weapon a
 2. **Hunt** a beast. Most come at night, from dusk on. Glowing pawprints lead to it. Every beast has a trick that leaves it **open**: sparks over its head, and it takes double damage.
 3. **Last blow hot:** the beast goes into that item. **Last blow cold:** it drops essence of its kind instead.
 4. **Feed** it: in your inventory, pick up the essence and left-click it onto the item. That costs 4, 8, 14 and 22 essence for levels II, III, IV and V.
-5. **Combine:** the same beast at the same level makes it one level higher, up to V. Two different beasts in one item can make a pair. An item holds 1 beast, diamond tools and weapons, bow, crossbow, trident and mace 2, netherite tools and weapons 3.
+5. **Combine:** the same beast at the same level makes it one level higher, up to V. Two different beasts in one item can make a pair. An item holds 1 beast, diamond tools and weapons, bow, crossbow, trident and mace 2, netherite tools and weapons 3, runesilver ones 5.
 
 **Set free or keep in a book:** craft a chained book from a book, an iron chain and an amethyst shard. Throw it at a beast that has a quarter of its health or less. Use the beast book and the beast fights beside you for a while. Sneak and use it to set the beast free, then finish it hot to move it into an item.
 
@@ -37,7 +37,8 @@ Make a new world: Survival, cheats allowed, difficulty Normal. Stay in Survival 
 8. **The Keymaster.** On flat, open ground, sword with a beast in hand: `/spellbeasts key_hall old_cinder`. The hall appears in front of you and replaces what is there.
 9. **Old Cinder**, the first boss. On open ground: `/spellbeasts boss old_cinder`. It builds his arena around you and gives you the Cinder Key. Heat your sword at the campfire outside the door, then use the key on the lectern in the middle.
 10. **A cursed night.** `/time set 14000`, then `/spellbeasts cursednight`. Something comes for you.
-11. **Hammer.** `/give @s spellbeasts:old_cinder_hammer`, use it on an enchanting table and look at the marks in the top right corner of the table's screen.
+11. **The Bookwild.** `/spellbeasts bookwild`, and the same again to go home. For the real way in see section 5.
+12. **Hammer.** `/give @s spellbeasts:old_cinder_hammer`, use it on an enchanting table and look at the marks in the top right corner of the table's screen.
 
 More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts unbind` moves a curse out of your gear into a book. `summon` and `give` take a level from 1 to 7; without one it is 3. The Creative tab **Spellbeasts** has the journal, spawn eggs, beast books and essence.
 
@@ -57,15 +58,19 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Quarrymole** | Underground below y 45, after you mined 24 blocks of stone in 3 minutes | Scratching, cracks and dust for 5 seconds | Hold a lantern and look at it when it comes out. A torch is too dim | Faster attacks |
 | **Hushmoth** | Lush, dripstone and sulfur caves, deep dark. Any time | Cave sounds fade, then two heartbeats | Turn round and look at it: it freezes | More damage from behind or unnoticed |
 | **Mending Stag** | Flower forest, birch forest, meadow. Dusk until noon | A leafy stag with three hinds. Peaceful until you hurt one | A goat horn or a bell sends the hinds away. Then a raised shield stops its charge | Kills heal you, and the item repairs itself |
+| **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
+| **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
 
-Wild beasts are stronger far from spawn: about one level for every 1200 blocks.
+Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt.
+
+Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the End and the Bookwild they are level III to V.
 
 ## 5. What else is in the jar
 
 - **Pairs.** *Thunderhead* (Emberwolf + Stormheron, weapons and bows): critical hits and full shots explode. *Backstab* (Hushmoth + Razorback, weapons): up to triple damage from behind. *Motherlode* (Quarrymole + Goldwing, pickaxe): the whole ore vein. *Wide Bore* (Quarrymole + Anvilback, pickaxe and shovel): 3 x 3. *Light Fingers* (Hushmoth + Goldwing, tools): Fortune on ores and crops, Silk Touch on the rest.
 - **Binders** camp in forests, taiga, savanna, plains and meadows. The **Catcher** puts a chain on you with each hit. Hit him to shake one off. At three he takes the strongest beast from the item in your hand; kill him to get it back. The **Guard** blocks everything from the front; an axe jams his shield. The **Scribe**, only at higher levels, shoots ink that you can hit back at him.
 - **The Keymaster** pulls the beast out of the item in your hand and sets it on you. Only that item hurts it properly. Beat it, and he is open. You never lose the beast. In Old Cinder's hall he drops the Cinder Key.
-- **The journal** gets a golden edge once you have caught all eight beasts and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and twelve advancements follow the same path.
+- **The journal** gets a golden edge once you have caught every beast and beaten each at level III or higher without being hurt. Curses don't count. If you lose the book, craft a new one from a book and a feather; nothing in it is lost. Short hints over the hotbar explain heating, a few times each, and twelve advancements follow the same path.
 - **Hammers** improve all anvils, smithing tables, enchanting tables or grindstones in the world, two steps each, for everyone and for good. Until then enchanting tables offer nothing above level II.
 
 ### Old Cinder
@@ -92,6 +97,18 @@ You can catch a curse like any beast. It has a gift and a catch.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
+### The Bookwild
+
+Another world of giant bookcases, paper trees and ink.
+
+- **In:** place two chiseled bookshelves with one block between them and two blocks of air in the gap. Use any beast book on one of them. A page opens for 30 seconds: walk through.
+- **Out:** through the page where you arrived, or any page between two bookshelves with candles. It takes you back to where you came in. If you die in there, your next chained book opens one page back to your things.
+- **Quick way for testing:** `/spellbeasts bookwild`, and the same again to go home.
+- **Places:** Shelf Cliffs, Paper Forest, Ink Fen and the Blank Page. It is always late afternoon, so beasts come at any time, at level III to V.
+- **Runesilver** ore sits in the wood of the giant bookcases. Runesilver tools and weapons hold 5 beasts. At a smithing table improved by a hammer it also tempers netherite gear.
+- **Page glider:** from page leaves, a string and a stick. Hold use in the air to glide where you look. It lasts 24 seconds of flight.
+- You can swim in ink, but you can't see in it.
+
 ## 6. Please look at this especially
 
 No test can judge these.
@@ -103,6 +120,9 @@ No test can judge these.
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
+- [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
+- [ ] Can you find the Leadtoad by its croak alone?
+- [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] Sounds: nobody has listened to them yet. Too loud, too quiet, wrong?
 - [ ] Looks: models, glow and animations at night, by day and in caves.
 - [ ] Is it clear at a glance that an item is hot, and that a beast is open?
@@ -119,13 +139,13 @@ No test can judge these.
 - Shaders are untested, and nobody has listened to the sounds.
 - Old Cinder is the only boss, and he and the Keymaster only come with the commands. The other three Key Halls have no key.
 - So there is no hammer without commands, and enchanting tables stay weak until you use one.
-- Tempering at the smithing table needs runesilver, which doesn't exist yet.
 - Binder camps only appear in land that is newly made. `/locate` can point to a camp that was left out because the ground there was too steep. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.
 - Emberwolf, Hushmoth and Goldwing in one tool: ore is smelted whether you sneak or not.
 - An axe with Quarrymole also fells logs of a house that touch a natural tree.
 - After a crash of the server a beast could, rarely, be there twice.
 - In Peaceful, wild beasts vanish.
+
 ## 8. Settings
 
 `config/spellbeasts.json` in the profile's folder. It appears after the first start. Restart the game after a change.
