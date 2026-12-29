@@ -50,6 +50,7 @@ import dev.spellbeasts.lair.Lairs;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.places.Places;
+import dev.spellbeasts.trophy.Trophies;
 import dev.spellbeasts.vanillaboss.VanillaBossModule;
 
 /**
@@ -110,6 +111,7 @@ final class Modules {
             SwitchtailModule::register,
             DartfrogModule::register,
             SquidModule::register,
+            Trophies::register,
     };
 
     static void registerAll() {

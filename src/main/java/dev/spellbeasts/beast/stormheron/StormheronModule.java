@@ -22,13 +22,14 @@ public final class StormheronModule {
     static final SoundEvent WING_BEAT_SOUND = ModSounds.register("power.stormheron.wing_beat");
 
     public static final BeastType<Stormheron> TYPE = BeastType.builder("stormheron", Stormheron::new)
-            .size(0.9F, 2.4F).health(50).speed(3.4F)
+            .size(0.9F, 2.4F).health(115).speed(3.4F)
             // Wading doesn't slow it down.
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1))
             .color(0x6FC7F2)
             .gives(BeastGroup.WATER, Enchantments.CHANNELING, Enchantments.LURE, Enchantments.LUCK_OF_THE_SEA)
             .power(new StormheronPower())
-            .attacks(Stormheron.CALL, Stormheron.THREE_STEPS, Stormheron.SPEAR)
+            .attacks(Stormheron.CALL, Stormheron.THREE_STEPS, Stormheron.SPEAR, Stormheron.CAGE, Stormheron.MARCH, Stormheron.DIVE)
+            .rareAttacks(Stormheron.CAGE, Stormheron.MARCH, Stormheron.DIVE)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.isRaining())
             .bait(Items.COD).sleepsAtSunrise()
             .register();

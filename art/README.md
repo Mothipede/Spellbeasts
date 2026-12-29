@@ -48,6 +48,7 @@ part whole 0 0 0                      # name, pivot, then turns if any
   part arm_l 2.6 11.5 -3.4
     ...
   mirror arm_l                        # makes arm_r and everything in it, with the same texture area
+                                      # a part rare_3 in there becomes rare_15 on the other side
 leg front_l arm_l shin_l paw_l        # hip, knee and foot, so feet can be planted
                                       # "splay" after it: a leg that reaches out sideways, see web_spider.model
 ```

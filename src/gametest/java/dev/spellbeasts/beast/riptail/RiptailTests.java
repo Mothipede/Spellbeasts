@@ -5,7 +5,9 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.test.Fixtures;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -16,6 +18,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.cow.Cow;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -85,40 +90,88 @@ public final class RiptailTests {
         });
     }
 
-    /** The trick, done as a player has to: on foot, and faster than the otter. */
-    @GameTest(structure = ARENA, maxTicks = 600)
-    public void whoeverTakesTheStoneIsFollowedAndBegged(GameTestHelper helper) {
+    /** Whoever takes the stone has it after them, on land too, with nothing but its roll, until it has the stone back. */
+    @GameTest(structure = ARENA, maxTicks = 700)
+    public void whoeverTakesTheStoneIsHunted(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 3);
         Walker walker = new Walker(player);
         boolean[] isLying = {false};
         boolean[] taken = {false};
-        int[] open = {0};
+        boolean[] cameAshore = {false};
         helper.onEachTick(() -> {
             player.setHealth(20);
             RiptailStone stone = stone(helper);
             // It counts how long it lies there, and that ends when someone takes it.
             taken[0] |= isLying[0] && stone != null && stone.restingFor() == 0;
             isLying[0] = stone != null && stone.restingFor() > 0;
-            if (taken[0] && open[0] == 0) {
-                // Away from the water. It has to come along.
-                walker.walkTo(helper.absoluteVec(new Vec3(12, 3, 21)));
-                helper.assertTrue(riptail.currentAttack() == null, "It should have eyes for its stone only");
-            } else if (stone != null && !stone.isFlying()) {
-                walker.walkTo(stone.position());
-            } else {
-                walker.walkTo(helper.absoluteVec(ON_THE_BANK));
+            if (!taken[0]) {
+                if (riptail.hasStone() && riptail.currentAttack() != Riptail.SKIP && !riptail.isOpen()) {
+                    // By itself it could go on with its teeth for a long time.
+                    Poses.attack(riptail, Riptail.SKIP);
+                }
+                walker.walkTo(stone != null && !stone.isFlying() ? stone.position() : helper.absoluteVec(ON_THE_BANK));
+                return;
             }
-            if (riptail.isOpen()) {
-                open[0]++;
-                helper.assertTrue(helper.relativeVec(riptail.position()).z > BANK, "It should beg on land");
-                helper.assertTrue(riptail.distanceTo(player) < 4, "It should beg at the player's feet");
-            } else if (open[0] > 0) {
-                helper.assertTrue(Math.abs(open[0] - Riptail.BEGS) <= 1, "It begged for " + open[0] + " ticks");
-                helper.assertTrue(riptail.hasStone(), "It should have its stone back");
+            walker.walkTo(helper.absoluteVec(new Vec3(12, 3, 21)));
+            cameAshore[0] |= helper.relativeVec(riptail.position()).z > BANK;
+            if (riptail.hasStone()) {
+                helper.assertTrue(cameAshore[0], "It should have come ashore for its stone");
                 Fixtures.leave(player);
                 helper.succeed();
+            } else {
+                helper.assertTrue(riptail.currentAttack() == null || riptail.currentAttack() == Riptail.SPIN, "It should be blind with rage");
             }
+        });
+    }
+
+    /** The trick: step aside, and the roll ends on dry land. */
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aRollThatMissesOnLandStrandsIt(GameTestHelper helper) {
+        ServerPlayer player = shore(helper);
+        Riptail riptail = riptail(helper, player, 3);
+        riptail.snapTo(helper.absoluteVec(new Vec3(4, 3, 18)));
+        player.snapTo(helper.absoluteVec(new Vec3(10, 3, 18)));
+        Poses.attack(riptail, Riptail.SPIN);
+        helper.runAfterDelay(Riptail.SPIN.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(10, 3, 22))));
+        helper.runAfterDelay(Riptail.SPIN.windUp() + 10, () -> helper.assertFalse(riptail.isOpen(), "It should still roll"));
+        helper.runAfterDelay(Riptail.SPIN.windUp() + Riptail.SPIN.active() + 6, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health beside the roll");
+            helper.assertTrue(riptail.isOpen(), "It should lie there, stranded");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Neither water nor a hit gives anyone that chance. */
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aRollThatHitsDoesNotStrandIt(GameTestHelper helper) {
+        ServerPlayer player = shore(helper);
+        Riptail riptail = riptail(helper, player, 3);
+        riptail.snapTo(helper.absoluteVec(new Vec3(4, 3, 18)));
+        helper.onEachTick(() -> player.snapTo(helper.absoluteVec(new Vec3(8, 3, 18))));
+        Poses.attack(riptail, Riptail.SPIN);
+        helper.runAfterDelay(Riptail.SPIN.length() - 2, () -> {
+            helper.assertTrue(player.getHealth() < 20, "It should have hit");
+            helper.assertFalse(riptail.isOpen(), "Only a miss strands it");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aRollThatMissesInTheWaterDoesNotStrandIt(GameTestHelper helper) {
+        ServerPlayer player = shore(helper);
+        Riptail riptail = riptail(helper, player, 3);
+        riptail.snapTo(helper.absoluteVec(new Vec3(3, 2.5, 4)));
+        player.snapTo(helper.absoluteVec(new Vec3(12, 2.5, 4)));
+        Poses.attack(riptail, Riptail.SPIN);
+        helper.runAfterDelay(Riptail.SPIN.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(12, 3, 22))));
+        helper.runAfterDelay(Riptail.SPIN.length() - 2, () -> {
+            helper.assertTrue(riptail.isInWater(), "The water should have carried it");
+            helper.assertFalse(riptail.isOpen(), "It can't be stranded in the water");
+            Fixtures.leave(player);
+            helper.succeed();
         });
     }
 
@@ -192,7 +245,7 @@ public final class RiptailTests {
         Riptail riptail = riptail(helper, player, 3);
         Poses.attack(riptail, Riptail.SKIP);
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(player.getHealth(), 15F, "health after the stone");
+            helper.assertValueEqual(player.getHealth(), 8F, "health after the stone");
             RiptailStone stone = stone(helper);
             helper.assertTrue(stone != null && helper.relativeVec(stone.position()).z > BANK, "It should be on the bank");
             Fixtures.leave(player);
@@ -204,9 +257,9 @@ public final class RiptailTests {
     public void openInTheWaterItStaysAfloat(GameTestHelper helper) {
         shoreline(helper);
         Riptail riptail = helper.spawn(RiptailModule.TYPE.entity(), IN_THE_WATER);
-        helper.runAfterDelay(20, () -> riptail.open(Riptail.BEGS));
+        helper.runAfterDelay(20, () -> riptail.open(100));
         helper.runAfterDelay(90, () -> {
-            helper.assertTrue(riptail.isOpen(), "It should still beg");
+            helper.assertTrue(riptail.isOpen(), "It should still be open");
             double height = helper.relativeVec(riptail.position()).y;
             helper.assertTrue(height > 1.9, "It sank to " + height);
             helper.succeed();
@@ -222,7 +275,7 @@ public final class RiptailTests {
         Riptail riptail = riptail(helper, player, 3);
         Poses.attack(riptail, Riptail.SPIN);
         helper.succeedWhen(() -> {
-            helper.assertValueEqual(player.getHealth(), 13.5F, "health after the spin");
+            helper.assertValueEqual(player.getHealth(), 5F, "health after the spin");
             helper.assertTrue(Wet.isWet(player), "It should be wet");
             Fixtures.leave(player);
         });
@@ -238,7 +291,7 @@ public final class RiptailTests {
         helper.onEachTick(() -> walker.jumpAt(false));
         helper.runAfterDelay(Riptail.SLAP.windUp() + 2, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before the wave"));
         helper.runAfterDelay(Riptail.SLAP.length() - 4, () -> {
-            helper.assertValueEqual(player.getHealth(), 16F, "health after the wave");
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the wave");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -274,23 +327,116 @@ public final class RiptailTests {
         });
     }
 
-    /** It never lures anyone in: it fights just as well someone who stays dry. */
-    @GameTest(structure = ARENA, maxTicks = 300)
-    public void itStaysInTheWaterAndKeepsMoving(GameTestHelper helper) {
+    @GameTest(structure = ARENA, maxTicks = 60)
+    public void itBitesTwice(GameTestHelper helper) {
+        shoreline(helper);
+        Zombie husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(12, 3, 18));
+        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(100);
+        husk.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(1);
+        husk.getAttribute(Attributes.ARMOR).setBaseValue(0);
+        husk.setHealth(100);
+        Riptail riptail = helper.spawn(RiptailModule.TYPE.entity(), new Vec3(12, 3, 20));
+        riptail.setBeastLevel(3);
+        riptail.setTarget(husk);
+        Poses.attack(riptail, Riptail.BITE);
+        helper.onEachTick(() -> husk.damageCooldownTime = 0);
+        helper.runAfterDelay(Riptail.BITE.length() - 2, () -> {
+            helper.assertValueEqual(husk.getHealth(), 84F, "health after two bites");
+            helper.succeed();
+        });
+    }
+
+    // The rare one
+
+    /** Each ring has to be jumped by itself. */
+    @GameTest(structure = ARENA, maxTicks = 90)
+    public void theMaelstromHitsTwiceWhoeverStands(GameTestHelper helper) {
+        maelstrom(helper, false, 2);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 90)
+    public void twoJumpsClearTheMaelstrom(GameTestHelper helper) {
+        maelstrom(helper, true, 0);
+    }
+
+    /** Someone 5 blocks away on land. The rings get there 9 ticks after the tail has come down, at 20 and at 34. */
+    private static void maelstrom(GameTestHelper helper, boolean jumps, int hits) {
+        ServerPlayer player = shore(helper);
+        Riptail riptail = riptail(helper, player, 3);
+        riptail.setRare(true);
+        riptail.snapTo(helper.absoluteVec(new Vec3(12, 3, 20)));
+        Poses.attack(riptail, Riptail.MAELSTROM);
+        Walker walker = new Walker(player);
+        int[] seen = {0};
+        long[] start = {helper.getTick()};
+        helper.onEachTick(() -> {
+            long tick = helper.getTick() - start[0];
+            walker.jumpAt(jumps && (tick == 26 || tick == 40));
+            if (player.getHealth() < 20) {
+                seen[0]++;
+                player.setHealth(20);
+            }
+        });
+        helper.runAfterDelay(Riptail.MAELSTROM.length() - 4, () -> {
+            helper.assertValueEqual(seen[0], hits, "hits");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 130)
+    public void theFrenzyComesBackForWhoeverDodgedOnce(GameTestHelper helper) {
+        ServerPlayer player = shore(helper);
+        Riptail riptail = riptail(helper, player, 3);
+        riptail.setRare(true);
+        riptail.snapTo(helper.absoluteVec(new Vec3(4, 3, 18)));
+        player.snapTo(helper.absoluteVec(new Vec3(9, 3, 18)));
+        Poses.attack(riptail, Riptail.FRENZY);
+        helper.runAfterDelay(Riptail.FRENZY.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(12, 3, 21))));
+        helper.runAfterDelay(Riptail.FRENZY.windUp() + 14, () -> helper.assertValueEqual(player.getHealth(), 20F, "health after the first roll"));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < 20, "One of the other rolls should have hit someone who stands still");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest
+    public void aRareOneIsTougherAndOnlyItKnowsTheRareAttacks(GameTestHelper helper) {
+        Riptail riptail = helper.spawnWithNoFreeWill(RiptailModule.TYPE.entity(), Fixtures.MIDDLE);
+        riptail.setBeastLevel(3);
+        helper.assertValueEqual(riptail.getMaxHealth(), 110F, "health");
+        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, Fixtures.MIDDLE.add(2, 0, 0));
+        helper.assertFalse(picks(riptail, cow).stream().anyMatch(RiptailModule.TYPE.rareAttacks()::contains), "An ordinary one used a rare attack");
+        riptail.setRare(true);
+        helper.assertValueEqual(riptail.getMaxHealth(), 165F, "health of a rare one");
+        helper.assertTrue(picks(riptail, cow).containsAll(RiptailModule.TYPE.rareAttacks()), "A rare one should use all it knows");
+        helper.succeed();
+    }
+
+    /** What it chooses over many turns against someone 5 blocks away. */
+    private static Set<Attack> picks(Riptail riptail, LivingEntity target) {
+        Set<Attack> picked = new HashSet<>();
+        for (int i = 0; i < 20000; i++) {
+            Attack attack = riptail.pickAttack(target, 5);
+            if (attack != null) {
+                picked.add(attack);
+            }
+            riptail.moveInFight(target, 5);
+        }
+        return picked;
+    }
+
+    /** Nobody is safe on the bank, but the water is its home: it comes ashore for them, and goes back. */
+    @GameTest(structure = ARENA, maxTicks = 1500)
+    public void itComesAshoreAndGoesBack(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 2);
-        int[] ticks = {0, 0};
-        Attack[] seen = {null};
+        boolean[] cameAshore = {false};
         helper.onEachTick(() -> {
             player.setHealth(20);
             player.snapTo(helper.absoluteVec(new Vec3(12, 3, 18)));
-            ticks[0]++;
-            ticks[1] += riptail.isInWater() ? 1 : 0;
-            seen[0] = riptail.currentAttack() == null ? seen[0] : riptail.currentAttack();
-            if (ticks[0] == 250) {
-                // It comes ashore for some attacks, so a third of the time is enough.
-                helper.assertTrue(ticks[1] > 80, "It was only in the water for " + ticks[1] + " of 250 ticks");
-                helper.assertTrue(seen[0] != null, "It never attacked");
+            cameAshore[0] |= riptail.onGround() && !riptail.isInWater() && helper.relativeVec(riptail.position()).z > BANK + 2;
+            if (cameAshore[0] && riptail.isInWater()) {
                 Fixtures.leave(player);
                 helper.succeed();
             }
@@ -298,14 +444,6 @@ public final class RiptailTests {
     }
 
     // Everything else
-
-    @GameTest(structure = ARENA, maxTicks = 200)
-    public void leftAloneItSleepsOnItsBack(GameTestHelper helper) {
-        shoreline(helper);
-        Riptail riptail = helper.spawn(RiptailModule.TYPE.entity(), IN_THE_WATER);
-        riptail.setPersistenceRequired();
-        helper.succeedWhen(() -> helper.assertTrue(riptail.isAsleep() && riptail.isInWater(), "Still awake"));
-    }
 
     @GameTest(structure = ARENA, maxTicks = 200)
     public void asAHelperItSoaksYourTarget(GameTestHelper helper) {

@@ -2,13 +2,14 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.bookwild.Finds;
-import dev.spellbeasts.places.PlacePiece;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -27,299 +31,503 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.SlabType;
+import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * A Binders' camp: tents, a campfire, a barrel, a rack of chains, and a cage with a beast in it. A red flag, or the red roof of
- * its look-out, shows above the trees. A Catcher and a Guard live there, from level II on with a Scribe.
+ * A Binders' camp behind a palisade of sharpened logs: a watchtower on crossed beams with their red flag, tents, chains and
+ * hooks, a fire with seats, and a cage on a cart. In some camps a rare beast sits in it.
  *
- * <p>Coordinates are those of the piece before it is turned: the tents stand at its low z side and look to the fire, the
- * cage and the barrel are on the other side. What stands beside the first tent depends on the look.
+ * <p>Round the fire in the middle there are four yards. What stands in which of them is what makes the layouts different.
+ * Everything in the two front yards looks towards the fire, away from the gate.
  */
-public final class CampPiece extends PlacePiece {
-    private static final int HEIGHT = 11;
-    /** Two tents, and in place of one of them a look-out or the Scribe's desk, or a yard to practise in. */
-    private static final int LOOK_OUT = 1;
-    private static final int DESK = 2;
-    private static final int YARD = 3;
-    private static final List<DyeColor> TENTS = List.of(DyeColor.GRAY, DyeColor.BROWN, DyeColor.LIGHT_GRAY, DyeColor.BLACK);
-    private static final ResourceKey<LootTable> BARREL_LOOT =
-            ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/binder_camp"));
-
-    private static final BlockPos FIRE = new BlockPos(7, 0, 6);
-    private static final BlockPos BARREL = new BlockPos(8, 0, 9);
-    private static final BlockPos CAGE = new BlockPos(2, 0, 10);
+public final class CampPiece extends SitePiece {
+    static final int SIZE = 25;
+    public static final int LOOKS = 4;
+    /** Of how many camps one has a beast in its cage. */
+    static final int CAPTIVE_ONE_IN = 3;
+    private static final int HEIGHT = 17;
+    private static final int LAST = SIZE - 1;
+    private static final int MIDDLE = SIZE / 2;
+    /** A yard is this long and wide. The first begins at {@link #NEAR}, the second at {@link #FAR}, both ways. */
+    private static final int YARD = 7;
+    private static final int NEAR = 3;
+    private static final int FAR = 15;
     /** How far the Binders walk from the fire. */
-    private static final int STAY_WITHIN = 14;
+    private static final int STAY_WITHIN = 18;
+    private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/binder_camp"));
 
-    public CampPiece(BlockPos corner, Direction facing, int look) {
-        super(BinderModule.CAMP_PIECE, corner, HEIGHT, facing, look);
+    /** What can stand in a yard. */
+    private enum Part { TENT, TOWER, CART, DESK, HOOKS }
+
+    /** The yards of each layout: front left, front right, back left, back right. */
+    private static final Part[][] LAYOUTS = {
+            {Part.TENT, Part.TOWER, Part.CART, Part.TENT},
+            {Part.CART, Part.DESK, Part.TOWER, Part.TENT},
+            {Part.TOWER, Part.TENT, Part.HOOKS, Part.CART},
+            {Part.HOOKS, Part.CART, Part.TENT, Part.TOWER}};
+    private static final List<BeastGroup> LAND = List.of(BeastGroup.PLAINS, BeastGroup.FOREST, BeastGroup.SWAMP, BeastGroup.SNOW,
+            BeastGroup.MOUNTAIN, BeastGroup.DESERT, BeastGroup.JUNGLE);
+    private static final List<DyeColor> TENTS = List.of(DyeColor.GRAY, DyeColor.BROWN, DyeColor.LIGHT_GRAY, DyeColor.BLACK);
+
+    /** Whether a rare beast sits in the cage. Otherwise it stands open. */
+    private final boolean hasCaptive;
+
+    public CampPiece(BlockPos corner, Direction ahead, int look, boolean hasCaptive) {
+        super(BinderModule.CAMP_PIECE, corner, SIZE, HEIGHT, ahead, look);
+        this.hasCaptive = hasCaptive;
     }
 
     CampPiece(CompoundTag tag) {
         super(BinderModule.CAMP_PIECE, tag);
+        hasCaptive = tag.getBooleanOr("Captive", false);
     }
 
     @Override
-    protected void build(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
-        generateAirBox(level, chunk, 0, 0, 0, SIZE - 1, HEIGHT - 1, SIZE - 1);
-        if (look == DESK) {
-            desk(level, chunk);
-        } else {
-            tent(level, chunk, 0);
-        }
-        if (look == LOOK_OUT) {
-            lookOut(level, chunk);
-        } else {
-            tent(level, chunk, 8);
-            flag(level, chunk, 6, 8, 1);
-        }
-        if (look == YARD) {
-            yard(level, chunk);
+    protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+        super.addAdditionalSaveData(context, tag);
+        tag.putBoolean("Captive", hasCaptive);
+    }
+
+    @Override
+    public void postProcess(WorldGenLevel level, StructureManager structures, ChunkGenerator generator, RandomSource random,
+                            BoundingBox chunk, ChunkPos chunkPos, BlockPos reference) {
+        for (int x = 0; x < SIZE; x++) {
+            for (int z = 0; z < SIZE; z++) {
+                if (toEdge(x, z) >= 0) {
+                    generateAirBox(level, chunk, x, 0, z, x, HEIGHT - 1, z);
+                }
+            }
         }
         palisade(level, chunk);
-        cage(level, chunk);
+        gate(level, chunk);
         fire(level, chunk);
         stores(level, chunk, random);
-        ground(level, chunk, random);
-        people(level, chunk, random);
+        for (int yard = 0; yard < 4; yard++) {
+            int x = yard % 2 == 0 ? NEAR : FAR;
+            int z = yard < 2 ? NEAR : FAR;
+            // Turned round in front, so that its near side is the one at the fire.
+            Yard at = new Yard(level, chunk, x, z, yard < 2);
+            switch (LAYOUTS[look % LOOKS][yard]) {
+                case TENT -> tent(at);
+                case TOWER -> tower(at);
+                case CART -> cart(at, random);
+                case DESK -> desk(at);
+                case HOOKS -> hooks(at);
+            }
+        }
+        for (int x = 0; x < SIZE; x++) {
+            for (int z = 0; z < SIZE; z++) {
+                int toEdge = toEdge(x, z);
+                // Outside the palisade it frays out.
+                if (toEdge >= 1 || toEdge == 0 && chance(x, 0, z, 2) == 0 || z == 0 && Math.abs(x - MIDDLE) < 3) {
+                    ground(level, chunk, x, z);
+                }
+            }
+        }
+        people(level, chunk);
     }
 
-    // Blocks
+    /** How far inside the outer edge this is, whose corners are cut. The palisade stands at 1. */
+    private static int toEdge(int x, int z) {
+        int across = Math.min(x, LAST - x);
+        int along = Math.min(z, LAST - z);
+        return Math.min(Math.min(across, along), across + along - 3);
+    }
 
-    /** Pointed stakes at the back and along one side, with gaps where they got bored. */
+    // The yards
+
+    /** One of the four yards. Its z runs away from the fire, whichever side of it the yard is on. */
+    private final class Yard {
+        private final WorldGenLevel level;
+        private final BoundingBox chunk;
+        private final int x;
+        private final int z;
+        private final boolean isTurned;
+
+        private Yard(WorldGenLevel level, BoundingBox chunk, int x, int z, boolean isTurned) {
+            this.level = level;
+            this.chunk = chunk;
+            this.x = x;
+            this.z = z;
+            this.isTurned = isTurned;
+        }
+
+        private int z(int along) {
+            return z + (isTurned ? YARD - 1 - along : along);
+        }
+
+        /** Away from the fire. */
+        private Direction away() {
+            return isTurned ? BACK : AHEAD;
+        }
+
+        private void put(BlockState state, int across, int y, int along) {
+            placeBlock(level, state, x + across, y, z(along), chunk);
+        }
+
+        private void put(Block block, int across, int y, int along) {
+            put(block.defaultBlockState(), across, y, along);
+        }
+
+        private void fill(Block block, int x0, int y0, int z0, int x1, int y1, int z1) {
+            for (int across = x0; across <= x1; across++) {
+                for (int y = y0; y <= y1; y++) {
+                    for (int along = z0; along <= z1; along++) {
+                        put(block, across, y, along);
+                    }
+                }
+            }
+        }
+
+        private void stair(Block stairs, Direction high, Half half, int across, int y, int along) {
+            CampPiece.this.stair(level, chunk, stairs, high, half, x + across, y, z(along));
+        }
+
+        private BlockPos world(int across, int y, int along) {
+            return CampPiece.this.world(x + across, y, z(along));
+        }
+    }
+
+    /** Seven wide, with room for two. Mended with other cloth here and there, and with the Binders' red at the front. */
+    private void tent(Yard at) {
+        DyeColor main = TENTS.get(look % LOOKS);
+        for (int along = 0; along < 6; along++) {
+            for (int step = 0; step < 3; step++) {
+                boolean isPatch = chance(at.x + step, step, at.z(along), 7) == 0;
+                DyeColor color = along == 0 ? DyeColor.RED : isPatch ? DyeColor.BROWN : main;
+                at.stair(Blocks.WOOL_STAIRS.pick(color), Direction.EAST, Half.BOTTOM, step, step, along);
+                at.stair(Blocks.WOOL_STAIRS.pick(color), Direction.WEST, Half.BOTTOM, 6 - step, step, along);
+                if (step > 0) {
+                    // Without these one could look through under the steps.
+                    at.stair(Blocks.WOOL_STAIRS.pick(color), Direction.WEST, Half.TOP, step, step - 1, along);
+                    at.stair(Blocks.WOOL_STAIRS.pick(color), Direction.EAST, Half.TOP, 6 - step, step - 1, along);
+                }
+            }
+            at.put(Blocks.WOOL.pick(along == 0 ? DyeColor.RED : main), 3, 3, along);
+            at.put(Blocks.WOOL_SLAB.pick(DyeColor.RED), 3, 4, along);
+        }
+        at.fill(Blocks.WOOL.pick(main), 2, 0, 5, 4, 0, 5);
+        at.fill(Blocks.WOOL.pick(main), 3, 1, 5, 3, 2, 5);
+        // The poles stick out at both ends.
+        at.put(Blocks.SPRUCE_FENCE, 3, 5, 0);
+        at.put(Blocks.SPRUCE_FENCE, 3, 5, 5);
+        BlockState bed = Blocks.STRAW_BED.defaultBlockState().setValue(BedBlock.FACING, at.away());
+        for (int across : new int[] {2, 4}) {
+            at.put(bed.setValue(BedBlock.PART, BedPart.FOOT), across, 0, 3);
+            at.put(bed.setValue(BedBlock.PART, BedPart.HEAD), across, 0, 4);
+        }
+        at.fill(Blocks.CARPET.pick(DyeColor.RED), 3, 0, 1, 3, 0, 4);
+        at.put(Blocks.DECORATED_POT, 2, 0, 2);
+        at.put(Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 3, 2, 3);
+    }
+
+    /** Legs that stand apart, beams crossed between them, and a flag over the roof that shows above the trees. */
+    private void tower(Yard at) {
+        int floor = 7;
+        for (int across : new int[] {0, 6}) {
+            for (int along : new int[] {0, 6}) {
+                int inX = across == 0 ? 1 : 5;
+                int inZ = along == 0 ? 1 : 5;
+                at.fill(Blocks.SPRUCE_LOG, across, 0, along, across, 2, along);
+                at.fill(Blocks.SPRUCE_LOG, inX, 2, inZ, inX, floor - 1, inZ);
+                at.fill(Blocks.STRIPPED_SPRUCE_LOG, inX, floor + 1, inZ, inX, floor + 3, inZ);
+            }
+        }
+        for (int i = 0; i < 3; i++) {
+            for (int side : new int[] {1, 5}) {
+                for (int up : new int[] {i, 2 - i}) {
+                    at.put(Blocks.STRIPPED_SPRUCE_LOG, 2 + i, 3 + up, side);
+                    at.put(Blocks.STRIPPED_SPRUCE_LOG, side, 3 + up, 2 + i);
+                }
+            }
+        }
+        for (int across = 0; across < YARD; across++) {
+            for (int along = 0; along < YARD; along++) {
+                boolean isRim = across == 0 || across == 6 || along == 0 || along == 6;
+                boolean isLadder = across == 3 && along == 0;
+                if (!isRim) {
+                    at.put(Blocks.SPRUCE_PLANKS, across, floor, along);
+                } else if (!isLadder) {
+                    at.put(Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), across, floor, along);
+                    at.put(Blocks.SPRUCE_FENCE, across, floor + 1, along);
+                }
+                // The roof, in three steps up to the middle.
+                int step = Math.min(Math.min(across, 6 - across), Math.min(along, 6 - along));
+                if (step < 3) {
+                    at.put(Blocks.WOOL_SLAB.pick(step == 0 ? DyeColor.RED : TENTS.get(look % LOOKS)).defaultBlockState()
+                            .setValue(SlabBlock.TYPE, step % 2 == 0 ? SlabType.BOTTOM : SlabType.TOP), across, floor + 4 + step / 2, along);
+                }
+            }
+        }
+        at.fill(Blocks.STRIPPED_SPRUCE_LOG, 3, floor + 5, 3, 3, floor + 7, 3);
+        at.put(Blocks.SPRUCE_FENCE, 3, floor + 8, 3);
+        at.fill(Blocks.WOOL.pick(DyeColor.RED), 4, floor + 7, 3, 6, floor + 8, 3);
+        at.put(Blocks.WOOL_SLAB.pick(DyeColor.RED), 7, floor + 7, 3);
+        at.put(Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 2, floor + 4, 2);
+        // The way up.
+        at.fill(Blocks.STRIPPED_SPRUCE_LOG, 3, 0, 1, 3, floor - 1, 1);
+        for (int y = 0; y <= floor; y++) {
+            at.put(Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, at.away().getOpposite()), 3, y, 0);
+        }
+        at.fill(Blocks.HAY_BLOCK, 2, 0, 5, 4, 0, 5);
+        at.put(Blocks.FLETCHING_TABLE, 5, 0, 4);
+        at.put(Blocks.TARGET, 3, 1, 5);
+    }
+
+    /** The cage stands on wheels, two steps up. */
+    private void cart(Yard at, RandomSource random) {
+        for (int across = 1; across <= 5; across++) {
+            for (int along = 1; along <= 6; along++) {
+                boolean isBeam = across == 1 || across == 5;
+                BlockState floor = (isBeam ? Blocks.DARK_OAK_LOG : Blocks.SPRUCE_PLANKS).defaultBlockState();
+                if (along > 1) {
+                    at.put(isBeam ? floor.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z) : floor, across, 1, along);
+                    at.put(Blocks.DARK_OAK_SLAB, across, 5, along);
+                }
+                boolean isPost = isBeam && (along == 2 || along == 6);
+                if (along > 1 && (isBeam || along == 2 || along == 6)) {
+                    at.fill(isPost ? Blocks.STRIPPED_DARK_OAK_LOG : Blocks.IRON_BARS, across, 2, along, across, 4, along);
+                }
+            }
+        }
+        // A ridge on the roof, with chains over its ends.
+        at.fill(Blocks.DARK_OAK_PLANKS, 3, 5, 2, 3, 5, 6);
+        for (int along : new int[] {2, 6}) {
+            at.put(Blocks.SPRUCE_FENCE, 1, 6, along);
+            at.put(Blocks.SPRUCE_FENCE, 5, 6, along);
+        }
+        for (int along : new int[] {2, 5}) {
+            wheel(at, 0, along);
+            wheel(at, 6, along);
+        }
+        // Steps up to the door, held up by a block below the upper one.
+        at.stair(Blocks.SPRUCE_STAIRS, at.away(), Half.BOTTOM, 3, 0, 0);
+        at.put(Blocks.SPRUCE_PLANKS, 3, 0, 1);
+        at.stair(Blocks.SPRUCE_STAIRS, at.away(), Half.BOTTOM, 3, 1, 1);
+        BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, at.away()).setValue(DoorBlock.OPEN, !hasCaptive);
+        at.put(door, 3, 2, 2);
+        at.put(door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), 3, 3, 2);
+        if (!hasCaptive) {
+            // It has been gone for a while, or hasn't been caught yet.
+            at.put(Blocks.CARPET.pick(DyeColor.YELLOW), 2, 2, 5);
+            at.put(Blocks.IRON_CHAIN, 4, 4, 5);
+            at.put(Blocks.BONE_BLOCK, 4, 2, 5);
+            return;
+        }
+        BlockPos middle = at.world(3, 2, 4);
+        if (at.chunk.isInside(middle)) {
+            BeastType<?> type = captive(at.level.getBiome(middle), random);
+            settle(at.level, at.chunk, type.entity(), beastLevel(at.level), at.x + 3, 2, at.z(4), captive -> {
+                captive.setRare(true);
+                captive.shutIn(middle);
+            });
+        }
+    }
+
+    /** Three high and round, with the hub in the middle. */
+    private void wheel(Yard at, int across, int middle) {
+        for (int up = 0; up <= 2; up++) {
+            at.put(up == 1 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS, across, up, middle);
+        }
+        for (int side : new int[] {-1, 1}) {
+            Direction in = side < 0 == !at.isTurned ? AHEAD : BACK;
+            at.stair(Blocks.DARK_OAK_STAIRS, in, Half.TOP, across, 0, middle + side);
+            at.stair(Blocks.DARK_OAK_STAIRS, in, Half.BOTTOM, across, 2, middle + side);
+            at.put(Blocks.SPRUCE_PLANKS, across, 1, middle + side);
+        }
+    }
+
+    /** Where the Scribe works, under an awning. His book says where the Binders come from. */
+    private void desk(Yard at) {
+        for (int across : new int[] {0, 6}) {
+            at.fill(Blocks.STRIPPED_SPRUCE_LOG, across, 0, 5, across, 3, 5);
+            at.fill(Blocks.SPRUCE_FENCE, across, 0, 1, across, 2, 1);
+        }
+        for (int across = 0; across < YARD; across++) {
+            DyeColor stripe = across % 2 == 0 ? DyeColor.RED : TENTS.get(look % LOOKS);
+            // It slopes down to the front.
+            for (int along = 0; along <= 5; along++) {
+                BlockState cloth = Blocks.WOOL_SLAB.pick(stripe).defaultBlockState();
+                at.put(cloth.setValue(SlabBlock.TYPE, along % 4 < 2 ? SlabType.BOTTOM : SlabType.TOP), across, along < 4 ? 3 : 4, along);
+            }
+            // Slips of paper hang at the front.
+            if (across % 2 == 1) {
+                at.put(Blocks.IRON_CHAIN, across, 2, 0);
+            }
+        }
+        at.fill(Blocks.BOOKSHELF, 1, 0, 5, 5, 0, 5);
+        at.fill(Blocks.BOOKSHELF, 1, 1, 5, 2, 1, 5);
+        at.put(Blocks.CHISELED_BOOKSHELF, 4, 1, 5);
+        at.put(Finds.candles(3), 3, 1, 5);
+        at.put(Blocks.CARTOGRAPHY_TABLE, 1, 0, 3);
+        at.put(Blocks.LOOM, 5, 0, 4);
+        at.fill(Blocks.CARPET.pick(DyeColor.RED), 2, 0, 2, 4, 0, 3);
+        BlockPos book = at.world(3, 0, 4);
+        if (at.chunk.isInside(book)) {
+            Direction toFire = at.isTurned ? getOrientation() : getOrientation().getOpposite();
+            // Only with the add-on is there more behind the page than a story.
+            String text = SpellbeastsConfig.isExtended() ? "text" : "camp";
+            Finds.lectern(at.level, book, toFire, Component.translatable("book.spellbeasts.binders_ledger.title"),
+                    Component.translatable("book.spellbeasts.binders_ledger." + text));
+        }
+    }
+
+    /** A frame with chains and hooks, an anvil for them, and a straw figure to throw at. */
+    private void hooks(Yard at) {
+        for (int along : new int[] {1, 5}) {
+            for (int across : new int[] {0, 6}) {
+                at.fill(Blocks.STRIPPED_SPRUCE_LOG, across, 0, along, across, 4, along);
+                at.stair(Blocks.SPRUCE_STAIRS, across == 0 ? Direction.WEST : Direction.EAST, Half.TOP, across == 0 ? 1 : 5, 4, along);
+            }
+            for (int across = 0; across < YARD; across++) {
+                at.put(Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), across, 5, along);
+            }
+        }
+        // Chains of different lengths. At the end of some hangs a cage for something small.
+        for (int across = 2; across <= 4; across++) {
+            int length = across == 3 ? 3 : 2;
+            at.fill(Blocks.IRON_CHAIN, across, 5 - length, 5, across, 4, 5);
+            if (across != 2) {
+                at.put(Blocks.IRON_BARS, across, 4 - length, 5);
+            }
+        }
+        at.fill(Blocks.IRON_CHAIN, 3, 3, 1, 3, 4, 1);
+        at.put(Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 3, 2, 1);
+        at.put(Blocks.ANVIL, 1, 0, 3);
+        at.put(Blocks.SMITHING_TABLE, 1, 0, 4);
+        at.put(Blocks.CAULDRON, 0, 0, 3);
+        at.put(Blocks.SPRUCE_FENCE, 5, 0, 3);
+        at.put(Blocks.HAY_BLOCK, 5, 1, 3);
+        at.put(Blocks.CARVED_PUMPKIN, 5, 2, 3);
+        at.put(Blocks.TARGET, 6, 0, 3);
+    }
+
+    // Round about
+
+    /** Sharpened logs of all heights. Here and there one has fallen out, and some stretches were never finished. */
     private void palisade(WorldGenLevel level, BoundingBox chunk) {
-        for (int x = 5; x <= 7; x++) {
-            stake(level, chunk, x, 0);
-        }
-        for (int z = 5; z <= 10; z++) {
-            if (z != 8 && look != YARD) {
-                stake(level, chunk, 12, z);
-            }
-            if (z < 8 && look != YARD) {
-                stake(level, chunk, 0, z);
-            }
-        }
-    }
-
-    /** Every second one is a trunk, and there are only poles between them, so that it doesn't look like a wall. */
-    private void stake(WorldGenLevel level, BoundingBox chunk, int x, int z) {
-        int top = chance(x, 0, z, 2);
-        if ((x + z) % 2 == 0) {
-            fill(level, chunk, Blocks.SPRUCE_LOG, x, 0, z, x, top, z);
-            put(level, chunk, Blocks.SPRUCE_FENCE, x, top + 1, z);
-        } else {
-            fill(level, chunk, Blocks.SPRUCE_FENCE, x, 0, z, x, 1 - top, z);
-        }
-    }
-
-    /** A mast with the Binders' red on it, up to this height. */
-    private void flag(WorldGenLevel level, BoundingBox chunk, int x, int top, int z) {
-        fill(level, chunk, Blocks.STRIPPED_SPRUCE_LOG, x, 0, z, x, 3, z);
-        fill(level, chunk, Blocks.SPRUCE_FENCE, x, 4, z, x, top, z);
-        fill(level, chunk, Blocks.WOOL.pick(DyeColor.RED), x + 1, top - 1, z, x + 3, top, z);
-        // Frayed by the wind.
-        put(level, chunk, Blocks.WOOL_SLAB.pick(DyeColor.RED), x + 4, top - 1, z);
-    }
-
-    /** A platform on posts in place of the second tent, with a lamp under its roof that can be seen at night. */
-    private void lookOut(WorldGenLevel level, BoundingBox chunk) {
-        for (int x : new int[] {9, 12}) {
-            for (int z : new int[] {0, 3}) {
-                fill(level, chunk, Blocks.STRIPPED_SPRUCE_LOG, x, 0, z, x, 4, z);
-                fill(level, chunk, Blocks.SPRUCE_FENCE, x, 6, z, x, 8, z);
+        for (int x = 0; x < SIZE; x++) {
+            for (int z = 0; z < SIZE; z++) {
+                if (toEdge(x, z) != 1 || z == 1 && Math.abs(x - MIDDLE) <= 3) {
+                    continue;
+                }
+                boolean isGap = chance(x / 4 * 4, 1, z / 4 * 4, 5) == 0;
+                int top = isGap ? chance(x, 0, z, 3) - 1 : 2 + chance(x, 0, z, 3);
+                if (top >= 0) {
+                    Block log = chance(x, 2, z, 4) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG;
+                    fill(level, chunk, log, x, 0, z, x, top, z);
+                    put(level, chunk, Blocks.SPRUCE_FENCE, x, top + 1, z);
+                }
+                fillColumnDown(level, Blocks.SPRUCE_LOG.defaultBlockState(), x, -1, z, chunk);
             }
         }
-        fill(level, chunk, Blocks.SPRUCE_PLANKS, 9, 5, 0, 12, 5, 3);
-        for (int i = 1; i <= 2; i++) {
-            put(level, chunk, Blocks.SPRUCE_FENCE, 9 + i, 6, 0);
-            put(level, chunk, Blocks.SPRUCE_FENCE, 9, 6, i);
-            put(level, chunk, Blocks.SPRUCE_FENCE, 12, 6, i);
-        }
-        put(level, chunk, Blocks.SPRUCE_FENCE, 11, 6, 3);
-        for (int x = 8; x < SIZE; x++) {
-            boolean isRim = x == 8 || x == SIZE - 1;
-            fill(level, chunk, Blocks.WOOL_SLAB.pick(isRim ? DyeColor.RED : TENTS.get(look)), x, 9, 0, x, 9, 4);
-        }
-        placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 11, 8, 1, chunk);
-        fill(level, chunk, Blocks.WOOL_SLAB.pick(DyeColor.RED), 8, 9, 4, SIZE - 1, 9, 4);
-        fill(level, chunk, Blocks.STRIPPED_SPRUCE_LOG, 10, 0, 3, 10, 4, 3);
-        BlockState ladder = Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, AHEAD);
-        generateBox(level, chunk, 10, 0, 4, 10, 5, 4, ladder, ladder, false);
     }
 
-    /** Where the Scribe works, under an awning in place of the first tent. His book says where the Binders come from. */
-    private void desk(WorldGenLevel level, BoundingBox chunk) {
-        for (int x : new int[] {0, 4}) {
-            fill(level, chunk, Blocks.SPRUCE_FENCE, x, 0, 0, x, 2, 0);
-            fill(level, chunk, Blocks.SPRUCE_FENCE, x, 0, 3, x, 2, 3);
+    /** Two thick posts and a beam, with black banners and a chain. */
+    private void gate(WorldGenLevel level, BoundingBox chunk) {
+        for (int side : new int[] {-1, 1}) {
+            int post = MIDDLE + 3 * side;
+            fill(level, chunk, Blocks.DARK_OAK_LOG, post, 0, 1, post, 6, 1);
+            put(level, chunk, Blocks.SPRUCE_FENCE, post, 7, 1);
+            put(level, chunk, Blocks.SPRUCE_LOG, post, 0, 2);
+            stair(level, chunk, Blocks.SPRUCE_STAIRS, BACK, Half.BOTTOM, post, 1, 2);
+            stair(level, chunk, Blocks.DARK_OAK_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.TOP, post - side, 4, 1);
+            placeBlock(level, Blocks.WALL_BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(WallBannerBlock.FACING, BACK), post, 4, 0, chunk);
+            // A lamp on each side, inside, where it can't be seen from far away.
+            placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), post - side, 3, 1, chunk);
         }
-        for (int x = 0; x <= 4; x++) {
-            fill(level, chunk, Blocks.WOOL_SLAB.pick(x % 2 == 0 ? DyeColor.RED : TENTS.get(look)), x, 3, 0, x, 3, 3);
-        }
-        fill(level, chunk, Blocks.BOOKSHELF, 1, 0, 0, 3, 0, 0);
-        put(level, chunk, Blocks.BOOKSHELF, 1, 1, 0);
-        placeBlock(level, Finds.candles(3), 3, 1, 0, chunk);
-        put(level, chunk, Blocks.CARTOGRAPHY_TABLE, 1, 0, 1);
-        BlockPos book = world(3, 0, 2);
-        if (chunk.isInside(book)) {
-            Finds.lectern(level, book, getOrientation(), Component.translatable("book.spellbeasts.binders_ledger.title"),
-                    Component.translatable("book.spellbeasts.binders_ledger.text"));
-        }
-    }
-
-    /** Straw figures to hit and shoot at, and a stone to sharpen things on. */
-    private void yard(WorldGenLevel level, BoundingBox chunk) {
-        for (int z : new int[] {5, 7}) {
-            put(level, chunk, Blocks.SPRUCE_FENCE, 0, 0, z);
-            put(level, chunk, z == 5 ? Blocks.TARGET : Blocks.HAY_BLOCK, 0, 1, z);
-        }
-        put(level, chunk, Blocks.CARVED_PUMPKIN, 0, 2, 7);
-        put(level, chunk, Blocks.SMITHING_TABLE, 12, 0, 5);
-        put(level, chunk, Blocks.ANVIL, 12, 0, 7);
-    }
-
-    /** Five wide and four deep, of plain wool with the Binders' red at the front and along the top. */
-    private void tent(WorldGenLevel level, BoundingBox chunk, int x) {
-        for (int z = 0; z < 4; z++) {
-            DyeColor color = z == 3 ? DyeColor.RED : TENTS.get(look);
-            BlockState left = Blocks.WOOL_STAIRS.pick(color).defaultBlockState().setValue(StairBlock.FACING, Direction.EAST);
-            BlockState right = left.setValue(StairBlock.FACING, Direction.WEST);
-            placeBlock(level, left, x, 0, z, chunk);
-            placeBlock(level, left, x + 1, 1, z, chunk);
-            placeBlock(level, right, x + 3, 1, z, chunk);
-            placeBlock(level, right, x + 4, 0, z, chunk);
-            put(level, chunk, Blocks.WOOL_SLAB.pick(DyeColor.RED), x + 2, 2, z);
-        }
-        Block back = Blocks.WOOL.pick(TENTS.get(look));
-        generateBox(level, chunk, x + 1, 0, 0, x + 3, 0, 0, back.defaultBlockState(), back.defaultBlockState(), false);
-        put(level, chunk, back, x + 2, 1, 0);
-        // One sleeps with the head at the back of the tent.
-        BlockState bed = Blocks.STRAW_BED.defaultBlockState().setValue(BedBlock.FACING, BACK);
-        placeBlock(level, bed.setValue(BedBlock.PART, BedPart.FOOT), x + 2, 0, 2, chunk);
-        placeBlock(level, bed.setValue(BedBlock.PART, BedPart.HEAD), x + 2, 0, 1, chunk);
-        // What he owns.
-        put(level, chunk, Blocks.DECORATED_POT, x + 1, 0, 1);
-        put(level, chunk, Blocks.CARPET.pick(DyeColor.RED), x + 1, 0, 2);
-        put(level, chunk, Blocks.LANTERN, x + 3, 0, 1);
-        put(level, chunk, Blocks.CARPET.pick(DyeColor.RED), x + 3, 0, 2);
-    }
-
-    private void cage(WorldGenLevel level, BoundingBox chunk) {
-        BlockState post = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
-        BlockState bars = Blocks.IRON_BARS.defaultBlockState();
-        BlockState planks = Blocks.SPRUCE_PLANKS.defaultBlockState();
-        int west = CAGE.getX() - 2;
-        int north = CAGE.getZ() - 2;
-        generateBox(level, chunk, west, 0, north, west + 4, 2, north + 4, bars, bars, false);
-        generateAirBox(level, chunk, west + 1, 0, north + 1, west + 3, 2, north + 3);
-        generateBox(level, chunk, west, 3, north, west + 4, 3, north + 4, planks, planks, false);
-        for (int x = west; x <= west + 4; x += 4) {
-            for (int z = north; z <= north + 4; z += 4) {
-                generateBox(level, chunk, x, 0, z, x, 2, z, post, post, false);
-            }
-        }
-        // A low roof with a rim, and a lamp beside the door to watch it by.
-        generateBox(level, chunk, west + 1, 4, north + 1, west + 3, 4, north + 3, Blocks.SPRUCE_SLAB.defaultBlockState(), Blocks.SPRUCE_SLAB.defaultBlockState(), false);
-        for (int x : new int[] {west, west + 4}) {
-            put(level, chunk, Blocks.SPRUCE_FENCE, x, 4, north);
-        }
-        BlockState door = Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
-        placeBlock(level, door, CAGE.getX(), 0, north, chunk);
-        placeBlock(level, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), CAGE.getX(), 1, north, chunk);
+        BlockState beam = Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        generateBox(level, chunk, MIDDLE - 4, 5, 1, MIDDLE + 4, 5, 1, beam, beam, false);
+        fill(level, chunk, Blocks.DARK_OAK_SLAB, MIDDLE - 2, 6, 1, MIDDLE + 2, 6, 1);
+        put(level, chunk, Blocks.SKELETON_SKULL, MIDDLE, 7, 1);
+        put(level, chunk, Blocks.DARK_OAK_PLANKS, MIDDLE, 6, 1);
+        put(level, chunk, Blocks.IRON_CHAIN, MIDDLE, 4, 1);
+        put(level, chunk, Blocks.IRON_BARS, MIDDLE, 3, 1);
     }
 
     private void fire(WorldGenLevel level, BoundingBox chunk) {
-        put(level, chunk, Blocks.CAMPFIRE, FIRE.getX(), 0, FIRE.getZ());
-        BlockState log = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
-        BlockState lying = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-        generateBox(level, chunk, 6, 0, 4, 7, 0, 4, lying, lying, false);
-        placeBlock(level, log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 9, 0, 6, chunk);
-        // A pot over the fire, which stays open to the sides.
-        for (int z : new int[] {FIRE.getZ() - 1, FIRE.getZ() + 1}) {
-            fill(level, chunk, Blocks.SPRUCE_FENCE, FIRE.getX(), 0, z, FIRE.getX(), 2, z);
-        }
-        BlockState beam = log.setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
-        generateBox(level, chunk, FIRE.getX(), 3, FIRE.getZ() - 1, FIRE.getX(), 3, FIRE.getZ() + 1, beam, beam, false);
-        put(level, chunk, Blocks.IRON_CHAIN, FIRE.getX(), 2, FIRE.getZ());
-        put(level, chunk, Blocks.CAULDRON, FIRE.getX(), 1, FIRE.getZ());
-    }
-
-    private void stores(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
-        loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), BARREL_LOOT, BARREL.getX(), 0, BARREL.getZ());
-        // Bins and sacks behind the rack, and a table with tools. No second barrel, because one would expect something in it.
-        for (int x = 7; x < SIZE; x++) {
-            int kind = chance(x, 0, 12, 4);
-            put(level, chunk, kind == 0 ? Blocks.HAY_BLOCK : kind == 1 ? Blocks.COMPOSTER : kind == 2 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.AIR, x, 0, 12);
-        }
-        put(level, chunk, Blocks.STRIPPED_SPRUCE_LOG, 12, 0, 12);
-        put(level, chunk, Blocks.HAY_BLOCK, 12, 1, 12);
-        placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), 11, 0, 8, chunk);
-        put(level, chunk, Blocks.FLOWER_POT, 11, 1, 8);
-        put(level, chunk, Blocks.STONECUTTER, 11, 0, 9);
-        // The rack: two posts and a beam, with chains and a lantern hanging from it.
-        for (int x : new int[] {8, 12}) {
-            generateBox(level, chunk, x, 0, 11, x, 1, 11, Blocks.SPRUCE_FENCE.defaultBlockState(), Blocks.SPRUCE_FENCE.defaultBlockState(), false);
-        }
-        BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
-        generateBox(level, chunk, 8, 2, 11, 12, 2, 11, beam, beam, false);
-        put(level, chunk, Blocks.IRON_CHAIN, 9, 1, 11);
-        put(level, chunk, Blocks.IRON_CHAIN, 11, 1, 11);
-        placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), 10, 1, 11, chunk);
-    }
-
-    /** Trodden earth that frays out at the edges, on solid ground. */
-    private void ground(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
-        for (int x = 0; x < SIZE; x++) {
-            for (int z = 0; z < SIZE; z++) {
-                boolean isEdge = x == 0 || z == 0 || x == SIZE - 1 || z == SIZE - 1;
-                boolean isCovered = getBlock(level, x, 0, z, chunk).isSolid();
-                BlockState below = getBlock(level, x, -1, z, chunk);
-                boolean isFirm = below.isSolid();
-                if (Math.abs(x - CAGE.getX()) <= 1 && Math.abs(z - CAGE.getZ()) <= 1) {
-                    put(level, chunk, Blocks.SPRUCE_PLANKS, x, -1, z);
-                } else if (x == BARREL.getX() && z == BARREL.getZ()) {
-                    // So that nobody quickly digs his way to it from below, where the Binders don't see him.
-                    put(level, chunk, Blocks.COBBLED_DEEPSLATE, x, -1, z);
-                } else if (!isFirm || !isEdge || random.nextBoolean()) {
-                    // A path under a block would turn into dirt. No kind of dirt, because the trees come after the camp.
-                    put(level, chunk, isCovered || random.nextInt(4) == 0 ? Blocks.PACKED_MUD : Blocks.DIRT_PATH, x, -1, z);
+        for (int x = MIDDLE - 1; x <= MIDDLE + 1; x++) {
+            for (int z = MIDDLE - 1; z <= MIDDLE + 1; z++) {
+                if (x == MIDDLE && z == MIDDLE) {
+                    put(level, chunk, Blocks.CAMPFIRE, x, 0, z);
+                } else if (x != MIDDLE && z != MIDDLE) {
+                    put(level, chunk, chance(x, 0, z, 2) == 0 ? Blocks.COBBLESTONE_SLAB : Blocks.ANDESITE_SLAB, x, 0, z);
                 }
-                fillColumnDown(level, Blocks.DIRT.defaultBlockState(), x, -2, z, chunk);
             }
         }
+        // A pot over it.
+        for (int side : new int[] {-1, 1}) {
+            fill(level, chunk, Blocks.SPRUCE_FENCE, MIDDLE + side, 0, MIDDLE, MIDDLE + side, 2, MIDDLE);
+        }
+        BlockState beam = Blocks.STRIPPED_SPRUCE_LOG.defaultBlockState();
+        generateBox(level, chunk, MIDDLE - 1, 3, MIDDLE, MIDDLE + 1, 3, MIDDLE, beam.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X),
+                beam.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), false);
+        put(level, chunk, Blocks.CAULDRON, MIDDLE, 2, MIDDLE);
+        // Seats.
+        BlockState across = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
+        generateBox(level, chunk, MIDDLE - 1, 0, MIDDLE + 3, MIDDLE + 1, 0, MIDDLE + 3, across, across, false);
+        stair(level, chunk, Blocks.SPRUCE_STAIRS, Direction.WEST, Half.BOTTOM, MIDDLE - 4, 0, MIDDLE);
+        stair(level, chunk, Blocks.SPRUCE_STAIRS, Direction.EAST, Half.BOTTOM, MIDDLE + 4, 0, MIDDLE);
+        // Crooked lamp posts on the way to the gate.
+        fill(level, chunk, Blocks.SPRUCE_FENCE, MIDDLE - 2, 0, 7, MIDDLE - 2, 2, 7);
+        fill(level, chunk, Blocks.SPRUCE_FENCE, MIDDLE - 2, 3, 7, MIDDLE - 1, 3, 7);
+        placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), MIDDLE - 1, 2, 7, chunk);
+    }
+
+    /** At the back, where everyone can see who goes there: their barrel under a small roof, with wood and boxes round it. */
+    private void stores(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
+        int z = LAST - 4;
+        loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), LOOT, MIDDLE, 0, z);
+        for (int side : new int[] {-2, 2}) {
+            fill(level, chunk, Blocks.SPRUCE_FENCE, MIDDLE + side, 0, z + 1, MIDDLE + side, 2, z + 1);
+            fill(level, chunk, Blocks.SPRUCE_FENCE, MIDDLE + side, 0, z - 1, MIDDLE + side, 1, z - 1);
+        }
+        for (int x = MIDDLE - 2; x <= MIDDLE + 2; x++) {
+            placeBlock(level, Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.BOTTOM), x, 3, z + 1, chunk);
+            placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), x, 2, z, chunk);
+            placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState(), x, 2, z - 1, chunk);
+        }
+        BlockState log = Blocks.SPRUCE_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
+        generateBox(level, chunk, MIDDLE + 1, 0, z, MIDDLE + 1, 1, z + 1, log, log, false);
+        put(level, chunk, Blocks.COMPOSTER, MIDDLE - 1, 0, z);
+        put(level, chunk, Blocks.HAY_BLOCK, MIDDLE - 1, 0, z + 1);
+        put(level, chunk, Blocks.DECORATED_POT, MIDDLE - 1, 1, z + 1);
     }
 
     // Creatures
 
-    private void people(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
-        int beastLevel = Math.min(3, BeastEntity.wildLevel(level, world(FIRE)));
-        binder(level, chunk, BinderModule.CATCHER, 6, 7, beastLevel);
-        binder(level, chunk, BinderModule.GUARD, 6, 10, beastLevel);
-        if (beastLevel >= 2) {
-            binder(level, chunk, BinderModule.SCRIBE, 10, 7, beastLevel);
+    private void people(WorldGenLevel level, BoundingBox chunk) {
+        binder(level, chunk, BinderModule.CATCHER, MIDDLE - 2, MIDDLE - 2);
+        binder(level, chunk, BinderModule.CATCHER, MIDDLE + 2, MIDDLE + 5);
+        binder(level, chunk, BinderModule.GUARD, MIDDLE + 1, 5);
+        binder(level, chunk, BinderModule.SCRIBE, MIDDLE - 2, MIDDLE + 4);
+    }
+
+    private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int z) {
+        if (chunk.isInside(world(x, 0, z))) {
+            settle(level, chunk, type, beastLevel(level), x, 0, z, binder -> binder.setHomeTo(world(MIDDLE, 0, MIDDLE), STAY_WITHIN));
         }
-        settle(level, chunk, captive(level, random).entity(), beastLevel, CAGE.getX(), 0, CAGE.getZ(), captive -> captive.shutIn(world(CAGE)));
     }
 
-    private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int z, int beastLevel) {
-        settle(level, chunk, type, beastLevel, x, 0, z, binder -> binder.setHomeTo(world(FIRE), STAY_WITHIN));
+    /** Not below II, because people come here with good gear. */
+    private int beastLevel(WorldGenLevel level) {
+        return Math.clamp(BeastEntity.wildLevel(level, world(MIDDLE, 0, MIDDLE)), 2, 3);
     }
 
-    /** A beast that lives around here, or if there is none, any that could walk in from somewhere. */
-    private BeastType<?> captive(WorldGenLevel level, RandomSource random) {
-        List<BeastType<?>> local = BeastTypes.onLandIn(level.getBiome(world(CAGE)));
-        List<BeastType<?>> choice = !local.isEmpty() ? local
-                : BeastTypes.all().stream().filter(type -> type.spawns() != null && !type.curse()).toList();
+    /** A beast whose lair could be around here, above the ground. None of the water, which would lie in its cage like a fish. */
+    static BeastType<?> captive(Holder<Biome> biome, RandomSource random) {
+        List<BeastType<?>> local = LAND.stream().filter(group -> biome.is(group.biomes()))
+                .flatMap(group -> group.beastsIn(biome).stream()).toList();
+        List<BeastType<?>> choice = local.isEmpty() ? BeastGroup.PLAINS.beasts() : local;
         return choice.get(random.nextInt(choice.size()));
-    }
-
-    private BlockPos world(BlockPos pos) {
-        return world(pos.getX(), pos.getY(), pos.getZ());
     }
 }

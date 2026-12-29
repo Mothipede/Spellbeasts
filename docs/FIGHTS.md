@@ -55,7 +55,7 @@ The owner of a den only comes to what lies within 12 blocks of its home.
 The journal names the bait of a beast as soon as you have found its first track.
 
 ### Sleep
-A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare and the Kitefox never sleep, and nothing sleeps where there are no days. Only the Riptail sleeps at any time, afloat on its back, and its voice is still heard. The hinds keep watch while their stag lies there, but don't warn it.
+A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The owner of a den does so every morning, at home. The Quarrymole, the Hushmoth, the Leadtoad, the Mockmonkey, the Gravemare, the Kitefox and the Riptail never sleep, and nothing sleeps where there are no days. The hinds keep watch while their stag lies there, but don't warn it.
 
 **On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
 
@@ -153,15 +153,19 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 **Artillery. Keep moving, or turn its own bolt on it.**
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, crest of three quills 1x1x8, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
+**A rare one** is charred, with light running in branches under its feathers and the lightning rods of its hunters in its back.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
-**Health** 50. **Speed** 3.4. Stays 10 to 14 away.
+**Health** 115. **Speed** 3.4. Stays 10 to 14 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
-| Three steps (every 2nd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
-| Spear (close) | 14/4/20 | 4 in a line | 6.5 | Neck folds into an S | Step aside, then hit it |
+| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 17 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
+| Three steps (every 2nd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 12 | Crest lifts three times | Turn round |
+| Spear (close) | 14/4/20 | 4 in a line | 13 | Neck folds into an S | Step aside, then hit it |
+| Rare: cage | 30/21/20 | Six rings in a circle round you, shown after 10 t, then one in the middle at 50 t | 14 | Wings and beak go up and stay up | Stand still in the middle, then walk out |
+| Rare: march | 30/29/16 | Eight rings in a row from the bird through you, 3 apart, one every 4 t | 14 | Neck straight out, nods with every bolt | Step out of the row |
+| Rare: dive (from 5 to 16 away) | 22/14/26 | Comes down where you will be, 2 wide | 16 | Crouches, wings straight up | Turn round, then hit it while its beak is stuck |
 
 **Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
 Bolts need open sky. Under a roof it comes in with the spear, also as a helper. On a ladder or the edge of a pillar you are out of its reach.
@@ -306,25 +310,30 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 ## 2d. The beast of the water
 
 ### Riptail
-**An otter with a favourite stone. Get to the stone first, and it follows you anywhere.**
+**A river wolf. Water carries it, dry land doesn't: step aside from its roll, and it lies stranded.**
 
-**Look:** a sleek sea otter with a pale face and a broad tail, 0.6 x 0.5 (hitbox 0.8 x 0.8), its stone under one arm. Colour `#2F9E9A`. When nothing is going on it floats on its back, asleep.
-**Sound:** chirps `entity.dolphin.play` (1.6), taps `entity.turtle.egg_crack` (1.4), begs `entity.dolphin.ambient_water` (1.7).
-**Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It appears on the water too.
-**Health** 48. **Speed** 7.0 in the water, 2.4 on land, 5.0 behind its stone.
+**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, fangs that no lip covers, and a tail that ends in a glowing saw. Fur `#2E231D`, saw and eyes `#2F9E9A` `#7BF0E6`. Its stone is under its left arm.
+**A rare one** has gone grey, is blind in one eye, and carries harpoons, a trident, an iron collar and a hook that others have left in it.
+**Sound:** a wet growl, teeth, and three taps on a stone.
+**Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
+**Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
 
-It swims from place to place, 5 to 10 blocks off you, and fights just as well someone who stays on the bank. Without water near you it comes after you on foot. It never dives, never pulls you under, and its tail throws you away from it.
+It swims round you, 4 to 8 blocks off, and after about every second attack it comes straight for you, on land too. After the others it goes back to the water first. It never dives and never pulls you under.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 5, soaks | Three taps on the stone, each higher | Turn round after the last tap, or raise a shield |
-| Spin (if you or it is in the water) | 16/20/24 | 10, 0.5 b/t, turns after you 2 degrees a tick | 6.5, soaks | Swims a ring of spray | Step aside late, then hit it while it drifts |
-| Tail slap | 12/24/6 | 2.8 in front | 4, long throw, soaks | Lifts its tail | Step back |
-| ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 4, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
+| Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 12, soaks | Rears up, whets the stone on its teeth three times, each higher | Turn round after the last tap, or raise a shield |
+| Roll | 16/20/24 | 11, 0.58 b/t, turns after you 3 degrees a tick | 15, soaks | Coils into a ring of spray | Step aside late |
+| Bites (close) | 12/10/12 | 2.4, two of them, 7 t apart | 8 each | Head back and to one side, jaws wide open | Step back twice |
+| Tail slap | 12/24/6 | 2.8 in front | 9, long throw, soaks | Lifts its tail | Step back |
+| ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 9, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
+| Rare: frenzy | 18/55/24 | Three rolls of 8 blocks, aimed anew each time, 21 t apart | 12 each | Snarls, tail up, jaws wide open | Step aside three times |
+| Rare: maelstrom | 20/36/16 | Two rings of water to 9 blocks, 14 t apart, 0.42 b/t | 11 each | Tail over its back like a scorpion | Jump each of them |
 
-**Trick: take its stone.** The stone skips up to 6 blocks past you and lies there, on land or afloat, in a ring of bubbles. The otter leaves it for 50 t. Touch it first and it hovers over your head: the otter stops fighting and runs after you, as far up the beach as you like, for 160 t at most. When it reaches you it sits up and begs: **open 100 t**. Then it snatches the stone back. A shield drops the stone 3 blocks in front of you.
-**Low health:** the stone turns round behind you and comes back along the same line. **Extras:** salmon, prismarine shards.
-A stone lost in lava or the void is back in its paws after 60 t. It is part of the otter, no item, and never saved.
+**Trick: strand it.** A roll or a frenzy that hits nobody and ends on dry land leaves it lying there: **open 60 t**. In the water nothing happens.
+**Its stone brings it ashore.** It skips up to 6 blocks past you and lies there in a ring of bubbles; the otter leaves it for 50 t. Touch it first and it hovers over your head: for up to 200 t the otter does nothing but roll at you, with only 8 t of rest, wherever you run, until it has hit you or reached you. A shield drops the stone 3 blocks in front of you, and stops a roll: open 30 t.
+**Low health, and always if it is rare:** the stone turns round behind you and comes back along the same line. **Extras:** salmon, prismarine shards.
+A stone lost in lava or the void is back after 60 t. It is part of the otter, no item, and never saved.
 
 ---
 

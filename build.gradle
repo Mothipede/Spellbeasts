@@ -158,7 +158,8 @@ runGameTest {
     // The tests of what is saved for the add-on need it switched on. "-Pbase" tests the game as players get it: only BaseTests.
     def base = providers.gradleProperty('base').present
     jvmArgs "-Dspellbeasts.extended=${!base}"
-    if (base) { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test:base_*" }
+    // "-Pbase=all" runs every test that way: those of the add-on then fail, but the rest shows whether the fights hold without it.
+    if (base && providers.gradleProperty('base').get() != 'all') { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test:base_*" }
     // "-Ptests=mockmonkey" runs only the tests of MockmonkeyTests, "-Ptests=mockmonkey_tests_the_arrow*" only some of them.
     providers.gradleProperty('tests').getOrNull()?.with { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test:${it.contains('_tests') ? it : it + '_tests*'}" }
 }

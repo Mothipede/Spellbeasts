@@ -625,6 +625,11 @@ public abstract class Fighter extends Monster {
         return code < CODE_ATTACK ? null : attacks().get(code - (code < CODE_RECOVERY ? CODE_ATTACK : CODE_RECOVERY));
     }
 
+    /** For a figure that is only looked at: shows this attack from its beginning, or none. Works on the client. */
+    public final void showAttack(@Nullable Attack attack) {
+        play(attack == null ? CODE_NONE : CODE_ATTACK + attacks().indexOf(attack));
+    }
+
     // Every tick
 
     @Override

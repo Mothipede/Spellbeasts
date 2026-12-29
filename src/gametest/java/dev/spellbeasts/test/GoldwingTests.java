@@ -74,7 +74,10 @@ public final class GoldwingTests {
             helper.assertFalse(bird.isOpen(), "It is open after a dive that worked");
         });
         Goldwing stronger = bird(helper, 3, IN_THE_AIR.add(0, 0, -0.5));
-        helper.runAfterDelay(36, () -> begin(stronger, player, "swoop"));
+        helper.runAfterDelay(36, () -> {
+            player.setHealth(player.getMaxHealth());
+            begin(stronger, player, "swoop");
+        });
         helper.runAfterDelay(71, () -> {
             assertCarries(helper, stronger, Items.DIAMOND, 2);
             helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 7, "diamonds left");
