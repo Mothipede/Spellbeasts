@@ -174,9 +174,7 @@ public class Leadtoad extends BeastEntity {
     /** Slow, but it hurries when its target is far away: nobody gets rid of it by walking, only by sprinting. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (tickCount % 10 == 0) {
-            getNavigation().moveTo(target, isFar(distance) ? HURRY : 1);
-        }
+        walkTo(target, isFar(distance) ? HURRY : 1);
     }
 
     /** How many blocks of free height there are above the creature's feet, up to the height of a high hop. */
