@@ -380,9 +380,9 @@ Whoever is killed by a beast loses a use of every rune, gets Curse of Binding on
 |---|---|---|---|---|---|
 | Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
 | Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
-| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back | Step back |
+| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back, then its empty sleeve runs out to more than twice its length | Step back |
 
-**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
+**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Before each squeeze the seams of the coat light up and it closes round your sides. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -397,7 +397,9 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 16 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
-| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up | Step back |
+| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up, claws out | Step back |
+
+Its claws only come out to pounce and rake. Before it vanishes again its tail smokes more and more for 16 t: the last chance to hit it.
 
 **Trick: strike first.** Hit it while it is unseen: **open 60 t**, and visible. Swing where the prints lead. A snowball or splash bottle that hits it counts too.
 **Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. Then it stands panting: open 60 t. **Extras:** string, phantom membrane.
@@ -411,9 +413,10 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp | 16/5/16 | 3.5, and lunges 1 | 11, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
+| Gulp (within 3.5) | 16/5/16 | 2.4, and lunges 2.5. The jaws shut at 18 | 11, and eats one food from your hotbar | Jaw drops open, its throat lights up | Step back, or shield |
 | Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 17 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
 | Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 14 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
+| Whirl (every 5 s, only at who stands within 3.2 behind it) | 14/8/22 | 2.4 all round, once and a half, with its broken chain | 10 | Turns its head away and the chain rattles out to full length | Don't stay behind it: hit and back off |
 
 Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
@@ -460,6 +463,7 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 |---|---|---|---|---|---|
 | Ink shot (every 60 t) | 18/8/14 | 0.6 b/t, 24 far. If you run, two drops: one to where you are, one to where you are running | 4, Blindness 2 s | Dips the quill | Get between the two or turn, or **hit it back** like a ghast's fireball: he is **open 80 t** |
 | Blot (every 8.5 s) | 30/20/14 | Puddle, radius 2.5, lies 94 t while he moves on | 1.5 every 20 t, slows | He lifts his inkwell. For 20 t a dark stain spreads where you are running to, or under you if you stand | Turn round, or walk off it |
+| Burn (every 7 s, within 3.2) | 17/5/18 | 2.2, a wide swing | 5, and you burn for 3 s | Pulls a roll of paper off his back and lights it at his candle | Step back, or hit him first and go |
 
 ---
 
@@ -479,6 +483,7 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 |---|---|---|---|---|---|
 | Key fan | 16/2/16 | 5 keys, 16 far, 1 b/t. Every second fan flies to where you are running | 6 | Five keys turn to you | Between two keys, or behind a pillar |
 | Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump, or run straight away from him: only the first of its two rounds hurts |
+| Shut (from 4.5 to 16 away, every 6.5 s) | 30/14/16 | A ring of keys where you will be | 8, holds and slows | He stabs the floor, and the keys behind his head shoot into it and rise round you | Out between two keys before they shut. He has none behind his head until they are back |
 | **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand, 24 away | - | A great key turns three times at your weapon | Choose what you hold |
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.

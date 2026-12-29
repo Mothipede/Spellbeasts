@@ -16,6 +16,8 @@ final class BinderModel extends BeastModel<BinderRenderState> {
             "scribe_cap", "scribe_ink", "scribe_quill", "scribe_desk", "scribe_scrolls");
 
     private final KeyframeAnimation shieldDown;
+    /** The roll of paper that the Scribe burns. */
+    private final ModelPart torch;
 
     /** @param kind {@code catcher}, {@code guard} or {@code scribe} */
     BinderModel(ModelPart root, String kind, BeastAnimations animations) {
@@ -24,12 +26,14 @@ final class BinderModel extends BeastModel<BinderRenderState> {
         for (String gear : GEAR) {
             parts.apply(gear).visible = gear.startsWith(kind);
         }
+        torch = parts.apply("scribe_torch");
         shieldDown = BinderAnimations.SHIELD_DOWN.bake(root);
     }
 
     @Override
     public void setupAnim(BinderRenderState state) {
         super.setupAnim(state);
+        torch.visible = "burn".equals(state.attack) && state.deathTime == 0;
         if (state.attack == null && !state.isOpen && state.deathTime == 0) {
             shieldDown.apply(state.jammed, state.ageInTicks);
         }

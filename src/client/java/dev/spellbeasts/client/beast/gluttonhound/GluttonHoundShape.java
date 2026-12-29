@@ -42,6 +42,21 @@ public final class GluttonHoundShape {
         chainMid.addOrReplaceChild("chain_end", CubeListBuilder.create()
                 .texOffs(64, 60).addBox(-1F, -0.2F, 0F, 2F, 2F, 0F),
                 PartPose.offset(0F, 2.2F, 0F));
+        neck.addOrReplaceChild("chain_whip", CubeListBuilder.create()
+                .texOffs(124, 57).addBox(-1F, 0F, 0F, 2F, 3F, 0F)
+                .texOffs(116, 57).addBox(0F, 3F, -1F, 0F, 3F, 2F)
+                .texOffs(124, 57).addBox(-1F, 6F, 0F, 2F, 3F, 0F)
+                .texOffs(116, 57).addBox(0F, 9F, -1F, 0F, 3F, 2F)
+                .texOffs(124, 57).addBox(-1F, 12F, 0F, 2F, 3F, 0F)
+                .texOffs(116, 57).addBox(0F, 15F, -1F, 0F, 3F, 2F)
+                .texOffs(124, 57).addBox(-1F, 18F, 0F, 2F, 3F, 0F)
+                .texOffs(116, 57).addBox(0F, 21F, -1F, 0F, 3F, 2F)
+                .texOffs(124, 57).addBox(-1F, 24F, 0F, 2F, 3F, 0F)
+                .texOffs(116, 57).addBox(0F, 27F, -1F, 0F, 3F, 2F)
+                .texOffs(124, 57).addBox(-1F, 30F, 0F, 2F, 3F, 0F)
+                .texOffs(116, 57).addBox(0F, 33F, -1F, 0F, 3F, 2F)
+                .texOffs(64, 60).addBox(-1F, 36F, 0F, 2F, 2F, 0F),
+                PartPose.offset(0F, 4.4F, -3F));
         PartDefinition head = neck.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 18).addBox(-4.5F, -4.6F, -6.4F, 9F, 6F, 7F)
                 .texOffs(20, 60).addBox(-4F, -5F, -6.8F, 8F, 1F, 3F)

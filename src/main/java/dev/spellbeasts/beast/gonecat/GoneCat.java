@@ -48,6 +48,8 @@ public final class GoneCat extends BeastEntity {
     private static final int SEEN_AFTER_SHIELD = 80;
     /** It takes this long to vanish once it could, which leaves time for a rake. */
     private static final int VANISHING = 10;
+    /** Before it vanishes, its tail goes up in more and more smoke for this long: the last chance to hit it. */
+    private static final int SMOKES = 16;
     private static final int FRENZY_POUNCES = 3;
     private static final int DARKNESS = 60;
     /** In its frenzy it gets up this many ticks after landing instead of staying down. */
@@ -169,9 +171,19 @@ public final class GoneCat extends BeastEntity {
         super.customServerAiStep(level);
         if (seenTicks > 0) {
             seenTicks--;
+            if (seenTicks < SMOKES && !isOpen()) {
+                smoke(level);
+            }
         } else if (!isUnseen() && currentAttack() == null && !isOpen()) {
             vanish();
         }
+    }
+
+    /** The tail, which is half smoke already, dissolves first. */
+    private void smoke(ServerLevel level) {
+        Vec3 tail = position().subtract(Vec3.directionFromRotation(0, yBodyRot).scale(0.95 * getScale()));
+        int count = 1 + (SMOKES - seenTicks) / 5;
+        WarningParticles.send(level, ParticleTypes.SMOKE, tail.x, getY(0.8), tail.z, count, 0.08, 0.08, 0.08, 0.01);
     }
 
     @Override

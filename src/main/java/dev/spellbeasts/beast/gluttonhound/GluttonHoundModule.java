@@ -10,6 +10,8 @@ public final class GluttonHoundModule {
     static final SoundEvent BITE = ModSounds.register("beast.glutton_hound.bite");
     static final SoundEvent FLOP = ModSounds.register("beast.glutton_hound.flop");
     static final SoundEvent INHALE = ModSounds.register("beast.glutton_hound.inhale");
+    /** Its broken chain, dragged and then flying. */
+    static final SoundEvent CHAIN = ModSounds.register("beast.glutton_hound.chain");
     static final SoundEvent HURT = ModSounds.register("beast.glutton_hound.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.glutton_hound.death");
     static final SoundEvent FEED = ModSounds.register("power.glutton_hound.feed");
@@ -17,7 +19,7 @@ public final class GluttonHoundModule {
     public static final BeastType<GluttonHound> TYPE = BeastType.builder("glutton_hound", GluttonHound::new)
             .size(1.2F, 1.2F).health(120).speed(3.6F)
             .color(0xC4574E)
-            .attacks(GluttonHound.GULP, GluttonHound.BELLY_FLOP, GluttonHound.INHALE, GluttonHound.EAT)
+            .attacks(GluttonHound.GULP, GluttonHound.BELLY_FLOP, GluttonHound.INHALE, GluttonHound.EAT, GluttonHound.WHIRL)
             .power(new GluttonHoundPower())
             .curse()
             .register();
