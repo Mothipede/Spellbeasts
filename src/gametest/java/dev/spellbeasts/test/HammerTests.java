@@ -4,13 +4,13 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.hammer.BlockTiers;
 import dev.spellbeasts.hammer.EnchantingOffers;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.hammer.Tempering;
 import dev.spellbeasts.hammer.TieredBlock;
-import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;

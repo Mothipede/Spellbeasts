@@ -2,9 +2,9 @@ package dev.spellbeasts.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.hammer.TieredBlock;
-import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.item.ModItems;
 import java.nio.file.Path;
 import java.util.List;
