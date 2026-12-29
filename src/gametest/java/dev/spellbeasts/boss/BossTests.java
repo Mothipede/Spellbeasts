@@ -532,9 +532,9 @@ public final class BossTests {
                     setForced(level, chunk, false);
                 })
                 // The chunk stays in memory for a while after nothing needs it any more.
-                .thenWaitUntil(() -> helper.assertTrue(lectern.isRemoved(), "The chunk is still loaded"))
+                // The boss may stand in another chunk than the lectern, and that one may go a little later.
+                .thenWaitUntil(() -> helper.assertTrue(lectern.isRemoved() && boss.isRemoved(), "Lectern or boss is still loaded"))
                 .thenExecute(() -> {
-                    helper.assertTrue(boss.isRemoved(), "The boss went with the chunk");
                     setForced(level, chunk, true);
                     ArenaLecternBlockEntity again = (ArenaLecternBlockEntity) level.getBlockEntity(far);
                     helper.assertTrue(again != lectern, "The lectern was loaded anew");

@@ -334,11 +334,12 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
 - **One normal hitbox each.** None needs extra parts.
-- Damage is in plain numbers on Normal. Health +50 % for each extra player.
+- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
 - **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
-- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row.
-- Nobody can break or place blocks in the arena while the boss is awake.
+- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits.
+- Nobody can break or place blocks in the arena while the boss is awake, and explosions do it no damage.
+- **Only players hurt a boss,** and the beasts from their books. Golems, tamed wolves and creepers do nothing to it.
 - **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
 - **If everyone inside is dead for 10 s,** the boss heals, sleeps again and the door opens. Gear drops as usual, and your broken-out beast stands over it.
 - **Drops:** its hammer, 16 essence, 4 to 8 runesilver ingots. A hot weapon takes the Elder.
@@ -349,7 +350,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 
 **Look:** an old Emberwolf the size of a ravager, 2.0 x 2.2, 3.6 long, ribs glowing through its flanks, one ear torn. Body 24x20x38, ruff 28x25x15, head 16x14x15, snout 8x7x11, legs 6x16x6, tail 6x6x24, flame planes 22x16. Slag `#1C1715` `#2F2622` `#463831`, glow `#FF5A14`. Its mane goes from orange to yellow to white with each phase.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
-**Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x2 hang 5 up at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
+**Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
 **Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
 **How long:** 2 to 3 minutes in diamond gear. A test's player who never dodges, never rests and opens it 6 times needs 1:30.
 
@@ -359,7 +360,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 | Paw swipe | all | 14/4/14 | 3.5 in front | 10 | Paw lifts | Go round to its flank |
 | Tail | all | 14/6/14 | 3.5 behind | 8 | Tail curls high | Step out |
 | Ember breath | all | 26/40/20 | Cone of 8, turning slowly | 4 every 10 t, burns | Chest swells and glows | Run round it, faster than it turns |
-| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too |
+| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too. Water on him during the wind-up only delays it |
 | Wildfire run | 3 | 28/60/30 | Round the wall, then through the middle, leaving fire for 80 t | 13 | Backs up to the wall, claws screech | Middle first, then the wall |
 
 **Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open**. The tank refills in 30 s. The water is an effect, not blocks.
