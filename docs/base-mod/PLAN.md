@@ -4,6 +4,17 @@ Settled with moth, who owns the mod, on 29 December 2026. **(my pick)** marks a 
 
 Beasts replace enchanting. You make a map, find a lair, beat the beast inside, and your gear gets a normal Minecraft enchantment. It should feel like vanilla, only more fun: exploration and fights of skill instead of cows, sugar cane and villagers.
 
+
+## Rule for how every beast looks (moth, 23:16; wins over anything older)
+**Everything on a beast has a job in its fight.** Scarier means "this could beat me up", like a boar, a bull or a big scorpion. It doesn't mean horror: no long teeth, red eyes, blood, crystals or horns that are only there to look scary.
+- The models to follow: **Nine Swords** (the blades in its back shake, it lands on them and drives them deeper, and that gives it power) and **Long Thunder** (the spikes on its head shoot out and call the lightning). The Gravemare is right too: soul fire, because that is what fire is where it lives.
+- **Grounded:** made of the land it lives in and of what the animal is.
+- **It reacts:** what an attack uses moves, grows, glows or goes away while that attack runs (flames flare, spines leave gaps, ink drains). A part that no attack uses is given a job, or it is removed. This goes for ordinary and rare ones, all of them.
+- **Small, cute animals** (frog, fox, otter, hare) have to look like an actual enemy through build, stance, weight and size of what they fight with, not through gore.
+- **It fights like the animal it is** (moth, 23:17). A bull rams, a horse kicks, an otter spins through the water, a monkey swings, a frog hops and shoots its tongue. Both the attack and the way it moves come from the real animal, and it is clever about it.
+- **Check both ways:** every attack visibly comes from the part that the model shows, and every striking part shows up in an attack.
+- **Two skins to choose from.** Model and movements stay the same, only the painting differs a little. The first keeps its names, the second is `<id>_b.png` with `<id>_b_glow(_0..3).png`, and `<id>_rare_b.png` with `<id>_rare_b_glow(_0..3).png` (more `Look`s in the painter of the beast). `/spellbeasts compare <id>` puts all four side by side in the game; a beast with the name tag "B" shows the second skin. `runClientGameTest -Pbeast=<id>` takes pictures of both.
+
 ## The loop
 1. **Get a rune.** Raid Binder camps for rune fragments and craft them into a rune. Put it on an item at the anvil for a small XP price that never goes up and doesn't depend on the item's enchantments: 5 levels (my pick).
 2. **Make a map.** At the enchanting table: a blank map, some lapis and one item from the place you want. No XP. This replaces normal table enchanting.
