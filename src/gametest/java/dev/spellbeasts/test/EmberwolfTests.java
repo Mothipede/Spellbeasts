@@ -47,6 +47,8 @@ public final class EmberwolfTests {
     private static final Attack LUNGE = attack("lunge");
     private static final Attack SNAP = attack("snap");
     private static final Attack HOWL = attack("howl");
+    private static final Attack ENCIRCLE = attack("encircle");
+    private static final Attack HARRY = attack("harry");
 
     // Lunge and snap
 
@@ -157,53 +159,97 @@ public final class EmberwolfTests {
 
     // The rare one
 
-    @GameTest(structure = ARENA, maxTicks = 80)
-    public void theStampsRingBurnsWhoStaysOnTheGround(GameTestHelper helper) {
+    /** The ring is closed all round, its fire burns, and the middle of it is free. */
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void encircleLeavesARingOfFire(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7));
+        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7.5));
         wolf.setRare(true);
-        player.setOnGround(true);
-        long start = helper.getTick();
-        Poses.attack(wolf, attack("stamp"));
+        Poses.attack(wolf, ENCIRCLE);
+        boolean[] ranOn = new boolean[1];
         helper.onEachTick(() -> {
-            if (player.getHealth() < 20) {
-                helper.assertTrue(helper.getTick() - start >= attack("stamp").windUp(), "It hit too soon");
-                helper.assertTrue(player.isOnFire(), "The ring should burn");
-                Fixtures.leave(player);
-                helper.succeed();
+            if (wolf.currentAttack() == LUNGE && !ranOn[0]) {
+                ranOn[0] = true;
+                helper.assertValueEqual(player.getHealth(), 20F, "health in the middle of the ring");
+                wolf.setNoAi(true);
+                // Into the fire, on the side where the wolf isn't.
+                Vec3 away = player.position().subtract(wolf.position()).multiply(1, 0, 1).normalize().scale(3.6);
+                player.snapTo(player.getX() + away.x, player.getY(), player.getZ() + away.z);
             }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(ranOn[0], "It should lunge when the ring is closed");
+            helper.assertTrue(player.getHealth() < 20 && player.isOnFire(), "The ring should burn");
+            Fixtures.leave(player);
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 80)
-    public void theBreathMissesWhoRunsRoundIt(GameTestHelper helper) {
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void waterPutsTheRingOut(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        Attack breath = attack("breath");
-        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 9));
+        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7.5));
         wolf.setRare(true);
-        long start = helper.getTick();
-        Poses.attack(wolf, breath);
-        helper.onEachTick(() -> {
-            // At a run, 3 blocks from it, which is 5 degrees a tick.
-            double angle = Math.toRadians(Math.max(0, helper.getTick() - start - breath.windUp() + 8) * 5);
-            stand(helper, player, new Vec3(12 + 3 * Math.sin(angle), 2, 9 + 3 * Math.cos(angle)));
+        Poses.attack(wolf, ENCIRCLE);
+        helper.runAfterDelay(ENCIRCLE.windUp() + 20, () -> {
+            helper.assertTrue(wolf.currentAttack() == ENCIRCLE, "It should still run");
+            wolf.soak();
+            wolf.setNoAi(true);
         });
-        helper.runAfterDelay(breath.length(), () -> {
-            helper.assertValueEqual(player.getHealth(), 20F, "health after running round it");
+        helper.runAfterDelay(ENCIRCLE.windUp() + 22, () -> {
+            // All the way round, and nothing burns any more.
+            for (int i = 0; i < 24; i++) {
+                stand(helper, player, CENTRE.add(3.6 * Math.cos(i * Math.PI / 12), 0, 3.6 * Math.sin(i * Math.PI / 12)));
+            }
+        });
+        helper.runAfterDelay(ENCIRCLE.windUp() + 30, () -> {
+            helper.assertFalse(player.isOnFire(), "The ring should be out");
             Fixtures.leave(player);
             helper.succeed();
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 80)
-    public void theBreathBurnsWhoStandsInIt(GameTestHelper helper) {
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void harryHitsThreeTimesWhoStandsStill(GameTestHelper helper) {
+        helper.assertValueEqual(HARRY.length(), 96, "as long as its animation");
         ServerPlayer player = arena(helper);
         Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 8));
         wolf.setRare(true);
-        Poses.attack(wolf, attack("breath"));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(player.getHealth() < 20 && player.isOnFire(), "It should burn");
+        Poses.attack(wolf, HARRY);
+        int[] blows = {0};
+        helper.onEachTick(() -> {
+            // Fire takes 1, a bite 14.
+            blows[0] += player.getHealth() < 15 ? 1 : 0;
+            player.setHealth(20);
+            stand(helper, player, CENTRE);
+        });
+        helper.runAfterDelay(HARRY.length() - 2, () -> {
+            helper.assertValueEqual(blows[0], 3, "bites");
             Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void steppingAsideEachTimeDodgesHarry(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 8));
+        wolf.setRare(true);
+        Poses.attack(wolf, HARRY);
+        long start = helper.getTick();
+        Vec3[] at = {CENTRE};
+        helper.onEachTick(() -> {
+            // Stands still until the aim is fixed, and then walks across its way until it has passed.
+            long tick = helper.getTick() - start - (HARRY.windUp() - 5);
+            if (tick >= 0 && tick < 60 && tick % 20 < 11) {
+                Vec3 aim = Vec3.directionFromRotation(0, wolf.yBodyRot);
+                at[0] = at[0].add(-aim.z * 0.215, 0, aim.x * 0.215);
+            }
+            stand(helper, player, at[0]);
+        });
+        helper.runAfterDelay(HARRY.length() - 2, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health after three steps aside");
+            Fixtures.leave(player);
+            helper.succeed();
         });
     }
 
