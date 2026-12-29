@@ -1,0 +1,4 @@
+{
+  "lightning.ring": {"subtitle": "subtitles.spellbeasts.lightning.ring", "sounds": [{"name": "minecraft:block.respawn_anchor.charge", "type": "event", "pitch": 1.6, "volume": 1}]},
+  "lightning.bolt": {"subtitle": "subtitles.spellbeasts.lightning.bolt", "sounds": [{"name": "minecraft:entity.lightning_bolt.impact", "type": "event", "pitch": 1.2, "volume": 1}]}
+}
