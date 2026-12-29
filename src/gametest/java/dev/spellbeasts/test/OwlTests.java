@@ -100,15 +100,61 @@ public final class OwlTests {
 
     // The rare one
 
-    @GameTest(maxTicks = 70)
-    public void snatchLiftsItsPrey(GameTestHelper helper) {
+    /** Up by the shoulders, and then the fall. */
+    @GameTest(maxTicks = 120)
+    public void snatchCarriesItsPreyUp(GameTestHelper helper) {
+        carried(helper, 0, 5.5, 8);
+    }
+
+    @GameTest(maxTicks = 120)
+    public void whoSneaksGetsOutOfItsClaws(GameTestHelper helper) {
+        carried(helper, 8, 1, 3.5);
+    }
+
+    /** Lets it snatch a player who sneaks this many ticks later, or never, and checks how high they got. */
+    private static void carried(GameTestHelper helper, int sneakAfter, double least, double most) {
         ServerPlayer player = player(helper, PLAYER);
+        double ground = player.getY();
         Owl owl = begin(helper, IN_THE_AIR, player, "snatch", true);
-        double[] fastest = {0};
-        helper.onEachTick(() -> fastest[0] = Math.max(fastest[0], player.getDeltaMovement().y));
-        helper.runAfterDelay(44, () -> {
+        int[] held = {0};
+        double[] highest = {0};
+        helper.onEachTick(() -> {
+            highest[0] = Math.max(highest[0], player.getY() - ground);
+            if (player.getVehicle() == owl) {
+                helper.assertTrue(player.getY() > ground - 0.1, "It pushes them into the ground: " + (player.getY() - ground));
+                if (++held[0] == sneakAfter) {
+                    player.setShiftKeyDown(true);
+                }
+            }
+        });
+        helper.runAfterDelay(100, () -> {
             helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The snatch should have hurt");
-            helper.assertTrue(fastest[0] > 0.9, "It should go up about 7 blocks, but only at " + fastest[0]);
+            helper.assertTrue(held[0] > 0, "It didn't take the player along");
+            helper.assertFalse(player.isPassenger(), "It never let go");
+            helper.assertTrue(highest[0] > least && highest[0] < most, "The player got " + highest[0] + " blocks up");
+            helper.assertFalse(owl.isNoGravity(), "It should come down, too");
+            finish(helper, owl, player);
+        });
+    }
+
+    /** It comes while they can't see. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 200, skyAccess = true)
+    public void takesOffOnceItHasBlindedSomebody(GameTestHelper helper) {
+        for (int x = 0; x < 44; x++) {
+            for (int z = 0; z < 44; z++) {
+                helper.setBlock(x, 1, z, net.minecraft.world.level.block.Blocks.STONE);
+            }
+        }
+        ServerPlayer player = Fixtures.player(helper, new Vec3(22, 2, 28));
+        player.snapTo(player.getX(), player.getY(), player.getZ(), 180, 0);
+        Owl owl = begin(helper, new Vec3(22, 2, 22), player, "stare", true);
+        boolean[] dived = {false};
+        helper.onEachTick(() -> {
+            player.setHealth(player.getMaxHealth());
+            dived[0] |= player.hasEffect(MobEffects.BLINDNESS) && owl.currentAttack() != null && owl.currentAttack().name().equals("swoop");
+        });
+        helper.runAfterDelay(150, () -> {
+            helper.assertTrue(dived[0], "It should have dived at somebody who is blind");
             finish(helper, owl, player);
         });
     }
@@ -136,7 +182,7 @@ public final class OwlTests {
 
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
     public void rareOneUsesAllItsAttacks(GameTestHelper helper) {
-        fight(helper, true, Set.of("swoop", "talons", "gust", "snatch", "stare"));
+        fight(helper, true, Set.of("swoop", "talons", "gust", "snatch", "stare", "carry"));
     }
 
     private static void fight(GameTestHelper helper, boolean rare, Set<String> expected) {

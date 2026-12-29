@@ -8,34 +8,48 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * An eagle owl in bark brown, with a face as pale as a skull and eyes that burn in it. The rare one is almost black, looks out
- * red, and wears what is left of a knight.
+ * An eagle owl in bark brown, with a pale face and eyes like lamps. A rare one is a very old bird with a large eye painted on each wing,
+ * as some moths and pygmy owls have them on their backs: it shows them when it spreads its wings, and they light up before it blinds you.
  */
 public final class Owl implements Creature {
-    private static final Ramp BARK = Ramp.of("#1C1410", "#2F2119", "#463224", "#5F4530", "#7A5B3E", "#987650");
-    private static final Ramp ASH = Ramp.of("#4B4238", "#6E6253", "#948671", "#B7AA92", "#D3C9B4");
-    private static final Ramp SOOT = Ramp.of("#0B0A0C", "#141216", "#1F1C22", "#2C2830", "#3B3640", "#4E4852");
-    private static final Ramp DUST = Ramp.of("#2B2629", "#443C3F", "#625759", "#83767A", "#A5989A");
+    /** The colours of one skin. */
+    private record Skin(Ramp dark, Ramp pale, Ramp face, String eye, String heart) { }
+
     private static final Ramp BONE = Ramp.of("#6A5E50", "#A1937D", "#CBBFA6", "#E6DDC8", "#F4EEDF");
-    private static final Ramp HORN = Ramp.of("#0C0B0C", "#1D1B1D", "#37333A", "#5F5A62");
-    private static final Ramp IRON = Ramp.of("#23262A", "#3A3F45", "#575E66", "#7B838B", "#A5ADB3");
-    private static final Ramp RUST = Ramp.of("#3A1E14", "#5E3220", "#8A4B2A");
-    private static final Ramp WOOD = Ramp.of("#3A2817", "#5E4326", "#836238");
+    private static final Ramp HORN = Ramp.of("#0C0B0C", "#1D1B1D", "#37333A", "#5F5A62", "#8D8791");
+
+    private static final Skin BARK = new Skin(Ramp.of("#1C1410", "#2F2119", "#463224", "#5F4530", "#7A5B3E", "#987650"),
+        Ramp.of("#4B4238", "#6E6253", "#948671", "#B7AA92", "#D3C9B4"), BONE, "#FF9A1F", "#FFE07A");
+    /** B: the grey of birch and lichen, with yellow eyes. */
+    private static final Skin BIRCH = new Skin(Ramp.of("#17181A", "#26282B", "#3B3E41", "#54585B", "#717677", "#90958F"),
+        Ramp.of("#585B59", "#7E827E", "#A4A8A1", "#C5C8BF", "#DFE1D9"), Ramp.of("#5F625F", "#92958F", "#BDC0B8", "#DADCD4", "#EFF0EA"), "#FFD21F", "#FFF6B0");
+    /** The rare one: as dark as the inside of a hollow tree, with gold in it. */
+    private static final Skin SOOT = new Skin(Ramp.of("#0D0B0B", "#181415", "#262021", "#372F2E", "#4B403C", "#63554C"),
+        Ramp.of("#332A26", "#54463C", "#776553", "#9A866D", "#B9A689"), Ramp.of("#4A4038", "#7C6D5D", "#A89780", "#C9BAA0", "#DFD3BC"), "#FFB52E", "#FFF0A8");
+    /** Its B: as white as a pale oak, with orange eyes like resin. */
+    private static final Skin PALE = new Skin(Ramp.of("#4A453E", "#77716A", "#9F998F", "#C1BBAF", "#DAD5CA", "#ECE8DF"),
+        Ramp.of("#8A857A", "#B3AEA2", "#D0CCC0", "#E6E3D9", "#F5F3EC"), Ramp.of("#8A8478", "#B8B2A5", "#D9D4C8", "#ECE8DF", "#FAF8F3"), "#FF7A1A", "#FFD79A");
 
     @Override public String id() { return "owl"; }
 
+    /** "spots" is for the wings alone, while the stare is coming; "flare" is for the eyes, wide open. The game lays both over the usual glow. */
     @Override public List<Look> looks() {
-        return List.of(new Look("owl", "owl", "owl_glow", 1), new Look("rare", "owl_rare", "owl_rare_glow", 1),
-            new Look("stare", "owl_rare", "owl_stare_glow", 1));
+        return List.of(new Look("owl", "owl", "owl_glow", 1), new Look("flare", "owl", "owl_flare_glow", 1),
+            new Look("b", "owl_b", "owl_b_glow", 1), new Look("b flare", "owl_b", "owl_b_flare_glow", 1),
+            new Look("rare", "owl_rare", "owl_rare_glow", 1), new Look("rare spots", "owl_rare", "owl_rare_spots_glow", 1),
+            new Look("rare_flare", "owl_rare", "owl_rare_flare_glow", 1), new Look("rare b", "owl_rare_b", "owl_rare_b_glow", 1),
+            new Look("rare b spots", "owl_rare_b", "owl_rare_b_spots_glow", 1), new Look("rare b flare", "owl_rare_b", "owl_rare_b_flare_glow", 1));
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().equals("owl") ? List.of("plate", "pauldron_*", "spike_l", "spear", "arrow_*", "fletch_*", "helm", "nasal", "cheek") : List.of();
+        return look.name().startsWith("rare") ? List.of() : List.of("ruff_*", "horn_long_*", "horn_end_*", "hook_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean rare = !look.name().equals("owl");
-        Ramp dark = rare ? SOOT : BARK, pale = rare ? DUST : ASH;
+        boolean rare = look.name().startsWith("rare");
+        List<String> words = List.of(look.name().split("[ _]"));
+        Skin skin = words.contains("b") ? rare ? PALE : BIRCH : rare ? SOOT : BARK;
+        Ramp dark = skin.dark, pale = skin.pale;
         // Feathers in rows on the back; pale below, with the dark drops that every eagle owl has.
         t.fill("*", p -> p.box.plane() ? 0 : dark.at(p.tone() + 0.02 + 0.16 * Pattern.scales(p.u, p.v, 4, 3)));
         t.fill("mantle:top,torso:top,rump:top", p -> Pattern.scales(p.fx, p.back, 4, 3) > 0.8 && Pattern.hash(p.fx / 4, p.back / 3, 5) > 0.4 ? pale.at(0.35) : Tex.KEEP);
@@ -44,10 +58,57 @@ public final class Owl implements Creature {
         t.fill("thigh_l", p -> pale.at(p.tone() + 0.05 + 0.3 * Pattern.bristle(p.fx, p.fy, 3) * 0.5));
         t.fringe("skirt:left", pale, true, 0.75);
         wings(t, dark, pale);
-        face(t, rare, look.name().equals("stare"), dark, pale);
+        if (rare) {
+            ruff(t, skin);
+            wingEyes(t, skin, words.contains("spots") || words.contains("flare"));
+        }
+        face(t, skin, words.contains("flare"));
+        // The wings have a light of their own, drawn over the one of the eyes.
+        if (words.contains("spots")) t.light("disc_l", p -> 0);
         t.fill("shin_l,sole_l,toe_*", p -> pale.at(p.tone() - 0.18 + (p.fy % 2 == 0 ? 0.12 : 0)));
-        t.fill("claw_*", p -> HORN.at(p.up > 0.5 ? 0.8 : 0.2));
-        knight(t);
+        t.fill("claw_*", p -> HORN.at(p.up > 0.5 ? 0.7 : 0.2));
+        // Longer than a knife, and worn bright along the edge.
+        t.fill("hook_*", p -> HORN.at(p.up > 0.5 ? 0.5 : p.side() && p.down == p.fh - 1 ? 0.95 : 0.3));
+    }
+
+    /** Pointed feathers, dark with a pale edge. */
+    private static void ruff(Tex t, Skin skin) {
+        t.fill("ruff_l:front", p -> {
+            int length = p.fw - (p.fy % 3 == 1 ? 0 : p.fy % 3 == 0 ? 2 : 1) - Math.max(0, p.fy - 7);
+            return p.fx >= length ? 0 : p.fx == length - 1 ? skin.pale.at(0.7) : skin.dark.at(p.fy % 3 == 1 ? 0.6 : 0.3);
+        });
+    }
+
+    /** A big eye on the outer half of each wing, clear of the head: a dark ring, the colour of its own eyes, and a black pupil with a light in it. */
+    private static void wingEyes(Tex t, Skin skin, boolean lit) {
+        int black = skin.dark.step(0) , eye = Ramp.hex(skin.eye), heart = Ramp.hex(skin.heart);
+        String[] rows = {"..kkkkk..", ".kpppppk.", "kpeeeeepk", "kpekkhepk", "kpekkkepk", "kpeeeeepk", ".kpppppk.", "..kkkkk.."};
+        // When it is not lit it is only a pattern in the feathers.
+        t.fill("primaries_l:top", p -> {
+            char c = at(rows, p.fx - 1, p.fy - 2);
+            return switch (c) {
+                case 'k' -> black;
+                case 'p' -> skin.pale.at(0.75);
+                case 'e' -> Ramp.hex(dim(skin.eye));
+                case 'h' -> skin.pale.at(0.95);
+                default -> Tex.KEEP;
+            };
+        });
+        if (lit) t.light("primaries_l:top", p -> switch (at(rows, p.fx - 1, p.fy - 2)) {
+            case 'e' -> eye;
+            case 'h' -> heart;
+            default -> 0;
+        });
+    }
+
+    private static char at(String[] rows, int x, int y) {
+        return y < 0 || y >= rows.length || x < 0 || x >= rows[y].length() ? '.' : rows[y].charAt(x);
+    }
+
+    /** Two thirds as bright. */
+    private static String dim(String colour) {
+        int c = Ramp.hex(colour);
+        return String.format("#%02X%02X%02X", (c >> 16 & 255) * 2 / 3, (c >> 8 & 255) * 2 / 3, (c & 255) * 2 / 3);
     }
 
     /** Long dark drops on a pale ground, denser towards the throat. */
@@ -81,37 +142,23 @@ public final class Owl implements Creature {
     }
 
     /** Two pale hollows with a black rim, eyes deep in them, and a brow that makes it look down on you. */
-    private static void face(Tex t, boolean rare, boolean stare, Ramp dark, Ramp pale) {
+    private static void face(Tex t, Skin skin, boolean flare) {
+        Ramp dark = skin.dark, pale = skin.pale;
         t.fill("disc_l", p -> {
             if (p.face != Face.FRONT) return dark.at(0.1);
             boolean rim = p.fx == p.fw - 1 || p.fy == p.fh - 1 && p.fx > 1 || p.fy == 0;
-            return rim ? dark.at(0.05) : BONE.at((rare ? 0.55 : 0.72) - 0.04 * p.fy + (p.fx + p.fy) % 3 * -0.07);
+            return rim ? dark.at(0.05) : skin.face.at(0.72 - 0.04 * p.fy + (p.fx + p.fy) % 3 * -0.07);
         });
-        String eye = rare ? "#FF3B22" : "#FF9A1F", heart = rare ? "#FFB08A" : "#FFE07A", o = "#0A0808";
-        String e = eye + "/" + eye, h = heart + "/" + heart;
-        t.pens("k", o, "e", e, "h", h, "s", "#7A6B58");
+        t.pens("k", "#0A0808", "e", skin.eye + "/" + skin.eye, "h", skin.heart + "/" + skin.heart, "s", "#7A6B58");
         t.stamp("disc_l", Face.FRONT, 0, 1, ".kkkk.", "kehhek", "kekkek", ".keek.", "..ss..");
-        // Wide open for the stare: the light drowns the pupil.
-        if (stare) t.light("disc_l:front", p -> {
+        // Wide open: the light drowns the pupil.
+        if (flare) t.light("disc_l:front", p -> {
             boolean corner = (p.fx == 0 || p.fx == 5) && (p.fy == 1 || p.fy == 5);
-            return p.fy < 1 || p.fy > 5 || corner ? 0 : Ramp.hex(p.fx > 0 && p.fx < 5 && p.fy > 1 && p.fy < 5 ? heart : eye);
+            return p.fy < 1 || p.fy > 5 || corner ? 0 : Ramp.hex(p.fx > 0 && p.fx < 5 && p.fy > 1 && p.fy < 5 ? skin.heart : skin.eye);
         });
         t.fill("brow_l", p -> dark.at(p.up > 0.5 ? 0.75 : p.face == Face.FRONT ? 0.35 - 0.1 * p.fy : 0.2));
-        t.fill("horn_l,horn_tip_l", p -> dark.at(0.15 + 0.3 * Pattern.bristle(p.fx, p.fy, 9) + (p.fx == 0 ? 0.2 : 0)));
+        t.fill("horn_*", p -> dark.at(0.15 + 0.3 * Pattern.bristle(p.fx, p.fy, 9) + (p.fx == 0 ? 0.2 : 0)));
         t.fill("chin", p -> pale.at(p.tone() + 0.25));
         t.fill("beak,beak_tip,jaw", p -> HORN.at(p.tone() + 0.05));
-    }
-
-    /** Dented iron with rust in the corners, a spear without its end, and arrows. */
-    private static void knight(Tex t) {
-        t.fill("plate,pauldron_*,helm,nasal,cheek,spike_l", p -> {
-            boolean edge = p.fx == 0 || p.fy == 0 || p.fx == p.fw - 1 || p.fy == p.fh - 1;
-            if (Pattern.field(p.x / 3, p.y / 3, p.z / 3, 4) > 0.62) return RUST.at(p.tone() + 0.1);
-            // Three claw marks across the breast.
-            if (p.box.name.equals("plate") && p.face == Face.BOTTOM && p.fy > 0 && p.fy < 7 && Math.floorMod(p.fx + p.fy / 2, 3) == 0 && p.fx > 3) return IRON.step(0);
-            return IRON.at(p.tone() + (edge ? 0.2 : 0) + 0.04);
-        });
-        t.fill("spear,arrow_*", p -> WOOD.at(p.tone() + 0.2 * (p.back % 3 == 0 ? -1 : 0) + 0.1));
-        t.fill("fletch_*:top", p -> p.fx == 1 ? WOOD.at(0.5) : (p.fy + p.fx) % 3 == 0 ? 0 : Ramp.hex("#9C2F27"));
     }
 }

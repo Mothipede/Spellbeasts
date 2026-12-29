@@ -31,6 +31,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BellBlock;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gameevent.EntityPositionSource;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -45,7 +46,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * A stag in the rut, which takes everybody for a rival. It keeps its distance, rides three tilts through whoever faces it, and comes
  * close while it has no breath for more. Its antlers lock on a raised shield, and there it hangs; but the toss tears a
- * shield aside, and the kick comes from behind. A rare one also roars people off their feet and goes round in a whirl.
+ * shield aside, and the kick comes from behind. A rare one also roars people off their feet, and has torn a bramble hedge out with its
+ * antlers: it goes round in a whirl, and whoever the thorns catch is dragged in front of the antlers for the toss.
  *
  * <p>With {@link MendingHind hinds} it doesn't tilt until a horn or a bell has scattered them. See {@link MendingStagModule#HINDS}.
  */
@@ -88,6 +90,16 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     /** Who hears the roar from in front can hardly run for this long. */
     private static final int DAZED = 50;
     private static final float ROAR_ANGLE = 100;
+    /** Whom the brambles catch lands this far from the middle of it, and is held back for so long. */
+    private static final double DRAGGED_TO = 1.8;
+    private static final int SNAGGED = 30;
+    /** With somebody on its brambles it stops here, so soon after the whirl's last blow. */
+    private static final int WHIRL_CUT_SHORT = 8;
+    /** The ticks of a tilt's wind-up in which a forehoof tears the ground. The last is just before the aim locks. */
+    private static final List<Integer> SCRAPES = List.of(9, 15);
+
+    /** Off its brambles. */
+    private static final BlockParticleOption LEAVES = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
 
     private static final int HELP_INTERVAL = 40;
     private static final double HELP_RANGE = 8;
@@ -119,6 +131,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     /** A rare one: whether it has just roared, and how many attacks at close range since its last whirl. */
     private boolean hasRoared;
     private int sinceWhirl;
+    /** Whether its brambles have just caught somebody, whom it now tosses. */
+    private boolean hasCaught;
 
     public MendingStag(EntityType<? extends MendingStag> type, Level level) {
         super(type, level);
@@ -228,6 +242,14 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             return null;
         }
         boolean seesTarget = getSensing().hasLineOfSight(target);
+        if (hasCaught) {
+            hasCaught = false;
+            // Whoever has torn loose by then has to deal with the vault, if there is one.
+            if (seesTarget && distance < TOSS.reach() + 1) {
+                vaultNext = true;
+                return TOSS;
+            }
+        }
         if (tiltsLeft > 0 && seesTarget) {
             return TILT;
         }
@@ -262,13 +284,13 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == TOSS) {
-            tickToss(tick);
+            tickToss(level, tick);
         } else if (attack == VAULT) {
-            tickVault(tick);
+            tickVault(level, tick);
         } else if (attack == ROAR) {
             tickRoar(level, tick);
         } else if (attack == WHIRL) {
-            tickWhirl(tick);
+            tickWhirl(level, tick);
         } else {
             tickTilt(level, tick);
         }
@@ -281,6 +303,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             WarningParticles.send(level, ParticleTypes.CLOUD, mouth.x, mouth.y, mouth.z, 1, 0.15, 0.1, 0.15, 0.01);
         } else if (tick == ROAR.windUp()) {
             playSound(MendingStagModule.ROAR, 2.5F, 1);
+            level.sendParticles(LEAVES, mouth.x, mouth.y + 0.4, mouth.z, 20, 0.7, 0.4, 0.7, 0);
         }
         if (ROAR.isActive(tick)) {
             // It reaches as far as it hurts, at both ends of the active part.
@@ -293,27 +316,47 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         }
     }
 
-    private void tickWhirl(int tick) {
+    /** The brambles fly out all round it, as far as it hurts. */
+    private void tickWhirl(ServerLevel level, int tick) {
         if (tick == 0) {
+            hasCaught = false;
             playSound(MendingStagModule.LOWER, 1.5F, 0.8F);
         } else if (tick == WHIRL.windUp()) {
             playSound(MendingStagModule.LEAP, 1.5F, 0.8F);
         }
         if (WHIRL.isActive(tick)) {
             strikeInFront(WHIRL, 360);
+            // Leaves come off along the way of the tips.
+            Vec3 out = aim().yRot((float) Math.toRadians(360.0 * (tick - WHIRL.windUp()) / WHIRL.active())).scale(WHIRL.reach());
+            for (int side = -1; side <= 1; side += 2) {
+                level.sendParticles(LEAVES, getX() + side * out.x, getY(0.4), getZ() + side * out.z, 6, 0.4, 0.2, 0.4, 0);
+            }
+        } else if (hasCaught && tick == WHIRL.windUp() + WHIRL.active() + WHIRL_CUT_SHORT) {
+            stopAttack();
         }
     }
 
-    private void tickToss(int tick) {
+    /** Throws up what the ground at this place is made of. */
+    private void tearGround(ServerLevel level, Vec3 at, int count, double upward) {
+        BlockState ground = level.getBlockState(BlockPos.containing(at.x, getY() - 0.2, at.z));
+        if (!ground.isAir()) {
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, getY() + 0.1, at.z, count, 0.25, upward, 0.25, 0.1);
+        }
+    }
+
+    private void tickToss(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(MendingStagModule.LOWER, 1, 1);
+        } else if (tick == TOSS.windUp()) {
+            // The antlers were in it.
+            tearGround(level, position().add(aim().scale(1.8)), 30, 0.5);
         }
         if (TOSS.isActive(tick)) {
             strikeInFront(TOSS, 100);
         }
     }
 
-    private void tickVault(int tick) {
+    private void tickVault(ServerLevel level, int tick) {
         LivingEntity target = getTarget();
         int inAir = tick - VAULT.windUp();
         if (tick == VAULT.windUp() - AIM_LOCK) {
@@ -325,12 +368,16 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         } else if (inAir >= 0 && inAir < VAULT_AIR) {
             if (inAir == 0) {
                 playSound(MendingStagModule.LEAP, 1, 1);
+                tearGround(level, position().subtract(aim()), 14, 0.2);
             }
             dash(vaultSpeed);
             // A set curve instead of gravity: high enough to run under, and down in time for the kick.
             Vec3 motion = getDeltaMovement();
             setDeltaMovement(motion.x, vaultHeight(inAir + 1) - vaultHeight(inAir), motion.z);
         } else if (inAir > VAULT_AIR && VAULT.isActive(tick)) {
+            if (inAir == VAULT_AIR + 1) {
+                tearGround(level, position().add(aim().scale(0.5)), 14, 0.2);
+            }
             strikeAround(position().subtract(aim().scale(VAULT.reach() * 0.6)), VAULT.reach() / 2, VAULT);
         }
     }
@@ -351,6 +398,12 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             closeLeft = CLOSE_ATTACKS;
             playSound(first ? MendingStagModule.BELLOW : MendingStagModule.LOWER, 1.5F, 1);
         }
+        if (SCRAPES.contains(tick)) {
+            // Its left forehoof, which throws the ground out behind it.
+            tearGround(level, position().add(aim().scale(0.3)).add(aim().yRot((float) Math.PI / 2).scale(0.25)), 12, 0.2);
+            Vec3 nose = position().add(aim().scale(1.3)).add(0, 0.7, 0);
+            level.sendParticles(ParticleTypes.CLOUD, nose.x, nose.y, nose.z, 4, 0.12, 0.05, 0.12, 0.02);
+        }
         if (!TILT.isActive(tick)) {
             return;
         }
@@ -359,6 +412,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             return;
         }
         dash(TILT_SPEED);
+        if (tick % 4 == 0 && onGround()) {
+            tearGround(level, position().subtract(aim().scale(0.6)), 8, 0.2);
+        }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
             strike(victim, TILT);
         }
@@ -381,8 +437,13 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             Targets.lift(victim, 2.65);
         } else if (attack == VAULT) {
             Targets.lift(victim, 0.75);
-        } else if (attack == ROAR || attack == WHIRL) {
-            toss(victim, position().vectorTo(victim.position()).multiply(1, 0, 1).normalize(), attack == ROAR ? 0.6 : 0.9);
+        } else if (attack == ROAR) {
+            toss(victim, position().vectorTo(victim.position()), 0.6);
+        } else if (attack == WHIRL) {
+            Vec3 here = victim.position().vectorTo(position()).multiply(1, 0, 1);
+            toss(victim, here, Math.max(0, here.length() - DRAGGED_TO) / Targets.THROW_LENGTH);
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SNAGGED, 1), this);
+            hasCaught |= victim == getTarget();
         }
         if (attack == ROAR) {
             victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, DAZED, 2), this);
@@ -418,8 +479,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     @Override
     protected int restAfter(Attack attack) {
         if (attack != TILT) {
-            // Whoever is dazed has the tilt to deal with at once.
-            return attack == ROAR ? 1 : REST;
+            // Whoever is dazed has the tilt to deal with at once, and whoever hangs in the thorns the toss.
+            return attack == ROAR || attack == WHIRL && hasCaught ? 1 : REST;
         }
         // Between two tilts it only turns round.
         return tiltsLeft > 0 ? 4 : BREATH;
@@ -535,7 +596,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
 
     private void dropVelvet(ServerLevel level) {
         if (velvet() < velvetBefore) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState()),
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState()),
                     getX(), getY(1.3), getZ(), 24, 0.6, 0.3, 0.6, 0);
         }
         velvetBefore = velvet();

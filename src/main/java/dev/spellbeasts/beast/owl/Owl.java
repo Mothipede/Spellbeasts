@@ -7,11 +7,14 @@ import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
@@ -30,9 +33,12 @@ import org.jspecify.annotations.Nullable;
  * for a while before it takes off again.
  *
  * <p><b>Its trick is to duck.</b> It grabs for the head. Whoever sneaks once it has fixed its aim lets it shoot past over
- * them, and it ploughs into the ground: open. It sees whoever ducks too early, and comes in low instead.
+ * them, and it ploughs into the ground: open. It sees whoever ducks too early, and comes in low instead. Its eyes flare up at the
+ * moment in which the aim is fixed, so whoever looks at them knows when.
  *
- * <p>A rare one also carries its prey up into the air and lets go, and blinds everyone who looks into its eyes.
+ * <p>A rare one also takes its prey up into the air and lets go. Whoever sneaks wriggles out of its claws, and the sooner, the less far
+ * they fall. And it spreads its wings, on which a large eye is painted, and blinds everyone who is still looking when its own eyes flare
+ * up. Then it takes off at once: the blind have to duck by ear.
  */
 public final class Owl extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 16, 13);
@@ -41,6 +47,8 @@ public final class Owl extends BeastEntity {
     static final Attack SNATCH = new Attack("snatch", 28, 14, 24, 16, 9);
     /** Its damage goes through armour. */
     static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 5);
+    /** What follows a snatch that has caught somebody. It climbs in the wind-up, and what hurts is the fall. */
+    static final Attack CARRY = new Attack("carry", 26, 4, 14, 0, 0);
 
     /** Blocks a tick, circling, a bit faster than a sprinting player. */
     private static final double FLIGHT_SPEED = 6.4 / 20;
@@ -61,10 +69,22 @@ public final class Owl extends BeastEntity {
 
     private static final double THROW = 1.1;
     /** Blocks. The fall costs 4 health more. */
-    private static final double CARRY = 7;
+    private static final double DROP = 7;
+    /** Blocks a tick, up and ahead. */
+    private static final double CLIMB_SPEED = DROP / CARRY.windUp();
+    private static final double CARRIES_AHEAD = 0.12;
+    /** How far up its prey it holds on, as a part of their height: by the shoulders. */
+    private static final double SHOULDERS = 0.83;
+    /** The widest prey that it can lift. Bigger ones it only throws up. */
+    private static final double WIDEST_PREY = 1.4;
     /** Half the angle in which one looks into its eyes, as a cosine: 50 degrees. */
     private static final double IN_VIEW = 0.64;
     private static final int BLIND_TICKS = 70;
+    /** By this tick of the stare its wings are spread. */
+    private static final int SPREAD = 12;
+    private static final int GOLD = 0xFFC94A;
+    /** From the middle of its body to the eye on a spread wing. */
+    private static final double TO_WING_EYE = 1.2;
 
     private final PathNavigation wings = createWings();
     private final PathNavigation legs = navigation;
@@ -80,6 +100,9 @@ public final class Owl extends BeastEntity {
     private boolean stareNext = true;
     /** Weak: whether it has already dived a second time in this flight. */
     private boolean divedAgain;
+
+    /** Whether its target can't see now. */
+    private boolean hasBlinded;
 
     /** Whether the dive goes for the head, decided when the aim is fixed. */
     private boolean highDive;
@@ -127,7 +150,12 @@ public final class Owl extends BeastEntity {
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         phase++;
-        if (!aloft) {
+        if (hasBlinded) {
+            hasBlinded = false;
+            takeOff();
+            // It has to come while they can't see. Its call and its screech tell them when.
+            phase = CIRCLE_TICKS / 2;
+        } else if (!aloft) {
             if (phase > ON_FOOT_TICKS) {
                 takeOff();
             } else {
@@ -165,6 +193,8 @@ public final class Owl extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == SWOOP || attack == SNATCH) {
             tickDive(level, attack, tick);
+        } else if (attack == CARRY) {
+            tickCarry(tick);
         } else if (attack == TALONS) {
             tickTalons(tick);
         } else if (attack == GUST) {
@@ -228,10 +258,62 @@ public final class Owl extends BeastEntity {
                     return;
                 }
             } else if (getBoundingBox().inflate(0.4, 0.2, 0.4).intersects(victim.getBoundingBox()) && strike(victim, attack)) {
-                endDive();
+                if (attack != SNATCH || !grab(victim)) {
+                    endDive();
+                }
                 return;
             }
         }
+    }
+
+    /** Takes somebody along, if they aren't too big, don't sneak and don't hang over the void. */
+    private boolean grab(LivingEntity prey) {
+        if (!prey.isAlive() || prey.getBbWidth() > WIDEST_PREY || Abyss.isBelow(level(), prey.position()) || !prey.startRiding(this)) {
+            return false;
+        }
+        diving = false;
+        // Up to where it holds them by the shoulders. Otherwise it would push them into the ground.
+        setPos(prey.getX(), prey.getY() + prey.getBbHeight() * SHOULDERS, prey.getZ());
+        setDeltaMovement(Vec3.ZERO);
+        startAttack(CARRY);
+        return true;
+    }
+
+    /** Straight up with heavy strokes. Without prey, because it got loose, it gives up. */
+    private void tickCarry(int tick) {
+        if (tick < CARRY.windUp() && isVehicle()) {
+            if (tick % 8 == 0) {
+                playSound(OwlModule.GUST, 0.7F, 0.8F);
+            }
+            Vec3 ahead = aim().scale(CARRIES_AHEAD);
+            setDeltaMovement(ahead.x, CLIMB_SPEED, ahead.z);
+        } else if (tick <= CARRY.windUp()) {
+            if (isVehicle()) {
+                playSound(OwlModule.SCREECH, 1.5F, 1.1F);
+            }
+            // Lets go of them, too.
+            land();
+            endEarly();
+        }
+    }
+
+    /** Hanging from its feet. */
+    @Override
+    protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
+        return new Vec3(0, passenger.getVehicleAttachmentPoint(this).y - passenger.getBbHeight() * SHOULDERS, 0);
+    }
+
+    /** Where they hang, and not on its back, but never in the ground. */
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        Vec3 below = position().subtract(0, passenger.getBbHeight() * SHOULDERS, 0);
+        return level().clip(new ClipContext(position(), below, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
+    }
+
+    /** What it carries doesn't steer it. */
+    @Override
+    public @Nullable LivingEntity getControllingPassenger() {
+        return null;
     }
 
     /** Sneaking, crawling or swimming. */
@@ -291,16 +373,20 @@ public final class Owl extends BeastEntity {
         }
     }
 
-    /** Its eyes flare up. Whoever is looking at them when they do sees nothing else for a while. */
+    /** Light runs from the eyes on its wings to its own, and they flare up. Whoever is looking at them then sees nothing else for a while. */
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
             stareNext = false;
             playSound(OwlModule.STARE, 2, 1);
         }
         Vec3 eyes = getEyePosition();
-        if (tick < STARE.windUp() && tick % 3 == 0) {
+        if (tick >= SPREAD && tick < STARE.windUp() && tick % 2 == 0) {
             Vec3 front = eyes.add(aim().scale(0.7));
-            WarningParticles.send(level, ParticleTypes.FLAME, front.x, front.y, front.z, 2, 0.25, 0.1, 0.25, 0.01);
+            TrailParticleOption light = new TrailParticleOption(front, GOLD, 10);
+            for (int side = -1; side <= 1; side += 2) {
+                Vec3 wing = eyes.add(aim().yRot(side * (float) Math.PI / 2).scale(TO_WING_EYE));
+                WarningParticles.send(level, light, wing.x, wing.y, wing.z, 2, 0.1, 0.1, 0.1, 0);
+            }
         }
         if (tick != STARE.windUp()) {
             return;
@@ -309,7 +395,9 @@ public final class Owl extends BeastEntity {
         for (Player player : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(STARE.reach()), this::mayStrike)) {
             Vec3 toEyes = eyes.subtract(player.getEyePosition());
             if (toEyes.length() < STARE.reach() && player.getLookAngle().dot(toEyes.normalize()) > IN_VIEW && player.hasLineOfSight(this)) {
-                strike(player, STARE, isHelper() ? strikeSource() : damageSources().indirectMagic(this, this));
+                if (strike(player, STARE, isHelper() ? strikeSource() : damageSources().indirectMagic(this, this)) && player == getTarget()) {
+                    hasBlinded = true;
+                }
             }
         }
     }
@@ -320,7 +408,8 @@ public final class Owl extends BeastEntity {
             toss(victim, victim.position().subtract(position()), THROW);
         } else if (attack == SNATCH) {
             if (!(victim instanceof Player && Abyss.isBelow(level(), victim.position()))) {
-                Targets.lift(victim, CARRY);
+                // For whoever is too big for it, or crouches. The others don't get to fly: it holds them.
+                Targets.lift(victim, DROP);
             }
         } else if (attack == STARE) {
             victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND_TICKS), this);
@@ -336,6 +425,7 @@ public final class Owl extends BeastEntity {
     }
 
     private void land() {
+        ejectPassengers();
         aloft = false;
         phase = 0;
         stareNext = true;
