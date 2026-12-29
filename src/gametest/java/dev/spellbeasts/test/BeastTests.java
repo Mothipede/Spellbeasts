@@ -65,7 +65,7 @@ public final class BeastTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 220)
+    @GameTest(maxTicks = 165)
     public void backsOffSoonFromAPlayerOutOfReach(GameTestHelper helper) {
         Fixtures.floor(helper);
         for (int y = 2; y < 6; y++) {
@@ -75,7 +75,7 @@ public final class BeastTests {
         BeastEntity wolf = helper.spawn(EmberwolfModule.TYPE.entity(), MIDDLE.add(-2, 0, -2));
         wolf.setTarget(player);
         wolf.setHealth(5);
-        // It heals while it backs off, which should begin after 5 seconds.
+        // It heals while it backs off. That should begin after 5 seconds, or at the end of the attack it is in by then.
         helper.succeedWhen(() -> {
             helper.assertTrue(wolf.getHealth() > 5, "It still tries");
             wolf.discard();
