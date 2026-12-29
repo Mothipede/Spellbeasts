@@ -237,7 +237,8 @@ final class JournalScreen extends Screen {
 
     private static void describe(Subject subject, Page page, List<Component> paragraphs) {
         if (!page.has(Page.Note.TRACKED) && !isMet(page)) {
-            paragraphs.add(pencil(Component.translatable("spellbeasts.journal.empty")));
+            paragraphs.add(pencil(Component.translatable(subject.beast == null ? "spellbeasts.journal.empty.others"
+                    : "spellbeasts.journal.empty")));
             return;
         }
         if (Language.getInstance().has(textKey(subject.id, "signs"))) {
@@ -256,6 +257,10 @@ final class JournalScreen extends Screen {
         }
         if (subject.beast != null && page.level() > 0) {
             describePowers(subject.beast, page, paragraphs);
+        }
+        // Nobody would guess which two make a pair, and every try costs a hunt.
+        if (page.has(Page.Note.TAKEN) && Language.getInstance().has(textKey(subject.id, "pair"))) {
+            paragraphs.add(pencil(Component.translatable(textKey(subject.id, "pair"))));
         }
     }
 
