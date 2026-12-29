@@ -1,15 +1,19 @@
 package dev.spellbeasts.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+import dev.spellbeasts.beast.hushmoth.Forgetting;
+import dev.spellbeasts.beast.hushmoth.HushmothPower;
 import dev.spellbeasts.power.PowerEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -64,5 +68,19 @@ abstract class LivingEntityMixin {
         if ((Object) this instanceof ServerPlayer player) {
             PowerEvents.onGuard(player, player.getUseItem(), attacker);
         }
+    }
+
+    /** A mob can't attack a player it has forgotten. This also makes it drop the target it has. */
+    @Inject(method = "canAttack", at = @At("HEAD"), cancellable = true)
+    private void spellbeasts$hasForgotten(LivingEntity target, CallbackInfoReturnable<Boolean> info) {
+        if (Forgetting.hasForgotten((LivingEntity) (Object) this, target)) {
+            info.setReturnValue(false);
+        }
+    }
+
+    /** Mobs notice a player with a Hushmoth in the armour later. */
+    @ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+    private double spellbeasts$noticeRange(double visibility) {
+        return (Object) this instanceof Player player ? visibility * HushmothPower.noticeRange(player) : visibility;
     }
 }
