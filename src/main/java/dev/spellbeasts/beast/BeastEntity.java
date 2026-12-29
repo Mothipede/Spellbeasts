@@ -35,7 +35,9 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.ValueInput;
@@ -72,9 +74,9 @@ public abstract class BeastEntity extends Fighter {
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
 
-    /** The weapon that hit it last, and when. */
-    private @Nullable Weapon lastWeapon;
-    private long lastWeaponTime;
+    /** The hot weapon that hit it last, and when. */
+    private @Nullable Weapon hotWeapon;
+    private long hotWeaponTime;
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
@@ -165,7 +167,7 @@ public abstract class BeastEntity extends Fighter {
     // Fighting
 
     @Override
-    protected final float damageOf(Attack attack) {
+    protected float damageOf(Attack attack) {
         return isHelper() ? HELPER_DAMAGE.at(beastLevel()) : super.damageOf(attack);
     }
 
@@ -183,6 +185,10 @@ public abstract class BeastEntity extends Fighter {
     /** At a quarter of its health it limps, fights differently, and can be caught in a chained book. */
     public final boolean isWeak() {
         return isAlive() && getHealth() <= getMaxHealth() / 4;
+    }
+
+    /** A splash bottle broke within 4 blocks, even one with only water in it. On the server, whatever it is doing. */
+    public void onSplash(PotionContents potion) {
     }
 
     @Override
@@ -221,9 +227,14 @@ public abstract class BeastEntity extends Fighter {
             return;
         }
         lonelyTicks = level().getNearestPlayer(this, LONELY_RANGE) == null ? lonelyTicks + 1 : 0;
-        if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && SpawnRule.isBetween(level, 6000, 6100)) {
+        if (lonelyTicks > LEAVE_AFTER || level() instanceof ServerLevel level && isTimeToLeave(level)) {
             discard();
         }
+    }
+
+    /** At noon. Where the sun never rises, after 10 minutes. */
+    private boolean isTimeToLeave(ServerLevel level) {
+        return SpawnRule.hasDays(level) ? SpawnRule.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
     }
 
     // Prisoner of the Binders
@@ -280,14 +291,40 @@ public abstract class BeastEntity extends Fighter {
     }
 
     // Being caught
+
     /** Whether it carries the power. Packmates that are only there for the fight return false. */
     public boolean holdsPower() {
         return true;
     }
 
+    /**
+     * Called once when it dies or is caught while it holds the power. A pack reacts here.
+     *
+     * @param taken whether an item or book has the power now; false if it dies with this beast
+     * @return whether another beast took the power over, so that this one leaves no essence
+     */
+    protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
+        return false;
+    }
+
     /** What goes into an item or book when it is caught. */
     public final BoundBeast asBound() {
         return new BoundBeast(beastType().id(), beastLevel(), elder);
+    }
+
+    /** Moves it into a book and takes it out of the world. Null if it is too strong, borrowed, an Elder, or holds no power. */
+    final @Nullable ItemStack catchInBook() {
+        if (isBorrowed() || elder || !isWeak() || !holdsPower()) {
+            return null;
+        }
+        ItemStack book = BeastBook.of(asBound());
+        // The book has it now, so it is no longer owed to anyone.
+        escapedFrom = null;
+        if (level() instanceof ServerLevel level) {
+            onPowerLeaves(level, true);
+        }
+        discard();
+        return book;
     }
 
     /**
@@ -309,16 +346,26 @@ public abstract class BeastEntity extends Fighter {
 
     /** Called for every hit by a player, just before it lands. */
     public final void rememberHit(Weapon weapon) {
-        lastWeapon = weapon;
-        lastWeaponTime = level().getGameTime();
+        Capture.warn(this, weapon);
+        // A cold hit changes nothing: the beast may still be burning from the hot one before.
+        if (BeastItems.isHot(weapon.stack(), level())) {
+            // A copy, because the player may move the item before the beast dies, and that empties the old stack.
+            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
+            hotWeaponTime = level().getGameTime();
+        }
     }
 
     /**
      * The weapon that set it alight. A hot weapon burns what it hits, so the beast often dies from the fire and not from
-     * the blade; then this weapon gets it. Null if the last hit was too long ago.
+     * the blade; then this weapon gets it. Null if that was too long ago or its player has left.
      */
     final @Nullable Weapon recentHotWeapon() {
-        return level().getGameTime() - lastWeaponTime < BURN_CREDIT ? lastWeapon : null;
+        if (hotWeapon == null || level().getGameTime() - hotWeaponTime >= BURN_CREDIT) {
+            return null;
+        }
+        // Looked up again, because the game makes a new player object after a death or a new login.
+        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
+        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
     }
 
     @Override

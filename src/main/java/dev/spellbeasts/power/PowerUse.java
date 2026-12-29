@@ -5,6 +5,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.util.ByLevel;
 import net.minecraft.core.Holder;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -30,8 +31,8 @@ public record PowerUse(ServerPlayer player, ItemStack stack, Family family, Beas
     }
 
     /** For pairs: the lower of the two levels if the other beast is in the same item, otherwise 0. */
-    public int pairLevel(BeastType<?> other) {
-        return Math.min(level, BeastItems.level(stack, other.id()));
+    public int pairLevel(Identifier other) {
+        return Math.min(level, BeastItems.level(stack, other));
     }
 
     /**

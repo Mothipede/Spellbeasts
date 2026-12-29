@@ -3,6 +3,7 @@ package dev.spellbeasts.beast;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
+import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
@@ -24,17 +25,20 @@ final class Capture {
     /** @return whether a player killed it, so that its fate is settled */
     static boolean onDeath(ServerLevel level, BeastEntity beast, DamageSource source) {
         Weapon weapon = Weapon.of(source);
-        if (weapon == null && source.is(DamageTypeTags.IS_FIRE)) {
+        // Fire and some powers kill a while after the blow, when the player may hold something else.
+        boolean late = source.is(DamageTypeTags.IS_FIRE) || source.is(PowerDamage.BEAST_POWER);
+        if (late && (weapon == null || hotHolder(level, weapon) == null) && beast.recentHotWeapon() != null) {
             weapon = beast.recentHotWeapon();
         }
         ServerPlayer killer = weapon != null ? weapon.player() : source.getEntity() instanceof ServerPlayer player ? player : null;
-        if (killer == null) {
-            return false;
+        if (beast.holdsPower()) {
+            boolean taken = weapon != null && bind(level, beast, weapon);
+            boolean passedOn = beast.onPowerLeaves(level, taken);
+            if (killer != null && !taken && !passedOn) {
+                dropEssence(level, beast);
+            }
         }
-        if (beast.holdsPower() && (weapon == null || !bind(level, beast, weapon))) {
-            dropEssence(level, beast);
-        }
-        return true;
+        return killer != null;
     }
 
     private static boolean bind(ServerLevel level, BeastEntity beast, Weapon weapon) {
@@ -45,19 +49,34 @@ final class Capture {
         ServerPlayer player = weapon.player();
         BoundBeast bound = beast.asBound();
         BeastItems.BindResult result = BeastItems.bind(holder, bound);
-        switch (result) {
-            case FULL -> player.sendOverlayMessage(Component.translatable("spellbeasts.bind.full", holder.getHoverName()));
-            case WEAKER -> player.sendOverlayMessage(Component.translatable("spellbeasts.bind.weaker", holder.getHoverName()));
-            default -> {
-                BoundBeast now = BeastItems.get(holder, bound.type());
-                player.sendOverlayMessage(Component.translatable(
-                        result == BeastItems.BindResult.MERGED ? "spellbeasts.bind.merged" : "spellbeasts.bind.done",
-                        now.displayName(), holder.getHoverName()));
-                level.playSound(null, beast.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
-                level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
+        if (!result.bound()) {
+            explainRefusal(player, holder, result);
+            return false;
+        }
+        BoundBeast now = BeastItems.get(holder, bound.type());
+        player.sendOverlayMessage(Component.translatable(
+                result == BeastItems.BindResult.MERGED ? "spellbeasts.bind.merged" : "spellbeasts.bind.done",
+                now.displayName(), holder.getHoverName()));
+        level.playSound(null, beast.blockPosition(), ModSounds.BEAST_BIND, SoundSource.PLAYERS, 1, 1);
+        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
+        return true;
+    }
+
+    /** Tells the player at a hit, while there is still time to use another item, that this one won't take the beast. */
+    static void warn(BeastEntity beast, Weapon weapon) {
+        ItemStack holder = beast.holdsPower() ? hotHolder(weapon.player().level(), weapon) : null;
+        if (holder != null) {
+            // Tried on a copy, so that nothing changes yet.
+            BeastItems.BindResult result = BeastItems.bind(holder.copy(), beast.asBound());
+            if (!result.bound()) {
+                explainRefusal(weapon.player(), holder, result);
             }
         }
-        return result.bound();
+    }
+
+    private static void explainRefusal(ServerPlayer player, ItemStack holder, BeastItems.BindResult result) {
+        String reason = result == BeastItems.BindResult.FULL ? "spellbeasts.bind.full" : "spellbeasts.bind.weaker";
+        player.sendOverlayMessage(Component.translatable(reason, holder.getHoverName()));
     }
 
     /** The item that takes the beast, or null if the kill was cold. */

@@ -1,0 +1,161 @@
+# Hushmoth: a soft grey moth that hangs upright in the air, so that the eye spots on its wings look at you like a face.
+model hushmoth
+class Hushmoth dev.spellbeasts.client.beast.hushmoth
+texture 128 64
+
+part whole 0 0 0
+  part body 0 8.5 0 -58 0 0
+    box thorax -3 5.5 -3 6 6 5
+    part ruff 0 8.5 -3 10 0 0
+      box ruff -4.5 5.4 -5.5 9 6 4
+      box ruff_front 0 11 -5 0 3 5
+      part ruff_side_l 4.4 9 -4 0 0 -24
+        box ruff_side_l 4.4 5 -5.8 3 0 4
+      mirror ruff_side_l
+      box collar -4.5 1.4 -5 9 4 0
+    part head 0 8.8 -5.5 40 0 0
+      box head -2.5 6 -9.5 5 5 5
+      box eye_l 1.8 7 -9.2 2 3 3
+      box eye_r -3.8 7 -9.2 2 3 3 like=eye_l flip
+      part tongue 0 6.6 -9 20 0 0
+        box tongue 0 2.6 -10.6 0 4 3
+      part antenna_l 1.6 10.8 -9 -24 -24 -20
+        box antenna_l -0.9 10.8 -17 5 0 9
+      mirror antenna_l
+    part abdomen 0 8.4 1.6 14 0 0
+      box abdomen -2.5 5.8 1.4 5 5 5
+      part abdomen_tip 0 8.2 6 14 0 0
+        box abdomen_tip -2 6 5.8 4 4 4
+        box tuft 0 6 9.8 0 4 3
+    part legs 0 5.8 -1 24 0 0
+      box legs_l 1.6 1.8 -4 0 4 6
+      box legs_r -1.6 1.8 -4 0 4 6 like=legs_l
+    part wing_l 2.4 10.6 -1.6 0 0 -6
+      box wing_l 2.4 10.6 -7 8 0 12
+      box rib_l 2.4 10.3 -3.4 5 1 2
+      part wingtip_l 10.4 10.6 -1.6 0 0 4
+        box wingtip_l 10.4 10.6 -7 9 0 12
+    mirror wing_l
+    part lower_l 2.2 10.1 1 0 -14 4
+      box lower_l 2.2 10.1 0 12 0 10
+    mirror lower_l
+
+# Hangs in the air on slow beats, legs dangling.
+anim idle 40 loop
+  whole wave pos 0,1.2,0 bias=0,3,0 times=2 phase=0.5
+  body wave rot 3,0,2
+  wing_l wave rot 0,0,20 times=2 phase=0.25 bias=0,0,-4
+  wing_r same wing_l
+  wingtip_l wave rot 0,0,16 times=2 phase=0.07
+  wingtip_r same wingtip_l
+  lower_l wave rot 0,0,16 times=2 phase=0.17
+  lower_r same lower_l
+  abdomen wave rot 5,0,0 times=2 phase=0.6
+  legs wave rot 8,0,0 times=2 phase=0.8
+  antenna_l wave rot 5,0,4
+  antenna_r wave rot 5,0,-4 phase=0.2
+
+# Leans forward and rows itself along, dipping a little on every upstroke.
+anim fly 10 loop
+  whole wave pos 0,1.3,0 bias=0,3,0 phase=0.45
+  body wave rot 4,0,0 bias=30,0,0 phase=0.6
+  head wave rot -3,0,0 bias=-18,0,0 phase=0.6
+  wing_l wave rot 0,0,42 phase=0.25 bias=0,0,-6
+  wing_r same wing_l
+  wingtip_l wave rot 0,0,30 phase=0.05
+  wingtip_r same wingtip_l
+  lower_l wave rot 0,0,34 phase=0.16
+  lower_r same lower_l
+  abdomen wave rot 7,0,0 phase=0.4 bias=-8,0,0
+  legs wave rot 6,0,0 bias=34,0,0
+  antenna_l,antenna_r wave rot 6,0,0 bias=16,0,0 phase=0.8
+
+# Caught: stock-still with every wing stretched out, only shivering. Lasts as long as you look.
+anim open 8 loop
+  whole wave pos 0.25,0,0 bias=0,3,0 times=2
+  body rot 0:-14,0,0
+  head rot 0:12,0,0
+  wing_l wave rot 0,0,1.6 bias=0,8,-14 times=2
+  wing_r wave rot 0,0,1.6 bias=0,-8,14 times=2
+  wingtip_l wave rot 0,0,2.5 bias=0,0,-4 times=2 phase=0.3
+  wingtip_r wave rot 0,0,2.5 bias=0,0,4 times=2 phase=0.3
+  lower_l wave rot 0,0,1.6 bias=0,-10,-2 times=2 phase=0.5
+  lower_r wave rot 0,0,1.6 bias=0,10,2 times=2 phase=0.5
+  legs rot 0:46,0,0
+  antenna_l rot 0:-24,-12,0
+  antenna_r rot 0:-24,12,0
+
+# Falls apart into dust: one last jerk outwards, then it is drawn together into nothing.
+anim burst 10
+  whole pos 0:0,3,0 3:0,4,0 10:0,8,0
+  whole scale 0:1,1,1 3:1.18,1.12,1.18 6:0.8,0.9,0.8 10:0.01,0.01,0.01
+  body rot 0:-14,0,0 3:-26,0,0 10:20,0,0
+  wing_l rot 0:0,8,-14 3:0,-14,-34 7:0,50,30 10:0,70,60
+  wing_r same wing_l
+  wingtip_l rot 0:0,0,-4 3:0,0,-26 8:0,0,60 10:0,0,80
+  wingtip_r same wingtip_l
+  lower_l rot 0:0,-10,-2 3:0,-20,-20 10:0,0,60
+  lower_r same lower_l
+
+# Settles over the food with its wings half open and lets the tongue down. The wings open and close as it drinks.
+anim eat 40 loop
+  whole pos 0:0,-1.8,0 40:0,-1.8,0
+  body rot 0:48,0,0 40:48,0,0
+  head wave rot 3,0,0 bias=10,0,0 times=2
+  tongue wave rot 10,0,0 bias=-20,0,0 times=4
+  abdomen wave rot 5,0,0 bias=-6,0,0 times=2
+  wing_l wave rot 0,0,9 bias=0,0,-26
+  wing_r same wing_l
+  wingtip_l wave rot 0,0,5 bias=0,0,-4 phase=0.9
+  wingtip_r same wingtip_l
+  lower_l wave rot 0,0,7 bias=0,0,-10 phase=0.92
+  lower_r same lower_l
+  legs rot 0:10,0,0
+  antenna_l wave rot 6,0,6 times=2
+  antenna_r wave rot 6,0,-6 times=2 phase=0.3
+
+# The wings give up first. It turns once on the way down and lies flat with torn-looking, sagging wings.
+anim death 20
+  whole pos 0:0,3,0 3:0,4.4,0 12:0,-4,0/l 14:0,-3.4,0 16:0,-5,0 20:0,-5,0
+  whole rot 0:0,0,0 3:-8,0,6 8:0,90,-10 12:0,150,0 20:0,164,0
+  body rot 0:0,0,0 3:-20,0,0 12:46,0,0 14:60,0,0 20:58,0,0
+  head rot 0:0,0,0 12:-30,0,0 16:-22,10,0 20:-20,16,0
+  wing_l rot 0:0,0,0 3:0,0,-30 8:0,-20,-74 12:0,-10,-50 15:0,-14,14 20:0,-18,12
+  wing_r rot 0:0,0,0 3:0,0,30 8:0,14,66 12:0,6,34 15:0,24,-12 20:0,30,-9
+  wingtip_l rot 0:0,0,0 8:0,0,-30 15:0,0,4 20:0,0,-14
+  wingtip_r rot 0:0,0,0 8:0,0,24 15:0,0,-3 20:0,0,20
+  lower_l rot 0:0,0,0 8:0,0,-60 15:0,0,8 20:0,0,5
+  lower_r rot 0:0,0,0 8:0,0,60 15:0,0,-8 20:0,0,-5
+  legs rot 0:0,0,0 12:50,0,0 20:74,0,0
+  antenna_l rot 0:0,0,0 8:-30,0,0 16:40,-20,0 20:34,-20,0
+  antenna_r rot 0:0,0,0 8:-30,0,0 16:46,24,0 20:40,24,0
+
+# Stands up in the air behind you with its wings raised into a high V, then folds them round you.
+anim dust_kiss 39 marks=20,3,16
+  whole pos 0:0,3,0 12:0,6,3 20:0,6.6,4 22:0,3,-7/l 25:0,3,-6 32:0,4.4,3 39:0,3,0
+  body rot 0:0,0,0 12:-22,0,0 20:-26,0,0 22:26,0,0/l 25:20,0,0 33:-8,0,0 39:0,0,0
+  head rot 0:0,0,0 12:26,0,0 20:30,0,0 22:-20,0,0/l 26:-14,0,0 39:0,0,0
+  tongue rot 0:0,0,0 14:-60,0,0 20:-74,0,0 26:-60,0,0 34:0,0,0 39:0,0,0
+  tongue scale 0:1,1,1 14:1,2,1 26:1,2,1 34:1,1,1 39:1,1,1
+  wing_l rot 0:0,0,0 8:0,-14,10 14:0,36,-10 17:0,34,-8 20:0,42,-14 22:0,24,66/l 25:0,20,78 32:0,-4,-24 39:0,0,0
+  wing_r same wing_l
+  wingtip_l rot 0:0,0,0 11:0,0,18 16:0,0,-6 20:0,0,-10 22:0,0,-24/l 24:0,0,40 27:0,0,34 33:0,0,-20 39:0,0,0
+  wingtip_r same wingtip_l
+  lower_l rot 0:0,0,0 12:0,-6,-8 20:0,-4,-12 22:0,0,44/l 26:0,0,50 33:0,0,-10 39:0,0,0
+  lower_r same lower_l
+  legs rot 0:0,0,0 14:-30,0,0 20:-40,0,0 22:30,0,0/l 39:0,0,0
+  antenna_l,antenna_r rot 0:0,0,0 14:30,0,0 20:36,0,0 22:-20,0,0/l 39:0,0,0
+
+# Sags, and shakes the dust out of its wings in short hard shudders.
+anim scale_cloud 54 marks=14,40,0
+  whole pos 0:0,3,0 8:0,4.6,0 14:0,1.6,0 34:0,2.4,0 46:0,2,0 54:0,3,0
+  body rot 0:0,0,0 8:-12,0,0 14:22,0,0 46:22,0,0 54:0,0,0
+  head rot 0:0,0,0 14:16,0,0 46:16,0,0 54:0,0,0
+  wing_l wave rot 0,3,11 bias=0,-6,20 from=6 to=54 times=16
+  wing_r wave rot 0,3,11 bias=0,6,-20 from=6 to=54 times=16
+  wingtip_l wave rot 0,0,14 bias=0,0,10 from=6 to=54 times=16 phase=0.7
+  wingtip_r wave rot 0,0,14 bias=0,0,-10 from=6 to=54 times=16 phase=0.2
+  lower_l wave rot 0,0,9 bias=0,-8,14 from=6 to=54 times=16 phase=0.8
+  lower_r wave rot 0,0,9 bias=0,8,-14 from=6 to=54 times=16 phase=0.3
+  abdomen rot 0:0,0,0 8:-20,0,0 14:16,0,0 46:16,0,0 54:0,0,0
+  antenna_l,antenna_r rot 0:0,0,0 14:40,0,0 46:40,0,0 54:0,0,0
