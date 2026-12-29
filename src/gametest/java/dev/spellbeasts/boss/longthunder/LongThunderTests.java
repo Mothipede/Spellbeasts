@@ -563,17 +563,13 @@ public final class LongThunderTests {
                 // The light of the sky needs a moment to come down into a new test.
                 .thenWaitUntil(() -> helper.assertTrue(helper.getLevel().canSeeSky(player.blockPosition()), "The sky is open"))
                 .thenExecute(() -> {
-                    helper.getLevel().setRainLevel(0);
-                    helper.assertFalse(leaps(player, true), "Not without rain");
+                    helper.setBiome(Biomes.DESERT);
                     helper.getLevel().setRainLevel(1);
-                    helper.assertFalse(leaps(player, true), "Not in the desert of the test world, where it never rains");
-                })
-                // Not everything here may be loaded in the first tick.
-                .thenWaitUntil(() -> {
+                    helper.assertFalse(leaps(player, true), "Not where it never rains");
                     helper.setBiome(Biomes.PLAINS);
-                    helper.assertTrue(helper.getLevel().isRainingAt(player.blockPosition()), "It rains");
-                })
-                .thenExecute(() -> {
+                    helper.getLevel().setRainLevel(0);
+                    helper.assertFalse(leaps(player, true), "Not in dry weather");
+                    helper.getLevel().setRainLevel(1);
                     helper.assertFalse(leaps(player, false), "Not without sneaking");
                     helper.assertTrue(leaps(player, true), "It leaps");
                     player.causeFallDamage(40, 1, player.damageSources().fall());
