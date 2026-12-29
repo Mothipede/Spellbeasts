@@ -192,7 +192,8 @@ final class DeepCavesLair extends LairDesign {
                     } else if (away <= 5.4) {
                         // A ring in front of the wall, with a pale stone every so often.
                         boolean isKey = x == C || Math.abs(Math.abs(x - C) - Math.abs(y - GATE_HEIGHT)) < 1 || y == GATE_HEIGHT;
-                        put(level, chunk, isKey ? PALE_CHISELED : PALE, x, y, GATE - 2);
+                        // Four of them glow.
+                        put(level, chunk, isKey && x != C && y >= GATE_HEIGHT ? Blocks.SEA_LANTERN : isKey ? PALE_CHISELED : PALE, x, y, GATE - 2);
                         put(level, chunk, SMOOTH, x, y, GATE - 1);
                     }
                 }
@@ -369,7 +370,8 @@ final class DeepCavesLair extends LairDesign {
             if (out <= 1.5) {
                 put(level, chunk, CHISELED, x, FLOOR - 1, z);
             } else if (out > 2.4 && out <= 3.4) {
-                put(level, chunk, chance(x, 1, z, 4) == 0 ? Blocks.CALCITE : Blocks.AMETHYST_BLOCK, x, FLOOR - 1, z);
+                boolean isLight = Math.abs(x - C) == Math.abs(z - MIDDLE);
+                put(level, chunk, isLight ? Blocks.SEA_LANTERN : chance(x, 1, z, 4) == 0 ? Blocks.CALCITE : Blocks.AMETHYST_BLOCK, x, FLOOR - 1, z);
             } else if (out > 7.5 && out <= 8.5 || beside < 0.5 && out > 3.4) {
                 put(level, chunk, chance(x, 2, z, 5) == 0 ? Blocks.CRACKED_DEEPSLATE_TILES : SMOOTH, x, FLOOR - 1, z);
             } else {
@@ -416,7 +418,9 @@ final class DeepCavesLair extends LairDesign {
                 }
             } else if (out <= 15.7 && beside > 1.4) {
                 put(level, chunk, SMOOTH, x, FLOOR + 1, z);
-                put(level, chunk, beside > 2.2 ? CHISELED : SMOOTH, x, FLOOR + 2, z);
+                // A light in the back of every other niche.
+                boolean isLit = Math.floorMod(Math.round(angle(x, z) / BAY), 2) == 0;
+                put(level, chunk, beside > 2.2 ? isLit ? Blocks.SEA_LANTERN : CHISELED : SMOOTH, x, FLOOR + 2, z);
             }
             if (out <= PILLARS && beside > 1.4) {
                 put(level, chunk, SMOOTH, x, -2, z);
@@ -539,6 +543,10 @@ final class DeepCavesLair extends LairDesign {
                     put(level, chunk, PALE, x, FLOOR + 5, z);
                     put(level, chunk, PALE, C + (int) Math.round(12 * Math.sin(angle)), FLOOR + 5, MIDDLE - (int) Math.round(12 * Math.cos(angle)));
                     hang(level, chunk, Blocks.SOUL_LANTERN, x, FLOOR + 4, z);
+                }
+                if (pillar % 2 == 0) {
+                    // And in the ring on the floor.
+                    put(level, chunk, Blocks.SEA_LANTERN, C + (int) Math.round(8 * Math.sin(angle)), FLOOR - 1, MIDDLE - (int) Math.round(8 * Math.cos(angle)));
                 }
                 double middle = Math.toRadians(pillar * BAY);
                 if (pillar % 3 == 2 && !isFallen(pillar * BAY)) {

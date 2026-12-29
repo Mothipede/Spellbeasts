@@ -79,12 +79,14 @@ public final class LairPictures implements FabricClientGameTest {
         try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(settings -> settings.setSeed("lairs")).create()) {
             world = normal;
-            for (String command : List.of("gamerule send_command_feedback false", "gamerule advance_time false", "gamemode spectator @a", "time set 4000", "weather clear 100000")) {
+            for (String command : List.of("gamerule send_command_feedback false", "gamerule advance_time false", "gamerule show_advancement_messages false", "gamemode spectator @a", "time set 4000", "weather clear 100000")) {
                 world.getServer().runCommand(command);
             }
             context.runOnClient(client -> {
                 client.gui.hud.toggle();
                 client.options.renderDistance().set(VIEW);
+                // It keeps the size of the window and would darken a part of every picture.
+                client.options.vignette().set(false);
                 client.options.broadcastOptions();
             });
             List<String> biomes = BIOMES.getOrDefault(group, List.of("", ""));

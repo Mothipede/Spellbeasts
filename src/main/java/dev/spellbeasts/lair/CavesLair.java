@@ -517,6 +517,7 @@ final class CavesLair extends LairDesign {
             candles(level, chunk, Blocks.CANDLE, C - 2, PIT + 1, HEAD, 3);
             candles(level, chunk, Blocks.CANDLE, C + 2, PIT + 1, HEAD, 2);
             lamp(level, chunk, C - 6, PIT, HEAD - 4, 2);
+            lamp(level, chunk, C + 4, PIT, HEAD - 6, 1);
             candles(level, chunk, Blocks.CANDLE, C - 1, PIT + 1, HEAD + 1, 4);
         }
 
@@ -573,6 +574,8 @@ final class CavesLair extends LairDesign {
             put(level, chunk, Blocks.STONE_SLAB, C - 6, PIT + 1, MIDDLE - 8);
             mix(level, chunk, RUBBLE, C - 10, PIT, MIDDLE - 2, C - 10, PIT, MIDDLE + 1);
             mix(level, chunk, RUBBLE, C - 10, PIT + 1, MIDDLE - 1, C - 10, PIT + 1, MIDDLE);
+            put(level, chunk, Blocks.LANTERN, C - 10, PIT + 2, MIDDLE);
+            lamp(level, chunk, C + 9, PIT, MIDDLE - 6, 2);
             put(level, chunk, Blocks.COBBLESTONE_SLAB, C - 9, PIT, MIDDLE);
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 12), C - 8, PIT, MIDDLE - 4);
             put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.X), C + 10, PIT, MIDDLE - 4);
