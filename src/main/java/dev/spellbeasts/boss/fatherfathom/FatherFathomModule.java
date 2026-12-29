@@ -11,6 +11,8 @@ import net.minecraft.world.BossEvent;
 
 /** Father Fathom, the Elder of the water, with his arena. */
 public final class FatherFathomModule {
+    /** Not the call: that one is a warning. */
+    static final SoundEvent AMBIENT = ModSounds.register("boss.father_fathom.ambient");
     static final SoundEvent VOICE = ModSounds.register("boss.father_fathom.voice");
     static final SoundEvent HURT = ModSounds.register("boss.father_fathom.hurt");
     static final SoundEvent DEATH = ModSounds.register("boss.father_fathom.death");

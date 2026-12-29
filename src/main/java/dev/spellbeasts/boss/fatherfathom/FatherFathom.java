@@ -752,7 +752,7 @@ public final class FatherFathom extends Boss {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return FatherFathomModule.VOICE;
+        return FatherFathomModule.AMBIENT;
     }
 
     @Override

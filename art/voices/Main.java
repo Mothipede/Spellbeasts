@@ -30,8 +30,6 @@ public final class Main {
         only = args.length == 0 ? "" : args[0];
         System.out.println("sound                                    seconds  peak   loud  level  pitch   bytes");
         Recipes.all();
-        // Their beasts are built on other branches. Asked for by name, so that no file lies in the mod that nothing plays.
-        if (!only.isEmpty()) Recipes.waiting();
         for (String creature : TILES.keySet()) {
             Files.createDirectories(PREVIEW);
             ImageIO.write(Render.grid(6, TILES.get(creature), CAPTIONS.get(creature)), "png", PREVIEW.resolve(creature + ".png").toFile());

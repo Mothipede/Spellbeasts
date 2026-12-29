@@ -81,6 +81,14 @@ final class Sound {
         return this;
     }
 
+    /** Lets a deep sound be heard on small loudspeakers too: its own overtones between 450 and 1200 Hz, made stronger. @param amount 1 for three times the deep part */
+    Sound overtones(double amount) {
+        Sound middle = new Sound(s.clone(), random).drive(5).high(450).high(450).low(1200).even();
+        even();
+        for (int i = 0; i < s.length; i++) s[i] = 0.35 * s[i] + amount * middle.s[i];
+        return this;
+    }
+
     /** Heard through a helmet: the sound bounces between iron walls a hand apart, and little of the brightness gets out. */
     Sound mask(double amount) {
         even();
