@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:not_just_for_swords",
   "display": {
     "icon": {"id": "minecraft:diamond_sword"},

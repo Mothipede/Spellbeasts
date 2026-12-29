@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "minecraft:recipes/root",
   "criteria": {
     "had_one": {"trigger": "spellbeasts:deed", "conditions": {"deed": "journal_begun"}},
