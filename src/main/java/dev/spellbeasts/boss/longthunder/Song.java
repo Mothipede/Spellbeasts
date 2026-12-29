@@ -15,9 +15,6 @@ import net.minecraft.world.phys.Vec3;
  * get it right, the bolt runs through the rods into the bird.
  */
 final class Song {
-    /** Ticks from the start of a new phase to the first song, and from the end of one song to the next. */
-    static final int FIRST = 8 * 20;
-    static final int PAUSE = 12 * 20;
     /** Before the first note, for the bird to rise and the players to look up. */
     static final int LEAD = 15;
     static final int NOTE_EVERY = 16;
@@ -28,8 +25,8 @@ final class Song {
     private final LongThunder bird;
     /** The numbers of the rods, in order. Empty between two songs. */
     private final List<Integer> notes = new ArrayList<>();
-    /** Ticks since the song began, or below 0 how long it is until the next. */
-    private int tick = -FIRST;
+    /** Ticks since the song began. */
+    private int tick;
     private int answered;
 
     Song(LongThunder bird) {
@@ -57,9 +54,7 @@ final class Song {
 
     void tick(ServerLevel level) {
         if (notes.isEmpty()) {
-            if (tick < 0) {
-                tick++;
-            } else if (bird.currentAttack() == null) {
+            if (bird.isReadyToSing()) {
                 begin(level);
             }
             return;
@@ -80,7 +75,7 @@ final class Song {
         }
     }
 
-    private void begin(ServerLevel level) {
+    void begin(ServerLevel level) {
         tick = 0;
         answered = 0;
         for (int i = 0; i < 2 + bird.phase(); i++) {
@@ -118,22 +113,21 @@ final class Song {
             from = rod;
         }
         Lightning.arc(level, from, bird.getEyePosition());
-        stop(level, PAUSE);
+        stop(level);
         bird.strikeDown(level);
     }
 
     private void fail(ServerLevel level) {
         play(level, LongThunderModule.WRONG);
-        stop(level, PAUSE);
+        stop(level);
     }
 
-    /** Ends the song that may be going on. The next one comes after this many ticks. */
-    void stop(ServerLevel level, int pause) {
+    /** Ends the song that may be going on. */
+    void stop(ServerLevel level) {
         if (!notes.isEmpty()) {
             notes.clear();
             lowerRods(level);
         }
-        tick = -pause;
     }
 
     private void lowerRods(ServerLevel level) {

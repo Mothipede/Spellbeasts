@@ -7,7 +7,9 @@ import dev.spellbeasts.lightning.BoltRing;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,6 +36,9 @@ public final class LongThunder extends Boss {
     static final Attack GALE = new Attack("gale", 20, 30, 16, 28, 3);
     static final Attack SPOKES = new Attack("spokes", 28, 40, 20, 20, 10);
     static final Attack BALLS = new Attack("ball_lightning", 24, 120, 20, 28, 8);
+    /** How many of these it knows in phase 1. Every new phase adds the next one. */
+    private static final List<Attack> REPERTOIRE = List.of(VOLLEY, DIVE, GALE, SPOKES, BALLS);
+    private static final int KNOWN_AT_FIRST = 3;
 
     private static final EntityDataAccessor<Boolean> DATA_FLYING = SynchedEntityData.defineId(LongThunder.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_SINGING = SynchedEntityData.defineId(LongThunder.class, EntityDataSerializers.BOOLEAN);
@@ -62,6 +67,8 @@ public final class LongThunder extends Boss {
     /** It flies this high above the floor until the end, so that nobody is safe on or behind a rod or the lectern. */
     private static final double DIVE_CLEARS = 1.1;
     private static final double SPEAR_WIDTH = 0.5;
+    /** Its beak hits this far ahead of its body, so that nobody is safe with the back to a wall. */
+    private static final double BEAK_AHEAD = 1.2;
 
     // Gale
     private static final int STROKE_EVERY = 8;
@@ -83,6 +90,8 @@ public final class LongThunder extends Boss {
     private static final double ROD_CATCHES = 1.6;
 
     private final Song song = new Song(this);
+    /** What it has done since its last song. */
+    private final Set<Attack> used = new HashSet<>();
     private final List<BoltRing> rings = new ArrayList<>();
     private final List<StormLine> lines = new ArrayList<>();
     private final List<BallLightning> balls = new ArrayList<>();
@@ -129,7 +138,8 @@ public final class LongThunder extends Boss {
 
     @Override
     protected float share(DamageSource source) {
-        return isOpen() ? 1.5F : 0.4F;
+        // Little while closed, so that hard blows don't make its song needless.
+        return isOpen() ? 1.5F : 0.25F;
     }
 
     // The arena
@@ -177,11 +187,15 @@ public final class LongThunder extends Boss {
             return;
         }
         if (currentAttack() == PHASE_CHANGE) {
-            song.stop(level, Song.FIRST);
+            song.stop(level);
+            used.clear();
         } else if (!isStopped) {
             song.tick(level);
         }
         entityData.set(DATA_SINGING, song.isPlaying());
+        if (song.isPlaying()) {
+            used.clear();
+        }
         if (tickCount % 5 == 0) {
             pressDown(level);
         }
@@ -299,32 +313,33 @@ public final class LongThunder extends Boss {
 
     // Attacks
 
+    private List<Attack> repertoire() {
+        return REPERTOIRE.subList(0, KNOWN_AT_FIRST - 1 + phase());
+    }
+
+    /** It sings when it has shown everything it knows. So nobody gets through a phase without having met all of it. */
+    boolean isReadyToSing() {
+        return currentAttack() == null && used.containsAll(repertoire());
+    }
+
     @Override
     protected List<Attack> options(LivingEntity target, double distance) {
         if (song.isPlaying()) {
             return List.of();
         }
         boolean canDive = flatDistance(target) < DIVE.reach() - DIVE_PAST;
-        if (isFlying()) {
-            // All others begin on the ground.
-            return canDive && flownFor < LONGEST_FLIGHT ? List.of(DIVE) : List.of();
-        }
         if (song.isAnswering()) {
-            return List.of(VOLLEY, GALE);
+            // What still lets the players run from rod to rod.
+            return isFlying() ? List.of() : List.of(VOLLEY, GALE);
         }
-        List<Attack> options = new ArrayList<>(List.of(VOLLEY, GALE));
-        if (canDive) {
-            options.add(DIVE);
+        if (used.isEmpty() && phase() > 1 && !isFlying()) {
+            // The newest first, so that a new phase feels like one.
+            return List.of(repertoire().getLast());
         }
-        if (phase() >= 2) {
-            options.add(SPOKES);
-        }
-        if (phase() == LAST_PHASE) {
-            options.add(BALLS);
-        }
-        return options;
+        // Each once, in any order. Only a dive can begin in the air.
+        return repertoire().stream().filter(attack -> !used.contains(attack)
+                && (attack == DIVE ? canDive && flownFor < LONGEST_FLIGHT : !isFlying())).toList();
     }
-
     /** For the spokes it turns to the middle by itself. */
     @Override
     protected float turnSpeed() {
@@ -334,6 +349,9 @@ public final class LongThunder extends Boss {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         super.tickAttack(level, attack, tick);
+        if (attack != PHASE_CHANGE && !song.isAnswering()) {
+            used.add(attack);
+        }
         if (attack == VOLLEY) {
             tickVolley(level, tick);
         } else if (attack == DIVE) {
@@ -401,10 +419,11 @@ public final class LongThunder extends Boss {
                 diveFrom = inside(position());
                 double length = Math.clamp(flatDistance(target) + DIVE_PAST, 4, DIVE.reach());
                 diveTo = inside(diveFrom.add(aim().scale(length)));
+                Vec3 end = diveTo.add(aim().scale(BEAK_AHEAD));
                 if (lines.isEmpty()) {
-                    lines.add(StormLine.draw(this, diveFrom, diveTo, left));
+                    lines.add(StormLine.draw(this, diveFrom, end, left));
                 }
-                lines.getFirst().place(diveFrom, diveTo);
+                lines.getFirst().place(diveFrom, end);
             }
             if (lines.isEmpty()) {
                 // Nobody to dive at.
@@ -421,8 +440,10 @@ public final class LongThunder extends Boss {
             boolean lands = ticksLeft <= 2;
             Vec3 way = diveTo.add(0, lands ? 0 : DIVE_CLEARS, 0).subtract(position());
             setDeltaMovement(way.x / ticksLeft, way.y / (lands ? ticksLeft : Math.max(1, DIVE_DROP + left)), way.z / ticksLeft);
-            // From up there too, so that no part of the line is a false alarm.
-            strikeAround(position(), SPEAR_WIDTH, DIVE);
+            // Seen from near the floor from the start, so that no part of the line is a false alarm.
+            Vec3 body = new Vec3(getX(), Math.min(getY(), diveTo.y + DIVE_CLEARS), getZ());
+            strikeAround(body, SPEAR_WIDTH, DIVE);
+            strikeAround(body.add(aim().scale(BEAK_AHEAD)), SPEAR_WIDTH, DIVE);
         } else if (tick == DIVE.windUp() + DIVE.active()) {
             setDeltaMovement(Vec3.ZERO);
             setFlying(false);
@@ -598,7 +619,7 @@ public final class LongThunder extends Boss {
         // It dies on the floor.
         setFlying(false);
         if (arena() != null && level() instanceof ServerLevel level) {
-            song.stop(level, 0);
+            song.stop(level);
         }
         super.die(source);
     }

@@ -11,9 +11,11 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,12 +49,12 @@ public final class LongThunderTests {
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
                     fight.boss.setNoAi(true);
-                    helper.assertValueEqual(fight.lossFrom(10), 4F, "damage while closed");
+                    helper.assertValueEqual(fight.lossFrom(10), 2.5F, "damage while closed");
                     fight.use(1);
                     helper.assertTrue(fight.isRaised(1), "A rod works between two songs, and the arena lets it");
                 })
-                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isPlaying(), "The song begins"))
                 .thenExecute(() -> {
+                    fight.boss.song().begin(helper.getLevel());
                     helper.assertFalse(fight.isRaised(1), "All rods go down for the song");
                     fight.use(fight.boss.song().notes().getFirst());
                     helper.assertFalse(fight.isRaised(fight.boss.song().notes().getFirst()), "No rod moves while the clouds play");
@@ -82,14 +84,18 @@ public final class LongThunderTests {
         Fight fight = new Fight(helper);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
-                .thenExecute(() -> fight.boss.setNoAi(true))
+                .thenExecute(() -> {
+                    fight.boss.setNoAi(true);
+                    fight.boss.song().begin(helper.getLevel());
+                })
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The first song ends"))
                 .thenExecute(() -> {
                     fight.use(fight.boss.song().notes().get(1));
                     helper.assertTrue(fight.boss.song().notes().isEmpty(), "One wrong rod ends it");
                     helper.assertFalse(fight.isRaised(1) || fight.isRaised(2) || fight.isRaised(3) || fight.isRaised(4), "The rods go down");
+                    fight.boss.song().begin(helper.getLevel());
                 })
-                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The next song comes all the same"))
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The next song ends"))
                 .thenExecute(() -> fight.use(fight.boss.song().notes().getFirst()))
                 .thenIdle(190)
                 .thenExecute(() -> helper.assertTrue(fight.boss.song().isAnswering(), "10 seconds for 3 notes"))
@@ -132,6 +138,21 @@ public final class LongThunderTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void diveHitsWhoeverHidesBehindTheLectern(GameTestHelper helper) {
         attack(helper, LongThunder.DIVE, -1.3, 3, -1.3, 3, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void diveReachesTheWall(GameTestHelper helper) {
+        attack(helper, LongThunder.DIVE, 13.8, -5, 14.2, -5, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void diveReachesACorner(GameTestHelper helper) {
+        attack(helper, LongThunder.DIVE, 14.2, -14.2, 14.2, -14.2, true);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void volleyReachesACorner(GameTestHelper helper) {
+        attack(helper, LongThunder.VOLLEY, 14.2, 14.2, 14.2, 14.2, true);
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
@@ -343,6 +364,8 @@ public final class LongThunderTests {
         Fight fight = new Fight(helper);
         fight.player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, MobEffectInstance.INFINITE_DURATION, 4));
         int[] inTheAir = {0, 0};
+        // How many there were, and whether one is just being answered.
+        int[] songs = {0, 0};
         Vec3[] corners = {fight.at(13, 13), fight.at(-13, -13), fight.at(13, -13), fight.at(-13, 13)};
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
@@ -355,11 +378,15 @@ public final class LongThunderTests {
                     helper.assertTrue(Math.abs(at.x) < 14 && Math.abs(at.z) < 14 && at.y > -0.1 && at.y < 6, "It stays in its arena, not at " + at);
                     inTheAir[0] = fight.boss.isFlying() ? inTheAir[0] + 1 : 0;
                     inTheAir[1] = Math.max(inTheAir[1], inTheAir[0]);
+                    int answering = fight.boss.song().isAnswering() ? 1 : 0;
+                    songs[0] += Math.max(0, answering - songs[1]);
+                    songs[1] = answering;
                     // The longest is a flight, then a dive or a song.
                     helper.assertTrue(inTheAir[0] < 240, "It has been out of reach for " + inTheAir[0] + " ticks");
                 })
                 .thenExecute(() -> {
                     helper.assertTrue(inTheAir[1] > 20, "It does fly");
+                    helper.assertTrue(songs[0] >= 2, "It sings again when nobody answers");
                     fight.leave();
                 })
                 .thenSucceed();
@@ -389,7 +416,7 @@ public final class LongThunderTests {
     public void aWholeFight(GameTestHelper helper) {
         Fight fight = new Fight(helper);
         ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, false);
-        Set<String> used = new HashSet<>();
+        Map<Integer, Set<String>> used = new TreeMap<>();
         List<Integer> songs = new ArrayList<>();
         // How long it has been going, how many notes of this song are played, and how often the player was hurt.
         int[] ticks = {0, 0, 0};
@@ -400,7 +427,7 @@ public final class LongThunderTests {
             }
             ticks[0]++;
             if (bird.currentAttack() != null) {
-                used.add(bird.currentAttack().name());
+                used.computeIfAbsent(bird.phase(), phase -> new TreeSet<>()).add(bird.currentAttack().name());
             }
             if (fight.lost() > 0) {
                 // This one never dodges, so it would die.
@@ -422,8 +449,8 @@ public final class LongThunderTests {
                 fight.player.setPos(fight.player.position().add(way.normalize().scale(0.22)));
             } else if (ticks[0] % 13 == 0 && bird.getY() < fight.player.getY() + 3) {
                 BeastItems.heat(sword, helper.getLevel());
-                // A diamond sword with Sharpness III.
-                BossTests.hit(bird, fight.player, 9);
+                // A diamond sword with Sharpness V.
+                BossTests.hit(bird, fight.player, 10);
             }
         });
         helper.startSequence()
@@ -434,7 +461,12 @@ public final class LongThunderTests {
                             ticks[0] / 20, songs, ticks[2], used);
                     helper.assertValueEqual(fight.boss.phase(), 3, "phase at the end");
                     helper.assertTrue(songs.contains(3), "The first song has 3 notes");
-                    helper.assertTrue(used.size() >= 4 && ticks[2] > 0, "It fights back in many ways: " + used);
+                    for (int phase = 1; phase <= 3; phase++) {
+                        // And the change to the next phase, or for the first one the end of the waking.
+                        helper.assertValueEqual(used.get(phase).size(), 3 + phase, "kinds of attacks in phase " + phase);
+                    }
+                    helper.assertTrue(ticks[2] > 5, "It hurts whoever doesn't dodge");
+                    helper.assertTrue(ticks[0] > 100 * 20, "Not over in a minute, even with every song played right");
                     BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
                     helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
@@ -460,17 +492,16 @@ public final class LongThunderTests {
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> fight.lossFrom(10000))
                 .thenIdle(BossTests.WAKING)
-                .thenExecute(() -> fight.boss.setNoAi(true))
+                .thenExecute(() -> fight.boss.song().begin(helper.getLevel()))
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song of phase 2"))
                 .thenExecute(() -> {
                     helper.assertValueEqual(fight.boss.song().notes().size(), 4, "notes in phase 2");
-                    fight.boss.setNoAi(false);
                     fight.lossFrom(10000);
                 })
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
                     helper.assertTrue(fight.boss.song().notes().isEmpty(), "The old song is over");
-                    fight.boss.setNoAi(true);
+                    fight.boss.song().begin(helper.getLevel());
                 })
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.song().isAnswering(), "The song of phase 3"))
                 .thenExecute(() -> {
