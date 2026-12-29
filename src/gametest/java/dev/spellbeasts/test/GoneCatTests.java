@@ -57,7 +57,7 @@ public final class GoneCatTests {
                 helper.assertFalse(cat.isUnseen(), "It should be seen at tick " + tick);
             } else if (tick == POUNCE.length() + RAKE.length() + 60) {
                 helper.assertTrue(cat.isUnseen(), "It should have vanished again");
-                helper.assertTrue(player.getHealth() <= 12, "The pounce does 8 damage, health is " + player.getHealth());
+                helper.assertTrue(player.getHealth() <= 4, "The pounce does 16 damage, health is " + player.getHealth());
                 Fixtures.leave(player);
                 helper.succeed();
             }
@@ -113,7 +113,7 @@ public final class GoneCatTests {
         long start = helper.getTick();
         helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= RAKE.windUp(), "It hit too soon"));
         helper.runAfterDelay(RAKE.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 16F, "health after the rake");
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the rake");
             Fixtures.leave(player);
             helper.succeed();
         });

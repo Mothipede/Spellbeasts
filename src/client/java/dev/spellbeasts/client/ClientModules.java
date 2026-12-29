@@ -29,6 +29,7 @@ import dev.spellbeasts.client.boss.nineswords.NineSwordsClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import dev.spellbeasts.client.boss.quietone.TheQuietOneClientModule;
 import dev.spellbeasts.client.boss.slowwinter.SlowWinterClientModule;
+import dev.spellbeasts.client.curse.DeathCurseClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
@@ -69,6 +70,7 @@ final class ClientModules {
             MockmonkeyClientModule::register,
             KitefoxClientModule::register,
             BookwildClientModule::register,
+            DeathCurseClientModule::register,
     };
 
     static void registerAll() {

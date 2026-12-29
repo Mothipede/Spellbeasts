@@ -317,22 +317,25 @@ A stone lost in lava or the void is back in its paws after 60 t. It is part of t
 ---
 
 ## 3. The curses
-**Cursed night:** once a player has caught 3 beasts, a night can be cursed: 20 %, at most every 3rd. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level II or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+**Cursed night:** once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
+
+### The death curse
+Whoever is killed by a beast loses a use of every rune, gets Curse of Binding on one worn piece of armour, and suffers one of these: 15 % slower (Clinger's Grip), two hearts fewer (Gone Cat's Toll), or hungry twice as fast (Hound's Gut). A night hunter leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts both, for everyone within 32 blocks; for a night hunter's, any night hunter will do. The armour is freed even if it lay somewhere else. One curse for each kind, three at most. For an operator: `/spellbeasts uncurse`. The code is in `curse/`.
 
 ### Clinger
 **It is on your back. Use the world to get it off.**
 
 **Look:** a wet hide coat with nobody in it, 0.9 x 1.7, flat when it creeps. Hood 9x9x8 with two pale dots inside, three hide panels 12x16x2, long arms 3x20x3 with thin fingers. Hide `#6E5F58` `#87766E`, lining `#8A4F52`, dots `#F4F0DC`.
 **Sound:** `entity.spider.step` (0.6), `item.armor.equip_leather` (0.6).
-**Health** 33. **Speed** 6.0, a little faster than you sprint, and climbs like a spider.
+**Health** 60. **Speed** 6.0, a little faster than you sprint, and climbs like a spider.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 2.5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
-| Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 2.5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
-| Arm lash (within 2.5) | 12/4/14 | 3.5 | 5 | One arm swings back | Step back |
+| Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
+| Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
+| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back | Step back |
 
-**Trick: shake it off.** While it clings it does 2.5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
+**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -340,14 +343,14 @@ A stone lost in lava or the void is back in its paws after 60 t. It is part of t
 
 **Look:** a thin lynx, 0.7 x 0.9, 1.4 long, whose tail fades to nothing. Body 6x6x16, head 6x5x6, tufted ears, legs 2x9x2, tail 2x2x13. Smoke `#3A434E` `#4C5764` `#5F6B7A`, stripes `#262C34`, eyes `#FFC24A` glowing.
 **Sound:** only its steps, quiet. Pounce `entity.cat.hiss` (0.6).
-**Health** 45. **Speed** 3.2 stalking.
+**Health** 75. **Speed** 3.2 stalking.
 
 Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and drips in rain. It circles at 7 to 9 blocks, stops for 20 t, then pounces. If you run, it circles the place you are running to, and hurries there at 8.2 b/s, so the prints get ahead of you.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 8 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
-| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 4 | Ears flat, paw up | Step back |
+| Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 16 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
+| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up | Step back |
 
 **Trick: strike first.** Hit it while it is unseen: **open 60 t**, and visible. Swing where the prints lead. A snowball or splash bottle that hits it counts too.
 **Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. Then it stands panting: open 60 t. **Extras:** string, phantom membrane.
@@ -357,13 +360,13 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 **Look:** a barrel-shaped hound, 1.2 x 1.2, 1.7 long, mostly mouth. Body 17x14x20, head 12x10x10, jaw 12x4x11 hinged far back, tongue 4x1x10, legs 5x6x5, a collar with a broken chain. Hide `#7A3B38` `#96504A`, belly `#D9A79A`, mouth `#C4574E`, sick tint `#8FA85A`.
 **Sound:** belly `entity.ravager.ambient` (0.6, quiet), bite `entity.fox.bite` (0.5).
-**Health** 78. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
+**Health** 120. **Speed** 3.6, after food 5.0, and 5.6 while you are more than 7 away.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp | 16/5/16 | 3.5, and lunges 1 | 5, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
-| Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 10.5 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
-| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 8 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
+| Gulp | 16/5/16 | 3.5, and lunges 1 | 11, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
+| Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 17 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
+| Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 14 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
 
 Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
