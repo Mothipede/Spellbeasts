@@ -41,6 +41,8 @@ public final class OldCinder extends Boss {
     static final int WATER_AFTER = 10;
     static final int WATER_FOR = 40;
     static final int REFILL = 30 * 20;
+    /** Shorter than for other bosses, because he can be opened more often. */
+    static final int PUT_OUT_FOR = 60;
     /** How long the trail of the wildfire run burns. */
     static final int TRAIL_FOR = 80;
 
@@ -363,7 +365,7 @@ public final class OldCinder extends Boss {
             }
         }
         // Its middle has to be over the drain, so that the player can see whether it will work.
-        if (Math.abs(getX() - drain.x) <= 2.5 && Math.abs(getZ() - drain.z) <= 2.5 && open(OPEN)) {
+        if (Math.abs(getX() - drain.x) <= 2.5 && Math.abs(getZ() - drain.z) <= 2.5 && open(PUT_OUT_FOR)) {
             playEntityOnFireExtinguishedSound();
             level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 40, 0.8, 0.6, 0.8, 0.05);
         }

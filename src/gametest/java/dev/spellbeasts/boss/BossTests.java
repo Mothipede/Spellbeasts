@@ -8,6 +8,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
@@ -354,7 +355,7 @@ public final class BossTests {
     }
 
     @GameTest(structure = STRUCTURE, maxTicks = 400)
-    public void fireBringsTheElderToo(GameTestHelper helper) {
+    public void latePowerBringsTheElderToo(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
         ServerPlayer player = playerIn(helper, lectern);
         TestBoss boss = wake(lectern, player);
@@ -369,10 +370,13 @@ public final class BossTests {
                     BeastItems.heat(sword, helper.getLevel());
                     hit(boss, player, 1);
                     boss.damageCooldownTime = 0;
-                    boss.hurtServer(helper.getLevel(), helper.getLevel().damageSources().onFire(), 10000);
-                    helper.assertTrue(boss.isDeadOrDying(), "It burns to death");
+                    // Some powers strike a moment after the blow, when the player may hold something else.
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+                    player.getInventory().setItem(20, sword);
+                    PowerDamage.hurt(player, boss, 10000);
+                    helper.assertTrue(boss.isDeadOrDying(), "The power kills it");
                     BoundBeast elder = BeastItems.get(sword, EmberwolfModule.TYPE.id());
-                    helper.assertTrue(elder != null && elder.elder(), "The sword that set it alight holds the Elder");
+                    helper.assertTrue(elder != null && elder.elder(), "The sword in the pack holds the Elder");
                     leave(player, lectern);
                 })
                 .thenSucceed();

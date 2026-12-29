@@ -46,8 +46,8 @@ public final class OldCinderTests {
                     fight.boss.damageCooldownTime = 0;
                     helper.assertValueEqual(fight.lossFrom(10), 15F, "damage while open");
                 })
-                .thenIdle(90)
-                .thenExecute(() -> helper.assertTrue(fight.boss.isOpen(), "Open for 100 ticks"))
+                .thenIdle(OldCinder.PUT_OUT_FOR - 10)
+                .thenExecute(() -> helper.assertTrue(fight.boss.isOpen(), "Open for as long as it says"))
                 .thenIdle(15)
                 .thenExecute(() -> {
                     helper.assertFalse(fight.boss.isOpen(), "Not longer");
@@ -58,7 +58,7 @@ public final class OldCinderTests {
                     helper.assertFalse(fight.boss.isOpen(), "An empty tank does nothing");
                     helper.assertTrue(fight.isPulled(8, 8), "Its lever stays down");
                 })
-                .thenIdle(OldCinder.REFILL - 180)
+                .thenIdle(OldCinder.REFILL - 80 - OldCinder.PUT_OUT_FOR)
                 .thenExecute(() -> {
                     helper.assertFalse(fight.isPulled(8, 8), "The lever comes up when the tank is full");
                     fight.leave();
