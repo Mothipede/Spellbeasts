@@ -401,6 +401,18 @@ public final class MockmonkeyTests {
     }
 
     @GameTest(structure = ARENA)
+    public void thePowerStaysWhenItsMonkeyDespawns(GameTestHelper helper) {
+        floor(helper);
+        List<Mockmonkey> troop = troop(helper, 3);
+        // Whoever has it goes first, and then the next one.
+        for (int left = 3; left > 1; left--) {
+            troop.stream().filter(Mockmonkey::isAlive).findFirst().orElseThrow().discard();
+        }
+        helper.assertValueEqual(troop.stream().filter(monkey -> monkey.isAlive() && monkey.holdsPower()).count(), 1L, "powers");
+        helper.succeed();
+    }
+
+    @GameTest(structure = ARENA)
     public void aBookTakesOnlyTheLastOne(GameTestHelper helper) {
         floor(helper);
         List<Mockmonkey> troop = troop(helper, 2);
