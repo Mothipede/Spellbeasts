@@ -8,7 +8,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.NoiseColumn;
@@ -85,10 +87,10 @@ public final class Site {
      */
     public OptionalInt caveFloor(int across, int in, int minY, int maxY, int air) {
         BlockPos at = at(across, in);
-        NoiseColumn column = context.chunkGenerator().getBaseColumn(at.getX(), at.getZ(), context.heightAccessor(), context.randomState());
+        NoiseColumn column = column(at, minY - 1, maxY + air);
         int free = 0;
         for (int y = maxY + air; y >= Math.max(minY - 1, bottom()); y--) {
-            BlockState state = column.getBlock(y);
+            BlockState state = block(column, y);
             if (state.isAir()) {
                 free++;
             } else {
@@ -104,13 +106,25 @@ public final class Site {
     /** Whether every block of this column between the two heights is so. */
     public boolean all(int across, int in, int minY, int maxY, Predicate<BlockState> test) {
         BlockPos at = at(across, in);
-        NoiseColumn column = context.chunkGenerator().getBaseColumn(at.getX(), at.getZ(), context.heightAccessor(), context.randomState());
+        NoiseColumn column = column(at, minY, maxY);
         for (int y = minY; y <= maxY; y++) {
-            if (!test.test(column.getBlock(y))) {
+            if (!test.test(block(column, y))) {
                 return false;
             }
         }
         return true;
+    }
+
+    /** Only the part between these heights, in whole sections, because a column from top to bottom takes ten times as long. */
+    private NoiseColumn column(BlockPos at, int minY, int maxY) {
+        int lowest = Math.max(bottom(), Math.floorDiv(minY, 16) * 16);
+        int highest = Math.min(context.heightAccessor().getMaxY() + 1, Math.floorDiv(maxY, 16) * 16 + 16);
+        return context.chunkGenerator().getBaseColumn(at.getX(), at.getZ(), LevelHeightAccessor.create(lowest, highest - lowest), context.randomState());
+    }
+
+    /** The game doesn't know yet which rock it will be, and gives null for it. */
+    private static BlockState block(NoiseColumn column, int y) {
+        return column.isSolid(y) ? Blocks.STONE.defaultBlockState() : column.getBlock(y);
     }
 
     /** The biome at this height. */
