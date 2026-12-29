@@ -614,9 +614,9 @@ public final class MendingStagTests {
         ItemStack hoe = Fixtures.with(Items.IRON_HOE, MendingStagModule.TYPE, 3);
         hoe.setDamageValue(50);
         player.setItemInHand(InteractionHand.OFF_HAND, hoe);
-        // Any 400 ticks hold two repairs.
+        // Any 400 ticks hold four repairs.
         helper.runAfterDelay(400, () -> {
-            helper.assertValueEqual(player.getOffhandItem().getDamageValue(), 46, "damage after 20 seconds");
+            helper.assertValueEqual(player.getOffhandItem().getDamageValue(), 38, "damage after 20 seconds");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -631,9 +631,9 @@ public final class MendingStagTests {
         pickaxe.setDamageValue(most);
         player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
         helper.assertTrue(AnvilbackPower.isWornOut(pickaxe), "It should start worn out");
-        // Any 200 ticks hold one repair.
+        // Any 200 ticks hold two repairs.
         helper.runAfterDelay(200, () -> {
-            helper.assertValueEqual(player.getMainHandItem().getDamageValue(), most - 2, "damage after 10 seconds");
+            helper.assertValueEqual(player.getMainHandItem().getDamageValue(), most - 6, "damage after 10 seconds");
             helper.assertFalse(AnvilbackPower.isWornOut(player.getMainHandItem()), "It should work again");
             Fixtures.leave(player);
             helper.succeed();

@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -54,14 +55,15 @@ public final class GoldwingPower extends BeastPower {
     private static final int VEIN = 32;
     private static final String ROBBED = "spellbeasts.robbed";
 
-    private static final ByLevel LUCK = new ByLevel(1, 1, 2, 3, 4, 5, 6);
+    /** Levels of Fortune or Looting. The half is a chance of one level more, rolled for each block and creature. */
+    private static final ByLevel LUCK = new ByLevel(1, 2, 2.5F, 3, 4, 5, 6);
     private static final ByLevel RIP_CHANCE = new ByLevel(15, 25, 35, 50, 65, 80, 100);
     private static final ByLevel DRIFT_RANGE = new ByLevel(2, 2.5F, 3, 3.5F, 4, 5, 6);
 
     @Override
     public int dropEnchantment(PowerUse use, ResourceKey<Enchantment> enchantment, @Nullable BlockState block) {
         ResourceKey<Enchantment> mine = use.family() == Family.TOOLS ? Enchantments.FORTUNE : Enchantments.LOOTING;
-        return enchantment == mine ? (int) use.at(LUCK) : 0;
+        return enchantment == mine ? Mth.floor(use.at(LUCK) + use.world().getRandom().nextFloat()) : 0;
     }
 
     @Override

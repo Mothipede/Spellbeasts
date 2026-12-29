@@ -53,9 +53,13 @@ public final class AnvilbackPower extends BeastPower {
     private static final Identifier QUARRYMOLE = Spellbeasts.id("quarrymole");
     private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
 
-    // All in percent, from docs/POWERS.md.
+    // All but CRACKS in percent, from docs/POWERS.md.
     private static final ByLevel SAVES = new ByLevel(40, 55, 70, 75, 80, 88, 95);
     private static final ByLevel PIERCES = new ByLevel(6, 10, 15, 20, 25, 32, 40);
+    /** More damage to whatever wears armour, before the armour takes its share. */
+    private static final ByLevel CRACKS = new ByLevel(0.5F, 1, 1.5F, 2, 2.5F, 3, 4);
+    /** Less damage in the armour: always, and while standing still. */
+    private static final ByLevel MOVES = new ByLevel(3, 4.5F, 6.5F, 8, 10, 12.5F, 16);
     private static final ByLevel STANDS = new ByLevel(6, 9, 13, 16, 20, 25, 32);
     /**
      * Ticks since the player was last seen moving. Armour only looks every 10 ticks, so with 20 they have really stood
@@ -113,16 +117,17 @@ public final class AnvilbackPower extends BeastPower {
 
     @Override
     public void onHit(PowerUse use, Hit hit) {
-        showPiercing(use, hit);
+        crack(use, hit);
     }
 
     @Override
     public void onProjectileHit(PowerUse use, Hit hit) {
-        showPiercing(use, hit);
+        crack(use, hit);
     }
 
-    private static void showPiercing(PowerUse use, Hit hit) {
+    private static void crack(PowerUse use, Hit hit) {
         if (hit.target().getArmorValue() > 0) {
+            hit.add(use.at(CRACKS));
             hit.afterwards(() -> show(use.world(), hit.target()));
         }
     }
@@ -176,6 +181,9 @@ public final class AnvilbackPower extends BeastPower {
         if (!isMoving(player) && use.world().getGameTime() - STILL_FOR >= movedAt) {
             hurt.multiply(1 - use.at(STANDS) / 100);
             show(use.world(), player);
+        } else {
+            // Without a sign, because in a fight on the move this is every blow.
+            hurt.multiply(1 - use.at(MOVES) / 100);
         }
     }
 
@@ -238,9 +246,9 @@ public final class AnvilbackPower extends BeastPower {
     protected Object[] numbers(Family family, int level) {
         int saves = (int) SAVES.at(level);
         return switch (family) {
-            case MELEE, RANGED -> new Object[] {(int) PIERCES.at(level), saves};
+            case MELEE, RANGED -> new Object[] {CRACKS.text(level), (int) PIERCES.at(level), saves};
             case TOOLS, GUARD -> new Object[] {saves};
-            case ARMOUR -> new Object[] {(int) STANDS.at(level), saves};
+            case ARMOUR -> new Object[] {MOVES.text(level), STANDS.text(level), saves};
         };
     }
 }

@@ -10,6 +10,8 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerEvents;
 import java.util.List;
+import java.util.function.IntSupplier;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -41,22 +43,28 @@ import net.minecraft.world.phys.Vec3;
 
 /** What the Goldwing does in items, with its numbers and limits. */
 public final class GoldwingPowerTests {
-    private static final int[] LUCK = {1, 1, 2, 3, 4, 5, 6};
+    private static final float[] LUCK = {1, 2, 2.5F, 3, 4, 5, 6};
 
     @GameTest
     public void lootingAndFortuneByLevel(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         for (int level = 1; level <= 7; level++) {
             ItemStack sword = hold(player, Items.IRON_SWORD, level);
-            helper.assertValueEqual(PowerEvents.lootingFor(0, player.damageSources().playerAttack(player)), LUCK[level - 1], "Looting at " + level);
+            assertLuck(helper, level, () -> PowerEvents.lootingFor(0, player.damageSources().playerAttack(player)), "Looting");
             Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), Fixtures.with(Items.BOW, GoldwingModule.TYPE, level));
-            helper.assertValueEqual(PowerEvents.lootingFor(0, player.damageSources().arrow(arrow, player)), LUCK[level - 1], "Looting of a bow at " + level);
+            assertLuck(helper, level, () -> PowerEvents.lootingFor(0, player.damageSources().arrow(arrow, player)), "Looting of a bow");
             ItemStack pickaxe = hold(player, Items.IRON_PICKAXE, level);
-            helper.assertValueEqual(enchantment(player, pickaxe, Blocks.COAL_ORE, Enchantments.FORTUNE), LUCK[level - 1], "Fortune at " + level);
+            assertLuck(helper, level, () -> enchantment(player, pickaxe, Blocks.COAL_ORE, Enchantments.FORTUNE), "Fortune");
             helper.assertValueEqual(enchantment(player, sword, Blocks.COAL_ORE, Enchantments.FORTUNE), 0, "Fortune of a sword");
         }
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** Asks many times, because a half is a chance. For 1000 rolls of 50 % the limits are 6 standard deviations away. */
+    private static void assertLuck(GameTestHelper helper, int level, IntSupplier ask, String what) {
+        float mean = (float) IntStream.range(0, 1000).map(i -> ask.getAsInt()).average().orElseThrow();
+        helper.assertTrue(Math.abs(mean - LUCK[level - 1]) < 0.1F, what + " at " + level + " should be " + LUCK[level - 1] + ", got " + mean);
     }
 
     @GameTest(maxTicks = 60)
