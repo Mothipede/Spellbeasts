@@ -48,13 +48,15 @@ public final class TestMod implements ModInitializer {
         static int depth = 1;
         /** Whether it takes all wear off the item. */
         static boolean savesDurability = true;
+        /** How much damage it adds to a blow. */
+        static float extra = 3;
         static @Nullable Hit lastHit;
 
         @Override
         public void onHit(PowerUse use, Hit hit) {
             CALLS.add("hit");
             lastHit = hit;
-            hit.add(3);
+            hit.add(extra);
             // Both of these would call onHit again without the guard.
             hit.afterwards(() -> {
                 CALLS.add("landed");
@@ -111,7 +113,8 @@ public final class TestMod implements ModInitializer {
 
         @Override
         public int dropEnchantment(PowerUse use, ResourceKey<Enchantment> enchantment, @Nullable BlockState block) {
-            return enchantment == Enchantments.SILK_TOUCH ? 1 : 0;
+            // So much Looting that luck no longer matters.
+            return enchantment == Enchantments.SILK_TOUCH ? 1 : enchantment == Enchantments.LOOTING ? 100 : 0;
         }
 
         @Override

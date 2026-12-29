@@ -71,7 +71,7 @@ public final class Heating {
     }
 
     /** Once a second for each player: water cools everything they carry, rain slowly, and time does in the end. */
-    private static void cool(ServerPlayer player, boolean rainCounts) {
+    static void cool(ServerPlayer player, boolean rainCounts) {
         ServerLevel level = player.level();
         boolean inWater = player.isInWater();
         boolean inRain = rainCounts && !inWater && player.isInWaterOrRain();
