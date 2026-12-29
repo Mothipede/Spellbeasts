@@ -70,10 +70,10 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 | Snap | 12/3/10 | 2 | 2.5 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
 
-They circle at 6 blocks. One wolf attacks at a time, every 32 t.
+They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
 **Trick: put them out.** Rain, water, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
-**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white. If a hot hit takes it, the rest go out and run.
+**The power is in the leader.** If a cold hit kills it, another wolf's mane turns white, and that wolf keeps its wounds. Only the last one leaves essence. If a hot hit takes it, the rest go out and run.
 **Low health:** the leader lunges twice in a row. **Extras:** coal.
 
 ### Razorback
