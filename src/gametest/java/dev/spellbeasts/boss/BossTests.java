@@ -291,8 +291,13 @@ public final class BossTests {
         player.setItemSlot(EquipmentSlot.HEAD, ItemStack.EMPTY);
         player.setItemInHand(InteractionHand.OFF_HAND, helmet);
         helper.assertTrue(Elders.has(player, TestBoss.TYPE), "In the other hand, too");
-        Fixtures.leave(player);
-        helper.succeed();
+        helper.assertTrue(Elders.tryUse(player, TestBoss.TYPE, 5), "Its power is ready");
+        helper.assertFalse(Elders.tryUse(player, TestBoss.TYPE, 5), "Now it rests");
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(Elders.tryUse(player, TestBoss.TYPE, 5), "Ready again after the pause");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     @GameTest(structure = STRUCTURE, environment = "spellbeasts_test:peaceful")

@@ -2,7 +2,9 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.power.PlayerPowers;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
@@ -18,6 +20,11 @@ public final class Elders {
             }
         }
         return false;
+    }
+
+    /** Starts a pause for the power of this Elder. @return false, and nothing changes, while the last one still runs */
+    public static boolean tryUse(ServerPlayer player, BossType<?> boss, int pauseTicks) {
+        return PlayerPowers.of(player).tryUse(boss.id().toString(), player.level().getGameTime(), pauseTicks);
     }
 
     /** What the power of its own does, from the text {@code elder.<boss id>}, or null if this isn't an Elder. */
