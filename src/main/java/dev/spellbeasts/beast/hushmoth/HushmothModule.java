@@ -1,0 +1,49 @@
+package dev.spellbeasts.beast.hushmoth;
+
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.ModSounds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.biome.Biomes;
+
+/** The Hushmoth: a silent moth that is always behind you. */
+public final class HushmothModule {
+    /** Twice before the kiss. The only warning besides the silence. */
+    static final SoundEvent HEARTBEAT = ModSounds.register("beast.hushmoth.heartbeat");
+    /** It falls to dust. */
+    static final SoundEvent BURST = ModSounds.register("beast.hushmoth.burst");
+    static final SoundEvent HURT = ModSounds.register("beast.hushmoth.hurt");
+    static final SoundEvent DEATH = ModSounds.register("beast.hushmoth.death");
+    /** Can't be heard. The client plays it for its subtitle, "Silence". */
+    public static final SoundEvent SILENCE = ModSounds.register("beast.hushmoth.silence");
+
+    /** In the air speed grows with the square of the attribute: thrust is its square, and drag takes 9 % of the speed a tick. */
+    private static final double SPEED = Math.sqrt(Hushmoth.SPEED * 0.09);
+
+    public static final BeastType<Hushmoth> TYPE = BeastType.builder("hushmoth", Hushmoth::new)
+            .size(0.8F, 1).health(42)
+            // It also flies when it touches the ground, so both speeds are the same.
+            .attributes(attributes -> attributes.add(Attributes.FLYING_SPEED, SPEED).add(Attributes.MOVEMENT_SPEED, SPEED))
+            .color(0xA79BC9)
+            .power(new HushmothPower())
+            .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD)
+            .underground()
+            .spawns((level, pos, hunter) -> !isDeepInTheDark(level, pos))
+            .register();
+
+    public static void register() {
+        Forgetting.register();
+    }
+
+    /** Whether there is only deep dark around. It lives at the edges: a fight in the middle would always wake a Warden. */
+    private static boolean isDeepInTheDark(ServerLevel level, BlockPos pos) {
+        return level.getBiome(pos).is(Biomes.DEEP_DARK) && Direction.Plane.HORIZONTAL.stream()
+                .allMatch(side -> level.getBiome(pos.relative(side, 24)).is(Biomes.DEEP_DARK));
+    }
+
+    private HushmothModule() {
+    }
+}
