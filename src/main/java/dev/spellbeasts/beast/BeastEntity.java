@@ -25,6 +25,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -180,6 +181,12 @@ public abstract class BeastEntity extends Fighter {
     protected final boolean canStrike(LivingEntity victim) {
         // Wild beasts leave each other alone; a helper only touches what threatens players.
         return isHelper() ? Targets.isHostile(victim) : !(victim instanceof BeastEntity other) || other.isHelper();
+    }
+
+    /** So that the owner's sweeping blows spare a helper, like a pet. */
+    @Override
+    protected boolean considersEntityAsAlly(Entity other) {
+        return isHelper() && other == owner || super.considersEntityAsAlly(other);
     }
 
     /** At a quarter of its health it limps, fights differently, and can be caught in a chained book. */
@@ -353,6 +360,21 @@ public abstract class BeastEntity extends Fighter {
             hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
             hotWeaponTime = level().getGameTime();
         }
+    }
+
+    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
+    @Override
+    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
+        Player responsible = super.resolvePlayerResponsibleForDamage(source);
+        if (source.getEntity() instanceof Player player) {
+            setLastHurtByPlayer(player, BURN_CREDIT);
+        }
+        return responsible;
+    }
+
+    /** Whether it broke out of a player's gear and goes back to them unless a player kills or catches it. */
+    final boolean isOwed() {
+        return escapedFrom != null;
     }
 
     /**

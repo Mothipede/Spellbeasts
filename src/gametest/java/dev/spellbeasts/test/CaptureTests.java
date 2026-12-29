@@ -23,6 +23,7 @@ import net.minecraft.resources.RegistryOps;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
@@ -60,6 +61,36 @@ public final class CaptureTests {
         helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void burningToDeathAfterAColdHitLeavesEssence(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        BeastEntity untouched = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
+        untouched.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10000);
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence when no player had a hand in it");
+
+        burnAfterAHit(helper, player, Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0)));
+        int essence = Fixtures.count(helper, ModItems.BEAST_ESSENCE);
+        helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
+
+        BeastEntity escaped = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
+        escaped.escapeFrom(player, new BoundBeast(TestMod.testBeast, 3));
+        burnAfterAHit(helper, player, escaped);
+        escaped.remove(Entity.RemovalReason.KILLED);
+        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), essence, "essence after one that goes back to its player");
+        helper.assertValueEqual(books(player), 1, "books");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** A cold blow, and then the fire kills it. */
+    private static void burnAfterAHit(GameTestHelper helper, ServerPlayer player, BeastEntity beast) {
+        beast.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+        helper.assertTrue(beast.getLastHurtByPlayerMemoryTime() > 14 * 20, "It should remember longer than any fire lasts");
+        beast.damageCooldownTime = 0;
+        beast.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10000);
     }
 
     @GameTest
@@ -276,9 +307,9 @@ public final class CaptureTests {
         helper.assertTrue(escaped.beastType() == WOLF && escaped.isPersistenceRequired(), "The strongest one escapes and stays");
         // Something other than a player destroys it, so the owner is owed a book. The owner is dead and gets it later.
         escaped.kill(helper.getLevel());
-        escaped.remove(net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+        escaped.remove(Entity.RemovalReason.KILLED);
         ServerPlayer back = helper.getLevel().getServer().getPlayerList().respawn(player, false,
-                net.minecraft.world.entity.Entity.RemovalReason.KILLED);
+                Entity.RemovalReason.KILLED);
         helper.assertValueEqual(books(back), 1, "books after respawning");
         Fixtures.leave(back);
         helper.succeed();
