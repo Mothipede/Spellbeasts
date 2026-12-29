@@ -42,11 +42,12 @@ public final class Grip {
     static void register() {
         ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> giveBack(oldPlayer, newPlayer));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
-                Commands.literal(Spellbeasts.MOD_ID).then(Commands.literal("unbind")
-                        .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .executes(command -> unbind(command.getSource(), command.getSource().getPlayerOrException()))
-                        .then(Commands.argument("player", EntityArgument.player())
-                                .executes(command -> unbind(command.getSource(), EntityArgument.getPlayer(command, "player")))))));
+                // The whole word needs the rights: whoever registers it first decides that for all its parts.
+                Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("unbind")
+                                .executes(command -> unbind(command.getSource(), command.getSource().getPlayerOrException()))
+                                .then(Commands.argument("player", EntityArgument.player())
+                                        .executes(command -> unbind(command.getSource(), EntityArgument.getPlayer(command, "player")))))));
     }
 
     /** Whether a Clinger holds this item. Works on both sides. */

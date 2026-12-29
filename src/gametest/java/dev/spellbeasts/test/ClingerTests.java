@@ -123,14 +123,13 @@ public final class ClingerTests {
     public void waterKnocksItOff(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
         Clinger clinger = clingTo(helper, player);
-        helper.runAfterDelay(36, () -> {
-            helper.setBlock(BlockPos.containing(CENTRE), Blocks.WATER);
-            helper.onEachTick(() -> {
-                if (!player.isRemoved()) {
-                    player.doTick();
-                }
-            });
+        // Only a player who ticks notices the water.
+        helper.onEachTick(() -> {
+            if (helper.getTick() > 36 && !player.isRemoved()) {
+                player.doTick();
+            }
         });
+        helper.runAfterDelay(36, () -> helper.setBlock(BlockPos.containing(CENTRE), Blocks.WATER));
         helper.runAfterDelay(42, () -> {
             helper.assertTrue(clinger.host() == null && clinger.isOpen(), "It should be off and open");
             Fixtures.leave(player);
@@ -165,7 +164,8 @@ public final class ClingerTests {
         ServerPlayer player = Arena.enter(helper);
         Clinger clinger = Arena.hunter(helper, ClingerModule.TYPE, player, CENTRE.add(0, 0, -6));
         Poses.attack(clinger, LEAP);
-        stepAside(helper, player, LEAP);
+        long start = helper.getTick();
+        helper.onEachTick(() -> stepAside(helper, player, LEAP, helper.getTick() - start));
         helper.runAfterDelay(LEAP.windUp() + LEAP.active() + 3, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside");
             helper.assertTrue(clinger.host() == null, "It should have missed");
@@ -242,7 +242,9 @@ public final class ClingerTests {
             long now = helper.getTick();
             if (hung[0] == 0 && clinger.currentAttack() == DROP) {
                 hung[0] = now;
-                stepAside(helper, player, DROP);
+            }
+            if (hung[0] > 0) {
+                stepAside(helper, player, DROP, now - hung[0]);
             }
             if (hung[0] > 0 && now - hung[0] == DROP.windUp() + DROP.active() + 3) {
                 helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside");
@@ -441,13 +443,13 @@ public final class ClingerTests {
         return clinger;
     }
 
-    /** Walks to the side from the moment the aim is fixed. */
-    private static void stepAside(GameTestHelper helper, ServerPlayer player, Attack attack) {
-        long start = helper.getTick();
-        helper.onEachTick(() -> {
-            long steps = Math.clamp(helper.getTick() - start - (attack.windUp() - 6), 0, 12);
-            Arena.stand(helper, player, CENTRE.add(steps * 0.215, 0, 0));
-        });
+    /**
+     * One tick of walking to the side, which begins at the moment the aim is fixed. Call it every tick. It plans nothing
+     * itself: a test that plans something while its planned steps run can crash the server.
+     */
+    private static void stepAside(GameTestHelper helper, ServerPlayer player, Attack attack, long attackTick) {
+        long steps = Math.clamp(attackTick - (attack.windUp() - 6), 0, 12);
+        Arena.stand(helper, player, CENTRE.add(steps * 0.215, 0, 0));
     }
 
     /** Five blocks over the player's feet. */
