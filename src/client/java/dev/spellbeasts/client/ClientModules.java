@@ -1,5 +1,6 @@
 package dev.spellbeasts.client;
 
+import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import java.util.List;
@@ -8,7 +9,8 @@ import java.util.List;
 final class ClientModules {
     private static final List<Runnable> ALL = List.of(
             EmberwolfClientModule::register,
-            QuarrymoleClientModule::register
+            QuarrymoleClientModule::register,
+            AnvilbackClientModule::register
     );
 
     static void registerAll() {
