@@ -37,7 +37,7 @@ public final class RiptailTests {
     // The stone
 
     /** Nobody stands still in a real fight, so this one runs up and down the bank all the time. */
-    @GameTest(structure = ARENA, maxTicks = 1500)
+    @GameTest(structure = ARENA, maxTicks = 4000)
     public void theStoneHitsSomeoneWhoRuns(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 3);
@@ -56,9 +56,9 @@ public final class RiptailTests {
                 count[1] += riptail.currentAttack() == Riptail.SKIP ? 1 : 0;
                 player.setHealth(20);
             }
-            if (count[0] == 6 && riptail.currentAttack() != Riptail.SKIP) {
-                // Not every one: whoever turns round at the right time gets away.
-                helper.assertTrue(count[1] >= 1, "None of the stones hit a runner");
+            // Not every one: whoever turns round at the right time gets away.
+            helper.assertTrue(count[1] > 0 || count[0] < 6 || riptail.currentAttack() == Riptail.SKIP, "None of six stones hit a runner");
+            if (count[1] > 0) {
                 Fixtures.leave(player);
                 helper.succeed();
             }

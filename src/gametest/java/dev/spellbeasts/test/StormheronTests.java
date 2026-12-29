@@ -218,14 +218,15 @@ public final class StormheronTests {
         ServerPlayer player = Fixtures.player(helper, PREY);
         player.setKnownMovement(new Vec3(0.2, 0, 0));
         Stormheron heron = heron(helper, PERCH, player);
-        Poses.attack(heron, attack("call_triple"));
-        helper.runAtTickTime(22, () -> {
+        // It needs a moment to see how fast they run.
+        helper.runAtTickTime(10, () -> Poses.attack(heron, attack("call_triple")));
+        helper.runAtTickTime(32, () -> {
             List<Double> ahead = rings(helper).stream().map(ring -> ring.getX() - player.getX()).sorted().toList();
             helper.assertValueEqual(ahead.size(), 3, "rings");
             // 20, 24 and 28 ticks of running.
             helper.assertTrue(Math.abs(ahead.get(0) - 4) < 0.1 && Math.abs(ahead.get(2) - 5.6) < 0.1, "Rings at " + ahead);
         });
-        helper.runAtTickTime(60, () -> {
+        helper.runAtTickTime(70, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health of someone who stopped");
             Fixtures.leave(player);
             helper.succeed();
