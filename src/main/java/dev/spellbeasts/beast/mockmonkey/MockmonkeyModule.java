@@ -17,29 +17,33 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
-/** The Mockmonkey: three small monkeys that copy the player, and fall when they do it at the wrong moment. */
+/** The Mockmonkey: three mandrills that hunt together and copy the player, and fall when they do it at the wrong moment. */
 public final class MockmonkeyModule {
     static final SoundEvent AMBIENT = beastSound("ambient");
     static final SoundEvent HURT = beastSound("hurt");
     static final SoundEvent DEATH = beastSound("death");
     /** The warning before an attack. */
     static final SoundEvent CHATTER = beastSound("chatter");
-    /** One "ha" of its laugh. */
-    static final SoundEvent LAUGH = beastSound("laugh");
+    /** Both fists on the ground, and a scream. */
+    static final SoundEvent SCREAM = beastSound("scream");
     static final SoundEvent RUSTLE = beastSound("rustle");
     static final SoundEvent THROW = beastSound("throw");
-    static final SoundEvent SPLAT = beastSound("splat");
+    static final SoundEvent CRACK = beastSound("crack");
+    /** Both fists come down, or claws go through the air. */
+    static final SoundEvent SLAM = beastSound("slam");
+    static final SoundEvent CLAWS = beastSound("claws");
     /** It has caught an arrow. */
     static final SoundEvent CATCH = beastSound("catch");
     /** The power at work: a thrown weapon, ghost shots, a second jump, a blow given back. */
     static final SoundEvent POWER = ModSounds.register("power.mockmonkey");
 
     public static final BeastType<Mockmonkey> TYPE = BeastType.builder("mockmonkey", Mockmonkey::new)
-            // Bigger than it looks, or it would be hard to hit.
-            .size(0.8F, 0.8F).health(18).speed(4.5F)
-            .color(0xD98A3D)
-            .attacks(Mockmonkey.FRUIT, Mockmonkey.THREE, Mockmonkey.DROP, Mockmonkey.HOP, Mockmonkey.WOBBLE, Mockmonkey.SLIP,
-                    Mockmonkey.JUMP, Mockmonkey.LAUGH, Mockmonkey.CATCH)
+            .size(0.9F, 1).health(44).speed(5.5F)
+            .color(0xE8542A)
+            .attacks(Mockmonkey.STONE, Mockmonkey.THREE, Mockmonkey.DROP, Mockmonkey.HOP, Mockmonkey.WOBBLE, Mockmonkey.SLIP,
+                    Mockmonkey.JUMP, Mockmonkey.RAGE, Mockmonkey.CATCH, Mockmonkey.POUNCE, Mockmonkey.RAKE,
+                    Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY)
+            .rareAttacks(Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY)
             .spawns((level, pos, hunter) -> Perches.above(level, pos).size() >= Mockmonkey.TROOP)
             .bait(Items.MELON_SLICE)
             .gives(BeastGroup.JUNGLE, Enchantments.MULTISHOT)
@@ -48,8 +52,8 @@ public final class MockmonkeyModule {
 
     // None of these is ever saved: they fly for a few seconds at most.
 
-    public static final EntityType<MonkeyFruit> FRUIT = flying("mockmonkey_fruit",
-            EntityType.Builder.<MonkeyFruit>of(MonkeyFruit::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(20));
+    public static final EntityType<MonkeyStone> STONE = flying("mockmonkey_stone",
+            EntityType.Builder.<MonkeyStone>of(MonkeyStone::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(20));
     /** The client only follows it, so it needs to hear of every step. */
     public static final EntityType<ThrownWeapon> THROWN_WEAPON = flying("mockmonkey_thrown_weapon",
             EntityType.Builder.<ThrownWeapon>of(ThrownWeapon::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(1));

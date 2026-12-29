@@ -22,13 +22,18 @@ final class MockmonkeyRenderer extends BeastRenderer<Mockmonkey, MockmonkeyRende
             null,
             MockmonkeyAnimations.OPEN,
             MockmonkeyAnimations.DEATH,
-            Map.of("fruit", MockmonkeyAnimations.FRUIT, "three", MockmonkeyAnimations.THREE, "drop", MockmonkeyAnimations.DROP,
-                    "hop", MockmonkeyAnimations.HOP, "slip", MockmonkeyAnimations.HOP, "jump", MockmonkeyAnimations.HOP,
-                    "wobble", MockmonkeyAnimations.WOBBLE, "laugh", MockmonkeyAnimations.LAUGH,
-                    // It has the arrow in its hand instead of a fruit, and throws it the same way.
-                    "catch", MockmonkeyAnimations.FRUIT),
+            Map.ofEntries(
+                    Map.entry("stone", MockmonkeyAnimations.STONE), Map.entry("three", MockmonkeyAnimations.THREE),
+                    Map.entry("drop", MockmonkeyAnimations.DROP), Map.entry("hop", MockmonkeyAnimations.HOP),
+                    Map.entry("slip", MockmonkeyAnimations.HOP), Map.entry("jump", MockmonkeyAnimations.HOP),
+                    Map.entry("wobble", MockmonkeyAnimations.WOBBLE), Map.entry("rage", MockmonkeyAnimations.RAGE),
+                    Map.entry("pounce", MockmonkeyAnimations.POUNCE), Map.entry("rake", MockmonkeyAnimations.RAKE),
+                    Map.entry("barrage", MockmonkeyAnimations.BARRAGE), Map.entry("slam", MockmonkeyAnimations.SLAM),
+                    Map.entry("frenzy", MockmonkeyAnimations.FRENZY),
+                    // It has the arrow in its hand instead of a stone, and throws it the same way.
+                    Map.entry("catch", MockmonkeyAnimations.STONE)),
             MockmonkeyAnimations.EAT, null);
-    private static final Set<String> WITH_FRUIT = Set.of("fruit", "three");
+    private static final Set<String> WITH_STONE = Set.of("stone", "three", "barrage");
     private static final Set<String> COPYING = Set.of("slip", "jump");
 
     MockmonkeyRenderer(EntityRendererProvider.Context context) {
@@ -56,29 +61,29 @@ final class MockmonkeyRenderer extends BeastRenderer<Mockmonkey, MockmonkeyRende
         return state.sneaks || state.attack != null && COPYING.contains(state.attack) ? "mockmonkey_copying_glow" : super.glow(state);
     }
 
-    /** The usual movements, sneaking, and fruit that is only there while it throws. */
+    /** The usual movements, sneaking, and stone that is only there while it throws. */
     private static final class Model extends BeastModel<State> {
         /** One cycle of sneaking, in the game's walk position, which goes up by 4 for each block. */
         private static final float SNEAK_CYCLE = 5 / 0.7F / 16 * 4;
 
         private final KeyframeAnimation sneak;
         private final ModelPart head;
-        private final ModelPart leftFruit;
-        private final ModelPart rightFruit;
+        private final ModelPart leftStone;
+        private final ModelPart rightStone;
 
         private Model(ModelPart root) {
             super(root, ANIMATIONS, "head");
             sneak = MockmonkeyAnimations.SNEAK.bake(root);
             head = root.createPartLookup().apply("head");
-            leftFruit = root.createPartLookup().apply("fruit_l");
-            rightFruit = root.createPartLookup().apply("fruit_r");
+            leftStone = root.createPartLookup().apply("stone_l");
+            rightStone = root.createPartLookup().apply("stone_r");
         }
 
         @Override
         public void setupAnim(State state) {
-            boolean hasFruit = state.attack != null && WITH_FRUIT.contains(state.attack);
-            leftFruit.visible = hasFruit;
-            rightFruit.visible = hasFruit;
+            boolean hasStone = state.attack != null && WITH_STONE.contains(state.attack);
+            leftStone.visible = hasStone;
+            rightStone.visible = hasStone;
             if (!state.sneaks || state.attack != null || state.isOpen || state.deathTime > 0) {
                 super.setupAnim(state);
                 return;

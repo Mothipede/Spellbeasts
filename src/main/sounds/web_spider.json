@@ -1,0 +1,19 @@
+{
+  "beast.web_spider.ambient": {"subtitle": "subtitles.spellbeasts.beast.web_spider.ambient", "sounds": ["spellbeasts:web_spider/ambient1", "spellbeasts:web_spider/ambient2", "spellbeasts:web_spider/ambient3"]},
+  "beast.web_spider.hurt": {"subtitle": "subtitles.spellbeasts.beast.web_spider.hurt", "sounds": ["spellbeasts:web_spider/hurt1", "spellbeasts:web_spider/hurt2", "spellbeasts:web_spider/hurt3"]},
+  "beast.web_spider.death": {"subtitle": "subtitles.spellbeasts.beast.web_spider.death", "sounds": ["spellbeasts:web_spider/death"]},
+  "beast.web_spider.step": {"subtitle": "subtitles.spellbeasts.beast.web_spider.step", "sounds": ["spellbeasts:web_spider/step1", "spellbeasts:web_spider/step2", "spellbeasts:web_spider/step3"]},
+  "beast.web_spider.hiss": {"subtitle": "subtitles.spellbeasts.beast.web_spider.hiss", "sounds": ["spellbeasts:web_spider/hiss1", "spellbeasts:web_spider/hiss2"]},
+  "beast.web_spider.bite": {"subtitle": "subtitles.spellbeasts.beast.web_spider.bite", "sounds": ["spellbeasts:web_spider/bite1", "spellbeasts:web_spider/bite2"]},
+  "beast.web_spider.crouch": {"subtitle": "subtitles.spellbeasts.beast.web_spider.crouch", "sounds": ["spellbeasts:web_spider/crouch1", "spellbeasts:web_spider/crouch2"]},
+  "beast.web_spider.leap": {"subtitle": "subtitles.spellbeasts.beast.web_spider.leap", "sounds": ["spellbeasts:web_spider/leap1", "spellbeasts:web_spider/leap2"]},
+  "beast.web_spider.rear": {"subtitle": "subtitles.spellbeasts.beast.web_spider.rear", "sounds": ["spellbeasts:web_spider/rear1", "spellbeasts:web_spider/rear2"]},
+  "beast.web_spider.thread": {"subtitle": "subtitles.spellbeasts.beast.web_spider.thread", "sounds": ["spellbeasts:web_spider/thread1", "spellbeasts:web_spider/thread2"]},
+  "beast.web_spider.taut": {"subtitle": "subtitles.spellbeasts.beast.web_spider.taut", "sounds": ["spellbeasts:web_spider/taut1", "spellbeasts:web_spider/taut2"]},
+  "beast.web_spider.snap": {"subtitle": "subtitles.spellbeasts.beast.web_spider.snap", "sounds": ["spellbeasts:web_spider/snap1", "spellbeasts:web_spider/snap2"]},
+  "beast.web_spider.spin": {"subtitle": "subtitles.spellbeasts.beast.web_spider.spin", "sounds": ["spellbeasts:web_spider/spin1", "spellbeasts:web_spider/spin2"]},
+  "beast.web_spider.web": {"subtitle": "subtitles.spellbeasts.beast.web_spider.web", "sounds": [{"name": "minecraft:block.cobweb.place", "type": "event", "pitch": 0.8}]},
+  "beast.web_spider.tear": {"subtitle": "subtitles.spellbeasts.beast.web_spider.tear", "sounds": [{"name": "minecraft:block.cobweb.break", "type": "event", "pitch": 0.9}]},
+  "beast.web_spider.stab": {"subtitle": "subtitles.spellbeasts.beast.web_spider.stab", "sounds": [{"name": "minecraft:item.trident.hit_ground", "type": "event", "pitch": 1.3}]},
+  "beast.web_spider.brood": {"subtitle": "subtitles.spellbeasts.beast.web_spider.brood", "sounds": ["spellbeasts:web_spider/brood"]}
+}

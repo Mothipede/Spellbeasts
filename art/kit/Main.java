@@ -70,7 +70,7 @@ public final class Main {
     private static void items() throws IOException {
         save(Journal.book(false), JOURNAL.resolve("book.png"));
         save(Journal.book(true), JOURNAL.resolve("book_gold.png"));
-        for (String file : new String[] {"items", "mod"}) save(Icons.make(Path.of("art/" + file + ".icons"), ASSETS), PREVIEW.resolve(file + ".png"));
+        for (String file : new String[] {"items", "mod", "curse"}) save(Icons.make(Path.of("art/" + file + ".icons"), ASSETS), PREVIEW.resolve(file + ".png"));
     }
 
     /** Loads, checks, paints and saves one creature. */
