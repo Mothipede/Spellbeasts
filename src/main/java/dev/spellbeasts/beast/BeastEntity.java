@@ -85,8 +85,7 @@ public abstract class BeastEntity extends Fighter {
     private int lonelyTicks;
     /** Not known until its first tick. */
     private @Nullable Boolean cameByNight;
-    /** Set by {@link #registerGoals}, which runs before anything given here would. */
-    private CalmGoal calmGoal;
+    private final CalmGoal calmGoal = new CalmGoal(this);
     /** The player it has killed and comes back for. */
     private @Nullable UUID foeOf;
     /** The player whose gear it broke out of, and whether it was an Elder there. */
@@ -109,6 +108,8 @@ public abstract class BeastEntity extends Fighter {
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
+        // Not in registerGoals, because that runs before this class has any fields.
+        goalSelector.addGoal(3, calmGoal);
     }
 
     public final BeastType<?> beastType() {
@@ -130,8 +131,6 @@ public abstract class BeastEntity extends Fighter {
     @Override
     protected void registerGoals() {
         super.registerGoals();
-        calmGoal = new CalmGoal(this);
-        goalSelector.addGoal(3, calmGoal);
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 1));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.7));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
