@@ -1,0 +1,11 @@
+{
+  "item.spellbeasts.rune_fragment": "Rune Fragment",
+  "item.spellbeasts.rune": "Rune",
+  "spellbeasts.rune.uses": "Rune: %s more wins",
+  "spellbeasts.rune.last": "Rune: 1 more win",
+  "spellbeasts.reward.raised": "%1$s rises on: %2$s",
+  "spellbeasts.reward.raised_all": "Every enchantment rises on: %s",
+  "spellbeasts.reward.rune_gone": "The rune on %s has worn away",
+  "spellbeasts.reward.no_rune": "You carry nothing with a rune, so the win gives nothing",
+  "spellbeasts.reward.nothing": "Nothing you carry with a rune can take more from this beast"
+}

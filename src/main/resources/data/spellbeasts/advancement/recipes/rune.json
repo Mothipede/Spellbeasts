@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_a_fragment": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": "spellbeasts:rune_fragment"}]}},
+    "has_the_recipe": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipes": "spellbeasts:rune"}}
+  },
+  "requirements": [["has_the_recipe", "has_a_fragment"]],
+  "rewards": {"recipes": ["spellbeasts:rune"]}
+}

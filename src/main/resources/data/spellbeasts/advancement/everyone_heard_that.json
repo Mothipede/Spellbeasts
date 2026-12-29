@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "parent": "spellbeasts:respect_your_elders",
   "display": {
     "icon": {"id": "spellbeasts:old_cinder_hammer"},

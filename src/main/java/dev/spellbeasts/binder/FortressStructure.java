@@ -5,6 +5,7 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -57,7 +58,7 @@ public final class FortressStructure extends Structure {
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
         BossType<?> boss = Fortresses.boss(fortress);
-        if (boss == null) {
+        if (boss == null || !SpellbeastsConfig.isExtended()) {
             return Optional.empty();
         }
         RandomSource random = context.random();
