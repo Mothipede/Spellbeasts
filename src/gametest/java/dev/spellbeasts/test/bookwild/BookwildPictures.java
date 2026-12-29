@@ -213,7 +213,7 @@ public class BookwildPictures implements FabricClientGameTest {
         arrival = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().blockPosition());
         Vec3 look = world.getServer().computeOnServer(server -> server.getPlayerList().getPlayers().getFirst().getLookAngle());
         journey(context, world, arrival);
-        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p ~ ~ ~ %.1f 0", Math.toDegrees(Math.atan2(-look.x, look.z))));
+        world.getServer().runCommand(String.format(Locale.ROOT, "execute as @p at @s run tp @s ~ ~ ~ %.1f 0", Math.toDegrees(Math.atan2(-look.x, look.z))));
 
         world.getServer().runCommand("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
         shoot(context, world, "arrival_page");
