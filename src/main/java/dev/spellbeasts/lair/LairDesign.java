@@ -57,4 +57,12 @@ public abstract class LairDesign {
     protected int tries() {
         return 4;
     }
+
+    /**
+     * How many blocks beyond its chunk the door may be, for lairs that need something rare. Together with the length of the lair
+     * at most 120, and the {@code separation} of its structure set has to leave room for it.
+     */
+    protected int reach() {
+        return 0;
+    }
 }
