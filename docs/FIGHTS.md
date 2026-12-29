@@ -402,7 +402,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** steps `entity.warden.step` (0.6), voice `entity.sniffer.idle` (0.4).
 **Arena:** round, 29 across, 8 high, sandstone. Three bronze plates 5x5, 8 from the middle, each with a kerb 1 high round it.
 **Health** 500. **Speed** 1.7. **Shell x0.1, head x0.4.**
-**How long:** LENGTHS
+**How long:** measured like Old Cinder, twice each; the player gets onto her back with real jumps. With Sharpness V and critical hits: 1:48 and 2:00, opened 4 or 5 times. Without: 2:37 and 3:18, opened 7 or 8 times. With 450 health a single opening could end a phase.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|

@@ -193,7 +193,8 @@ public final class GrandmotherShell extends Boss {
             setPlate(level, plate, true);
             startAttack(KNEEL);
         } else if (steppingOver != index && getY() < middle.y + 0.5) {
-            // Off its kerb, she really stands on it. She goes round them where she can; where she can't, everyone hears and sees that this one didn't catch her.
+            // Off its kerb, she really stands on it. She goes round them where she can. Where she can't, everyone hears
+            // and sees that this one didn't catch her.
             steppingOver = index;
             level.playSound(null, arena().at(plate.getX(), 1, plate.getZ()), GrandmotherShellModule.PLATE_MOVES, SoundSource.BLOCKS, 1.5F, 0.5F);
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, GrandmotherShellModule.PLATE.defaultBlockState()),
