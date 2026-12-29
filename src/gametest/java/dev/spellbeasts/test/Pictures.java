@@ -85,6 +85,8 @@ public final class Pictures implements FabricClientGameTest {
                 // A new mob looks in a random direction until this is set.
                 mob.setYHeadRot(0);
                 mob.setNoAi(true);
+                // Without AI it never notices by itself, and one with wings would beat them.
+                mob.setOnGround(true);
                 // Beasts leave at noon, which is when most of the pictures are taken.
                 mob.setPersistenceRequired();
                 mob.setBeastLevel(3);
