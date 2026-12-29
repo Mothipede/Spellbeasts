@@ -35,7 +35,13 @@ public final class LairPictures implements FabricClientGameTest {
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
             BeastGroup.DESERT, new int[][] {{7, 5, -8, 14, 1, 5}, {14, 3, 16, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
-                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}});
+                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}},
+            BeastGroup.CAVES, new int[][] {{19, 4, 2, 19, 3, 23}, {27, 4, 9, 17, 4, 22}, {12, 3, 10, 24, 3, 22}, {19, 2, 21, 20, 1, 34}, {26, 2, 32, 24, -3, 60},
+                    {26, 2, 37, 15, -4, 60}, {19, -4, 47, 19, -3, 66}, {8, 1, 60, 28, -3, 40}, {30, 1, 58, 8, -4, 44}, {17, -4, 60, 19, -4, 68}},
+            BeastGroup.DEEP_CAVES, new int[][] {{21, 4, 1, 21, 4, 23}, {33, 4, 8, 17, 4, 23}, {10, 4, 10, 30, 4, 22}, {21, 3, 22, 21, 2, 30}, {21, 2, 38, 21, -5, 62},
+                    {21, 2, 42, 21, -9, 50}, {21, -7, 45, 21, -5, 67}, {13, -6, 60, 28, -3, 42}, {30, -5, 44, 12, -2, 58}, {21, -6, 60, 21, -7, 69}, {35, 2, 46, 14, -3, 58}},
+            BeastGroup.NETHER, new int[][] {{23, 5, 1, 23, 7, 25}, {37, 6, 6, 20, 7, 25}, {9, 4, 9, 30, 7, 25}, {23, 2, 20, 23, 2, 34}, {23, 2, 32, 12, -3, 32},
+                    {14, -2, 36, 26, -1, 62}, {23, 1, 38, 23, -1, 66}, {35, 3, 63, 12, -3, 40}, {23, -1, 56, 23, 0, 66}, {12, -2, 58, 36, 0, 44}});
     /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
     private static final int VIEW = 6;
     /** So many squares of the structure set are searched to each side at most. */
@@ -142,12 +148,14 @@ public final class LairPictures implements FabricClientGameTest {
         String name = biome + " " + first.getOrientation() + " ";
         isOutside = group != BeastGroup.CAVES && group != BeastGroup.DEEP_CAVES && group != BeastGroup.NETHER;
         // From the air, from both sides, and the way somebody comes.
-        view(group, name + "from the air", first, in.offset(-26, 22, -26), in.offset(0, 0, 12));
-        view(group, "from behind", first, in.offset(28, 16, 50), in.offset(0, 0, 16));
-        view(group, "from 60 blocks away", first, in.offset(20, 6, -58), in.offset(0, 4, 10));
-        view(group, "path", first, in.offset(-9, 2, -22), in.offset(0, 3, 0));
+        if (isOutside) {
+            view(group, name + "from the air", first, in.offset(-26, 22, -26), in.offset(0, 0, 12));
+            view(group, "from behind", first, in.offset(28, 16, 50), in.offset(0, 0, 16));
+            view(group, "from 60 blocks away", first, in.offset(20, 6, -58), in.offset(0, 4, 10));
+            view(group, "path", first, in.offset(-9, 2, -22), in.offset(0, 3, 0));
+        }
         isOutside = false;
-        view(group, "way in", first, in.offset(0, 2, -2), in.offset(0, 0, 6));
+        view(group, name + "way in", first, in.offset(0, 2, -2), in.offset(0, 0, 6));
         for (int[] at : VIEWS.getOrDefault(group, new int[0][])) {
             view(group, "%d %d %d".formatted(at[0], at[1], at[2]), first, new BlockPos(at[0], at[1], at[2]), new BlockPos(at[3], at[4], at[5]));
         }

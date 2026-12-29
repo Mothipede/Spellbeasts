@@ -91,8 +91,13 @@ abstract class UndergroundPiece extends LairPiece {
         return z < hollow.wall && out(hollow, x, z) <= 1;
     }
 
+    private int width() {
+        return getOrientation().getAxis() == Direction.Axis.Z ? getBoundingBox().getXSpan() : getBoundingBox().getZSpan();
+    }
+
     private boolean isOpen(Hollow hollow, int x, int y, int z) {
-        if (z >= hollow.wall || y < 0) {
+        // With a block left for the rock around it, within the box.
+        if (z >= hollow.wall || y < 0 || x < 1 || z < 1 || x > width() - 2) {
             return false;
         }
         double out = out(hollow, x, z);
@@ -105,8 +110,8 @@ abstract class UndergroundPiece extends LairPiece {
 
     protected final void hollow(WorldGenLevel level, BoundingBox chunk, Mix rock, Hollow hollow, int below) {
         int reach = Hollow.SLOPE + 2;
-        for (int x = hollow.x - Mth.ceil(hollow.across) - reach; x <= hollow.x + Mth.ceil(hollow.across) + reach; x++) {
-            for (int z = hollow.z - Mth.ceil(hollow.in) - reach; z <= hollow.wall + 1; z++) {
+        for (int x = Math.max(0, hollow.x - Mth.ceil(hollow.across) - reach); x <= Math.min(width() - 1, hollow.x + Mth.ceil(hollow.across) + reach); x++) {
+            for (int z = Math.max(0, hollow.z - Mth.ceil(hollow.in) - reach); z <= hollow.wall + 1; z++) {
                 if (!isHere(chunk, x, z)) {
                     continue;
                 }

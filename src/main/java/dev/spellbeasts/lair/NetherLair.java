@@ -226,6 +226,7 @@ final class NetherLair extends LairDesign {
 
         private void mouth(WorldGenLevel level, BoundingBox chunk) {
             generateAirBox(level, chunk, C - 2, 0, GATE - 3, C + 2, 4, GATE + 3);
+            mix(level, chunk, FOOT, C - 4, -2, GATE, C + 4, -1, GATE + 3);
             // The lower jaw lies on the ground.
             for (int z = GATE - 7; z < GATE; z++) {
                 int half = z < GATE - 5 ? 3 : 4;
