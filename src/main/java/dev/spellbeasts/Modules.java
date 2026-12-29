@@ -20,6 +20,7 @@ import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
+import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Fortresses;
 import dev.spellbeasts.bookwild.BookwildModule;
@@ -80,6 +81,7 @@ final class Modules {
             CursedNight::register,
             MockmonkeyModule::register,
             KitefoxModule::register,
+            WebSpiderModule::register,
     };
 
     static void registerAll() {

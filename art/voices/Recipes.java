@@ -38,6 +38,7 @@ final class Recipes {
         slowWinter();
         nineSwords();
         hundredhide();
+        webSpider();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -452,6 +453,33 @@ final class Recipes {
     /** The shiver of a horse's voice, about eleven times a second. */
     private static Sound neigh(Take t, double seconds, String pitch) {
         return t.voice(seconds).pitch(pitch).mouth(1.5, "ieAeo").growl(.5).tense(.75).breath("1.6").unsteady(.05).loud("0:0 .06:1 .6:.7 1:0").sound().pulse(11, .6);
+    }
+
+    /** No voice at all, only air through a hard shell, joints that click, and dry thread. */
+    private static void webSpider() {
+        make("web_spider/ambient", 3, IDLE, t -> clicks(t, .7, t.pick("0:14 .5:30 1:10", "0:26 .4:8 1:22", "0:10 1:32")).add(.15, .35, t.noise(.6, "0:900 .5:1500 1:700", 2, "0:0 .4:1 1:0").pulse(31, .7)));
+        make("web_spider/hurt", 3, HURT, t -> t.noise(.36, "0:2300 .2:3900 1:1300", 1.8, "0:0 .05:1 .5:.5 1:0").pulse(54, .7).add(0, .6, t.voice(.34).pitch("0:260 .2:390 1:170").mouth(.8, t.pick("iea", "eia", "iae")).growl(1).tense(.9).breath("2").loud("0:0 .06:1 1:0").sound()).add(.04, .6, clicks(t, .25, "50")));
+        make("web_spider/death", 1, DEATH, t -> t.noise(1.5, "0:3600 .3:2400 1:500", 1.6, "0:0 .04:1 .5:.5 1:0").pulse(38, .7).add(0, .6, t.voice(1.3).pitch("0:420 .3:260 1:70").mouth(.85, "ieaou").growl(1).tense(.8).breath("0:1.5 1:4").loud("0:0 .05:1 .6:.5 1:0").sound()).add(.7, .8, clicks(t, .9, "0:40 1:7")).add(1.1, .6, t.thud(.35, 80)));
+        make("web_spider/step", 3, IDLE - 5, t -> clicks(t, .2, "28"));
+        make("web_spider/hiss", 2, WARNING, t -> t.noise(.65, "0:1700 .7:4300 1:3000", 1.5, "0:0 .2:.6 .85:1 1:0").pulse(46, .45).add(0, .4, clicks(t, .6, "0:12 1:46")));
+        make("web_spider/bite", 2, HURT + 1, t -> t.snaps(.09, 90, 1500, "0:1 1:0").add(.02, .9, t.thud(.2, 120)).add(.03, .5, t.noise(.12, "0:2600 1:700", 1.4, "0:1 1:0")));
+        // The shell creaks like a rope as it bends its legs.
+        make("web_spider/crouch", 2, WARNING - 1, t -> t.snaps(.7, 34, 620, "0:.3 .9:1 1:0").add(0, .6, t.noise(.7, "0:300 1:900", 3, "0:0 .8:1 1:0").pulse(19, .8)));
+        make("web_spider/leap", 2, HURT + 1, t -> t.noise(.42, "0:600 .25:2900 1:800", 1.4, "0:0 .15:1 1:0").add(0, .6, clicks(t, .15, "60")).add(0, .5, t.thud(.2, 90)));
+        make("web_spider/rear", 2, WARNING, t -> t.voice(.85).pitch("0:120 .6:240 1:330").mouth(.9, "uei").growl(1).tense(.9).breath("0:1 1:3").loud("0:0 .3:.6 .9:1 1:0").sound().add(0, .7, clicks(t, .8, "0:10 1:58")));
+        make("web_spider/thread", 2, HURT, t -> t.noise(.4, "0:900 .2:5200 1:2300", 2.2, "0:0 .1:1 .5:.5 1:0").add(.02, .3, t.ring(.35, 620, "1 2.02 3.05")));
+        make("web_spider/taut", 2, WARNING - 2, t -> t.snaps(.5, 46, 900, "0:.4 .5:1 1:.2").add(0, .6, t.ring(.5, t.about(210), "1 2.01 3.03 4.1")));
+        make("web_spider/snap", 2, WARNING + 1, t -> t.noise(.12, "0:5200 1:1400", 1.2, "0:1 1:0").add(0, 1, t.ring(.55, 330, "1 2.02 3.06 4.2")).add(.01, .7, t.thud(.12, 190)));
+        make("web_spider/spin", 2, WARNING - 2, t -> t.noise(.7, "0:1500 1:3600", 3, "0:0 .3:.7 .9:1 1:0").pulse(27, .9).add(0, .4, clicks(t, .65, "24")));
+        make("web_spider/brood", 1, WARNING, t -> clicks(t, 1.3, "0:14 1:110").loud("0:.3 .9:1 1:0").add(0, .6, t.noise(1.3, "0:700 .8:2600 1:3400", 2, "0:0 .8:1 1:0").pulse(61, .8)));
+    }
+
+    /** Joints and jaws that tick. @param rate how many in a second, as a curve */
+    private static Sound clicks(Take t, double seconds, String rate) {
+        Curve often = Curve.of(rate);
+        Sound all = t.silence(seconds);
+        for (double at = .001; at < seconds - .03; at += t.about(1 / often.at(at / seconds))) all.add(at, t.about(.7), t.noise(.018, "" + t.about(2500), 3, "0:1 1:0"));
+        return all;
     }
 
     private Recipes() {}
