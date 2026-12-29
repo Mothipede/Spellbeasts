@@ -158,7 +158,7 @@ Small places in newly made land. Each has four looks, and neighbours never look 
 | Beast den | `/locate structure spellbeasts:beast_den` | A heap of rock with bones before its mouth. The beast is at home by day too, one level stronger than others there. What lies in the den tells its kind. At the back is somebody's pack |
 | Broken wagon | `/locate structure spellbeasts:broken_wagon` | A Binders' wagon with a torn cage. A Catcher guards it, and the driver's box has a map to a camp |
 | Drowned reading room | in the Bookwild, `/locate structure spellbeasts:drowned_reading_room` | A house in an ink lake with a giant open book for a roof. Dive under the lamp: the chest has a map to a fortress |
-| Binders' camp | `/locate structure spellbeasts:binder_camp` | Now with a red flag above the trees. One camp has a look-out, one the Scribe's desk, one a yard to practise in |
+| Binders' camp | `/locate structure spellbeasts:binder_camp` | A red flag or the red roof of a look-out shows above the trees. Others have the Scribe's desk or a yard to practise in |
 
 - [ ] Do you see each from far enough away to want to go there?
 - [ ] Does each map lead where it says?
@@ -199,7 +199,7 @@ No test can judge these.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
 - Shaders are untested, and nobody has listened to the sounds.
 - Enchanting tables stay weak until you have beaten a boss and used its hammer on one.
-- Binder camps only appear in land that is newly made. `/locate` can point to a camp that was left out because the ground there was too steep. Then look for the next one.
+- Camps and the other places only appear in land that is newly made. `/locate` and the maps can point to one that was left out because a ravine runs through its ground. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.
 - Emberwolf, Hushmoth and Goldwing in one tool: ore is smelted whether you sneak or not.
 - An axe with Quarrymole also fells logs of a house that touch a natural tree.

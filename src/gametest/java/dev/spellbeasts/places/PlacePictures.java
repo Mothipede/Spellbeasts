@@ -146,7 +146,9 @@ public final class PlacePictures implements FabricClientGameTest {
 
     private void shoot(Found found) {
         int ground = found.kind == Kind.DROWNED_READING_ROOM ? ReadingRoomPiece.DEPTH : 0;
-        view(found, "air", -9, ground + 13, -9, 6, ground + 2, 6);
+        if (found.kind != Kind.HUNTERS_HIDE) {
+            view(found, "air", -9, ground + 13, -9, 6, ground + 2, 6);
+        }
         // At the height of somebody who walks up to it, whether that is over a hill or through a dip.
         int path = world.getServer().computeOnServer(server -> {
             BlockPos column = found.piece.world(0, 0, -9);
@@ -176,7 +178,7 @@ public final class PlacePictures implements FabricClientGameTest {
                 found.dimension(), from.x, from.y - 1.62, from.z, yaw, pitch));
         context.waitTicks(10);
         world.getConnection().waitForChunksRender();
-        context.waitTicks(20);
+        context.waitTicks(name.isEmpty() ? 2 : 10);
         if (!name.isEmpty()) {
             context.takeScreenshot(TestScreenshotOptions.of(found.name() + "_" + name).withSize(960, 600).disableCounterPrefix()
                     .withDestinationDir(Path.of(System.getProperty("spellbeasts.pictures"), "places")));

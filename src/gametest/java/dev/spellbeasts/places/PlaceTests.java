@@ -3,6 +3,8 @@ package dev.spellbeasts.places;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.beast.emberwolf.Emberwolf;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.Catcher;
 import dev.spellbeasts.places.PlaceStructure.Kind;
 import dev.spellbeasts.test.Fixtures;
@@ -18,6 +20,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
@@ -187,6 +190,21 @@ public final class PlaceTests {
 
     private static <T extends Entity> List<T> entities(ServerLevel level, BoundingBox box, Class<T> type) {
         return level.getEntitiesOfClass(type, AABB.of(box));
+    }
+
+    /** Without its pack an Emberwolf could never howl, and so never be beaten by its trick. */
+    @GameTest
+    public void theOwnerOfADenCallsItsPackWhenTheFightBegins(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE.add(2, 0, 2));
+        BeastEntity wolf = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Fixtures.MIDDLE);
+        wolf.liveInDen(wolf.blockPosition(), 8);
+        helper.assertValueEqual(helper.getLevel().getEntitiesOfClass(Emberwolf.class, helper.getBounds()).size(), 1, "wolves before the fight");
+        wolf.setTarget(player);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(Emberwolf.class, helper.getBounds().inflate(2)).size() > 2, "Its pack should come");
+            Fixtures.leave(player);
+        });
     }
 
     /** The data of a structure is only read when a world starts, and a mistake in it leaves the structure out. */

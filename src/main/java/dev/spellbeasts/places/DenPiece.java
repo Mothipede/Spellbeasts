@@ -35,26 +35,24 @@ final class DenPiece extends PlacePiece {
     private static final double[][] ROCKS = {{6.4, 6, 5.4}, {5, 10.5, 5.2}, {6.4, 5, 5.4}, {5.4, 5.6, 5.2}};
     private static final double ROCK_MIDDLE = 7.4;
     private static final int STAY_WITHIN = 12;
-    /** What tells the beast: two blocks for the walls and the floor. Any other beast only has its bones. */
+    /** What tells the beast: a block for the walls and the floor, and one that may be worth something and is there once. Any other beast only has its bones. */
     private static final Map<String, List<Block>> SIGNS = Map.of(
             "emberwolf", List.of(Blocks.MAGMA_BLOCK, Blocks.COAL_BLOCK),
-            "razorback", List.of(Blocks.PACKED_MUD, Blocks.MUDDY_MANGROVE_ROOTS),
-            "stormheron", List.of(Blocks.LAPIS_BLOCK, Blocks.PRISMARINE),
-            "anvilback", List.of(Blocks.RAW_IRON_BLOCK, Blocks.CRACKED_STONE_BRICKS),
+            "razorback", List.of(Blocks.MUDDY_MANGROVE_ROOTS, Blocks.PACKED_MUD),
+            "stormheron", List.of(Blocks.PRISMARINE, Blocks.LAPIS_BLOCK),
+            "anvilback", List.of(Blocks.CRACKED_STONE_BRICKS, Blocks.RAW_IRON_BLOCK),
             "mending_stag", List.of(Blocks.MOSS_BLOCK, Blocks.ROOTED_DIRT),
             "goldwing", List.of(Blocks.HAY_BLOCK, Blocks.RAW_GOLD_BLOCK),
-            "rimehare", List.of(Blocks.BLUE_ICE, Blocks.PACKED_ICE),
-            "leadtoad", List.of(Blocks.MUD, Blocks.DRIED_KELP_BLOCK),
-            "hushmoth", List.of(Blocks.BROWN_MUSHROOM_BLOCK, Blocks.MYCELIUM));
+            "rimehare", List.of(Blocks.PACKED_ICE, Blocks.BLUE_ICE));
 
     /** What the rock here is made of: mostly the first, some of the second, and the third on top. */
     private record Rock(Block main, Block other, Block cap) {
         static Rock of(Holder<Biome> biome) {
             if (biome.is(BiomeTags.IS_BADLANDS)) {
-                return new Rock(Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.RED_SAND);
+                return new Rock(Blocks.RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.SMOOTH_RED_SANDSTONE);
             }
             if (biome.is(Biomes.DESERT)) {
-                return new Rock(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SAND);
+                return new Rock(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE);
             }
             // Bare in the cold: the snow that falls there is enough, and with more of it a den looks like an igloo.
             return biome.value().getBaseTemperature() < 0.2F ? new Rock(Blocks.STONE, Blocks.ANDESITE, Blocks.STONE)
@@ -95,7 +93,7 @@ final class DenPiece extends PlacePiece {
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, BACK), Places.loot("beast_den"), MIDDLE + 2, 0, 9);
         int beastLevel = Math.min(BoundBeast.MAX_LEVEL, BeastEntity.wildLevel(level, world(MIDDLE, 0, 2)) + 1);
         settle(level, chunk, beast.entity(), beastLevel, MIDDLE, Math.max(0, surface(level, chunk, MIDDLE, 2)), 2,
-                owner -> owner.setHomeTo(world(MIDDLE, 0, 4), STAY_WITHIN));
+                owner -> owner.liveInDen(world(MIDDLE, 0, 4), STAY_WITHIN));
     }
 
     private void heap(WorldGenLevel level, BoundingBox chunk, RandomSource random, Rock rock) {
@@ -155,7 +153,7 @@ final class DenPiece extends PlacePiece {
         }
     }
 
-    /** A way in, three wide and three high, and a room behind it that is wide enough to fight in and narrower at the top. */
+    /** A way in, three wide and three high, and a low room behind it. The fight is outside. */
     private void hollow(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         generateAirBox(level, chunk, MIDDLE - 1, 0, 1, MIDDLE + 1, 2, 9);
         generateAirBox(level, chunk, MIDDLE - 2, 0, 6, MIDDLE + 2, 1, 9);
@@ -190,10 +188,10 @@ final class DenPiece extends PlacePiece {
         // Set into the walls of the way in and the floor of the room, so that they never bar the way.
         put(level, chunk, first, MIDDLE - 2, 0, 3);
         put(level, chunk, first, MIDDLE + 2, 1, 4);
-        put(level, chunk, second, MIDDLE - 2, 1, 4);
+        put(level, chunk, first, MIDDLE - 2, 1, 4);
         put(level, chunk, second, MIDDLE + 2, 0, 3);
         for (int[] at : new int[][] {{4, 9}, {5, 9}, {4, 8}, {6, 9}, {7, 7}}) {
-            put(level, chunk, random.nextInt(3) == 0 ? second : first, at[0], -1, at[1]);
+            put(level, chunk, first, at[0], -1, at[1]);
         }
         put(level, chunk, first, MIDDLE - 2, 0, 9);
         placeBlock(level, bone.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), MIDDLE - 1, 0, 9, chunk);

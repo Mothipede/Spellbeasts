@@ -33,8 +33,8 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
- * A Binders' camp: tents, a campfire, a barrel, a rack of chains, and a cage with a beast in it, under a red flag that shows
- * above the trees. A Catcher and a Guard live there, from level II on with a Scribe.
+ * A Binders' camp: tents, a campfire, a barrel, a rack of chains, and a cage with a beast in it. A red flag, or the red roof of
+ * its look-out, shows above the trees. A Catcher and a Guard live there, from level II on with a Scribe.
  *
  * <p>Coordinates are those of the piece before it is turned: the tents stand at its low z side and look to the fire, the
  * cage and the barrel are on the other side. What stands beside the first tent depends on the look.
@@ -154,6 +154,7 @@ public final class CampPiece extends PlacePiece {
         put(level, chunk, Blocks.SMITHING_TABLE, 12, 0, 5);
         put(level, chunk, Blocks.ANVIL, 12, 0, 7);
     }
+
     /** Five wide and four deep, of plain wool with the Binders' red at the front and along the top. */
     private void tent(WorldGenLevel level, BoundingBox chunk, int x) {
         for (int z = 0; z < 4; z++) {

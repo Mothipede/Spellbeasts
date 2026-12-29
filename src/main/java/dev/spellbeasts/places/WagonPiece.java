@@ -46,7 +46,7 @@ final class WagonPiece extends PlacePiece {
     @Override
     protected void build(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         Block planks = look == BURNT ? Blocks.BLACKSTONE : Blocks.SPRUCE_PLANKS;
-        Block frame = look == BURNT ? Blocks.COAL_BLOCK : Blocks.DARK_OAK_PLANKS;
+        Block frame = look == BURNT ? Blocks.SMOOTH_BASALT : Blocks.DARK_OAK_PLANKS;
         ruts(level, chunk, random);
         generateAirBox(level, chunk, WEST - 1, 0, REAR - 1, look == TOPPLED ? SIZE - 1 : EAST + 1, ROOF + 1, FRONT + 1);
         for (int x = WEST; x <= EAST; x++) {
@@ -158,6 +158,7 @@ final class WagonPiece extends PlacePiece {
     private interface Setter {
         void put(Block block, int y, int z);
     }
+
     /** The tracks of the wheels behind it. */
     private void ruts(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         for (int x : new int[] {WEST - 1, EAST + 1}) {

@@ -29,8 +29,8 @@ public final class PlaceStructure extends Structure {
     ).apply(instance, PlaceStructure::new));
     /** How much higher one side may be than the other. The terrain is smoothed around the place for the rest. */
     private static final int MAX_SLOPE = 4;
-    /** Spots in one chunk that are looked at. */
-    private static final int TRIES = 6;
+    /** Spots in one chunk that are looked at. Few, because a map in a barrel asks for many chunks at once. */
+    private static final int TRIES = 2;
 
     private final Kind kind;
     /** The {@code spacing} of its structure set: in every square of so many chunks there is one place at most. */
@@ -82,6 +82,7 @@ public final class PlaceStructure extends Structure {
         return heights(context, corner, Heightmap.Types.WORLD_SURFACE_WG)[4] > sea || bed[4] > sea - ReadingRoomPiece.LEAST_DEPTH
                 || bed[0] < floor - ReadingRoomPiece.PILLARS ? OptionalInt.empty() : OptionalInt.of(floor);
     }
+
     /** The lowest free blocks above the ground, or with the other map above the water, at the corners and in the middle. Sorted. */
     private static int[] heights(GenerationContext context, BlockPos corner, Heightmap.Types type) {
         int last = PlacePiece.SIZE - 1;
