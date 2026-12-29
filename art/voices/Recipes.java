@@ -129,13 +129,18 @@ final class Recipes {
         return all;
     }
     /** Small lungs, thin cold air, and a tooth that chatters. Its body is a hare's, its breath a draught. */
+    /** Far too deep for a hare: a wet snarl between its teeth, and a scream like a child's when it is hurt. */
     private static void rimehare() {
-        make("rimehare/ambient", 4, IDLE - 1, t -> chirps(t, 2 + t.number % 2, .09, 950, 1350).add(.05, .25, t.noise(.4, "0:7000 1:5000", 2, "0:0 .3:1 1:0")));
-        make("rimehare/hurt", 3, HURT, t -> t.voice(.3).pitch("0:900 .2:1500 .6:1250 1:700").mouth(.42, t.pick("iAi", "iee", "eAi")).tense(.6).breath(".5").growl(.3).loud("0:0 .05:1 .5:.6 1:0")
-            .sound().add(0, .3, t.ring(.25, 2700, "1 1.41 2.2")));
-        make("rimehare/death", 2, DEATH, t -> t.voice(.95).pitch("0:1500 .15:1650 .5:900 1:420").mouth(.45, "iAeu").tense(.5).breath("0:.3 1:2").unsteady(.05).loud("0:0 .04:1 .5:.5 1:0")
-            .sound().add(.45, .4, t.ring(.7, 1900, "1 1.41 2.2 3.1")).add(.4, .3, t.snaps(.5, 30, 5200, "0:1 1:.1")));
-        make("rimehare/kick", 2, HURT, t -> t.voice(.18).pitch("0:700 .4:1150 1:600").mouth(.45, "eAe").tense(.8).breath(".8").growl(.4).loud("0:0 .1:1 1:0").sound().add(.07, .9, t.thud(.2, 95)));
+        make("rimehare/ambient", 4, IDLE, t -> t.voice(.7).pitch(t.pick("0:150 .4:190 1:120", "0:130 .6:170 1:140", "0:170 1:115")).mouth(.75, t.pick("rAr", "eAr", "rer")).growl(.9).tense(1).breath(".9")
+            .loud("0:0 .15:.8 .5:1 1:0").sound().drive(1.8).add(.05, .3, t.snaps(.6, 14, 2600, "0:.3 .5:1 1:.2")));
+        make("rimehare/hurt", 3, HURT, t -> t.voice(.36).pitch("0:620 .2:1080 .6:860 1:430").mouth(.55, t.pick("iAi", "eAe", "iAe")).tense(.95).breath(".6").growl(.6).loud("0:0 .05:1 .5:.6 1:0")
+            .sound().drive(1.6).add(0, .3, t.ring(.25, 2700, "1 1.41 2.2")));
+        make("rimehare/death", 2, DEATH, t -> t.voice(1.2).pitch("0:1150 .15:1300 .5:640 1:170").mouth(.6, "iAer").tense(.8).growl(.6).breath("0:.4 1:2").unsteady(.06).loud("0:0 .04:1 .5:.6 1:0")
+            .sound().drive(1.5).add(.45, .4, t.ring(.7, 1900, "1 1.41 2.2 3.1")).add(.4, .3, t.snaps(.5, 30, 5200, "0:1 1:.1")));
+        make("rimehare/kick", 2, HURT, t -> t.voice(.18).pitch("0:380 .4:620 1:320").mouth(.6, "eAe").tense(.9).breath(".8").growl(.8).loud("0:0 .1:1 1:0").sound().add(.07, .9, t.thud(.2, 85)));
+        make("rimehare/bite", 2, HURT + 1, t -> t.voice(.2).pitch("0:210 1:320").mouth(.7, "rA").growl(.9).tense(1).breath(".9").loud("0:.3 .7:1 1:0").sound().drive(2)
+            .add(.17, 1, t.ring(.05, 1500, "1 1.7 2.8")).add(.17, .9, t.thud(.08, 190)).add(.18, .5, t.snaps(.12, 70, 3200, "0:1 1:0")));
+        make("rimehare/snarl", 2, WARNING, t -> t.voice(.62).pitch("0:140 .6:260 1:330").mouth(.8, "rAAe").growl(.95).tense(1).breath(".7").unsteady(.03).loud("0:0 .1:.7 .85:1 1:0").sound().drive(2.2));
     }
 
     /** Short tones one after the other, each jumping up and falling. */
@@ -230,11 +235,15 @@ final class Recipes {
 
     /** A fennec: thin yaps that end in a purr, and a whistle through its teeth when it folds. The rest is the wind it makes. */
     private static void kitefox() {
-        make("kitefox/ambient", 4, IDLE, t -> chirps(t, 1 + t.number % 3, .13, 620, 1050)
-            .add(t.about(.3), .5, t.voice(.45).pitch("0:260 1:210").mouth(.5, "eu").tense(.3).breath("1").loud("0:0 .2:1 1:0").sound().pulse(24, .8)));
-        make("kitefox/hurt", 3, HURT, t -> t.voice(.32).pitch("0:760 .15:1320 .5:1100 1:640").mouth(.48, t.pick("iAe", "eAi", "iAu")).growl(.4).tense(.8).breath(".5").loud("0:0 .05:1 .5:.7 1:0").sound());
-        make("kitefox/death", 2, DEATH, t -> t.voice(1.0).pitch("0:1250 .12:1400 .5:820 1:330").mouth(.5, "iAeou").growl(.3).tense(.6).breath("0:.4 1:2.2").unsteady(.05).loud("0:0 .04:1 .5:.55 1:0")
-            .sound().add(.4, .5, t.noise(.8, "0:1400 1:350", 1.4, "0:0 .3:1 1:0")));
+        // The hoarse scream of a fox at night, with the wind whistling through it.
+        make("kitefox/ambient", 4, IDLE + 1, t -> t.voice(.62).pitch(t.pick("0:300 .2:620 .6:560 1:260", "0:340 .3:700 1:300", "0:260 .5:520 1:240")).mouth(.72, t.pick("eAr", "iAa", "rAe")).growl(.8).tense(1).breath(".9")
+            .loud("0:0 .1:1 .6:.7 1:0").sound().drive(1.7).add(.15, .25, t.noise(.6, "0:900 1:500", 1.8, "0:0 .3:1 1:0")));
+        make("kitefox/hurt", 3, HURT, t -> t.voice(.32).pitch("0:430 .15:820 .5:680 1:330").mouth(.68, t.pick("iAe", "eAi", "iAr")).growl(.8).tense(1).breath(".6").loud("0:0 .05:1 .5:.7 1:0").sound().drive(1.8));
+        make("kitefox/death", 2, DEATH, t -> t.voice(1.2).pitch("0:760 .12:900 .5:460 1:130").mouth(.75, "iAeor").growl(.75).tense(.8).breath("0:.4 1:2.2").unsteady(.06).loud("0:0 .04:1 .5:.6 1:0")
+            .sound().drive(1.5).add(.5, .5, t.noise(.8, "0:1400 1:350", 1.4, "0:0 .3:1 1:0")));
+        // Drawn like a blade, a little longer than a second.
+        make("kitefox/razor", 2, WARNING, t -> t.noise(1.05, "0:700 .7:2600 1:4200", 2.4, "0:0 .6:.6 .95:1 1:0").add(.1, .35, t.ring(.9, 2300, "1 1.5 2.7"))
+            .add(0, .5, t.voice(.9).pitch("0:190 1:360").mouth(.75, "rAe").growl(.95).tense(1).breath(".8").loud("0:0 .8:1 1:0").sound()));
         // As long as the wind-up, and it breaks off right before the wind comes.
         make("kitefox/inhale", 2, WARNING, t -> t.noise(.78, "0:500 1:2300", 2, "0:0 .5:.5 .95:1 1:0").add(0, .4, t.voice(.75).pitch("0:420 1:980").mouth(.5, "ui").tense(.1).breath("5").loud("0:0 .9:1 1:0").sound()));
         make("kitefox/gust", 2, HURT + 1, t -> t.noise(1.2, "0:1900 .2:1100 1:420", 1.1, "0:0 .05:1 .5:.6 1:0").pulse(7, .25).add(0, .5, t.noise(1.2, "0:300 1:170", 1.5, "0:0 .08:1 1:0")));
