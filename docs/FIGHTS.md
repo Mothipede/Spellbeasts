@@ -294,9 +294,9 @@ The high hop and the heavy only come after a small attack. At a target more than
 ### Rimehare
 **It races back along the ice it has just laid. Break the ice.**
 
-**Look:** a killer hare: hunched, starved and dirty white, with glowing red eyes, a muzzle and paws full of blood, long incisors, torn ears and spikes of ice in its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
-**A rare one** is black with a bald white face, antlers and tusks of red ice, and the spear and arrows of its hunters in its back. Its ice is red.
-**Sound:** it gnashes its teeth and snarls, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
+**Look:** a big, muscular mountain hare in its winter coat, crouched to jump, ears laid back, with amber eyes and black ear tips. Its ice does the work: boots and spurs of ice on its hind feet thump, kick and lay the track, and grow with every thump. The frozen crest on its back swells up, goes into the plates for the frost bloom, and grows back after it. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
+**A rare one** is dark slate with ash-grey legs and antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
+**Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
 **Health** 120. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
@@ -307,10 +307,10 @@ It runs past you in a curve and leaves a track of ice plates, up to 24. At the f
 | Track run | 24/50/20 | The whole track, 0.7 b/t | 14 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
 | Leap (out of the race, if you are off the ice and within 8) | 16/9/14 | 8 in a line, 0.9 b/t | 12 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
 | Kick (up close) | 12/3/12 | 2 | 11, long throw | Turns its back and looks over its shoulder | Step away |
-| Bite (after a kick, up to 3.6 away; then it makes room) | 12/5/10 | 3 in a line | 9 | Rears up, head thrown back, jaws open | Step aside |
+| Boxing (after a kick, up to 3.6 away; then it makes room) | 12/8/10 | 3 in a line | 9 | Stands up tall on its hind legs, forepaws raised, then drums with them | Step aside |
 | Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/8/12 | 1 round each plate | 12 | All plates shine and hum | Get off the ice |
-| Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, ears back, a snarl before each leap | Step aside three times |
-| Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Head on the ground, ice spreads from it like a star and lights up | Stand between two rays, or break the plates near you |
+| Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, antlers lowered, a snarl before each leap | Step aside three times. Stand in front of a wall: its antlers get stuck in it, **open 50 t** |
+| Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Rams its antlers into the ground. They are gone from its head, and the ice spreads from it like a star and lights up. They grow back at the end | Stand between two rays, or break the plates near you |
 
 A rare one uses these two by turns, one every 8 s at most.
 

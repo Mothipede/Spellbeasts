@@ -1,5 +1,6 @@
 package dev.spellbeasts.test;
 
+import com.google.common.collect.Lists;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
@@ -27,6 +28,8 @@ import net.minecraft.world.entity.player.Player;
 public final class SnowScenes implements FabricClientGameTest {
     private static final List<BeastType<?>> BEASTS = List.of(RimehareModule.TYPE, IceBearModule.TYPE, PenguinModule.TYPE);
     private static final String NOT_WITHOUT_ITS_TRACK = "track, bloom";
+    /** How high the eyes of a player are. The command turns the player as if they looked with their feet. */
+    private static final double EYES = 1.62;
 
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
@@ -63,9 +66,9 @@ public final class SnowScenes implements FabricClientGameTest {
                 boolean rare = i >= 2;
                 boolean second = i % 2 == 1;
                 spawn(type, rare, second);
-                double away = size * 1.55;
-                command("tp @p %.2f %.2f %.2f facing 0.5 %.2f 0.5".formatted(0.5 + eye[0] * away, -60 + eye[1] * away - 0.6, 0.5 + eye[2] * away,
-                        -60 + type.entity().getHeight() * 0.55));
+                double away = size * 1.25;
+                double feet = -60 + type.entity().getHeight() * 0.5 - EYES;
+                command("tp @p %.2f %.2f %.2f facing 0.5 %.2f 0.5".formatted(0.5 + eye[0] * away, feet + eye[1] * away, 0.5 + eye[2] * away, feet));
                 context.waitTicks(12);
                 sheet.shoot((second ? "B" : "A") + (rare ? ", rare" : ", ordinary"));
                 clear();
@@ -76,7 +79,7 @@ public final class SnowScenes implements FabricClientGameTest {
 
     private void fight(BeastType<?> type) {
         Sheet sheet = new Sheet(context, type.id().getPath() + "_fight", 480, 300);
-        command("tp @p 6.5 -57.6 4 facing 0.5 -59.3 2");
+        command("tp @p 5.2 -58.9 3.6 facing 0.5 -60.5 2.8");
         for (Attack attack : type.attacks()) {
             if (NOT_WITHOUT_ITS_TRACK.contains(attack.name())) {
                 continue;
@@ -128,8 +131,8 @@ public final class SnowScenes implements FabricClientGameTest {
     }
 
     private void clear() {
-        world.getServer().runOnServer(server -> server.overworld().getAllEntities().forEach(entity -> {
-            if (!(entity instanceof Player)) {
+        world.getServer().runOnServer(server -> Lists.newArrayList(server.overworld().getAllEntities()).forEach(entity -> {
+            if (entity != null && !(entity instanceof Player)) {
                 entity.remove(Entity.RemovalReason.DISCARDED);
             }
         }));
