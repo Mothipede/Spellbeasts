@@ -532,6 +532,11 @@ public abstract class Fighter extends Monster {
         super.setTarget(target);
     }
 
+    /** Whether a player near the start of its first fight makes it stronger. */
+    protected boolean isPartOfCrowd(Player player) {
+        return !player.isSpectator() && !player.isCreative();
+    }
+
     /** The part of its health that it gains for each player after the first. */
     protected float healthPerExtraPlayer() {
         return 0.4F;
@@ -541,7 +546,7 @@ public abstract class Fighter extends Monster {
     private void growForCrowd(Player first) {
         AttributeInstance maxHealth = getAttribute(Attributes.MAX_HEALTH);
         int others = level().getEntitiesOfClass(Player.class, getBoundingBox().inflate(24),
-                player -> player != first && !player.isSpectator() && !player.isCreative()).size();
+                player -> player != first && isPartOfCrowd(player)).size();
         if (others > 0 && !maxHealth.hasModifier(MANY_PLAYERS)) {
             float before = getMaxHealth();
             maxHealth.addPermanentModifier(new AttributeModifier(MANY_PLAYERS, healthPerExtraPlayer() * others,

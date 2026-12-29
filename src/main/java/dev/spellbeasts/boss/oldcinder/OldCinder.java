@@ -188,12 +188,12 @@ public final class OldCinder extends Boss {
     }
 
     private void tickHowl(ServerLevel level, int tick) {
-        if (tick == 0) {
-            isHowlDue = false;
-        } else if (tick == HOWL.windUp() / 2) {
+        if (tick == HOWL.windUp() / 2) {
             // The head is up.
             playSound(OldCinderModule.HOWL_SOUND, 3, 1);
         } else if (tick == HOWL.windUp()) {
+            // Only now, so that water during the wind-up delays the howl and nothing more.
+            isHowlDue = false;
             call(level, WOLVES_AT);
             call(level, -WOLVES_AT);
         }

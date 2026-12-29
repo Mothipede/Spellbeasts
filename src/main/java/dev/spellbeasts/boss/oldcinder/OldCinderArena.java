@@ -10,11 +10,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.jspecify.annotations.Nullable;
 
-/** A dark stone kiln, 27 across and 8 high, with blunt corners. Four copper tanks hang over four drains. */
+/** A dark stone kiln, 27 across and 8 high, with blunt corners. Four copper tanks hang from the ceiling over four drains. */
 final class OldCinderArena extends ArenaPlan {
     /** The blocks in the middle of the four tanks. */
     static final List<BlockPos> TANKS = List.of(new BlockPos(8, 6, 8), new BlockPos(8, 6, -8), new BlockPos(-8, 6, -8), new BlockPos(-8, 6, 8));
     static final int LEVER_HEIGHT = 2;
+    private static final int TANK_HEIGHT = 6;
     /** The blunt corners begin where the distances from the middle along both axes add up to this. */
     static final int CORNER = 21;
 
@@ -56,11 +57,9 @@ final class OldCinderArena extends ArenaPlan {
             return wall(ax, y, az);
         }
         boolean isUnderTank = Math.abs(ax - 8) <= 1 && Math.abs(az - 8) <= 1;
-        if (isUnderTank && (y == 6 || y == 7)) {
+        if (isUnderTank && y >= TANK_HEIGHT) {
+            // Up to the ceiling, or someone could lie on top of a tank, out of his reach.
             return OldCinderModule.TANK_BLOCK.defaultBlockState();
-        }
-        if (ax == 8 && az == 8 && y == 8) {
-            return Blocks.IRON_CHAIN.defaultBlockState();
         }
         if (ax == 5 && az == 5 && y == 1) {
             return Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();

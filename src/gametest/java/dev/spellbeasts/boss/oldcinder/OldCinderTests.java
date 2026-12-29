@@ -211,6 +211,22 @@ public final class OldCinderTests {
                 .thenSucceed();
     }
 
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
+    public void waterOnlyDelaysTheHowl(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> BossTests.hit(fight.boss, fight.player, 10000))
+                .thenWaitUntil(() -> helper.assertTrue(fight.boss.currentAttack() == OldCinder.HOWL, "He howls"))
+                .thenExecute(() -> {
+                    fight.boss.open(20);
+                    helper.assertTrue(fight.boss.isOpen() && fight.boss.currentAttack() == null, "Water stops the howl");
+                })
+                .thenWaitUntil(() -> helper.assertValueEqual(fight.wolves(AABB.of(fight.lectern.arena().bounds())).size(), 2, "wolves in the end"))
+                .thenExecute(fight::leave)
+                .thenSucceed();
+    }
+
     @GameTest
     public void wolfLeftBehindByARestartGoes(GameTestHelper helper) {
         // What the game does when it loads a wolf that was saved in the middle of a fight.
