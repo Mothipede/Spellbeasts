@@ -69,7 +69,7 @@ final class HitRates {
     /** Degrees between two of the Keymaster's keys. */
     private static final double KEY_ANGLE = 16;
     /** The same for the Rattlequill's quills. Those of its second fan fly through the gaps of the first. */
-    private static final double QUILL_ANGLE = 18;
+    private static final double QUILL_ANGLE = 20;
     private static final String VOLLEY = "volley";
 
     /** The Rimehare's leap ends its race. The two are one try, or each race would count twice. */

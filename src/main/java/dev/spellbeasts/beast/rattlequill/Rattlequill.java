@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Rattlequill extends BeastEntity {
     /** Turns its back and shoots two fans, the second into the gaps of the first. */
-    static final Attack VOLLEY = new Attack("volley", 22, 9, 16, 12, 4.5F);
+    static final Attack VOLLEY = new Attack("volley", 22, 11, 14, 12, 4.5F);
     /** Throws a row of quills across the way of its target, and a few on top of whoever has stopped there. */
     static final Attack RAIN = new Attack("rain", 20, 32, 14, 14, 5.5F);
     /** Runs backwards into whoever is too close. */
@@ -41,12 +41,12 @@ public final class Rattlequill extends BeastEntity {
 
     static final int ROWS = 4;
     /** Both shooting attacks shoot a second time so many ticks after the first. */
-    private static final int SECOND_SHOT = 8;
+    private static final int SECOND_SHOT = 10;
     private static final int SECOND_THROW = 10;
 
     private static final int FAN = 5;
     /** Between two quills of a fan, in degrees. At 6 blocks a player fits through. */
-    private static final float FAN_GAP = 18;
+    private static final float FAN_GAP = 20;
     private static final double SHOT_SPEED = 0.9;
     /** A fan comes down this far behind its target, so that it flies through at the height of the body. */
     private static final double SHOT_BEYOND = 2;
