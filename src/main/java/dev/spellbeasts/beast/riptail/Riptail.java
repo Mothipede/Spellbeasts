@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.riptail;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Wet;
+import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -101,6 +102,8 @@ public final class Riptail extends BeastEntity {
     private static final int RAGING_REST = 8;
     /** After every other attack or so it comes straight for its target, for so long at most. */
     private static final int HUNTS = 50;
+    /** After the others it first goes back to the water, if there is any, for so long at most. */
+    private static final int RETURNS = 60;
 
     private static final EntityDataAccessor<Boolean> DATA_HAS_STONE = SynchedEntityData.defineId(Riptail.class, EntityDataSerializers.BOOLEAN);
 
@@ -111,6 +114,7 @@ public final class Riptail extends BeastEntity {
     private @Nullable Player thief;
     private int rageTicks;
     private int huntTicks;
+    private int returnTicks;
     /** Whether its current attack has hit anyone, or a shield. */
     private boolean hasHit;
     private @Nullable Attack lastAttack;
@@ -166,7 +170,8 @@ public final class Riptail extends BeastEntity {
                 usable.add(BITE);
             }
         }
-        if (isFetching() || huntTicks > 0) {
+        boolean returns = returnTicks > 0 && swimsTo != null && !isInWater();
+        if (isFetching() || huntTicks > 0 || returns) {
             // It has other things in mind than to keep its distance.
             return usable.isEmpty() ? null : begin(usable.get(getRandom().nextInt(usable.size())));
         }
@@ -195,6 +200,7 @@ public final class Riptail extends BeastEntity {
     private Attack begin(Attack attack) {
         lastAttack = attack;
         huntTicks = !isHelper() && getRandom().nextBoolean() ? HUNTS : 0;
+        returnTicks = isHelper() || huntTicks > 0 ? 0 : RETURNS;
         return attack;
     }
 
@@ -455,7 +461,7 @@ public final class Riptail extends BeastEntity {
         for (double side = -WAVE_WIDTH; side <= WAVE_WIDTH; side += 1) {
             Vec3 at = RiptailStone.surfaceNear(level, waveFrom.add(aim().scale(way)).add(across.scale(side)));
             if (at != null) {
-                level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.2, at.z, 5, 0.3, 0.15, 0.3, 0.15);
+                foam(level, at);
             }
         }
         AABB near = AABB.ofSize(waveFrom.add(aim().scale(way)), 2 * WAVE_WIDTH + 1, 5, 2 * WAVE_WIDTH + 1);
@@ -466,6 +472,12 @@ public final class Riptail extends BeastEntity {
                 strike(victim, SLAP);
             }
         }
+    }
+
+    /** A bit of a wave: a white crest that stays low, so that one sees what to jump over, and spray. */
+    private static void foam(ServerLevel level, Vec3 at) {
+        WarningParticles.send(level, ParticleTypes.CLOUD, at.x, at.y + 0.25, at.z, 1, 0.1, 0.05, 0.1, 0);
+        level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.2, at.z, 3, 0.3, 0.15, 0.3, 0.15);
     }
 
     /** Whoever is in the air or has their head under water is safe. */
@@ -497,12 +509,12 @@ public final class Riptail extends BeastEntity {
     }
 
     private void rollRing(ServerLevel level, double radius) {
-        int points = 6 + (int) (radius * 4);
+        int points = 6 + (int) (radius * 5);
         for (int i = 0; i < points; i++) {
             Vec3 way = Vec3.directionFromRotation(0, 360F * i / points).scale(radius);
             Vec3 at = RiptailStone.surfaceNear(level, waveFrom.add(way));
             if (at != null) {
-                level.sendParticles(ParticleTypes.SPLASH, at.x, at.y + 0.2, at.z, 4, 0.25, 0.15, 0.25, 0.15);
+                foam(level, at);
             }
         }
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(waveFrom, 2 * radius + 2, 5, 2 * radius + 2))) {
@@ -540,6 +552,7 @@ public final class Riptail extends BeastEntity {
 
     /** Swims from place to place round its target, never far off. Without water near it follows on foot. */
     private void stayOffshore(LivingEntity target, double distance) {
+        returnTicks--;
         boolean isThere = swimsTo != null && position().subtract(swimsTo).horizontalDistance() < 1;
         if (--nextLook <= 0 && (swimsTo == null || isThere) || horizontalCollision && isInWater()) {
             swimsTo = waterAround(target);

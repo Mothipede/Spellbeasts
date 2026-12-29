@@ -306,7 +306,7 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
 **Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
 
-It swims round you, 4 to 8 blocks off, and about every second attack it comes straight for you, on land too. It never dives and never pulls you under.
+It swims round you, 4 to 8 blocks off, and after about every second attack it comes straight for you, on land too. After the others it goes back to the water first. It never dives and never pulls you under.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
