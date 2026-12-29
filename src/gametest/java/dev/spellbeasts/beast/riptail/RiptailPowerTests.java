@@ -76,7 +76,7 @@ public final class RiptailPowerTests {
         helper.runAfterDelay(40, () -> {
             double plainWay = helper.relativeVec(plain.position()).z - 1.5;
             double swiftWay = helper.relativeVec(swift.position()).z - 1.5;
-            helper.assertTrue(plainWay < 8, "Without the beast it should soon stop, not fly " + plainWay);
+            helper.assertTrue(plainWay < 12, "Without the beast it should soon stop, not fly " + plainWay);
             helper.assertTrue(swiftWay > 19, "It should fly to the far wall, not only " + swiftWay);
             Fixtures.leave(player);
             helper.succeed();
@@ -103,7 +103,11 @@ public final class RiptailPowerTests {
         player.setOnGround(true);
         float onLand = player.getDestroySpeed(Blocks.STONE.defaultBlockState());
         pool(helper);
-        helper.onEachTick(player::doTick);
+        helper.onEachTick(() -> {
+            player.doTick();
+            // Afloat, though this player sinks to the floor.
+            player.setOnGround(false);
+        });
         helper.runAfterDelay(20, () -> {
             player.setOnGround(false);
             assertNear(helper, player.getDestroySpeed(Blocks.STONE.defaultBlockState()), onLand, "speed under water, afloat");

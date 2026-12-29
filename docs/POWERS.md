@@ -170,7 +170,7 @@ Colour `#2F9E9A`. Particles `splash`. Sound `item.trident.riptide_1`. *Wet* mean
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | More damage to whatever is wet | +2/3.5/5/6.5/8/10/13 |
-| Ranged | The same, and shots fly under water | 12/16/20/26/34/44/60 blocks at full draw, instead of about 5. A trident flies far under water anyway |
+| Ranged | The same, and shots fly under water | 14/18/22/28/36/46/60 blocks at full draw, instead of about 10. A trident flies far under water anyway |
 | Tools | Dig under water, also while you float | 40/60/80/100/100/120/150 % of the speed on land |
 | Guard | A wave: soaks the creature and hostile mobs near it for 4 s, puts out fire (an Emberwolf's too) and throws them back. A rod keeps its catch | Radius 2/2.5/3/3/3.5/4/5, throw 3/3.5/4/5/6/7/9 blocks, once every 4 s |
 | Armour | Respiration: you hold your breath longer | 30/38/45/52/60/75/105 s instead of 15 |
