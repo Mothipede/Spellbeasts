@@ -3,6 +3,7 @@ package dev.spellbeasts;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
@@ -23,6 +24,7 @@ final class Modules {
             QuarrymoleModule::register,
             StormheronModule::register,
             AnvilbackModule::register,
+            MendingStagModule::register,
             MockmonkeyModule::register
     );
 
