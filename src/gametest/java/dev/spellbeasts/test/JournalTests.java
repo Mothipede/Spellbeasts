@@ -48,7 +48,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** What gets into the journal, and when; the hints of the first hour; the advancements. */
 public final class JournalTests {
-    private static final BeastType<?> TEST = TestMod.testBeast;
     private static final Vec3 NEXT = MIDDLE.add(1, 0, 0);
 
     // The journal
@@ -57,11 +56,11 @@ public final class JournalTests {
     public void firstBlowBringsTheBook(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         helper.assertValueEqual(Journal.of(player), Journal.EMPTY, "journal of a new player");
-        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
         hit(player, beast);
         hit(player, beast);
         helper.assertValueEqual(page(player).notes(), Set.of(Note.MET), "notes");
-        helper.assertValueEqual(Journal.of(player).latest().orElse(null), TEST.id(), "where it opens");
+        helper.assertValueEqual(Journal.of(player).latest().orElse(null), TestMod.testBeast.id(), "where it opens");
         helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals, only one ever");
         helper.assertTrue(player.getMainHandItem().isEmpty(), "Not in the hand that is fighting");
         done(helper, player);
@@ -73,7 +72,7 @@ public final class JournalTests {
         for (int slot = 0; slot < player.getInventory().getNonEquipmentItems().size(); slot++) {
             player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
         }
-        hit(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        hit(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
         helper.assertValueEqual(Fixtures.count(helper, JournalItem.JOURNAL), 1, "journals on the ground");
         done(helper, player);
     }
@@ -81,7 +80,7 @@ public final class JournalTests {
     @GameTest
     public void beingHitIsMeetingToo(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 1);
+        hurtBy(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT), 1);
         helper.assertTrue(page(player).has(Note.MET), "Met");
         done(helper, player);
     }
@@ -90,7 +89,7 @@ public final class JournalTests {
     public void printsAreNoted(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         expect(helper, player, "something_out_there",
-                () -> Tracks.PRINT_FOUND.invoker().onPrintFound(player, Fixtures.beast(helper, TEST, 3, NEXT)));
+                () -> Tracks.PRINT_FOUND.invoker().onPrintFound(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT)));
         helper.assertValueEqual(page(player).notes(), Set.of(Note.TRACKED), "notes");
         helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals");
         done(helper, player);
@@ -99,12 +98,12 @@ public final class JournalTests {
     @GameTest
     public void helpersAndLentBeastsAreNotForTheJournal(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity lent = Fixtures.beast(helper, TEST, 3, NEXT);
-        lent.pullOut(new BoundBeast(TEST, 3), 1);
+        BeastEntity lent = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
+        lent.pullOut(new BoundBeast(TestMod.testBeast, 3), 1);
         hit(player, lent);
         hurtBy(player, lent, 1);
         lent.open(20);
-        BeastEntity helping = Fixtures.beast(helper, TEST, 3, NEXT);
+        BeastEntity helping = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
         helping.startHelping(player, 3, 1000);
         hit(player, helping);
         helper.assertValueEqual(Journal.of(player), Journal.EMPTY, "journal");
@@ -114,7 +113,7 @@ public final class JournalTests {
     @GameTest
     public void deathBringsAHintAndTheJournalSurvivesIt(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 10000);
+        hurtBy(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT), 10000);
         helper.assertTrue(player.isDeadOrDying(), "Dead");
         ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
         helper.assertTrue(page(again).has(Note.HINT), "Hint after a death");
@@ -125,7 +124,7 @@ public final class JournalTests {
     @GameTest
     public void deathByFireCountsForWhoLitIt(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 1);
+        hurtBy(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT), 1);
         helper.assertFalse(page(player).has(Note.HINT), "No hint yet");
         player.damageCooldownTime = 0;
         player.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10000);
@@ -137,7 +136,7 @@ public final class JournalTests {
     @GameTest(maxTicks = 1400)
     public void aLongFightBringsAHint(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity beast = Fixtures.beast(helper, TEST, 7, NEXT);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 7, NEXT);
         for (int second = 0; second <= 61; second++) {
             boolean early = second == 58;
             helper.runAfterDelay(1 + second * 20, () -> {
@@ -161,7 +160,7 @@ public final class JournalTests {
         ServerPlayer ghost = Fixtures.player(helper, MIDDLE);
         ghost.setGameMode(GameType.SPECTATOR);
         ServerPlayer far = Fixtures.player(helper, MIDDLE.add(0, 40, 0));
-        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
         beast.open(20);
         for (ServerPlayer witness : new ServerPlayer[] {player, friend}) {
             helper.assertTrue(page(witness).has(Note.TRICK) && page(witness).has(Note.MET), "Trick for those who saw it");
@@ -182,7 +181,7 @@ public final class JournalTests {
                 helper.setBlock(x, y, 6, Blocks.STONE);
             }
         }
-        Fixtures.beast(helper, TEST, 3, new Vec3(4, 2, 7.5)).open(20);
+        Fixtures.beast(helper, TestMod.testBeast, 3, new Vec3(4, 2, 7.5)).open(20);
         helper.assertFalse(page(player).has(Note.TRICK), "Not through a wall");
         done(helper, player);
     }
@@ -201,10 +200,10 @@ public final class JournalTests {
     public void coldKillAndHotKill(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         Fixtures.hold(player, Items.IRON_SWORD, false);
-        Fixtures.kill(player, Fixtures.beast(helper, TEST, 2, NEXT));
+        Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 2, NEXT));
         helper.assertValueEqual(page(player).notes(), Set.of(Note.MET, Note.LOST), "notes after a cold kill");
         Fixtures.hold(player, Items.IRON_SWORD, true);
-        Fixtures.kill(player, Fixtures.beast(helper, TEST, 2, NEXT));
+        Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 2, NEXT));
         helper.assertTrue(page(player).has(Note.TAKEN), "Taken");
         helper.assertFalse(page(player).has(Note.CLEAN), "Level II is too easy for the mark");
         helper.assertValueEqual(page(player).level(), 2, "best level");
@@ -214,12 +213,12 @@ public final class JournalTests {
     @GameTest
     public void cleanOnlyWithoutAScratch(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
         hurtBy(player, beast, 1);
         Fixtures.kill(player, beast);
         helper.assertFalse(page(player).has(Note.CLEAN), "Hurt once");
         // The next fight starts afresh, and cold kills count as well.
-        Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
         helper.assertTrue(page(player).has(Note.CLEAN), "Not hurt this time");
         done(helper, player);
     }
@@ -229,11 +228,11 @@ public final class JournalTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
         for (BeastType<?> type : BeastTypes.all()) {
-            if (type != TEST && BeastItems.freePlaces(sword) > 0) {
+            if (type != TestMod.testBeast && BeastItems.freePlaces(sword) > 0) {
                 BeastItems.put(sword, new BoundBeast(type, 1));
             }
         }
-        Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
         helper.assertFalse(page(player).has(Note.LOST) || page(player).has(Note.TAKEN), "The weapon was hot, only full");
         done(helper, player);
     }
@@ -241,7 +240,7 @@ public final class JournalTests {
     @GameTest
     public void chainedBookTakesTooAndLimpingIsNoted(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity beast = Fixtures.beast(helper, TEST, 4, NEXT);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 4, NEXT);
         beast.setHealth(beast.getMaxHealth() / 5);
         hit(player, beast);
         helper.assertTrue(page(player).has(Note.LIMPED), "Limped");
@@ -255,7 +254,7 @@ public final class JournalTests {
     @GameTest
     public void usingAPowerWritesItsLine(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, TEST, 3));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, TestMod.testBeast, 3));
         helper.assertTrue(page(player).families().isEmpty(), "Holding it isn't using it");
         hit(player, Fixtures.beast(helper, EmberwolfModule.TYPE, 3, NEXT));
         helper.assertValueEqual(page(player).families(), Set.of(Family.MELEE), "families");
@@ -331,7 +330,7 @@ public final class JournalTests {
     @GameTest
     public void coldBladeSaysSoOnce(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        BeastEntity beast = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
         hit(player, beast);
         helper.assertValueEqual(told(player, "cold"), 0L, "hints for a bare fist");
         Fixtures.hold(player, Items.IRON_SWORD, false);
@@ -339,7 +338,7 @@ public final class JournalTests {
         hit(player, beast);
         helper.assertValueEqual(told(player, "cold"), 1L, "hints");
         Fixtures.kill(player, beast);
-        Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
         helper.assertValueEqual(told(player, "lost"), 1L, "hints after two cold kills");
         done(helper, player);
     }
@@ -354,7 +353,7 @@ public final class JournalTests {
         player.lookAt(EntityAnchorArgument.Anchor.EYES, fire);
         helper.runAfterDelay(25, () -> {
             helper.assertValueEqual(told(player, "heat"), 0L, "hints before there is anything to catch");
-            hit(player, Fixtures.beast(helper, TEST, 3, NEXT));
+            hit(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
             Fixtures.hold(player, Items.IRON_SWORD, false);
         });
         helper.runAfterDelay(75, () -> {
@@ -384,7 +383,7 @@ public final class JournalTests {
         Fixtures.hold(player, Items.IRON_SWORD, false);
         SpellbeastsConfig.get().hints = false;
         try {
-            Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+            Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 3, NEXT));
         } finally {
             SpellbeastsConfig.get().hints = true;
         }
@@ -399,26 +398,26 @@ public final class JournalTests {
     public void advancementsOfAHunt(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         Fixtures.hold(player, Items.IRON_SWORD, false);
-        expect(helper, player, "gone_cold", () -> Fixtures.kill(player, Fixtures.beast(helper, TEST, 1, NEXT)));
+        expect(helper, player, "gone_cold", () -> Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 1, NEXT)));
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
-        expect(helper, player, "into_the_blade", () -> Fixtures.kill(player, Fixtures.beast(helper, TEST, 1, NEXT)));
+        expect(helper, player, "into_the_blade", () -> Fixtures.kill(player, Fixtures.beast(helper, TestMod.testBeast, 1, NEXT)));
         helper.assertFalse(has(player, "not_just_for_swords"), "A sword is a sword");
         expect(helper, player, "good_appetite", () -> {
             SimpleContainer box = new SimpleContainer(sword);
-            Essence.of(TEST, 4).overrideStackedOnOther(new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
+            Essence.of(TestMod.testBeast, 4).overrideStackedOnOther(new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
         });
         helper.assertValueEqual(page(player).level(), 2, "level after feeding");
-        BeastEntity open = Fixtures.beast(helper, TEST, 1, NEXT);
+        BeastEntity open = Fixtures.beast(helper, TestMod.testBeast, 1, NEXT);
         expect(helper, player, "so_thats_how", () -> open.open(20));
         open.discard();
         expect(helper, player, "on_a_short_chain", () -> {
-            BeastEntity weak = Fixtures.beast(helper, TEST, 1, NEXT);
+            BeastEntity weak = Fixtures.beast(helper, TestMod.testBeast, 1, NEXT);
             weak.setHealth(1);
             throwBook(player, weak);
         });
         expect(helper, player, "it_remembers_you", () -> {
-            BeastEntity loose = Fixtures.beast(helper, TEST, 3, NEXT);
-            loose.escapeFrom(player, new BoundBeast(TEST, 3));
+            BeastEntity loose = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
+            loose.escapeFrom(player, new BoundBeast(TestMod.testBeast, 3));
             Fixtures.hold(player, Items.IRON_SWORD, true);
             Fixtures.kill(player, loose);
         });
@@ -429,8 +428,8 @@ public final class JournalTests {
     public void somebodyElsesLooseBeastRemembersNobody(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ServerPlayer other = Fixtures.player(helper, MIDDLE);
-        BeastEntity loose = Fixtures.beast(helper, TEST, 3, NEXT);
-        loose.escapeFrom(other, new BoundBeast(TEST, 3));
+        BeastEntity loose = Fixtures.beast(helper, TestMod.testBeast, 3, NEXT);
+        loose.escapeFrom(other, new BoundBeast(TestMod.testBeast, 3));
         Fixtures.hold(player, Items.IRON_SWORD, true);
         Fixtures.kill(player, loose);
         helper.assertFalse(has(player, "it_remembers_you"), "It broke out of somebody else's gear");
@@ -470,7 +469,7 @@ public final class JournalTests {
     }
 
     private static Page page(ServerPlayer player) {
-        return Journal.of(player).page(TEST.id());
+        return Journal.of(player).page(TestMod.testBeast.id());
     }
 
     private static long told(ServerPlayer player, String hint) {
