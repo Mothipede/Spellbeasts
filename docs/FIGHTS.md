@@ -86,21 +86,21 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Charge (4 to 16 away) | 24/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** | Step aside after the third scrape |
+| Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** with its head up. With the third it roars and drops its head | Step aside after the third scrape |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
 | Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
 
-**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 80 t**.
-**Low health:** a charge that misses is followed at once by another. **Extras:** porkchops, leather.
+**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 50 t**, about four blows of an iron sword, so it takes two crashes. It doesn't charge at all when something solid is in the way already. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
+**Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
 
 ### Goldwing
 **A robbery and a chase.**
 
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
-**Lives in** windswept hills, savanna plateau, cherry grove. Night to noon.
+**Lives in** windswept hills and forests, savanna plateau, cherry grove. Night to noon.
 **Health** 36. **Speed** flying 5.2, a little slower than your sprint.
-**Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range it has no nest, and drops what it stole where it lands.
+**Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -123,12 +123,12 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills | Walk out of it |
-| Three steps (every 3rd call, from III) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
+| Called bolt (every 70 t) | 30/1/20 | Ring of radius 1.8, up to 24 away | 10.5 | A blue ring follows you, then stops and fills for 15 t (in water it stops at once, 30 t). In the last 10 t it shoots up and turns white | Walk out of it. A shield does not help |
+| Three steps (every 3rd call, from III, not in water) | 24/25/24 | Three rings ahead of you, one after another | 6.5 | Crest lifts three times | Turn round |
 | Spear (close) | 14/4/20 | 4 in a line | 6.5 | Neck folds into an S | Step aside, then hit it |
 
 **Trick: a lightning rod** (`#minecraft:lightning_rods`). One within 6 blocks of the ring catches the bolt. If the heron is within 12 of the rod, the charge jumps back: **open 80 t**. The rod needs 10 s before it works again.
-Bolts need open sky. Under a roof it comes in with the spear.
+Bolts need open sky. Under a roof it comes in with the spear, also as a helper. On a ladder or the edge of a pillar you are out of its reach.
 **Low health:** it stops backing away and calls every 45 t. **Extras:** feathers, raw copper.
 
 ### Anvilback
@@ -176,14 +176,14 @@ It stays out for 60 t, then digs back in (16 t).
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** lush caves, dripstone caves and near the deep dark. Any time.
-**Health** 42. **Speed** 4.0, flying.
+**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Dust kiss | 20/3/16 | 2.5, only from behind | 9, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
 | Scale cloud (as it leaves, from III) | 14/40/0 | Radius 2.5 | 1.5 every 20 t | Wings tremble, dust pours off | Step out |
 
-**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t**. Then it bursts into dust and flits off to come back after 80 t.
+**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **50 t** or until it has lost a third of its health. Then it bursts into dust and flits off to come back after 80 t.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
 
@@ -203,7 +203,7 @@ Each hind within 14 blocks heals it 1.5 % a second, shown by a thin green line. 
 | Vault and kick | 14/14/16 | Leaps over you, kicks behind it | 8 | Sits back on its haunches | Run under it |
 | Tilt (**alone only**) | 20/24/16 | Three passes straight through you at 0.65 b/t | 9 | Lowers its antlers and turns to face you | Sidestep and hit it as it passes, or raise a shield: that stops it, open 40 t |
 
-**Trick: a goat horn.** Any goat horn or bell within 24 blocks sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
+**Trick: a goat horn.** Any goat horn or bell within 16 blocks of the stag sends the hinds running for **160 t**. No healing, and the stag starts its tilt: the duel.
 **Low health:** it runs for its hinds. If it reaches one it heals 20 %, once. **Extras:** leather, flowers.
 
 ---
@@ -334,11 +334,12 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
 - **One normal hitbox each.** None needs extra parts.
-- Damage is in plain numbers on Normal. Health +50 % for each extra player.
+- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
 - **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
-- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row.
-- Nobody can break or place blocks in the arena while the boss is awake.
+- They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits.
+- Nobody can break or place blocks in the arena while the boss is awake, and explosions do it no damage.
+- **Only players hurt a boss,** and the beasts from their books. Golems, tamed wolves and creepers do nothing to it.
 - **A shield stops one blow,** then it is down for 5 s, as after a Warden's.
 - **If everyone inside is dead for 10 s,** the boss heals, sleeps again and the door opens. Gear drops as usual, and your broken-out beast stands over it.
 - **Drops:** its hammer, 16 essence, 4 to 8 runesilver ingots. A hot weapon takes the Elder.
@@ -349,9 +350,9 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 
 **Look:** an old Emberwolf the size of a ravager, 2.0 x 2.2, 3.6 long, ribs glowing through its flanks, one ear torn. Body 24x20x38, ruff 28x25x15, head 16x14x15, snout 8x7x11, legs 6x16x6, tail 6x6x24, flame planes 22x16. Slag `#1C1715` `#2F2622` `#463831`, glow `#FF5A14`. Its mane goes from orange to yellow to white with each phase.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
-**Arena:** 27x27, 8 high, dark stone. Four copper tanks 3x3x2 hang 5 up at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
-**Health** 400. **Speed** 4.8. **Dry it takes x0.4.**
-**How long:** 2 to 3 minutes in diamond gear. A test's player who never dodges, never rests and opens it 6 times needs 1:30.
+**Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
+**Health** 600. **Speed** 4.8. **Dry it takes x0.4.**
+**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:30, opened 6 times. The same sword without Sharpness and critical hits: 2:11, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -359,10 +360,10 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 | Paw swipe | all | 14/4/14 | 3.5 in front | 10 | Paw lifts | Go round to its flank |
 | Tail | all | 14/6/14 | 3.5 behind | 8 | Tail curls high | Step out |
 | Ember breath | all | 26/40/20 | Cone of 8, turning slowly | 4 every 10 t, burns | Chest swells and glows | Run round it, faster than it turns |
-| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too |
+| Howl | 2, 3 (once each) | 40/0/20 | Two Emberwolf packmates | - | Head up | The tanks put them out too. Water on him during the wind-up only delays it |
 | Wildfire run | 3 | 28/60/30 | Round the wall, then through the middle, leaving fire for 80 t | 13 | Backs up to the wall, claws screech | Middle first, then the wall |
 
-**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open**. The tank refills in 30 s. The water is an effect, not blocks.
+**Trick: tip a tank over it.** Pull the lever or shoot the tank. After 10 t water falls on the drain for 40 t. Cinder on the drain is put out: **open for 80 t**. The tank refills in 30 s. The water is an effect, not blocks.
 
 ### Grandmother Shell
 **Lead her onto the scale, then climb on her back.**

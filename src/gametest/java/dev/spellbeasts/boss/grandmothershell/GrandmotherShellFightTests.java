@@ -9,12 +9,21 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.phys.Vec3;
 
-/** One whole fight against Grandmother Shell. */
+/** Whole fights against Grandmother Shell. */
 public final class GrandmotherShellFightTests {
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
     public void wholeFight(GameTestHelper helper) {
-        new Climber(helper).fight(Set.of(GrandmotherShell.STAMP, GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL, GrandmotherShell.BUCK), () -> {
+        fight(helper, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
+    public void wholeFightWellEquipped(GameTestHelper helper) {
+        fight(helper, true);
+    }
+
+    private static void fight(GameTestHelper helper, boolean isWellEquipped) {
+        new Climber(helper, isWellEquipped).fight(Set.of(GrandmotherShell.STAMP, GrandmotherShell.PLOUGH, GrandmotherShell.KNEEL, GrandmotherShell.BUCK), () -> {
         });
     }
 
@@ -22,8 +31,8 @@ public final class GrandmotherShellFightTests {
     private static final class Climber extends Hunter<GrandmotherShell> {
         private static final double KNEELING_HEIGHT = 1.9;
 
-        private Climber(GameTestHelper helper) {
-            super(helper, GrandmotherShellModule.TYPE);
+        private Climber(GameTestHelper helper, boolean isWellEquipped) {
+            super(helper, GrandmotherShellModule.TYPE, isWellEquipped);
         }
 
         @Override

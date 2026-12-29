@@ -238,7 +238,8 @@ public final class AnvilbackPowerTests {
         helper.runAfterDelay(4, () -> {
             for (BlockPos gone : new BlockPos[] {new BlockPos(4, 3, 5), new BlockPos(3, 2, 5), new BlockPos(4, 2, 5),
                     new BlockPos(5, 2, 5), new BlockPos(3, 4, 5)}) {
-                helper.assertBlockPresent(Blocks.AIR, gone);
+                // Not "is air": the amethyst may already have grown a bud there.
+                helper.assertBlockNotPresent(Blocks.STONE, gone);
             }
             helper.assertBlockPresent(Blocks.OBSIDIAN, 3, 3, 5);
             helper.assertBlockPresent(Blocks.CHEST, 5, 3, 5);

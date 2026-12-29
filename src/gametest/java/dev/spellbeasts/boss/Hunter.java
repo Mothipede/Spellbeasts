@@ -7,18 +7,21 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.HashSet;
 import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Fights a boss from the key to the open door, as an ordinary player would who knows the trick but never dodges. Nothing is
- * forced on the boss. Diamond gear, one level III beast of its kind in the sword.
+ * forced on the boss. Diamond armour, and a diamond sword with one level III beast of its kind.
  */
 public abstract class Hunter<T extends Boss> {
     /** Five minutes. The log says how long a fight really took. */
@@ -32,6 +35,7 @@ public abstract class Hunter<T extends Boss> {
     protected final T boss;
     private final GameTestHelper helper;
     private final ItemStack sword;
+    private final boolean isWellEquipped;
     private final Set<Integer> phases = new HashSet<>();
     private final Set<Attack> seen = new HashSet<>();
     private int ticks;
@@ -40,8 +44,13 @@ public abstract class Hunter<T extends Boss> {
     private float damageTaken;
     private boolean wasOpen;
 
-    protected Hunter(GameTestHelper helper, BossType<T> type) {
+    /**
+     * @param isWellEquipped with Sharpness V, and every blow is a critical one. The numbers in {@code docs/FIGHTS.md} are
+     *                       measured like this
+     */
+    protected Hunter(GameTestHelper helper, BossType<T> type, boolean isWellEquipped) {
         this.helper = helper;
+        this.isWellEquipped = isWellEquipped;
         lectern = BossTests.arena(helper, type);
         player = BossTests.playerIn(helper, lectern);
         sword = Fixtures.with(Items.DIAMOND_SWORD, type.beast(), 3);
@@ -50,6 +59,9 @@ public abstract class Hunter<T extends Boss> {
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
         player.setItemSlot(EquipmentSlot.MAINHAND, sword);
+        if (isWellEquipped) {
+            sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.SHARPNESS), 5);
+        }
         helper.assertTrue(BossTests.isDoorOpen(lectern), "The door is open before the fight");
         boss = BossTests.wake(lectern, player);
         helper.assertFalse(BossTests.isDoorOpen(lectern), "The door shuts");
@@ -65,14 +77,16 @@ public abstract class Hunter<T extends Boss> {
                 .thenWaitUntil(() -> helper.assertTrue(boss.isDeadOrDying(), "It is still at " + boss.getHealth() + " in phase " + boss.phase()
                         + ", opened " + openings + " times"))
                 .thenExecute(() -> {
-                    Spellbeasts.LOGGER.info("{} fell after {} ticks: opened {} times, {} blows, {} damage taken by the player, attacks {}",
-                            boss.type().id(), ticks, openings, blows, damageTaken, seen.stream().map(Attack::name).toList());
+                    Spellbeasts.LOGGER.info("{} fell after {} ticks, well equipped: {}, opened {} times, {} blows, {} damage taken by the player, attacks {}",
+                            boss.type().id(), ticks, isWellEquipped, openings, blows, damageTaken, seen.stream().map(Attack::name).toList());
                     helper.assertValueEqual(phases, Set.of(0, 1, 2, 3), "phases");
                     helper.assertTrue(damageTaken > 0, "It hurt the player");
                     helper.assertTrue(seen.containsAll(expected), "It used what it has");
                     helper.assertTrue(openings >= 2, "Its trick works in the middle of a fight");
                     helper.assertTrue(lectern.isBeaten() && BossTests.isDoorOpen(lectern), "The door opens");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
+                    Item hammer = BuiltInRegistries.ITEM.getValue(boss.type().id().withSuffix("_hammer"));
+                    helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers");
                     helper.assertFalse(helper.getLevel().getEntitiesOfClass(ExperienceOrb.class, inside()).isEmpty(), "It leaves experience");
                     helper.assertTrue(BeastItems.get(sword, boss.type().beast().id()).elder(), "The hot sword holds the Elder");
                     afterwards.run();
@@ -124,6 +138,11 @@ public abstract class Hunter<T extends Boss> {
             blows++;
             // Hot, as after passing the campfire at the door, so that the last blow takes the Elder.
             BeastItems.heat(sword, player.level());
+            if (isWellEquipped) {
+                // As at the end of a jump.
+                player.fallDistance = 0.5;
+                player.setOnGround(false);
+            }
             player.attack(boss);
         }
     }

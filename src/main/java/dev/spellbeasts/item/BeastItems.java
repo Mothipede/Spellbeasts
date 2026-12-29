@@ -2,6 +2,7 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.hammer.Tempering;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.core.component.DataComponents;
@@ -56,10 +57,11 @@ public final class BeastItems {
     /** How many beasts fit into this stack; 0 if it can't hold any. */
     public static int capacity(ItemStack stack) {
         if (!canHold(stack)) return 0;
-        if (stack.is(CAPACITY_5)) return 5;
-        if (stack.is(CAPACITY_3)) return 3;
-        if (stack.is(CAPACITY_2)) return 2;
-        return 1;
+        int extra = Tempering.extraPlaces(stack);
+        if (stack.is(CAPACITY_5)) return 5 + extra;
+        if (stack.is(CAPACITY_3)) return 3 + extra;
+        if (stack.is(CAPACITY_2)) return 2 + extra;
+        return 1 + extra;
     }
 
     /** The beasts in this stack, oldest first. Never null, can't be changed, may contain unknown types. */
@@ -127,6 +129,43 @@ public final class BeastItems {
             store(stack, all.without(type));
         }
         return beast;
+    }
+
+    /** The strongest known beast in this stack, or null if there is none. @param elders whether it may be an Elder */
+    public static @Nullable BoundBeast strongest(ItemStack stack, boolean elders) {
+        BoundBeast best = null;
+        for (BoundBeast beast : beasts(stack)) {
+            if ((elders || !beast.elder()) && beast.resolve() != null && (best == null || beast.isStrongerThan(best))) {
+                best = beast;
+            }
+        }
+        return best;
+    }
+
+    // Marks
+
+    /** Marks this stack, so that {@link #takeMark} finds it wherever the player has put it. Returns the mark, never 0. */
+    public static long mark(ItemStack stack) {
+        long mark = ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
+        stack.set(ModComponents.MARK, mark);
+        return mark;
+    }
+
+    /** Also true for the copy of a bow that an arrow carries. */
+    public static boolean hasMark(ItemStack stack, long mark) {
+        return stack.getOrDefault(ModComponents.MARK, 0L) == mark;
+    }
+
+    /** Finds the marked stack among the player's things and takes the mark off. Null if the player no longer has it. */
+    public static @Nullable ItemStack takeMark(Player player, long mark) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (hasMark(stack, mark)) {
+                stack.remove(ModComponents.MARK);
+                return stack;
+            }
+        }
+        return null;
     }
 
     private static void store(ItemStack stack, BoundBeasts beasts) {

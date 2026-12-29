@@ -1,8 +1,8 @@
 package dev.spellbeasts.power;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -209,12 +209,12 @@ public final class PowerEvents {
             amount += victim instanceof Player ? hit.extra() / 2 : hit.extra();
         }
 
-        // Remembered first, because this very hit may kill the beast.
-        if (weapon != null && victim instanceof BeastEntity beast) {
-            beast.rememberHit(weapon);
+        // Remembered first, because this very hit may kill it.
+        if (weapon != null && victim instanceof Fighter fighter) {
+            fighter.rememberHit(weapon);
         }
         boolean landed = original.call(level, source, amount);
-        if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level)) {
+        if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level) && Targets.mayHarm(weapon.player(), victim)) {
             victim.igniteForSeconds(HOT_BURN_SECONDS);
         }
         if (landed && hit != null) {
@@ -223,13 +223,24 @@ public final class PowerEvents {
         return landed;
     }
 
-    private static Hit hitWith(Weapon weapon, LivingEntity victim, DamageSource source, float amount) {
+    /** Asks the weapon's beasts about a hit. Null if they have no say in it. */
+    private static @Nullable Hit hitWith(Weapon weapon, LivingEntity victim, DamageSource source, float amount) {
         boolean ranged = weapon.projectile() != null;
+        boolean friend = !Targets.mayHarm(weapon.player(), victim);
+        if (victim == weapon.player() || friend && !ranged) {
+            return null;
+        }
         boolean critical = ranged ? weapon.projectile() instanceof AbstractArrow arrow && arrow.isCritArrow()
                 : swing != null && swing.critical;
         Hit hit = new Hit(victim, source, amount, ranged || swing == null ? 1 : swing.charge, critical);
         if (ranged) {
-            runEach(weapon.player(), weapon.stack(), Family.RANGED, (power, use) -> power.onProjectileHit(use, hit));
+            runEach(weapon.player(), weapon.stack(), Family.RANGED, (power, use) -> {
+                if (friend) {
+                    power.onFriendHit(use, hit);
+                } else {
+                    power.onProjectileHit(use, hit);
+                }
+            });
         } else {
             runEach(weapon.player(), weapon.stack(), Family.MELEE, (power, use) -> power.onHit(use, hit));
         }
@@ -256,7 +267,7 @@ public final class PowerEvents {
 
     // Shield and rod
 
-    /** Called when a player's shield has stopped a creature's blow, or the rod has pulled the creature in. */
+    /** Called when a player's shield has stopped a creature's blow, or the rod has pulled in a hostile one. */
     public static void onGuard(ServerPlayer player, ItemStack stack, LivingEntity creature) {
         runEach(player, stack, Family.GUARD, (power, use) -> power.onGuard(use, creature));
     }

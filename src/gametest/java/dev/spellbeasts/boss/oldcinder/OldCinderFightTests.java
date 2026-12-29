@@ -14,12 +14,21 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.phys.Vec3;
 
-/** One whole fight against Old Cinder. */
+/** Whole fights against Old Cinder. */
 public final class OldCinderFightTests {
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
     public void wholeFight(GameTestHelper helper) {
-        TankShooter hunter = new TankShooter(helper);
+        fight(helper, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = Hunter.AT_MOST)
+    public void wholeFightWellEquipped(GameTestHelper helper) {
+        fight(helper, true);
+    }
+
+    private static void fight(GameTestHelper helper, boolean isWellEquipped) {
+        TankShooter hunter = new TankShooter(helper, isWellEquipped);
         hunter.fight(Set.of(OldCinder.HOWL, OldCinder.WILDFIRE, OldCinder.LUNGE), () -> helper.assertTrue(
                 helper.getLevel().getEntitiesOfClass(Emberwolf.class, hunter.inside(), Entity::isAlive).isEmpty(), "His wolves go with him"));
     }
@@ -31,8 +40,8 @@ public final class OldCinderFightTests {
 
         private int aiming;
 
-        private TankShooter(GameTestHelper helper) {
-            super(helper, OldCinderModule.TYPE);
+        private TankShooter(GameTestHelper helper, boolean isWellEquipped) {
+            super(helper, OldCinderModule.TYPE, isWellEquipped);
         }
 
         @Override

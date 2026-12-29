@@ -29,6 +29,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -211,13 +212,14 @@ public abstract class Boss extends Fighter {
 
     // Attacks
 
-    /** What it could do right now. One of these is picked, but never the same three times in a row. */
+    /** What it could do right now. One of these is picked, but not the same three times in a row if there is another. */
     protected abstract List<Attack> options(LivingEntity target, double distance);
 
     @Override
     protected final @Nullable Attack pickAttack(LivingEntity target, double distance) {
         List<Attack> options = new ArrayList<>(options(target, distance));
-        if (last == beforeLast) {
+        // The howl, for one, stands alone, and has to come even if it was interrupted twice.
+        if (options.size() > 1 && last == beforeLast) {
             options.remove(last);
         }
         if (options.isEmpty()) {
@@ -278,6 +280,12 @@ public abstract class Boss extends Fighter {
         return SHIELD_DOWN_FOR;
     }
 
+    /** Not those who only watch through the bars. */
+    @Override
+    protected final boolean isPartOfCrowd(Player player) {
+        return player instanceof ServerPlayer fighter && isFightingWith(fighter);
+    }
+
     @Override
     protected final float healthPerExtraPlayer() {
         return 0.5F;
@@ -297,11 +305,12 @@ public abstract class Boss extends Fighter {
         return Math.min(amount * share(source), getHealth() - endOfPhase());
     }
 
+    /** Only players hurt it, and the helpers from their books, whose blows count as theirs. No golem wins the fight for them. */
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
         return super.isInvulnerableTo(level, source) || source.is(DamageTypes.IN_WALL)
                 || !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && (isChanging() || isFromOutside(source.getEntity()))
-                || source.getEntity() instanceof BeastEntity beast && !beast.isHelper();
+                || source.getEntity() != null && !(source.getEntity() instanceof Player);
     }
 
     /** Nobody can wear it down from a wall or through the bars, where it can't fight back. */
@@ -347,6 +356,12 @@ public abstract class Boss extends Fighter {
 
     // The end
 
+    /** The Elder. */
+    @Override
+    protected final BoundBeast powerToTake() {
+        return new BoundBeast(type().beast().id(), BoundBeast.MAX_LEVEL, true);
+    }
+
     @Override
     public void die(DamageSource source) {
         boolean isFirstTime = !dead && !isRemoved();
@@ -355,9 +370,9 @@ public abstract class Boss extends Fighter {
             return;
         }
         bar.setProgress(0);
-        Weapon weapon = Weapon.of(source);
+        Weapon weapon = Capture.lastWeapon(level, this, source);
         if (weapon != null) {
-            Capture.bind(level, blockPosition(), new BoundBeast(type().beast().id(), BoundBeast.MAX_LEVEL, true), weapon);
+            Capture.bind(level, this, weapon);
         }
         if (lectern != null) {
             lectern.onBeaten(level);

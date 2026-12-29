@@ -3,18 +3,18 @@ package dev.spellbeasts.boss.oldcinder;
 import dev.spellbeasts.boss.ArenaPlan;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import org.jspecify.annotations.Nullable;
 
-/** A dark stone kiln, 27 across and 8 high, with blunt corners. Four copper tanks hang over four drains. */
+/** A stone kiln, 27 across and 8 high, with blunt corners. Four copper tanks hang from the ceiling over four drains. */
 final class OldCinderArena extends ArenaPlan {
     /** The blocks in the middle of the four tanks. */
     static final List<BlockPos> TANKS = List.of(new BlockPos(8, 6, 8), new BlockPos(8, 6, -8), new BlockPos(-8, 6, -8), new BlockPos(-8, 6, 8));
     static final int LEVER_HEIGHT = 2;
+    private static final int TANK_HEIGHT = 6;
     /** The blunt corners begin where the distances from the middle along both axes add up to this. */
     static final int CORNER = 21;
 
@@ -56,11 +56,9 @@ final class OldCinderArena extends ArenaPlan {
             return wall(ax, y, az);
         }
         boolean isUnderTank = Math.abs(ax - 8) <= 1 && Math.abs(az - 8) <= 1;
-        if (isUnderTank && (y == 6 || y == 7)) {
+        if (isUnderTank && y >= TANK_HEIGHT) {
+            // Up to the ceiling, or someone could lie on top of a tank, out of his reach.
             return OldCinderModule.TANK_BLOCK.defaultBlockState();
-        }
-        if (ax == 8 && az == 8 && y == 8) {
-            return Blocks.IRON_CHAIN.defaultBlockState();
         }
         if (ax == 5 && az == 5 && y == 1) {
             return Blocks.CHISELED_POLISHED_BLACKSTONE.defaultBlockState();
@@ -71,10 +69,14 @@ final class OldCinderArena extends ArenaPlan {
         return Blocks.AIR.defaultBlockState();
     }
 
-    /** Tiles, cracked by the heat here and there. */
+    /** Light tuff, so that a black wolf stands out. Only the place where he wakes is burnt black. */
     private static BlockState floor(int x, int z) {
-        Block tile = Math.floorMod(x * 31 + z * 17 + x * z * 7, 5) == 0 ? Blocks.CRACKED_DEEPSLATE_TILES : Blocks.DEEPSLATE_TILES;
-        return tile.defaultBlockState();
+        int fromHisPlace = Math.abs(x) + Math.abs(z + 10);
+        int pattern = Math.floorMod(x * 31 + z * 17 + x * z * 7, 5);
+        if (fromHisPlace <= 2 || fromHisPlace <= 4 && pattern < 2) {
+            return Blocks.CRACKED_DEEPSLATE_TILES.defaultBlockState();
+        }
+        return (pattern == 0 ? Blocks.POLISHED_TUFF : Blocks.TUFF_BRICKS).defaultBlockState();
     }
 
     private static BlockState wall(int ax, int y, int az) {

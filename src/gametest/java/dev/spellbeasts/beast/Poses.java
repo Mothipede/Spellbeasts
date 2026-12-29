@@ -2,6 +2,8 @@ package dev.spellbeasts.beast;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.ItemStack;
+import org.jspecify.annotations.Nullable;
 
 /** Lets the tests start what only a fighter itself may start in the game. */
 public final class Poses {
@@ -19,6 +21,11 @@ public final class Poses {
     /** Lets it bring its pack, as when it appears in the wild. */
     public static void appear(BeastEntity beast) {
         beast.onAppear((ServerLevel) beast.level());
+    }
+
+    /** Catches it as a chained book does. Null if it can't be caught. */
+    public static @Nullable ItemStack catchInBook(BeastEntity beast) {
+        return beast.catchInBook();
     }
 
     /** Lays its tracks for this player. */

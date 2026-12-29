@@ -1,0 +1,9 @@
+{
+  "beast.razorback.ambient": {"subtitle": "subtitles.spellbeasts.beast.razorback.ambient", "sounds": [{"name": "minecraft:entity.pig.ambient", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.razorback.attack": {"subtitle": "subtitles.spellbeasts.beast.razorback.attack", "sounds": [{"name": "minecraft:entity.hoglin.attack", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.razorback.hurt": {"subtitle": "subtitles.spellbeasts.beast.razorback.hurt", "sounds": [{"name": "minecraft:entity.pig.hurt", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.razorback.death": {"subtitle": "subtitles.spellbeasts.beast.razorback.death", "sounds": [{"name": "minecraft:entity.pig.death", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.razorback.scrape": {"subtitle": "subtitles.spellbeasts.beast.razorback.scrape", "sounds": [{"name": "minecraft:item.shovel.flatten", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.razorback.charge": {"subtitle": "subtitles.spellbeasts.beast.razorback.charge", "sounds": [{"name": "minecraft:entity.hoglin.angry", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.razorback.crash": {"subtitle": "subtitles.spellbeasts.beast.razorback.crash", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.8, "volume": 0.8}]}
+}
