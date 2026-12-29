@@ -4,13 +4,18 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.rune.RuneItems;
+import dev.spellbeasts.rune.Runes;
+import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -18,6 +23,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.IntegerArgument;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -131,6 +137,9 @@ final class SpellbeastsCommand {
 
     /** Everything needed to try a hunt: armour, one item of each family, a fire to heat them and water to cool them. */
     private static int kit(ServerPlayer player) {
+        if (!SpellbeastsConfig.isExtended()) {
+            return baseKit(player);
+        }
         wear(player, EquipmentSlot.HEAD, Items.DIAMOND_HELMET);
         wear(player, EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE);
         wear(player, EquipmentSlot.LEGS, Items.DIAMOND_LEGGINGS);
@@ -142,6 +151,32 @@ final class SpellbeastsCommand {
             player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY);
         }
         return 1;
+    }
+
+    /** Diamond gear with runes, and what it takes to make a map to each kind of land. */
+    private static int baseKit(ServerPlayer player) {
+        for (Item item : List.of(Items.DIAMOND_HELMET, Items.DIAMOND_CHESTPLATE, Items.DIAMOND_LEGGINGS, Items.DIAMOND_BOOTS)) {
+            ItemStack armour = runed(item);
+            EquipmentSlot slot = armour.get(DataComponents.EQUIPPABLE).slot();
+            if (player.getItemBySlot(slot).isEmpty()) {
+                player.setItemSlot(slot, armour);
+            }
+        }
+        List<ItemStack> stacks = new ArrayList<>(List.of(runed(Items.DIAMOND_SWORD), runed(Items.BOW), new ItemStack(Items.SHIELD),
+                new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.GOLDEN_CARROT, 32), new ItemStack(Items.ARROW, 64),
+                new ItemStack(RuneItems.RUNE, 8), new ItemStack(Items.ENCHANTING_TABLE), new ItemStack(Items.ANVIL),
+                new ItemStack(Items.MAP, 16), new ItemStack(Items.LAPIS_LAZULI, 64), new ItemStack(Items.EXPERIENCE_BOTTLE, 64)));
+        for (BeastGroup group : BeastGroup.values()) {
+            stacks.add(new ItemStack(group.mapItem(), 2));
+        }
+        stacks.forEach(stack -> player.getInventory().placeItemBackInInventory(stack, Prediction.SERVER_ONLY));
+        return 1;
+    }
+
+    private static ItemStack runed(Item item) {
+        ItemStack stack = new ItemStack(item);
+        Runes.apply(stack);
+        return stack;
     }
 
     /** Never replaces what the player is wearing. */

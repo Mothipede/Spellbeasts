@@ -1,4 +1,5 @@
 {
+  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
   "type": "spellbeasts:temper",
   "template": "#spellbeasts:temper_ingots",
   "base": "#spellbeasts:temperable",

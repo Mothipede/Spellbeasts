@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -145,6 +146,9 @@ public record Journal(Map<Identifier, Page> pages, Map<String, Component> pairs,
     }
 
     private static void give(ServerPlayer player) {
+        if (!SpellbeastsConfig.isExtended()) {
+            return;
+        }
         ItemStack book = new ItemStack(JournalItem.JOURNAL);
         int slot = freeSlot(player);
         if (slot >= 0) {
