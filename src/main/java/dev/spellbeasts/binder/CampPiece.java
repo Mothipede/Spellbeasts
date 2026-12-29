@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import java.util.List;
+import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -179,21 +180,23 @@ public final class CampPiece extends StructurePiece {
         if (beastLevel >= 2) {
             settle(level, BinderModule.SCRIBE, new BlockPos(10, 0, 7), beastLevel);
         }
-        BeastEntity captive = place(level, captive(level).entity(), CAGE, beastLevel);
-        if (captive != null) {
-            captive.shutIn(captive.blockPosition());
-        }
+        place(level, captive(level).entity(), CAGE, beastLevel, captive -> captive.shutIn(world(CAGE)));
     }
 
     private void settle(WorldGenLevel level, EntityType<? extends Binder> type, BlockPos at, int beastLevel) {
-        Binder binder = place(level, type, at, beastLevel);
-        if (binder != null) {
+        place(level, type, at, beastLevel, binder -> {
             binder.setPersistenceRequired();
             binder.setHomeTo(world(FIRE), STAY_WITHIN);
-        }
+        });
     }
 
-    private <T extends Fighter> T place(WorldGenLevel level, EntityType<T> type, BlockPos at, int beastLevel) {
+    /**
+     * Puts one creature into the world.
+     *
+     * @param prepare everything else that has to be set. A world that is being made saves a creature the moment it is added,
+     *                so whatever is set later is lost
+     */
+    private <T extends Fighter> void place(WorldGenLevel level, EntityType<T> type, BlockPos at, int beastLevel, Consumer<T> prepare) {
         T mob = type.create(level.getLevel(), EntitySpawnReason.STRUCTURE);
         if (mob != null) {
             BlockPos pos = world(at);
@@ -201,9 +204,9 @@ public final class CampPiece extends StructurePiece {
             mob.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, level.getRandom().nextInt(360), 0);
             // Like packmates, so that a beast in a cage brings no pack.
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(pos), EntitySpawnReason.REINFORCEMENT, null);
+            prepare.accept(mob);
             level.addFreshEntityWithPassengers(mob);
         }
-        return mob;
     }
 
     /** A beast that lives around here, or if there is none, any that could walk in from somewhere. */

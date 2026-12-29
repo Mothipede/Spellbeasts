@@ -3,7 +3,6 @@
     {"id": "#c:bosses", "required": false},
     "spellbeasts:binder_catcher",
     "spellbeasts:binder_warden",
-    "spellbeasts:binder_scribe",
-    "spellbeasts:keymaster"
+    "spellbeasts:binder_scribe"
   ]
 }

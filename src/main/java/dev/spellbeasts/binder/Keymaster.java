@@ -22,7 +22,10 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -31,6 +34,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -43,8 +48,8 @@ import org.jspecify.annotations.Nullable;
  * Guards the key to an Elder's arena. At three points of the fight he pulls the strongest beast out of the item in his
  * enemy's hand and lets it fight for him, and can't be hurt until it is beaten.
  *
- * <p>The beast is never lost: from the moment he pulls it, {@link LostBeasts} owes it to the player, until it is back in its
- * item. So whatever happens, a crash included, it comes back at least as a book.
+ * <p>From the moment he pulls the beast, {@link LostBeasts} owes it to the player, until it is back in its item. So whatever
+ * ends the fight, a server that stops included, it comes back at least as a book.
  */
 public final class Keymaster extends Binder {
     public static final Attack KEY_FAN = new Attack("key_fan", 16, 2, 16, 16, 6);
@@ -87,6 +92,31 @@ public final class Keymaster extends Binder {
      * @param mark  on the item it came from
      */
     private record Duel(Mob champion, UUID player, @Nullable BoundBeast beast, long mark) {
+    }
+
+    /** What he sends if there is no beast to pull. Only there for the duel: it is never saved, tamed, or gone through a portal. */
+    private static final class SentWolf extends Wolf {
+        private SentWolf(Level level) {
+            super(EntityTypes.WOLF, level);
+            getAttribute(Attributes.MAX_HEALTH).setBaseValue(30);
+            getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(5);
+            setHealth(getMaxHealth());
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
+
+        @Override
+        public InteractionResult mobInteract(Player player, InteractionHand hand) {
+            return InteractionResult.PASS;
+        }
+
+        @Override
+        public boolean canUsePortal(boolean ignorePassenger) {
+            return false;
+        }
     }
 
     private final ServerBossEvent bossBar = new ServerBossEvent(UUID.randomUUID(), getDisplayName(),
@@ -252,10 +282,7 @@ public final class Keymaster extends Binder {
         Mob champion;
         long mark = 0;
         if (beast == null) {
-            champion = EntityTypes.WOLF.create(level, EntitySpawnReason.MOB_SUMMONED);
-            champion.getAttribute(Attributes.MAX_HEALTH).setBaseValue(30);
-            champion.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(5);
-            champion.setHealth(champion.getMaxHealth());
+            champion = new SentWolf(level);
         } else {
             BeastItems.remove(held, beast.type());
             LostBeasts.lend(level.getServer(), player.getUUID(), beast);
@@ -291,6 +318,9 @@ public final class Keymaster extends Binder {
         if (!duel.champion.isAlive()) {
             endDuel(level, true);
             open(OPEN);
+        } else if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            // Nothing fights any more, so the player simply has it back.
+            endDuel(level, true);
         } else if (player == null || !player.isAlive() || player.level() != level || player.distanceTo(this) > DUEL_RANGE) {
             endDuel(level, false);
         } else if (duel.champion.getTarget() == null) {
@@ -301,9 +331,9 @@ public final class Keymaster extends Binder {
     /**
      * Gives the beast back. Safe to call at any time, and more than once.
      *
-     * @param beaten whether the player has won it back. Only then does it jump into its item
+     * @param intoItem whether it jumps back into its item if it can. Otherwise it comes as a book
      */
-    private void endDuel(ServerLevel level, boolean beaten) {
+    private void endDuel(ServerLevel level, boolean intoItem) {
         if (duel == null) {
             return;
         }
@@ -314,7 +344,7 @@ public final class Keymaster extends Binder {
         if (ended.beast != null) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(ended.player);
             ItemStack item = player == null ? null : BeastItems.takeMark(player, ended.mark);
-            boolean fits = beaten && player != null && player.isAlive() && item != null
+            boolean fits = intoItem && player != null && player.isAlive() && item != null
                     && BeastItems.freePlaces(item) > 0 && BeastItems.get(item, ended.beast.type()) == null;
             if (fits) {
                 LostBeasts.repay(level.getServer(), ended.player, ended.beast);
@@ -331,18 +361,20 @@ public final class Keymaster extends Binder {
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        // He never leaves his hall, whoever calls him out.
-        if (duel != null || distance < 3 || !isWithinHome(target.blockPosition())) {
+        // He comes a few steps out of his hall, but no further, whoever calls him.
+        boolean isAtTheEdge = !isWithinHome() && !isWithinHome(target.blockPosition());
+        if (duel != null || distance < 3 || isAtTheEdge) {
             getNavigation().stop();
         } else {
             super.moveInFight(target, distance);
         }
     }
 
-    /** Someone who shoots at him from far away only makes him step back and heal. */
+    /** His keys fly far, but someone who shoots at him from further away only makes him go back and heal. */
     @Override
     protected boolean canReach(LivingEntity target) {
-        return duel != null || distanceTo(target) < KEY_FAN.reach() || super.canReach(target);
+        return duel != null || distanceTo(target) < KEY_FAN.reach() && hasLineOfSight(target)
+                || isWithinHome(target.blockPosition()) && super.canReach(target);
     }
 
     @Override
@@ -372,6 +404,12 @@ public final class Keymaster extends Binder {
     }
 
     // Being beaten
+
+    /** Like a boss: half as much again while he is open, not double. */
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        return isOpen() ? amount * 1.5F : amount;
+    }
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {

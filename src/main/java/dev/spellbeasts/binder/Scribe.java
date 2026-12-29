@@ -31,7 +31,10 @@ public final class Scribe extends Binder {
     private static final double SHOT_SPEED = 0.6;
     private static final int BLIND = 40;
 
+    /** From the start of one stain to the next. The last one has dried by then. */
     private static final int BLOT_PAUSE = 160;
+    /** How long he keeps writing after the ink has been poured. The stain lies there for the whole active time, without him. */
+    private static final int WRITING = 20;
     private static final double BLOT_RADIUS = 2.5;
     private static final int BLOT_EVERY = 20;
     private static final DustParticleOptions STAIN = new DustParticleOptions(0x17141C, 2);
@@ -44,6 +47,8 @@ public final class Scribe extends Binder {
     private int untilBlot;
     /** The middle of the current stain, on the ground. */
     private Vec3 stain = Vec3.ZERO;
+    /** How long the stain will still be there. */
+    private int stainTicks;
 
     public Scribe(EntityType<? extends Scribe> type, Level level) {
         super(type, level);
@@ -62,6 +67,7 @@ public final class Scribe extends Binder {
             return null;
         }
         if (untilBlot <= 0 && distance < BLOT.reach() && target.onGround()) {
+            untilBlot = BLOT_PAUSE;
             return BLOT;
         }
         return distance < INK_SHOT.reach() ? INK_SHOT : null;
@@ -75,7 +81,7 @@ public final class Scribe extends Binder {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == BLOT) {
-            tickBlot(level, tick);
+            tickBlot(tick);
         } else if (tick == INK_SHOT.windUp()) {
             flick(level);
         }
@@ -87,7 +93,7 @@ public final class Scribe extends Binder {
         playSound(BinderSounds.INK_SHOT, 1, 1);
     }
 
-    private void tickBlot(ServerLevel level, int tick) {
+    private void tickBlot(int tick) {
         int settled = BLOT.windUp() - AIM_LOCK;
         if (tick <= settled) {
             // Follows him while the ink is still in the well.
@@ -96,10 +102,18 @@ public final class Scribe extends Binder {
         }
         if (tick == settled) {
             playSound(BinderSounds.BLOT, 1, 1);
+            stainTicks = AIM_LOCK + BLOT.active();
+        } else if (tick == BLOT.windUp() + WRITING) {
+            endEarly();
         }
-        if (tick > settled && tick < BLOT.windUp() + BLOT.active() && tick % 2 == 0) {
+    }
+
+    /** The stain does the rest by itself, while he moves on and fights. */
+    private void tickStain(ServerLevel level) {
+        int sinceHurting = BLOT.active() - stainTicks--;
+        if (stainTicks % 2 == 0) {
             // Spreads during the last of the wind-up, and is as wide as it looks once it hurts.
-            double radius = BLOT_RADIUS * Math.min(1, (tick - settled) / (double) AIM_LOCK);
+            double radius = BLOT_RADIUS * Math.min(1, 1 + sinceHurting / (double) AIM_LOCK);
             for (int i = 0; i < 12; i++) {
                 double angle = random.nextDouble() * Mth.TWO_PI;
                 double out = radius * Math.sqrt(random.nextDouble());
@@ -107,7 +121,7 @@ public final class Scribe extends Binder {
                         1, 0, 0, 0, 0);
             }
         }
-        if (BLOT.isActive(tick) && (tick - BLOT.windUp()) % BLOT_EVERY == 0) {
+        if (sinceHurting >= 0 && sinceHurting % BLOT_EVERY == 0) {
             nextStrike();
             strikeAround(stain, BLOT_RADIUS, BLOT);
         }
@@ -120,9 +134,10 @@ public final class Scribe extends Binder {
         return hit.getLocation();
     }
 
+    /** Only the stain asks for this: his shots have a source of their own. */
     @Override
     protected DamageSource strikeSource() {
-        return currentAttack() == BLOT ? damageSources().source(INK, this) : super.strikeSource();
+        return damageSources().source(INK, this);
     }
 
     @Override
@@ -139,7 +154,7 @@ public final class Scribe extends Binder {
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         if (distance < TOO_NEAR) {
-            runFrom(target, 1.2);
+            runFrom(target);
         } else if (distance > TOO_FAR || !hasLineOfSight(target)) {
             super.moveInFight(target, distance);
         } else {
@@ -156,7 +171,9 @@ public final class Scribe extends Binder {
     @Override
     public void aiStep() {
         super.aiStep();
-        // The pause starts when the stain has dried.
-        untilBlot = currentAttack() == BLOT ? BLOT_PAUSE : untilBlot - 1;
+        untilBlot--;
+        if (stainTicks > 0 && level() instanceof ServerLevel level && isAlive()) {
+            tickStain(level);
+        }
     }
 }

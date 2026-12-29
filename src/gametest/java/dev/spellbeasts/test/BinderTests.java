@@ -17,13 +17,17 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -126,13 +130,45 @@ public final class BinderTests {
             catcher.saveWithoutId(saved);
             catcher.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
             helper.assertTrue(books(player).isEmpty(), "Unloading him gives nothing back");
-            Catcher loaded = new Catcher(BinderModule.CATCHER, helper.getLevel());
-            loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult()));
-            helper.getLevel().addFreshEntity(loaded);
+            // In Peaceful the game leaves out every monster that isn't allowed there, and his loot would be gone with him.
+            Entity loaded = inPeaceful(helper, () -> {
+                Entity again = EntityType.create(BinderModule.CATCHER, TagValueInput.create(ProblemReporter.DISCARDING,
+                        helper.getLevel().registryAccess(), saved.buildResult()), helper.getLevel(), EntitySpawnReason.LOAD).orElseThrow();
+                helper.getLevel().addFreshEntity(again);
+                again.checkDespawn();
+                return again;
+            });
+            helper.assertTrue(loaded.isAlive() && books(player).isEmpty(), "He should still be there, with the beast");
             loaded.kill(helper.getLevel());
             hasItBackOnce(helper, player);
             Fixtures.leave(player);
             helper.succeed();
+        });
+    }
+
+    /** Does something in a Peaceful world. All within one tick, so that the other tests don't notice. */
+    static <T> T inPeaceful(GameTestHelper helper, Supplier<T> what) {
+        MinecraftServer server = helper.getLevel().getServer();
+        Difficulty before = helper.getLevel().getDifficulty();
+        server.setDifficulty(Difficulty.PEACEFUL, true);
+        try {
+            return what.get();
+        } finally {
+            server.setDifficulty(before, true);
+        }
+    }
+
+    @GameTest(maxTicks = 200)
+    public void catcherInTheVoidGivesTheBeastBack(GameTestHelper helper) {
+        afterRobbery(helper, (player, catcher) -> {
+            catcher.setHealth(1);
+            catcher.setPos(catcher.getX(), helper.getLevel().getMinY() - 80, catcher.getZ());
+            helper.runAfterDelay(40, () -> {
+                helper.assertTrue(catcher.isRemoved(), "The void should have taken him");
+                hasItBackOnce(helper, player);
+                Fixtures.leave(player);
+                helper.succeed();
+            });
         });
     }
 
@@ -405,6 +441,26 @@ public final class BinderTests {
             Fixtures.leave(stays);
             Fixtures.leave(walks);
             helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void scribeMovesOnWhileHisStainLies(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Scribe scribe = binder(helper, BinderModule.SCRIBE, MIDDLE.add(-3, 0, -3));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(3, 0, 3));
+        scribe.setTarget(player);
+        Poses.attack(scribe, Scribe.BLOT);
+        helper.runAfterDelay(Scribe.BLOT.windUp() + 40, () -> {
+            helper.assertTrue(scribe.currentAttack() != Scribe.BLOT, "He should be free to move again");
+            // Only the stain can hurt from here on.
+            scribe.setNoAi(true);
+            float before = player.getHealth();
+            helper.runAfterDelay(25, () -> {
+                helper.assertTrue(player.getHealth() < before, "His stain should still hurt");
+                Fixtures.leave(player);
+                helper.succeed();
+            });
         });
     }
 }

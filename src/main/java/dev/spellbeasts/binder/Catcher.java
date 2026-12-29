@@ -155,7 +155,7 @@ public final class Catcher extends Binder {
         }
     }
 
-    /** Catches every other way to disappear, like Peaceful. Unloading and changing dimension keep him, and his catch. */
+    /** Catches every other way to disappear, like a command. Unloading and changing dimension keep him, and his catch. */
     @Override
     public void remove(RemovalReason reason) {
         if (reason.shouldDestroy() && level() instanceof ServerLevel level) {
@@ -179,10 +179,8 @@ public final class Catcher extends Binder {
 
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (loot != null) {
-            runFrom(target, 1.1);
-        } else if (dartOut > 0 && distance < THROW_FROM) {
-            runFrom(target, 1);
+        if (loot != null || dartOut > 0 && distance < THROW_FROM) {
+            runFrom(target);
         } else {
             super.moveInFight(target, distance);
         }

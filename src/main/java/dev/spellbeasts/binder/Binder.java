@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -25,7 +26,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** What all Binders share: whom they fight, how strong they are, and how they sound. They hunt players and beasts alike. */
+/**
+ * What all Binders share: whom they fight, how strong they are, and how they sound. They hunt players and beasts alike.
+ *
+ * <p>In Peaceful they stay, because one of them may have a player's beast, but the game lets nobody attack a player there.
+ */
 public abstract class Binder extends Fighter {
     /** How close someone may come before a Binder attacks, in blocks. */
     private static final double NOTICE_RANGE = 20;
@@ -40,7 +45,13 @@ public abstract class Binder extends Fighter {
         goalSelector.addGoal(4, new MoveTowardsRestrictionGoal(this, 0.7));
         goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.5));
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
-        targetSelector.addGoal(1, new HurtByTargetGoal(this, Binder.class));
+        targetSelector.addGoal(1, new HurtByTargetGoal(this, Binder.class) {
+            /** The game only lets a mob answer attacks from inside its home. That would make archers further away safe. */
+            @Override
+            protected boolean canAttack(@Nullable LivingEntity target, TargetingConditions conditions) {
+                return target != null && conditions.test(getServerLevel(mob), mob, target);
+            }
+        });
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
                 (target, level) -> target.closerThan(this, NOTICE_RANGE)));
         // The game never picks a caged beast: those can't be hurt, and so don't count as enemies.
@@ -75,11 +86,11 @@ public abstract class Binder extends Fighter {
     }
 
     /** Keeps running away from someone. Call it every tick. */
-    protected final void runFrom(LivingEntity enemy, double speed) {
+    protected final void runFrom(LivingEntity enemy) {
         if (tickCount % 10 == 0 || getNavigation().isDone()) {
             Vec3 away = DefaultRandomPos.getPosAway(this, 12, 5, enemy.position());
             if (away != null) {
-                getNavigation().moveTo(away.x, away.y, away.z, speed);
+                getNavigation().moveTo(away.x, away.y, away.z, 1);
             }
         }
     }

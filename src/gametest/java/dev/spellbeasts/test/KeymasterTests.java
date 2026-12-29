@@ -14,11 +14,17 @@ import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.Targets;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -26,6 +32,10 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /** The Keymaster, and above all that a beast he has pulled out always comes back, and only once. */
@@ -148,6 +158,7 @@ public final class KeymasterTests {
             });
         });
     }
+
     @GameTest(maxTicks = 200)
     public void droppedItemMeansABook(GameTestHelper helper) {
         duel(helper, EMBERWOLF, duel -> {
@@ -268,6 +279,44 @@ public final class KeymasterTests {
     }
 
     @GameTest(maxTicks = 200)
+    public void playerWhoGoesFarAwayGetsABook(GameTestHelper helper) {
+        duel(helper, EMBERWOLF, duel -> {
+            duel.player.setPos(duel.player.position().add(0, 45, 0));
+            helper.runAfterDelay(3, () -> {
+                hasBackOnce(helper, duel.player, EMBERWOLF);
+                duel.end(duel.player);
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void playerWhoLeavesTheDimensionGetsABook(GameTestHelper helper) {
+        duel(helper, EMBERWOLF, duel -> {
+            ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+            duel.player.teleport(new TeleportTransition(nether, new Vec3(0, 100, 0), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+            helper.runAfterDelay(3, () -> {
+                hasBackOnce(helper, duel.player, EMBERWOLF);
+                duel.end(duel.player);
+            });
+        });
+    }
+
+    @GameTest(maxTicks = 200)
+    public void peacefulEndsTheDuelAndKeepsHim(GameTestHelper helper) {
+        duel(helper, EMBERWOLF, duel -> {
+            BinderTests.inPeaceful(helper, () -> {
+                duel.keymaster.checkDespawn();
+                duel.keymaster.tick();
+                return null;
+            });
+            helper.assertTrue(duel.keymaster.isAlive(), "Without him nobody could get his key any more");
+            helper.assertValueEqual(BeastItems.beasts(duel.sword), List.of(EMBERWOLF), "beasts in the sword");
+            helper.assertTrue(books(duel.player).isEmpty(), "There must be no book as well");
+            duel.end(duel.player);
+        });
+    }
+
+    @GameTest(maxTicks = 200)
     public void withoutABeastHeSendsAWolf(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
@@ -276,7 +325,14 @@ public final class KeymasterTests {
         helper.runAfterDelay(Keymaster.TURNKEY.windUp() + 2, () -> {
             List<Wolf> wolves = near(helper, Wolf.class);
             helper.assertValueEqual(wolves.size(), 1, "wolves");
-            beat(player, wolves.getFirst());
+            Wolf wolf = wolves.getFirst();
+            helper.assertFalse(wolf.shouldBeSaved(), "It would stay in the hall if the server stopped now");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BONE, 64));
+            for (int i = 0; i < 64; i++) {
+                wolf.interact(player, InteractionHand.MAIN_HAND, Vec3.ZERO);
+            }
+            helper.assertFalse(wolf.isTame(), "Nobody should tame it");
+            beat(player, wolf);
             helper.runAfterDelay(3, () -> {
                 helper.assertTrue(keymaster.isOpen(), "He should be open now");
                 keymaster.discard();
@@ -287,6 +343,43 @@ public final class KeymasterTests {
     }
 
     // The fight itself
+
+    /** Of a boss, that is: no throws, and half as much damage again while he is open. */
+    @GameTest
+    public void hasTheRulesOfABoss(GameTestHelper helper) {
+        Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
+        keymaster.setNoAi(true);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        Targets.toss(keymaster, new Vec3(0, 0, -1), 1);
+        helper.assertValueEqual(keymaster.getDeltaMovement(), Vec3.ZERO, "movement after a throw");
+        helper.assertFalse(Targets.canControl(keymaster), "No power should hold him");
+        keymaster.open(100);
+        hit(player, keymaster);
+        helper.assertValueEqual(keymaster.getMaxHealth() - keymaster.getHealth(), 7.5F, "damage of a blow of 5 while he is open");
+        keymaster.discard();
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Each of them gets a key when he dies, even if the world was closed in between. */
+    @GameTest
+    public void remembersEveryoneWhoFought(GameTestHelper helper) {
+        Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
+        ServerPlayer first = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        ServerPlayer second = Fixtures.player(helper, MIDDLE.add(1, 0, 2));
+        ServerPlayer watches = Fixtures.player(helper, MIDDLE.add(2, 0, 2));
+        hit(first, keymaster);
+        // The game lets nobody be hurt twice within half a second, unless it hurts more.
+        beat(second, keymaster);
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        keymaster.saveWithoutId(saved);
+        List<UUID> fighters = TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult())
+                .read("Fighters", UUIDUtil.CODEC.listOf()).orElseThrow();
+        helper.assertValueEqual(Set.copyOf(fighters), Set.of(first.getUUID(), second.getUUID()), "those who get a key");
+        keymaster.discard();
+        List.of(first, second, watches).forEach(Fixtures::leave);
+        helper.succeed();
+    }
 
     @GameTest(maxTicks = 100)
     public void noBlowSkipsATurnkey(GameTestHelper helper) {

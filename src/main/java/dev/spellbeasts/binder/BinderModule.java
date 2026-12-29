@@ -36,7 +36,7 @@ public final class BinderModule {
                                                            double health, double speed, int eggColor) {
         ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(path));
         EntityType<T> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MONSTER)
-                .sized(width, height).eyeHeight(height * 0.88F).clientTrackingRange(8).notInPeaceful().build(key));
+                .sized(width, height).eyeHeight(height * 0.88F).clientTrackingRange(8).build(key));
         FabricDefaultAttributeRegistry.register(type, Fighter.baseAttributes()
                 .add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, Fighter.walkingSpeed(speed)));
         Item egg = ModItems.spawnEgg(path, type, eggColor);

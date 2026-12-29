@@ -35,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Takes pictures of what the Binders throw and build: shots in flight, the chains over the hotbar, the Key Halls, and a
- * camp that a normal world has made by itself. Between them it stops and starts the server for real while the Keymaster
- * has a player's beast. Run it with {@code gradlew runClientGameTest -Pbeast=binders}.
+ * camp that a normal world has made by itself. It also stops and starts the server for real, once while the Keymaster has a
+ * player's beast, and once to see whether the camp is still the same. Run it with {@code gradlew runClientGameTest -Pbeast=binders}.
  */
 public final class BinderPictures implements FabricClientGameTest {
     private static final Vec3 STAGE = new Vec3(0.5, -60, 0.5);
@@ -73,6 +73,12 @@ public final class BinderPictures implements FabricClientGameTest {
                 .adjustSettings(settings -> settings.setSeed("binders")).create()) {
             world = normal;
             camp();
+            save = world.getWorldSave();
+        }
+        try (TestSingleplayerContext again = save.open()) {
+            world = again;
+            world.getConnection().waitForChunksRender();
+            checkCamp("after a restart");
         }
     }
 
@@ -212,17 +218,10 @@ public final class BinderPictures implements FabricClientGameTest {
         if (camp == null) {
             throw new AssertionError("The world has no Binders' camp");
         }
-        // The answer has no height. Being near loads the chunk, and then the campfire says how high it is.
+        // The answer has no height. Being near loads the chunk, and then the beast in the cage says how high it is.
         command(String.format(Locale.ROOT, "tp @p %d 200 %d", camp.getX(), camp.getZ()));
         world.getConnection().waitForChunksRender();
-        Vec3 fire = world.getServer().computeOnServer(server -> {
-            var binders = server.overworld().getEntitiesOfClass(Guard.class, new AABB(camp).inflate(40, 400, 40));
-            if (binders.isEmpty()) {
-                throw new AssertionError("Nobody lives in the camp at " + camp);
-            }
-            return binders.getFirst().position();
-        });
-        Vec3 middle = new Vec3((camp.getX() >> 4) * 16 + 7.5, fire.y, (camp.getZ() >> 4) * 16 + 7.5);
+        Vec3 middle = new Vec3((camp.getX() >> 4) * 16 + 7.5, checkCamp("in the new world"), (camp.getZ() >> 4) * 16 + 7.5);
         Spellbeasts.LOGGER.info("The first camp stands at {}", middle);
         for (int time : new int[] {NOON, MIDNIGHT}) {
             command("time set " + time);
@@ -234,6 +233,28 @@ public final class BinderPictures implements FabricClientGameTest {
             context.waitTicks(40);
             shoot("camp_east" + suffix);
         }
+    }
+
+    /**
+     * Checks the people of the camp the player is at. What the generator sets on a creature too late is lost, and that shows
+     * nowhere else.
+     *
+     * @return how high the camp stands
+     */
+    private double checkCamp(String when) {
+        return world.getServer().computeOnServer(server -> {
+            AABB around = server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(48, 400, 48);
+            List<Binder> binders = server.overworld().getEntitiesOfClass(Binder.class, around);
+            if (binders.size() < 2 || !binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
+                throw new AssertionError("These should live in the camp " + when + ": " + binders);
+            }
+            List<BeastEntity> captives = server.overworld().getEntitiesOfClass(BeastEntity.class, around,
+                    beast -> beast.isNoAi() && beast.isPermanentlyInvulnerable() && beast.isPersistenceRequired());
+            if (captives.size() != 1) {
+                throw new AssertionError("One beast should be shut in " + when + ", not " + captives);
+            }
+            return captives.getFirst().getY();
+        });
     }
 
     // Helpers
