@@ -15,6 +15,7 @@ import java.util.UUID;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -26,6 +27,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.PotionTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -516,6 +518,8 @@ public final class Emberwolf extends BeastEntity {
     /** The flames that its ring has left burn whoever walks through them. */
     private void tickFlames(ServerLevel level) {
         flames.removeIf(flame -> level.getGameTime() >= flame.until());
+        // Not its own body: a shield held against the flames must not throw the wolf back.
+        DamageSource burning = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.IN_FIRE), null, this);
         for (int i = 0; i < flames.size(); i++) {
             Vec3 at = flames.get(i).at();
             if ((tickCount + i) % 4 == 0) {
@@ -523,7 +527,7 @@ public final class Emberwolf extends BeastEntity {
             }
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, FLAME_RADIUS * 2, 2, FLAME_RADIUS * 2), this::mayStrike)) {
                 if (Math.abs(victim.getY() - at.y) < FLAME_HEIGHT && victim.position().subtract(at).horizontalDistance() < FLAME_RADIUS
-                        && victim.hurtServer(level, strikeSource(), damageOf(ENCIRCLE))) {
+                        && victim.hurtServer(level, burning, damageOf(ENCIRCLE))) {
                     victim.igniteForSeconds(4);
                 }
             }
