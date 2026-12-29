@@ -479,6 +479,26 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Trick: the song.** It starts every new phase with its newest attack, and sings once it has used each attack it knows. The clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). The first one hangs where its target looks. When sparks fly from all rods, use them in the same order. You have 4 s, and 2 s more for each note. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only circles, and while you answer it only uses Volley and Gale.
 
+### Slow Winter
+**A coat of ice that only a red-hot blade breaks. It blows your fires out.**
+
+**Look:** a very old polar bear, 1.8 x 1.8, about 3 long, lean and high in the shoulder, one eye blind. Plates of clear ice lie on its brow, shoulders, back and rump; they are gone while it is open. Fur `#7E8B96` `#A9B4BA` `#D3D8D6`, ice `#A9DDF0`, eye and breath `#8FE3FF`.
+**Sound:** the game's own polar bear, lower, because it is one. Ice that creaks and breaks.
+**Arena:** round, 27 across, 8 high, packed ice and spruce, with a grey floor on which frost can be read. Four lit campfires in rings of stone, 8.5 from the middle on the diagonals.
+**Health** 600. **Speed** 4.4. **With its coat it takes x0.35, open x1.5.** Its fires, and any other, can't hurt it.
+
+| Attack | Phase | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|---|
+| Two paws | all | 16/4/4, then 14/4/18 | 3.5, 120 degrees, with a step forward each | 9, 9 | One paw lifts, then the other | Round to its flank. Stepping back isn't enough |
+| Belly slide | all | 22/20/20 | 15 at 0.75 b/t, 2.4 wide, ahead of a runner | 12 | Drops on its chest, a white line on the floor | Turn round or step aside once the line stops |
+| ...and off the wall | 2, 3 | 14/20/20 | The same | 12 | It turns at the wall, claws in the ice | The same once more |
+| Winter breath | all; at once after a slide in 3 | 24/40/18 | Cone of 9, turns 3 degrees a tick | 3 every 10 t, chills, and everything you carry goes cold | The chest fills, frost at its mouth | Run round it, away from the fire you need |
+| Ice kerb, then a slide | 2, 3 | 14/0/0 | A wall 5 wide and 1 high, across the way you run, for 60 t | - | A white line on the floor ahead of you | Jump it, or turn |
+| Shaken shards | 2, 3 | 18/46/10 | Three fans of 11 shards, 14 far, 10 t apart. Each flies through the gaps of the last | 6 | Shakes itself like a wet dog | Stand between two, then half a step aside |
+
+**Trick: heat.** **A blow or shot with a red-hot item breaks the coat: open.** Sneak and use the item on one of the four fires. When the bear gets up, everything that everyone in the arena carries goes cold, and its coat grows again: so each opening takes another trip to a fire. Its breath puts out a fire it sweeps over for 20 s, but never the last one. A burning arrow lights it again. While it is open your blade stays hot, so the last blow can take it.
+**New phases** begin with what is new in them: the kerb in 2, the slide with the breath right after it in 3.
+**No hammer:** the other Elders and Hundredhide already raise every block to the top.
 ### Hundredhide
 **The first beast. Everything you have learned, in one fight.**
 
