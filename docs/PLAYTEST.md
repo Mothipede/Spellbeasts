@@ -176,7 +176,10 @@ No test can judge these.
 - [ ] Is feeding by clicking in the inventory easy to find?
 - [ ] Is losing a beast when you die exciting, or just bad?
 - [ ] Do the weak enchanting tables bother you?
+- [ ] Video Settings, Particles on "Minimal": can you still see everything that hurts? The stain of a Scribe, the shock ring of an Anvilback, the burning trail of Old Cinder.
 - [ ] At the end: the same evening with shaders on.
+
+**With shaders.** Look at the ring of a Stormheron on snow at noon: it should be a bright line with a dark edge. Three things may look different, depending on the shader pack, and are no fault of a fight. The Bookwild and a cursed night may get the pack's own sky and fog. Old Cinder's power may no longer let you see through lava, though you still swim in it. Ink may look clear from inside, but it still blinds you.
 
 ## 7. Known limits
 
