@@ -108,10 +108,10 @@ public final class QuarrymoleShape {
                 PartPose.offsetAndRotation(0.8F, 4F, -3.5F, 0F, -0.45379F, 0F));
         pawL.addOrReplaceChild("rare_4", CubeListBuilder.create()
                 .texOffs(116, 0).addBox(-0.5F, -14F, -0.5F, 1F, 14F, 1F)
-                .texOffs(46, 17).addBox(-1F, -13.5F, -5.5F, 2F, 2F, 11F)
-                .texOffs(82, 55).addBox(-1F, -13.5F, -6.9F, 2F, 2F, 2F, new CubeDeformation(0.08F))
-                .texOffs(82, 55).addBox(-1F, -13.5F, 4.9F, 2F, 2F, 2F, new CubeDeformation(0.08F)),
-                PartPose.offsetAndRotation(0.3F, 0.5F, -1F, 1.5708F, 0F, 0F));
+                .texOffs(46, 17).addBox(-1F, -13.3F, -5.5F, 2F, 2F, 11F)
+                .texOffs(82, 55).addBox(-1F, -11.9F, -6.9F, 2F, 2F, 2F, new CubeDeformation(0.08F))
+                .texOffs(82, 55).addBox(-1F, -11.9F, 4.9F, 2F, 2F, 2F, new CubeDeformation(0.08F)),
+                PartPose.offsetAndRotation(0.3F, 0.3F, -6F, 1.5708F, 0F, 0F));
         PartDefinition armR = whole.addOrReplaceChild("arm_r", CubeListBuilder.create()
                 .texOffs(0, 30).mirror(true).addBox(-3.5F, -0.6F, -2.1F, 5F, 6F, 5F),
                 PartPose.offset(-5.5F, -9F, -3.5F));
@@ -131,10 +131,10 @@ public final class QuarrymoleShape {
                 PartPose.offsetAndRotation(-0.8F, 4F, -3.5F, 0F, 0.45379F, 0F));
         pawR.addOrReplaceChild("rare_16", CubeListBuilder.create()
                 .texOffs(116, 0).mirror(true).addBox(-0.5F, -14F, -0.5F, 1F, 14F, 1F)
-                .texOffs(46, 17).addBox(-1F, -13.5F, -5.5F, 2F, 2F, 11F)
-                .texOffs(82, 55).addBox(-1F, -13.5F, -6.9F, 2F, 2F, 2F, new CubeDeformation(0.08F))
-                .texOffs(82, 55).addBox(-1F, -13.5F, 4.9F, 2F, 2F, 2F, new CubeDeformation(0.08F)),
-                PartPose.offsetAndRotation(-0.3F, 0.5F, -1F, 1.5708F, 0F, 0F));
+                .texOffs(46, 17).addBox(-1F, -13.3F, -5.5F, 2F, 2F, 11F)
+                .texOffs(82, 55).addBox(-1F, -11.9F, -6.9F, 2F, 2F, 2F, new CubeDeformation(0.08F))
+                .texOffs(82, 55).addBox(-1F, -11.9F, 4.9F, 2F, 2F, 2F, new CubeDeformation(0.08F)),
+                PartPose.offsetAndRotation(-0.3F, 0.3F, -6F, 1.5708F, 0F, 0F));
         PartDefinition thighL = whole.addOrReplaceChild("thigh_l", CubeListBuilder.create()
                 .texOffs(106, 16).addBox(-1.6F, -1.4F, -2.4F, 4F, 6F, 6F),
                 PartPose.offset(4.4F, -7F, 8F));

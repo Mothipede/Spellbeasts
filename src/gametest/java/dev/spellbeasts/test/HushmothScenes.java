@@ -10,6 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,7 +32,6 @@ public final class HushmothScenes implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        context.runOnClient(client -> client.gui.hud.toggle());
         sheet = new Sheet(context, "hushmoth_scenes", 480, 300);
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             this.world = world;
@@ -59,7 +59,7 @@ public final class HushmothScenes implements FabricClientGameTest {
     }
 
     private void fromTheSide(String attack, boolean rare, String name, int... waits) {
-        command("tp @p 6.5 -38.6 3.5 facing -0.5 -38.8 -0.5");
+        command("tp @p 4.6 -39.9 2.2 facing -0.6 -39.4 -0.9");
         begin(attack, rare, name, level -> {
             Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
             cow.snapTo(0.5, -40, 1.5, 0, 0);
@@ -84,7 +84,8 @@ public final class HushmothScenes implements FabricClientGameTest {
     }
 
     private void begin(String attack, boolean rare, String name, Prey prey, double behind) {
-        command("kill @e[type=!minecraft:player]");
+        world.getServer().runOnServer(server -> List.of(HushmothModule.TYPE.entity(), EntityTypes.COW).forEach(
+                type -> server.overworld().getEntities(type, one -> true).forEach(Entity::discard)));
         command("effect clear @a");
         context.waitTicks(25);
         world.getServer().runOnServer(server -> {
