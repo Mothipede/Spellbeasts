@@ -167,6 +167,44 @@ public final class LongThunderTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void noShieldStopsTheVolley(GameTestHelper helper) {
+        behindAShield(helper, LongThunder.VOLLEY);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void noShieldStopsTheSpokes(GameTestHelper helper) {
+        behindAShield(helper, LongThunder.SPOKES);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void noShieldStopsTheBalls(GameTestHelper helper) {
+        behindAShield(helper, LongThunder.BALLS);
+    }
+
+    /** Lightning comes from above, below or all around, so a shield turned to the bird is not a way out of everything. */
+    private static void behindAShield(GameTestHelper helper, Attack attack) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.attack(attack, 0, 0);
+                    Vec3 lectern = fight.at(0, 0).add(0, 1, 0);
+                    // Looks to the north, where the bird is.
+                    fight.player.snapTo(lectern.x, lectern.y, lectern.z, 180, 0);
+                    fight.player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+                    fight.player.startUsingItem(InteractionHand.MAIN_HAND);
+                    Fixtures.tick(fight.player, 10);
+                    helper.assertTrue(fight.player.isBlocking(), "The shield is up");
+                })
+                .thenIdle(attack.windUp() + attack.active() + 1)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.lost() >= attack.damage(), attack.name() + " goes past a shield");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void galeHurtsAtTheWall(GameTestHelper helper) {
         attack(helper, LongThunder.GALE, 3, 0, 3, 14.2, true);
     }
@@ -351,23 +389,24 @@ public final class LongThunderTests {
     public void aWholeFight(GameTestHelper helper) {
         Fight fight = new Fight(helper);
         ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, false);
-        // Survives without dodging, but still feels every hit.
-        fight.player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, MobEffectInstance.INFINITE_DURATION, 9));
-        Set<String> hitBy = new HashSet<>();
+        Set<String> used = new HashSet<>();
         List<Integer> songs = new ArrayList<>();
-        // How long it has been going, and how many notes of this song are played.
-        int[] ticks = {0, 0};
+        // How long it has been going, how many notes of this song are played, and how often the player was hurt.
+        int[] ticks = {0, 0, 0};
         helper.onEachTick(() -> {
             LongThunder bird = fight.boss;
             if (!bird.isAlive() || fight.player.isRemoved()) {
                 return;
             }
             ticks[0]++;
-            if (fight.lost() > 5 && bird.currentAttack() != null) {
-                hitBy.add(bird.currentAttack().name());
+            if (bird.currentAttack() != null) {
+                used.add(bird.currentAttack().name());
             }
-            // Like a real player, who dodges the rest.
-            fight.player.setHealth(fight.player.getMaxHealth());
+            if (fight.lost() > 0) {
+                // This one never dodges, so it would die.
+                ticks[2]++;
+                fight.player.setHealth(fight.player.getMaxHealth());
+            }
             if (!bird.song().isAnswering()) {
                 ticks[1] = 0;
             } else if (ticks[0] % 30 == 0) {
@@ -391,11 +430,11 @@ public final class LongThunderTests {
                 .thenWaitUntil(() -> helper.assertTrue(fight.boss.isDeadOrDying(), "It is beaten, but has "
                         + fight.boss.getHealth() + " health left in phase " + fight.boss.phase()))
                 .thenExecute(() -> {
-                    LogUtils.getLogger().info("Long Thunder: one player with a sword needs {} seconds and songs of {} notes; hit by {}",
-                            ticks[0] / 20, songs, hitBy);
+                    LogUtils.getLogger().info("Long Thunder: one player with a sword needs {} seconds and songs of {} notes; hurt {} times; it used {}",
+                            ticks[0] / 20, songs, ticks[2], used);
                     helper.assertValueEqual(fight.boss.phase(), 3, "phase at the end");
                     helper.assertTrue(songs.contains(3), "The first song has 3 notes");
-                    helper.assertTrue(hitBy.size() >= 3, "It fights back with more than one attack: " + hitBy);
+                    helper.assertTrue(used.size() >= 4 && ticks[2] > 0, "It fights back in many ways: " + used);
                     BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
                     helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");

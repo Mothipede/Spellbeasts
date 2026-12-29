@@ -378,10 +378,14 @@ public final class LongThunder extends Boss {
             rings.get(1).playSound(LightningModule.RING_SOUND, 1.5F, 1);
         } else if (tick == VOLLEY.windUp()) {
             for (BoltRing ring : rings) {
-                ring.discard();
                 Lightning.strike(level, ring.position());
-                // Counted from the middle of the body, as the ring shows it.
-                strikeAround(ring.position(), RING_RADIUS - 0.3, VOLLEY);
+                for (LivingEntity victim : victims(level)) {
+                    // Counted from the middle of the body, as the ring shows it.
+                    if (victim.position().subtract(ring.position()).horizontalDistance() < RING_RADIUS) {
+                        strike(victim, VOLLEY, ring.damage());
+                    }
+                }
+                ring.discard();
             }
         }
     }
@@ -424,9 +428,8 @@ public final class LongThunder extends Boss {
             boolean lands = ticksLeft <= 2;
             Vec3 way = diveTo.add(0, lands ? 0 : DIVE_CLEARS, 0).subtract(position());
             setDeltaMovement(way.x / ticksLeft, way.y / (lands ? ticksLeft : Math.max(1, DIVE_DROP + left)), way.z / ticksLeft);
-            if (getY() < diveTo.y + 2) {
-                strikeAround(position(), SPEAR_WIDTH, DIVE);
-            }
+            // From up there too, so that no part of the line is a false alarm.
+            strikeAround(position(), SPEAR_WIDTH, DIVE);
         } else if (tick == DIVE.windUp() + DIVE.active()) {
             setDeltaMovement(Vec3.ZERO);
             setFlying(false);
@@ -463,7 +466,8 @@ public final class LongThunder extends Boss {
             }
             Vec3 from = victim.position().subtract(middle());
             if (hitsWall(from.x, wind.x) || hitsWall(from.z, wind.z)) {
-                strike(victim, GALE);
+                // The wall does it, so neither a shield nor armour helps.
+                strike(victim, GALE, damageSources().flyIntoWall());
             }
         }
     }
@@ -503,9 +507,11 @@ public final class LongThunder extends Boss {
         }
         if (SPOKES.isActive(tick)) {
             for (LivingEntity victim : victims(level)) {
-                // As high as this, so that nobody is safe on a rod or the lectern.
-                if (victim.getY() < middle().y + 1.2 && lines.stream().anyMatch(line -> line.covers(victim.position()))) {
-                    strike(victim, SPOKES);
+                for (StormLine line : lines) {
+                    // As high as this, so that nobody is safe on a rod or the lectern.
+                    if (victim.getY() < middle().y + 1.2 && line.covers(victim.position())) {
+                        strike(victim, SPOKES, Lightning.damage(line, this));
+                    }
                 }
             }
         }
@@ -573,7 +579,7 @@ public final class LongThunder extends Boss {
         if (way.length() < BALL_TOUCH) {
             // The other ball may have hit the same player.
             nextStrike();
-            strike(ball.prey, BALLS);
+            strike(ball.prey, BALLS, Lightning.damage(ball, this));
             burst(level, ball);
         }
     }

@@ -12,7 +12,8 @@
       "dev.spellbeasts.beast.quarrymole.QuarrymoleScenes",
       "dev.spellbeasts.test.AnvilbackScenes",
       "dev.spellbeasts.test.StormheronScenes",
-      "dev.spellbeasts.boss.ArenaPictures"
+      "dev.spellbeasts.boss.ArenaPictures",
+      "dev.spellbeasts.test.LongThunderScenes"
     ]
   },
   "depends": {
