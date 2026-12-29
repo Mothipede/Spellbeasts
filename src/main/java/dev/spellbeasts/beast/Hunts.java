@@ -5,12 +5,15 @@ import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -65,7 +68,7 @@ public final class Hunts {
                 continue;
             }
             List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> type.spawns() != null
-                    && (roofed || type.underground() == inCave)
+                    && (roofed || isAtHome(type, inCave, level.getBiome(pos)))
                     && level.getBiome(pos).is(type.biomes())
                     && level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))
                     && type.spawns().fits(level, pos, player)).toList();
@@ -78,6 +81,11 @@ public final class Hunts {
             }
         }
         return null;
+    }
+
+    /** Whether it lives in caves or on the surface, wherever this is. Beasts of the snow are also at home in the ice caves. */
+    static boolean isAtHome(BeastType<?> type, boolean inCave, Holder<Biome> biome) {
+        return type.underground() == inCave || inCave && biome.is(Biomes.ICE_CAVES);
     }
 
     /** A free place under the open sky, this many blocks from the player. Null if there is none in the loaded area. */
