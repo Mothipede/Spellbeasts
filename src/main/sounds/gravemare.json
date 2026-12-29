@@ -1,13 +1,13 @@
 {
-  "beast.gravemare.ambient": {"subtitle": "subtitles.spellbeasts.beast.gravemare.ambient", "sounds": [{"name": "minecraft:entity.skeleton_horse.ambient", "type": "event", "pitch": 0.7, "volume": 1}]},
-  "beast.gravemare.hurt": {"subtitle": "subtitles.spellbeasts.beast.gravemare.hurt", "sounds": [{"name": "minecraft:entity.skeleton_horse.hurt", "type": "event", "pitch": 0.8, "volume": 1}]},
-  "beast.gravemare.death": {"subtitle": "subtitles.spellbeasts.beast.gravemare.death", "sounds": [{"name": "minecraft:entity.skeleton_horse.death", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.gravemare.ambient": {"subtitle": "subtitles.spellbeasts.beast.gravemare.ambient", "sounds": ["spellbeasts:gravemare/ambient1", "spellbeasts:gravemare/ambient2", "spellbeasts:gravemare/ambient3", "spellbeasts:gravemare/ambient4"]},
+  "beast.gravemare.hurt": {"subtitle": "subtitles.spellbeasts.beast.gravemare.hurt", "sounds": ["spellbeasts:gravemare/hurt1", "spellbeasts:gravemare/hurt2", "spellbeasts:gravemare/hurt3"]},
+  "beast.gravemare.death": {"subtitle": "subtitles.spellbeasts.beast.gravemare.death", "sounds": ["spellbeasts:gravemare/death"]},
   "beast.gravemare.paw": {"subtitle": "subtitles.spellbeasts.beast.gravemare.paw", "sounds": [{"name": "minecraft:item.hoe.till", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.gravemare.gallop": {"subtitle": "subtitles.spellbeasts.beast.gravemare.gallop", "sounds": [{"name": "minecraft:entity.horse.gallop", "type": "event", "pitch": 0.8, "volume": 1}]},
-  "beast.gravemare.neigh": {"subtitle": "subtitles.spellbeasts.beast.gravemare.neigh", "sounds": [{"name": "minecraft:entity.horse.angry", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.gravemare.stamp": {"subtitle": "subtitles.spellbeasts.beast.gravemare.stamp", "sounds": [{"name": "minecraft:entity.horse.land", "type": "event", "pitch": 0.5, "volume": 1}]},
-  "beast.gravemare.kick": {"subtitle": "subtitles.spellbeasts.beast.gravemare.kick", "sounds": [{"name": "minecraft:entity.horse.jump", "type": "event", "pitch": 0.7, "volume": 1}]},
-  "beast.gravemare.snort": {"subtitle": "subtitles.spellbeasts.beast.gravemare.snort", "sounds": [{"name": "minecraft:entity.horse.breathe", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.gravemare.held": {"subtitle": "subtitles.spellbeasts.beast.gravemare.held", "sounds": [{"name": "minecraft:entity.zombie_horse.ambient", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.gravemare.gallop": {"subtitle": "subtitles.spellbeasts.beast.gravemare.gallop", "sounds": ["spellbeasts:gravemare/gallop1", "spellbeasts:gravemare/gallop2"]},
+  "beast.gravemare.neigh": {"subtitle": "subtitles.spellbeasts.beast.gravemare.neigh", "sounds": ["spellbeasts:gravemare/neigh1", "spellbeasts:gravemare/neigh2"]},
+  "beast.gravemare.stamp": {"subtitle": "subtitles.spellbeasts.beast.gravemare.stamp", "sounds": ["spellbeasts:gravemare/stamp1", "spellbeasts:gravemare/stamp2"]},
+  "beast.gravemare.kick": {"subtitle": "subtitles.spellbeasts.beast.gravemare.kick", "sounds": ["spellbeasts:gravemare/kick1", "spellbeasts:gravemare/kick2"]},
+  "beast.gravemare.snort": {"subtitle": "subtitles.spellbeasts.beast.gravemare.snort", "sounds": ["spellbeasts:gravemare/snort1", "spellbeasts:gravemare/snort2"]},
+  "beast.gravemare.held": {"subtitle": "subtitles.spellbeasts.beast.gravemare.held", "sounds": ["spellbeasts:gravemare/held1", "spellbeasts:gravemare/held2"]},
   "power.gravemare": {"subtitle": "subtitles.spellbeasts.power.gravemare", "sounds": [{"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.7, "volume": 1}]}
 }
