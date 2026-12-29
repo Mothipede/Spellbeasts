@@ -27,6 +27,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -144,6 +145,27 @@ public final class MendingStagTests {
     @GameTest(maxTicks = 60)
     public void whirlHitsWhoeverIsNear(GameTestHelper helper) {
         attack(helper, "whirl", new Vec3(4, 2, 4), null, 18, 19);
+    }
+
+    /** The brambles drag whoever they catch in front of the antlers, which come at once. */
+    @GameTest(maxTicks = 100)
+    public void whirlDragsInForTheToss(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4.8));
+        BeastEntity stag = Fixtures.beast(helper, MendingStagModule.TYPE, 3, START);
+        stag.setRare(true);
+        stag.setNoAi(false);
+        stag.setTarget(player);
+        Poses.attack(stag, named("whirl"));
+        helper.runAfterDelay(26, () -> {
+            helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS), "The brambles should hold the player");
+            helper.assertTrue(player.getDeltaMovement().z < -0.1, "They should pull towards the stag, not " + player.getDeltaMovement());
+        });
+        helper.runAfterDelay(42, () -> {
+            helper.assertValueEqual(stag.currentAttack(), named("antler_toss"), "what follows");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     @GameTest(maxTicks = 60)
