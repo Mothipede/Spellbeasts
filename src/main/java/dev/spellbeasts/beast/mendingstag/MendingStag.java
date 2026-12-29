@@ -22,7 +22,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
@@ -300,18 +299,11 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == TOSS) {
-            throwUp(victim, 0.65);
+            Targets.tossUp(victim, 0.65);
         } else if (attack == VAULT) {
-            throwUp(victim, 0.35);
+            Targets.tossUp(victim, 0.35);
         }
         playSound(MendingStagModule.STRIKE, 1, 1);
-    }
-
-    private static void throwUp(LivingEntity victim, double speed) {
-        Vec3 motion = victim.getDeltaMovement();
-        victim.setDeltaMovement(motion.x, speed * (1 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE)), motion.z);
-        // Players move themselves, so they have to be told.
-        victim.syncVelocity = true;
     }
 
     @Override

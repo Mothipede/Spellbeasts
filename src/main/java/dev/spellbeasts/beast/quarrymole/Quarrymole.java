@@ -550,10 +550,7 @@ public final class Quarrymole extends BeastEntity {
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == MOUND_RUN) {
-            Vec3 pushed = victim.getDeltaMovement();
-            victim.setDeltaMovement(pushed.x, 0.7, pushed.z);
-            // Players move themselves, so they have to be told.
-            victim.syncVelocity = true;
+            Targets.tossUp(victim, 0.7);
         } else if (attack == BURST && isHelper()) {
             Targets.hold(victim, HELPER_HOLD);
         }
