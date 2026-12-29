@@ -67,7 +67,10 @@ public final class SilenceTest implements FabricClientGameTest {
             context.waitTicks(60);
             expectVolume(1, "in another dimension");
             command("execute in minecraft:overworld run tp @p " + X + " " + Y + " " + Z + " 0 0");
-            context.waitTicks(80);
+            context.waitTicks(40);
+            // It was saved in the meantime and is a new object now, without prey. Its AI is off, so it can't look for any.
+            moth[0] = findMoth();
+            context.waitTicks(45);
             expectVolume(0.15F, "back in the cave");
             command("damage @p 1000 minecraft:generic_kill");
             context.waitTicks(25);
@@ -141,6 +144,16 @@ public final class SilenceTest implements FabricClientGameTest {
             moth.setPersistenceRequired();
             overworld.addFreshEntity(moth);
             moth.setTarget(server.getPlayerList().getPlayers().getFirst());
+            return moth;
+        });
+    }
+
+    /** The moth in the cave, with the player as its prey. */
+    private Hushmoth findMoth() {
+        return world.getServer().computeOnServer(server -> {
+            var player = server.getPlayerList().getPlayers().getFirst();
+            Hushmoth moth = server.overworld().getEntitiesOfClass(Hushmoth.class, player.getBoundingBox().inflate(10)).getFirst();
+            moth.setTarget(player);
             return moth;
         });
     }
