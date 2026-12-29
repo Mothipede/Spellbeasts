@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
@@ -60,6 +61,19 @@ public final class MovingPlayerTests {
     public void emberwolf(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, EmberwolfModule.TYPE);
         rates.measure(() -> rates.assertFair("lunge"));
+    }
+
+    /** It uses these too seldom here to count who gets away. How to dodge them has its own tests. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void rareEmberwolf(GameTestHelper helper) {
+        HitRates rates = HitRates.ofRare(helper, EmberwolfModule.TYPE);
+        rates.measure(() -> rates.assertHitsCareless("harry", "encircle"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void rareLavaLizard(GameTestHelper helper) {
+        HitRates rates = HitRates.ofRare(helper, LavaLizardModule.TYPE);
+        rates.measure(() -> rates.assertHitsCareless("pounce", "eruption"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)

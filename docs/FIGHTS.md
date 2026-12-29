@@ -101,10 +101,10 @@ A wild beast that kills a player gets a name, and that player will meet it again
 | Lunge | 14/8/18 | Leaps 6 at 0.8 b/t | 12, burns 3 s | Crouch, mane flares, growl | Sidestep. On a shield it bounces off: open 30 t |
 | Snap | 12/3/10 | 2 | 7 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
-| Stamp (rare) | 24/14/18 | Ring to 9 | 14, burns 4 s | Rears up, fire streams back | Jump the ring |
-| Fire breath (rare) | 20/32/20 | 7, 50 degrees | 7 every 10 t, burns 4 s | Draws in air, chest low | Run round it: it turns slowly |
+| Encircle (rare) | 20/44/18 | A ring 3.6 wide round where you are | 6 for touching the wolf or its fire, burns 4 s | Looks round, the tail flares up | Get out before the ring is closed, or jump the low fire. When it is closed the wolf lunges through the middle |
+| Harry (rare) | 16/50/30 | Three leaps of 5, one every 20 t | 12 each, burns 4 s | Crouch, hackles up | Step aside three times. Then it pants with its fire low: that is your chance. A shield opens it as with the lunge |
 
-**Rare:** its fire is blue, its coat ash. Spears of old hunts stand in its back, and a torn chain hangs from its collar. One of the two rare attacks every 6 s, never while wet. The rest of the pack is ordinary.
+**Rare:** a heavier wolf with hackles that rise before it attacks, more fire on neck, back and tail, blue, and a coat of ash. The two rare attacks in turns, 6 s between them, never while wet. Water also puts out the ring it has made. The rest of the pack is ordinary.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
