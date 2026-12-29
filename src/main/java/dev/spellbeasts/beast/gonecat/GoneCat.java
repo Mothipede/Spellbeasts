@@ -31,8 +31,8 @@ import org.jspecify.annotations.Nullable;
  * and it always gives itself away: prints on the ground, plants that move, water that drips off it.
  */
 public final class GoneCat extends BeastEntity {
-    static final Attack POUNCE = new Attack("pounce", 16, 9, 40, 8, 8);
-    static final Attack RAKE = new Attack("rake", 12, 8, 12, 2, 4);
+    static final Attack POUNCE = new Attack("pounce", 16, 9, 40, 8, 16);
+    static final Attack RAKE = new Attack("rake", 12, 8, 12, 2, 9);
 
     private static final double CIRCLE = 8;
     /** Blocks a tick. */
