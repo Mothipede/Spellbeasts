@@ -277,6 +277,20 @@ public final class BossTests {
     }
 
     @GameTest(structure = STRUCTURE)
+    public void standsBehindItsDoorway(GameTestHelper helper) {
+        for (Direction door : Direction.Plane.HORIZONTAL) {
+            Arena arena = new Arena(TestBoss.TYPE, helper.absolutePos(new BlockPos(16, 3, 16)), door);
+            BlockPos front = arena.at(0, 1, TestBoss.RADIUS + 2);
+            helper.assertValueEqual(Arena.behind(TestBoss.TYPE, front, door.getOpposite()), arena, "the arena behind its doorway");
+            arena.build(helper.getLevel(), arena.bounds());
+            BlockPos inTheDoor = front.relative(door.getOpposite());
+            helper.assertTrue(helper.getLevel().getBlockState(inTheDoor).isAir(), "The doorway is right behind that block");
+            helper.assertFalse(helper.getLevel().getBlockState(inTheDoor.below()).isAir(), "It has a floor");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(structure = STRUCTURE)
     public void elderIsFoundWhereItWorks(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         ItemStack sword = Fixtures.with(Items.IRON_SWORD, EmberwolfModule.TYPE, BoundBeast.MAX_LEVEL);
