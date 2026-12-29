@@ -110,7 +110,7 @@ Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.bre
 | Tools | You mine faster (Efficiency V is +26) | +3/6/12/19/28/38/50 |
 | Armour | Night vision in the dark under a roof | After 10/8/6/5/4/2/1 s |
 
-**Axe extra:** fells the tree, up to 4/8/12/16/24/32/48 logs. Only logs with natural leaves touching them.
+**Axe extra:** fells the tree, up to 4/8/12/16/24/32/48 logs. Only the same kind of log, never below the one you cut, and only if natural leaves touch them. Logs of a house that touch such a tree can fall too.
 
 ### Hushmoth: silk touch
 Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no hit sound.

@@ -160,13 +160,13 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4 | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
+| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 5 | A paw lifts high | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 8, throws you up | A hump of earth comes at you | Step aside |
 
 It stays out for 60 t, then digs back in (16 t).
 
-**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or other bright light in either hand for 10 t. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
+**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth
