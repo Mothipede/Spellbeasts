@@ -39,7 +39,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jspecify.annotations.Nullable;
 
-/** The only place that calls powers. Listens to the game and asks each beast in the item that was used. */
+/** Calls the powers: listens to the game and asks each beast in the item that was used. Only {@link AirMoves} does so too. */
 public final class PowerEvents {
     private static final int WORN_INTERVAL = 10;
     private static final int HOT_BURN_SECONDS = 4;
@@ -65,6 +65,7 @@ public final class PowerEvents {
 
     public static void register() {
         PlayerPowers.register();
+        AirMoves.register();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (ServerPlayer player : server.getPlayerList().getPlayers()) {
                 // Spread over the ticks, so that a full server doesn't do everyone at once.
@@ -126,7 +127,7 @@ public final class PowerEvents {
     }
 
     /** Calls this once for each beast in the player's armour, for the piece where its level is highest. */
-    private static void eachWorn(ServerPlayer player, BiConsumer<BeastPower, PowerUse> call) {
+    static void eachWorn(ServerPlayer player, BiConsumer<BeastPower, PowerUse> call) {
         Map<BeastType<?>, PowerUse> best = new HashMap<>();
         for (EquipmentSlot slot : EquipmentSlot.VALUES) {
             if (slot.isArmor()) {
