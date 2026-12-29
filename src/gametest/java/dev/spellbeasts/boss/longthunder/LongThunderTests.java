@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -270,6 +271,75 @@ public final class LongThunderTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void galeOnlyPushesInTheMiddle(GameTestHelper helper) {
         attack(helper, LongThunder.GALE, 3, 0, 3, 0, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 400)
+    public void laterLightningRunsAlongTheWind(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        ServerPlayer friend = BossTests.playerIn(helper, fight.lectern);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.lossFrom(10000))
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.GALE, 3, 0))
+                .thenIdle(LongThunder.GALE.windUp())
+                .thenExecute(() -> {
+                    List<StormLine> lanes = fight.all(StormLine.class);
+                    helper.assertTrue(lanes.size() >= 6, "Lanes across the whole roof, not only " + lanes.size());
+                    StormLine lane = lanes.get(lanes.size() / 2);
+                    Vec3 along = Vec3.directionFromRotation(0, lane.getYRot());
+                    Vec3 on = lane.position().add(along.scale(lane.length() / 2));
+                    fight.player.setHealth(fight.player.getMaxHealth());
+                    fight.player.snapTo(on);
+                    // One step to the side of it.
+                    friend.snapTo(on.add(along.yRot(Mth.HALF_PI).scale(2)));
+                    friend.setHealth(friend.getMaxHealth());
+                })
+                .thenIdle(LongThunder.GALE.active())
+                .thenExecute(() -> {
+                    helper.assertValueEqual(fight.lost(), LongThunder.SPOKES.damage(), "damage in a lane");
+                    helper.assertValueEqual(friend.getHealth(), friend.getMaxHealth(), "health between two lanes");
+                    helper.assertTrue(fight.all(StormLine.class).isEmpty(), "The lanes are gone");
+                    Fixtures.leave(friend);
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** A gale that began during an answer draws no lanes, so none may strike when the answer goes wrong. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 900)
+    public void noLaneStrikesWithoutAWarning(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        Vec3[] onOldLine = new Vec3[1];
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.lossFrom(10000))
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> fight.attack(LongThunder.SPOKES, 0, 6))
+                .thenIdle(LongThunder.SPOKES.windUp())
+                .thenExecute(() -> {
+                    onOldLine[0] = fight.onSpoke(0);
+                    fight.boss.song().begin(helper.getLevel());
+                })
+                .thenWaitUntil(() -> {
+                    fight.player.setHealth(fight.player.getMaxHealth());
+                    helper.assertTrue(fight.boss.song().isAnswering(), "The song ends");
+                })
+                .thenExecute(() -> fight.attack(LongThunder.GALE, 0, 6))
+                .thenIdle(LongThunder.GALE.windUp())
+                .thenExecute(() -> {
+                    // Any rod but the right one.
+                    fight.use(fight.boss.song().notes().getFirst() % LongThunderArena.RODS + 1);
+                    helper.assertFalse(fight.boss.song().isAnswering(), "The answer went wrong");
+                    fight.player.setHealth(fight.player.getMaxHealth());
+                    fight.player.snapTo(onOldLine[0]);
+                })
+                .thenIdle(LongThunder.GALE.active())
+                .thenExecute(() -> {
+                    fight.assertUnhurt("No lightning without a line");
+                    fight.leave();
+                })
+                .thenSucceed();
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)

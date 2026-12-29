@@ -78,6 +78,11 @@ public final class LongThunder extends Boss {
     private static final double STROKE = 0.8;
     /** This far from the middle, a player touches the wall. */
     private static final double AT_THE_WALL = LongThunderArena.RADIUS;
+    /** From one crackling lane to the next. The way between two of them is a little wider than a player needs. */
+    private static final double LANE_SPACING = 4;
+    /** Drawn when the wind no longer turns, and struck with the last push of its wings. */
+    private static final int LANES_SHOW = GALE.windUp() - AIM_LOCK;
+    private static final int LANES_STRIKE = GALE.windUp() + 3 * STROKE_EVERY;
 
     // Spokes
     private static final int SPOKE_COUNT = 6;
@@ -354,6 +359,12 @@ public final class LongThunder extends Boss {
         return currentAttack() == SPOKES ? 0 : super.turnSpeed();
     }
 
+    /** However far the dive goes, it takes the same time. It goes a little past its victim, so it is there before its end. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == DIVE ? AIM_LOCK + DIVE.active() - 2 : 0;
+    }
+
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         super.tickAttack(level, attack, tick);
@@ -425,7 +436,7 @@ public final class LongThunder extends Boss {
         if (left > 0) {
             if (left >= AIM_LOCK && target != null) {
                 diveFrom = inside(position());
-                double length = Math.clamp(flatDistance(target) + DIVE_PAST, 4, DIVE.reach());
+                double length = Math.clamp(aimedPlace(DIVE, target).subtract(position()).horizontalDistance() + DIVE_PAST, 4, DIVE.reach());
                 diveTo = inside(diveFrom.add(aim().scale(length)));
                 Vec3 end = diveTo.add(aim().scale(BEAK_AHEAD));
                 if (lines.isEmpty()) {
@@ -474,6 +485,8 @@ public final class LongThunder extends Boss {
         Vec3 wind = aim();
         if (tick == 0) {
             playSound(LongThunderModule.INHALE, 2, 1);
+            // Or it would strike along the lines of an earlier attack, if it draws none itself because of an answer.
+            lines.clear();
         }
         if (tick % 2 == 0 && tick < GALE.windUp() + GALE.active()) {
             // A few wisps show where it will blow, and many when it does.
@@ -481,6 +494,9 @@ public final class LongThunder extends Boss {
                 Vec3 at = position().add(wind.scale(random.nextDouble() * 12)).add(wind.yRot(Mth.HALF_PI).scale(random.nextDouble() * 16 - 8));
                 level.sendParticles(ParticleTypes.CLOUD, at.x, at.y + 0.3 + random.nextDouble() * 1.5, at.z, 0, wind.x, 0, wind.z, 0.6);
             }
+        }
+        if (phase() > 1 && !song.isAnswering()) {
+            tickLanes(level, wind, tick);
         }
         if (!GALE.isActive(tick)) {
             return;
@@ -499,6 +515,55 @@ public final class LongThunder extends Boss {
                 strike(victim, GALE, damageSources().flyIntoWall());
             }
         }
+    }
+
+    /**
+     * From phase 2 on lightning runs along the wind, in lanes with gaps between them. The wind carries nobody out of a lane,
+     * so whoever stands in one has to step sideways into a gap. Not during an answer, because the way to a rod may lie across.
+     */
+    private void tickLanes(ServerLevel level, Vec3 wind, int tick) {
+        if (tick == LANES_SHOW) {
+            Vec3 across = wind.yRot(Mth.HALF_PI);
+            double first = random.nextDouble() * LANE_SPACING;
+            for (int i = -5; i <= 5; i++) {
+                Vec3 lane = middle().add(across.scale(first + i * LANE_SPACING));
+                double back = toWall(lane, wind.scale(-1));
+                double ahead = toWall(lane, wind);
+                if (back + ahead > 0) {
+                    lines.add(StormLine.draw(this, lane.add(wind.scale(-back)), lane.add(wind.scale(ahead)), LANES_STRIKE - LANES_SHOW));
+                }
+            }
+        } else if (tick == LANES_STRIKE) {
+            for (StormLine line : lines) {
+                Vec3 end = line.position().add(wind.scale(line.length()));
+                Lightning.arc(level, line.position().add(0, 0.3, 0), end.add(0, 0.3, 0));
+                line.playSound(LongThunderModule.BURST, 1, 1);
+                for (LivingEntity victim : victims(level)) {
+                    // The wall may have hurt them already.
+                    if (victim.getY() < middle().y + 1.2 && line.covers(victim.position())) {
+                        // The same lightning as in the spokes, so it is as strong.
+                        nextStrike();
+                        strike(victim, SPOKES, Lightning.damage(line, this));
+                    }
+                }
+                line.discard();
+            }
+        }
+    }
+
+    /** How far it is from here to the wall in this direction. Negative if the line has left the roof already. */
+    private double toWall(Vec3 from, Vec3 way) {
+        Vec3 at = from.subtract(middle());
+        return Math.min(toSide(at.x, way.x), toSide(at.z, way.z));
+    }
+
+    private static double toSide(double at, double way) {
+        double edge = AT_THE_WALL + 0.5;
+        if (Math.abs(way) < 1.0E-4) {
+            // Along this side it goes on for ever, unless it lies outside.
+            return Math.abs(at) < edge ? 4 * edge : -4 * edge;
+        }
+        return (edge - at * Math.signum(way)) / Math.abs(way);
     }
 
     private static boolean hitsWall(double fromMiddle, double wind) {
