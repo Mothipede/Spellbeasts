@@ -559,9 +559,10 @@ public final class Mockmonkey extends BeastEntity {
             playSound(MockmonkeyModule.CHATTER, attack == THREE ? 2 : 1.5F, getVoicePitch());
         } else if (tick == attack.windUp() + RELEASE) {
             if (target != null) {
+                // Where the player will be if they just run on. The fruit is slow enough to stop or turn meanwhile.
+                Vec3 at = ahead(target, MonkeyFruit.flightTicks(target.position().subtract(hand())));
                 for (int side : fruits) {
-                    // Where the player is now. The fruit is slow enough to step out of its way.
-                    MonkeyFruit.fling(level, this, hand(), target.position().add(across.scale(side * SPREAD)).add(0, target.getBbHeight() / 2, 0));
+                    MonkeyFruit.fling(level, this, hand(), at.add(across.scale(side * SPREAD)).add(0, target.getBbHeight() / 2, 0));
                 }
                 playSound(MockmonkeyModule.THROW, 1, getVoicePitch());
             }

@@ -45,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     static final Attack TOSS = new Attack("antler_toss", 16, 4, 18, 3, 6.5F);
-    static final Attack VAULT = new Attack("vault_kick", 14, 14, 16, 3, 8);
+    static final Attack VAULT = new Attack("vault_kick", 14, 14, 16, 4, 8);
     static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 9);
 
     private static final int HINDS = 3;
@@ -59,6 +59,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private static final double VAULT_HEIGHT = 2.4;
     /** It comes down this far behind the one it jumps over, so that its hind legs reach back to them. */
     private static final double VAULT_BEYOND = 2.2;
+    /** Even after someone who runs away. */
+    private static final double LONGEST_VAULT = 11;
 
     private static final int TILTS = 3;
     /** After the last tilt it stands there for this long, out of breath: the chance to hit it. */
@@ -243,8 +245,10 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         int inAir = tick - VAULT.windUp();
         if (tick == VAULT.windUp() - AIM_LOCK) {
             // The same moment in which the aim locks. Whoever then runs towards it ends up far behind its hooves.
-            double distance = target == null ? 0 : distanceTo(target);
-            vaultSpeed = Math.min(distance + VAULT_BEYOND, 9) / VAULT_AIR;
+            double distance = target == null ? 0 : aimedPlace(VAULT, target).distanceTo(position());
+            double length = Math.min(distance + VAULT_BEYOND, LONGEST_VAULT);
+            // The target may have run towards a cliff since the attack was chosen. Then it leaps on the spot.
+            vaultSpeed = isCliffAt(aim().scale(length)) ? 0 : length / VAULT_AIR;
         } else if (inAir >= 0 && inAir < VAULT_AIR) {
             if (inAir == 0) {
                 playSound(MendingStagModule.LEAP, 1, 1);
@@ -325,6 +329,11 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
                 stopAttack();
             }
         }
+    }
+
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return AIM_LOCK + (attack == VAULT ? VAULT_AIR : attack == TILT ? distance / TILT_SPEED : 0);
     }
 
     @Override

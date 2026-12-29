@@ -39,6 +39,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.pathfinder.Path;
@@ -64,6 +65,10 @@ public abstract class Fighter extends Monster {
     /** The aim stops following the target this many ticks before the attack lands, so stepping aside always works. */
     protected static final int AIM_LOCK = 6;
     private static final int REST = 40;
+    /** However fast its target rides or flies, it never aims further ahead of it than this. */
+    private static final double FURTHEST_AHEAD = 10;
+    /** How much the newest tick counts for {@link #targetPace}. It has forgotten a change of direction after about 5 ticks. */
+    private static final double PACE_NEWEST = 0.4;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
     private static final int BURN_CREDIT = 15 * 20;
@@ -88,6 +93,11 @@ public abstract class Fighter extends Monster {
     private @Nullable Attack attack;
     private int attackTick;
     private float aimYaw;
+    /**
+     * The way its target goes in a tick, along the ground, evened out over the last few. Over the internet a player's steps
+     * arrive unevenly, and whoever darts from side to side can't be read so well either.
+     */
+    private Vec3 targetPace = Vec3.ZERO;
     private int rest;
     private int openTicks;
     private int openImmunity;
@@ -246,7 +256,7 @@ public abstract class Fighter extends Monster {
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
-            turnAim(aimPoint(target), turnSpeed());
+            turnAim(aimedPlace(attack, target), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         float yaw = aimYaw + facing(attack);
@@ -261,9 +271,48 @@ public abstract class Fighter extends Monster {
         }
     }
 
-    /** What it turns to while it winds up. What takes a while to arrive should go where a running target will be by then. */
-    protected Vec3 aimPoint(LivingEntity target) {
-        return target.position();
+    /**
+     * How many ticks ahead of its target it aims, for an attack that takes time to get there: {@link #AIM_LOCK} and the way.
+     * Without this nobody who keeps moving is ever hit. The answer to it is to turn or stop once the aim is fixed.
+     *
+     * @param distance blocks to the place where it aims
+     */
+    protected double aimsAhead(Attack attack, double distance) {
+        return 0;
+    }
+
+    /** The place where this attack would meet a target that just keeps going. */
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        Vec3 now = target.position();
+        Vec3 place = now;
+        // The way there depends on the place, and the place on the way. Three rounds are exact enough.
+        for (int i = 0; i < 3; i++) {
+            place = ahead(target, aimsAhead(attack, place.distanceTo(position())));
+        }
+        // Someone who runs up to it must not make it turn its back on them.
+        boolean isPast = place.subtract(position()).multiply(1, 0, 1).dot(now.subtract(position())) <= 0;
+        return isPast ? now : place;
+    }
+
+    /** Where its target will be after this many ticks if it just keeps going. Nobody runs through a wall. */
+    protected final Vec3 ahead(LivingEntity target, double ticks) {
+        Vec3 way = targetPace.scale(ticks);
+        if (way.lengthSqr() < 0.01) {
+            return target.position();
+        }
+        if (way.length() > FURTHEST_AHEAD) {
+            way = way.normalize().scale(FURTHEST_AHEAD);
+        }
+        // Above a step, which stops nobody.
+        Vec3 from = target.position().add(0, 1.2, 0);
+        return level().clip(new ClipContext(from, from.add(way), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, target))
+                .getLocation().subtract(0, 1.2, 0);
+    }
+
+    private void followPace() {
+        LivingEntity target = getTarget();
+        Vec3 now = target == null ? Vec3.ZERO : target.getKnownMovement().multiply(1, 0, 1);
+        targetPace = targetPace.lerp(now, PACE_NEWEST);
     }
 
     /** How far it turns in a tick while it aims, in degrees. */
@@ -566,6 +615,7 @@ public abstract class Fighter extends Monster {
         super.aiStep();
         if (level() instanceof ServerLevel level && isAlive()) {
             tickOpen(level);
+            followPace();
         }
     }
 

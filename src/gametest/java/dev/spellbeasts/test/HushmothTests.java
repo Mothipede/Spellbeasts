@@ -311,20 +311,20 @@ public final class HushmothTests {
     }
 
     @GameTest(maxTicks = 60)
-    public void fliesFasterThanAWalkAndSlowerThanASprint(GameTestHelper helper) {
+    public void fliesALittleFasterThanASprint(GameTestHelper helper) {
         emptyRoom(helper);
         Hushmoth moth = helper.spawn(HushmothModule.TYPE.entity(), new Vec3(4, 3, 1.6));
         moth.setBeastLevel(3);
         moth.removeAllGoals(goal -> true);
         // It takes a second to get going, more than the room is long. So it starts fast and has to keep its speed.
-        moth.setDeltaMovement(0, 0, 0.24);
+        moth.setDeltaMovement(0, 0, 0.32);
         Vec3 goal = helper.absoluteVec(new Vec3(4, 3, 7.4));
         double[] start = new double[1];
         helper.onEachTick(() -> moth.getMoveControl().setWantedPosition(goal.x, goal.y, goal.z, 1));
         helper.runAfterDelay(3, () -> start[0] = moth.getZ());
         helper.runAfterDelay(13, () -> {
             double speed = (moth.getZ() - start[0]) * 2;
-            helper.assertTrue(speed > 4.4 && speed < 5.3, "Expected about 4.8 blocks a second, got " + speed);
+            helper.assertTrue(speed > 6 && speed < 6.8, "Expected about 6.4 blocks a second, got " + speed);
             helper.succeed();
         });
     }

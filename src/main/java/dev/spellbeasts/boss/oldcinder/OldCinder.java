@@ -108,8 +108,8 @@ public final class OldCinder extends Boss {
     }
 
     @Override
-    protected Vec3 aimPoint(LivingEntity target) {
-        return currentAttack() == LUNGE ? meetingPoint(target, LUNGE_SPEED) : super.aimPoint(target);
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == LUNGE ? AIM_LOCK + distance / LUNGE_SPEED : 0;
     }
 
     @Override
