@@ -19,6 +19,7 @@ import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
 import dev.spellbeasts.client.beast.penguin.PenguinClientModule;
 import dev.spellbeasts.client.beast.newt.NewtClientModule;
 import dev.spellbeasts.client.beast.owl.OwlClientModule;
+import dev.spellbeasts.client.beast.bat.BatClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.rattlequill.RattlequillClientModule;
@@ -90,6 +91,7 @@ final class ClientModules {
             DeathCurseClientModule::register,
             IceBearClientModule::register,
             OwlClientModule::register,
+            BatClientModule::register,
             WebSpiderClientModule::register,
             ScorpionClientModule::register,
             SwitchtailClientModule::register,
