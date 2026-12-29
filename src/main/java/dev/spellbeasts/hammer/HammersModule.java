@@ -18,10 +18,9 @@ public final class HammersModule {
     public static final Item GRANDMOTHER_SHELL = hammer("grandmother_shell", false);
     public static final Item THE_QUIET_ONE = hammer("the_quiet_one", false);
     public static final Item LONG_THUNDER = hammer("long_thunder", false);
-    /** Not in the creative tab as long as its boss isn't in the game. */
     public static final Item FATHER_FATHOM = hammer("father_fathom", false);
+    /** Not in the creative tab as long as its boss isn't in the game. */
     public static final Item HUNDREDHIDE = hammer("hundredhide", true);
-    public static final List<Item> ALL = List.of(OLD_CINDER, GRANDMOTHER_SHELL, THE_QUIET_ONE, LONG_THUNDER, FATHER_FATHOM, HUNDREDHIDE);
 
     /** Fire can't destroy a hammer, because it may drop beside lava and a boss is hard to beat twice. */
     private static Item hammer(String boss, boolean raisesAll) {

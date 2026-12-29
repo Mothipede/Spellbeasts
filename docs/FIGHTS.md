@@ -433,7 +433,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an old Emberwolf the size of a ravager, 2.0 x 2.2, 3.6 long, ribs glowing through its flanks, one ear torn. Body 24x20x38, ruff 28x25x15, head 16x14x15, snout 8x7x11, legs 6x16x6, tail 6x6x24, flame planes 22x16. Slag `#1C1715` `#2F2622` `#463831`, glow `#FF5A14`. Its mane goes from orange to yellow to white with each phase.
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
 **Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
-**Health** 600. **Speed** 4.8. **Dry it takes x0.4.**
+**Health** 750. **Speed** 4.8. **Dry it takes x0.4.**
 **How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:21 to 1:31, opened 5 or 6 times. The same sword without Sharpness and critical hits: 2:08 to 2:17, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |

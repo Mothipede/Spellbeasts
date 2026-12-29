@@ -82,7 +82,7 @@ Wild beasts are stronger far from spawn: about one level for every 1200 blocks. 
 
 ### Old Cinder
 
-An old Emberwolf with 600 health in a dark hall. Dry, he takes less than half the damage. Lure him onto the drain below a water tank, then pull the lever beside it or shoot the tank. The water puts him out: **open** for 4 seconds. A tank needs 30 seconds to fill again.
+An old Emberwolf with 750 health in a dark hall. Dry, he takes less than half the damage. Lure him onto the drain below a water tank, then pull the lever beside it or shoot the tank. The water puts him out: **open** for 4 seconds. A tank needs 30 seconds to fill again.
 
 He has three phases and calls two Emberwolves in the second and the third. A shield stops one blow, then it is down for 5 seconds. Nobody can build in there while he is awake. If nobody inside is alive for 10 seconds, he sleeps again and the door opens. From then on you can wake him without the key. He doesn't wake in Peaceful.
 

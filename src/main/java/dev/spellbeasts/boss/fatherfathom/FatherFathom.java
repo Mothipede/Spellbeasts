@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.boss.Boss;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -53,8 +54,6 @@ public final class FatherFathom extends Boss {
     private static final double RISE = 0.2;
     /** This near its target it stays where it is. */
     private static final double NEAR = 3.5;
-    /** More than two steps of a sprinter, which can arrive in one tick. What is faster was carried or teleported. */
-    private static final double FASTEST = 1;
 
     // Ink jet
     private static final double JET_SPEED = 3.5;
@@ -112,11 +111,6 @@ public final class FatherFathom extends Boss {
     /** Null before its first tick, after its end, and in a test without an arena. */
     private @Nullable Basins basins;
 
-    /** How its target moves, in blocks a tick, a little smoothed so that one sidestep doesn't turn the aim about. */
-    private Vec3 pace = Vec3.ZERO;
-    private @Nullable LivingEntity watched;
-    private Vec3 watchedAt = Vec3.ZERO;
-
     private int sinceDrink;
     private boolean hasSprayed;
     /** Whether this phase still has to begin with what is new in it. */
@@ -167,32 +161,6 @@ public final class FatherFathom extends Boss {
         if (basins != null) {
             basins.tick();
         }
-    }
-
-    @Override
-    protected void customServerAiStep(ServerLevel level) {
-        watchTarget();
-        super.customServerAiStep(level);
-    }
-
-    /** Remembers how its target moves. Measured from its places, because a player's speed is only known to their own game. */
-    private void watchTarget() {
-        LivingEntity target = getTarget();
-        if (target == null || target != watched) {
-            pace = Vec3.ZERO;
-        } else {
-            Vec3 step = target.position().subtract(watchedAt).multiply(1, 0, 1);
-            pace = pace.lerp(step.length() > FASTEST ? Vec3.ZERO : step, 0.3);
-        }
-        watched = target;
-        watchedAt = target == null ? Vec3.ZERO : target.position();
-    }
-
-    /** Where its target will be in so many ticks if they just run on, but not beyond the walls. */
-    private Vec3 ahead(LivingEntity target, double ticks) {
-        Vec3 middle = middle();
-        Vec3 out = target.position().add(pace.scale(ticks)).subtract(middle).multiply(1, 0, 1);
-        return middle.add(out.length() > FatherFathomArena.RADIUS ? out.normalize().scale(FatherFathomArena.RADIUS) : out);
     }
 
     private Vec3 middle() {
@@ -284,7 +252,9 @@ public final class FatherFathom extends Boss {
 
     /** The sweep that begins on the side its target runs to, and so meets them. */
     private Attack sweepAgainst() {
-        double toItsLeft = pace.dot(left(Vec3.directionFromRotation(0, yBodyRot)));
+        LivingEntity target = getTarget();
+        Vec3 step = target == null ? Vec3.ZERO : ahead(target, 1).subtract(target.position());
+        double toItsLeft = step.dot(left(Vec3.directionFromRotation(0, yBodyRot)));
         boolean fromLeft = Math.abs(toItsLeft) < 0.03 ? random.nextBoolean() : toItsLeft > 0;
         return fromLeft ? SWEEP_LEFT : SWEEP_RIGHT;
     }
@@ -602,7 +572,8 @@ public final class FatherFathom extends Boss {
         }
         int next = drops.size();
         if (target != null && next < DROPS && tick >= landsAt(next) - DROP_FALLS) {
-            drops.add(ahead(target, DROP_FALLS));
+            // Onto the floor, also when its target is in the middle of a jump.
+            drops.add(ahead(target, DROP_FALLS).with(Direction.Axis.Y, middle().y));
             playSound(FatherFathomModule.JET, 1, 1.5F);
         }
         for (int i = 0; i < drops.size(); i++) {
