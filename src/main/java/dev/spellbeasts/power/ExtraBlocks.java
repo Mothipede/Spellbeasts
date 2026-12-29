@@ -29,21 +29,30 @@ public final class ExtraBlocks {
      * nobody could get back, such as budding amethyst.
      */
     public static void mine(PowerUse use, List<BlockPos> positions) {
+        start(use, positions, true);
+    }
+
+    /** The same for a power that the player starts by sneaking, so that this doesn't stop it. Call it from {@code onSneakUse}. */
+    public static void mineSneaking(PowerUse use, List<BlockPos> positions) {
+        start(use, positions, false);
+    }
+
+    private static void start(PowerUse use, List<BlockPos> positions, boolean sneakingStops) {
         if (use.world().getGameRules().get(GameRules.MOB_GRIEFING)) {
-            mineSome(use, use.world(), positions.iterator());
+            mineSome(use, use.world(), positions.iterator(), sneakingStops);
         }
     }
 
     /** @param level where it began, because the player may go through a portal before it is done */
-    private static void mineSome(PowerUse use, ServerLevel level, Iterator<BlockPos> left) {
+    private static void mineSome(PowerUse use, ServerLevel level, Iterator<BlockPos> left, boolean sneakingStops) {
         int mined = 0;
         while (left.hasNext()) {
-            if (!canGoOn(use, level)) {
+            if (!canGoOn(use, level) || sneakingStops && use.player().isShiftKeyDown()) {
                 return;
             }
             if (mined == PER_TICK) {
                 // Guarded again, because the hook that started this is over by then.
-                Later.run(1, () -> PowerEvents.guarded(() -> mineSome(use, level, left)));
+                Later.run(1, () -> PowerEvents.guarded(() -> mineSome(use, level, left, sneakingStops)));
                 return;
             }
             BlockPos pos = left.next();
@@ -59,12 +68,13 @@ public final class ExtraBlocks {
      */
     private static boolean canGoOn(PowerUse use, ServerLevel level) {
         ServerPlayer player = use.player();
-        return player.isAlive() && player.level() == level && !player.isShiftKeyDown()
+        return player.isAlive() && player.level() == level
                 && player.getMainHandItem() == use.stack()
                 && !(use.stack().isDamageableItem() && use.stack().getMaxDamage() - use.stack().getDamageValue() <= 2);
     }
 
-    private static boolean canMine(ServerPlayer player, ServerLevel level, BlockPos pos) {
+    /** Whether the player's tool may mine this block for a power at all. */
+    public static boolean canMine(ServerPlayer player, ServerLevel level, BlockPos pos) {
         if (!level.isLoaded(pos) || !level.mayInteract(player, pos)) {
             return false;
         }
