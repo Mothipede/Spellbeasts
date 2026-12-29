@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.mojang.datafixers.util.Pair;
 import dev.spellbeasts.Spellbeasts;
+import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -10,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -46,6 +48,8 @@ public final class Doorways {
     private static final AttachmentType<GlobalPos> LAST_ENTRY = AttachmentRegistry.createPersistent(Spellbeasts.id("bookwild_entry"), GlobalPos.CODEC);
 
     private static final int OPEN_TICKS = 30 * 20;
+    /** Keeps the arrival loaded as long as a page is open, and a little longer. The game's own portal ticket is only half as long. */
+    private static final TicketType ARRIVAL = new TicketType(OPEN_TICKS + 5 * 20, TicketType.FLAG_LOADING);
     /** How far to look for shelf cliffs, so that the first thing you see is worth it. */
     private static final int CLIFF_SEARCH = 640;
     /** A view this long is as good as any. */
@@ -61,6 +65,7 @@ public final class Doorways {
     }
 
     static void register() {
+        Registry.register(BuiltInRegistries.TICKET_TYPE, Spellbeasts.id("bookwild_arrival"), ARRIVAL);
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!player.getItemInHand(hand).is(OPENS) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
                 || player.isSpectator() || !player.mayBuild()) {
@@ -104,18 +109,23 @@ public final class Doorways {
         return false;
     }
 
-    /** Starts loading the land on the other side as soon as the page opens, or the first one through would stop the server while it is made. */
-    private static void prepareArrival(ServerLevel level, BlockPos foot) {
+    /**
+     * Starts loading the land where a trip from {@code foot} arrives. Done as soon as a page opens, or the first one through would
+     * stop the server while the land is made.
+     *
+     * @return done when the land is there
+     */
+    static CompletableFuture<?> prepareArrival(ServerLevel level, BlockPos foot) {
         ServerLevel wild = level.getServer().getLevel(BookwildModule.DIMENSION);
         if (wild == null || wild == level) {
-            return;
+            return CompletableFuture.completedFuture(null);
         }
         BlockPos arrival = DoorwayLinks.of(level.getServer()).from(GlobalPos.of(level.dimension(), foot)).map(DoorwayLinks.Link::wild)
             .orElseGet(() -> {
                 Cliffs cliffs = nearestCliffs(wild, foot);
                 return cliffs.edge().relative(cliffs.facing(), -(NEAREST + FARTHEST) / 2);
             });
-        wild.getChunkSource().addTicketWithRadius(TicketType.PORTAL, ChunkPos.containing(arrival), ARRIVAL_CHUNKS);
+        return wild.getChunkSource().addTicketAndLoadWithRadius(ARRIVAL, ChunkPos.containing(arrival), ARRIVAL_CHUNKS);
     }
 
     private static void placePage(WorldGenLevel level, BlockPos foot, Direction.Axis axis, boolean permanent) {

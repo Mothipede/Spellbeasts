@@ -12,10 +12,12 @@ import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.portal.TeleportTransition;
+import org.jspecify.annotations.Nullable;
 
 /**
  * The Bookwild: its blocks, items, terrain features and the page that leads there.
@@ -67,14 +69,24 @@ public final class BookwildModule {
     /** {@code /spellbeasts bookwild}: goes there without bookshelves, or back home if used there. */
     private static int travel(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        TeleportTransition trip = player.level().dimension() == DIMENSION
-                ? Doorways.leave(player.level(), player, player.blockPosition())
-                : Doorways.enter(player.level(), player, player.blockPosition());
-        if (trip == null) {
-            return 0;
+        ServerLevel level = player.level();
+        if (level.dimension() == DIMENSION) {
+            move(player, Doorways.leave(level, player, player.blockPosition()));
+            return 1;
         }
-        player.teleport(trip);
+        // Without a page there was no time yet to make the land, so the player waits here until it is ready.
+        Doorways.prepareArrival(level, player.blockPosition()).thenRunAsync(() -> {
+            if (player.level() == level && !player.hasDisconnected()) {
+                move(player, Doorways.enter(level, player, player.blockPosition()));
+            }
+        }, level.getServer());
         return 1;
+    }
+
+    private static void move(ServerPlayer player, @Nullable TeleportTransition trip) {
+        if (trip != null) {
+            player.teleport(trip);
+        }
     }
 
     private static ResourceKey<Biome> biome(String name) {

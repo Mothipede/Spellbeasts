@@ -267,18 +267,22 @@ public class BookwildWorldTests {
     }
 
     /** The test command goes there from anywhere, and home from anywhere there. */
-    @GameTest(maxTicks = 400)
+    @GameTest(maxTicks = 20000)
     public void commandGoesThereAndBack(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
         Vec3 before = player.position();
         Fixtures.run(player, "spellbeasts bookwild");
-        helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild");
-        Fixtures.run(player, "spellbeasts bookwild");
-        helper.assertTrue(player.level() == helper.getLevel(), "the command should lead back home");
-        helper.assertTrue(player.position().distanceTo(before) < 4, "should come back where the command was used");
-        Fixtures.leave(player);
-        helper.succeed();
+        // The player goes when the land there is made, which happens in the background.
+        helper.startSequence()
+            .thenWaitUntil(() -> helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION, "the command should lead to the Bookwild"))
+            .thenExecute(() -> {
+                Fixtures.run(player, "spellbeasts bookwild");
+                helper.assertTrue(player.level() == helper.getLevel(), "the command should lead back home");
+                helper.assertTrue(player.position().distanceTo(before) < 4, "should come back where the command was used");
+                Fixtures.leave(player);
+            })
+            .thenSucceed();
     }
 
     /** Wild beasts there are level III to V, even right at the start. */
