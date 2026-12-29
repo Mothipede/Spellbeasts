@@ -1,4 +1,4 @@
-<!-- Branch fortresses, needs bookwild, binders and Old Cinder. A fortress is only made if its boss is in the jar. In PLAYTEST.md: section 7, delete "The Keymaster only comes with the command". -->
+<!-- Branch fortresses, needs bookwild, binders and Old Cinder. A fortress is only made if its boss is in the jar. In PLAYTEST.md: section 7, change "he and the Keymaster only come with the commands" and "no hammer without commands". -->
 ### Fortresses
 
 In the Bookwild, a small hut on the ground leads down to four or five rooms with Binders, then to the Keymaster's hall and the arena of a boss. A campfire stands in front of the arena, so you can go in hot. The Keymaster drops the key, runesilver and a chained book.

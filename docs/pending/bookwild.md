@@ -1,4 +1,4 @@
-<!-- Branch bookwild. In PLAYTEST.md: a part of section 5. Section 2: runesilver tools and weapons hold 5 beasts. Section 7: delete "Tempering needs runesilver, which doesn't exist yet". -->
+<!-- Branch bookwild. In PLAYTEST.md: a part of section 5. Section 2: runesilver tools and weapons hold 5 beasts. Section 7: delete "Tempering at the smithing table needs runesilver". -->
 ### The Bookwild
 
 Another world of giant bookcases, paper trees and ink.

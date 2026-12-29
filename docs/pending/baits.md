@@ -1,4 +1,4 @@
-<!-- Branch baits, contains hunts. In PLAYTEST.md: a part of section 5. -->
+<!-- Branch baits. In PLAYTEST.md: a part of section 5. -->
 ### Bait and sleep
 
 **Bait.** Every beast has one food it can't resist. Throw it on the ground and step back. After 5 seconds, beasts of that kind within 64 blocks come to eat. If there is none, but place, time and weather fit, one comes from 40 to 60 blocks away, 20 to 40 in a cave. That works once every 5 minutes.

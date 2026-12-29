@@ -1,4 +1,4 @@
-<!-- Branch long_thunder. The rules of old_cinder.md (key, door, hammer, essence, waking again) hold here too. -->
+<!-- Branch long_thunder. What PLAYTEST.md says about Old Cinder (key, door, hammer, essence, waking again) holds here too. In section 7, "the only boss" changes. -->
 ### Long Thunder
 
 An old Stormheron on an open roof with four rods. `/spellbeasts boss long_thunder`, then the Thunder Key on the lectern.

@@ -89,7 +89,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> <level>`, `give <beast> <level>`, `heat`, `tracks`, `cursednight`, `bookwild`, `boss <id>`, `kit`, `unbind`. This is how the user will playtest quickly.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Bookwild also `bookwild`. This is how the user will playtest quickly.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.

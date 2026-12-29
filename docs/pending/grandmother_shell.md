@@ -1,4 +1,4 @@
-<!-- Branch grandmother_shell. Its last commit says "not run yet": check it before moving this in. The rules of old_cinder.md (key, door, hammer, essence, waking again) hold here too. -->
+<!-- Branch grandmother_shell. Its last commit says "not run yet": check it before moving this in. What PLAYTEST.md says about Old Cinder (key, door, hammer, essence, waking again) holds here too. In section 7, "the only boss" changes. -->
 ### Grandmother Shell
 
 A giant old Anvilback in a round sandstone hall with three bronze plates in the floor. `/spellbeasts boss grandmother_shell`, then the Shell Key on the lectern.

@@ -1,4 +1,4 @@
-<!-- Branch quiet_one. The rules of old_cinder.md (key, door, hammer, essence, waking again) hold here too. -->
+<!-- Branch quiet_one. What PLAYTEST.md says about Old Cinder (key, door, hammer, essence, waking again) holds here too. In section 7, "the only boss" changes. -->
 ### The Quiet One
 
 A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet_one`, then the Hushed Key on the lectern.
