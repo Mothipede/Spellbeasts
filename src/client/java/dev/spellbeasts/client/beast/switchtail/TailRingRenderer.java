@@ -17,9 +17,10 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.AnimationState;
 
-/** Draws one ring: it draws together, creeps round and shines while it is lit, and snaps shut. */
+/** Draws one ring: it draws together, glimmers, creeps round and shines once it is lit, and snaps shut. */
 final class TailRingRenderer extends EntityRenderer<TailRing, TailRingRenderer.State> {
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/tail_ring/tail_ring.png");
+    private static final Identifier GLIMMER = Spellbeasts.id("textures/entity/tail_ring/tail_ring_glow.png");
     private static final Identifier LIT = Spellbeasts.id("textures/entity/tail_ring/tail_ring_lit_glow.png");
 
     private final Model model;
@@ -50,9 +51,9 @@ final class TailRingRenderer extends EntityRenderer<TailRing, TailRingRenderer.S
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.501F, 0);
         collector.submitModel(model, state, pose, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-        if (state.isLit) {
+        if (!state.snapping.isStarted()) {
             // Like the glow of the beasts, see BeastRenderer.
-            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(LIT), state.lightCoords, OverlayTexture.NO_OVERLAY,
+            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(state.isLit ? LIT : GLIMMER), state.lightCoords, OverlayTexture.NO_OVERLAY,
                     state.outlineColor);
         }
         pose.popPose();
