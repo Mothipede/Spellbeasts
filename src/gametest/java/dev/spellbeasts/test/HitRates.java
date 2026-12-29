@@ -283,6 +283,10 @@ final class HitRates {
         Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).toList().stream().filter(Objects::nonNull).findFirst().orElse(null) : null;
         if (way == HEEDS) {
             beasts.forEach(this::turnFromInk);
+            if (answer != null && seesInkAt(answer)) {
+                // The other side is as good, and dry.
+                answer = player.position().scale(2).subtract(answer);
+            }
         }
         if (answer == null) {
             runner.tick(nearest);
@@ -345,10 +349,13 @@ final class HitRates {
             inkShows = ticks + LATE;
             inkDries = ticks + Scribe.BLOT_SPREADS + Scribe.BLOT.active();
         }
-        Vec3 there = ink.subtract(player.position());
-        if (ticks >= inkShows && ticks < inkDries && there.horizontalDistance() < NEAR_INK && there.dot(running) > 0) {
+        if (seesInkAt(player.position()) && ink.subtract(player.position()).dot(running) > 0) {
             runner.turnRound();
         }
+    }
+
+    private boolean seesInkAt(Vec3 place) {
+        return ticks >= inkShows && ticks < inkDries && ink.subtract(place).horizontalDistance() < NEAR_INK;
     }
 
     /**
