@@ -122,7 +122,8 @@ public final class FortressTests {
 
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         helper.runAfterDelay(SETTLING, () -> {
-            checkPeople(helper, wild, fortress, pieces);
+            String wrong = wrongPeople(wild, fortress, pieces);
+            helper.assertTrue(wrong == null, wrong);
             Keymaster keymaster = in(wild, start.getBoundingBox(), Keymaster.class).getFirst();
             keymaster.hurtServer(wild, wild.damageSources().genericKill(), Float.MAX_VALUE);
             ItemStack key = in(wild, start.getBoundingBox(), ItemEntity.class).stream().map(ItemEntity::getItem)
@@ -213,21 +214,26 @@ public final class FortressTests {
         return isFree(level, pos) && isFree(level, pos.above()) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
     }
 
-    private static void checkPeople(GameTestHelper helper, ServerLevel wild, Fortress fortress, List<StructurePiece> pieces) {
+    /** What is wrong with the people in the rooms and the hall, or null. Shared with the pictures, which look again after a restart. */
+    static String wrongPeople(ServerLevel wild, Fortress fortress, List<StructurePiece> pieces) {
         for (StructurePiece piece : pieces) {
             List<Binder> binders = in(wild, piece.getBoundingBox(), Binder.class);
-            if (piece instanceof KeyHallPiece) {
-                helper.assertTrue(binders.size() == 1 && binders.getFirst() instanceof Keymaster keymaster && keymaster.fortress() == fortress,
-                        "In the Key Hall are " + binders);
-            } else if (piece instanceof RoomPiece room) {
-                helper.assertFalse(binders.isEmpty(), "Nobody is in the " + room.kind());
-                List<BeastEntity> captives = in(wild, piece.getBoundingBox(), BeastEntity.class);
-                helper.assertValueEqual(captives.size(), room.kind() == RoomPiece.Kind.CELLS ? 2 : 0, "beasts in the " + room.kind());
-                helper.assertTrue(captives.stream().allMatch(beast -> beast.isNoAi() && beast.isPermanentlyInvulnerable() && beast.beastLevel() == 6),
-                        "They should be shut in, at level VI");
+            if (!binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
+                return "These should live here: " + binders;
             }
-            helper.assertTrue(binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome()), "They should live here: " + binders);
+            if (piece instanceof KeyHallPiece
+                    && !(binders.size() == 1 && binders.getFirst() instanceof Keymaster keymaster && keymaster.fortress() == fortress)) {
+                return "In the Key Hall are " + binders;
+            }
+            if (piece instanceof RoomPiece room) {
+                List<BeastEntity> captives = in(wild, piece.getBoundingBox(), BeastEntity.class);
+                boolean isShutIn = captives.stream().allMatch(beast -> beast.isNoAi() && beast.isPermanentlyInvulnerable() && beast.beastLevel() == 6);
+                if (binders.isEmpty() || !isShutIn || captives.size() != (room.kind() == RoomPiece.Kind.CELLS ? 2 : 0)) {
+                    return "In the " + room.kind() + " are " + binders + " and " + captives;
+                }
+            }
         }
+        return null;
     }
 
     /** Each barrel that opens upwards has something in it. */

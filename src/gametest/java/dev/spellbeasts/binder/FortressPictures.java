@@ -1,13 +1,17 @@
 package dev.spellbeasts.binder;
 
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -34,18 +38,47 @@ public final class FortressPictures implements FabricClientGameTest {
         }
         this.context = context;
         context.runOnClient(client -> client.options.renderDistance().set(8));
+        List<Fortress> built = Arrays.stream(Fortress.values()).filter(fortress -> Fortresses.boss(fortress) != null).toList();
+        TestWorldSave save;
         try (TestSingleplayerContext normal = context.worldBuilder().setUseConsistentSettings(false)
                 .adjustSettings(settings -> settings.setSeed("paper")).create()) {
             world = normal;
             world.getServer().runCommand("gamerule send_command_feedback false");
             world.getServer().runCommand("gamemode spectator @a");
             context.runOnClient(client -> client.gui.hud.toggle());
-            for (Fortress fortress : Fortress.values()) {
-                if (Fortresses.boss(fortress) != null) {
-                    views(fortress).forEach(this::shoot);
-                }
+            for (Fortress fortress : built) {
+                views(fortress).forEach(this::shoot);
+                checkPeople(fortress, "in the new world");
+            }
+            save = world.getWorldSave();
+        }
+        try (TestSingleplayerContext again = save.open()) {
+            world = again;
+            for (Fortress fortress : built) {
+                // Going there loads it again.
+                views(fortress).stream().filter(view -> view.name.endsWith("_hall")).forEach(this::goTo);
+                checkPeople(fortress, "after a restart");
             }
         }
+    }
+
+    /**
+     * The same checks as in the server test, but here the chunks were made in the background while somebody walked up to them.
+     * Only then does the game stand still if a piece asks the world about a chunk that isn't finished.
+     */
+    private void checkPeople(Fortress fortress, String when) {
+        world.getServer().runOnServer(server -> {
+            ServerLevel wild = server.getLevel(BookwildModule.DIMENSION);
+            List<StructurePiece> pieces = FortressTests.find(wild, fortress, BlockPos.ZERO, 60).getPieces();
+            String wrong = FortressTests.wrongPeople(wild, fortress, pieces);
+            if (wrong != null) {
+                throw new AssertionError(when + ": " + wrong);
+            }
+            if (!(wild.getBlockEntity(((ArenaPiece) pieces.getLast()).arena().lectern()) instanceof ArenaLecternBlockEntity)) {
+                throw new AssertionError(when + ": no lectern in the arena");
+            }
+        });
+        Spellbeasts.LOGGER.info("The fortress of {} is complete {}", fortress.id(), when);
     }
 
     private List<View> views(Fortress fortress) {
@@ -77,12 +110,16 @@ public final class FortressPictures implements FabricClientGameTest {
                 new View(id + "_" + number + "_arena_door", Vec3.atBottomCenterOf(middle.relative(ahead, 3)), ahead, 5));
     }
 
-    private void shoot(View view) {
+    private void goTo(View view) {
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.3f %.3f %.3f %.1f %d",
                 view.at.x, view.at.y, view.at.z, view.to.toYRot(), view.pitch));
         context.waitTicks(10);
         world.getConnection().waitForChunksRender();
         context.waitTicks(30);
+    }
+
+    private void shoot(View view) {
+        goTo(view);
         context.takeScreenshot(TestScreenshotOptions.of(view.name).withSize(960, 600).disableCounterPrefix()
                 .withDestinationDir(Path.of(System.getProperty("spellbeasts.pictures"), "fortresses")));
     }
