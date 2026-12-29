@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.Vec3;
 
 /** What all beasts have in common. */
 public final class BeastTests {
@@ -234,6 +235,23 @@ public final class BeastTests {
         helper.assertValueEqual(wild.beastLevel(), 5, "level");
         helper.assertFalse(wild.isHelper(), "It should be wild");
         helper.assertTrue(player.getMainHandItem().is(Items.BOOK), "The book should be empty");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void beastSetFreeAtLavaStaysWithThePlayer(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 3.5));
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(ModItems.BEAST_BOOK, EmberwolfModule.TYPE, 3));
+        player.setShiftKeyDown(true);
+        // Three blocks to the south, where the player looks.
+        helper.setBlock(3, 1, 6, Blocks.LAVA);
+        player.getMainHandItem().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        // Before it runs over the floor.
+        helper.setBlock(3, 1, 6, Blocks.STONE);
+        BeastEntity wild = helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds().inflate(2)).getFirst();
+        helper.assertTrue(wild.position().distanceTo(player.position()) < 0.01, "It was put over the lava");
         Fixtures.leave(player);
         helper.succeed();
     }

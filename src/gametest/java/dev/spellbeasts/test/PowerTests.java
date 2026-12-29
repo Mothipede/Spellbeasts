@@ -30,6 +30,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 /** Whether each hook is called when it should be, and only then. */
 public final class PowerTests {
@@ -190,6 +192,30 @@ public final class PowerTests {
         player.hurtServer(helper.getLevel(), player.damageSources().mobAttack(husk), 4);
         helper.assertValueEqual(TestPower.CALLS, List.of("guard"), "hooks");
         helper.assertValueEqual(player.getHealth(), 20F, "health");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void shieldSparesAFriendWhoHitsByAccident(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.SHIELD, TestMod.testBeast, 1));
+        ServerPlayer friend = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        Fixtures.tick(player, 10);
+        // All test players have the same name, so both are in this team until it is gone again below.
+        Scoreboard scoreboard = helper.getLevel().getScoreboard();
+        PlayerTeam team = scoreboard.addPlayerTeam("shield");
+        scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+        TestPower.CALLS.clear();
+        player.hurtServer(helper.getLevel(), player.damageSources().playerAttack(friend), 4);
+        List<String> withFriend = List.copyOf(TestPower.CALLS);
+        scoreboard.removePlayerTeam(team);
+        player.damageCooldownTime = 0;
+        player.hurtServer(helper.getLevel(), player.damageSources().playerAttack(friend), 4);
+        helper.assertValueEqual(withFriend, List.of(), "hooks for a friend");
+        helper.assertValueEqual(TestPower.CALLS, List.of("guard"), "hooks for the same player as an enemy");
+        Fixtures.leave(friend);
         Fixtures.leave(player);
         helper.succeed();
     }

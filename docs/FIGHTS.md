@@ -404,7 +404,7 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
 No beast in your hand: he sends a grey wolf with 30 health that anything can hurt and nobody can tame.
-**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
+**Beasts are never lost.** If the item is gone, if you die, or if the server stops, the beast comes back to you as a beast book, at the latest when you next log in. With a full inventory it waits until you have a free slot. An Elder too, but its book can only be set free. In Peaceful there is no Turnkey, and a duel that has begun ends with the beast back in its item.
 **Drops:** a chained book, the key for each player who fought if the Elder of this hall is in the game, and with the Bookwild 2 to 4 runesilver ingots.
 
 ---
@@ -414,6 +414,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys will wake Hundredhide, once it is built.
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide.
+- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up, and once it has woken the Elder this lectern works without one, so dying with it costs nothing. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
 - **One normal hitbox each.** None needs extra parts.
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.

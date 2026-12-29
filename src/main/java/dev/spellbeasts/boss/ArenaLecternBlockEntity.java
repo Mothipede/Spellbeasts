@@ -29,9 +29,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Runs the fight in one arena, and is the only thing that remembers how it stands. It saves whether the boss was beaten,
- * and whether it has shut the door. A fight itself is never saved: whenever something ends it (everyone dead or gone, the chunk unloaded,
- * a restart, Peaceful), the boss is gone, sleeps again at full health, and the door is open.
+ * Runs the fight in one arena, and is the only thing that remembers how it stands. It saves whether its key was ever used,
+ * whether the boss was beaten, and whether it has shut the door. A fight itself is never saved: whenever something ends it
+ * (everyone dead or gone, the chunk unloaded, a restart, Peaceful), the boss is gone, sleeps again at full health, and the
+ * door is open.
  */
 public final class ArenaLecternBlockEntity extends BlockEntity {
     static final BlockEntityType<ArenaLecternBlockEntity> TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
@@ -45,6 +46,8 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
     /** The arenas where a boss is awake. Server thread only; {@link ArenaRules} protects their blocks. */
     static final Set<ArenaLecternBlockEntity> AWAKE = new HashSet<>();
 
+    /** Whether a key has woken the boss before. Then nobody needs one here again: whoever dies in the fight may lose theirs. */
+    private boolean isUnlocked;
     private boolean beaten;
     private @Nullable Boss boss;
     private int emptyTicks;
@@ -78,7 +81,7 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
         }
         if (beaten && !isEssence) {
             player.sendOverlayMessage(Component.translatable("spellbeasts.arena.needs_essence", ESSENCE_TO_WAKE, type.beast().displayName()));
-        } else if (!beaten && !isKey) {
+        } else if (!beaten && !isUnlocked && !isKey) {
             player.sendOverlayMessage(Component.translatable("spellbeasts.arena.needs_key", new ItemStack(type.key()).getHoverName()));
         } else if (player.level().getDifficulty() == Difficulty.PEACEFUL) {
             player.sendOverlayMessage(Component.translatable("spellbeasts.arena.peaceful"));
@@ -93,6 +96,7 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
         arena.mend(level);
         arena.setDoor(level, true);
         isShut = true;
+        isUnlocked = true;
         setChanged();
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, AABB.of(arena.bounds()))) {
             if (!player.isSpectator() && !arena.contains(player.position()) && arena.owns(player.blockPosition())) {
@@ -185,6 +189,7 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        output.putBoolean("Unlocked", isUnlocked);
         output.putBoolean("Beaten", beaten);
         output.putBoolean("Shut", isShut);
     }
@@ -192,6 +197,7 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        isUnlocked = input.getBooleanOr("Unlocked", false);
         beaten = input.getBooleanOr("Beaten", false);
         isShut = input.getBooleanOr("Shut", false);
     }

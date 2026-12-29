@@ -31,6 +31,7 @@
   "spellbeasts.breakout": "Your %s is loose, by your things. Finish it with a red-hot weapon to get it back",
   "spellbeasts.breakout.item": "Your %s is loose. Finish it with a red-hot weapon to get it back",
   "spellbeasts.lost.returned": "%s came back to you",
+  "spellbeasts.lost.no_room": "A beast wants to come back to you. Make room in your inventory",
   "stat.spellbeasts.beasts_caught": "Beasts Caught",
   "death.attack.spellbeasts.beast_power": "%1$s was killed by the power of a beast",
   "death.attack.spellbeasts.beast_power.player": "%1$s was killed by the beast of %2$s",

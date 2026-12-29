@@ -21,6 +21,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -36,10 +37,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 
 /** Who gets a beast when it dies. */
@@ -84,6 +87,25 @@ public final class CaptureTests {
             helper.assertTrue(item.position().distanceTo(player.position()) < 0.01, "Loot lies at " + helper.relativeVec(item.position()));
             helper.assertFalse(item.hasPickUpDelay(), "The killer should have it at once");
         }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Where the killer stands in the Nether is no place for loot in the Overworld. */
+    @GameTest
+    public void lootDoesNotFollowAKillerIntoAnotherWorld(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        helper.setBlock(6, 1, 6, Blocks.LAVA);
+        BeastEntity beast = Fixtures.beast(helper, WOLF, 3, new Vec3(6.5, 5, 6.5));
+        beast.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
+        beast.damageCooldownTime = 0;
+        ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
+        player.teleport(new TeleportTransition(nether, new Vec3(0, 100, 0), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+        beast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().onFire(), 10000);
+        // Before it runs into the test next door.
+        helper.setBlock(6, 1, 6, Blocks.STONE);
+        helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) > 0, "The essence should be where the beast died");
         Fixtures.leave(player);
         helper.succeed();
     }
