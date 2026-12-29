@@ -85,12 +85,15 @@ final class ForestLair extends LairDesign {
         private static final double UP = 10;
 
         private static final Mix EARTH = Mix.of(Blocks.PACKED_MUD, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PACKED_MUD);
-        private static final Mix TRODDEN = Mix.of(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.DIRT_PATH);
+        private static final Mix TRODDEN = Mix.of(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.DIRT_PATH, Blocks.PACKED_MUD);
         /** Where the sky can be seen: nothing that a tree would grow on. */
         private static final Mix STONES = Mix.of(Blocks.MOSSY_COBBLESTONE, Blocks.PACKED_MUD, Blocks.COBBLESTONE, Blocks.GRAVEL);
         private static final Way DOWN = new Way(2, 4, new double[][] {{C + 3.5, 0, S + 1}, {C + 8, -1, S + 1}, {C + 14, -4.5, S + 5}, {C + 15.5, -9, S + 14},
                 {C + 12, -12.5, S + 20}, {C + 5, FLOOR, S + 20}});
         private static final Way TRAIL = new Way(1.8, 0, new double[][] {{C + 8, 0, 0}, {C + 7, 0, 6}, {C + 1, 0, 13}, {C, 0, S - 5}});
+
+        /** The ground in front of the gate is trampled, so that no tree hides it. */
+        private static final Way CLEARING = new Way(5, 0, new double[][] {{C + 1, 0, 11}, {C, 0, S - 8}});
 
         private final String kind;
         private final Wood wood;
@@ -136,6 +139,7 @@ final class ForestLair extends LairDesign {
                 }
             }
             trail(level, chunk, TRODDEN, TRAIL);
+            trail(level, chunk, TRODDEN, CLEARING);
             wayShell(level, chunk, EARTH, DOWN, 2);
             shell(level, chunk, EARTH, HX, FLOOR, HZ, ACROSS, UP, IN, 2);
             stump(level, chunk);
