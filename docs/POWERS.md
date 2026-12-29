@@ -161,7 +161,6 @@ Colour `#A9DDF0`. Particles `snowflake`. Sound `entity.ice_ball.break` 0.7.
 | Armour | Walk on water. Sneak to sink. Not when you fall from more than 3 blocks up | Ice 1/2/2/3/3/4/5 blocks around you |
 
 **Arrow extra:** a shot into water freezes a raft, 1/1/1/2/2/2/3 blocks each way. The ice is Frost Walker's, and melts like it.
-**As a helper:** runs round your target, slows it and kicks it.
 
 ## 2d. The beast of the water
 
@@ -249,6 +248,8 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Hushmoth | Every 4 s makes the mob nearest you forget you for 3 s |
 | Mending Stag | Heals you 1 HP every 2 s while you are within 8 blocks |
 | Leadtoad | Hops onto your target every 4 s: double damage |
+| Rimehare | Runs round your target, slows it and kicks it |
+| Mockmonkey | Throws a fruit at your target about every 1.5 s, range 20 |
 
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
@@ -260,7 +261,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 - Bosses can be fought with it. The Keymaster and Binders can't take it.
 - **Curses refuse:** "It won't serve you."
 
-**Sneak and use it: set it free.** The beast comes out wild, at full health and its own level, and the book is empty again. Finish it with a hot item to put it there. This is how you move a beast into an item. Curses can be set free too.
+**Sneak and use it: set it free.** The beast comes out wild, at full health and its own level, and only a plain book is left. Finish it with a hot item to put it there. This is how you move a beast into an item. Curses can be set free too.
 
 ## 6. Elder powers
 
@@ -272,11 +273,11 @@ The hot item that finishes an Elder takes it. It counts as its beast at level VI
 | `grandmother_shell` | **Shrug off a hit.** While you sneak, the next hit does nothing. Once every 20 s |
 | `the_quiet_one` | **Silence.** You make no vibrations. Wardens don't hear or smell you unless you hit them |
 | `long_thunder` | **Leap into the sky.** In rain under open sky, sneak and jump to fly up about 13 blocks (upward speed 1.6), without fall damage on the next landing. Once every 5 s |
-| `hundredhide` | **Every hide.** The weapon that kills it can hold one of every beast. It takes no slot and the weapon needn't be hot |
+| `hundredhide` (not built yet) | **Every hide.** The weapon that kills it can hold one of every beast. It takes no slot and the weapon needn't be hot |
 
 ## 7. Hammers
 
-Each boss drops a hammer. Use an Elder's hammer on an anvil, smithing table, enchanting table or grindstone, and **every block of that kind in the world** goes up a tier, for everyone, forever. Each kind has two tiers. **Hundredhide's hammer raises all four kinds at once.** On a finished kind the hammer isn't used up.
+Each boss drops a hammer. Use an Elder's hammer on an anvil, smithing table, enchanting table or grindstone, and **every block of that kind in the world** goes up a tier, for everyone, forever. Each kind has two tiers. **Hundredhide's hammer raises all four kinds at once**, but that boss isn't built yet. On a finished kind the hammer isn't used up.
 
 | Block | Tier 1 | Tier 2 |
 |---|---|---|

@@ -1,6 +1,6 @@
 # Spellbeasts: master design and contracts
 
-**Every enchantment is a wild beast, and it goes into whatever you kill it with.** Finish the burning wolf with your sword, and your sword burns.
+**Magic lives in wild beasts, and it goes into whatever you kill them with.** Finish the burning wolf with your sword, and your sword burns.
 
 Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated), Java 25. The only dependency is Fabric API. It must run beside Sodium, Iris, Lithium, C2ME, Entity Texture Features and Distant Horizons.
 
@@ -25,7 +25,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 6. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back. If you die in the void, it comes back to you in a beast book when you respawn. When an item breaks, its beasts break out in the same way: the strongest first, the next one when you have killed or caught it (not on a mob or in a dispenser: there they are lost).
 
 **Levels.** Beasts come at level I to V by distance from spawn and local difficulty; Elders' kin go to VII. Higher level means tougher and a stronger power.
-**Capacity.** Wood, stone, copper, gold, iron and vanilla armour hold 1 beast; diamond 2; netherite 3; runesilver 5. Vanilla enchantments still work alongside.
+**Capacity.** Wood, stone, copper, gold, iron and vanilla armour hold 1 beast; diamond tools and weapons, bow, crossbow, trident and mace 2; netherite tools and weapons 3; everything of runesilver 5. Vanilla enchantments still work alongside.
 **Enchanting table.** With config `weakEnchantingTables` (default true) tables offer nothing above level II. Books, loot and villagers stay as they are.
 
 ## Beasts of the normal world
@@ -39,6 +39,9 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | `quarrymole` | efficiency | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |
 | `hushmoth` | silk touch | lush caves, dripstone, deep dark edges | Cave sound fades out when it is close behind you. Turning to look at it makes it freeze; hit it then. |
 | `mending_stag` | mending | flower forest, birch, meadow | Heals its herd. A goat horn scatters the herd, so you can catch it alone. |
+| `leadtoad` | weight | Nether: basalt deltas, nether wastes, crimson forest | Heavy on the ground, light in the air: hit it while it hops. |
+| `mockmonkey` | multishot | jungles; three in the trees | Copies you. Jump just after one has landed, and it misses its branch. |
+| `rimehare` | ice | snowy land, ice caves | Races back along the ice it has laid. Break the ice and it falls. |
 
 **The curses** (the mid-game Banemoor idea: random fights, strong loot with a nasty catch). After a player has caught 3 beasts, a night can be cursed, at most every third. A curse then comes for that player, besides whatever else is about. The sky warns when it begins. Ten seconds of fire lift any curse from an item.
 | Id | Gift and catch | Fight |
@@ -55,7 +58,7 @@ Each beast defines one `BeastPower` with one effect for each item family. Every 
 **Chained book** (book + `iron_chain` + amethyst): throw at a beast below a quarter of its health. It becomes a `beast_book` with that beast and level. Use it to call the beast to your side, sneak and use it to set the beast free, or use it on a chiseled bookshelf to open the Bookwild.
 
 ## The Bookwild (dimension)
-Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. Every beast but the Quarrymole, which needs real stone to dig in, lives in one or two of these biomes, at levels III to V. Small loot rooms sit behind some of the shelves.
+Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks high, white paper forests, black ink lakes, and one bare white plain, the Blank Page. Biomes: `shelf_cliffs`, `paper_forest`, `ink_fen`, `blank_page`. **Runesilver ore** sits in the shelf cracks: tools and armour between diamond and netherite that hold 5 beasts. The Quarrymole needs real stone to dig in, and the Leadtoad, the Mockmonkey and the Rimehare keep to their own lands. Every other beast lives in one or two of these biomes, at levels III to V. Small loot rooms sit behind some of the shelves.
 
 **Way in:** two chiseled bookshelves with one block of air between them. Use any beast book on one, and the gap opens like a page for 30 s. The same page stands on the other side. The book isn't used up. After a death in the Bookwild an empty chained book does it too, once.
 **Way back:** any beast book works on the same shape there, and a permanent return page stands at the arrival spot, so nobody can be stranded.
@@ -72,7 +75,7 @@ Each Elder has its own arena, three phases, a boss bar, music cue, at least five
 | `grandmother_shell` | First Anvilback | Lead her onto a plate that clamps her feet, then climb on her back and hit the crack in her shell | Sneak to shrug off one hit every 20 s |
 | `the_quiet_one` | First Hushmoth | The room goes silent; a bell rung near it brings it down | Silent, even to a Warden |
 | `long_thunder` | First Stormheron | Raise the rods in the order the clouds light up | Leap into the sky in rain |
-| `hundredhide` | The first beast, on the Blank Page, woken by four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
+| `hundredhide` (not built yet) | The first beast, on the Blank Page, woken by four keys | Shifts between wolf, tortoise and storm shapes, each beaten by its beast's trick: ink, belly, lightning rod | The weapon that kills it can hold every beast |
 
 **Elder hammers** (the Nine Hammers idea): each boss drops a hammer. Use it on an anvil, smithing table, enchanting table or grindstone to upgrade that block type **for everyone in the world, permanently**. Two tiers each; Hundredhide's hammer raises all four. Upgrades strengthen gear past netherite.
 
@@ -82,20 +85,20 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
 - **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level, the place it appeared, its helper timer (when called from a book) and how it is caught. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
 - **Storage.** Data component `spellbeasts:beasts` (`BoundBeasts`: list of `{type, level, elder}`), and `spellbeasts:heat` (`Heat`: game time it cools). `item/BeastItems` holds all reads and writes. Nobody touches the components directly.
-- **Powers.** `power/BeastPower` with default no-op hooks: `onHit`, `onKill`, `onShot`, `onProjectileHit`, `onBlockMined`, `onGuard` (shield and rod), `onHurt`, `wornTick`, `armourTick`, `glideTick`, `modifyDrops`, `dropEnchantment`, `onDurabilityLoss`. `docs/POWERS.md` says when each one runs. `power/PowerEvents` is the only place that dispatches them.
+- **Powers.** `power/BeastPower` with a hook for everything that can happen to an item, such as `onHit`, `onBlockMined` or `onGuard`. By default they do nothing. `docs/POWERS.md` says when each one runs. `power/PowerEvents` is the only place that dispatches them.
 - **Mixins.** One mixin class per target, in `mixin/`, tiny, calling out to normal code. Prefer Fabric events. Prefix everything added with `spellbeasts$`.
 - **Text.** Never edit one shared lang file: each module writes `src/main/lang/<module>.json`, and the build merges them into `en_us.json`.
 - **Art.** Textures are painted by our own Java programs in `art/` (one per module), written to the assets folder as PNG, and looked at by eye before they count as done. No game or third-party assets are copied. Enchanted shimmer comes from the vanilla glint layer.
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
 - **Config.** `config/spellbeasts.json`, read once at start, with safe defaults.
-- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Bookwild also `bookwild`. This is how the user will playtest quickly.
+- **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Bookwild also `bookwild`. This is the quick way to try things.
 
 ## Done means
 1. `gradlew build` is clean and the jar starts on a dedicated server and in the client.
 2. Server game tests cover the rules: hot kill binds, cold kill doesn't, capacity, breakout on death, each beast's trick, each power.
 3. Client game tests take pictures of every beast, item, block and place, and someone has looked at each picture and fixed what looked wrong.
-4. It also starts together with the user's other mods, in a separate copy of the pack. Shaders are checked by hand by someone who has Iris; that isn't a test.
+4. It also starts together with the mods named at the top. Shaders are checked by hand by someone who has Iris; that isn't a test.
 5. No errors or missing textures or text in the log.
 6. `README.md` and `docs/PLAYTEST.md` say how to install it and what to try first.
 

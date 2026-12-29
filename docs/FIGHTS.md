@@ -15,7 +15,7 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the End and the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the Bookwild III to V. VI and VII only in fortresses.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
@@ -34,7 +34,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 - **Night** for beasts begins at dusk (12000), before beds work, and ends at sunrise (23000). At dusk roll 50 % for each player without a beast within 128 blocks, and every 3 minutes 35 %. Beasts that never leave don't count, nor those in the caves for a player on the surface. Pick a spot 40 to 80 blocks away in loaded chunks where a beast's biome and conditions fit, as far from every other player too, and not in block light above 7. Tracks lead there. They stop while the beast fights and come back for the same player when it is calm. Everyone near them sees them. In a cave it is 20 to 40 blocks, because caves farther away rarely connect, and there are no tracks.
 - Underground beasts roll the same way, day and night.
 - **First nights.** Until a player has taken a beast, the first three nights outdoors surely bring one, at level I. Emberwolves come as two. Each new player gets their own. A minute later they hear it twice from its direction. If no place fits, it is tried again every 3 minutes.
-- **Without a day cycle** (Nether, End, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Bookwild the roll is 70 %.
+- **Without a day cycle** (Nether, Bookwild) the time of day never matters: roll every 3 minutes, always, and leave after 10 minutes instead of at noon. In the Bookwild the roll is 70 %.
 - A beast that isn't fighting leaves at noon, or after 60 s with nobody within 128 blocks. One that carries your things, or broke out of your gear, stays.
 
 ### Always
@@ -412,7 +412,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ## 6. Bosses
 
 ### Rules
-- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys wake Hundredhide.
+- **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up. When the Elder dies, the key begins to glow: four glowing keys will wake Hundredhide, once it is built.
 - **One normal hitbox each.** None needs extra parts.
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
@@ -504,6 +504,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Trick: the song.** It starts every new phase with its newest attack, and sings once it has used each attack it knows. The clouds light up one after another: **3, 4, then 5** notes in the three phases (a rod can come twice). The first one hangs where its target looks. When sparks fly from all rods, use them in the same order. You have 4 s, and 2 s more for each note. Right: the bolt runs through them into the bird and it falls, **open**. Wrong: the rods drop, and the next song comes as usual. During the song it only circles, and while you answer it only uses Volley and Gale.
 
 ### Hundredhide
+**Not built yet: this is the plan.**
 **The first beast. Everything you have learned, in one fight.**
 
 **Look:** one skin sewn from every hide, over folded paper. It reuses three models with its own textures: **wolf** (Old Cinder's), **tortoise** (Anvilback's at 1.5, 2.4 x 2.1) and **heron** (Long Thunder's). Paper `#F4F0E4` `#DDD6C4`, ink `#14131A`, dulled patches in the eight beasts' colours, gold stitches `#D9B95C`. The eyes are the same in every shape: ink rings with a gold point `#FFD96A`. On the white plain it is the one dark thing.
