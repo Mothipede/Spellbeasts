@@ -4,13 +4,16 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
+import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -35,6 +38,7 @@ import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
@@ -73,12 +77,16 @@ public final class Doorways {
     private static final int SHARE_WITHIN = 64;
     /** Covers every place where the page may stand and what you can see from there. */
     private static final int ARRIVAL_CHUNKS = 3;
+    /** Pages that have just opened and whose land in the Bookwild is still being made. The game may finish it on another thread. */
+    private static final Map<GlobalPos, CompletableFuture<?>> NOT_READY = new ConcurrentHashMap<>();
 
     private Doorways() {
     }
 
     static void register() {
         Registry.register(BuiltInRegistries.TICKET_TYPE, Spellbeasts.id("bookwild_arrival"), ARRIVAL);
+        // The next world opened in the same game must not wait for this one's land.
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> NOT_READY.clear());
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (!opens(player, player.getItemInHand(hand)) || !level.getBlockState(hit.getBlockPos()).is(Blocks.CHISELED_BOOKSHELF)
                 || player.isSpectator() || !player.mayBuild()) {
@@ -134,12 +142,21 @@ public final class Doorways {
             if (level.isEmptyBlock(gap) && level.isEmptyBlock(gap.above())) {
                 placePage(level, gap, direction.getAxis(), false);
                 level.scheduleTick(gap, BookwildBlocks.DOORWAY, OPEN_TICKS);
-                prepareArrival(level, gap);
+                GlobalPos outside = GlobalPos.of(level.dimension(), gap);
+                CompletableFuture<?> land = prepareArrival(level, gap);
+                NOT_READY.put(outside, land);
+                // Only this one: the page may have closed and opened again meanwhile.
+                land.whenComplete((done, failed) -> NOT_READY.remove(outside, land));
                 level.playSound(null, gap, BookwildSounds.DOORWAY_OPEN, SoundSource.BLOCKS, 1.0F, 1.0F);
                 return true;
             }
         }
         return false;
+    }
+
+    /** Whether the land behind the page at {@code foot} is there. Going through any earlier would stop the server until it is made. */
+    public static boolean isReady(Level level, BlockPos foot) {
+        return !NOT_READY.containsKey(GlobalPos.of(level.dimension(), foot));
     }
 
     /**
