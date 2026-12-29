@@ -160,7 +160,8 @@ final class DenPiece extends PlacePiece {
         for (int x = MIDDLE - 1; x <= MIDDLE + 1; x++) {
             for (int z = 2; z <= 9; z++) {
                 int y = getBlock(level, x, 3, z, chunk).isAir() ? 3 : 2;
-                if (chance(x, y, z, 5) == 0 && getBlock(level, x, y, z, chunk).isAir() && getBlock(level, x, y + 1, z, chunk).isSolid()) {
+                boolean isInTheWay = x == MIDDLE && y < 3;
+                if (!isInTheWay && chance(x, y, z, 5) == 0 && getBlock(level, x, y, z, chunk).isAir() && getBlock(level, x, y + 1, z, chunk).isSolid()) {
                     put(level, chunk, Blocks.HANGING_ROOTS, x, y, z);
                 }
             }

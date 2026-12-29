@@ -147,7 +147,8 @@ final class HidePiece extends PlacePiece {
                 drop(level, chunk, log, WEST + 1, z);
             }
         }
-        drop(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), EAST - 1, FRONT - 1);
+        // No second barrel, because one would expect something in it.
+        drop(level, chunk, Blocks.COMPOSTER.defaultBlockState(), EAST - 1, FRONT - 1);
         drop(level, chunk, Blocks.FLETCHING_TABLE.defaultBlockState(), EAST - 1, FRONT - 2);
         drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState(), EAST - 1, REAR + 1);
         // Skins hung up to dry under the floor.

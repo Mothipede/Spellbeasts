@@ -252,12 +252,12 @@ public final class CampPiece extends PlacePiece {
 
     private void stores(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), BARREL_LOOT, BARREL.getX(), 0, BARREL.getZ());
-        // Crates and sacks behind the rack, and a table with tools.
+        // Bins and sacks behind the rack, and a table with tools. No second barrel, because one would expect something in it.
         for (int x = 7; x < SIZE; x++) {
             int kind = chance(x, 0, 12, 4);
-            put(level, chunk, kind == 0 ? Blocks.HAY_BLOCK : kind == 1 ? Blocks.BARREL : kind == 2 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.AIR, x, 0, 12);
+            put(level, chunk, kind == 0 ? Blocks.HAY_BLOCK : kind == 1 ? Blocks.COMPOSTER : kind == 2 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.AIR, x, 0, 12);
         }
-        put(level, chunk, Blocks.BARREL, 12, 0, 12);
+        put(level, chunk, Blocks.STRIPPED_SPRUCE_LOG, 12, 0, 12);
         put(level, chunk, Blocks.HAY_BLOCK, 12, 1, 12);
         placeBlock(level, Blocks.SPRUCE_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), 11, 0, 8, chunk);
         put(level, chunk, Blocks.FLOWER_POT, 11, 1, 8);

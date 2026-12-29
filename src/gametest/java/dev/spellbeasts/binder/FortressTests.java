@@ -191,7 +191,8 @@ public final class FortressTests {
                 && pieces.getLast() instanceof ArenaPiece, "The order is " + pieces);
         for (int i = 0; i < pieces.size(); i++) {
             for (int j = 0; j < i; j++) {
-                helper.assertFalse(pieces.get(i).getBoundingBox().intersects(pieces.get(j).getBoundingBox()), "Part " + i + " runs into part " + j);
+                BoundingBox earlier = pieces.get(j) instanceof GatePiece gate ? gate.walls() : pieces.get(j).getBoundingBox();
+                helper.assertFalse(pieces.get(i).getBoundingBox().intersects(earlier), "Part " + i + " runs into part " + j);
             }
             helper.assertTrue(pieces.get(i).getBoundingBox().intersectingChunks()
                     .allMatch(chunk -> chunk.getChessboardDistance(start.getChunkPos()) <= 8), "Part " + i + " is too far away");

@@ -59,6 +59,12 @@ final class GatePiece extends FortressPiece {
                 door.relative(side, MIDDLE + EDGE).relative(ahead, LAST + EDGE).above(ROOF));
     }
 
+    /** The hut and its shaft without what stands out above the ground. Only this must not run into a room. */
+    BoundingBox walls() {
+        return new BoundingBox(boundingBox.minX() + EDGE, boundingBox.minY(), boundingBox.minZ() + EDGE,
+                boundingBox.maxX() - EDGE, boundingBox.maxY(), boundingBox.maxZ() - EDGE);
+    }
+
     @Override
     protected int getWorldX(int x, int z) {
         return super.getWorldX(x + EDGE, z + EDGE);

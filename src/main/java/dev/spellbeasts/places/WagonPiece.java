@@ -205,7 +205,7 @@ final class WagonPiece extends PlacePiece {
         for (int[] at : new int[][] {{0, 6}, {1, 7}, {1, 8}}) {
             drop(level, chunk, Blocks.CARPET.pick(DyeColor.LIGHT_GRAY).defaultBlockState(), at[0], at[1]);
         }
-        drop(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.WEST), 1, 12);
+        drop(level, chunk, Blocks.COMPOSTER.defaultBlockState(), 1, 12);
         drop(level, chunk, Blocks.DECORATED_POT.defaultBlockState(), 0, 12);
     }
 
