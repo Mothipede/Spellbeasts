@@ -364,6 +364,7 @@ public final class HushmothTests {
             helper.assertValueEqual(copies.size(), 2, "false moths");
             Hushmoth copy = copies.getFirst();
             helper.assertTrue(!copy.shouldBeSaved() && !copy.holdsPower(), "A copy is neither saved nor caught");
+            helper.assertTrue(copy.distanceTo(copies.getLast()) > 1.5, "They should fly apart");
             copy.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
             helper.assertTrue(copy.isRemoved(), "One hit is enough");
             helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE) + Fixtures.count(helper, Items.STRING), 0, "drops of a copy");

@@ -56,6 +56,8 @@ public final class Hushmoth extends BeastEntity {
     static final int DUST_TIME = 80;
     /** The collapse is over after this many ticks, and there is nothing left to see. */
     private static final int COLLAPSE = 10;
+    /** So long nothing stops a new false moth, or both would freeze on the spot where they came from. */
+    private static final int FLIT = 10;
     /** Below this level it leaves no cloud. */
     private static final int CLOUD_FROM_LEVEL = 3;
 
@@ -186,7 +188,7 @@ public final class Hushmoth extends BeastEntity {
             // Before the attack goes on, so that a player who has turned round in time is safe.
             if (isDust()) {
                 tickDust(level);
-            } else if (!isHelper()) {
+            } else if (!isHelper() && !(isFalseMoth() && tickCount < FLIT)) {
                 tickWatched(level);
             }
         }
