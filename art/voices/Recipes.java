@@ -45,6 +45,7 @@ final class Recipes {
         iceBear();
         owl();
         webSpider();
+        scorpion();
     }
 
     /** People in iron masks. They mumble words nobody understands, and every breath rings against the iron. */
@@ -587,6 +588,32 @@ final class Recipes {
         Curve often = Curve.of(rate);
         Sound all = t.silence(seconds);
         for (double at = .001; at < seconds - .03; at += t.about(1 / often.at(at / seconds))) all.add(at, t.about(.7), t.noise(.018, "" + t.about(2500), 3, "0:1 1:0"));
+        return all;
+    }
+
+    /** A scorpion has no voice. It rubs its legs against its shell, hisses through eight slits, and its armour clicks. */
+    private static void scorpion() {
+        make("scorpion/ambient", 4, IDLE, t -> chirr(t, t.pick(.7, .5, .9, .6), t.pick(34, 46, 28, 40), 2300).loud(t.pick("0:0 .3:1 .7:.8 1:0", "0:0 .2:1 .5:.2 .7:.9 1:0", "0:0 .6:1 1:0", "0:0 .15:1 1:0")));
+        make("scorpion/step", 3, IDLE - 4, t -> t.snaps(.16, 45, 2900, "0:1 1:.6").add(.01, .5, t.ring(.04, t.about(1900), "1 1.7 2.9")));
+        make("scorpion/hurt", 3, HURT, t -> t.noise(.36, "0:4200 .2:6200 1:2600", 1.4, "0:0 .05:1 .4:.6 1:0").pulse(52, .7).add(0, .8, t.ring(.12, t.about(980), "1 1.62 2.7 4.1"))
+            .add(.01, .7, t.voice(.3).pitch("0:300 .2:520 1:190").mouth(.7, t.pick("ieA", "eAr", "iAr")).growl(1).tense(1).breath("2.5").loud("0:0 .06:1 1:0").sound()));
+        make("scorpion/death", 2, DEATH, t -> chirr(t, 1.3, 42, 2600).loud("0:1 .4:.8 .8:.2 1:0").add(0, .9, t.voice(1.2).pitch("0:420 .15:560 .5:240 1:70").mouth(.8, "ieArm").growl(1).tense(.9).breath("0:1.5 1:4").unsteady(.08).loud("0:0 .04:1 .5:.6 1:0").sound())
+            .add(1.0, .7, t.thud(.3, 80)).add(1.0, .6, t.snaps(.4, 26, 1900, "0:1 1:.1")));
+        // Two hard edges meet, and the shell of the hand rings after them.
+        make("scorpion/snip", 3, HURT, t -> t.noise(.05, "0:3400 1:1100", 1.2, "0:1 .3:.5 1:0").add(0, .9, t.ring(.13, t.about(760), "1 1.53 2.6 3.9")).add(.07, .8, t.ring(.09, t.about(1050), "1 1.7 2.8")).add(0, .5, t.thud(.12, 150)));
+        make("scorpion/rattle", 2, WARNING, t -> chirr(t, .75, 58, 3000).loud("0:.2 .7:1 1:0").add(0, .6, t.noise(.75, "0:3800 1:7000", 1.5, "0:0 .8:1 1:0")));
+        make("scorpion/sting", 2, HURT + 1, t -> t.noise(.16, "0:900 .5:3800 1:1500", 2, "0:0 .5:1 1:0").add(.09, 1, t.thud(.22, 120)).add(.1, .7, t.ring(.1, 1350, "1 1.8 3.1")));
+        make("scorpion/venom", 2, WARNING, t -> t.noise(.75, "0:2200 .15:6200 1:3400", 1.1, "0:0 .06:1 .6:.6 1:0").add(.02, .5, bubbles(t, .6, 420)));
+        make("scorpion/erupt", 2, WARNING + 1, t -> t.thud(.6, 55).add(0, .9, t.noise(1, "0:700 .2:2600 1:1500", .8, "0:1 .3:.6 1:0")).add(.05, .5, chirr(t, .6, 50, 2600)).overtones(.6));
+        make("scorpion/flooded", 2, WARNING, t -> bubbles(t, .9, 330).add(.1, .9, t.noise(.8, "0:5200 .4:3000 1:5600", 1.6, "0:0 .1:1 .4:.3 .6:1 1:0").pulse(19, .8)));
+    }
+
+    /** Ridges drawn over a comb. @param strokes in a second; @param hertz of the shell that sings with them */
+    private static Sound chirr(Take t, double seconds, double strokes, double hertz) {
+        Sound all = t.silence(seconds + .05);
+        for (double at = 0; at < seconds; at += 1 / t.about(strokes)) {
+            all.add(at, t.about(.7), t.ring(.035, t.about(hertz), "1 1.36 2.1 3.3")).add(at, .35, t.noise(.018, "" + t.about(hertz * 1.8), 1.6, "0:1 1:0"));
+        }
         return all;
     }
 

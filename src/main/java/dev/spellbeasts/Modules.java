@@ -25,6 +25,7 @@ import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.rockbeetle.RockBeetleModule;
+import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.binder.BinderModule;
@@ -98,6 +99,7 @@ final class Modules {
             IceBearModule::register,
             OwlModule::register,
             WebSpiderModule::register,
+            ScorpionModule::register,
     };
 
     static void registerAll() {

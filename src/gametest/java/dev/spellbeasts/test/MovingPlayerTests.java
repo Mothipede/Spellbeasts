@@ -16,6 +16,7 @@ import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
+import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
@@ -114,6 +115,13 @@ public final class MovingPlayerTests {
     public void penguin(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, PenguinModule.TYPE);
         rates.measure(() -> rates.assertFair("slide", "plunge"));
+    }
+
+    /** The way under the ground isn't counted, only what comes up at its end. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void scorpion(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, ScorpionModule.TYPE);
+        rates.measure(() -> rates.assertFair("erupt", "sting"));
     }
 
     // The curses
