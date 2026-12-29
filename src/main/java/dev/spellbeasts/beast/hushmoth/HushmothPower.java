@@ -1,0 +1,152 @@
+package dev.spellbeasts.beast.hushmoth;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.Family;
+import dev.spellbeasts.power.BeastPower;
+import dev.spellbeasts.power.Hit;
+import dev.spellbeasts.power.PowerUse;
+import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.util.ByLevel;
+import java.util.concurrent.ThreadLocalRandom;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/** Stealth: harder blows on whoever doesn't see you, Silk Touch, and mobs that overlook you. */
+public final class HushmothPower extends BeastPower {
+    /** Parts of the weapon's own damage. */
+    private static final ByLevel SNEAK_ATTACK = new ByLevel(0.2F, 0.3F, 0.45F, 0.55F, 0.7F, 0.9F, 1.2F);
+    private static final ByLevel FREE_OF_DURABILITY = new ByLevel(0.15F, 0.25F, 0.35F, 0.45F, 0.55F, 0.65F, 0.75F);
+    private static final ByLevel FORGET_SECONDS = new ByLevel(1, 1.3F, 1.7F, 2, 2.4F, 2.8F, 3.5F);
+    private static final int FORGET_PAUSE = 8 * 20;
+    private static final ByLevel NOTICED_LATER = new ByLevel(0.08F, 0.12F, 0.18F, 0.24F, 0.3F, 0.38F, 0.5F);
+
+    /** For the pair Light Fingers. By id, so that the two beasts don't need each other's code. */
+    private static final Identifier GOLDWING = Spellbeasts.id("goldwing");
+    /** Ores and crops. */
+    private static final TagKey<Block> LOVES_FORTUNE = TagKey.create(Registries.BLOCK, Spellbeasts.id("loves_fortune"));
+
+    @Override
+    public void onHit(PowerUse use, Hit hit) {
+        sneakAttack(use, hit);
+    }
+
+    @Override
+    public void onProjectileHit(PowerUse use, Hit hit) {
+        sneakAttack(use, hit);
+    }
+
+    private static void sneakAttack(PowerUse use, Hit hit) {
+        LivingEntity target = hit.target();
+        boolean unnoticed = target instanceof Mob mob && mob.getTarget() != use.player();
+        if (unnoticed || isBehind(use.player(), target)) {
+            hit.add(hit.damage() * use.at(SNEAK_ATTACK));
+            hit.afterwards(() -> {
+                use.world().sendParticles(ParticleTypes.WHITE_ASH, target.getX(), target.getY(0.6), target.getZ(), 12, 0.3, 0.3, 0.3, 0);
+                playSound(use);
+            });
+        }
+    }
+
+    /** Whether someone stands in the half that a creature doesn't face, the half where a shield wouldn't help it either. */
+    public static boolean isBehind(LivingEntity attacker, LivingEntity target) {
+        Vec3 to = attacker.position().subtract(target.position());
+        return to.dot(Vec3.directionFromRotation(0, target.getYHeadRot())) < 0;
+    }
+
+    @Override
+    public int dropEnchantment(PowerUse use, ResourceKey<Enchantment> enchantment, @Nullable BlockState block) {
+        return enchantment == Enchantments.SILK_TOUCH && silkTouches(use, block) ? 1 : 0;
+    }
+
+    /**
+     * Whether this block comes out whole. With a Goldwing in the same tool (Light Fingers) it doesn't if it is an ore or a
+     * crop, because Silk Touch would take the Goldwing's Fortune away.
+     */
+    private static boolean silkTouches(PowerUse use, @Nullable BlockState block) {
+        boolean leaveToGoldwing = block != null && block.is(LOVES_FORTUNE) && BeastItems.level(use.stack(), GOLDWING) > 0;
+        return !use.player().isShiftKeyDown() && !leaveToGoldwing;
+    }
+
+    @Override
+    public void onBlockMined(PowerUse use, BlockPos pos, BlockState state) {
+        // Without a sound: this happens for every single block.
+        if (silkTouches(use, state)) {
+            use.world().sendParticles(ParticleTypes.WHITE_ASH, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 4, 0.3, 0.3, 0.3, 0);
+        }
+    }
+
+    @Override
+    public int onDurabilityLoss(ItemStack stack, int level, int amount) {
+        boolean free = Family.of(stack).contains(Family.TOOLS) && ThreadLocalRandom.current().nextFloat() < FREE_OF_DURABILITY.at(level);
+        return free ? 0 : amount;
+    }
+
+    @Override
+    public void onGuard(PowerUse use, LivingEntity creature) {
+        // Asked first, so that a creature that can't forget doesn't use up the pause.
+        if (creature instanceof Mob mob && Targets.canControl(mob) && use.tryUse(FORGET_PAUSE)) {
+            Forgetting.forget(mob, use.player(), Math.round(use.at(FORGET_SECONDS) * 20));
+            playSound(use);
+        }
+    }
+
+    private static void playSound(PowerUse use) {
+        use.world().playSound(null, use.player().blockPosition(), SoundEvents.BAT_TAKEOFF, SoundSource.PLAYERS, 0.2F, 1);
+    }
+
+    // Armour. The game asks these questions itself, through mixins, so nothing has to be remembered about the player.
+
+    /** How much of their usual range mobs notice this player from: 1 without a Hushmoth in the armour. */
+    public static double noticeRange(Player player) {
+        int level = wornLevel(player);
+        return level == 0 ? 1 : 1 - NOTICED_LATER.at(level);
+    }
+
+    /** Whether this player's steps make no vibrations. */
+    public static boolean stepsSilently(Player player) {
+        return wornLevel(player) > 0;
+    }
+
+    /** The highest level of a Hushmoth in the player's armour, or 0. */
+    private static int wornLevel(Player player) {
+        int best = 0;
+        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+            if (slot.isArmor()) {
+                best = Math.max(best, BeastItems.level(player.getItemBySlot(slot), HushmothModule.TYPE.id()));
+            }
+        }
+        return best;
+    }
+
+    @Override
+    protected Object[] numbers(Family family, int level) {
+        return switch (family) {
+            case MELEE, RANGED -> new Object[] {percent(SNEAK_ATTACK, level)};
+            case TOOLS -> new Object[] {percent(FREE_OF_DURABILITY, level)};
+            case GUARD -> new Object[] {FORGET_SECONDS.text(level)};
+            case ARMOUR -> new Object[] {percent(NOTICED_LATER, level)};
+        };
+    }
+
+    private static int percent(ByLevel table, int level) {
+        return Math.round(table.at(level) * 100);
+    }
+}
