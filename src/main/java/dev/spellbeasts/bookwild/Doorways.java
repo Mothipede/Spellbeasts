@@ -44,6 +44,8 @@ public final class Doorways {
     private static final int OPEN_TICKS = 30 * 20;
     /** How far to look for shelf cliffs, so that the first thing you see is worth it. */
     private static final int CLIFF_SEARCH = 640;
+    /** A view this long is as good as any. */
+    private static final int VIEW = 24;
     /** Pages in the Bookwild keep this far apart, so two doorways never share a spot. */
     private static final int SPACING = 9;
 
@@ -166,7 +168,7 @@ public final class Doorways {
         return null;
     }
 
-    /** Picks open ground just outside the nearest shelf cliffs, with the page facing them. */
+    /** Picks open ground just outside the nearest shelf cliffs, with the page facing them and as little as possible in the way of the view. */
     private static DoorwayLinks.Link chooseArrival(ServerLevel wild, GlobalPos outside, DoorwayLinks links) {
         BlockPos start = new BlockPos(outside.pos().getX(), BookcaseFeature.BASE, outside.pos().getZ());
         Pair<BlockPos, Holder<Biome>> cliffs = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.SHELF_CLIFFS), start, CLIFF_SEARCH, 32, 64);
@@ -178,21 +180,39 @@ public final class Doorways {
             while (isCliff(wild, view)) {
                 view = view.relative(facing, -4);
             }
-            view = view.relative(facing, -10);
         }
-        // Rings of spots around the view point, because it may lie in ink, in a tree or beside someone else's page.
-        for (int ring = 0; ring <= 5; ring++) {
-            for (int i = 0; i < (ring == 0 ? 1 : 8); i++) {
-                double angle = i * Math.PI / 4;
-                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    view.offset((int) Math.round(Math.cos(angle) * ring * 6), 0, (int) Math.round(Math.sin(angle) * ring * 6)));
+        BlockPos best = null;
+        int bestView = -1;
+        for (int back = 12; back <= 28; back += 4) {
+            for (int side = -16; side <= 16; side += 4) {
+                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, view.relative(facing, -back).relative(facing.getClockWise(), side));
                 if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && !links.isTaken(ground, SPACING)) {
-                    return new DoorwayLinks.Link(outside, ground, facing);
+                    int clear = clearView(wild, ground, facing);
+                    if (clear > bestView) {
+                        best = ground;
+                        bestView = clear;
+                    }
                 }
             }
         }
-        // Nothing but ink around here: buildPermanentPage lays a floor on it.
-        return new DoorwayLinks.Link(outside, surface(wild, Heightmap.Types.MOTION_BLOCKING, view), facing);
+        if (best == null) {
+            // Nothing but ink around here: buildPermanentPage lays a floor on it.
+            best = surface(wild, Heightmap.Types.MOTION_BLOCKING, view.relative(facing, -12));
+        }
+        return new DoorwayLinks.Link(outside, best, facing);
+    }
+
+    /** How many blocks you can see ahead from here before the first thing in the way, looking straight on and a little to both sides. */
+    private static int clearView(ServerLevel wild, BlockPos ground, Direction facing) {
+        Vec3 eye = Vec3.atBottomCenterOf(ground).add(0, 1.6, 0);
+        for (int distance = 1; distance <= VIEW; distance++) {
+            for (int turn = -30; turn <= 30; turn += 15) {
+                if (!wild.isEmptyBlock(BlockPos.containing(eye.add(Vec3.directionFromRotation(0, facing.toYRot() + turn).scale(distance))))) {
+                    return distance;
+                }
+            }
+        }
+        return VIEW + 1;
     }
 
     /** The block above the ground here. Asks the chunk, because the level answers with the bottom of the world while no player is near. */

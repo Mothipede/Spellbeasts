@@ -7,6 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -21,6 +22,34 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 /** The small sights that make a walk worth it: a fallen book, a pile, a corner to read in, a chest under the ink. */
 public record SmallFindFeature(Find find) implements Feature {
     public static final MapCodec<SmallFindFeature> CODEC = Find.CODEC.fieldOf("find").xmap(SmallFindFeature::new, SmallFindFeature::find);
+
+    /** Drawings on the Blank Page, seen from above: a wolf, a bird and a key. {@code E} is the eye. */
+    private static final String[][] DRAWINGS = {{
+        "#.........#",
+        "##.......##",
+        "#.#.....#.#",
+        "#..#####..#",
+        "#.........#",
+        "#..E...#..#",
+        ".#.......#.",
+        "..#.###.#..",
+        "...#.#.#...",
+        "....###...."}, {
+        "....###....",
+        "...#...#...",
+        "...#.E..###",
+        "...#....##.",
+        ".###...#...",
+        "#......#...",
+        "#.....#....",
+        ".#####.....",
+        "..#..#.....",
+        ".##.##....."}, {
+        ".####......",
+        "#....#.....",
+        "#.E..######",
+        "#....#..#.#",
+        ".####...#.#"}};
 
     /** How uneven the ground under a sight may be. */
     private static final int MAX_SLOPE = 2;
@@ -49,6 +78,9 @@ public record SmallFindFeature(Find find) implements Feature {
             case INK_CHEST -> {
                 return site.inkChest();
             }
+            case DRAWING -> {
+                return site.drawing();
+            }
             case WAY_OUT -> Doorways.buildPermanentPage(level, origin, facing);
         }
         return true;
@@ -57,7 +89,7 @@ public record SmallFindFeature(Find find) implements Feature {
     /** What to build. The names are used in {@code worldgen/feature}. */
     public enum Find implements StringRepresentable {
         FALLEN_BOOK("fallen_book"), OPEN_BOOK("open_book"), BOOK_PILE("book_pile"), READING_NOOK("reading_nook"),
-        QUILL("quill"), PAPER_BOAT("paper_boat"), INK_CHEST("ink_chest"), WAY_OUT("way_out");
+        QUILL("quill"), PAPER_BOAT("paper_boat"), INK_CHEST("ink_chest"), WAY_OUT("way_out"), DRAWING("drawing");
 
         static final Codec<Find> CODEC = StringRepresentable.fromEnum(Find::values);
         private final String name;
@@ -221,6 +253,32 @@ public record SmallFindFeature(Find find) implements Feature {
             set(0, 1, -2, pages(Direction.Axis.Y));
             set(0, 1, 2, pages(Direction.Axis.Y));
             Finds.container(level, at(0, 0, -1), Blocks.BARREL.defaultBlockState(), Finds.SMALL_LOOT, random);
+            return true;
+        }
+
+        /** Ink lines drawn into the Blank Page, as if someone had begun to fill it. The eye is a barrel. */
+        boolean drawing() {
+            String[] rows = DRAWINGS[random.nextInt(DRAWINGS.length)];
+            int width = rows[0].length();
+            for (int right = 0; right < width; right++) {
+                for (int forward = 0; forward < rows.length; forward++) {
+                    // Only on the page itself, and only where nothing else stands.
+                    if (!level.getBlockState(at(right, -1, forward)).is(BookwildBlocks.PAGE_BLOCK) || !level.isEmptyBlock(at(right, 0, forward))) {
+                        return false;
+                    }
+                }
+            }
+            for (int right = 0; right < width; right++) {
+                for (int forward = 0; forward < rows.length; forward++) {
+                    // The first row is the far edge, so you see it the right way up from the origin.
+                    char mark = rows[rows.length - 1 - forward].charAt(right);
+                    if (mark == '#') {
+                        set(right, -1, forward, Blocks.BLACK_CONCRETE.defaultBlockState());
+                    } else if (mark == 'E') {
+                        Finds.container(level, at(right, -1, forward), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Finds.SMALL_LOOT, random);
+                    }
+                }
+            }
             return true;
         }
 

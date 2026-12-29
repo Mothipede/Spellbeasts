@@ -6,7 +6,7 @@
   },
   "features": [
     {
-      "chance": 0.5,
+      "chance": 0.35,
       "feature": {
         "feature": "spellbeasts:paper_tree",
         "placement": []
@@ -14,6 +14,13 @@
     },
     {
       "chance": 0.45,
+      "feature": {
+        "feature": "spellbeasts:paper_tree_tall",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.4,
       "feature": {
         "feature": "spellbeasts:paper_tree_flat",
         "placement": []

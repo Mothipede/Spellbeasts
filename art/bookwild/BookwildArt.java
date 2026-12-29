@@ -127,10 +127,20 @@ public final class BookwildArt {
     private static void cover(Sheet s, Ramp ramp) {
         for (int y = 0; y < 16; y++) {
             for (int x = 0; x < 16; x++) {
-                // Two sizes of soft grain. Low contrast, because this tiles over whole fallen books.
-                s.set(x, y, ramp.at(0.5 + (s.smooth(x, y, 4, 1) - 0.5) * 0.35 + (s.noise(x, y, 2) - 0.5) * 0.22));
+                // Smooth leather with a few worn specks. More contrast looks like camouflage, because this tiles over whole fallen books.
+                boolean worn = s.smooth(x, y, 8, 1) + (s.noise(x, y, 2) - 0.5) * 0.5 > 0.78;
+                s.set(x, y, worn ? mix(ramp.step(2), ramp.step(3), 0.55) : s.noise(x, y, 3) > 0.94 ? mix(ramp.step(2), ramp.step(1), 0.4) : ramp.step(2));
             }
         }
+    }
+
+    /** A colour between two others; 0 gives the first. */
+    private static int mix(int a, int b, double share) {
+        int mixed = 0xFF;
+        for (int shift = 16; shift >= 0; shift -= 8) {
+            mixed = mixed << 8 | (int) Math.round((a >> shift & 0xFF) * (1 - share) + (b >> shift & 0xFF) * share);
+        }
+        return mixed;
     }
 
     // ---------- full blocks ----------
@@ -262,10 +272,7 @@ public final class BookwildArt {
                 s.set(x, y, WOOD.at(t));
             }
         }
-        for (int y = 0; y < 7; y++) {
-            s.set(4, y, WOOD.step(0));
-            s.set(12, y + 8, WOOD.step(0));
-        }
+        // No joints between board ends: once per block they'd make it look like brick. A few knots instead.
         s.set(6, 2, WOOD.step(1));
         s.set(2, 5, WOOD.step(1));
         s.set(10, 10, WOOD.step(1));
@@ -507,8 +514,9 @@ public final class BookwildArt {
         }
     }
 
+    /** Only faint glints, or a whole lake shows the grid of its blocks. */
     private static int inkTone(double wave) {
-        return Ramp.hex(wave > 1.45 ? "#34304C" : wave > 1.0 ? "#23202F" : wave > 0 ? "#17151F" : "#100F16");
+        return Ramp.hex(wave > 1.45 ? "#25213A" : wave > 1.0 ? "#1B1826" : wave > 0 ? "#16141D" : "#121018");
     }
 
     // ---------- items ----------
@@ -676,15 +684,15 @@ public final class BookwildArt {
             "...0455555430...",
             "...0r44rr43r0...",
             "...0454334320...",
-            "...0454003420...",
-            "...04530.03420..",
-            "...04530.03420..",
-            "...04r30.0r320..",
-            "...04430.03320..",
-            "...04430.03320..",
-            "...03420.02320..",
-            "...02310.02210..",
-            "...00000.00000..");
+            "...0453003420...",
+            "...0430..0420...",
+            "...0430..0420...",
+            "...0r30..0r20...",
+            "...0430..0320...",
+            "...0430..0320...",
+            "...0320..0320...",
+            "...0210..0210...",
+            "...0000..0000...");
         item("runesilver_boots", m,
             "", "", "", "",
             "..00000..00000..",

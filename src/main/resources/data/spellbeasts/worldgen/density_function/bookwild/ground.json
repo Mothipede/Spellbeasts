@@ -27,9 +27,9 @@
           "left": {
             "type": "minecraft:add",
             "left": "spellbeasts:bookwild/mood",
-            "right": -0.29
+            "right": -0.25
           },
-          "right": 16.0
+          "right": 17.0
         }
       },
       "first": {

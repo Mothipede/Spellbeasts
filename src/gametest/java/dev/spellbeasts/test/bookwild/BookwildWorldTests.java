@@ -167,7 +167,7 @@ public class BookwildWorldTests {
         System.out.println("BOOKWILD blocks " + land.blocks);
         helper.assertTrue(land.paperInCases.isEmpty(), "paper blocks inside bookcases: " + land.paperInCases);
         for (String block : new String[] {"crimson_book", "navy_book", "moss_book", "ochre_book", "plum_book", "runesilver_ore", "ladder", "chest", "barrel",
-            "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink"}) {
+            "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_concrete"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
         }
         helper.assertTrue(land.count("page_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");

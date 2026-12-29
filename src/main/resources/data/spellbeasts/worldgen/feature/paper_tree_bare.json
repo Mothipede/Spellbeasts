@@ -1,24 +1,38 @@
 {
-  "type": "minecraft:block_column",
-  "direction": "up",
-  "prioritize_tip": false,
-  "allowed_placement": {
-    "type": "minecraft:matching_block_tag",
-    "tag": "minecraft:air"
+  "type": "minecraft:tree",
+  "ignore_vines": true,
+  "decorators": [],
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size"
   },
-  "layers": [
-    {
-      "height": {
-        "type": "minecraft:uniform",
-        "min_inclusive": 3,
-        "max_inclusive": 8
-      },
-      "provider": {
-        "id": "spellbeasts:paper_log",
-        "properties": {
-          "axis": "y"
-        }
-      }
+  "below_trunk_provider": {
+    "id": "spellbeasts:paper_soil"
+  },
+  "trunk_provider": {
+    "id": "spellbeasts:paper_log",
+    "properties": {
+      "axis": "y"
     }
-  ]
+  },
+  "foliage_provider": {
+    "id": "spellbeasts:page_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "trunk_placer": {
+    "type": "minecraft:forking_trunk_placer",
+    "base_height": 4,
+    "height_rand_a": 2,
+    "height_rand_b": 1
+  },
+  "foliage_placer": {
+    "type": "minecraft:random_spread_foliage_placer",
+    "offset": 0,
+    "radius": 2,
+    "foliage_height": 2,
+    "leaf_placement_attempts": 9
+  }
 }

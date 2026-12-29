@@ -78,6 +78,8 @@ public class BookwildPictures implements FabricClientGameTest {
     /** Everything on the first seed: the trip, the gear, and the biomes from the ground and from above. */
     private static void pictures(ClientGameTestContext context, TestSingleplayerContext world) {
         context.runOnClient(client -> client.gui.hud.toggle());
+        // No chat lines in the pictures.
+        world.getServer().runCommand("gamerule send_command_feedback false");
         trip(context, world);
         gear(context, world);
 
@@ -93,6 +95,12 @@ public class BookwildPictures implements FabricClientGameTest {
                 shoot(context, world, name + "_" + spot + "_above");
             }
         }
+        // The drawings are rare, so this puts one in view.
+        View page = world.getServer().computeOnServer(server -> findView(server.getLevel(BookwildModule.DIMENSION), BookwildModule.BLANK_PAGE, 1));
+        BlockPos spot = BlockPos.containing(new Vec3(page.x, page.y, page.z).add(Vec3.directionFromRotation(0, page.yaw).scale(14)));
+        world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run place feature spellbeasts:drawings %d %d %d", spot.getX(), spot.getY(), spot.getZ()));
+        look(world, page.x, page.y + 4, page.z, page.yaw, 22);
+        shoot(context, world, "drawing");
     }
 
     /** Goes there and back as a player would: opens the page with a book, walks in, turns round and walks home. */
@@ -218,9 +226,9 @@ public class BookwildPictures implements FabricClientGameTest {
         for (int dx = -48; dx <= 48; dx += 8) {
             for (int dz = -48; dz <= 48; dz += 8) {
                 BlockPos column = centre.offset(dx, 0, dz);
-                BlockPos ground = column.atY(level.getChunk(column).getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ()) + 1);
+                BlockPos ground = column.atY(level.getChunk(column).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) + 1);
                 // Not on top of a bookcase, and in the right biome.
-                if (ground.getY() > 60 || !level.getBiome(ground).is(biome)) {
+                if (ground.getY() > 55 || !level.getBiome(ground).is(biome)) {
                     continue;
                 }
                 for (int yaw = 0; yaw < 360; yaw += 45) {

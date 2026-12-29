@@ -70,6 +70,9 @@ public class BookcaseFeature implements Feature {
                         has(plots[px - 1][pz], s), has(plots[px + 1][pz], s), has(plots[px][pz - 1], s), has(plots[px][pz + 1], s));
                     if (has(plots[px][pz], s)) {
                         shelf.dress();
+                        if (!has(plots[px][pz], s + 1)) {
+                            shelf.top();
+                        }
                     } else if (s > 0) {
                         shelf.bridge();
                     }
@@ -315,6 +318,30 @@ public class BookcaseFeature implements Feature {
                     if (level.isEmptyBlock(pos)) {
                         set(pos, cover);
                     }
+                }
+            }
+        }
+
+        /** What someone left on top of a case: a row of books, standing or lying, or a light. Half of the tops stay empty. */
+        void top() {
+            long roll = hash(plotX, plotZ, index, 6);
+            int kind = (int) Math.floorMod(roll, 10L);
+            if (kind >= 5) {
+                return;
+            }
+            Direction out = Direction.from2DDataValue((int) (roll >>> 8 & 3));
+            boolean alongX = out.getAxis() == Direction.Axis.Z;
+            long length = kind == 4 ? 1 : 3 + (roll >>> 12) % 3;
+            for (int i = 1; i <= length; i++) {
+                BlockPos foot = new BlockPos(plotX + (alongX ? i : 3), floor() + SHELF_HEIGHT, plotZ + (alongX ? 3 : i));
+                // A wormhole may have come out here.
+                if (!level.getBlockState(foot.below()).is(BookwildBlocks.SHELF_PLANKS)) {
+                    continue;
+                }
+                switch (kind) {
+                    case 0, 1 -> book(foot, out, bookAt(roll >>> 16), 3 - (int) (roll >>> 20 + i & 1), false);
+                    case 2, 3 -> set(foot, lying(bookAt(roll >>> 16 + i * 4)));
+                    default -> set(foot, Finds.candles(3));
                 }
             }
         }
