@@ -18,7 +18,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -254,6 +257,7 @@ public final class LongThunderTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void galePushesEveryoneTheSameWay(GameTestHelper helper) {
         Fight fight = new Fight(helper);
+        Villager villager = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> fight.attack(LongThunder.GALE, 3, 0))
@@ -261,9 +265,13 @@ public final class LongThunderTests {
                 .thenExecute(() -> {
                     fight.player.setDeltaMovement(Vec3.ZERO);
                     fight.player.snapTo(fight.at(-5, -10));
+                    villager.setNoAi(true);
+                    villager.snapTo(fight.at(5, 0));
+                    helper.getLevel().addFreshEntity(villager);
                 })
                 .thenIdle(4)
                 .thenExecute(() -> {
+                    helper.assertValueEqual(villager.getDeltaMovement().z, 0.0, "push on a villager");
                     Vec3 push = fight.player.getDeltaMovement();
                     helper.assertTrue(push.z > 0.4 && Math.abs(push.x) < 0.1, "Pushed along the wind, also behind the bird: " + push);
                     fight.leave();

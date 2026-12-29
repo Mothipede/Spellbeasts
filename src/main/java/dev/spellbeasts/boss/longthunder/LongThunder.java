@@ -159,11 +159,11 @@ public final class LongThunder extends Boss {
         return middle().add(way.scale((AT_THE_WALL + 0.5) / Math.max(Math.abs(way.x), Math.abs(way.z))));
     }
 
-    /** Everyone in the arena that it may hurt, except players who only look on. */
+    /** Everyone in the arena that it may hurt or push: no pets, no villagers, and no players who only look on. */
     private List<LivingEntity> victims(ServerLevel level) {
         double size = 2 * LongThunderArena.RADIUS + 1;
         AABB room = AABB.ofSize(middle().add(0, LongThunderArena.HEIGHT / 2.0, 0), size, LongThunderArena.HEIGHT, size);
-        return level.getEntitiesOfClass(LivingEntity.class, room, victim -> victim != this && victim.isAlive() && canStrike(victim)
+        return level.getEntitiesOfClass(LivingEntity.class, room, victim -> mayStrike(victim)
                 && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(victim));
     }
 
