@@ -425,7 +425,8 @@ public abstract class BeastEntity extends Fighter {
             return;
         }
         if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
-            if (getKillCredit() instanceof ServerPlayer killer && Abyss.isBelow(level, position())) {
+            // Whoever has gone through a portal since stands at a place that means nothing here.
+            if (getKillCredit() instanceof ServerPlayer killer && killer.level() == level && Abyss.isBelow(level, position())) {
                 lootGoesTo = killer.position();
             }
             if (Capture.onDeath(level, this, source)) {
