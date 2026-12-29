@@ -300,14 +300,15 @@ public final class OldCinder extends Boss {
         while (!trail.isEmpty() && trail.getFirst().until <= tickCount) {
             trail.removeFirst();
         }
-        if (tickCount % 4 != 0) {
+        if (tickCount % 4 != 0 || trail.isEmpty()) {
             return;
         }
+        // Looked for once and not at every flame, because there are up to sixty.
+        List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, AABB.of(arena().bounds()), this::burns);
         for (Flame flame : trail) {
             level.sendParticles(ParticleTypes.FLAME, flame.at.x, flame.at.y + 0.1, flame.at.z, 1, 0.4, 0.05, 0.4, 0.01);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(flame.at, 1.6, 1, 1.6), this::burns)) {
-                victim.igniteForSeconds(3);
-            }
+            AABB fire = AABB.ofSize(flame.at, 1.6, 1, 1.6);
+            inside.stream().filter(victim -> victim.getBoundingBox().intersects(fire)).forEach(victim -> victim.igniteForSeconds(3));
         }
     }
 

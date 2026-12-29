@@ -4,7 +4,11 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.Fortress;
+import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
+import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
@@ -13,6 +17,7 @@ import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -518,6 +523,19 @@ public final class BossTests {
                     "Floor, wall and doorway");
             helper.assertFalse(round.owns(round.at(wall, 1, wall)), "The corner outside");
             helper.assertFalse(round.owns(round.at(0, 1, wall + 1)), "The place in front of the door");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void keymasterHasItsKey(GameTestHelper helper) {
+        for (BossType<?> type : List.of(OldCinderModule.TYPE, GrandmotherShellModule.TYPE)) {
+            Keymaster keymaster = BinderModule.KEYMASTER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+            keymaster.snapTo(helper.absoluteVec(Fixtures.MIDDLE));
+            keymaster.setFortress(Fortress.valueOf(type.id().getPath().toUpperCase(Locale.ROOT)));
+            helper.getLevel().addFreshEntity(keymaster);
+            keymaster.kill(helper.getLevel());
+            helper.assertValueEqual(Fixtures.count(helper, type.key()), 1, "keys of " + type.id());
         }
         helper.succeed();
     }
