@@ -15,9 +15,12 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -149,6 +152,9 @@ public final class OldCinderTests {
     public void wildfireGoesRoundThenThrough(GameTestHelper helper) {
         Fight fight = new Fight(helper);
         int crosses = OldCinder.WILDFIRE.windUp() + 40;
+        Villager[] villager = new Villager[1];
+        ServerPlayer builder = BossTests.playerIn(helper, fight.lectern);
+        builder.setGameMode(GameType.CREATIVE);
         helper.startSequence()
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
@@ -170,10 +176,17 @@ public final class OldCinderTests {
                             + fight.boss.position().subtract(fight.at(0, 0)));
                     // The trail still burns in the middle.
                     fight.player.snapTo(fight.at(0, 2));
+                    villager[0] = EntityTypes.VILLAGER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+                    villager[0].snapTo(fight.at(0, 2));
+                    helper.getLevel().addFreshEntity(villager[0]);
+                    builder.snapTo(fight.at(0, 2));
                 })
                 .thenIdle(6)
                 .thenExecute(() -> {
                     helper.assertTrue(fight.player.isOnFire(), "The trail burns");
+                    helper.assertFalse(villager[0].isOnFire() || builder.isOnFire(), "But no villager, and nobody in Creative");
+                    villager[0].discard();
+                    Fixtures.leave(builder);
                     fight.leave();
                 })
                 .thenSucceed();

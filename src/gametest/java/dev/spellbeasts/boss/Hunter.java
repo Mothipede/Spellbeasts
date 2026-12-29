@@ -83,7 +83,7 @@ public abstract class Hunter<T extends Boss> {
                     helper.assertTrue(damageTaken > 0, "It hurt the player");
                     helper.assertTrue(seen.containsAll(expected), "It used what it has");
                     helper.assertTrue(openings >= 2, "Its trick works in the middle of a fight");
-                    helper.assertTrue(lectern.isBeaten() && BossTests.isDoorOpen(lectern), "The door opens");
+                    helper.assertTrue(BossTests.isBeaten(lectern) && BossTests.isDoorOpen(lectern), "The door opens");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     Item hammer = BuiltInRegistries.ITEM.getValue(boss.type().id().withSuffix("_hammer"));
                     helper.assertValueEqual(Fixtures.count(helper, hammer), 1, "hammers");
