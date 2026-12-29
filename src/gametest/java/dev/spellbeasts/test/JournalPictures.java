@@ -46,6 +46,12 @@ public final class JournalPictures implements FabricClientGameTest {
             return;
         }
         this.context = context;
+        // Other pictures hide it, and the hints are a part of it.
+        context.runOnClient(client -> {
+            if (client.gui.hud.isHidden()) {
+                client.gui.hud.toggle();
+            }
+        });
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             server = world.getServer();
             world.getConnection().waitForChunksRender();

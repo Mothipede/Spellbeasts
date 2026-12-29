@@ -212,6 +212,10 @@ final class JournalScreen extends Screen {
             describe(chosen, page(chosen), paragraphs);
         }
         model = tab != Tab.PAIRS && chosen != null && isMet(page(chosen)) ? chosen.entity.create(reader.level(), EntitySpawnReason.LOAD) : null;
+        if (model != null) {
+            // It is in no world, which would give it a number, and the game refuses to draw anything without one.
+            model.setId(-1);
+        }
         narration = CommonComponents.joinLines(paragraphs);
 
         List<FormattedCharSequence> lines = paragraphs.stream().flatMap(paragraph -> font.split(paragraph, PAGE_WIDTH).stream()).toList();
