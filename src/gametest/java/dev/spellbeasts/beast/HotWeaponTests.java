@@ -13,8 +13,10 @@ public final class HotWeaponTests {
 
     @GameTest(maxTicks = 340)
     public void isForgottenAfterFifteenSeconds(GameTestHelper helper) {
+        Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE.add(2, 0, 0));
-        BeastEntity wolf = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, Fixtures.MIDDLE);
+        // Stands still, but its clocks run.
+        BeastEntity wolf = helper.spawnWithNoFreeWill(EmberwolfModule.TYPE.entity(), Fixtures.MIDDLE);
         wolf.rememberHit(new Weapon(player, Fixtures.hold(player, Items.IRON_SWORD, true), null));
         helper.runAfterDelay(290, () -> helper.assertTrue(wolf.recentHotWeapon() != null, "A burning beast still belongs to it"));
         helper.runAfterDelay(310, () -> {
