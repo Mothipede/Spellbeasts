@@ -41,7 +41,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 | Desert and badlands | cactus | Anvilback: Unbreaking, Blast Protection. **New scorpion**: Breach |
 | Jungles | cocoa beans | Mockmonkey: Multishot. **Switchtail** (art exists, no fight): Quick Charge, Projectile Protection. **New dart frog**: Piercing |
 | Upper caves | raw copper | Hushmoth: Silk Touch. Quarrymole: Swift Sneak |
-| Deep caves | cobbled deepslate | Leadtoad: Density. **New spider**: Bane of Arthropods. **New rock-eating beetle**: Efficiency |
+| Deep caves | cobbled deepslate | Leadtoad: Density. **New spider**: Bane of Arthropods. **New rock-eating beetle**: Efficiency. **Shriekwing, a bat**: Sweeping Edge |
 | Nether | netherrack | Emberwolf: Fire Aspect, Flame. Gravemare, in soul sand valleys: Soul Speed. **New lava lizard**: Fire Protection |
 
 The End has no beast, so everything can be earned before the Ender Dragon. That is 26 beasts: 15 finished, the Switchtail, and 10 new ones. The squid can reuse the design of the boss Father Fathom.
