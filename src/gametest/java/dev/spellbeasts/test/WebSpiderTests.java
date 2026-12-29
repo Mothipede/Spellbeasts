@@ -71,10 +71,10 @@ public final class WebSpiderTests {
         boolean[] pulled = {false};
         helper.onEachTick(() -> {
             // Nobody moves this player, as a client would.
-            if (player.syncVelocity) {
+            if (player.getDeltaMovement().horizontalDistance() > 0.2) {
                 pulled[0] = true;
                 player.setPos(player.position().add(player.getDeltaMovement().multiply(1, 0, 1)));
-                player.syncVelocity = false;
+                player.setDeltaMovement(Vec3.ZERO);
             }
         });
         helper.runAfterDelay(CAUGHT, () -> helper.assertFalse(pulled[0], "It hauls only after a moment"));
@@ -113,7 +113,7 @@ public final class WebSpiderTests {
         Poses.attack(spider, SNARE);
         helper.runAfterDelay(CAUGHT + 15, () -> {
             helper.assertTrue(silk(helper, SilkThread.class).isEmpty(), "It should have let go");
-            helper.assertFalse(player.syncVelocity, "They should not be pulled");
+            helper.assertTrue(player.getDeltaMovement().horizontalDistance() < 0.1, "They should not be pulled");
             for (int x = 0; x < 8; x++) {
                 helper.setBlock(x, 1, 4, Blocks.STONE);
             }
@@ -264,9 +264,12 @@ public final class WebSpiderTests {
         helper.onEachTick(() -> {
             player.setHealth(20);
             player.removeAllEffects();
-            // To and fro, so that it finds its target near and far.
-            Vec3 at = helper.absoluteVec(new Vec3(22 + 6 * Math.sin(helper.getTick() / 40.0), 4, 22));
-            player.setPos(at.x, at.y, at.z);
+            // Near it for a while and then far away again, or it would have no use for some of them.
+            boolean isNear = helper.getTick() % 200 < 60;
+            Vec3 at = isNear ? now[0].position().add(0, 0, 2) : helper.absoluteVec(new Vec3(22, 4, 22));
+            if (helper.getTick() % 200 == 0 || !isNear) {
+                player.setPos(at.x, at.y, at.z);
+            }
             if (now[0].currentAttack() != null) {
                 seen.add(now[0].currentAttack());
             }

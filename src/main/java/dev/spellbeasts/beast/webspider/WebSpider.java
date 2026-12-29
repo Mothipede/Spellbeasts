@@ -77,6 +77,7 @@ public final class WebSpider extends BeastEntity {
     private static final int STAB_EVERY = 6;
     private static final double FLURRY_SPEED = 0.16;
     private static final float FLURRY_TURN = 5;
+    private static final double FLURRY_STOPS = 2;
 
     private static final int YOUNG = 3;
     private static final int BROOD_INTERVAL = 500;
@@ -204,7 +205,7 @@ public final class WebSpider extends BeastEntity {
             }
             dash(POUNCE_SPEED);
             boolean hasHit = false;
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2))) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox())) {
                 hasHit |= strike(victim, POUNCE);
             }
             if (hasHit) {
@@ -214,10 +215,13 @@ public final class WebSpider extends BeastEntity {
         }
     }
 
-    /** The thread goes where its target will be. The webs are thrown there too, see {@link #tickWeb}. */
+    /**
+     * The thread goes where its target will be. The webs are thrown there too, see {@link #tickWeb}. The spider is so wide that a
+     * pounce aimed just as well could hardly be dodged, so it only half counts its own flight.
+     */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == POUNCE ? AIM_LOCK + distance / POUNCE_SPEED : attack == SNARE ? AIM_LOCK + distance / THREAD_SPEED : 0;
+        return attack == POUNCE ? AIM_LOCK + distance / POUNCE_SPEED / 2 : attack == SNARE ? AIM_LOCK + distance / THREAD_SPEED : 0;
     }
 
     @Override
@@ -374,7 +378,9 @@ public final class WebSpider extends BeastEntity {
         if (getTarget() != null) {
             turnAim(getTarget().position(), FLURRY_TURN);
         }
-        if (!Abyss.isOnTheWay(level(), position(), aim(), 1)) {
+        // Not right over them, or the last stabs would come down behind them.
+        boolean isNear = getTarget() != null && distanceTo(getTarget()) < FLURRY_STOPS;
+        if (!isNear && !Abyss.isOnTheWay(level(), position(), aim(), 1)) {
             dash(FLURRY_SPEED);
         }
         // A leg needs two ticks to come down.
