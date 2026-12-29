@@ -36,8 +36,7 @@ final class RazorbackPower extends BeastPower {
     private static final int MOMENTUM_LASTS = 40;
     private static final int HEADBUTT_PAUSE = 80;
     private static final double THROW = 1;
-    /** A throw lands about this many times its speed away. */
-    private static final double THROW_LENGTH = 7;
+
 
     private static final AttachmentType<Momentum> DIGGING = AttachmentRegistry.create(Spellbeasts.id("razorback_momentum"));
 
@@ -104,7 +103,7 @@ final class RazorbackPower extends BeastPower {
     /** Throws a creature to the player's feet. The rod has pulled it already, and what it did better stays. */
     private static void reel(LivingEntity creature, Vec3 away) {
         Vec3 pulled = creature.getDeltaMovement();
-        Targets.toss(creature, away.reverse(), Math.min(THROW * 1.5, away.horizontalDistance() / THROW_LENGTH));
+        Targets.toss(creature, away.reverse(), Math.min(THROW * 1.5, away.horizontalDistance() / Targets.THROW_LENGTH));
         Vec3 thrown = creature.getDeltaMovement();
         Vec3 faster = thrown.horizontalDistanceSqr() > pulled.horizontalDistanceSqr() ? thrown : pulled;
         creature.setDeltaMovement(faster.x, Math.max(pulled.y, thrown.y), faster.z);

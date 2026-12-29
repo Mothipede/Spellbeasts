@@ -29,6 +29,8 @@ public final class Targets {
     private static final TagKey<EntityType<?>> IGNORES_CONTROL =
             TagKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("ignores_control"));
     private static final int MOST_AT_ONCE = 8;
+    /** On flat ground, a creature lands about this many times the speed of {@link #toss} away. */
+    public static final double THROW_LENGTH = 7;
 
     /** Whether this mob is a threat: always hostile, or after a player right now. Never true for players, pets and villagers. */
     public static boolean isHostile(LivingEntity entity) {
@@ -81,7 +83,7 @@ public final class Targets {
      * Throws a creature along the ground in this direction, and a little up. Wild beasts and Binders fly a third as fast,
      * bosses don't move at all.
      *
-     * @param speed blocks a tick; on flat ground it lands about 7 times as far away
+     * @param speed blocks a tick; see {@link #THROW_LENGTH}
      */
     public static void toss(LivingEntity creature, Vec3 direction, double speed) {
         double share = creature.is(ConventionalEntityTypeTags.BOSSES) ? 0
