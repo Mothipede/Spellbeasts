@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 public final class Hunts {
     private static final int INTERVAL = 3 * 60 * 20;
     private static final double CHANCE = 0.35;
+    /** Higher, because it is the only roll of the night for a player who goes to bed at once. */
+    private static final double CHANCE_AT_DUSK = 0.5;
     /** A beast this close to a player is that player's hunt: no other one comes, and its tracks lead to it. */
     static final int NEARBY = 128;
     /** The brightest block light a beast appears in, where the game's own limit isn't higher, as it is in the Nether. */
@@ -39,22 +41,22 @@ public final class Hunts {
     public static void register() {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             boolean night = SpawnRule.hasDays(level) && SpawnRule.isNight(level);
-            // Null right after the start: opening a world at night is no nightfall.
-            boolean nightfall = Boolean.FALSE.equals(level.setAttached(WAS_NIGHT, night)) && night;
+            // Null right after the start: opening a world at night is no dusk.
+            boolean dusk = Boolean.FALSE.equals(level.setAttached(WAS_NIGHT, night)) && night;
             // While the game is frozen, its time stands still too.
-            if (nightfall || level.getGameTime() % INTERVAL == 0 && level.tickRateManager().runsNormally()) {
-                roll(level);
+            if (dusk || level.getGameTime() % INTERVAL == 0 && level.tickRateManager().runsNormally()) {
+                roll(level, dusk ? CHANCE_AT_DUSK : CHANCE);
             }
         });
     }
 
-    private static void roll(ServerLevel level) {
+    private static void roll(ServerLevel level, double chance) {
         if (!level.isSpawningMonsters() || level.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
         for (ServerPlayer player : level.players()) {
             boolean hunts = !player.isSpectator() && player.isAlive()
-                    && level.getRandom().nextDouble() < CHANCE * SpellbeastsConfig.get().spawnRate;
+                    && level.getRandom().nextDouble() < chance * SpellbeastsConfig.get().spawnRate;
             // One that never leaves by itself doesn't count, or there would be no more hunts around it.
             if (hunts && level.getEntitiesOfClass(BeastEntity.class, player.getBoundingBox().inflate(NEARBY),
                     beast -> !beast.isHelper() && !beast.isPersistenceRequired()).isEmpty()) {

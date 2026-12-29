@@ -46,8 +46,8 @@ import net.minecraft.world.phys.Vec3;
  * environment for it, because all tests that run together share one clock.
  */
 public final class HuntTests {
-    /** The first tick of the night. */
-    private static final int NIGHTFALL = 13000;
+    /** The first tick of the beasts' night. */
+    private static final int DUSK = 12000;
     /** Tracks are renewed every second. */
     private static final int SOON = 25;
     /** Everybody who has stepped on a print, once for each time the event came. */
@@ -74,9 +74,9 @@ public final class HuntTests {
         }).thenSucceed();
     }
 
-    /** The clock can be stopped, slowed down and sped up. Every nightfall still brings exactly one hunt. */
+    /** The clock can be stopped, slowed down and sped up. Every dusk still brings exactly one hunt. */
     @GameTest(environment = "spellbeasts_test:evening", maxTicks = 1200)
-    public void oneHuntEachNightfall(GameTestHelper helper) {
+    public void oneHuntEachDusk(GameTestHelper helper) {
         Field field = new Field(helper, 1, 6);
         ServerPlayer player = field.player(0, 0);
         double usualRate = SpellbeastsConfig.get().spawnRate;
@@ -88,7 +88,7 @@ public final class HuntTests {
         }));
         // Checked at the end, so that a failure can't leave the clock or the settings changed for the other tests.
         List<String> found = new ArrayList<>();
-        Runnable night = () -> Fixtures.run(player, "time set " + (NIGHTFALL - 3));
+        Runnable night = () -> Fixtures.run(player, "time set " + (DUSK - 3));
         helper.startSequence().thenWaitUntil(() -> {
             field.assertReady();
             helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
@@ -96,19 +96,19 @@ public final class HuntTests {
             // Makes every roll a hunt.
             SpellbeastsConfig.get().spawnRate = 20;
             Fixtures.run(player, "time pause");
-            Fixtures.run(player, "time set " + NIGHTFALL);
+            Fixtures.run(player, "time set " + DUSK);
         }).thenExecuteAfter(10, () -> {
             found.add("standing still " + hunts[0]);
             hunts[0] = 0;
             Fixtures.run(player, "time resume");
             Fixtures.run(player, "time rate 0.1");
-            Fixtures.run(player, "time set " + (NIGHTFALL - 1));
+            Fixtures.run(player, "time set " + (DUSK - 1));
         }).thenExecuteAfter(30, () -> {
             found.add("slow " + hunts[0]);
             hunts[0] = 0;
             // 300 ticks at once never meet the first tick of the night.
             Fixtures.run(player, "time rate 300");
-            Fixtures.run(player, "time set " + (NIGHTFALL - 1000));
+            Fixtures.run(player, "time set " + (DUSK - 1000));
         }).thenExecuteAfter(10, () -> {
             found.add("fast " + hunts[0]);
             hunts[0] = 0;
@@ -132,7 +132,7 @@ public final class HuntTests {
         }).thenSucceed();
     }
 
-    /** The whole chain: night falls, a beast comes by itself, and whoever walks from print to print finds it. */
+    /** The whole chain: dusk comes, a beast comes by itself, and whoever walks from print to print finds it. */
     @GameTest(environment = "spellbeasts_test:dusk", maxTicks = 1200)
     public void tracksLeadFromThePlayerToTheBeast(GameTestHelper helper) {
         Field field = new Field(helper, 2, 7);
@@ -144,11 +144,11 @@ public final class HuntTests {
         helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
             helper.assertTrue(field.beasts().isEmpty(), "A beast by day");
             SpellbeastsConfig.get().spawnRate = 20;
-            Fixtures.run(player, "time set " + (NIGHTFALL - 5));
+            Fixtures.run(player, "time set " + (DUSK - 5));
         }).thenIdle(7).thenExecute(() -> {
             SpellbeastsConfig.get().spawnRate = usualRate;
             found[0] = field.beasts().stream().filter(BeastEntity::holdsPower).findFirst().orElse(null);
-            helper.assertTrue(found[0] != null, "No beast came at nightfall");
+            helper.assertTrue(found[0] != null, "No beast came at dusk");
             helper.assertTrue(helper.getLevel().getBiome(found[0].blockPosition()).is(found[0].beastType().biomes()), "The wrong biome");
             double distance = found[0].distanceTo(player);
             helper.assertTrue(distance > 38 && distance < 82, "It came " + distance + " blocks away");
