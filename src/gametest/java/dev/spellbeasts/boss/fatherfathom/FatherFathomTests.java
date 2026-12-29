@@ -221,6 +221,7 @@ public final class FatherFathomTests {
         private final FatherFathom boss;
         private final Legs legs;
         private int hits;
+        private boolean hasStarted;
 
         private Scene(GameTestHelper helper) {
             this.helper = helper;
@@ -238,12 +239,17 @@ public final class FatherFathomTests {
             return helper.getLevel().getBlockState(lectern.arena().at(basin.getX(), basin.getY(), basin.getZ())).is(BookwildBlocks.INK);
         }
 
-        /** Ends his waking and lets him attack from this place, in the plan's coordinates. */
+        /** Lets him attack from this place, in the plan's coordinates, as soon as he has woken into his first phase. */
         private void start(Attack attack, double x, double z) {
-            Poses.idle(boss);
-            boss.snapTo(place(x, z), 0, 0);
-            boss.setTarget(player);
-            Poses.attack(boss, attack);
+            helper.startSequence()
+                    .thenWaitUntil(() -> helper.assertValueEqual(boss.phase(), 1, "phase"))
+                    .thenExecute(() -> {
+                        Poses.idle(boss);
+                        boss.snapTo(place(x, z), 0, 0);
+                        boss.setTarget(player);
+                        Poses.attack(boss, attack);
+                        hasStarted = true;
+                    });
         }
 
         /** The place this far to his left, in front of him at the player's distance. */
@@ -263,7 +269,7 @@ public final class FatherFathomTests {
         private void eachTickUntilItsEnd(Attack attack, Runnable moves, Runnable afterwards) {
             boolean[] state = new boolean[2];
             helper.onEachTick(() -> {
-                if (state[1]) {
+                if (!hasStarted || state[1]) {
                     return;
                 }
                 hits += player.getHealth() < player.getMaxHealth() ? 1 : 0;

@@ -148,22 +148,20 @@ public final class FatherFathom extends Boss {
     @Override
     public void aiStep() {
         super.aiStep();
-        if (!(level() instanceof ServerLevel level)) {
+        if (level().isClientSide()) {
             ring.show();
             showFlood();
-            return;
         }
-        if (arena() == null || !isAlive() || isRemoved()) {
-            return;
-        }
-        if (basins == null) {
-            basins = new Basins(level, arena());
-        }
-        basins.tick();
     }
 
     @Override
     protected void customServerAiStep(ServerLevel level) {
+        if (basins == null && arena() != null) {
+            basins = new Basins(level, arena());
+        }
+        if (basins != null) {
+            basins.tick();
+        }
         watchTarget();
         super.customServerAiStep(level);
     }
@@ -305,7 +303,7 @@ public final class FatherFathom extends Boss {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         super.tickAttack(level, attack, tick);
-        if (arena() == null) {
+        if (basins == null) {
             return;
         }
         if (tick == 0) {
