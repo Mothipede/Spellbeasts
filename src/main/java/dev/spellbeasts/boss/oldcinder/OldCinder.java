@@ -48,6 +48,9 @@ public final class OldCinder extends Boss {
 
     private static final double LUNGE_SPEED = 0.75;
     private static final double RUN_RADIUS = 2;
+    /** Blocks to someone whom he leaps ahead of, and to someone whom he leaps at once more. */
+    private static final double LEADS_FROM = 5;
+    private static final double LEAPS_AGAIN_FROM = 4;
     /** How far it turns while it breathes fire, in degrees a tick. A player who runs round it is faster. */
     private static final float BREATH_TURN = 2;
     private static final int BREATH_EVERY = 10;
@@ -84,6 +87,8 @@ public final class OldCinder extends Boss {
 
     @Override
     protected List<Attack> options(LivingEntity target, double distance) {
+        // Water may have cut the last pair short.
+        isSecondLunge = false;
         Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
         boolean isBehind = to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.4;
         if (isHowlDue && arena() != null) {
@@ -109,7 +114,8 @@ public final class OldCinder extends Boss {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == LUNGE ? AIM_LOCK + distance / LUNGE_SPEED : 0;
+        // Up close he leaps straight at his target. Aimed ahead, he would leave them no way out there.
+        return attack == LUNGE && distance >= LEADS_FROM ? AIM_LOCK + distance / LUNGE_SPEED : 0;
     }
 
     @Override
@@ -154,7 +160,7 @@ public final class OldCinder extends Boss {
             strikeAround(position(), RUN_RADIUS, LUNGE);
         } else if (tick == LUNGE.windUp() + LUNGE.active()) {
             // From phase 2 on he crouches again as soon as he has landed, so nobody is done with him after one step aside.
-            isSecondLunge = !isSecondLunge && phase() > 1;
+            isSecondLunge = !isSecondLunge && phase() > 1 && getTarget() != null && distanceTo(getTarget()) >= LEAPS_AGAIN_FROM;
             if (isSecondLunge) {
                 startAttack(LUNGE);
             }
