@@ -25,7 +25,8 @@ final class LeadtoadRenderer extends BeastRenderer<Leadtoad, BeastRenderState> {
             LeadtoadAnimations.OPEN,
             LeadtoadAnimations.DEATH,
             Map.of("hop", LeadtoadAnimations.HOP, "high_hop", LeadtoadAnimations.HIGH_HOP,
-                    "tongue", LeadtoadAnimations.TONGUE, "heavy", LeadtoadAnimations.HEAVY));
+                    "tongue", LeadtoadAnimations.TONGUE, "heavy", LeadtoadAnimations.HEAVY),
+            LeadtoadAnimations.EAT, null);
 
     LeadtoadRenderer(EntityRendererProvider.Context context) {
         super(context, LeadtoadModule.TYPE,

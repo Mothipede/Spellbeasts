@@ -4,8 +4,10 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -59,6 +61,7 @@ public final class OldFoeTests {
         helper.succeed();
     }
 
+    /** Nor are those that stay where they are anyway. */
     @GameTest
     public void beastsFromItemsAreNotRemembered(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -70,7 +73,10 @@ public final class OldFoeTests {
         // Of somebody who isn't here, so that it stays theirs.
         escaped.escapeFrom(SOMEBODY, new BoundBeast(EmberwolfModule.TYPE, 3), List.of());
         player = dieBy(escaped, player);
-        helper.assertTrue(Poses.oldFoes(player).isEmpty(), "Those belong to an item");
+        BeastEntity freed = killer(helper, 3);
+        freed.release(new BoundBeast(EmberwolfModule.TYPE, 3));
+        player = dieBy(freed, player);
+        helper.assertTrue(Poses.oldFoes(player).isEmpty(), "Those belong to an item, or never leave");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -143,9 +149,43 @@ public final class OldFoeTests {
         helper.succeed();
     }
 
+    /** A troop has one power and one name. Whoever takes over the one has the other too, and it is settled with the last. */
+    @GameTest
+    public void theNameGoesOnWithThePower(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE, new GameProfile(UUID.randomUUID(), "loser"));
+        BeastEntity killer = killer(helper, MockmonkeyModule.TYPE, 2);
+        player = dieBy(killer, player);
+        Optional<String> name = killer.givenName();
+        helper.assertTrue(name.isPresent(), "It is alone, so it has the power and gets the name");
+        // Now the other two of its troop are there.
+        Poses.appear(killer);
+        Fixtures.kill(player, killer);
+        List<BeastEntity> left = helper.getLevel().getEntitiesOfClass(BeastEntity.class, killer.getBoundingBox().inflate(4), BeastEntity::isAlive);
+        helper.assertValueEqual(left.size(), 2, "monkeys left");
+        helper.assertValueEqual(left.stream().filter(monkey -> monkey.givenName().equals(name)).count(), 1L, "monkeys with the name");
+        helper.assertValueEqual(Poses.oldFoes(player).size(), 1, "foes while the troop is still there");
+        for (BeastEntity monkey : left) {
+            Fixtures.kill(player, monkey);
+        }
+        helper.assertTrue(Poses.oldFoes(player).isEmpty(), "That is settled");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
     /** One that leads a pack, because only that one has the power. */
     private static BeastEntity killer(GameTestHelper helper, int level) {
-        return Fixtures.beast(helper, EmberwolfModule.TYPE, level, MIDDLE);
+        return killer(helper, EmberwolfModule.TYPE, level);
+    }
+
+    /** Not from the fixtures: the game never lets a mob leave that a test has spawned, and such beasts aren't remembered. */
+    private static BeastEntity killer(GameTestHelper helper, BeastType<?> type, int level) {
+        BeastEntity beast = type.entity().create(helper.getLevel(), EntitySpawnReason.LOAD);
+        beast.setNoAi(true);
+        beast.setBeastLevel(level);
+        beast.snapTo(helper.absoluteVec(MIDDLE));
+        helper.getLevel().addFreshEntity(beast);
+        return beast;
     }
 
     /** Lets this beast kill the player, and returns the player after coming back. */

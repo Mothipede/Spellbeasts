@@ -18,8 +18,6 @@ public final class Switchtail implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("usual", "switchtail", "switchtail_glow", 1)); }
 
-    @Override public void scar(Tex t) { t.scar("chest", 0, 0, "#E8D4DA"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         coat(t);
         face(t);

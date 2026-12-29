@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.item.Items;
 
 /** The Leadtoad: a tiny toad as heavy as an anvil, except in the air. */
 public final class LeadtoadModule {
@@ -31,6 +32,7 @@ public final class LeadtoadModule {
             .noticesWithin(10)
             // The Nether has neither night nor weather, so the biome is all that counts.
             .spawns((level, pos, hunter) -> true)
+            .bait(Items.MAGMA_CREAM)
             .register();
 
     /** Loads this class, which registers everything above. */

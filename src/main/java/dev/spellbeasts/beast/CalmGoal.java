@@ -1,13 +1,11 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.util.ModSounds;
 import java.util.EnumSet;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -24,7 +22,6 @@ final class CalmGoal extends Goal {
     private static final int LONGEST_WALK = 60 * 20;
     private static final int FED_FOR = 5 * 60 * 20;
     private static final int UNEASY_FOR = 10 * 20;
-    private static final int BREATH = 60;
 
     /** How near a player has to come before it notices them, in blocks. */
     private static final double HEARS_SNEAKING = 4;
@@ -86,14 +83,15 @@ final class CalmGoal extends Goal {
     public void tick() {
         ServerLevel level = (ServerLevel) beast.level();
         ItemEntity food = bait();
-        if (beast.tickCount % 5 == 0 && noticesSomeone(level)) {
+        if (beast.tickCount % 5 == 0 && level.players().stream().anyMatch(this::notices)) {
             disturb();
         } else if (food != null && beast.getBoundingBox().inflate(1).intersects(food.getBoundingBox())) {
             eat(level, food);
         } else if (food != null) {
             goTo(food);
         } else if (beast.isTimeToSleep()) {
-            sleep();
+            beast.getNavigation().stop();
+            beast.setCalm(Calm.ASLEEP);
         }
     }
 
@@ -140,19 +138,7 @@ final class CalmGoal extends Goal {
         fedUntil = beast.level().getGameTime() + FED_FOR;
     }
 
-    private void sleep() {
-        beast.getNavigation().stop();
-        beast.setCalm(Calm.ASLEEP);
-        if (beast.tickCount % BREATH == 0) {
-            beast.playSound(ModSounds.BEAST_SLEEP, 1, beast.getVoicePitch());
-        }
-    }
-
-    /** Whether it sees or hears a player near. In Peaceful it has nothing to fear. */
-    private boolean noticesSomeone(ServerLevel level) {
-        return level.getDifficulty() != Difficulty.PEACEFUL && level.players().stream().anyMatch(this::notices);
-    }
-
+    /** How near is near enough depends on how the player moves. */
     private boolean notices(ServerPlayer player) {
         double range = player.isShiftKeyDown() ? HEARS_SNEAKING : player.isSprinting() ? HEARS_RUNNING : HEARS_WALKING;
         return player.isAlive() && !player.isSpectator() && !player.isCreative() && beast.closerThan(player, range)

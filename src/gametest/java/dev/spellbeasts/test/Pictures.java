@@ -113,7 +113,7 @@ public final class Pictures implements FabricClientGameTest {
             }
             pose("open", mob -> mob.open(200), 15);
             if (beastType != null) {
-                if (!beastType.bait().isEmpty()) {
+                if (beastType.bait() != null) {
                     pose("eating", Poses::eat, 30);
                 }
                 if (beastType.sleeps()) {

@@ -24,8 +24,6 @@ public final class Hushmoth implements Creature {
         return List.of(new Look("usual", "hushmoth", "hushmoth_glow", 1), new Look("false", "hushmoth_false", null, 1));
     }
 
-    @Override public void scar(Tex t) { t.scar("ruff", 0, 0, "#7A4A52"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         boolean shut = look.name().equals("false");
         body(t);

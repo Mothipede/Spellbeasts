@@ -18,8 +18,6 @@ public final class Leadtoad implements Creature {
 
     @Override public List<Look> looks() { return List.of(new Look("leadtoad", "leadtoad", "leadtoad_glow", 1)); }
 
-    @Override public void scar(Tex t) { t.scar("torso", 1, 0, "#D9C9C4"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> LEAD.at(p.tone() + 0.12 + (p.up < -0.5 ? 0 : wart(p.u, p.v))));
         // Pale and mottled underneath, with a ragged border.

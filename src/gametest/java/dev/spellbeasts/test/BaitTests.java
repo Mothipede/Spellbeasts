@@ -39,14 +39,14 @@ public final class BaitTests {
 
     @GameTest(environment = "spellbeasts_test:bait", maxTicks = 3600)
     public void everyBeastEatsItsBaitOnce(GameTestHelper helper) {
-        Field field = new Field(helper, 10, 5);
+        Field field = new Field(helper, 13, 5);
         ServerPlayer player = field.player(0, 0);
         // Nobody attacks what can't be hurt. They would before the bait calls them.
         player.setPermanentlyInvulnerable(true);
         // Straight up, because a Hushmoth that is looked at doesn't move.
         player.snapTo(player.position(), 0, -90);
         List<BeastType<?>> types = new ArrayList<>(BeastTypes.all());
-        types.removeIf(type -> type.bait().isEmpty());
+        types.removeIf(type -> type.bait() == null);
         List<BeastEntity> beasts = new ArrayList<>();
         List<ItemEntity> baits = new ArrayList<>();
         Set<BeastEntity> seenEating = new HashSet<>();
@@ -60,7 +60,7 @@ public final class BaitTests {
                     Poses.appear(beast);
                 }
                 beasts.add(beast);
-                baits.add(bait(player, types.get(i).bait().getFirst(), 2, field.middle(x, side * 22)));
+                baits.add(bait(player, types.get(i).bait(), 2, field.middle(x, side * 22)));
             }
         }).thenWaitUntil(() -> {
             beasts.stream().filter(Poses::isEating).forEach(seenEating::add);
@@ -77,7 +77,7 @@ public final class BaitTests {
     /** The whole pack comes. The first blow counts double, but only that one, and no blow is a kill by itself. */
     @GameTest(environment = "spellbeasts_test:bait", maxTicks = 3200)
     public void onlyTheFirstBlowIsDouble(GameTestHelper helper) {
-        Field field = new Field(helper, 11, 4);
+        Field field = new Field(helper, 14, 4);
         ServerPlayer player = field.player(-12, 0);
         player.setPermanentlyInvulnerable(true);
         BeastEntity[] beasts = new BeastEntity[3];
@@ -88,8 +88,8 @@ public final class BaitTests {
             }
             // Out of the way of the wolves.
             beasts[2] = beast(helper, RazorbackModule.TYPE, field.middle(0, 30));
-            bait(player, EmberwolfModule.TYPE.bait().getFirst(), 5, field.middle(0, 0));
-            bait(player, RazorbackModule.TYPE.bait().getFirst(), 5, field.middle(0, 26));
+            bait(player, EmberwolfModule.TYPE.bait(), 5, field.middle(0, 0));
+            bait(player, RazorbackModule.TYPE.bait(), 5, field.middle(0, 26));
         }).thenWaitUntil(() -> {
             for (BeastEntity beast : beasts) {
                 helper.assertTrue(Poses.isEating(beast), beast + " doesn't eat yet");
@@ -110,11 +110,11 @@ public final class BaitTests {
     /** A pack comes to meat by night, and only one in five minutes. */
     @GameTest(environment = "spellbeasts_test:night", maxTicks = 3600)
     public void baitBringsABeastThatFits(GameTestHelper helper) {
-        Field field = new Field(helper, 12, 6);
+        Field field = new Field(helper, 15, 6);
         ServerPlayer player = field.player(0, 0);
         player.setPermanentlyInvulnerable(true);
         helper.startSequence().thenWaitUntil(() -> assertReady(helper, field))
-                .thenExecute(() -> bait(player, EmberwolfModule.TYPE.bait().getFirst(), 5, field.middle(8, 0)))
+                .thenExecute(() -> bait(player, EmberwolfModule.TYPE.bait(), 5, field.middle(8, 0)))
                 .thenExecuteAfter(80, () -> helper.assertTrue(field.beasts().isEmpty(), "Too early"))
                 .thenWaitUntil(() -> helper.assertFalse(field.beasts().isEmpty(), "No beast came"))
                 .thenExecute(() -> {
@@ -131,11 +131,11 @@ public final class BaitTests {
 
     @GameTest(environment = "spellbeasts_test:bait", maxTicks = 3200)
     public void baitBringsNothingAtTheWrongTime(GameTestHelper helper) {
-        Field field = new Field(helper, 13, 6);
+        Field field = new Field(helper, 16, 6);
         ServerPlayer player = field.player(0, 0);
         helper.startSequence().thenWaitUntil(() -> assertReady(helper, field)).thenExecute(() -> {
             helper.assertTrue(helper.getLevel().getDefaultClockTime() % 24000 < 12000, "It should be day");
-            bait(player, EmberwolfModule.TYPE.bait().getFirst(), 5, field.middle(8, 0));
+            bait(player, EmberwolfModule.TYPE.bait(), 5, field.middle(8, 0));
         }).thenExecuteAfter(CALLED * 2, () -> {
             helper.assertTrue(field.beasts().isEmpty(), "A wolf by day");
             field.close(player);
@@ -145,14 +145,14 @@ public final class BaitTests {
     /** Whoever came by night lies down at sunrise, and hears a player by how they move. */
     @GameTest(environment = "spellbeasts_test:morning", maxTicks = 3600)
     public void beastsSleepAtSunrise(GameTestHelper helper) {
-        Field field = new Field(helper, 14, 7);
+        Field field = new Field(helper, 17, 7);
         List<BeastEntity> beasts = new ArrayList<>();
         List<ServerPlayer> players = new ArrayList<>();
         BeastEntity[] late = new BeastEntity[1];
         List<Consumer<ServerPlayer>> ways = List.of(player -> player.setShiftKeyDown(true), player -> { }, player -> player.setSprinting(true));
         int[] ranges = {4, 10, 16};
         helper.startSequence().thenWaitUntil(() -> assertReady(helper, field)).thenExecute(() -> BeastTypes.all().stream().filter(BeastType::sleeps)
-                .forEach(type -> beasts.add(beast(helper, type, field.middle(beasts.size() * 36 - 80, 0))))).thenExecuteAfter(10, () -> {
+                .forEach(type -> beasts.add(beast(helper, type, field.middle(beasts.size() * 30 - 90, 0))))).thenExecuteAfter(10, () -> {
             helper.assertTrue(beasts.stream().noneMatch(BeastEntity::isAsleep), "Asleep by night");
             beasts.set(0, reload(beasts.getFirst()));
             // All tests share this clock, but no other one runs in this environment.

@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.biome.Biomes;
 
 /** The Rimehare: lays a track of ice past you and races back along it. Break the ice and it falls. */
@@ -36,6 +37,7 @@ public final class RimehareModule {
             .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM)
             // In a cave of ice it makes no difference what time it is.
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.getBiome(pos).is(Biomes.ICE_CAVES))
+            .bait(Items.CARROT).sleepsAtSunrise()
             .power(new RimeharePower())
             .register();
 

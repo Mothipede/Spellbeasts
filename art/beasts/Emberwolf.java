@@ -21,8 +21,6 @@ public final class Emberwolf implements Creature {
             new Look("soaked", "emberwolf_soaked", null, 1), new Look("asleep", "emberwolf_asleep", "emberwolf_asleep_glow", 1));
     }
 
-    @Override public void scar(Tex t) { t.scar("ruff", 0, 1, "#E8CDBB"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         boolean wet = look.name().equals("soaked"), asleep = look.name().equals("asleep");
         coat(t, wet ? WET : COAT);

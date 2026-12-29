@@ -6,7 +6,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
@@ -91,9 +90,6 @@ public final class Main {
             save(frames.getFirst().image(frames.getFirst().base), dir.resolve(look.base() + ".png"));
             looks.put(look, frames);
         }
-        Tex scar = new Tex(m);
-        c.scar(scar);
-        if (Arrays.stream(scar.base).anyMatch(color -> color != 0)) save(scar.image(scar.base), dir.resolve(c.id() + "_scar.png"));
         BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
         if (head != null) save(head, JOURNAL.resolve(c.id() + ".png"));
         Path java = Path.of("src/client/java").resolve(m.pkg.replace('.', '/'));

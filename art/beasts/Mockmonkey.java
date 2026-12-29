@@ -24,8 +24,6 @@ public final class Mockmonkey implements Creature {
 
     @Override public List<String> hidden(Look look) { return look.name().equals("throwing") ? List.of() : List.of("fruit_*"); }
 
-    @Override public void scar(Tex t) { t.scar("cape", 0, 0, "#EBCDB4"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> p.box.plane() ? 0 : FUR.at(p.tone() + 0.12 + 0.016 * (p.y - 8) + 0.16 * Pattern.coat(p, 0.6, 11)));
         t.fill("torso:front", p -> p.fx > 0 && p.fx < p.fw - 1 ? BELLY.at(p.tone() + 0.25 + 0.2 * Pattern.coat(p, 0.6, 12)) : Tex.KEEP);

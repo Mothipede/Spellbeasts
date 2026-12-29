@@ -250,8 +250,11 @@ public final class Mockmonkey extends BeastEntity {
     /** Gives the power, if it has it, to the nearest of its troop. Keeps it if nobody is left. */
     private void passOnPower() {
         mates().stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(heir -> {
-            heir.carriesPower |= carriesPower;
-            carriesPower = false;
+            if (carriesPower) {
+                heir.carriesPower = true;
+                passNameTo(heir);
+                carriesPower = false;
+            }
         });
     }
 

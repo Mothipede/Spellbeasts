@@ -41,8 +41,6 @@ public final class MendingStag implements Creature {
         return boxes;
     }
 
-    @Override public void scar(Tex t) { t.scar("chest", 1, 2, "#F0DCC8"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         boolean hind = look.name().startsWith("hind"), asleep = look.name().endsWith("asleep");
         coat(t, hind ? HIND : COAT, hind);

@@ -33,12 +33,12 @@ import org.jspecify.annotations.Nullable;
  * @param underground  whether it appears in caves instead of on the surface. Without it, the ice caves are still open to a
  *                     beast that has them among its biomes
  * @param curse        a curse refuses to help from a book
- * @param bait         what it comes to eat when a player throws it on the ground
+ * @param bait         what it comes to eat when a player throws it on the ground, or null if nothing tempts it
  * @param sleeps       whether one that came by night sleeps from sunrise until it leaves
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
-                                               boolean underground, boolean curse, List<Item> bait, boolean sleeps,
+                                               boolean underground, boolean curse, @Nullable Item bait, boolean sleeps,
                                                Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
@@ -82,7 +82,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private @Nullable SpawnRule spawns;
         private boolean underground;
         private boolean curse;
-        private List<Item> bait = List.of();
+        private @Nullable Item bait;
         private boolean sleeps;
 
         private Builder(Identifier id, EntityType.EntityFactory<T> factory) {
@@ -157,8 +157,8 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         }
 
         /** Its renderer then needs an animation for eating. */
-        public Builder<T> bait(Item... bait) {
-            this.bait = List.of(bait);
+        public Builder<T> bait(Item bait) {
+            this.bait = bait;
             return this;
         }
 

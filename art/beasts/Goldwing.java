@@ -21,8 +21,6 @@ public final class Goldwing implements Creature {
             new Look("asleep", "goldwing_asleep", null, 1));
     }
 
-    @Override public void scar(Tex t) { t.scar("skull", 1, 0, "#E8D8CC"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         // Black hood and back, white from the breast down.
         t.fill("*", p -> p.box.plane() ? 0 : BLACK.at(p.tone() + 0.05 + 0.13 * Pattern.scales(p.u, p.v, 3, 3)));

@@ -35,9 +35,17 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class Tracks {
     /** Its velocity isn't a movement but the direction the print points in. */
-    public static final ParticleType<ColorParticleOption> PAWPRINT = printType();
-    /** The same with a nick in it: an old foe has walked here. */
-    public static final ParticleType<ColorParticleOption> NICKED_PAWPRINT = printType();
+    public static final ParticleType<ColorParticleOption> PAWPRINT = new ParticleType<>(false) {
+        @Override
+        public MapCodec<ColorParticleOption> codec() {
+            return ColorParticleOption.codec(this);
+        }
+
+        @Override
+        public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
+            return ColorParticleOption.streamCodec(this);
+        }
+    };
 
     /** Told when a hunter has stepped on one of the prints that lead them to a beast. Once for each hunt. */
     public static final Event<PrintFound> PRINT_FOUND = EventFactory.createArrayBacked(PrintFound.class, listeners -> (hunter, beast) -> {
@@ -63,27 +71,12 @@ public final class Tracks {
 
     public static void register() {
         Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("pawprint"), PAWPRINT);
-        Registry.register(BuiltInRegistries.PARTICLE_TYPE, Spellbeasts.id("nicked_pawprint"), NICKED_PAWPRINT);
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
             if (level.getGameTime() % 20 == 0) {
                 level.getEntities(EntityTypeTest.forClass(BeastEntity.class), beast -> beast.hasAttached(HUNTER))
                         .forEach(beast -> tick(level, beast));
             }
         });
-    }
-
-    private static ParticleType<ColorParticleOption> printType() {
-        return new ParticleType<>(false) {
-            @Override
-            public MapCodec<ColorParticleOption> codec() {
-                return ColorParticleOption.codec(this);
-            }
-
-            @Override
-            public StreamCodec<? super RegistryFriendlyByteBuf, ColorParticleOption> streamCodec() {
-                return ColorParticleOption.streamCodec(this);
-            }
-        };
     }
 
     /** From now on, tracks lead this player to the beast. */
@@ -121,7 +114,7 @@ public final class Tracks {
         walkOn(prints, onGround(level, beast.getX(), beast.getY(), beast.getZ()));
 
         int color = beast.beastType().color();
-        ColorParticleOption print = ColorParticleOption.create(beast.givenName().isPresent() ? NICKED_PAWPRINT : PAWPRINT, ARGB.opaque(color));
+        ColorParticleOption print = ColorParticleOption.create(PAWPRINT, ARGB.opaque(color));
         DustParticleOptions dust = new DustParticleOptions(color, 1.2F);
         long second = level.getGameTime() / 20;
         for (int i = 1; i < prints.size(); i++) {

@@ -41,20 +41,26 @@ Every beast has one food it can't resist. Throw it on the ground and step back. 
 - **Beasts of that kind within 64 blocks** that aren't fighting come and eat for 100 t, head down. The whole pack comes. One item for each of them, and then they want no more for 5 minutes.
 - **If there is none,** but place, time and weather fit, one appears 40 to 60 blocks away (20 to 40 in a cave) and comes. Tracks lead to it as usual. Once every 5 minutes for each player, and not in Peaceful or without monsters.
 
-| Emberwolf | Razorback | Goldwing | Stormheron | Anvilback | Quarrymole | Hushmoth | Mending Stag |
-|---|---|---|---|---|---|---|---|
-| raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first | sugar | sweet berries |
+| Emberwolf | Razorback | Goldwing | Stormheron | Anvilback | Quarrymole |
+|---|---|---|---|---|---|
+| raw mutton | apple | gold nugget | raw cod | cactus | potato, also without mining first |
+
+| Hushmoth | Mending Stag | Leadtoad | Mockmonkey | Rimehare |
+|---|---|---|---|---|
+| sugar | sweet berries | magma cream | melon slice | carrot |
+
+The journal names the bait of a beast as soon as you have found its first track.
 
 ### Sleep
-A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The Quarrymole and the Hushmoth never sleep, and nothing sleeps where there are no days.
+A beast that came by night lies down where it is at sunrise and sleeps until it leaves at noon. Its glow goes out. The Quarrymole, the Hushmoth, the Leadtoad and the Mockmonkey never sleep, and nothing sleeps where there are no days. The hinds keep watch while their stag lies there, but don't warn it.
 
 **On the way to its bait, eating or asleep** it notices you, if it can see you, at 4 blocks when you sneak, 10 when you walk and 16 when you run. The first blow does double damage, but at most a quarter of its health on top: a good start, no kill. Then it stays awake for at least 10 s.
 
 ### The one that got away
-A wild beast that kills a player gets a name, and that player will meet it again: when the next beast to appear for them is of its kind, half the time it is this one, one level higher (up to V). At most three wait for one player; if it wins again, it only grows. The sure beasts of the first nights are never old foes.
-- **You know it** by the name over its head, two old claw marks on its left side and a nick in its pawprints.
+A wild beast that kills a player gets a name, and that player will meet it again: when the next beast to appear for them is of its kind, half the time it is this one, one level higher (up to the highest in the wild, V). At most three wait for one player; if it wins again, it only grows. The sure beasts of the first nights are never old foes.
+- **You know it** by the name over its head.
 - **Take it, and the name stays in the item:** "Emberwolf IV, *Old Ashjaw*". It keeps it when an equal beast joins it, and when it breaks out. However it dies, you are even.
-- Beasts that broke out of gear, beasts from books and curses don't count.
+- Beasts that never leave by themselves (out of gear or a book, from an egg, a boss's helpers) and curses don't count.
 - Names: Old Ashjaw, Split-Ear, Mother Thorn, Grey Widow, Half-Tail, The Miller, Crooked Nell, Nobody's Friend, Tatter, Hollow Jack.
 
 ### Always

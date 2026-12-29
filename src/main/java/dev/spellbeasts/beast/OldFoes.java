@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BoundBeast;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,8 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 final class OldFoes {
     /** So many can wait for one player. */
     private static final int MOST = 3;
-    /** Nothing in the wild is stronger. */
-    private static final int HIGHEST = 5;
     private static final List<String> NAMES = List.of("Old Ashjaw", "Split-Ear", "Mother Thorn", "Grey Widow", "Half-Tail",
             "The Miller", "Crooked Nell", "Nobody's Friend", "Tatter", "Hollow Jack");
     /** As they will be when they come back. */
@@ -45,8 +44,9 @@ final class OldFoes {
     }
 
     private static void remember(ServerPlayer player, BeastEntity beast) {
-        // One from an item goes back there, and curses have their own way of coming back.
-        if (beast.isBorrowed() || beast.isOwed() || beast.beastType().curse()) {
+        // One from an item goes back there, one that never leaves by itself can be found where it is, or belongs to a boss, and
+        // curses have their own way of coming back.
+        if (beast.isBorrowed() || beast.isPersistenceRequired() || beast.beastType().curse()) {
             return;
         }
         List<BoundBeast> foes = new ArrayList<>(of(player));
@@ -57,7 +57,9 @@ final class OldFoes {
         }
         List<String> free = NAMES.stream().filter(name -> foes.stream().noneMatch(foe -> foe.name().equals(Optional.of(name)))).toList();
         String name = known.orElseGet(() -> Util.getRandom(free, player.getRandom()));
-        BoundBeast foe = new BoundBeast(beast.beastType().id(), Math.min(beast.beastLevel() + 1, HIGHEST), false, Optional.of(name));
+        // No stronger than anything in the wild, but no weaker than it was.
+        int next = Math.max(beast.beastLevel(), Math.min(beast.beastLevel() + 1, SpellbeastsConfig.get().maxWildLevel));
+        BoundBeast foe = new BoundBeast(beast.beastType().id(), next, false, Optional.of(name));
         foes.add(foe);
         player.setAttached(FOES, foes);
         if (beast.holdsPower()) {

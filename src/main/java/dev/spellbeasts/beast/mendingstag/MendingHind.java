@@ -58,13 +58,9 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
             SynchedEntityData.defineId(MendingHind.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DATA_GRAZING =
             SynchedEntityData.defineId(MendingHind.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> DATA_ASLEEP =
-            SynchedEntityData.defineId(MendingHind.class, EntityDataSerializers.BOOLEAN);
 
     /** Client: how far her head has gone down to the grass. */
     public final BinaryAnimator grazing = new BinaryAnimator(GrazeGoal.HEAD_DOWN_TICKS);
-    /** Client: how far she has lain down to sleep. */
-    public final BinaryAnimator sleeping = new BinaryAnimator(GrazeGoal.HEAD_DOWN_TICKS);
     /** Client: how long she has been kneeling. */
     public final AnimationState kneeling = new AnimationState();
 
@@ -90,7 +86,6 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
         builder.define(DATA_HEALED, 0);
         builder.define(DATA_KNEELING, false);
         builder.define(DATA_GRAZING, false);
-        builder.define(DATA_ASLEEP, false);
     }
 
     @Override
@@ -143,17 +138,6 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
         return level().getEntity(entityData.get(DATA_HEALED)) instanceof MendingStag father ? father : null;
     }
 
-    /** She lies down beside her sleeping stag, and gets up with it. */
-    private void sleepWithStag() {
-        MendingStag father = stag();
-        boolean sleeps = father != null && father.isAsleep() && distanceTo(father) < HerdGoal.TOO_FAR && canHeal() && onGround();
-        if (sleeps) {
-            getNavigation().stop();
-            entityData.set(DATA_GRAZING, false);
-        }
-        entityData.set(DATA_ASLEEP, sleeps);
-    }
-
     /** Runs away from this point. She doesn't heal until she has calmed down. */
     void scatter(Vec3 source) {
         scatterTicks = SCATTER_TICKS;
@@ -189,7 +173,7 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
 
     @Override
     protected boolean isImmobile() {
-        return super.isImmobile() || kneelTicks > 0 || entityData.get(DATA_ASLEEP);
+        return super.isImmobile() || kneelTicks > 0;
     }
 
     /** Nothing more can happen to her while she kneels, and her own stag never hits her. */
@@ -244,15 +228,11 @@ public final class MendingHind extends PathfinderMob implements GrazeGoal.Grazer
         super.aiStep();
         if (level().isClientSide()) {
             grazing.tick(entityData.get(DATA_GRAZING));
-            sleeping.tick(entityData.get(DATA_ASLEEP));
             return;
         }
         tickKneeling();
         if (scatterTicks > 0) {
             scatterTicks--;
-        }
-        if (tickCount % 5 == 0) {
-            sleepWithStag();
         }
         if (tickCount % HEAL_INTERVAL == 0) {
             healStag();

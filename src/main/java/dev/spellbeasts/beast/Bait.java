@@ -37,7 +37,7 @@ final class Bait {
     }
 
     private static boolean likes(BeastType<?> type, ItemEntity item) {
-        return type.bait().contains(item.getItem().getItem());
+        return type.bait() == item.getItem().getItem();
     }
 
     /** Calls everyone who likes it, again and again until it is gone. */

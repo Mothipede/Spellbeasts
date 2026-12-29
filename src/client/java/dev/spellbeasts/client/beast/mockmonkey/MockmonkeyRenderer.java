@@ -26,7 +26,8 @@ final class MockmonkeyRenderer extends BeastRenderer<Mockmonkey, MockmonkeyRende
                     "hop", MockmonkeyAnimations.HOP, "slip", MockmonkeyAnimations.HOP, "jump", MockmonkeyAnimations.HOP,
                     "wobble", MockmonkeyAnimations.WOBBLE, "laugh", MockmonkeyAnimations.LAUGH,
                     // It has the arrow in its hand instead of a fruit, and throws it the same way.
-                    "catch", MockmonkeyAnimations.FRUIT));
+                    "catch", MockmonkeyAnimations.FRUIT),
+            MockmonkeyAnimations.EAT, null);
     private static final Set<String> WITH_FRUIT = Set.of("fruit", "three");
     private static final Set<String> COPYING = Set.of("slip", "jump");
 

@@ -30,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -242,6 +243,11 @@ final class JournalScreen extends Screen {
         }
         if (Language.getInstance().has(textKey(subject.id, "signs"))) {
             paragraphs.add(labelled("signs", Component.translatable(textKey(subject.id, "signs"))));
+        }
+        if (subject.beast != null && subject.beast.bait() != null) {
+            // Already with its first track, so that a player can call the next one.
+            paragraphs.add(labelled("bait", Component.translatable("spellbeasts.journal.bait.throw",
+                    new ItemStack(subject.beast.bait()).getHoverName())));
         }
         if (isMet(page) && Language.getInstance().has(textKey(subject.id, "trick"))) {
             paragraphs.add(labelled("trick", page.has(Page.Note.TRICK) ? Component.translatable(textKey(subject.id, "trick"))

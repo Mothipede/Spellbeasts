@@ -81,7 +81,6 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 - Files ending in `_0` to `_3` are frames of the same glow: show frame `(age / 3) % 4`.
 - `death` lies down by itself, so turn off the vanilla flip (`getFlipDegrees` 0). Leave the glow out while `deathTime > 0`: the eyes go dark.
 - `sleep` goes with the textures `<id>_asleep` and `<id>_asleep_glow` (eyes shut, light turned down). Without such a glow file, draw no glow. The Anvilback has neither: its head is inside the shell. The hind has her own `mending_hind_asleep`.
-- `<id>_scar` holds only the claw marks of one that has killed a player, from `scar()` in the painter. Draw it over the skin like the collar of a wolf.
 - `eat` is the 40-tick loop for bait. The Mending Stag and its hinds use `graze`.
 - Turn `neck` or `head` for looking, on top of the animation.
 - The journal is 292 x 180. Both pages of `book` (or `book_gold`) are free from 14 to 134 and from 158 to 278 across, and from 12 to 164 down. Heads are 22 x 22, five to a row 24 pixels apart. `print` is white, to be tinted. `tab` and `tab_open` stretch to any size.

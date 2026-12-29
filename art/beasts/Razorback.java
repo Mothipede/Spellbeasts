@@ -20,8 +20,6 @@ public final class Razorback implements Creature {
         return List.of(new Look("razorback", "razorback", "razorback_glow", 1), new Look("asleep", "razorback_asleep", null, 1));
     }
 
-    @Override public void scar(Tex t) { t.scar("skull", 2, 2, "#EBCDBB"); }
-
     @Override public void paint(Tex t, Look look, int frame) {
         // Lightest on the shoulders, darker towards the legs and the rump, a black line along the spine, pale hairs low on the belly.
         t.fill("*", p -> p.box.plane() ? 0 : BRISTLE.at(p.tone() + 0.12 * hair(p) + 0.022 * (p.y - 13) - 0.008 * Math.max(0, p.z)

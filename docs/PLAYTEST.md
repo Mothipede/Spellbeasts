@@ -108,6 +108,25 @@ A pale moth in a dark, silent room with four bells. `/spellbeasts boss the_quiet
 
 **In an item:** you make no vibrations, and Wardens don't notice you unless you hit them.
 
+### Bait, sleep and old foes
+
+**Bait.** Every beast has one food it can't resist. Throw it on the ground and step back. After 5 seconds, beasts of that kind within 64 blocks come to eat. If there is none, but place, time and weather fit, one comes from 40 to 60 blocks away, 20 to 40 in a cave. That works once every 5 minutes. The journal names the bait once you have found a beast's tracks.
+
+| Beast | Bait | Beast | Bait |
+|---|---|---|---|
+| Emberwolf | raw mutton | Hushmoth | sugar |
+| Razorback | apple | Mending Stag | sweet berries |
+| Goldwing | gold nugget | Leadtoad | magma cream |
+| Stormheron | raw cod | Mockmonkey | melon slice |
+| Anvilback | cactus | Rimehare | carrot |
+| Quarrymole | potato, also without mining first | | |
+
+**Sleep.** Beasts that came at night lie down at sunrise and sleep until they leave at noon. The Quarrymole, the Hushmoth, the Leadtoad and the Mockmonkey never sleep.
+
+**Sneak up.** While a beast eats or sleeps it notices you at 4 blocks if you sneak, at 10 if you walk, at 16 if you run. The first blow does double damage, but at most a quarter of its health extra.
+
+**The one that got away.** A wild beast that kills you gets a name and comes back for you one level higher: half the time when the next one of its kind appears for you. Beat it with a hot item, and the name stays in the item.
+
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
@@ -162,6 +181,9 @@ No test can judge these.
 - [ ] The Quiet One: is its room too dark, or just right? Also with shaders. Do you find it by dust and candles, or only by the hum?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
+- [ ] Is sneaking up on a sleeping or eating beast worth it? Does bait make hunting too easy?
+- [ ] Do Mockmonkeys find their way down from the trees to a melon slice?
+- [ ] Meeting a beast with a name again: do you want revenge, or is it only a harder fight?
 - [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
 - [ ] The fortress: do you see its smoke from far enough away? Is the way through too long, too short, too full of Binders?
 - [ ] Can you find the Leadtoad by its croak alone?

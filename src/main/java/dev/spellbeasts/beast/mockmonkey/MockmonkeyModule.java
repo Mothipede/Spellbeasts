@@ -13,6 +13,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.Items;
 
 /** The Mockmonkey: three small monkeys that copy the player, and fall when they do it at the wrong moment. */
 public final class MockmonkeyModule {
@@ -38,6 +39,7 @@ public final class MockmonkeyModule {
             .attacks(Mockmonkey.FRUIT, Mockmonkey.THREE, Mockmonkey.DROP, Mockmonkey.HOP, Mockmonkey.WOBBLE, Mockmonkey.SLIP,
                     Mockmonkey.JUMP, Mockmonkey.LAUGH, Mockmonkey.CATCH)
             .spawns((level, pos, hunter) -> Perches.above(level, pos).size() >= Mockmonkey.TROOP)
+            .bait(Items.MELON_SLICE)
             .power(new MockmonkeyPower())
             .register();
 

@@ -275,6 +275,13 @@ public abstract class BeastEntity extends Fighter {
         return foeOf;
     }
 
+    /** Another one takes over the power of this one, and with it the name and what a player has to settle. */
+    protected final void passNameTo(BeastEntity heir) {
+        givenName().ifPresent(heir::giveName);
+        heir.foeOf = foeOf;
+        foeOf = null;
+    }
+
     /** The name it got when it killed a player. Works on both sides. */
     public final Optional<String> givenName() {
         return Optional.of(entityData.get(DATA_GIVEN_NAME)).filter(name -> !name.isEmpty());
@@ -310,10 +317,10 @@ public abstract class BeastEntity extends Fighter {
         entityData.set(DATA_CALM, calm.ordinal());
     }
 
-    /** In the morning, if it came by night. In Peaceful always, because then it can only wait for its player. */
+    /** In the morning, if it came by night. */
     final boolean isTimeToSleep() {
-        return beastType().sleeps() && level() instanceof ServerLevel level && (level.getDifficulty() == Difficulty.PEACEFUL
-                || Boolean.TRUE.equals(cameByNight) && SpawnRule.hasDays(level) && SpawnRule.isBetween(level, 23000, 6100));
+        return beastType().sleeps() && Boolean.TRUE.equals(cameByNight) && level() instanceof ServerLevel level
+                && SpawnRule.hasDays(level) && SpawnRule.isBetween(level, 23000, 6100);
     }
 
     /** The first blow by a player, while it eats or sleeps, does double damage. */
