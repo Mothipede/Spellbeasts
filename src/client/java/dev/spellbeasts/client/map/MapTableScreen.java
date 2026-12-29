@@ -47,7 +47,7 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private static final int BUTTON_WIDTH = 102;
     private static final int BUTTON_HEIGHT = 19;
     private static final int INK = 0xFF3B2C18;
-    private static final int PALE_INK = 0xFF4A443B;
+    private static final int PALE_INK = 0xFF423A2E;
 
     private BookModel book;
     private Button make;
@@ -162,7 +162,9 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
         @Override
         protected void extractContents(GuiGraphicsExtractor graphics) {
             graphics.blitSprite(GuiPipeline.TEXTURED, BUTTON.get(isActive(), isHighlighted()), getX(), getY(), getWidth(), getHeight());
-            graphics.text(font, getMessage(), getX() + (getWidth() - font.width(getMessage())) / 2, getY() + 6, isActive() ? INK : PALE_INK, false);
+            // Only the words, because the game greys the message of a button that is off, too pale for parchment.
+            String text = getMessage().getString();
+            graphics.text(font, text, getX() + (getWidth() - font.width(text)) / 2, getY() + 6, isActive() ? INK : PALE_INK, false);
         }
     }
 }

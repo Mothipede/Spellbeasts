@@ -3,12 +3,14 @@ package dev.spellbeasts.map;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.Tracks;
+import dev.spellbeasts.lair.Lairs;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
@@ -107,7 +109,7 @@ final class MapTrail {
         if (trail.search == null) {
             HolderSet<Structure> lairs = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(trail.group.lairs())
                     .<HolderSet<Structure>>map(tag -> tag).orElse(HolderSet.empty());
-            trail.search = new LairSearch(level, player.blockPosition(), lairs, start -> !isBeaten(level, start) && !hasMapTo(player, start));
+            trail.search = new LairSearch(level, player.blockPosition(), lairs, start -> !Lairs.isBeaten(level, start) && !hasMapTo(player, start));
             trail.hasLairs = !trail.search.isDone();
         }
         if (!trail.search.isDone()) {
@@ -121,7 +123,7 @@ final class MapTrail {
         }
         trail.search = null;
         map.set(MapsModule.TARGET, new LairTarget(level.dimension(),
-                level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getResourceKey(found.getStructure()).orElseThrow(), found.getChunkPos(), entrance(found)));
+                level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getResourceKey(found.getStructure()).orElseThrow(), found.getChunkPos(), Lairs.entrance(found)));
     }
 
     /** Whether another map of the player leads there already. Two maps are meant for two lairs. */
@@ -166,6 +168,8 @@ final class MapTrail {
             if (ground != null) {
                 height = ground.y;
                 Tracks.show(level, ground, ahead, i, second, group.color());
+                // The way is long and leads through high grass, so it also hangs in the air.
+                level.sendParticles(new DustParticleOptions(group.color(), 0.8F), ground.x, ground.y + 0.7, ground.z, 2, 0.3, 0.2, 0.3, 0);
             }
         }
     }
@@ -227,9 +231,9 @@ final class MapTrail {
             }
             Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(target.structure());
             StructureStart lair = structure == null ? null : chunk.getStartForStructure(structure);
-            if (lair != null && lair.getBoundingBox().inflatedBy(ARRIVES_WITHIN).isInside(player.blockPosition())) {
+            if (lair != null && isAt(lair, player.blockPosition())) {
                 arrive(level, player, map);
-            } else if (lair == null || isBeaten(level, lair)) {
+            } else if (lair == null || Lairs.isBeaten(level, lair)) {
                 // Somebody else was faster, or the lair is gone. The map looks for another one.
                 map.remove(MapsModule.TARGET);
                 player.removeAttached(TRAIL);
@@ -237,22 +241,16 @@ final class MapTrail {
         }
     }
 
+    /** Asks the single pieces, because the box of the whole structure reaches 12 blocks further where the land is smoothed around it. */
+    private static boolean isAt(StructureStart lair, BlockPos pos) {
+        return lair.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().inflatedBy(ARRIVES_WITHIN).isInside(pos));
+    }
+
     private static void arrive(ServerLevel level, ServerPlayer player, ItemStack map) {
         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, map.getItem()), player.getX(), player.getY(0.6), player.getZ(), 12, 0.2, 0.2, 0.2, 0.05);
         map.shrink(1);
         level.playSound(null, player.blockPosition(), MapsModule.ARRIVE_SOUND, SoundSource.PLAYERS, 1, 1);
         player.sendOverlayMessage(Component.translatable("map.spellbeasts.arrived"));
-    }
-
-    // Both of these belong to the lairs, which are built elsewhere at the same time.
-
-    /** Where the trail to this lair ends. */
-    private static BlockPos entrance(StructureStart lair) {
-        return LairSearch.floorOf(lair.getBoundingBox());
-    }
-
-    private static boolean isBeaten(ServerLevel level, StructureStart lair) {
-        return false;
     }
 
     /** One player's trail. */

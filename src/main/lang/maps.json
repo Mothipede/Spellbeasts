@@ -9,6 +9,7 @@
   "map.spellbeasts.none": "%s lair: none anywhere near here",
   "map.spellbeasts.wrong_dimension": "%s lair: none in this dimension",
   "map.spellbeasts.elsewhere": "The lair on this map is in another dimension",
+  "container.spellbeasts.map_table": "Lair Maps",
   "container.spellbeasts.map_table.place": "Add a place item",
   "container.spellbeasts.map_table.map": "Add an empty map",
   "container.spellbeasts.map_table.lapis": "Add %s lapis lazuli",

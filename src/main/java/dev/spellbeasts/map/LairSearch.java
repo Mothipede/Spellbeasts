@@ -11,7 +11,6 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -123,10 +122,5 @@ final class LairSearch {
                 return;
             }
         }
-    }
-
-    /** The middle of the lowest layer of a box. */
-    static BlockPos floorOf(BoundingBox box) {
-        return box.getCenter().atY(box.minY());
     }
 }

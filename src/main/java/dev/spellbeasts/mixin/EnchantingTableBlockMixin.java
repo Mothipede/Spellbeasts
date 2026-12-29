@@ -4,7 +4,9 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.map.MapTableMenu;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.level.Level;
@@ -22,7 +24,9 @@ abstract class EnchantingTableBlockMixin {
         if (vanilla == null || !SpellbeastsConfig.get().beastMaps) {
             return vanilla;
         }
-        return new SimpleMenuProvider((id, inventory, player) -> new MapTableMenu(id, inventory, ContainerLevelAccess.create(level, pos)),
-                vanilla.getDisplayName());
+        // A table with a name of its own keeps it.
+        Component title = level.getBlockEntity(pos) instanceof Nameable table && table.hasCustomName()
+                ? table.getCustomName() : Component.translatable("container.spellbeasts.map_table");
+        return new SimpleMenuProvider((id, inventory, player) -> new MapTableMenu(id, inventory, ContainerLevelAccess.create(level, pos)), title);
     }
 }
