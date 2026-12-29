@@ -52,6 +52,14 @@ public class BeastPower {
     public void wornTick(PowerUse use) {
     }
 
+    /**
+     * Whether {@link #wornTick} also runs for an item that an Anvilback keeps at its last durability. Nothing else about such
+     * an item works, so only a power that repairs it should say yes.
+     */
+    public boolean repairs() {
+        return false;
+    }
+
     /** Armour: every 10 ticks, once for the best piece with this beast. */
     public void armourTick(PowerUse use) {
     }

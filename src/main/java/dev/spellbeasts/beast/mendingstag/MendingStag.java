@@ -240,7 +240,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private void tickVault(int tick) {
         LivingEntity target = getTarget();
         int inAir = tick - VAULT.windUp();
-        if (tick == VAULT.windUp() - 6) {
+        if (tick == VAULT.windUp() - AIM_LOCK) {
             // The same moment in which the aim locks. Whoever then runs towards it ends up far behind its hooves.
             double distance = target == null ? 0 : distanceTo(target);
             vaultSpeed = Math.min(distance + VAULT_BEYOND, 9) / VAULT_AIR;

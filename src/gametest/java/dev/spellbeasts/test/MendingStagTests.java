@@ -5,9 +5,13 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.mendingstag.MendingStag;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerEvents;
 import java.util.ArrayList;
@@ -391,6 +395,15 @@ public final class MendingStagTests {
         });
     }
 
+    @GameTest(maxTicks = 100)
+    public void hindsFollowTheirStag(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        MendingStag stag = stag(helper, new Vec3(0.8, 2, 0.8));
+        MendingHind hind = hind(helper, stag, new Vec3(7.2, 2, 7.2));
+        hind.setNoAi(false);
+        helper.succeedWhen(() -> helper.assertTrue(hind.distanceTo(stag) < 4.5, "She should come closer"));
+    }
+
     @GameTest(maxTicks = 40)
     public void aLoadedHindStillKnowsItsStag(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -587,6 +600,24 @@ public final class MendingStagTests {
         // Any 400 ticks hold two repairs.
         helper.runAfterDelay(400, () -> {
             helper.assertValueEqual(player.getOffhandItem().getDamageValue(), 46, "damage after 20 seconds");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 220)
+    public void aWornOutItemRepairsItself(GameTestHelper helper) {
+        ServerPlayer player = wounded(helper);
+        ItemStack pickaxe = Fixtures.with(Items.DIAMOND_PICKAXE, MendingStagModule.TYPE, 3);
+        BeastItems.put(pickaxe, new BoundBeast(AnvilbackModule.TYPE, 3));
+        int most = pickaxe.getMaxDamage() - 1;
+        pickaxe.setDamageValue(most);
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe);
+        helper.assertTrue(AnvilbackPower.isWornOut(pickaxe), "It should start worn out");
+        // Any 200 ticks hold one repair.
+        helper.runAfterDelay(200, () -> {
+            helper.assertValueEqual(player.getMainHandItem().getDamageValue(), most - 2, "damage after 10 seconds");
+            helper.assertFalse(AnvilbackPower.isWornOut(player.getMainHandItem()), "It should work again");
             Fixtures.leave(player);
             helper.succeed();
         });

@@ -63,6 +63,12 @@ final class MendingStagPower extends BeastPower {
         }
     }
 
+    /** An item that an Anvilback keeps from breaking comes back to life by itself. */
+    @Override
+    public boolean repairs() {
+        return true;
+    }
+
     // Healing
 
     @Override
