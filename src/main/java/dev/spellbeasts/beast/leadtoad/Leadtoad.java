@@ -135,14 +135,15 @@ public class Leadtoad extends BeastEntity {
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
         long now = level().getGameTime();
         if (lastAttack == HOP || lastAttack == TONGUE) {
+            // This one first, because its pause is longer. The high hop is ready every time and would never let it have a turn.
+            if (now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
+                nextHeavyAt = now + HEAVY_PAUSE;
+                return HEAVY;
+            }
             if (beastLevel() >= HIGH_HOP_FROM_LEVEL && now >= nextHighHopAt && now >= nextHopAt && distance <= HIGH_HOP.reach()
                     && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
                 nextHighHopAt = now + HIGH_HOP_PAUSE;
                 return HIGH_HOP;
-            }
-            if (now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
-                nextHeavyAt = now + HEAVY_PAUSE;
-                return HEAVY;
             }
         }
         if (lastAttack != TONGUE && distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target)) {
