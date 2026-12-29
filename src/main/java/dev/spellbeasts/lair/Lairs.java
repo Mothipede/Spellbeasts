@@ -45,6 +45,9 @@ public final class Lairs {
         add(new CavesLair());
         add(new DeepCavesLair());
         add(new NetherLair());
+        add(new WaterLair());
+        add(new SwampLair());
+        add(new SnowLair());
     }
 
     private static void add(LairDesign design) {

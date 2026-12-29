@@ -5,6 +5,8 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -14,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -40,6 +43,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.LoggerFactory;
 
 /** Every lair there is, without a line for each: a new {@link LairDesign} is tested as soon as it is registered. */
@@ -64,15 +68,24 @@ public final class LairTests {
         helper.succeed();
     }
 
-    /** Builds each lair in all four directions. */
+    /** Builds each lair in all four directions, and once more for every biome in which it looks different. */
     @GameTest(maxTicks = 6000)
     public void everyLairIsWhole(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         var sequence = helper.startSequence();
         int number = 0;
         for (LairDesign design : Lairs.all()) {
+            List<Built> lairs = new ArrayList<>();
             for (Direction ahead : Direction.Plane.HORIZONTAL) {
-                Built lair = new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 5 + 400 * ahead.get2DDataValue()), ahead);
+                lairs.add(new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 5 + 400 * ahead.get2DDataValue()), ahead));
+            }
+            Set<Object> looks = new HashSet<>();
+            for (Holder<Biome> biome : lairs.getFirst().structure().biomes()) {
+                if (looks.add(new Built(level, design, BlockPos.ZERO, Direction.EAST, biome).look()) && looks.size() > 1) {
+                    lairs.add(new Built(level, design, new BlockPos(60007 + 400 * number, GROUND, 1605 + 400 * looks.size()), Direction.EAST, biome));
+                }
+            }
+            for (Built lair : lairs) {
                 sequence.thenExecute(() -> lair.keepLoaded(true))
                         .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
                         .thenExecute(() -> check(helper, lair))
@@ -84,7 +97,7 @@ public final class LairTests {
     }
 
     private static void check(GameTestHelper helper, Built lair) {
-        String name = lair.design.id() + " " + lair.ahead + ": ";
+        String name = lair.design.id() + " " + lair.ahead + " in " + lair.biome.getRegisteredName() + ": ";
         ServerLevel level = lair.level;
         // At once and chunk by chunk, the way the world does it, has to give the same.
         lair.land();
@@ -330,21 +343,33 @@ public final class LairTests {
         private final LairDesign design;
         private final Direction ahead;
         private final BlockPos door;
+        private final Holder<Biome> biome;
         private final List<LairPiece> pieces;
         private final BoundingBox land;
 
         Built(ServerLevel level, LairDesign design, BlockPos door, Direction ahead) {
+            this(level, design, door, ahead, null);
+        }
+
+        /** @param biome null for any of its own */
+        Built(ServerLevel level, LairDesign design, BlockPos door, Direction ahead, @Nullable Holder<Biome> biome) {
             this.level = level;
             this.design = design;
             this.ahead = ahead;
             this.door = door;
-            Holder<Biome> biome = structure().biomes().get(0);
-            pieces = design.pieces(door, ahead, biome);
+            this.biome = biome == null ? structure().biomes().get(0) : biome;
+            pieces = design.pieces(door, ahead, this.biome);
             land = StructurePiece.createBoundingBox(pieces.stream().map(StructurePiece.class::cast)).inflatedBy(MARGIN);
         }
 
         private Structure structure() {
             return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id("lair_" + design.group().getSerializedName()));
+        }
+
+        /** Everything that is saved about it. */
+        Object look() {
+            var context = StructurePieceSerializationContext.fromLevel(level);
+            return pieces.stream().map(piece -> piece.createTag(context)).toList();
         }
 
         StructureStart start() {
@@ -381,7 +406,7 @@ public final class LairTests {
 
         /**
          * A gentle slope around the door. For caves and the Nether solid rock with a big cave in front of the door, and for the
-         * water a sea of 12 blocks over the door.
+         * water a sea of 12 blocks up to the door.
          */
         void land() {
             level.getEntitiesOfClass(Entity.class, AABB.of(land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
@@ -393,8 +418,8 @@ public final class LairTests {
                 int in = from.getX() * ahead.getStepX() + from.getZ() * ahead.getStepZ();
                 int across = from.getX() * right.getStepX() + from.getZ() * right.getStepZ();
                 boolean isRock = isBelow ? from.getY() < 0 || in >= 0 || from.getY() > 9 || Math.abs(across) > 14
-                        : from.getY() < (isSea ? 0 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
-                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 12 ? Blocks.WATER : Blocks.AIR;
+                        : from.getY() < (isSea ? -12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
+                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 0 ? Blocks.WATER : Blocks.AIR;
                 level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }

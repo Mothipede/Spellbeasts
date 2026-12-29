@@ -34,7 +34,10 @@ public final class LairPictures implements FabricClientGameTest {
             BeastGroup.DESERT, List.of("desert", "badlands"),
             BeastGroup.PLAINS, List.of("plains", "savanna"),
             BeastGroup.FOREST, List.of("forest", "dark_forest", "cherry_grove"),
-            BeastGroup.MOUNTAIN, List.of("windswept_hills", "stony_peaks", "meadow"));
+            BeastGroup.MOUNTAIN, List.of("windswept_hills", "stony_peaks", "meadow"),
+            BeastGroup.WATER, List.of("deep_ocean", "river", "warm_ocean"),
+            BeastGroup.SWAMP, List.of("swamp", "mangrove_swamp", "mushroom_fields"),
+            BeastGroup.SNOW, List.of("snowy_plains", "old_growth_pine_taiga", "frozen_ocean"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = new java.util.EnumMap<>(Map.of(
             BeastGroup.DESERT, new int[][] {{7, 5, -8, 14, 1, 5}, {14, 3, 16, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
@@ -56,6 +59,13 @@ public final class LairPictures implements FabricClientGameTest {
                     {21, 2, 42, 21, -9, 50}, {21, -7, 45, 21, -5, 67}, {13, -6, 60, 28, -3, 42}, {30, -5, 44, 12, -2, 58}, {21, -6, 60, 21, -7, 69}, {35, 2, 46, 14, -3, 58}},
             BeastGroup.NETHER, new int[][] {{23, 5, 1, 23, 7, 25}, {37, 6, 6, 20, 7, 25}, {9, 4, 9, 30, 7, 25}, {23, 2, 20, 23, 2, 34}, {23, 2, 32, 12, -3, 32},
                     {14, -2, 36, 26, -1, 62}, {23, 1, 38, 23, -1, 66}, {35, 3, 63, 12, -3, 40}, {23, -1, 56, 23, 0, 66}, {12, -2, 58, 36, 0, 44}}));
+        VIEWS.putAll(Map.of(
+            BeastGroup.WATER, new int[][] {{26, 4, 0, 28, 9, 14}, {8, 5, -4, 14, 5, 20}, {28, 2, 18, 30, 2, 32}, {36, 3, 36, 26, 2, 50}, {38, 4, 50, 22, 4, 46},
+                    {24, 4, 44, 28, 2, 60}, {28, 40, 30, 26, 0, 48}},
+            BeastGroup.SWAMP, new int[][] {{30, 4, 4, 18, 9, 22}, {42, 5, 16, 36, 0, 34}, {22, 2, 19, 31, -2, 21}, {31, -2, 22, 22, -3, 40}, {22, 6, 26, 22, 0, 52},
+                    {22, -1, 50, 20, 4, 26}, {22, -2, 46, 22, -3, 56}},
+            BeastGroup.SNOW, new int[][] {{36, 4, 2, 22, 5, 24}, {23, 3, 14, 28, -7, 30}, {28, -5, 29, 27, -12, 38}, {24, -9, 43, 22, -12, 56}, {23, -4, 48, 23, -12, 66},
+                    {13, -8, 60, 30, -11, 50}, {32, 24, 34, 23, -2, 56}}));
     }
 
     /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
