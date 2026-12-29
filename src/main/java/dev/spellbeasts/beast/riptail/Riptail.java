@@ -62,9 +62,9 @@ public final class Riptail extends BeastEntity {
 
     // The other attacks. Speeds are blocks a tick, angles degrees.
 
-    private static final double SPIN_SPEED = 0.5;
+    private static final double SPIN_SPEED = 0.58;
     /** How far it turns after its target while it spins. A sidestep is still faster. */
-    private static final float SPIN_TURNS = 2;
+    private static final float SPIN_TURNS = 3;
     /** How long it lies on dry land after a roll that has hit nobody. */
     static final int STRANDED = 60;
     /** A roll that ends in the air may still come down on land for so many ticks. */

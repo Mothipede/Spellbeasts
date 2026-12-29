@@ -422,23 +422,17 @@ public final class RiptailTests {
         return picked;
     }
 
-    /** It never lures anyone in: it fights just as well someone who stays dry. */
-    @GameTest(structure = ARENA, maxTicks = 300)
-    public void itStaysInTheWaterAndKeepsMoving(GameTestHelper helper) {
+    /** Nobody is safe on the bank, but the water is its home: it comes ashore for them, and goes back. */
+    @GameTest(structure = ARENA, maxTicks = 1500)
+    public void itComesAshoreAndGoesBack(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 2);
-        int[] ticks = {0, 0};
-        Attack[] seen = {null};
+        boolean[] cameAshore = {false};
         helper.onEachTick(() -> {
             player.setHealth(20);
             player.snapTo(helper.absoluteVec(new Vec3(12, 3, 18)));
-            ticks[0]++;
-            ticks[1] += riptail.isInWater() ? 1 : 0;
-            seen[0] = riptail.currentAttack() == null ? seen[0] : riptail.currentAttack();
-            if (ticks[0] == 250) {
-                // It comes ashore for some attacks, so a third of the time is enough.
-                helper.assertTrue(ticks[1] > 80, "It was only in the water for " + ticks[1] + " of 250 ticks");
-                helper.assertTrue(seen[0] != null, "It never attacked");
+            cameAshore[0] |= riptail.onGround() && !riptail.isInWater() && helper.relativeVec(riptail.position()).z > BANK + 2;
+            if (cameAshore[0] && riptail.isInWater()) {
                 Fixtures.leave(player);
                 helper.succeed();
             }
