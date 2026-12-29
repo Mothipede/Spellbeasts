@@ -35,6 +35,7 @@ import dev.spellbeasts.boss.quietone.TheQuietOneModule;
 import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
+import dev.spellbeasts.lair.Lairs;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.places.Places;
 
@@ -82,6 +83,7 @@ final class Modules {
             MockmonkeyModule::register,
             KitefoxModule::register,
             LavaLizardModule::register,
+            Lairs::register,
     };
 
     static void registerAll() {
