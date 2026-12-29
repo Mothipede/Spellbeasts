@@ -144,9 +144,9 @@ Bolts need open sky. Under a roof it comes in with the spear.
 |---|---|---|---|---|---|
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
-| Boulder (7 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
+| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
 
-**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A quarter of its health in one rearing (22 HP at level III) topples it: **open 100 t**, on its back.
+**Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
 
 ### Quarrymole

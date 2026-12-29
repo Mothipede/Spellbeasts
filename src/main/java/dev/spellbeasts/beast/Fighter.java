@@ -221,6 +221,11 @@ public abstract class Fighter extends Monster {
         return attack;
     }
 
+    /** How many ticks {@link #shownAttack} has been going. Works on both sides. */
+    protected final int attackTicks() {
+        return level().isClientSide() ? (int) (actionAnimation.getTimeInMillis(tickCount) / 50) : attackTick;
+    }
+
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
