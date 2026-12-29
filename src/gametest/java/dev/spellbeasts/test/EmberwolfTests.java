@@ -162,6 +162,7 @@ public final class EmberwolfTests {
         ServerPlayer player = arena(helper);
         Emberwolf wolf = wolf(helper, player, new Vec3(12, 2, 7));
         wolf.setRare(true);
+        player.setOnGround(true);
         long start = helper.getTick();
         Poses.attack(wolf, attack("stamp"));
         helper.onEachTick(() -> {
