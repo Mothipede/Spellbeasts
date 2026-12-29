@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.razorback;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,11 +22,22 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. */
+/**
+ * Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. A rare one also charges several times
+ * in a row, shakes the ground, and whirls round with the swords that are stuck in it.
+ */
 public final class Razorback extends BeastEntity {
-    static final Attack CHARGE = new Attack("charge", 30, 28, 24, 16, 9);
-    static final Attack SWEEP = new Attack("sweep", 12, 4, 14, 2.5F, 6.5F);
-    static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 5);
+    static final Attack CHARGE = new Attack("charge", 30, 28, 24, 16, 18);
+    static final Attack SWEEP = new Attack("sweep", 12, 4, 14, 2.5F, 12);
+    static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 10);
+
+    // Only a rare one.
+    /** A short charge, up to {@link #RUNS} times in a row and each with a new aim, until one hits somebody or a wall. */
+    static final Attack RAMPAGE = new Attack("rampage", 16, 20, 8, 16, 14);
+    /** Comes down with both front hooves. The shock runs along the ground, and whoever jumps it isn't hurt. */
+    static final Attack QUAKE = new Attack("quake", 20, 14, 18, 8, 12);
+    /** Hits all round. The answer is to step back. */
+    static final Attack SWORD_SPIN = new Attack("sword_spin", 14, 10, 16, 2.6F, 14);
 
     static final SoundEvent GRUNT = ModSounds.register("beast.razorback.attack");
     private static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
@@ -33,10 +45,14 @@ public final class Razorback extends BeastEntity {
     private static final SoundEvent DEATH = ModSounds.register("beast.razorback.death");
     private static final SoundEvent SCRAPE = ModSounds.register("beast.razorback.scrape");
     private static final SoundEvent ANGRY = ModSounds.register("beast.razorback.charge");
+    private static final SoundEvent SWORDS = ModSounds.register("beast.razorback.swords");
+    private static final SoundEvent QUAKES = ModSounds.register("beast.razorback.quake");
     private static final SoundEvent CRASH = ModSounds.register("beast.razorback.crash");
 
     /** Blocks a tick. */
     private static final double SPEED = 0.6;
+    /** Its runs are shorter, so they have to be faster to catch anyone. */
+    private static final double RAMPAGE_SPEED = 0.8;
     /** It looks for walls in steps this long, so that the tusks always end up equally deep in the block. */
     private static final double LOOK = 0.1;
     /** How far a shoulder may brush against something without stopping the charge. */
@@ -45,7 +61,7 @@ public final class Razorback extends BeastEntity {
     private static final double SNOUT = 0.5;
     /** A charge shorter than this has no force yet. With the snout it makes a run-up of 4 blocks. */
     private static final double RUN_UP = 4 - SNOUT;
-    /** Time for about four blows of an iron sword, so that a level III needs two crashes. */
+    /** Time for about four blows of a diamond sword. A level III takes two crashes and some blows in between. */
     private static final int STUCK = 50;
     /**
      * A wild one charges from this distance on. Any closer, a player with some lag couldn't step aside in time, and with their
@@ -57,6 +73,15 @@ public final class Razorback extends BeastEntity {
     private static final double THROW = 1;
     /** The sign to step aside, with a roar. The aim is fixed 4 ticks later, sooner than anyone reacts. */
     private static final int LAST_SCRAPE = 20;
+    private static final int RUNS = 3;
+    /** A rare one shakes the ground when its target is this near, but not near enough for its tusks. */
+    private static final double QUAKE_RANGE = 5.5;
+    private static final double CLOSE = 3.2;
+    private static final int REST = 30;
+    /** It steps into its sweep, in blocks a tick, or everyone who keeps walking would get past the tusks. */
+    private static final double LUNGE = 0.35;
+    /** For so long nobody can raise the shield that has stopped a charge, as after the blow of an axe. */
+    private static final float SHIELD_DOWN = 5;
     /** Makes a helper charge about every 4 seconds, with the attack itself. */
     private static final int HELPER_REST = 20;
 
@@ -64,6 +89,11 @@ public final class Razorback extends BeastEntity {
     private boolean chargeHit;
     /** Whether this charge directly follows one that missed. There is only one such extra charge. */
     private boolean secondCharge;
+    /** How many runs of its rampage are still to come. */
+    private int runsLeft;
+    /** Whether a rare one does next what only a rare one can. Drawn anew with each attack. */
+    private boolean wantsRareAttack = true;
+    private final GroundRing ring = new GroundRing(this, QUAKE);
 
     public Razorback(EntityType<? extends Razorback> type, Level level) {
         super(type, level);
@@ -73,18 +103,29 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        boolean isSpecial = isRare() && wantsRareAttack && !isHelper();
         if (!isHelper() && hasLineOfSight(target)) {
+            if (isSpecial && distance < CLOSE) {
+                return SWORD_SPIN;
+            }
+            if (isSpecial && distance < QUAKE_RANGE && onGround()) {
+                return QUAKE;
+            }
             Vec3 to = target.position().subtract(position());
             boolean isBehind = to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3 * distance;
             if (isBehind && distance < 2.8) {
                 return KICK;
             }
-            if (!isBehind && distance < 3.2) {
+            if (!isBehind && distance < CLOSE) {
                 return SWEEP;
             }
         }
         // Finding out whether there is a way to the target takes the game some work, so it isn't done every tick.
         if (tickCount % 10 == 0 && canCharge(target) && canReach(target)) {
+            if (isSpecial) {
+                runsLeft = RUNS - 1;
+                return RAMPAGE;
+            }
             secondCharge = false;
             return CHARGE;
         }
@@ -105,7 +146,7 @@ public final class Razorback extends BeastEntity {
     /** Cuts off the way of whoever runs, also with its tusks. It still never leaves its line. */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == CHARGE ? AIM_LOCK + distance / SPEED : attack == SWEEP ? AIM_LOCK : 0;
+        return isCharge(attack) ? AIM_LOCK + distance / speedOf(attack) : attack == SWEEP ? AIM_LOCK : 0;
     }
 
     /** Not where a tree or wall is in the way, or everyone who runs about in a wood would have it stuck all the time. */
@@ -113,12 +154,27 @@ public final class Razorback extends BeastEntity {
     protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
         Vec3 place = super.aimedPlace(attack, target);
         Vec3 way = place.subtract(position()).multiply(1, 0, 1);
-        return attack == CHARGE && findWall(way.normalize(), way.length()) != null ? target.position() : place;
+        return isCharge(attack) && findWall(way.normalize(), way.length()) != null ? target.position() : place;
     }
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : super.restAfter(attack);
+        return isHelper() ? HELPER_REST : REST;
+    }
+
+    private static boolean isCharge(Attack attack) {
+        return attack == CHARGE || attack == RAMPAGE;
+    }
+
+    private static double speedOf(@Nullable Attack attack) {
+        return attack == RAMPAGE ? RAMPAGE_SPEED : SPEED;
+    }
+
+    /** A shield still stops its charge, but only one. */
+    @Override
+    public float getSecondsToDisableBlocking() {
+        Attack attack = currentAttack();
+        return attack != null && isCharge(attack) ? SHIELD_DOWN : super.getSecondsToDisableBlocking();
     }
 
     /** Helping from a book, it hits twice as hard as other beasts, but only every 4 seconds. */
@@ -137,20 +193,45 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
-        if (attack == CHARGE) {
-            tickCharge(level, tick);
+        if (tick == 0) {
+            wantsRareAttack = getRandom().nextBoolean();
+        }
+        if (isCharge(attack)) {
+            tickCharge(level, attack, tick);
             return;
         }
         if (tick == 0) {
             playSound(GRUNT, 0.8F, getVoicePitch());
         }
-        if (attack.isActive(tick)) {
+        if (attack == QUAKE) {
+            if (tick == QUAKE.windUp()) {
+                playSound(QUAKES, 1.2F, 1);
+            }
+            ring.tick(level, tick);
+        } else if (attack == SWORD_SPIN) {
+            if (tick == 0 || tick == SWORD_SPIN.windUp()) {
+                playSound(SWORDS, 1.2F, tick == 0 ? 0.9F : 1.1F);
+            }
+            if (attack.isActive(tick)) {
+                strikeAround(position(), attack.reach() + getBbWidth() / 2, attack);
+            }
+        } else if (attack.isActive(tick)) {
+            if (attack == SWEEP && !isHelper() && !isEdgeAhead()) {
+                dash(LUNGE);
+            }
             strikeInFront(attack, 100);
         }
     }
 
-    private void tickCharge(ServerLevel level, int tick) {
-        if (tick < CHARGE.windUp()) {
+    private void tickCharge(ServerLevel level, Attack attack, int tick) {
+        if (attack == RAMPAGE && tick < RAMPAGE.windUp()) {
+            // One scrape, see the animation.
+            if (tick == 5) {
+                playSound(SCRAPE, 1, getVoicePitch());
+                playSound(ANGRY, 1, getVoicePitch() * 0.85F);
+                kickUpDust(level, 10);
+            }
+        } else if (tick < CHARGE.windUp() && attack == CHARGE) {
             // The hoof touches the ground in the middle of each of the three scrapes, see the animation.
             if (tick % 8 == 4 && tick <= LAST_SCRAPE) {
                 playSound(SCRAPE, 1, getVoicePitch());
@@ -159,14 +240,14 @@ public final class Razorback extends BeastEntity {
             if (tick == LAST_SCRAPE) {
                 playSound(ANGRY, 1, getVoicePitch());
             }
-        } else if (CHARGE.isActive(tick)) {
-            if (tick == CHARGE.windUp()) {
+        } else if (attack.isActive(tick)) {
+            if (tick == attack.windUp()) {
                 chargeStart = position();
                 chargeHit = false;
             }
-            boolean goesOn = run(level, tick);
-            if (!isOpen() && (!goesOn || tick == CHARGE.windUp() + CHARGE.active() - 1)) {
-                finishCharge();
+            boolean goesOn = run(level, attack, tick);
+            if (!isOpen() && (!goesOn || tick == attack.windUp() + attack.active() - 1)) {
+                finishCharge(attack);
             }
         } else if (isEdgeAhead()) {
             // It skids to a halt, on ice for several blocks.
@@ -175,16 +256,16 @@ public final class Razorback extends BeastEntity {
     }
 
     /** One tick of the charge. Returns false if something has ended it. */
-    private boolean run(ServerLevel level, int tick) {
+    private boolean run(ServerLevel level, Attack attack, int tick) {
         AABB lane = getBoundingBox().move(aim().scale(SNOUT)).inflate(0.15, 0, 0.15);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, lane)) {
-            chargeHit |= strike(victim, CHARGE);
+            chargeHit |= strike(victim, attack);
         }
         if (chargeHit && isHelper()) {
             // A helper has done its work and shouldn't run away from its owner.
             return false;
         }
-        double speed = isInWater() ? SPEED / 2 : SPEED;
+        double speed = isInWater() ? speedOf(attack) / 2 : speedOf(attack);
         Wall wall = findWall(aim(), SNOUT + speed);
         if (wall != null) {
             move(MoverType.SELF, aim().scale(Math.max(0, wall.distance - SNOUT)));
@@ -193,7 +274,7 @@ public final class Razorback extends BeastEntity {
         }
         // The collision is the one of the last tick. Full blocks were found above, so this is a fence, a door or a trunk
         // at its shoulder.
-        boolean isHeldUp = tick > CHARGE.windUp() && horizontalCollision && !slipPast();
+        boolean isHeldUp = tick > attack.windUp() && horizontalCollision && !slipPast();
         if (isHeldUp || isEdgeAhead()) {
             stopRunning();
             return false;
@@ -213,10 +294,18 @@ public final class Razorback extends BeastEntity {
         setDeltaMovement(0, getDeltaMovement().y, 0);
     }
 
-    /** Ends the run. When it is weak and has missed, it turns round for one more. */
-    private void finishCharge() {
+    /** Ends the run. When it is weak and has missed, it turns round for one more. A rampage goes on until it has hit. */
+    private void finishCharge(Attack attack) {
         LivingEntity target = getTarget();
-        if (isWeak() && !isHelper() && !chargeHit && !secondCharge && target != null && canCharge(target)) {
+        if (attack == RAMPAGE) {
+            if (!chargeHit && runsLeft > 0 && target != null && canCharge(target)) {
+                runsLeft--;
+                stopRunning();
+                startAttack(RAMPAGE);
+            } else {
+                endEarly();
+            }
+        } else if (isWeak() && !isHelper() && !chargeHit && !secondCharge && target != null && canCharge(target)) {
             secondCharge = true;
             startAttack(CHARGE);
         } else {
@@ -226,7 +315,7 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == CHARGE) {
+        if (isCharge(attack)) {
             toss(victim, aim(), THROW);
         }
     }
@@ -287,7 +376,7 @@ public final class Razorback extends BeastEntity {
 
     /** Whether the ground ends just in front of it, with a deep drop or lava behind the edge. */
     private boolean isEdgeAhead() {
-        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + SPEED))).mutable();
+        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + speedOf(currentAttack())))).mutable();
         // From the height of its feet down to the ground below the deepest drop.
         for (int down = 0; down <= DEEPEST_DROP + 1; down++) {
             BlockState state = level().getBlockState(pos);
@@ -330,6 +419,9 @@ public final class Razorback extends BeastEntity {
             setDeltaMovement(0, Math.min(getDeltaMovement().y, 0), 0);
         }
         super.aiStep();
+        if (level().isClientSide()) {
+            ring.show();
+        }
     }
 
     // Sounds

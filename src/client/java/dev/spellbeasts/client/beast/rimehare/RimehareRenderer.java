@@ -22,11 +22,12 @@ final class RimehareRenderer extends BeastRenderer<Rimehare, BeastRenderState> {
             RimehareAnimations.OPEN,
             RimehareAnimations.DEATH,
             Map.of("track", RimehareAnimations.TRACK, "kick", RimehareAnimations.KICK, "bloom", RimehareAnimations.BLOOM,
-                    "leap", RimehareAnimations.LEAP),
+                    "leap", RimehareAnimations.LEAP, "bite", RimehareAnimations.BITE, "frenzy", RimehareAnimations.FRENZY,
+                    "thorns", RimehareAnimations.THORNS),
             RimehareAnimations.EAT, RimehareAnimations.SLEEP);
 
     RimehareRenderer(EntityRendererProvider.Context context) {
-        super(context, RimehareModule.TYPE, new Model(context.bakeLayer(RimehareClientModule.LAYER)), 0.35F);
+        super(context, RimehareModule.TYPE, new Model(context.bakeLayer(RimehareClientModule.LAYER)), 0.5F);
     }
 
     @Override

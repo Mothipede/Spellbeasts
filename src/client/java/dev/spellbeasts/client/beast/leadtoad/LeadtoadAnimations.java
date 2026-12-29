@@ -177,4 +177,44 @@ public final class LeadtoadAnimations {
             .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(20, 0, -20, 0), key(60, 0, -26, 0), key(80, 0, 0, 0)))
             .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(20, 0, 20, 0), key(60, 0, 26, 0), key(80, 0, 0, 0)))
             .build();
+
+    /** 64 ticks: wind-up 26, active 22, recovery 16. */
+    public static final AnimationDefinition QUAKE = AnimationDefinition.Builder.withLength(3.2F)
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(9, 0, 0, 0), key(11, 0, 0, 0), line(13, 0, 1, 0), key(23, 0, 1, 0), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(9, 3, 0, 0), line(13, -16, 0, 0), key(18, 0, 0, 0), key(23, 8, 0, 0), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(26, 0, 0, 0), key(26.25, 0, 0, 1.13), key(26.5, 0, 0, 1.6), key(26.75, 0, 0, 1.13), key(27, 0, 0, 0), key(27.25, 0, 0, -1.13), key(27.5, 0, 0, -1.6), key(27.75, 0, 0, -1.13), key(28, 0, 0, 0), key(28.25, 0, 0, 1.13), key(28.5, 0, 0, 1.6), key(28.75, 0, 0, 1.13), key(29, 0, 0, 0), key(29.25, 0, 0, -1.13), key(29.5, 0, 0, -1.6), key(29.75, 0, 0, -1.13), key(30, 0, 0, 0), key(30.25, 0, 0, 1.13), key(30.5, 0, 0, 1.6), key(30.75, 0, 0, 1.13), key(31, 0, 0, 0), key(31.25, 0, 0, -1.13), key(31.5, 0, 0, -1.6), key(31.75, 0, 0, -1.13), key(32, 0, 0, 0), key(32.25, 0, 0, 1.13), key(32.5, 0, 0, 1.6), key(32.75, 0, 0, 1.13), key(33, 0, 0, 0), key(33.25, 0, 0, -1.13), key(33.5, 0, 0, -1.6), key(33.75, 0, 0, -1.13), key(34, 0, 0, 0), key(34.25, 0, 0, 1.13), key(34.5, 0, 0, 1.6), key(34.75, 0, 0, 1.13), key(35, 0, 0, 0), key(35.25, 0, 0, -1.13), key(35.5, 0, 0, -1.6), key(35.75, 0, 0, -1.13), key(36, 0, 0, 0), key(36.25, 0, 0, 1.13), key(36.5, 0, 0, 1.6), key(36.75, 0, 0, 1.13), key(37, 0, 0, 0), key(37.25, 0, 0, -1.13), key(37.5, 0, 0, -1.6), key(37.75, 0, 0, -1.13), key(38, 0, 0, 0), key(38.25, 0, 0, 1.13), key(38.5, 0, 0, 1.6), key(38.75, 0, 0, 1.13), key(39, 0, 0, 0), key(39.25, 0, 0, -1.13), key(39.5, 0, 0, -1.6), key(39.75, 0, 0, -1.13), key(40, 0, 0, 0), key(40.25, 0, 0, 1.13), key(40.5, 0, 0, 1.6), key(40.75, 0, 0, 1.13), key(41, 0, 0, 0), key(41.25, 0, 0, -1.13), key(41.5, 0, 0, -1.6), key(41.75, 0, 0, -1.13), key(42, 0, 0, 0), key(42.25, 0, 0, 1.13), key(42.5, 0, 0, 1.6), key(42.75, 0, 0, 1.13), key(43, 0, 0, 0), key(43.25, 0, 0, -1.13), key(43.5, 0, 0, -1.6), key(43.75, 0, 0, -1.13), key(44, 0, 0, 0), key(44.25, 0, 0, 1.13), key(44.5, 0, 0, 1.6), key(44.75, 0, 0, 1.13), key(45, 0, 0, 0), key(45.25, 0, 0, -1.13), key(45.5, 0, 0, -1.6), key(45.75, 0, 0, -1.13), key(46, 0, 0, 0), key(46.25, 0, 0, 1.13), key(46.5, 0, 0, 1.6), key(46.75, 0, 0, 1.13), key(47, 0, 0, 0), key(47.25, 0, 0, -1.13), key(47.5, 0, 0, -1.6), key(47.75, 0, 0, -1.13), key(48, 0, 0, 0)))
+            .addAnimation("body", pos(key(0, 0, 0, 0), key(9, 0, -1.3, 0), line(12, 0, 0, 0), key(23, 0, 0, 0), line(25, 0, -1.7, 0), key(48, 0, -1, 0), key(64, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(9, 13, 0, 0), line(12, 0, 0, 0), key(23, 4, 0, 0), line(25, 13, 0, 0), key(48, 12, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("body", scale(key(0, 1, 1, 1), key(9, 1.18, 0.68, 1.08), line(12, 0.92, 1.12, 1.04), key(23, 1, 1, 1), line(25, 1.34, 0.54, 1.18), key(34, 1.12, 0.8, 1.06), key(48, 1.1, 0.84, 1.05), key(64, 1, 1, 1)))
+            .addAnimation("eye_l", pos(key(0, 0, 0, 0), key(9, 0, -1.2, 0), key(13, 0, 0.2, 0), line(25, 0, -1.7, 0), key(48, 0, -0.8, 0), key(64, 0, 0, 0)))
+            .addAnimation("eye_r", pos(key(0, 0, 0, 0), key(9, 0, -1.2, 0), key(13, 0, 0.2, 0), line(25, 0, -1.7, 0), key(48, 0, -0.8, 0), key(64, 0, 0, 0)))
+            .addAnimation("plate_1", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, -56, 0, 0), key(22, -60, 0, 0), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("plate_2", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, -56, 0, 0), key(22, -60, 0, 0), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("plate_3", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, -56, 0, 0), key(22, -60, 0, 0), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("plate_l", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, 0, 0, -70), key(22, 0, 0, -74), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("plate_r", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, 0, 0, 70), key(22, 0, 0, 74), line(25, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(25, 0, 0, 0), key(27, 22, 0, 0), key(40, 16, 0, 0), key(52, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(11, 0, -6, 0), line(14, 60, 0, 0), key(22, 20, -20, 0), line(25, 0, -20, 0), key(64, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(11, 0, 6, 0), line(14, 60, 0, 0), key(22, 20, 20, 0), line(25, 0, 20, 0), key(64, 0, 0, 0)))
+            .addAnimation("shank_l", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, -50, 0, 0), key(22, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("shank_r", rot(key(0, 0, 0, 0), key(11, 0, 0, 0), line(14, -50, 0, 0), key(22, 0, 0, 0), key(64, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(11, 0, 0, 12), line(14, 30, 0, 40), key(22, -10, 0, 50), line(25, 0, 0, 26), key(64, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(11, 0, 0, -12), line(14, 30, 0, -40), key(22, -10, 0, -50), line(25, 0, 0, -26), key(64, 0, 0, 0)))
+            .build();
+
+    /** 58 ticks: wind-up 18, active 24, recovery 16. */
+    public static final AnimationDefinition LASH = AnimationDefinition.Builder.withLength(2.9F)
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(10, 0, -24, 0), key(16, 0, -30, 0), line(18, 0, 0, 0), line(42, 0, 360, 0), key(58, 0, 360, 0)))
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(14, -6, 0, 0), line(18, 4, 0, 0), key(42, 4, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("throat", scale(key(0, 1, 1, 1), key(6, 1.2, 2, 1.2), key(10, 1.15, 1.8, 1.15), key(16, 1.5, 3, 1.6), line(18, 0.9, 0.8, 0.9), key(58, 1, 1, 1)))
+            .addAnimation("throat", pos(key(0, 0, 0, 0), key(16, 0, 0.4, -1), line(18, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(16, 0, 0, 0), line(18, 20, 0, 0), key(42, 20, 0, 0), line(46, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("tongue", scale(key(0, 1, 1, 1), key(16, 1, 1, 1), line(18, 1, 1, 20.5), line(42, 1, 1, 20.5), line(45, 1, 1, 1), key(58, 1, 1, 1)))
+            .addAnimation("tongue_tip", pos(key(0, 0, 0, 0), key(16, 0, 0, 0), line(18, 0, 0, -88), line(42, 0, 0, -88), line(45, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("eye_l", pos(key(0, 0, 0, 0), key(14, 0, 0.4, 0), line(18, 0, -1.2, 0), key(42, 0, -1.2, 0), key(50, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("eye_r", pos(key(0, 0, 0, 0), key(14, 0, 0.4, 0), line(18, 0, -1.2, 0), key(42, 0, -1.2, 0), key(50, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(18, 0, 0, 0), key(20, -20, 0, -30), key(42, -20, 0, -30), key(50, 0, 0, 0), key(58, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(18, 0, 0, 0), key(20, -20, 0, 30), key(42, -20, 0, 30), key(50, 0, 0, 0), key(58, 0, 0, 0)))
+            .build();
 }

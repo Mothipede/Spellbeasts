@@ -43,7 +43,7 @@ public final class RattlequillTests {
                     helper.assertTrue(tick[0] > Rattlequill.VOLLEY.windUp(), "It hurt at tick " + tick[0]);
                 }
             } else if (tick[0] > 0) {
-                helper.assertValueEqual(player.getHealth(), 15.5F, "health after the volley");
+                helper.assertValueEqual(player.getHealth(), 9F, "health after the volley");
                 helper.assertValueEqual(beast.rows(), 2, "rows of quills left");
                 List<RattlequillSpine> quills = quills(helper);
                 helper.assertValueEqual(quills.size(), 9, "quills");
@@ -70,7 +70,7 @@ public final class RattlequillTests {
                 // The volley before it doesn't count.
                 heal(player);
             } else {
-                helper.assertValueEqual(player.getHealth(), 14.5F, "health after running on");
+                helper.assertValueEqual(player.getHealth(), 7F, "health after running on");
                 Fixtures.leave(player);
                 helper.succeed();
             }
@@ -164,7 +164,7 @@ public final class RattlequillTests {
             } else if (tick[0] == 0) {
                 heal(player);
             } else {
-                helper.assertValueEqual(player.getHealth(), 15F, "health after they flew back");
+                helper.assertValueEqual(player.getHealth(), 6F, "health after they flew back");
                 helper.assertFalse(beast.isOpen(), "It has its quills again");
                 helper.assertValueEqual(beast.rows(), Rattlequill.ROWS, "rows of quills");
                 helper.assertTrue(quills(helper).isEmpty(), "None should be left on the ground");
@@ -185,7 +185,7 @@ public final class RattlequillTests {
             tick[0] += beast.currentAttack() == Rattlequill.RUSH ? 1 : 0;
             if (player.getHealth() < 20) {
                 helper.assertTrue(tick[0] > Rattlequill.RUSH.windUp(), "It hurt at tick " + tick[0]);
-                helper.assertValueEqual(player.getHealth(), 13.5F, "health after the rush");
+                helper.assertValueEqual(player.getHealth(), 6F, "health after the rush");
                 Vec3 way = beast.getDeltaMovement();
                 helper.assertTrue(way.dot(Vec3.directionFromRotation(0, beast.yBodyRot)) < 0, "It should run backwards");
                 Fixtures.leave(player);
@@ -206,9 +206,55 @@ public final class RattlequillTests {
         player.snapTo(beast.position().subtract(ahead));
         beast.damageCooldownTime = 0;
         beast.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
-        helper.assertValueEqual(player.getHealth(), 18F, "health after a blow from behind");
+        helper.assertValueEqual(player.getHealth(), 15F, "health after a blow from behind");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    // What only a rare one does
+
+    @GameTest(structure = ARENA, maxTicks = 600)
+    public void aRareOneRollsAndShootsAllRound(GameTestHelper helper) {
+        ServerPlayer player = arena(helper, CENTRE);
+        Rattlequill beast = rattlequill(helper, player, START, 3);
+        beast.setRare(true);
+        boolean[] rolled = {false};
+        boolean[] burst = {false};
+        helper.onEachTick(() -> {
+            Attack attack = beast.currentAttack();
+            if (attack == Rattlequill.ROLL && !beast.isWindingUp() && player.getHealth() < 20) {
+                helper.assertValueEqual(player.getHealth(), 20 - 15 * 1.15F, "health after it rolled into the player");
+                rolled[0] = true;
+            }
+            burst[0] |= attack == Rattlequill.BURST;
+            if (burst[0] && attack == null) {
+                helper.assertTrue(rolled[0], "It should have rolled first");
+                helper.assertValueEqual(quills(helper).size(), 16, "quills of two rings");
+                helper.assertValueEqual(beast.rows(), 2, "rows of quills left");
+                Fixtures.leave(player);
+                helper.succeed();
+            }
+            heal(player);
+            // Back to where it began, because it throws the player.
+            if (attack == null && !burst[0]) {
+                player.snapTo(helper.absoluteVec(CENTRE));
+            }
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 800)
+    public void anOrdinaryOneNeverDoes(GameTestHelper helper) {
+        ServerPlayer player = arena(helper, CENTRE);
+        Rattlequill beast = rattlequill(helper, player, START, 3);
+        helper.onEachTick(() -> {
+            heal(player);
+            Attack attack = beast.currentAttack();
+            helper.assertFalse(attack != null && RattlequillModule.TYPE.rareAttacks().contains(attack), "It isn't rare");
+        });
+        helper.runAtTickTime(700, () -> {
+            Fixtures.leave(player);
+            helper.succeed();
+        });
     }
 
     // Everything else

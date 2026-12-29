@@ -13,8 +13,9 @@ import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
-/** Draws the Keymaster in the colours of his fortress. */
+/** Draws the Keymaster in the colours of his fortress, or in crimson in his own hold. */
 final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer.State> {
     private static final Identifier ID = Spellbeasts.id("keymaster");
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
@@ -24,7 +25,7 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
             KeymasterAnimations.OPEN,
             KeymasterAnimations.DEATH,
             Map.of("key_fan", KeymasterAnimations.KEY_FAN, "chain_sweep", KeymasterAnimations.CHAIN_SWEEP,
-                    "turnkey", KeymasterAnimations.TURNKEY));
+                    "turnkey", KeymasterAnimations.TURNKEY, "shut", KeymasterAnimations.SHUT));
 
     KeymasterRenderer(EntityRendererProvider.Context context) {
         super(context, ID, Keymaster.ATTACKS, new Model(context.bakeLayer(BinderClientModule.KEYMASTER)), 0.5F);
@@ -32,7 +33,7 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
 
     @Override
     protected String skin(State state) {
-        return "keymaster_" + state.fortress.id();
+        return "keymaster_" + (state.fortress == null ? "hold" : state.fortress.id());
     }
 
     @Override
@@ -54,7 +55,8 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
 
     /** What to draw in one frame. */
     static final class State extends BeastRenderState {
-        private Fortress fortress = Fortress.OLD_CINDER;
+        /** Null in his own hold. */
+        private @Nullable Fortress fortress;
         private boolean isWaiting;
     }
 

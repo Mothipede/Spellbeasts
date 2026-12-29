@@ -7,6 +7,7 @@ import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.places.PlaceStructure.Kind;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -32,9 +33,9 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Pictures of every look of every small place and of the camps, in a normal world that has made them by itself. It also counts
+ * Pictures of every look of every small place, in a normal world that has made them by itself. It also counts
  * how often they are there, and looks after a restart whether everything is still in its place. Run it with
- * {@code gradlew runClientGameTest -Pbeast=places}.
+ * {@code gradlew runClientGameTest -Pbeast=places}, or for only one kind with {@code -Pbeast=places:hunters_hide}.
  */
 public final class PlacePictures implements FabricClientGameTest {
     /** So many squares of the structure set are searched to each side at most. */
@@ -65,9 +66,10 @@ public final class PlacePictures implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext context) {
         String only = System.getProperty("spellbeasts.beast", "");
-        if (!only.isEmpty() && !List.of(only.split(",")).contains("places")) {
+        if (!only.isEmpty() && !List.of(only.split(",")).contains("places") && !only.startsWith("places:")) {
             return;
         }
+        String part = only.startsWith("places:") ? only.substring("places:".length()) : "";
         this.context = context;
         List<Found> all = new ArrayList<>();
         TestWorldSave save;
@@ -84,7 +86,7 @@ public final class PlacePictures implements FabricClientGameTest {
                 // Or the server never sends the land further out, and the pictures wait for it in vain.
                 client.options.broadcastOptions();
             });
-            for (Kind kind : Kind.values()) {
+            for (Kind kind : Arrays.stream(Kind.values()).filter(kind -> kind.getSerializedName().startsWith(part)).toList()) {
                 for (List<Found> nearest : world.getServer().computeOnServer(server -> find(server, kind))) {
                     all.add(shootFirstComplete(nearest));
                 }
@@ -156,7 +158,7 @@ public final class PlacePictures implements FabricClientGameTest {
     }
 
     private void shoot(Found found) {
-        int ground = found.kind == Kind.DROWNED_READING_ROOM ? ReadingRoomPiece.DEPTH : 0;
+        int ground = found.kind.isInLake() ? ReadingRoomPiece.DEPTH : 0;
         if (found.kind != Kind.HUNTERS_HIDE) {
             view(found, "air", -9, ground + 13, -9, 6, ground + 2, 6);
         }
@@ -174,8 +176,7 @@ public final class PlacePictures implements FabricClientGameTest {
             }
             case BEAST_DEN -> view(found, "inside", 6, 1, 3, 6, 0, 9);
             case BROKEN_WAGON -> view(found, "side", -7, 3, 5, 6, 2, 5);
-            case DROWNED_READING_ROOM -> view(found, "inside", 6, ground + 2, 2, 6, ground, 9);
-            case BINDER_CAMP -> view(found, "inside", 6, 2, 12, 6, 2, 0);
+            case DROWNED_READING_ROOM, SUNKEN_READING_ROOM -> view(found, "inside", 6, ground + 2, 2, 6, ground, 9);
         }
     }
 
@@ -210,7 +211,6 @@ public final class PlacePictures implements FabricClientGameTest {
             boolean isInhabited = switch (found.kind) {
                 case BEAST_DEN -> owners >= 1;
                 case BROKEN_WAGON -> binders >= 1;
-                case BINDER_CAMP -> binders >= 2;
                 default -> true;
             };
             return stores == 1 && isInhabited ? null : stores + " stores, " + owners + " beasts at home, " + binders + " Binders";

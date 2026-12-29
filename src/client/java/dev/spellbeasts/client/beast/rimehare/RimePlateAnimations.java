@@ -23,6 +23,12 @@ public final class RimePlateAnimations {
             .addAnimation("whole", scale(key(0, 0.1, 0.2, 0.1), key(6, 1.06, 1.2, 1.06), key(8, 1, 1, 1)))
             .build();
 
+    /** 6 ticks. */
+    public static final AnimationDefinition PIERCE = AnimationDefinition.Builder.withLength(0.3F)
+            .addAnimation("thorn", scale(key(0, 0.6, 0.05, 0.6), line(2, 1.1, 1.2, 1.1), key(4, 1, 1, 1), key(6, 1, 1, 1)))
+            .addAnimation("thorn", pos(key(0, 0, -1, 0), line(2, 0, 0, 0), key(6, 0, 0, 0)))
+            .build();
+
     /** 12 ticks. */
     public static final AnimationDefinition SHATTER = AnimationDefinition.Builder.withLength(0.6F)
             .addAnimation("slab_1", pos(key(0, 0, 0, 0), line(4, -2, 3, -2), key(12, -4, -2, -4)))
@@ -33,6 +39,7 @@ public final class RimePlateAnimations {
             .addAnimation("slab_3", rot(key(0, 0, 0, 0), line(4, 24, 0, -18), key(12, 70, 10, -40)))
             .addAnimation("slab_4", pos(key(0, 0, 0, 0), line(4, -2.5, 3.5, 1.5), key(12, -5, -2, 3)))
             .addAnimation("slab_4", rot(key(0, 0, 0, 0), line(4, 18, 0, 28), key(12, 50, -10, 70)))
+            .addAnimation("thorn", scale(key(0, 1, 1, 1), line(4, 0.8, 0.5, 0.8), line(8, 0.3, 0.05, 0.3), key(12, 0.3, 0.05, 0.3)))
             .addAnimation("core", pos(key(0, 0, 0, 0), line(4, 0, 5, 0), key(12, 0, -2, 0)))
             .addAnimation("core", scale(key(0, 1, 1, 1), key(12, 0.3, 0.3, 0.3)))
             .build();

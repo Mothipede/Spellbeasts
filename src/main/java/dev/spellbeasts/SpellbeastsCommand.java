@@ -33,6 +33,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * {@code /spellbeasts}, for trying things out. A module adds a part of its own by registering the same word with the same
@@ -55,6 +56,7 @@ final class SpellbeastsCommand {
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
                         .then(forEachBeast("summon", SpellbeastsCommand::summon))
                         .then(forEachBeast("rare", SpellbeastsCommand::summonRare))
+                        .then(forEachBeast("compare", SpellbeastsCommand::compare))
                         .then(forEachBeast("give", SpellbeastsCommand::give))
                         .then(Commands.literal("heat").executes(context -> heat(context.getSource())))
                         .then(Commands.literal("tracks").executes(context -> startHunt(context.getSource())))
@@ -81,6 +83,32 @@ final class SpellbeastsCommand {
 
     private static int summonRare(ServerPlayer player, BeastType<?> type, int level) throws CommandSyntaxException {
         return summon(player, type, level, true);
+    }
+
+    /** Both skins side by side, ordinary in front and rare behind, standing still and without a fight. */
+    private static int compare(ServerPlayer player, BeastType<?> type, int level) throws CommandSyntaxException {
+        refuseInPeaceful(player);
+        Vec3 ahead = player.getLookAngle().multiply(1, 0, 1).normalize();
+        Vec3 right = ahead.cross(new Vec3(0, 1, 0));
+        for (int i = 0; i < 4; i++) {
+            Vec3 at = player.position().add(ahead.scale(i < 2 ? 5 : 9)).add(right.scale(i % 2 == 0 ? -2 : 2));
+            BeastEntity beast = type.entity().create(player.level(), EntitySpawnReason.COMMAND);
+            if (beast == null) {
+                return 0;
+            }
+            float back = player.getYRot() + 180;
+            beast.snapTo(at.x, player.getY(), at.z, back, 0);
+            beast.setYBodyRot(back);
+            beast.setYHeadRot(back);
+            beast.setBeastLevel(level);
+            beast.setRare(i >= 2);
+            beast.setNoAi(true);
+            beast.setPersistenceRequired();
+            beast.setCustomName(Component.literal(i % 2 == 0 ? "A" : "B"));
+            beast.setCustomNameVisible(true);
+            player.level().addFreshEntity(beast);
+        }
+        return 1;
     }
 
     private static int summon(ServerPlayer player, BeastType<?> type, int level, boolean rare) throws CommandSyntaxException {

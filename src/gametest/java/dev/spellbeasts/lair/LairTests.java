@@ -1,12 +1,14 @@
 package dev.spellbeasts.lair;
 
 import com.mojang.authlib.GameProfile;
+import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -22,6 +24,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -44,6 +47,7 @@ import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.slf4j.LoggerFactory;
 
 /** Every lair there is, without a line for each: a new {@link LairDesign} is tested as soon as it is registered. */
 public final class LairTests {
@@ -271,6 +275,96 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. */
+    @GameTest(maxTicks = 8000)
+    public void everyBeastCanFightInItsLair(GameTestHelper helper) {
+        List<Bout> bouts = new ArrayList<>();
+        int number = 0;
+        for (LairDesign design : Lairs.all()) {
+            bouts.add(new Bout(helper.getLevel(), design, new BlockPos(70007 + 400 * number++, GROUND, 5)));
+        }
+        helper.onEachTick(() -> bouts.forEach(Bout::tick));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(bouts.stream().allMatch(bout -> bout.beast == null && bout.next == bout.types.size()), "Still fighting");
+            List<String> failures = bouts.stream().flatMap(bout -> bout.failures.stream()).toList();
+            helper.assertTrue(failures.isEmpty(), String.join("; ", failures));
+        });
+    }
+
+    /** All beasts of one lair, one after the other, against a player who only stands there. */
+    private static final class Bout {
+        private static final int LONGEST = 900;
+        private static final int HITS = 3;
+
+        private final Built lair;
+        private final List<BeastType<?>> types;
+        private final List<String> failures = new ArrayList<>();
+        private ServerPlayer player;
+        private Vec3 stand;
+        private BeastEntity beast;
+        private int next;
+        private int ticks;
+        private int hits;
+
+        Bout(ServerLevel level, LairDesign design, BlockPos door) {
+            lair = new Built(level, design, door, Direction.SOUTH);
+            types = new ArrayList<>(design.beasts());
+            lair.keepLoaded(true);
+        }
+
+        void tick() {
+            if (player == null) {
+                if (!lair.isLoaded()) {
+                    return;
+                }
+                lair.land();
+                lair.build(List.of(lair.land));
+                BlockPos home = lair.home();
+                BlockPos place = walk(lair.level, lair.land, Lairs.entrance(lair.start())).stream().filter(pos -> Math.abs(pos.getY() - home.getY()) <= 1)
+                        .min(Comparator.comparingDouble(pos -> Math.abs(Math.sqrt(pos.distSqr(home)) - 6))).orElse(home);
+                stand = Vec3.atBottomCenterOf(place);
+                player = Fixtures.player(lair.level, stand, new GameProfile(UUID.randomUUID(), "bout"));
+            }
+            if (beast == null) {
+                if (next == types.size()) {
+                    return;
+                }
+                beast = types.get(next).entity().create(lair.level, EntitySpawnReason.COMMAND);
+                beast.snapTo(Vec3.atBottomCenterOf(lair.home()), 0, 0);
+                beast.setBeastLevel(3);
+                beast.setPersistenceRequired();
+                beast.setHomeTo(lair.home(), 24);
+                lair.level.addFreshEntity(beast);
+                // With the add-on, one of them leaves everyone in peace who leaves it in peace.
+                beast.setLastHurtByMob(player);
+                ticks = 0;
+                hits = 0;
+            }
+            if (player.getHealth() < player.getMaxHealth()) {
+                hits++;
+            }
+            player.setHealth(player.getMaxHealth());
+            player.clearFire();
+            player.setAirSupply(player.getMaxAirSupply());
+            player.snapTo(stand.x, stand.y, stand.z);
+            player.setOnGround(true);
+            if (hits >= HITS || ++ticks > LONGEST) {
+                String name = lair.design.id() + " " + types.get(next).id().getPath();
+                LoggerFactory.getLogger("bout").info("BOUT {}: {} hits in {} ticks", name, hits, ticks);
+                if (hits < HITS) {
+                    failures.add(name + " hit " + hits + " times, now at " + beast.position().subtract(stand));
+                }
+                lair.level.getEntitiesOfClass(Entity.class, AABB.of(lair.land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
+                player.removeAllEffects();
+                beast = null;
+                if (++next == types.size()) {
+                    Fixtures.leave(player);
+                    lair.keepLoaded(false);
+                }
+            }
+        }
     }
 
     /** A lair that stands in the test world. */

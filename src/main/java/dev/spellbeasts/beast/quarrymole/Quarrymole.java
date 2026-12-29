@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -43,14 +45,21 @@ import org.jspecify.annotations.Nullable;
  * line; dust on the walls shows the way it takes. {@link BurstSpot} decides where it comes out.
  */
 public final class Quarrymole extends BeastEntity {
-    static final Attack BURST = new Attack("burst", 20, 8, 40, 4, 8);
-    static final Attack RAKE = new Attack("rake", 12, 4, 8, 2.5F, 5);
+    static final Attack BURST = new Attack("burst", 20, 8, 40, 4, 16);
+    static final Attack RAKE = new Attack("rake", 12, 4, 8, 2.5F, 11);
     /** The second blow of {@link #RAKE}, with the other paw. */
-    static final Attack RAKE_LEFT = new Attack("rake_left", 12, 4, 8, 2.5F, 5);
-    static final Attack MOUND_RUN = new Attack("mound_run", 24, 30, 20, 12, 8);
+    static final Attack RAKE_LEFT = new Attack("rake_left", 12, 4, 8, 2.5F, 11);
+    static final Attack MOUND_RUN = new Attack("mound_run", 24, 30, 20, 12, 15);
     /** Going into the ground and coming out of it are no attacks, but they are shown and interrupted like one. */
     static final Attack DIG_IN = new Attack("dig_in", 16, 0, 0, 0, 0);
     static final Attack DIG_OUT = new Attack("dig_out", 20, 0, 0, 0, 0);
+    /** Rare: it splits the ground in three lines that run away from it. There is room between them. */
+    static final Attack FISSURE = new Attack("fissure", 22, 28, 18, 10, 14);
+    /** Rare: it dives under its target and throws up all the ground there. The reach is the radius of that. */
+    static final Attack UPHEAVAL = new Attack("upheaval", 16, 40, 22, 2.2F, 16);
+
+    /** At one time, by one mole: the three spots of a burst, and three for each tick of a fissure. */
+    private static final int MOST_CRACKS = 3 + 3 * FISSURE.active();
 
     /** How long it is blinded by a light, and how long you have to shine it. */
     static final int BLINDED = 60;
@@ -83,6 +92,22 @@ public final class Quarrymole extends BeastEntity {
     static final double LEAP = LEAP_SPEED * BURST.active();
     static final double TOUCH = 0.3;
     private static final double MOUND_SPEED = 0.4;
+    // Fissure
+    private static final int FISSURE_PAUSE = 8 * 20;
+    private static final double FISSURE_WITHIN = 9;
+    /** Degrees between two of the three lines, and blocks that each of them grows in a tick. */
+    private static final float FISSURE_ANGLE = 40;
+    private static final double FISSURE_SPEED = 0.5;
+    /** The ground cracks this many ticks before it bursts, so nobody is hit by what they couldn't see. */
+    static final int CRACKS_FOR = 8;
+    private static final double FISSURE_HALF_WIDTH = 0.5;
+
+    // Upheaval
+    /** It follows its target below the ground for so long. Then the place is fixed, and the ground cracks there. */
+    static final int FOLLOWS_BELOW = 20;
+    /** In blocks a tick, faster than anyone runs. */
+    private static final double FOLLOW_SPEED = 0.6;
+
     /** So near to its target it starts to look for a place to come out. */
     private static final double NEAR = 10;
     /** How far it hears miners, and how far it follows someone from where it went into the ground. */
@@ -111,6 +136,19 @@ public final class Quarrymole extends BeastEntity {
     private int ticksWithoutTarget;
     private int digsAt;
     private int shineTicks;
+    /** Ground that a rare one has cracked and that hasn't burst yet, by the tick of the attack in which it does. */
+    private final List<Crack> cracks = new ArrayList<>();
+    /** How many of these the current attack has made. */
+    private int cracksMade;
+    private long nextFissureAt;
+    /** Whether a rare one dives under its target the next time, and doesn't just dig in. */
+    private boolean divesNext = true;
+    /** The ground above it while it dives. */
+    private @Nullable BlockPos above;
+
+    /** @param number tells it from the others of the same attack */
+    private record Crack(BlockPos ground, int burstsAt, int number) {
+    }
 
     public Quarrymole(EntityType<? extends Quarrymole> type, Level level) {
         super(type, level);
@@ -164,6 +202,11 @@ public final class Quarrymole extends BeastEntity {
         entityData.set(DATA_HIDDEN, false);
         resetFallDistance();
         shineTicks = 0;
+        stayOut();
+    }
+
+    /** From now on it fights in the open for a while. */
+    void stayOut() {
         digsAt = tickCount + STAYS_OUT;
     }
 
@@ -179,6 +222,10 @@ public final class Quarrymole extends BeastEntity {
         super.aiStep();
         if (level() instanceof ServerLevel level && isAlive() && isEffectiveAi() && isHidden() && currentAttack() == null) {
             tickHidden(level);
+        }
+        if (level() instanceof ServerLevel level && !cracks.isEmpty() && currentAttack() != FISSURE && currentAttack() != UPHEAVAL) {
+            // Light or something else has stopped it.
+            closeCracks(level);
         }
     }
 
@@ -265,6 +312,9 @@ public final class Quarrymole extends BeastEntity {
             if (ticksWithoutSpot >= BORED_HELPER_AFTER) {
                 comeUp((ServerLevel) level());
             }
+        } else if (hasHome() && ticksWithoutSpot >= PATIENCE) {
+            // Built walls and floors are no place to burst out of. In its own lair it must not wait in there for ever.
+            comeUp((ServerLevel) level());
         } else if (ticksWithoutSpot >= HEALS_AFTER && ticksWithoutSpot % 20 == 0) {
             heal(getMaxHealth() * 0.05F);
         }
@@ -395,7 +445,7 @@ public final class Quarrymole extends BeastEntity {
             leap(level);
         } else if (tick == BURST.length() - 1) {
             // The daze after the leap doesn't count as fighting in the open.
-            digsAt = tickCount + STAYS_OUT;
+            stayOut();
         }
     }
 
@@ -437,9 +487,13 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
-    /** Cracks are kept by the id of whoever makes them, usually a player. These can't be anyone's. */
-    private int crackId(int spot) {
-        return -1 - getId() * 3 - spot;
+    /**
+     * Cracks are kept by the id of whoever makes them, usually a player. These can't be anyone's.
+     *
+     * @param number 0 to 2 for the spots of a burst, and from there on for the ground that a rare one cracks
+     */
+    private int crackId(int number) {
+        return -1 - getId() * MOST_CRACKS - number;
     }
 
     /** The game would leave the cracks on the blocks for 20 seconds. */
@@ -463,8 +517,11 @@ public final class Quarrymole extends BeastEntity {
     /** Removed in the middle of a burst, for example by a command, it must not leave cracks behind. */
     @Override
     public void remove(RemovalReason reason) {
-        if (level() instanceof ServerLevel level && currentAttack() == BURST) {
-            clearCracks(level);
+        if (level() instanceof ServerLevel level) {
+            if (currentAttack() == BURST) {
+                clearCracks(level);
+            }
+            closeCracks(level);
         }
         super.remove(reason);
     }
@@ -474,10 +531,15 @@ public final class Quarrymole extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (canDigHere() && (isHelper() || tickCount >= digsAt)) {
-            return DIG_IN;
+            divesNext = !divesNext;
+            return isRare() && !divesNext && BurstSpot.groundNear((ServerLevel) level(), target.position()) != null ? UPHEAVAL : DIG_IN;
         }
         if (isHelper()) {
             return null;
+        }
+        if (isRare() && distance <= FISSURE_WITHIN && canDigHere() && level().getGameTime() >= nextFissureAt) {
+            nextFissureAt = level().getGameTime() + FISSURE_PAUSE;
+            return FISSURE;
         }
         if (distance < RAKE.reach()) {
             return RAKE;
@@ -541,6 +603,10 @@ public final class Quarrymole extends BeastEntity {
             }
         } else if (attack == DIG_OUT) {
             digEarth(level, tick);
+        } else if (attack == FISSURE) {
+            tickFissure(level, tick);
+        } else if (attack == UPHEAVAL) {
+            tickUpheaval(level, tick);
         } else {
             tickRake(attack, tick);
         }
@@ -571,11 +637,138 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
+    // What only a rare one does
+
+    /** Both hands go into the ground, and three lines of cracks run out from there. Each piece of them bursts soon after. */
+    private void tickFissure(ServerLevel level, int tick) {
+        int run = tick - FISSURE.windUp();
+        if (tick == 0) {
+            cracksMade = 0;
+            playSound(QuarrymoleModule.RUMBLE, 1.5F, 0.8F);
+        }
+        if (run >= 0 && run < FISSURE.active() - CRACKS_FOR) {
+            for (int side = -1; side <= 1; side++) {
+                Vec3 way = aim().yRot((float) Math.toRadians(side * FISSURE_ANGLE));
+                BlockPos ground = BurstSpot.groundNear(level, position().add(way.scale(1 + run * FISSURE_SPEED)));
+                if (ground != null) {
+                    crack(level, ground, tick + CRACKS_FOR);
+                }
+            }
+        }
+        tickCracks(level, tick, FISSURE);
+    }
+
+    /** Under the ground and after its target, then up again with all that lies above it. */
+    private void tickUpheaval(ServerLevel level, int tick) {
+        int below = tick - UPHEAVAL.windUp();
+        if (below < 0) {
+            digEarth(level, tick);
+        } else if (below == 0) {
+            above = getOnPos();
+            cracksMade = 0;
+            hide();
+        }
+        if (below >= 0 && below < FOLLOWS_BELOW) {
+            followBelow(level, tick);
+        } else if (below == FOLLOWS_BELOW) {
+            playSound(QuarrymoleModule.RUMBLE, 2, 1);
+            int reach = Mth.floor(UPHEAVAL.reach());
+            for (BlockPos pos : BlockPos.betweenClosed(above.offset(-reach, 0, -reach), above.offset(reach, 0, reach))) {
+                BlockPos ground = pos.distSqr(above) > Mth.square(UPHEAVAL.reach()) ? null : BurstSpot.groundNear(level, Vec3.atBottomCenterOf(pos.above()));
+                if (ground != null) {
+                    crack(level, ground, UPHEAVAL.windUp() + UPHEAVAL.active());
+                }
+            }
+        } else if (tick == UPHEAVAL.windUp() + UPHEAVAL.active()) {
+            heaveUp(level);
+        }
+        if (below >= FOLLOWS_BELOW) {
+            tickCracks(level, tick, null);
+        }
+    }
+
+    /** The place that it makes for is where its target will be when the ground bursts, if the target just runs on. */
+    private void followBelow(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
+        if (target == null) {
+            return;
+        }
+        Vec3 now = position();
+        Vec3 way = ahead(target, UPHEAVAL.active() - FOLLOWS_BELOW).subtract(now).multiply(1, 0, 1);
+        Vec3 next = way.length() <= FOLLOW_SPEED ? now.add(way) : now.add(way.normalize().scale(FOLLOW_SPEED));
+        BlockPos ground = BurstSpot.groundNear(level, new Vec3(next.x, target.getY(), next.z));
+        // Where the ground isn't natural or lies at another height, it can't come up. The last good place has to do then.
+        if (ground != null) {
+            above = ground;
+        }
+        setPos(next.x, above.getY(), next.z);
+        dust(level, new BurstSpot(above, Direction.UP), 8);
+        if (tick % 4 == 0) {
+            playSound(QuarrymoleModule.SCRATCH, 1.2F, 0.7F);
+        }
+    }
+
+    private void heaveUp(ServerLevel level) {
+        setPos(Vec3.atBottomCenterOf(above.above()));
+        if (!level.noCollision(this, getDimensions(getPose()).makeBoundingBox(position()))) {
+            // Someone has just put a block there.
+            stopAttack();
+            return;
+        }
+        comeOut();
+        noPhysics = false;
+        playSound(QuarrymoleModule.BURST_OUT, 2, 0.8F);
+        strikeAround(position(), UPHEAVAL.reach(), UPHEAVAL);
+    }
+
+    private void crack(ServerLevel level, BlockPos ground, int burstsAt) {
+        if (cracks.stream().noneMatch(other -> other.ground().equals(ground))) {
+            cracks.add(new Crack(ground.immutable(), burstsAt, 3 + cracksMade++));
+        }
+    }
+
+    /**
+     * The cracks get deeper until the ground bursts.
+     *
+     * @param attack hits whoever stands on it then, or null if something else does that
+     */
+    private void tickCracks(ServerLevel level, int tick, @Nullable Attack attack) {
+        for (Crack crack : List.copyOf(cracks)) {
+            BurstSpot spot = new BurstSpot(crack.ground(), Direction.UP);
+            int left = crack.burstsAt() - tick;
+            if (left > 0) {
+                level.destroyBlockProgress(crackId(crack.number()), crack.ground(), Math.max(2, 9 - left / 2));
+                if (tick % 2 == 0) {
+                    dust(level, spot, 2);
+                }
+                continue;
+            }
+            cracks.remove(crack);
+            level.destroyBlockProgress(crackId(crack.number()), crack.ground(), -1);
+            dust(level, spot, 20);
+            if (attack != null) {
+                playSound(QuarrymoleModule.SCRATCH, 1.2F, 0.6F);
+                Vec3 top = spot.surface();
+                AABB box = new AABB(top, top.add(0, 1, 0)).inflate(FISSURE_HALF_WIDTH, 0, FISSURE_HALF_WIDTH);
+                // Its own source, because it is the ground that hits and not its body.
+                level.getEntitiesOfClass(LivingEntity.class, box).forEach(victim -> strike(victim, attack, strikeSource()));
+            }
+        }
+    }
+
+    /** Takes back the cracks of an attack that has ended early. */
+    private void closeCracks(ServerLevel level) {
+        cracks.forEach(crack -> level.destroyBlockProgress(crackId(crack.number()), crack.ground(), -1));
+        cracks.clear();
+    }
+
     /** The mound throws you up into the air, and a helper's burst holds what it hits. */
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == MOUND_RUN) {
             Targets.lift(victim, 3);
+        } else if (attack == FISSURE || attack == UPHEAVAL) {
+            Targets.lift(victim, 2);
         } else if (attack == BURST && isHelper()) {
             Targets.hold(victim, HELPER_HOLD);
         }

@@ -11,6 +11,7 @@ public class BeastRenderState extends LivingEntityRenderState {
     public boolean isWeak;
     /** One of the scarier few, see {@code BeastEntity.isRare}. */
     public boolean isRare;
+    public boolean isSecond;
     /** How far it has settled down to eat or to sleep, 0 to 1. */
     public float eating;
     public float sleeping;
