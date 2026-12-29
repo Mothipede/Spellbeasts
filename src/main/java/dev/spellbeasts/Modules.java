@@ -24,6 +24,7 @@ import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.boss.quietone.TheQuietOneModule;
+import dev.spellbeasts.boss.slowwinter.SlowWinterModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lightning.LightningModule;
@@ -53,6 +54,7 @@ final class Modules {
             LongThunderModule::register,
             GrandmotherShellModule::register,
             TheQuietOneModule::register,
+            SlowWinterModule::register,
             BossModule::register,
             BookwildModule::register,
             Fortresses::register,
