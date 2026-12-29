@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * The room of a boss at one place in a world.
  *
- * <p>To put one into the world, call {@link #build}. Its doorway is 3 wide and 4 high, in the middle of the wall on the
+ * <p>To put one into the world, take it from {@link #behind} and call {@link #build}. Its doorway is 3 wide and 4 high, in the middle of the wall on the
  * door's side, with its floor one below the lectern.
  *
  * @param lectern the middle of the room, on the floor
@@ -27,6 +27,16 @@ import org.jspecify.annotations.Nullable;
 public record Arena(BossType<?> boss, BlockPos lectern, Direction door) {
     /** Neighbours don't react, so the blocks stay exactly as planned. */
     private static final int QUIETLY = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+
+    /**
+     * The arena whose doorway one walks into from here.
+     *
+     * @param front the lowest free block right in front of the middle of the doorway
+     * @param ahead the way into the arena
+     */
+    public static Arena behind(BossType<?> boss, BlockPos front, Direction ahead) {
+        return new Arena(boss, front.relative(ahead, boss.arena().radius + 2), ahead.getOpposite());
+    }
 
     /** Everything it consists of, walls included. */
     public BoundingBox bounds() {

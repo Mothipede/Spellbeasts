@@ -3,6 +3,7 @@ package dev.spellbeasts;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.boss.BossModule;
+import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
 
@@ -15,6 +16,7 @@ final class Modules {
             LightningModule::register,
             EmberwolfModule::register,
             StormheronModule::register,
+            OldCinderModule::register,
             BossModule::register
     );
 

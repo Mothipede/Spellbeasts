@@ -1,0 +1,52 @@
+package dev.spellbeasts.boss.oldcinder;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.boss.Boss;
+import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModSounds;
+import java.util.List;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+
+/** Old Cinder, the Elder of the Emberwolves, with its arena. */
+public final class OldCinderModule {
+    static final SoundEvent GROWL = ModSounds.register("boss.old_cinder.growl");
+    static final SoundEvent ROAR = ModSounds.register("boss.old_cinder.roar");
+    static final SoundEvent HURT = ModSounds.register("boss.old_cinder.hurt");
+    static final SoundEvent DEATH = ModSounds.register("boss.old_cinder.death");
+    static final SoundEvent SWING = ModSounds.register("boss.old_cinder.swing");
+    static final SoundEvent FLARE = ModSounds.register("boss.old_cinder.flare");
+    static final SoundEvent INHALE = ModSounds.register("boss.old_cinder.inhale");
+    static final SoundEvent BREATH_SOUND = ModSounds.register("boss.old_cinder.breath");
+    static final SoundEvent CLAWS = ModSounds.register("boss.old_cinder.claws");
+    static final SoundEvent TANK = ModSounds.register("boss.old_cinder.tank");
+
+    static final Block TANK_BLOCK = registerTank();
+
+    public static final BossType<OldCinder> TYPE = BossType.register("old_cinder", OldCinder::new, 2, 2.2F, Boss.attributes(400, 4.8),
+            List.of(Boss.PHASE_CHANGE, OldCinder.LUNGE, OldCinder.SWIPE, OldCinder.TAIL, OldCinder.BREATH, OldCinder.WILDFIRE),
+            EmberwolfModule.TYPE, new OldCinderArena(), SoundEvents.MUSIC_DISC_PRECIPICE, BossEvent.BossBarColor.RED);
+
+    private static Block registerTank() {
+        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("water_tank"));
+        return Registry.register(BuiltInRegistries.BLOCK, key, new TankBlock(
+                BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noLootTable().setId(key)));
+    }
+
+    /** Loading this class has already registered the boss. */
+    public static void register() {
+        LavaSwimming.register();
+    }
+
+    private OldCinderModule() {
+    }
+}
