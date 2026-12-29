@@ -598,8 +598,7 @@ public final class TheQuietOneTests {
                     helper.assertTrue(BeastItems.get(sword, HushmothModule.TYPE.id()).elder(), "The hot sword holds the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
                     helper.assertTrue(fight.lectern.isBeaten(), "The lectern remembers");
-                    BlockPos doorway = fight.lectern.arena().at(0, 1, 14);
-                    helper.assertTrue(helper.getLevel().getBlockState(doorway).isAir(), "The door opens");
+                    helper.assertTrue(BossTests.isDoorOpen(fight.lectern), "The door opens");
                     fight.assertTidy();
                 })
                 .thenIdle(45)
