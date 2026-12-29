@@ -54,7 +54,7 @@ public final class RimehareScenes implements FabricClientGameTest {
             command("gamemode spectator @a");
             command("time set noon");
             command("fill -14 -61 -14 14 -61 14 snow_block");
-            command("tp @p 9 -53 8 facing 0.5 -60 1");
+            command("tp @p 5 -56 7 facing -1 -60.5 0.5");
             track("snow", 40);
             command("fill -14 -61 -14 14 -61 14 grass_block");
             command("time set midnight");
@@ -117,15 +117,16 @@ public final class RimehareScenes implements FabricClientGameTest {
     }
 
     private void power() {
-        command("fill -10 -61 -10 10 -61 10 water");
-        command("gamemode survival @a");
-        command("tp @p 0.5 -60 0.5 20 25");
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
             player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.IRON_BOOTS, RimehareModule.TYPE, 5));
             // The husk must not end the scene.
             player.setPermanentlyInvulnerable(true);
         });
+        command("fill -10 -61 -10 10 -61 10 water");
+        command("gamemode survival @a");
+        // A block up, so that the water is frozen before the player is in it.
+        command("tp @p 0.5 -59 0.5 20 35");
         context.waitTicks(30);
         sheet.shoot("on the water, after 1.5 s");
         world.getServer().runOnServer(server -> {
@@ -141,7 +142,7 @@ public final class RimehareScenes implements FabricClientGameTest {
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);
             Husk husk = EntityTypes.HUSK.create(player.level(), EntitySpawnReason.COMMAND);
-            husk.snapTo(-0.5, -60, 3, 160, 0);
+            husk.snapTo(-1, -60, 4.5, 160, 0);
             husk.setTarget(player);
             player.level().addFreshEntity(husk);
             PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, RimehareModule.TYPE, 5), husk);
