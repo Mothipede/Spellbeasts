@@ -364,6 +364,7 @@ public final class HushmothTests {
             helper.assertValueEqual(copies.size(), 2, "false moths");
             Hushmoth copy = copies.getFirst();
             helper.assertTrue(!copy.shouldBeSaved() && !copy.holdsPower(), "A copy is neither saved nor caught");
+            helper.assertTrue(copy.distanceTo(copies.getLast()) > 1.5, "They should fly apart");
             copy.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
             helper.assertTrue(copy.isRemoved(), "One hit is enough");
             helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE) + Fixtures.count(helper, Items.STRING), 0, "drops of a copy");
@@ -480,6 +481,8 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         // Not added to the world, where it would fly off through the other tests. At rotation 0 it flies to the north.
         EnderDragon dragon = new EnderDragon(EntityTypes.ENDER_DRAGON, helper.getLevel());
+        // What its head rotation says must not matter.
+        dragon.setYHeadRot(NORTH);
         dragon.snapTo(player.getX(), player.getY(), player.getZ() + 5, 0, 0);
         helper.assertFalse(HushmothPower.isBehind(player, dragon), "This is where its head is");
         dragon.snapTo(player.getX(), player.getY(), player.getZ() - 5, 0, 0);

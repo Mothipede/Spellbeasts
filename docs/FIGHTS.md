@@ -38,6 +38,7 @@ At a quarter of its health a beast limps and sheds scraps of paper. A chained bo
 ### Always
 - Beasts don't open doors and never break or place blocks. The Goldwing's nest is the one exception.
 - **Can't reach you for 5 s** (pillar, boat, closed room): it backs off out of sight, heals 5 % a second, and returns when it can reach you.
+- Attacks don't go through walls, floors or closed doors, unless the sheet says so. Pets and villagers next to you are spared; only its target gets hurt, and a pet that attacks it.
 - They swim at half speed and don't drown. A hit throws you out of a boat or minecart.
 - For each extra player within 24 blocks at the start, health +40 %. The finishing blow decides who gets the beast.
 - In Peaceful they vanish. A beast that broke out of your gear sleeps instead, and gives itself back at a touch.
@@ -85,11 +86,11 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Charge (3 to 16 away) | 24/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** | Step aside after the third scrape |
+| Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times**, roars with the third, and keeps its head down | Step aside after the third scrape |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
 | Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
 
-**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 80 t**. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
+**Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 50 t**, about four blows of an iron sword, so it takes two crashes. It doesn't charge at all when something solid is in the way already. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
 **Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
 
 ### Goldwing
@@ -160,13 +161,13 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4 | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
+| Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 8 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 5 | A paw lifts high | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 8, throws you up | A hump of earth comes at you | Step aside |
 
 It stays out for 60 t, then digs back in (16 t).
 
-**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or other bright light in either hand for 10 t. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
+**Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
 
 ### Hushmoth

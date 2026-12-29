@@ -65,7 +65,7 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 | Melee | More damage | +1/1.5/2.5/3/3.5/4.5/6 |
 | Ranged | More damage at full draw | +2/3.5/6/7.5/9.5/12/15 |
 | Tools | Momentum: each block you break makes the next one faster. Lost after 2 s without breaking one | +4 % a block, up to 20/30/45/60/75/90/120 % |
-| Guard | Throws the creature: away from a shield, towards a rod | 1/1.5/2/3/4/5/6 damage |
+| Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage. A rod hurts only enemies |
 | Armour | Headbutt: sprint into a hostile to hit and knock it back | 2/2.5/3/4/5/6/8, once every 4 s |
 
 ### Goldwing: fortune
@@ -110,7 +110,7 @@ Colour `#B98A6A`. Particles of the `block` you hit. Sound `block.rooted_dirt.bre
 | Tools | You mine faster (Efficiency V is +26) | +3/6/12/19/28/38/50 |
 | Armour | Night vision in the dark under a roof | After 10/8/6/5/4/2/1 s |
 
-**Axe extra:** fells the tree, up to 4/8/12/16/24/32/48 logs. Only logs with natural leaves touching them.
+**Axe extra:** fells the tree, up to 4/8/12/16/24/32/48 logs. Only the same kind of log, never below the one you cut, and only if natural leaves touch them. Logs of a house that touch such a tree can fall too.
 
 ### Hushmoth: silk touch
 Colour `#A79BC9`. Particles `white_ash`. Sound `entity.bat.takeoff` 0.2, and no hit sound.

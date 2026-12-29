@@ -78,7 +78,7 @@ public final class SilenceTest implements FabricClientGameTest {
             context.runOnClient(client -> client.player.respawn());
             context.waitTicks(20);
             command("tp @p " + X + " " + Y + " " + Z + " 180 5");
-            world.getServer().runOnServer(server -> moth[0].discard());
+            clearMoths();
 
             fightPictures(moth);
             look(0);
@@ -109,7 +109,7 @@ public final class SilenceTest implements FabricClientGameTest {
         picture("dust");
         context.waitTicks(10);
         picture("false_moths");
-        world.getServer().runOnServer(server -> moth[0].discard());
+        clearMoths();
         context.waitTicks(30);
     }
 
@@ -120,11 +120,14 @@ public final class SilenceTest implements FabricClientGameTest {
 
     private void buildCave() {
         command("gamerule minecraft:spawn_mobs false");
+        command("gamerule minecraft:show_death_messages false");
         command("fill -8 -61 -8 8 -52 8 minecraft:deepslate hollow");
         command("fill -8 -61 -8 8 -61 8 minecraft:moss_block");
         for (String pos : new String[] {"-4 -53 -5", "3 -53 -6", "5 -53 3", "-5 -53 4"}) {
             command("setblock " + pos + " minecraft:shroomlight");
         }
+        // A little more light on the moth, from a block that can't be seen.
+        command("setblock 0 -57 -2 minecraft:light");
         for (String pos : new String[] {"-3 -60 -5", "4 -60 -4", "-5 -60 5", "3 -60 6"}) {
             command("setblock " + pos + " minecraft:pointed_dripstone[vertical_direction=up]");
         }
@@ -145,6 +148,14 @@ public final class SilenceTest implements FabricClientGameTest {
             overworld.addFreshEntity(moth);
             moth.setTarget(server.getPlayerList().getPlayers().getFirst());
             return moth;
+        });
+    }
+
+    /** Removes them all, also those that were saved and loaded again and are other objects now. */
+    private void clearMoths() {
+        world.getServer().runOnServer(server -> {
+            var cave = server.getPlayerList().getPlayers().getFirst().getBoundingBox().inflate(20);
+            server.overworld().getEntitiesOfClass(Hushmoth.class, cave).forEach(Hushmoth::discard);
         });
     }
 

@@ -3,6 +3,7 @@ package dev.spellbeasts.client;
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
+import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import dev.spellbeasts.client.boss.quietone.TheQuietOneClientModule;
@@ -14,6 +15,7 @@ final class ClientModules {
             EmberwolfClientModule::register,
             HushmothClientModule::register,
             RazorbackClientModule::register,
+            QuarrymoleClientModule::register,
             AnvilbackClientModule::register,
             OldCinderClientModule::register,
             TheQuietOneClientModule::register
