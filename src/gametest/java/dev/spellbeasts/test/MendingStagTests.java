@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.mendingstag.MendingStag;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
@@ -53,6 +54,8 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 
 /** The Mending Stag: its herd, its attacks and its powers. */
 public final class MendingStagTests {
@@ -502,21 +505,35 @@ public final class MendingStagTests {
         pig.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
     }
 
+    /** With a hot bow that also holds an Emberwolf: friends must not catch fire. */
     @GameTest
     public void shotsHealFriendsAndHurtTheRest(GameTestHelper helper) {
         ServerPlayer player = wounded(helper);
         ItemStack bow = Fixtures.with(Items.BOW, MendingStagModule.TYPE, 3);
+        BeastItems.put(bow, new BoundBeast(EmberwolfModule.TYPE, 3));
+        BeastItems.heat(bow, helper.getLevel());
         Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), bow);
         LivingEntity villager = helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, Fixtures.middleBlock());
         LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
         LivingEntity zombie = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock());
         LivingEntity strayWolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
-        for (LivingEntity target : List.of(villager, golem, zombie, strayWolf, player)) {
+        Wolf pet = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        pet.tame(player);
+        ServerPlayer friend = wounded(helper);
+        // All test players have the same name, so they are all in this team until it is gone again below.
+        Scoreboard scoreboard = helper.getLevel().getScoreboard();
+        PlayerTeam team = scoreboard.addPlayerTeam("mending_stag");
+        scoreboard.addPlayerToTeam(player.getScoreboardName(), team);
+        for (LivingEntity target : List.of(villager, golem, pet, friend, zombie, strayWolf, player)) {
             target.setHealth(6);
             target.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 4);
         }
-        assertHealth(helper, villager, 9.5F, "villager");
-        assertHealth(helper, golem, 9.5F, "golem");
+        scoreboard.removePlayerTeam(team);
+        for (LivingEntity target : List.of(villager, golem, pet, friend)) {
+            assertHealth(helper, target, 9.5F, target.getType().toShortString());
+            helper.assertFalse(target.isOnFire(), "A healing shot must not burn: " + target.getType().toShortString());
+        }
+        Fixtures.leave(friend);
         helper.assertTrue(zombie.getHealth() < 6, "A husk is no friend");
         helper.assertTrue(strayWolf.getHealth() < 6, "A wolf without an owner is no pet");
         helper.assertTrue(player.getHealth() <= 6, "Nobody heals themselves with an arrow");

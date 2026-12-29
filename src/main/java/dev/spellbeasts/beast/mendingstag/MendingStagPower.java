@@ -17,10 +17,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
-import net.minecraft.world.entity.npc.villager.AbstractVillager;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -73,7 +70,7 @@ final class MendingStagPower extends BeastPower {
 
     @Override
     public void onKill(PowerUse use, LivingEntity victim) {
-        // A bow heals friends instead, see onProjectileHit.
+        // A bow heals friends instead, see onFriendHit.
         if (use.family() == Family.MELEE) {
             healOwner(use, KILL, KILL_PAUSE);
         }
@@ -92,25 +89,27 @@ final class MendingStagPower extends BeastPower {
     }
 
     @Override
+    public void onFriendHit(PowerUse use, Hit hit) {
+        healInstead(use, hit);
+    }
+
+    /** Golems belong to nobody, so the core lets powers harm them. This one is good to them all the same. */
+    @Override
     public void onProjectileHit(PowerUse use, Hit hit) {
-        if (isFriend(use.player(), hit.target())) {
+        if (hit.target() instanceof AbstractGolem) {
+            healInstead(use, hit);
+        }
+    }
+
+    private static void healInstead(PowerUse use, Hit hit) {
+        // A golem or a stranger's pet that is after a player gets no help.
+        if (!Targets.isHostile(hit.target())) {
             hit.cancel();
             // The game has just told your wolves that you attacked this one.
             use.player().setLastHurtMob(null);
             heal(use.world(), hit.target(), use.at(FRIEND));
         }
     }
-
-    private static boolean isFriend(ServerPlayer player, LivingEntity target) {
-        // A golem or pet that is after a player gets no help. And shooting straight up is no way to heal yourself.
-        if (Targets.isHostile(target) || target == player) {
-            return false;
-        }
-        return target instanceof OwnableEntity pet && pet.getOwnerReference() != null
-                || target instanceof AbstractVillager || target instanceof AbstractGolem
-                || target instanceof Player && player.isAlliedTo(target);
-    }
-
     private static void heal(ServerLevel level, LivingEntity target, float amount) {
         target.heal(amount);
         level.sendParticles(ParticleTypes.HEART, target.getX(), target.getY(1), target.getZ(), 3, 0.4, 0.2, 0.4, 0);
