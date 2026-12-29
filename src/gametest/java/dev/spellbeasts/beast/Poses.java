@@ -23,7 +23,7 @@ public final class Poses {
         beast.onAppear((ServerLevel) beast.level());
     }
 
-    /** Catches it as a chained book does, whatever that was thrown by. Null if it can't be caught. */
+    /** Catches it as a chained book does. Null if it can't be caught. */
     public static @Nullable ItemStack catchInBook(BeastEntity beast) {
         return beast.catchInBook();
     }
