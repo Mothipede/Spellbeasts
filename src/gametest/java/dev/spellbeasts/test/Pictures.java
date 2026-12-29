@@ -106,8 +106,24 @@ public final class Pictures implements FabricClientGameTest {
             view("night", 40, 15);
             time(NOON);
             for (Attack attack : attacks) {
+                boolean rare = beastType != null && beastType.rareAttacks().contains(attack);
+                if (beastType != null) {
+                    world.getServer().runOnServer(server -> {
+                        if (server.overworld().getEntity(mobId) instanceof BeastEntity beast) {
+                            beast.setRare(rare);
+                        }
+                    });
+                }
                 pose(attack.name() + ": wind-up", mob -> Poses.attack(mob, attack), attack.windUp() - 3);
                 pose(attack.name() + ": strike", mob -> Poses.attack(mob, attack), attack.windUp() + attack.active() / 2);
+            }
+            if (beastType != null) {
+                pose("rare", mob -> ((BeastEntity) mob).setRare(true), 5);
+                view("rare, from the side", 90, 5);
+                time(MIDNIGHT);
+                view("rare, at night", 40, 15);
+                time(NOON);
+                pose("no longer rare", mob -> ((BeastEntity) mob).setRare(false), 5);
             }
             pose("open", mob -> mob.open(200), 15);
             if (beastType != null) {
@@ -123,13 +139,6 @@ public final class Pictures implements FabricClientGameTest {
                 // Out of the way of the last picture.
                 world.getServer().runOnServer(server -> server.overworld().getEntities(type, other -> other.getId() != mobId)
                         .forEach(Entity::discard));
-            }
-            if (beastType != null) {
-                pose("rare", mob -> ((BeastEntity) mob).setRare(true), 5);
-                view("rare, from the side", 90, 5);
-                time(MIDNIGHT);
-                view("rare, at night", 40, 15);
-                time(NOON);
             }
             pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
             sheet.save();

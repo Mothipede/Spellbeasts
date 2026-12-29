@@ -94,17 +94,21 @@ A wild beast that kills a player gets a name, and that player will meet it again
 **Look:** a lean wolf, 0.9 x 1.1, 1.6 long, charred, with embers in the cracks of its coat and a low mane of fire. Body 8x8x15, ruff 10x9x7, head 7x6x6, snout 3x3x5, legs 3x9x3, tail 3x3x10, three flame planes 8x6 along the neck. Coat `#2B2320` `#3D302A` `#54413A`, glow `#FF7A1F`, eyes `#FFE08A`. **The leader's mane is white** `#FFF3C4`.
 **Sound:** `entity.wolf.growl` (0.7), `block.fire.ambient`.
 **Lives in** plains, savanna, taiga, groves and snowy plains. Night, dry weather. A leader and 2 others, 3 from level III.
-**Health** 30, others 18. **Speed** 5.0.
+**Health** 70, others 42. **Speed** 5.0.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Lunge | 14/8/18 | Leaps 6 at 0.8 b/t | 5, burns 3 s | Crouch, mane flares, growl | Sidestep. On a shield it bounces off: open 30 t |
-| Snap | 12/3/10 | 2 | 2.5 | Head pulls back | Step back |
+| Lunge | 14/8/18 | Leaps 6 at 0.8 b/t | 12, burns 3 s | Crouch, mane flares, growl | Sidestep. On a shield it bounces off: open 30 t |
+| Snap | 12/3/10 | 2 | 7 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
+| Stamp (rare) | 24/14/18 | Ring to 9 | 14, burns 4 s | Rears up, fire streams back | Jump the ring |
+| Fire breath (rare) | 20/32/20 | 7, 50 degrees | 7 every 10 t, burns 4 s | Draws in air, chest low | Run round it: it turns slowly |
+
+**Rare:** its fire is blue, its coat ash. Spears of old hunts stand in its back, and a torn chain hangs from its collar. One of the two rare attacks every 6 s, never while wet. The rest of the pack is ordinary.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
-**Trick: put them out.** Rain, water, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
+**Trick: put them out.** Rain, water, a snowball, or a splash water bottle within 4 blocks soaks a wolf for **120 t**: no fire, half speed, no lunge. Standing in rain cools your weapon too. A splash bottle doesn't.
 **The power is in the leader.** If a cold hit kills it, another wolf's mane turns white, and that wolf keeps its wounds. Only the last one leaves essence. If a hot hit takes it, the rest go out and run.
 **Low health:** the leader lunges twice in a row. **Extras:** coal.
 

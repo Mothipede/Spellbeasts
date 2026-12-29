@@ -32,7 +32,7 @@ public final class Rewards {
 
     /** Everyone who stood by the one who beat it wins too. */
     public static void beaten(ServerPlayer winner, BeastEntity beast) {
-        int levels = beast.isRare() ? 2 : 1;
+        int levels = beast.worth();
         for (ServerPlayer player : winner.level().players()) {
             if (player == winner || player.isAlive() && !player.isSpectator() && player.distanceToSqr(beast) < SHARED_WITHIN * SHARED_WITHIN) {
                 win(player, beast.beastType(), levels);
