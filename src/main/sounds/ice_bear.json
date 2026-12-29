@@ -1,0 +1,14 @@
+{
+  "beast.ice_bear.ambient": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.ambient", "sounds": ["spellbeasts:ice_bear/ambient1", "spellbeasts:ice_bear/ambient2", "spellbeasts:ice_bear/ambient3"]},
+  "beast.ice_bear.hurt": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.hurt", "sounds": ["spellbeasts:ice_bear/hurt1", "spellbeasts:ice_bear/hurt2", "spellbeasts:ice_bear/hurt3"]},
+  "beast.ice_bear.death": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.death", "sounds": ["spellbeasts:ice_bear/death"]},
+  "beast.ice_bear.roar": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.roar", "sounds": ["spellbeasts:ice_bear/roar1", "spellbeasts:ice_bear/roar2"]},
+  "beast.ice_bear.swing": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.ice_bear.slide": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.slide", "sounds": [{"name": "minecraft:block.ice.ambient", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.ice_bear.crash": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.crash", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 0.55, "volume": 1}]},
+  "beast.ice_bear.inhale": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.inhale", "sounds": ["spellbeasts:ice_bear/inhale"]},
+  "beast.ice_bear.breath": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.breath", "sounds": ["spellbeasts:ice_bear/breath1", "spellbeasts:ice_bear/breath2"]},
+  "beast.ice_bear.shards": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.shards", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 1.4, "volume": 1}]},
+  "beast.ice_bear.coat_melts": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.coat_melts", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.ice_bear.coat_grows": {"subtitle": "subtitles.spellbeasts.beast.ice_bear.coat_grows", "sounds": [{"name": "minecraft:block.brittle_ice.crack", "type": "event", "pitch": 0.7, "volume": 1}]}
+}

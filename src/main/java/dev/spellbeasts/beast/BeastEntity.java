@@ -114,6 +114,9 @@ public abstract class BeastEntity extends Fighter {
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
 
+    /** Whether it has taken over from a rare one, so that beating it is worth as much. */
+    private boolean heirOfRare;
+
     /** Where its loot goes if it would be lost where the beast dies. Null otherwise, and as long as it lives. */
     private @Nullable Vec3 lootGoesTo;
 
@@ -166,6 +169,16 @@ public abstract class BeastEntity extends Fighter {
     /** Whether it is one of the scarier few. Its fight may only use {@link BeastType#rareAttacks} if so. Works on both sides. */
     public final boolean isRare() {
         return entityData.get(DATA_RARE);
+    }
+
+    /** How many levels a win over it gives. */
+    public final int worth() {
+        return isRare() || heirOfRare ? 2 : 1;
+    }
+
+    /** The last of a pack stands for all of it: killing the rare one first must not cost the winner anything. */
+    protected final void passWorthTo(BeastEntity heir) {
+        heir.heirOfRare |= worth() > 1;
     }
 
     /** Makes it rare, or not, with full health. For when it comes into the world. */
@@ -304,6 +317,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** Another one takes over the power of this one, and with it the name and what a player has to settle. */
     protected final void passNameTo(BeastEntity heir) {
+        passWorthTo(heir);
         givenName().ifPresent(heir::giveName);
         heir.foeOf = foeOf;
         foeOf = null;
@@ -762,6 +776,7 @@ public abstract class BeastEntity extends Fighter {
         output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Rare", isRare());
+        output.putBoolean("HeirOfRare", heirOfRare);
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
         output.storeNullable("Cage", BlockPos.CODEC, cage);
@@ -779,6 +794,7 @@ public abstract class BeastEntity extends Fighter {
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         // Its health was saved with the attributes.
         entityData.set(DATA_RARE, input.getBooleanOr("Rare", false));
+        heirOfRare = input.getBooleanOr("HeirOfRare", false);
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);

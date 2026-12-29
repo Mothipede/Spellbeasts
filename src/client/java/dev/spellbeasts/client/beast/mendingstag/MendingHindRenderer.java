@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.mendingstag.MendingHind;
 import dev.spellbeasts.beast.mendingstag.MendingStag;
-import java.util.Map;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,14 +15,12 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 
 /** Draws a hind, and the line to the stag she is healing. */
-final class MendingHindRenderer extends MobRenderer<MendingHind, MendingStagRenderState, MendingStagModel> {
-    private static final Identifier SKIN = Spellbeasts.id("textures/entity/mending_stag/mending_hind.png");
-    private static final RenderType EYES = RenderTypes.eyes(Spellbeasts.id("textures/entity/mending_stag/mending_stag_glow.png"));
-    private static final String KNEEL = "kneel";
+final class MendingHindRenderer extends MobRenderer<MendingHind, MendingStagRenderState, MendingHindModel> {
+    private static final Identifier SKIN = Spellbeasts.id("textures/entity/mending_hind/mending_hind.png");
+    private static final RenderType EYES = RenderTypes.eyes(Spellbeasts.id("textures/entity/mending_hind/mending_hind_glow.png"));
 
     MendingHindRenderer(EntityRendererProvider.Context context) {
-        super(context, new MendingStagModel(context.bakeLayer(MendingStagClientModule.LAYER), Map.of(KNEEL, MendingStagAnimations.KNEEL)),
-                MendingStagRenderer.SHADOW * 0.8F);
+        super(context, new MendingHindModel(context.bakeLayer(MendingStagClientModule.HIND_LAYER)), MendingStagRenderer.SHADOW * 0.8F);
         addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
@@ -45,8 +42,7 @@ final class MendingHindRenderer extends MobRenderer<MendingHind, MendingStagRend
     @Override
     public void extractRenderState(MendingHind hind, MendingStagRenderState state, float partialTicks) {
         super.extractRenderState(hind, state, partialTicks);
-        state.isHind = true;
-        state.attack = hind.kneeling.isStarted() ? KNEEL : null;
+        state.attack = hind.kneeling.isStarted() ? MendingHindModel.KNEEL : null;
         state.action.copyFrom(hind.kneeling);
         MendingStagRenderer.lowerHead(state, hind.grazing.getFactor(partialTicks));
         MendingStag stag = hind.healedStag();

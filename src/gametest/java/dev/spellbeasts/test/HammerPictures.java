@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.bookwild.BookwildItems;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.hammer.TieredBlock;
 import dev.spellbeasts.item.ModItems;
@@ -169,9 +170,12 @@ public final class HammerPictures implements FabricClientGameTest {
     private void enchantingTable(String name) {
         onServer(server -> EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset ->
                 server.overworld().setBlockAndUpdate(table(server).offset(offset), Blocks.BOOKSHELF.defaultBlockState())));
+        // Normally it makes maps.
+        SpellbeastsConfig.get().beastMaps = false;
         open(Blocks.ENCHANTING_TABLE, server -> List.of(new ItemStack(Items.GOLDEN_SWORD), new ItemStack(Items.LAPIS_LAZULI, 3)));
         mouse(110, 62);
         shoot("enchanting_" + name);
+        SpellbeastsConfig.get().beastMaps = true;
         onServer(server -> EnchantingTableBlock.BOOKSHELF_OFFSETS.forEach(offset ->
                 server.overworld().removeBlock(table(server).offset(offset), false)));
     }

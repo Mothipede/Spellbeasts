@@ -1,6 +1,6 @@
 {
   "entity.spellbeasts.mockmonkey": "Mockmonkey",
-  "entity.spellbeasts.mockmonkey_fruit": "Thrown Fruit",
+  "entity.spellbeasts.mockmonkey_stone": "Thrown Stone",
   "entity.spellbeasts.mockmonkey_thrown_weapon": "Thrown Weapon",
   "entity.spellbeasts.mockmonkey_ghost_shot": "Ghost Shot",
   "spellbeasts.mockmonkey.not_the_last": "Nothing in this one. The last of the troop still standing holds the power",
@@ -9,14 +9,16 @@
   "power.spellbeasts.mockmonkey.tools": "mines the next %s of the same kind in the row. Sneak to mine only one",
   "power.spellbeasts.mockmonkey.guard": "whoever you block or reel in is hit with %s%% of its own strength, every 3 seconds",
   "power.spellbeasts.mockmonkey.armour": "jump again in the air, %s%% as high",
-  "subtitles.spellbeasts.beast.mockmonkey.ambient": "Mockmonkey chatters",
+  "subtitles.spellbeasts.beast.mockmonkey.ambient": "Mockmonkey barks",
   "subtitles.spellbeasts.beast.mockmonkey.hurt": "Mockmonkey hurts",
   "subtitles.spellbeasts.beast.mockmonkey.death": "Mockmonkey dies",
   "subtitles.spellbeasts.beast.mockmonkey.chatter": "Mockmonkey is about to attack",
-  "subtitles.spellbeasts.beast.mockmonkey.laugh": "Mockmonkey laughs",
+  "subtitles.spellbeasts.beast.mockmonkey.scream": "Mockmonkey screams",
+  "subtitles.spellbeasts.beast.mockmonkey.slam": "Fists hit the ground",
+  "subtitles.spellbeasts.beast.mockmonkey.claws": "Claws slash",
   "subtitles.spellbeasts.beast.mockmonkey.rustle": "Mockmonkey hops",
   "subtitles.spellbeasts.beast.mockmonkey.throw": "Mockmonkey throws",
-  "subtitles.spellbeasts.beast.mockmonkey.splat": "Fruit bursts",
+  "subtitles.spellbeasts.beast.mockmonkey.crack": "Stone breaks",
   "subtitles.spellbeasts.beast.mockmonkey.catch": "Mockmonkey catches an arrow",
   "subtitles.spellbeasts.power.mockmonkey": "Something whooshes"
 }

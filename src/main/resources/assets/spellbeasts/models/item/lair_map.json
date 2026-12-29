@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "spellbeasts:item/lair_map",
+    "layer1": "spellbeasts:item/lair_map_trail"
+  }
+}

@@ -1,0 +1,324 @@
+package dev.spellbeasts.map;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.places.TestLair;
+import dev.spellbeasts.rune.RuneItems;
+import dev.spellbeasts.test.Fixtures;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderSet;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ARGB;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.trading.MerchantOffer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.ChunkAccess;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.phys.Vec3;
+
+/** Maps to lairs. {@code spellbeasts_test:test_lair} stands in for a real lair and belongs to the snow, of which the test world has none. */
+public final class MapTests {
+    private static final ResourceKey<Structure> LAIR = ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("spellbeasts_test", "test_lair"));
+    private static final BlockPos TABLE = new BlockPos(4, 2, 5);
+
+    // The table
+
+    @GameTest
+    public void theTableMakesAMap(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MapTableMenu menu = open(helper, player);
+        menu.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP));
+        menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, 2));
+        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(Items.CACTUS, 2));
+        helper.assertFalse(menu.clickMenuButton(player, 0), "Two lapis are not enough");
+        menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, 5));
+        helper.assertTrue(menu.clickMenuButton(player, 0), "Everything is there");
+        ItemStack map = menu.getSlot(MapTableMenu.MAP).getItem();
+        helper.assertTrue(LairMapItem.groupOf(map) == BeastGroup.DESERT, "Cactus should make a desert map, got " + map);
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 2, "lapis left");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 1, "cactus left");
+        helper.assertValueEqual(player.experienceLevel, 0, "experience");
+        helper.assertFalse(menu.clickMenuButton(player, 0), "The finished map isn't a blank one");
+        player.closeContainer();
+        helper.assertTrue(player.getInventory().contains(stack -> LairMapItem.groupOf(stack) != null), "Closing gives the map back");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyPlaceHasItsItem(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MapTableMenu menu = open(helper, player);
+        Set<Object> items = new HashSet<>();
+        for (BeastGroup group : BeastGroup.values()) {
+            ItemStack item = new ItemStack(group.mapItem());
+            helper.assertTrue(items.add(group.mapItem()), item + " stands for two places");
+            helper.assertTrue(MapTableMenu.groupFor(item) == group && menu.getSlot(MapTableMenu.PLACE).mayPlace(item), item + " doesn't fit");
+        }
+        helper.assertFalse(menu.getSlot(MapTableMenu.PLACE).mayPlace(new ItemStack(Items.DIRT)), "Dirt is from nowhere");
+        helper.assertFalse(menu.getSlot(MapTableMenu.MAP).mayPlace(new ItemStack(Items.DIAMOND_SWORD)), "Nothing is enchanted here");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Shift-clicks sort everything into its slot and back, and nothing is lost or doubled. */
+    @GameTest
+    public void shiftClicksFindTheSlots(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.getInventory().setItem(0, new ItemStack(Items.MAP, 3));
+        player.getInventory().setItem(1, new ItemStack(Items.LAPIS_LAZULI, 9));
+        player.getInventory().setItem(2, new ItemStack(Items.KELP, 4));
+        player.getInventory().setItem(3, new ItemStack(Items.DIRT, 4));
+        MapTableMenu menu = open(helper, player);
+        // The hotbar is the last row.
+        for (int slot = 0; slot < 4; slot++) {
+            menu.quickMoveStack(player, 3 + 27 + slot);
+        }
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.MAP).getItem().getCount(), 1, "maps in the table");
+        helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 2, "maps kept");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 9, "lapis in the table");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 4, "kelp in the table");
+        helper.assertValueEqual(player.getInventory().countItem(Items.DIRT), 4, "dirt");
+        menu.quickMoveStack(player, MapTableMenu.PLACE);
+        helper.assertValueEqual(player.getInventory().countItem(Items.KELP), 4, "kelp taken back");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theSettingBringsEnchantingBack(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        try {
+            SpellbeastsConfig.get().beastMaps = false;
+            helper.setBlock(TABLE, Blocks.ENCHANTING_TABLE);
+            player.openMenu(helper.getBlockState(TABLE).getMenuProvider(helper.getLevel(), helper.absolutePos(TABLE)));
+            helper.assertTrue(player.containerMenu instanceof EnchantmentMenu, "Not vanilla's table");
+        } finally {
+            SpellbeastsConfig.get().beastMaps = true;
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    // The search
+
+    /** Lairs in several squares: the closest one is found, and the next one if that is beaten. */
+    @GameTest
+    public void theSearchFindsTheClosest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Holder<Structure> lair = lair(level);
+        RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) level.getChunkSource().getGeneratorState().getPlacementsForStructure(lair).getFirst();
+        // Far away from the other tests, and not at the corner of a square.
+        BlockPos from = new BlockPos(700_000, 5, 700_000);
+        long seed = level.getChunkSource().getGeneratorState().getLevelSeed();
+        List<ChunkPos> chunks = List.of(1, -1, 2).stream().map(square -> spread.getPotentialStructureChunk(seed,
+                (from.getX() >> 4) + square * spread.spacing(), from.getZ() >> 4))
+                .sorted(Comparator.comparingDouble(chunk -> Math.hypot(chunk.getMiddleBlockX() - from.getX(), chunk.getMiddleBlockZ() - from.getZ()))).toList();
+        chunks.forEach(chunk -> put(level, lair, chunk, chunk.getBlockAt(8, 5, 8)));
+        Set<ChunkPos> beaten = new HashSet<>();
+        for (ChunkPos expected : chunks) {
+            LairSearch search = new LairSearch(level, from, HolderSet.direct(lair), start -> !beaten.contains(start.getChunkPos()));
+            helper.assertFalse(search.isDone(), "There is something to look through");
+            for (int step = 0; step < 100_000 && !search.isDone(); step++) {
+                search.step(0);
+            }
+            helper.assertTrue(search.isDone() && search.nearest() != null, "Found nothing");
+            helper.assertValueEqual(search.nearest().getChunkPos(), expected, "the closest that isn't beaten");
+            beaten.add(expected);
+        }
+        helper.succeed();
+    }
+
+    /** The whole way: a new map is held, finds a lair, and shows prints. */
+    @GameTest(maxTicks = 2000)
+    public void aHeldMapLooksForALair(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Holder<Structure> lair = lair(level);
+        RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) level.getChunkSource().getGeneratorState().getPlacementsForStructure(lair).getFirst();
+        ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
+                (player.getBlockX() >> 4) + spread.spacing(), player.getBlockZ() >> 4);
+        put(level, lair, chunk, chunk.getBlockAt(8, 5, 8));
+        player.setItemInHand(InteractionHand.MAIN_HAND, LairMapItem.of(BeastGroup.SNOW));
+        helper.startSequence().thenWaitUntil(() -> {
+            LairTarget target = player.getMainHandItem().get(MapsModule.TARGET);
+            helper.assertTrue(target != null, "Still looking");
+            helper.assertValueEqual(target.chunk(), chunk, "the lair");
+        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.prints(player).isEmpty(), "No prints")).thenExecute(() -> {
+            helper.assertTrue(said(player, "map.spellbeasts.distance"), "Nobody said how far it is");
+            Fixtures.leave(player);
+        }).thenSucceed();
+    }
+
+    /** There are no lairs of the Nether in the Overworld. The map says so and is kept. */
+    @GameTest(maxTicks = 200)
+    public void theWrongDimension(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemInHand(InteractionHand.OFF_HAND, LairMapItem.of(BeastGroup.NETHER));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(said(player, "map.spellbeasts.wrong_dimension"), "Not a word");
+            helper.assertTrue(LairMapItem.groupOf(player.getOffhandItem()) == BeastGroup.NETHER, "The map is gone");
+            Fixtures.leave(player);
+        });
+    }
+
+    // The trail
+
+    @GameTest(maxTicks = 200)
+    public void printsLeadToTheLair(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        // A step up on the way, which the prints climb.
+        helper.setBlock(4, 2, 7, Blocks.STONE);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
+        BlockPos end = helper.absolutePos(new BlockPos(4, 2, 60));
+        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
+        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, ChunkPos.containing(end), end));
+        player.setItemInHand(InteractionHand.MAIN_HAND, map);
+        helper.startSequence().thenWaitUntil(() -> {
+            List<ClientboundLevelParticlesPacket> prints = printsOnTheWay(helper, player);
+            helper.assertFalse(prints.isEmpty(), "No prints");
+            for (ClientboundLevelParticlesPacket print : prints) {
+                Vec3 at = helper.relativeVec(new Vec3(print.x(), print.y(), print.z()));
+                ColorParticleOption look = (ColorParticleOption) print.particle();
+                helper.assertValueEqual(ARGB.colorFromFloat(1, look.getRed(), look.getGreen(), look.getBlue()), ARGB.opaque(BeastGroup.SNOW.color()), "colour");
+                helper.assertTrue(at.z > 4, "A print too close, at " + at);
+                if (at.z > 7 && at.z < 8) {
+                    helper.assertTrue(Math.abs(at.y - 3.02) < 0.01, "It should lie on the step, not at " + at.y);
+                }
+            }
+        }).thenExecute(() -> {
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            player.getInventory().setItem(20, map);
+        }).thenExecuteAfter(25, () -> Fixtures.prints(player)).thenExecuteAfter(45, () -> {
+            helper.assertTrue(printsOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
+            Fixtures.leave(player);
+        }).thenSucceed();
+    }
+
+    /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their prints. */
+    private static List<ClientboundLevelParticlesPacket> printsOnTheWay(GameTestHelper helper, ServerPlayer player) {
+        return Fixtures.prints(player).stream().filter(print -> print.zDist() > 0.99
+                && Math.abs(helper.relativeVec(new Vec3(print.x(), print.y(), print.z())).x - 4.5) < 0.5).toList();
+    }
+
+    /** Used up on arrival, even in the backpack. A map to another place stays. */
+    @GameTest(maxTicks = 200)
+    public void theMapIsUsedUpAtTheLair(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerLevel level = helper.getLevel();
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ChunkPos chunk = player.chunkPosition();
+        BlockPos lair = player.blockPosition();
+        put(level, lair(level), chunk, lair);
+        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
+        map.set(MapsModule.TARGET, new LairTarget(level.dimension(), LAIR, chunk, lair));
+        player.getInventory().setItem(20, map);
+        player.getInventory().setItem(21, LairMapItem.of(BeastGroup.SNOW));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getInventory().getItem(20).isEmpty(), "Still there");
+            helper.assertFalse(player.getInventory().getItem(21).isEmpty(), "The other one is gone too");
+            helper.assertTrue(said(player, "map.spellbeasts.arrived"), "Not a word");
+            level.getChunk(chunk.x(), chunk.z()).setAllStarts(Map.of());
+            Fixtures.leave(player);
+        });
+    }
+
+    /** A map whose lair is gone, or beaten by somebody else, forgets it and looks for another one. */
+    @GameTest(maxTicks = 200)
+    public void aLostLairIsForgotten(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
+        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, player.chunkPosition(), player.blockPosition()));
+        player.getInventory().setItem(20, map);
+        helper.succeedWhen(() -> {
+            helper.assertFalse(player.getInventory().getItem(20).isEmpty(), "The map is used up");
+            helper.assertFalse(player.getInventory().getItem(20).has(MapsModule.TARGET), "It still leads to nothing");
+            Fixtures.leave(player);
+        });
+    }
+
+    // Librarians
+
+    @GameTest
+    public void librariansSellFragments(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int fragments = 0;
+        for (int i = 0; i < 40; i++) {
+            Villager villager = helper.spawn(EntityTypes.VILLAGER, BlockPos.containing(MIDDLE));
+            for (int rank = 1; rank <= 5; rank++) {
+                villager.setVillagerData(villager.getVillagerData().withProfession(level.registryAccess(), VillagerProfession.LIBRARIAN).withLevel(rank));
+                villager.setOffers(null);
+                for (MerchantOffer offer : villager.getOffers()) {
+                    helper.assertFalse(offer.getResult().is(Items.ENCHANTED_BOOK), "An enchanted book at rank " + rank);
+                    if (offer.getResult().is(RuneItems.FRAGMENT)) {
+                        fragments++;
+                        int price = offer.getBaseCostA().getCount();
+                        helper.assertTrue(offer.getBaseCostA().is(Items.EMERALD) && price >= 5 && price <= 64 && offer.getCostB().is(Items.BOOK),
+                                "Not the price of a book: " + offer.getBaseCostA() + " and " + offer.getCostB());
+                    }
+                }
+            }
+            villager.discard();
+        }
+        helper.assertTrue(fragments > 40, "Only " + fragments + " fragments from 40 librarians");
+        helper.succeed();
+    }
+
+    // Helpers
+
+    private static MapTableMenu open(GameTestHelper helper, ServerPlayer player) {
+        helper.setBlock(TABLE, Blocks.ENCHANTING_TABLE);
+        player.openMenu(helper.getBlockState(TABLE).getMenuProvider(helper.getLevel(), helper.absolutePos(TABLE)));
+        return (MapTableMenu) player.containerMenu;
+    }
+
+    private static Holder<Structure> lair(ServerLevel level) {
+        return level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(LAIR);
+    }
+
+    /** Writes a lair down in the chunk, as the game does when it makes land. The test world makes none by itself. */
+    private static void put(ServerLevel level, Holder<Structure> lair, ChunkPos pos, BlockPos corner) {
+        // A finished chunk only takes it directly, and one far away needn't be finished.
+        ChunkAccess chunk = level.getChunkSource().getChunkNow(pos.x(), pos.z());
+        if (chunk == null) {
+            chunk = level.getChunk(pos.x(), pos.z(), ChunkStatus.STRUCTURE_STARTS);
+        }
+        StructureStart start = TestLair.start(lair.value(), pos, corner);
+        chunk.setStartForStructure(lair.value(), start);
+        level.onStructureStartsAvailable(chunk);
+    }
+
+    private static boolean said(ServerPlayer player, String key) {
+        return Fixtures.messages(player).stream().anyMatch(message -> message.getContents() instanceof TranslatableContents text && text.getKey().equals(key));
+    }
+}

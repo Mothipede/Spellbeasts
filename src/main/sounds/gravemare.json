@@ -9,5 +9,6 @@
   "beast.gravemare.kick": {"subtitle": "subtitles.spellbeasts.beast.gravemare.kick", "sounds": ["spellbeasts:gravemare/kick1", "spellbeasts:gravemare/kick2"]},
   "beast.gravemare.snort": {"subtitle": "subtitles.spellbeasts.beast.gravemare.snort", "sounds": ["spellbeasts:gravemare/snort1", "spellbeasts:gravemare/snort2"]},
   "beast.gravemare.held": {"subtitle": "subtitles.spellbeasts.beast.gravemare.held", "sounds": ["spellbeasts:gravemare/held1", "spellbeasts:gravemare/held2"]},
+  "beast.gravemare.grave_fire": {"subtitle": "subtitles.spellbeasts.beast.gravemare.grave_fire", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.6, "volume": 1}]},
   "power.gravemare": {"subtitle": "subtitles.spellbeasts.power.gravemare", "sounds": [{"name": "minecraft:particle.soul_escape", "type": "event", "pitch": 0.7, "volume": 1}]}
 }

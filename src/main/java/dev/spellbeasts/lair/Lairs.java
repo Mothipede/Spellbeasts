@@ -1,0 +1,87 @@
+package dev.spellbeasts.lair;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
+import net.minecraft.world.level.storage.loot.LootTable;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * The lairs of the beasts, one kind of structure for each {@link BeastGroup}. A new one is a {@link LairDesign} with its pieces,
+ * its line in {@link #register}, and the files {@code lair_<group>.json} in {@code worldgen/structure} and
+ * {@code worldgen/structure_set}. The beast comes by itself, see {@link LairKeeper}.
+ */
+public final class Lairs {
+    static final StructureType<LairStructure> LAIR =
+            Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Spellbeasts.id("lair"), () -> LairStructure.CODEC);
+    /** What lies in the chest at the end, if a lair has nothing of its own. */
+    public static final ResourceKey<LootTable> LOOT = loot("lair");
+
+    private static final Map<BeastGroup, List<LairDesign>> DESIGNS = new EnumMap<>(BeastGroup.class);
+
+    /** One line for each lair. Git keeps both sides when two branches add one. */
+    public static void register() {
+        LairKeeper.register();
+        add(new DesertLair());
+    }
+
+    private static void add(LairDesign design) {
+        DESIGNS.computeIfAbsent(design.group(), group -> new ArrayList<>()).add(design);
+    }
+
+    /** All kinds of lairs of this group. */
+    static List<LairDesign> designs(BeastGroup group) {
+        return DESIGNS.getOrDefault(group, List.of());
+    }
+
+    /** All kinds of lairs there are. */
+    static List<LairDesign> all() {
+        return DESIGNS.values().stream().flatMap(List::stream).toList();
+    }
+
+    /** For the pieces of a lair. The id is saved in worlds. Call it from a constant of the {@link LairDesign}, not of the piece: it has to run while the game starts. */
+    static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
+        return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Spellbeasts.id(path), type);
+    }
+
+    /** {@code data/spellbeasts/loot_table/chests/<path>.json} */
+    static ResourceKey<LootTable> loot(String path) {
+        return ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/" + path));
+    }
+
+    // For the rest of the mod
+
+    /** Whether its beast has been beaten, so that it stays empty for ever. */
+    public static boolean isBeaten(ServerLevel level, StructureStart start) {
+        return start.getStructure() instanceof LairStructure lair && LairStates.of(level).isBeaten(lair.group(), start.getChunkPos());
+    }
+
+    /** The ground in front of the way in, where a map should lead. */
+    public static BlockPos entrance(StructureStart start) {
+        StructurePiece first = start.getPieces().getFirst();
+        return first instanceof LairPiece piece ? piece.inWorld(piece.entrance()) : first.getBoundingBox().getCenter();
+    }
+
+    /** The lair that has a part at this place, beaten or not, or null. Never loads a chunk. */
+    public static @Nullable StructureStart at(Level level, BlockPos pos) {
+        return level instanceof ServerLevel server ? LairKeeper.near(server, pos, 0).stream()
+                .filter(start -> start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().isInside(pos))).findFirst().orElse(null) : null;
+    }
+
+    private Lairs() {
+    }
+}

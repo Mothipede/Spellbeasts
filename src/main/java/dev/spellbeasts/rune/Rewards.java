@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
@@ -32,7 +33,7 @@ public final class Rewards {
 
     /** Everyone who stood by the one who beat it wins too. */
     public static void beaten(ServerPlayer winner, BeastEntity beast) {
-        int levels = beast.isRare() ? 2 : 1;
+        int levels = beast.worth();
         for (ServerPlayer player : winner.level().players()) {
             if (player == winner || player.isAlive() && !player.isSpectator() && player.distanceToSqr(beast) < SHARED_WITHIN * SHARED_WITHIN) {
                 win(player, beast.beastType(), levels);
@@ -124,6 +125,8 @@ public final class Rewards {
     private static void celebrate(ServerPlayer player, Iterable<ItemStack> raised, Component message) {
         player.sendSystemMessage(message);
         for (ItemStack stack : raised) {
+            // The advancement for the first enchanted item.
+            CriteriaTriggers.ENCHANTED_ITEM.trigger(player, stack, 0);
             if (Runes.uses(stack) == 1) {
                 player.sendSystemMessage(Component.translatable("spellbeasts.reward.rune_gone", stack.getHoverName()));
             }
