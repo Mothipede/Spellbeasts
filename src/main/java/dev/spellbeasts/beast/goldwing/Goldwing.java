@@ -160,17 +160,22 @@ public final class Goldwing extends BeastEntity {
             @Override
             protected @Nullable Vec3 getPosition() {
                 // In a lair there are no treetops, only a way out through the roof.
-                return canFly() && SpellbeastsConfig.isExtended() ? somewhereToSit() : null;
+                return canFly() && !guardsLair() ? somewhereToSit() : null;
             }
         });
     }
 
     // Whom it bothers
 
-    /** In the wild it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
+    /** Whether it lives in a lair or den and fights whoever comes in, instead of roaming about to steal. In the base mod all do. */
+    private boolean guardsLair() {
+        return !SpellbeastsConfig.isExtended() || hasHome();
+    }
+
+    /** Outside of a lair it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
     @Override
     public boolean canAttack(LivingEntity target) {
-        return super.canAttack(target) && (isBorrowed() || !SpellbeastsConfig.isExtended() || !(target instanceof Player player)
+        return super.canAttack(target) && (isBorrowed() || guardsLair() || !(target instanceof Player player)
                 || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
     }
 
@@ -228,7 +233,7 @@ public final class Goldwing extends BeastEntity {
      * Gives up when it gets no clear throw.
      */
     private boolean wantsToThrow(LivingEntity target) {
-        return feathersNext && waited < LANDS_WITHIN && (!SpellbeastsConfig.isExtended() || isNear(nest, target, FEATHERS.reach()));
+        return feathersNext && waited < LANDS_WITHIN && (guardsLair() || isNear(nest, target, FEATHERS.reach()));
     }
 
     /** A place on the ground on its own side of the target, at a good distance for throwing. */
@@ -593,7 +598,7 @@ public final class Goldwing extends BeastEntity {
     public void aiStep() {
         if (level() instanceof ServerLevel level && isAlive()) {
             // A bird that guards a lair needs no other home.
-            if (!lookedForNest && !isBorrowed() && SpellbeastsConfig.isExtended()) {
+            if (!lookedForNest && !isBorrowed() && !guardsLair()) {
                 lookedForNest = true;
                 nest = findOrBuildNest(level);
             }
@@ -783,7 +788,7 @@ public final class Goldwing extends BeastEntity {
         @Override
         public boolean canUse() {
             // In a lair it has nowhere to bring it, and fights on.
-            return SpellbeastsConfig.isExtended() && !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
+            return !guardsLair() && !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
         }
 
         @Override
