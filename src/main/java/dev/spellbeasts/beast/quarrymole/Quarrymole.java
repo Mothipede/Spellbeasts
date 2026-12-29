@@ -414,7 +414,8 @@ public final class Quarrymole extends BeastEntity {
     private void leap(ServerLevel level) {
         dash(LEAP_SPEED);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(TOUCH))) {
-            strike(victim, BURST);
+            // Its own source: it is still half in the rock, which must not protect anyone.
+            strike(victim, BURST, strikeSource());
         }
     }
 
