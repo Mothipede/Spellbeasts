@@ -1,0 +1,248 @@
+# Gravemare: a starved black horse with a bare skull for a nose. It carries its head low like an old nag until it runs; the mane and tail are soul fire.
+model gravemare
+class Gravemare dev.spellbeasts.client.beast.gravemare
+texture 128 64
+
+part whole 0 0 0
+  part body 0 18 0
+    box chest -5.5 13.8 -11 11 9 8
+    box ribs -4.5 14.6 -3.4 9 7 9
+    box rump -5 14 5 10 8 6
+    box withers -1.5 22.4 -9 3 1 8
+    box croup -4 21.9 5.6 8 1 4
+    part tail 0 21.6 10.4 -56 0 0
+      box dock -1 20.4 10 2 2 4
+      part tail_fire 0 21.6 13 -14 0 0
+        box tail_fire 0 17.6 12 0 8 14
+        part tail_fire_l 0 21.6 12 0 0 58
+          box tail_fire_l 0 18 12.4 0 7 12
+        mirror tail_fire_l
+    part neck 0 19.6 -8 52 0 0
+      box neck -2 17.6 -12 4 14 7
+      box throat -1.5 17 -13.2 3 8 2
+      part mane 0 24 -5.4
+        # Three bundles of locks, each hinged on the crest, so the fire can lie flat without leaving the neck.
+        part mane_a 0 20.1 -5.6
+          box mane_a 0 17.6 -5.8 0 5 9
+          part fan_a_l 0 20.1 -5.6 0 24 0
+            box fan_a_l 0 17.6 -5.6 0 5 8
+          mirror fan_a_l
+        part mane_b 0 25.1 -5.6
+          box mane_b 0.1 22.6 -5.8 0 5 9
+          part fan_b_l 0 25.1 -5.6 0 24 0
+            box fan_b_l 0 22.6 -5.6 0 5 8
+          mirror fan_b_l
+        part mane_c 0 30.1 -5.6
+          box mane_c -0.1 27.6 -5.8 0 5 9
+          part fan_c_l 0 30.1 -5.6 0 24 0
+            box fan_c_l 0 27.6 -5.6 0 5 8 like=fan_a_l
+          mirror fan_c_l
+      part head 0 30.6 -8.4 -10 0 0
+        box skull -2.5 28 -13.6 5 6 6
+        box snout -2 28 -19.6 4 4 6
+        box nose_ridge -1 31.6 -19.2 2 1 6
+        part forelock 0 33.8 -9 -20 0 0
+          box forelock 0 33.6 -12 0 4 7
+        part eye_l 2.4 31.6 -12
+          box eye_l 1.8 31 -12.6 1 1 1
+        mirror eye_l
+        part jaw 0 28.6 -9.6 5 0 0
+          box jaw -1.5 26.4 -18.6 3 2 9
+          box cheekbone -2.5 26.6 -12.4 5 4 3 grow=0.1
+        part ear_l 1.6 33.6 -8.6 -14 -14 14
+          box ear_l 0.7 33.4 -9.2 2 4 1
+        mirror ear_l
+  part arm_l 3.6 17.4 -7.4 -6 0 0
+    box arm_l 2 9.4 -9.6 3 9 5
+    part shin_l 3.6 10 -7.4 11 0 0
+      box shin_l 2.1 2.4 -8.8 3 8 3 grow=-0.15
+      part hoof_l 3.6 3 -7.4 -5 0 0
+        box hoof_l 1.6 0 -9.4 4 3 4 grow=-0.1
+        box fetlock_l 3.6 1.2 -5.6 0 4 4
+  mirror arm_l
+  part thigh_l 3.4 19 8 -28 0 0
+    box thigh_l 1.4 11.6 4.4 4 9 7
+    part shank_l 3.6 13 8 66 0 0
+      box shank_l 2.1 4.8 6.6 3 9 3
+      part hock_l 3.6 5.6 8 -38 0 0
+        box cannon_l 2.1 -0.2 6.7 3 6 3 grow=-0.15
+        box hoof_back_l 1.6 -2.25 6 4 3 4 grow=-0.1
+        box fetlock_back_l 3.6 -0.8 9.8 0 4 4 like=fetlock_l
+  mirror thigh_l
+
+leg front_l arm_l shin_l hoof_l
+leg front_r arm_r shin_r hoof_r
+leg back_l thigh_l shank_l hock_l
+leg back_r thigh_r shank_r hock_r
+
+# An old nag asleep on its feet: head low, one hind hoof resting, only the fire awake.
+anim idle 80 loop
+  body wave scale 0.015,0.012,0 times=2
+  whole pos 0:0,0,0 30:0,0,0 38:0.6,-0.4,0 70:0.6,-0.4,0 78:0,0,0 80:0,0,0
+  neck wave rot 2,3,0 bias=8,0,0 phase=0.1
+  head rot 0:0,0,0 44:0,0,0 47:-8,0,10 49:-6,0,-10 51:-8,0,8 54:0,0,0 80:0,0,0
+  ear_l rot 0:0,0,0 14:0,0,0 17:-10,-30,0 24:0,0,0 80:0,0,0
+  ear_r rot 0:0,0,0 60:0,0,0 63:-30,30,0 70:0,0,0 80:0,0,0
+  mane_a,mane_b,mane_c wave rot 3,8,0 times=2
+  tail wave rot 4,0,12 times=2 phase=0.3
+  tail_fire wave rot 6,0,10 times=2 phase=0.15
+  foot front_l,front_r,back_r stay
+  foot back_l path 0:0,0,0 30:0,0,0 34:0,1.5,-1 38:0,0.6,-2 70:0,0.6,-2 74:0,1.5,-1 78:0,0,0 80:0,0,0
+
+# A long tired walk, the head nodding down with every other step.
+anim walk 24 loop
+  whole wave pos 0.4,0.4,0 bias=0,-0.2,0 times=2
+  body wave rot 0,1.5,2
+  neck wave rot 5,0,0 bias=6,0,0 times=2 phase=0.1
+  head wave rot 4,0,0 times=2 phase=0.95
+  mane_a,mane_b,mane_c wave rot 4,6,0 bias=-6,0,0 times=2 phase=0.8
+  tail wave rot 4,0,9 phase=0.8
+  tail_fire wave rot 6,0,9 phase=0.65
+  foot front_l step stride=15 lift=3 phase=0 duty=0.62
+  foot back_l step stride=15 lift=2.5 phase=0.75 duty=0.62
+  foot front_r step stride=15 lift=3 phase=0.5 duty=0.62
+  foot back_r step stride=15 lift=2.5 phase=0.25 duty=0.62
+
+# Flat gallop: the neck goes out in front and everything that burns streams behind.
+anim run 10 loop
+  whole wave pos 0,1.8,0 bias=0,0.4,0 phase=0.1
+  whole wave rot 6,0,0 phase=0.3
+  neck wave rot -9,0,0 phase=0.25 bias=14,0,0
+  head wave rot 5,0,0 phase=0.2 bias=-24,0,0
+  jaw rot 0:12,0,0
+  ear_l,ear_r rot 0:-50,0,0
+  mane_a,mane_b,mane_c wave rot 8,7,0 bias=-34,0,0 phase=0.9
+  mane scale 0:1,1,1.35
+  tail wave rot 8,0,5 bias=52,0,0 phase=0.6
+  tail_fire wave rot 10,0,6 bias=10,0,0 phase=0.4
+  tail_fire scale 0:1,1,1.3
+  foot back_l step stride=17 lift=5 phase=0 duty=0.27 at=0,0,-2
+  foot back_r step stride=17 lift=5 phase=0.88 duty=0.27 at=0,0,-2
+  foot front_l step stride=17 lift=6 phase=0.55 duty=0.27 at=0,0,-2
+  foot front_r step stride=17 lift=6 phase=0.4 duty=0.27 at=0,0,-2
+
+# Kneels for whoever held on: legs folded, neck bent to the ground, the fire burning low.
+anim open 60 loop
+  whole wave pos 0,0.15,0 bias=0,-12.2,0 times=2
+  body wave scale 0.025,0.02,0 times=2
+  neck wave rot 2,3,0 bias=13,12,0 phase=0.2
+  head wave rot 2,0,2 bias=-6,0,6 phase=0.1
+  ear_l rot 0:-10,0,34
+  ear_r rot 0:-10,0,-34
+  eye_l,eye_r scale 0:1,0.45,1
+  mane_a,mane_b,mane_c wave rot 3,6,0 bias=-16,0,0 times=2
+  mane scale 0:1,1,0.7
+  tail wave rot 0,0,6 bias=26,14,0 times=2
+  tail_fire wave rot 3,0,6 bias=18,0,0 times=2 phase=0.85
+  tail_fire scale 0:1,1,0.8
+  arm_l,arm_r rot 0:-66,0,0
+  shin_l,shin_r rot 0:138,0,0
+  thigh_l,thigh_r rot 0:-46,0,0
+  shank_l,shank_r rot 0:56,0,0
+  hock_l,hock_r rot 0:-72,0,0
+
+# The knees go, then it rolls onto its side and the long neck lands last.
+anim death 20
+  whole pos 0:0,0,0 5:0,-4,-1 10:-6,-2,0 14:-12,5,0/l 16:-12,6,0 20:-12,5.2,0
+  whole rot 0:0,0,0 5:12,0,-3 10:6,0,30 14:0,0,84/l 16:0,0,80 20:0,0,87
+  neck rot 0:0,0,0 5:-30,0,0 13:-16,0,-20 17:20,0,12 20:18,0,10
+  head rot 0:0,0,0 6:-20,0,0 17:10,0,0 20:4,0,0
+  jaw rot 0:0,0,0 6:18,0,0 20:8,0,0
+  ear_l,ear_r rot 0:0,0,0 5:-40,0,0 20:-20,0,0
+  arm_l rot 0:0,0,0 5:-50,0,0 14:-30,0,0 20:-24,0,0
+  shin_l rot 0:0,0,0 5:96,0,0 14:50,0,0 20:40,0,0
+  arm_r rot 0:0,0,0 5:-40,0,0 14:8,0,0 20:0,0,0
+  shin_r rot 0:0,0,0 5:80,0,0 14:30,0,0 20:20,0,0
+  thigh_l rot 0:0,0,0 14:-20,0,0 20:-10,0,0
+  shank_l rot 0:0,0,0 14:10,0,0 20:-10,0,0
+  thigh_r rot 0:0,0,0 14:20,0,0 20:14,0,0
+  tail rot 0:0,0,0 6:30,0,0 15:-10,0,0 20:0,0,0
+
+# Crops at the ground with long bare teeth.
+anim eat 40 loop
+  whole rot 0:4,0,0
+  neck wave rot 2,3,0 bias=50,0,0 times=2
+  head wave rot 4,0,0 bias=-14,0,0 times=4
+  jaw wave rot 8,0,0 bias=8,0,0 times=5
+  ear_l rot 0:0,0,0 22:0,0,0 25:0,-40,0 32:0,0,0 40:0,0,0
+  ear_r rot 0:0,0,0 6:0,0,0 9:0,40,0 16:0,0,0 40:0,0,0
+  mane_a,mane_b,mane_c wave rot 3,8,0 bias=-14,0,0
+  tail wave rot 4,0,14
+  tail_fire wave rot 5,0,12 phase=0.85
+  foot front_l path 0:0,0,-2.5
+  foot front_r path 0:0,0,1.5
+  foot back_l,back_r stay
+
+# Head down to the knees, fire pulled out behind it, one hoof tearing at the ground twice. Then it is simply past you.
+anim pass 64 marks=20,28,16
+  whole pos 0:0,0,0 8:0,-2.4,2.4 18:0,-3.6,3.4 21:0,0,-2/l 26:0,1.4,0 30:0,-0.4,0 36:0,1.6,0 41:0,-0.4,0 46:0,1.4,0 51:0,-1,2 57:0,-0.6,1 64:0,0,0
+  whole rot 0:0,0,0 18:3,0,0 21:-9,0,0/l 26:6,0,0 31:-6,0,0 36:6,0,0 41:-6,0,0 46:5,0,0 51:-8,0,0 58:2,0,0 64:0,0,0
+  neck rot 0:0,0,0 8:44,0,0 18:52,0,0 21:16,0,0/l 26:4,0,0 31:22,0,0 36:4,0,0 41:22,0,0 46:4,0,0 51:-14,0,0 58:4,0,0 64:0,0,0
+  head rot 0:0,0,0 8:-20,0,0 18:-26,0,0 21:-24,0,0/l 48:-24,0,0 54:0,0,0 64:0,0,0
+  jaw rot 0:0,0,0 18:0,0,0 21:12,0,0 48:12,0,0 54:0,0,0 64:0,0,0
+  ear_l,ear_r rot 0:0,0,0 6:-50,0,0 48:-50,0,0 58:0,0,0 64:0,0,0
+  mane_a,mane_b,mane_c rot 0:0,0,0 8:-54,0,0 14:-62,6,0 18:-66,-4,0 23:-34,8,0 27:-26,-8,0 31:-40,8,0 35:-26,-8,0 39:-40,8,0 43:-26,-6,0 47:-34,6,0 52:14,0,0 58:-8,0,0 64:0,0,0
+  mane scale 0:1,1,1 8:1,1.1,1.5 18:1,1.15,1.8 48:1,1,1.5 58:1,1,1 64:1,1,1
+  tail rot 0:0,0,0 8:50,0,0 18:62,0,0 22:46,0,0 28:60,0,0 34:48,0,0 40:60,0,0 48:50,0,0 56:10,0,0 64:0,0,0
+  tail_fire scale 0:1,1,1 8:1,1,1.3 18:1,1,1.5 48:1,1,1.4 58:1,1,1 64:1,1,1
+  arm_r rot 0:0,0,0 4:-34,0,0 7:-10,0,0 10:24,0,0/l 13:-34,0,0 15:-10,0,0 18:24,0,0/l 20:0,0,0 64:0,0,0
+  shin_r rot 0:0,0,0 4:50,0,0 7:0,0,0 10:8,0,0/l 13:50,0,0 15:0,0,0 18:8,0,0/l 20:0,0,0 64:0,0,0
+  foot back_l step stride=17 lift=5 phase=0.4 duty=0.27 times=3 from=20 to=50
+  foot back_r step stride=17 lift=5 phase=0.28 duty=0.27 times=3 from=20 to=50
+  foot front_l step stride=17 lift=6 phase=0.95 duty=0.27 times=3 from=20 to=50
+  foot front_r step stride=17 lift=6 phase=0.8 duty=0.27 times=3 from=20 to=50
+
+# Up on its hind legs with the fire standing over it, hooves boxing. It comes down with everything, and then it needs a while.
+anim rear 66 marks=24,6,36
+  whole pos 0:0,0,0 5:0,-1.6,0.5 14:0,9,-7 20:0,14,-10 24:0,15,-10.6 26:0,-1.6,-3/l 29:0,0.4,-2.4 33:0,-1.6,-2.4 52:0,-1.4,-2 66:0,0,0
+  whole rot 0:0,0,0 5:4,0,0 14:-44,0,0 20:-60,0,0 24:-64,0,0 26:7,0,0/l 29:2,0,0 33:4,0,0 52:3,0,0 66:0,0,0
+  neck rot 0:0,0,0 5:20,0,0 14:4,0,0 20:12,0,0 24:14,0,0 26:36,0,0/l 32:46,0,0 40:42,6,0 48:45,-4,0 54:40,0,0 66:0,0,0
+  head rot 0:0,0,0 14:6,0,0 24:16,0,0 27:-6,0,0/l 40:-2,0,6 48:-2,0,-6 66:0,0,0
+  jaw rot 0:0,0,0 10:0,0,0 16:20,0,0 25:20,0,0 27:4,0,0 34:16,0,0 41:8,0,0 48:16,0,0 66:0,0,0
+  ear_l,ear_r rot 0:0,0,0 8:-46,0,0 28:-30,0,0 52:-10,0,0 66:0,0,0
+  mane_a,mane_b,mane_c rot 0:0,0,0 14:-10,0,0 24:-2,0,0 27:34,0,0 33:-14,0,0 66:0,0,0
+  mane scale 0:1,1,1 12:1,1,1.2 24:1,1.1,1.6 30:1,1,0.8 52:1,1,0.8 66:1,1,1
+  tail rot 0:0,0,0 14:20,0,0 24:34,0,0 28:60,0,0 34:0,0,0 66:0,0,0
+  arm_l rot 0:0,0,0 5:0,0,0 13:-40,0,0 17:-14,0,0 21:-56,0,0 24:-50,0,0 26:0,0,0/l 66:0,0,0
+  shin_l rot 0:0,0,0 5:0,0,0 13:80,0,0 17:84,0,0 21:50,0,0 24:70,0,0 26:0,0,0/l 66:0,0,0
+  arm_r rot 0:0,0,0 5:0,0,0 13:-14,0,0 17:-54,0,0 21:-16,0,0 24:-58,0,0 26:0,0,0/l 66:0,0,0
+  shin_r rot 0:0,0,0 5:0,0,0 13:84,0,0 17:44,0,0 21:84,0,0 24:36,0,0 26:0,0,0/l 66:0,0,0
+  foot back_l,back_r stay
+
+# Ears flat, a look over the shoulder, the rump sinks; then both hind hooves at once.
+anim hind_kick 27 marks=12,3,12
+  whole pos 0:0,0,0 8:0,-1.8,-1 12:0,-2.4,-1.6 14:0,2.4,3/l 17:0,1.6,2.6 21:0,-0.8,0/l 27:0,0,0
+  whole rot 0:0,0,0 8:-7,0,0 12:-9,0,0 14:22,0,0/l 17:16,0,0 21:-2,0,0/l 27:0,0,0
+  neck rot 0:0,0,0 7:-8,-44,0 12:-10,-50,0 14:26,-10,0/l 20:4,0,0 27:0,0,0
+  head rot 0:0,0,0 7:6,-26,0 12:6,-30,0 14:0,0,0 27:0,0,0
+  ear_l,ear_r rot 0:0,0,0 5:-56,0,0 18:-56,0,0 27:0,0,0
+  mane_a,mane_b,mane_c rot 0:0,0,0 12:0,16,0 15:14,-10,0 27:0,0,0
+  tail rot 0:0,0,0 8:24,0,0 12:30,0,0 14:96,0,0 18:70,0,0 27:0,0,0
+  thigh_l,thigh_r rot 0:0,0,0 9:-14,0,0 12:-18,0,0 14:78,0,0/l 16:66,0,0 20:0,0,0 27:0,0,0
+  shank_l,shank_r rot 0:0,0,0 9:26,0,0 12:34,0,0 14:-58,0,0/l 16:-20,0,0 20:0,0,0 27:0,0,0
+  hock_l,hock_r rot 0:0,0,0 9:-6,0,0 12:-8,0,0 14:30,0,0/l 20:0,0,0 27:0,0,0
+  foot front_l,front_r stay
+# Under a rider. The head goes hard to the left and stays there: that is the sign. Then the back humps up and throws the other way.
+anim buck_left 40
+  whole pos 0:0,0,0 6:0,-1.4,0 17:0,-2.2,0 20:0,6,0/l 23:0,7,1 26:0,-1.6,0/l 29:0,0.8,0 32:0,-0.6,0 40:0,0,0
+  whole rot 0:0,0,0 6:0,-4,-3 17:-3,-6,-5 20:16,8,12/l 23:22,10,16 26:-4,2,-4/l 30:2,0,2 40:0,0,0
+  neck rot 0:0,0,0 5:-10,-38,0 9:-6,-44,-6 13:-10,-46,-6 17:-10,-48,-8 20:34,10,0/l 24:26,14,0 28:-6,0,0 40:0,0,0
+  head rot 0:0,0,0 5:0,-22,0 17:0,-26,-6 20:14,0,0/l 28:0,0,0 40:0,0,0
+  jaw rot 0:0,0,0 14:0,0,0 20:16,0,0 27:0,0,0 40:0,0,0
+  ear_l,ear_r rot 0:0,0,0 6:-46,0,0 26:-46,0,0 34:0,0,0 40:0,0,0
+  mane_a,mane_b,mane_c rot 0:0,0,0 6:0,14,0 17:0,20,0 21:10,-20,0 27:-20,0,0 40:0,0,0
+  tail rot 0:0,0,0 6:16,0,0 20:90,0,0 26:20,0,0 32:10,0,0 40:0,0,0
+  foot front_l,front_r path 0:0,0,0 18:0,0,0 20:0,5,1/l 23:0,6,2 25.5:0,0,0/l 40:0,0,0
+  foot back_l,back_r path 0:0,0,0 18:0,0,0 20:0,8,6/l 22:0,12,12 24:0,8,8 27:0,0,0/l 40:0,0,0
+# The same to the right.
+anim buck_right 40
+  whole pos 0:0,0,0 6:0,-1.4,0 17:0,-2.2,0 20:0,6,0/l 23:0,7,1 26:0,-1.6,0/l 29:0,0.8,0 32:0,-0.6,0 40:0,0,0
+  whole rot 0:0,0,0 6:0,4,3 17:-3,6,5 20:16,-8,-12/l 23:22,-10,-16 26:-4,-2,4/l 30:2,0,-2 40:0,0,0
+  neck rot 0:0,0,0 5:-10,38,0 9:-6,44,6 13:-10,46,6 17:-10,48,8 20:34,-10,0/l 24:26,-14,0 28:-6,0,0 40:0,0,0
+  head rot 0:0,0,0 5:0,22,0 17:0,26,6 20:14,0,0/l 28:0,0,0 40:0,0,0
+  jaw rot 0:0,0,0 14:0,0,0 20:16,0,0 27:0,0,0 40:0,0,0
+  ear_l,ear_r rot 0:0,0,0 6:-46,0,0 26:-46,0,0 34:0,0,0 40:0,0,0
+  mane_a,mane_b,mane_c rot 0:0,0,0 6:0,-14,0 17:0,-20,0 21:10,20,0 27:-20,0,0 40:0,0,0
+  tail rot 0:0,0,0 6:16,0,0 20:90,0,0 26:20,0,0 32:10,0,0 40:0,0,0
+  foot front_l,front_r path 0:0,0,0 18:0,0,0 20:0,5,1/l 23:0,6,2 25.5:0,0,0/l 40:0,0,0
+  foot back_l,back_r path 0:0,0,0 18:0,0,0 20:0,8,6/l 22:0,12,12 24:0,8,8 27:0,0,0/l 40:0,0,0

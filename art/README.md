@@ -6,7 +6,8 @@ Every creature is one text file and one small painter class. The kit turns them 
 |---|---|
 | `art/models/<id>.model` | Parts, boxes, legs and animations |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
-| `art/items.icons` | Item icons and small block textures, drawn with letters |
+| `art/items.icons` | Item icons, block and particle textures and the journal's small pictures, drawn with letters |
+| `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
 | `art/kit/` | The tools |
 | `art/contact_sheet.png` | Every creature, by day and night |
 
@@ -22,7 +23,8 @@ art\run.ps1 all                    everything, the item icons and the contact sh
 It writes:
 - `src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
 - `src/client/java/.../<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...). Never edit these by hand.
-- `src/main/resources/assets/spellbeasts/textures/item/*.png` and `block/` from `art/items.icons`, and `build/art/items.png` to look at.
+- `src/main/resources/assets/spellbeasts/textures/item/*.png`, `block/` and `particle/` from `art/items.icons`, and `build/art/items.png` to look at.
+- `src/main/resources/assets/spellbeasts/textures/gui/sprites/journal/`: `<id>.png`, a painted head made from the model (or what `head()` names in the painter), the open book, and the small pictures from `art/items.icons`.
 - `build/art/<id>_views.png`, `_anims.png`, `_textures.png` and `_warnings.png` to look at. They are not committed. The last one shows every wind-up from 10 blocks away as a black shape and at night: if two look alike, rework one.
 
 It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
@@ -48,6 +50,8 @@ Box options: `grow=0.1` (puffs the box up without touching the texture), `like=o
 
 Texture places are worked out by the kit. Painters use box names.
 
+A file whose first line is `uses old_cinder` takes shape and movements from that model and adds textures and movements of its own. No second shape class is written: the game draws the new textures on `OldCinderShape`, and can play `OldCinderAnimations` too.
+
 ## Animations
 Times are ticks. `marks` are wind-up, active and recovery from `docs/FIGHTS.md`.
 ```
@@ -63,7 +67,9 @@ anim lunge 40 marks=14,8,18
 ```
 When several looks share a model, `look=guard` after the length says who makes the movement. `over=walk` marks one that is played on top of another.
 
-Waves and steps can be kept to a part of an animation with `from=24 to=52`. One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
+Waves and steps can be kept to a part of an animation with `from=24 to=52`. Such a wave adds to the part's other line, and a foot can have both a `path` and `from=24 to=52 times=4 stride=9`: that is how an attack holds a run.
+
+One `walk` cycle covers `stride / duty` pixels. Play it at that speed and feet don't slide.
 
 ## The painter
 Copy `beasts/Emberwolf.java` and add its name to `beasts/All.java`. `fill("body,leg_*:front+top", p -> colour)` colours boxes; the pixel `p` knows its place, and `p.tone()` gives the light a painter would start from. Pick colours from a `Ramp` and add a `Pattern` in a small dose. `stamp` and `flanks` draw by hand with letters. `fringe` gives flat sheets a ragged end of hair. `light` paints the glow layer, and a pen `"#base/#glow"` paints both.
@@ -74,5 +80,8 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 - Draw the base texture with the normal entity cutout, and the glow file with the vanilla `eyes` render type. No shaders of our own.
 - Files ending in `_0` to `_3` are frames of the same glow: show frame `(age / 3) % 4`.
 - `death` lies down by itself, so turn off the vanilla flip (`getFlipDegrees` 0). Leave the glow out while `deathTime > 0`: the eyes go dark.
+- `sleep` goes with the textures `<id>_asleep` and `<id>_asleep_glow` (eyes shut, light turned down). Without such a glow file, draw no glow. The Anvilback has neither: its head is inside the shell. The hind has her own `mending_hind_asleep`.
+- `eat` is the 40-tick loop for bait. The Mending Stag and its hinds use `graze`.
 - Turn `neck` or `head` for looking, on top of the animation.
+- The journal is 292 x 180. Both pages of `book` (or `book_gold`) are free from 14 to 134 and from 158 to 278 across, and from 12 to 164 down. Heads are 22 x 22, five to a row 24 pixels apart. `print` is white, to be tinted. `tab` and `tab_open` stretch to any size.
 - `spawn_egg`, `beast_essence` and `beast_book_eye` are grey and take the beast's colour from `CustomModelData` colour 0.

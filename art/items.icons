@@ -1,6 +1,6 @@
-# Item icons, 16 by 16, drawn with letters. A dot is empty.
+# Item icons and other small square textures, drawn with letters. A dot is empty.
 #   pens <letter> #colour ...              colours for the icons that follow
-#   icon <name>                            then 16 rows; `block` instead of `icon` makes a block texture
+#   icon <name>                            then its rows; `block`, `particle` or `gui` (the journal) instead of `icon` goes to that folder
 #   icon <name> like <other> <letter> #colour ...   the same drawing in other colours
 #   show <name>[*#colour] ...              for the preview only: layers on top of each other, as the game tints and stacks them
 
@@ -228,6 +228,175 @@ icon gold_feather
 ..o.............
 
 show gold_feather
+# ---- Den bed, seen from above: grass laid round in a ring and pressed flat in the middle, with a few hairs left in it.
+# Its last three rows are also its sides, so the straws there lie flat.
+pens a #4A3B25 b #67522F c #846A3D d #A0854F e #BCA36A f #3A302A w #D8D0BE
+block den_bed
+cddeedcbcddecbdc
+deedcbbcdeedcced
+bccbaabbccbbaced
+cdbaabbbccbaacdc
+dedabbccbbbcabcb
+decbbcbbdcbbcbdc
+ceebcbbfbbccbced
+bdebcbfbbbbcbcee
+adcbdcbbabwbbbed
+bcbcbccbbwbcbacd
+cdcbbbdccbcdbbcb
+dedabcbbbdcbabdc
+cedaabccbbbaacdd
+bdccbbaabbccbbca
+adeeddcbbcdeeddc
+bcddccbabbcddcba
+
+# ---- One print of a glowing track, toes up. The game tints it in the colour of the beast.
+pens w #FFFFFF l #D6D6D6
+particle pawprint
+..w..w..
+..l..l..
+w......w
+l..ww..l
+..wwww..
+.wwwwww.
+.lw..wl.
+........
+# ---- The beast journal: the book in hand, the same with the gold edge it earns, and a page torn out of another hunter's.
+pens o #1F1512 s #5A4326 m #8A6A3E l #AD8A56 h #C9A871 p #EADFC4 q #B9A98A k #2E2219 r #8C2F2A
+icon journal
+................
+...ooooooooo....
+..ohllllllllo...
+..olmmkmkmmso...
+..olmmkmkmmso...
+..olkmmmmmkso...
+..olkmkkkmkso...
+..olmkkkkkmso...
+..olmkkkkkmso...
+..olmmmmmmmso...
+..olmmmmmmmso...
+..ossssssssso...
+..oppppppppqo...
+..oqpprrpppqo...
+...ooorroooo....
+......r.........
+icon journal_gold like journal s #B08D3C l #E6C76C h #FBE7A6
+pens o #6E5B3E p #EADFC4 q #CDBE9B k #6B6357 i #A89B80
+icon journal_page
+................
+...ooooooooo....
+...oppppppppo...
+...opkpkpppqo...
+...okpppkiiqo...
+...opkkkpppqo...
+...okkkkkiiqo...
+...opkkkpppqo...
+...opppppppqo...
+...opiiiiipqo...
+...opppppppqo...
+...opiiiipppo...
+...opppppppo....
+...oqpoopqo.....
+....oo..oo......
+................
+
+# ---- On the journal's pages. An unknown beast is a smudge; the print is tinted, ink brown when tracked and the beast's colour once met.
+pens a #C9B993 b #B3A17B
+gui smudge
+................
+................
+......aa..aa....
+....aabaaaab....
+...aabbaaabba...
+..aaba...aab.a..
+..ab..aaaa..aa..
+.aa..abbbbaa.a..
+.a..abbaabbba...
+...abbaa.abba...
+...abba.aabbaa..
+...aabbabba.....
+....aaaabaa.....
+......aa....a...
+................
+................
+pens w #FFFFFF l #D6D6D6
+gui print
+................
+....ww....ww....
+...wwww..wwww...
+...wwww..wwww...
+...llww..wwll...
+.ww.ll....ll.ww.
+wwww........wwww
+wwww..wwww..wwww
+.llw.wwwwww.wll.
+..l.wwwwwwww.l..
+...wwwwwwwwww...
+...wwwwwwwwww...
+...wwwwllwwww...
+...lwwl..lwwl...
+....ll....ll....
+................
+# The two marks: a claw in sealing wax for a beast you took, a gold feather for a clean kill.
+pens d #5E1D1B r #8C2F2A h #B94A3E w #F0D9BC
+gui taken
+..ddddd..
+.dhhrrrd.
+dhrwrwrrd
+dhrwrwrwd
+drwrwrwrd
+drwrwrwrd
+drrwrrrrd
+.drrrrrd.
+..ddddd..
+pens o #75571F g #E6C76C G #FBE7A6
+gui clean
+.......oo
+.....ooGo
+....oGGgo
+...oGGgo.
+..oGGggo.
+..oGggo..
+..ogoo...
+.oo......
+oo.......
+# Paper tabs that stretch to any width. The open one has the colour of the page and no line below, so it runs into it.
+pens o #7A6546 P #E3D7B9 p #D8C9A6
+gui tab
+.oooooooooooooo.
+oPPPPPPPPPPPPPPo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oooooooooooooooo
+pens P #F0E7D0 p #EADFC4
+gui tab_open
+.oooooooooooooo.
+oPPPPPPPPPPPPPPo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+oppppppppppppppo
+
 show spawn_egg*#FF7A1F
 show spawn_egg*#6FC7F2
 show beast_essence*#FF7A1F beast_essence_core
@@ -246,3 +415,16 @@ show long_thunder_hammer
 show hundredhide_hammer
 show goldwing_nest_twigs
 show goldwing_nest_grass
+show den_bed
+show journal
+show journal_gold
+show journal_page
+show smudge
+show print*#4A392B
+show print*#E8621A
+show taken
+show clean
+show tab
+show tab_open
+show pawprint*#FF7A1F
+show pawprint*#A9DDF0

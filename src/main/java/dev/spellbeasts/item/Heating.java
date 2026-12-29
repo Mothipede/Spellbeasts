@@ -1,10 +1,7 @@
 package dev.spellbeasts.item;
 
 import dev.spellbeasts.config.SpellbeastsConfig;
-import dev.spellbeasts.power.PowerDamage;
-import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ModSounds;
-import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -26,9 +23,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** How items get red hot, what that does to whoever they hit, and how they cool down again. */
+/** How items get red hot and cool down again. What a hot item does to its victim is in {@code PowerEvents}. */
 public final class Heating {
-    private static final int BURN_SECONDS = 4;
     /** Every how many seconds rain takes heat away, and how much. Seldom, because each change makes the hand bob. */
     private static final int RAIN_INTERVAL = 5;
     private static final int RAIN_TAKES = 30 * 20;
@@ -37,12 +33,7 @@ public final class Heating {
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> use(player, level, hand));
         // Lava alone isn't a block that can be clicked, so then the game only reports the use of the item.
         UseItemCallback.EVENT.register(Heating::use);
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, dealt, taken, blocked) -> {
-            Weapon weapon = taken <= 0 || blocked || source.is(PowerDamage.BEAST_POWER) ? null : Weapon.of(source);
-            if (weapon != null && BeastItems.isHot(weapon.stack(), victim.level())) {
-                victim.igniteForSeconds(BURN_SECONDS);
-            }
-        });
+
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) {
                 boolean rainCounts = server.getTickCount() / 20 % RAIN_INTERVAL == 0;

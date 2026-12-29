@@ -8,6 +8,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
@@ -69,6 +70,23 @@ public final class ExtraBlocksTests {
         helper.setBlock(TOP.below(), Blocks.OBSIDIAN);
         player.gameMode.destroyBlock(helper.absolutePos(TOP));
         helper.assertBlockPresent(Blocks.OBSIDIAN, TOP.below());
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void leavesTheLastUseOfTheTool(GameTestHelper helper) {
+        ServerPlayer player = miner(helper);
+        ItemStack pickaxe = player.getMainHandItem();
+        pickaxe.setDamageValue(pickaxe.getMaxDamage() - 3);
+        TestPower.depth = 5;
+        TestPower.savesDurability = false;
+        player.gameMode.destroyBlock(helper.absolutePos(TOP));
+        TestPower.depth = 1;
+        TestPower.savesDurability = true;
+        // One more block by the power, and the player's own.
+        assertStanding(helper, 5);
+        helper.assertValueEqual(player.getMainHandItem().getMaxDamage() - player.getMainHandItem().getDamageValue(), 1, "uses left");
         Fixtures.leave(player);
         helper.succeed();
     }

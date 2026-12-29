@@ -7,6 +7,7 @@ import static dev.spellbeasts.client.anim.Keys.key;
 import static dev.spellbeasts.client.anim.Keys.line;
 import static dev.spellbeasts.client.anim.Keys.pos;
 import static dev.spellbeasts.client.anim.Keys.rot;
+import static dev.spellbeasts.client.anim.Keys.scale;
 
 /** The movements of the stormheron. Times are ticks, turns degrees, moves pixels with up as plus. */
 public final class StormheronAnimations {
@@ -68,6 +69,42 @@ public final class StormheronAnimations {
             .addAnimation("thigh_r", rot(line(0, 42.26, 0, 0)))
             .addAnimation("shin_r", rot(line(0, -140.48, 0, 0)))
             .addAnimation("foot_r", rot(line(0, 98.23, 0, 0)))
+            .build();
+
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("whole", pos(key(0, 0, -4.4, 1), key(40, 0, -4.4, 1)))
+            .addAnimation("body", rot(key(0, 26, 0, 0), line(4, 30, 0, 0), key(9, 26, 0, 0), line(13, 30, 0, 0), key(18, 26, 0, 0), line(22, 31, 0, 0), key(28, 25, 0, 0), key(40, 26, 0, 0)))
+            .addAnimation("neck_1", rot(key(0, 38, 0, 0), key(40, 38, 0, 0)))
+            .addAnimation("neck_2", rot(key(0, 40, 0, 0), line(4, 50, 0, 0), key(9, 40, 0, 0), line(13, 50, 0, 0), key(18, 40, 0, 0), line(22, 52, 0, 0), key(28, 34, 0, 0), key(40, 40, 0, 0)))
+            .addAnimation("neck_3", rot(key(0, -8, 0, 0), key(40, -8, 0, 0)))
+            .addAnimation("head", rot(key(0, -10, 0, 0), key(22, -10, 0, 0), key(28, -18, 0, 12), key(33, -18, 0, -10), key(40, -10, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 8, 0, 0), line(4, 2, 0, 0), key(9, 8, 0, 0), line(13, 2, 0, 0), key(18, 8, 0, 0), line(22, 2, 0, 0), key(26, 10, 0, 0), key(29, 2, 0, 0), key(32, 10, 0, 0), key(35, 2, 0, 0), key(40, 8, 0, 0)))
+            .addAnimation("crest", rot(key(0, 10, 0, 0), key(22, 4, 0, 0), key(28, 18, 0, 0), key(40, 10, 0, 0)))
+            .addAnimation("thigh_l", rot(line(0, 10.77, 0, 0)))
+            .addAnimation("shin_l", rot(line(0, -61.55, 0, 0)))
+            .addAnimation("foot_l", rot(line(0, 50.78, 0, 0)))
+            .addAnimation("thigh_r", rot(line(0, 36.91, 0, 0)))
+            .addAnimation("shin_r", rot(line(0, -66.28, 0, 0)))
+            .addAnimation("foot_r", rot(line(0, 29.37, 0, 0)))
+            .build();
+
+    /** 100 ticks, looping. */
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.withLength(5F).looping()
+            .addAnimation("whole", pos(key(0, 0, -13.4, 0), key(100, 0, -13.4, 0)))
+            .addAnimation("body", rot(key(0, 14, 0, 0), key(100, 14, 0, 0)))
+            .addAnimation("body", scale(key(0, 1.03, 1, 1), key(12.5, 1.04, 1.01, 1), key(25, 1.05, 1.02, 1), key(37.5, 1.04, 1.01, 1), key(50, 1.03, 1, 1), key(62.5, 1.02, 0.99, 1), key(75, 1.01, 0.98, 1), key(87.5, 1.02, 0.99, 1), key(100, 1.03, 1, 1)))
+            .addAnimation("neck_1", rot(key(0, 11, 0, 0)))
+            .addAnimation("neck_2", rot(key(0, -73, 0, 0)))
+            .addAnimation("neck_3", rot(key(0, 62, 0, 0)))
+            .addAnimation("head", rot(key(0, 50, 168, 0), key(50, 52, 168, 0), key(100, 50, 168, 0)))
+            .addAnimation("crest", rot(key(0, -6, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, -80, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 150, 0, 0)))
+            .addAnimation("foot_l", rot(key(0, -150, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, -80, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 150, 0, 0)))
+            .addAnimation("foot_r", rot(key(0, -150, 0, 0)))
             .build();
 
     /** 20 ticks. */
