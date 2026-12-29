@@ -1,8 +1,11 @@
 package dev.spellbeasts.boss.oldcinder;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.emberwolf.Emberwolf;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.Boss;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -11,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
@@ -26,6 +30,12 @@ public final class OldCinder extends Boss {
     static final Attack TAIL = new Attack("tail", 14, 6, 14, 3.5F, 8);
     static final Attack BREATH = new Attack("breath", 26, 40, 20, 8, 4);
     static final Attack WILDFIRE = new Attack("wildfire", 28, 60, 30, 0, 13);
+    static final Attack HOWL = new Attack("howl", 40, 0, 20, 0, 0);
+
+    /** Marks the wolves it has called, once they are in the world. So any marked one that is loaded was left behind. */
+    static final String CALLED = "spellbeasts.called";
+    /** How far to each side of the middle they appear. */
+    private static final int WOLVES_AT = 11;
 
     /** Ticks from the lever to the water, how long it falls, and until the tank is full again. */
     static final int WATER_AFTER = 10;
@@ -50,6 +60,9 @@ public final class OldCinder extends Boss {
     private double runFrom;
     private int runTurn;
     private int nextWildfire;
+    /** Once in phase 2 and once in phase 3 it calls for help before anything else. */
+    private boolean isHowlDue;
+    private final List<Emberwolf> wolves = new ArrayList<>();
 
     /** A burning spot on the floor. */
     private record Flame(Vec3 at, int until) {
@@ -70,6 +83,9 @@ public final class OldCinder extends Boss {
     protected List<Attack> options(LivingEntity target, double distance) {
         Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
         boolean isBehind = to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.4;
+        if (isHowlDue && arena() != null) {
+            return List.of(HOWL);
+        }
         if (isBehind && distance < 5) {
             return List.of(TAIL);
         }
@@ -97,6 +113,8 @@ public final class OldCinder extends Boss {
             tickBreath(level, tick);
         } else if (attack == WILDFIRE) {
             tickWildfire(level, tick);
+        } else if (attack == HOWL) {
+            tickHowl(level, tick);
         } else if (attack == PHASE_CHANGE) {
             if (tick == PHASE_CHANGE.windUp() / 2) {
                 playSound(OldCinderModule.ROAR, 3, 1);
@@ -159,6 +177,68 @@ public final class OldCinder extends Boss {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == BREATH) {
             victim.igniteForSeconds(4);
+        }
+    }
+
+    // The howl
+
+    @Override
+    protected void onPhase(ServerLevel level, int phase) {
+        isHowlDue = phase > 1;
+    }
+
+    private void tickHowl(ServerLevel level, int tick) {
+        if (tick == 0) {
+            isHowlDue = false;
+        } else if (tick == HOWL.windUp() / 2) {
+            // The head is up.
+            playSound(OldCinderModule.HOWL_SOUND, 3, 1);
+        } else if (tick == HOWL.windUp()) {
+            call(level, WOLVES_AT);
+            call(level, -WOLVES_AT);
+        }
+    }
+
+    /** Brings one ordinary wolf of a pack, which goes when the fight is over. */
+    private void call(ServerLevel level, int x) {
+        Emberwolf wolf = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
+        Vec3 at = arena().standAt(x, 1, 0);
+        wolf.snapTo(at.x, at.y, at.z, getYRot(), 0);
+        wolf.setBeastLevel(beastLevel());
+        wolf.finalizeSpawn(level, level.getCurrentDifficultyAt(wolf.blockPosition()), EntitySpawnReason.REINFORCEMENT, null);
+        wolf.follow(getUUID());
+        wolf.setPersistenceRequired();
+        level.addFreshEntity(wolf);
+        wolf.addTag(CALLED);
+        wolf.setTarget(getTarget());
+        wolves.add(wolf);
+        level.sendParticles(ParticleTypes.FLAME, at.x, at.y + 0.6, at.z, 40, 0.5, 0.5, 0.5, 0.03);
+    }
+
+    /** Sends the wolves away that are still there. */
+    private void dismissWolves(ServerLevel level) {
+        for (Emberwolf wolf : wolves) {
+            if (wolf.isAlive()) {
+                level.sendParticles(ParticleTypes.CLOUD, wolf.getX(), wolf.getY(0.5), wolf.getZ(), 20, 0.3, 0.3, 0.3, 0.03);
+                wolf.discard();
+            }
+        }
+        wolves.clear();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel level) {
+            dismissWolves(level);
+        }
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (level() instanceof ServerLevel level) {
+            dismissWolves(level);
         }
     }
 
@@ -278,6 +358,9 @@ public final class OldCinder extends Boss {
         level.sendParticles(ParticleTypes.SPLASH, drain.x, drain.y + 0.1, drain.z, 20, 1.2, 0, 1.2, 0);
         for (LivingEntity wet : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(drain.add(0, 2, 0), 5, 4, 5))) {
             wet.clearFire();
+            if (wet instanceof Emberwolf wolf) {
+                wolf.soak();
+            }
         }
         // Its middle has to be over the drain, so that the player can see whether it will work.
         if (Math.abs(getX() - drain.x) <= 2.5 && Math.abs(getZ() - drain.z) <= 2.5 && open(OPEN)) {
