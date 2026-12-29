@@ -6,7 +6,9 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -44,6 +46,45 @@ public final class RareAnvilbackTests {
             helper.assertValueEqual(hitsJumping[0], 0, "hits on whoever jumps");
             Fixtures.leave(jumping);
             finish(helper, beast, standing);
+        });
+    }
+
+    /** The plough throws people back, and that of a rare one is hot. */
+    @GameTest(maxTicks = 60)
+    public void thePloughScoopsUpAndBurns(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        BeastEntity beast = rare(helper, new Vec3(4, 2, 1.5));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4.3));
+        Poses.attack(beast, AnvilbackModule.TYPE.attacks().get(1));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It should have been hit");
+            helper.assertTrue(player.isOnFire(), "It should burn");
+            Vec3 motion = player.getDeltaMovement();
+            helper.assertTrue(motion.y > 0.2 && motion.z > 0.2, "It should fly up and back, not " + motion);
+            beast.discard();
+            Fixtures.leave(player);
+        });
+    }
+
+    /** The hammer goes deeper with each blow. */
+    @GameTest(maxTicks = 130)
+    public void eachBlowOfTheQuakeIsHarder(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        BeastEntity beast = rare(helper, MIDDLE);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(3, 0, 0));
+        player.setOnGround(true);
+        Poses.attack(beast, QUAKE);
+        List<Float> hits = new ArrayList<>();
+        helper.onEachTick(() -> {
+            if (player.getHealth() < player.getMaxHealth()) {
+                hits.add(player.getMaxHealth() - player.getHealth());
+                player.setHealth(player.getMaxHealth());
+                player.damageCooldownTime = 0;
+            }
+        });
+        helper.runAfterDelay(QUAKE.length() - 2, () -> {
+            helper.assertTrue(hits.size() == 3 && hits.get(0) < hits.get(1) && hits.get(1) < hits.get(2), "Three blows, each harder, not " + hits);
+            finish(helper, beast, player);
         });
     }
 
