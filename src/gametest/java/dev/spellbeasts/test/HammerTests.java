@@ -438,6 +438,7 @@ public final class HammerTests {
         helper.runAfterDelay(43, () -> {
             helper.assertValueEqual(level(helper, player.containerMenu.getSlot(2).getItem(), Enchantments.SHARPNESS), 5, "the next result");
             // Closing the screen before the next result comes must neither lose nor double anything.
+            player.closeContainer();
             player.getInventory().clearContent();
             put(helper, player, Blocks.GRINDSTONE, sword, new ItemStack(Items.BOOK, 2));
             player.containerMenu.clicked(2, 0, ContainerInput.QUICK_MOVE, player);
