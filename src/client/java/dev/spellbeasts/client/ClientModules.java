@@ -5,15 +5,19 @@ import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
+import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
+import dev.spellbeasts.client.lightning.LightningClientModule;
 import java.util.List;
 
 /** The client half of every feature module; see {@code Modules} in the common code. */
 final class ClientModules {
     private static final List<Runnable> ALL = List.of(
+            LightningClientModule::register,
             EmberwolfClientModule::register,
             HushmothClientModule::register,
             RazorbackClientModule::register,
             QuarrymoleClientModule::register,
+            StormheronClientModule::register,
             AnvilbackClientModule::register
     );
 
