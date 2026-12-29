@@ -1,6 +1,7 @@
 package dev.spellbeasts.item;
 
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** How items get red hot and cool down again. What a hot item does to its victim is in {@code PowerEvents}. */
 public final class Heating {
@@ -48,21 +50,29 @@ public final class Heating {
         if (!player.isSecondaryUseActive() || player.isSpectator() || !BeastItems.canHold(stack)) {
             return InteractionResult.PASS;
         }
-        Vec3 eye = player.getEyePosition();
-        BlockHitResult look = level.clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(player.blockInteractionRange())),
-                ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
-        if (!isHeatSource(level.getBlockState(look.getBlockPos()))) {
+        BlockHitResult fire = fireAhead(player);
+        if (fire == null) {
             return InteractionResult.PASS;
         }
         // The game repeats this while the button is held; once a second is enough.
         if (level instanceof ServerLevel server
                 && BeastItems.heatLeft(stack, level) < SpellbeastsConfig.get().heatSeconds * 20 - 20) {
             BeastItems.heat(stack, level);
-            Vec3 at = look.getLocation();
+            Vec3 at = fire.getLocation();
             server.playSound(null, at.x, at.y, at.z, ModSounds.ITEM_HEAT, SoundSource.PLAYERS, 1, 1);
             server.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0);
+            JournalKeeper.heated((ServerPlayer) player);
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** The spot the player looks at if something there is hot enough to heat an item, or null. */
+    public static @Nullable BlockHitResult fireAhead(Player player) {
+        Vec3 eye = player.getEyePosition();
+        BlockHitResult look = player.level().clip(new ClipContext(eye,
+                eye.add(player.getLookAngle().scale(player.blockInteractionRange())),
+                ClipContext.Block.OUTLINE, ClipContext.Fluid.ANY, player));
+        return isHeatSource(player.level().getBlockState(look.getBlockPos())) ? look : null;
     }
 
     private static boolean isHeatSource(BlockState state) {

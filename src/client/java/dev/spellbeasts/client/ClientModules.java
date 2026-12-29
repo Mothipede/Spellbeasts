@@ -6,6 +6,7 @@ import dev.spellbeasts.client.beast.hushmoth.HushmothClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
+import dev.spellbeasts.client.journal.JournalClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
 import java.util.List;
 
@@ -18,7 +19,8 @@ final class ClientModules {
             RazorbackClientModule::register,
             QuarrymoleClientModule::register,
             StormheronClientModule::register,
-            AnvilbackClientModule::register
+            AnvilbackClientModule::register,
+            JournalClientModule::register
     );
 
     static void registerAll() {

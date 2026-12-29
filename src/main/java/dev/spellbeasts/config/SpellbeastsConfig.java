@@ -24,6 +24,8 @@ public final class SpellbeastsConfig {
     public int blocksPerLevel = 1200;
     /** Highest level that wild beasts reach in the normal world (1 to 7). */
     public int maxWildLevel = 5;
+    /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
+    public boolean hints = true;
 
     public static SpellbeastsConfig get() {
         return instance;
