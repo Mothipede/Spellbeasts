@@ -11,6 +11,7 @@ import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
@@ -33,7 +34,8 @@ final class Modules {
             HammersModule::register,
             BinderModule::register,
             OldCinderModule::register,
-            BossModule::register
+            BossModule::register,
+            BookwildModule::register
     );
 
     static void registerAll() {

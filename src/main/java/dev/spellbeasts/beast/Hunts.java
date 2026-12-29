@@ -1,16 +1,22 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -28,6 +34,8 @@ public final class Hunts {
     /** Spots looked at for one hunt. Several, so that a lake or a field of leaves nearby doesn't spoil it. */
     private static final int SPOTS = 10;
     private static final int TRIES_PER_SPOT = 16;
+    /** Ground that looks fine but is no place for a hunt, such as the tops of the bookcases in the Bookwild. */
+    private static final TagKey<Block> NEVER_ON = TagKey.create(Registries.BLOCK, Spellbeasts.id("beasts_never_appear_on"));
 
     public static void register() {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
@@ -57,15 +65,18 @@ public final class Hunts {
     public static @Nullable BeastEntity start(ServerPlayer player) {
         ServerLevel level = player.level();
         boolean roofed = level.dimensionType().hasCeiling();
-        boolean inCave = roofed || !level.canSeeSky(player.blockPosition())
+        boolean bookwild = level.dimension() == BookwildModule.DIMENSION;
+        // The Bookwild has rooms but no caves. Beasts wait outside, also those that live underground elsewhere.
+        boolean inCave = roofed || !bookwild && !level.canSeeSky(player.blockPosition())
                 && player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 8;
+        boolean anywhere = roofed || bookwild;
         for (int i = 0; i < SPOTS; i++) {
             BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80);
             if (pos == null) {
                 continue;
             }
             List<BeastType<?>> fitting = BeastTypes.all().stream().filter(type -> type.spawns() != null
-                    && (roofed || type.underground() == inCave)
+                    && (anywhere || type.underground() == inCave)
                     && level.getBiome(pos).is(type.biomes())
                     && level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))
                     && type.spawns().fits(level, pos, player)).toList();
@@ -125,7 +136,8 @@ public final class Hunts {
     }
 
     private static boolean isGround(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP) && level.getFluidState(pos.above()).isEmpty();
+        BlockState state = level.getBlockState(pos);
+        return state.isFaceSturdy(level, pos, Direction.UP) && !state.is(NEVER_ON) && level.getFluidState(pos.above()).isEmpty();
     }
 
     private Hunts() {

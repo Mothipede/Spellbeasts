@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:cache",
+  "input": {
+    "type": "minecraft:range_choice",
+    "input": "spellbeasts:bookwild/cliff",
+    "min_inclusive": -1000.0,
+    "max_exclusive": 0.1,
+    "when_in_range": 0.0,
+    "when_out_of_range": {
+      "type": "minecraft:range_choice",
+      "input": "spellbeasts:bookwild/aisle",
+      "min_inclusive": -1.0,
+      "max_exclusive": 0.1,
+      "when_in_range": 0.0,
+      "when_out_of_range": {
+        "type": "minecraft:add",
+        "left": 47.0,
+        "right": {
+          "type": "minecraft:mul",
+          "left": "spellbeasts:bookwild/shelves",
+          "right": 5.0
+        }
+      }
+    }
+  }
+}

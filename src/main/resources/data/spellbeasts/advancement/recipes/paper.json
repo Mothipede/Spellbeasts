@@ -1,0 +1,30 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_it": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "spellbeasts:page_block",
+              "spellbeasts:paper_log"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "spellbeasts:page_block",
+      "spellbeasts:paper_from_page_block",
+      "spellbeasts:paper_from_paper_log",
+      "spellbeasts:crimson_book",
+      "spellbeasts:navy_book",
+      "spellbeasts:moss_book",
+      "spellbeasts:ochre_book",
+      "spellbeasts:plum_book"
+    ]
+  }
+}

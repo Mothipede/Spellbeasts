@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "spellbeasts:quill_reed"
+  ],
+  "result": {
+    "id": "minecraft:feather",
+    "count": 2
+  }
+}

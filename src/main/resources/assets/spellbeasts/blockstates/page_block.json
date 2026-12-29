@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "spellbeasts:block/page_block"
+    },
+    "axis=z": {
+      "model": "spellbeasts:block/page_block",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "spellbeasts:block/page_block",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

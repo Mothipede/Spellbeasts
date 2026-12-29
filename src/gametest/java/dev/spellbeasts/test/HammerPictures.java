@@ -2,6 +2,7 @@ package dev.spellbeasts.test;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.hammer.TieredBlock;
 import dev.spellbeasts.item.ModItems;
@@ -125,7 +126,7 @@ public final class HammerPictures implements FabricClientGameTest {
     }
 
     private void smithing(String name) {
-        open(Blocks.SMITHING_TABLE, server -> List.of(new ItemStack(HammerTests.RUNESILVER),
+        open(Blocks.SMITHING_TABLE, server -> List.of(new ItemStack(BookwildItems.RUNESILVER_INGOT),
                 Fixtures.with(Items.NETHERITE_SWORD, EmberwolfModule.TYPE, 3), new ItemStack(Items.NETHERITE_INGOT)));
         mouse(106, 56);
         shoot(name);

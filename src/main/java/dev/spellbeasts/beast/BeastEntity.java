@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast;
 
+import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
@@ -107,9 +108,12 @@ public abstract class BeastEntity extends Fighter {
         return isHelper() ? HELPER_HEALTH.at(beastLevel) : super.maxHealthAt(beastLevel);
     }
 
-    /** The level a wild beast has here: higher far from spawn and where the local difficulty is high. */
+    /** The level a wild beast has here: higher far from spawn and where the local difficulty is high. III to V in the Bookwild. */
     public static int wildLevel(ServerLevelAccessor level, BlockPos pos) {
         SpellbeastsConfig config = SpellbeastsConfig.get();
+        if (level.getLevel().dimension() == BookwildModule.DIMENSION) {
+            return Math.min(3 + level.getRandom().nextInt(3), config.maxWildLevel);
+        }
         double distance = Math.sqrt(pos.distSqr(level.getLevel().getRespawnData().pos()));
         double wild = 1 + Math.min(3, distance / config.blocksPerLevel)
                 + 1.5 * level.getCurrentDifficultyAt(pos).getSpecialMultiplier() + level.getRandom().nextDouble() - 0.5;
