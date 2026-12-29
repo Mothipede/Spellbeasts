@@ -7,6 +7,8 @@ import static dev.spellbeasts.test.BinderTests.hit;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.BinderModule;
@@ -15,27 +17,34 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.Targets;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** The Keymaster, and above all that a beast he has pulled out always comes back, and only once. */
@@ -338,6 +347,64 @@ public final class KeymasterTests {
                 keymaster.discard();
                 Fixtures.leave(player);
                 helper.succeed();
+            });
+        });
+    }
+
+    // Each kind of beast
+
+    /** What a beast can do besides its attacks must not outlive the duel: no pack, no decoys, and nothing stolen. */
+    @GameTest(maxTicks = 3000)
+    public void noKindOfBeastLeavesAnythingBehind(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Far from the other tests, because these beasts are free to do what they want.
+        BlockPos hall = new BlockPos(34008, 80, 8);
+        CampTests.load(level, hall, true);
+        helper.runAfterDelay(20, () -> {
+            for (BlockPos pos : BlockPos.betweenClosed(hall.offset(-20, -3, -20), hall.offset(20, -1, 20))) {
+                level.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+            }
+            duelWithNext(helper, hall, BeastTypes.all().iterator());
+        });
+    }
+
+    private static void duelWithNext(GameTestHelper helper, BlockPos hall, Iterator<BeastType<?>> kinds) {
+        ServerLevel level = helper.getLevel();
+        if (!kinds.hasNext()) {
+            CampTests.clear(level, hall);
+            helper.succeed();
+            return;
+        }
+        BoundBeast bound = new BoundBeast(kinds.next(), 4);
+        Keymaster keymaster = BinderModule.KEYMASTER.create(level, EntitySpawnReason.COMMAND);
+        keymaster.snapTo(Vec3.atBottomCenterOf(hall), 0, 0);
+        keymaster.finalizeSpawn(level, level.getCurrentDifficultyAt(hall), EntitySpawnReason.COMMAND, null);
+        level.addFreshEntity(keymaster);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.snapTo(Vec3.atBottomCenterOf(hall.south(6)), 180, 0);
+        player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 10000, 4));
+        // A Goldwing would love these.
+        player.getInventory().setItem(5, new ItemStack(Items.GOLD_INGOT, 16));
+        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
+        BeastItems.put(sword, bound);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        keymaster.setTarget(player);
+        Poses.attack(keymaster, Keymaster.TURNKEY);
+        // Long enough for all its tricks.
+        helper.runAfterDelay(Keymaster.TURNKEY.windUp() + 200, () -> {
+            AABB around = new AABB(hall).inflate(40);
+            List<BeastEntity> pulled = level.getEntitiesOfClass(BeastEntity.class, around, BeastEntity::isBorrowed);
+            helper.assertValueEqual(pulled.size(), 1, "pulled beasts of the kind " + bound.type());
+            pulled.getFirst().kill(level);
+            helper.runAfterDelay(20, () -> {
+                helper.assertValueEqual(BeastItems.beasts(sword), List.of(bound), "beasts in the sword");
+                helper.assertTrue(books(player).isEmpty(), "There must be no book as well as " + bound);
+                helper.assertValueEqual(player.getInventory().countItem(Items.GOLD_INGOT), 16, "gold after " + bound.type());
+                List<Mob> left = level.getEntitiesOfClass(Mob.class, around, mob -> mob != keymaster && mob.isAlive());
+                helper.assertTrue(left.isEmpty(), bound.type() + " left something behind: " + left);
+                keymaster.discard();
+                Fixtures.leave(player);
+                duelWithNext(helper, hall, kinds);
             });
         });
     }

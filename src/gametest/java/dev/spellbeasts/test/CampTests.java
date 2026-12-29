@@ -53,7 +53,7 @@ public final class CampTests {
     private static final TagKey<Item> TREASURE = TagKey.create(Registries.ITEM, Spellbeasts.id("binder_treasure"));
 
     /** Keeps the chunks around a building awake. */
-    private static void load(ServerLevel level, BlockPos pos, boolean awake) {
+    static void load(ServerLevel level, BlockPos pos, boolean awake) {
         ChunkPos middle = ChunkPos.containing(pos);
         for (int x = -1; x <= 2; x++) {
             for (int z = -1; z <= 2; z++) {
@@ -66,7 +66,7 @@ public final class CampTests {
         return level.getEntitiesOfClass(type, new AABB(pos).inflate(24));
     }
 
-    private static void clear(ServerLevel level, BlockPos pos) {
+    static void clear(ServerLevel level, BlockPos pos) {
         at(level, pos, Entity.class).forEach(Entity::discard);
         load(level, pos, false);
     }
