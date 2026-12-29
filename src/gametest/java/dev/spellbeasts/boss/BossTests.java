@@ -31,11 +31,14 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.properties.AttachFace;
@@ -106,7 +109,7 @@ public final class BossTests {
                     hit(boss, player, 10000);
                     helper.assertTrue(boss.isDeadOrDying(), "Phase 3 is the last");
                     helper.assertValueEqual(boss.phases, List.of(1, 2, 3), "phases");
-                    helper.assertTrue(lectern.isBeaten() && isDoorOpen(lectern), "The lectern remembers, and the door opens");
+                    helper.assertTrue(isBeaten(lectern) && isDoorOpen(lectern), "The lectern remembers, and the door opens");
                     helper.assertTrue(key.hasFoil(), "The key glows");
                     helper.assertValueEqual(BeastItems.level(sword, EmberwolfModule.TYPE.id()), 7, "level in the hot sword");
                     helper.assertTrue(BeastItems.get(sword, EmberwolfModule.TYPE.id()).elder(), "It is the Elder");
@@ -156,7 +159,7 @@ public final class BossTests {
                 .thenIdle(20)
                 .thenExecute(() -> {
                     helper.assertTrue(lectern.boss() == null && boss.isRemoved(), "It sleeps again");
-                    helper.assertTrue(isDoorOpen(lectern) && !lectern.isBeaten(), "The door is open and nothing was won");
+                    helper.assertTrue(isDoorOpen(lectern) && !isBeaten(lectern), "The door is open and nothing was won");
                     helper.assertValueEqual(bosses(helper.getLevel(), lectern), 0, "bosses");
                     if (!player.hasDisconnected()) {
                         Fixtures.leave(player);
@@ -421,13 +424,86 @@ public final class BossTests {
         ServerLevel level = helper.getLevel();
         ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
         BlockPos doorway = lectern.arena().at(0, 1, TestBoss.RADIUS + 1);
-        level.setBlockAndUpdate(doorway, Blocks.CHEST.defaultBlockState());
-        ArenaLecternBlockEntity.serverTick(level, lectern.getBlockPos(), lectern.getBlockState(), lectern);
-        helper.assertTrue(level.getBlockState(doorway).is(Blocks.CHEST), "Loading the arena leaves a chest in the doorway alone");
+        for (Block block : List.of(Blocks.IRON_BARS, Blocks.CHEST)) {
+            level.setBlockAndUpdate(doorway, block.defaultBlockState());
+            ArenaLecternBlockEntity again = reloaded(lectern);
+            ArenaLecternBlockEntity.serverTick(level, lectern.getBlockPos(), lectern.getBlockState(), again);
+            helper.assertTrue(level.getBlockState(doorway).is(block), "Loading the arena leaves alone what a player put in the doorway");
+        }
         ServerPlayer player = playerIn(helper, lectern);
         wake(lectern, player);
         helper.assertTrue(level.getBlockState(doorway).is(Blocks.IRON_BARS), "The bars take its place");
         helper.assertValueEqual(Fixtures.count(helper, Items.CHEST), 1, "chests that dropped");
+        leave(player, lectern);
+        helper.succeed();
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void boatsAreNoWayUp(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        Boat inside = boat(level, lectern.arena().standAt(2, 1, 2));
+        Boat onTop = boat(level, lectern.arena().standAt(2, 1, 2).add(0, 0.6, 0));
+        Boat outside = boat(level, lectern.arena().standAt(0, 1, TestBoss.RADIUS + 4));
+        ServerPlayer player = playerIn(helper, lectern);
+        wake(lectern, player);
+        helper.assertTrue(inside.isRemoved() && onTop.isRemoved() && !outside.isRemoved(), "Those inside break, and only those");
+        helper.assertValueEqual(Fixtures.count(helper, Items.OAK_BOAT), 2, "boats that dropped");
+        ItemStack another = Fixtures.hold(player, Items.OAK_BOAT, false);
+        player.snapTo(player.getX(), player.getY(), player.getZ(), 0, 90);
+        player.gameMode.useItem(player, level, another, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(another.getCount(), 1, "boats in the hand after trying to place one");
+        outside.discard();
+        leave(player, lectern);
+        helper.succeed();
+    }
+
+    private static Boat boat(ServerLevel level, Vec3 at) {
+        Boat boat = EntityTypes.OAK_BOAT.create(level, EntitySpawnReason.COMMAND);
+        boat.snapTo(at);
+        level.addFreshEntity(boat);
+        return boat;
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void noWaterThroughTheBars(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer inside = playerIn(helper, lectern);
+        ServerPlayer outside = playerIn(helper, lectern);
+        Vec3 before = lectern.arena().standAt(0, 1, TestBoss.RADIUS + 3);
+        // The door is in the south, so the way in is to the north.
+        outside.snapTo(before.x, before.y, before.z, 180, 0);
+        BlockPos bars = lectern.arena().at(0, 2, TestBoss.RADIUS + 1);
+        level.setBlockAndUpdate(bars, Blocks.IRON_BARS.defaultBlockState());
+        emptyBucket(outside);
+        helper.assertTrue(level.getBlockState(bars).getValue(IronBarsBlock.WATERLOGGED), "Bars take water anywhere else");
+        level.setBlockAndUpdate(bars, Blocks.AIR.defaultBlockState());
+        Boss boss = wake(lectern, inside);
+        emptyBucket(outside);
+        helper.assertFalse(level.getBlockState(bars).getValue(IronBarsBlock.WATERLOGGED), "Not those of an arena");
+        helper.assertFalse(boss.isPushedByFluid(), "And water wouldn't carry it away");
+        Fixtures.leave(outside);
+        leave(inside, lectern);
+        helper.succeed();
+    }
+
+    private static void emptyBucket(ServerPlayer player) {
+        ItemStack bucket = Fixtures.hold(player, Items.WATER_BUCKET, false);
+        player.gameMode.useItem(player, player.level(), bucket, InteractionHand.MAIN_HAND);
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void friendAtTheDoorStaysOutside(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        ServerPlayer friend = playerIn(helper, lectern);
+        // So near that they touch the doorway.
+        Vec3 place = lectern.arena().standAt(0, 1, TestBoss.RADIUS + 2).add(0, 0, -0.35);
+        friend.snapTo(place);
+        wake(lectern, player);
+        helper.assertValueEqual(friend.position(), place, "place of the friend");
+        Fixtures.leave(friend);
         leave(player, lectern);
         helper.succeed();
     }
@@ -546,10 +622,11 @@ public final class BossTests {
                     again.arena().setDoor(level, true);
                     helper.assertFalse(isDoorOpen(again), "The door is shut");
                 })
-                .thenIdle(20)
+                // It may take a moment until the loaded chunk moves again.
+                .thenWaitUntil(() -> helper.assertTrue(isDoorOpen((ArenaLecternBlockEntity) level.getBlockEntity(far)), "The door is still shut"))
                 .thenExecute(() -> {
                     ArenaLecternBlockEntity again = (ArenaLecternBlockEntity) level.getBlockEntity(far);
-                    helper.assertTrue(again.boss() == null && isDoorOpen(again), "It sleeps, and the door is open");
+                    helper.assertTrue(again.boss() == null, "It sleeps");
                     helper.assertValueEqual(bosses(level, again), 0, "bosses");
                     setForced(level, chunk, false);
                 })
@@ -564,17 +641,19 @@ public final class BossTests {
         lectern.use(player, new ItemStack(TestBoss.TYPE.key()));
         var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         helper.assertFalse(lectern.boss().save(output), "The boss itself is never saved");
-        helper.assertFalse(reloaded(lectern).isBeaten(), "Not beaten yet");
+        helper.assertFalse(isBeaten(reloaded(lectern)), "Not beaten yet");
         helper.assertTrue(reloaded(lectern).boss() == null, "A loaded lectern has no boss");
         lectern.onBeaten(helper.getLevel());
-        helper.assertTrue(reloaded(lectern).isBeaten(), "Beaten");
+        helper.assertTrue(isBeaten(reloaded(lectern)), "Beaten");
         finish(helper, player);
     }
 
     private static ArenaLecternBlockEntity reloaded(ArenaLecternBlockEntity lectern) {
         var registries = lectern.getLevel().registryAccess();
-        return (ArenaLecternBlockEntity) BlockEntity.loadStatic(lectern.getBlockPos(), lectern.getBlockState(),
+        var again = (ArenaLecternBlockEntity) BlockEntity.loadStatic(lectern.getBlockPos(), lectern.getBlockState(),
                 lectern.saveWithFullMetadata(registries), registries);
+        again.setLevel(lectern.getLevel());
+        return again;
     }
 
     // For the tests of each boss too
@@ -615,6 +694,11 @@ public final class BossTests {
     private static void finish(GameTestHelper helper, ServerPlayer player) {
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** What it saves. */
+    public static boolean isBeaten(ArenaLecternBlockEntity lectern) {
+        return lectern.saveWithFullMetadata(lectern.getLevel().registryAccess()).getBooleanOr("Beaten", false);
     }
 
     public static boolean isDoorOpen(ArenaLecternBlockEntity lectern) {

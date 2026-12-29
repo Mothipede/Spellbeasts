@@ -4,6 +4,7 @@ import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -12,6 +13,7 @@ import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -54,6 +56,16 @@ public record Arena(BossType<?> boss, BlockPos lectern, Direction door) {
         double z = Math.max(Math.abs(point.z - lectern.getZ() - 0.5) - TO_THE_BARS, 0);
         // Every room is the same from all four sides, so there is no need to turn the point.
         return y >= -0.5 && y <= boss.arena().height && boss.arena().covers(x, z);
+    }
+
+    /** Whether this place is part of it: inside, in its walls or in its doorway. The corners outside a round room aren't. */
+    boolean owns(BlockPos pos) {
+        if (!bounds().isInside(pos)) {
+            return false;
+        }
+        // The outline is the same from all four sides, so there is no need to turn it. In a doorway there is a wall on the others.
+        BlockPos place = pos.subtract(lectern);
+        return planned(place.getX(), place.getY() + 1, place.getZ()) != null;
     }
 
     /** From the plan's coordinates to the world's. */
@@ -114,8 +126,11 @@ public record Arena(BossType<?> boss, BlockPos lectern, Direction door) {
         });
     }
 
-    /** Puts back whatever is missing or doesn't belong, before a fight. Blocks that players left inside drop as items. */
+    /** Puts back whatever is missing or doesn't belong, before a fight. What players left inside drops as items. */
     void mend(ServerLevel level) {
+        // On a pile of boats one could stand where the boss can't reach.
+        level.getEntitiesOfClass(VehicleEntity.class, AABB.of(bounds()), vehicle -> owns(vehicle.blockPosition()))
+                .forEach(vehicle -> vehicle.hurtServer(level, level.damageSources().genericKill(), 1000));
         eachPlanned((pos, state) -> {
             BlockState now = level.getBlockState(pos);
             if (now != state) {

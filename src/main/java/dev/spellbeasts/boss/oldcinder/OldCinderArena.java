@@ -11,7 +11,7 @@ import org.jspecify.annotations.Nullable;
 
 /** A stone kiln, 27 across and 8 high, with blunt corners. Four copper tanks hang from the ceiling over four drains. */
 final class OldCinderArena extends ArenaPlan {
-    /** The blocks in the middle of the four tanks. */
+    /** The middle of the lowest layer of each tank. */
     static final List<BlockPos> TANKS = List.of(new BlockPos(8, 6, 8), new BlockPos(8, 6, -8), new BlockPos(-8, 6, -8), new BlockPos(-8, 6, 8));
     static final int LEVER_HEIGHT = 2;
     private static final int TANK_HEIGHT = 6;

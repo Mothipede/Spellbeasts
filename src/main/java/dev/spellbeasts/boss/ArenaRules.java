@@ -12,12 +12,14 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BoatItem;
 import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** While a boss is awake, nobody can break or place blocks in its arena. Only the switches of its trick can be used. */
 public final class ArenaRules {
@@ -43,17 +45,24 @@ public final class ArenaRules {
         // These look for their own place, so the game doesn't report a block for them.
         UseItemCallback.EVENT.register((player, level, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
-            boolean places = stack.getItem() instanceof BucketItem || stack.getItem() instanceof PlaceOnFluidBlockItem;
-            return places && isProtected(level, player.blockPosition()) ? refuse(player) : InteractionResult.PASS;
+            boolean places = stack.getItem() instanceof BucketItem || stack.getItem() instanceof PlaceOnFluidBlockItem
+                    || stack.getItem() instanceof BoatItem;
+            return places && (isProtected(level, player.blockPosition()) || looksAtProtected(player)) ? refuse(player) : InteractionResult.PASS;
         });
         // In singleplayer the next world must not know the arenas of the last one.
         ServerLifecycleEvents.SERVER_STOPPED.register(server -> ArenaLecternBlockEntity.AWAKE.clear());
     }
 
+    /** Whether a bucket would be emptied into an arena, for example through the bars from outside. */
+    private static boolean looksAtProtected(Player player) {
+        return player.pick(player.blockInteractionRange(), 1, false) instanceof BlockHitResult hit
+                && (isProtected(player.level(), hit.getBlockPos()) || isProtected(player.level(), hit.getBlockPos().relative(hit.getDirection())));
+    }
+
     private static boolean isProtected(Level level, BlockPos pos) {
         // Clients aren't told which boss is awake. The server corrects what they show.
         return !level.isClientSide() && ArenaLecternBlockEntity.AWAKE.stream()
-                .anyMatch(lectern -> lectern.getLevel() == level && lectern.arena().bounds().isInside(pos));
+                .anyMatch(lectern -> lectern.getLevel() == level && lectern.arena().owns(pos));
     }
 
     /** Takes the blocks of arenas whose boss is awake out of the list of what an explosion destroys. */

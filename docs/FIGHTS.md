@@ -336,7 +336,7 @@ No beast in your hand: he sends a grey wolf of level III that anything can hurt.
 - **One normal hitbox each.** None needs extra parts.
 - Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
-- **Open means x1.5, for 100 t.** Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
+- **Open means x1.5, for 100 t** unless its sheet says otherwise. Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
 - They can't be pushed, slowed or stunned by anything but their trick. Never the same attack three times in a row, unless only that one fits.
 - Nobody can break or place blocks in the arena while the boss is awake, and explosions do it no damage.
 - **Only players hurt a boss,** and the beasts from their books. Golems, tamed wolves and creepers do nothing to it.

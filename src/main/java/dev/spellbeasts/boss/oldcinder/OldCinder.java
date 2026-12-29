@@ -305,10 +305,15 @@ public final class OldCinder extends Boss {
         }
         for (Flame flame : trail) {
             level.sendParticles(ParticleTypes.FLAME, flame.at.x, flame.at.y + 0.1, flame.at.z, 1, 0.4, 0.05, 0.4, 0.01);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(flame.at, 1.6, 1, 1.6), this::canStrike)) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(flame.at, 1.6, 1, 1.6), this::burns)) {
                 victim.igniteForSeconds(3);
             }
         }
+    }
+
+    /** Fire would be seen even on those whom it can't hurt, such as players in Creative. */
+    private boolean burns(LivingEntity victim) {
+        return mayStrike(victim) && canAttack(victim);
     }
 
     // Water
