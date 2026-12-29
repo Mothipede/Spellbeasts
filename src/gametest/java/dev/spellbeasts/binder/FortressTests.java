@@ -16,12 +16,9 @@ import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,22 +26,30 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.chunk.status.ChunkStatus;
+import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** Finds each fortress the way {@code /locate} does, lets the world make it, and goes through it to the end. */
+/**
+ * Goes through each fortress to the end. The world of these tests makes no structures by itself, so they ask the game's own
+ * code where one would stand and then for its blocks, chunk by chunk. {@link FortressPictures} does the same in a normal world.
+ */
 public final class FortressTests {
     private static final BlockPos SEARCH_FROM = new BlockPos(3000, 0, 3000);
     private static final int SEARCH_RADIUS = 60;
@@ -71,19 +76,39 @@ public final class FortressTests {
         visit(helper, Fortress.LONG_THUNDER);
     }
 
-    static Holder.Reference<Structure> structure(ServerLevel level, Fortress fortress) {
-        return level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
-                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(fortress.id() + "_fortress")));
+    /** The nearest fortress, or null if there is none nearby. The same search as that of {@code /locate}. */
+    private static @Nullable StructureStart find(ServerLevel wild, Fortress fortress, BlockPos from, int radius) {
+        Structure wanted = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id(fortress.id() + "_fortress"));
+        StructureSet set = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getValue(Spellbeasts.id("fortresses"));
+        RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) set.placement();
+        ChunkGeneratorStructureState state = wild.getChunkSource().getGeneratorState();
+        Climate.Sampler climate = state.randomState().createClimateSampler(SamplerContext.builder().enableCaches().build());
+        for (int ring = 0; ring <= radius; ring++) {
+            StructureStart nearest = null;
+            for (int x = -ring; x <= ring; x++) {
+                for (int z = -ring; z <= ring; z++) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != ring) {
+                        continue;
+                    }
+                    ChunkPos chunk = spread.getPotentialStructureChunk(state.getLevelSeed(),
+                            (from.getX() >> 4) + x * spread.spacing(), (from.getZ() >> 4) + z * spread.spacing());
+                    StructureStart start = set.tryGenerateStartInChunk(wild.getChunkSource().getGenerator(), wild.registryAccess(), state,
+                            chunk, wild, wild.getStructureTemplateManager(), wild.dimension(), climate);
+                    if (start != null && start.getStructure() == wanted && (nearest == null || distance(start, from) < distance(nearest, from))) {
+                        nearest = start;
+                    }
+                }
+            }
+            if (nearest != null) {
+                return nearest;
+            }
+        }
+        return null;
     }
 
-    /** The nearest fortress, or null if there is none nearby. */
-    static StructureStart find(ServerLevel wild, Fortress fortress, BlockPos from, int radius) {
-        Holder<Structure> structure = structure(wild, fortress);
-        BlockPos found = wild.findNearestMapStructure(HolderSet.direct(structure), from, radius, false);
-        return found == null ? null
-                : wild.getChunk(found.getX() >> 4, found.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
+    private static int distance(StructureStart start, BlockPos from) {
+        return (int) Math.sqrt(start.getChunkPos().getWorldPosition().distSqr(from));
     }
-
     private static void visit(GameTestHelper helper, Fortress fortress) {
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
         BossType<?> boss = Fortresses.boss(fortress);
@@ -96,7 +121,7 @@ public final class FortressTests {
         StructureStart start = find(wild, fortress, SEARCH_FROM, SEARCH_RADIUS);
         helper.assertTrue(start != null, "/locate finds no fortress");
         List<StructurePiece> pieces = start.getPieces();
-        System.out.println("FORTRESS " + fortress.id() + " " + (int) Math.sqrt(start.getChunkPos().getWorldPosition().distSqr(SEARCH_FROM))
+        System.out.println("FORTRESS " + fortress.id() + " " + distance(start, SEARCH_FROM)
                 + " blocks away, found in " + (System.nanoTime() - time) / 1000000 + " ms, at " + pieces.getFirst().getBoundingBox());
         checkPlan(helper, start);
 
@@ -104,22 +129,15 @@ public final class FortressTests {
         time = System.nanoTime();
         load(wild, box, true);
         box.intersectingChunks().forEach(chunk -> wild.getChunk(chunk.x(), chunk.z()));
+        start.getBoundingBox().intersectingChunks().forEach(chunk -> start.placeInChunk(wild, wild.structureManager(),
+                wild.getChunkSource().getGenerator(), wild.getRandom(), new BoundingBox(chunk.getMinBlockX(), wild.getMinY(), chunk.getMinBlockZ(),
+                        chunk.getMaxBlockX(), wild.getMaxY(), chunk.getMaxBlockZ()), chunk));
         System.out.println("FORTRESS made in " + (System.nanoTime() - time) / 1000000 + " ms with its surroundings");
 
-        GatePiece gate = (GatePiece) pieces.getFirst();
         Arena arena = ((ArenaPiece) pieces.getLast()).arena();
-        helper.assertTrue(wild.getBlockEntity(arena.lectern()) instanceof ArenaLecternBlockEntity, "No lectern in the arena");
-        BlockPos yard = gate.world(4, gate.getBoundingBox().getYSpan() - 7, 0);
-        // Backwards, because up is the hard way.
-        Set<BlockPos> way = walk(wild, arena.lectern().relative(arena.door()), false, box);
-        helper.assertTrue(way.contains(yard), "One can't walk between the yard at " + yard + " and the lectern at " + arena.lectern());
-        for (StructurePiece piece : pieces) {
-            helper.assertTrue(way.stream().anyMatch(piece.getBoundingBox()::isInside), "One can't get into " + piece.getBoundingBox());
-        }
-        helper.assertTrue(walk(wild, yard, true, box).stream().anyMatch(pos -> pos.distManhattan(yard) > 14
-                && !gate.getBoundingBox().isInside(pos) && wild.canSeeSky(pos)), "The yard at " + yard + " is cut off from the land");
+        String blocked = wrongWay(wild, pieces);
+        helper.assertTrue(blocked == null, blocked);
         checkBarrels(helper, wild, pieces);
-
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         helper.runAfterDelay(SETTLING, () -> {
             String wrong = wrongPeople(wild, fortress, pieces);
@@ -144,7 +162,7 @@ public final class FortressTests {
         });
     }
 
-    private static void load(ServerLevel level, BoundingBox box, boolean awake) {
+    static void load(ServerLevel level, BoundingBox box, boolean awake) {
         box.intersectingChunks().forEach(chunk -> level.setChunkForced(chunk.x(), chunk.z(), awake));
     }
 
@@ -214,8 +232,31 @@ public final class FortressTests {
         return isFree(level, pos) && isFree(level, pos.above()) && !level.getBlockState(pos.below()).getCollisionShape(level, pos.below()).isEmpty();
     }
 
+    /** What keeps one from walking from the land outside to the lectern and into every part, or null. */
+    static @Nullable String wrongWay(ServerLevel wild, List<StructurePiece> pieces) {
+        BoundingBox box = StructurePiece.createBoundingBox(pieces.stream()).inflatedBy(16);
+        GatePiece gate = (GatePiece) pieces.getFirst();
+        Arena arena = ((ArenaPiece) pieces.getLast()).arena();
+        if (!(wild.getBlockEntity(arena.lectern()) instanceof ArenaLecternBlockEntity)) {
+            return "No lectern in the arena";
+        }
+        BlockPos yard = gate.world(4, gate.getBoundingBox().getYSpan() - 7, 0);
+        // Backwards, because up is the hard way.
+        Set<BlockPos> way = walk(wild, arena.lectern().relative(arena.door()), false, box);
+        if (!way.contains(yard)) {
+            return "One can't walk between the yard at " + yard + " and the lectern at " + arena.lectern();
+        }
+        for (StructurePiece piece : pieces) {
+            if (way.stream().noneMatch(piece.getBoundingBox()::isInside)) {
+                return "One can't get into " + piece.getBoundingBox();
+            }
+        }
+        boolean isOpen = walk(wild, yard, true, box).stream()
+                .anyMatch(pos -> pos.distManhattan(yard) > 14 && !gate.getBoundingBox().isInside(pos) && wild.canSeeSky(pos));
+        return isOpen ? null : "The yard at " + yard + " is cut off from the land";
+    }
     /** What is wrong with the people in the rooms and the hall, or null. Shared with the pictures, which look again after a restart. */
-    static String wrongPeople(ServerLevel wild, Fortress fortress, List<StructurePiece> pieces) {
+    static @Nullable String wrongPeople(ServerLevel wild, Fortress fortress, List<StructurePiece> pieces) {
         for (StructurePiece piece : pieces) {
             List<Binder> binders = in(wild, piece.getBoundingBox(), Binder.class);
             if (!binders.stream().allMatch(binder -> binder.isPersistenceRequired() && binder.hasHome())) {
@@ -269,7 +310,7 @@ public final class FortressTests {
                 BlockPos from = new BlockPos(-20000 + i * 4000, 0, -20000);
                 StructureStart start = find(wild, fortress, from, SEARCH_RADIUS);
                 helper.assertTrue(start != null, "No " + fortress.id() + " near " + from);
-                int distance = (int) Math.sqrt(start.getChunkPos().getWorldPosition().distSqr(from));
+                int distance = distance(start, from);
                 sum += distance;
                 all.append(' ').append(distance);
             }
