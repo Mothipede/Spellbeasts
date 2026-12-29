@@ -521,6 +521,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** it lows, snorts and bellows, and there is iron: a loose hilt clinks.
 **Arena:** round, 27 across, 7 high, trodden earth between roots as thick as a wall. Nothing in it but the lectern: this is the plain duel.
 **Health** 1250. **Speed** 4.8. **It takes x0.4, open x1.5,** and x0.7 instead of x0.4 once all nine blades are out.
+**How long:** measured like Old Cinder. With Sharpness V and critical hits 1:23, opened 6 times. Without: 2:20, opened 9 times.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -572,7 +573,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 **Trick: spoil the water.** After two attacks, three from phase 2 on, it is thirsty and glides to the **nearest basin** to drink (36/24/6). One of the attacks before that is always the ink jet, and **ink that crosses a basin turns it black**, as does a drop of the rain. So stand where the jet has to cross a basin, step aside, and stay near that basin. If it drinks black water it chokes: **open**. If the water is clear, the flood follows. Black water clears after 30 s, 20 s and 15 s in the three phases, or once it has been drunk.
 **New phases** begin with what is new in them: the rain in 2, the shot with the grasp right after it in 3.
-**How long:** measured like Old Cinder, but with 600 health; the player always keeps a basin between the two of them. With Sharpness V and critical hits 1:10 and 1:19, opened 2 or 3 times. Without: 1:58 and 1:59, opened 4 times. That was a little short, so it has 700 now.
+**How long:** measured like Old Cinder; the player always keeps a basin between the two of them. With Sharpness V and critical hits 1:16 to 1:24, opened 3 times. Without: 2:12 to 2:17, opened 6 times.
 
 ### Slow Winter
 **A coat of ice that only a red-hot blade breaks. It blows your fires out.**
@@ -581,6 +582,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** a tired, wide chest, and ice that creaks with every sound it makes.
 **Arena:** round, 27 across, 8 high, packed ice and spruce, with a grey floor on which frost can be read. Four lit campfires in rings of stone, 8.5 from the middle on the diagonals.
 **Health** 1300. **Speed** 4.4. **With its coat it takes x0.35, open x1.5.** Its fires, and any other, can't hurt it.
+**How long:** measured like Old Cinder; the player runs to the nearest burning fire whenever the sword is cold. With Sharpness V and critical hits 1:15, opened 9 times. Without: 2:22, opened 18 times.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -603,6 +605,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Waking:** four glowing keys of different Elders, whichever you have, on the stands round the lectern, in the middle of the Blank Page. The last one wakes it. The keys wait in their stands until it falls, so a lost fight costs none. Then they are used up.
 **Arena:** round and flat under the open sky, 33 across with its rim of curled paper 4 high. Four ink pools 5x5, their middles at (+-8, +-8), an ankle deep. They slow whoever wades in them.
 **Health** 1200. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
+**How long:** measured like Old Cinder, by a player who knows the trick of every shape. With Sharpness V and critical hits 1:20, opened 6 times. Without: 3:33, opened 8 times.
 
 It folds from one shape into the next in 40 t. The new shape is there from the 16th on. **It reads your steps:** "ahead" below means the place where you will be if you go on like this. So running straight on is no answer, but turning is.
 

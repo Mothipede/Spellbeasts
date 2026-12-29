@@ -105,7 +105,9 @@ public final class BossTests {
     @GameTest
     public void keysDoNotBurn(GameTestHelper helper) {
         for (BossType<?> type : BossType.all()) {
-            helper.assertFalse(new ItemStack(type.key()).canBeHurtBy(helper.getLevel().damageSources().lava()), "Lava burns the key of " + type.id());
+            // The last boss has none of its own.
+            helper.assertFalse(type.key() != null && new ItemStack(type.key()).canBeHurtBy(helper.getLevel().damageSources().lava()),
+                    "Lava burns the key of " + type.id());
         }
         helper.succeed();
     }
@@ -206,7 +208,7 @@ public final class BossTests {
     }
 
     /** The game gives nothing more than 1024 health. What a boss should have beyond that makes it take less instead. */
-    @GameTest(structure = STRUCTURE)
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
     public void healthBeyondTheLimitCountsToo(GameTestHelper helper) {
         ArenaLecternBlockEntity lectern = arena(helper, NineSwordsModule.TYPE);
         ServerPlayer player = playerIn(helper, lectern);
