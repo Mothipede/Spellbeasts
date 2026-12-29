@@ -24,14 +24,17 @@ public final class RainTests {
         helper.getLevel().removeBlock(sky.below(), false);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
         long hot = BeastItems.heatLeft(sword, helper.getLevel());
-        Heating.cool(player, true);
-        helper.assertValueEqual(BeastItems.heatLeft(sword, helper.getLevel()), hot, "ticks left when dry");
+        // Rain that another test has ended still fades for a while.
         float before = helper.getLevel().getRainLevel(1);
+        helper.getLevel().setRainLevel(0);
+        Heating.cool(player, true);
+        long dry = BeastItems.heatLeft(sword, helper.getLevel());
         helper.getLevel().setRainLevel(1);
         Heating.cool(player, false);
         long betweenTimes = BeastItems.heatLeft(sword, helper.getLevel());
         Heating.cool(player, true);
         helper.getLevel().setRainLevel(before);
+        helper.assertValueEqual(dry, hot, "ticks left when dry");
         helper.assertValueEqual(betweenTimes, hot, "ticks left in a second in which rain doesn't count");
         helper.assertValueEqual(BeastItems.heatLeft(sword, helper.getLevel()), hot - 600, "ticks left after it rained on the sword");
         Fixtures.leave(player);
