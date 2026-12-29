@@ -27,8 +27,8 @@ public final class FatherFathom implements Creature {
     @Override public void paint(Tex t, Look look, int frame) {
         t.fill("*", p -> SKIN.at(p.tone() + 0.06 + 0.12 * Pattern.patches(p.x, p.y, p.z, 4, 21) + spots(p)));
         // Pale underneath, with a soft ragged border.
-        t.fill("mantle_*,collar,head,siphon", p -> p.up < -0.5 || p.side() && p.fy > p.fh - 3 - 2 * Pattern.hash(p.fx / 2, 3, 8)
-            ? PALE.at(p.tone() + 0.38 + 0.1 * Pattern.patches(p.x, p.y, p.z, 3, 22)) : Tex.KEEP);
+        t.fill("mantle_*,collar,head,siphon", p -> p.up < -0.5 || p.side() && p.face != Face.BACK && p.fy > p.fh - 3 - 2 * Pattern.hash(p.fx / 2, 3, 8)
+            ? PALE.at((p.up < -0.5 ? 0.6 : 0.38 + p.tone()) + 0.14 * Pattern.patches(p.x, p.y, p.z, 3, 22) + spots(p)) : Tex.KEEP);
         hood(t);
         arms(t);
         eyes(t);
@@ -76,12 +76,12 @@ public final class FatherFathom implements Creature {
         t.light("arm_1_l:left+right,fore_1_l:left+right", p -> p.fy == 2 && p.fx % 6 == 2 ? LIGHT : p.fy == 2 && (p.fx % 6 == 1 || p.fx % 6 == 3) ? LIGHT_EDGE : 0);
     }
 
-    /** Great gold eyes with the bent pupil of its kind, under heavy lids. */
+    /** Great gold eyes with a wide flat pupil, under heavy lids. */
     private static void eyes(Tex t) {
         t.pens("k", "#0E090F", "r", "#3A1A28", "g", "#B98432/#6E4A1C", "G", "#E8C46A/#C79A45", "h", "#F8E6A4/#F8E6A4");
         t.fill("eye_l", p -> GOLD.at(0.15 + 0.2 * p.tone()));
-        t.stamp("eye_l", Face.LEFT, 0, 0, "rrgggrr", "rgGGhGr", "gGGGGhg", "gkkGkkg", "gGkkkGg", "rgGGGgr", "rrgggrr");
-        t.stamp("eye_l", Face.FRONT, 0, 0, "rrr", "rGg", "rGG", "rkk", "rGk", "rgG", "rrr");
+        t.stamp("eye_l", Face.LEFT, 0, 0, "rrgggrr", "rgGGhGr", "gGGGGhg", "gkkkkkg", "gGkkkGg", "rgGGGgr", "rrgggrr");
+        t.stamp("eye_l", Face.FRONT, 0, 0, "rrr", "rGg", "rGG", "rkk", "rGG", "rgG", "rrr");
         t.fill("lid_l", p -> SKIN.at(p.tone() + 0.02 + (p.fy == p.fh - 1 && p.side() ? -0.25 : 0)));
         t.fill("brow", p -> SKIN.at(p.tone() + 0.02 + 0.12 * Pattern.patches(p.x, p.y, p.z, 3, 61)));
     }
