@@ -273,7 +273,7 @@ public record SmallFindFeature(Find find) implements Feature {
                     // The first row is the far edge, so you see it the right way up from the origin.
                     char mark = rows[rows.length - 1 - forward].charAt(right);
                     if (mark == '#') {
-                        set(right, -1, forward, Blocks.BLACK_CONCRETE.defaultBlockState());
+                        set(right, -1, forward, Blocks.CONCRETE.black().defaultBlockState());
                     } else if (mark == 'E') {
                         Finds.container(level, at(right, -1, forward), Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Finds.SMALL_LOOT, random);
                     }
