@@ -99,9 +99,9 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
-**Lives in** windswept hills, savanna plateau, cherry grove. Night to noon.
+**Lives in** windswept hills and forests, savanna plateau, cherry grove. Night to noon.
 **Health** 36. **Speed** flying 5.2, a little slower than your sprint.
-**Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range it has no nest, and drops what it stole where it lands.
+**Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|

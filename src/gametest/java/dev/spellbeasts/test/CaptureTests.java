@@ -12,6 +12,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastBook;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerDamage;
 import java.util.List;
@@ -26,11 +27,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.InventoryMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.phys.Vec3;
 
 /** Who gets a beast when it dies. */
@@ -298,6 +303,46 @@ public final class CaptureTests {
         helper.assertValueEqual(books(back), 1, "books after respawning");
         Fixtures.leave(back);
         helper.succeed();
+    }
+
+    @GameTest
+    public void nothingBreaksOutWithKeepInventory(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.getInventory().setItem(3, Fixtures.with(Items.IRON_SWORD, WOLF, 4));
+        var rules = helper.getLevel().getGameRules();
+        // Back again within the same tick, so that the other tests don't notice.
+        rules.set(GameRules.KEEP_INVENTORY, true, helper.getLevel().getServer());
+        player.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), 10000);
+        rules.set(GameRules.KEEP_INVENTORY, false, helper.getLevel().getServer());
+        helper.assertTrue(player.isDeadOrDying(), "The player should have died");
+        helper.assertValueEqual(BeastItems.level(player.getInventory().getItem(3), WOLF.id()), 4, "level in the sword");
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds()).isEmpty(), "It must stay in");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void essenceRaisesTheBeastInAnItem(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Slot slot = player.inventoryMenu.getSlot(InventoryMenu.USE_ROW_SLOT_START);
+        slot.set(Fixtures.with(Items.IRON_SWORD, WOLF, 2));
+        helper.assertFalse(feed(Essence.of(WOLF, 7), slot, player), "Level III costs 8");
+        helper.assertFalse(feed(Essence.of(TestMod.testBeast, 64), slot, player), "Essence of another beast");
+        ItemStack essence = Essence.of(WOLF, 10);
+        helper.assertTrue(feed(essence, slot, player), "Now it is enough");
+        helper.assertValueEqual(BeastItems.level(slot.getItem(), WOLF.id()), 3, "level");
+        helper.assertValueEqual(essence.getCount(), 2, "essence left");
+        slot.set(Fixtures.with(Items.IRON_SWORD, WOLF, 5));
+        helper.assertFalse(feed(Essence.of(WOLF, 64), slot, player), "V is the end");
+        BeastItems.put(slot.getItem(), new BoundBeast(WOLF.id(), 4, true));
+        helper.assertFalse(feed(Essence.of(WOLF, 64), slot, player), "An Elder eats nothing");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Clicks on the slot with the essence. */
+    private static boolean feed(ItemStack essence, Slot slot, ServerPlayer player) {
+        return essence.overrideStackedOnOther(slot, ClickAction.PRIMARY, player);
     }
 
     @GameTest

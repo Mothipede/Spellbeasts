@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
+import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -137,6 +138,60 @@ public final class BeastTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    @GameTest(maxTicks = 300)
+    public void helperFightsWhatItsOwnerFights(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        callHelper(helper, player);
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, MIDDLE.add(2, 0, 2));
+        player.setLastHurtMob(husk);
+        helper.succeedWhen(() -> {
+            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "The helper should attack the husk");
+            Fixtures.leave(player);
+        });
+    }
+
+    @GameTest
+    public void beatenHelperRestsTwiceAsLong(GameTestHelper helper) {
+        // Level III rests for 160 seconds, see docs/POWERS.md.
+        int rest = 160 * 20;
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity first = callHelper(helper, player);
+        ItemStack book = player.getMainHandItem();
+        first.stopHelping(false);
+        player.gameMode.useItem(player, helper.getLevel(), book, InteractionHand.MAIN_HAND);
+        helper.assertTrue(helpers(helper).isEmpty(), "It must rest first");
+        letCooldownsPass(player, rest);
+        helper.assertFalse(player.getCooldowns().isOnCooldown(book), "It has rested enough");
+
+        callHelper(helper, player).hurtServer(helper.getLevel(), helper.getLevel().damageSources().generic(), 1000);
+        letCooldownsPass(player, rest);
+        helper.assertTrue(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "A beaten one isn't done yet");
+        letCooldownsPass(player, rest);
+        helper.assertFalse(player.getCooldowns().isOnCooldown(player.getMainHandItem()), "But now it is");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Calls a level III helper from a new book in the player's hand. */
+    private static BeastEntity callHelper(GameTestHelper helper, ServerPlayer player) {
+        ItemStack book = Fixtures.with(ModItems.BEAST_BOOK, EmberwolfModule.TYPE, 3);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        return helpers(helper).getFirst();
+    }
+
+    private static List<BeastEntity> helpers(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds().inflate(2), BeastEntity::isHelper);
+    }
+
+    private static void letCooldownsPass(ServerPlayer player, int ticks) {
+        for (int i = 0; i < ticks; i++) {
+            player.getCooldowns().tick();
+        }
     }
 
     @GameTest
