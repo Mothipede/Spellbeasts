@@ -1,5 +1,6 @@
 package dev.spellbeasts.test;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -9,9 +10,13 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.component.DataComponents;
@@ -41,6 +46,35 @@ public final class AssetTests {
         BuiltInRegistries.ENTITY_TYPE.stream().filter(type -> isOurs(BuiltInRegistries.ENTITY_TYPE.getKey(type)))
                 .forEach(type -> checkName(type.getDescription(), lang, missing));
         helper.assertTrue(missing.isEmpty(), "Missing: " + missing.stream().distinct().toList());
+        helper.succeed();
+    }
+
+    /** Every sound the mod registers is described, every file it names is there, and no file lies there unused. */
+    @GameTest
+    public void everySoundHasItsFiles(GameTestHelper helper) throws IOException {
+        JsonObject sounds = json("sounds.json").orElseThrow().getAsJsonObject();
+        List<String> wrong = new ArrayList<>();
+        BuiltInRegistries.SOUND_EVENT.keySet().stream().filter(id -> isOurs(id) && !sounds.has(id.getPath())).forEach(id -> wrong.add(id.getPath()));
+        Set<String> named = new HashSet<>();
+        for (Map.Entry<String, JsonElement> event : sounds.entrySet()) {
+            JsonArray list = event.getValue().getAsJsonObject().getAsJsonArray("sounds");
+            if (list.isEmpty()) {
+                wrong.add(event.getKey());
+            }
+            for (JsonElement sound : list) {
+                String name = sound.isJsonObject() ? sound.getAsJsonObject().get("name").getAsString() : sound.getAsString();
+                if (name.startsWith(Spellbeasts.MOD_ID + ":")) {
+                    named.add(name.substring(Spellbeasts.MOD_ID.length() + 1) + ".ogg");
+                }
+            }
+        }
+        Path folder = find("sounds").orElseThrow();
+        try (Stream<Path> files = Files.walk(folder)) {
+            Set<String> there = files.filter(Files::isRegularFile).map(file -> folder.relativize(file).toString().replace('\\', '/')).collect(Collectors.toSet());
+            named.stream().filter(name -> !there.contains(name)).forEach(name -> wrong.add("no file " + name));
+            there.stream().filter(name -> !named.contains(name)).forEach(name -> wrong.add("unused " + name));
+        }
+        helper.assertTrue(wrong.isEmpty(), "Wrong: " + wrong);
         helper.succeed();
     }
 

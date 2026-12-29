@@ -96,7 +96,7 @@ writes the textures and the generated `<Name>Shape` and `<Name>Animations`. Neve
 ## Data
 Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)`.
 
-Sounds: `"beast.<id>.howl": {"subtitle": "subtitles.spellbeasts.beast.<id>.howl", "sounds": [{"name": "minecraft:entity.wolf.growl", "type": "event", "pitch": 0.7}]}`, registered with `ModSounds.register("beast.<id>.howl")`.
+Sounds: a creature's voice is made in `art/voices/Recipes.java` (see `art/README.md`), so that it doesn't sound like a vanilla mob. Only stone, water, chains and the like are borrowed: `"beast.<id>.dig": {"subtitle": "subtitles.spellbeasts.beast.<id>.dig", "sounds": [{"name": "minecraft:block.stone.break", "type": "event", "pitch": 0.7}]}`, registered with `ModSounds.register("beast.<id>.dig")`.
 
 Loot: write `"modifier": [{"type": "minecraft:set_count", ...}]` and `"condition"`. The older `"functions"` and `"conditions"` are ignored **without an error**.
 
