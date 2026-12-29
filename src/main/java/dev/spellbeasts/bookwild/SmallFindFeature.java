@@ -214,7 +214,7 @@ public record SmallFindFeature(Find find) implements Feature {
             Finds.lectern(level, at(0, 0, 1), facing.getOpposite(), random);
         }
 
-        /** A dropped quill, point down in the ground and leaning, with a black nib. */
+        /** A dropped quill, point down in the ground and leaning, with a black nib. Half of them have their ink pot, a barrel, beside them. */
         void quill() {
             int height = 6 + random.nextInt(3);
             BlockState barb = BookwildBlocks.PAGE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true);
@@ -230,6 +230,11 @@ public record SmallFindFeature(Find find) implements Feature {
                 }
             }
             set(height / 2, height, 0, barb);
+            if (random.nextBoolean()) {
+                BlockPos pot = at(-2, 0, 1);
+                level.setBlock(pot.below(), Blocks.COAL_BLOCK.defaultBlockState(), Block.UPDATE_CLIENTS);
+                Finds.container(level, pot, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Finds.SMALL_LOOT, random);
+            }
         }
 
         /** A folded paper boat on the ink. */

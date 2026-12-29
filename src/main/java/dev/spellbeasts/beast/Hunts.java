@@ -65,10 +65,11 @@ public final class Hunts {
     public static @Nullable BeastEntity start(ServerPlayer player) {
         ServerLevel level = player.level();
         boolean roofed = level.dimensionType().hasCeiling();
-        boolean inCave = roofed || !level.canSeeSky(player.blockPosition())
+        boolean bookwild = level.dimension() == BookwildModule.DIMENSION;
+        // The Bookwild has rooms but no caves. Beasts wait outside, also those that live underground elsewhere.
+        boolean inCave = roofed || !bookwild && !level.canSeeSky(player.blockPosition())
                 && player.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, player.getBlockX(), player.getBlockZ()) - 8;
-        // Without real caves, beasts that live in them come out into the open.
-        boolean anywhere = roofed || level.dimension() == BookwildModule.DIMENSION;
+        boolean anywhere = roofed || bookwild;
         for (int i = 0; i < SPOTS; i++) {
             BlockPos pos = inCave ? caveNear(player, 20, 40) : surfaceNear(player, 40, 80);
             if (pos == null) {

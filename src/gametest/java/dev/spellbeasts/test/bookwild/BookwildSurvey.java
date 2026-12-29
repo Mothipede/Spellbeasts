@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
@@ -43,6 +44,8 @@ final class BookwildSurvey {
     int lowestLadders, reachableLadders;
     /** The longest straight walk without a chest, a lectern, a page or a drawing in sight, in blocks. */
     int longestDullWalk;
+    /** The biome in which that walk begins. */
+    String dullWalkStartsIn = "";
 
     /** Generates the chunks one by one and returns the milliseconds each took on average. */
     static double generate(ServerLevel level, int chunkX, int chunkZ, int side) {
@@ -115,7 +118,8 @@ final class BookwildSurvey {
             }
         }
         survey.heights.values().forEach(Collections::sort);
-        survey.longestDullWalk = longestDullWalk(sightNear);
+        survey.walk(sightNear, (px, pz) -> exact.getNoiseBiome(QuartPos.fromBlock(chunkX * 16 + px), 12, QuartPos.fromBlock(chunkZ * 16 + pz))
+            .unwrapKey().orElseThrow().identifier().getPath());
         return survey;
     }
 
@@ -151,8 +155,7 @@ final class BookwildSurvey {
     }
 
     /** Walks from every sixteenth block in all eight directions until something is in sight, or to the edge of the square. */
-    private static int longestDullWalk(boolean[][] sightNear) {
-        double longest = 0;
+    private void walk(boolean[][] sightNear, BiFunction<Integer, Integer, String> biomeAt) {
         for (int startX = 0; startX < sightNear.length; startX += 16) {
             for (int startZ = 0; startZ < sightNear.length; startZ += 16) {
                 for (int direction = 0; direction < 8; direction++) {
@@ -161,11 +164,14 @@ final class BookwildSurvey {
                     for (int x = startX, z = startZ; x >= 0 && z >= 0 && x < sightNear.length && z < sightNear.length && !sightNear[x][z]; x += stepX, z += stepZ) {
                         steps++;
                     }
-                    longest = Math.max(longest, steps * Math.hypot(stepX, stepZ));
+                    int length = (int) (steps * Math.hypot(stepX, stepZ));
+                    if (length > longestDullWalk) {
+                        longestDullWalk = length;
+                        dullWalkStartsIn = biomeAt.apply(startX, startZ);
+                    }
                 }
             }
         }
-        return (int) longest;
     }
 
     int count(String block) {

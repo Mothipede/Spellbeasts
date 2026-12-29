@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.bookwild.DoorwayBlock;
+import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
@@ -24,11 +25,13 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,6 +44,8 @@ import net.minecraft.world.phys.Vec3;
 /** Tests that need the real Bookwild: the trip there and back, and the land itself. */
 public class BookwildWorldTests {
     private static final BlockPos GAP = new BlockPos(3, 2, 4);
+    /** Radius in chunks that covers every place where a hunt can begin, 80 blocks away, and the two rows around it that must be loaded too. */
+    private static final int AWAKE = 8;
 
     /** Two bookshelves on a floor, with a page opened by a player using a beast book, the way it's meant to be done. */
     private static BlockPos openPage(GameTestHelper helper, ServerPlayer player) {
@@ -92,6 +97,34 @@ public class BookwildWorldTests {
         fill(home, gap, Blocks.AIR.defaultBlockState());
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** The page takes two seconds to find and make its land in the background. Then going through must not stop the server. */
+    @GameTest(maxTicks = 20000)
+    public void landIsReadyWhenThePageOpens(GameTestHelper helper) {
+        ServerLevel home = helper.getLevel();
+        // Far from the other tests, so nothing there is made yet.
+        BlockPos gap = helper.absolutePos(GAP).offset(3000, 100, 3000);
+        home.setBlockAndUpdate(gap.west(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
+        home.setBlockAndUpdate(gap.east(), Blocks.CHISELED_BOOKSHELF.defaultBlockState());
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 6.5));
+        long opened = System.nanoTime();
+        helper.assertTrue(Doorways.open(home, gap.west()), "no page opened");
+        long searched = System.nanoTime();
+        boolean[] done = {false};
+        helper.succeedWhen(() -> {
+            // Real time, because the test server runs through its ticks as fast as it can.
+            helper.assertTrue(done[0] || System.nanoTime() - opened > 2_000_000_000L, "waiting");
+            if (!done[0]) {
+                done[0] = true;
+                long start = System.nanoTime();
+                through(home, player, gap);
+                long millis = (System.nanoTime() - start) / 1_000_000;
+                System.out.println("BOOKWILD opening took " + (searched - opened) / 1_000_000 + " ms, the first trip two seconds later " + millis + " ms");
+                Fixtures.leave(player);
+                helper.assertTrue(millis < 1000, "the first trip stops the server for " + millis + " ms");
+            }
+        });
     }
 
     private static void fill(ServerLevel level, BlockPos middle, BlockState state) {
@@ -182,7 +215,8 @@ public class BookwildWorldTests {
 
     /**
      * In each biome beasts really come by the way they come in play, through {@link Hunts}: strong ones, and never
-     * on top of a bookcase. Each biome is home to at least two kinds.
+     * on top of a bookcase. Each biome is home to at least two kinds. The test server has a view distance of 0, so the test itself
+     * keeps the land around the player awake.
      */
     @GameTest(maxTicks = 3000)
     public void beastsAppearInEveryBiome(GameTestHelper helper) {
@@ -191,12 +225,15 @@ public class BookwildWorldTests {
         ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
         for (int i = 0; i < biomes.size(); i++) {
             ResourceKey<Biome> biome = biomes.get(i);
+            BlockPos place = wild.findClosestBiome3d(b -> b.is(biome), new BlockPos(2000, 48, 2000), 3000, 32, 64).getFirst();
             helper.runAtTickTime(10 + i * 600, () -> {
-                BlockPos place = wild.findClosestBiome3d(b -> b.is(biome), new BlockPos(2000, 48, 2000), 3000, 32, 64).getFirst();
+                wild.getChunkSource().addTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
                 player.teleportTo(wild, place.getX(), wild.getChunk(place).getHeight(Heightmap.Types.MOTION_BLOCKING, place.getX(), place.getZ()) + 1, place.getZ(), Set.of(), 0, 0, true);
             });
-            // By then the land around the player is awake.
-            helper.runAtTickTime(590 + i * 600, () -> huntIn(helper, player, biome));
+            helper.runAtTickTime(590 + i * 600, () -> {
+                huntIn(helper, player, biome);
+                wild.getChunkSource().removeTicketWithRadius(TicketType.FORCED, ChunkPos.containing(place), AWAKE);
+            });
         }
         helper.runAtTickTime(10 + biomes.size() * 600, () -> {
             Fixtures.leave(player);
@@ -211,7 +248,10 @@ public class BookwildWorldTests {
             .map(type -> type.id().getPath()).toList();
         helper.assertTrue(living.size() >= 2, "only " + living + " can live in " + name);
         Map<String, Integer> seen = new TreeMap<>();
+        Vec3 ground = player.position();
         for (int i = 0; i < 40; i++) {
+            // Every other time from below, like someone in a room inside a case. The beast still waits outside.
+            player.setPos(i % 2 == 0 ? ground : ground.with(Direction.Axis.Y, 30));
             BeastEntity beast = Hunts.start(player);
             if (beast == null) {
                 continue;
@@ -286,7 +326,7 @@ public class BookwildWorldTests {
         }
         int fen = land.biomes.getOrDefault("ink_fen", 0), page = land.biomes.getOrDefault("blank_page", 0);
         System.out.println("BOOKWILD lakes " + 100 * land.lakeColumns / Math.max(1, fen) + " % of the fen; flat " + 100.0 * land.flatPageColumns / Math.max(1, page)
-            + " % of the Blank Page; ladders " + land.reachableLadders + " of " + land.lowestLadders + "; longest dull walk " + land.longestDullWalk);
+            + " % of the Blank Page; ladders " + land.reachableLadders + " of " + land.lowestLadders + "; longest dull walk " + land.longestDullWalk + " blocks, starting in " + land.dullWalkStartsIn);
         helper.assertTrue(land.lakeColumns * 4 > fen, "less than a quarter of the fen is ink");
         // The rest is the ground below things that stand on it.
         helper.assertTrue(land.flatPageColumns >= page * 0.99, "the Blank Page isn't flat");
