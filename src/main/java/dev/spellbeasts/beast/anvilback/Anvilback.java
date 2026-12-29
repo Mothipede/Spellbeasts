@@ -111,6 +111,12 @@ public class Anvilback extends BeastEntity {
         }
     }
 
+    /** Only its stone is quick enough to cut off somebody's way. */
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == BOULDER ? AIM_LOCK + Boulder.ticksFor(distance) : 0;
+    }
+
     private void tickStamp(ServerLevel level, int tick) {
         ring.tick(level, tick);
         if (tick == 0) {

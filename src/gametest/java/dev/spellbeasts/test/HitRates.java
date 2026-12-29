@@ -1,0 +1,302 @@
+package dev.spellbeasts.test;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.mendingstag.MendingHind;
+import dev.spellbeasts.boss.Runner;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Stream;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Lets one kind of beast fight a player who never stands still, and counts how often each of its attacks hits: first
+ * someone who only runs about, in the three ways of {@link Runner.Way}, and then someone who circles it but heeds its
+ * warnings. The beast decides everything itself, so an attack that it hardly ever finds a use for counts less often.
+ */
+final class HitRates {
+    /** 44 x 14 x 44 blocks of air. */
+    static final String GROUND = "spellbeasts_test:running_ground";
+    /** For the {@link GameTestHelper}: more than all ways of moving take together. */
+    static final int AT_MOST = 12000;
+    private static final int SIZE = 44;
+    private static final Vec3 MIDDLE = new Vec3(22, 4, 22);
+    private static final double RADIUS = 19;
+    private static final int TRIES = 12;
+    /** One way of moving ends after this many ticks, even if a rare attack hasn't had all its tries. */
+    private static final int TICKS = 3000;
+    /** Of the stag's hinds. Its duel only begins without them. */
+    private static final int HINDS_LEAVE = 1200;
+    /** After the three careless ways comes the one who heeds the warnings. */
+    private static final int HEEDS = Runner.Way.values().length;
+    /** What that player sees is this many ticks old: a quarter of a second to react, and two ticks for the connection. */
+    private static final int LATE = 7;
+
+    /** The attacks that throw something in an arc. */
+    private static final Set<String> THROWN = Set.of("fruit", "three");
+
+    /** How often an attack began, and how often it hurt the player. */
+    static final class Count {
+        int tries;
+        int hits;
+
+        void add(Count other) {
+            tries += other.tries;
+            hits += other.hits;
+        }
+
+        double rate() {
+            return tries == 0 ? 0 : (double) hits / tries;
+        }
+
+        @Override
+        public String toString() {
+            return hits + "/" + tries;
+        }
+    }
+
+    /** What one beast is doing. */
+    private static final class Doing {
+        private Attack attack;
+        private boolean wasWindingUp;
+        private boolean hasHit;
+        /** What a player saw of it in the last ticks, oldest first. */
+        private final Deque<Seen> seen = new ArrayDeque<>();
+    }
+
+    /** One moment as a player sees it. */
+    private record Seen(@Nullable Attack attack, boolean isWindingUp, Vec3 at, Vec3 facing) {
+    }
+
+    private final GameTestHelper helper;
+    private final BeastType<?> type;
+    /** For each attack one count for each way of moving, and the last one for {@link #HEEDS}. */
+    private final Map<String, List<Count>> counts = new LinkedHashMap<>();
+    private final Map<BeastEntity, Doing> doing = new HashMap<>();
+    private final Set<Attack> harmful = new HashSet<>();
+    private ServerPlayer player;
+    private Runner runner;
+    private int way;
+    private int ticks;
+
+    HitRates(GameTestHelper helper, BeastType<?> type) {
+        this.helper = helper;
+        this.type = type;
+        type.attacks().stream().filter(attack -> attack.damage() > 0).forEach(harmful::add);
+        for (Attack attack : type.attacks()) {
+            if (harmful.contains(attack)) {
+                counts.put(attack.name(), Stream.generate(Count::new).limit(HEEDS + 1).toList());
+            }
+        }
+        // Three deep, because a Quarrymole needs something to dig in.
+        BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 3, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+    }
+
+    /** Hangs treetops over the ground, natural ones, as places to sit and to build a nest. */
+    HitRates withTrees() {
+        for (int x = 4; x < SIZE - 2; x += 6) {
+            for (int z = 4; z < SIZE - 2; z += 6) {
+                helper.setBlock(x, 9, z, Blocks.OAK_LOG);
+                BlockPos.betweenClosed(x - 1, 9, z - 1, x + 1, 9, z + 1).forEach(pos -> {
+                    if (!helper.getBlockState(pos).is(Blocks.OAK_LOG)) {
+                        helper.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState());
+                    }
+                });
+            }
+        }
+        return this;
+    }
+
+    /** Measures all ways of moving one after the other, writes the numbers into the log and then calls this. */
+    void measure(Runnable afterwards) {
+        begin();
+        helper.onEachTick(() -> {
+            if (way > HEEDS) {
+                return;
+            }
+            tick();
+            if (++ticks >= TICKS || counts.values().stream().allMatch(row -> row.get(way).tries >= TRIES)) {
+                end();
+                if (++way <= HEEDS) {
+                    begin();
+                } else {
+                    counts.forEach((attack, row) -> Spellbeasts.LOGGER.info("RATE {} {} {}", type.id().getPath(), attack, row));
+                    afterwards.run();
+                    helper.succeed();
+                }
+            }
+        });
+    }
+
+    /** Fails unless these attacks together hit someone careless now and then, and someone who heeds the warnings hardly ever. */
+    void assertFair(String... attacks) {
+        Count careless = new Count();
+        Count heedful = new Count();
+        for (String attack : attacks) {
+            List<Count> row = counts.get(attack);
+            row.subList(0, HEEDS).forEach(careless::add);
+            heedful.add(row.get(HEEDS));
+        }
+        String names = String.join(", ", attacks);
+        helper.assertTrue(careless.rate() >= 0.25 && careless.rate() <= 0.75, names + " hit someone careless " + careless);
+        helper.assertTrue(heedful.rate() <= 0.2, names + " hit someone who heeds the warnings " + heedful);
+    }
+
+    private void begin() {
+        ticks = 0;
+        player = Fixtures.player(helper, MIDDLE);
+        // For the Goldwing.
+        player.getInventory().setItem(20, new ItemStack(Items.GOLD_INGOT, 64));
+        runner = new Runner(player, way == HEEDS ? Runner.Way.CIRCLES : Runner.Way.values()[way], helper.absoluteVec(MIDDLE), RADIUS);
+        spawn();
+    }
+
+    private void end() {
+        beasts().forEach(Entity::discard);
+        hinds().forEach(Entity::discard);
+        doing.clear();
+        Fixtures.leave(player);
+    }
+
+    /** As with a command, so that a pack brings the others. */
+    private void spawn() {
+        ServerLevel level = helper.getLevel();
+        BeastEntity beast = type.entity().create(level, EntitySpawnReason.COMMAND);
+        Vec3 at = helper.absoluteVec(MIDDLE.add(8, 0, 0));
+        beast.snapTo(at.x, at.y, at.z, 90, 0);
+        beast.setBeastLevel(3);
+        beast.finalizeSpawn(level, level.getCurrentDifficultyAt(beast.blockPosition()), EntitySpawnReason.COMMAND, null);
+        level.addFreshEntity(beast);
+        beast.setTarget(player);
+    }
+
+    private List<? extends BeastEntity> beasts() {
+        return helper.getLevel().getEntitiesOfClass(BeastEntity.class, reach(), beast -> beast.getType() == type.entity());
+    }
+
+    private List<MendingHind> hinds() {
+        return helper.getLevel().getEntitiesOfClass(MendingHind.class, reach());
+    }
+
+    /** Also a little beside the ground, and as high up as a Leadtoad leaps. */
+    private AABB reach() {
+        return helper.getBounds().inflate(4, 30, 4);
+    }
+
+    private void tick() {
+        List<? extends BeastEntity> beasts = beasts();
+        if (beasts.isEmpty()) {
+            spawn();
+            return;
+        }
+        for (BeastEntity beast : beasts) {
+            if (!beast.getItemBySlot(EquipmentSlot.MAINHAND).isEmpty()) {
+                // It has what it wanted and would leave the player alone for a minute.
+                beast.discard();
+                return;
+            }
+            if (beast.getTarget() != player) {
+                beast.setTarget(player);
+            }
+            watch(beast);
+        }
+        if (ticks == HINDS_LEAVE) {
+            hinds().forEach(Entity::discard);
+        }
+        if (player.getHealth() < player.getMaxHealth()) {
+            countHit(player.getLastDamageSource().getEntity());
+        }
+        player.setHealth(player.getMaxHealth());
+        player.damageCooldownTime = 0;
+        // The burning after a hit is no second hit.
+        player.clearFire();
+        player.removeAllEffects();
+        player.doTick();
+        BeastEntity nearest = nearest(beasts);
+        Vec3 answer = way == HEEDS ? beasts.stream().map(this::answerTo).filter(Objects::nonNull).findFirst().orElse(null) : null;
+        if (answer == null) {
+            runner.tick(nearest);
+        } else {
+            runner.walkTo(answer);
+        }
+    }
+
+    /**
+     * Where to go from an attack that this beast has begun, or null if the player hasn't noticed one yet. Nearly always the
+     * answer is the same: out of the line it faces, to the side one is on. From something in the air just away from under it.
+     * Things that are thrown fly to where one is running, so once they are in the air one stops.
+     */
+    private @Nullable Vec3 answerTo(BeastEntity beast) {
+        Deque<Seen> seen = doing.get(beast).seen;
+        seen.addLast(new Seen(beast.currentAttack(), beast.isWindingUp(), beast.position(), Vec3.directionFromRotation(0, beast.yBodyRot)));
+        if (seen.size() <= LATE) {
+            return null;
+        }
+        Seen then = seen.removeFirst();
+        if (then.attack == null || !harmful.contains(then.attack)) {
+            return null;
+        }
+        if (THROWN.contains(then.attack.name())) {
+            return then.isWindingUp ? null : player.position();
+        }
+        Vec3 from = player.position().subtract(then.at);
+        Vec3 left = then.facing.yRot(Mth.HALF_PI);
+        boolean isAbove = from.y < -2 && from.horizontalDistance() < 6;
+        Vec3 way = isAbove ? from.multiply(1, 0, 1) : left.scale(from.dot(left) >= 0 ? 1 : -1);
+        return player.position().add(way.normalize().scale(3));
+    }
+
+    private BeastEntity nearest(List<? extends BeastEntity> beasts) {
+        BeastEntity best = beasts.getFirst();
+        for (BeastEntity beast : beasts) {
+            best = beast.distanceToSqr(player) < best.distanceToSqr(player) ? beast : best;
+        }
+        return best;
+    }
+
+    /** Notes when a new attack begins. The same one can follow itself without a pause, but its wind-up comes back. */
+    private void watch(BeastEntity beast) {
+        Doing now = doing.computeIfAbsent(beast, key -> new Doing());
+        boolean isNew = beast.currentAttack() != null
+                && (beast.currentAttack() != now.attack || beast.isWindingUp() && !now.wasWindingUp);
+        if (isNew) {
+            now.attack = beast.currentAttack();
+            now.hasHit = false;
+            if (harmful.contains(now.attack)) {
+                counts.get(now.attack.name()).get(way).tries++;
+            }
+        }
+        now.wasWindingUp = beast.isWindingUp();
+    }
+
+    /** A stone or fruit can still be on its way when its attack is over, so this counts for the last one that began. */
+    private void countHit(@Nullable Entity by) {
+        Doing now = by instanceof BeastEntity beast ? doing.get(beast) : null;
+        if (now != null && now.attack != null && !now.hasHit && harmful.contains(now.attack)) {
+            now.hasHit = true;
+            counts.get(now.attack.name()).get(way).hits++;
+        }
+    }
+}

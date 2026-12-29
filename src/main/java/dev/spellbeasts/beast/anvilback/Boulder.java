@@ -85,6 +85,11 @@ public final class Boulder extends Entity {
         return level.addFreshEntity(boulder);
     }
 
+    /** How long one takes to roll this far, after it has come up. */
+    static double ticksFor(double distance) {
+        return distance / SPEED;
+    }
+
     /** The first real stone in the ground here, so that it is terracotta in the badlands and sandstone in the desert. */
     private static BlockState stoneBelow(ServerLevel level, BlockPos pos) {
         for (int i = 1; i <= DEPTH; i++) {

@@ -22,8 +22,8 @@ public final class MonkeyFruit extends ThrowableProjectile {
     private static final double DRAG = 0.99;
     /** About how far something thrown gets in a tick. */
     private static final double SPEED = 1.1;
-    /** Even from close by it can be seen coming. */
-    private static final int SHORTEST_FLIGHT = 8;
+    /** Even from close by it can be seen coming, and there is time to stop. */
+    private static final int SHORTEST_FLIGHT = 12;
 
     public MonkeyFruit(EntityType<? extends MonkeyFruit> type, Level level) {
         super(type, level);
@@ -38,13 +38,18 @@ public final class MonkeyFruit extends ThrowableProjectile {
         level.addFreshEntity(fruit);
     }
 
+    /** How long something thrown this far is in the air. */
+    static int flightTicks(Vec3 way) {
+        return Math.max(SHORTEST_FLIGHT, Mth.ceil(way.length() / SPEED));
+    }
+
     /**
      * The speed with which something has to leave the hand to get this far, in an arc.
      *
      * @param fallsFirst whether gravity acts before the first step, as on a fruit, or after it, as on an arrow
      */
     static Vec3 throwTo(Vec3 way, boolean fallsFirst) {
-        int ticks = Math.max(SHORTEST_FLIGHT, Mth.ceil(way.length() / SPEED));
+        int ticks = flightTicks(way);
         double carried = 0;
         double fallen = 0;
         double share = 1;
