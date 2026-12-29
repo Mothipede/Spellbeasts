@@ -55,7 +55,6 @@ public abstract class BeastEntity extends Fighter {
     private static final ByLevel HELPER_HEALTH = new ByLevel(20, 25, 30, 36, 43, 52, 64);
     private static final ByLevel HELPER_DAMAGE = new ByLevel(3, 3.5F, 4.5F, 5.5F, 6.5F, 8, 10);
 
-    private static final int BURN_CREDIT = 15 * 20;
     private static final int LEAVE_AFTER = 60 * 20;
     private static final double LONELY_RANGE = 128;
     private static final double HELPER_RANGE = 16;
@@ -76,10 +75,6 @@ public abstract class BeastEntity extends Fighter {
     private @Nullable BlockPos cage;
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
-
-    /** The hot weapon that hit it last, and when. */
-    private @Nullable Weapon hotWeapon;
-    private long hotWeaponTime;
 
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
@@ -372,43 +367,14 @@ public abstract class BeastEntity extends Fighter {
         setPersistenceRequired();
     }
 
-    /** Called for every hit by a player, just before it lands. */
-    public final void rememberHit(Weapon weapon) {
-        Capture.warn(this, weapon);
-        // A cold hit changes nothing: the beast may still be burning from the hot one before.
-        if (BeastItems.isHot(weapon.stack(), level())) {
-            // A copy, because the player may move the item before the beast dies, and that empties the old stack.
-            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
-            hotWeaponTime = level().getGameTime();
-        }
-    }
-
-    /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
     @Override
-    protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
-        Player responsible = super.resolvePlayerResponsibleForDamage(source);
-        if (source.getEntity() instanceof Player player) {
-            setLastHurtByPlayer(player, BURN_CREDIT);
-        }
-        return responsible;
+    protected final @Nullable BoundBeast powerToTake() {
+        return holdsPower() ? asBound() : null;
     }
 
     /** Whether it broke out of a player's gear and goes back to them unless a player kills or catches it. */
     final boolean isOwed() {
         return escapedFrom != null;
-    }
-
-    /**
-     * The weapon that set it alight. A hot weapon burns what it hits, so the beast often dies from the fire and not from
-     * the blade; then this weapon gets it. Null if that was too long ago or its player has left.
-     */
-    final @Nullable Weapon recentHotWeapon() {
-        if (hotWeapon == null || level().getGameTime() - hotWeaponTime >= BURN_CREDIT) {
-            return null;
-        }
-        // Looked up again, because the game makes a new player object after a death or a new login.
-        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
-        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
     }
 
     @Override
