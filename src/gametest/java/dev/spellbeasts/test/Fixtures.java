@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -67,13 +68,19 @@ public final class Fixtures {
 
     /** The pawprints shown to the player since the last call, from the player to the beast. */
     public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
-        List<ClientboundLevelParticlesPacket> prints = new ArrayList<>();
+        return take(player, ClientboundLevelParticlesPacket.class).stream()
+                .filter(packet -> packet.particle().getType() == Tracks.PAWPRINT).toList();
+    }
+
+    /** The packets of this kind sent to the player since the last call. Forgets all the others. */
+    public static <T extends Packet<?>> List<T> take(ServerPlayer player, Class<T> kind) {
+        List<T> packets = new ArrayList<>();
         for (Object sent; (sent = ((TestPlayer) player).channel.readOutbound()) != null; ) {
-            if (sent instanceof ClientboundLevelParticlesPacket packet && packet.particle().getType() == Tracks.PAWPRINT) {
-                prints.add(packet);
+            if (kind.isInstance(sent)) {
+                packets.add(kind.cast(sent));
             }
         }
-        return prints;
+        return packets;
     }
 
     /** The packets of this kind that the mod has sent to the player so far, oldest first. */

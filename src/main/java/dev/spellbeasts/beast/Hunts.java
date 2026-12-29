@@ -3,16 +3,22 @@ package dev.spellbeasts.beast;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.util.Later;
 import dev.spellbeasts.util.ModStats;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
@@ -81,6 +87,9 @@ public final class Hunts {
                     player.setAttached(FIRST_BEASTS, nights);
                     beast.setBeastLevel(1);
                     beast.setAttached(IS_FIRST, true);
+                    // The sun is down by then. Twice, because the first time nobody knows yet where to listen.
+                    Later.run(60 * 20, () -> call(beast, player.getUUID()));
+                    Later.run(63 * 20, () -> call(beast, player.getUUID()));
                 }
             }
         }
@@ -94,6 +103,19 @@ public final class Hunts {
                 && player.getStats().getValue(Stats.CUSTOM.get(ModStats.BEASTS_CAUGHT)) == 0
                 // Down there is no trail to it, and nothing easy.
                 && !isDeep(level, player.blockPosition());
+    }
+
+    /** Lets the player hear the beast from its direction, though it is too far away for that. */
+    private static void call(BeastEntity beast, UUID hunter) {
+        // Looked up again, because the player may have died or left meanwhile.
+        ServerPlayer player = beast.level().getServer().getPlayerList().getPlayer(hunter);
+        SoundEvent voice = beast.voice();
+        if (player != null && player.level() == beast.level() && beast.isAlive() && beast.getTarget() == null && voice != null) {
+            Vec3 way = beast.position().subtract(player.position());
+            Vec3 from = player.getEyePosition().add(way.normalize().scale(Math.min(way.length(), 12)));
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(voice), SoundSource.HOSTILE,
+                    from.x, from.y, from.z, 2, beast.getVoicePitch(), player.getRandom().nextLong()));
+        }
     }
 
     private static long day(ServerLevel level) {

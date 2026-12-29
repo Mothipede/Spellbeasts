@@ -25,6 +25,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -205,13 +206,31 @@ public final class HuntTests {
                         helper.assertTrue(pack == 2 || pack == 4, "Emberwolves come as two, not " + pack);
                     }
                 }
-            }).thenExecute(() -> field.beasts().forEach(BeastEntity::discard));
+            });
+            if (night == 0) {
+                sequence.thenIdle(1260).thenExecute(() -> assertCalled(helper, player, field.beasts()));
+            }
+            sequence.thenExecute(() -> field.beasts().forEach(BeastEntity::discard));
         }
         sequence.thenExecute(() -> {
             SpellbeastsConfig.get().spawnRate = usualRate;
             field.close(player, friend, hunter);
             helper.assertValueEqual(String.join(" ", found), "2 2 2 0", "beasts for two new players and a hunter, each night");
         }).thenSucceed();
+    }
+
+    /** A minute after it came, a first beast is heard twice, from its direction. */
+    private static void assertCalled(GameTestHelper helper, ServerPlayer player, List<BeastEntity> beasts) {
+        // Nothing else is this loud. The beasts are too far away to be heard by themselves.
+        List<ClientboundSoundPacket> calls = Fixtures.take(player, ClientboundSoundPacket.class).stream()
+                .filter(sound -> sound.getVolume() == 2).toList();
+        helper.assertValueEqual(calls.size(), 2, "calls");
+        for (ClientboundSoundPacket call : calls) {
+            Vec3 from = new Vec3(call.getX(), call.getY(), call.getZ()).subtract(player.getEyePosition());
+            helper.assertTrue(from.length() < 13, "Too far away to hear");
+            helper.assertTrue(beasts.stream().anyMatch(beast -> beast.position().subtract(player.position()).normalize()
+                    .dot(from.normalize()) > 0.9), "It came from nowhere");
+        }
     }
 
     /** A beast that can't come down is no hunt. */
