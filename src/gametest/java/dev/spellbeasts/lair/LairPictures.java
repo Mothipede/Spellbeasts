@@ -31,11 +31,20 @@ import net.minecraft.world.phys.Vec3;
 public final class LairPictures implements FabricClientGameTest {
     /** Biomes to look for a lair in, where one group builds in several ways. Otherwise the two nearest are taken. */
     private static final Map<BeastGroup, List<String>> BIOMES = Map.of(
-            BeastGroup.DESERT, List.of("desert", "badlands"));
+            BeastGroup.DESERT, List.of("desert", "badlands"),
+            BeastGroup.PLAINS, List.of("plains", "savanna"),
+            BeastGroup.FOREST, List.of("forest", "pale_garden", "cherry_grove"),
+            BeastGroup.MOUNTAIN, List.of("windswept_hills", "snowy_slopes", "meadow"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = Map.of(
             BeastGroup.DESERT, new int[][] {{7, 5, -8, 14, 1, 5}, {14, 3, 16, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
-                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}});
+                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}},
+            BeastGroup.PLAINS, new int[][] {{16, 2, 21, 16, 1, 30}, {15, 0, 28, 8, -5, 36}, {8, -5, 41, 16, -4, 56}, {16, -4, 45, 17, -2, 62}, {22, -3, 64, 8, -5, 46},
+                    {8, -5, 54, 5, -6, 54}, {-8, 8, 44, 17, 10, 58}},
+            BeastGroup.FOREST, new int[][] {{20, 2, 26, 21, 0, 33}, {20, 15, 30, 20, 0, 31}, {23, 2, 29, 32, -2, 33}, {35, -6, 43, 32, -11, 50}, {25, -11, 50, 15, -8, 36},
+                    {12, -8, 46, 20, -9, 30}, {18, -8, 39, 11, -12, 34}, {2, 14, 10, 20, 6, 30}},
+            BeastGroup.MOUNTAIN, new int[][] {{19, 8, 4, 19, 10, 21}, {19, 6, 18, 19, 6, 28}, {11, 6, 27, 11, 5, 37}, {12, 6, 36, 24, 8, 46}, {28, 10, 46, 12, 8, 36},
+                    {20, 7, 34, 17, 7, 51}, {48, 22, 44, 22, 8, 42}, {14, 8, 0, 6, 13, 8}});
     /** Chunks. Further out the server leaves away the corners, and the test library would wait for them in vain. */
     private static final int VIEW = 6;
     /** So many squares of the structure set are searched to each side at most. */

@@ -38,6 +38,8 @@ public final class Lairs {
         LairKeeper.register();
         add(new DesertLair());
         add(new PlainsLair());
+        add(new ForestLair());
+        add(new MountainLair());
     }
 
     private static void add(LairDesign design) {
