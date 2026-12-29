@@ -47,6 +47,7 @@ import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.lair.Lairs;
 import dev.spellbeasts.lightning.LightningModule;
+import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.places.Places;
 import dev.spellbeasts.vanillaboss.VanillaBossModule;
 
@@ -94,6 +95,7 @@ final class Modules {
             MockmonkeyModule::register,
             KitefoxModule::register,
             LavaLizardModule::register,
+            MapsModule::register,
             Lairs::register,
             RockBeetleModule::register,
             PenguinModule::register,
