@@ -112,6 +112,11 @@ public final class RunningPlayerTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
+    public void lungeALittleFurtherOffMissesWhoeverRunsOn(GameTestHelper helper) {
+        cross(helper, OldCinderModule.TYPE, "lunge", -5, -2.7, false, false);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 300)
     public void stonesMeetWhoeverRunsOn(GameTestHelper helper) {
         cross(helper, GrandmotherShellModule.TYPE, "stones", 2, false, true);
     }

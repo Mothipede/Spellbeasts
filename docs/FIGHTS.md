@@ -413,7 +413,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Lunge | all. In 2 and 3 a second one right after the landing, if you are 4 or more away | 18/12/24 | Leaps 9, radius 2. Ahead of a runner who is 5 or more away, otherwise straight at you | 13 | Sinks low, mane flares, each time | See where he points once he no longer turns. Ahead of you: turn back. At you: run on or sidestep, best across a drain |
+| Lunge | all. In 2 and 3 a second one right after the landing, if you are 4 or more away and he isn't on a drain | 18/12/24 | Leaps 9, radius 1.7. Ahead of a runner who is 5 or more away, otherwise straight at you | 13 | Sinks low, mane flares, each time | See where he points once he no longer turns. Ahead of you: turn back. At you: run on or sidestep, best across a drain |
 | Paw swipe | all | 14/4/14 | 3.5 in front | 10 | Paw lifts | Go round to its flank |
 | Tail | all | 14/6/14 | 3.5 behind | 8 | Tail curls high | Step out |
 | Ember breath | all | 26/40/20 | Cone of 8, turning slowly | 4 every 10 t, burns | Chest swells and glows | Run round it, faster than it turns |
