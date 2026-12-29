@@ -56,7 +56,8 @@ final class DenPiece extends PlacePiece {
             if (biome.is(Biomes.DESERT)) {
                 return new Rock(Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SAND);
             }
-            return biome.value().getBaseTemperature() < 0.2F ? new Rock(Blocks.STONE, Blocks.ANDESITE, Blocks.SNOW_BLOCK)
+            // Bare in the cold: the snow that falls there is enough, and with more of it a den looks like an igloo.
+            return biome.value().getBaseTemperature() < 0.2F ? new Rock(Blocks.STONE, Blocks.ANDESITE, Blocks.STONE)
                     : new Rock(Blocks.STONE, Blocks.MOSSY_COBBLESTONE, Blocks.GRASS_BLOCK);
         }
 
@@ -99,14 +100,20 @@ final class DenPiece extends PlacePiece {
 
     private void heap(WorldGenLevel level, BoundingBox chunk, RandomSource random, Rock rock) {
         double[] size = ROCKS[look];
+        int shape = random.nextInt(100);
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {
                 double across = Math.pow((x - MIDDLE) / size[0], 2) + Math.pow((z - ROCK_MIDDLE) / size[2], 2);
-                // The same bump for a whole column, or stones would hang in the air.
-                double height = across >= 1 ? 0 : size[1] * Math.sqrt(1 - across) + random.nextDouble() * 1.3 - 0.6;
+                // Whole blocks of rock stand out or sink in. The same for a whole column, or stones would hang in the air.
+                double bump = Math.floorMod((x + shape) / 3 * 5 + (z + shape) / 2 * 11, 4) - 1.5;
+                double height = across >= 1 ? 0 : size[1] * Math.sqrt(1 - across) + bump;
                 int top = (int) Math.round(height);
                 if (top < 1) {
                     continue;
+                }
+                if (x >= MIDDLE - 2 && x <= MIDDLE + 2 && z >= 4 && z <= 10) {
+                    // Always a roof over the room.
+                    top = Math.max(top, 5);
                 }
                 for (int y = 0; y < top; y++) {
                     put(level, chunk, y == top - 1 && across < 0.75 ? rock.cap() : rock.at(x, y, z), x, y, z);
@@ -148,13 +155,14 @@ final class DenPiece extends PlacePiece {
         }
     }
 
-    /** A way in, three wide and three high, and a round room behind it that is wide enough to fight in. */
+    /** A way in, three wide and three high, and a room behind it that is wide enough to fight in and narrower at the top. */
     private void hollow(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         generateAirBox(level, chunk, MIDDLE - 1, 0, 1, MIDDLE + 1, 2, 9);
-        generateAirBox(level, chunk, MIDDLE - 2, 0, 5, MIDDLE + 2, 2, 9);
+        generateAirBox(level, chunk, MIDDLE - 2, 0, 6, MIDDLE + 2, 1, 9);
+        generateAirBox(level, chunk, MIDDLE - 1, 3, 5, MIDDLE + 1, 3, 7);
         for (int x = MIDDLE - 2; x <= MIDDLE + 2; x++) {
             for (int z = 2; z <= 9; z++) {
-                if (z >= 5 || Math.abs(x - MIDDLE) < 2) {
+                if (z >= 6 || Math.abs(x - MIDDLE) < 2) {
                     Block floor = random.nextInt(3) == 0 ? Blocks.GRAVEL : Blocks.PACKED_MUD;
                     put(level, chunk, floor, x, -1, z);
                     fillColumnDown(level, Blocks.COBBLESTONE.defaultBlockState(), x, -2, z, chunk);

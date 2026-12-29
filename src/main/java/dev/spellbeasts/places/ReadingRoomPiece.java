@@ -1,5 +1,6 @@
 package dev.spellbeasts.places;
 
+import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.Finds;
 import net.minecraft.core.BlockPos;
@@ -114,7 +115,7 @@ final class ReadingRoomPiece extends PlacePiece {
 
     /** The two covers slope down from the spine, with the pages under them and showing at the ends. */
     private void roof(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
-        Block cover = BookwildBlocks.BOOKS.get(look);
+        BlockState cover = BookwildBlocks.BOOKS.get(look).defaultBlockState().setValue(BookBlock.FACING, Direction.UP);
         BlockState pages = BookwildBlocks.PAGE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
         for (int x = 0; x < SIZE; x++) {
             int y = EAVES + Math.min(x, SIZE - 1 - x) / 2;
@@ -128,7 +129,7 @@ final class ReadingRoomPiece extends PlacePiece {
                 if (isGone) {
                     continue;
                 }
-                put(level, chunk, cover, x, y + 1, z);
+                placeBlock(level, cover, x, y + 1, z, chunk);
                 if (x > 0 && x < SIZE - 1) {
                     placeBlock(level, pages, x, y, z, chunk);
                 }

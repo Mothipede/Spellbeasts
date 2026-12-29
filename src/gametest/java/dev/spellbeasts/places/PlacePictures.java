@@ -37,8 +37,8 @@ import net.minecraft.world.phys.Vec3;
  * {@code gradlew runClientGameTest -Pbeast=places}.
  */
 public final class PlacePictures implements FabricClientGameTest {
-    /** So many squares of the structure set are searched to each side. */
-    private static final int REACH = 9;
+    /** So many squares of the structure set are searched to each side at most. */
+    private static final int REACH = 20;
     /** A ravine that is cut later leaves a place out, which is meant to be so. Then the next one of that look has to be there. */
     private static final int TRIES = 3;
 
@@ -105,7 +105,8 @@ public final class PlacePictures implements FabricClientGameTest {
         long seed = level.getChunkSource().getGeneratorState().getLevelSeed();
         Map<Integer, List<Found>> looks = new TreeMap<>();
         int count = 0;
-        for (int ring = 0; ring <= REACH; ring++) {
+        int ring = 0;
+        for (; ring <= REACH && (looks.size() < PlacePiece.LOOKS || looks.values().stream().anyMatch(found -> found.size() < TRIES)); ring++) {
             for (int x = -ring; x <= ring; x++) {
                 for (int z = -ring; z <= ring; z++) {
                     if (Math.max(Math.abs(x), Math.abs(z)) == ring) {
@@ -120,7 +121,7 @@ public final class PlacePictures implements FabricClientGameTest {
                 }
             }
         }
-        int squares = (2 * REACH + 1) * (2 * REACH + 1);
+        int squares = (2 * ring - 1) * (2 * ring - 1);
         double side = spread.spacing() * 16 * Math.sqrt((double) squares / Math.max(1, count));
         Spellbeasts.LOGGER.info("PLACES {}: {} in {} squares, one in every {} x {} blocks", kind.getSerializedName(), count, squares, Math.round(side), Math.round(side));
         if (looks.size() < PlacePiece.LOOKS) {
@@ -155,7 +156,6 @@ public final class PlacePictures implements FabricClientGameTest {
         switch (found.kind) {
             case HUNTERS_HIDE -> {
                 int floor = found.piece.getBoundingBox().getYSpan() / 2;
-                view(found, "far", -18, 6, 24, 6, 5, 6);
                 view(found, "inside", 6, new int[] {9, 6, 8, 7}[found.piece.look], 3, 7, 0, 12);
                 view(found, "run", 12, 2, 14, 6, floor - 2, 4);
             }

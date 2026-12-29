@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.binder.CampPiece;
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +29,8 @@ public final class PlaceStructure extends Structure {
     ).apply(instance, PlaceStructure::new));
     /** How much higher one side may be than the other. The terrain is smoothed around the place for the rest. */
     private static final int MAX_SLOPE = 4;
+    /** Spots in one chunk that are looked at. */
+    private static final int TRIES = 6;
 
     private final Kind kind;
     /** The {@code spacing} of its structure set: in every square of so many chunks there is one place at most. */
@@ -50,39 +53,41 @@ public final class PlaceStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        // Anywhere in the chunk where all of it fits in.
-        ChunkPos chunk = context.chunkPos();
-        int west = chunk.getMinBlockX() + context.random().nextInt(17 - PlacePiece.SIZE);
-        int north = chunk.getMinBlockZ() + context.random().nextInt(17 - PlacePiece.SIZE);
-        int[] surface = heights(context, west, north, Heightmap.Types.WORLD_SURFACE_WG);
-        int sea = context.chunkGenerator().getSeaLevel();
-        int floor;
-        if (kind == Kind.DROWNED_READING_ROOM) {
-            floor = sea - ReadingRoomPiece.DEPTH;
-            int[] bed = heights(context, west, north, Heightmap.Types.OCEAN_FLOOR_WG);
-            // The whole room stands in the lake, but not in a hole that would need endless pillars.
-            if (surface[4] > sea || bed[4] > sea - ReadingRoomPiece.LEAST_DEPTH || bed[0] < floor - ReadingRoomPiece.PILLARS) {
-                return Optional.empty();
-            }
-        } else {
-            floor = surface[2];
-            if (surface[0] <= sea || surface[4] - surface[0] > MAX_SLOPE) {
-                return Optional.empty();
+        for (int i = 0; i < TRIES; i++) {
+            // Anywhere in the chunk where all of it fits in.
+            BlockPos corner = context.chunkPos().getBlockAt(context.random().nextInt(17 - PlacePiece.SIZE), 0, context.random().nextInt(17 - PlacePiece.SIZE));
+            OptionalInt floor = kind == Kind.DROWNED_READING_ROOM ? floorInLake(context, corner) : floorOnLand(context, corner);
+            if (floor.isPresent()) {
+                Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
+                BlockPos at = corner.atY(floor.getAsInt());
+                int half = PlacePiece.SIZE / 2;
+                return Optional.of(new GenerationStub(at.offset(half, 0, half),
+                        pieces -> pieces.addPiece(kind.maker.make(at, facing, look(context.chunkPos(), cell)))));
             }
         }
-        Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
-        BlockPos corner = new BlockPos(west, floor, north);
-        int half = PlacePiece.SIZE / 2;
-        return Optional.of(new GenerationStub(corner.offset(half, 0, half),
-                pieces -> pieces.addPiece(kind.maker.make(corner, facing, look(chunk, cell)))));
+        return Optional.empty();
     }
 
+    /** Dry and nearly level ground. */
+    private static OptionalInt floorOnLand(GenerationContext context, BlockPos corner) {
+        int[] surface = heights(context, corner, Heightmap.Types.WORLD_SURFACE_WG);
+        return surface[0] <= context.chunkGenerator().getSeaLevel() || surface[4] - surface[0] > MAX_SLOPE ? OptionalInt.empty() : OptionalInt.of(surface[2]);
+    }
+
+    /** The whole room stands in the lake, but not in a hole that would need endless pillars. */
+    private static OptionalInt floorInLake(GenerationContext context, BlockPos corner) {
+        int sea = context.chunkGenerator().getSeaLevel();
+        int floor = sea - ReadingRoomPiece.DEPTH;
+        int[] bed = heights(context, corner, Heightmap.Types.OCEAN_FLOOR_WG);
+        return heights(context, corner, Heightmap.Types.WORLD_SURFACE_WG)[4] > sea || bed[4] > sea - ReadingRoomPiece.LEAST_DEPTH
+                || bed[0] < floor - ReadingRoomPiece.PILLARS ? OptionalInt.empty() : OptionalInt.of(floor);
+    }
     /** The lowest free blocks above the ground, or with the other map above the water, at the corners and in the middle. Sorted. */
-    private static int[] heights(GenerationContext context, int west, int north, Heightmap.Types type) {
+    private static int[] heights(GenerationContext context, BlockPos corner, Heightmap.Types type) {
         int last = PlacePiece.SIZE - 1;
         int[][] spots = {{0, 0}, {last, 0}, {0, last}, {last, last}, {last / 2, last / 2}};
-        return Arrays.stream(spots).flatMapToInt(spot -> IntStream.of(context.chunkGenerator().getFirstFreeHeight(west + spot[0], north + spot[1],
-                type, context.heightAccessor(), context.randomState()))).sorted().toArray();
+        return Arrays.stream(spots).flatMapToInt(spot -> IntStream.of(context.chunkGenerator().getFirstFreeHeight(corner.getX() + spot[0],
+                corner.getZ() + spot[1], type, context.heightAccessor(), context.randomState()))).sorted().toArray();
     }
 
     @Override

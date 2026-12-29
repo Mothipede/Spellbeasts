@@ -21,17 +21,18 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
  * <p>It was going ahead. All its parts are set down with {@link #part}, which knows how the whole wagon lies.
  */
 final class WagonPiece extends PlacePiece {
-    private static final int HEIGHT = 9;
+    private static final int HEIGHT = 10;
     /** The wagon has lost a front wheel, lies on its side, has burnt out, or was left here long ago and is sinking in. */
     private static final int LOST_WHEEL = 0;
     private static final int TOPPLED = 1;
     private static final int BURNT = 2;
-    // The bed. Its wheels are one block further out.
+    // The bed, at the height of the axles. The wheels are one block further out.
+    private static final int BED = 2;
     private static final int WEST = 4;
     private static final int EAST = 8;
     private static final int REAR = 2;
-    private static final int FRONT = 8;
-    private static final int ROOF = 5;
+    private static final int FRONT = 9;
+    private static final int ROOF = 6;
     private static final int STAY_WITHIN = 12;
 
     WagonPiece(BlockPos corner, Direction facing, int look) {
@@ -45,14 +46,14 @@ final class WagonPiece extends PlacePiece {
     @Override
     protected void build(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         Block planks = look == BURNT ? Blocks.BLACKSTONE : Blocks.SPRUCE_PLANKS;
-        Block frame = look == BURNT ? Blocks.COAL_BLOCK : Blocks.STRIPPED_SPRUCE_WOOD;
+        Block frame = look == BURNT ? Blocks.COAL_BLOCK : Blocks.DARK_OAK_PLANKS;
         ruts(level, chunk, random);
-        generateAirBox(level, chunk, WEST - 1, 0, REAR - 1, look == TOPPLED ? SIZE - 1 : EAST + 1, 6, FRONT + 2);
+        generateAirBox(level, chunk, WEST - 1, 0, REAR - 1, look == TOPPLED ? SIZE - 1 : EAST + 1, ROOF + 1, FRONT + 1);
         for (int x = WEST; x <= EAST; x++) {
             for (int z = REAR; z <= FRONT; z++) {
                 // A few boards are gone.
                 if (x == WEST || x == EAST || random.nextInt(6) > 0) {
-                    part(level, chunk, planks, x, 1, z);
+                    part(level, chunk, planks, x, BED, z);
                 }
             }
         }
@@ -61,21 +62,22 @@ final class WagonPiece extends PlacePiece {
         wheel(level, chunk, frame, planks, EAST + 1, REAR + 1);
         wheel(level, chunk, frame, planks, EAST + 1, FRONT - 1);
         if (look == LOST_WHEEL) {
-            lostWheel(level, chunk, frame);
+            // It has rolled a little further and dug itself in.
+            disc(frame, planks, 10, (block, y, z) -> put(level, chunk, block, 1, y - 1, z));
         } else {
             wheel(level, chunk, frame, planks, WEST - 1, FRONT - 1);
         }
         // The shafts, with nothing in them any more.
         for (int x : new int[] {WEST + 1, EAST - 1}) {
             for (int z = FRONT + 1; z < SIZE; z++) {
-                part(level, chunk, frame, x, 1, z);
+                part(level, chunk, frame, x, BED - 1, z);
             }
         }
         strewn(level, chunk, random);
         if (look == BURNT) {
             // Its floor still smoulders.
-            put(level, chunk, planks, 6, 1, 5);
-            put(level, chunk, Blocks.CAMPFIRE, 6, 2, 5);
+            put(level, chunk, planks, 6, BED, 5);
+            put(level, chunk, Blocks.CAMPFIRE, 6, BED + 1, 5);
         } else if (look > BURNT) {
             overgrow(level, chunk, random);
         }
@@ -94,7 +96,7 @@ final class WagonPiece extends PlacePiece {
     private void part(WorldGenLevel level, BoundingBox chunk, Block block, int x, int y, int z) {
         switch (look) {
             // Its front has come down on the bare axle.
-            case LOST_WHEEL -> put(level, chunk, block, x, z >= FRONT - 2 && y > 0 ? y - 1 : y, z);
+            case LOST_WHEEL -> put(level, chunk, block, x, z > (REAR + FRONT) / 2 ? y - 1 : y, z);
             case TOPPLED -> put(level, chunk, block, x(y), EAST + 1 - x, z);
             case BURNT -> put(level, chunk, block, x, y, z);
             default -> put(level, chunk, block, x, y - 1, z);
@@ -109,7 +111,7 @@ final class WagonPiece extends PlacePiece {
     private void cage(WorldGenLevel level, BoundingBox chunk, RandomSource random, Block frame, Block planks) {
         for (int z = REAR; z <= FRONT; z++) {
             boolean isPost = z == REAR || z == FRONT || z == (REAR + FRONT) / 2;
-            for (int y = 2; y < ROOF; y++) {
+            for (int y = BED + 1; y < ROOF; y++) {
                 part(level, chunk, isPost ? frame : Blocks.IRON_BARS, EAST, y, z);
                 // On this side it came out.
                 if (isPost && z != (REAR + FRONT) / 2) {
@@ -129,33 +131,33 @@ final class WagonPiece extends PlacePiece {
             }
         }
         for (int x = WEST + 1; x < EAST; x++) {
-            for (int y = 2; y < ROOF; y++) {
+            for (int y = BED + 1; y < ROOF; y++) {
                 part(level, chunk, Blocks.IRON_BARS, x, y, REAR);
                 part(level, chunk, Blocks.IRON_BARS, x, y, FRONT);
             }
         }
     }
 
-    /** Three high, with spokes. */
     private void wheel(WorldGenLevel level, BoundingBox chunk, Block frame, Block planks, int x, int middle) {
-        for (int y = 0; y <= 2; y++) {
-            for (int z = middle - 1; z <= middle + 1; z++) {
-                boolean isHub = y == 1 && z == middle;
-                part(level, chunk, isHub ? planks : frame, x, y, z);
+        disc(frame, planks, middle, (block, y, z) -> part(level, chunk, block, x, y, z));
+    }
+
+    /** Five high and nearly round, with a rim, four spokes and holes between them. Only so does it look like a wheel from afar. */
+    private static void disc(Block rim, Block spokes, int middle, Setter setter) {
+        for (int up = -2; up <= 2; up++) {
+            for (int along = -2; along <= 2; along++) {
+                boolean isRim = Math.max(Math.abs(up), Math.abs(along)) == 2;
+                if (Math.abs(up * along) != 4 && (isRim || up * along == 0)) {
+                    setter.put(isRim ? rim : spokes, BED + up, middle + along);
+                }
             }
         }
     }
 
-    /** It lies flat in the grass beside the axle. */
-    private void lostWheel(WorldGenLevel level, BoundingBox chunk, Block frame) {
-        for (int x = 0; x <= 2; x++) {
-            for (int z = 9; z <= 11; z++) {
-                boolean isHub = x == 1 && z == 10;
-                drop(level, chunk, (isHub ? Blocks.SPRUCE_PLANKS : frame).defaultBlockState(), x, z);
-            }
-        }
+    /** Puts a part of a wheel somewhere. */
+    private interface Setter {
+        void put(Block block, int y, int z);
     }
-
     /** The tracks of the wheels behind it. */
     private void ruts(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         for (int x : new int[] {WEST - 1, EAST + 1}) {
@@ -166,17 +168,17 @@ final class WagonPiece extends PlacePiece {
     }
 
     private void strewn(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
-        // The driver's box, thrown off beside the shafts.
+        // The driver's box, thrown off.
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), Places.loot("broken_wagon"),
-                2, surface(level, chunk, 2, 8), 8);
-        put(level, chunk, Blocks.LANTERN, 2, surface(level, chunk, 2, 8), 8);
-        for (int[] at : new int[][] {{1, 3}, {2, 4}, {0, 4}}) {
+                1, surface(level, chunk, 1, 3), 3);
+        put(level, chunk, Blocks.LANTERN, 1, surface(level, chunk, 1, 3), 3);
+        for (int[] at : new int[][] {{2, 5}, {0, 5}, {0, 7}}) {
             if (random.nextInt(3) > 0) {
                 drop(level, chunk, Blocks.IRON_CHAIN.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), at[0], at[1]);
             }
         }
         drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 1, 1);
-        drop(level, chunk, Blocks.IRON_BARS.defaultBlockState(), 2, 5);
+        drop(level, chunk, Blocks.IRON_BARS.defaultBlockState(), 2, 4);
     }
 
     private void overgrow(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
