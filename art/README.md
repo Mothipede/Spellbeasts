@@ -94,6 +94,7 @@ No recordings: `Recipes.java` builds each sound from a throat (`Voice`: pitch, s
 ## In the game
 - Draw the base texture with the normal entity cutout, and the glow file with the vanilla `eyes` render type. No shaders of our own.
 - Files ending in `_0` to `_3` are frames of the same glow: show frame `(age / 3) % 4`.
+- A beast whose light changes in the fight has a second glow file with another ending, like `_silk` or `_hot`. Its renderer names the ending in `flare(state)`; every look of that beast needs the file.
 - `death` lies down by itself, so turn off the vanilla flip (`getFlipDegrees` 0). Leave the glow out while `deathTime > 0`: the eyes go dark.
 - `sleep` goes with the textures `<id>_asleep` and `<id>_asleep_glow` (eyes shut, light turned down). Without such a glow file, draw no glow. The Anvilback has neither: its head is inside the shell.
 - `eat` is the 40-tick loop for bait. The Stag and its hinds use `graze`.
