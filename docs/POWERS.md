@@ -258,6 +258,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 | Leadtoad | Hops onto your target every 4 s: double damage |
 | Rimehare | Runs round your target, slows it and kicks it |
 | Mockmonkey | Throws a fruit at your target about every 1.5 s, range 20 |
+| Kitefox | Dives at your target every 5 s and throws it up |
 
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
@@ -337,27 +338,40 @@ Colour `#52D6D0`. Particles `soul_fire_flame`. Sound `particle.soul_escape` 0.7.
 
 **As a helper:** kicks your target. It carries nobody.
 
+### Kitefox: wind burst, punch and feather falling
+Colour `#B4E07A`. Particles `small_gust`. Sound `kitefox/burst`.
+| Family | Effect | Numbers |
+|---|---|---|
+| Melee | **A critical hit throws you up again,** ready for the next one. The fall back doesn't hurt. Sneak to stay down | 1/1.5/2/2.5/3/4/6 blocks |
+| Ranged | Shots blow the target back | 3/4/5/6/7/8/10 blocks |
+| Tools | **Digs well off the ground:** in a jump, on a ladder, on wings. Not under water | 40/55/70/85/100/115/140 % of the usual speed, where the game leaves 20 % |
+| Guard | Throws the creature straight up, and the fall is its own | 3/4/5/6/7/9/12 blocks, once every 4 s |
+| Armour | The wind turns a shot aside | Once every 15/12/10/8/6.5/5/3 s |
+| *Boots, too* | Feather Falling | -24/36/48/55/62/70/80 % damage from falls |
+
+In boots it is the beast for falls: the Hushmoth does less, and only the Gone Cat, a curse, does more. Wild beasts and Binders are thrown a third as fast, and bosses not at all.
+
 ## 10. Which beast for which enchantment
 
 What to hunt if you want a certain enchantment. "Like it" means the same thing happens, with the numbers of section 2 to 9. "Partly" means close, but not the same. "In work" means that the beast isn't in the mod yet. The last group are gaps: for those there are only vanilla's books, which still work beside the beasts.
 
 | Enchantment | Beast | Put it in | How close |
 |---|---|---|---|
-| Aqua Affinity | Riptail | Helmet | In work |
+| Aqua Affinity | Riptail | Helmet | Like it |
 | Blast Protection | Anvilback | Chestplate, elytra | Like it |
 | Breach | Anvilback | Weapon | Like it, and on every weapon |
 | Channeling | Stormheron | Weapon, bow | Partly: a bolt that hurts, in any weather, but no real lightning, so no charged creepers |
 | Curse of Binding | Clinger | Armour | Like it, with a gift |
 | Density | Leadtoad | Mace | Like it, up to 20 more damage |
-| Depth Strider | Riptail | Boots | In work. A Stormheron in armour is partly it |
+| Depth Strider | Riptail | Boots | A Stormheron in armour is partly it |
 | Efficiency | Quarrymole | Tool | Like it |
-| Feather Falling | Kitefox | Boots | In work. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
+| Feather Falling | Kitefox | Boots | Like it. A Hushmoth in boots is a weaker one, and a Gone Cat in armour a stronger one, with its curse |
 | Fire Aspect | Emberwolf | Weapon | Like it, and the fire jumps |
 | Fire Protection | Emberwolf | Chestplate, elytra | Like it. Old Cinder's elder power makes fire harmless |
 | Flame | Emberwolf | Bow | Like it |
 | Fortune | Goldwing | Tool | Like it |
 | Frost Walker | Rimehare | Armour | Like it, but magma still burns you |
-| Impaling | Riptail | Weapon, trident | In work |
+| Impaling | Riptail | Weapon, trident | Like it |
 | Infinity | Goldwing | Bow | Partly: not every shot, but tipped arrows too, and it goes with Mending |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
@@ -367,9 +381,11 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
 | Piercing | Gravemare | Bow, crossbow | Like it |
 | Power | Razorback | Bow | Like it |
+| Projectile Protection | Kitefox | Armour | Partly: now and then a shot does nothing at all, instead of each one a little less |
 | Protection | Gravemare, Anvilback, Clinger | Armour | Partly: against the undead, while you stand still, or as more armour |
+| Punch | Kitefox | Bow, crossbow | Like it, and stronger |
 | Quick Charge | Quarrymole | Crossbow | Like it |
-| Respiration | Riptail | Helmet | In work |
+| Respiration | Riptail | Helmet | Like it |
 | Sharpness | Razorback | Weapon | Like it |
 | Silk Touch | Hushmoth | Tool | Like it |
 | Smite | Gravemare | Weapon | Like it |
@@ -378,11 +394,9 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Swift Sneak | Hushmoth | Leggings | Like it, and unheard |
 | Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |
+| Wind Burst | Kitefox | Weapon | Like it, with a critical hit of any weapon |
 | **No beast yet** | | | |
 | Bane of Arthropods | - | Weapon | Gap |
-| Wind Burst | - | Mace | Gap |
-| Projectile Protection | - | Armour | Gap |
-| Punch | - | Bow | Gap |
 | Luck of the Sea, Lure | - | Fishing rod | Gap |
 | Riptide | - | Trident | Gap. Long Thunder's elder power leaps into the sky in the rain |
 | Curse of Vanishing | - | Anything | Gap on purpose: nobody wants it |
