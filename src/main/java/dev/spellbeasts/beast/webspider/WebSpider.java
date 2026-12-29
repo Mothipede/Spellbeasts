@@ -217,11 +217,11 @@ public final class WebSpider extends BeastEntity {
 
     /**
      * The thread goes where its target will be. The webs are thrown there too, see {@link #tickWeb}. The spider is so wide that a
-     * pounce aimed just as well could hardly be dodged, so it only half counts its own flight.
+     * pounce aimed just as well could hardly be dodged, so it counts only a third of its own flight.
      */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == POUNCE ? AIM_LOCK + distance / POUNCE_SPEED / 2 : attack == SNARE ? AIM_LOCK + distance / THREAD_SPEED : 0;
+        return attack == POUNCE ? AIM_LOCK + distance / POUNCE_SPEED / 3 : attack == SNARE ? AIM_LOCK + distance / THREAD_SPEED : 0;
     }
 
     @Override
