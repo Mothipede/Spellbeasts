@@ -19,6 +19,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -159,6 +160,11 @@ public abstract class BeastEntity extends Fighter {
      * same level with {@link #setBeastLevel}.
      */
     protected void onAppear(ServerLevel level) {
+    }
+
+    /** What it sounds like when it isn't fighting. Null if it makes no sound. */
+    final @Nullable SoundEvent voice() {
+        return getAmbientSound();
     }
 
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */

@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.ModStats;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -68,6 +69,7 @@ public final class ThrownChainedBook extends ThrowableItemProjectile {
         }
         if (full != null && thrower != null) {
             JournalKeeper.taken(thrower, beast, full, owed);
+            thrower.awardStat(ModStats.BEASTS_CAUGHT);
             // Straight to the thrower, so that a caught beast can't fall into lava.
             thrower.getInventory().placeItemBackInInventory(full, Prediction.SERVER_ONLY);
         } else {

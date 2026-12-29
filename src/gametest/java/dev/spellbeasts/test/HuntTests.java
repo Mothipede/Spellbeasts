@@ -4,14 +4,17 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.beast.Tracks;
+import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModStats;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -21,15 +24,19 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
@@ -43,11 +50,11 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Beasts that appear by themselves, the tracks to them, and the command. A test that needs a time of day has an
- * environment for it, because all tests that run together share one clock.
+ * environment for it, because all tests that run together share one clock, and that usually stands still.
  */
 public final class HuntTests {
-    /** The first tick of the night. */
-    private static final int NIGHTFALL = 13000;
+    /** The first tick of the beasts' night. */
+    private static final int DUSK = 12000;
     /** Tracks are renewed every second. */
     private static final int SOON = 25;
     /** Everybody who has stepped on a print, once for each time the event came. */
@@ -74,9 +81,9 @@ public final class HuntTests {
         }).thenSucceed();
     }
 
-    /** The clock can be stopped, slowed down and sped up. Every nightfall still brings exactly one hunt. */
+    /** The clock can be stopped, slowed down and sped up. Every dusk still brings exactly one hunt. */
     @GameTest(environment = "spellbeasts_test:evening", maxTicks = 1200)
-    public void oneHuntEachNightfall(GameTestHelper helper) {
+    public void oneHuntEachDusk(GameTestHelper helper) {
         Field field = new Field(helper, 1, 6);
         ServerPlayer player = field.player(0, 0);
         double usualRate = SpellbeastsConfig.get().spawnRate;
@@ -88,7 +95,7 @@ public final class HuntTests {
         }));
         // Checked at the end, so that a failure can't leave the clock or the settings changed for the other tests.
         List<String> found = new ArrayList<>();
-        Runnable night = () -> Fixtures.run(player, "time set " + (NIGHTFALL - 3));
+        Runnable night = () -> Fixtures.run(player, "time set " + (DUSK - 3));
         helper.startSequence().thenWaitUntil(() -> {
             field.assertReady();
             helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
@@ -96,19 +103,19 @@ public final class HuntTests {
             // Makes every roll a hunt.
             SpellbeastsConfig.get().spawnRate = 20;
             Fixtures.run(player, "time pause");
-            Fixtures.run(player, "time set " + NIGHTFALL);
+            Fixtures.run(player, "time set " + DUSK);
         }).thenExecuteAfter(10, () -> {
             found.add("standing still " + hunts[0]);
             hunts[0] = 0;
             Fixtures.run(player, "time resume");
             Fixtures.run(player, "time rate 0.1");
-            Fixtures.run(player, "time set " + (NIGHTFALL - 1));
+            Fixtures.run(player, "time set " + (DUSK - 1));
         }).thenExecuteAfter(30, () -> {
             found.add("slow " + hunts[0]);
             hunts[0] = 0;
             // 300 ticks at once never meet the first tick of the night.
             Fixtures.run(player, "time rate 300");
-            Fixtures.run(player, "time set " + (NIGHTFALL - 1000));
+            Fixtures.run(player, "time set " + (DUSK - 1000));
         }).thenExecuteAfter(10, () -> {
             found.add("fast " + hunts[0]);
             hunts[0] = 0;
@@ -132,7 +139,7 @@ public final class HuntTests {
         }).thenSucceed();
     }
 
-    /** The whole chain: night falls, a beast comes by itself, and whoever walks from print to print finds it. */
+    /** The whole chain: dusk comes, a beast comes by itself, and whoever walks from print to print finds it. */
     @GameTest(environment = "spellbeasts_test:dusk", maxTicks = 1200)
     public void tracksLeadFromThePlayerToTheBeast(GameTestHelper helper) {
         Field field = new Field(helper, 2, 7);
@@ -144,11 +151,11 @@ public final class HuntTests {
         helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
             helper.assertTrue(field.beasts().isEmpty(), "A beast by day");
             SpellbeastsConfig.get().spawnRate = 20;
-            Fixtures.run(player, "time set " + (NIGHTFALL - 5));
+            Fixtures.run(player, "time set " + (DUSK - 5));
         }).thenIdle(7).thenExecute(() -> {
             SpellbeastsConfig.get().spawnRate = usualRate;
             found[0] = field.beasts().stream().filter(BeastEntity::holdsPower).findFirst().orElse(null);
-            helper.assertTrue(found[0] != null, "No beast came at nightfall");
+            helper.assertTrue(found[0] != null, "No beast came at dusk");
             helper.assertTrue(helper.getLevel().getBiome(found[0].blockPosition()).is(found[0].beastType().biomes()), "The wrong biome");
             double distance = found[0].distanceTo(player);
             helper.assertTrue(distance > 38 && distance < 82, "It came " + distance + " blocks away");
@@ -170,6 +177,80 @@ public final class HuntTests {
         }).thenExecute(() -> {
             helper.assertValueEqual(STEPPED_ON_PRINTS.stream().filter(player::equals).count(), 1L, "times the event came");
             found[0].discard();
+            field.close(player);
+        }).thenSucceed();
+    }
+
+    /** Each new player gets an easy beast in each of the first three nights. Without luck: here no other roll ever succeeds. */
+    @GameTest(environment = "spellbeasts_test:first_nights", maxTicks = 3000)
+    public void firstNightsSurelyBringABeast(GameTestHelper helper) {
+        Field field = new Field(helper, 8, 7);
+        ServerPlayer player = field.player(0, 0);
+        ServerPlayer friend = field.player(4, 0);
+        ServerPlayer hunter = field.player(-4, 0);
+        hunter.awardStat(ModStats.BEASTS_CAUGHT);
+        List.of(player, friend, hunter).forEach(it -> it.setPermanentlyInvulnerable(true));
+        double usualRate = SpellbeastsConfig.get().spawnRate;
+        List<String> found = new ArrayList<>();
+        GameTestSequence sequence = helper.startSequence().thenWaitUntil(() -> {
+            field.assertReady();
+            helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
+        }).thenExecute(() -> SpellbeastsConfig.get().spawnRate = 1.0E-9);
+        for (int night = 0; night < 4; night++) {
+            String time = "time set " + (night * 24000 + DUSK - 3);
+            sequence.thenExecute(() -> Fixtures.run(player, time)).thenIdle(10).thenExecute(() -> {
+                List<BeastEntity> beasts = field.beasts();
+                found.add(beasts.stream().filter(BeastEntity::holdsPower).count() + "");
+                for (BeastEntity beast : beasts) {
+                    helper.assertValueEqual(beast.beastLevel(), 1, "level");
+                    if (beast instanceof Emberwolf) {
+                        long pack = beasts.stream().filter(it -> it instanceof Emberwolf && it.closerThan(beast, 8)).count();
+                        helper.assertTrue(pack == 2 || pack == 4, "Emberwolves come as two, not " + pack);
+                    }
+                }
+            });
+            if (night == 0) {
+                sequence.thenIdle(1260).thenExecute(() -> assertCalled(helper, player, field.beasts()));
+            }
+            sequence.thenExecute(() -> field.beasts().forEach(BeastEntity::discard));
+        }
+        sequence.thenExecute(() -> {
+            SpellbeastsConfig.get().spawnRate = usualRate;
+            field.close(player, friend, hunter);
+            helper.assertValueEqual(String.join(" ", found), "2 2 2 0", "beasts for two new players and a hunter, each night");
+        }).thenSucceed();
+    }
+
+    /** A minute after it came, a first beast is heard twice, from its direction. */
+    private static void assertCalled(GameTestHelper helper, ServerPlayer player, List<BeastEntity> beasts) {
+        // Nothing else is this loud. The beasts are too far away to be heard by themselves.
+        List<ClientboundSoundPacket> calls = Fixtures.take(player, ClientboundSoundPacket.class).stream()
+                .filter(sound -> sound.getVolume() == 2).toList();
+        helper.assertValueEqual(calls.size(), 2, "calls");
+        for (ClientboundSoundPacket call : calls) {
+            Vec3 from = new Vec3(call.getX(), call.getY(), call.getZ()).subtract(player.getEyePosition());
+            helper.assertTrue(from.length() < 13, "Too far away to hear");
+            helper.assertTrue(beasts.stream().anyMatch(beast -> beast.position().subtract(player.position()).normalize()
+                    .dot(from.normalize()) > 0.9), "It came from nowhere");
+        }
+    }
+
+    /** A beast that can't come down is no hunt. */
+    @GameTest(maxTicks = 1200)
+    public void beastsDontAppearOnPillars(GameTestHelper helper) {
+        Field field = new Field(helper, 9, 6);
+        ServerPlayer player = field.player(0, 0);
+        helper.startSequence().thenWaitUntil(field::assertReady).thenExecute(() -> {
+            for (int x = 0; x < 88; x += 2) {
+                for (int z = -88; z < 88; z += 2) {
+                    helper.getLevel().setBlockAndUpdate(field.at(x, z).above(5), Blocks.STONE.defaultBlockState());
+                }
+            }
+            for (int i = 0; i < 60; i++) {
+                BlockPos pos = Hunts.surfaceNear(player, 40, 80);
+                helper.assertTrue(pos != null, "No spot, though half of the field is free");
+                helper.assertValueEqual(pos.getY(), field.at(0, 0).getY(), "height");
+            }
             field.close(player);
         }).thenSucceed();
     }
@@ -342,8 +423,10 @@ public final class HuntTests {
             this.helper = helper;
             this.level = helper.getLevel();
             this.chunks = chunks;
-            // The ground of the test world ends at 3.
-            middle = new BlockPos(number * 512, 4, 2048);
+            // The test world stays for the next run, but each run has its tests elsewhere, so nobody has been here before. The
+            // ground ends at 3.
+            ChunkPos chunk = ChunkPos.containing(helper.absolutePos(BlockPos.ZERO));
+            middle = new BlockPos(chunk.getMinBlockX() + number * 512, 4, chunk.getMinBlockZ() + 2048);
             var plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS);
             // A chunk only comes to life once those around it are there. Waiting for them could take longer than the test may.
             for (int x = -chunks - 2; x < chunks + 2; x++) {
@@ -412,11 +495,24 @@ public final class HuntTests {
 
         /** Lets go of its players and chunks. */
         private void close(ServerPlayer... players) {
+            beasts().forEach(BeastEntity::discard);
             for (ServerPlayer player : players) {
                 Fixtures.leave(player);
             }
             force(false);
         }
+    }
+
+    /** Only the pale garden, which has its own fright, and the oceans have none. */
+    @GameTest
+    public void everyLandHasABeast(GameTestHelper helper) {
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(BiomeTags.IS_OVERWORLD).forEach(biome -> {
+            boolean lived = BeastTypes.all().stream()
+                    .anyMatch(type -> type.spawns() != null && !type.underground() && biome.is(type.biomes()));
+            boolean land = !biome.is(BiomeTags.IS_OCEAN) && !biome.is(BiomeTags.IS_CAVE) && !biome.is(Biomes.PALE_GARDEN);
+            helper.assertTrue(lived || !land, "No beast lives in " + biome.getRegisteredName());
+        });
+        helper.succeed();
     }
 
     @GameTest
