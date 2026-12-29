@@ -355,7 +355,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** `entity.wolf.growl` (0.4), `entity.ender_dragon.growl` (0.8, quiet).
 **Arena:** 27x27, 8 high, dark walls and a light floor, so that he stands out. Four copper tanks 3x3x3 hang from the ceiling, 5 up, at (+-8, +-8), each over a 5x5 drain, with a lever on a post beside it.
 **Health** 600. **Speed** 4.8. **Dry it takes x0.4.**
-**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:30, opened 6 times. The same sword without Sharpness and critical hits: 2:11, opened 9 times. People need longer.
+**How long:** measured with a perfect test player in diamond armour, who never dodges, never rests and is healed every tick. Diamond sword with a level III beast and Sharpness V, every blow critical: 1:21 to 1:31, opened 5 or 6 times. The same sword without Sharpness and critical hits: 2:08 to 2:17, opened 9 times. People need longer.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
