@@ -251,6 +251,8 @@ public abstract class BeastEntity extends Fighter {
     public final void shutIn(BlockPos middle) {
         cage = middle;
         setNoAi(true);
+        // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
+        setOnGround(true);
         setPermanentlyInvulnerable(true);
         setPersistenceRequired();
     }
