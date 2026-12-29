@@ -147,6 +147,7 @@ public final class GluttonHoundTests {
             }
         });
     }
+
     @GameTest(structure = Arena.STRUCTURE, maxTicks = 60)
     public void aBiteOfRottenFleshOpensIt(GameTestHelper helper) {
         ServerPlayer player = Arena.enter(helper);
