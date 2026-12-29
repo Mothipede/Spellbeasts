@@ -24,7 +24,7 @@ public final class Anvilback implements Creature {
         t.fill("*", p -> p.box.plane() ? 0 : SKIN.at(p.tone() + 0.1 * Pattern.scales(p.u, p.v, 3, 3)));
         shell(t);
         moss(t);
-        t.fill("belly,belly_front", p -> BELLY.at(p.tone() + 0.32 + (p.up < -0.5 ? 0.15 : 0) + 0.5 * (plate(p.fx, p.fy, p.fw / 2, 8) - 0.45)));
+        t.fill("belly,belly_front", p -> BELLY.at(p.tone() + 0.32 + (p.up < -0.5 ? 0.15 : 0) + 0.5 * (Pattern.plate(p.fx, p.fy, p.fw / 2, 8) - 0.45)));
         head(t);
         // Heavy scales in front of the legs, blunt claws below.
         t.fill("arm_l:front+left,fore_l:front+left,shank_l:left+back,haunch_l:left+back", p -> SKIN.at(p.tone() + 0.1 + 0.2 * Pattern.scales(p.fx, p.fy, 4, 3)));
@@ -38,7 +38,7 @@ public final class Anvilback implements Creature {
         t.fill("scute_*,skirt_*", p -> {
             // The two wide pieces at the front and back are drawn as several plates side by side.
             int wide = p.fw > 13 ? p.fw / (p.fw > 14 ? 3 : 2) : p.fw;
-            return IRON.at(0.14 + 0.3 * p.tone() + 0.6 * plate(p.fx, p.fy, wide, p.fh) + 0.1 * Pattern.hash((int) (p.x + 40) / 6, (int) (p.z + 40) / 9, 7));
+            return IRON.at(0.14 + 0.3 * p.tone() + 0.6 * Pattern.plate(p.fx, p.fy, wide, p.fh) + 0.1 * Pattern.hash((int) (p.x + 40) / 6, (int) (p.z + 40) / 9, 7));
         });
         t.fill("crown,horn*", p -> {
             if (p.up > 0.5) {
@@ -49,15 +49,6 @@ public final class Anvilback implements Creature {
         });
     }
 
-    /** One plate of a shell, from 0 to 1: a dark seam below and behind it, a rubbed edge above, rings that step up to a pale middle. */
-    private static double plate(int across, int down, int wide, int tall) {
-        int x = Math.floorMod(across, wide), y = Math.floorMod(down, tall);
-        int ring = Math.min(Math.min(x, wide - 1 - x), Math.min(y, tall - 1 - y)), middle = (Math.min(wide, tall) - 1) / 2;
-        if (x == wide - 1 || y == tall - 1) return 0;
-        if (ring == 0) return y == 0 ? 0.85 : 0.6;
-        return ring >= middle ? 0.8 : ring % 2 == 1 ? 0.35 : 0.55;
-    }
-
     /** Moss lies in cushions on the plates and runs down from their upper edge, but never on the crown. */
     private static void moss(Tex t) {
         t.fill("scute_*,skirt_*,rim", p -> {
@@ -65,6 +56,7 @@ public final class Anvilback implements Creature {
             return p.up < -0.5 || grown < 0.58 ? Tex.KEEP : MOSS.at(grown < 0.62 ? 0.2 : 0.5 + (p.up > 0.5 ? 0.15 : 0) + 0.2 * Pattern.scales(p.u, p.v, 3, 2));
         });
     }
+
     /** Amber eyes under a heavy brow, and a horny beak with a hook. */
     private static void head(Tex t) {
         t.fill("neck", p -> SKIN.at(p.tone() - 0.1 + (p.face == Face.FRONT || p.back % 2 == 0 ? -0.12 : 0.1)));

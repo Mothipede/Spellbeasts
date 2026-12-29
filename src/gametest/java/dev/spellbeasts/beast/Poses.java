@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast;
 
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 
 /** Lets the tests start what only a beast itself may start in the game. */
 public final class Poses {
@@ -18,6 +19,11 @@ public final class Poses {
     /** Lets it bring its pack, as when it appears in the wild. */
     public static void appear(BeastEntity beast) {
         beast.onAppear((ServerLevel) beast.level());
+    }
+
+    /** Lays its tracks for this player. */
+    public static void tracks(BeastEntity beast, ServerPlayer hunter) {
+        Tracks.lay(beast, hunter);
     }
 
     private Poses() {

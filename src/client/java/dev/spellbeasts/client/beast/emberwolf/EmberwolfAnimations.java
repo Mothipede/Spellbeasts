@@ -100,6 +100,53 @@ public final class EmberwolfAnimations {
             .addAnimation("hock_r", rot(line(0, -44.44, 0, -12.29), line(6, -33.52, 0, -20.19), line(10, -30.46, 0, -21.75), line(13, -32.29, 0, -20.84), line(16, -36.6, 0, -18.38), line(23, -49.41, 0, -6.6), line(26, -52.45, 0, -1.67), line(29, -53.73, 0, 1.11), line(31, -53.73, 0, 1.11), line(34, -52.45, 0, -1.67), line(40, -44.44, 0, -12.29)))
             .build();
 
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("whole", pos(key(0, 0, -1.6, 0), key(26, 0, -1.6, 0), key(30, 0, -1.4, 1.4), key(34, 0, -1.6, 0), key(40, 0, -1.6, 0)))
+            .addAnimation("whole", rot(key(0, 7, 0, 0), key(40, 7, 0, 0)))
+            .addAnimation("neck", rot(key(0, 52, 0, 0), key(6, 48, 0, 0), key(12, 52, 0, 0), key(18, 48, 0, 0), key(24, 54, 0, 0), key(30, 44, 10, 0), key(34, 46, -8, 0), key(40, 52, 0, 0)))
+            .addAnimation("head", rot(key(0, 4, 0, 0), key(24, 4, 0, 0), key(30, 0, 0, 24), key(34, 2, 0, -16), key(40, 4, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 10, 0, 0), key(1, 16.36, 0, 0), key(2, 19, 0, 0), key(3, 16.36, 0, 0), key(4, 10, 0, 0), key(5, 3.64, 0, 0), key(6, 1, 0, 0), key(7, 3.64, 0, 0), key(8, 10, 0, 0), key(9, 16.36, 0, 0), key(10, 19, 0, 0), key(11, 16.36, 0, 0), key(12, 10, 0, 0), key(13, 3.64, 0, 0), key(14, 1, 0, 0), key(15, 3.64, 0, 0), key(16, 10, 0, 0), key(17, 16.36, 0, 0), key(18, 19, 0, 0), key(19, 16.36, 0, 0), key(20, 10, 0, 0), key(21, 3.64, 0, 0), key(22, 1, 0, 0), key(23, 3.64, 0, 0), key(24, 10, 0, 0), key(25, 16.36, 0, 0), key(26, 19, 0, 0), key(27, 16.36, 0, 0), key(28, 10, 0, 0), key(29, 3.64, 0, 0), key(30, 1, 0, 0), key(31, 3.64, 0, 0), key(32, 10, 0, 0), key(33, 16.36, 0, 0), key(34, 19, 0, 0), key(35, 16.36, 0, 0), key(36, 10, 0, 0), key(37, 3.64, 0, 0), key(38, 1, 0, 0), key(39, 3.64, 0, 0), key(40, 10, 0, 0)))
+            .addAnimation("ear_l", rot(key(0, -20, 0, 0), key(40, -20, 0, 0)))
+            .addAnimation("ear_r", rot(key(0, -20, 0, 0), key(40, -20, 0, 0)))
+            .addAnimation("tail", rot(key(0, -8, 0, 0), key(5, -8, 3.54, 0), key(10, -8, 5, 0), key(15, -8, 3.54, 0), key(20, -8, 0, 0), key(25, -8, -3.54, 0), key(30, -8, -5, 0), key(35, -8, -3.54, 0), key(40, -8, 0, 0)))
+            .addAnimation("arm_l", rot(line(0, 20.2, 0, 0), line(26, 20.2, 0, 0), line(29, 8.14, 0, 0), line(30, 6.18, 0, 0), line(31, 8.14, 0, 0), line(34, 20.2, 0, 0), line(40, 20.2, 0, 0)))
+            .addAnimation("shin_l", rot(line(0, -72.85, 0, 0), line(26, -72.85, 0, 0), line(30, -63.27, 0, 0), line(34, -72.85, 0, 0), line(40, -72.85, 0, 0)))
+            .addAnimation("paw_l", rot(line(0, 45.65, 0, 0), line(26, 45.65, 0, 0), line(30, 50.09, 0, 0), line(34, 45.65, 0, 0), line(40, 45.65, 0, 0)))
+            .addAnimation("arm_r", rot(line(0, 37.43, 0, 0), line(26, 37.43, 0, 0), line(29, 28.38, 0, 0), line(30, 26.86, 0, 0), line(31, 28.38, 0, 0), line(34, 37.43, 0, 0), line(40, 37.43, 0, 0)))
+            .addAnimation("shin_r", rot(line(0, -70.87, 0, 0)))
+            .addAnimation("paw_r", rot(line(0, 26.44, 0, 0), line(26, 26.44, 0, 0), line(29, 35.01, 0, 0), line(30, 36.15, 0, 0), line(31, 35.01, 0, 0), line(34, 26.44, 0, 0), line(40, 26.44, 0, 0)))
+            .addAnimation("thigh_l", rot(line(0, -0.47, 0, 0), line(26, -0.47, 0, 0), line(29, -9.83, 0, 0), line(30, -11.12, 0, 0), line(31, -9.83, 0, 0), line(34, -0.47, 0, 0), line(40, -0.47, 0, 0)))
+            .addAnimation("shank_l", rot(line(0, 15.49, 0, 0)))
+            .addAnimation("hock_l", rot(line(0, -22.02, 0, 0), line(26, -22.02, 0, 0), line(29, -12.37, 0, 0), line(30, -10.67, 0, 0), line(31, -12.37, 0, 0), line(34, -22.02, 0, 0), line(40, -22.02, 0, 0)))
+            .addAnimation("thigh_r", rot(line(0, -0.47, 0, 0), line(26, -0.47, 0, 0), line(29, -9.83, 0, 0), line(30, -11.12, 0, 0), line(31, -9.83, 0, 0), line(34, -0.47, 0, 0), line(40, -0.47, 0, 0)))
+            .addAnimation("shank_r", rot(line(0, 15.49, 0, 0)))
+            .addAnimation("hock_r", rot(line(0, -22.02, 0, 0), line(26, -22.02, 0, 0), line(29, -12.37, 0, 0), line(30, -10.67, 0, 0), line(31, -12.37, 0, 0), line(34, -22.02, 0, 0), line(40, -22.02, 0, 0)))
+            .build();
+
+    /** 80 ticks, looping. */
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.withLength(4F).looping()
+            .addAnimation("whole", pos(key(0, 0, -8.9, 0), key(80, 0, -8.9, 0)))
+            .addAnimation("body", scale(key(0, 1, 1, 1), key(10, 1.01, 1.01, 1), key(20, 1.02, 1.02, 1), key(30, 1.01, 1.01, 1), key(40, 1, 1, 1), key(50, 0.99, 0.99, 1), key(60, 0.98, 0.98, 1), key(70, 0.99, 0.99, 1), key(80, 1, 1, 1)))
+            .addAnimation("neck", rot(key(0, 26, 84, 0), key(80, 26, 84, 0)))
+            .addAnimation("head", rot(key(0, -20, 62, 0), key(40, -18, 62, 0), key(80, -20, 62, 0)))
+            .addAnimation("jaw", rot(key(0, -4, 0, 0)))
+            .addAnimation("ear_l", rot(key(0, -24, 0, 0), key(80, -24, 0, 0)))
+            .addAnimation("ear_r", rot(key(0, -24, 0, 0), key(80, -24, 0, 0)))
+            .addAnimation("tail", rot(key(0, 4, -84, 0), key(80, 4, -84, 0)))
+            .addAnimation("tail_tip", rot(key(0, 0, -62, 0), key(80, 0, -62, 0)))
+            .addAnimation("arm_l", rot(key(0, -62, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, -62, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 120, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 120, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, -56, 0, 0)))
+            .addAnimation("shank_l", rot(key(0, 104, 0, 0)))
+            .addAnimation("hock_l", rot(key(0, -118, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, -56, 0, 0)))
+            .addAnimation("shank_r", rot(key(0, 104, 0, 0)))
+            .addAnimation("hock_r", rot(key(0, -118, 0, 0)))
+            .build();
+
     /** 20 ticks. */
     public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(4, 0, -2, 1), key(9, -3, -1, 0), key(14, -9, 2.6, 0), key(16, -9, 3.1, 0), key(20, -9, 2.8, 0)))

@@ -132,6 +132,19 @@ anim tumble 16
   shin_l,shin_r rot 0:-20,0,0 16:-30,0,0
   foot_l,foot_r rot 0:0,0,0 16:10,0,0
 
+# Crouched over the food with its ears back, nibbling so fast that the whole face trembles.
+anim eat 40 loop
+  whole pos 0:0,-2.4,0 40:0,-2.4,0
+  body rot 0:10,0,0 40:10,0,0
+  chest rot 0:28,0,0 40:28,0,0
+  neck rot 0:40,0,0 40:40,0,0
+  head rot 0:-6,0,0 16:-4,0,0 20:-8,8,0 30:-8,8,0 34:-6,0,0 40:-6,0,0
+  jaw wave pos 0,0.35,0.2 times=10
+  ear_l rot 0:-104,14,0 18:-104,14,0 21:-70,-20,0 29:-70,-20,0 33:-104,14,0 40:-104,14,0
+  ear_r rot 0:-104,-14,0 40:-104,-14,0
+  scut wave rot 6,0,0 times=2
+  foot front_l,front_r,back_l,back_r stay
+
 # Springs once, straight up, comes down on its side and stretches out.
 anim death 20
   whole pos 0:0,0,0 4:0,6,0 9:0,4.4,0/l 11:0,5,0 13:0,4.4,0 20:0,4.4,0
@@ -146,13 +159,13 @@ anim death 20
   foot_l,foot_r rot 0:0,0,0 4:40,0,0 20:34,0,0
 
 # A loaf in the snow, ears flat along its back.
-anim calm 60 loop
-  whole pos 0:0,-2,0 60:0,-2,0
-  body rot 0:6,0,0 30:5,0,0 60:6,0,0
+anim sleep 60 loop look=asleep
+  whole pos 0:0,-3.4,0 60:0,-3.4,0
+  body rot 0:12,0,0 30:11,0,0 60:12,0,0
   body scale 0:1,1,1 30:1.03,1.03,1 60:1,1,1
-  chest rot 0:16,0,0 60:16,0,0
-  neck rot 0:26,0,0 60:26,0,0
-  head rot 0:-20,0,0 30:-18,0,0 60:-20,0,0
+  chest rot 0:18,0,0 60:18,0,0
+  neck rot 0:50,0,0 60:50,0,0
+  head rot 0:-52,0,0 30:-50,0,0 60:-52,0,0
   ear_l rot 0:-98,18,0 60:-98,18,0
   ear_r same ear_l
   foot front_l,front_r,back_l,back_r stay

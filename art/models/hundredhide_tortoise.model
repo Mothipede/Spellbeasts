@@ -1,0 +1,50 @@
+uses anvilback
+# Hundredhide as a tortoise, drawn 1.5 times as large by the game. Everything that isn't here, it does like the Anvilback.
+model hundredhide_tortoise
+class HundredhideTortoise dev.spellbeasts.client.boss.hundredhide
+
+# First half of a change of shape: flat like a shut book, then folded down twice into nothing.
+anim fold_out 16
+  whole pos 0:0,0,0 9:0,0,0 11:0,-3,0/l 14:0,-3,0 16:0,-6,0/l
+  whole rot 0:0,0,0 6:0,76,0 16:0,90,0
+  whole scale 0:1,1,1 6:0.05,1.04,1 9:0.05,1,1 11:0.05,0.5,1/l 13:0.05,0.5,0.5/l 14:0.05,0.5,0.5 16:0.02,0.02,0.02/l
+  neck pos 0:0,0,0 5:0,0,3 16:0,0,3
+
+# Second half: the strip unfolds into the flat outline of a tortoise, which then swells into its shell.
+anim fold_in 24
+  whole pos 0:0,-6,0 2:0,-3,0/l 7:0,-3,0 9:0,0.2,0/l 12:0,0,0 24:0,0,0
+  whole rot 0:0,90,0 12:0,90,0 19:0,0,0 24:0,0,0
+  whole scale 0:0.02,0.02,0.02 2:0.05,0.5,0.5/l 4:0.05,0.5,0.5 6:0.05,0.5,1/l 7:0.05,0.5,1 9:0.05,1.04,1/l 12:0.05,1,1 18:1.14,0.94,1 21:0.96,1.03,1 24:1,1,1
+  neck pos 0:0,0,3 12:0,0,3 18:0,0,-2 24:0,0,0
+  neck rot 0:0,0,0 12:0,0,0 18:-16,0,0 24:0,0,0
+  jaw rot 0:0,0,0 13:0,0,0 18:20,0,0 24:0,0,0
+
+# Rears up with its pale belly to you and hangs there from tick 11: that is the time to hit it. Then it comes down at 34.
+anim page_stamp 80 marks=34,20,26
+  whole pos 0:0,0,0 5:0,-1.2,1 11:0,1,1.5 28:0,1.2,1.8 31:0,1.4,1.2 34:0,-1.4,0/l 37:0,0.6,0 40:0,-1,0/l 60:0,-0.8,0 80:0,0,0
+  whole rot 0:0,0,0 5:4,0,0 11:-54,0,0 14:-50,0,2 20:-52,0,-3 26:-52,0,3 31:-60,0,0 34:3,0,0/l 37:-2,0,0 40:1,0,0/l 80:0,0,0
+  neck rot 0:0,0,0 5:10,0,0 11:26,0,0 20:20,10,0 26:20,-10,0 31:10,0,0 34:30,0,0/l 40:16,0,0 60:14,0,0 80:0,0,0
+  head rot 0:0,0,0 11:14,0,0 31:20,0,0 34:-24,0,0/l 40:-4,0,0 80:0,0,0
+  jaw rot 0:0,0,0 11:6,0,0 24:16,0,0 32:22,0,0 36:4,0,0 60:8,0,0 80:0,0,0
+  tail rot 0:0,0,0 11:-30,0,0 34:20,0,0 80:0,0,0
+  arm_l rot 0:0,0,0 5:0,0,0 11:14,0,30 20:26,0,26 28:4,0,34 31:-34,0,18 34:0,0,0/l 80:0,0,0
+  arm_r rot 0:0,0,0 5:0,0,0 11:14,0,-30 20:4,0,-26 28:26,0,-34 31:-34,0,-18 34:0,0,0/l 80:0,0,0
+  fore_l,fore_r rot 0:0,0,0 5:0,0,0 11:-40,0,0 28:-34,0,0 31:-10,0,0 34:0,0,0/l 80:0,0,0
+  foot_l,foot_r rot 0:0,0,0 11:36,0,0 31:20,0,0 34:0,0,0/l 80:0,0,0
+  foot back_l,back_r stay
+
+# The plates of the shell swing open like the covers of a book, pages inside, and clap shut on whatever is in front.
+anim slam_shut 48 marks=20,4,24
+  whole pos 0:0,0,0 14:0,-1.4,3 20:0,-1.6,3.6 23:0,0.6,-5/l 28:0,-0.8,-4 48:0,0,0
+  whole rot 0:0,0,0 14:-10,0,0 20:-13,0,0 23:12,0,0/l 28:5,0,0 48:0,0,0
+  neck pos 0:0,0,0 12:0,0,6 20:0,0,7 24:0,0,2/l 34:0,0,0 48:0,0,0
+  neck rot 0:0,0,0 14:12,0,0 24:10,0,0 48:0,0,0
+  side_l rot 0:0,0,0 13:0,0,86 17:0,0,78 20:0,0,92 23:0,0,-5/l 25:0,0,6 28:0,0,0 48:0,0,0
+  side_r rot 0:0,0,0 13:0,0,-86 17:0,0,-78 20:0,0,-92 23:0,0,5/l 25:0,0,-6 28:0,0,0 48:0,0,0
+  front rot 0:0,0,0 13:88,0,0 17:80,0,0 20:94,0,0 23:-4,0,0/l 25:5,0,0 28:0,0,0 48:0,0,0
+  back rot 0:0,0,0 14:-60,0,0 20:-66,0,0 23:4,0,0/l 28:0,0,0 48:0,0,0
+  shoulder_l,shoulder_r rot 0:0,0,0 13:80,0,0 17:72,0,0 20:86,0,0 23:-4,0,0/l 25:5,0,0 28:0,0,0 48:0,0,0
+  hip_l,hip_r rot 0:0,0,0 14:-60,0,0 20:-66,0,0 23:4,0,0/l 28:0,0,0 48:0,0,0
+  tail rot 0:0,0,0 20:-20,0,0 24:24,0,0/l 48:0,0,0
+  foot front_l,front_r path 0:0,0,0 14:0,0,0 17:0,2.6,0 20:0,3,0 23:0,0,-3/l 34:0,0,-3 40:0,1.4,-1 44:0,0,0/l 48:0,0,0
+  foot back_l,back_r stay

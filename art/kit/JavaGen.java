@@ -60,6 +60,7 @@ public final class JavaGen {
         s.append("import net.minecraft.client.animation.AnimationDefinition;\n\n");
         StringBuilder body = new StringBuilder();
         for (Anim a : m.anims.values()) {
+            if (a.borrowed) continue;
             body.append("\n    /** ").append(n(a.length, 100)).append(" ticks");
             if (a.loop) body.append(", looping");
             if (a.marks.length == 3) body.append(": wind-up ").append(a.marks[0]).append(", active ").append(a.marks[1]).append(", recovery ").append(a.marks[2]);
