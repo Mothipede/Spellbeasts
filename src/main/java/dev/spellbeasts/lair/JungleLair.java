@@ -205,7 +205,7 @@ final class JungleLair extends LairDesign {
                             put(level, chunk, chance(x, 83, z, 3) == 0 ? Blocks.STONE_BRICK_SLAB : Blocks.MOSSY_STONE_BRICK_SLAB, x, floor, z);
                         } else if (away < LEDGE + 1.3 && chance(x, 84, z, 4) == 0 && angle > 0.3 && angle < TURN - 0.3) {
                             // What is left of a wall along the edge.
-                            put(level, chunk, Blocks.MOSSY_COBBLESTONE_WALL, x, floor, z);
+                            put(level, chunk, Blocks.MOSSY_COBBLESTONE, x, floor, z);
                         }
                     }
                 }
@@ -247,18 +247,22 @@ final class JungleLair extends LairDesign {
             }
         }
 
+        private boolean isPool(int x, int z) {
+            double away = Mth.square((x - C - 6) / 7.0) + Mth.square((z - P + 1) / 5.5) + 0.35 * noise(x, z, 3, 89);
+            return away < 1 && (angle(x, z) < -0.3 || Math.hypot(x - C, z - P) < LEDGE - 0.5);
+        }
+
         private void pool(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 4; x <= C + 13; x++) {
                 for (int z = P - 8; z <= P + 6; z++) {
                     if (!isHere(chunk, x, z) || !isOpen(x, FLOOR - 1, z)) {
                         continue;
                     }
-                    double away = Mth.square((x - C - 6) / 7.0) + Mth.square((z - P + 1) / 5.5) + 0.35 * noise(x, z, 3, 89);
-                    if (away < 1 && angle(x, z) < -0.3 | Math.hypot(x - C, z - P) < LEDGE - 0.5) {
-                        int deep = away < 0.4 ? 2 : 1;
+                    if (isPool(x, z)) {
+                        int deep = Mth.square((x - C - 6) / 4.0) + Mth.square((z - P + 1) / 3.0) < 1 ? 2 : 1;
                         fill(level, chunk, Blocks.WATER, x, FLOOR - deep, z, x, FLOOR - 1, z);
                         put(level, chunk, chance(x, 90, z, 3) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.CLAY, x, FLOOR - deep - 1, z);
-                        if (chance(x, 91, z, 9) == 0 && x < C + 9) {
+                        if (chance(x, 91, z, 3) == 0 && x < C + 9 && !(isPool(x - 1, z) && isPool(x + 1, z) && isPool(x, z - 1) && isPool(x, z + 1))) {
                             put(level, chunk, Blocks.LILY_PAD, x, FLOOR, z);
                         }
                     } else if (chance(x, 92, z, 5) == 0 && isFree(level, chunk, x, FLOOR, z)) {

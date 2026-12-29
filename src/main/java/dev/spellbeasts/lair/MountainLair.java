@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -345,7 +345,7 @@ final class MountainLair extends LairDesign {
                     if (ceiling != ELSEWHERE) {
                         mix(level, chunk, ROCK, x, ceiling - 1, z);
                         if (kinds == 0) {
-                            put(level, chunk, Blocks.COBBLESTONE_WALL, x, ceiling - 2, z);
+                            put(level, chunk, Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), x, ceiling - 2, z);
                         }
                     }
                 }
@@ -483,7 +483,8 @@ final class MountainLair extends LairDesign {
                                 : (chance(x, 70, z, 4) == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState(), x, floor, z);
                     }
                     if (isEdge && chance(x, 71, z, 5) > 0) {
-                        put(level, chunk, Blocks.SPRUCE_FENCE, x, floor + 1, z);
+                        // No fences, because their shape would depend on which chunk is made first.
+                        board(level, chunk, Blocks.SPRUCE_TRAPDOOR, x == x0 - 1 ? Direction.EAST : x == x1 + 1 ? Direction.WEST : z == z0 - 1 ? AHEAD : BACK, x, floor + 1, z);
                     }
                 }
             }
@@ -543,8 +544,7 @@ final class MountainLair extends LairDesign {
                 int y = top(at[0], at[1]);
                 if (y != ELSEWHERE) {
                     mix(level, chunk, ROCK, at[0], y, at[1], at[0], y + at[2] - 1, at[1]);
-                    BlockState cap = at[2] == 2 ? Blocks.COBBLESTONE_WALL.defaultBlockState() : Blocks.COBBLESTONE_SLAB.defaultBlockState();
-                    put(level, chunk, cap, at[0], y + at[2], at[1]);
+                    put(level, chunk, at[2] == 2 ? Blocks.ANDESITE_SLAB : Blocks.COBBLESTONE_SLAB, at[0], y + at[2], at[1]);
                 }
             }
         }
