@@ -49,6 +49,6 @@ public final class ChainHook extends BinderShot {
         Vec3 ahead = Vec3.directionFromRotation(0, thrower.getVisualRotationYInDegrees());
         Vec3 left = new Vec3(ahead.z, 0, -ahead.x);
         return thrower.getPosition(partialTicks).add(0, thrower.getBbHeight() * 0.7, 0)
-                .add(ahead.scale(0.5)).add(left.scale(0.35));
+                .add(ahead.scale(0.75)).add(left.scale(0.35));
     }
 }

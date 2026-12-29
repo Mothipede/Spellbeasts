@@ -1,7 +1,7 @@
 {
   "entity.spellbeasts.keymaster": "Keymaster",
   "entity.spellbeasts.key_shot": "Key",
-  "spellbeasts.keymaster.pulled": "The Keymaster pulled %s out of %s. Only that item hurts it fully",
+  "spellbeasts.keymaster.pulled": "%s is out! Only your %s hurts it fully",
   "spellbeasts.keymaster.returned": "%s jumped back into %s",
   "subtitles.spellbeasts.keymaster.ambient": "Keys jingle",
   "subtitles.spellbeasts.keymaster.keys": "Keys fly",

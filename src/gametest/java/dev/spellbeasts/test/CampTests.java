@@ -12,6 +12,7 @@ import dev.spellbeasts.binder.Fortress;
 import dev.spellbeasts.binder.Guard;
 import dev.spellbeasts.binder.KeyHallPiece;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.item.ModItems;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -20,12 +21,15 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
@@ -140,33 +144,52 @@ public final class CampTests {
 
     // Drops
 
+    private static DamageSource kill(GameTestHelper helper) {
+        return helper.getLevel().damageSources().genericKill();
+    }
+
     /** Kills many of them and checks how often this item dropped. */
-    private static void drops(GameTestHelper helper, EntityType<? extends Binder> type, Item item, int least, int most) {
+    private static void drops(GameTestHelper helper, EntityType<? extends Binder> type, DamageSource source, Item item, int least, int most) {
         Fixtures.floor(helper);
         for (int i = 0; i < 40; i++) {
-            Binder binder = helper.spawn(type, MIDDLE);
-            binder.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), 10000);
+            helper.spawn(type, MIDDLE).hurtServer(helper.getLevel(), source, 10000);
         }
         int count = Fixtures.count(helper, item);
         helper.assertTrue(count >= least && count <= most, "40 dropped " + count + " of " + item);
-        helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds().inflate(1)).forEach(Entity::discard);
+        helper.getLevel().getEntitiesOfClass(Entity.class, helper.getBounds().inflate(1), entity -> !(entity instanceof ServerPlayer))
+                .forEach(Entity::discard);
         helper.succeed();
     }
 
     @GameTest
     public void catchersDropChains(GameTestHelper helper) {
         // 0 to 2 each.
-        drops(helper, BinderModule.CATCHER, Items.IRON_CHAIN, 20, 60);
+        drops(helper, BinderModule.CATCHER, kill(helper), Items.IRON_CHAIN, 20, 60);
+    }
+
+    @GameTest
+    public void lootingGivesMoreChains(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
+        // Up to 3 more each, 100 in all on average.
+        drops(helper, BinderModule.CATCHER, player.damageSources().playerAttack(player), Items.IRON_CHAIN, 70, 200);
+        Fixtures.leave(player);
     }
 
     @GameTest
     public void guardsDropIron(GameTestHelper helper) {
         // 0 or 1 each.
-        drops(helper, BinderModule.GUARD, Items.IRON_INGOT, 8, 32);
+        drops(helper, BinderModule.GUARD, kill(helper), Items.IRON_INGOT, 8, 32);
     }
 
     @GameTest
     public void scribesDropInk(GameTestHelper helper) {
-        drops(helper, BinderModule.SCRIBE, Items.INK_SAC, 20, 60);
+        drops(helper, BinderModule.SCRIBE, kill(helper), Items.INK_SAC, 20, 60);
+    }
+
+    @GameTest
+    public void keymastersDropAChainedBook(GameTestHelper helper) {
+        drops(helper, BinderModule.KEYMASTER, kill(helper), ModItems.CHAINED_BOOK, 40, 40);
     }
 }

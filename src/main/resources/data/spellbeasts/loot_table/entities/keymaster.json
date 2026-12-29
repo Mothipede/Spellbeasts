@@ -9,7 +9,7 @@
     },
     {
       "rolls": 1,
-      "entries": [{"type": "minecraft:tag", "items": "#spellbeasts:keymaster_book"}]
+      "entries": [{"type": "minecraft:item", "name": "spellbeasts:chained_book"}]
     }
   ]
 }

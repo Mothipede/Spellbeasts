@@ -62,7 +62,10 @@ final class ChainHookRenderer extends EntityRenderer<ChainHook, ChainHookRendere
             Vec3 away = state.toHand.scale(-1 / length);
             poseStack.rotate(new Quaternionf().rotationTo(0, 1, 0, (float) away.x, (float) away.y, (float) away.z));
             submitPiece(hook, state, poseStack, collector);
-            for (float back = LINK; back < length + LINK; back += LINK) {
+            // Whole links, stretched a little so that the last one ends in the hand.
+            int links = Math.max(1, (int) Math.round(length / LINK));
+            poseStack.scale(1, (float) length / (links * LINK), 1);
+            for (int i = 0; i < links; i++) {
                 poseStack.translate(0, -LINK, 0);
                 submitPiece(link, state, poseStack, collector);
             }

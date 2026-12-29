@@ -136,6 +136,19 @@ public final class KeymasterTests {
     // Everything that can go wrong
 
     @GameTest(maxTicks = 200)
+    public void chainedBookDoesNotCatchTheBeast(GameTestHelper helper) {
+        duel(helper, EMBERWOLF, duel -> {
+            duel.beast.setHealth(1);
+            CaptureTests.throwBook(helper, duel.player, duel.beast);
+            helper.assertTrue(duel.beast.isAlive() && books(duel.player).isEmpty(), "Caught, it would exist twice");
+            beat(duel.player, duel.beast);
+            helper.runAfterDelay(3, () -> {
+                helper.assertValueEqual(BeastItems.beasts(duel.sword), List.of(EMBERWOLF), "beasts in the sword");
+                duel.end(duel.player);
+            });
+        });
+    }
+    @GameTest(maxTicks = 200)
     public void droppedItemMeansABook(GameTestHelper helper) {
         duel(helper, EMBERWOLF, duel -> {
             duel.player.drop(true);
