@@ -189,7 +189,7 @@ final class DesertLair extends LairDesign {
                 int z = STAIRS + step;
                 mix(level, chunk, stone.wall, C - 3, -3 - step, z, C + 3, z < GATE ? -1 : Math.min(-1, 4 - step), z);
             }
-            mix(level, chunk, stone.wall, C - 3, FLOOR - 1, LANDING, HALL_RIGHT - 1, FLOOR + 5, HALL - 1);
+            mix(level, chunk, stone.wall, C - 3, FLOOR - 2, LANDING - 1, HALL_RIGHT - 1, FLOOR + 5, HALL - 1);
             mix(level, chunk, stone.wall, HALL_LEFT - 2, FLOOR - 2, HALL - 2, HALL_RIGHT + 2, CEILING + 1, HALL_END + 2);
         }
 

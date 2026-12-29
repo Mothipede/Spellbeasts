@@ -119,7 +119,10 @@ public final class LairPictures implements FabricClientGameTest {
                     StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
                     if (start != null) {
                         count++;
-                        nearest = nearest == null ? start : nearest;
+                        BlockPos in = Lairs.entrance(start);
+                        boolean isWanted = biome.isEmpty()
+                                || level.getUncachedBiome(in.getX(), in.getY(), in.getZ()).is(Identifier.withDefaultNamespace(biome));
+                        nearest = nearest == null && isWanted ? start : nearest;
                     }
                 }
             }
