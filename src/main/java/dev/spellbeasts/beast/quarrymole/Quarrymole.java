@@ -68,8 +68,8 @@ public final class Quarrymole extends BeastEntity {
     private static final int STAYS_HIDDEN_HELPER = 5;
     /** When it can't come out in front of the player for this long, it takes any place the player could see. */
     private static final int PATIENCE = 60;
-    /** With no place to come out for this long it starts to heal. */
-    private static final int HEALS_AFTER = 100;
+    /** With no place to come out for this long it starts to heal. That is 5 seconds after it began to take any place. */
+    private static final int HEALS_AFTER = 200;
     /** With nobody to fight it comes back up after this long. */
     private static final int BORED_AFTER = 100;
     private static final int BORED_HELPER_AFTER = 10;

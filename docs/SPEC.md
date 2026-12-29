@@ -22,7 +22,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 3. **Finish the beast with the hot item.** The killing item takes the beast. A cold kill gives only essence and ordinary drops. Projectiles count for the bow, crossbow or trident that fired them. A bare-handed kill while you are on fire puts it in the chestplate you wear, hot or not. Without one it is a cold kill.
 4. **Use it.** A beast does one good thing for each family of items: melee, ranged, tools, shield and rod, armour. Emberwolf burns what you hit, smelts what you mine and scorches whoever hits you.
 5. **Feed it.** Essence of its kind raises its level, up to V.
-6. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back. If you die in the void, it comes back to you in a beast book when you respawn.
+6. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back. If you die in the void, it comes back to you in a beast book when you respawn. When an item breaks, its beasts break out in the same way: the strongest first, the next one when you have killed or caught it (not on a mob or in a dispenser: there they are lost).
 
 **Levels.** Beasts come at level I to V by distance from spawn and local difficulty; Elders' kin go to VII. Higher level means tougher and a stronger power.
 **Capacity.** Wood, stone, copper, gold, iron and vanilla armour hold 1 beast; diamond 2; netherite 3; runesilver 5. Vanilla enchantments still work alongside.
@@ -32,8 +32,8 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 | Id | Power | Lives in | The trick |
 |---|---|---|---|
 | `emberwolf` | fire | plains, savanna, taiga; packs of 3-4 at night | The pack circles and takes turns lunging. Rain or a water splash puts them out: no fire, half speed for 6 s. |
-| `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 4 s and takes double damage. |
-| `goldwing` | fortune | windswept hills, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies to its tree nest. Follow it; hooked with a fishing rod it drops to the ground. |
+| `razorback` | sharpness | forests, dark forest, swamp | Paws the ground, then charges in a line. If it hits a wall it sticks fast for 2.5 s and takes double damage. |
+| `goldwing` | fortune | windswept hills and forests, savanna plateau, cherry grove | Large magpie. Steals a gem or ingot, flies to its tree nest. Follow it; hooked with a fishing rod it drops to the ground. |
 | `stormheron` | lightning | rivers, beaches, swamps, mangroves; most in rain | Marks the ground, then calls a bolt. A lightning rod catches the bolt and stuns the bird. |
 | `anvilback` | unbreaking | badlands, desert, stony shore | Heavy tortoise. The shell blocks hits and wears weapons. It rears up to stamp: hit the belly then. |
 | `quarrymole` | efficiency | underground, stone layers, near players who mine | Bursts from the wall, digs back in. Bright light in its face stuns it: hold or place a lantern. |

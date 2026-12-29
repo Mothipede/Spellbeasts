@@ -2,11 +2,16 @@ package dev.spellbeasts;
 
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.boss.BossModule;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
+import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.List;
 
@@ -18,9 +23,14 @@ final class Modules {
     private static final List<Runnable> ALL = List.of(
             LightningModule::register,
             EmberwolfModule::register,
-            StormheronModule::register,
+            HushmothModule::register,
+            RazorbackModule::register,
             QuarrymoleModule::register,
+            StormheronModule::register,
             AnvilbackModule::register,
+            MendingStagModule::register,
+            GoldwingModule::register,
+            HammersModule::register,
             OldCinderModule::register,
             LongThunderModule::register,
             BossModule::register

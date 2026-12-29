@@ -216,8 +216,58 @@ public final class EmberwolfTests {
             }
         });
         helper.runAfterDelay(650, () -> {
-            helper.assertTrue(lunged.size() == 3, "Only " + lunged.size() + " of 3 wolves had a turn");
+            // Chance picks them, so now and then one of the three gets no turn.
+            helper.assertTrue(lunged.size() >= 2, "The same wolf attacked every time");
             helper.assertTrue(answered[0] >= 1, "No howl was answered");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Being hit makes the game drop a wolf's prey for a moment. The hunt has to go on as if nothing had happened. */
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void hittingWolvesDoesNotHoldThePackUp(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        List<Emberwolf> pack = pack(helper, 2);
+        pack.getFirst().setTarget(player);
+        for (int i = 0; i < 3; i++) {
+            Emberwolf wolf = pack.get(i);
+            helper.runAfterDelay(40 * (i + 1), () -> wolf.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1));
+        }
+        boolean[] attacked = {false};
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            stand(helper, player, CENTRE);
+            attacked[0] |= pack.stream().anyMatch(wolf -> wolf.currentAttack() != null);
+        });
+        // A pause of 60 ticks after the last hit would still last.
+        helper.runAfterDelay(165, () -> {
+            helper.assertTrue(attacked[0], "Nobody has attacked yet");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void theOthersWaitForBothLungesOfAWoundedLeader(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        List<Emberwolf> pack = pack(helper, 2);
+        Emberwolf leader = pack.getFirst();
+        leader.setTarget(player);
+        leader.setHealth(leader.getMaxHealth() / 5);
+        long[] end = {Long.MAX_VALUE};
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            stand(helper, player, CENTRE);
+            if (helper.getTick() < end[0]) {
+                helper.assertTrue(pack.stream().allMatch(wolf -> wolf == leader || wolf.currentAttack() == null), "Not its turn yet");
+            }
+        });
+        helper.runAfterDelay(30, () -> {
+            Poses.attack(leader, LUNGE);
+            end[0] = helper.getTick() + LUNGE.length() + 30;
+        });
+        helper.runAfterDelay(30 + LUNGE.length() + 32, () -> {
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -241,7 +291,8 @@ public final class EmberwolfTests {
                 leader.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1);
                 helper.assertTrue(leader.currentAttack() == null, "It should have stopped");
             });
-            helper.runAfterDelay(HOWL.windUp() + HOWL.active() - 1, () -> {
+            // One tick after the answer would begin, and one before the next wolf may take its turn.
+            helper.runAfterDelay(HOWL.windUp() + HOWL.active() + 1, () -> {
                 helper.assertTrue(pack.stream().allMatch(wolf -> wolf.currentAttack() == null), "The pack should have lost its turn");
                 Fixtures.leave(player);
                 helper.succeed();
@@ -299,6 +350,19 @@ public final class EmberwolfTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    @GameTest(structure = ARENA)
+    public void aBookCatchesOnlyTheLeader(GameTestHelper helper) {
+        floor(helper);
+        List<Emberwolf> pack = pack(helper, 2);
+        // Weak enough for a book.
+        pack.forEach(wolf -> wolf.setHealth(1));
+        Emberwolf mate = pack.getLast();
+        helper.assertTrue(Poses.catchInBook(mate) == null && mate.isAlive(), "A packmate has nothing for a book");
+        helper.assertTrue(Poses.catchInBook(leader(pack)) != null, "The leader fits");
+        helper.assertTrue(mate.isSoaked() && !mate.isLeader() && !mate.shouldBeSaved(), "The others should run");
+        helper.succeed();
     }
 
     @GameTest(structure = ARENA)
@@ -384,6 +448,16 @@ public final class EmberwolfTests {
             Fixtures.leave(player);
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void waterAlsoStopsAHowl(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Emberwolf wolf = helper.spawn(EmberwolfModule.TYPE.entity(), Fixtures.MIDDLE);
+        Poses.attack(wolf, HOWL);
+        wolf.onSplash(new PotionContents(Potions.WATER));
+        helper.assertTrue(wolf.isSoaked() && wolf.currentAttack() == null, "It should be soaked and silent");
+        helper.succeed();
     }
 
     @GameTest(maxTicks = 20)

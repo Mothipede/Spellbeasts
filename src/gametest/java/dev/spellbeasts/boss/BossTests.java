@@ -1,11 +1,14 @@
 package dev.spellbeasts.boss;
 
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
@@ -14,6 +17,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -23,10 +27,14 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.animal.golem.IronGolem;
+import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeverBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -346,6 +354,139 @@ public final class BossTests {
                 .thenSucceed();
     }
 
+    @GameTest(structure = STRUCTURE, maxTicks = 400)
+    public void latePowerBringsTheElderToo(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        TestBoss boss = wake(lectern, player);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> hit(boss, player, 10000))
+                .thenIdle(WAKING)
+                .thenExecute(() -> hit(boss, player, 10000))
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    BeastItems.heat(sword, helper.getLevel());
+                    hit(boss, player, 1);
+                    boss.damageCooldownTime = 0;
+                    // Some powers strike a moment after the blow, when the player may hold something else.
+                    player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+                    player.getInventory().setItem(20, sword);
+                    PowerDamage.hurt(player, boss, 10000);
+                    helper.assertTrue(boss.isDeadOrDying(), "The power kills it");
+                    BoundBeast elder = BeastItems.get(sword, EmberwolfModule.TYPE.id());
+                    helper.assertTrue(elder != null && elder.elder(), "The sword in the pack holds the Elder");
+                    leave(player, lectern);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
+    public void fullSwordIsAnnouncedInTime(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        TestBoss boss = wake(lectern, player);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        for (BeastType<?> type : BeastTypes.all()) {
+            if (type != TestBoss.TYPE.beast() && BeastItems.freePlaces(sword) > 0) {
+                BeastItems.put(sword, new BoundBeast(type, 1));
+            }
+        }
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(BeastItems.freePlaces(sword), 0, "free places");
+                    hit(boss, player, 1);
+                    helper.assertTrue(Fixtures.messages(player).contains(Component.translatable("spellbeasts.bind.full", sword.getHoverName())),
+                            "The first blow says that there is no room for the Elder");
+                    leave(player, lectern);
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void insideReachesToTheBars(GameTestHelper helper) {
+        Arena arena = arena(helper, TestBoss.TYPE).arena();
+        Vec3 door = arena.standAt(0, 1, TestBoss.RADIUS + 1);
+        // The bars are 2 pixels thick, a player is 0.6 wide.
+        helper.assertTrue(arena.contains(door.add(0, 0, -0.0625 - 0.3)), "Pressed against the bars from inside");
+        helper.assertFalse(arena.contains(door.add(0, 0, 0.0625 + 0.3)), "Pressed against them from outside");
+        helper.assertTrue(arena.contains(arena.standAt(TestBoss.RADIUS, 1, TestBoss.RADIUS).add(0.2, 0, 0.2)), "In a corner");
+        helper.succeed();
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void doorwayKeepsWhatPlayersPutThere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        BlockPos doorway = lectern.arena().at(0, 1, TestBoss.RADIUS + 1);
+        level.setBlockAndUpdate(doorway, Blocks.CHEST.defaultBlockState());
+        ArenaLecternBlockEntity.serverTick(level, lectern.getBlockPos(), lectern.getBlockState(), lectern);
+        helper.assertTrue(level.getBlockState(doorway).is(Blocks.CHEST), "Loading the arena leaves a chest in the doorway alone");
+        ServerPlayer player = playerIn(helper, lectern);
+        wake(lectern, player);
+        helper.assertTrue(level.getBlockState(doorway).is(Blocks.IRON_BARS), "The bars take its place");
+        helper.assertValueEqual(Fixtures.count(helper, Items.CHEST), 1, "chests that dropped");
+        leave(player, lectern);
+        helper.succeed();
+    }
+
+    @GameTest(structure = STRUCTURE)
+    public void explosionsSpareTheArena(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        wake(lectern, player);
+        player.snapTo(player.position().add(0, 30, 0));
+        Vec3 floor = lectern.arena().standAt(2, 1, 0);
+        level.explode(null, floor.x, floor.y, floor.z, 4, true, Level.ExplosionInteraction.BLOCK);
+        BlockPos below = lectern.arena().at(2, 0, 0);
+        helper.assertTrue(level.getBlockState(below).is(Blocks.STONE) && level.getBlockState(below.above()).isAir(), "Neither a hole nor fire");
+        leave(player, lectern);
+        ArenaLecternBlockEntity.serverTick(level, lectern.getBlockPos(), lectern.getBlockState(), lectern);
+        level.explode(null, floor.x, floor.y, floor.z, 4, false, Level.ExplosionInteraction.BLOCK);
+        helper.assertTrue(level.getBlockState(below).isAir(), "While it sleeps, they work as everywhere");
+        helper.succeed();
+    }
+
+    @GameTest(structure = STRUCTURE, maxTicks = 200)
+    public void nobodyElseWinsTheFight(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ArenaLecternBlockEntity lectern = arena(helper, TestBoss.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        // Watches through the bars.
+        ServerPlayer watcher = playerIn(helper, lectern);
+        watcher.snapTo(lectern.arena().standAt(0, 1, TestBoss.RADIUS + 3));
+        TestBoss boss = wake(lectern, player);
+        IronGolem golem = EntityTypes.IRON_GOLEM.create(level, EntitySpawnReason.COMMAND);
+        golem.snapTo(lectern.arena().standAt(3, 1, 0));
+        level.addFreshEntity(golem);
+        helper.startSequence()
+                .thenIdle(WAKING + 5)
+                .thenExecute(() -> {
+                    helper.assertValueEqual(boss.getMaxHealth(), 90F, "health with a watcher outside");
+                    boss.hurtServer(level, level.damageSources().mobAttack(golem), 20);
+                    helper.assertValueEqual(boss.getHealth(), 90F, "health after a blow from a golem");
+                    golem.discard();
+                    // A rod pulls anything else.
+                    Vec3 before = boss.getDeltaMovement();
+                    ItemStack rod = Fixtures.hold(player, Items.FISHING_ROD, false);
+                    FishingHook hook = new FishingHook(player, level, 0, 0);
+                    hook.setPos(boss.getX(), boss.getY(0.5), boss.getZ() + 2);
+                    hook.setDeltaMovement(0, 0, -1);
+                    level.addFreshEntity(hook);
+                    hook.tick();
+                    hook.tick();
+                    helper.assertTrue(hook.getHookedIn() == boss, "The hook holds it");
+                    hook.retrieve(rod);
+                    helper.assertValueEqual(boss.getDeltaMovement(), before, "movement after a pull with a rod");
+                    Fixtures.leave(watcher);
+                    leave(player, lectern);
+                })
+                .thenSucceed();
+    }
+
     @GameTest
     public void isKnownAsABoss(GameTestHelper helper) {
         for (BossType<?> type : BossType.all()) {
@@ -395,9 +536,9 @@ public final class BossTests {
                     setForced(level, chunk, false);
                 })
                 // The chunk stays in memory for a while after nothing needs it any more.
-                .thenWaitUntil(() -> helper.assertTrue(lectern.isRemoved(), "The chunk is still loaded"))
+                // The boss may stand in another chunk than the lectern, and that one may go a little later.
+                .thenWaitUntil(() -> helper.assertTrue(lectern.isRemoved() && boss.isRemoved(), "Lectern or boss is still loaded"))
                 .thenExecute(() -> {
-                    helper.assertTrue(boss.isRemoved(), "The boss went with the chunk");
                     setForced(level, chunk, true);
                     ArenaLecternBlockEntity again = (ArenaLecternBlockEntity) level.getBlockEntity(far);
                     helper.assertTrue(again != lectern, "The lectern was loaded anew");

@@ -7,6 +7,7 @@ import java.util.List;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -17,6 +18,7 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -28,14 +30,31 @@ public final class Targets {
             TagKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("ignores_control"));
     private static final int MOST_AT_ONCE = 8;
 
-    /** Whether this mob is a threat: always hostile, or after a player right now. Never true for players, pets and villagers. */
+    /**
+     * Whether this mob is a threat: always hostile, or after a player or their helper right now. Never true for players, pets
+     * and villagers.
+     */
     public static boolean isHostile(LivingEntity entity) {
         if (!(entity instanceof Mob mob) || entity instanceof BeastEntity beast && beast.isHelper()
                 || entity instanceof OwnableEntity pet && pet.getOwnerReference() != null) {
             return false;
         }
         // A beast that hasn't noticed anyone is left alone, or a power would start the fight.
-        return mob instanceof Enemy && !(mob instanceof NeutralMob || mob instanceof BeastEntity) || mob.getTarget() instanceof Player;
+        return mob instanceof Enemy && !(mob instanceof NeutralMob || mob instanceof BeastEntity)
+                || mob.getTarget() instanceof Player || mob.getTarget() instanceof BeastEntity beast && beast.isHelper();
+    }
+
+    /**
+     * Whether a power may do this creature any harm: not to pets, villagers, helpers from a book, friends and players that
+     * the server protects. Powers don't need to ask. {@link PowerEvents} never gives them such a creature in a hook that
+     * harms, and {@link PowerDamage} does nothing to it.
+     */
+    public static boolean mayHarm(ServerPlayer player, LivingEntity creature) {
+        if (creature instanceof Player other) {
+            return other != player && player.canHarmPlayer(other) && !player.isAlliedTo(other);
+        }
+        return !(creature instanceof AbstractVillager || creature instanceof BeastEntity beast && beast.isHelper()
+                || creature instanceof OwnableEntity pet && pet.getOwnerReference() != null);
     }
 
     /** The hostile mobs around a point, nearest first, at most 8. For every power that works on an area. */

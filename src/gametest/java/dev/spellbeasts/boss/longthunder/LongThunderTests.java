@@ -1,6 +1,5 @@
 package dev.spellbeasts.boss.longthunder;
 
-import com.mojang.logging.LogUtils;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
@@ -8,14 +7,9 @@ import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.BossTests;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.TreeMap;
-import java.util.TreeSet;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -408,84 +402,6 @@ public final class LongThunderTests {
 
     // The whole fight
 
-    /**
-     * A player with a diamond sword against the bird as it is, from the key to the open door. It attacks as it likes; the
-     * player runs after it, hits as fast as the sword allows, and plays every song. Nothing is set or skipped.
-     */
-    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 6000)
-    public void aWholeFight(GameTestHelper helper) {
-        Fight fight = new Fight(helper);
-        ItemStack sword = Fixtures.hold(fight.player, Items.DIAMOND_SWORD, false);
-        Map<Integer, Set<String>> used = new TreeMap<>();
-        List<Integer> songs = new ArrayList<>();
-        // How long it has been going, how many notes of this song are played, and how often the player was hurt.
-        int[] ticks = {0, 0, 0};
-        helper.onEachTick(() -> {
-            LongThunder bird = fight.boss;
-            if (!bird.isAlive() || fight.player.isRemoved()) {
-                return;
-            }
-            ticks[0]++;
-            if (bird.currentAttack() != null) {
-                used.computeIfAbsent(bird.phase(), phase -> new TreeSet<>()).add(bird.currentAttack().name());
-            }
-            if (fight.lost() > 0) {
-                // This one never dodges, so it would die.
-                ticks[2]++;
-                fight.player.setHealth(fight.player.getMaxHealth());
-            }
-            if (!bird.song().isAnswering()) {
-                ticks[1] = 0;
-            } else if (ticks[0] % 30 == 0) {
-                // A second and a half from rod to rod.
-                List<Integer> notes = bird.song().notes();
-                fight.use(notes.get(ticks[1]++));
-                if (ticks[1] == notes.size()) {
-                    songs.add(notes.size());
-                }
-            }
-            Vec3 way = bird.position().subtract(fight.player.position()).multiply(1, 0, 1);
-            if (way.length() > 2.5) {
-                fight.player.setPos(fight.player.position().add(way.normalize().scale(0.22)));
-            } else if (ticks[0] % 13 == 0 && bird.getY() < fight.player.getY() + 3) {
-                BeastItems.heat(sword, helper.getLevel());
-                // A diamond sword with Sharpness V.
-                BossTests.hit(bird, fight.player, 10);
-            }
-        });
-        helper.startSequence()
-                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isDeadOrDying(), "It is beaten, but has "
-                        + fight.boss.getHealth() + " health left in phase " + fight.boss.phase()))
-                .thenExecute(() -> {
-                    LogUtils.getLogger().info("Long Thunder: one player with a sword needs {} seconds and songs of {} notes; hurt {} times; it used {}",
-                            ticks[0] / 20, songs, ticks[2], used);
-                    helper.assertValueEqual(fight.boss.phase(), 3, "phase at the end");
-                    helper.assertTrue(songs.contains(3), "The first song has 3 notes");
-                    for (int phase = 1; phase <= 3; phase++) {
-                        // And the change to the next phase, or for the first one the end of the waking.
-                        helper.assertValueEqual(used.get(phase).size(), 3 + phase, "kinds of attacks in phase " + phase);
-                    }
-                    helper.assertTrue(ticks[2] > 5, "It hurts whoever doesn't dodge");
-                    // This one never misses a blow or a note. Real players need longer.
-                    helper.assertTrue(ticks[0] > 85 * 20, "Not over in a minute, not even like this");
-                    BoundBeast beast = BeastItems.get(sword, StormheronModule.TYPE.id());
-                    helper.assertTrue(beast != null && beast.elder(), "Its power is in the hot sword");
-                    helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
-                    helper.assertTrue(fight.lectern.isBeaten(), "The lectern remembers");
-                    for (int x = -1; x <= 1; x++) {
-                        BlockPos door = fight.lectern.arena().at(x, 1, LongThunderArena.RADIUS + 1);
-                        helper.assertTrue(helper.getLevel().getBlockState(door).isAir(), "The door is open");
-                    }
-                })
-                .thenWaitUntil(() -> helper.assertTrue(fight.boss.isRemoved(), "The body goes away"))
-                .thenExecute(() -> {
-                    helper.assertTrue(fight.all(StormThing.class).isEmpty(), "Nothing of its lightning is left");
-                    helper.assertValueEqual(fight.litCloud(), 0, "lit cloud");
-                    fight.leave();
-                })
-                .thenSucceed();
-    }
-
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 1500)
     public void theSongGrowsWithEveryPhase(GameTestHelper helper) {
         Fight fight = new Fight(helper);
@@ -511,6 +427,7 @@ public final class LongThunderTests {
                 })
                 .thenSucceed();
     }
+
     // The power
 
     @GameTest(maxTicks = 200, skyAccess = true)

@@ -4,6 +4,8 @@ import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.test.TestMod.TestPower;
 import java.util.List;
@@ -18,6 +20,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -165,6 +169,76 @@ public final class PowerTests {
     }
 
     @GameTest
+    public void sweepHurtsBystandersOnlyAsInVanilla(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, MIDDLE.add(0, 0, 1.5));
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, MIDDLE.add(1.2, 0, 1.5));
+        Fixtures.tick(player, 30);
+        player.setOnGround(true);
+        TestPower.CALLS.clear();
+        player.attack(golem);
+        helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "The sweep should have reached the cow");
+        helper.assertValueEqual(TestPower.CALLS, List.of("hit", "landed"), "hooks, only for the golem");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void beastsAddOnlySoMuchAndHalfOfItAgainstPlayers(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, Fixtures.middleBlock());
+        ServerPlayer other = Fixtures.player(helper, MIDDLE.add(2, 0, 0));
+        TestPower.extra = 100;
+        golem.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+        TestPower.extra = 4;
+        other.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+        TestPower.extra = 3;
+        helper.assertValueEqual(golem.getMaxHealth() - golem.getHealth(), 22F, "damage: 2 of the sword and at most 20 of the beast");
+        helper.assertValueEqual(other.getHealth(), 16F, "health of a player: 2 of the sword and half of 4");
+        Fixtures.leave(player);
+        Fixtures.leave(other);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void arrowFromABowSetsOffItsBeast(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.BOW));
+        ItemStack bow = player.getMainHandItem();
+        player.getInventory().setItem(9, new ItemStack(Items.ARROW));
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock());
+        // Right where the player looks.
+        husk.snapTo(player.position().add(0, 0, 3));
+        TestPower.CALLS.clear();
+        // Drawn for a second, which is all the way.
+        bow.releaseUsing(helper.getLevel(), player, bow.getUseDuration(player) - 20);
+        Arrow arrow = helper.getLevel().getEntitiesOfClass(Arrow.class, helper.getBounds()).getFirst();
+        // Flies within this tick, because the other tests write into the same list.
+        for (int i = 0; i < 10 && husk.getHealth() == husk.getMaxHealth(); i++) {
+            arrow.tick();
+        }
+        helper.assertValueEqual(TestPower.CALLS, List.of("projectile"), "hooks");
+        helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "The arrow should have hurt it");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void beastStandsInForLooting(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        // Several, because the amount of flesh is still random.
+        for (int i = 0; i < 5; i++) {
+            LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, Fixtures.middleBlock());
+            husk.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 1000);
+        }
+        helper.assertTrue(Fixtures.count(helper, Items.ROTTEN_FLESH) > 10, "Without Looting they drop 10 at most");
+        int rare = Fixtures.count(helper, Items.IRON_INGOT) + Fixtures.count(helper, Items.CARROT) + Fixtures.count(helper, Items.POTATO);
+        helper.assertValueEqual(rare, 5, "rare drops, with so much Looting one each");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void dragonIsHitThroughItsParts(GameTestHelper helper) {
         ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
         // Not added to the world, where it would fly off through the other tests.
@@ -209,6 +283,61 @@ public final class PowerTests {
         helper.assertTrue(Targets.isHostile(beast), "A beast in a fight");
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    @GameTest
+    public void friendsAreOnlyHitAsInVanilla(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.IRON_SWORD));
+        BeastItems.heat(player.getMainHandItem(), helper.getLevel());
+        Wolf wolf = helper.spawnWithNoFreeWill(EntityTypes.WOLF, Fixtures.middleBlock());
+        wolf.tame(player);
+        List<LivingEntity> friends = List.of(wolf,
+                helper.spawnWithNoFreeWill(EntityTypes.VILLAGER, Fixtures.middleBlock().east()));
+        for (LivingEntity friend : friends) {
+            float before = friend.getHealth();
+            TestPower.CALLS.clear();
+            friend.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 2);
+            helper.assertValueEqual(TestPower.CALLS, List.of(), "hooks for " + friend);
+            helper.assertValueEqual(before - friend.getHealth(), 2F, "damage to " + friend);
+            helper.assertFalse(friend.isOnFire(), "The hot sword must not burn " + friend);
+
+            friend.damageCooldownTime = 0;
+            Arrow arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW),
+                    Fixtures.with(Items.BOW, TestMod.testBeast, 3));
+            friend.hurtServer(helper.getLevel(), player.damageSources().arrow(arrow, player), 1);
+            helper.assertValueEqual(TestPower.CALLS, List.of("friend"), "hooks for a shot at " + friend);
+
+            friend.damageCooldownTime = 0;
+            helper.assertFalse(PowerDamage.hurt(player, friend, 1), "No power hurts " + friend);
+        }
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void rodOnlyHarmsWhatIsHostile(GameTestHelper helper) {
+        ServerPlayer player = holding(helper, new ItemStack(Items.FISHING_ROD));
+        player.setXRot(25);
+        Vec3 ahead = MIDDLE.add(-1, 0, 2);
+        LivingEntity cow = helper.spawnWithNoFreeWill(EntityTypes.COW, ahead);
+        TestPower.CALLS.clear();
+        reelIn(helper, player, cow);
+        helper.assertValueEqual(TestPower.CALLS, List.of(), "hooks for a cow");
+        cow.discard();
+        reelIn(helper, player, helper.spawnWithNoFreeWill(EntityTypes.HUSK, ahead));
+        helper.assertValueEqual(TestPower.CALLS, List.of("guard"), "hooks for a husk");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Throws the rod at this creature, which stands right in front of the player, and pulls it in. */
+    private static void reelIn(GameTestHelper helper, ServerPlayer player, LivingEntity creature) {
+        FishingHook hook = new FishingHook(player, helper.getLevel(), 0, 0);
+        for (int i = 0; i < 20 && hook.getHookedIn() == null; i++) {
+            hook.tick();
+        }
+        helper.assertTrue(hook.getHookedIn() == creature, "The hook missed");
+        hook.retrieve(player.getMainHandItem());
     }
 
     @GameTest
