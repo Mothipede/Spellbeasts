@@ -20,6 +20,7 @@ import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.newt.NewtModule;
 import dev.spellbeasts.beast.owl.OwlModule;
+import dev.spellbeasts.beast.bat.BatModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
@@ -105,6 +106,7 @@ final class Modules {
             DeathCurse::register,
             IceBearModule::register,
             OwlModule::register,
+            BatModule::register,
             WebSpiderModule::register,
             ScorpionModule::register,
             VanillaBossModule::register,
