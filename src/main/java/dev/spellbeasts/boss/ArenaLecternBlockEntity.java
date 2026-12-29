@@ -28,8 +28,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Runs the fight in one arena, and is the only thing that remembers how it stands. The one fact it saves is whether the
- * boss was beaten. A fight itself is never saved: whenever something ends it (everyone dead or gone, the chunk unloaded,
+ * Runs the fight in one arena, and is the only thing that remembers how it stands. It saves whether the boss was beaten,
+ * and whether it has shut the door. A fight itself is never saved: whenever something ends it (everyone dead or gone, the chunk unloaded,
  * a restart, Peaceful), the boss is gone, sleeps again at full health, and the door is open.
  */
 public final class ArenaLecternBlockEntity extends BlockEntity {
@@ -47,8 +47,8 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
     private boolean beaten;
     private @Nullable Boss boss;
     private int emptyTicks;
-    /** Whether the door has been looked at since this was loaded. It may have been shut when the game stopped. */
-    private boolean isSettled;
+    /** Whether the bars in the doorway are its own. Saved, because the game may stop in the middle of a fight. */
+    private boolean isShut;
 
     ArenaLecternBlockEntity(BlockPos pos, BlockState state) {
         super(TYPE, pos, state);
@@ -61,10 +61,6 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
     /** The boss while it is awake, or null. */
     public @Nullable Boss boss() {
         return boss;
-    }
-
-    public boolean isBeaten() {
-        return beaten;
     }
 
     /** A player uses something, or an empty hand, on the lectern. */
@@ -95,8 +91,10 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
         Arena arena = arena();
         arena.mend(level);
         arena.setDoor(level, true);
+        isShut = true;
+        setChanged();
         for (ServerPlayer player : level.getEntitiesOfClass(ServerPlayer.class, AABB.of(arena.bounds()))) {
-            if (!player.isSpectator() && !arena.contains(player.position())) {
+            if (!player.isSpectator() && !arena.contains(player.position()) && arena.owns(player.blockPosition())) {
                 // They stood in the doorway, or in a hole in the wall that is closed now.
                 Vec3 inside = arena.standAt(0, 1, 2);
                 player.teleportTo(inside.x, inside.y, inside.z);
@@ -116,11 +114,11 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
 
     static void serverTick(Level world, BlockPos pos, BlockState state, ArenaLecternBlockEntity lectern) {
         ServerLevel level = (ServerLevel) world;
-        if (!lectern.isSettled) {
-            lectern.isSettled = true;
-            lectern.arena().setDoor(level, false);
-        }
         if (lectern.boss == null) {
+            if (lectern.isShut) {
+                // The game stopped, or the chunk was unloaded, in the middle of a fight.
+                lectern.openDoor(level);
+            }
             return;
         }
         Arena arena = lectern.arena();
@@ -159,8 +157,14 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
             boss = null;
         }
         AWAKE.remove(this);
-        arena().setDoor(level, false);
+        openDoor(level);
         play(level, BossModule.DOOR_OPEN);
+    }
+
+    private void openDoor(ServerLevel level) {
+        arena().setDoor(level, false);
+        isShut = false;
+        setChanged();
     }
 
     private void play(ServerLevel level, SoundEvent sound) {
@@ -180,11 +184,13 @@ public final class ArenaLecternBlockEntity extends BlockEntity {
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putBoolean("Beaten", beaten);
+        output.putBoolean("Shut", isShut);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         beaten = input.getBooleanOr("Beaten", false);
+        isShut = input.getBooleanOr("Shut", false);
     }
 }
