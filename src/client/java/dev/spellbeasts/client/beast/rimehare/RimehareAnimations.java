@@ -232,7 +232,7 @@ public final class RimehareAnimations {
             .addAnimation("hand_r", rot(line(0, 21.7, 0, 0), line(2, 24.79, 0, 3.72), line(6, 32.55, 0, 15.55), line(11, 38.94, 0, 27.16), line(12, 63.78, 0, 34.31), line(13, 81.23, 0, 27.72), line(14, 92.88, 0, 13.35), line(15, 73.04, 0, -1.49), line(16, 67.6, 0, -1.54), line(17, 57.84, 0, -1.2), line(21, 48.31, 0, -1.03), line(24, 38.79, 0, -0.3), line(26, 29.74, 0, -0.03), line(27, 21.7, 0, 0)))
             .build();
 
-    /** 44 ticks: wind-up 24, active 4, recovery 16. */
+    /** 44 ticks: wind-up 24, active 8, recovery 12. */
     public static final AnimationDefinition BLOOM = AnimationDefinition.Builder.withLength(2.2F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(8, 0, 0, 2), key(22, 0, 0.6, 2), line(25, 0, 0, -1), key(44, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(8, -38, 0, 0), key(22, -44, 0, 0), line(25, 10, 0, 0), key(31, 6, 0, 0), key(44, 0, 0, 0)))
@@ -322,7 +322,7 @@ public final class RimehareAnimations {
             .addAnimation("foot_r", rot(key(0, 0, 0, 0), key(12, 4, 0, 0), line(15, 70, 0, 0), key(19, 70, 0, 0), key(24, 10, 0, 0), key(30, 0, 0, 0), key(45, 0, 0, 0)))
             .build();
 
-    /** 50 ticks: wind-up 26, active 4, recovery 20. */
+    /** 50 ticks: wind-up 26, active 8, recovery 16. */
     public static final AnimationDefinition THORNS = AnimationDefinition.Builder.withLength(2.5F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(5, 0, -1.6, -1), key(24, 0, -1.8, -1), line(28, 0, 1.6, 1), key(50, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(6, 0, 0, 0), key(6.45, 0, 0, 1.77), key(6.9, 0, 0, 2.5), key(7.35, 0, 0, 1.77), key(7.8, 0, 0, 0), key(8.25, 0, 0, -1.77), key(8.7, 0, 0, -2.5), key(9.15, 0, 0, -1.77), key(9.6, 0, 0, 0), key(10.05, 0, 0, 1.77), key(10.5, 0, 0, 2.5), key(10.95, 0, 0, 1.77), key(11.4, 0, 0, 0), key(11.85, 0, 0, -1.77), key(12.3, 0, 0, -2.5), key(12.75, 0, 0, -1.77), key(13.2, 0, 0, 0), key(13.65, 0, 0, 1.77), key(14.1, 0, 0, 2.5), key(14.55, 0, 0, 1.77), key(15, 0, 0, 0), key(15.45, 0, 0, -1.77), key(15.9, 0, 0, -2.5), key(16.35, 0, 0, -1.77), key(16.8, 0, 0, 0), key(17.25, 0, 0, 1.77), key(17.7, 0, 0, 2.5), key(18.15, 0, 0, 1.77), key(18.6, 0, 0, 0), key(19.05, 0, 0, -1.77), key(19.5, 0, 0, -2.5), key(19.95, 0, 0, -1.77), key(20.4, 0, 0, 0), key(20.85, 0, 0, 1.77), key(21.3, 0, 0, 2.5), key(21.75, 0, 0, 1.77), key(22.2, 0, 0, 0), key(22.65, 0, 0, -1.77), key(23.1, 0, 0, -2.5), key(23.55, 0, 0, -1.77), key(24, 0, 0, 0)))

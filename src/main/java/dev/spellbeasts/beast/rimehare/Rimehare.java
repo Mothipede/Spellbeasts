@@ -41,16 +41,16 @@ import org.jspecify.annotations.Nullable;
 public final class Rimehare extends BeastEntity {
     static final Attack TRACK = new Attack("track", 24, 50, 20, 24, 14);
     static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 11);
-    static final Attack BLOOM = new Attack("bloom", 24, 4, 16, 1, 12);
+    static final Attack BLOOM = new Attack("bloom", 24, 8, 12, 1, 12);
     /** Out of the race, at whoever has left the ice. Often from close by, so there has to be more time to step aside than usual. */
     static final Attack LEAP = new Attack("leap", 16, 9, 14, 8, 12);
     /** After a kick, at whoever has stepped back from it. It lunges, so one step more isn't enough. */
-    static final Attack BITE = new Attack("bite", 12, 5, 10, 2.5F, 9);
+    static final Attack BITE = new Attack("bite", 12, 5, 10, 3, 9);
     // Only a rare one has these.
     /** One leap of three. Each has its own wind-up, and only the last its long recovery. */
     static final Attack FRENZY = new Attack("frenzy", 13, 8, 24, 7, 11);
     /** The reach is that of one thorn. */
-    static final Attack THORNS = new Attack("thorns", 26, 4, 20, 1, 13);
+    static final Attack THORNS = new Attack("thorns", 26, 8, 16, 1, 13);
 
     // The track. Speeds are blocks a tick, angles degrees.
 
@@ -95,8 +95,8 @@ public final class Rimehare extends BeastEntity {
     private static final int BLOOM_PLATES = 4;
 
     private static final double KICK_RANGE = 2.4;
-    private static final double BITE_RANGE = 4;
-    private static final double BITE_SPEED = BITE.reach() / BITE.active();
+    private static final double BITE_RANGE = 3.6;
+    private static final double BITE_SPEED = (double) BITE.reach() / BITE.active();
     private static final int REST = 28;
 
     static final int FRENZY_LEAPS = 3;
@@ -110,6 +110,8 @@ public final class Rimehare extends BeastEntity {
     static final int THORNS_ON_A_RAY = 7;
     private static final double FIRST_THORN = 1.4;
     private static final double THORN_SPACING = 1.1;
+    /** Its first ring comes this late, when it has turned to its target. */
+    private static final int THORNS_FROM = 7;
     /** Ticks from one ring of plates to the next. */
     private static final int THORNS_SPREAD = 2;
     private static final ParticleOptions THORN = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.REDSTONE_BLOCK.defaultBlockState());
@@ -143,6 +145,8 @@ public final class Rimehare extends BeastEntity {
     private long rareAgainAt;
     private boolean isThornsNext;
     private int leapsLeft;
+    /** The way of the first ray. */
+    private float thornsYaw;
     /** The ice that is about to grow into thorns. */
     private final List<RimePlate> thorns = new ArrayList<>();
 
@@ -645,18 +649,22 @@ public final class Rimehare extends BeastEntity {
             playSound(RimehareModule.HUM, 1.5F, 0.7F);
         }
         if (tick < THORNS.windUp()) {
-            int ring = tick / THORNS_SPREAD;
-            // The aim still turns for a moment, so the first ring waits until it has bitten into the ground.
-            if (tick % THORNS_SPREAD == 0 && ring >= 1 && ring <= THORNS_ON_A_RAY) {
-                layRing(level, ring - 1);
+            int since = tick - THORNS_FROM;
+            if (since == 0) {
+                // It may still turn after its target. The rays stay straight.
+                thornsYaw = getYRot();
             }
-            if (tick == THORNS.windUp() - 8) {
+            if (since >= 0 && since % THORNS_SPREAD == 0 && since / THORNS_SPREAD < THORNS_ON_A_RAY) {
+                layRing(level, since / THORNS_SPREAD);
+            }
+            if (tick == THORNS.windUp() - 6) {
                 thorns.forEach(plate -> plate.setLit(true));
             }
         } else if (tick == THORNS.windUp()) {
             playSound(RimehareModule.BLOOM, 1.5F, 0.7F);
             thorns.stream().filter(RimePlate::isWhole).forEach(plate -> {
                 strikeAround(plate.position(), THORNS.reach(), THORNS);
+                plate.growThorns();
                 WarningParticles.send(level, THORN, plate.getX(), plate.getY() + 0.8, plate.getZ(), 12, 0.15, 0.5, 0.15, 0.02);
             });
         } else if (tick == THORNS.windUp() + THORNS.active()) {
@@ -667,7 +675,7 @@ public final class Rimehare extends BeastEntity {
     /** One plate for each ray, where there is ground at about the same height. */
     private void layRing(ServerLevel level, int ring) {
         for (int ray = 0; ray < RAYS; ray++) {
-            float yaw = getYRot() + ray * 360F / RAYS;
+            float yaw = thornsYaw + ray * 360F / RAYS;
             Vec3 at = position().add(Vec3.directionFromRotation(0, yaw).scale(FIRST_THORN + ring * THORN_SPACING));
             Vec3 ground = groundAt(at);
             if (ground != null) {
@@ -713,6 +721,7 @@ public final class Rimehare extends BeastEntity {
             playSound(RimehareModule.BLOOM, 1.5F, 1);
             track.stream().filter(RimePlate::isWhole).forEach(plate -> {
                 strikeAround(plate.position(), BLOOM.reach(), BLOOM);
+                plate.growThorns();
                 level.sendParticles(ParticleTypes.SNOWFLAKE, plate.getX(), plate.getY(0.5), plate.getZ(), 10, 0.4, 0.5, 0.4, 0.02);
             });
         } else if (tick == BLOOM.windUp() + BLOOM.active()) {

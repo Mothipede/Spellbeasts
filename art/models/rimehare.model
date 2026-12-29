@@ -242,7 +242,7 @@ anim kick 27 marks=12,3,12
   foot front_l,front_r stay
 
 # Sits right up on its hind feet with its hands together while the frost on its back grows. Then both hands slam down.
-anim bloom 44 marks=24,4,16
+anim bloom 44 marks=24,8,12
   whole pos 0:0,0,0 8:0,0,2 22:0,0.6,2 25:0,0,-1/l 44:0,0,0
   body rot 0:0,0,0 8:-38,0,0 22:-44,0,0 25:10,0,0/l 31:6,0,0 44:0,0,0
   chest rot 0:0,0,0 8:-10,0,0 22:-16,0,0 25:16,0,0/l 44:0,0,0
@@ -311,7 +311,7 @@ anim frenzy 45 marks=13,8,24
   foot_l,foot_r rot 0:0,0,0 12:4,0,0 15:70,0,0/l 19:70,0,0 24:10,0,0 30:0,0,0 45:0,0,0
 
 # Drives its teeth into the ground and shakes, while all the ice on it grows. Then it tears its head up, and the ice follows.
-anim thorns 50 marks=26,4,20
+anim thorns 50 marks=26,8,16
   whole pos 0:0,0,0 5:0,-1.6,-1 24:0,-1.8,-1 28:0,1.6,1/l 50:0,0,0
   whole wave rot 0,0,2.5 times=5 from=6 to=24
   body rot 0:0,0,0 5:14,0,0 24:16,0,0 28:-20,0,0/l 36:-14,0,0 50:0,0,0
