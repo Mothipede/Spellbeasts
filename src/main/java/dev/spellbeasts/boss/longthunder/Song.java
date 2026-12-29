@@ -5,9 +5,11 @@ import dev.spellbeasts.lightning.Lightning;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -70,6 +72,11 @@ final class Song {
         tick++;
         if (tick == length()) {
             play(level, LongThunderModule.YOUR_TURN);
+            for (int number = 1; number <= LongThunderArena.RODS; number++) {
+                // Also seen without sound.
+                Vec3 tip = Vec3.atCenterOf(LongThunderArena.rod(bird.roof(), number).above());
+                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, tip.x, tip.y, tip.z, 40, 0.3, 0.6, 0.3, 0.1);
+            }
         } else if (tick >= length() + ANSWER + ANSWER_FOR_EACH * notes.size()) {
             fail(level);
         }
@@ -78,9 +85,10 @@ final class Song {
     void begin(ServerLevel level) {
         tick = 0;
         answered = 0;
-        for (int i = 0; i < 2 + bird.phase(); i++) {
+        notes.add(bestSeen(level));
+        for (int i = 1; i < 2 + bird.phase(); i++) {
             int note = 1 + level.getRandom().nextInt(LongThunderArena.RODS);
-            if (i > 0 && note == notes.get(i - 1)) {
+            if (note == notes.get(i - 1)) {
                 // Never the same twice in a row: that would look like one long note.
                 note = note % LongThunderArena.RODS + 1;
             }
@@ -88,6 +96,22 @@ final class Song {
         }
         lowerRods(level);
         play(level, LongThunderModule.CALL);
+    }
+
+    /** The cloud that is closest to where its target looks, so that nobody misses the first note. */
+    private int bestSeen(ServerLevel level) {
+        LivingEntity listener = bird.getTarget();
+        int best = 1 + level.getRandom().nextInt(LongThunderArena.RODS);
+        double bestDot = -1;
+        for (int number = 1; listener != null && number <= LongThunderArena.RODS; number++) {
+            Vec3 way = Vec3.atCenterOf(LongThunderArena.cloud(bird.roof(), number)).subtract(listener.getEyePosition());
+            double dot = way.normalize().dot(listener.getLookAngle());
+            if (dot > bestDot) {
+                bestDot = dot;
+                best = number;
+            }
+        }
+        return best;
     }
 
     /** A player has used this rod. */

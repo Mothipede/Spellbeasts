@@ -31,11 +31,11 @@ import org.jspecify.annotations.Nullable;
 
 /** An old storm heron on an open roof. Its own song, played back on the rods, turns its lightning on it: see {@link Song}. */
 public final class LongThunder extends Boss {
-    static final Attack VOLLEY = new Attack("volley", 30, 1, 16, 28, 11);
+    static final Attack VOLLEY = anywhere("volley", 30, 1, 16, 11);
     static final Attack DIVE = new Attack("spear_dive", 24, 10, 40, 12, 13);
-    static final Attack GALE = new Attack("gale", 20, 30, 16, 28, 3);
-    static final Attack SPOKES = new Attack("spokes", 28, 40, 20, 20, 10);
-    static final Attack BALLS = new Attack("ball_lightning", 24, 120, 20, 28, 8);
+    static final Attack GALE = anywhere("gale", 20, 30, 16, 3);
+    static final Attack SPOKES = anywhere("spokes", 28, 40, 20, 10);
+    static final Attack BALLS = anywhere("ball_lightning", 24, 120, 20, 8);
     /** How many of these it knows in phase 1. Every new phase adds the next one. */
     private static final List<Attack> REPERTOIRE = List.of(VOLLEY, DIVE, GALE, SPOKES, BALLS);
     private static final int KNOWN_AT_FIRST = 3;
@@ -54,6 +54,8 @@ public final class LongThunder extends Boss {
     private static final double TOO_FAR_TO_WALK = 10;
     /** How far from the middle it goes at most, along both axes. */
     private static final double EDGE = LongThunderArena.RADIUS - 1;
+    /** Whoever stands on top of the wall is closer to the middle than this. */
+    private static final double OUTER_EDGE = LongThunderArena.RADIUS + 1.8;
 
     // Volley
     static final float RING_RADIUS = 1.8F;
@@ -108,6 +110,11 @@ public final class LongThunder extends Boss {
         super(entityType, level);
     }
 
+    /** An attack that hits by its own marks, wherever they are, so it has no reach. */
+    private static Attack anywhere(String name, int windUp, int active, int recovery, float damage) {
+        return new Attack(name, windUp, active, recovery, 0, damage);
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
@@ -138,8 +145,8 @@ public final class LongThunder extends Boss {
 
     @Override
     protected float share(DamageSource source) {
-        // Little while closed, so that hard blows don't make its song needless.
-        return isOpen() ? 1.5F : 0.25F;
+        // So little while closed that the song pays off even with the best sword.
+        return isOpen() ? 1.5F : 0.15F;
     }
 
     // The arena
@@ -201,12 +208,12 @@ public final class LongThunder extends Boss {
         }
     }
 
-    /** Nobody can perch on the wall or glide about, out of reach of most attacks: the storm throws them back. */
+    /** Nobody can perch on the wall or glide about, out of reach of most attacks: the storm throws them down to the others. */
     private void pressDown(ServerLevel level) {
-        Vec3 middle = middle();
-        for (LivingEntity high : victims(level)) {
-            if (high instanceof ServerPlayer && high.getY() > middle.y + 3.5 && arena().contains(high.position())) {
-                shove(high, middle.subtract(high.position()).multiply(1, 0, 1).normalize().scale(0.5).add(0, -0.4, 0));
+        for (ServerPlayer player : level.getPlayers(EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
+            Vec3 at = player.position().subtract(middle());
+            if (at.y > 3.5 && at.y <= LongThunderArena.HEIGHT && Math.max(Math.abs(at.x), Math.abs(at.z)) < OUTER_EDGE) {
+                shove(player, at.multiply(-1, 0, -1).normalize().scale(0.8).add(0, -0.4, 0));
             }
         }
     }

@@ -1,7 +1,8 @@
 {
   "parent": "minecraft:block/block",
-  "textures": {"particle": "minecraft:block/white_wool", "puff": "minecraft:block/white_wool"},
+  "textures": {"particle": "minecraft:block/white_wool", "puff": "minecraft:block/white_wool", "glow": "minecraft:block/white_concrete"},
   "elements": [
+    {"from": [-6, -0.2, -6], "to": [22, 0, 22], "shade": false, "light_emission": 15, "faces": {"down": {"texture": "#glow"}}},
     {"from": [-9, 0, -9], "to": [25, 6, 25], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#colour"}, "south": {"texture": "#colour"}, "east": {"texture": "#colour"}, "west": {"texture": "#colour"}, "up": {"texture": "#colour"}, "down": {"texture": "#colour"}}},
     {"from": [-14, 4, -5], "to": [12, 13, 13], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#puff"}, "south": {"texture": "#puff"}, "east": {"texture": "#puff"}, "west": {"texture": "#puff"}, "up": {"texture": "#puff"}, "down": {"texture": "#puff"}}},
     {"from": [0, 5, -13], "to": [26, 12, 9], "shade": false, "light_emission": 15, "faces": {"north": {"texture": "#puff"}, "south": {"texture": "#puff"}, "east": {"texture": "#puff"}, "west": {"texture": "#puff"}, "up": {"texture": "#puff"}, "down": {"texture": "#puff"}}},

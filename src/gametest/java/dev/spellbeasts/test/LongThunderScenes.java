@@ -80,6 +80,14 @@ public final class LongThunderScenes implements FabricClientGameTest {
             sheet.shoot(label + ": note " + note);
             context.waitTicks(16);
         }
+        sheet.shoot(label + ": your turn");
+        command("tp @p 0.5 -60 1.5 facing -5.5 -54 -2.5");
+        for (boolean isLit : new boolean[] {false, true}) {
+            command("setblock -6 -54 -3 spellbeasts:storm_cloud[number=3,lit=" + isLit + "]");
+            context.waitTicks(5);
+            sheet.shoot(label + ": cloud from below, " + (isLit ? "lit" : "dark"));
+        }
+        command("setblock -6 -54 -3 spellbeasts:storm_cloud[number=3]");
         command("setblock -6 -60 -3 spellbeasts:storm_rod[number=3,raised=true]");
         command("tp @p -3 -60 -6.5 facing -5.5 -59.5 -2.5");
         context.waitTicks(5);

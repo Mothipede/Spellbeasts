@@ -11,6 +11,7 @@ import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -19,8 +20,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -46,12 +51,16 @@ public final class LongThunderTests {
                 .thenIdle(BossTests.WAKING)
                 .thenExecute(() -> {
                     fight.boss.setNoAi(true);
-                    helper.assertValueEqual(fight.lossFrom(10), 2.5F, "damage while closed");
+                    helper.assertValueEqual(fight.lossFrom(10), 1.5F, "damage while closed");
                     fight.use(1);
                     helper.assertTrue(fight.isRaised(1), "A rod works between two songs, and the arena lets it");
                 })
                 .thenExecute(() -> {
+                    Vec3 cloud = Vec3.atCenterOf(LongThunderArena.cloud(fight.lectern.arena(), 3));
+                    fight.player.lookAt(EntityAnchorArgument.Anchor.EYES, cloud);
+                    fight.boss.setTarget(fight.player);
                     fight.boss.song().begin(helper.getLevel());
+                    helper.assertValueEqual(fight.boss.song().notes().getFirst(), 3, "first note, where the player looks");
                     helper.assertFalse(fight.isRaised(1), "All rods go down for the song");
                     fight.use(fight.boss.song().notes().getFirst());
                     helper.assertFalse(fight.isRaised(fight.boss.song().notes().getFirst()), "No rod moves while the clouds play");
@@ -280,6 +289,89 @@ public final class LongThunderTests {
     }
 
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void galeCarriesWhoeverStandsStill(GameTestHelper helper) {
+        inTheGale(helper, 0, 4, 9);
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void walkingHoldsAgainstTheGale(GameTestHelper helper) {
+        inTheGale(helper, 1, -1.5, 1.5);
+    }
+
+    /**
+     * Moves the player as a client does: by the speed it was given, and by walking.
+     *
+     * @param walks 1 to walk straight against the wind, 0 to stand
+     * @param least how far the wind has to carry the player
+     * @param most  how far it may
+     */
+    private static void inTheGale(GameTestHelper helper, int walks, double least, double most) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.attack(LongThunder.GALE, 3, 0);
+                    // The wind blows to the south.
+                    fight.player.setYRot(180);
+                })
+                .thenIdle(LongThunder.GALE.windUp())
+                .thenExecuteFor(LongThunder.GALE.active(), () -> {
+                    Vec3 before = fight.player.position();
+                    fight.player.setOnGround(true);
+                    fight.player.travel(new Vec3(0, 0, walks));
+                    fight.player.setKnownMovement(fight.player.position().subtract(before));
+                })
+                .thenExecute(() -> {
+                    double carried = fight.player.position().z - fight.at(0, 0).z;
+                    helper.assertTrue(carried > least && carried < most, "The wind carried the player " + carried + " blocks");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void lightningDoesNothingElse(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        // Real lightning would change each of these from 3 blocks away.
+        List<Mob> near = new ArrayList<>();
+        ItemEntity item = new ItemEntity(helper.getLevel(), fight.at(6.4, 0).x, fight.at(6.4, 0).y, fight.at(6.4, 0).z, new ItemStack(Items.STICK));
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    double x = 2;
+                    for (EntityType<? extends Mob> type : List.of(EntityTypes.CREEPER, EntityTypes.PIG, EntityTypes.VILLAGER)) {
+                        Mob mob = type.create(helper.getLevel(), EntitySpawnReason.COMMAND);
+                        mob.setNoAi(true);
+                        mob.snapTo(fight.at(x++, 2.6));
+                        near.add(mob);
+                        helper.getLevel().addFreshEntity(mob);
+                    }
+                    helper.getLevel().addFreshEntity(item);
+                    fight.attack(LongThunder.VOLLEY, 3, 0);
+                })
+                .thenIdle(LongThunder.VOLLEY.windUp() + 5)
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.lost() > 0, "The bolt struck");
+                    for (Mob mob : near) {
+                        helper.assertTrue(mob.isAlive() && mob.getHealth() == mob.getMaxHealth() && !mob.isOnFire(), "Nothing happened to " + mob);
+                    }
+                    helper.assertFalse(((Creeper) near.getFirst()).isPowered(), "The creeper isn't charged");
+                    helper.assertTrue(item.isAlive(), "The item in the ring is still there");
+                    for (int x = 1; x <= 8; x++) {
+                        for (int z = -2; z <= 2; z++) {
+                            BlockPos floor = BlockPos.containing(fight.at(x, z)).below();
+                            helper.assertTrue(helper.getLevel().getBlockState(floor.above()).isAir(), "No fire");
+                            helper.assertFalse(helper.getLevel().getBlockState(floor).isAir(), "No hole");
+                        }
+                    }
+                    near.forEach(Mob::discard);
+                    item.discard();
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void spokesHurtOnlyOnTheirLines(GameTestHelper helper) {
         Fight fight = new Fight(helper);
         helper.startSequence()
@@ -397,7 +489,8 @@ public final class LongThunderTests {
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void nobodyStaysOnTheWall(GameTestHelper helper) {
         Fight fight = new Fight(helper);
-        fight.player.snapTo(fight.at(0, 14.3).add(0, 4, 0));
+        // On its outer edge.
+        fight.player.snapTo(fight.at(0, 15.7).add(0, 4, 0));
         helper.startSequence()
                 .thenIdle(6)
                 .thenExecute(() -> {
