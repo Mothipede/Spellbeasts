@@ -147,10 +147,13 @@ public final class GoldwingPowerTests {
         other.hurtServer(helper.getLevel(), other.damageSources().genericKill(), 1000);
         ItemEntity lost = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(),
                 one -> one.getItem().is(Items.STRING)).getFirst();
-        // It hops a little when it falls out of a player, so only what happens later counts. It can be picked up after 40 ticks.
+        // It flies out of a player in any direction, sometimes too far for this test.
+        lost.snapTo(helper.absoluteVec(new Vec3(5, 2, 1)));
+        lost.setDeltaMovement(Vec3.ZERO);
+        // Only after 40 ticks could anyone pick it up at all.
         helper.runAfterDelay(75, () -> {
             helper.assertTrue(gift.distanceTo(player) > 3.8, "The gift drifts away");
-            helper.assertTrue(lost.distanceTo(player) > 2.4, "The things of a dead player drift away");
+            helper.assertTrue(lost.distanceTo(player) > 3.8, "The things of a dead player drift away");
             setAge(gift, 600);
             setAge(lost, 600);
         });

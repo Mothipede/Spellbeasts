@@ -144,13 +144,16 @@ public final class Goldwing extends BeastEntity {
     /** Leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
     @Override
     public boolean canAttack(LivingEntity target) {
-        return super.canAttack(target) && (isHelper() || !(target instanceof Player player)
+        return super.canAttack(target) && (isBorrowed() || !(target instanceof Player player)
                 || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
     }
 
-    /** Whether this player has something for it, and it is free to take it. */
+    /**
+     * Whether this player has something for it, and it is free to take it. A borrowed bird never steals: it isn't saved, so
+     * the loot would be gone with it.
+     */
     private boolean wantsToRob(Player player) {
-        return canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
+        return !isBorrowed() && canFly() && loot().isEmpty() && level().getGameTime() >= nextTheft && !player.hasInfiniteMaterials()
                 && !lootOf(player).isEmpty();
     }
 
@@ -467,7 +470,7 @@ public final class Goldwing extends BeastEntity {
     @Override
     public void aiStep() {
         if (level() instanceof ServerLevel level && isAlive()) {
-            if (!lookedForNest && !isHelper()) {
+            if (!lookedForNest && !isBorrowed()) {
                 lookedForNest = true;
                 nest = findOrBuildNest(level);
             }

@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.Goldwing;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.item.BoundBeast;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -213,6 +214,22 @@ public final class GoldwingTests {
         bird.setTarget(player);
         helper.assertTrue(bird.getTarget() == null, "It attacks a creative player");
         finish(helper, player, bird);
+    }
+
+    /** One that the Keymaster has pulled out of an item fights, but it isn't saved, so it must not hold anyone's things. */
+    @GameTest(maxTicks = 60)
+    public void aBorrowedBirdFightsButNeverSteals(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = rich(helper, Items.DIAMOND, 5);
+        Goldwing bird = bird(helper, 3, IN_THE_AIR);
+        bird.pullOut(new BoundBeast(GoldwingModule.TYPE, 3), 1);
+        helper.assertTrue(bird.canAttack(player), "It should fight");
+        begin(bird, player, "swoop");
+        helper.runAfterDelay(35, () -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The dive should have hurt");
+            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 5, "diamonds left");
+            finish(helper, player, bird);
+        });
     }
 
     @GameTest
@@ -474,6 +491,8 @@ public final class GoldwingTests {
                 () -> helper.getLevel().explode(null, middle.x, middle.y, middle.z, 2, Level.ExplosionInteraction.BLOCK));
         int spilled = 0;
         for (Runnable end : ends) {
+            // Counted before the blast, which may burn the nests themselves. Only what was in them is protected.
+            helper.assertValueEqual(Fixtures.count(helper, GoldwingModule.NEST_BLOCK.asItem()), spilled / 5, "nests that dropped themselves");
             nest(helper);
             container(helper).setItem(4, new ItemStack(Items.AMETHYST_SHARD, 5));
             end.run();
@@ -485,7 +504,6 @@ public final class GoldwingTests {
         // Neither the blast nor falling hurts them.
         helper.runAfterDelay(20, () -> {
             assertOnTheGround(helper, left);
-            helper.assertTrue(Fixtures.count(helper, GoldwingModule.NEST_BLOCK.asItem()) >= 1, "A broken nest should drop itself");
             finish(helper, player);
         });
     }
