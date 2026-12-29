@@ -29,8 +29,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Runs the fight in one arena, and is the only thing that remembers how it stands. It saves whether its key was ever used,
- * whether the boss was beaten, and whether it has shut the door. A fight itself is never saved: whenever something ends it (everyone dead or gone, the chunk unloaded,
- * a restart, Peaceful), the boss is gone, sleeps again at full health, and the door is open.
+ * whether the boss was beaten, and whether it has shut the door. A fight itself is never saved: whenever something ends it
+ * (everyone dead or gone, the chunk unloaded, a restart, Peaceful), the boss is gone, sleeps again at full health, and the
+ * door is open.
  */
 public final class ArenaLecternBlockEntity extends BlockEntity {
     static final BlockEntityType<ArenaLecternBlockEntity> TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
