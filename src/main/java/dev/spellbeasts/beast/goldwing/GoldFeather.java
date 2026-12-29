@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.goldwing;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.Attack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.entity.Entity;
@@ -19,13 +20,17 @@ import net.minecraft.world.phys.Vec3;
 public final class GoldFeather extends ThrowableItemProjectile {
     static final double SPEED = 0.8;
 
+    /** What it was thrown with. The server only needs it, and it is never saved. */
+    private Attack attack = Goldwing.FEATHERS;
+
     GoldFeather(EntityType<? extends GoldFeather> type, Level level) {
         super(type, level);
     }
 
-    GoldFeather(Level level, Goldwing thrower, Vec3 from, Vec3 way) {
+    GoldFeather(Level level, Goldwing thrower, Attack attack, Vec3 from, Vec3 way) {
         super(GoldwingModule.FEATHER, from.x, from.y, from.z, level, look());
         setOwner(thrower);
+        this.attack = attack;
         setDeltaMovement(way.scale(SPEED));
     }
 
@@ -71,7 +76,7 @@ public final class GoldFeather extends ThrowableItemProjectile {
     protected void onHitEntity(EntityHitResult hit) {
         super.onHitEntity(hit);
         if (getOwner() instanceof Goldwing thrower && hit.getEntity() instanceof LivingEntity victim) {
-            thrower.featherHit(this, victim);
+            thrower.featherHit(this, attack, victim);
         }
     }
 

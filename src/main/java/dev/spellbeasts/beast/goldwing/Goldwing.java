@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.goldwing;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
@@ -47,14 +48,23 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A magpie that dives at players, takes a gem or ingot and flies home with it from perch to perch.
+ * In the base mod it guards a lair instead: it attacks on sight, and goes on fighting with the loot in its beak until somebody
+ * takes that from it. A rare one, armed with blades from its hoard, dives three times in a row, throws feathers through the
+ * gaps between the first ones, and spins with its wings spread.
  *
  * <p>What it stole is the item in its main hand. So the game itself saves it, and shows it to clients. It leaves the hand
  * in only two ways: into the nest, or onto the ground with {@link #dropLoot}, which every end of the bird goes through.
  */
 public final class Goldwing extends BeastEntity {
-    static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 2.5F);
-    static final Attack FEATHERS = new Attack("feathers", 16, 2, 20, 16, 4);
-    static final Attack PECK = new Attack("peck", 12, 3, 10, 2, 4);
+    static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 13);
+    static final Attack FEATHERS = new Attack("feathers", 16, 2, 20, 16, 10);
+    static final Attack PECK = new Attack("peck", 12, 3, 10, 2, 10);
+    /** Rare: three dives without a rest. */
+    static final Attack REAP = new Attack("reap", 20, 64, 26, 1, 12);
+    /** Rare: three fans, the second through the gaps of the others. */
+    static final Attack STORM = new Attack("storm", 18, 26, 22, 16, 9);
+    /** Rare: round on the spot, with a blade on each wing. */
+    static final Attack WHIRL = new Attack("whirl", 14, 10, 18, 2.6F, 13);
 
     /** What it likes to steal. */
     static final TagKey<Item> LOOT = TagKey.create(Registries.ITEM, Spellbeasts.id("goldwing_loot"));
@@ -65,6 +75,16 @@ public final class Goldwing extends BeastEntity {
     private static final double FASTEST_DIVE = 1.6;
     private static final double CIRCLE = 6;
     private static final int CIRCLE_TICKS = 50;
+    /** How long it tries to get to a place from where it can throw. */
+    private static final int LANDS_WITHIN = 100;
+    /** Without a nest it comes down this far from its target to throw feathers. */
+    private static final double LANDS_AT = 8;
+    /** From one dive of a {@link #REAP} to the next, and from one fan of a {@link #STORM} to the next. */
+    private static final int REAP_EVERY = 26;
+    /** Counted from the start of a dive: until then it flies up and away from its target. */
+    private static final int REAP_CLIMBS = 15;
+    private static final int STORM_EVERY = 12;
+    private static final int TIMES = 3;
     /** Degrees between two of the five feathers: wide enough to stand between them from 5 blocks on. */
     private static final int FEATHER_SPREAD = 18;
 
@@ -97,6 +117,8 @@ public final class Goldwing extends BeastEntity {
     private int waited;
     /** Whether it wants to throw feathers from its nest next, instead of diving. Takes turns. */
     private boolean feathersNext = true;
+    /** A rare one: how many attacks it has made. After two that all of them can do come two that only it can. */
+    private int turns;
     /** Whether it holds its height without a place to go. */
     private boolean hovering;
     /** From the start of a swoop until it can't hurt any more. A hit in this time spoils it. */
@@ -134,17 +156,18 @@ public final class Goldwing extends BeastEntity {
         goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8) {
             @Override
             protected @Nullable Vec3 getPosition() {
-                return canFly() ? somewhereToSit() : null;
+                // In a lair there are no treetops, only a way out through the roof.
+                return canFly() && SpellbeastsConfig.isExtended() ? somewhereToSit() : null;
             }
         });
     }
 
     // Whom it bothers
 
-    /** Leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
+    /** In the wild it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
     @Override
     public boolean canAttack(LivingEntity target) {
-        return super.canAttack(target) && (isBorrowed() || !(target instanceof Player player)
+        return super.canAttack(target) && (isBorrowed() || !SpellbeastsConfig.isExtended() || !(target instanceof Player player)
                 || wantsToRob(player) || isNear(nest, player, GUARD_RANGE) || getLastHurtByMob() == player);
     }
 
@@ -181,20 +204,42 @@ public final class Goldwing extends BeastEntity {
             return null;
         }
         if (onGround() && distance < PECK.reach() + getBbWidth()) {
-            return PECK;
+            return rareTurn() ? WHIRL : PECK;
         }
-        if (!canFly() || !hasLineOfSight(target)) {
+        if (!hasLineOfSight(target)) {
             return null;
         }
-        if (guardsNest(target)) {
-            return onGround() && distance > 4 && distance < FEATHERS.reach() - 1 ? FEATHERS : null;
+        // With a broken wing it can still throw.
+        if (!canFly() || wantsToThrow(target)) {
+            return onGround() && distance > 4 && distance < FEATHERS.reach() - 1 ? rareTurn() ? STORM : FEATHERS : null;
         }
-        return waited >= CIRCLE_TICKS && distance < 13 ? SWOOP : null;
+        return waited >= CIRCLE_TICKS && distance < 13 ? rareTurn() ? REAP : SWOOP : null;
     }
 
-    /** Whether it stands on its nest now and throws, rather than circling. Gives up when it gets no clear throw. */
-    private boolean guardsNest(LivingEntity target) {
-        return feathersNext && waited < 100 && isNear(nest, target, FEATHERS.reach());
+    private boolean rareTurn() {
+        return isRare() && turns % 4 >= 2;
+    }
+
+    /**
+     * Whether it sits down now and throws, rather than circling: on its nest, or, if it guards a lair, anywhere on the ground.
+     * Gives up when it gets no clear throw.
+     */
+    private boolean wantsToThrow(LivingEntity target) {
+        return feathersNext && waited < LANDS_WITHIN && (!SpellbeastsConfig.isExtended() || isNear(nest, target, FEATHERS.reach()));
+    }
+
+    /** A place on the ground on its own side of the target, at a good distance for throwing. */
+    private Vec3 placeToThrowFrom(LivingEntity target) {
+        Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize().scale(LANDS_AT);
+        Vec3 eyes = target.getEyePosition();
+        // Not behind a wall, and from there straight down.
+        Vec3 over = clip(eyes, eyes.add(out)).subtract(out.normalize().scale(getBbWidth()));
+        return clip(over, over.subtract(0, 6, 0));
+    }
+
+    /** Where a line between two points meets the first block, or its end. */
+    private Vec3 clip(Vec3 from, Vec3 to) {
+        return level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
     }
 
     @Override
@@ -207,14 +252,14 @@ public final class Goldwing extends BeastEntity {
             super.moveInFight(target, distance);
             return;
         }
-        boolean guards = guardsNest(target);
-        hovering = !guards;
+        boolean lands = wantsToThrow(target);
+        hovering = !lands;
         if (tickCount % 10 != 0) {
             return;
         }
-        if (guards) {
-            Vec3 above = above(nest);
-            getNavigation().moveTo(above.x, above.y, above.z, 1);
+        if (lands) {
+            Vec3 place = nest == null ? placeToThrowFrom(target) : above(nest);
+            getNavigation().moveTo(place.x, place.y, place.z, nest == null ? 1.4 : 1);
         } else {
             Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
             Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.9F : -0.9F).scale(CIRCLE));
@@ -225,8 +270,7 @@ public final class Goldwing extends BeastEntity {
     /** How high above the target it can fly: 6 blocks, or less under a roof. */
     private double headroom(LivingEntity target) {
         Vec3 eyes = target.getEyePosition();
-        Vec3 up = level().clip(new ClipContext(eyes, eyes.add(0, 6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
-                .getLocation();
+        Vec3 up = clip(eyes, eyes.add(0, 6, 0));
         return Math.max(1.5, up.y - target.getY() - getBbHeight());
     }
 
@@ -234,59 +278,113 @@ public final class Goldwing extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (tick == 0) {
             waited = 0;
-            feathersNext = attack != FEATHERS;
-            stealing = attack == SWOOP;
+            turns++;
+            feathersNext = attack != FEATHERS && attack != STORM;
+            stealing = attack == SWOOP || attack == REAP;
         }
         if (tick == attack.windUp() - AIM_LOCK) {
-            LivingEntity target = getTarget();
-            aimedAt = target == null ? position().add(aim().scale(6))
-                    : aimedPlace(attack, target).add(0, target.getBbHeight() * 0.5, 0);
+            fixAim(attack);
         }
         if (attack == SWOOP) {
-            swoop(level, tick);
+            swoop(level, attack, tick, SWOOP.windUp());
+        } else if (attack == REAP) {
+            reap(level, tick);
         } else if (attack == FEATHERS) {
             if (tick == attack.windUp()) {
-                throwFeathers(level);
+                throwFeathers(level, attack, 0);
+            }
+        } else if (attack == STORM) {
+            storm(level, tick);
+        } else if (attack == WHIRL) {
+            if (tick == attack.windUp()) {
+                playSound(GoldwingModule.BLADES, 1, 0.8F);
+            }
+            if (attack.isActive(tick)) {
+                strikeInFront(attack, 360);
             }
         } else if (attack.isActive(tick)) {
             strikeInFront(attack, 80);
         }
     }
 
-    @Override
-    protected double aimsAhead(Attack attack, double distance) {
-        return attack == SWOOP ? AIM_LOCK + Math.max(DIVE_TICKS, distance / FASTEST_DIVE)
-                : attack == FEATHERS ? AIM_LOCK + distance / GoldFeather.SPEED : 0;
+    /** From here on the attack goes to this place, wherever its target goes. */
+    private void fixAim(Attack attack) {
+        LivingEntity target = getTarget();
+        aimedAt = target == null ? position().add(aim().scale(6)) : aimedPlace(attack, target).add(0, target.getBbHeight() * 0.5, 0);
     }
 
-    /** Hangs in the air, dives at the fixed point and robs the first player it touches, then pulls up. */
-    private void swoop(ServerLevel level, int tick) {
-        if (tick < SWOOP.windUp()) {
+    @Override
+    protected double aimsAhead(Attack attack, double distance) {
+        return attack == SWOOP || attack == REAP ? AIM_LOCK + Math.max(DIVE_TICKS, distance / FASTEST_DIVE)
+                : attack == FEATHERS || attack == STORM ? AIM_LOCK + distance / GoldFeather.SPEED : 0;
+    }
+
+    /** Three dives. After each it climbs, turns round in the air and hangs there for a moment, as before the first. */
+    private void reap(ServerLevel level, int tick) {
+        int dives = Math.clamp((tick - REAP.windUp()) / REAP_EVERY, 0, TIMES - 1);
+        int start = REAP.windUp() + dives * REAP_EVERY;
+        int ticks = tick - start;
+        if (dives == TIMES - 1 || ticks < DIVE_TICKS) {
+            swoop(level, REAP, tick, start);
+            return;
+        }
+        if (ticks == DIVE_TICKS) {
+            // The next one can hit everybody again, and be spoiled like the first.
+            nextStrike();
+            stealing = true;
+        }
+        if (ticks < REAP_CLIMBS) {
+            // On past its target, or it would hang right over it, where nobody can step aside.
+            setDeltaMovement(dive.multiply(1, 0, 1).normalize().scale(0.4).add(0, 0.3, 0));
+        } else {
+            setDeltaMovement(getDeltaMovement().scale(0.6));
+        }
+        if (ticks == REAP_CLIMBS) {
+            glint(level);
+        }
+        if (ticks == REAP_EVERY - AIM_LOCK) {
+            fixAim(REAP);
+        } else if (ticks < REAP_EVERY - AIM_LOCK && getTarget() != null) {
+            turnAim(getTarget().position(), 30);
+        }
+    }
+
+    private void glint(ServerLevel level) {
+        playSound(GoldwingModule.GLINT, 1, 1);
+        GoldwingPower.glitter(level, getEyePosition(), 10, 0.4);
+    }
+
+    /**
+     * Hangs in the air, dives at the fixed point and robs the first player it touches, then pulls up.
+     *
+     * @param start the tick at which this dive begins
+     */
+    private void swoop(ServerLevel level, Attack attack, int tick, int start) {
+        if (tick < start) {
             // Hangs in the air, rising a little, with a glint of gold just before it folds its wings.
             setDeltaMovement(getDeltaMovement().multiply(0.7, 0, 0.7).add(0, tick < 10 ? 0.05 : 0, 0));
             if (tick == 8) {
-                playSound(GoldwingModule.GLINT, 1, 1);
-                GoldwingPower.glitter(level, getEyePosition(), 10, 0.4);
+                glint(level);
             }
             return;
         }
-        if (tick == SWOOP.windUp()) {
+        if (tick == start) {
             Vec3 way = aimedAt.subtract(position());
             dive = way.scale(Math.min(1.0 / DIVE_TICKS, FASTEST_DIVE / way.length()));
             playSound(GoldwingModule.WINGS, 1, 1.4F);
         }
-        if (stealing && tick < SWOOP.windUp() + DIVE_TICKS && !horizontalCollision) {
+        if (stealing && tick < start + DIVE_TICKS && !horizontalCollision) {
             setDeltaMovement(dive);
         } else {
             // Pulls up, and has lost its speed 20 ticks later, about 3 blocks higher.
-            double left = Math.max(0, 1 - (tick - SWOOP.windUp() - DIVE_TICKS) / 20.0);
+            double left = Math.max(0, 1 - (tick - start - DIVE_TICKS) / 20.0);
             setDeltaMovement(aim().scale(0.3 * left).add(0, 0.3 * left, 0));
         }
         if (stealing) {
             // It dives past everyone else, or a cow beside you would keep your things safe.
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4),
                     one -> one instanceof Player || one == getTarget())) {
-                if (strike(victim, SWOOP)) {
+                if (strike(victim, attack)) {
                     stealing = false;
                     if (victim instanceof ServerPlayer player && player.isAlive() && wantsToRob(player)) {
                         rob(player);
@@ -295,7 +393,7 @@ public final class Goldwing extends BeastEntity {
                 }
             }
         }
-        if (tick >= SWOOP.windUp() + SWOOP.active()) {
+        if (tick >= start + SWOOP.active()) {
             stealing = false;
         }
     }
@@ -310,22 +408,35 @@ public final class Goldwing extends BeastEntity {
         playSound(GoldwingModule.STEAL, 1, 1);
     }
 
-    /** Five feathers in a fan. The middle one goes where the aim was fixed, so it hits whoever stands still. */
-    private void throwFeathers(ServerLevel level) {
+    /** Three fans. The second flies through the gaps of the first, so whoever has found one has to step back again. */
+    private void storm(ServerLevel level, int tick) {
+        int ticks = tick - STORM.windUp();
+        if (ticks >= 0 && ticks < TIMES * STORM_EVERY && ticks % STORM_EVERY == 0) {
+            nextStrike();
+            throwFeathers(level, STORM, ticks == STORM_EVERY ? FEATHER_SPREAD / 2.0 : 0);
+        }
+    }
+
+    /**
+     * Five feathers in a fan. The middle one goes where the aim was fixed, so it hits whoever stands still.
+     *
+     * @param turned how far the whole fan is turned to the side, in degrees
+     */
+    private void throwFeathers(ServerLevel level, Attack attack, double turned) {
         Vec3 from = getEyePosition();
         Vec3 ahead = aimedAt.subtract(from).normalize();
         Vec3 side = ahead.cross(new Vec3(0, 1, 0)).normalize();
         for (int i = -2; i <= 2; i++) {
-            double angle = Math.toRadians(i * FEATHER_SPREAD);
+            double angle = Math.toRadians(i * FEATHER_SPREAD + turned);
             Vec3 way = ahead.scale(Math.cos(angle)).add(side.scale(Math.sin(angle)));
-            level.addFreshEntity(new GoldFeather(level, this, from, way));
+            level.addFreshEntity(new GoldFeather(level, this, attack, from, way));
         }
         playSound(GoldwingModule.FEATHERS, 1, 1);
     }
 
     /** Called by a feather that has hit someone. */
-    void featherHit(GoldFeather feather, LivingEntity victim) {
-        strike(victim, FEATHERS, damageSources().mobProjectile(feather, this));
+    void featherHit(GoldFeather feather, Attack attack, LivingEntity victim) {
+        strike(victim, attack, damageSources().mobProjectile(feather, this));
     }
 
     // Its trick, and what else brings it down
@@ -478,7 +589,8 @@ public final class Goldwing extends BeastEntity {
     @Override
     public void aiStep() {
         if (level() instanceof ServerLevel level && isAlive()) {
-            if (!lookedForNest && !isBorrowed()) {
+            // A bird that guards a lair needs no other home.
+            if (!lookedForNest && !isBorrowed() && SpellbeastsConfig.isExtended()) {
                 lookedForNest = true;
                 nest = findOrBuildNest(level);
             }
@@ -547,7 +659,7 @@ public final class Goldwing extends BeastEntity {
         public void tick() {
             boolean moving = operation == Operation.MOVE_TO;
             operation = Operation.WAIT;
-            mob.setNoGravity(moving || currentAttack() == SWOOP || hovering && getTarget() != null);
+            mob.setNoGravity(moving || currentAttack() == SWOOP || currentAttack() == REAP || hovering && getTarget() != null);
             if (moving) {
                 Vec3 way = new Vec3(wantedX, wantedY, wantedZ).subtract(mob.position());
                 double speed = Math.min(FLIGHT_SPEED * speedModifier, way.length());
@@ -657,7 +769,8 @@ public final class Goldwing extends BeastEntity {
 
         @Override
         public boolean canUse() {
-            return !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
+            // In a lair it has nowhere to bring it, and fights on.
+            return SpellbeastsConfig.isExtended() && !isHelper() && !loot().isEmpty() && canFly() && currentAttack() == null;
         }
 
         @Override
