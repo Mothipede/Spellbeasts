@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
@@ -17,6 +18,7 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -66,6 +68,7 @@ public final class JournalKeeper {
         JournalItem.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> afterBlow(victim, source, taken > 0));
         ServerLivingEntityEvents.AFTER_DEATH.register(JournalKeeper::afterDeath);
+        Tracks.PRINT_FOUND.register(JournalKeeper::printFound);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) {
                 server.getPlayerList().getPlayers().forEach(JournalKeeper::lookForFire);
@@ -139,6 +142,11 @@ public final class JournalKeeper {
         return fight;
     }
 
+    private static void printFound(ServerPlayer hunter, BeastEntity beast) {
+        Journal.write(hunter, idOf(beast), page -> page.with(Page.Note.TRACKED));
+        Deed.TRACKED.done(hunter);
+    }
+
     /** Called when a creature's trick has worked. Everyone who sees it learns it, whoever did it. */
     public static void trickWorked(Fighter fighter) {
         Fighter foe = foe(fighter);
@@ -190,13 +198,20 @@ public final class JournalKeeper {
         for (BoundBeast beast : BeastItems.beasts(holder)) {
             for (Family family : families) {
                 Component line = beast.resolve() == null ? null : beast.resolve().power().describePair(holder, family, beast.level());
-                if (line != null && line.getContents() instanceof TranslatableContents text) {
-                    if (Journal.writePair(player, text.getKey(), MutableComponent.create(text))) {
-                        player.sendSystemMessage(line);
-                    }
+                if (line != null) {
+                    notePair(player, line);
+                    // A beast with two partners in the item puts both pairs in one line.
+                    line.getSiblings().forEach(pair -> notePair(player, pair));
                     Deed.PAIRED.done(player);
                 }
             }
+        }
+    }
+
+    private static void notePair(ServerPlayer player, Component pair) {
+        if (pair.getContents() instanceof TranslatableContents text
+                && Journal.writePair(player, text.getKey(), MutableComponent.create(text))) {
+            player.sendSystemMessage(pair.copy().withStyle(ChatFormatting.GOLD));
         }
     }
 

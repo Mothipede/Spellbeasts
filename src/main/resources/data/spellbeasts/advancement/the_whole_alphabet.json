@@ -1,5 +1,5 @@
 {
-  "parent": "spellbeasts:so_thats_how",
+  "parent": "spellbeasts:old_hand",
   "display": {
     "icon": {"id": "minecraft:lectern"},
     "title": {"translate": "advancements.spellbeasts.the_whole_alphabet.title"},

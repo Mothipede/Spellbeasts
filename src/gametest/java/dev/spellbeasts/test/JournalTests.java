@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.ThrownChainedBook;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
@@ -81,6 +82,16 @@ public final class JournalTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 1);
         helper.assertTrue(page(player).has(Note.MET), "Met");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void printsAreNoted(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        expect(helper, player, "something_out_there",
+                () -> Tracks.PRINT_FOUND.invoker().onPrintFound(player, Fixtures.beast(helper, TEST, 3, NEXT)));
+        helper.assertValueEqual(page(player).notes(), Set.of(Note.TRACKED), "notes");
+        helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals");
         done(helper, player);
     }
 
@@ -274,6 +285,8 @@ public final class JournalTests {
         }
         helper.assertTrue(Journal.of(player).isComplete(), "Every beast taken and clean");
         helper.assertTrue(has(player, "the_whole_alphabet"), "Advancement");
+        BeastTypes.all().forEach(type -> Fixtures.beast(helper, type, 1, NEXT).open(20));
+        helper.assertTrue(has(player, "old_hand"), "All tricks seen");
         ItemStack book = new ItemStack(JournalItem.JOURNAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, book);
         book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
@@ -426,7 +439,7 @@ public final class JournalTests {
     @GameTest
     public void everyAdvancementLoads(GameTestHelper helper) {
         for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how", "not_just_for_swords",
-                "better_together", "it_remembers_you", "on_a_short_chain", "the_whole_alphabet"}) {
+                "better_together", "it_remembers_you", "on_a_short_chain", "old_hand", "the_whole_alphabet"}) {
             var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
             helper.assertTrue(advancement != null, "Didn't load: " + name);
             var display = advancement.value().display().orElseThrow();
