@@ -41,7 +41,6 @@ public final class Stormheron extends BeastEntity {
     private static final int BETWEEN_STEPS = 8;
     private static final int BETWEEN_BOLTS = 12;
 
-
     /** Of a ring. Whoever stands with the middle of the body inside is hit. */
     private static final float RADIUS = 1.8F;
 
@@ -186,7 +185,6 @@ public final class Stormheron extends BeastEntity {
             }
         }
     }
-
 
     /** What lightning from above would hit in this column: ground, roof or water. Leaves let it through. */
     private static Vec3 onGround(ServerLevel level, Vec3 at) {

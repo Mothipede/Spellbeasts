@@ -195,6 +195,13 @@ public class Leadtoad extends BeastEntity {
         return Math.abs(target.getY() - getY()) <= 1.5;
     }
 
+    /** Whoever turns round just before the lava must not make it hop in, where nobody can fight it. */
+    @Override
+    protected Vec3 aimedPlace(Attack attack, LivingEntity target) {
+        Vec3 place = super.aimedPlace(attack, target);
+        return attack == HOP && Abyss.isBelow(level(), place) ? target.position() : place;
+    }
+
     @Override
     protected double aimsAhead(Attack attack, double distance) {
         return attack == HOP ? AIM_LOCK + HOP_FLIGHT : attack == TONGUE ? AIM_LOCK + TONGUE_GROWS / 2.0 : 0;
@@ -286,10 +293,13 @@ public class Leadtoad extends BeastEntity {
 
     /**
      * One tick's way to the place where the target will be when it lands, if the target just runs on. So the shadow waits in
-     * front of whoever runs. It doesn't go where it would drop into lava or the void.
+     * front of whoever runs, unless it would drop into lava or the void there. Over these it follows nobody.
      */
     private Vec3 wayAbove(LivingEntity target) {
         Vec3 place = ahead(target, HIGH_HOP.active() - FOLLOWS_FOR);
+        if (Abyss.isBelow(level(), place)) {
+            place = target.position();
+        }
         Vec3 way = place.subtract(position()).multiply(1, 0, 1);
         double distance = way.length();
         if (distance > FOLLOW_SPEED) {

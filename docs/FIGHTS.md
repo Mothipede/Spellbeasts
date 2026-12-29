@@ -147,7 +147,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 |---|---|---|---|---|---|
 | Stamp (within 4, every 90 t) | 34/12/30 | A ground ring to 6 blocks | 10.5 | Rears up on its back legs | **Hit the belly**, then jump the ring |
 | Headbutt (in front) | 14/4/16 | 2.5 | 6.5 | Neck pulls in | Step to the side |
-| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line | 8 | Rakes the ground, a stone rises | Step aside |
+| Boulder (5 or more away) | 22/32/20 | Rolls 16 in a line. Every second one goes to where you are running | 8 | Rakes the ground, a stone rises | Step aside; if you run, turn round |
 
 **Trick: the belly.** Between t 10 and 34 of the stamp, hits from the front do full damage. A fifth of its health in one rearing (18 HP at level III, two good hits with an iron sword) topples it: **open 100 t**, on its back.
 **Low health:** it stamps twice in a row, belly showing both times. **Extras:** iron ingots, turtle scutes.
@@ -179,7 +179,7 @@ It stays out for 60 t, then digs back in (16 t).
 **Look:** a grey moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing. Body 7x7x12, ruff 9x6x5, head 5x5x5, feathered antennae 6x1x3, upper wings 17x1x12, lower wings 12x1x9. Dust `#8F8A96` `#A9A3B3` `#C9C3D1`, spots `#2A2438` ringed `#A79BC9`.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** lush caves, dripstone caves, sulfur caves and near the deep dark. Any time.
-**Health** 42. **Speed** 6.4, flying: a little faster than you sprint. Running away doesn't help, only looking does.
+**Health** 42. **Speed** 4.8, flying: it catches a walking player, not a sprinting one.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -252,11 +252,11 @@ It runs past you in a curve and leaves a track of ice plates, up to 24. At the f
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Track run | 24/50/20 | The whole track, 0.7 b/t | 6.5 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
-| Leap (out of the race, if you are off the ice and within 8) | 12/9/14 | 8 in a line, 0.9 b/t | 5 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
+| Leap (out of the race, if you are off the ice and within 8) | 16/9/14 | 8 in a line, 0.9 b/t | 5 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
 | Kick (up close, never twice in a row) | 12/3/12 | 2 | 5, long throw | Turns its back and looks over its shoulder | Step away |
 | Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/4/16 | 1 round each plate | 5 | All plates shine and hum | Get off the ice |
 
-**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps when a gap is close ahead, so a cut always works. Gaps from before the first thump it can still mend.
+**Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps while a plate ahead of it is broken, so a cut always works. Gaps from before the first thump it can still mend.
 **Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
 Plates are small entities, gone after 10 s, never saved, and change no blocks.
 
@@ -524,7 +524,8 @@ It folds from one shape into the next in 40 t. The outline of the new shape show
 8. Every boss resets when all players are dead, and stops at each phase line.
 9. Grandmother Shell: a player standing on her while she is clamped isn't pushed off.
 10. Every sound in our `sounds.json` exists.
-11. Each beast fights a player who circles it, runs away or strafes without watching. Its attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The log has the numbers. Each boss does the same in its last phase.
+11. Each beast fights a player who circles it, runs away or strafes without watching. Its main attacks hit that player now and then, and hardly ever one who heeds the warnings with a delay of 7 t. The Hushmoth's are only measured, because it can't catch a sprinter, and nobody heeds the Stormheron's yet. The log has the numbers.
+12. Each boss in its last phase fights the same three. At least a fifth of its attacks hit each of them. Lunge, dive, plough and dust line miss whoever turns back 7 t after the aim is fixed.
 
 ## 8. The beasts of the expansion
 

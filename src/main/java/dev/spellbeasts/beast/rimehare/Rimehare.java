@@ -38,8 +38,8 @@ public final class Rimehare extends BeastEntity {
     static final Attack TRACK = new Attack("track", 24, 50, 20, 24, 6.5F);
     static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 5);
     static final Attack BLOOM = new Attack("bloom", 24, 4, 16, 1, 5);
-    /** Out of the race, at whoever has left the ice. */
-    static final Attack LEAP = new Attack("leap", 12, 9, 14, 8, 5);
+    /** Out of the race, at whoever has left the ice. Often from close by, so there has to be more time to step aside than usual. */
+    static final Attack LEAP = new Attack("leap", 16, 9, 14, 8, 5);
 
     // The track. Speeds are blocks a tick, angles degrees.
 
@@ -70,10 +70,10 @@ public final class Rimehare extends BeastEntity {
 
     private static final double LEAP_SPEED = LEAP.reach() / LEAP.active();
     private static final double LEAP_RISE = 0.3;
-    /** Nearer to the ice than this, the race itself hits its target. */
-    private static final double OFF_THE_ICE = 1.2;
-    /** It doesn't leap when a gap is so few plates ahead: whoever has cut the ice has earned the fall. */
-    private static final int GAP_AHEAD = 4;
+    /** Nearer to the line of the track than this, the race itself hits its target. */
+    private static final double OFF_THE_ICE = 0.8;
+    /** It runs past so many plates before it may leap, so that there always is a race to see first. */
+    private static final int PLATES_BEFORE_LEAP = 4;
 
     /** When its foot comes down in the animation. */
     private static final List<Integer> THUMPS = List.of(5, 12, 19);
@@ -445,16 +445,31 @@ public final class Rimehare extends BeastEntity {
      * ice any more.
      */
     private boolean leavesTheIce(@Nullable LivingEntity target) {
-        // Not at the very start, so that there always is a race to see first.
-        if (target == null || racingTo < 1 || racingTo > track.size() - GAP_AHEAD || !hasLineOfSight(target)
-                || !track.subList(Math.max(0, racingTo - GAP_AHEAD), racingTo + 1).stream().allMatch(RimePlate::isWhole)) {
+        // Never with a gap ahead: whoever has cut the ice has earned the fall.
+        if (target == null || racingTo < 0 || racingTo > track.size() - PLATES_BEFORE_LEAP || !hasLineOfSight(target)
+                || !track.subList(0, racingTo + 1).stream().allMatch(RimePlate::isWhole)) {
             return false;
         }
         Vec3 way = flatTo(target.position());
-        double nextDistance = track.get(racingTo - 1).position().subtract(target.position()).horizontalDistance();
-        return way.length() < LEAP.reach() && nextDistance >= way.length()
-                && track.stream().noneMatch(plate -> plate.position().subtract(target.position()).horizontalDistance() < OFF_THE_ICE)
+        // After the last plate it comes no nearer, so there it leaps after whoever has run off beyond the ice.
+        boolean comesNearer = racingTo > 0
+                && track.get(racingTo - 1).position().subtract(target.position()).horizontalDistance() < way.length();
+        return way.length() < LEAP.reach() && !comesNearer && !isOnTheIce(target.position())
                 && !Abyss.isOnTheWay(level(), position(), way.normalize(), LEAP.reach());
+    }
+
+    /** Whether the race goes over this place, on a plate or between two. */
+    private boolean isOnTheIce(Vec3 place) {
+        for (int i = 1; i < track.size(); i++) {
+            Vec3 from = track.get(i - 1).position();
+            Vec3 along = track.get(i).position().subtract(from).multiply(1, 0, 1);
+            Vec3 to = place.subtract(from).multiply(1, 0, 1);
+            double share = Math.clamp(to.dot(along) / along.lengthSqr(), 0, 1);
+            if (to.distanceTo(along.scale(share)) < OFF_THE_ICE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Digs its feet in, turns to its target and springs. It lands off the ice, so the race is over. */
