@@ -352,7 +352,8 @@ public final class Emberwolf extends BeastEntity {
                     victim.igniteForSeconds(3);
                 }
             }
-        } else if (now + 1 == secondLungeAt) {
+        } else if (now + 1 == secondLungeAt && getTarget() != null && canReach(getTarget())) {
+            // Not at a prey it can't reach, or the second lunge would put off its retreat.
             startAttack(LUNGE);
         }
     }

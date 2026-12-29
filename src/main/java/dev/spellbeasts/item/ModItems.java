@@ -39,10 +39,13 @@ public final class ModItems {
      * @param color as {@code 0xRRGGBB}
      */
     public static Item spawnEgg(String path, EntityType<? extends Mob> entity, int color) {
-        return register(path + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(entity)
-                .component(DataComponents.ITEM_NAME, Component.translatable("item.spellbeasts.spawn_egg", entity.getDescription()))
-                .component(DataComponents.ITEM_MODEL, Spellbeasts.id("spawn_egg"))
+        Item egg = register(path + "_spawn_egg", SpawnEggItem::new, new Item.Properties().spawns(entity)
                 .component(DataComponents.CUSTOM_MODEL_DATA, tint(color)));
+        // Not in the properties, because the game puts the item's own name and model over those.
+        BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.add(egg.builtInRegistryHolder().key(), (components, context, key) -> components
+                .set(DataComponents.ITEM_NAME, Component.translatable("item.spellbeasts.spawn_egg", entity.getDescription()))
+                .set(DataComponents.ITEM_MODEL, Spellbeasts.id("spawn_egg")));
+        return egg;
     }
 
     /** What the item models read to colour their grey parts. */
