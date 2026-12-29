@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.journal.JournalKeeper;
 import java.util.HashMap;
 import java.util.List;
@@ -281,6 +282,14 @@ public final class PowerEvents {
             guarded(() -> hit.afterwards().forEach(Runnable::run));
         }
         return landed;
+    }
+
+    /** Called when a player's attack is over, for every weapon, right after the game has let Lunge do its work. */
+    public static void afterAttack(ServerPlayer player) {
+        ItemStack weapon = player.getMainHandItem();
+        if (WeaponKind.of(weapon) == WeaponKind.SPEAR) {
+            runEach(player, weapon, Family.MELEE, BeastPower::onStab);
+        }
     }
 
     /** Asks the weapon's beasts about a hit. Null if they have no say in it. */

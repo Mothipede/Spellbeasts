@@ -23,6 +23,7 @@ An axe is melee against creatures and a tool on blocks.
 3. **Everything adds to vanilla enchantments.** Only Fortune and Looting don't add: the higher one counts.
 4. **The same beast in several armour pieces doesn't add.** The highest level counts.
    **A piece of its own:** some beasts do one thing more in one piece, like the Hushmoth in boots. The tooltip of that piece has a line for it. There the level *in that piece* counts, whatever the others hold.
+   **A weapon of its own:** in the same way some beasts do one thing more in a spear, a mace, a bow or a crossbow, on top of what they do in the whole family.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
 7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
@@ -38,7 +39,7 @@ An axe is melee against creatures and a tool on blocks.
 ### Hooks
 | Family | Hooks from SPEC |
 |---|---|
-| Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
+| Melee | `onHit` (before armour), `onKill`, `onStab` for spears, `modifyDrops` |
 | Ranged | `onShot`, `onProjectileHit`, `onFriendHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `onSneakUse`, `modifyDrops` |
 | Guard | `onGuard`, for the shield and the rod |
@@ -65,6 +66,7 @@ Colour `#C9B79A`. Particles `crit`. Sound `entity.hoglin.attack` pitch 0.8.
 | Family | Effect | Numbers |
 |---|---|---|
 | Melee | More damage | +1/1.5/2.5/3/3.5/4.5/6 |
+| *Spear, too* | Every stab carries you forward, like Lunge, for half a point of food. It adds to Lunge. Not while you sneak, ride, glide or swim, or with 3 drumsticks or less | About 1/1.2/1.5/1.8/2.2/2.6/3 blocks on the ground. A level of Lunge is one block |
 | Ranged | More damage at full draw | +2/3.5/6/7.5/9.5/12/15 |
 | Tools | Momentum: each block you break makes the next one faster. Lost after 2 s without breaking one | +4 % a block, up to 20/30/45/60/75/90/120 % |
 | Guard | Throws the creature: away from a shield, towards a rod, never weaker than a plain one | 1/1.5/2/3/4/5/6 damage |
@@ -330,6 +332,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Impaling | Riptail | Weapon, trident | In work |
 | Knockback | Razorback | Shield, armour | Partly: a throw when you block or run into somebody, not with a blow |
 | Looting | Goldwing | Weapon, bow | Like it |
+| Lunge | Razorback | Spear | Like it, and less hungry |
 | Loyalty | Mockmonkey | Weapon | Partly: a weapon you throw comes back, but not a trident you throw as usual |
 | Mending | Mending Stag | Anything | Like it, but with time instead of experience |
 | Multishot | Mockmonkey | Bow, crossbow | Like it |
@@ -346,7 +349,7 @@ What to hunt if you want a certain enchantment. "Like it" means the same thing h
 | Thorns | Emberwolf | Armour | Partly: attackers burn. A Mockmonkey in a shield gives the blow back |
 | Unbreaking | Anvilback | Anything | Like it |
 | **No beast yet** | | | |
-| Bane of Arthropods, Lunge | - | Weapon | Gap |
+| Bane of Arthropods | - | Weapon | Gap |
 | Density, Wind Burst | - | Mace | Gap. A Leadtoad drags enemies together, but adds no damage to a fall |
 | Fire, Blast and Projectile Protection | - | Armour | Gap. Old Cinder's elder power makes fire harmless, a Stormheron does so with lightning |
 | Infinity, Punch, Quick Charge | - | Bow, crossbow | Gap |

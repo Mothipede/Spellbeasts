@@ -5,6 +5,7 @@ import dev.spellbeasts.boss.Elders;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.WeaponKind;
 import java.util.ArrayList;
 import java.util.List;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /** Shows under an item's name how long it stays hot, and what each beast in it does. */
 final class BeastTooltips {
@@ -52,10 +54,9 @@ final class BeastTooltips {
             for (Family family : Family.of(stack)) {
                 lines.add(Component.translatable("spellbeasts.tooltip.beast", beast.displayName(),
                         type.power().describe(type, family, beast.level())).withStyle(ChatFormatting.GRAY));
-                Component piece = family != Family.ARMOUR ? null
-                        : type.power().describePiece(type, slotOf(stack), beast.level());
-                if (piece != null) {
-                    lines.add(Component.translatable("spellbeasts.tooltip.beast", beast.displayName(), piece).withStyle(ChatFormatting.GRAY));
+                Component own = ownLine(type, stack, family, beast.level());
+                if (own != null) {
+                    lines.add(Component.translatable("spellbeasts.tooltip.beast", beast.displayName(), own).withStyle(ChatFormatting.GRAY));
                 }
                 Component pair = type.power().describePair(stack, family, beast.level());
                 if (pair != null) {
@@ -75,6 +76,15 @@ final class BeastTooltips {
             lines.add(Component.translatable("spellbeasts.tooltip.free", free).withStyle(ChatFormatting.DARK_GRAY));
         }
         return lines;
+    }
+
+    /** What the beast does only in this piece of armour or this kind of weapon, or null. */
+    private static @Nullable Component ownLine(BeastType<?> type, ItemStack stack, Family family, int level) {
+        if (family == Family.ARMOUR) {
+            return type.power().describePiece(type, slotOf(stack), level);
+        }
+        WeaponKind kind = WeaponKind.of(stack);
+        return kind == null || kind.family() != family ? null : type.power().describeWeapon(type, kind, level);
     }
 
     private static EquipmentSlot slotOf(ItemStack armour) {
