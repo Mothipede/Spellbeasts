@@ -244,6 +244,15 @@ public abstract class Boss extends Fighter {
         }
     }
 
+    /** Walks straight on where the game finds no path. It finds none for a wide mob in a corner, and it would stand there for good. */
+    @Override
+    protected void moveInFight(LivingEntity target, double distance) {
+        super.moveInFight(target, distance);
+        if (getNavigation().isDone()) {
+            getMoveControl().setWantedPosition(target.getX(), target.getY(), target.getZ(), 1);
+        }
+    }
+
     private boolean isFightingWith(ServerPlayer player) {
         return canAttack(player) && !player.isSpectator() && !player.isCreative()
                 && (lectern == null ? distanceTo(player) < 32 : lectern.arena().contains(player.position()));
