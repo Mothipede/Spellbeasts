@@ -41,8 +41,8 @@ public final class PlacePictures implements FabricClientGameTest {
     private static final int REACH = 20;
     /** A ravine that is cut later leaves a place out, which is meant to be so. Then the next one of that look has to be there. */
     private static final int TRIES = 3;
-    /** How many chunks one sees. */
-    private static final int VIEW = 7;
+    /** How many chunks one sees. No more than this: further out the server leaves away the corners, and the test library would wait for them until it gives up. */
+    private static final int VIEW = 6;
 
     /** A place that the world has made. */
     private record Found(Kind kind, PlacePiece piece) {
