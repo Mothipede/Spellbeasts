@@ -21,7 +21,8 @@ final class AnvilbackRenderer extends BeastRenderer<Anvilback, AnvilbackRenderer
             null,
             AnvilbackAnimations.OPEN,
             AnvilbackAnimations.DEATH,
-            Map.of("stamp", AnvilbackAnimations.STAMP, "butt", AnvilbackAnimations.BUTT, "boulder", AnvilbackAnimations.BOULDER));
+            Map.of("stamp", AnvilbackAnimations.STAMP, "butt", AnvilbackAnimations.BUTT, "boulder", AnvilbackAnimations.BOULDER),
+            AnvilbackAnimations.EAT, AnvilbackAnimations.SLEEP);
 
     AnvilbackRenderer(EntityRendererProvider.Context context) {
         super(context, AnvilbackModule.TYPE, new Model(context.bakeLayer(AnvilbackClientModule.LAYER)), 0.9F);

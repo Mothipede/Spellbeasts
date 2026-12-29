@@ -18,6 +18,7 @@ import net.minecraft.resources.Identifier;
 /** Draws a hind, and the line to the stag she is healing. */
 final class MendingHindRenderer extends MobRenderer<MendingHind, MendingStagRenderState, MendingStagModel> {
     private static final Identifier SKIN = Spellbeasts.id("textures/entity/mending_stag/mending_hind.png");
+    private static final Identifier SKIN_ASLEEP = Spellbeasts.id("textures/entity/mending_stag/mending_hind_asleep.png");
     private static final RenderType EYES = RenderTypes.eyes(Spellbeasts.id("textures/entity/mending_stag/mending_stag_glow.png"));
     private static final String KNEEL = "kneel";
 
@@ -29,12 +30,20 @@ final class MendingHindRenderer extends MobRenderer<MendingHind, MendingStagRend
             public RenderType renderType() {
                 return EYES;
             }
+
+            /** Not while they are shut. */
+            @Override
+            public void submit(PoseStack pose, SubmitNodeCollector collector, int light, MendingStagRenderState state, float yRot, float xRot) {
+                if (!state.isAsleep()) {
+                    super.submit(pose, collector, light, state, yRot, xRot);
+                }
+            }
         });
     }
 
     @Override
     public Identifier getTextureLocation(MendingStagRenderState state) {
-        return SKIN;
+        return state.isAsleep() ? SKIN_ASLEEP : SKIN;
     }
 
     @Override
@@ -48,6 +57,7 @@ final class MendingHindRenderer extends MobRenderer<MendingHind, MendingStagRend
         state.isHind = true;
         state.attack = hind.kneeling.isStarted() ? KNEEL : null;
         state.action.copyFrom(hind.kneeling);
+        state.sleeping = hind.sleeping.getFactor(partialTicks);
         MendingStagRenderer.lowerHead(state, hind.grazing.getFactor(partialTicks));
         MendingStag stag = hind.healedStag();
         state.toHealed = stag == null ? null

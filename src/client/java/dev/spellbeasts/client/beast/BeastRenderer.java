@@ -18,7 +18,8 @@ import net.minecraft.resources.Identifier;
 /**
  * Draws any {@link Fighter}: {@code textures/entity/<id>/<id>.png}, and on top the parts that glow in the dark,
  * {@code <id>_glow.png}, or {@code <id>_glow_0.png} to {@code _3.png} if the glow moves. Only vanilla render types,
- * so shader packs treat it like a vanilla mob.
+ * so shader packs treat it like a vanilla mob. While it sleeps it has {@code <id>_asleep.png} and {@code <id>_asleep_glow.png},
+ * if there are such files.
  */
 public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderState> extends MobRenderer<T, S, BeastModel<S>> {
     private static final int GLOW_FRAMES = 4;
@@ -28,9 +29,14 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final Identifier id;
     /** Whether all its glows come in frames. The first one tells. */
     private final boolean glowMoves;
+    private final boolean hasAsleepSkin;
+    private final boolean glowsAsleep;
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
+        if (!type.bait().isEmpty() && !model.canEat() || type.sleeps() && !model.canSleep()) {
+            throw new IllegalStateException(type.id() + " has no animation for eating or sleeping");
+        }
     }
 
     /** For those that aren't beasts. */
@@ -38,13 +44,20 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
                             float shadow) {
         super(context, model, shadow);
         this.id = id;
-        glowMoves = context.getResourceManager().getResource(texture(id.getPath() + "_glow_0")).isPresent();
+        glowMoves = has(context, "_glow_0");
+        hasAsleepSkin = has(context, "_asleep");
+        glowsAsleep = has(context, "_asleep_glow");
         for (Attack attack : attacks) {
             if (!model.hasAnimationFor(attack.name())) {
                 throw new IllegalStateException(id + " has no animation for its attack " + attack.name());
             }
         }
         addLayer(new GlowLayer(this));
+    }
+
+    /** Whether there is a texture with the name of the beast and this ending. */
+    private boolean has(EntityRendererProvider.Context context, String ending) {
+        return context.getResourceManager().getResource(texture(id.getPath() + ending)).isPresent();
     }
 
     /** File name of the skin, without folder and ending. Override it for a beast that changes its look. */
@@ -59,7 +72,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
     @Override
     public Identifier getTextureLocation(S state) {
-        return texture(skin(state));
+        return texture(state.isAsleep() && hasAsleepSkin ? id.getPath() + "_asleep" : skin(state));
     }
 
     private Identifier texture(String name) {
@@ -72,7 +85,11 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         Attack attack = fighter.shownAttack();
         state.attack = attack == null ? null : attack.name();
         state.isOpen = fighter.isOpen();
-        state.isWeak = fighter instanceof BeastEntity beast && beast.isWeak();
+        if (fighter instanceof BeastEntity beast) {
+            state.isWeak = beast.isWeak();
+            state.eating = beast.eating.getFactor(partialTicks);
+            state.sleeping = beast.sleeping.getFactor(partialTicks);
+        }
         state.action.copyFrom(fighter.actionAnimation);
     }
 
@@ -90,10 +107,10 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
         @Override
         public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-            String glow = glow(state);
+            String glow = !state.isAsleep() ? glow(state) : glowsAsleep ? id.getPath() + "_asleep_glow" : null;
             // Its light goes out when it dies.
             if (glow != null && !state.isInvisible && state.deathTime == 0) {
-                String frame = glowMoves ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";
+                String frame = glowMoves && !state.isAsleep() ? "_" + (int) (state.ageInTicks / TICKS_PER_FRAME) % GLOW_FRAMES : "";
                 collector.order(1).submitModel(getParentModel(), state, poseStack, RenderTypes.eyes(texture(glow + frame)),
                         light, OverlayTexture.NO_OVERLAY, state.outlineColor);
             }

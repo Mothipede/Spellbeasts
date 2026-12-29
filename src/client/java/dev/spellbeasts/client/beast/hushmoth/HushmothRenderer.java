@@ -21,7 +21,8 @@ final class HushmothRenderer extends BeastRenderer<Hushmoth, HushmothRenderer.St
             null,
             HushmothAnimations.OPEN,
             HushmothAnimations.DEATH,
-            Map.of("dust_kiss", HushmothAnimations.DUST_KISS, "scale_cloud", HushmothAnimations.SCALE_CLOUD));
+            Map.of("dust_kiss", HushmothAnimations.DUST_KISS, "scale_cloud", HushmothAnimations.SCALE_CLOUD),
+            HushmothAnimations.EAT, null);
 
     HushmothRenderer(EntityRendererProvider.Context context) {
         super(context, HushmothModule.TYPE, new Model(context.bakeLayer(HushmothClientModule.LAYER)), 0.4F);

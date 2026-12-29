@@ -23,6 +23,8 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     private final KeyframeAnimation open;
     private final KeyframeAnimation death;
     private final Map<String, KeyframeAnimation> attacks;
+    private final @Nullable KeyframeAnimation eat;
+    private final @Nullable KeyframeAnimation sleep;
     private final ModelPart whole;
     private final @Nullable ModelPart lookPart;
 
@@ -36,12 +38,22 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         death = animations.death().bake(root);
         attacks = animations.attacks().entrySet().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().bake(root)));
+        eat = animations.eat() == null ? null : animations.eat().bake(root);
+        sleep = animations.sleep() == null ? null : animations.sleep().bake(root);
         whole = root.getChild("whole");
         this.lookPart = lookPart == null ? null : root.createPartLookup().apply(lookPart);
     }
 
     boolean hasAnimationFor(String attack) {
         return attacks.containsKey(attack);
+    }
+
+    boolean canEat() {
+        return eat != null;
+    }
+
+    boolean canSleep() {
+        return sleep != null;
     }
 
     @Override
@@ -62,7 +74,15 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         float moving = Math.min(state.walkAnimationSpeed * 4, 1);
         float running = run == null ? 0
                 : Math.clamp((state.walkAnimationSpeed - RUN_FROM) / (RUN_FULLY - RUN_FROM), 0, 1);
-        idle.apply((long) (state.ageInTicks * 50), 1 - moving);
+        // It lies down and gets up again smoothly: one movement fades out while the other comes in.
+        float upright = 1 - Math.min(state.eating + state.sleeping, 1);
+        idle.apply((long) (state.ageInTicks * 50), (1 - moving) * upright);
+        if (eat != null && state.eating > 0) {
+            eat.apply((long) (state.ageInTicks * 50), state.eating);
+        }
+        if (sleep != null && state.sleeping > 0) {
+            sleep.apply((long) (state.ageInTicks * 50), state.sleeping);
+        }
         walk.play(state.walkAnimationPos, moving * (1 - running));
         if (run != null) {
             run.play(state.walkAnimationPos, moving * running);
@@ -72,8 +92,8 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
             whole.zRot += Math.max(0, Mth.sin(state.walkAnimationPos * 0.8F)) * 0.12F * moving;
         }
         if (lookPart != null) {
-            lookPart.yRot += Math.clamp(state.yRot, -50, 50) * Mth.DEG_TO_RAD;
-            lookPart.xRot += Math.clamp(state.xRot, -40, 40) * Mth.DEG_TO_RAD;
+            lookPart.yRot += Math.clamp(state.yRot, -50, 50) * upright * Mth.DEG_TO_RAD;
+            lookPart.xRot += Math.clamp(state.xRot, -40, 40) * upright * Mth.DEG_TO_RAD;
         }
     }
 

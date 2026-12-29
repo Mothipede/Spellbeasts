@@ -11,9 +11,18 @@ import org.jspecify.annotations.Nullable;
  * @param open    loops while it is open
  * @param death   20 ticks; replaces the vanilla fall on its side
  * @param attacks one for each attack, by its name
+ * @param eat     loops while it eats its bait; null if it has none
+ * @param sleep   loops while it sleeps; null if it never does
  */
 public record BeastAnimations(AnimationDefinition idle, Gait walk, @Nullable Gait run, AnimationDefinition open,
-                              AnimationDefinition death, Map<String, AnimationDefinition> attacks) {
+                              AnimationDefinition death, Map<String, AnimationDefinition> attacks,
+                              @Nullable AnimationDefinition eat, @Nullable AnimationDefinition sleep) {
+    /** For Binders, bosses and others that never eat or sleep. */
+    public BeastAnimations(AnimationDefinition idle, Gait walk, @Nullable Gait run, AnimationDefinition open,
+                           AnimationDefinition death, Map<String, AnimationDefinition> attacks) {
+        this(idle, walk, run, open, death, attacks, null, null);
+    }
+
     /**
      * A way of walking, with the numbers from the {@code step} lines of the model file.
      *

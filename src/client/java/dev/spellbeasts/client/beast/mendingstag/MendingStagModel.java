@@ -25,7 +25,8 @@ final class MendingStagModel extends BeastModel<MendingStagRenderState> {
                 new BeastAnimations.Gait(MendingStagAnimations.RUN, 17, 0.3F),
                 MendingStagAnimations.OPEN,
                 MendingStagAnimations.DEATH,
-                actions), "neck");
+                actions,
+                MendingStagAnimations.GRAZE, MendingStagAnimations.SLEEP), "neck");
         graze = MendingStagAnimations.GRAZE.bake(root);
         Function<String, ModelPart> parts = root.createPartLookup();
         antlers = parts.apply("antlers");

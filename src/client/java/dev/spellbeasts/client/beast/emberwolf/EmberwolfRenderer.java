@@ -18,7 +18,8 @@ final class EmberwolfRenderer extends BeastRenderer<Emberwolf, EmberwolfRenderer
             new Gait(EmberwolfAnimations.RUN, 11, 0.34F),
             EmberwolfAnimations.OPEN,
             EmberwolfAnimations.DEATH,
-            Map.of("lunge", EmberwolfAnimations.LUNGE, "snap", EmberwolfAnimations.SNAP, "howl", EmberwolfAnimations.HOWL));
+            Map.of("lunge", EmberwolfAnimations.LUNGE, "snap", EmberwolfAnimations.SNAP, "howl", EmberwolfAnimations.HOWL),
+            EmberwolfAnimations.EAT, EmberwolfAnimations.SLEEP);
 
     /** What only this beast has to show. */
     static final class State extends BeastRenderState {

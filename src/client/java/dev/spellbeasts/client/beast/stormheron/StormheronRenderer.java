@@ -18,7 +18,8 @@ final class StormheronRenderer extends BeastRenderer<Stormheron, BeastRenderStat
             null,
             StormheronAnimations.OPEN,
             StormheronAnimations.DEATH,
-            Map.of("call", StormheronAnimations.CALL, "call_triple", StormheronAnimations.CALL_TRIPLE, "spear", StormheronAnimations.SPEAR));
+            Map.of("call", StormheronAnimations.CALL, "call_triple", StormheronAnimations.CALL_TRIPLE, "spear", StormheronAnimations.SPEAR),
+            StormheronAnimations.EAT, StormheronAnimations.SLEEP);
 
     StormheronRenderer(EntityRendererProvider.Context context) {
         super(context, StormheronModule.TYPE,

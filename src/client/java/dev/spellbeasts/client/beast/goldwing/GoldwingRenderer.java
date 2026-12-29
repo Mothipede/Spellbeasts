@@ -29,7 +29,8 @@ final class GoldwingRenderer extends BeastRenderer<Goldwing, GoldwingRenderer.St
             null,
             GoldwingAnimations.OPEN,
             GoldwingAnimations.DEATH,
-            Map.of("swoop", GoldwingAnimations.SWOOP, "feathers", GoldwingAnimations.FEATHERS, "peck", GoldwingAnimations.PECK));
+            Map.of("swoop", GoldwingAnimations.SWOOP, "feathers", GoldwingAnimations.FEATHERS, "peck", GoldwingAnimations.PECK),
+            GoldwingAnimations.EAT, GoldwingAnimations.SLEEP);
 
     private final ItemModelResolver items;
 
