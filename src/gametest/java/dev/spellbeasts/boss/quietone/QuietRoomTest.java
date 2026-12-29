@@ -5,10 +5,13 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.Boss;
+import dev.spellbeasts.client.boss.quietone.QuietRoom;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.test.SilenceTest;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -16,6 +19,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -32,6 +36,8 @@ public final class QuietRoomTest implements FabricClientGameTest {
     private static final BlockPos LECTERN = new BlockPos(0, -60, 3);
     private static final float QUIET = 0.1F;
 
+    /** What the client has played since the last look. */
+    private final Set<Identifier> heard = ConcurrentHashMap.newKeySet();
     private ClientGameTestContext context;
     private TestSingleplayerContext world;
 
@@ -42,7 +48,10 @@ public final class QuietRoomTest implements FabricClientGameTest {
             return;
         }
         this.context = context;
-        context.runOnClient(client -> client.options.showSubtitles().set(true));
+        context.runOnClient(client -> {
+            client.options.showSubtitles().set(true);
+            client.getSoundManager().addListener((sound, event, range, isLoaded) -> heard.add(sound.getIdentifier()));
+        });
         try (TestSingleplayerContext world = context.worldBuilder().create()) {
             this.world = world;
             world.getConnection().waitForChunksRender();
@@ -57,6 +66,7 @@ public final class QuietRoomTest implements FabricClientGameTest {
             wake(new ItemStack(TheQuietOneModule.TYPE.key()));
             hiddenPictures();
             attackPictures();
+            edgeNeverFlashes();
             soundComesBack();
         }
         context.waitTicks(5);
@@ -82,8 +92,12 @@ public final class QuietRoomTest implements FabricClientGameTest {
     private void attackPictures() {
         for (Attack attack : new Attack[] {TheQuietOne.DUST_LINE, TheQuietOne.SNUFF, TheQuietOne.SILK}) {
             stand(3, 4, 0, -6);
+            heard.clear();
             attack(attack, 0, -6);
             context.waitTicks(attack.windUp() - 3);
+            if (attack != TheQuietOne.SNUFF && !heard.contains(TheQuietOneModule.FLUTTER.location())) {
+                throw new AssertionError("Nobody could hear the start of " + attack.name() + ", only " + heard);
+            }
             lookAtMoth();
             picture(attack.name() + "_wind_up");
             context.waitTicks(attack == TheQuietOne.SNUFF ? 40 : attack.active() / 2);
@@ -120,6 +134,21 @@ public final class QuietRoomTest implements FabricClientGameTest {
         context.waitTicks(TheQuietOne.DANCE_ENDS);
         if (context.computeOnClient(client -> client.level.getEntitiesOfClass(FalseMoth.class, client.player.getBoundingBox().inflate(40)).size()) > 0) {
             throw new AssertionError("False moths stayed behind");
+        }
+    }
+
+    /** In a dark room the pale edge must not blink: it grows slowly, and never fades before the kiss is over. */
+    private static void edgeNeverFlashes() {
+        float last = 0;
+        for (int tick = 0; tick <= TheQuietOne.KISS.windUp(); tick++) {
+            float edge = QuietRoom.edgeAt(tick);
+            if (edge < last || edge > last + 0.1F || edge > 0.6F) {
+                throw new AssertionError("The edge jumps from " + last + " to " + edge + " in tick " + tick);
+            }
+            last = edge;
+        }
+        if (last < 0.5F) {
+            throw new AssertionError("Nobody would see the edge");
         }
     }
 
@@ -186,6 +215,7 @@ public final class QuietRoomTest implements FabricClientGameTest {
         });
         context.waitTicks(Boss.PHASE_CHANGE.length() + 5);
     }
+
     private void attack(Attack attack, double x, double z) {
         Vec3 from = place(x, z).add(0, 0.5, 0);
         withMoth(moth -> {

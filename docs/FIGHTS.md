@@ -396,13 +396,13 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
-| Dust line | all | 22/14/24 | Swoops 14 in a line | 12 | A line of dust settles on the floor | Step out of it |
-| Kiss | all | 24/3/20 | Behind you | 11, Darkness 2 s | Two heartbeats, the screen edge pales | Turn round after the second one: it breaks off |
+| Dust line | all | 22/14/24 | Swoops 14 in a line | 14 | A flutter, and a line of dust settles on the floor | Step out of it |
+| Kiss | all | 24/3/20 | Behind you, also on top of a bell | 13, Darkness 2 s | Two heartbeats, the screen edge slowly pales | Turn round after the second one: it breaks off |
 | Snuff | all | 30/200/16 | Half the room goes dark, and the dark bites | 2 every 20 t | Flames lean over | Go to the other half or under a lamp, or ring the bell it hovers at |
-| Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A thread to the bell | Hit it (10 HP) to stop it, or free the bell with 3 hits |
+| Silk | 2, 3 | 40/20/20 | Wraps a bell | - | A flutter, and a thread to the bell | Take 10 health from it to stop it (at x0.4 that is 2 or 3 hits with a good sword), or free the bell with 3 hits |
 | False moths | 3 | 20/0/16, then 12 s | Three more shadows circle with it, each does a dust line | 6 | **Their wing faces stay asleep**, and only the real one sheds dust and bends the flames | Ring the bell nearest to the real one. Any bell clears them; hitting a false one darkens your view for 3 s |
 
-**Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and the bell is wasted, and it comes to kiss you. Each bell rests 20 s, so find it first. Arrows ring them too.
+**Trick: bells.** Ring one while the Quiet One is within its ring, 6.5 blocks: it drops to the floor, **open**. Too far off and the bell is wasted, and it comes to kiss you. Each bell rests 20 s, so find it first. During a kiss no bell reaches it and ringing costs nothing; then it darts off unseen, never to a bell that you already stand at. Arrows ring them too.
 
 ### Long Thunder
 **Remember the song, then play it on the rods.**

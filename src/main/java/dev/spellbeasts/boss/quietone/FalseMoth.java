@@ -84,6 +84,9 @@ public final class FalseMoth extends Entity {
 
     private void tickSwoop(ServerLevel level, int tick) {
         int windUp = TheQuietOne.DUST_LINE.windUp();
+        if (tick == 0) {
+            playSound(TheQuietOneModule.FLUTTER, 1, 1.2F);
+        }
         if (tick < TheQuietOne.LINE_SETTLES) {
             Vec3 to = target.position().subtract(position());
             setYRot(Mth.approachDegrees(getYRot(), (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), 20));

@@ -9,6 +9,7 @@ import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.ArenaLecternBlockEntity;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossTests;
+import dev.spellbeasts.hammer.HammersModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ModItems;
@@ -28,6 +29,7 @@ import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -115,6 +117,37 @@ public final class TheQuietOneTests {
                 .thenIdle(10)
                 .thenExecute(() -> {
                     helper.assertTrue(fight.boss.isOpen(), "The arrow rang the bell");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
+    /** Someone who rings any bell and runs to the next while it kisses them has not found it. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
+    public void noBellReachesItInAKiss(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecute(() -> {
+                    fight.player.snapTo(fight.at(6, 6));
+                    fight.boss.snapTo(fight.at(-6, -6));
+                    fight.ring(6, 6);
+                    helper.assertTrue(fight.boss.currentAttack() == TheQuietOne.KISS, "It comes for the ringer");
+                    fight.player.snapTo(fight.at(6, -6));
+                })
+                .thenExecuteFor(TheQuietOne.KISS.length() - 2, () -> {
+                    fight.ring(6, -6);
+                    helper.assertFalse(fight.boss.isOpen(), "It isn't found, only near");
+                    helper.assertTrue(fight.isReady(6, -6), "The bell should cost nothing");
+                })
+                .thenExecute(() -> {
+                    helper.assertTrue(fight.distanceTo(new BlockPos(6, 0, -6)) < TheQuietOneArena.REACH, "It should have been in reach");
+                })
+                .thenIdle(4)
+                .thenExecute(() -> {
+                    fight.ring(6, -6);
+                    helper.assertFalse(fight.boss.isOpen(), "It should have darted off after the kiss");
+                    helper.assertFalse(fight.isReady(6, -6), "That was another wrong bell");
                     fight.leave();
                 })
                 .thenSucceed();
@@ -602,6 +635,27 @@ public final class TheQuietOneTests {
                 .thenSucceed();
     }
 
+    /** Only an ender pearl gets anyone up there, and its other attacks would pass below. */
+    @GameTest(structure = BossTests.STRUCTURE, maxTicks = 700)
+    public void onTopOfABellOnlyTheKissComes(GameTestHelper helper) {
+        Fight fight = new Fight(helper);
+        Set<Attack> attacks = new HashSet<>();
+        helper.startSequence()
+                .thenIdle(BossTests.WAKING)
+                .thenExecuteFor(500, () -> {
+                    fight.player.snapTo(fight.at(6, 6).add(0, 4, 0));
+                    if (fight.boss.currentAttack() != null) {
+                        attacks.add(fight.boss.currentAttack());
+                    }
+                })
+                .thenExecute(() -> {
+                    helper.assertValueEqual(attacks, Set.of(TheQuietOne.KISS), "attacks");
+                    helper.assertTrue(fight.loss() > 0, "And it hurts");
+                    fight.leave();
+                })
+                .thenSucceed();
+    }
+
     /** Pressed into the round wall, a player is still in the room. */
     @GameTest(structure = BossTests.STRUCTURE, maxTicks = 200)
     public void aNicheInTheWallIsInTheRoom(GameTestHelper helper) {
@@ -689,13 +743,14 @@ public final class TheQuietOneTests {
                 .thenExecute(() -> {
                     Spellbeasts.LOGGER.info("The Quiet One (found in {} ticks) fell after {} s: opened {} times, {} damage taken, attacks {}",
                             finds, fight.boss.tickCount / 20, openings[0], lost[0], attacks.stream().map(Attack::name).toList());
+                    helper.assertTrue(BossTests.isBeaten(fight.lectern), "It should be beaten, not asleep again");
                     helper.assertTrue(phases.containsAll(List.of(1, 2, 3)), "It should go through all phases, not only " + phases);
                     helper.assertTrue(attacks.contains(TheQuietOne.SILK) && attacks.contains(TheQuietOne.FALSE_MOTHS), "Each phase brings something new");
                     helper.assertTrue(openings[0] >= 3, "Bells brought it down " + openings[0] + " times");
                     helper.assertTrue(lost[0] > 0, "It fights back");
                     helper.assertTrue(BeastItems.get(sword, HushmothModule.TYPE.id()).elder(), "The hot sword holds the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
-                    helper.assertTrue(BossTests.isBeaten(fight.lectern), "The lectern remembers");
+                    helper.assertValueEqual(Fixtures.count(helper, HammersModule.THE_QUIET_ONE), 1, "hammers");
                     helper.assertTrue(BossTests.isDoorOpen(fight.lectern), "The door opens");
                     fight.assertTidy();
                 })
@@ -831,7 +886,7 @@ public final class TheQuietOneTests {
             down = 0;
             BlockPos bell = TheQuietOneArena.BELLS.stream().filter(plan -> isReady(plan.getX(), plan.getZ()) && distanceTo(plan) < 6)
                     .min(Comparator.comparingDouble(this::distanceTo)).orElse(null);
-            heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE ? 0 : heard + 1;
+            heard = bell == null || boss.currentAttack() == Boss.PHASE_CHANGE || boss.currentAttack() == TheQuietOne.KISS ? 0 : heard + 1;
             // It takes a moment to find out where it is.
             if (heard < finds) {
                 return false;
@@ -846,11 +901,16 @@ public final class TheQuietOneTests {
             return boss.isOpen();
         }
 
+        /** One step at a sprint. Walls stop it as they stop a real player, who can't be knocked out of the room through them. */
         private void runTo(Vec3 place, double near) {
             Vec3 way = place.subtract(player.position()).multiply(1, 0, 1);
-            Vec3 next = player.position().add(way.normalize().scale(0.26));
-            if (way.length() > near && lectern.arena().contains(next)) {
-                player.snapTo(next);
+            if (way.length() > near) {
+                Vec3 step = way.normalize().scale(0.26);
+                player.move(MoverType.SELF, step);
+                if (player.horizontalCollision) {
+                    // Round the lectern or a pillar.
+                    player.move(MoverType.SELF, step.yRot((float) Math.PI / 2));
+                }
             }
         }
 

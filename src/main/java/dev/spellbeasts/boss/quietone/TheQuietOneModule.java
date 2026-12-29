@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 public final class TheQuietOneModule {
     static final SoundEvent HURT = ModSounds.register("boss.the_quiet_one.hurt");
     static final SoundEvent DEATH = ModSounds.register("boss.the_quiet_one.death");
+    static final SoundEvent FLUTTER = ModSounds.register("boss.the_quiet_one.flutter");
     static final SoundEvent SWOOP = ModSounds.register("boss.the_quiet_one.swoop");
     static final SoundEvent HEARTBEAT = ModSounds.register("boss.the_quiet_one.heartbeat");
     static final SoundEvent CAUGHT = ModSounds.register("boss.the_quiet_one.caught");

@@ -1,6 +1,7 @@
 {
   "boss.the_quiet_one.hurt": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.hurt", "sounds": [{"name": "minecraft:entity.phantom.hurt", "type": "event", "pitch": 0.6, "volume": 1}]},
   "boss.the_quiet_one.death": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.death", "sounds": [{"name": "minecraft:entity.phantom.death", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.the_quiet_one.flutter": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.flutter", "sounds": [{"name": "minecraft:entity.phantom.flap", "type": "event", "pitch": 0.7, "volume": 0.7}]},
   "boss.the_quiet_one.swoop": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.swoop", "sounds": [{"name": "minecraft:entity.phantom.swoop", "type": "event", "pitch": 0.6, "volume": 1}]},
   "boss.the_quiet_one.heartbeat": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.heartbeat", "sounds": [{"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.9, "volume": 1}]},
   "boss.the_quiet_one.caught": {"subtitle": "subtitles.spellbeasts.boss.the_quiet_one.caught", "sounds": [{"name": "minecraft:entity.bat.takeoff", "type": "event", "pitch": 0.5, "volume": 1}]},

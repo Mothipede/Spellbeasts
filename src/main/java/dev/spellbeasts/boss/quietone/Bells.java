@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -21,6 +22,8 @@ final class Bells {
     static final int REST = 20 * 20;
     /** So many blows tear the silk off. */
     static final int BLOWS = 3;
+    /** Blocks from below a bell to someone who can ring it. */
+    private static final double RINGS_FROM = 5;
     private static final int HUM_EVERY = 40;
     /** Each bell hums its own note, so a player learns to hear which one it is. */
     private static final float[] PITCHES = {0.7F, 0.94F, 1.19F, 1.5F};
@@ -56,6 +59,12 @@ final class Bells {
 
     @Nullable Bell at(BlockPos pos) {
         return all.stream().filter(bell -> bell.pos.equals(pos)).findFirst().orElse(null);
+    }
+
+    /** The bells that one of these players is close enough to ring. */
+    List<Bell> near(List<ServerPlayer> players) {
+        return all.stream().filter(bell -> players.stream()
+                .anyMatch(player -> player.position().closerThan(Vec3.atBottomCenterOf(bell.pos.below(2)), RINGS_FROM))).toList();
     }
 
     List<Bell> ready() {
@@ -141,7 +150,7 @@ final class Bells {
         }
     }
 
-    /** Everything in this room is quiet except what is played as a hostile sound. */
+    /** As the voice of a monster, because the sounds of blocks are hushed in this room. */
     void play(Bell bell, SoundEvent sound, float volume) {
         level.playSound(null, bell.pos, sound, SoundSource.HOSTILE, volume, sound == TheQuietOneModule.HUM ? bell.pitch : 1);
     }

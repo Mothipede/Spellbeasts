@@ -42,8 +42,8 @@ import org.jspecify.annotations.Nullable;
  * that lean away from it and the hum of the bell above it tell where it is. A bell rung in time brings it down.
  */
 public final class TheQuietOne extends Boss {
-    static final Attack DUST_LINE = new Attack("dust_line", 22, 14, 24, 14, 12);
-    public static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 11);
+    static final Attack DUST_LINE = new Attack("dust_line", 22, 14, 24, 14, 14);
+    public static final Attack KISS = new Attack("kiss", 24, 3, 20, 2.5F, 13);
     /** The active ticks are those of the darkness. */
     static final Attack SNUFF = new Attack("snuff", 30, 200, 16, 0, 2);
     /** Wraps a bell at the end of its active ticks. */
@@ -218,7 +218,7 @@ public final class TheQuietOne extends Boss {
         }
         // It falls when it is brought down, and hangs in the air otherwise.
         setNoGravity(!isOpen());
-        bells.tick(bell -> !isOpen() && currentAttack() != PHASE_CHANGE
+        bells.tick(bell -> !isBeyondBells()
                 && (bell.reaches(position()) || falseMoths.stream().anyMatch(moth -> bell.reaches(moth.position()))));
         if (darkSide != null && currentAttack() != SNUFF) {
             // However the snuffing ended.
@@ -280,7 +280,7 @@ public final class TheQuietOne extends Boss {
             return;
         }
         if (hover == null) {
-            hover = chooseHover();
+            hover = chooseHover(false);
             flightTicks = 0;
         }
         flyTo(hover, SPEED);
@@ -290,15 +290,21 @@ public final class TheQuietOne extends Boss {
         }
     }
 
-    /** Some way off, and not right beside a player who already waits at a bell, if there is such a place. */
-    private Vec3 chooseHover() {
+    /**
+     * Some way off, and not right beside a player, if there is such a place.
+     *
+     * @param afterKiss then also not where a player who already waits at a bell could ring it at once
+     */
+    private Vec3 chooseHover(boolean afterKiss) {
         List<ServerPlayer> players = playersInside();
+        List<Bell> attended = afterKiss ? bells.near(players) : List.of();
         List<Vec3> all = new ArrayList<>();
         for (int i = 0; i < 8; i++) {
             all.add(middle().add(new Vec3(HOVER_AT, 0, 0).yRot((float) (Math.PI / 4 * i))));
         }
         List<Vec3> good = all.stream().filter(place -> !place.closerThan(position(), 6)
-                && players.stream().noneMatch(player -> player.position().closerThan(place, 4.5))).toList();
+                && players.stream().noneMatch(player -> player.position().closerThan(place, 4.5))
+                && attended.stream().noneMatch(bell -> bell.reaches(place))).toList();
         List<Vec3> places = good.isEmpty() ? all : good;
         return places.get(random.nextInt(places.size()));
     }
@@ -332,6 +338,14 @@ public final class TheQuietOne extends Boss {
 
     // Bells
 
+    /**
+     * Whether a bell can do nothing to it now. During a kiss everyone knows where it is, so ringing the next bell then would
+     * bring it down without ever finding it.
+     */
+    private boolean isBeyondBells() {
+        return isOpen() || currentAttack() == PHASE_CHANGE || currentAttack() == KISS;
+    }
+
     boolean hasBell(BlockPos pos) {
         return bells != null && bells.at(pos) != null;
     }
@@ -352,8 +366,8 @@ public final class TheQuietOne extends Boss {
             return false;
         }
         bells.play(bell, TheQuietOneModule.BELL, 3);
-        if (isOpen() || currentAttack() == PHASE_CHANGE) {
-            // It can't do anything now, so it costs nothing either.
+        if (isBeyondBells()) {
+            // Then it costs nothing either.
             return true;
         }
         endDance(level);
@@ -381,6 +395,10 @@ public final class TheQuietOne extends Boss {
     protected List<Attack> options(LivingEntity target, double distance) {
         if (arena() == null || danceTick >= 0 || hoverTicks < HOVERS[phase()]) {
             return List.of();
+        }
+        if (isHighUp(target)) {
+            // Nothing else reaches the top of a bell.
+            return placeBehind(target, target.getYHeadRot()) == null ? List.of() : List.of(KISS);
         }
         if (phase() == LAST_PHASE && tickCount >= nextDance) {
             return List.of(FALSE_MOTHS);
@@ -413,6 +431,10 @@ public final class TheQuietOne extends Boss {
         if (tick == 0) {
             // Whatever it does, it then looks for a new place.
             leaveHover();
+            if (attack == DUST_LINE || attack == SILK) {
+                // For whoever looks the other way.
+                playSound(TheQuietOneModule.FLUTTER, 1, 1);
+            }
         }
         if (attack == DUST_LINE) {
             tickDustLine(level, tick);
@@ -497,6 +519,12 @@ public final class TheQuietOne extends Boss {
         if (tick == FIRST_BEAT || tick == SECOND_BEAT) {
             playSound(TheQuietOneModule.HEARTBEAT, 1.5F, 1);
         }
+        if (tick == KISS.length() - 1) {
+            // Off and out of sight, or the ringer of a wrong bell would only have to ring the next one now.
+            hover = chooseHover(true);
+            teleportTo(hover.x, hover.y, hover.z);
+            return;
+        }
         if (kissFailed) {
             Vec3 away = position().subtract(target.position()).multiply(1, 0, 1).normalize();
             setDeltaMovement(tick < KISS.windUp() ? away.scale(0.12) : Vec3.ZERO);
@@ -520,7 +548,7 @@ public final class TheQuietOne extends Boss {
     /** The free place at someone's back if they look this way, or as near to that as walls allow; null if there is none. */
     private @Nullable Vec3 placeBehind(LivingEntity target, float yaw) {
         // Someone on top of a bell is no safer than on the floor, but it doesn't follow every jump.
-        double height = target.getY() > middle().y + 1.5 ? target.getY() : middle().y;
+        double height = isHighUp(target) ? target.getY() : middle().y;
         for (float turn : BEHIND) {
             Vec3 way = Vec3.directionFromRotation(0, yaw + turn).scale(1.9);
             Vec3 place = new Vec3(target.getX() + way.x, height, target.getZ() + way.z);
@@ -529,6 +557,11 @@ public final class TheQuietOne extends Boss {
             }
         }
         return null;
+    }
+
+    /** Whether someone stands where it doesn't reach them in its usual flight. The lectern is lower than that. */
+    private boolean isHighUp(LivingEntity target) {
+        return target.getY() > middle().y + 1.5;
     }
 
     // Snuff
