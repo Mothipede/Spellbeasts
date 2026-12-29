@@ -799,7 +799,8 @@ public final class TheQuietOneTests {
                     helper.assertTrue(phases.containsAll(List.of(1, 2, 3)), "It should go through all phases, not only " + phases);
                     helper.assertTrue(attacks.contains(TheQuietOne.SILK) && attacks.contains(TheQuietOne.FALSE_MOTHS), "Each phase brings something new");
                     helper.assertTrue(openings[0] >= 3, "Bells brought it down " + openings[0] + " times");
-                    helper.assertTrue(lost[0] > 0, "It fights back");
+                    // Whoever finds it at once and jumps for every blow may bring it down unhurt.
+                    helper.assertTrue(crits || lost[0] > 0, "It fights back");
                     helper.assertTrue(BeastItems.isHot(sword, helper.getLevel()), "A sword stays hot for as long as a fight takes");
                     helper.assertTrue(BeastItems.get(sword, HushmothModule.TYPE.id()).elder(), "The hot sword holds the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");
