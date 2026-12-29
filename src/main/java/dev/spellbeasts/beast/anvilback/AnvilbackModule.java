@@ -28,14 +28,17 @@ public final class AnvilbackModule {
     static final SoundEvent SLAM = sound("slam");
     static final SoundEvent BUTT = sound("butt");
     static final SoundEvent RAKE = sound("rake");
+    /** A rare one, when its shell rushes over the ground. */
+    static final SoundEvent SPIN = sound("spin");
     /** The power at work. */
     static final SoundEvent POWER = ModSounds.register("power.anvilback");
 
     public static final BeastType<Anvilback> TYPE = BeastType.builder("anvilback", Anvilback::new)
-            .size(1.6F, 1.4F).health(90).speed(1.2F)
+            .size(1.6F, 1.4F).health(200).speed(2.2F)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
             .color(0x8E9A78)
-            .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER)
+            .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER, Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
+            .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
             .noticesWithin(5)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.CACTUS).sleepsAtSunrise()

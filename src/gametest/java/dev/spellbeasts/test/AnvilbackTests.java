@@ -162,7 +162,7 @@ public final class AnvilbackTests {
     }
 
     @GameTest(maxTicks = 200)
-    public void aFifthThroughTheBellyTopplesIt(GameTestHelper helper) {
+    public void twoGoodHitsThroughTheBellyToppleIt(GameTestHelper helper) {
         Anvilback beast = anvilback(helper, MIDDLE);
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 3, 0));
         Poses.attack(beast, STAMP);
@@ -170,7 +170,7 @@ public final class AnvilbackTests {
             hit(player, beast, BACK, 100);
             helper.assertFalse(beast.isOpen(), "Hits on the shell must not topple it");
             assertLoses(helper, beast, 9, () -> hit(player, beast, FRONT, 9));
-            helper.assertFalse(beast.isOpen(), "9 of 18");
+            helper.assertFalse(beast.isOpen(), "9 of 13");
         });
         helper.runAfterDelay(26, () -> {
             hit(player, beast, FRONT, 9.5F);
@@ -178,8 +178,8 @@ public final class AnvilbackTests {
         });
         // On its back it takes double damage from everywhere, and it never stamps.
         helper.runAfterDelay(50, () -> assertLoses(helper, beast, 4, () -> hit(player, beast, BACK, 2)));
-        helper.runAfterDelay(120, () -> helper.assertTrue(beast.isOpen(), "It should lie there for 100 ticks"));
-        helper.runAfterDelay(128, () -> {
+        helper.runAfterDelay(100, () -> helper.assertTrue(beast.isOpen(), "It should lie there for 80 ticks"));
+        helper.runAfterDelay(110, () -> {
             helper.assertFalse(beast.isOpen(), "It should be up again");
             Fixtures.leave(player);
             helper.succeed();

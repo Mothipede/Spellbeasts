@@ -9,6 +9,9 @@ import kit.Tex;
 public final class HundredhideTortoise extends Hundredhide {
     public HundredhideTortoise() { super("hundredhide_tortoise"); }
 
+    /** What only a rare Anvilback has is never seen on it. */
+    @Override public java.util.List<String> hidden(Look look) { return Anvilback.RARE; }
+
     @Override void shape(Tex t) {
         // Covers: every plate is one hide with a line of thread along its edges.
         cover(t, "scute_1_l", BOAR);
