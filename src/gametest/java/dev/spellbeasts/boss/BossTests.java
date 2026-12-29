@@ -40,6 +40,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.entity.vehicle.boat.Boat;
@@ -200,6 +201,25 @@ public final class BossTests {
                     if (!player.hasDisconnected()) {
                         Fixtures.leave(player);
                     }
+                })
+                .thenSucceed();
+    }
+
+    /** The game gives nothing more than 1024 health. What a boss should have beyond that makes it take less instead. */
+    @GameTest(structure = STRUCTURE)
+    public void healthBeyondTheLimitCountsToo(GameTestHelper helper) {
+        ArenaLecternBlockEntity lectern = arena(helper, NineSwordsModule.TYPE);
+        ServerPlayer player = playerIn(helper, lectern);
+        Boss boss = wake(lectern, player);
+        helper.startSequence()
+                .thenIdle(WAKING)
+                .thenExecute(() -> {
+                    float before = boss.getHealth();
+                    double wanted = boss.getAttribute(Attributes.MAX_HEALTH).getBaseValue();
+                    helper.assertTrue(wanted > before, "This test needs a boss with more health than the game allows");
+                    hit(boss, player, 100);
+                    helper.assertTrue(Math.abs(before - boss.getHealth() - 100 * 0.4 * before / wanted) < 0.1, "It lost " + (before - boss.getHealth()));
+                    leave(player, lectern);
                 })
                 .thenSucceed();
     }

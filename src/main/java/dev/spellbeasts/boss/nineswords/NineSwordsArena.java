@@ -55,17 +55,18 @@ final class NineSwordsArena extends ArenaPlan {
         if (scatter(x, z, 9) == 0) {
             return Blocks.ROOTED_DIRT;
         }
-        return isPath ? Blocks.PACKED_MUD : Blocks.COARSE_DIRT;
+        return isPath ? Blocks.PACKED_MUD : Blocks.DIRT;
     }
 
     private static Block wall(int x, int y, int z) {
         // The trunks lean a little, or it would look like a hall with pillars.
         double turn = Math.atan2(z, x) / Math.TAU * TRUNKS + y * 0.06;
-        boolean isTrunk = Math.abs(turn - Math.round(turn)) < 0.2;
-        if (isTrunk) {
-            return Blocks.DARK_OAK_WOOD;
+        double beside = Math.abs(turn - Math.round(turn));
+        if (beside < 0.2) {
+            // Glowing knots at the height of its flanks, where one has to see which hilt is loose.
+            return y == 3 && beside < 0.08 ? Blocks.SHROOMLIGHT : Blocks.DARK_OAK_WOOD;
         }
-        return scatter(x + y * 3, z - y * 5, 4) == 0 ? Blocks.ROOTED_DIRT : Blocks.MUDDY_MANGROVE_ROOTS;
+        return scatter(x + y * 3, z - y * 5, 3) == 0 ? Blocks.PACKED_MUD : Blocks.ROOTED_DIRT;
     }
 
     private static Block ceiling(int x, int z, double distance) {
@@ -81,7 +82,7 @@ final class NineSwordsArena extends ArenaPlan {
     private static boolean isLamp(int x, int z) {
         int ax = Math.abs(x);
         int az = Math.abs(z);
-        return ax == 5 && az == 5 || ax == 10 && az == 4 || ax == 4 && az == 10;
+        return ax == 5 && az == 5 || ax == 10 && az == 4 || ax == 4 && az == 10 || Math.min(ax, az) == 0 && Math.max(ax, az) == 7;
     }
 
     /** A number from 0 up to but not including this many, always the same for the same place. */

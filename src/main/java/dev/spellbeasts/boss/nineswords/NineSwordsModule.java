@@ -44,7 +44,7 @@ public final class NineSwordsModule {
 
     public static final EntityType<OldBlade> BLADE = registerBlade();
 
-    public static final BossType<NineSwords> TYPE = BossType.register("nine_swords", NineSwords::new, 1.8F, 1.8F, Boss.attributes(1350, 4.8),
+    public static final BossType<NineSwords> TYPE = BossType.register("nine_swords", NineSwords::new, 1.8F, 1.8F, Boss.attributes(1250, 4.8),
             List.of(Boss.PHASE_CHANGE, NineSwords.HORN_LEFT, NineSwords.HORN_RIGHT, NineSwords.HORN_HIGH, NineSwords.GALLOP, NineSwords.GALLOP_BACK,
                     NineSwords.WALLOW_LEFT, NineSwords.WALLOW_RIGHT, NineSwords.CLOD_RAIN, NineSwords.OLD_IRON),
             RazorbackModule.TYPE, new NineSwordsArena(), SoundEvents.MUSIC_DISC_STAL, BossEvent.BossBarColor.RED);

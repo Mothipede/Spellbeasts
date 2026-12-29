@@ -75,7 +75,7 @@ public abstract class Fighter extends Monster {
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
     private static final int BURN_CREDIT = 15 * 20;
-    private static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
+    protected static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
 
     private static final EntityDataAccessor<Integer> DATA_LEVEL =
             SynchedEntityData.defineId(Fighter.class, EntityDataSerializers.INT);

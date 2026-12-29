@@ -165,7 +165,7 @@ Finish her with a hot item, and while you wear or hold it, sneaking stops the ne
 
 ### Nine Swords
 
-An old wild bull, an aurochs with 1350 health, in a round den of earth and roots with nothing in it to use. `/spellbeasts boss nine_swords` on open ground, then the Rusty Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+An old wild bull, an aurochs with 1250 health, in a round den of earth and roots with nothing in it to use. `/spellbeasts boss nine_swords` on open ground, then the Rusty Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
 
 **Its trick:** after its third hook, and after the way back of a gallop, one of the nine hilts in its hide wobbles, glints and clinks for not quite 2 seconds. Click on the bull with anything in your hand: the blade comes out and it is **open** for 4 seconds. The blade sticks in the ground behind you. In phase 3 it calls them all back, along lines on the floor, so where you pulled decides where you can stand.
 
@@ -195,7 +195,7 @@ A giant old squid with 700 health in a round cistern with four basins. `/spellbe
 
 ### Slow Winter
 
-An old polar bear with 1650 health and a coat of ice, in a round den with four campfires. `/spellbeasts boss slow_winter` on open ground, then the Winter Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
+An old polar bear with 1300 health and a coat of ice, in a round den with four campfires. `/spellbeasts boss slow_winter` on open ground, then the Winter Key on the lectern. Key, door, runesilver, essence and waking it again work as with Old Cinder. It drops no hammer.
 
 **Its trick:** only a red-hot weapon or a shot from a red-hot bow breaks the coat: **open** for 5 seconds. Sneak and use the weapon on one of the fires. When the bear gets up, everything you carry goes cold the coat grows again, and the two fires nearest to it go out. Its breath puts out the fires it sweeps over for 20 seconds, but never the last one.
 
@@ -206,7 +206,7 @@ An old polar bear with 1650 health and a coat of ice, in a round den with four c
 
 ### Hundredhide
 
-The first beast, with 1600 health, on a round white page under the open sky. It has no key of its own: four glowing keys of different Elders wake it, whichever you have. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
+The first beast, with 1200 health, on a round white page under the open sky. It has no key of its own: four glowing keys of different Elders wake it, whichever you have. A key glows once its Elder has been beaten; a copy glows when you touch the lectern of a beaten Elder with it. Lost one? Four essence of that kind of beast and four runesilver ingots make a new one.
 
 `/spellbeasts boss hundredhide` on open ground builds the arena and gives you four glowing keys. Put one on each stand beside the lectern. They stay there until it falls, however often you try.
 

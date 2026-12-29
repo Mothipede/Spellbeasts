@@ -27,6 +27,8 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -74,7 +76,7 @@ public abstract class Boss extends Fighter {
         xpReward = EXPERIENCE;
     }
 
-    /** What every boss starts from. */
+    /** What every boss starts from. The health may be more than the 1024 that the game allows, see {@link #partOfItsHealth}. */
     public static AttributeSupplier.Builder attributes(double health, double blocksPerSecond) {
         return baseAttributes().add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, walkingSpeed(blocksPerSecond))
                 .add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1);
@@ -302,9 +304,19 @@ public abstract class Boss extends Fighter {
             return amount;
         }
         // Never past the end of a phase, however hard the blow.
-        return Math.min(amount * share(source), getHealth() - endOfPhase());
+        return Math.min(amount * share(source) * partOfItsHealth(), getHealth() - endOfPhase());
     }
 
+    /**
+     * The game cuts off the health of any creature at 1024. A boss that should have more, by itself or because of several
+     * players, takes that much less damage instead. This is the part of its health that it really has.
+     */
+    private float partOfItsHealth() {
+        AttributeInstance health = getAttribute(Attributes.MAX_HEALTH);
+        AttributeModifier crowd = health.getModifier(MANY_PLAYERS);
+        double wanted = health.getBaseValue() * (crowd == null ? 1 : 1 + crowd.amount());
+        return (float) (getMaxHealth() / wanted);
+    }
     /** Only players hurt it, and the helpers from their books, whose blows count as theirs. No golem wins the fight for them. */
     @Override
     public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {

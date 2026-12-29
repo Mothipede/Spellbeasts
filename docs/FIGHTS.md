@@ -443,7 +443,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 ### Rules
 - **Waking:** use the key on the lectern in the middle of the arena. The door shuts. The key isn't used up, and once it has woken the Elder this lectern works without one, so dying with it costs nothing. When the Elder dies, the key begins to glow: any four glowing keys wake Hundredhide, which has no key of its own.
 - **One normal hitbox each.** None needs extra parts.
-- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts.
+- Damage is in plain numbers on Normal. Health +50 % for each extra player in the arena when the fight starts. The game allows no more than 1024: a boss that should have more takes that much less damage instead.
 - **Phases** at 66 % and 33 %. Health stops at the line, and a 60 t change follows in which nobody gets hurt.
 - **Open means x1.5, for 100 t** unless its sheet says otherwise. Otherwise the boss takes less, as on its sheet, so you can win without the trick, slowly.
 - **Long charges, dives and stones aim ahead of a runner,** as for the beasts. Whoever stands still is aimed at directly, so luring works.
@@ -520,7 +520,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** an old wild bull, an aurochs, 1.8 x 1.8, 2.9 long, huge in the shoulder and lean behind, with wide horns that turn forward, a grey muzzle, one torn ear and scars that have healed white. Nine hilts stand in its hide: four in each flank and one in the neck. Hide `#2B2320` `#4A3D36` `#6E5F55`, muzzle `#A39A90`, rust `#8A4B2A` `#B8693A`. The one glowing accent: the hilt that is loose glints `#FFB45A`.
 **Sound:** it lows, snorts and bellows, and there is iron: a loose hilt clinks.
 **Arena:** round, 27 across, 7 high, trodden earth between roots as thick as a wall. Nothing in it but the lectern: this is the plain duel.
-**Health** 1350. **Speed** 4.8. **It takes x0.4, open x1.5,** and x0.7 instead of x0.4 once all nine blades are out.
+**Health** 1250. **Speed** 4.8. **It takes x0.4, open x1.5,** and x0.7 instead of x0.4 once all nine blades are out.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -580,7 +580,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Look:** a very old polar bear, 1.8 x 1.8, about 3 long, lean and high in the shoulder, one eye blind. Plates of clear ice lie on its brow, shoulders, back and rump; they are gone while it is open. Fur `#7E8B96` `#A9B4BA` `#D3D8D6`, ice `#A9DDF0`, eye and breath `#8FE3FF`.
 **Sound:** a tired, wide chest, and ice that creaks with every sound it makes.
 **Arena:** round, 27 across, 8 high, packed ice and spruce, with a grey floor on which frost can be read. Four lit campfires in rings of stone, 8.5 from the middle on the diagonals.
-**Health** 1650. **Speed** 4.4. **With its coat it takes x0.35, open x1.5.** Its fires, and any other, can't hurt it.
+**Health** 1300. **Speed** 4.4. **With its coat it takes x0.35, open x1.5.** Its fires, and any other, can't hurt it.
 
 | Attack | Phase | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|---|
@@ -602,7 +602,7 @@ No beast in your hand: he sends a grey wolf with 30 health that anything can hur
 **Sound:** it has no throat, only pages. A library moves with it, and far below something breathes.
 **Waking:** four glowing keys of different Elders, whichever you have, on the stands round the lectern, in the middle of the Blank Page. The last one wakes it. The keys wait in their stands until it falls, so a lost fight costs none. Then they are used up.
 **Arena:** round and flat under the open sky, 33 across with its rim of curled paper 4 high. Four ink pools 5x5, their middles at (+-8, +-8), an ankle deep. They slow whoever wades in them.
-**Health** 1600. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
+**Health** 1200. **Speed** 4.8 as a wolf, 1.7 as a tortoise, 3.6 as a heron.
 
 It folds from one shape into the next in 40 t. The new shape is there from the 16th on. **It reads your steps:** "ahead" below means the place where you will be if you go on like this. So running straight on is no answer, but turning is.
 
