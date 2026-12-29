@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -435,9 +436,11 @@ public final class Keymaster extends Binder {
             turnkeysLeft = 0;
             endDuel(level, false);
         }
+        // Before the blow, because he drops the keys during it if it kills him.
+        UUID newcomer = source.getEntity() instanceof ServerPlayer player && fighters.add(player.getUUID()) ? player.getUUID() : null;
         boolean hurt = super.hurtServer(level, source, damage);
-        if (hurt && source.getEntity() instanceof ServerPlayer player) {
-            fighters.add(player.getUUID());
+        if (!hurt && newcomer != null) {
+            fighters.remove(newcomer);
         }
         return hurt;
     }
@@ -446,7 +449,11 @@ public final class Keymaster extends Binder {
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
         for (int i = 0; i < Math.max(1, fighters.size()); i++) {
-            spawnAtLocation(level, fortress().key());
+            ItemEntity key = spawnAtLocation(level, fortress().key());
+            if (key != null) {
+                // There is no other way to get one in this fortress.
+                key.setUnlimitedLifetime();
+            }
         }
     }
 
