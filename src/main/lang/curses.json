@@ -1,0 +1,7 @@
+{
+  "spellbeasts.curse.lets_go": "%s lets go of your %s",
+  "spellbeasts.curse.peaceful": "%s won't let go in a Peaceful world",
+  "spellbeasts.tooltip.curse": "Burn for 10 seconds to lift the curse",
+  "commands.spellbeasts.unbind.none": "%s has no cursed item",
+  "subtitles.spellbeasts.curse.struggle": "A curse loses its grip"
+}

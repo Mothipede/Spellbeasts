@@ -3,6 +3,8 @@ package dev.spellbeasts.beast.emberwolf;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Hunts;
+import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.item.BeastItems;
 import java.util.Comparator;
 import java.util.List;
@@ -143,7 +145,7 @@ public final class Emberwolf extends BeastEntity {
     @Override
     protected void onAppear(ServerLevel level) {
         pack = getUUID();
-        int others = beastLevel() >= 3 ? 3 : 2;
+        int others = Hunts.isFirst(this) ? 1 : beastLevel() >= 3 ? 3 : 2;
         for (int i = 0; i < others; i++) {
             Emberwolf mate = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
             // The one place that surely has room. They push each other apart from there.
@@ -246,6 +248,7 @@ public final class Emberwolf extends BeastEntity {
     /** Takes the power over from a leader that died. It keeps its wounds, so nothing the players did was for nothing. */
     private void succeed(ServerLevel level, Emberwolf old) {
         entityData.set(DATA_LEADER, true);
+        Tracks.passOn(old, this);
         getAttribute(Attributes.MAX_HEALTH).removeModifier(PACKMATE_HEALTH);
         // It howls as soon as it can, so that everyone sees who leads now.
         nextHowl = 0;
@@ -399,7 +402,7 @@ public final class Emberwolf extends BeastEntity {
         super.blockedByItem(defender, source, damage, fullyBlocked);
         if (currentAttack() == LUNGE) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
-            open(BOUNCE);
+            openByChance(BOUNCE);
         }
     }
 
@@ -460,6 +463,9 @@ public final class Emberwolf extends BeastEntity {
         getAttribute(Attributes.MOVEMENT_SPEED).addOrUpdateTransientModifier(SOAKED_SPEED);
         playEntityOnFireExtinguishedSound();
         level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 15, 0.3, 0.3, 0.3, 0.03);
+        if (fleeTicks == 0) {
+            trickWorked();
+        }
         if (currentAttack() != SNAP) {
             stopAttack();
         }

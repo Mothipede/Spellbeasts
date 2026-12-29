@@ -12,6 +12,8 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -59,6 +61,8 @@ public abstract class Hunter<T extends Boss> {
         player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
         player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
         player.setItemSlot(EquipmentSlot.MAINHAND, sword);
+        // Stands for jumping.
+        player.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.25);
         if (isWellEquipped) {
             sword.enchant(helper.getLevel().registryAccess().getOrThrow(Enchantments.SHARPNESS), 5);
         }
@@ -123,12 +127,14 @@ public abstract class Hunter<T extends Boss> {
         hitIfPossible();
     }
 
-    /** One step at sprinting speed, along the floor. */
+    /** One step at sprinting speed, along the floor and up and down its kerbs. */
     protected final void walkTo(Vec3 goal, double stopAt) {
         Vec3 way = goal.subtract(player.position()).multiply(1, 0, 1);
         double step = Math.min(SPRINT, way.length() - stopAt);
         if (step > 0) {
-            player.setPos(player.position().add(way.normalize().scale(step)));
+            // Not setPos, which would put the player into walls, and a blow could then throw them out on the other side.
+            player.move(MoverType.SELF, way.normalize().scale(step));
+            player.move(MoverType.SELF, new Vec3(0, -0.5, 0));
         }
     }
 

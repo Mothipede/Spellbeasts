@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "spellbeasts:block/quill_reed_bottom"
+    },
+    "half=upper": {
+      "model": "spellbeasts:block/quill_reed_top"
+    }
+  }
+}

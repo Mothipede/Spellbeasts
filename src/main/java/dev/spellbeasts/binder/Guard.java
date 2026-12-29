@@ -2,7 +2,6 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.power.PowerEvents;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -95,7 +94,7 @@ public final class Guard extends Binder {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == SHOVE) {
             playSound(BinderSounds.SHOVE, 1, 1);
-            Targets.toss(victim, aim(), SHOVE_THROW);
+            toss(victim, aim(), SHOVE_THROW);
         }
     }
 
@@ -156,7 +155,13 @@ public final class Guard extends Binder {
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         Vec3 from = source.getSourcePosition();
         if (from == null || !isShieldUp() || source.is(DamageTypeTags.BYPASSES_SHIELD) || !isInFront(from, COVER)) {
-            return super.hurtServer(level, source, damage);
+            // Someone got round the shield, or hit him while his mace was stuck.
+            boolean isTrick = isStuck() || from != null && isShieldUp() && !isInFront(from, COVER);
+            boolean hurt = super.hurtServer(level, source, damage);
+            if (hurt && isTrick && source.getEntity() instanceof Player) {
+                trickWorked();
+            }
+            return hurt;
         }
         if (source.getDirectEntity() instanceof Player player && player.getMainHandItem().is(ItemTags.AXES)
                 && PowerEvents.swingCharge() > 0.9F) {
@@ -175,6 +180,7 @@ public final class Guard extends Binder {
         jammedTicks = JAMMED;
         entityData.set(DATA_JAMMED, true);
         playSound(BinderSounds.SHIELD_JAMMED, 1, 1);
+        trickWorked();
         if (currentAttack() == SHOVE) {
             stopAttack();
         }

@@ -9,7 +9,7 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.util.LightCoordsUtil;
 import org.joml.Quaternionf;
 
-/** A glowing print that lies flat on the ground and fades. The server renews it every second. */
+/** A print that lies flat on the ground and fades. The server renews it every second. */
 final class PawprintParticle extends SingleQuadParticle {
     private static final int LIFETIME = 40;
     private final Quaternionf lying;
@@ -19,7 +19,7 @@ final class PawprintParticle extends SingleQuadParticle {
                      ColorParticleOption color, TextureAtlasSprite sprite) {
         super(level, x, y, z, sprite);
         setColor(color.getRed(), color.getGreen(), color.getBlue());
-        quadSize = 0.22F;
+        quadSize = 0.38F;
         lifetime = LIFETIME;
         // Turned to where it points, then laid on its back.
         lying = new Quaternionf().rotationY((float) Math.atan2(-aheadX, -aheadZ)).rotateX((float) -Math.PI / 2);
@@ -42,7 +42,8 @@ final class PawprintParticle extends SingleQuadParticle {
 
     @Override
     public int getLightCoords(float partialTick) {
-        return LightCoordsUtil.FULL_BRIGHT;
+        // Lit like the ground, but never so dark that it can't be found at night.
+        return LightCoordsUtil.max(super.getLightCoords(partialTick), LightCoordsUtil.pack(9, 0));
     }
 
     @Override

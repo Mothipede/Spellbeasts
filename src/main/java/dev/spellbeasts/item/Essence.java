@@ -2,11 +2,13 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.journal.JournalKeeper;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ClickAction;
@@ -65,10 +67,14 @@ public final class Essence extends Item {
             return false;
         }
         essence.shrink(cost);
-        BeastItems.put(holder, new BoundBeast(beast.type(), beast.level() + 1, false));
+        BoundBeast grown = new BoundBeast(beast.type(), beast.level() + 1, false);
+        BeastItems.put(holder, grown);
         slot.setChanged();
         player.playSound(SoundEvents.GENERIC_EAT.value(), 0.6F, 1.4F);
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 1, 1);
+        if (player instanceof ServerPlayer serverPlayer) {
+            JournalKeeper.fed(serverPlayer, holder, grown);
+        }
         return true;
     }
 }

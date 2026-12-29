@@ -22,8 +22,18 @@ public final class PowerDamage {
 
     /** Hurts the target in the player's name, if {@link Targets#mayHarm} allows it. Players take half. */
     public static boolean hurt(ServerPlayer player, LivingEntity target, float amount) {
+        return hurt(player, player, target, target, amount);
+    }
+
+    /**
+     * The same with something that flies, so that shields and creatures safe from arrows stop it.
+     *
+     * @param direct what touches the victim
+     * @param hit    the target itself, or the part of the Ender Dragon that was hit
+     */
+    public static boolean hurt(ServerPlayer player, Entity direct, LivingEntity target, Entity hit, float amount) {
         return target.level() instanceof ServerLevel level && Targets.mayHarm(player, target)
-                && target.hurtServer(level, source(player, player), target instanceof Player ? amount / 2 : amount);
+                && hit.hurtServer(level, source(player, direct), target instanceof Player ? amount / 2 : amount);
     }
 
     private PowerDamage() {
