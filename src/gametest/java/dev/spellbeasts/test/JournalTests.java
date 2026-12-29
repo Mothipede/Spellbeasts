@@ -1,0 +1,495 @@
+package dev.spellbeasts.test;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.beast.ThrownChainedBook;
+import dev.spellbeasts.beast.anvilback.AnvilbackModule;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.item.Essence;
+import dev.spellbeasts.item.Family;
+import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.journal.Journal;
+import dev.spellbeasts.journal.JournalItem;
+import dev.spellbeasts.journal.Page;
+import dev.spellbeasts.journal.Page.Note;
+import java.util.Set;
+import net.fabricmc.fabric.api.event.player.UseItemCallback;
+import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/** What gets into the journal, and when; the hints of the first hour; the advancements. */
+public final class JournalTests {
+    private static final BeastType<?> TEST = TestMod.testBeast;
+    private static final Vec3 NEXT = MIDDLE.add(1, 0, 0);
+
+    // The journal
+
+    @GameTest
+    public void firstBlowBringsTheBook(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        helper.assertValueEqual(Journal.of(player), Journal.EMPTY, "journal of a new player");
+        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        hit(player, beast);
+        hit(player, beast);
+        helper.assertValueEqual(page(player).notes(), Set.of(Note.MET), "notes");
+        helper.assertValueEqual(Journal.of(player).latest().orElse(null), TEST.id(), "where it opens");
+        helper.assertValueEqual(player.getInventory().countItem(JournalItem.JOURNAL), 1, "journals, only one ever");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void fullInventoryDropsTheBook(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        for (int slot = 0; slot < player.getInventory().getNonEquipmentItems().size(); slot++) {
+            player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        hit(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        helper.assertValueEqual(Fixtures.count(helper, JournalItem.JOURNAL), 1, "journals on the ground");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void beingHitIsMeetingToo(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 1);
+        helper.assertTrue(page(player).has(Note.MET), "Met");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void helpersAndLentBeastsAreNotForTheJournal(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity lent = Fixtures.beast(helper, TEST, 3, NEXT);
+        lent.pullOut(new BoundBeast(TEST, 3), 1);
+        hit(player, lent);
+        hurtBy(player, lent, 1);
+        lent.open(20);
+        BeastEntity helping = Fixtures.beast(helper, TEST, 3, NEXT);
+        helping.startHelping(player, 3, 1000);
+        hit(player, helping);
+        helper.assertValueEqual(Journal.of(player), Journal.EMPTY, "journal");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void deathBringsAHintAndTheJournalSurvivesIt(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 10000);
+        helper.assertTrue(player.isDeadOrDying(), "Dead");
+        ServerPlayer again = helper.getLevel().getServer().getPlayerList().respawn(player, false, Entity.RemovalReason.KILLED);
+        helper.assertTrue(page(again).has(Note.HINT), "Hint after a death");
+        helper.assertValueEqual(Fixtures.count(helper, JournalItem.JOURNAL), 1, "journals lying with the other things");
+        done(helper, again);
+    }
+
+    @GameTest
+    public void deathByFireCountsForWhoLitIt(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        hurtBy(player, Fixtures.beast(helper, TEST, 3, NEXT), 1);
+        helper.assertFalse(page(player).has(Note.HINT), "No hint yet");
+        player.damageCooldownTime = 0;
+        player.hurtServer(helper.getLevel(), player.damageSources().onFire(), 10000);
+        helper.assertTrue(page(player).has(Note.HINT), "Hint");
+        done(helper, player);
+    }
+
+    /** One blow a second for 61 seconds. */
+    @GameTest(maxTicks = 1400)
+    public void aLongFightBringsAHint(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TEST, 7, NEXT);
+        for (int second = 0; second <= 61; second++) {
+            boolean early = second == 58;
+            helper.runAfterDelay(1 + second * 20, () -> {
+                beast.setHealth(beast.getMaxHealth());
+                hit(player, beast);
+                if (early) {
+                    helper.assertFalse(page(player).has(Note.HINT), "Too early for a hint");
+                }
+            });
+        }
+        helper.runAfterDelay(1 + 61 * 20 + 1, () -> {
+            helper.assertTrue(page(player).has(Note.HINT), "Hint after a minute");
+            done(helper, player);
+        });
+    }
+
+    @GameTest
+    public void trickIsLearnedByThoseWhoSeeIt(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ServerPlayer friend = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        ServerPlayer ghost = Fixtures.player(helper, MIDDLE);
+        ghost.setGameMode(GameType.SPECTATOR);
+        ServerPlayer far = Fixtures.player(helper, MIDDLE.add(0, 40, 0));
+        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        beast.open(20);
+        for (ServerPlayer witness : new ServerPlayer[] {player, friend}) {
+            helper.assertTrue(page(witness).has(Note.TRICK) && page(witness).has(Note.MET), "Trick for those who saw it");
+        }
+        helper.assertValueEqual(Journal.of(ghost), Journal.EMPTY, "journal of a spectator");
+        helper.assertValueEqual(Journal.of(far), Journal.EMPTY, "journal of someone far away");
+        Fixtures.leave(friend);
+        Fixtures.leave(ghost);
+        Fixtures.leave(far);
+        done(helper, player);
+    }
+
+    @GameTest
+    public void trickIsNotLearnedThroughAWall(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        for (int y = 2; y < 6; y++) {
+            for (int x = 0; x < 8; x++) {
+                helper.setBlock(x, y, 6, Blocks.STONE);
+            }
+        }
+        Fixtures.beast(helper, TEST, 3, new Vec3(4, 2, 7.5)).open(20);
+        helper.assertFalse(page(player).has(Note.TRICK), "Not through a wall");
+        done(helper, player);
+    }
+
+    /** It opens nothing, so this one has to tell the journal itself. */
+    @GameTest
+    public void waterIsTheTrickOfTheWolf(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity wolf = Fixtures.beast(helper, EmberwolfModule.TYPE, 3, NEXT);
+        wolf.onSplash(new PotionContents(Potions.WATER));
+        helper.assertTrue(Journal.of(player).page(EmberwolfModule.TYPE.id()).has(Note.TRICK), "Trick");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void coldKillAndHotKill(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.kill(player, Fixtures.beast(helper, TEST, 2, NEXT));
+        helper.assertValueEqual(page(player).notes(), Set.of(Note.MET, Note.LOST), "notes after a cold kill");
+        Fixtures.hold(player, Items.IRON_SWORD, true);
+        Fixtures.kill(player, Fixtures.beast(helper, TEST, 2, NEXT));
+        helper.assertTrue(page(player).has(Note.TAKEN), "Taken");
+        helper.assertFalse(page(player).has(Note.CLEAN), "Level II is too easy for the mark");
+        helper.assertValueEqual(page(player).level(), 2, "best level");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void cleanOnlyWithoutAScratch(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        hurtBy(player, beast, 1);
+        Fixtures.kill(player, beast);
+        helper.assertFalse(page(player).has(Note.CLEAN), "Hurt once");
+        // The next fight starts afresh, and cold kills count as well.
+        Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        helper.assertTrue(page(player).has(Note.CLEAN), "Not hurt this time");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void fullWeaponIsNoColdKill(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        for (BeastType<?> type : BeastTypes.all()) {
+            if (type != TEST && BeastItems.freePlaces(sword) > 0) {
+                BeastItems.put(sword, new BoundBeast(type, 1));
+            }
+        }
+        Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        helper.assertFalse(page(player).has(Note.LOST) || page(player).has(Note.TAKEN), "The weapon was hot, only full");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void chainedBookTakesTooAndLimpingIsNoted(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TEST, 4, NEXT);
+        beast.setHealth(beast.getMaxHealth() / 5);
+        hit(player, beast);
+        helper.assertTrue(page(player).has(Note.LIMPED), "Limped");
+        helper.assertTrue(has(player, "recipes/chained_book"), "The recipe of the chained book is known now");
+        throwBook(player, beast);
+        helper.assertTrue(page(player).has(Note.TAKEN), "Taken");
+        helper.assertValueEqual(page(player).level(), 4, "best level");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void usingAPowerWritesItsLine(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, TEST, 3));
+        helper.assertTrue(page(player).families().isEmpty(), "Holding it isn't using it");
+        hit(player, Fixtures.beast(helper, EmberwolfModule.TYPE, 3, NEXT));
+        helper.assertValueEqual(page(player).families(), Set.of(Family.MELEE), "families");
+        helper.assertValueEqual(page(player).level(), 3, "level of a beast that somebody else gave them");
+        helper.assertFalse(page(player).has(Note.TAKEN), "But they haven't taken it");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void pairIsNotedOnce(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack pick = Fixtures.hold(player, Items.DIAMOND_PICKAXE, true);
+        BeastItems.put(pick, new BoundBeast(AnvilbackModule.TYPE, 2));
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 2, NEXT));
+        helper.assertTrue(BeastItems.level(pick, QuarrymoleModule.TYPE.id()) > 0, "Both in the pickaxe");
+        helper.assertValueEqual(Journal.of(player).pairs().keySet(), Set.of("power.spellbeasts.pair.wide_bore"), "pairs");
+        helper.assertTrue(has(player, "better_together") && has(player, "not_just_for_swords"), "Both advancements");
+        done(helper, player);
+    }
+
+    @GameTest
+    public void goldOnlyForEverything(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        for (BeastType<?> type : BeastTypes.all()) {
+            helper.assertFalse(Journal.of(player).isComplete(), "Not yet");
+            Fixtures.hold(player, Items.NETHERITE_SWORD, true);
+            Fixtures.kill(player, holder(helper, type));
+        }
+        helper.assertTrue(Journal.of(player).isComplete(), "Every beast taken and clean");
+        helper.assertTrue(has(player, "the_whole_alphabet"), "Advancement");
+        ItemStack book = new ItemStack(JournalItem.JOURNAL);
+        player.setItemInHand(InteractionHand.MAIN_HAND, book);
+        book.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(book.get(DataComponents.ITEM_MODEL).getPath(), "journal_gold", "look of the book");
+        ServerPlayer friend = Fixtures.player(helper, MIDDLE);
+        book.use(helper.getLevel(), friend, InteractionHand.MAIN_HAND);
+        Fixtures.leave(friend);
+        done(helper, player);
+    }
+
+    @GameTest
+    public void savedAndLoaded(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack pick = Fixtures.hold(player, Items.DIAMOND_PICKAXE, true);
+        BeastItems.put(pick, new BoundBeast(AnvilbackModule.TYPE, 2));
+        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, NEXT));
+        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+        player.saveWithoutId(output);
+        ServerPlayer loaded = Fixtures.player(helper, MIDDLE);
+        loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, player.registryAccess(), output.buildResult()));
+        helper.assertValueEqual(Journal.of(loaded), Journal.of(player), "journal after loading");
+        helper.assertFalse(Journal.of(loaded).pages().isEmpty(), "Something was saved");
+        Fixtures.leave(loaded);
+        done(helper, player);
+    }
+
+    /** A beast without texts would have an empty page, which nobody notices when it is added. */
+    @GameTest
+    public void everyBeastHasItsTexts(GameTestHelper helper) {
+        for (BeastType<?> type : BeastTypes.all()) {
+            for (String part : new String[] {"signs", "hint", "trick"}) {
+                String key = "journal." + type.id().toLanguageKey() + "." + part;
+                helper.assertTrue(type == TEST || Language.getInstance().has(key), "No text for " + key);
+            }
+        }
+        helper.succeed();
+    }
+
+    // Hints
+
+    @GameTest
+    public void coldBladeSaysSoOnce(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        BeastEntity beast = Fixtures.beast(helper, TEST, 3, NEXT);
+        hit(player, beast);
+        helper.assertValueEqual(told(player, "cold"), 0L, "hints for a bare fist");
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        hit(player, beast);
+        hit(player, beast);
+        helper.assertValueEqual(told(player, "cold"), 1L, "hints");
+        Fixtures.kill(player, beast);
+        Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        helper.assertValueEqual(told(player, "lost"), 1L, "hints after two cold kills");
+        done(helper, player);
+    }
+
+    @GameTest(maxTicks = 200)
+    public void fireTeachesHeatingThreeTimesAtMost(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        helper.setBlock(4, 2, 6, Blocks.CAMPFIRE);
+        Vec3 fire = helper.absoluteVec(new Vec3(4.5, 2.2, 6.5));
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, fire);
+        helper.runAfterDelay(25, () -> {
+            helper.assertValueEqual(told(player, "heat"), 0L, "hints before there is anything to catch");
+            hit(player, Fixtures.beast(helper, TEST, 3, NEXT));
+            Fixtures.hold(player, Items.IRON_SWORD, false);
+        });
+        helper.runAfterDelay(75, () -> {
+            helper.assertValueEqual(told(player, "heat"), 1L, "hints for one long look");
+            player.setXRot(-90);
+        });
+        helper.runAfterDelay(100, () -> player.lookAt(EntityAnchorArgument.Anchor.EYES, fire));
+        helper.runAfterDelay(125, () -> {
+            helper.assertValueEqual(told(player, "heat"), 2L, "hints for a second look");
+            player.setShiftKeyDown(true);
+            UseItemCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND);
+            helper.assertTrue(BeastItems.isHot(player.getMainHandItem(), helper.getLevel()), "Heated");
+            helper.assertTrue(has(player, "red_hot"), "Advancement");
+            BeastItems.quench(player.getMainHandItem());
+            player.setXRot(-90);
+        });
+        helper.runAfterDelay(150, () -> player.lookAt(EntityAnchorArgument.Anchor.EYES, fire));
+        helper.runAfterDelay(175, () -> {
+            helper.assertValueEqual(told(player, "heat"), 2L, "hints after they have done it");
+            done(helper, player);
+        });
+    }
+
+    @GameTest
+    public void hintsCanBeTurnedOff(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        SpellbeastsConfig.get().hints = false;
+        try {
+            Fixtures.kill(player, Fixtures.beast(helper, TEST, 3, NEXT));
+        } finally {
+            SpellbeastsConfig.get().hints = true;
+        }
+        helper.assertValueEqual(told(player, "cold") + told(player, "lost"), 0L, "hints");
+        helper.assertTrue(page(player).has(Note.LOST), "The journal is written all the same");
+        done(helper, player);
+    }
+
+    // Advancements
+
+    @GameTest
+    public void advancementsOfAHunt(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Fixtures.hold(player, Items.IRON_SWORD, false);
+        expect(helper, player, "gone_cold", () -> Fixtures.kill(player, Fixtures.beast(helper, TEST, 1, NEXT)));
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
+        expect(helper, player, "into_the_blade", () -> Fixtures.kill(player, Fixtures.beast(helper, TEST, 1, NEXT)));
+        helper.assertFalse(has(player, "not_just_for_swords"), "A sword is a sword");
+        expect(helper, player, "good_appetite", () -> {
+            SimpleContainer box = new SimpleContainer(sword);
+            Essence.of(TEST, 4).overrideStackedOnOther(new Slot(box, 0, 0, 0, Slot.Section.CONTAINER), ClickAction.PRIMARY, player);
+        });
+        helper.assertValueEqual(page(player).level(), 2, "level after feeding");
+        expect(helper, player, "so_thats_how", () -> Fixtures.beast(helper, TEST, 1, NEXT).open(20));
+        expect(helper, player, "on_a_short_chain", () -> {
+            BeastEntity weak = Fixtures.beast(helper, TEST, 1, NEXT);
+            weak.setHealth(1);
+            throwBook(player, weak);
+        });
+        expect(helper, player, "it_remembers_you", () -> {
+            BeastEntity loose = Fixtures.beast(helper, TEST, 3, NEXT);
+            loose.escapeFrom(player, new BoundBeast(TEST, 3));
+            Fixtures.hold(player, Items.IRON_SWORD, true);
+            Fixtures.kill(player, loose);
+        });
+        done(helper, player);
+    }
+
+    @GameTest
+    public void somebodyElsesLooseBeastRemembersNobody(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ServerPlayer other = Fixtures.player(helper, MIDDLE);
+        BeastEntity loose = Fixtures.beast(helper, TEST, 3, NEXT);
+        loose.escapeFrom(other, new BoundBeast(TEST, 3));
+        Fixtures.hold(player, Items.IRON_SWORD, true);
+        Fixtures.kill(player, loose);
+        helper.assertFalse(has(player, "it_remembers_you"), "It broke out of somebody else's gear");
+        Fixtures.leave(other);
+        done(helper, player);
+    }
+
+    /** Each one the tab shows, so that a file with a mistake doesn't just go missing. */
+    @GameTest
+    public void everyAdvancementLoads(GameTestHelper helper) {
+        for (String name : new String[] {"something_out_there", "red_hot", "gone_cold", "into_the_blade", "good_appetite", "so_thats_how", "not_just_for_swords",
+                "better_together", "it_remembers_you", "on_a_short_chain", "the_whole_alphabet"}) {
+            var advancement = helper.getLevel().getServer().getAdvancements().get(id(name));
+            helper.assertTrue(advancement != null, "Didn't load: " + name);
+            var display = advancement.value().display().orElseThrow();
+            for (Component text : new Component[] {display.title(), display.description()}) {
+                helper.assertFalse(text.getString().startsWith("advancements."), "No text: " + text.getString());
+            }
+        }
+        helper.succeed();
+    }
+
+    // Helpers
+
+    private static void expect(GameTestHelper helper, ServerPlayer player, String advancement, Runnable deed) {
+        helper.assertFalse(has(player, advancement), "Too early for " + advancement);
+        deed.run();
+        helper.assertTrue(has(player, advancement), "Not granted: " + advancement);
+    }
+
+    private static boolean has(ServerPlayer player, String advancement) {
+        return player.getAdvancements().getOrStartProgress(player.level().getServer().getAdvancements().get(id(advancement))).isDone();
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath("spellbeasts", path);
+    }
+
+    private static Page page(ServerPlayer player) {
+        return Journal.of(player).page(TEST.id());
+    }
+
+    private static long told(ServerPlayer player, String hint) {
+        String text = Component.translatable("spellbeasts.hint." + hint, Component.keybind("key.sneak"), Component.keybind("key.use")).getString();
+        return Fixtures.messages(player).stream().filter(message -> message.getString().equals(text)).count();
+    }
+
+    /** One of this kind that carries the power: some packs come with members that don't. */
+    private static BeastEntity holder(GameTestHelper helper, BeastType<?> type) {
+        BeastEntity beast = Fixtures.beast(helper, type, 3, NEXT);
+        helper.assertTrue(beast.holdsPower(), type.id() + " carries its power");
+        return beast;
+    }
+
+    private static void hit(ServerPlayer player, BeastEntity beast) {
+        beast.damageCooldownTime = 0;
+        beast.hurtServer(player.level(), player.damageSources().playerAttack(player), 1);
+    }
+
+    private static void hurtBy(ServerPlayer player, BeastEntity beast, float damage) {
+        player.damageCooldownTime = 0;
+        player.hurtServer(player.level(), player.damageSources().mobAttack(beast), damage);
+    }
+
+    /** From right beside it, so that it can't miss. */
+    private static void throwBook(ServerPlayer player, BeastEntity beast) {
+        ThrownChainedBook book = new ThrownChainedBook(player.level(), player, new ItemStack(ModItems.CHAINED_BOOK));
+        book.snapTo(beast.getX(), beast.getY(0.5), beast.getZ() - 1.5);
+        player.level().addFreshEntity(book);
+        book.shoot(0, 0, 1, 3, 0);
+        book.tick();
+    }
+
+    private static void done(GameTestHelper helper, ServerPlayer player) {
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+}
