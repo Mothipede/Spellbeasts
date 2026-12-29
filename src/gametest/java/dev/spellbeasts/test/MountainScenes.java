@@ -1,0 +1,97 @@
+package dev.spellbeasts.test;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.goldwing.GoldwingModule;
+import dev.spellbeasts.beast.kitefox.KitefoxModule;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+
+/**
+ * Every attack of the two beasts of the mountains as it really goes, on a villager: eight pictures of each, so that you can see
+ * whether what hits is what moves. {@code -Pbeast=mountain} writes {@code build/pictures/kitefox_attacks.png} and
+ * {@code goldwing_attacks.png}.
+ */
+public final class MountainScenes implements FabricClientGameTest {
+    private static final int FLOOR = -60;
+    /** Attacks that need the victim next to the beast. The others get some room. */
+    private static final Set<String> CLOSE = Set.of("peck", "whirl");
+    /** Attacks that begin on the ground. The others begin in the air. */
+    private static final Set<String> GROUNDED = Set.of("peck", "feathers", "storm");
+
+    @Override
+    public void runTest(ClientGameTestContext context) {
+        String only = System.getProperty("spellbeasts.beast", "");
+        if (!only.isEmpty() && !only.equals("mountain")) {
+            return;
+        }
+        try (TestSingleplayerContext world = context.worldBuilder().create()) {
+            world.getConnection().waitForChunksRender();
+            for (String command : List.of("gamerule minecraft:spawn_mobs false", "gamerule minecraft:advance_time false", "time set noon",
+                    "gamemode spectator @a")) {
+                world.getServer().runCommand(command);
+            }
+            for (BeastType<?> type : List.of(KitefoxModule.TYPE, GoldwingModule.TYPE)) {
+                Sheet sheet = new Sheet(context, type.id().getPath() + "_attacks", 480, 330);
+                for (Attack attack : type.attacks()) {
+                    film(context, world, sheet, type, attack);
+                }
+                sheet.save();
+            }
+        }
+    }
+
+    /** Lets it carry out one attack, seen from the side: twice while it winds up, just before the blow, and five times from there on. */
+    private static void film(ClientGameTestContext context, TestSingleplayerContext world, Sheet sheet, BeastType<?> type, Attack attack) {
+        // The fox does its whirl in the air.
+        boolean isGrounded = GROUNDED.contains(attack.name()) || type == GoldwingModule.TYPE && attack.name().equals("whirl");
+        double away = CLOSE.contains(attack.name()) ? 2.2 : 6;
+        world.getServer().runCommand("kill @e[type=!minecraft:player]");
+        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.1f %d %.1f facing 0.5 %.1f %.1f",
+                away > 3 ? 8.5 : 5.0, FLOOR + 1, away / 2 - 0.5, FLOOR + (away > 3 ? 2.4 : 1.2), away / 2 + 0.5));
+        // Until the last ones have fallen over, and their smoke is gone.
+        context.waitTicks(50);
+        world.getServer().runCommand("kill @e[type=minecraft:item]");
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            Mob villager = EntityTypes.VILLAGER.create(level, EntitySpawnReason.COMMAND);
+            villager.removeFreeWill();
+            villager.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            villager.setHealth(1000);
+            villager.snapTo(0.5, FLOOR, 0.5 + away, 180, 0);
+            BeastEntity beast = type.entity().create(level, EntitySpawnReason.COMMAND);
+            // Without goals it carries out what it is told, and nothing else.
+            beast.removeFreeWill();
+            beast.setBeastLevel(3);
+            beast.setRare(type.rareAttacks().contains(attack));
+            beast.snapTo(0.5, FLOOR + (isGrounded ? 0 : attack.name().equals("whirl") ? 0.5 : 3), 0.5, 0, 0);
+            beast.setYHeadRot(0);
+            beast.setYBodyRot(0);
+            beast.setPersistenceRequired();
+            level.addFreshEntity(beast);
+            level.addFreshEntity(villager);
+            beast.setTarget(villager);
+            Poses.attack(beast, attack);
+        });
+        int blow = attack.windUp();
+        int[] ticks = {blow / 3, blow * 2 / 3, blow - 1, blow + attack.active() / 6 + 1, blow + attack.active() * 2 / 5 + 1,
+                blow + attack.active() * 7 / 10 + 1, blow + attack.active() + 2, blow + attack.active() + attack.recovery() / 2 + 1};
+        int now = 0;
+        for (int tick : ticks) {
+            context.waitTicks(tick - now);
+            now = tick;
+            sheet.shoot(attack.name() + ", tick " + tick + (tick < blow ? ", winds up" : tick <= blow + attack.active() ? ", STRIKES" : ", recovers"));
+        }
+    }
+}
