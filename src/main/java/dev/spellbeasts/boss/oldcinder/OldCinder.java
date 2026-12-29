@@ -62,6 +62,7 @@ public final class OldCinder extends Boss {
     private double runFrom;
     private int runTurn;
     private int nextWildfire;
+    private boolean isSecondLunge;
     /** Once in phase 2 and once in phase 3 it calls for help before anything else. */
     private boolean isHowlDue;
     private final List<Emberwolf> wolves = new ArrayList<>();
@@ -107,6 +108,11 @@ public final class OldCinder extends Boss {
     }
 
     @Override
+    protected Vec3 aimPoint(LivingEntity target) {
+        return currentAttack() == LUNGE ? meetingPoint(target, LUNGE_SPEED) : super.aimPoint(target);
+    }
+
+    @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         super.tickAttack(level, attack, tick);
         if (attack == LUNGE) {
@@ -146,6 +152,12 @@ public final class OldCinder extends Boss {
             dash(LUNGE_SPEED);
             level.sendParticles(ParticleTypes.FLAME, getX(), getY(0.6), getZ(), 6, 0.5, 0.4, 0.5, 0.02);
             strikeAround(position(), RUN_RADIUS, LUNGE);
+        } else if (tick == LUNGE.windUp() + LUNGE.active()) {
+            // From phase 2 on he crouches again as soon as he has landed, so nobody is done with him after one step aside.
+            isSecondLunge = !isSecondLunge && phase() > 1;
+            if (isSecondLunge) {
+                startAttack(LUNGE);
+            }
         }
     }
 

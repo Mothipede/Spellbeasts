@@ -230,6 +230,28 @@ public abstract class Boss extends Fighter {
         return last;
     }
 
+    /**
+     * Where someone will be after so many ticks who runs on as now, or the last place before the wall on that way. So whoever
+     * runs without looking is hit, and whoever sees the warning only has to stop or turn.
+     */
+    protected final Vec3 ahead(LivingEntity target, double ticks) {
+        Vec3 way = target.getKnownMovement().multiply(ticks, 0, ticks);
+        while (lectern != null && way.lengthSqr() > 0.25 && !lectern.arena().contains(target.position().add(way))) {
+            way = way.scale(0.8);
+        }
+        return target.position().add(way);
+    }
+
+    /** Where something that starts from here at this speed, once the aim stands still, meets someone who runs on as now. */
+    protected final Vec3 meetingPoint(LivingEntity target, double speed) {
+        Vec3 point = target.position();
+        for (int i = 0; i < 4; i++) {
+            // Each round comes closer, because the way there depends on the point itself.
+            point = ahead(target, AIM_LOCK + point.subtract(position()).horizontalDistance() / speed);
+        }
+        return point;
+    }
+
     /** It rests less with every phase. */
     @Override
     protected int restAfter(Attack attack) {

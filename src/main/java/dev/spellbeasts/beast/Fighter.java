@@ -246,7 +246,7 @@ public abstract class Fighter extends Monster {
     private void tickCurrentAttack(ServerLevel level) {
         LivingEntity target = getTarget();
         if (target != null && attackTick < attack.windUp() - AIM_LOCK) {
-            turnAim(target.position(), turnSpeed());
+            turnAim(aimPoint(target), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
         float yaw = aimYaw + facing(attack);
@@ -259,6 +259,11 @@ public abstract class Fighter extends Monster {
         if (attack == running && attackTick >= attack.length()) {
             stopAttack();
         }
+    }
+
+    /** What it turns to while it winds up. What takes a while to arrive should go where a running target will be by then. */
+    protected Vec3 aimPoint(LivingEntity target) {
+        return target.position();
     }
 
     /** How far it turns in a tick while it aims, in degrees. */
