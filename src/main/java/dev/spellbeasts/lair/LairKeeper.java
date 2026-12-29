@@ -137,7 +137,10 @@ public final class LairKeeper {
         BeastType<?> type = state.kind() == null ? null : BeastTypes.get(state.kind());
         boolean rare = state.isRare();
         if (type == null) {
-            List<BeastType<?>> beasts = Lairs.designs(lair.group()).stream().flatMap(design -> design.beasts().stream()).distinct().toList();
+            // Some of the Nether only live in the soul sand valley.
+            List<BeastType<?>> local = lair.group().beastsIn(level.getBiome(home));
+            List<BeastType<?>> beasts = Lairs.designs(lair.group()).stream().flatMap(design -> design.beasts().stream()).distinct()
+                    .filter(local::contains).toList();
             if (beasts.isEmpty()) {
                 return;
             }
