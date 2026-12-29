@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import dev.spellbeasts.beast.kitefox.KitefoxModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
@@ -84,5 +85,11 @@ public final class MovingPlayerTests {
     public void mockmonkey(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, MockmonkeyModule.TYPE).withTrees();
         rates.measure(() -> rates.assertFair("fruit", "three"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void kitefox(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, KitefoxModule.TYPE);
+        rates.measure(() -> rates.assertFair("gust", "dive"));
     }
 }
