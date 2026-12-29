@@ -66,6 +66,8 @@ public abstract class BeastEntity extends Fighter {
     /** The player whose gear it broke out of, and whether it was an Elder there. */
     private @Nullable UUID escapedFrom;
     private boolean elder;
+    /** What else was in the item that broke. The next one breaks out when this one has been killed or caught. */
+    private List<BoundBeast> waiting = List.of();
 
     private @Nullable ServerPlayer owner;
     private int helperTicks;
@@ -325,9 +327,8 @@ public abstract class BeastEntity extends Fighter {
             return null;
         }
         ItemStack book = BeastBook.of(asBound());
-        // The book has it now, so it is no longer owed to anyone.
-        escapedFrom = null;
         if (level() instanceof ServerLevel level) {
+            settle(level);
             onPowerLeaves(level, true);
         }
         discard();
@@ -335,12 +336,24 @@ public abstract class BeastEntity extends Fighter {
     }
 
     /**
-     * Makes this the beast that broke out of a dead player's gear: it stays near this spot and never leaves by itself.
+     * Makes this the beast that broke out of a player's gear: it stays near this spot and never leaves by itself.
+     *
+     * @param next those that come out after it, one by one
      */
-    public final void escapeFrom(ServerPlayer player, BoundBeast beast) {
+    public final void escapeFrom(UUID player, BoundBeast beast, List<BoundBeast> next) {
         release(beast);
-        escapedFrom = player.getUUID();
+        escapedFrom = player;
+        waiting = next;
         setHomeTo(blockPosition(), 16);
+    }
+
+    /** A player has decided what becomes of it, so it is no longer owed to anyone, and the next one may come out. */
+    private void settle(ServerLevel level) {
+        if (escapedFrom != null) {
+            Breakout.letOut(level, position(), escapedFrom, waiting, Breakout.ITEM_BROKE);
+        }
+        escapedFrom = null;
+        waiting = List.of();
     }
 
     /** Makes this the wild beast that was in an item or book until now. It doesn't leave by itself. */
@@ -401,18 +414,21 @@ public abstract class BeastEntity extends Fighter {
             return;
         }
         if (level() instanceof ServerLevel level && !dead && !isRemoved() && Capture.onDeath(level, this, source)) {
-            // A player has decided what becomes of it, so it is no longer owed to anyone.
-            escapedFrom = null;
+            settle(level);
         }
         super.die(source);
     }
 
     @Override
     public void remove(RemovalReason reason) {
-        // Lost to lava, the void or a command: the beast goes back to the player it broke out of.
+        // Lost to lava, the void or a command: it goes back to the player it broke out of, with those that were still to come.
         if (escapedFrom != null && reason.shouldDestroy() && level() instanceof ServerLevel level && !isRemoved()) {
             LostBeasts.giveBack(level.getServer(), escapedFrom, asBound());
+            for (BoundBeast next : waiting) {
+                LostBeasts.giveBack(level.getServer(), escapedFrom, next);
+            }
             escapedFrom = null;
+            waiting = List.of();
         }
         super.remove(reason);
     }
@@ -516,6 +532,7 @@ public abstract class BeastEntity extends Fighter {
         output.store("AppearedAt", BlockPos.CODEC, appearedAt);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Elder", elder);
+        output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
         output.storeNullable("Cage", BlockPos.CODEC, cage);
     }
 
@@ -525,6 +542,7 @@ public abstract class BeastEntity extends Fighter {
         appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(blockPosition());
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         elder = input.getBooleanOr("Elder", false);
+        waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);
     }
 }

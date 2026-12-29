@@ -17,6 +17,7 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.PowerDamage;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.RegistryOps;
@@ -25,6 +26,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
 import net.minecraft.world.inventory.ClickAction;
@@ -34,6 +36,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
+import net.minecraft.world.level.block.entity.FurnaceBlockEntity;
 import net.minecraft.world.level.gamerules.GameRules;
 
 /** Who gets a beast when it dies. */
@@ -76,7 +81,7 @@ public final class CaptureTests {
         helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
 
         BeastEntity escaped = Fixtures.beast(helper, TestMod.testBeast, 3, MIDDLE.add(1, 0, 0));
-        escaped.escapeFrom(player, new BoundBeast(TestMod.testBeast, 3));
+        escaped.escapeFrom(player.getUUID(), new BoundBeast(TestMod.testBeast, 3), List.of());
         burnAfterAHit(helper, player, escaped);
         escaped.remove(Entity.RemovalReason.KILLED);
         helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), essence, "essence after one that goes back to its player");
@@ -217,6 +222,35 @@ public final class CaptureTests {
         helper.succeed();
     }
 
+    @GameTest
+    public void furnacesNeitherMeltNorBurnBeasts(GameTestHelper helper) {
+        ItemStack coal = new ItemStack(Items.COAL);
+        ItemStack ore = new ItemStack(Items.RAW_IRON);
+        // What works without a beast mustn't work with one.
+        helper.assertTrue(smelts(helper, new ItemStack(Items.IRON_SWORD), coal.copy()), "A plain sword melts");
+        helper.assertFalse(smelts(helper, Fixtures.with(Items.IRON_SWORD, WOLF, 3), coal.copy()), "This one holds a beast");
+        helper.assertTrue(smelts(helper, ore.copy(), new ItemStack(Items.BOW)), "A plain bow burns");
+        helper.assertFalse(smelts(helper, ore.copy(), Fixtures.with(Items.BOW, WOLF, 3)), "This one holds a beast");
+        helper.succeed();
+    }
+
+    /** Whether a furnace uses up both, given time. */
+    private static boolean smelts(GameTestHelper helper, ItemStack ingredient, ItemStack fuel) {
+        BlockPos pos = Fixtures.middleBlock();
+        helper.setBlock(pos, Blocks.FURNACE);
+        FurnaceBlockEntity furnace = helper.getBlockEntity(pos, FurnaceBlockEntity.class);
+        furnace.setItem(0, ingredient);
+        furnace.setItem(1, fuel);
+        // Longer than an item takes, all in one tick.
+        for (int i = 0; i < 210; i++) {
+            AbstractFurnaceBlockEntity.serverTick(helper.getLevel(), helper.absolutePos(pos), helper.getBlockState(pos), furnace);
+        }
+        boolean used = furnace.getItem(0).isEmpty() && furnace.getItem(1).isEmpty();
+        furnace.clearContent();
+        helper.setBlock(pos, Blocks.AIR);
+        return used;
+    }
+
     private static boolean canCraft(GameTestHelper helper, ItemStack first, ItemStack second) {
         return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(2, 1, List.of(first, second)),
                 helper.getLevel()).isPresent();
@@ -305,6 +339,8 @@ public final class CaptureTests {
         BeastEntity escaped = helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds()).getFirst();
         helper.assertValueEqual(escaped.beastLevel(), 4, "level of the escaped beast");
         helper.assertTrue(escaped.beastType() == WOLF && escaped.isPersistenceRequired(), "The strongest one escapes and stays");
+        List<ItemEntity> axes = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds(), item -> item.getItem().is(Items.IRON_AXE));
+        helper.assertTrue(axes.size() == 1 && !BeastItems.hasBeasts(axes.getFirst().getItem()), "It must no longer be in the axe as well");
         // Something other than a player destroys it, so the owner is owed a book. The owner is dead and gets it later.
         escaped.kill(helper.getLevel());
         escaped.remove(Entity.RemovalReason.KILLED);
@@ -313,6 +349,43 @@ public final class CaptureTests {
         helper.assertValueEqual(books(back), 1, "books after respawning");
         Fixtures.leave(back);
         helper.succeed();
+    }
+
+    @GameTest
+    public void brokenItemLetsItsBeastsOutOneByOne(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.with(Items.NETHERITE_SWORD, TestMod.testBeast, 2);
+        BeastItems.put(sword, new BoundBeast(WOLF, 4));
+        sword.setDamageValue(sword.getMaxDamage() - 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, sword);
+        TestMod.TestPower.savesDurability = false;
+        sword.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        TestMod.TestPower.savesDurability = true;
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "The sword should have broken");
+        BeastEntity first = onlyBeast(helper);
+        helper.assertTrue(first.beastType() == WOLF && first.beastLevel() == 4, "The strongest one comes first");
+
+        Fixtures.hold(player, Items.IRON_AXE, true);
+        Fixtures.kill(player, first);
+        helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), WOLF.id()), 4, "level after winning it back");
+        BeastEntity second = onlyBeast(helper);
+        helper.assertTrue(second.beastType() == TestMod.testBeast && second.beastLevel() == 2, "Then the other one");
+        second.setHealth(1);
+        throwBook(helper, player, second);
+        helper.assertValueEqual(books(player), 1, "books after catching it");
+        helper.assertTrue(beasts(helper).isEmpty(), "That was all");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    private static List<BeastEntity> beasts(GameTestHelper helper) {
+        return helper.getLevel().getEntitiesOfClass(BeastEntity.class, helper.getBounds(), BeastEntity::isAlive);
+    }
+
+    private static BeastEntity onlyBeast(GameTestHelper helper) {
+        helper.assertValueEqual(beasts(helper).size(), 1, "beasts at once");
+        return beasts(helper).getFirst();
     }
 
     @GameTest
