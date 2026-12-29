@@ -92,6 +92,14 @@ Lightning goes past a shield, so walk out of the rings and lines. Walk against t
 
 **In an item:** at level VII, sneak and jump in the rain to leap about 13 blocks into the sky, without fall damage.
 
+### Grandmother Shell
+
+A giant old Anvilback with 500 health in a round sandstone hall with three bronze plates in the floor. `/spellbeasts boss grandmother_shell`, then the Shell Key on the lectern. Door, hammer, runesilver, essence and waking her again work as with Old Cinder.
+
+**Her trick:** lead her onto a plate. It sinks and holds her feet: **open** for 5 seconds. Jump from the kerb onto her back and hit the glowing crack on top. The crack shatters like a pot. Everywhere else her shell clangs and lets only a tenth of the damage through; her head takes a bit more. When she trembles, jump off. From the second phase on she walks round the plates, and one she steps over only clunks. Only her straight charge takes her onto one, so stand behind it. A plate needs 20 seconds until it works again.
+
+Finish her with a hot item, and while you wear or hold it, sneaking stops the next hit, once every 20 seconds.
+
 ### Curses
 
 Once you have caught three beasts, one night in five is cursed for you, with at least two normal nights between. The horizon turns green-black, a bell rings three times, and you read "Something is following you". One curse hunts you, and nobody else, until sunrise. It is over when it dies, when you die or when you sleep the night through.
@@ -127,8 +135,9 @@ In the Bookwild, a small hut with red banners and smoke over its roof leads down
 | Fortress | Place |
 |---|---|
 | Old Cinder, Long Thunder | Shelf Cliffs |
+| Grandmother Shell | Ink Fen |
 
-**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress` or `spellbeasts:long_thunder_fortress`.
+**Find one:** in the Bookwild, `/locate structure spellbeasts:old_cinder_fortress`, `spellbeasts:long_thunder_fortress` or `spellbeasts:grandmother_shell_fortress`.
 
 ## 6. Please look at this especially
 
@@ -140,6 +149,7 @@ No test can judge these.
 - [ ] A new world without commands: does the first night bring a beast, and do you find it? Do the hints tell you enough, or do they come too often?
 - [ ] Old Cinder: how long did the fight take, how often did you die, and did you understand the tanks by yourself?
 - [ ] Long Thunder: can you remember the song while you dodge? Can you tell the rods apart?
+- [ ] Grandmother Shell: do you see by yourself that you have to climb onto her, and is it easy enough?
 - [ ] Is a cursed night frightening, or only annoying? Can you find the Gone Cat by its prints?
 - [ ] Can you follow the pawprints in the dark and in tall grass?
 - [ ] The Bookwild, when you arrive: does it make you want to walk on? Is runesilver too easy or too hard to find?
@@ -161,7 +171,7 @@ No test can judge these.
 - **Nobody has played it yet.** Hundreds of automatic tests check the rules, but no person has fought a beast.
 - The balance comes from calculations and from test players that fight like machines. Expect some of it to be wrong.
 - Shaders are untested, and nobody has listened to the sounds.
-- Old Cinder and Long Thunder are the only bosses so far. The other two Key Halls only come with the command and have no key.
+- Old Cinder, Long Thunder and Grandmother Shell are the only bosses so far. The fourth Key Hall only comes with the command and has no key.
 - Enchanting tables stay weak until you have beaten Old Cinder and used his hammer on one.
 - Binder camps only appear in land that is newly made. `/locate` can point to a camp that was left out because the ground there was too steep. Then look for the next one.
 - A beast is lost if its item breaks in a dispenser or on a mob.

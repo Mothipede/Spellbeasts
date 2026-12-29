@@ -1,0 +1,16 @@
+{
+  "entity.spellbeasts.grandmother_shell": "Grandmother Shell",
+  "item.spellbeasts.grandmother_shell_key": "Shell Key",
+  "block.spellbeasts.grandmother_shell_lectern": "Grandmother Shell's Lectern",
+  "block.spellbeasts.scale_plate": "Bronze Plate",
+  "subtitles.spellbeasts.boss.grandmother_shell.voice": "Grandmother Shell groans",
+  "subtitles.spellbeasts.boss.grandmother_shell.step": "Heavy footsteps",
+  "subtitles.spellbeasts.boss.grandmother_shell.hurt": "Grandmother Shell hurts",
+  "subtitles.spellbeasts.boss.grandmother_shell.clang": "Shell clangs",
+  "subtitles.spellbeasts.boss.grandmother_shell.crack": "Shell cracks",
+  "subtitles.spellbeasts.boss.grandmother_shell.death": "Grandmother Shell dies",
+  "subtitles.spellbeasts.boss.grandmother_shell.swing": "Head swings",
+  "subtitles.spellbeasts.boss.grandmother_shell.slam": "Ground shakes",
+  "subtitles.spellbeasts.boss.grandmother_shell.plate": "Plate moves",
+  "elder.spellbeasts.grandmother_shell": "While you sneak, the next hit does nothing. Once every 20 s"
+}

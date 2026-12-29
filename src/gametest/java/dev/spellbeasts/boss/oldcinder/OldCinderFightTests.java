@@ -49,7 +49,7 @@ public final class OldCinderFightTests {
             int tank = boss.isOpen() ? -1 : nearestFullTank();
             if (boss.isOpen()) {
                 aiming = 0;
-                walkTo(boss.position(), 2.2);
+                legs.walkTo(boss.position(), 2.2, false);
             } else if (tank >= 0) {
                 lureUnder(OldCinderArena.TANKS.get(tank));
             }
@@ -58,7 +58,7 @@ public final class OldCinderFightTests {
         private void lureUnder(BlockPos tank) {
             Vec3 drain = lectern.arena().standAt(tank.getX(), 1, tank.getZ());
             // Behind the drain, seen from the middle.
-            walkTo(lectern.arena().standAt(0, 1, 0).add(Integer.signum(tank.getX()) * 10.2, 0, Integer.signum(tank.getZ()) * 10.2), 0);
+            legs.walkTo(lectern.arena().standAt(0, 1, 0).add(Integer.signum(tank.getX()) * 10.2, 0, Integer.signum(tank.getZ()) * 10.2), 0, false);
             boolean isUnderIt = Math.abs(boss.getX() - drain.x) < 2.3 && Math.abs(boss.getZ() - drain.z) < 2.3;
             aiming = isUnderIt ? aiming + 1 : 0;
             if (aiming == AIMING) {

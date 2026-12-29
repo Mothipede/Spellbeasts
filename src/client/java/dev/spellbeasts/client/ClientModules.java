@@ -16,6 +16,7 @@ import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
+import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
 import dev.spellbeasts.client.boss.longthunder.LongThunderClientModule;
 import dev.spellbeasts.client.boss.oldcinder.OldCinderClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
@@ -42,6 +43,7 @@ final class ClientModules {
             BinderClientModule::register,
             OldCinderClientModule::register,
             LongThunderClientModule::register,
+            GrandmotherShellClientModule::register,
             GoneCatClientModule::register,
             ClingerClientModule::register,
             GluttonHoundClientModule::register,

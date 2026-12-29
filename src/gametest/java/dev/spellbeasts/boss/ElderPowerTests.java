@@ -1,5 +1,8 @@
 package dev.spellbeasts.boss;
 
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
+import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
 import dev.spellbeasts.boss.oldcinder.OldCinderModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
@@ -55,6 +58,25 @@ public final class ElderPowerTests {
         player.setSprinting(true);
         player.updateSwimming();
         helper.assertTrue(player.isSwimming(), "It swims");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void grandmotherShellShrugsOffAHit(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
+        BeastEntity attacker = Fixtures.beast(helper, EmberwolfModule.TYPE, 1, Fixtures.MIDDLE.add(1, 0, 0));
+        attacker.setNoAi(true);
+        var bite = player.damageSources().mobAttack(attacker);
+        wear(player, GrandmotherShellModule.TYPE);
+        player.setShiftKeyDown(true);
+        player.hurtServer(helper.getLevel(), player.damageSources().starve(), 1);
+        helper.assertValueEqual(player.getHealth(), player.getMaxHealth() - 1, "health after hunger, which isn't a hit");
+        player.damageCooldownTime = 0;
+        player.hurtServer(helper.getLevel(), bite, 4);
+        helper.assertValueEqual(player.getHealth(), player.getMaxHealth() - 1, "health after the first hit");
+        player.hurtServer(helper.getLevel(), bite, 4);
+        helper.assertTrue(player.getHealth() < player.getMaxHealth() - 1, "The second hit hurts");
         Fixtures.leave(player);
         helper.succeed();
     }

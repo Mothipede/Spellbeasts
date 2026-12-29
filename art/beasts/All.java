@@ -9,5 +9,5 @@ public final class All {
         "Gravemare", "Leadtoad", "Mockmonkey", "Rimehare", "RimePlate", "Riptail", "RiptailStone",
         "Binder", "Keymaster", "OldCinder", "GrandmotherShell", "TheQuietOne", "LongThunder",
         "HundredhideWolf", "HundredhideTortoise", "HundredhideHeron",
-        "InkShot", "FlyingKey", "Quill", "RollingStone"};
+        "InkShot", "FlyingKey", "Quill"};
 }

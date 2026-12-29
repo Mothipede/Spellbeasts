@@ -1,0 +1,51 @@
+package dev.spellbeasts.boss;
+
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Walks, jumps and falls as a real player does. A test player does none of that by itself. How the last step ended is
+ * remembered here, because the player forgets it in its next tick.
+ */
+public final class Legs {
+    private static final double SPRINT = 0.28;
+    // The game's own numbers for a player.
+    private static final double JUMP = 0.42;
+    private static final double GRAVITY = 0.08;
+    private static final double DRAG = 0.98;
+
+    private final ServerPlayer player;
+    private double rise;
+    private boolean isStanding;
+    private boolean isBlocked;
+
+    public Legs(ServerPlayer player) {
+        this.player = player;
+    }
+
+    /**
+     * One tick at sprinting speed. Call it every tick, or the player hangs in the air.
+     *
+     * @param stopAt how far from the goal is near enough
+     * @param jumps  whether to jump as soon as there is ground. In front of a step the player always does
+     */
+    public void walkTo(Vec3 goal, double stopAt, boolean jumps) {
+        Vec3 way = goal.subtract(player.position()).multiply(1, 0, 1);
+        double step = Math.clamp(way.length() - stopAt, 0, SPRINT);
+        if (isStanding) {
+            rise = jumps || isBlocked && step > 0 ? JUMP : -GRAVITY;
+        }
+        // Not setPos, which would put the player into walls.
+        player.move(MoverType.SELF, way.normalize().scale(step).add(0, rise, 0));
+        isStanding = player.verticalCollisionBelow;
+        isBlocked = player.horizontalCollision;
+        rise = (rise - GRAVITY) * DRAG;
+        // The player's own tick would add its fall to this one.
+        player.setDeltaMovement(Vec3.ZERO);
+    }
+
+    public boolean isStanding() {
+        return isStanding;
+    }
+}
