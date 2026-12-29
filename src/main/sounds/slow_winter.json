@@ -5,7 +5,7 @@
   "boss.slow_winter.roar": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.roar", "sounds": [{"name": "minecraft:entity.polar_bear.warning", "type": "event", "pitch": 0.45, "volume": 1}]},
   "boss.slow_winter.swing": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.55, "volume": 1}]},
   "boss.slow_winter.slide": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.slide", "sounds": [{"name": "minecraft:block.ice.ambient", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "boss.slow_winter.crash": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.crash", "sounds": [{"name": "minecraft:block.glass.break", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "boss.slow_winter.crash": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.crash", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 0.5, "volume": 1}]},
   "boss.slow_winter.inhale": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.inhale", "sounds": [{"name": "minecraft:entity.breeze.inhale", "type": "event", "pitch": 0.5, "volume": 0.8}]},
   "boss.slow_winter.breath": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.breath", "sounds": [{"name": "minecraft:entity.breeze.wind_burst", "type": "event", "pitch": 0.5, "volume": 0.6}]},
   "boss.slow_winter.shards": {"subtitle": "subtitles.spellbeasts.boss.slow_winter.shards", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 1.4, "volume": 1}]},
