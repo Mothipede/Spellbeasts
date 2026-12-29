@@ -29,7 +29,7 @@ An axe is melee against creatures and a tool on blocks.
 9. **Extra blocks** broken by a power (felling, veins, 3x3): 4 a tick (up to 8 in the first), only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, unless sneaking is what starts it, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
 10. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
 11. **Armour** comes after the shield: a blow you block completely uses up nothing.
-12. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. All but the Razorback's move them at most once every 3 s, never during a wind-up, and never open them. An Anvilback from a book can draw them all away from you.
+12. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players and bosses** take half of what beasts add to a hit, and players are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. All but the Razorback's move them at most once every 3 s, never during a wind-up, and never open them. An Anvilback from a book can draw them all away from you.
 
 **Tooltip:** one line for each beast with its real number, for example "Emberwolf III: burns for 6 seconds".
 **Particles:** at most 12 for a hit, 40 for an area.

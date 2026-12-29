@@ -65,6 +65,14 @@ public final class Targets {
                 || creature instanceof OwnableEntity pet && pet.getOwnerReference() != null);
     }
 
+    /**
+     * Whether what beasts add to a hit counts only half against this creature. Players, because they fight on equal terms,
+     * and bosses, because a sword full of beasts would end a phase before anyone has seen it.
+     */
+    static boolean takesHalf(LivingEntity creature) {
+        return creature instanceof Player || creature.is(ConventionalEntityTypeTags.BOSSES);
+    }
+
     /** The hostile mobs around a point, nearest first, at most 8. For every power that works on an area. */
     public static List<LivingEntity> hostilesNear(ServerLevel level, Vec3 centre, double radius) {
         return level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(centre, radius * 2, radius * 2, radius * 2),

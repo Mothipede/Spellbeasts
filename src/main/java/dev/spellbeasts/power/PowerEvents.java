@@ -30,7 +30,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -267,7 +266,7 @@ public final class PowerEvents {
             if (hit.isCancelled()) {
                 return false;
             }
-            amount += victim instanceof Player ? hit.extra() / 2 : hit.extra();
+            amount += Targets.takesHalf(victim) ? hit.extra() / 2 : hit.extra();
         }
 
         // Remembered first, because this very hit may kill it.
