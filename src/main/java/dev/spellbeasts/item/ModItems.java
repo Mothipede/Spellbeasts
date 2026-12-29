@@ -22,6 +22,7 @@ import net.minecraft.world.item.component.CustomModelData;
 public final class ModItems {
     public static final Item BEAST_ESSENCE = register("beast_essence", Essence::new, new Item.Properties());
     public static final Item BEAST_BOOK = register("beast_book", BeastBook::new, new Item.Properties().stacksTo(1));
+    public static final Item CHAINED_BOOK = register("chained_book", ChainedBook::new, new Item.Properties().stacksTo(16));
 
     /** Modules add their own items to it with {@code CreativeModeTabEvents.modifyOutputEvent}. */
     public static final ResourceKey<CreativeModeTab> TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Spellbeasts.id("spellbeasts"));
@@ -54,6 +55,7 @@ public final class ModItems {
                 .title(Component.translatable("itemGroup.spellbeasts"))
                 .icon(BEAST_BOOK::getDefaultInstance)
                 .displayItems((parameters, output) -> {
+                    output.accept(CHAINED_BOOK);
                     BeastTypes.all().forEach(type -> output.accept(type.spawnEgg()));
                     BeastTypes.all().forEach(type -> output.accept(BeastBook.of(new BoundBeast(type, 3))));
                     BeastTypes.all().forEach(type -> output.accept(Essence.of(type, 1)));

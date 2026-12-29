@@ -1,0 +1,253 @@
+# The Keymaster: a Binder drawn out thin, with a fan of keys behind his head, a key as long as himself and a chain that drags.
+model keymaster
+class Keymaster dev.spellbeasts.client.binder
+texture 128 64
+
+part whole 0 0 0
+  part hips 0 17 0
+    box pelvis -3 15 -1.9 6 3 4
+    part robe_front_l 1.8 18 -2.4 -4 0 0
+      box robe_front_l 0.1 2 -3 4 16 1
+    mirror robe_front_l
+    part robe_side_l 3.6 18 0 0 0 -4
+      box robe_side_l 3 2.4 -2.1 1 16 5
+    mirror robe_side_l
+    part robe_back_l 1.8 18 2.4 6 0 0
+      box robe_back_l 0 0.6 2 4 17 1
+    mirror robe_back_l
+  part torso 0 17.6 0
+    box waist -2.5 17.4 -1.6 5 6 3
+    box belt -3.5 17 -2.7 7 2 5
+    box ribs -3.5 22.6 -2.4 7 8 5
+    box mantle -4.5 28 -3 9 3 6
+    box collar -3.5 30.4 1.4 7 4 2
+    part head 0 31.4 0
+      box head -3 30.6 -3 6 8 6
+      box mask -3.5 34 -4 7 6 1
+      box mask_low -2.5 29 -4 5 5 1
+    part keys 0 32.6 4
+      box key_ring -5.5 27.1 4.3 11 11 0
+      part key_c 0 38 4
+        part key_c_turn 0 38 4
+          box key_c_bow -1.5 37.6 4 3 3 0
+          box key_c_shaft -0.5 40.6 3.5 1 6 1
+          box key_c_bit 0.5 43.4 4 3 3 0
+      part key_l_1 0 32.6 4 0 0 -42
+        part key_l_1_turn 0 38 4
+          box key_l_1_bow -1.5 37.6 4.1 3 3 0 like=key_c_bow
+          box key_l_1_shaft -0.5 40.6 3.6 1 6 1 like=key_c_shaft
+          box key_l_1_bit 0.5 43.4 4.1 3 3 0 like=key_c_bit
+      part key_l_2 0 32.6 4 0 0 -82
+        part key_l_2_turn 0 38 4
+          box key_l_2_bow -1.5 37.6 3.9 3 3 0 like=key_c_bow
+          box key_l_2_shaft -0.5 40.6 3.4 1 5 1
+          box key_l_2_bit 0.5 42.4 3.9 2 3 0
+      mirror key_l_1
+      mirror key_l_2
+    part arm_l 4.4 29.4 0 0 0 -4
+      box arm_l 3.2 20.6 -1.6 3 10 3
+      box shoulder_l 2.8 28.4 -2.1 4 3 4
+      part fore_l 4.8 21 0.4
+        box fore_l 3.8 12.6 -1 2 8 2
+        box cuff_l 3.2 12.4 -1.6 3 4 3
+        part hand_l 4.8 12.6 0
+          box hand_l 3.8 10 -1 2 3 2
+          box fingers_l 3.8 7.4 -0.9 2 3 1 grow=-0.05
+          part chain_a 4.8 9.6 0
+            box chain_a 3.3 1.6 0.1 3 8 0
+            box chain_a_side 4.8 1.6 -1.4 0 8 3
+            part chain_b 4.8 1.7 0 84 0 0
+              box chain_b 3.3 -8.3 0 3 10 0
+              box chain_b_side 4.7 -8.3 -1.5 0 10 3
+              part chain_c 4.8 -8.2 0 5 0 0
+                box chain_c 3.3 -16.2 0 3 8 0 like=chain_a
+                box chain_c_side 4.85 -16.2 -1.5 0 8 3 like=chain_a_side
+                box chain_lock 2.8 -20.2 -1 4 4 2
+    part arm_r -4.4 29.4 0 0 0 4
+      box arm_r -6.2 20.6 -1.6 3 10 3 like=arm_l flip
+      box shoulder_r -6.8 28.4 -2.1 4 3 4 like=shoulder_l flip
+      part fore_r -4.8 21 0.4
+        box fore_r -5.8 12.6 -1 2 8 2 like=fore_l flip
+        box cuff_r -6.2 12.4 -1.6 3 4 3 like=cuff_l flip
+        part hand_r -4.8 12.6 0
+          box hand_r -5.8 10 -1 2 3 2 like=hand_l flip
+          box fingers_r -5.8 7.4 -0.9 2 3 1 grow=-0.05 like=fingers_l flip
+          part great_key -4.8 10 -0.6
+            part great_turn -4.8 10 -0.6
+              box great_shaft -5.3 -4.6 -1.1 1 27 1
+              box great_bit -4.3 -3.6 -1.1 4 6 1
+              box great_collar -5.75 20.4 -1.7 2 2 2
+              box great_bow -8.8 22 -1.1 8 8 1
+  part thigh_l 1.7 16.6 0
+    box thigh_l 0.2 9 -1.5 3 8 3
+    part shin_l 1.7 9.4 -0.5
+      box shin_l 0.3 2 -1.6 3 8 3
+      part foot_l 1.7 2.2 0.2
+        box boot_l 0 0 -4 3 3 6
+  mirror thigh_l
+
+leg left thigh_l shin_l foot_l
+leg right thigh_r shin_r foot_r
+
+# Upright and still, the keys turning slowly behind his head like a clock.
+anim idle 80 loop
+  whole wave pos 0,0.2,0 bias=0,-0.3,0
+  torso wave rot 1,0,0 bias=4,0,0
+  head wave rot 2,7,0 bias=4,0,0 phase=0.2
+  keys rot 0:0,0,0 34:0,0,0 40:0,0,20/l 43:0,0,18 74:0,0,18 80:0,0,0/l
+  arm_l wave rot 2,0,0 bias=-4,0,-6 phase=0.2
+  fore_l rot 0:-14,0,0
+  chain_a hold 0:0,0,0
+  arm_r rot 0:-20,0,2
+  fore_r rot 0:-46,0,0
+  great_key hold 0:-4,-18,0
+  foot left path 0:0.4,0,-1
+  foot right path 0:-0.4,0,1
+
+# Long slow strides. The key comes down with every second step, the chain trails.
+anim walk 14 loop
+  whole wave pos 0,0.6,0 bias=0,-1.2,0 times=2 phase=0.65
+  hips wave rot 0,4,0 phase=0.25
+  torso wave rot 0,-5,0 bias=7,0,0 phase=0.25
+  head hold 0:3,0,0
+  keys wave rot 0,0,4 phase=0.4
+  arm_l wave rot 10,0,0 bias=4,0,-8 phase=0.25
+  fore_l wave rot 4,0,0 bias=-14,0,0 phase=0.2
+  chain_a hold 0:28,0,-4 7:36,0,4 14:28,0,-4
+  chain_b wave rot 0,0,6 bias=-36,0,0 phase=0.1
+  chain_c wave rot 4,0,8
+  arm_r wave rot -13,0,0 bias=-34,0,4 phase=0.25
+  fore_r wave rot -8,0,0 bias=-44,0,0 phase=0.25
+  great_key hold 0:8,-18,0 3.5:-2,-18,0 7:-14,-18,0 10.5:-2,-18,0 14:8,-18,0
+  robe_front_l wave rot 12,0,0 bias=-10,0,0 phase=0.75
+  robe_front_r wave rot 12,0,0 bias=-10,0,0 phase=0.25
+  robe_back_l wave rot 9,0,0 bias=11,0,0 phase=0.7
+  robe_back_r wave rot 9,0,0 bias=11,0,0 phase=0.2
+  foot left step stride=16 lift=2.6 phase=0 duty=0.56
+  foot right step stride=16 lift=2.6 phase=0.5 duty=0.56
+
+# While the beast he pulled out does his fighting: both hands on the planted key, the ring of keys going round.
+anim wait 80 loop
+  whole wave pos 0,0.3,0 bias=0,-0.8,0
+  torso wave rot 1.5,0,0 bias=9,0,0
+  head hold 0:12,-10,0 40:12,10,0 80:12,-10,0
+  keys rot 0:0,0,0/l 80:0,0,360/l
+  arm_l rot 0:-50,18,0
+  fore_l rot 0:-56,30,0
+  chain_a hold 0:0,0,0
+  chain_b rot 0:-82,0,4
+  chain_c rot 0:60,0,10
+  arm_r rot 0:-50,-14,0
+  fore_r rot 0:-50,-24,0
+  great_key hold 0:0,0,0
+  foot left path 0:1,0,0
+  foot right path 0:-1,0,0
+
+# His own lock is open: he sags to one knee against the key, the keys hanging limp.
+anim open 40 loop
+  whole wave pos 0.4,0.3,0 bias=0,-6.4,0
+  whole wave rot 0,0,2
+  torso wave rot 3,0,0 bias=24,0,0 phase=0.2
+  head wave rot 5,0,12 bias=22,0,0 phase=0.35
+  keys wave rot 0,0,8 bias=0,0,-14 phase=0.1
+  key_l_1_turn,key_c_turn,key_r_1_turn wave rot 10,0,0 bias=-50,0,0 phase=0.3
+  key_l_2_turn,key_r_2_turn wave rot 10,0,0 bias=-30,0,0 phase=0.4
+  arm_l wave rot 4,0,0 bias=-20,0,-8
+  fore_l rot 0:-10,0,0
+  chain_a hold 0:20,0,0
+  chain_a scale 0:1,0.5,1
+  chain_b rot 0:-24,0,8
+  arm_r rot 0:-58,0,8
+  fore_r rot 0:-30,0,0
+  great_key hold 0:14,-10,-8 20:14,-10,-6 40:14,-10,-8
+  robe_front_l rot 0:-46,0,0
+  robe_front_r rot 0:-12,0,0
+  robe_back_l,robe_back_r rot 0:18,0,0
+  foot left path 0:1,0,-6
+  foot right path 0:-1,0,6
+
+# He reaches up, folds, and lies among his keys.
+anim death 20
+  whole pos 0:0,0,0 4:0,-0.6,1 8:0,-7,0 10:0,-6.6,0 15:0,2.4,8/l 17:0,3,9 20:0,2.4,9
+  whole rot 0:0,0,0 4:-8,0,0 9:8,0,6 15:87,0,12/l 17:83,0,12 20:87,0,12
+  torso rot 0:0,0,0 4:-14,0,0 9:18,0,0 15:2,0,0 20:0,0,0
+  head rot 0:0,0,0 4:-26,0,0 9:26,0,0 15:-10,0,0 20:-4,30,0
+  keys rot 0:0,0,0 4:0,0,40 15:0,0,-10 20:0,0,-24
+  key_l_1_turn,key_l_2_turn,key_c_turn,key_r_1_turn,key_r_2_turn rot 0:0,0,0 9:-10,0,0 15:-34,0,0 17:-20,0,0 20:-26,0,0
+  arm_l rot 0:0,0,0 4:-70,0,-34 9:-60,0,-20 15:-120,0,-30 20:-126,0,-34
+  fore_l rot 0:0,0,0 4:-30,0,0 20:-10,0,0
+  chain_a rot 0:0,0,0 9:20,0,0 15:-60,0,-40 20:-70,0,-46
+  chain_b rot 0:0,0,0 15:-60,0,20 20:-74,0,26
+  arm_r rot 0:0,0,0 4:-60,0,20 15:-70,0,44 20:-74,0,50
+  great_key rot 0:0,0,0 9:30,0,30 15:0,0,76 20:0,0,84
+  robe_back_l,robe_back_r rot 0:0,0,0 7:20,0,0 15:-4,0,0 20:-6,0,0
+  robe_front_l,robe_front_r rot 0:0,0,0 8:-44,0,0 15:2,0,0 20:2,0,0
+  foot left path 0:0,0,0 4:0,0,0 8:0,0,6 10:0,0,6
+  thigh_r rot 0:0,0,0 8:-40,0,0 10:-36,0,0 15:4,0,4 20:0,0,6
+  shin_r rot 0:0,0,0 8:92,0,0 10:88,0,0 15:12,0,0 20:4,0,0
+  foot_r rot 0:0,0,0 8:-20,0,0 15:46,0,0 20:50,0,0
+
+# Five keys swing round on their ring until they point at you, hang there, and fly.
+anim key_fan 34 marks=16,2,16
+  whole pos 0:0,-0.3,0 13:0,-0.8,1 16:0,-1,1.4 18:0,-0.8,-2/l 24:0,-0.6,-1.4 34:0,-0.3,0
+  torso rot 0:4,0,0 12:-8,0,0 16:-10,0,0 18:16,0,0/l 23:14,0,0 34:4,0,0
+  head hold 0:6,0,0 16:4,0,0 18:8,0,0 34:6,0,0
+  keys rot 0:0,0,0 10:0,0,-8 16:0,0,0 18:0,0,0 34:0,0,0
+  keys pos 0:0,0,0 12:0,2,0 16:0,2,1 18:0,1,-2/l 24:0,0,0 34:0,0,0
+  key_l_2_turn,key_l_1_turn,key_c_turn,key_r_1_turn,key_r_2_turn rot 0:0,0,0 4:-14,0,0 10:100,0,0 13:88,0,0 16:90,0,0 18:90,0,0 24:0,0,0/l 34:0,0,0
+  key_l_2_turn,key_l_1_turn,key_c_turn,key_r_1_turn,key_r_2_turn scale 0:1,1,1 10:1,1,1 13:1.25,1.25,1.25 16.5:1.25,1.25,1.25/l 17:0,0,0/l 25:0,0,0/l 32:1,1,1
+  arm_l rot 0:-4,0,-6 10:-60,0,-58 16:-66,0,-66 18:-92,0,-8/l 23:-86,0,-10 34:-4,0,-6
+  fore_l rot 0:-14,0,0 10:-50,0,0 16:-56,0,0 18:-4,0,0/l 34:-14,0,0
+  chain_a hold 0:0,0,0 16:-6,0,0 19:-24,0,0 26:8,0,0 34:0,0,0
+  chain_b rot 0:0,0,0 9:-80,0,6 16:-84,0,0 19:-110,0,0 26:-70,0,0 34:0,0,0
+  chain_c rot 0:0,0,0 9:20,0,0 16:-5,0,0 19:-30,0,0 26:20,0,0 34:0,0,0
+  arm_r rot 0:-20,0,2 16:-20,0,10 34:-20,0,2
+  fore_r rot 0:-46,0,0
+  great_key hold 0:-4,-18,0 16:4,-18,4 34:-4,-18,0
+  foot left path 0:0.4,0,-1 34:0.4,0,-1
+  foot right path 0:-0.4,0,1 34:-0.4,0,1
+
+# He lets the chain out along the floor behind him, bends low, and turns twice with it.
+anim chain_sweep 52 marks=20,14,18
+  whole pos 0:0,-0.3,0 12:0,-3.6,0 20:0,-4.6,0 34:0,-4.4,0 40:0,-3.8,0 52:0,-0.3,0
+  whole rot 0:0,0,0 20:0,46,0 34:0,-674,0/l 38:0,-700,0 44:0,-722,0 52:0,-720,0
+  torso rot 0:4,0,0 12:18,24,0 20:26,34,0 23:24,-10,-6 34:22,-10,-6 41:10,-24,0 52:4,0,0
+  head rot 0:4,0,0 20:-20,-40,0 24:-14,10,0 34:-14,10,0 44:-2,14,0 52:4,0,0
+  keys rot 0:0,0,0 20:0,0,-20 34:0,0,340 42:0,0,366 52:0,0,360
+  arm_l rot 0:-4,0,-6 12:14,0,-34 20:20,0,-46 24:0,0,-44 34:0,0,-44 42:-20,0,-30 52:-4,0,-6
+  fore_l rot 0:-14,0,0 20:-4,0,0 34:-2,0,0 52:-14,0,0
+  chain_a rot 0:10,0,4 12:10,0,-10 20:0,0,-14 24:0,0,-6 34:0,0,-6 42:0,0,20 52:10,0,4
+  chain_a scale 0:1,1,1 12:1,1.4,1 20:1,2.1,1 23:1,2.5,1 34:1,2.5,1 42:1,1.2,1 52:1,1,1
+  chain_b rot 0:0,0,0 12:-60,0,-20 20:-84,0,-28 24:-84,0,-35 34:-84,0,-35 42:-40,0,10 52:0,0,0
+  chain_c rot 0:0,0,0 20:-5,0,-2 24:-5,0,-2 34:-5,0,-2 52:0,0,0
+  arm_r rot 0:-20,0,2 12:-30,0,30 20:-20,0,40 34:-20,0,46 52:-20,0,2
+  fore_r rot 0:-46,0,0 20:-60,0,0 34:-60,0,0 52:-46,0,0
+  great_key rot 0:62,-18,0 20:80,0,20 34:80,0,20 52:62,-18,0
+  robe_front_l,robe_front_r rot 0:0,0,0 12:-18,0,0 24:-26,0,0 34:-26,0,0 52:0,0,0
+  robe_side_l rot 0:0,0,0 21:0,0,0 26:0,0,-24 34:0,0,-24 44:0,0,4 52:0,0,0
+  robe_side_r rot 0:0,0,0 21:0,0,0 26:0,0,24 34:0,0,24 44:0,0,-4 52:0,0,0
+  robe_back_l,robe_back_r rot 0:0,0,0 21:4,0,0 26:30,0,0 34:30,0,0 44:-2,0,0 52:0,0,0
+  thigh_l rot 0:0,0,0 12:-38,0,-6 34:-42,0,-6 40:-36,0,-6 52:0,0,0
+  thigh_r rot 0:0,0,0 12:-38,0,6 34:-42,0,6 40:-36,0,6 52:0,0,0
+  shin_l,shin_r rot 0:0,0,0 12:74,0,0 34:80,0,0 40:70,0,0 52:0,0,0
+  foot_l,foot_r rot 0:0,0,0 12:-36,0,0 34:-38,0,0 40:-34,0,0 52:0,0,0
+
+# The great key swings down until it points at the weapon and turns three times, a click each. Then he rips it back, beast and all.
+anim turnkey 70 marks=50,20,0
+  whole pos 0:0,-0.3,0 12:0,-1,-1.4 46:0,-1.6,-2 50:0,-1.8,-2.4 54:0,-1.4,3.4/l 58:0,-2,3 70:0,-0.8,0
+  torso rot 0:4,0,0 12:8,-24,0 50:14,-28,0 54:-20,22,0/l 58:-16,16,0 70:9,0,0
+  head hold 0:6,0,0 12:4,0,0 50:10,0,0 54:-6,0,0 60:0,0,0 70:12,-10,0
+  keys rot 0:0,0,0 14:0,0,0 20:0,0,40/l 23:0,0,36 28:0,0,36 34:0,0,76/l 37:0,0,72 42:0,0,72 48:0,0,112/l 50:0,0,110 54:0,0,-30 70:0,0,0
+  arm_r rot 0:-20,0,2 6:-70,0,20 12:-84,22,0 50:-94,24,0 54:-40,0,34/l 58:-46,0,30 70:-50,-14,0
+  fore_r rot 0:-46,0,0 6:-70,0,0 12:-14,0,0 50:-4,0,0 54:-96,0,0/l 58:-88,0,0 70:-50,-24,0
+  great_key hold 0:-4,-18,0 6:-40,-10,0 12:-90,0,0 50:-90,0,0 54:-150,0,0/l 58:-138,0,0 70:0,0,0
+  great_turn rot 0:0,0,0 15:0,0,0 21:0,130,0/l 24:0,120,0 29:0,120,0 35:0,250,0/l 38:0,240,0 43:0,240,0 49:0,370,0/l 50:0,360,0 70:0,360,0
+  arm_l rot 0:-4,0,-6 12:-70,16,0 50:-78,18,0 54:-20,0,-40/l 60:-24,0,-30 70:-50,18,0
+  fore_l rot 0:-14,0,0 12:-34,10,0 50:-28,14,0 54:-40,0,0 70:-56,30,0
+  chain_a hold 0:0,0,0 14:0,0,0 54:-30,0,0 60:10,0,0 70:0,0,0
+  chain_b rot 0:0,0,0 12:-78,0,4 50:-80,0,-4 54:-50,0,0 60:-90,0,0 70:-82,0,4
+  chain_c rot 0:0,0,0 12:20,0,0 50:14,0,0 54:-20,0,0 60:30,0,0 70:60,0,10
+  robe_front_l,robe_front_r rot 0:0,0,0 50:0,0,0 54:-18,0,0 60:2,0,0 70:0,0,0
+  robe_back_l,robe_back_r rot 0:0,0,0 12:6,0,0 50:6,0,0 54:-4,0,0 60:8,0,0 70:0,0,0
+  foot left path 0:0.4,0,-1 6:0.4,0,-1 9:0.4,2,-4 12:0.4,0,-6/l 50:0.4,0,-6 53:0.6,2,-2/l 55:1,0,0/l 70:1,0,0
+  foot right path 0:-0.4,0,1 51:-0.4,0,1 54:-0.4,1.6,5/l 57:-0.4,0,7/l 63:-0.4,0,7 67:-1,1.4,3 70:-1,0,0/l
