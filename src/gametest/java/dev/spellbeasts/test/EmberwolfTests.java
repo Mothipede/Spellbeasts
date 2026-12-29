@@ -302,6 +302,19 @@ public final class EmberwolfTests {
     }
 
     @GameTest(structure = ARENA)
+    public void aBookCatchesOnlyTheLeader(GameTestHelper helper) {
+        floor(helper);
+        List<Emberwolf> pack = pack(helper, 2);
+        // Weak enough for a book.
+        pack.forEach(wolf -> wolf.setHealth(1));
+        Emberwolf mate = pack.getLast();
+        helper.assertTrue(Poses.catchInBook(mate) == null && mate.isAlive(), "A packmate has nothing for a book");
+        helper.assertTrue(Poses.catchInBook(leader(pack)) != null, "The leader fits");
+        helper.assertTrue(mate.isSoaked() && !mate.isLeader() && !mate.shouldBeSaved(), "The others should run");
+        helper.succeed();
+    }
+
+    @GameTest(structure = ARENA)
     public void aPackmateHoldsNoPower(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);

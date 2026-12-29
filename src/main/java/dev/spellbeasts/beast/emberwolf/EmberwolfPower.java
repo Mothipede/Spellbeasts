@@ -102,7 +102,7 @@ public final class EmberwolfPower extends BeastPower {
             // At once, so that an animal killed by this very blow drops cooked meat.
             ignite(target, ember);
         }
-        int pair = Math.min(use.level(), BeastItems.level(use.stack(), STORMHERON));
+        int pair = use.pairLevel(STORMHERON);
         if (heavy && pair > 0) {
             hit.afterwards(() -> {
                 if (use.tryUse(BLAST_PAUSE)) {
