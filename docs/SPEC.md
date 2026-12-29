@@ -67,6 +67,8 @@ Generated from code and data, never by hand. Cliffs of bookcases 15-25 blocks hi
 
 **Fortresses:** five kinds, one per Elder, assembled by code from the same few small room pieces. In each a **Keymaster** guards the key: he pulls a beast out of your weapon and sets it on you; beat it with that weapon and it jumps back in.
 
+**Small places** (`places/`): hunter's hide, beast den, broken wagon and, in the Ink Fen, the drowned reading room. Each is one piece of 13x13 in one chunk with four looks, and is something to read from afar, something to do, something to take and a hint that leads on. One try in every 20x20 chunks for the first three together, 8x8 for the reading room, which needs a deep lake, and 40x40 for camps; land that is too steep or wet stays empty.
+
 ## Bosses
 Each Elder has its own arena, three phases, a boss bar, music cue, at least five telegraphed attacks, and its own turn on its beast's trick. Each has one normal hitbox.
 | Id | Boss | Trick | Elder power |

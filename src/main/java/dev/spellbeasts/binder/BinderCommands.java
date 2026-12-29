@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.places.PlacePiece;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
@@ -40,9 +41,9 @@ public final class BinderCommands {
         });
     }
 
-    /** Builds a camp with its people. This block is its corner with the lowest coordinates, on top of the ground. */
+    /** Builds a camp with its people, in any of its looks. This block is its corner with the lowest coordinates, on top of the ground. */
     public static void buildCamp(ServerLevel level, BlockPos corner, Direction facing) {
-        build(level, new CampPiece(corner.getX(), corner.getY(), corner.getZ(), facing), corner);
+        build(level, new CampPiece(corner, facing, level.getRandom().nextInt(PlacePiece.LOOKS)), corner);
     }
 
     /** Builds a Key Hall with its Keymaster, see {@link KeyHallPiece}. */

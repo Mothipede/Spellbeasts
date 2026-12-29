@@ -79,6 +79,8 @@ public abstract class BeastEntity extends Fighter {
 
     /** The middle of the Binders' cage it sits in, or null. */
     private @Nullable BlockPos cage;
+    /** Its pack lies in its den, and comes out when the fight begins. */
+    private boolean hasPackInDen;
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
 
@@ -241,6 +243,10 @@ public abstract class BeastEntity extends Fighter {
                     comeOut(level);
                 }
             }
+            if (hasPackInDen && getTarget() != null) {
+                hasPackInDen = false;
+                onAppear(level);
+            }
         }
     }
 
@@ -277,6 +283,17 @@ public abstract class BeastEntity extends Fighter {
     /** At noon. Where the sun never rises, after 10 minutes. */
     private boolean isTimeToLeave(ServerLevel level) {
         return SpawnRule.hasDays(level) ? SpawnRule.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
+    }
+
+    /**
+     * Makes this the owner of a den, who doesn't stray far from it. Its pack comes with its first target, not at
+     * once: this is called while the world is being made. Without a pack some beasts have no trick to beat them by.
+     *
+     * @param within how far it goes, in blocks
+     */
+    public final void liveInDen(BlockPos den, int within) {
+        setHomeTo(den, within);
+        hasPackInDen = true;
     }
 
     // Prisoner of the Binders
@@ -565,6 +582,7 @@ public abstract class BeastEntity extends Fighter {
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
         output.storeNullable("Cage", BlockPos.CODEC, cage);
+        output.putBoolean("PackInDen", hasPackInDen);
     }
 
     @Override
@@ -575,5 +593,6 @@ public abstract class BeastEntity extends Fighter {
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);
+        hasPackInDen = input.getBooleanOr("PackInDen", false);
     }
 }
