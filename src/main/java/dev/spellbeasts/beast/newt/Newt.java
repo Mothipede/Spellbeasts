@@ -59,7 +59,7 @@ public class Newt extends BeastEntity {
     private static final int WEAK_SLIDES = 2;
 
     // Arch
-    private static final int ARCH_PAUSE = 11 * 20;
+    private static final int ARCH_PAUSE = 14 * 20;
     private static final double ARCH_WITHIN = 4;
     private static final int POISON = 4 * 20;
 
@@ -118,16 +118,17 @@ public class Newt extends BeastEntity {
         return next;
     }
 
-    /** The big ones never open a fight and never follow each other. Without its tail it can only bite, slide and burst with poison. */
+    /** The big ones around its body never open a fight and never follow each other. Without its tail it can only bite, slide and burst with poison. */
     private @Nullable Attack pick(LivingEntity target, double distance) {
         long now = level().getGameTime();
         boolean isAfterSmallOne = lastAttack == SNAP || lastAttack == SWEEP || lastAttack == SLIDE;
-        if (isAfterSmallOne && isRare() && hasTail()) {
-            if (now >= nextFlailAt && distance <= FLAIL_WITHIN) {
+        if (isRare() && hasTail()) {
+            if (isAfterSmallOne && now >= nextFlailAt && distance <= FLAIL_WITHIN) {
                 nextFlailAt = now + FLAIL_PAUSE;
                 return FLAIL;
             }
-            if (now >= nextCastAt && distance >= CAST_FROM && distance <= CAST.reach()) {
+            // From far away it may come at any time, or one would hardly ever see it.
+            if ((isAfterSmallOne || distance > FLAIL_WITHIN) && now >= nextCastAt && distance >= CAST_FROM && distance <= CAST.reach()) {
                 nextCastAt = now + CAST_PAUSE;
                 return CAST;
             }

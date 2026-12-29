@@ -219,7 +219,7 @@ public final class NewtTests {
         done(helper, player);
     }
 
-    @GameTest(structure = HitRates.GROUND, maxTicks = 1700, skyAccess = true)
+    @GameTest(structure = HitRates.GROUND, maxTicks = 2500, skyAccess = true)
     public void onlyARareOneFlailsAndCasts(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         ServerPlayer player = Fixtures.player(helper, new Vec3(22, 2, 22));
@@ -243,7 +243,7 @@ public final class NewtTests {
             helper.assertTrue(seen.contains("slide") && !seen.contains("flail") && !seen.contains("cast"), "A usual one used " + seen);
             newt.setRare(true);
         });
-        helper.runAfterDelay(1600, () -> {
+        helper.runAfterDelay(2400, () -> {
             helper.assertTrue(seen.contains("flail") && seen.contains("cast"), "A rare one used only " + seen);
             done(helper, player);
         });
