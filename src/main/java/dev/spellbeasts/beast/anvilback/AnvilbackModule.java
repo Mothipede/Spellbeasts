@@ -30,6 +30,8 @@ public final class AnvilbackModule {
     static final SoundEvent RAKE = sound("rake");
     /** A rare one, when its shell rushes over the ground. */
     static final SoundEvent SPIN = sound("spin");
+    /** A rare one, when a stamp drives the hammer deeper into its crown. */
+    static final SoundEvent HAMMER = sound("hammer");
     /** The power at work. */
     static final SoundEvent POWER = ModSounds.register("power.anvilback");
 

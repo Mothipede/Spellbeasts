@@ -3,6 +3,7 @@ package dev.spellbeasts.beast.anvilback;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.GroundRing;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Weapon;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -28,12 +29,13 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A walking bunker. Its shell stops nearly everything, its head half. When it rears up to stamp, its belly is bare: hit
- * that hard enough and it topples onto its back. A rare one has the heat of the forge in its shell: it spins across the
- * ground in it, stamps three rings at once and rolls three stones side by side.
+ * that hard enough and it topples onto its back. Under its chin it has a plough, as some real tortoises do to turn their rivals
+ * over: with it it rams, and shoves its stone off. A rare one has the heat of the forge in its shell: it spins across the
+ * ground with glowing spikes, pounds the hammer in its crown deeper with each of three stamps, and ploughs up three stones.
  */
 public class Anvilback extends BeastEntity {
     static final Attack STAMP = new Attack("stamp", 34, 12, 30, 6, 17);
-    static final Attack BUTT = new Attack("butt", 14, 4, 16, 2.5F, 13);
+    static final Attack BUTT = new Attack("butt", 14, 4, 16, 2, 13);
     static final Attack BOULDER = new Attack("boulder", 22, 32, 20, 16, 14);
     /** Rare: into the shell, and three times across the ground at whoever is there. */
     static final Attack SPIN = new Attack("spin", 24, 66, 26, 10, 15);
@@ -46,6 +48,14 @@ public class Anvilback extends BeastEntity {
     /** From the end of one stamp to the next. Leaves room for a headbutt in between. */
     private static final int STAMP_PAUSE = 90;
     private static final double BOULDER_FROM = 5;
+    /** It rams whoever is this near: the reach from its middle, the lurch, and half of its target. */
+    private static final double BUTT_WITHIN = 3.3;
+    /** It lurches forward with the blow: so fast, from so many ticks before it lands. */
+    private static final double LURCH = 0.3;
+    private static final int LURCH_TICKS = 2;
+    /** The plough gets under people and throws them back, so high in blocks. */
+    private static final double SCOOPS_UP = 0.9;
+    private static final double SCOOPS_AWAY = 0.7;
     /** In degrees. Between the moment its aim is fixed and the blow, a player walks just out of this. */
     private static final float BUTT_WIDTH = 40;
 
@@ -67,6 +77,15 @@ public class Anvilback extends BeastEntity {
     private static final int RUSH = 14;
     private static final double RUSH_SPEED = 0.7;
     private static final double THROWS_ASIDE = 0.8;
+    /** How far the spikes stand out of its hitbox while it spins. */
+    private static final double SPIKES = 0.45;
+    /** Whoever touches the hot metal of a rare one burns for so long, in seconds. */
+    private static final float BURNS = 3;
+    /** Each blow of a {@link #QUAKE} is that much harder than the one before, because the hammer goes deeper. */
+    private static final float HARDER = 0.15F;
+
+    /** How long the shell rings after a blow, in ticks. */
+    private static final float RINGS_FOR = 12;
 
     private static final int EXTRA_WEAR = 4;
     private static final float HELPER_TAKES = 0.3F;
@@ -102,6 +121,10 @@ public class Anvilback extends BeastEntity {
     // Client: how far it has rolled onto its back, 0 to 1, now and a tick ago.
     private float rolled;
     private float rolledBefore;
+    /** Client: how many ticks its shell still rings from the last blow on it. */
+    private float ringing;
+    /** How many blows of this quake have landed. */
+    private int blows;
 
     public Anvilback(EntityType<? extends Anvilback> type, Level level) {
         super(type, level);
@@ -114,7 +137,7 @@ public class Anvilback extends BeastEntity {
         if (distance <= STAMP_WITHIN && level().getGameTime() >= nextStampAt) {
             return rareTurn() ? QUAKE : STAMP;
         }
-        if (distance < BUTT.reach() + getBbWidth() / 2 && isInFront(target.position().subtract(position()))) {
+        if (distance < BUTT_WITHIN && isInFront(target.position().subtract(position()))) {
             return BUTT;
         }
         if (distance < BOULDER_FROM || distance >= BOULDER.reach() || !hasLineOfSight(target)) {
@@ -141,6 +164,9 @@ public class Anvilback extends BeastEntity {
         } else if (attack == BUTT) {
             if (tick == attack.windUp()) {
                 playSound(AnvilbackModule.BUTT);
+            }
+            if (tick >= attack.windUp() - LURCH_TICKS && tick < attack.windUp()) {
+                dash(LURCH);
             }
             if (attack.isActive(tick)) {
                 strikeInFront(attack, BUTT_WIDTH);
@@ -190,6 +216,10 @@ public class Anvilback extends BeastEntity {
             // Whoever one ring has hit can be hit by the next.
             nextStrike();
             playSound(AnvilbackModule.SLAM);
+            blows = ticks / QUAKE_EVERY + 1;
+            // Embers from under the hammer.
+            playSound(AnvilbackModule.HAMMER, 0.6F, 0.6F + 0.15F * blows);
+            level.sendParticles(ParticleTypes.LAVA, getX(), getY(1), getZ(), 4 * blows, 0.2, 0, 0.2, 0);
         } else if (tick == QUAKE.length() - 1) {
             nextStampAt = level.getGameTime() + STAMP_PAUSE;
         }
@@ -213,7 +243,7 @@ public class Anvilback extends BeastEntity {
             dash(RUSH_SPEED);
             Vec3 back = position().subtract(aim().scale(0.8));
             level.sendParticles(ParticleTypes.LAVA, back.x, back.y + 0.3, back.z, 1, 0.3, 0.1, 0.3, 0);
-            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2))) {
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SPIKES))) {
                 strike(victim, SPIN);
             }
             return;
@@ -226,12 +256,24 @@ public class Anvilback extends BeastEntity {
         }
     }
 
-    /** Out of its way, or it would push them along in front of it. */
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
+        Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1).normalize();
         if (attack == SPIN) {
-            toss(victim, victim.position().subtract(position()).multiply(1, 0, 1).normalize(), THROWS_ASIDE);
+            // Out of its way, or it would push them along in front of it.
+            toss(victim, away, THROWS_ASIDE);
+        } else if (attack == BUTT) {
+            toss(victim, away, SCOOPS_AWAY);
+            Targets.lift(victim, SCOOPS_UP);
         }
+        if (isRare() && (attack == SPIN || attack == BUTT)) {
+            victim.igniteForSeconds(BURNS);
+        }
+    }
+
+    @Override
+    protected float damageOf(Attack attack) {
+        return super.damageOf(attack) * (attack == QUAKE ? 1 + HARDER * (blows - 1) : 1);
     }
 
     /** One stone, or three side by side. */
@@ -239,10 +281,12 @@ public class Anvilback extends BeastEntity {
         if (tick == 0) {
             cutsOff = !cutsOff;
         }
-        // The three times its left foot scrapes over the ground, as in the animation.
-        if (tick == 5 || tick == 12 || tick == 19) {
-            Vec3 foot = position().add(aim().scale(0.9)).add(aim().yRot(Mth.HALF_PI).scale(0.6));
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()), foot.x, foot.y + 0.1, foot.z, 8, 0.2, 0.05, 0.2, 0.1);
+        // The three times its left foot scrapes over the ground, or the plough works its way in, as in the animations.
+        boolean ploughs = attack == ROCKSLIDE;
+        if (ploughs ? tick == 12 || tick == 16 || tick == 20 : tick == 5 || tick == 12 || tick == 17) {
+            Vec3 at = position().add(aim().scale(ploughs ? 1.6 : 0.9)).add(aim().yRot(Mth.HALF_PI).scale(ploughs ? 0 : 0.6));
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()), at.x, at.y + 0.1, at.z, ploughs ? 20 : 8,
+                    ploughs ? 0.4 : 0.2, 0.05, 0.2, 0.1);
             playSound(AnvilbackModule.RAKE);
         }
         // By then the aim no longer follows the target, so the stone comes up where it will roll from.
@@ -352,8 +396,10 @@ public class Anvilback extends BeastEntity {
 
     @Override
     public void handleDamageEvent(DamageSource source) {
-        // No red flash and no flinch for a blow on the shell.
-        if (!isBlowOnShell(source)) {
+        // No red flash and no flinch for a blow on the shell. It rings like a bell instead.
+        if (isBlowOnShell(source)) {
+            ringing = RINGS_FOR;
+        } else {
             super.handleDamageEvent(source);
         }
     }
@@ -377,6 +423,7 @@ public class Anvilback extends BeastEntity {
         super.aiStep();
         if (level().isClientSide()) {
             rolledBefore = rolled;
+            ringing = Math.max(ringing - 1, 0);
             if (isAlive()) {
                 // If it dies on its back, it stays there.
                 rolled = Math.clamp(rolled + (isOpen() ? ROLL_SPEED : -ROLL_SPEED), 0, 1);
@@ -394,6 +441,11 @@ public class Anvilback extends BeastEntity {
     /** How far it lies on its back, 0 to 1. Client only. */
     public float rolled(float partialTicks) {
         return Mth.lerp(partialTicks, rolledBefore, rolled);
+    }
+
+    /** How much its shell still rings from a blow, 1 to 0. Client only. */
+    public float ringing(float partialTicks) {
+        return Math.max(ringing - partialTicks, 0) / RINGS_FOR;
     }
 
     // Helping from a book
