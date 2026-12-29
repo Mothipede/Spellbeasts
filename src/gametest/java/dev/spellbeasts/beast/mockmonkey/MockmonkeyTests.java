@@ -218,18 +218,20 @@ public final class MockmonkeyTests {
     @GameTest(structure = ARENA, maxTicks = 500)
     public void theyHopInTurnsAndWobble(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        for (int x = 3; x <= 21; x += 3) {
-            for (int z = 3; z <= 21; z += 3) {
-                if (Math.abs(x - 12) > 2 || Math.abs(z - 12) > 2) {
-                    perch(helper, x, z);
-                }
-            }
+        for (int i = 6; i <= 18; i++) {
+            // One ring round the player, so that no perch hides the player from another.
+            perch(helper, i, 6);
+            perch(helper, i, 18);
+            perch(helper, 6, i);
+            perch(helper, 18, i);
         }
         List<Mockmonkey> troop = List.of(monkey(helper, player, perch(helper, 6, 6)), monkey(helper, player, perch(helper, 18, 6)),
                 monkey(helper, player, perch(helper, 6, 18)));
         Map<Mockmonkey, Attack> before = new HashMap<>();
         Map<Mockmonkey, Integer> hops = new HashMap<>();
         long[] last = {-1000};
+        double[] furthest = {0};
+        List<Vec3> starts = troop.stream().map(Mockmonkey::position).toList();
         helper.onEachTick(() -> {
             player.setHealth(20);
             for (Mockmonkey monkey : troop) {
@@ -244,11 +246,27 @@ public final class MockmonkeyTests {
                     helper.assertTrue(Perches.isPerch(helper.getLevel(), monkey.blockPosition()), "It should land on a perch, not at " + helper.relativePos(monkey.blockPosition()));
                 }
                 before.put(monkey, now);
+                furthest[0] = Math.max(furthest[0], monkey.position().distanceTo(starts.get(troop.indexOf(monkey))));
             }
         });
         helper.runAfterDelay(480, () -> {
             helper.assertTrue(hops.size() == 3 && hops.values().stream().allMatch(count -> count >= 2), "Each should hop at least twice: " + hops.values());
+            helper.assertTrue(furthest[0] > 2, "They should get to other perches");
             done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void onTheOnlyPerchItHopsOnTheSpot(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Vec3 perch = perch(helper, 12, 5);
+        Mockmonkey monkey = monkey(helper, player, perch);
+        boolean[] hopped = {false};
+        helper.succeedWhen(() -> {
+            hopped[0] |= monkey.currentAttack() == Mockmonkey.HOP;
+            helper.assertTrue(hopped[0] && monkey.currentAttack() == Mockmonkey.WOBBLE, "It should hop and wobble");
+            helper.assertTrue(helper.relativeVec(monkey.position()).distanceTo(perch) < 0.3, "It should stay in its tree");
+            Fixtures.leave(player);
         });
     }
 

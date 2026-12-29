@@ -124,7 +124,7 @@ public final class Mockmonkey extends BeastEntity {
     // The player it copies.
 
     private boolean targetWasOnGround;
-    private long lastJump;
+    private long lastJump = -FRESH_JUMP;
     /** Whether the player has just jumped, in this very tick, after a while without a jump. */
     private boolean sawJump;
     private int otherStance;
@@ -425,7 +425,10 @@ public final class Mockmonkey extends BeastEntity {
         setDeltaMovement(to.subtract(position()));
     }
 
-    /** The next place to sit: a perch at the right height, with a clear view, if there is one. Null if it had better stay. */
+    /**
+     * The next place to sit: a perch at the right height, with a clear view, if there is one. If it already has the only
+     * one, it hops on the spot, so that it wobbles there too and can be brought down. Null if it can't get anywhere.
+     */
     private @Nullable BlockPos nextPerch(LivingEntity target) {
         Level level = level();
         // On the ground anything is better, and so it is where it can't see the player.
@@ -458,7 +461,7 @@ public final class Mockmonkey extends BeastEntity {
             }
             blind = blind == null ? pos : blind;
         }
-        return sees ? null : blind;
+        return sees && hasPerch ? blockPosition() : sees ? null : blind;
     }
 
     /** How bad a place is to throw fruit from. */

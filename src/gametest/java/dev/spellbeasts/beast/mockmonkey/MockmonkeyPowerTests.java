@@ -92,13 +92,13 @@ public final class MockmonkeyPowerTests {
 
     @GameTest(structure = ARENA, maxTicks = 40)
     public void aHotThrowTakesABeast(GameTestHelper helper) {
-        ServerPlayer player = holding(helper, Items.IRON_SWORD, 3);
+        // It holds two.
+        ServerPlayer player = holding(helper, Items.DIAMOND_SWORD, 3);
         BeastItems.heat(player.getMainHandItem(), helper.getLevel());
         BeastEntity beast = Fixtures.beast(helper, RazorbackModule.TYPE, 2, new Vec3(12.5, 2, 9));
         beast.setHealth(1);
         ThrownWeapon.throwFor(player);
         helper.succeedWhen(() -> {
-            // Iron holds two.
             helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), RazorbackModule.TYPE.id()), 2, "level of the beast in the sword");
             Fixtures.leave(player);
         });
