@@ -290,6 +290,7 @@ final class PlainsLair extends LairDesign {
             put(level, chunk, Blocks.COBWEB, C + 2, 3, D + 6);
             put(level, chunk, Blocks.DECORATED_POT, C + 2, 0, D + 7);
             put(level, chunk, skull(3), C - 10, FLOOR, D + 19);
+            wayLight(level, chunk, PASSAGE, C - 9, D + 14);
         }
 
         // The hall
