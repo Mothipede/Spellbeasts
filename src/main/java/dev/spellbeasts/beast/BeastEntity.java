@@ -219,8 +219,12 @@ public abstract class BeastEntity extends Fighter {
             if (isHelper()) {
                 tickHelper(level);
             }
-            if (cage != null && tickCount % 10 == 0 && Cage.breakOpen(level, cage)) {
-                comeOut(level);
+            if (cage != null && tickCount % 10 == 0) {
+                // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
+                setOnGround(true);
+                if (Cage.breakOpen(level, cage)) {
+                    comeOut(level);
+                }
             }
         }
     }
@@ -258,15 +262,14 @@ public abstract class BeastEntity extends Fighter {
     // Prisoner of the Binders
 
     /**
-     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage.
+     * Shuts it in a {@link Cage}: it waits there, and nothing can hurt it, until somebody opens the cage. Called while the
+     * world is being made, so nothing in here may ask the world for a block: the game would wait for that for ever.
      *
      * @param middle the middle of the room, at the height of its feet
      */
     public final void shutIn(BlockPos middle) {
         cage = middle;
         setNoAi(true);
-        // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
-        setOnGround(true);
         setPermanentlyInvulnerable(true);
         setPersistenceRequired();
     }
