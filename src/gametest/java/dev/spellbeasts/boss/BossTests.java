@@ -119,6 +119,7 @@ public final class BossTests {
                     helper.assertValueEqual(boss.phases, List.of(1, 2, 3), "phases");
                     helper.assertTrue(isBeaten(lectern) && isDoorOpen(lectern), "The lectern remembers, and the door opens");
                     helper.assertTrue(key.hasFoil(), "The key glows");
+                    helper.assertTrue(Fixtures.has(player, "respect_your_elders"), "Advancement");
                     helper.assertValueEqual(BeastItems.level(sword, EmberwolfModule.TYPE.id()), 7, "level in the hot sword");
                     helper.assertTrue(BeastItems.get(sword, EmberwolfModule.TYPE.id()).elder(), "It is the Elder");
                     helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 16, "essence");

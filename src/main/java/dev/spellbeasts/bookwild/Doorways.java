@@ -4,6 +4,7 @@ import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.journal.Deed;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -211,7 +212,12 @@ public final class Doorways {
             // It brings its owner along.
             travellers = Stream.concat(travellers, ownerOf(entity));
         }
-        travellers.forEach(traveller -> traveller.setAttached(LAST_ENTRY, outside));
+        travellers.forEach(traveller -> {
+            traveller.setAttached(LAST_ENTRY, outside);
+            if (traveller instanceof ServerPlayer player) {
+                Deed.BOOKWILD_ENTERED.done(player);
+            }
+        });
         Vec3 spot = safeSpot(wild, entity, link.wild(), link.facing());
         return arriveAt(wild, spot != null ? spot : Vec3.atBottomCenterOf(link.wild()), link.facing().toYRot());
     }

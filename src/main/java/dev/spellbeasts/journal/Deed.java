@@ -41,6 +41,14 @@ public enum Deed implements StringRepresentable {
     WON_BACK("won_back"),
     /** Caught a beast in a chained book. */
     CHAINED("chained"),
+    /** Went into the Bookwild. */
+    BOOKWILD_ENTERED("bookwild_entered"),
+    /** Fought a Keymaster until he fell. */
+    KEYMASTER_BEATEN("keymaster_beaten"),
+    /** Was in the arena when an Elder fell. */
+    ELDER_BEATEN("elder_beaten"),
+    /** Improved a kind of block with a hammer. */
+    HAMMER_USED("hammer_used"),
     /** Has taken every beast there is. */
     ALL_TAKEN("all_taken");
 
@@ -60,7 +68,7 @@ public enum Deed implements StringRepresentable {
         return name;
     }
 
-    void done(ServerPlayer player) {
+    public void done(ServerPlayer player) {
         done(player, 1);
     }
 

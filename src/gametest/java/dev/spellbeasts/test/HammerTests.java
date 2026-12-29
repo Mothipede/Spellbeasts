@@ -71,6 +71,7 @@ public final class HammerTests {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         helper.assertTrue(strike(helper, player, HammersModule.OLD_CINDER, Blocks.ANVIL), "The first blow uses up the hammer");
         assertTiers(helper, 1, 0, 0, 0);
+        helper.assertTrue(Fixtures.has(player, "everyone_heard_that"), "Advancement");
         helper.assertTrue(player.containerMenu == player.inventoryMenu, "The blow must not open the anvil");
         helper.assertTrue(strike(helper, player, HammersModule.LONG_THUNDER, Blocks.DAMAGED_ANVIL), "A worn anvil counts too");
         assertTiers(helper, 2, 0, 0, 0);

@@ -1,5 +1,6 @@
 package dev.spellbeasts.hammer;
 
+import dev.spellbeasts.journal.Deed;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
@@ -64,6 +65,7 @@ public final class HammerItem extends Item {
             everyone.broadcastSystemMessage(Component.translatable("spellbeasts.hammer.raised", kind.title(tier), kind.effect(tier)), false);
         }
         stack.consume(1, player);
+        Deed.HAMMER_USED.done((ServerPlayer) player);
         level.sendParticles(ParticleTypes.CRIT, pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 30, 0.3, 0.1, 0.3, 0.3);
         everyone.getPlayers().forEach(HammerItem::ring);
     }
