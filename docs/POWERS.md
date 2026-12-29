@@ -24,10 +24,11 @@ An axe is melee against creatures and a tool on blocks.
 4. **The same beast in several armour pieces doesn't add.** The highest level counts.
 5. **Different beasts in one item all work.**
 6. **Damage from a power never sets off another power.** It uses its own damage type, `spellbeasts:beast_power`. Beasts add at most 20 HP to one hit.
-7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, are never touched.
+7. **Area effects** touch up to 8 hostile mobs, never you, your pets, other players or villagers. *Hostile* means always hostile, or hostile to a player at that moment. Calm neutral mobs, like zombified piglins, and beasts that haven't noticed anyone are never touched. Neither is a pet, whoever owns it.
 8. **Extra blocks** broken by a power (felling, veins, 3x3): at most 4 a tick, only blocks the tool can harvest, each costs durability. Never blocks that nobody can get back, like budding amethyst (tag `irreplaceable`). Off while you sneak, and off when `mobGriefing` is off. Every block goes through the normal break event, so protection works.
 9. **No power places fire, fluid or real lightning**, and no power's explosion breaks blocks.
-10. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
+10. **Armour** comes after the shield: a blow you block completely uses up nothing.
+11. **Wild beasts, Binders and bosses** can't be held, stunned, robbed, slowed or made to forget by a power or a beast from a book. The damage still counts. **Players** take half the bonus and are never held. Throws and pulls work on wild beasts and Binders at a third of their strength, and never on bosses. An Anvilback from a book can draw them all away from you.
 
 **Tooltip:** one line for each beast with its real number, for example "Emberwolf III: burns for 6 seconds".
 **Particles:** at most 12 for a hit, 40 for an area.
@@ -38,10 +39,10 @@ An axe is melee against creatures and a tool on blocks.
 | Melee | `onHit` (before armour), `onKill`, `modifyDrops` |
 | Ranged | `onProjectileHit`, `onKill`, `modifyDrops`. The projectile remembers the beasts of the item that fired it |
 | Tools | `onBlockMined`, `modifyDrops` |
-| Guard | `onShieldBlock` and `onReel`, both calling one shared method |
-| Armour | `wornTick`, `onHurt` |
+| Guard | `onGuard`, for the shield and the rod |
+| Armour | `armourTick`, `onHurt`, `glideTick` |
 
-`wornTick` runs every 10 t for worn items **and both hands**. All speed bonuses are ordinary attribute modifiers set there. One extra hook is needed: `onDurabilityLoss`, for the Anvilback.
+`wornTick` runs every 10 t for each worn item **and both hands**, `armourTick` as often but once for each beast in the armour, however many pieces hold it. All speed bonuses are set there with `PowerUse.modify`. `glideTick` runs every tick while gliding. Two more: `onDurabilityLoss` for the Anvilback, and `dropEnchantment` for beasts that stand in for Fortune, Silk Touch or Looting.
 
 ## 2. The eight beasts
 
@@ -206,7 +207,7 @@ A chained book that caught a beast becomes a `beast_book`. It works anywhere.
 "Your target" is the last mob you hit, or that hit you, within 16 blocks.
 
 **Limits**
-- One beast out for each player. The rest counts for **all** your books, so carrying ten doesn't help. Show it with the vanilla item cooldown, and save the end time with the player.
+- One beast out for each player. The rest counts for **all** your books, so carrying ten doesn't help. Until it is over, a book does nothing at all: it can't set its beast free either. Show it with the vanilla item cooldown, and save the end time with the player.
 - At 0 HP it goes back into the book and rests twice as long. It is never lost.
 - It can't be caught, drops nothing and never hurts players, pets or villagers.
 - More than 24 blocks away, it comes back to your side. It returns to the book when you die, change dimension or log out. It isn't saved with the world: the book always holds the beast.

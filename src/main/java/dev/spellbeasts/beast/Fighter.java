@@ -68,6 +68,8 @@ public abstract class Fighter extends Monster {
     private static final int CODE_OPEN = 1;
     /** The first attack of {@link #attacks}; the others follow. */
     private static final int CODE_ATTACK = 2;
+    /** The same attacks again, but shown from their recovery on. */
+    private static final int CODE_RECOVERY = 33;
 
     /** Client: how long the current attack or open state has been going. */
     public final AnimationState actionAnimation = new AnimationState();
@@ -187,7 +189,7 @@ public abstract class Fighter extends Monster {
         attack = next;
         attackTick = 0;
         // Adding 0 turns -0 into 0. The game's approachDegrees crashes when it turns from -0 to 0.
-        aimYaw = yBodyRot + 0F;
+        aimYaw = yBodyRot - facing(next) + 0F;
         struck.clear();
         getNavigation().stop();
         play(CODE_ATTACK + index);
@@ -199,6 +201,14 @@ public abstract class Fighter extends Monster {
             rest = restAfter(attack);
             attack = null;
             play(CODE_NONE);
+        }
+    }
+
+    /** Skips what is left of the active part and goes on with the recovery, for a charge or leap that is over early. */
+    protected final void endEarly() {
+        if (attack != null) {
+            attackTick = attack.windUp() + attack.active();
+            play(CODE_RECOVERY + attacks().indexOf(attack));
         }
     }
 
@@ -218,9 +228,10 @@ public abstract class Fighter extends Monster {
             turnAim(target.position(), turnSpeed());
         }
         // Set every tick, or the game would turn the body back to where it walks.
-        setYRot(aimYaw);
-        setYHeadRot(aimYaw);
-        yBodyRot = aimYaw;
+        float yaw = aimYaw + facing(attack);
+        setYRot(yaw);
+        setYHeadRot(yaw);
+        yBodyRot = yaw;
         Attack running = attack;
         tickAttack(level, running, attackTick++);
         // The attack may have ended itself or started another one.
@@ -238,6 +249,11 @@ public abstract class Fighter extends Monster {
     protected final void turnAim(Vec3 point, float degrees) {
         Vec3 to = point.subtract(position());
         aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
+    }
+
+    /** How far the body is turned away from the aim in this attack, in degrees: 180 for a kick with the hind legs. */
+    protected float facing(Attack attack) {
+        return 0;
     }
 
     /** The direction of the current attack, flat along the ground. */
@@ -404,18 +420,20 @@ public abstract class Fighter extends Monster {
     public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
         if (DATA_ANIMATION.equals(accessor) && level().isClientSide()) {
-            if (entityData.get(DATA_ANIMATION) % ANIMATION_CODES == CODE_NONE) {
+            int code = entityData.get(DATA_ANIMATION) % ANIMATION_CODES;
+            if (code == CODE_NONE) {
                 actionAnimation.stop();
             } else {
-                actionAnimation.start(tickCount);
+                Attack shown = shownAttack();
+                actionAnimation.start(code < CODE_RECOVERY ? tickCount : tickCount - shown.windUp() - shown.active());
             }
         }
     }
 
     /** The attack to draw, or null. Unlike {@link #currentAttack} this works on the client. */
     public final @Nullable Attack shownAttack() {
-        int index = entityData.get(DATA_ANIMATION) % ANIMATION_CODES - CODE_ATTACK;
-        return index < 0 ? null : attacks().get(index);
+        int code = entityData.get(DATA_ANIMATION) % ANIMATION_CODES;
+        return code < CODE_ATTACK ? null : attacks().get(code - (code < CODE_RECOVERY ? CODE_ATTACK : CODE_RECOVERY));
     }
 
     // Every tick
@@ -504,13 +522,14 @@ public abstract class Fighter extends Monster {
         @Override
         public void tick() {
             LivingEntity target = getTarget();
+            if (target != null && tickCount % 20 == 0) {
+                // Also during an attack, or attacks that can't reach would put off the retreat.
+                secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
+            }
             if (attack != null || target == null) {
                 return;
             }
             getLookControl().setLookAt(target, 30, 30);
-            if (tickCount % 20 == 0) {
-                secondsOutOfReach = canReach(target) ? 0 : secondsOutOfReach + 1;
-            }
             if (secondsOutOfReach >= RETREAT_AFTER_SECONDS) {
                 retreatFrom(target);
                 return;
@@ -550,8 +569,10 @@ public abstract class Fighter extends Monster {
         super.readAdditionalSaveData(input);
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
-            entityData.set(DATA_LEVEL, saved);
-            xpReward = 5 * saved;
+            // Commands can write any number here, but the tables end at the highest level.
+            int beastLevel = Math.clamp(saved, BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL);
+            entityData.set(DATA_LEVEL, beastLevel);
+            xpReward = 5 * beastLevel;
         });
     }
 }

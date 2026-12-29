@@ -6,23 +6,12 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.image.BufferedImage;
-import java.io.IOException;
-import java.io.UncheckedIOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
-import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -35,13 +24,11 @@ import net.minecraft.world.phys.Vec3;
  * Takes pictures of every beast and Binder, from all sides, by night, and in the middle of each attack. Needs nothing
  * from the mobs: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
  *
- * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one.
+ * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one, and {@code -Pbeast=items} only the items.
  */
 public final class Pictures implements FabricClientGameTest {
     private static final int WIDTH = 480;
     private static final int HEIGHT = 360;
-    private static final int COLUMNS = 4;
-    private static final int LABEL = 18;
     private static final Vec3 STAGE = new Vec3(0.5, -60, 0.5);
     private static final int NOON = 6000;
     private static final int MIDNIGHT = 18000;
@@ -63,6 +50,9 @@ public final class Pictures implements FabricClientGameTest {
                     new Session(context, world, type, name).run();
                 }
             }
+            if (only.isEmpty() || only.equals("items")) {
+                ItemPictures.take(context, world);
+            }
         }
     }
 
@@ -72,7 +62,7 @@ public final class Pictures implements FabricClientGameTest {
         private final TestSingleplayerContext world;
         private final EntityType<?> type;
         private final String name;
-        private final List<Shot> shots = new ArrayList<>();
+        private final Sheet sheet;
         private int mobId;
         private List<Attack> attacks;
 
@@ -81,6 +71,7 @@ public final class Pictures implements FabricClientGameTest {
             this.world = world;
             this.type = type;
             this.name = name;
+            sheet = new Sheet(context, name, WIDTH, HEIGHT);
         }
 
         private void run() {
@@ -118,15 +109,20 @@ public final class Pictures implements FabricClientGameTest {
                 pose("has just appeared", mob -> Poses.appear((BeastEntity) mob), 25);
             }
             pose("dying", mob -> mob.kill((ServerLevel) mob.level()), 16);
-            save();
+            sheet.save();
         }
 
         private void time(int ticks) {
             world.getServer().runCommand("time set " + ticks);
         }
 
-        /** Moves the camera around the mob, which looks to the south. Angles in degrees. */
         private void view(String label, double around, double up) {
+            aim(around, up);
+            sheet.shoot(label);
+        }
+
+        /** Moves the camera around the mob, which looks to the south. Angles in degrees. */
+        private void aim(double around, double up) {
             double size = Math.max(type.getWidth() * 1.4, type.getHeight());
             double distance = size * 1.5 + 0.8;
             double yaw = Math.toRadians(around);
@@ -137,58 +133,21 @@ public final class Pictures implements FabricClientGameTest {
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.1f %.1f",
                     eye.x, eye.y - 1.62, eye.z, 180 - around, up));
             context.waitTicks(6);
-            shoot(label);
         }
 
         /** Shows it doing something, as many ticks in. */
         private void pose(String label, Consumer<Fighter> action, int ticks) {
-            view(null, 55, 12);
+            aim(55, 12);
             withMob(Poses::idle);
             // The game's own pause between two openings would get in the way.
             context.waitTicks(3);
             withMob(action);
             context.waitTicks(ticks);
-            shoot(label);
+            sheet.shoot(label);
         }
 
         private void withMob(Consumer<Fighter> action) {
             world.getServer().runOnServer(server -> action.accept((Fighter) server.overworld().getEntity(mobId)));
         }
-
-        private void shoot(String label) {
-            if (label == null) {
-                return;
-            }
-            Path file = context.takeScreenshot(TestScreenshotOptions.of(name + "_" + shots.size()).withSize(WIDTH, HEIGHT));
-            try {
-                shots.add(new Shot(label, ImageIO.read(file.toFile())));
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-
-        private void save() {
-            int rows = (shots.size() + COLUMNS - 1) / COLUMNS;
-            BufferedImage sheet = new BufferedImage(COLUMNS * WIDTH, rows * (HEIGHT + LABEL), BufferedImage.TYPE_INT_RGB);
-            Graphics2D pen = sheet.createGraphics();
-            pen.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 14));
-            pen.setColor(Color.WHITE);
-            for (int i = 0; i < shots.size(); i++) {
-                int x = i % COLUMNS * WIDTH;
-                int y = i / COLUMNS * (HEIGHT + LABEL);
-                pen.drawString(shots.get(i).label, x + 6, y + 14);
-                pen.drawImage(shots.get(i).image, x, y + LABEL, null);
-            }
-            pen.dispose();
-            try {
-                Path folder = Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures")));
-                ImageIO.write(sheet, "png", folder.resolve(name + ".png").toFile());
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        }
-    }
-
-    private record Shot(String label, BufferedImage image) {
     }
 }

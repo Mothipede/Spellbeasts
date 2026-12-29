@@ -25,6 +25,9 @@ abstract class Hundredhide implements Creature {
 
     @Override public String id() { return id; }
 
+    /** It is one creature with one entry in the journal, so only the wolf, its first shape, gives a picture. */
+    @Override public String head() { return "none"; }
+
     @Override public List<Look> looks() { return List.of(new Look(id, id, id + "_glow", 1)); }
 
     @Override public void paint(Tex t, Look look, int frame) {

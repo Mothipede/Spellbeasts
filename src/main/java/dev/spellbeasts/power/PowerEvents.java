@@ -10,6 +10,7 @@ import dev.spellbeasts.item.Family;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -22,8 +23,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragonPart;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.item.ItemStack;
@@ -32,12 +35,14 @@ import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootContext;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import org.jspecify.annotations.Nullable;
 
 /** The only place that calls powers. Listens to the game and asks each beast in the item that was used. */
 public final class PowerEvents {
     private static final int WORN_INTERVAL = 10;
+    private static final int HOT_BURN_SECONDS = 4;
     /** The enchantments that change drops and that a power can stand in for. */
     private static final List<ResourceKey<Enchantment>> DROP_ENCHANTMENTS = List.of(Enchantments.FORTUNE, Enchantments.SILK_TOUCH);
 
@@ -77,7 +82,7 @@ public final class PowerEvents {
                 runEach(serverPlayer, serverPlayer.getMainHandItem(), Family.TOOLS, (power, use) -> power.onBlockMined(use, pos, state));
             }
         });
-        LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> modifyDrops(context, drops));
+        LootTableEvents.MODIFY_DROPS.register(PowerEvents::modifyDrops);
     }
 
     // Asking the beasts
@@ -155,7 +160,8 @@ public final class PowerEvents {
     /** Called around {@code Player.attack}. */
     public static void aroundAttack(ServerPlayer player, Object target, Runnable attack) {
         Swing before = swing;
-        swing = new Swing(target, player.getAttackStrengthScale(0.5F));
+        // The dragon is hit at one of its parts, but hurt as a whole.
+        swing = new Swing(target instanceof EnderDragonPart part ? part.parentMob : target, player.getAttackStrengthScale(0.5F));
         try {
             attack.run();
         } finally {
@@ -182,35 +188,30 @@ public final class PowerEvents {
      */
     public static boolean aroundHurt(LivingEntity victim, ServerLevel level, DamageSource source, float amount,
                                      boolean tooSoon, Operation<Boolean> original) {
-        // Right after another hit the game ignores this one or counts only the difference, so powers stay out of it.
-        if (running || amount <= 0 || tooSoon || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
+        if (running || amount <= 0 || victim.isInvulnerableTo(level, source) || victim.isDeadOrDying()) {
             return original.call(level, source, amount);
         }
         Weapon weapon = source.is(PowerDamage.BEAST_POWER) ? null : Weapon.of(source);
         // During an attack, everyone but the target is only hit by the sweep.
         boolean sweep = weapon != null && weapon.projectile() == null && swing != null && swing.target != victim;
-        Hit hit = weapon == null || sweep ? null : hitWith(weapon, victim, source, amount);
+        // Right after another hit the game counts only the difference, so quick blows don't set off powers. Not so for
+        // shots: each is aimed for itself, and one meant to heal a pet in a fight must not hurt it.
+        boolean spammed = tooSoon && weapon != null && weapon.projectile() == null;
+        Hit hit = weapon == null || sweep || spammed ? null : hitWith(weapon, victim, source, amount);
         if (hit != null) {
             if (hit.isCancelled()) {
                 return false;
             }
             amount += victim instanceof Player ? hit.extra() / 2 : hit.extra();
         }
-        if (victim instanceof ServerPlayer player) {
-            Hurt hurt = new Hurt(source, amount);
-            guarded(() -> eachWorn(player, (power, use) -> power.onHurt(use, hurt)));
-            amount = hurt.amount();
-            if (amount <= 0) {
-                return false;
-            }
-        }
+
         // Remembered first, because this very hit may kill the beast.
         if (weapon != null && victim instanceof BeastEntity beast) {
             beast.rememberHit(weapon);
         }
         boolean landed = original.call(level, source, amount);
         if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level)) {
-            victim.igniteForSeconds(4);
+            victim.igniteForSeconds(HOT_BURN_SECONDS);
         }
         if (landed && hit != null) {
             guarded(() -> hit.afterwards().forEach(Runnable::run));
@@ -231,6 +232,13 @@ public final class PowerEvents {
             runEach(weapon.player(), weapon.stack(), Family.MELEE, (power, use) -> power.onHit(use, hit));
         }
         return hit;
+    }
+
+    /** Asks the player's armour about damage that a shield didn't stop. Returns what is left of it. */
+    public static float onHurt(ServerPlayer player, DamageSource source, float amount) {
+        Hurt hurt = new Hurt(source, amount);
+        guarded(() -> eachWorn(player, (power, use) -> power.onHurt(use, hurt)));
+        return hurt.amount();
     }
 
     private static void afterDeath(LivingEntity victim, DamageSource source) {
@@ -301,9 +309,17 @@ public final class PowerEvents {
         return best[0];
     }
 
-    private static void modifyDrops(LootContext context, List<ItemStack> drops) {
-        if (context.hasParameter(LootContextParams.BLOCK_STATE)) {
-            if (context.getOptional(LootContextParams.THIS_ENTITY) instanceof ServerPlayer player
+    /** Called for every loot table, also for one inside another, like the wool of a sheep. Only the outer one counts. */
+    private static void modifyDrops(Holder<LootTable> table, LootContext context, List<ItemStack> drops) {
+        BlockState block = context.getOptional(LootContextParams.BLOCK_STATE);
+        Entity creature = context.getOptional(LootContextParams.THIS_ENTITY);
+        Optional<ResourceKey<LootTable>> own = block != null ? block.getBlock().getLootTable()
+                : creature != null ? creature.getLootTable() : Optional.empty();
+        if (own.isEmpty() || !table.is(own.get())) {
+            return;
+        }
+        if (block != null) {
+            if (creature instanceof ServerPlayer player
                     && context.getOptional(LootContextParams.TOOL) instanceof ItemStack tool) {
                 each(player, tool, Family.TOOLS, (power, use) -> power.modifyDrops(use, context, drops));
             }

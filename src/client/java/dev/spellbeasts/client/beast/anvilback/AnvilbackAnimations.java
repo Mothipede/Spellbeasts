@@ -73,6 +73,40 @@ public final class AnvilbackAnimations {
             .addAnimation("shank_r", rot(key(0, 37.12, 0, 0), key(2.5, 28.17, 0, 0), key(5, 14.44, 0, 0), key(7.5, 3.96, 0, 0), key(10, 2.88, 0, 0), key(12.5, 11.83, 0, 0), key(15, 25.56, 0, 0), key(17.5, 36.04, 0, 0), key(20, 37.12, 0, 0), key(22.5, 28.17, 0, 0), key(25, 14.44, 0, 0), key(27.5, 3.96, 0, 0), key(30, 2.88, 0, 0), key(32.5, 11.83, 0, 0), key(35, 25.56, 0, 0), key(37.5, 36.04, 0, 0), key(40, 37.12, 0, 0)))
             .build();
 
+    /** 40 ticks, looping. */
+    public static final AnimationDefinition EAT = AnimationDefinition.Builder.withLength(2F).looping()
+            .addAnimation("whole", pos(key(0, 0, -0.8, 0), key(40, 0, -0.8, 0)))
+            .addAnimation("neck", pos(key(0, 0, -0.6, -1.5), key(14, 0, -0.6, -2.5), key(26, 0, -0.4, 0.5), key(40, 0, -0.6, -1.5)))
+            .addAnimation("neck", rot(key(0, 24, 0, 0), key(14, 26, 0, 0), key(26, 18, 6, 0), key(33, 20, -4, 0), key(40, 24, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(14, 4, 0, 0), key(18, 6, 0, 0), key(26, -6, 0, 9), key(33, -2, 0, -6), key(40, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 2, 0, 0), key(8, 20, 0, 0), key(14, 22, 0, 0), key(18, 0, 0, 0), key(26, 0, 0, 0), key(30, 9, 0, 0), key(33, 0, 0, 0), key(37, 9, 0, 0), key(40, 2, 0, 0)))
+            .addAnimation("tail", rot(key(0, 0, 0, 0), key(5, 0, 7.07, 0), key(10, 0, 10, 0), key(15, 0, 7.07, 0), key(20, 0, 0, 0), key(25, 0, -7.07, 0), key(30, 0, -10, 0), key(35, 0, -7.07, 0), key(40, 0, 0, 0)))
+            .addAnimation("arm_l", rot(line(0, -23.63, 0, 0)))
+            .addAnimation("fore_l", rot(line(0, 55.94, 0, 0)))
+            .addAnimation("foot_l", rot(line(0, -32.31, 0, 0)))
+            .addAnimation("arm_r", rot(line(0, -23.63, 0, 0)))
+            .addAnimation("fore_r", rot(line(0, 55.94, 0, 0)))
+            .addAnimation("foot_r", rot(line(0, -32.31, 0, 0)))
+            .addAnimation("haunch_l", rot(line(0, -23.63, 0, 0)))
+            .addAnimation("shank_l", rot(line(0, 55.94, 0, 0)))
+            .addAnimation("heel_l", rot(line(0, -32.31, 0, 0)))
+            .addAnimation("haunch_r", rot(line(0, -23.63, 0, 0)))
+            .addAnimation("shank_r", rot(line(0, 55.94, 0, 0)))
+            .addAnimation("heel_r", rot(line(0, -32.31, 0, 0)))
+            .build();
+
+    /** 100 ticks, looping. */
+    public static final AnimationDefinition SLEEP = AnimationDefinition.Builder.withLength(5F).looping()
+            .addAnimation("whole", pos(key(0, 0, -5.6, 0), key(50, 0, -5.3, 0), key(100, 0, -5.6, 0)))
+            .addAnimation("neck", pos(key(0, 0, 1, 13.4), key(50, 0, 1, 13), key(100, 0, 1, 13.4)))
+            .addAnimation("neck", rot(key(0, 14, 0, 0)))
+            .addAnimation("tail", rot(key(0, -20, 70, 0)))
+            .addAnimation("arm_l", pos(key(0, -3, 3, 2)))
+            .addAnimation("arm_r", pos(key(0, 3, 3, 2)))
+            .addAnimation("haunch_l", pos(key(0, -3, 3, -2)))
+            .addAnimation("haunch_r", pos(key(0, 3, 3, -2)))
+            .build();
+
     /** 20 ticks. */
     public static final AnimationDefinition DEATH = AnimationDefinition.Builder.withLength(1F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(4, 1.5, -1, 1), key(8, -1, -2.5, 0), line(12, -4, -2.4, 0), key(14, -4, -1.6, 0), line(16, -4, -2.6, 0), key(20, -4, -2.6, 0)))
