@@ -389,7 +389,7 @@ public final class QuarrymoleTests {
         mole.setTarget(player);
         mole.setHealth(mole.getMaxHealth() / 2);
         float before = mole.getHealth();
-        helper.runAfterDelay(90, () -> helper.assertValueEqual(mole.getHealth(), before, "health at first"));
+        helper.runAfterDelay(190, () -> helper.assertValueEqual(mole.getHealth(), before, "health at first"));
         helper.succeedWhen(() -> {
             helper.assertTrue(mole.getHealth() > before, "It should heal");
             helper.assertTrue(mole.isHidden() && !mole.isRemoved(), "It should wait in the rock");
