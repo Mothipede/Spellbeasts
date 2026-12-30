@@ -36,7 +36,7 @@ public final class LavaLizardModule {
             ModEntities.<MoltenGlob>fleeting(MoltenGlob::new, 0.5F, 0.5F, 6, 20).fireImmune());
 
     public static final BeastType<LavaLizard> TYPE = BeastType.builder("lava_lizard", LavaLizard::new)
-            .size(1.5F, 0.95F).health(110).speed(5.5F).fireImmune()
+            .size(1.5F, 0.95F).health(150).speed(5.5F).fireImmune()
             .sounds(AMBIENT, HURT, DEATH)
             // As heavy as it looks: blows hardly move it.
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 0.7))

@@ -107,10 +107,6 @@ public class LavaLizard extends BeastEntity {
 
     private final List<Patch> patches = new ArrayList<>();
     private final List<Vent> vents = new ArrayList<>();
-    private @Nullable Attack lastAttack;
-    private long nextSpit;
-    private long nextFurnace;
-    private long nextRare;
     /** Where the glob it is about to spit comes down. */
     private @Nullable Vec3 spitAt;
     private boolean landed;
@@ -134,11 +130,7 @@ public class LavaLizard extends BeastEntity {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        Attack next = isHelper() ? pickToHelp(distance) : pickWild(target, distance);
-        if (next != null) {
-            lastAttack = next;
-        }
-        return next;
+        return isHelper() ? pickToHelp(distance) : pickWild(target, distance);
     }
 
     /** From a book it only bites and spits: the others take too long, or hurt whoever stands next to it. */
@@ -146,36 +138,23 @@ public class LavaLizard extends BeastEntity {
         return distance < BITE_FROM ? BITE : distance <= SPIT.reach() ? SPIT : null;
     }
 
+    /**
+     * It bites whoever is in front of it, and whoever is behind it or won't leave it alone is thrown off with the tail. Then
+     * they stand where its fire reaches them. The breath of fire is for those who are a few steps away: they can come and
+     * hit its throat, or run. The big attacks never follow each other, and none of them begins the fight.
+     */
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
-        long now = level().getGameTime();
-        if (distance < TAIL_FROM && isBehind(target)) {
-            return TAIL;
-        }
-        // The big attacks never follow each other, and none of them begins the fight.
-        boolean isAfterSmallOne = lastAttack == BITE || lastAttack == TAIL || lastAttack == SPIT;
-        if (isAfterSmallOne && isRare() && now >= nextRare) {
-            nextRare = now + RARE_PAUSE;
-            boolean canPounce = distance >= POUNCE_FROM && distance <= POUNCE.reach();
-            return canPounce && random.nextBoolean() ? POUNCE : ERUPTION;
-        }
-        if (isAfterSmallOne && now >= nextFurnace && distance <= FURNACE_FROM) {
-            nextFurnace = now + FURNACE_PAUSE;
-            return FURNACE;
-        }
-        if (distance < BITE_FROM) {
-            return BITE;
-        }
-        if (distance >= SPIT_FROM && distance <= SPIT.reach() && now >= nextSpit) {
-            nextSpit = now + SPIT_PAUSE;
-            return SPIT;
-        }
-        return null;
-    }
-
-    /** Whether its head is turned away from this creature. */
-    private boolean isBehind(LivingEntity target) {
-        Vec3 to = target.position().subtract(position()).multiply(1, 0, 1).normalize();
-        return to.dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.3;
+        boolean isAfterSmallOne = lastAttack() == BITE || lastAttack() == TAIL || lastAttack() == SPIT;
+        boolean isBehind = isAtItsBack(target);
+        boolean canDoMore = isRare() && isAfterSmallOne;
+        return choose()
+                .add(distance < BITE_FROM && !isBehind, BITE, 3)
+                .add(distance < TAIL_FROM && (isBehind || isCrowded()), TAIL, isBehind ? 9 : 5)
+                .add(isAfterSmallOne && distance <= FURNACE_FROM && hasRested(FURNACE, FURNACE_PAUSE), FURNACE, distance < BITE_FROM ? 1 : 6)
+                .add(distance >= SPIT_FROM && distance <= SPIT.reach() && hasRested(SPIT, SPIT_PAUSE), SPIT, 4)
+                .add(canDoMore && distance >= POUNCE_FROM && distance <= POUNCE.reach() && hasRested(POUNCE, RARE_PAUSE), POUNCE, isKeptAway() ? 8 : 5)
+                .add(canDoMore && distance <= ERUPTION.reach() && hasRested(ERUPTION, RARE_PAUSE), ERUPTION, distance < BITE_FROM ? 2 : 4)
+                .pick();
     }
 
     @Override
