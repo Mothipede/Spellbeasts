@@ -108,10 +108,6 @@ public final class Gravemare extends BeastEntity {
 
     /** How many passes are still to come in this attack. Server only, like everything below. */
     private int passesLeft;
-    private boolean hasJustReared;
-    /** Of a rare one: whether its last stamp was the threefold one, and whether it called fire before its last pass. */
-    private boolean hasStampedThrice;
-    private boolean hasCalledFire;
     /** Where the ground smoulders or burns in this attack, in the order in which it began. */
     private final List<Vec3> fires = new ArrayList<>();
     /** How many bucks in a row its rider has stayed on. */
@@ -123,6 +119,11 @@ public final class Gravemare extends BeastEntity {
 
     // Choosing
 
+    /**
+     * It rides at whoever is far enough away for a run-up. Whoever is beside it gets the hooves: the hind ones if they stand
+     * still behind it or have just been spared by the stamp, and the stamp if there is more room. A rare one calls fire under
+     * those who run or stay away.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (isVehicle()) {
@@ -134,35 +135,35 @@ public final class Gravemare extends BeastEntity {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        Vec3 to = target.position().subtract(position());
-        // Whoever runs past is gone before the hooves are there, so it keeps those for its other attacks.
-        // Between two stamps it also kicks whoever is in front of it: it whirls round for that.
+        // Whoever runs past is gone before the hooves are there, unless they keep running round it.
         boolean isRunning = target.getKnownMovement().horizontalDistance() > RUNNING;
-        if (distance < KICK_RANGE && !isRunning && (hasJustReared || to.dot(Vec3.directionFromRotation(0, yBodyRot)) < 0)) {
-            hasJustReared = false;
-            return KICK;
-        }
-        if (distance < STAMP_RANGE && !hasJustReared && onGround()) {
-            hasJustReared = true;
-            passesLeft = 0;
-            hasStampedThrice = isRare() && !hasStampedThrice;
-            return hasStampedThrice ? TRIPLE : REAR;
+        boolean canKick = distance < KICK_RANGE && (!isRunning || isCrowded())
+                && (lastAttack() == REAR || lastAttack() == TRIPLE || isCrowded() || isAtItsBack(target));
+        boolean canStamp = distance < STAMP_RANGE && onGround();
+        if (canKick || canStamp) {
+            Attack close = choose()
+                    .add(canKick, KICK, isAtItsBack(target) ? 6 : 4)
+                    .add(canStamp && lastAttack() != REAR && lastAttack() != TRIPLE, REAR, 3)
+                    .add(canStamp && isRare() && lastAttack() != REAR && lastAttack() != TRIPLE, TRIPLE, 3)
+                    .pick();
+            if (close != null) {
+                passesLeft = 0;
+                return close;
+            }
         }
         // Finding out whether there is a way takes the game some work, so it isn't done every tick.
-        if (distance >= (isRunning ? CLOSEST_TO_RUNNER : CLOSEST_PASS) && distance <= PASS.reach()
-                && (passesLeft > 0 || tickCount % PATH_INTERVAL == 0 && canReach(target))) {
-            if (passesLeft == 0) {
-                hasCalledFire = isRare() && !hasCalledFire;
-                if (hasCalledFire) {
-                    return GRAVE_FIRE;
-                }
-                passesLeft = isWeak() ? 3 : 2;
-            }
-            passesLeft--;
-            hasJustReared = false;
-            return PASS;
+        if (distance < (isRunning ? CLOSEST_TO_RUNNER : CLOSEST_PASS) || distance > PASS.reach()
+                || passesLeft == 0 && (tickCount % PATH_INTERVAL != 0 || !canReach(target))) {
+            return null;
         }
-        return null;
+        if (passesLeft == 0) {
+            if (choose().add(true, PASS, 3).add(isRare(), GRAVE_FIRE, isRunning || isKeptAway() ? 4 : 2).pick() == GRAVE_FIRE) {
+                return GRAVE_FIRE;
+            }
+            passesLeft = isWeak() ? 3 : 2;
+        }
+        passesLeft--;
+        return PASS;
     }
 
     @Override
@@ -171,8 +172,8 @@ public final class Gravemare extends BeastEntity {
             return BREATH;
         }
         // Whoever is still beside it when its head comes up again gets the hooves at once.
-        boolean isCrowded = (attack == REAR || attack == TRIPLE) && getTarget() != null && distanceTo(getTarget()) < KICK_RANGE;
-        return isCrowded || attack == PASS && passesLeft > 0 ? TURN : REST;
+        boolean isBesideIt = (attack == REAR || attack == TRIPLE) && getTarget() != null && distanceTo(getTarget()) < KICK_RANGE;
+        return isBesideIt || attack == PASS && passesLeft > 0 ? TURN : REST;
     }
 
     /** Under a rider it is right there. Otherwise it would think that there is no way to them, and retreat. */
