@@ -6,16 +6,19 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
@@ -54,17 +57,22 @@ public final class LairStructure extends Structure {
         RandomSource random = context.random();
         List<LairDesign> designs = new ArrayList<>(Lairs.designs(group));
         Util.shuffle(designs, random);
+        designs.sort(Comparator.comparing(design -> !design.isPickedFirst()));
         for (LairDesign design : designs) {
             for (int i = 0; i < design.tries(); i++) {
                 int reach = design.reach();
                 BlockPos column = context.chunkPos().getBlockAt(random.nextInt(16 + 2 * reach) - reach, 0, random.nextInt(16 + 2 * reach) - reach);
-                Direction ahead = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-                Site site = new Site(context, column, ahead);
-                OptionalInt height = design.height(site);
-                if (height.isPresent() && site.isHome(0, height.getAsInt(), 0)) {
-                    BlockPos door = column.atY(height.getAsInt());
-                    return Optional.of(new GenerationStub(door, builder ->
-                            design.pieces(door, ahead, site.biome(0, door.getY(), 0)).forEach(builder::addPiece)));
+                Site site = new Site(context, column, Direction.Plane.HORIZONTAL.getRandomDirection(random));
+                // A cave is hard to find, so there the gate may be on any side of it.
+                for (int turn = ON_THE_SURFACE.contains(group) ? 3 : 0; turn < 4; turn++) {
+                    OptionalInt height = design.height(site);
+                    if (height.isPresent() && site.isHome(0, height.getAsInt(), 0)) {
+                        BlockPos door = column.atY(height.getAsInt());
+                        Direction ahead = site.ahead();
+                        Holder<Biome> biome = site.biome(0, door.getY(), 0);
+                        return Optional.of(new GenerationStub(door, builder -> design.pieces(door, ahead, biome).forEach(builder::addPiece)));
+                    }
+                    site = site.turned();
                 }
             }
         }

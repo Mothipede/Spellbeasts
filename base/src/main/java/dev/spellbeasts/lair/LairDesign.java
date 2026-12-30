@@ -53,6 +53,11 @@ public abstract class LairDesign {
         return group.beasts();
     }
 
+    /** Whether it is built wherever it fits, before the others of its group: for one that needs a special spot, or it would be too rare. */
+    protected boolean isPickedFirst() {
+        return false;
+    }
+
     /** How many places in a chunk are looked at. More for land that is rarely level. */
     protected int tries() {
         return 4;

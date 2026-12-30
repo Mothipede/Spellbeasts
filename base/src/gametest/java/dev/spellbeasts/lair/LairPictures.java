@@ -6,6 +6,7 @@ import dev.spellbeasts.test.Sheet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -126,6 +127,10 @@ public final class LairPictures implements FabricClientGameTest {
     }
 
     private static StructureStart find(MinecraftServer server, BeastGroup group, String biome, BlockPos from) {
+        return find(server, group, biome, from, start -> true);
+    }
+
+    static StructureStart find(MinecraftServer server, BeastGroup group, String biome, BlockPos from, Predicate<StructureStart> isRight) {
         ServerLevel level = level(server, group);
         BlockPos near = from;
         Spellbeasts.LOGGER.info("LAIRS looking for {} {}", group.getSerializedName(), biome);
@@ -157,7 +162,7 @@ public final class LairPictures implements FabricClientGameTest {
                     }
                     asked++;
                     StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
-                    if (start != null) {
+                    if (start != null && isRight.test(start)) {
                         count++;
                         BlockPos in = Lairs.entrance(start);
                         boolean isWanted = biome.isEmpty()

@@ -39,7 +39,9 @@ Suggestions. Every lair has: something you see from about 60 blocks away, a worn
 | Mountain | A carved face in the cliff or a broken watchtower on crossed beams, worn stairs up to it | A cave behind it, open to the sky on one side |
 | Desert | A giant ribcage in the sand; you walk in between the ribs. In badlands a carved front in the canyon wall | A buried temple under the skeleton, sand running in through the roof |
 | Jungle | An overgrown sinkhole with worn steps round its wall and a waterfall | The floor of the sinkhole with a pool, and a temple hall behind |
-| Upper caves | An abandoned mine gate with a crane and hooks, rails that lead in | A quarry with terraces and scaffolds |
+| Upper caves, Quarrymole | Molehills that lead to a hole through old mine props | A round den of earth with roots in its roof |
+| Upper caves, Hushmoth | A pale stone moth over a door in the cave wall | A round reading room with a gallery and a painted sky |
+| Deep ocean, Inkhook | Eight stone arms that curl up from the sea bed, some break the surface | A flooded cave under a crater, with bubble streams and air pockets |
 | Deep caves | A cracked wall of deepslate tiles with a round broken gate | A round black shaft with galleries, one cold light |
 | Nether | A blackstone gate with horns and hanging chains, a skull half in the wall | A red-lit hall, lava behind bars, islands of soul sand |
 

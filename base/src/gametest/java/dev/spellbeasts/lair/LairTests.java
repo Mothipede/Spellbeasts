@@ -16,6 +16,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -180,7 +181,10 @@ public final class LairTests {
                 .thenSucceed();
     }
 
-    /** The same for those in caves. They leave the rock as it is, so here they lie in water, up to the cave in front of the gate. */
+    /**
+     * The same for those in caves. They leave the rock as it is, so here they lie in water, up to the cave in front of the gate.
+     * It could as well be lava, so nothing that burns may be close to it.
+     */
     @GameTest(maxTicks = 3000)
     public void nothingRunsIntoTheLairsUnderground(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -198,6 +202,14 @@ public final class LairTests {
                             level.setBlock(pos, Blocks.WATER.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                         }
                         lair.build(List.of(lair.land));
+                        Set<String> burning = new TreeSet<>();
+                        for (BlockPos pos : blocks(lair.land)) {
+                            if (pos.getZ() > lair.door.getZ() + 14 && level.getBlockState(pos).ignitedByLava() && !level.getBlockState(pos).is(Blocks.CHEST)
+                                    && BlockPos.betweenClosedStream(pos.offset(-3, -3, -3), pos.offset(3, 3, 3)).anyMatch(near -> level.getBlockState(near).is(Blocks.WATER))) {
+                                burning.add(level.getBlockState(pos).getBlock() + " at " + pos.subtract(lair.door).toShortString());
+                            }
+                        }
+                        helper.assertTrue(burning.isEmpty(), design.id() + ": lava behind the wall could reach " + burning.size() + " blocks that burn: " + burning.stream().limit(12).toList());
                         for (BlockPos pos : blocks(lair.land)) {
                             // Ahead is south. In front of the gate is the cave, which nobody can keep dry.
                             if (pos.getZ() > lair.door.getZ() && level.getFluidState(pos).isEmpty() && isOpen(level, pos)) {
@@ -556,14 +568,16 @@ public final class LairTests {
             level.getEntitiesOfClass(Entity.class, AABB.of(land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
             boolean isBelow = isUnderground();
             boolean isSea = design.group() == BeastGroup.WATER;
+            // The door of this one is on the bed.
+            int deep = design instanceof SunkenLair ? SunkenLair.Piece.SHALLOWEST : 0;
             Direction right = LairPiece.right(ahead);
             for (BlockPos pos : blocks(land)) {
                 BlockPos from = pos.subtract(door);
                 int in = from.getX() * ahead.getStepX() + from.getZ() * ahead.getStepZ();
                 int across = from.getX() * right.getStepX() + from.getZ() * right.getStepZ();
                 boolean isRock = isBelow ? from.getY() < 0 || in >= 0 || from.getY() > 9 || Math.abs(across) > 14
-                        : from.getY() < (isSea ? -12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
-                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 0 ? Blocks.WATER : Blocks.AIR;
+                        : from.getY() < (isSea ? Math.min(deep, 1) * 12 - 12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
+                Block block = isRock ? Blocks.STONE : isSea && from.getY() < deep ? Blocks.WATER : Blocks.AIR;
                 level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
