@@ -423,11 +423,10 @@ final class ForestLair extends LairDesign {
 
         // Around it
 
-        /** Dead trees, forked and bare. */
-        /** Dead trees. */
+        /** Dead trees, clear of the way down. */
         private void snags(WorldGenLevel level, BoundingBox chunk) {
             Paint bark = logs(level, chunk, wood.bark);
-            int[][] trees = {{5, 10, 11, 1}, {35, 40, 10, -1}};
+            int[][] trees = {{5, 10, 11, 1}, {36, 25, 10, -1}};
             for (int[] tree : trees) {
                 double x = tree[0];
                 double z = tree[1];
@@ -447,7 +446,13 @@ final class ForestLair extends LairDesign {
             lie(level, chunk, log(wood.stripped, Direction.Axis.Z), C - 7, 10);
             lie(level, chunk, Blocks.BARREL, C - 7, 12);
             lie(level, chunk, skull(3), C - 3, 13);
-            hang(level, chunk, C + 2, 5, S - 11, 2);
+            for (int x : new int[] {C - 4, C + 4}) {
+                // From the arch, which is only known where it is being built.
+                int up = ceiling(level, chunk, x, 4, S - 9, 7);
+                if (up != ELSEWHERE) {
+                    hang(level, chunk, x, up - 3, S - 9, 2);
+                }
+            }
         }
     }
 }
