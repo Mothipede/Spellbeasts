@@ -94,10 +94,13 @@ public final class CursedNight {
         ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, from, to) -> loseFollower(player, from));
         ServerEntityEvents.ENTITY_UNLOAD.register(CursedNight::onGone);
         ServerEntityEvents.ENTITY_LOAD.register(CursedNight::onLoad);
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> {
+            if (SpellbeastsConfig.isExtended()) {
                 // The whole word needs the rights: whoever registers it first decides that for all its parts.
-                Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("cursednight").requires(source -> SpellbeastsConfig.isExtended()).executes(command -> force(command.getSource().getPlayerOrException())))));
+                dispatcher.register(Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
+                        .then(Commands.literal("cursednight").executes(command -> force(command.getSource().getPlayerOrException()))));
+            }
+        });
     }
 
     static boolean isCursed(ServerPlayer player) {
