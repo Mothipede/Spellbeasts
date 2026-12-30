@@ -8,10 +8,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.DifficultyInstance;
@@ -326,11 +330,39 @@ public class Keymaster extends Binder {
         return hurt;
     }
 
+    /**
+     * Only the blows of players end him. After anything else he is back in his hold, or his key would be lost and the cage shut
+     * for good. A command and the void still take him.
+     */
+    @Override
+    public void die(DamageSource source) {
+        if (!(level() instanceof ServerLevel level) || winner() != null || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            super.die(source);
+            return;
+        }
+        level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 30, 0.4, 0.8, 0.4, 0.05);
+        level.players().stream().filter(player -> player.distanceTo(this) < KEY_FAN.reach() * 2)
+                .forEach(player -> player.sendSystemMessage(Component.translatable("message.spellbeasts.keymaster.unfair")));
+        stopAttack();
+        setTarget(null);
+        clearFire();
+        removeAllEffects();
+        setHealth(getMaxHealth());
+        onRecovering();
+        fighters.clear();
+        if (hasHome()) {
+            BlockPos home = getHomePosition();
+            teleportTo(home.getX() + 0.5, home.getY(), home.getZ() + 0.5);
+        }
+    }
+
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource source, boolean killedByPlayer) {
         super.dropCustomDeathLoot(level, source, killedByPlayer);
-        int shares = Math.max(1, fighters.size());
-        dropKey(level, shares);
+        if (winner() == null) {
+            return;
+        }
+        dropKey(level, Math.max(1, fighters.size()));
         for (UUID id : fighters) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(id);
             if (player != null) {

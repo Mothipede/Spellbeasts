@@ -354,6 +354,9 @@ final class RoomPiece extends FortressPiece {
 
     private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int z) {
         settle(level, chunk, type, BeastEntity.wildLevel(level, world(x, FLOOR + 1, z)), x, FLOOR + 1, z,
-                binder -> binder.setHomeTo(world(MIDDLE, FLOOR + 1, MIDDLE), STAY_WITHIN));
+                binder -> {
+                    binder.setHomeTo(world(MIDDLE, FLOOR + 1, MIDDLE), STAY_WITHIN);
+                    binder.standGuard();
+                });
     }
 }

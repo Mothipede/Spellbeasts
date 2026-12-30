@@ -547,7 +547,7 @@ public final class KeymasterExtendedTests {
         List<UUID> fighters = TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult())
                 .read("Fighters", UUIDUtil.CODEC.listOf()).orElseThrow();
         helper.assertValueEqual(Set.copyOf(fighters), Set.of(first.getUUID(), second.getUUID()), "those who get a key");
-        keymaster.kill(helper.getLevel());
+        keymaster.hurtServer(helper.getLevel(), Fixtures.deadlyBlow(second), Float.MAX_VALUE);
         helper.assertTrue(Fixtures.has(first, "wheres_the_fire") && Fixtures.has(second, "wheres_the_fire"), "Advancement for both");
         helper.assertFalse(Fixtures.has(watches, "wheres_the_fire"), "Watching is no fight");
         List.of(first, second, watches).forEach(Fixtures::leave);

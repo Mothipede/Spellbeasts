@@ -45,6 +45,6 @@ public final class CampExtendedTests {
 
     @GameTest
     public void keymastersDropAChainedBook(GameTestHelper helper) {
-        CampTests.drops(helper, BinderModule.KEYMASTER, CampTests.kill(helper), ExtendedItems.CHAINED_BOOK, 40, 40);
+        CampTests.drops(helper, BinderModule.KEYMASTER, ExtendedItems.CHAINED_BOOK, 40, 40);
     }
 }

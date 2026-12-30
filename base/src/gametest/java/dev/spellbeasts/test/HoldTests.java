@@ -112,14 +112,22 @@ public final class HoldTests {
         });
     }
 
-    @GameTest
-    public void dropsARuneAndTheKey(GameTestHelper helper) {
+    @GameTest(maxTicks = 100)
+    public void dropsARuneAndTheKeyOnlyAfterAFight(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE);
-        keymaster.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), 10000);
-        helper.assertValueEqual(Fixtures.count(helper, RuneItems.RUNE), 1, "runes");
-        helper.assertValueEqual(Fixtures.count(helper, BinderModule.CAGE_KEY), 1, "keys");
-        helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1)).forEach(ItemEntity::discard);
-        helper.succeed();
+        keymaster.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 10000);
+        helper.assertTrue(keymaster.isAlive() && keymaster.getHealth() == keymaster.getMaxHealth(), "Lava is no way to beat him");
+        helper.assertValueEqual(Fixtures.count(helper, RuneItems.RUNE), 0, "runes after lava");
+        // For a moment nothing hurts him again.
+        helper.runAfterDelay(25, () -> {
+            ServerPlayer player = Fixtures.player(helper, MIDDLE);
+            keymaster.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10000);
+            Fixtures.leave(player);
+            helper.assertValueEqual(Fixtures.count(helper, RuneItems.RUNE), 1, "runes");
+            helper.assertValueEqual(Fixtures.count(helper, BinderModule.CAGE_KEY), 1, "keys");
+            helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1)).forEach(ItemEntity::discard);
+            helper.succeed();
+        });
     }
 
     @GameTest(maxTicks = 300)
