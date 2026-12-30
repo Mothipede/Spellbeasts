@@ -21,6 +21,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
@@ -64,7 +65,8 @@ public final class Rewards {
             return false;
         }
         Holder<Enchantment> chosen = Util.getRandom(useful, player.getRandom());
-        List<ItemStack> raised = runed.stream().filter(stack -> canRaise(stack, chosen)).limit(MOST_ITEMS).toList();
+        List<ItemStack> raised = runed.stream().filter(stack -> canRaise(stack, chosen)).limit(MOST_ITEMS)
+                .map(stack -> Runes.asEnchantable(player, stack)).toList();
         raised.forEach(stack -> raise(stack, chosen, levels));
         celebrate(player, raised, Component.translatable("spellbeasts.reward.raised", chosen.value().description(), names(raised)));
         raised.forEach(Runes::wear);
@@ -98,11 +100,11 @@ public final class Rewards {
         return true;
     }
 
-    /** By the rules of the game: the item is made for it, has nothing that clashes with it, and isn't at its limit. */
+    /** By the rules of the game: the item is made for it (a plain book for all, an enchanted one for what it holds), has nothing that clashes with it, and isn't at its limit. */
     private static boolean canRaise(ItemStack stack, Holder<Enchantment> enchantment) {
         var present = EnchantmentHelper.getEnchantmentsForCrafting(stack);
         int level = present.getLevel(enchantment);
-        return level < enchantment.value().getMaxLevel() && (level > 0 || enchantment.value().canEnchant(stack)
+        return level < enchantment.value().getMaxLevel() && (level > 0 || (stack.is(Items.BOOK) || enchantment.value().canEnchant(stack))
                 && present.keySet().stream().allMatch(other -> Enchantment.areCompatible(enchantment, other)));
     }
 

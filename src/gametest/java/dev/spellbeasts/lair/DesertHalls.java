@@ -15,7 +15,10 @@ import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
-/** Three ways to rebuild the hall under the desert, to choose from. Only for pictures: none of it is in the mod. */
+/**
+ * Three ways to rebuild the hall under the desert, to choose from. Only for pictures: none of it is in the mod. Each is built into a
+ * finished desert lair, behind its stairs, and stays below the sand.
+ */
 final class DesertHalls extends LairPiece {
     enum Look { TEMPLE, ROTUNDA, RIBS }
 
@@ -34,7 +37,20 @@ final class DesertHalls extends LairPiece {
     private static final Mix TRODDEN = Mix.of(Blocks.SMOOTH_SANDSTONE, Blocks.SAND, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE);
     private static final Block COPPER = Blocks.CUT_COPPER.waxed().oxidized();
 
+    /** The highest layer that may be built on: one below the sand. */
+    private static final int ROOF = 11;
+
     private final Look look;
+
+    /** In the place of the hall of this lair. The way in is where it was. */
+    static DesertHalls in(LairPiece lair, Look look) {
+        return new DesertHalls(lair.inWorld(new BlockPos(20, -13, 36)), lair.getOrientation(), look);
+    }
+
+    @Override
+    Arena arena() {
+        return null;
+    }
 
     DesertHalls(BlockPos door, Direction ahead, Look look) {
         super(StructurePieceType.DESERT_PYRAMID_PIECE, new Layout(C, C, 4, 16, 0, 40, new BlockPos(C, 0, 2), new BlockPos(C, 0, M), 14), door, ahead);
@@ -43,13 +59,26 @@ final class DesertHalls extends LairPiece {
 
     @Override
     protected void build(WorldGenLevel level, BoundingBox chunk) {
-        mix(level, chunk, WALL, 0, -3, 0, 2 * C, 15, 39);
+        mix(level, chunk, WALL, 0, -3, 1, 2 * C, ROOF, 39);
         switch (look) {
             case TEMPLE -> temple(level, chunk);
             case ROTUNDA -> rotunda(level, chunk);
             case RIBS -> ribs(level, chunk);
         }
         // The way in, from the right as it is today.
+        if (look == Look.ROTUNDA) {
+            // The light falls through the middle here, so the well over the altar is gone.
+            fill(level, chunk, Blocks.SAND, C - 2, ROOF + 1, 28, C + 2, ROOF + 1, 32);
+            generateAirBox(level, chunk, C - 2, ROOF + 2, 28, C + 2, ROOF + 2, 32);
+        } else {
+            for (int x = C - 1; x <= C + 1; x++) {
+                for (int z = 29; z <= 30; z++) {
+                    for (int y = ROOF; y > 5 && !isFree(level, chunk, x, y, z); y--) {
+                        put(level, chunk, Blocks.AIR, x, y, z);
+                    }
+                }
+            }
+        }
         generateAirBox(level, chunk, C + 4, 0, 1, C + 8, 3, look == Look.TEMPLE ? M - HALF : M - 9);
         mix(level, chunk, TRODDEN, C + 4, -1, 1, C + 8, -1, M - 8);
         for (int z = 1; z < (look == Look.TEMPLE ? M - HALF : M - 10); z++) {
@@ -100,8 +129,6 @@ final class DesertHalls extends LairPiece {
             }
         }
         altar(level, chunk, M + HALF, 0);
-        drift(level, chunk, C - HALF, M + HALF, 7.5);
-        drift(level, chunk, C + HALF, M + HALF - 2, 3.5);
         for (int x : new int[] {C - 5, C + 5}) {
             lantern(level, chunk, x, top - 1, M - 5);
             lantern(level, chunk, x, top - 1, M + 5);
@@ -111,7 +138,7 @@ final class DesertHalls extends LairPiece {
         light(level, chunk, 9, C + 8, 6, M);
     }
 
-    /** One column of blocks of a wall. The posts are half columns, whose heads carry the beams, with an arched panel between two. */
+    /** One column of blocks of a wall. The posts begin above everybody's heads and carry the beams, with a panel between two. */
     private void bay(WorldGenLevel level, BoundingBox chunk, Direction out, int at, int top) {
         int step = Math.floorMod(at, 5);
         boolean isPost = step == 0;
@@ -122,28 +149,27 @@ final class DesertHalls extends LairPiece {
                 if (isDoor && y < 5) {
                     continue;
                 }
-                if (isPost && deep == 0) {
-                    if (y == 0 || y == top - 1) {
+                if (deep == 0 && y < 5) {
+                    // Nothing stands out where one could hide behind it.
+                    put(level, chunk, Blocks.AIR, pos[0], y, pos[1]);
+                } else if (isPost && deep == 1 && y < 5) {
+                    put(level, chunk, y == 4 ? CHISELED : CUT, pos[0], y, pos[1]);
+                } else if (isPost && deep == 0) {
+                    if (y == 5 || y == top - 1) {
                         // Foot and head are full blocks against the wall with stairs around them.
-                        put(level, chunk, CUT, pos[0], y, pos[1]);
                         int[] front = wall(out, at, -1);
-                        stair(level, chunk, STAIR, out, y == 0 ? Half.BOTTOM : Half.TOP, front[0], y, front[1]);
+                        if (y == 5) {
+                            stair(level, chunk, STAIR, out, Half.TOP, pos[0], y, pos[1]);
+                        } else {
+                            put(level, chunk, CUT, pos[0], y, pos[1]);
+                            stair(level, chunk, STAIR, out, Half.TOP, front[0], y, front[1]);
+                        }
                     } else {
                         put(level, chunk, y == 4 ? CHISELED : CUT, pos[0], y, pos[1]);
                     }
-                } else if (deep == 0 && y == 0) {
-                    stair(level, chunk, STAIR, out, Half.BOTTOM, pos[0], y, pos[1]);
                 } else if (deep == 0 && y == top - 1) {
                     stair(level, chunk, STAIR, out, Half.TOP, pos[0], y, pos[1]);
                 } else if (deep == 1 && !isPost && y >= 1 && y <= 5) {
-                    boolean isCorner = y == 5 && (step == 1 || step == 4);
-                    Direction side = step == 1 ? before(out) : before(out).getOpposite();
-                    if (isCorner) {
-                        stair(level, chunk, STAIR, side, Half.TOP, pos[0], y, pos[1]);
-                    } else {
-                        put(level, chunk, Blocks.AIR, pos[0], y, pos[1]);
-                    }
-                } else if (deep == 2 && !isPost && y >= 1 && y <= 5) {
                     boolean isMiddle = step == 2 || step == 3;
                     put(level, chunk, y == 3 && isMiddle ? COPPER : y == 1 || y == 5 ? CUT : isMiddle ? CHISELED : SMOOTH, pos[0], y, pos[1]);
                 } else if (deep == 1) {
@@ -164,12 +190,15 @@ final class DesertHalls extends LairPiece {
         };
     }
 
-    /** The side on which {@code at} is lower. */
-    private static Direction before(Direction out) {
-        return out.getAxis() == Direction.Axis.Z ? Direction.WEST : BACK;
-    }
-
     // 2: round, with a dome
+
+    /** Where the dome begins. */
+    private static final int SPRING = 6;
+
+    /** How far the room reaches at this height. */
+    private static double dome(int y) {
+        return y < SPRING ? RADIUS : y == SPRING ? RADIUS - 1 : y > ROOF - 1 ? -1 : (RADIUS - 1) * Math.sqrt(1 - Math.pow((y - SPRING) / 4.7, 2));
+    }
 
     private void rotunda(WorldGenLevel level, BoundingBox chunk) {
         for (int x = C - 15; x <= C + 15; x++) {
@@ -180,16 +209,16 @@ final class DesertHalls extends LairPiece {
                 }
                 double post = fromPost(x, z);
                 boolean isIn = out <= RADIUS;
-                for (int y = 0; y <= 14; y++) {
-                    double wide = y < 8 ? RADIUS : y == 8 ? RADIUS - 1 : (RADIUS - 1) * Math.sqrt(Math.max(0, 1 - Math.pow((y - 8) / 6.6, 2)));
+                for (int y = 0; y <= ROOF; y++) {
+                    double wide = dome(y);
                     if (out <= wide) {
                         put(level, chunk, Blocks.AIR, x, y, z);
-                    } else if (y >= 8) {
+                    } else if (y >= SPRING) {
                         // Rings of light and dark stone, with ribs that go on from the columns.
-                        put(level, chunk, post < 0.7 && out > 3 ? CUT : y == 8 ? CHISELED : y % 2 == 0 ? SMOOTH : Blocks.SANDSTONE, x, y, z);
+                        put(level, chunk, post < 0.7 && out > 3 ? CUT : y == SPRING ? CHISELED : y % 2 == 0 ? SMOOTH : Blocks.SANDSTONE, x, y, z);
                     } else if (!isIn) {
-                        boolean isNiche = post > 1.7 && y > 0 && y < 6;
-                        put(level, chunk, isNiche ? y == 3 ? post > 2.6 ? COPPER : CHISELED : SMOOTH : y == 0 || y == 6 ? CUT : Blocks.SANDSTONE, x, y, z);
+                        boolean isPanel = post > 1.7 && y > 0 && y < SPRING - 1;
+                        put(level, chunk, post < 0.75 ? y == 3 ? CHISELED : CUT : isPanel ? y == 3 ? post > 2.6 ? COPPER : CHISELED : SMOOTH : y == 0 || y == SPRING - 1 ? CUT : Blocks.SANDSTONE, x, y, z);
                     }
                 }
                 if (isIn) {
@@ -210,45 +239,29 @@ final class DesertHalls extends LairPiece {
                 }
                 Direction wall = Math.abs(x - C) > Math.abs(z - M) ? x > C ? Direction.EAST : Direction.WEST : z > M ? AHEAD : BACK;
                 double post = fromPost(x, z);
-                boolean isDoor = x > C + 3 && x < C + 9 && z < M;
                 if (post < 0.75) {
-                    fill(level, chunk, CUT, x, 0, z, x, 7, z);
-                    put(level, chunk, CHISELED, x, 4, z);
-                    int frontX = x - wall.getStepX();
-                    int frontZ = z + wall.getStepZ();
-                    stair(level, chunk, STAIR, wall, Half.BOTTOM, frontX, 0, frontZ);
-                    // The head: it touches the column behind it and the ring above it.
-                    stair(level, chunk, STAIR, wall, Half.TOP, frontX, 7, frontZ);
-                } else if (!isDoor) {
-                    put(level, chunk, CUT, x, 7, z);
-                    if (post < 1.8) {
-                        // The spring of the arch.
-                        put(level, chunk, CUT, x, 6, z);
-                    }
-                    stair(level, chunk, STAIR, wall, Half.BOTTOM, x, 0, z);
+                    // The foot of a rib of the dome, above everybody's heads.
+                    stair(level, chunk, STAIR, wall, Half.TOP, x, SPRING - 1, z);
                 }
             }
         }
-        Rooms.soften(this, level, chunk, new int[] {C - 14, 8, M - 14, C + 14, 14, M + 14}, (x, y, z) -> Math.hypot(x - C, z - M)
-                <= (y == 8 ? RADIUS - 1 : y > 14 ? -1 : (RADIUS - 1) * Math.sqrt(1 - Math.pow((y - 8) / 6.6, 2))) ? 0 : 1, SMOOTH_STAIR);
+        Rooms.soften(this, level, chunk, new int[] {C - 14, SPRING, M - 14, C + 14, ROOF, M + 14}, (x, y, z) -> Math.hypot(x - C, z - M) <= dome(y) ? 0 : 1, SMOOTH_STAIR);
         altar(level, chunk, M + 12, 1);
         // Through the eye of the dome.
-        generateAirBox(level, chunk, C - 1, 13, M - 1, C + 1, 15, M + 1);
+        generateAirBox(level, chunk, C - 1, ROOF - 2, M - 1, C + 1, ROOF + 2, M + 1);
         for (int x = C - 1; x <= C + 1; x++) {
             for (int z = M - 1; z <= M + 1; z++) {
-                put(level, chunk, Blocks.COPPER_GRATE.waxed().oxidized(), x, 15, z);
+                put(level, chunk, Blocks.COPPER_GRATE.waxed().oxidized(), x, ROOF + 1, z);
             }
         }
-        light(level, chunk, 15, C, 9, M);
+        light(level, chunk, 15, C, 8, M);
         for (int step = 0; step < 8; step++) {
             double angle = Math.toRadians(45 * step + 15);
-            light(level, chunk, 14, C + (int) Math.round(11.6 * Math.cos(angle)), 7, M + (int) Math.round(11.6 * Math.sin(angle)));
+            light(level, chunk, 14, C + (int) Math.round(11.6 * Math.cos(angle)), 5, M + (int) Math.round(11.6 * Math.sin(angle)));
         }
         for (int[] at : new int[][] {{-9, 0}, {9, 0}}) {
-            light(level, chunk, 9, C + at[0], 5, M + at[1]);
+            light(level, chunk, 9, C + at[0], 4, M + at[1]);
         }
-        drift(level, chunk, C - 9, M + 9, 5);
-        drift(level, chunk, C - 10, M - 9, 3);
     }
 
     private static double fromPost(int x, int z) {
@@ -259,8 +272,8 @@ final class DesertHalls extends LairPiece {
     // 3: under the skeleton itself
 
     private void ribs(WorldGenLevel level, BoundingBox chunk) {
-        Room cave = Rooms.dome(C, 0, M, 14, 11.5, 14, 2.5);
-        Rooms.carve(this, level, chunk, new int[] {0, -1, 2, 2 * C, 13, 38}, Rooms.bumpy(cave, (x, y, z) -> 1.5 * noise(x + y, z - y, 6, 6, 70)), 3, Blocks.AIR.defaultBlockState(), (x, y, z) -> {
+        Room cave = Rooms.dome(C, 0, M, 14, 10, 14, 2.5);
+        Rooms.carve(this, level, chunk, new int[] {0, -1, 2, 2 * C, ROOF, 38}, Rooms.bumpy(cave, (x, y, z) -> 1.5 * noise(x + y, z - y, 6, 6, 70)), 3, Blocks.AIR.defaultBlockState(), (x, y, z) -> {
             // Sandstone in the layers in which the wind laid it down.
             double layer = y + 1.8 * noise(x, z, 11, 11, 71);
             int band = Math.floorMod((int) Math.floor(layer), 5);
@@ -274,7 +287,7 @@ final class DesertHalls extends LairPiece {
                     // Sand piles up at the foot of the walls.
                     int high = (int) Math.round(Math.max(0, (out - 11.6) * 1.1 + 1.4 * noise(x, z, 5, 5, 72) - 0.5));
                     if (out > 11 && !(x > C + 2 && x < C + 10 && z < M) && !(Math.abs(x - C) < 6 && z > M)) {
-                        fill(level, chunk, Blocks.SAND, x, 0, z, x, Math.max(-1, high - 1), z);
+                        fill(level, chunk, Blocks.SAND, x, 0, z, x, Math.min(high, 1) - 1, z);
                     }
                 }
             }
@@ -315,17 +328,6 @@ final class DesertHalls extends LairPiece {
             }
         }
         altar(level, chunk, M + 12, 0);
-        // What is left of the temple stands behind the altar.
-        for (int side : new int[] {-1, 1}) {
-            int x = C + side * 5;
-            fill(level, chunk, CUT, x, 0, M + 12, x, side < 0 ? 5 : 3, M + 12);
-            put(level, chunk, CHISELED, x, 2, M + 12);
-            stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, x, 0, M + 11);
-            if (side < 0) {
-                stair(level, chunk, STAIR, AHEAD, Half.TOP, x, 5, M + 11);
-                fill(level, chunk, CUT, x, 6, M + 11, x + 3, 6, M + 13);
-            }
-        }
         light(level, chunk, 14, C, 7, M);
         light(level, chunk, 13, C - 9, 4, M - 5);
         light(level, chunk, 13, C + 9, 4, M - 5);
@@ -335,7 +337,7 @@ final class DesertHalls extends LairPiece {
     }
 
     private static int spine(int z) {
-        return (int) Math.round(10.2 * Math.pow(1 - Math.pow(Math.abs(z - M) / 15.5, 2.5), 0.4));
+        return (int) Math.round(8.8 * Math.pow(1 - Math.pow(Math.abs(z - M) / 15.5, 2.5), 0.4));
     }
 
     private void bone(WorldGenLevel level, BoundingBox chunk, Direction.Axis axis, int x, int y, int z) {
@@ -362,21 +364,6 @@ final class DesertHalls extends LairPiece {
         put(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), C, 2, end);
         for (int side : new int[] {-1, 1}) {
             put(level, chunk, Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, 3).setValue(CandleBlock.LIT, true), C + side, 2, end);
-        }
-    }
-
-    /** Sand that came in at a corner, in an even slope. */
-    private void drift(WorldGenLevel level, BoundingBox chunk, int cornerX, int cornerZ, double high) {
-        int reach = (int) high + 2;
-        for (int x = cornerX - reach; x <= cornerX + reach; x++) {
-            for (int z = cornerZ - reach; z <= cornerZ + reach; z++) {
-                double top = high - 1.02 * Math.hypot(x - cornerX, z - cornerZ) + 0.7 * noise(x, z, 3, 3, 73);
-                for (int y = 0; y < top; y++) {
-                    if (isFree(level, chunk, x, y, z)) {
-                        put(level, chunk, chance(x, y, z, 14) == 0 ? SMOOTH : Blocks.SAND, x, y, z);
-                    }
-                }
-            }
         }
     }
 

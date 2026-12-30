@@ -85,7 +85,7 @@ final class BurrowLair extends LairDesign {
         private static final Room WAY = Rooms.tunnel(new double[] {C, 0, GATE - 3, 3.4}, new double[] {C, 0, GATE + 3, 2.9}, new double[] {C - 7, -2, GATE + 9, 2.7},
                 new double[] {C - 7, -4, GATE + 14, 2.8}, new double[] {C - 2, PIT, GATE + 20, 3.4});
         /** Where else it comes and goes: too far up or too dark to follow. x, floor, z on the wall, and which way they go. */
-        private static final double[][] HOLES = {{-14, 0, -3, -1, -0.2}, {-12, 3, 7, -0.8, 0.6}, {12, 0, 7, 0.8, 0.6}, {14, 2, -3, 1, -0.2}, {8, 1, -11, 0.5, -0.9}};
+        private static final double[][] HOLES = {{-14, 4, -3, -1, -0.2}, {-12, 3, 7, -0.8, 0.6}, {12, 4, 7, 0.8, 0.6}, {14, 2, -3, 1, -0.2}, {8, 1, -11, 0.5, -0.9}};
         private static final Room DEN = holes(Rooms.dome(C, PIT, MIDDLE, 14.6, 10.5, 13.6, 2.7).and(Rooms.dome(C, PIT, NEST, 4.6, 5, 4.6, 2.4)));
         private static final Room ALL = WAY.and(DEN);
 
@@ -108,6 +108,11 @@ final class BurrowLair extends LairDesign {
 
         Piece(CompoundTag tag) {
             super(PIECE, LAYOUT, tag);
+        }
+
+        @Override
+        Arena arena() {
+            return new Arena(C, PIT, MIDDLE, 13, 12.5, 5, 9);
         }
 
         @Override

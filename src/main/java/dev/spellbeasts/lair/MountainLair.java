@@ -14,7 +14,6 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -91,8 +90,8 @@ final class MountainLair extends LairDesign {
         private static final int FLOOR = 4;
         private static final int HX = C + 1;
         private static final int HZ = F + 23;
-        private static final double ACROSS = 12.5;
-        private static final double UP = 11;
+        private static final int THRONE = HZ + 11;
+        private static final Arena CAVE = new Arena(HX, FLOOR, HZ, 13, 15, 5, 11, THRONE);
         /** Tilted slabs of rock: middle, direction in degrees, half the length and width, height in the middle, and how much it rises for each block. */
         private static final double[][] SLABS = {{9, 47, 78, 13, 4.2, 20, 0.42}, {21, 52, 60, 10, 4, 24, 0.4}, {30, 40, 70, 13, 3.6, 16, 0.45},
                 {6, 31, 85, 9, 4, 11, 0.4}, {33, 27, 100, 5, 3, 8, -0.5}, {15, 41, 80, 8, 3.2, 23, 0.35}};
@@ -104,8 +103,8 @@ final class MountainLair extends LairDesign {
         private static final Mix STEPS = Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS);
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.PACKED_MUD, Blocks.GRAVEL);
         private static final Way STAIRS = new Way(2.5, 5, new double[][] {{C, 0, D - 1}, {C, FLOOR, F - 1}, {C, FLOOR, F + 1}});
-        private static final Way THROAT = new Way(2.5, 5, new double[][] {{C, FLOOR, F}, {C, FLOOR, F + 4}, {C - 8, FLOOR, F + 7}, {C - 9, FLOOR, F + 13},
-                {C - 6, FLOOR, F + 18}});
+        private static final Way THROAT = new Way(2.5, 5, new double[][] {{C, FLOOR, F}, {C, FLOOR, F + 4}, {C - 7, FLOOR, F + 6},
+                {C - 9, FLOOR, F + 9.5}, {C - 5, FLOOR, F + 14}});
         private static final Way TRAIL = new Way(1.9, 0, new double[][] {{C + 9, 0, 0}, {C + 6, 0, 5}, {C, 0, D}});
 
         private static final List<String> FACE = List.of(
@@ -135,7 +134,7 @@ final class MountainLair extends LairDesign {
         private static final int EYES = 14;
 
         private static final Layout LAYOUT = new Layout(C, C, 9, 34, D, LENGTH - D,
-                new BlockPos(C, 0, D - 2), new BlockPos(HX, FLOOR, HZ - 1), 14);
+                new BlockPos(C, 0, D - 2), new BlockPos(HX, FLOOR, HZ - 2), 15);
 
         private final Kind kind;
 
@@ -156,15 +155,20 @@ final class MountainLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return CAVE;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             crag(level, chunk);
             trail(level, chunk, TRODDEN, TRAIL);
             wayShell(level, chunk, ROCK, THROAT, 2);
-            shell(level, chunk, ROCK, HX, FLOOR, HZ, ACROSS, UP, ACROSS, 2);
+            CAVE.shell(this, level, chunk, ROCK, 2, this::top);
             face(level, chunk);
             wayHollow(level, chunk, STEPS, Blocks.STONE_BRICK_SLAB, STAIRS, null);
             wayHollow(level, chunk, STEPS, Blocks.STONE_BRICK_SLAB, THROAT, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
-            hollow(level, chunk, HX, FLOOR, HZ, ACROSS, UP, ACROSS);
+            CAVE.hollow(this, level, chunk, ROCK, null);
             gash(level, chunk);
             eyes(level, chunk);
             cave(level, chunk);
@@ -320,24 +324,20 @@ final class MountainLair extends LairDesign {
 
         private void cave(WorldGenLevel level, BoundingBox chunk) {
             for (int x = HX - 13; x <= HX + 13; x++) {
-                for (int z = HZ - 13; z <= HZ + 13; z++) {
-                    double away = Math.hypot(x - HX, z - HZ);
-                    if (!isHere(chunk, x, z) || away > 12.4) {
+                for (int z = HZ - 15; z <= HZ + 15; z++) {
+                    if (!isHere(chunk, x, z) || !CAVE.isIn(x, z)) {
                         continue;
                     }
-                    mix(level, chunk, noise(x, z, 5, 7) > 0.5 ? TRODDEN : ROCK, x, FLOOR - 1, z);
-                    // What has come down lies in a heap under the gash, up to the wall.
+                    // What has come down under the gash was trodden into the floor.
                     double heap = 5.5 - 0.75 * Math.hypot(x - HX - 12, (z - HZ - 5) * 0.8) + noise(x, z, 2, 8) * 1.4;
-                    for (int y = 0; y < heap; y++) {
-                        mix(level, chunk, ROCK, x, FLOOR + y, z);
-                    }
+                    mix(level, chunk, heap > 0 || noise(x, z, 5, 7) <= 0.5 ? ROCK : TRODDEN, x, FLOOR - 1, z);
                     if (heap >= 1 && chance(x, 63, z, 3) == 0) {
-                        put(level, chunk, kind == Kind.SNOW ? Blocks.SNOW : kind == Kind.GRASS ? Blocks.MOSS_CARPET : Blocks.COBBLESTONE_SLAB, x, FLOOR + Mth.ceil(heap), z);
+                        put(level, chunk, kind == Kind.SNOW ? Blocks.SNOW : Blocks.MOSS_CARPET, x, FLOOR, z);
                     }
                     // Stones that hang from the ceiling, away from the light.
                     int kinds = chance(x, 64, z, 14);
                     int ceiling = x < HX + 2 && kinds < 2 ? ceiling(level, chunk, x, FLOOR + 1, z, 12) : ELSEWHERE;
-                    if (ceiling != ELSEWHERE) {
+                    if (ceiling > FLOOR + 6) {
                         mix(level, chunk, ROCK, x, ceiling - 1, z);
                         if (kinds == 0) {
                             put(level, chunk, Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), x, ceiling - 2, z);
@@ -345,13 +345,13 @@ final class MountainLair extends LairDesign {
                     }
                 }
             }
-            // A twisted tree has grown towards the light.
+            // A twisted tree has grown out of the wall towards the light.
             Paint trunk = logs(level, chunk, Blocks.SPRUCE_LOG);
-            limb(chunk, trunk, new double[] {HX + 7, FLOOR, HZ + 8, 1.1}, new double[] {HX + 5, FLOOR + 4, HZ + 7, 0.9}, new double[] {HX + 7, FLOOR + 8, HZ + 5, 0.7},
+            limb(chunk, trunk, new double[] {HX + 12.5, FLOOR + 5, HZ + 7, 1.1}, new double[] {HX + 9, FLOOR + 6, HZ + 7, 0.9}, new double[] {HX + 7, FLOOR + 8, HZ + 5, 0.7},
                     new double[] {HX + 6, FLOOR + 12, HZ + 4, 0.6});
-            limb(chunk, trunk, new double[] {HX + 5, FLOOR + 4, HZ + 7, 0.6}, new double[] {HX + 2, FLOOR + 6, HZ + 6, 0.5});
+            limb(chunk, trunk, new double[] {HX + 9, FLOOR + 6, HZ + 7, 0.6}, new double[] {HX + 2, FLOOR + 7, HZ + 6, 0.5});
             clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 6, FLOOR + 12, HZ + 4, 2.7, 1.7);
-            clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 2, FLOOR + 7, HZ + 6, 1.8, 1.2);
+            clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 2, FLOOR + 8, HZ + 6, 1.8, 1.2);
             clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 8, FLOOR + 8, HZ + 6, 1.8, 1.1);
             // Rags on chains, for the wind.
             for (int x = HX - 13; x <= HX + 13; x++) {
@@ -368,38 +368,33 @@ final class MountainLair extends LairDesign {
             throne(level, chunk);
             nest(level, chunk);
             put(level, chunk, skull(7), HX - 9, FLOOR, HZ + 2);
-            put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), HX - 9, FLOOR, HZ + 4);
             wayLight(level, chunk, THROAT, C - 1, F + 3);
-            wayLight(level, chunk, THROAT, C - 8, F + 10);
+            wayLight(level, chunk, THROAT, C - 9, F + 9);
             candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX + 5, FLOOR, HZ - 9, 3);
-            hang(level, chunk, HX - 7, FLOOR + 3, HZ - 1, 1);
-            candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX - 9, FLOOR, HZ + 3, 2);
+            hang(level, chunk, HX - 9, FLOOR + 4, HZ - 1);
+            candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX - 10, FLOOR, HZ + 3, 2);
         }
 
         /** The seat of whoever had the face made, with what is left of its owner. */
         private void throne(WorldGenLevel level, BoundingBox chunk) {
-            int x0 = HX - 3;
-            int z0 = HZ + 10;
-            mix(level, chunk, STEPS, x0 - 3, FLOOR, z0 - 1, x0 + 3, FLOOR, z0 + 2);
-            for (int x = x0 - 3; x <= x0 + 3; x++) {
-                stair(level, chunk, Blocks.STONE_BRICK_STAIRS, AHEAD, Half.BOTTOM, x, FLOOR, z0 - 2);
-                generateAirBox(level, chunk, x, FLOOR + 1, z0 - 1, x, FLOOR + 4, z0);
-            }
-            mix(level, chunk, LIGHT, x0 - 1, FLOOR + 1, z0 + 1, x0 + 1, FLOOR + 4, z0 + 1);
-            put(level, chunk, Blocks.CHISELED_STONE_BRICKS, x0, FLOOR + 4, z0 + 1);
-            put(level, chunk, Blocks.POLISHED_ANDESITE_SLAB, x0 - 1, FLOOR + 5, z0 + 1);
+            int y = CAVE.sill();
+            int z0 = THRONE + 1;
+            CAVE.sill(this, level, chunk, STEPS, Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.STONE_BRICK_STAIRS);
+            mix(level, chunk, LIGHT, HX - 1, y, z0 + 1, HX + 1, y + 3, z0 + 1);
+            put(level, chunk, Blocks.CHISELED_STONE_BRICKS, HX, y + 3, z0 + 1);
+            put(level, chunk, Blocks.POLISHED_ANDESITE_SLAB, HX - 1, y + 4, z0 + 1);
+            put(level, chunk, Blocks.POLISHED_ANDESITE_SLAB, HX, y, z0);
+            put(level, chunk, skull(1), HX, y, THRONE);
             for (int side : new int[] {-1, 1}) {
-                stair(level, chunk, Blocks.POLISHED_ANDESITE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.BOTTOM, x0 + side, FLOOR + 1, z0);
-                mix(level, chunk, STEPS, x0 + side * 3, FLOOR + 1, z0, x0 + side * 3, FLOOR + 1, z0);
-                candles(level, chunk, Blocks.DYED_CANDLE.orange(), x0 + side * 3, FLOOR + 2, z0, 3);
+                stair(level, chunk, Blocks.POLISHED_ANDESITE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.BOTTOM, HX + side, y, z0);
+                mix(level, chunk, STEPS, HX + side * 3, y, z0, HX + side * 3, y, z0);
+                candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX + side * 3, y + 1, z0, 3);
             }
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, x0, FLOOR + 1, z0);
-            put(level, chunk, skull(1), x0 + 2, FLOOR + 1, z0 - 1);
         }
 
         /** On a ledge in the wall, too high to reach from the floor. */
         private void nest(WorldGenLevel level, BoundingBox chunk) {
-            int x0 = HX - 8;
+            int x0 = HX - 9;
             int z0 = HZ - 1;
             for (int x = x0 - 3; x <= x0 + 3; x++) {
                 for (int z = z0 - 3; z <= z0 + 3; z++) {
@@ -409,7 +404,7 @@ final class MountainLair extends LairDesign {
                     }
                     int y = FLOOR + 6;
                     // The rock under it, wider and wider towards the wall.
-                    for (int down = 1; down <= 4 && x - x0 <= 3 - 2 * down; down++) {
+                    for (int down = 1; down <= 2 && x - x0 <= 3 - 2 * down; down++) {
                         mix(level, chunk, ROCK, x, y - down, z);
                     }
                     put(level, chunk, away > 2.1 ? Blocks.MANGROVE_ROOTS : Blocks.HAY_BLOCK, x, y, z);

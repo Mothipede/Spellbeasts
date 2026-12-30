@@ -14,7 +14,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -23,8 +22,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
  * The long barrow of a king. Somebody has driven a sword as high as a tower through its roof, down into the tomb. One comes past
- * standing stones to a front of huge slabs. The way in bends round a carved stone and leads down to a hall with a stepped vault
- * and burial shelves, where the light falls in along the blade.
+ * standing stones to a front of huge slabs. The way in bends round a carved stone and leads down to a round hall under a dome with
+ * ribs of cut stone. The dead lie in shelves in its wall, and the light falls in along the blade.
  */
 final class PlainsLair extends LairDesign {
     private static final StructurePieceType PIECE = Lairs.piece("lair_plains", Piece::new);
@@ -35,7 +34,7 @@ final class PlainsLair extends LairDesign {
 
     @Override
     protected OptionalInt height(Site site) {
-        return site.level(-13, -12, 13, 48, 7);
+        return site.level(-14, -12, 14, 52, 7);
     }
 
     @Override
@@ -68,24 +67,25 @@ final class PlainsLair extends LairDesign {
     }
 
     static final class Piece extends LandPiece {
-        private static final int C = 16;
+        private static final int C = 26;
         /** The front of the barrow. */
         private static final int D = 20;
-        private static final int LENGTH = 74;
+        private static final int LENGTH = 87;
+        /** Where the barrow has the height of the land again. */
+        private static final int END = 78;
         private static final int FLOOR = -7;
-        private static final int HALL = D + 22;
-        private static final int HALL_END = HALL + 24;
-        /** Half the width of the hall. */
-        private static final int WIDE = 10;
-        private static final int SWORD = HALL + 18;
+        /** From here on the floor lies too high to climb: there is the tomb. */
+        private static final int TOMB = D + 46;
+        private static final Arena HALL = new Arena(C, FLOOR, D + 35, 13, 15, 5, 10, TOMB);
+        private static final int SWORD = TOMB + 1;
         private static final int GUARD = 19;
         private static final Mix BLADE = Mix.of(Blocks.POLISHED_TUFF, Blocks.CUT_COPPER.waxed().exposed(), Blocks.TUFF, Blocks.POLISHED_TUFF);
-        private static final Way PASSAGE = new Way(2.5, 4, new double[][] {{C, 0, D - 1}, {C, 0, D + 7}, {C - 8, -3.5, D + 10}, {C - 8, FLOOR, D + 18},
-                {C - 8, FLOOR, HALL + 1}});
+        private static final Way PASSAGE = new Way(2.5, 4, new double[][] {{C, 0, D - 1}, {C, 0, D + 7}, {C - 9, -3.5, D + 10}, {C - 10, FLOOR, D + 17},
+                {C - 6, FLOOR, D + 25}});
         private static final Way TRAIL = new Way(1.8, 0, new double[][] {{C - 9, 0, 0}, {C - 6, 0, 8}, {C, 0, 15}, {C, 0, D}});
 
         private static final Layout LAYOUT = new Layout(C, C, -FLOOR + 4, 30, D, LENGTH - D,
-                new BlockPos(C, 0, D - 4), new BlockPos(C, FLOOR, HALL + 9), 14);
+                new BlockPos(C, 0, D - 4), new BlockPos(C, FLOOR, D + 33), 15);
 
         private final boolean isSavanna;
         private final Stone stone;
@@ -109,6 +109,11 @@ final class PlainsLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return HALL;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             for (int x = 0; x <= 2 * C; x++) {
                 for (int z = 0; z <= LENGTH; z++) {
@@ -123,7 +128,7 @@ final class PlainsLair extends LairDesign {
             passage(level, chunk);
             hall(level, chunk);
             graves(level, chunk);
-            dais(level, chunk);
+            tomb(level, chunk);
             crack(level, chunk);
             sword(level, chunk);
             camp(level, chunk);
@@ -147,30 +152,28 @@ final class PlainsLair extends LairDesign {
             int top = (int) Math.clamp(ground, -away * 0.6, away * 0.6);
             int front = frontAt(x);
             if (z > front) {
-                double along = (z - front) / 48.0;
-                double wide = Mth.lerp(along, 15.5, 11);
-                double across = (x - C) / wide;
-                double end = Math.max(0, z - D - 38) / 13.0;
-                double away2 = across * across + end * end;
-                if (away2 < 1) {
-                    top = Math.max(top, (int) Math.round(Mth.lerp(along, 9.4, 6.4) * Math.pow(1 - away2, 0.55) + 1.4 * noise(x, z, 4, 1) - 0.7));
+                double along = Math.min(1, (z - front) / 40.0);
+                double wide = Mth.lerp(along, 15.5, 18);
+                double end = Math.max(0, z - END + 14) / 14.0;
+                double fromMiddle = Math.hypot((x - C) / wide, end);
+                if (fromMiddle < 1) {
+                    top = Math.max(top, (int) Math.round(Mth.lerp(along, 9.4, 7.4) * Math.pow(1 - fromMiddle * fromMiddle, 0.55) + 1.4 * noise(x, z, 4, 1) - 0.7));
+                } else {
+                    // Where the land is lower, the barrow runs out gently.
+                    top = Math.max(top, (int) Math.round(-0.75 * (fromMiddle - 1) * wide + 0.8 * noise(x, z, 4, 1) - 0.7));
                 }
-            }
-            // The burial shelves must stay covered.
-            if (z >= HALL - 2 && z <= HALL_END + 2) {
-                top = Math.max(top, -1 - Math.max(0, Math.abs(x - C) - 14));
             }
             return top;
         }
 
         /** Stones along the way, two by two. One has fallen, one has lost its head. */
         private void avenue(WorldGenLevel level, BoundingBox chunk) {
-            int[][] stones = {{2, 1, 4}, {13, 2, 5}, {4, 8, 5}, {15, 8, 2}, {23, 5, 3}, {8, 14, 3}, {28, 11, 4}};
+            int[][] stones = {{12, 1, 4}, {23, 2, 5}, {14, 8, 5}, {25, 8, 2}, {33, 5, 3}, {18, 14, 3}, {38, 11, 4}};
             for (int[] at : stones) {
                 menhir(level, chunk, at[0], at[1], at[2]);
             }
             Paint slab = stones(level, chunk, stone.slab);
-            limb(chunk, slab, new double[] {21, -0.4, 9, 1.1}, new double[] {24, -0.2, 13, 1.1});
+            limb(chunk, slab, new double[] {31, -0.4, 9, 1.1}, new double[] {34, -0.2, 13, 1.1});
         }
 
         /** It leans a little, is wider at its foot, and goes deep down, whatever the land is like. */
@@ -180,9 +183,7 @@ final class PlainsLair extends LairDesign {
             mix(level, chunk, stone.slab, x, -4, z + 1, x + 1, height / 2, z + 1);
             mix(level, chunk, stone.slab, lean > 0 ? x + 1 : x, height, z);
             stair(level, chunk, stone.stairs, lean > 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, lean > 0 ? x : x + 1, height, z);
-            if (isHere(chunk, x, z + 1)) {
-                put(level, chunk, stone.half, x + chance(x, 32, z, 2), height / 2 + 1, z + 1);
-            }
+            put(level, chunk, stone.half, x + chance(x, 32, z, 2), height / 2 + 1, z + 1);
         }
 
         // The front
@@ -190,16 +191,7 @@ final class PlainsLair extends LairDesign {
         /** All the rock and masonry, which the rooms are then cut out of. */
         private void shells(WorldGenLevel level, BoundingBox chunk) {
             wayShell(level, chunk, stone.wall, PASSAGE, 2);
-            for (int x = C - WIDE - 5; x <= C + WIDE + 5; x++) {
-                int across = Math.abs(x - C);
-                for (int z = HALL - 2; z <= HALL_END + 2; z++) {
-                    // The burial shelves need more room, but not over their whole length.
-                    if (isHere(chunk, x, z) && (across <= WIDE + 2 || grave(z) <= 2)) {
-                        int high = across > WIDE + 2 ? FLOOR + 4 : Math.min(vault(across) + 1, top(x, z) - 2);
-                        mix(level, chunk, stone.wall, x, FLOOR - 2, z, x, high, z);
-                    }
-                }
-            }
+            HALL.shell(this, level, chunk, stone.wall, 3, (x, z) -> top(x, z) - 1);
         }
 
         private void front(WorldGenLevel level, BoundingBox chunk) {
@@ -277,181 +269,114 @@ final class PlainsLair extends LairDesign {
             hang(level, chunk, C - 1, 3, D + 6);
             put(level, chunk, Blocks.COBWEB, C + 2, 3, D + 6);
             put(level, chunk, Blocks.DECORATED_POT, C + 2, 0, D + 7);
-            put(level, chunk, skull(3), C - 10, FLOOR, D + 19);
+            put(level, chunk, skull(3), C - 11, FLOOR, D + 18);
             wayLight(level, chunk, PASSAGE, C - 9, D + 14);
         }
 
         // The hall
 
-        /** The lowest block of the vault, so many blocks from the middle. Each layer juts out a bit further than the one below. */
-        private static int vault(int across) {
-            return FLOOR + 9 - (int) (Math.max(0, Math.min(across, WIDE) - 2) * 0.65);
-        }
-
         private void hall(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - WIDE; x <= C + WIDE; x++) {
-                int across = Math.abs(x - C);
-                Direction out = x < C ? Direction.WEST : Direction.EAST;
-                for (int z = HALL; z <= HALL_END; z++) {
-                    if (!isHere(chunk, x, z)) {
-                        continue;
-                    }
-                    for (int y = FLOOR; y < vault(across); y++) {
-                        put(level, chunk, Blocks.AIR, x, y, z);
-                    }
-                    mix(level, chunk, stone.floor, x, FLOOR - 1, z);
-                    if (vault(across + 1) < vault(across) && across < WIDE) {
-                        stair(level, chunk, stone.stairs, out, Half.TOP, x, vault(across) - 1, z);
-                    }
-                    // Ribs of cut stone, from the floor up to the top.
-                    if ((z - HALL) % 6 == 3) {
-                        put(level, chunk, stone.cut, x, vault(across) - 1, z);
-                        if (across == WIDE) {
-                            fill(level, chunk, stone.cut, x, FLOOR, z, x, vault(across) - 1, z);
-                        } else if (across == WIDE - 1) {
-                            stair(level, chunk, stone.stairs, out, Half.TOP, x, vault(across) - 2, z);
-                            stair(level, chunk, stone.stairs, out, Half.BOTTOM, x, FLOOR, z);
-                        }
+            HALL.hollow(this, level, chunk, stone.floor, stone.half);
+            HALL.ribs(this, level, chunk, stone.cut.defaultBlockState(), stone.stairs, 12, 0.5, 5);
+            // A ring of finer stone in the floor, and a worn strip from the way in to the tomb.
+            for (int x = C - 13; x <= C + 13; x++) {
+                for (int z = HALL.z() - 15; z < TOMB; z++) {
+                    double away = Math.hypot(x - C, z - D - 33);
+                    boolean isRing = Math.abs(away - 7) < 0.6;
+                    if (HALL.isIn(x, z) && (isRing || away > 7 && z > D + 33 && Math.abs(x - C) <= 2) && chance(x, 35, z, 5) > 0) {
+                        put(level, chunk, isRing || Math.abs(x - C) == 2 ? stone.carved : stone.cut, x, FLOOR - 1, z);
                     }
                 }
             }
-            // A worn strip of finer stone from the door to the tomb.
-            for (int z = HALL + 2; z < SWORD - 3; z++) {
-                for (int x = C - 2; x <= C + 2; x++) {
-                    if (chance(x, 35, z, 5) > 0) {
-                        put(level, chunk, Math.abs(x - C) == 2 ? stone.carved : stone.cut, x, FLOOR - 1, z);
-                    }
-                }
-            }
-            pillar(level, chunk, C - 7, HALL + 6, 9);
-            pillar(level, chunk, C + 6, HALL + 6, 2);
-            pillar(level, chunk, C - 7, HALL + 12, 3);
-            pillar(level, chunk, C + 6, HALL + 12, 9);
-            // The two that fell lie where they came down.
-            Paint slab = stones(level, chunk, stone.slab);
-            limb(chunk, slab, new double[] {C + 5, FLOOR + 0.4, HALL + 3.5, 1.1}, new double[] {C + 0.5, FLOOR + 0.3, HALL + 1.5, 1.1});
-            limb(chunk, slab, new double[] {C - 8.5, FLOOR + 0.4, HALL + 15.5, 1.1}, new double[] {C - 6, FLOOR + 0.3, HALL + 18.5, 1.1});
-            hang(level, chunk, C - 4, vault(4) - 3, HALL + 9, 2);
-            candles(level, chunk, Blocks.CANDLE, C + 3, FLOOR, HALL, 3);
-            candles(level, chunk, Blocks.CANDLE, C + 4, FLOOR, HALL, 1);
-            hang(level, chunk, C + 7, vault(7) - 2, HALL + 3, 1);
-        }
-
-        /** An upright slab two blocks wide. @param height how much of it still stands */
-        private void pillar(WorldGenLevel level, BoundingBox chunk, int x, int z, int height) {
-            for (int atX = x; atX <= x + 1; atX++) {
-                for (int atZ = z; atZ <= z + 1; atZ++) {
-                    int full = vault(Math.abs(atX - C)) - FLOOR;
-                    int high = height >= full ? full : height - chance(atX, 36, atZ, 2);
-                    mix(level, chunk, stone.slab, atX, FLOOR, atZ, atX, FLOOR + high - 1, atZ);
-                    if (high < full && chance(atX, 37, atZ, 2) == 0) {
-                        put(level, chunk, stone.half, atX, FLOOR + high, atZ);
-                    }
-                }
-            }
-            if (height > 3) {
-                put(level, chunk, stone.carved, x < C ? x + 1 : x, FLOOR + 3, z);
-                put(level, chunk, stone.carved, x < C ? x + 1 : x, FLOOR + 3, z + 1);
-                ledge(level, chunk, stone.stairs, Half.BOTTOM, false, FLOOR, x - 1, z - 1, x + 2, z + 2);
+            for (int[] at : new int[][] {{-6, -5}, {6, -5}, {-6, 5}, {6, 5}, {0, 2}}) {
+                int x = C + at[0];
+                int z = D + 33 + at[1];
+                hang(level, chunk, x, FLOOR + 6, z, HALL.ceiling(x, z) - FLOOR - 7);
             }
         }
 
-        /** How far it is from here to the middle of the nearest shelf, along the hall. */
-        private static int grave(int z) {
-            return Math.abs(Math.floorMod(z - HALL + 3, 6) - 3);
-        }
-
-        /** Between the ribs lie those who served him, in shelves in the walls. */
+        /** Between the ribs lie those who served him. Nobody gets up to their shelves without something to stand on. */
         private void graves(WorldGenLevel level, BoundingBox chunk) {
             for (int side : new int[] {-1, 1}) {
-                for (int z = HALL + 6; z <= HALL_END - 6; z += 6) {
-                    int x = C + side * (WIDE + 1);
-                    int deep = x + side;
-                    generateAirBox(level, chunk, Math.min(x, deep), FLOOR + 1, z - 1, Math.max(x, deep), FLOOR + 3, z + 1);
-                    fill(level, chunk, stone.cut, Math.min(x, deep), FLOOR, z - 1, Math.max(x, deep), FLOOR, z + 1);
-                    for (int along : new int[] {-2, 2}) {
-                        put(level, chunk, stone.cut, x, FLOOR + 2, z + along);
-                    }
-                    stair(level, chunk, stone.stairs, AHEAD, Half.TOP, x, FLOOR + 3, z + 1);
-                    stair(level, chunk, stone.stairs, BACK, Half.TOP, x, FLOOR + 3, z - 1);
-                    int kind = chance(x, 38, z, 3);
-                    put(level, chunk, skull(side < 0 ? 12 : 4), x, FLOOR + 1, z - 1);
-                    if (kind == 0) {
-                        // Still closed.
-                        fill(level, chunk, Blocks.SPRUCE_SLAB, Math.min(x, deep), FLOOR + 1, z, Math.max(x, deep), FLOOR + 1, z + 1);
-                        candles(level, chunk, Blocks.CANDLE, deep, FLOOR + 1, z - 1, 2);
-                    } else if (kind == 1) {
-                        put(level, chunk, Blocks.WOOL_SLAB.white(), deep, FLOOR + 1, z);
-                        put(level, chunk, Blocks.COBWEB, deep, FLOOR + 2, z + 1);
-                    } else {
-                        put(level, chunk, Blocks.DECORATED_POT, x, FLOOR + 1, z + 1);
-                        put(level, chunk, Blocks.WOOL_SLAB.red(), deep, FLOOR + 1, z);
+                for (int middle = HALL.z() - 7; middle <= HALL.z() + 7; middle += 7) {
+                    int kind = chance(C + side, 38, middle, 3);
+                    for (int z = middle - 1; z <= middle + 1; z++) {
+                        int x = HALL.side(z, side);
+                        int deep = x + side;
+                        generateAirBox(level, chunk, Math.min(x, deep), FLOOR + 2, z, Math.max(x, deep), FLOOR + 3, z);
+                        fill(level, chunk, stone.cut, Math.min(x, deep), FLOOR + 1, z, Math.max(x, deep), FLOOR + 1, z);
+                        fill(level, chunk, stone.cut, Math.min(x, deep), FLOOR + 4, z, Math.max(x, deep), FLOOR + 4, z);
+                        if (z < middle) {
+                            put(level, chunk, skull(side < 0 ? 12 : 4), x, FLOOR + 2, z);
+                            if (kind == 0) {
+                                candles(level, chunk, Blocks.CANDLE, deep, FLOOR + 2, z, 2);
+                            }
+                        } else if (kind == 0) {
+                            // Still closed.
+                            fill(level, chunk, Blocks.SPRUCE_SLAB, Math.min(x, deep), FLOOR + 2, z, Math.max(x, deep), FLOOR + 2, z);
+                        } else if (z == middle) {
+                            put(level, chunk, kind == 1 ? Blocks.WOOL_SLAB.white() : Blocks.WOOL_SLAB.red(), deep, FLOOR + 2, z);
+                        } else {
+                            put(level, chunk, kind == 1 ? Blocks.COBWEB : Blocks.DECORATED_POT, kind == 1 ? deep : x, FLOOR + 2, z);
+                        }
                     }
                 }
             }
         }
 
-        /** Two steps up to the tomb that the sword has split. */
-        private void dais(WorldGenLevel level, BoundingBox chunk) {
-            mix(level, chunk, stone.floor, C - 5, FLOOR, SWORD - 2, C + 5, FLOOR, HALL_END);
-            for (int x = C - 5; x <= C + 5; x++) {
-                stair(level, chunk, stone.stairs, AHEAD, Half.BOTTOM, x, FLOOR, SWORD - 3);
-            }
+        /** The sword has split the tomb. It stands in the wall at the back, on a sill as high as a man. */
+        private void tomb(WorldGenLevel level, BoundingBox chunk) {
+            int top = HALL.sill();
+            HALL.sill(this, level, chunk, stone.wall, stone.cut.defaultBlockState(), stone.stairs);
+            put(level, chunk, Blocks.DYED_TERRACOTTA.red(), C - 3, FLOOR + 1, TOMB);
+            put(level, chunk, Blocks.DYED_TERRACOTTA.red(), C + 3, FLOOR + 1, TOMB);
             for (int side : new int[] {-1, 1}) {
-                for (int z = SWORD - 2; z <= HALL_END; z++) {
-                    stair(level, chunk, stone.stairs, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 6, FLOOR, z);
-                }
                 // The lid, broken in two, with the king's things around it.
                 for (int x = 1; x <= 3; x++) {
-                    for (int z = SWORD - 1; z <= SWORD + 2; z++) {
-                        put(level, chunk, x == 3 || Math.abs(z - SWORD - 0.5) > 1 ? stone.cut : stone.carved, C + side * x, FLOOR + 1, z);
+                    for (int z = TOMB + 1; z <= TOMB + 3; z++) {
+                        put(level, chunk, x == 3 || z == TOMB + 1 ? stone.cut : stone.carved, C + side * x, top, z);
                         if (x > 1 || side < 0) {
-                            put(level, chunk, stone.half, C + side * x, FLOOR + 2, z);
+                            put(level, chunk, stone.half, C + side * x, top + 1, z);
                         }
                     }
                 }
-                candles(level, chunk, Blocks.DYED_CANDLE.red(), C + side * 4, FLOOR + 1, SWORD - 2, 3);
-                candles(level, chunk, Blocks.DYED_CANDLE.red(), C + side * 5, FLOOR + 1, SWORD - 1, 2);
-                put(level, chunk, Blocks.DECORATED_POT, C + side * 4, FLOOR + 1, HALL_END);
+                candles(level, chunk, Blocks.DYED_CANDLE.red(), C + side * 4, top, TOMB, 3);
+                candles(level, chunk, Blocks.DYED_CANDLE.red(), C + side * 5, top, TOMB + 1, 2);
+                put(level, chunk, Blocks.DECORATED_POT, C + side * 6, top, TOMB + 1);
             }
-            put(level, chunk, Blocks.WOOL.red(), C + 1, FLOOR + 2, SWORD);
-            put(level, chunk, skull(1), C + 2, FLOOR + 3, SWORD - 1);
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR + 1, HALL_END);
-            put(level, chunk, Blocks.DYED_TERRACOTTA.red(), C, FLOOR + 3, HALL_END + 1);
-            put(level, chunk, stone.carved, C - 1, FLOOR + 3, HALL_END + 1);
-            put(level, chunk, stone.carved, C + 1, FLOOR + 3, HALL_END + 1);
+            put(level, chunk, Blocks.WOOL.red(), C + 1, top + 1, SWORD);
+            put(level, chunk, skull(1), C + 2, top + 2, SWORD);
         }
 
         /** The hole that the sword has made. The light falls through it on the tomb. */
         private void crack(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 5; x <= C + 7; x++) {
-                for (int z = SWORD - 4; z <= SWORD + 5; z++) {
+                for (int z = SWORD - 4; z <= SWORD + 4; z++) {
                     int top = top(x, z);
                     if (top == ELSEWHERE) {
                         continue;
                     }
                     double away = Mth.square((x - C - 1) / 4.6) + Mth.square((z - SWORD - 0.5) / 3.2) + 0.5 * noise(x, z, 2, 3);
                     if (away < 1) {
-                        for (int y = vault(Math.abs(x - C)) - 1; y <= top; y++) {
+                        for (int y = HALL.ceiling(x, z) - 1; y <= top; y++) {
                             put(level, chunk, Blocks.AIR, x, y, z);
                         }
                     } else if (away < 1.5) {
-                        mix(level, chunk, stone.wall, x, vault(Math.abs(x - C)), z, x, top - 1, z);
+                        mix(level, chunk, stone.wall, x, HALL.ceiling(x, z), z, x, top - 1, z);
                     }
                 }
             }
-            // What came down with it.
-            for (int[] at : new int[][] {{-8, -1, 2}, {-9, 0, 2}, {-8, 1, 1}, {7, 2, 1}, {8, 3, 2}, {8, 2, 1}, {9, 3, 1}, {-7, 2, 1}}) {
-                mix(level, chunk, stone.wall, C + at[0], FLOOR, SWORD + at[1], C + at[0], FLOOR + at[2] - 1, SWORD + at[1]);
-                put(level, chunk, chance(at[0], 39, at[1], 2) == 0 ? stone.half : Blocks.MOSS_CARPET, C + at[0], FLOOR + at[2], SWORD + at[1]);
+            // What came down with it has grown into the floor.
+            for (int[] at : new int[][] {{-8, -4}, {-7, -4}, {-7, -5}, {6, -3}, {7, -4}, {7, -3}, {5, -5}, {-4, -3}}) {
+                put(level, chunk, chance(at[0], 39, at[1], 2) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSS_BLOCK, C + at[0], FLOOR - 1, SWORD + at[1]);
             }
         }
 
         private void sword(WorldGenLevel level, BoundingBox chunk) {
-            for (int y = FLOOR; y <= GUARD + 9; y++) {
+            for (int y = FLOOR + 3; y <= GUARD + 9; y++) {
                 int x = C + Math.round((y - FLOOR) * 0.13F);
                 if (y < GUARD) {
-                    int half = Math.min(2, y - FLOOR);
+                    int half = Math.min(2, y - FLOOR - 3);
                     for (int across = -half; across <= half; across++) {
                         for (int z = SWORD; z <= SWORD + 1; z++) {
                             if (across == 0 && half == 2) {

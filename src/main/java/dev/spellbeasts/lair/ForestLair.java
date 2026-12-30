@@ -81,16 +81,14 @@ final class ForestLair extends LairDesign {
         /** The middle of the hall. */
         private static final int HX = C - 1;
         private static final int HZ = S + 9;
-        private static final double ACROSS = 12.5;
-        private static final double IN = 14;
-        private static final double UP = 10;
+        private static final Arena HALL = new Arena(HX, FLOOR, HZ, 13, 14, 5, 10);
 
         private static final Mix EARTH = Mix.of(Blocks.PACKED_MUD, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT, Blocks.ROOTED_DIRT, Blocks.PACKED_MUD);
         private static final Mix TRODDEN = Mix.of(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.DIRT_PATH, Blocks.PACKED_MUD);
         /** Where the sky can be seen: nothing that a tree would grow on. */
         private static final Mix STONES = Mix.of(Blocks.MOSSY_COBBLESTONE, Blocks.PACKED_MUD, Blocks.COBBLESTONE, Blocks.GRAVEL);
         private static final Way DOWN = new Way(2, 4, new double[][] {{C + 3.5, 0, S + 1}, {C + 8, -1, S + 1}, {C + 14, -4.5, S + 5}, {C + 15.5, -9, S + 14},
-                {C + 12, -12.5, S + 20}, {C + 5, FLOOR, S + 20}});
+                {C + 14, -12, S + 20}, {C + 6, FLOOR, S + 16}});
         private static final Way TRAIL = new Way(1.8, 0, new double[][] {{C + 8, 0, 0}, {C + 7, 0, 6}, {C + 1, 0, 13}, {C, 0, S - 5}});
 
         /** The ground in front of the gate is trampled, so that no tree hides it. */
@@ -121,6 +119,11 @@ final class ForestLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return HALL;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             for (int x = 0; x <= 2 * C; x++) {
                 for (int z = 0; z <= LENGTH; z++) {
@@ -130,13 +133,14 @@ final class ForestLair extends LairDesign {
             trail(level, chunk, TRODDEN, TRAIL);
             trail(level, chunk, TRODDEN, CLEARING);
             wayShell(level, chunk, EARTH, DOWN, 2);
-            shell(level, chunk, EARTH, HX, FLOOR, HZ, ACROSS, UP, IN, 2);
+            HALL.shell(this, level, chunk, EARTH, 2, null);
             stump(level, chunk);
             roots(level, chunk);
-            hollow(level, chunk, HX, FLOOR, HZ, ACROSS, UP, IN);
             inside(level, chunk);
             wayHollow(level, chunk, EARTH, wood.slab, DOWN, log(wood.log, Direction.Axis.Y));
             wayLight(level, chunk, DOWN, C + 13, S + 5);
+            // After the way, or its posts would stand in the hall.
+            HALL.hollow(this, level, chunk, EARTH, null);
             wayLight(level, chunk, DOWN, C + 15, S + 15);
             shaft(level, chunk);
             hall(level, chunk);
@@ -157,7 +161,7 @@ final class ForestLair extends LairDesign {
             double away = Math.min(away(x, z, C - 3, 12, C + 3, S), Math.max(0, fromStump - 8));
             int top = (int) Math.clamp(ground, -away * 0.6, away * 0.6);
             // The hall has to be covered, and the soil is heaped up between the roots.
-            double overHall = Math.hypot((x - HX) / (ACROSS + 2), (z - HZ) / (IN + 2));
+            double overHall = Math.hypot((x - HX) / 15.0, (z - HZ) / 16.0);
             if (overHall < 1.3) {
                 top = Math.max(top, (int) Math.round(1 - Math.max(0, overHall - 0.9) * 10));
             }
@@ -318,8 +322,7 @@ final class ForestLair extends LairDesign {
             Paint log = logs(level, chunk, wood.log);
             for (int x = HX - 13; x <= HX + 13; x++) {
                 for (int z = HZ - 15; z <= HZ + 15; z++) {
-                    double flat = Mth.square((x - HX) / ACROSS) + Mth.square((z - HZ) / IN);
-                    if (!isHere(chunk, x, z) || flat > 1.05) {
+                    if (!isHere(chunk, x, z) || !HALL.isIn(x, z)) {
                         continue;
                     }
                     double fromPool = Math.hypot(x - C, z - S) + noise(x, z, 3, 4) - 0.5;
@@ -333,15 +336,14 @@ final class ForestLair extends LairDesign {
                     }
                 }
             }
-            // From the stump along the ceiling and down the walls, all but where the way comes in.
-            for (int angle : new int[] {-80, -40, -5, 28, 95, 130, 165, 205, 240}) {
+            // From the stump along the ceiling and down in the walls, all but where the way comes in.
+            for (int angle : new int[] {-80, -40, -5, 18, 95, 130, 165, 205, 240}) {
                 double x = Math.cos(Math.toRadians(angle));
                 double z = Math.sin(Math.toRadians(angle));
                 double thick = angle % 2 == 0 ? 0.9 : 1.2;
                 limb(chunk, log, new double[] {C + 2.8 * x, FLOOR + 9, S + 1 + 2.8 * Math.max(z, -0.6), thick},
-                        new double[] {HX + 0.62 * ACROSS * x, FLOOR + 8.3, HZ + 0.62 * IN * z, thick},
-                        new double[] {HX + 0.86 * ACROSS * x, FLOOR + 4.6, HZ + 0.86 * IN * z, thick},
-                        new double[] {HX + 0.97 * ACROSS * x, FLOOR - 1, HZ + 0.97 * IN * z, thick + 0.2});
+                        new double[] {HX + 8 * x, FLOOR + 8.3, HZ + 8.7 * z, thick}, new double[] {HX + 12.4 * x, FLOOR + 5.7, HZ + 13.4 * z, thick},
+                        new double[] {HX + 15 * x, FLOOR + 4, HZ + 16 * z, thick}, new double[] {HX + 15 * x, FLOOR - 1, HZ + 16 * z, thick});
             }
             // Finer ones hang from the ceiling, and things grow on the floor.
             for (int x = HX - 13; x <= HX + 13; x++) {
@@ -388,31 +390,25 @@ final class ForestLair extends LairDesign {
             }
         }
 
-        /** Woven from branches and roots, in the corner furthest from the way in. */
+        /** Woven from branches and roots, and trodden flat, against the wall opposite the way in. */
         private void nest(WorldGenLevel level, BoundingBox chunk) {
-            int x0 = HX - 7;
-            int z0 = HZ - 5;
-            for (int x = x0 - 3; x <= x0 + 3; x++) {
-                for (int z = z0 - 3; z <= z0 + 3; z++) {
+            int z0 = HZ - 4;
+            int x0 = HALL.side(z0, -1) + 3;
+            for (int x = x0 - 3; x <= x0 + 4; x++) {
+                for (int z = z0 - 4; z <= z0 + 4; z++) {
                     double away = Math.hypot(x - x0, z - z0);
-                    if (!isHere(chunk, x, z) || away > 3.3) {
-                        continue;
-                    }
-                    if (away > 2.1) {
+                    if (away <= 4.2 && isHere(chunk, x, z) && HALL.isIn(x, z)) {
                         Direction.Axis along = Math.abs(x - x0) > Math.abs(z - z0) ? Direction.Axis.Z : Direction.Axis.X;
-                        int kind = chance(x, 57, z, 6);
-                        put(level, chunk, kind < 3 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : log(wood.stripped, along), x, FLOOR, z);
-                    } else {
-                        put(level, chunk, chance(x, 58, z, 3) == 0 ? Blocks.HAY_BLOCK : wood.moss, x, FLOOR - 1, z);
+                        put(level, chunk, away <= 2.4 ? (chance(x, 58, z, 3) == 0 ? wood.moss : Blocks.HAY_BLOCK).defaultBlockState()
+                                : chance(x, 57, z, 3) == 0 ? Blocks.MUDDY_MANGROVE_ROOTS.defaultBlockState() : log(wood.stripped, along), x, FLOOR - 1, z);
                         put(level, chunk, Blocks.AIR, x, FLOOR, z);
                     }
                 }
             }
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), Lairs.LOOT, x0 - 1, FLOOR, z0);
-            put(level, chunk, skull(5), x0, FLOOR, z0 + 1);
-            put(level, chunk, skull(9), x0 + 1, FLOOR, z0 - 1);
-            candles(level, chunk, Blocks.CANDLE, x0 - 1, FLOOR, z0 + 1, 3);
-            candles(level, chunk, Blocks.CANDLE, x0, FLOOR, z0 - 1, 2);
+            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.EAST), Lairs.LOOT, x0 - 2, FLOOR, z0);
+            put(level, chunk, skull(5), x0 - 2, FLOOR, z0 + 2);
+            candles(level, chunk, Blocks.CANDLE, x0 - 2, FLOOR, z0 + 1, 3);
+            candles(level, chunk, Blocks.CANDLE, x0 - 2, FLOOR, z0 - 1, 2);
         }
 
         // Around it

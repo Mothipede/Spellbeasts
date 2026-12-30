@@ -15,6 +15,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -108,6 +109,9 @@ public abstract class LairPiece extends BuiltPiece {
         return layout.homeRadius;
     }
 
+    /** The room in which one fights the beast. Nothing in it may be in the way of its attacks. */
+    abstract Arena arena();
+
     /** From the coordinates of the piece to those of the world. */
     final BlockPos inWorld(BlockPos pos) {
         return world(pos.getX(), pos.getY(), pos.getZ());
@@ -186,6 +190,21 @@ public abstract class LairPiece extends BuiltPiece {
 
     protected final void put(WorldGenLevel level, BoundingBox chunk, BlockState state, int x, int y, int z) {
         placeBlock(level, state, x, y, z, chunk);
+    }
+
+    /** Plants and snow may have come with a chunk that was made earlier. They go with the ground they stand on. */
+    @Override
+    protected final void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox chunk) {
+        super.placeBlock(level, state, x, y, z, chunk);
+        if (state.isAir()) {
+            for (int up = y + 1; isRooted(getBlock(level, x, up, z, chunk)); up++) {
+                super.placeBlock(level, state, x, up, z, chunk);
+            }
+        }
+    }
+
+    private static boolean isRooted(BlockState state) {
+        return state.getBlock() instanceof VegetationBlock || state.is(Blocks.SNOW);
     }
 
     protected final boolean isFree(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {

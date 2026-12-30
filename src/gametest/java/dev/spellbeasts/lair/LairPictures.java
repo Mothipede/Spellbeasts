@@ -6,11 +6,11 @@ import dev.spellbeasts.test.Sheet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
@@ -40,10 +40,10 @@ public final class LairPictures implements FabricClientGameTest {
             BeastGroup.SNOW, List.of("snowy_plains", "old_growth_pine_taiga", "frozen_ocean"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = new java.util.EnumMap<>(Map.of(
-            BeastGroup.DESERT, new int[][] {{7, 5, -8, 14, 1, 5}, {14, 3, 16, 14, -3, 24}, {14, -7, 27, 14, -12, 35}, {13, -11, 33, 21, -12, 34}, {20, -11, 37, 12, -10, 54},
-                    {14, -9, 41, 14, -11, 59}, {22, -8, 57, 5, -11, 43}},
-            BeastGroup.PLAINS, new int[][] {{16, 2, 21, 16, 1, 30}, {15, 0, 28, 8, -5, 36}, {8, -5, 41, 16, -4, 56}, {16, -4, 45, 17, -2, 62}, {22, -3, 64, 8, -5, 46},
-                    {8, -5, 54, 5, -6, 54}, {-8, 8, 44, 17, 10, 58}},
+            BeastGroup.DESERT, new int[][] {{13, 5, -8, 20, 1, 5}, {20, 3, 16, 20, -3, 24}, {20, -7, 27, 20, -12, 35}, {19, -11, 33, 27, -12, 34}, {26, -11, 37, 18, -10, 54},
+                    {20, -9, 41, 20, -11, 59}, {28, -8, 57, 11, -11, 43}},
+            BeastGroup.PLAINS, new int[][] {{26, 2, 21, 26, 1, 30}, {25, 0, 28, 18, -5, 36}, {18, -5, 41, 26, -4, 56}, {26, -4, 45, 27, -2, 62}, {32, -3, 64, 18, -5, 46},
+                    {18, -5, 54, 15, -6, 54}, {2, 8, 44, 27, 10, 58}},
             BeastGroup.FOREST, new int[][] {{22, 3, 6, 20, 5, 24}, {20, 2, 26, 21, 0, 33}, {20, 15, 30, 20, 0, 31}, {23, 2, 29, 32, -2, 33}, {35, -6, 43, 32, -11, 50}, {25, -11, 50, 15, -8, 36},
                     {12, -8, 46, 20, -9, 30}, {18, -8, 39, 11, -12, 34}, {2, 14, 10, 20, 6, 30}},
             BeastGroup.JUNGLE, new int[][] {{20, 3, 13, 14, -5, 32}, {12, -6, 31, 28, -9, 28}, {20, -7, 24, 20, -5, 40}, {21, -10, 41, 23, -10, 46}, {27, -9, 47, 20, -9, 58},
@@ -55,8 +55,8 @@ public final class LairPictures implements FabricClientGameTest {
         VIEWS.putAll(Map.of(
             BeastGroup.CAVES, new int[][] {{19, 4, 2, 19, 3, 23}, {27, 4, 9, 17, 4, 22}, {12, 3, 10, 24, 3, 22}, {19, 2, 21, 20, 1, 34}, {26, 2, 32, 24, -3, 60},
                     {26, 2, 37, 15, -4, 60}, {19, -4, 47, 19, -3, 66}, {8, 1, 60, 28, -3, 40}, {30, 1, 58, 8, -4, 44}, {17, -4, 60, 19, -4, 68}},
-            BeastGroup.DEEP_CAVES, new int[][] {{21, 4, 1, 21, 4, 23}, {33, 4, 8, 17, 4, 23}, {10, 4, 10, 30, 4, 22}, {21, 3, 22, 21, 2, 30}, {21, 2, 38, 21, -5, 62},
-                    {21, 2, 42, 21, -9, 50}, {21, -7, 45, 21, -5, 67}, {13, -6, 60, 28, -3, 42}, {30, -5, 44, 12, -2, 58}, {21, -6, 60, 21, -7, 69}, {35, 2, 46, 14, -3, 58}},
+            BeastGroup.DEEP_CAVES, new int[][] {{24, 4, 1, 24, 4, 23}, {36, 4, 8, 20, 4, 23}, {13, 4, 10, 33, 4, 22}, {24, 3, 22, 24, 2, 30}, {24, 2, 38, 24, -5, 62},
+                    {24, 2, 42, 24, -9, 50}, {24, -7, 45, 24, -5, 67}, {16, -6, 60, 31, -3, 42}, {33, -5, 44, 15, -2, 58}, {24, -6, 60, 24, -7, 69}, {38, 2, 46, 17, -3, 58}},
             BeastGroup.NETHER, new int[][] {{23, 5, 1, 23, 7, 25}, {37, 6, 6, 20, 7, 25}, {9, 4, 9, 30, 7, 25}, {23, 2, 20, 23, 2, 34}, {23, 2, 32, 12, -3, 32},
                     {14, -2, 36, 26, -1, 62}, {23, 1, 38, 23, -1, 66}, {35, 3, 63, 12, -3, 40}, {23, -1, 56, 23, 0, 66}, {12, -2, 58, 36, 0, 44}}));
         VIEWS.putAll(Map.of(
@@ -127,6 +127,10 @@ public final class LairPictures implements FabricClientGameTest {
     }
 
     private static StructureStart find(MinecraftServer server, BeastGroup group, String biome, BlockPos from) {
+        return find(server, group, biome, from, start -> true);
+    }
+
+    static StructureStart find(MinecraftServer server, BeastGroup group, String biome, BlockPos from, Predicate<StructureStart> isRight) {
         ServerLevel level = level(server, group);
         BlockPos near = from;
         Spellbeasts.LOGGER.info("LAIRS looking for {} {}", group.getSerializedName(), biome);
@@ -158,7 +162,7 @@ public final class LairPictures implements FabricClientGameTest {
                     }
                     asked++;
                     StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure);
-                    if (start != null) {
+                    if (start != null && isRight.test(start)) {
                         count++;
                         BlockPos in = Lairs.entrance(start);
                         boolean isWanted = biome.isEmpty()
@@ -195,8 +199,11 @@ public final class LairPictures implements FabricClientGameTest {
             view(group, "%d %d %d".formatted(at[0], at[1], at[2]), first, new BlockPos(at[0], at[1], at[2]), new BlockPos(at[3], at[4], at[5]));
         }
         LairPiece room = start.getPieces().stream().map(LairPiece.class::cast).filter(piece -> piece.home() != null).findFirst().orElseThrow();
-        for (Direction side : new Direction[] {Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
-            view(group, "beast's room " + side, room, room.home().above(3), room.home().above(2).relative(side, 8));
+        // From one end of the room to the other.
+        Arena arena = room.arena();
+        BlockPos middle = new BlockPos(arena.x(), arena.floor() + 3, arena.z());
+        for (int[] to : new int[][] {{0, 10}, {10, 0}, {0, -10}, {-10, 0}}) {
+            view(group, "room to %d %d".formatted(to[0], to[1]), room, middle.offset(-to[0], 1, -to[1]), middle.offset(to[0], 0, to[1]));
         }
     }
 

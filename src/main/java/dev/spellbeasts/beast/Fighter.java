@@ -181,6 +181,12 @@ public abstract class Fighter extends Monster {
         return true;
     }
 
+    /**
+     * For how many ticks it still comes after somebody it can't see any more, as long as after a blow. With the 3 seconds that
+     * the game gives them, one only had to step behind a pillar to be forgotten.
+     */
+    protected static final int REMEMBERS = 300;
+
     /** Boats and minecarts would be a cage. */
     @Override
     protected boolean canRide(Entity vehicle) {

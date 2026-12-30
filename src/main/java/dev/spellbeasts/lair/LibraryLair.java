@@ -104,6 +104,11 @@ final class LibraryLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return new Arena(C, FLOOR, MIDDLE, 13, 13, 5, 12);
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             hollow(level, chunk, STONE, FRONT, BELOW);
             stairs(level, chunk);
@@ -274,12 +279,12 @@ final class LibraryLair extends LairDesign {
             }
             int y = FLOOR + GALLERY;
             Direction towards = towards(x, z);
-            for (int up = 1; up < DOME; up++) {
+            // Only above everybody's heads, or one could hide behind it. Below, the wall shows the same wood.
+            for (int up = GALLERY - 2; up < DOME; up++) {
                 if (up != GALLERY - 1) {
                     put(level, chunk, POST, x, FLOOR + up, z);
                 }
             }
-            put(level, chunk, Blocks.POLISHED_TUFF, x, FLOOR, z);
             put(level, chunk, Blocks.DARK_OAK_PLANKS, x, y - 1, z);
             stair(level, chunk, SHELF_STAIR, towards.getOpposite(), Half.TOP, x + towards.getStepX(), y - 2, z - towards.getStepZ());
             stair(level, chunk, SHELF_STAIR, towards.getOpposite(), Half.TOP, x + towards.getStepX(), FLOOR + DOME - 1, z - towards.getStepZ());

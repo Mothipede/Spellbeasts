@@ -196,7 +196,9 @@ public final class Kitefox extends BeastEntity {
     protected void moveInFight(LivingEntity target, double distance) {
         getNavigation().stop();
         Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-        glideTo(target.position().add(out.yRot(side * ROUND).scale(CIRCLE)).add(0, CIRCLE_HEIGHT, 0));
+        // Along a wall its circle may never bring it in sight of someone in a corner.
+        double circle = getSensing().hasLineOfSight(target) ? CIRCLE : 1;
+        glideTo(target.position().add(out.yRot(side * ROUND).scale(circle)).add(0, CIRCLE_HEIGHT, 0));
         Vec3 way = getDeltaMovement();
         if (way.horizontalDistance() > 0.05) {
             float yaw = (float) Math.toDegrees(Mth.atan2(-way.x, way.z));

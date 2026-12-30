@@ -12,7 +12,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.SeaPickleBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,6 +87,8 @@ final class WaterLair extends LairDesign {
         private static final int LENGTH = 74;
         /** From the lips to the grotto. */
         private static final double[][] THROAT = {{C, DOOR}, {C, DOOR + 14}, {C + 9, 33}, {C + 8, 39}};
+        private static final int SHRINE = MID + 10;
+        private static final Arena GROTTO = new Arena(C, 0, MID, 13.5, 13.5, 5, 20, SHRINE);
         /** The middle of the lagoon. */
         private static final int POOL_X = C - 3;
         private static final int POOL_Z = MID + 1;
@@ -120,6 +121,11 @@ final class WaterLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return GROTTO;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             rock(level, chunk);
             head(level, chunk);
@@ -133,9 +139,9 @@ final class WaterLair extends LairDesign {
 
         // The reef
 
-        /** Distance from the middle of the grotto, with bays and spurs. */
+        /** Distance from the middle of the grotto. It is nearly round, because behind a spur or in a bay one could hide. */
         private double fromMiddle(int x, int z) {
-            return Math.hypot(x - C, z - MID) + 3.2 * (noise(x, z, 6, 31) - 0.5);
+            return Math.hypot(x - C, z - MID) + 0.8 * (noise(x, z, 6, 31) - 0.5);
         }
 
         /** The height of the reef in this column, wherever the land is. */
@@ -383,16 +389,13 @@ final class WaterLair extends LairDesign {
 
         // The grotto
 
-        /** Half its width at this height. The ledges run back under the rock, and further up it opens towards the sky. */
+        /** Half its width at this height. Further up it opens towards the sky. */
         private static double reach(int y) {
-            return y <= 5 ? 14 - 0.45 * y : 11.75 + 0.3 * (y - 5);
+            return y <= 5 ? 14 : 12.5 + 0.3 * (y - 5);
         }
 
         /** The height of the ground in there: 0 is dry, and below that there is water. */
         private int bed(int x, int z) {
-            if (Math.hypot(x - C + 9, z - MID - 6) < 1.9 || Math.hypot(x - C - 1.5, z - MID + 5) < 2.1 || Math.hypot(x - C - 4, z - MID - 5) < 1.7) {
-                return 0;
-            }
             double part = Math.hypot((x - POOL_X) / 9.8, (z - POOL_Z) / 9.2) + 0.3 * (noise(x, z, 4, 41) - 0.5);
             // Shallow for a good way in, so that one can wade.
             return part >= 1 ? 0 : part > 0.55 ? -1 : part > 0.38 ? -2 : -3;
@@ -442,35 +445,30 @@ final class WaterLair extends LairDesign {
 
         /** What the ones who built the head prayed to. The sea has taken it back, all but the offerings. */
         private void shrine(WorldGenLevel level, BoundingBox chunk) {
-            mix(level, chunk, WORN, C - 4, -2, MID + 8, C + 4, -1, MID + 14);
-            mix(level, chunk, WASHED, C - 5, 0, MID + 12, C + 5, 7, MID + 15);
-            generateAirBox(level, chunk, C - 4, 0, MID + 8, C + 4, 5, MID + 12);
-            mix(level, chunk, WORN, C - 2, 0, MID + 10, C + 2, 0, MID + 12);
-            for (int x = C - 2; x <= C + 2; x++) {
-                stair(level, chunk, Blocks.PRISMARINE_BRICK_STAIRS, AHEAD, Half.BOTTOM, x, 0, MID + 9);
-            }
+            int y = GROTTO.sill();
+            mix(level, chunk, WASHED, C - 5, 0, MID + 12, C + 5, 9, MID + 15);
+            GROTTO.sill(this, level, chunk, WORN, Blocks.PRISMARINE_BRICKS.defaultBlockState(), Blocks.PRISMARINE_BRICK_STAIRS);
+            generateAirBox(level, chunk, C - 4, y, SHRINE, C + 4, y + 5, MID + 12);
+            mix(level, chunk, WORN, C - 4, y - 1, SHRINE + 1, C + 4, y - 1, MID + 12);
             // Three niches in the wall behind it.
             for (int across = -3; across <= 3; across++) {
                 boolean isRib = across % 2 != 0;
-                for (int y = 1; y <= 4; y++) {
-                    put(level, chunk, isRib ? Blocks.DARK_PRISMARINE : y == 4 ? Blocks.SEA_LANTERN : Blocks.PRISMARINE_BRICKS, C + across, y, MID + 13);
-                    if (isRib && y < 4) {
-                        put(level, chunk, Blocks.PRISMARINE_WALL, C + across, y, MID + 12);
+                for (int up = 0; up <= 3; up++) {
+                    put(level, chunk, isRib ? Blocks.DARK_PRISMARINE : up == 3 ? Blocks.SEA_LANTERN : Blocks.PRISMARINE_BRICKS, C + across, y + up, MID + 13);
+                    if (isRib && up < 3) {
+                        put(level, chunk, Blocks.PRISMARINE_WALL, C + across, y + up, MID + 12);
                     }
                 }
-                stair(level, chunk, Blocks.DARK_PRISMARINE_STAIRS, AHEAD, Half.TOP, C + across, 5, MID + 12);
+                stair(level, chunk, Blocks.DARK_PRISMARINE_STAIRS, AHEAD, Half.TOP, C + across, y + 4, MID + 12);
             }
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, 1, MID + 11);
             // One pillar carries its lightning rod still, the other has fallen over. The rod sends the heron's bolt back.
-            fill(level, chunk, Blocks.PRISMARINE_BRICKS, C - 5, 0, MID + 8, C - 5, 2, MID + 8);
-            ledge(level, chunk, Blocks.PRISMARINE_BRICK_STAIRS, Half.BOTTOM, false, 0, C - 6, MID + 7, C - 4, MID + 9);
-            put(level, chunk, Blocks.CUT_COPPER.waxed().oxidized(), C - 5, 3, MID + 8);
-            put(level, chunk, Blocks.LIGHTNING_ROD.waxed().oxidized(), C - 5, 4, MID + 8);
-            fill(level, chunk, Blocks.PRISMARINE_BRICKS, C + 5, 0, MID + 9, C + 5, 0, MID + 9);
-            for (int i = 0; i < 4; i++) {
-                put(level, chunk, i == 3 ? Blocks.CUT_COPPER.waxed().oxidized() : Blocks.PRISMARINE_BRICKS, C + 7 + i / 2, 0, MID + 7 - i);
+            fill(level, chunk, Blocks.PRISMARINE_BRICKS, C - 6, y, SHRINE, C - 6, y + 1, SHRINE);
+            put(level, chunk, Blocks.CUT_COPPER.waxed().oxidized(), C - 6, y + 2, SHRINE);
+            put(level, chunk, Blocks.LIGHTNING_ROD.waxed().oxidized(), C - 6, y + 3, SHRINE);
+            for (int i = 0; i < 3; i++) {
+                put(level, chunk, i == 2 ? Blocks.CUT_COPPER.waxed().oxidized() : Blocks.PRISMARINE_BRICKS, C + 4 + i, y, SHRINE);
             }
-            skull(level, chunk, C + 3, 0, MID + 10, 6);
+            skull(level, chunk, C + 2, y, SHRINE, 6);
         }
 
         /** Rock that spans the whole grotto. From far away one sees the head before it. */
@@ -516,7 +514,6 @@ final class WaterLair extends LairDesign {
             put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), C + 12, 0, MID);
             put(level, chunk, Blocks.BARREL, C + 12, 0, MID - 4);
             skull(level, chunk, C + 11, 0, MID + 1, 11);
-            put(level, chunk, Blocks.LANTERN, C + 12, 1, MID - 4);
             // Half a boat, keel up.
             for (int i = 0; i < 4; i++) {
                 stair(level, chunk, Blocks.SPRUCE_STAIRS, Direction.EAST, Half.BOTTOM, C - 12, 0, MID - 3 + i);

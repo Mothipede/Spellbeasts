@@ -3,6 +3,7 @@ package dev.spellbeasts.binder;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.lair.LairStructure;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -11,6 +12,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -22,6 +24,10 @@ public final class BinderStructure extends Structure {
     ).apply(instance, BinderStructure::new));
     /** How much higher one side may be than the other. The terrain is smoothed around the place for the rest. */
     private static final int MAX_SLOPE = 5;
+    /** At least as high as what stands above the ground. */
+    private static final int HEIGHT = 20;
+    /** Blocks between a camp or the hold and a lair. */
+    private static final int MARGIN = 8;
 
     private final Kind kind;
 
@@ -47,6 +53,9 @@ public final class BinderStructure extends Structure {
             return Optional.empty();
         }
         BlockPos at = corner.atY(heights[last / 2]);
+        if (LairStructure.isAnyAt(context, new BoundingBox(at).encapsulate(at.offset(kind.size - 1, HEIGHT, kind.size - 1)).inflatedBy(MARGIN))) {
+            return Optional.empty();
+        }
         RandomSource random = context.random();
         Direction ahead = Direction.Plane.HORIZONTAL.getRandomDirection(random);
         return Optional.of(new GenerationStub(at.offset(half, 0, half), pieces -> pieces.addPiece(kind.make(at, ahead, random))));

@@ -4,6 +4,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -53,6 +54,13 @@ abstract class LandPiece extends LairPiece {
             put(level, chunk, under, x, y, z);
         }
         put(level, chunk, surface, x, to - 1, z);
+        if (to < from) {
+            // A tree that came with a chunk made earlier would now hang in the air.
+            BlockState above = getBlock(level, x, from, z, chunk);
+            for (int y = to; y < from && above.is(BlockTags.LOGS); y++) {
+                put(level, chunk, above, x, y, z);
+            }
+        }
     }
 
     /** Something that lies on the ground. */

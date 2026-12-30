@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.CandleBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
@@ -40,7 +39,7 @@ final class DesertLair extends LairDesign {
 
     @Override
     protected OptionalInt height(Site site) {
-        return site.level(-11, -Piece.STAIRS, 11, Piece.LENGTH - Piece.STAIRS, 5);
+        return site.level(-13, -Piece.STAIRS, 13, Piece.ALTAR + 4 - Piece.STAIRS, 5);
     }
 
     @Override
@@ -70,26 +69,31 @@ final class DesertLair extends LairDesign {
 
     static final class Piece extends LairPiece {
         /** The middle, across. */
-        private static final int C = 14;
+        private static final int C = 20;
         /** Where the stairs begin, and the door is. */
         private static final int STAIRS = 18;
-        private static final int LENGTH = 62;
+        private static final int LENGTH = 76;
         private static final int STEPS = 13;
         /** From here on the stairs have a roof. */
         private static final int GATE = STAIRS + 6;
         /** The height of one's feet down there. */
         private static final int FLOOR = -STEPS;
         private static final int LANDING = STAIRS + STEPS;
-        private static final int HALL = 39;
-        private static final int HALL_END = 59;
-        private static final int HALL_LEFT = 4;
-        private static final int HALL_RIGHT = 24;
+        /** The room in front of the hall ends here. */
+        private static final int FRONT = 39;
+        private static final int ALTAR = 64;
+        private static final Arena HALL = new Arena(C, FLOOR, 53, 13, 15, 5, 8, ALTAR);
+        /** The middle of the well over the altar. */
+        private static final int WELL = ALTAR + 2;
+        private static final int RIGHT = C + 10;
         private static final int CEILING = FLOOR + 8;
+        /** Where the skeleton ends. */
+        private static final int TAIL = 62;
         /** Height of the backbone at some places along the way. */
         private static final int[][] SPINE = {{10, 5}, {14, 8}, {20, 11}, {27, 13}, {36, 12}, {44, 9}, {50, 5}, {56, 1}, {61, -1}};
 
         private static final Layout LAYOUT = new Layout(C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS,
-                new BlockPos(C, 0, STAIRS - 2), new BlockPos(C, FLOOR, 50), 14);
+                new BlockPos(C, 0, STAIRS - 2), new BlockPos(C, FLOOR, 51), 15);
 
         private final boolean isRed;
         private final Stone stone;
@@ -113,10 +117,15 @@ final class DesertLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return HALL;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             dunes(level, chunk);
-            path(level, chunk, stone.trodden, 1, 1, 7, 9, 2.6);
-            path(level, chunk, stone.trodden, 7, 9, C, STAIRS - 1, 3.2);
+            path(level, chunk, stone.trodden, 7, 1, 13, 9, 2.6);
+            path(level, chunk, stone.trodden, 13, 9, C, STAIRS - 1, 3.2);
             masonry(level, chunk);
             stairs(level, chunk);
             landing(level, chunk);
@@ -139,14 +148,14 @@ final class DesertLair extends LairDesign {
                     if (ground == ELSEWHERE) {
                         continue;
                     }
-                    int away = Math.min(stepsAway(x, z, C - 3, STAIRS - 3, C + 3, GATE + 1), Math.min(stepsAway(x, z, C - 2, 55, C + 2, 59), stepsAway(x, z, C - 4, 0, C + 4, 12)));
+                    int away = Math.min(stepsAway(x, z, C - 3, STAIRS - 3, C + 3, GATE + 1), Math.min(stepsAway(x, z, C - 2, WELL - 2, C + 2, WELL + 2), stepsAway(x, z, C - 4, 0, C + 4, 12)));
                     int highest = Math.max(0, away - 1);
                     for (int y = highest; y < ground; y++) {
                         put(level, chunk, Blocks.AIR, x, y, z);
                     }
                     // Low, uneven hills over the roof of the hall and around the skull. A little higher than the roof everywhere.
                     double wave = 0.8 * Math.sin(x * 0.55 + z * 0.2) + 0.7 * Math.sin(z * 0.42 - x * 0.25 + 1);
-                    int overHall = stepsAway(x, z, HALL_LEFT, LANDING, HALL_RIGHT, HALL_END);
+                    int overHall = stepsAway(x, z, C - 13, LANDING, C + 13, HALL.z() + 15);
                     int overSkull = stepsAway(x, z, C - 3, 1, C + 3, 12);
                     double least = Math.max(overHall < 3 ? Math.max(-3, -2 + wave) : -2 + wave - 0.7 * (overHall - 2), overSkull < 2 ? 0 : wave / 2 - 0.6 * overSkull);
                     if (away <= 3) {
@@ -177,8 +186,8 @@ final class DesertLair extends LairDesign {
                 int z = STAIRS + step;
                 mix(level, chunk, stone.wall, C - 3, -3 - step, z, C + 3, z < GATE ? -1 : Math.min(-1, 4 - step), z);
             }
-            mix(level, chunk, stone.wall, C - 3, FLOOR - 2, LANDING - 1, HALL_RIGHT - 1, FLOOR + 5, HALL - 1);
-            mix(level, chunk, stone.wall, HALL_LEFT - 2, FLOOR - 2, HALL - 2, HALL_RIGHT + 2, CEILING + 1, HALL_END + 2);
+            mix(level, chunk, stone.wall, C - 3, FLOOR - 2, LANDING - 1, RIGHT - 1, FLOOR + 5, FRONT + 1);
+            HALL.shell(this, level, chunk, stone.wall, 3, null);
         }
 
         private void stairs(WorldGenLevel level, BoundingBox chunk) {
@@ -212,11 +221,11 @@ final class DesertLair extends LairDesign {
 
         /** The stairs end at a wall with a picture of what lived here. The way on is to the right, and then left. */
         private void landing(WorldGenLevel level, BoundingBox chunk) {
-            generateAirBox(level, chunk, C - 2, FLOOR, LANDING, HALL_RIGHT - 2, FLOOR + 3, HALL - 4);
-            generateAirBox(level, chunk, HALL_RIGHT - 6, FLOOR, HALL - 3, HALL_RIGHT - 2, FLOOR + 3, HALL - 1);
-            floor(level, chunk, C - 2, LANDING, HALL_RIGHT - 2, HALL - 4);
-            floor(level, chunk, HALL_RIGHT - 6, HALL - 3, HALL_RIGHT - 2, HALL - 1);
-            int wall = HALL - 3;
+            generateAirBox(level, chunk, C - 2, FLOOR, LANDING, RIGHT - 2, FLOOR + 3, FRONT - 4);
+            generateAirBox(level, chunk, RIGHT - 6, FLOOR, FRONT - 3, RIGHT - 2, FLOOR + 3, FRONT + 2);
+            floor(level, chunk, C - 2, LANDING, RIGHT - 2, FRONT - 4);
+            floor(level, chunk, RIGHT - 6, FRONT - 3, RIGHT - 2, FRONT + 2);
+            int wall = FRONT - 3;
             for (int x = C - 2; x <= C + 2; x++) {
                 put(level, chunk, Math.abs(x - C) == 2 ? stone.cut : stone.chiseled, x, FLOOR + 1, wall);
                 put(level, chunk, x == C ? stone.chiseled : stone.smooth, x, FLOOR + 2, wall);
@@ -225,13 +234,13 @@ final class DesertLair extends LairDesign {
             put(level, chunk, copper(), C + 1, FLOOR + 2, wall);
             hang(level, chunk, C - 2, FLOOR + 3, LANDING + 1);
             // The doorway into the hall.
-            for (int x : new int[] {HALL_RIGHT - 6, HALL_RIGHT - 2}) {
-                fill(level, chunk, stone.cut, x, FLOOR, HALL - 2, x, FLOOR + 2, HALL - 2);
-                put(level, chunk, stone.chiseled, x, FLOOR + 3, HALL - 2);
+            for (int x : new int[] {RIGHT - 6, RIGHT - 2}) {
+                fill(level, chunk, stone.cut, x, FLOOR, FRONT - 2, x, FLOOR + 2, FRONT - 2);
+                put(level, chunk, stone.chiseled, x, FLOOR + 3, FRONT - 2);
             }
-            skullOn(level, chunk, HALL_RIGHT - 2, FLOOR, LANDING, 3);
-            put(level, chunk, Blocks.COBWEB, HALL_RIGHT - 2, FLOOR + 3, LANDING);
-            put(level, chunk, Blocks.DECORATED_POT, HALL_RIGHT - 2, FLOOR, LANDING + 1);
+            skullOn(level, chunk, RIGHT - 2, FLOOR, LANDING, 3);
+            put(level, chunk, Blocks.COBWEB, RIGHT - 2, FLOOR + 3, LANDING);
+            put(level, chunk, Blocks.DECORATED_POT, RIGHT - 2, FLOOR, LANDING + 1);
         }
 
         private void floor(WorldGenLevel level, BoundingBox chunk, int x0, int z0, int x1, int z1) {
@@ -239,136 +248,56 @@ final class DesertLair extends LairDesign {
         }
 
         private void hall(WorldGenLevel level, BoundingBox chunk) {
-            generateAirBox(level, chunk, HALL_LEFT, FLOOR, HALL, HALL_RIGHT, CEILING - 1, HALL_END);
-            floor(level, chunk, HALL_LEFT, HALL, HALL_RIGHT, HALL_END);
-            walls(level, chunk);
-            ledge(level, chunk, stone.stairs, Half.TOP, true, CEILING - 1, HALL_LEFT, HALL, HALL_RIGHT, HALL_END);
-            // Beams under the ceiling, from pillar to pillar.
-            for (int x : new int[] {C - 6, C + 6}) {
-                fill(level, chunk, stone.cut, x, CEILING - 1, HALL + 1, x, CEILING - 1, HALL_END - 1);
-            }
-            for (int z : new int[] {44, 54}) {
-                fill(level, chunk, stone.cut, HALL_LEFT + 1, CEILING - 1, z, HALL_RIGHT - 1, CEILING - 1, z);
-                pillar(level, chunk, C - 6, z);
-                pillar(level, chunk, C + 6, z);
-            }
-            stump(level, chunk, C - 7, 49, 2);
-            stump(level, chunk, C + 7, 49, 1);
-            // What fell off the second one.
-            for (int z = 46; z <= 47; z++) {
-                BlockState drum = Blocks.BONE_BLOCK.defaultBlockState();
-                put(level, chunk, chance(C, 1, z, 2) == 0 ? stone.smooth : stone.cut, C + 9, FLOOR, z);
-                if (z == 47) {
-                    put(level, chunk, drum.setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), C + 8, FLOOR, z + 4);
-                }
-            }
+            HALL.hollow(this, level, chunk, stone.trodden, stone.slab);
+            // Darker at the foot, with a band of pictures at the height of the eyes.
+            HALL.rim(this, level, chunk, (x, z, out) -> {
+                mix(level, chunk, stone.foot, x, FLOOR, z, x, FLOOR + 1, z);
+                put(level, chunk, stone.smooth, x, FLOOR + 2, z);
+                put(level, chunk, HALL.fromRib(x, z, 16, 0) < 0.6 ? copper() : stone.chiseled, x, FLOOR + 3, z);
+                put(level, chunk, stone.smooth, x, FLOOR + 4, z);
+            });
+            HALL.ribs(this, level, chunk, stone.cut.defaultBlockState(), stone.stairs, 16, 0.5, 5);
             altar(level, chunk);
             // Someone came this far.
-            skullOn(level, chunk, HALL_RIGHT - 1, FLOOR, 52, 11);
-            bone(level, chunk, Direction.Axis.X, HALL_RIGHT - 2, FLOOR, 53);
-            put(level, chunk, Blocks.COBWEB, HALL_RIGHT, FLOOR, 53);
-            put(level, chunk, Blocks.COBWEB, HALL_RIGHT, CEILING - 2, HALL_END);
-            put(level, chunk, Blocks.DECORATED_POT, HALL_RIGHT, FLOOR, 47);
-            hang(level, chunk, C + 6, CEILING - 2, 49);
-            collapse(level, chunk, HALL_LEFT, HALL_END, 9);
-            collapse(level, chunk, HALL_LEFT, HALL, 3);
-            hang(level, chunk, C + 6, CEILING - 2, HALL + 2);
-            hang(level, chunk, C - 6, CEILING - 2, 49);
-        }
-
-        /** Pilasters with panels between them, darker at the foot, with a band of pictures at the height of the eyes. */
-        private void walls(WorldGenLevel level, BoundingBox chunk) {
-            for (int along = 0; along <= 20; along++) {
-                boolean isPilaster = along % 5 == 0;
-                for (int y = FLOOR; y < CEILING; y++) {
-                    int up = y - FLOOR;
-                    Mix mix = up < 2 ? stone.foot : stone.wall;
-                    int z = HALL + along;
-                    int x = HALL_LEFT + along;
-                    boolean isDoor = x >= HALL_RIGHT - 6 && x <= HALL_RIGHT - 2 && up < 4;
-                    if (!isPilaster && up >= 2 && up <= 4) {
-                        // The panels lie a block deeper.
-                        Block back = up == 3 && along % 5 == 2 ? copper() : up == 3 ? stone.chiseled : stone.smooth;
-                        put(level, chunk, Blocks.AIR, HALL_LEFT - 1, y, z);
-                        put(level, chunk, Blocks.AIR, HALL_RIGHT + 1, y, z);
-                        put(level, chunk, back, HALL_LEFT - 2, y, z);
-                        put(level, chunk, back, HALL_RIGHT + 2, y, z);
-                        put(level, chunk, Blocks.AIR, x, y, HALL_END + 1);
-                        put(level, chunk, back, x, y, HALL_END + 2);
-                    } else {
-                        mix(level, chunk, mix, HALL_LEFT - 1, y, z);
-                        mix(level, chunk, mix, HALL_RIGHT + 1, y, z);
-                        mix(level, chunk, mix, x, y, HALL_END + 1);
-                        if (!isDoor) {
-                            if (up == 3 || up == 5) {
-                                // This wall is too thin for panels, so it has two bands instead.
-                                put(level, chunk, up == 5 ? stone.cut : along % 5 == 2 ? copper() : stone.chiseled, x, y, HALL - 1);
-                            } else {
-                                mix(level, chunk, mix, x, y, HALL - 1);
-                            }
-                        }
-                    }
-                }
+            skullOn(level, chunk, C + 9, FLOOR, 60, 11);
+            put(level, chunk, Blocks.COBWEB, C - 8, CEILING - 3, 43);
+            for (int[] at : new int[][] {{-7, 47}, {7, 47}, {-7, 57}, {7, 57}, {0, 53}}) {
+                hang(level, chunk, C + at[0], HALL.ceiling(C + at[0], at[1]) - 2, at[1]);
+                put(level, chunk, Blocks.IRON_CHAIN, C + at[0], HALL.ceiling(C + at[0], at[1]) - 1, at[1]);
             }
         }
 
-        private void pillar(WorldGenLevel level, BoundingBox chunk, int x, int z) {
-            for (int y = FLOOR; y < CEILING; y++) {
-                put(level, chunk, y == FLOOR + 3 ? stone.chiseled : stone.cut, x, y, z);
-            }
-            ledge(level, chunk, stone.stairs, Half.BOTTOM, false, FLOOR, x - 1, z - 1, x + 1, z + 1);
-            ledge(level, chunk, stone.stairs, Half.TOP, false, CEILING - 2, x - 1, z - 1, x + 1, z + 1);
-        }
-
-        private void stump(WorldGenLevel level, BoundingBox chunk, int x, int z, int height) {
-            fill(level, chunk, stone.cut, x, FLOOR, z, x, FLOOR + height - 1, z);
-            put(level, chunk, stone.slab, x, FLOOR + height, z);
-            ledge(level, chunk, stone.stairs, Half.BOTTOM, false, FLOOR, x - 1, z - 1, x + 1, z + 1);
-        }
-
-        /** Two steps up at the far end, where the light falls. */
+        /** In the wall at the far end, where the light falls. Sand has come in through the well. */
         private void altar(WorldGenLevel level, BoundingBox chunk) {
-            fill(level, chunk, stone.smooth, C - 4, FLOOR, 56, C + 4, FLOOR, HALL_END);
-            for (int x = C - 4; x <= C + 4; x++) {
-                stair(level, chunk, stone.stairs, AHEAD, Half.BOTTOM, x, FLOOR, 55);
-            }
-            fill(level, chunk, stone.chiseled, C - 1, FLOOR + 1, HALL_END, C + 1, FLOOR + 1, HALL_END);
-            put(level, chunk, copper(), C, FLOOR + 1, HALL_END);
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR + 2, HALL_END);
+            int top = HALL.sill();
+            HALL.sill(this, level, chunk, stone.foot, stone.cut.defaultBlockState(), stone.stairs);
+            put(level, chunk, copper(), C - 1, FLOOR + 1, ALTAR);
+            put(level, chunk, copper(), C + 1, FLOOR + 1, ALTAR);
+            fill(level, chunk, stone.chiseled, C - 1, top, WELL, C + 1, top, WELL);
+            put(level, chunk, copper(), C, top, WELL);
+            skullOn(level, chunk, C, top + 1, WELL, 0);
             for (int side : new int[] {-1, 1}) {
-                candles(level, chunk, C + side, FLOOR + 2, HALL_END, 2 + chance(C + side, 9, HALL_END, 3));
-                fill(level, chunk, stone.cut, C + side * 3, FLOOR + 1, HALL_END, C + side * 3, FLOOR + 3, HALL_END);
-                put(level, chunk, stone.post, C + side * 3, FLOOR + 4, HALL_END);
-                put(level, chunk, Blocks.DECORATED_POT, C + side * 4, FLOOR + 1, HALL_END);
+                candles(level, chunk, C + side, top + 1, WELL, 2 + chance(C + side, 9, WELL, 3));
+                fill(level, chunk, stone.cut, C + side * 3, top, WELL - 1, C + side * 3, top + 1, WELL - 1);
+                put(level, chunk, stone.chiseled, C + side * 3, top + 2, WELL - 1);
+                put(level, chunk, Blocks.DECORATED_POT, C + side * 5, top, WELL - 1);
             }
-            skullOn(level, chunk, C - 2, FLOOR + 1, 57, 7);
-        }
-
-        /** Sand that came in through a corner of the roof, and the stones that came with it. */
-        private void collapse(WorldGenLevel level, BoundingBox chunk, int cornerX, int cornerZ, int height) {
-            for (int x = cornerX; x < cornerX + height + 2; x++) {
-                for (int in = 0; in < height + 2; in++) {
-                    int z = cornerZ + (cornerZ == HALL ? in : -in);
-                    double top = height - 1.05 * Math.hypot(x - cornerX, in) + 0.4 * chance(x, 2, z, 3);
-                    for (int y = 0; y < top && FLOOR + y < CEILING; y++) {
-                        boolean isStone = chance(x, y, z, 9) == 0;
-                        put(level, chunk, isStone ? stone.smooth : stone.sand, x, FLOOR + y, z);
-                    }
-                }
+            for (int[] at : new int[][] {{-7, 0}, {-6, 0}, {-6, 1}, {-4, 2}, {-3, 2}, {4, 2}, {6, 1}}) {
+                put(level, chunk, stone.sand, C + at[0], top, ALTAR + at[1]);
             }
         }
 
         /** Through this the light falls on the altar. From outside it is a ring of old stone in the sand. */
         private void well(WorldGenLevel level, BoundingBox chunk) {
-            mix(level, chunk, stone.wall, C - 2, CEILING, 55, C + 2, -1, 59);
-            generateAirBox(level, chunk, C - 1, CEILING - 1, 56, C + 1, 1, 58);
+            mix(level, chunk, stone.wall, C - 2, CEILING, WELL - 2, C + 2, -1, WELL + 2);
+            generateAirBox(level, chunk, C - 1, CEILING - 3, WELL - 1, C + 1, 1, WELL + 1);
             for (int x = C - 1; x <= C + 1; x++) {
-                for (int z = 56; z <= 58; z++) {
+                for (int z = WELL - 1; z <= WELL + 1; z++) {
                     put(level, chunk, Blocks.COPPER_GRATE.waxed().oxidized(), x, -1, z);
                 }
             }
-            for (int[] at : new int[][] {{-2, 55}, {2, 55}, {-2, 58}, {2, 57}, {0, 59}, {1, 59}, {-2, 59}}) {
-                put(level, chunk, stone.slab, C + at[0], 0, at[1]);
+            for (int[] at : new int[][] {{-2, -2}, {2, -2}, {-2, 1}, {2, 0}, {0, 2}, {1, 2}, {-2, 2}}) {
+                put(level, chunk, stone.slab, C + at[0], 0, WELL + at[1]);
             }
         }
 
@@ -439,7 +368,7 @@ final class DesertLair extends LairDesign {
 
         private void backbone(WorldGenLevel level, BoundingBox chunk) {
             int before = (int) Math.round(back(10));
-            for (int z = 10; z < LENGTH; z++) {
+            for (int z = 10; z < TAIL; z++) {
                 int y = (int) Math.round(back(z));
                 int x = middle(z);
                 // Steps are filled up, so that it never falls apart into single blocks.
@@ -569,12 +498,12 @@ final class DesertLair extends LairDesign {
 
         /** A cold fire beside the path, and what is left of the one who made it. */
         private void camp(WorldGenLevel level, BoundingBox chunk) {
-            lie(level, chunk, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false), 4, 14);
-            lie(level, chunk, Blocks.STRIPPED_ACACIA_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 2, 14);
-            lie(level, chunk, Blocks.BARREL.defaultBlockState(), 3, 16);
-            lie(level, chunk, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 5), 5, 12);
-            lie(level, chunk, Blocks.DEAD_BUSH.defaultBlockState(), 22, 12);
-            lie(level, chunk, Blocks.DEAD_BUSH.defaultBlockState(), 6, 26);
+            lie(level, chunk, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, false), 10, 14);
+            lie(level, chunk, Blocks.STRIPPED_ACACIA_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z), 8, 14);
+            lie(level, chunk, Blocks.BARREL.defaultBlockState(), 9, 16);
+            lie(level, chunk, Blocks.SKELETON_SKULL.defaultBlockState().setValue(SkullBlock.ROTATION, 5), 11, 12);
+            lie(level, chunk, Blocks.DEAD_BUSH.defaultBlockState(), 28, 12);
+            lie(level, chunk, Blocks.DEAD_BUSH.defaultBlockState(), 12, 26);
         }
 
         private void lie(WorldGenLevel level, BoundingBox chunk, BlockState state, int x, int z) {

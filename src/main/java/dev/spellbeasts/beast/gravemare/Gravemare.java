@@ -20,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -189,6 +190,11 @@ public final class Gravemare extends BeastEntity {
         } else if (tickCount % 5 == 0) {
             Vec3 next = distance > 2 * CIRCLE ? target.position() : target.position().add(besideOrAhead(target).scale(CIRCLE));
             getNavigation().moveTo(next.x, next.y, next.z, 1);
+            Path path = getNavigation().getPath();
+            if (path == null || !path.canReach()) {
+                // That place is inside a wall, and it would stop in front of it for as long as its target stands still.
+                getNavigation().moveTo(target, 1);
+            }
         }
     }
 

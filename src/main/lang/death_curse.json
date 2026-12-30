@@ -8,7 +8,7 @@
   "spellbeasts.death_curse.by_beast": "The %s has cursed you: %s. Beat one of its kind to lift it",
   "spellbeasts.death_curse.by_hunter": "The %s has cursed you: %s. Beat any of the night hunters to lift it",
   "spellbeasts.death_curse.by_binder": "The Binders have cursed your %s: %s. Beat any of them to lift it",
-  "spellbeasts.death_curse.runes": "Every rune you carried has lost a use",
+  "spellbeasts.death_curse.runes": "Every rune you carried has lost a use, and any book with one is cursed now",
   "spellbeasts.death_curse.lifted": "The curse is lifted",
   "spellbeasts.tooltip.death_curse": "Cursed until you beat a Binder",
   "commands.spellbeasts.uncurse.done": "Lifted every curse from %s",

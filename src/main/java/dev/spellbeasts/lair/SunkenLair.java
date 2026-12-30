@@ -124,6 +124,11 @@ final class SunkenLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return new Arena(C, FLOOR, C, 14, 14, 5, 12);
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             crater(level, chunk);
             arms(level, chunk);

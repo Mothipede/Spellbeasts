@@ -155,7 +155,7 @@ public abstract class BeastEntity extends Fighter {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, BeastEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(noticeRange())));
+                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(noticeRange())).setUnseenMemoryTicks(REMEMBERS));
     }
 
     /** In the base mod every beast attacks on sight, also those that only want to be left alone in the wild. */

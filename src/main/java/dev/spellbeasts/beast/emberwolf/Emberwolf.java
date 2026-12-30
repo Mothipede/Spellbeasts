@@ -592,8 +592,8 @@ public final class Emberwolf extends BeastEntity {
     /** Runs to its own place in the circle, which moves round the prey. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        if (isHelper() || isSoaked()) {
-            // Without its fire a wolf can only walk up and bite.
+        if (isHelper() || isSoaked() || !getSensing().hasLineOfSight(target)) {
+            // Without its fire a wolf can only walk up and bite. It also comes straight for whoever hides from it.
             super.moveInFight(target, distance);
             return;
         }
