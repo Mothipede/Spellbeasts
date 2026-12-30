@@ -139,7 +139,6 @@ public class Dartfrog extends BeastEntity {
     /** How far its tongue is out, in blocks from its middle; 0 while it is in the mouth. */
     private static final EntityDataAccessor<Float> DATA_TONGUE = SynchedEntityData.defineId(Dartfrog.class, EntityDataSerializers.FLOAT);
 
-    private @Nullable Attack lastAttack;
     /** Which way round it hops: 1 or -1. */
     private int side = 1;
     /** Who sticks to its tongue, and whether that is on its way back with nobody. */
@@ -175,39 +174,30 @@ public class Dartfrog extends BeastEntity {
         }
         Attack next = isHelper() ? distance <= LASH.reach() ? LASH : distance <= DARTS.reach() ? DARTS : null : pickWild(target, distance);
         if (next != null) {
-            lastAttack = next;
             othersSinceBarrage = next == BARRAGE ? 0 : othersSinceBarrage + 1;
         }
         return next;
     }
 
+    /**
+     * Up close it lashes, and kicks whoever won't go away far enough for its darts. A rare one claws there, or lets its spines
+     * go. From farther off it pulls people in, or shoots and then leaps where they have run to.
+     */
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
-        if (othersSinceBarrage >= OTHERS_BEFORE_BARRAGE && distance >= BARRAGE_FROM && distance <= BARRAGE.reach() - 4) {
-            return BARRAGE;
-        }
-        if (isRare() && lastAttack != SPINES && distance <= SPINES_WITHIN && getRandom().nextInt(3) == 0) {
-            return SPINES;
-        }
-        if (isRare() && lastAttack != CLAWS && distance <= CLAWS_WITHIN && getRandom().nextBoolean()) {
-            return CLAWS;
-        }
-        if (distance <= KICK_WITHIN && lastAttack != KICK && getRandom().nextInt(3) == 0) {
-            return KICK;
-        }
-        if (distance <= LASH.reach()) {
-            return LASH;
-        }
-        if (lastAttack != TONGUE && lastAttack != KICK && distance >= TONGUE_FROM && distance <= TONGUE.reach() - 1
-                && Math.abs(target.getY() - getY()) < TONGUE_HEIGHT && getRandom().nextInt(5) < 3) {
-            return TONGUE;
-        }
-        boolean canLeap = distance >= LEAP_FROM && distance <= LEAP.reach() && lastAttack != LEAP
-                && !Abyss.isBelow(level(), target.position());
-        // After its darts it always follows, after its tongue mostly.
-        if (canLeap && (lastAttack == DARTS || getRandom().nextInt(6) < (lastAttack == TONGUE ? 4 : 3))) {
-            return LEAP;
-        }
-        return distance <= DARTS.reach() ? DARTS : null;
+        boolean isNear = distance <= LASH.reach();
+        boolean canPull = distance >= TONGUE_FROM && distance <= TONGUE.reach() - 1 && Math.abs(target.getY() - getY()) < TONGUE_HEIGHT
+                && lastAttack() != KICK;
+        boolean canLeap = distance >= LEAP_FROM && distance <= LEAP.reach() && lastAttack() != LEAP && !Abyss.isBelow(level(), target.position());
+        return choose()
+                .add(isNear, LASH, 3)
+                .add(distance <= KICK_WITHIN, KICK, isCrowded() ? 9 : 2)
+                .add(isRare() && distance <= CLAWS_WITHIN, CLAWS, 4)
+                .add(isRare() && distance <= SPINES_WITHIN, SPINES, isCrowded() ? 6 : 2)
+                .add(!isNear && canPull, TONGUE, 5)
+                .add(!isNear && canLeap, LEAP, lastAttack() == DARTS ? 20 : 4)
+                .add(!isNear && distance <= DARTS.reach(), DARTS, 3)
+                .add(othersSinceBarrage >= OTHERS_BEFORE_BARRAGE && distance >= BARRAGE_FROM && distance <= BARRAGE.reach() - 4, BARRAGE, 20)
+                .pick();
     }
 
     @Override
