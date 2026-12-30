@@ -350,7 +350,7 @@ It swims round you, 4 to 8 blocks off, and after about every second attack it co
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Skipping stone | 18/40/0 | 24, 0.9 b/t, aimed where you will be | 12, soaks | Rears up, whets the stone on its teeth three times, each higher | Turn round after the last tap, or raise a shield |
-| Roll | 16/20/24 | 11, 0.58 b/t, turns after you 3 degrees a tick | 15, soaks | Coils into a ring of spray | Step aside late |
+| Roll | 16/20/24 | 11, 0.58 b/t. Its aim is fixed 8 t before it rolls, then turns after you 3 degrees a tick | 15, soaks | Coils into a ring of spray | Step aside late |
 | Bites (close) | 12/10/12 | 2.4, two of them, 7 t apart | 8 each | Head back and to one side, jaws wide open | Step back twice |
 | Tail slap | 12/24/6 | 2.8 in front | 9, long throw, soaks | Lifts its tail | Step back |
 | ...and its wave (from III) | the same | 12, 7 wide, 0.55 b/t | 9, throw, soaks | A line of spray rolls at you | Jump over it. In the water, dive under it |
