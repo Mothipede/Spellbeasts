@@ -23,23 +23,14 @@ public final class Scorpion implements Creature {
      */
     private record Skin(Ramp shell, Ramp end, Ramp limb, Ramp venom, String eye, String dimEye, int seam) { }
 
-    private static final Ramp UMBER = Ramp.of("#1B1210", "#2B1C17", "#3E2920", "#56392A", "#744E36", "#966A47", "#B98C61");
-    private static final Ramp BLACK = Ramp.of("#0B0A0E", "#14131A", "#1F1D27", "#2D2A36", "#413D4B", "#605A69", "#8D8690");
     private static final Ramp TEAL = Ramp.of("#0F4A43", "#1A7365", "#2BA58C", "#4FD9B4", "#A6F7DC");
-    private static final Ramp AMBER = Ramp.of("#5A3208", "#8F560C", "#CC8416", "#F2B436", "#FFE79A");
 
-    private static final Skin USUAL = new Skin(UMBER, UMBER,
-        Ramp.of("#4A2C16", "#6E431E", "#955F29", "#BA8138", "#D9A652", "#EFCB80"), TEAL, "#7BF0CF", "#2FA88D", Ramp.hex("#0F4A40"));
+    private static final Skin USUAL = new Skin(Ramp.blend(7, "#5C4726", "#A08048", "#DDC07E"), Ramp.blend(7, "#5C4726", "#A08048", "#DDC07E"), Ramp.blend(6, "#6E5831", "#AE8E55", "#E2C98C"), TEAL, "#7BF0CF", "#2FA88D", Ramp.hex("#0F4A40"));
     /** The rare one is old: black, with the pale wear of a hundred moults on its edges. */
-    private static final Skin RARE = new Skin(BLACK, BLACK,
-        Ramp.of("#1E1518", "#33211F", "#4D2F28", "#6B4234", "#8C5B45", "#B08565"), TEAL, "#7BF0CF", "#2FA88D", Ramp.hex("#1F8A74"));
-    private static final Skin USUAL_B = new Skin(Ramp.of("#4A3A1E", "#6B552B", "#8D723B", "#AE9150", "#CBB06C", "#E2CB8E", "#F3E4B4"),
-        Ramp.of("#15110E", "#231C16", "#342A20", "#4A3C2C", "#64523C", "#806B50", "#A08A6A"),
-        Ramp.of("#6E5A32", "#8F7743", "#B09558", "#CDB374", "#E4CF97", "#F5E8BE"), AMBER, "#FFD873", "#C08A24", Ramp.hex("#5A3A0C"));
+    private static final Skin RARE = new Skin(Ramp.blend(7, "#08080B", "#16161C", "#33333E"), Ramp.blend(7, "#08080B", "#16161C", "#33333E"), Ramp.blend(6, "#0A0A0E", "#1A1A21", "#363642"), TEAL, "#8FFFE0", "#46D0AE", Ramp.hex("#33C2A2"));
+    private static final Skin USUAL_B = new Skin(Ramp.blend(7, "#3E1F12", "#7E4527", "#B87647"), Ramp.blend(7, "#3E1F12", "#7E4527", "#B87647"), Ramp.blend(6, "#4C2918", "#8A5030", "#BE7F50"), TEAL, "#7BF0CF", "#2FA88D", Ramp.hex("#0F4A40"));
     /** The rare one with the red of the badlands. */
-    private static final Skin RARE_B = new Skin(Ramp.of("#1E0B08", "#36130D", "#521D13", "#722B1B", "#944027", "#B65E3A", "#D98B5C"),
-        Ramp.of("#0D0A0A", "#171212", "#241B1A", "#362826", "#4C3936", "#6A524D", "#93766E"),
-        Ramp.of("#14100F", "#241B19", "#382A26", "#503C36", "#6E554C", "#94776A"), AMBER, "#FFD873", "#C08A24", Ramp.hex("#A8650F"));
+    private static final Skin RARE_B = new Skin(Ramp.blend(7, "#0E0504", "#260E0A", "#4C2117"), Ramp.blend(7, "#0E0504", "#260E0A", "#4C2117"), Ramp.blend(6, "#120706", "#2C120C", "#54271B"), TEAL, "#8FFFE0", "#46D0AE", Ramp.hex("#33C2A2"));
 
     private static final Ramp TIPS = Ramp.of("#120C0C", "#1F1515", "#33211E", "#4E332B", "#6E4C3E");
     private static final Ramp IRON = Ramp.of("#3B3432", "#5A5350", "#7C7672", "#A19B96", "#C6C1BB");

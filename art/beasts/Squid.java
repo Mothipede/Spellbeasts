@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -26,18 +27,10 @@ public final class Squid implements Creature {
         int edgeAt() { return Ramp.hex(edge); }
     }
 
-    private static final Colours SLATE = new Colours(
-        Ramp.of("#131B2B", "#1C283C", "#27374F", "#354A64", "#48617B", "#648095", "#8AA3AE"),
-        Ramp.of("#4C5A62", "#74858A", "#9CABA9", "#C0CBC2", "#DDE2D2"), "#D6F04A", "#6F8A24", "#0B0D12");
-    private static final Colours RED = new Colours(
-        Ramp.of("#250D0F", "#3C1417", "#581E22", "#742B2F", "#913D40", "#AC5A59", "#C98683"),
-        Ramp.of("#7E655C", "#A48B7D", "#C6B09F", "#DFCFBD", "#F0E6D6"), "#FFE6A0", "#A8803A", "#120808");
-    private static final Colours BLACK = new Colours(
-        Ramp.of("#08080D", "#0F0F17", "#171722", "#21212E", "#2E2C3B", "#413C4C", "#5C5563"),
-        Ramp.of("#2B2730", "#443D45", "#625860", "#82767A", "#A2958F"), "#74F2E2", "#22807C", "#041012");
-    private static final Colours PALE = new Colours(
-        Ramp.of("#44424B", "#5F5D66", "#7B7981", "#97959B", "#B1AFB3", "#C9C7C9", "#E0DFDE"),
-        Ramp.of("#8A8078", "#ABA197", "#C8BFB4", "#DFD8CD", "#F1ECE3"), "#FFB84E", "#9A5F1C", "#140C04");
+    private static final Colours SLATE = new Colours(Ramp.blend(7, "#101C30", "#23395A", "#476488"), Ramp.blend(5, "#3A4E68", "#64798F", "#94A5B2"), "#D6F04A", "#6F8A24", "#0B0D12");
+    private static final Colours RED = new Colours(Ramp.blend(7, "#0E2226", "#20434A", "#457078"), Ramp.blend(5, "#36545A", "#5E7F84", "#8FA9AA"), "#D6F04A", "#6F8A24", "#0B0D12");
+    private static final Colours BLACK = new Colours(Ramp.blend(7, "#06070B", "#10121A", "#262A38"), Ramp.blend(5, "#141722", "#262B3A", "#3E4558"), "#E2FF52", "#8FB02A", "#0B0D12");
+    private static final Colours PALE = new Colours(Ramp.blend(7, "#120407", "#2C0B11", "#551A24"), Ramp.blend(5, "#2A0C12", "#4C1A22", "#76323A"), "#E2FF52", "#8FB02A", "#0B0D12");
 
     /** What lights up in which attacks; see {@code SquidRenderer}. */
     private static final List<String> FLARES = List.of("", "_club", "_arms", "_hood");
@@ -64,23 +57,23 @@ public final class Squid implements Creature {
         // Pale underneath, with a soft ragged border.
         t.fill("mantle_*,collar,head", p -> p.up < -0.5 || p.side() && p.face != Face.BACK && p.fy > p.fh - 2 - 2 * Pattern.hash(p.fx / 2, 3, 128)
             ? c.pale.at((p.up < -0.5 ? 0.55 : 0.34 + p.tone()) + 0.12 * Pattern.patches(p.x, p.y, p.z, 3, 122)) : Tex.KEEP);
-        hood(t, c, rare, flare.equals("_hood"));
+        hood(t, c, rare, rare || flare.equals("_hood"));
         face(t, c);
-        arms(t, c, flare.equals("_arms"));
-        clubs(t, c, flare.equals("_club"));
+        arms(t, c, rare || flare.equals("_arms"));
+        clubs(t, c, rare || flare.equals("_club"));
         anchor(t);
     }
 
     /** Colour cells: small clusters two pixels wide, thicker towards the top. */
     private static double spots(Tex.Px p) {
-        return Pattern.hash(p.u / 2, p.v / 2, 131) < (p.up > 0.5 ? 0.3 : 0.16) ? -0.15 : Pattern.hash(p.u / 3, p.v / 2, 132) < 0.08 ? 0.14 : 0;
+        return Pattern.hash(p.u / 2, p.v / 2, 131) < (p.up > 0.5 ? 0.3 : 0.16) ? -0.06 : Pattern.hash(p.u / 3, p.v / 2, 132) < 0.05 ? 0.07 : 0;
     }
 
     /** Dark bars across the back, old scars, and ink that has run down from the tip. */
     private static void hood(Tex t, Colours c, boolean isRare, boolean lit) {
         t.fill("mantle_1:top+left+right,mantle_2:top+left+right,mantle_3:top+left+right", p -> {
             int along = p.back + (p.side() ? p.fy / 3 : Math.abs(p.fx - p.fw / 2) / 2);
-            return along % 5 == 1 && !(p.side() && p.fy > p.fh / 2 + Pattern.hash(along / 5, 7, 133) * 3) ? c.skin.at(p.tone() - 0.3) : Tex.KEEP;
+            return along % 5 == 1 && !(p.side() && p.fy > p.fh / 2 + Pattern.hash(along / 5, 7, 133) * 3) ? c.skin.at(p.tone() - 0.12) : Tex.KEEP;
         });
         t.fill("mantle_4,spike,mantle_3,fin_l,fin_edge_l", p -> {
             double stained = (p.y - 26) / 14 + 0.6 * (Pattern.field(p.x / 3, p.y / 3, p.z / 4, 141) - 0.5);

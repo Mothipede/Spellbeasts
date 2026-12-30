@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -17,20 +18,12 @@ public final class Kitefox implements Creature {
     /** The colours of one skin. */
     private record Coat(Ramp fur, Ramp back, Ramp bib, Ramp legs, Ramp skin, String vein, String eye) { }
 
-    private static final Ramp WHITE = Ramp.of("#9A8F86", "#C2B8AD", "#DED6CB", "#F1ECE3", "#FBF8F2");
-    private static final Ramp SOOT = Ramp.of("#141014", "#1F1A1E", "#2D262A", "#3D3437");
     private static final Ramp CLAW = Ramp.of("#3A332F", "#5E544C", "#8C7F72", "#B8AB9A");
 
-    private static final Coat RED = new Coat(Ramp.of("#5B2614", "#803818", "#A54D1E", "#C5672B", "#DC8640"), Ramp.of("#3F1D13", "#5B2817", "#79371B", "#964A22"),
-        WHITE, SOOT, Ramp.of("#3E2622", "#573630", "#734A40", "#8F6153"), "#B48A74", "#F2A52E");
-    private static final Coat CROSS = new Coat(Ramp.of("#33241D", "#4A3427", "#664833", "#866142", "#A67E58"), Ramp.of("#15110F", "#211A17", "#302622", "#43352D"),
-        Ramp.of("#5B5048", "#7F7266", "#A39583", "#C2B5A0", "#D8CDB9"), SOOT, Ramp.of("#23201F", "#33302E", "#474340", "#5D5853"), "#8D8579", "#E8C24A");
-    private static final Coat PALE = new Coat(Ramp.of("#77787F", "#9A9BA0", "#BDBDBF", "#D9D8D6", "#EFEEEA"), Ramp.of("#4C5059", "#666B75", "#838892", "#A2A6AD"),
-        Ramp.of("#A9A9AB", "#C9C9C8", "#E2E1DD", "#F3F2EE", "#FFFFFF"), Ramp.of("#24262D", "#343740", "#474B55", "#5D626D"),
-        Ramp.of("#2A3440", "#3B4856", "#50606F", "#687A8A"), "#93A9B8", "#7FC4E8");
-    private static final Coat SILVER = new Coat(Ramp.of("#131419", "#1E2027", "#2B2E37", "#3D414C", "#5A5F6C"), Ramp.of("#4A4E59", "#696E7A", "#8E939E", "#B9BDC4"),
-        Ramp.of("#3B3E48", "#575B66", "#7C818C", "#A5A9B1", "#CACDD2"), Ramp.of("#0C0D11", "#14151A", "#1E2026", "#2B2D35"),
-        Ramp.of("#1C2230", "#2A3344", "#3C475B", "#525F75"), "#7F93AB", "#F0D070");
+    private static final Coat RED = new Coat(Ramp.blend(6, "#5A2A15", "#9C4E22", "#CC7738"), Ramp.blend(5, "#4A2212", "#74371A", "#94502A"), Ramp.blend(5, "#A8937C", "#CDBCA4", "#E6DAC6"), Ramp.blend(4, "#1D1512", "#3B2B24"), Ramp.blend(4, "#3E2622", "#7A5145"), "#B48A74", "#F2A52E");
+    private static final Coat CROSS = new Coat(Ramp.blend(6, "#3B3A3B", "#676461", "#94908A"), Ramp.blend(5, "#2C2B2D", "#4D4A49", "#6C6864"), Ramp.blend(5, "#7E7A74", "#A5A098", "#C6C1B7"), Ramp.blend(4, "#1A1A1C", "#36363A"), Ramp.blend(4, "#35343A", "#66646C"), "#97959C", "#F2A52E");
+    private static final Coat PALE = new Coat(Ramp.blend(6, "#0C0C0E", "#1A1A1D", "#35353A"), Ramp.blend(5, "#08080A", "#121214", "#242428"), Ramp.blend(5, "#1F1F23", "#3A3A40", "#5A5B63"), Ramp.blend(4, "#07070A", "#161619"), Ramp.blend(4, "#141519", "#2B2E36"), "#BDE4F7", "#DDF4FF");
+    private static final Coat SILVER = new Coat(Ramp.blend(6, "#141C2C", "#26344E", "#435878"), Ramp.blend(5, "#0F1522", "#1B263A", "#2F3F5A"), Ramp.blend(5, "#2E3D58", "#54688A", "#8199BA"), Ramp.blend(4, "#0A0F18", "#1B2434"), Ramp.blend(4, "#131D30", "#2E4362"), "#BDE4F7", "#DDF4FF");
 
     @Override public String id() { return "kitefox"; }
 
@@ -57,6 +50,21 @@ public final class Kitefox implements Creature {
         int light = look.name().endsWith("charged") ? 2 : look.name().endsWith("wind") ? 1 : 0;
         skins(t, coat, light);
         sails(t, coat, light);
+        if (look.name().startsWith("rare")) storm(t, light);
+    }
+
+    /** The wind never leaves a rare one: it shines in the veins of its skins, along its hackles, in its eyes and at the end of its tail. */
+    private static void storm(Tex t, int light) {
+        int white = Ramp.hex("#CDEEFF");
+        if (light == 0) {
+            t.light("skin_l:top,hem_l:top", p -> isOutside(p) || !isVein(p) ? 0 : wind(out(p) / 16.0, 1));
+            t.light("sail_1:left", p -> t.base[p.v * t.w + p.u] == Ramp.hex("#BDE4F7") ? Rare.dim(white, 0.75) : 0);
+        }
+        Rare.tips(t, "hackles:left", 3, white);
+        Rare.tips(t, "rib_1", 3, white);
+        t.fill("tail_tip", p -> Rare.dim(white, p.tone() * 0.6 + 0.4));
+        t.light("tail_tip", p -> Rare.dim(white, p.tone() * 0.6 + (light > 0 ? 0.4 : 0.25)));
+        t.light("eye_l:front+left+right", p -> t.base[p.v * t.w + p.u] == Ramp.hex("#DDF4FF") ? white : 0);
     }
 
     /** Thick winter fur, darker down the back, and white from the chin to the belly. */

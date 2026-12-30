@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -18,18 +19,16 @@ public final class Penguin implements Creature {
     private static final Ramp FRONT = Ramp.of("#77736A", "#A39D8E", "#C9C2AF", "#E2DBC8", "#F1ECDD");
     private static final Ramp FLAME = Ramp.of("#8A3E0C", "#C8641A", "#F09A2C", "#FFC247", "#FFE08A");
     private static final Ramp SLATE = Ramp.of("#1B2736", "#2B3C51", "#40566F", "#5C738A", "#7F94A7");
-    private static final Ramp GOLD = Ramp.of("#84660E", "#BE941C", "#E9C032", "#FFDC58", "#FFEFA4");
-    private static final Ramp PALE = Ramp.of("#5C6671", "#7F8994", "#A2ABB3", "#C2C9CE", "#DEE3E5");
-    private static final Ramp EMBER = Ramp.of("#7A300C", "#B34E18", "#DE7428", "#F79A46", "#FFC98A");
+    private static final Ramp PALE = Ramp.blend(5, "#060B1C", "#101C3C", "#2A3E6E");
     private static final Ramp HORN = Ramp.of("#17181C", "#282A30", "#3E4148", "#5B5E63");
     private static final Ramp BONE = Ramp.of("#7D7466", "#A89D89", "#CFC4AC", "#EAE2CE");
     private static final Ramp ICE = Ramp.of("#3F7FA6", "#5FA6CC", "#86CBE8", "#B4E6F7", "#E8FAFF");
 
     /** The colours of one skin: its back, its head, the flame, and whether there is frost on it. */
-    private record Coat(Ramp back, Ramp head, Ramp flame, boolean frosted) { }
+    private record Coat(Ramp back, Ramp head, Ramp flame, boolean rare) { }
 
     private static final Map<String, Coat> COATS = Map.of("penguin", new Coat(BACK, BACK, FLAME, false),
-        "b", new Coat(SLATE, BACK, GOLD, false), "rare", new Coat(BACK, BACK, EMBER, true), "rare b", new Coat(PALE, PALE, GOLD, true));
+        "b", new Coat(SLATE, BACK, FLAME, false), "rare", new Coat(BACK, BACK, FLAME, true), "rare b", new Coat(PALE, PALE, FLAME, true));
 
     @Override public String id() { return "penguin"; }
 
@@ -45,19 +44,20 @@ public final class Penguin implements Creature {
     @Override public void paint(Tex t, Look look, int frame) {
         Coat coat = COATS.get(look.name());
         Ramp back = coat.back;
-        t.fill("*", p -> p.box.plane() ? 0 : back.at(p.tone() + 0.06 + 0.14 * Pattern.scales(p.u, p.v, 3, 3)));
-        if (coat.frosted) t.fill("chest,belly,shoulders,flipper_l,nape", p -> p.fy % 3 == 2 && Pattern.hash(p.u, p.v, 6) > 0.45 ? ICE.at(p.tone() - 0.1) : Tex.KEEP);
-        t.fill("belly,chest,shoulders", p -> isFront(p) ? FRONT.at(p.tone() + 0.32 + 0.14 * Pattern.scales(p.u, p.v, 3, 3) - (rim(p) ? 0.3 : 0)) : Tex.KEEP);
+        t.fill("*", p -> p.box.plane() ? 0 : back.at(p.tone() + 0.06 + 0.08 * Pattern.scales(p.u, p.v, 3, 3)));
+        // A rare one is dark in front too, so that nothing shows of it but the flame and the ice.
+        Ramp front = !coat.rare ? FRONT : look.name().equals("rare") ? Ramp.blend(5, "#14171C", "#262B33", "#424A56") : Ramp.blend(5, "#101B3A", "#22335E", "#40578C");
+        t.fill("belly,chest,shoulders", p -> isFront(p) ? front.at(p.tone() + 0.32 + 0.08 * Pattern.scales(p.u, p.v, 3, 3) - (rim(p) ? 0.3 : 0)) : Tex.KEEP);
         // A dirty hem where it lies on the ice.
-        t.fill("belly:front", p -> p.fy > p.fh - 3 && Pattern.hash(p.fx, p.fy, 4) > 0.35 ? FRONT.at(0.3) : Tex.KEEP);
+        t.fill("belly:front", p -> p.fy > p.fh - 3 && Pattern.hash(p.fx, p.fy, 4) > 0.35 ? front.at(0.3) : Tex.KEEP);
         t.fringe("quills_*:left", back, false, 0.9);
         t.fringe("crest:left", coat.head, false, 0.95);
         // The inner side of a flipper is pale, its front edge as sharp and bright as a blade.
-        t.fill("flipper_l:right,hand_l:right,hand_tip_l:right", p -> FRONT.at(p.tone() + 0.1));
+        t.fill("flipper_l:right,hand_l:right,hand_tip_l:right", p -> front.at(p.tone() + 0.1));
         t.fill("flipper_l:front,hand_l:front,hand_tip_l:front", p -> BONE.at(p.tone() + 0.25));
         t.fill("flipper_l:left,hand_l:left", p -> p.back == 0 ? BONE.at(0.6) : Tex.KEEP);
         feet(t, back);
-        throat(t, coat.flame);
+        throat(t, coat.flame, front, coat.rare);
         beak(t, coat.flame);
         face(t, coat.flame, coat.head);
         ice(t);
@@ -80,15 +80,19 @@ public final class Penguin implements Creature {
     }
 
     /** The flame runs from behind the eye down the side of the neck and fades out on the breast. */
-    private static void throat(Tex t, Ramp light) {
+    private static void throat(Tex t, Ramp light, Ramp front, boolean rare) {
         t.fill("neck:front", p -> p.fy < 2 ? Tex.KEEP : light.at(0.95 - 0.09 * p.fy + (p.fx % 2 == 0 ? 0.08 : 0)));
         t.fill("chest:front", p -> {
             double end = 3 - Math.abs(p.fx - (p.fw - 1) / 2.0) * 0.45 + (p.fx & 1);
-            return p.fy < end ? (p.fy < end - 1 ? light : FRONT).at(0.85 - 0.12 * p.fy) : Tex.KEEP;
+            return p.fy < end ? (p.fy < end - 1 ? light : front).at(0.85 - 0.12 * p.fy) : Tex.KEEP;
         });
         t.fill("neck:left+right", p -> p.back < 4 - p.fy / 3 && p.fy > 0 ? light.at(0.75 - 0.08 * p.fy + (p.back % 2 == 0 ? 0.1 : 0)) : Tex.KEEP);
         t.light("neck:left+right", p -> p.back < 2 && p.fy > 0 && p.fy < 5 ? light.at(0.5 - 0.09 * p.fy) : 0);
+        if (!rare) return;
+        t.light("neck:front+left+right,chest:front,nape:left+right", p -> isFlame(t.base[p.v * t.w + p.u]) ? Rare.dim(t.base[p.v * t.w + p.u], 0.95) : 0);
     }
+
+    private static boolean isFlame(int c) { return (c >> 16 & 255) - (c & 255) > 90; }
 
     /** Dark at the root, worn down to bare bone at the point. A coloured stripe along the lower half. */
     private static void beak(Tex t, Ramp light) {
@@ -100,7 +104,7 @@ public final class Penguin implements Creature {
 
     /** Small hard eyes under a heavy brow, each in front of a burning patch. */
     private static void face(Tex t, Ramp light, Ramp head) {
-        t.fill("head,nape", p -> head.at(p.tone() + 0.06 + 0.14 * Pattern.scales(p.u, p.v, 3, 3)));
+        t.fill("head,nape", p -> head.at(p.tone() + 0.06 + 0.08 * Pattern.scales(p.u, p.v, 3, 3)));
         t.fill("brow_l", p -> head.at(p.tone() + 0.28));
         t.pens("k", "#05070A", "e", "#FFF3C4/#FFC247", "f", hex(light, 3) + "/" + hex(light, 2), "g", hex(light, 2) + "/" + hex(light, 1), "h", hex(light, 1) + "/" + hex(light, 0));
         t.flanks("head", 0, 1, "kkk.....", "keekgff.", ".kk.gffg", "....hgfg", "....hggh", ".....hh.");

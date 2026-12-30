@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -14,14 +15,14 @@ import kit.Tex;
  * brown summer coat, and the rare one is white with dark points.
  */
 public final class Rimehare implements Creature {
-    private static final Ramp WINTER = Ramp.of("#66727C", "#8E9BA5", "#B8C2C8", "#D9E0E2", "#F1F4F3");
-    private static final Ramp SLATE = Ramp.of("#39444F", "#55626E", "#74828E", "#94A1AB", "#B4BFC6");
-    private static final Ramp SUMMER = Ramp.of("#33281F", "#4D3D2F", "#6B5540", "#8B7156", "#AC9273");
-    private static final Ramp DARK = Ramp.of("#14171D", "#20252D", "#2F3640", "#424B57", "#5C6672");
-    private static final Ramp ASH = Ramp.of("#3E4650", "#5A646F", "#78838D", "#98A2AA", "#B9C1C6");
-    private static final Ramp POINTS = Ramp.of("#1B2430", "#2A3645", "#3D4C5E", "#566779", "#738496");
+    private static final Ramp WINTER = Ramp.blend(5, "#7C8890", "#C3CDD3", "#F3F6F6");
+    private static final Ramp SLATE = Ramp.blend(5, "#76838D", "#B0BCC4", "#E2E8EA");
+    private static final Ramp SUMMER = Ramp.blend(5, "#3E4A56", "#687886", "#96A5B1");
+    private static final Ramp DARK = Ramp.blend(5, "#0B0E13", "#1A2029", "#38424F");
+    private static final Ramp ASH = Ramp.blend(5, "#121720", "#242C38", "#465262");
+    private static final Ramp POINTS = Ramp.blend(5, "#0A1430", "#182A54", "#33508A");
     private static final Ramp ICE = Ramp.of("#5F9DBB", "#83C2DA", "#A9DDF0", "#D3F1FA", "#F4FDFF");
-    private static final Ramp DEEP_ICE = Ramp.of("#123A5C", "#1F5F8A", "#3C8FBC", "#7CC8E6", "#DDF7FF");
+    private static final Ramp DEEP_ICE = Ramp.blend(5, "#1A5C8C", "#45B0E6", "#E2F9FF");
     private static final Ramp TOOTH = Ramp.of("#8A7B5C", "#B9A982", "#DDD0AE", "#F0E8D0");
     private static final Ramp CLAW = Ramp.of("#1B1D22", "#30343B", "#4B5159", "#6A717A");
 
@@ -32,8 +33,8 @@ public final class Rimehare implements Creature {
     private record Coat(Ramp fur, Ramp back, Ramp mask, Ramp ice) { }
 
     private static final Coat USUAL = new Coat(WINTER, SLATE, WINTER, ICE);
-    private static final Map<String, Coat> COATS = Map.of("b", new Coat(WINTER, SUMMER, SUMMER, ICE),
-        "rare", new Coat(ASH, DARK, DARK, DEEP_ICE), "rare b", new Coat(WINTER, WINTER, POINTS, DEEP_ICE));
+    private static final Map<String, Coat> COATS = Map.of("b", new Coat(Ramp.blend(5, "#56636F", "#8695A1", "#B4C0C9"), SUMMER, SUMMER, ICE),
+        "rare", new Coat(ASH, DARK, DARK, DEEP_ICE), "rare b", new Coat(Ramp.blend(5, "#0C1838", "#1D3262", "#3E5E9A"), POINTS, POINTS, DEEP_ICE));
 
     @Override public String id() { return "rimehare"; }
 
@@ -51,15 +52,21 @@ public final class Rimehare implements Creature {
         boolean asleep = look.name().equals("asleep");
         Coat coat = COATS.getOrDefault(look.name(), USUAL);
         Ramp light = asleep ? DIM : coat.ice;
-        t.fill("*", p -> p.box.plane() ? 0 : colour(p, coat).at(p.tone() + 0.2 - muscles(p) + 0.24 * Pattern.coat(p, 0.65, 21)));
+        t.fill("*", p -> p.box.plane() ? 0 : colour(p, coat).at(p.tone() + 0.2 - muscles(p) + 0.12 * Pattern.coat(p, 0.65, 21)));
         t.fringe("bib:left", coat.fur, true, 0.8);
         t.fringe("cheek_l:left", coat.mask, true, 0.75);
         hackles(t, coat.back);
         ears(t);
-        face(t, asleep, coat);
+        boolean rare = look.name().startsWith("rare");
+        face(t, asleep, rare, coat);
         t.fill("claw_l", p -> p.face == Face.BACK || p.fx % 2 == 1 && p.face != Face.LEFT && p.face != Face.RIGHT ? 0 : CLAW.at(p.tone() + 0.2));
         t.fill("ice_*,horn_*", p -> ice(p, coat.ice));
         t.light("ice_*,horn_*", p -> glow(p, light));
+        if (rare) {
+            // The ice of a rare one is lit from the root to the tip, and has crept into its hide.
+            t.light("horn_*,ice_*", p -> light.at(p.up > 0.5 ? 1 : 0.95 - 0.7 * p.fy / Math.max(1, p.fh)));
+            Rare.veins(t, "chest,thigh_l", 6, 0.03, 31, Ramp.hex("#45B0E6"));
+        }
         // Gaps between the spikes on its toes.
         t.fill("ice_toe_l", p -> p.fx % 2 == 1 && p.face != Face.LEFT && p.face != Face.RIGHT ? 0 : Tex.KEEP);
         t.light("ice_toe_l", p -> p.fx % 2 == 1 && p.face != Face.LEFT && p.face != Face.RIGHT ? 0 : glow(p, light));
@@ -106,8 +113,8 @@ public final class Rimehare implements Creature {
     }
 
     /** Amber eyes in a dark ring under a heavy brow, a split lip, and the two gnawing teeth of a hare, no longer than they should be. */
-    private static void face(Tex t, boolean asleep, Coat coat) {
-        t.pens("k", "#17191F", "e", asleep ? "#2A2B33" : "#F2B23E/#C07A1C", "d", hex(coat.mask, 1), "m", hex(coat.mask, 2), "n", "#3A2F33");
+    private static void face(Tex t, boolean asleep, boolean rare, Coat coat) {
+        t.pens("k", "#17191F", "e", asleep ? "#2A2B33" : rare ? "#C8F3FF/#C8F3FF" : "#F2B23E/#C07A1C", "d", hex(coat.mask, 1), "m", hex(coat.mask, 2), "n", "#3A2F33");
         t.flanks("head", 0, 1, "kkk.", "keek", ".kkd", "d.d.");
         t.stamp("head", Face.FRONT, 0, 1, "kk...kk", "ek...ke", "kd...dk");
         t.fill("brow_l", p -> coat.mask.at(p.tone() - 0.32));

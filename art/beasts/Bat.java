@@ -12,14 +12,14 @@ import kit.Tex;
  * because that is what it hunts with. The rare one has lived in the deep dark: pale as bone, and what sound touches in it glows.
  */
 public final class Bat implements Creature {
-    private static final Ramp RUST = Ramp.of("#1F1412", "#38231C", "#553527", "#744A34", "#946245", "#B07C5A");
-    private static final Ramp SLATE = Ramp.of("#121318", "#1F2129", "#30333E", "#454956", "#5F6473", "#8A8F9E");
-    private static final Ramp BONE = Ramp.of("#3B3A42", "#5B5A63", "#807F87", "#A5A3A8", "#C6C3C4", "#E2DFDB");
-    private static final Ramp EMBER = Ramp.of("#2B0F0E", "#4C1B16", "#742A1D", "#9C4026", "#BF5B33", "#D98350");
-    private static final Ramp LEATHER = Ramp.of("#1A1013", "#2C1A1E", "#43272B", "#5C383A", "#78504C");
-    private static final Ramp SMOKE = Ramp.of("#0F1015", "#1A1C24", "#282B36", "#3A3E4C", "#535868");
-    private static final Ramp VEIL = Ramp.of("#22303A", "#31444F", "#466069", "#607F85", "#84A3A4");
-    private static final Ramp CHAR = Ramp.of("#120D0D", "#211717", "#342423", "#4B3530", "#694C41");
+    private static final Ramp RUST = Ramp.blend(6, "#1C1512", "#43332A", "#7C6351");
+    private static final Ramp SLATE = Ramp.blend(6, "#1B1C20", "#3D3F47", "#73767F");
+    private static final Ramp BONE = Ramp.blend(6, "#05080C", "#101820", "#27363F");
+    private static final Ramp EMBER = Ramp.blend(6, "#0C0806", "#1E1611", "#3C2F26");
+    private static final Ramp LEATHER = Ramp.blend(5, "#1C1412", "#3B2C27", "#64504A");
+    private static final Ramp SMOKE = Ramp.blend(5, "#141518", "#2E3037", "#555963");
+    private static final Ramp VEIL = Ramp.blend(5, "#06090E", "#101A22", "#22343E");
+    private static final Ramp CHAR = Ramp.blend(5, "#0A0706", "#1B1310", "#352822");
     private static final Ramp HORN = Ramp.of("#1A1716", "#3A332F", "#6B6058", "#A3968A", "#D5CABB");
 
     @Override public String id() { return "bat"; }
@@ -37,10 +37,10 @@ public final class Bat implements Creature {
         boolean rare = look.name().startsWith("rare"), second = look.name().endsWith("b");
         Ramp fur = rare ? second ? EMBER : BONE : second ? SLATE : RUST;
         Ramp skin = rare ? second ? CHAR : VEIL : second ? SMOKE : LEATHER;
-        int light = Ramp.hex(rare ? second ? "#FF8A3C" : "#3FE0D0" : second ? "#8FA8FF" : "#FFA24A");
-        int dim = Ramp.hex(rare ? second ? "#A8431C" : "#177D7C" : second ? "#3B4688" : "#8A4420");
+        int light = Ramp.hex(rare ? "#3FE0D8" : "#3AA8A8");
+        int dim = Ramp.hex(rare ? "#1C8F94" : "#1B5558");
 
-        t.fill("*", p -> p.box.plane() ? 0 : fur.at(p.tone() + 0.03 + 0.2 * Pattern.coat(p, 0.7, 5)));
+        t.fill("*", p -> p.box.plane() ? 0 : fur.at(p.tone() + 0.03 + 0.1 * Pattern.coat(p, 0.7, 5)));
         // Paler on the breast, darkest along the back.
         t.fill("ruff,torso", p -> p.face == Face.BOTTOM || p.face == Face.FRONT && p.up < 0.5 ? fur.at(0.75 + 0.2 * Pattern.coat(p, 0.7, 8))
             : p.face == Face.TOP && Math.abs(p.fx - p.fw / 2.0) < 1.5 ? fur.at(0.2) : Tex.KEEP);
@@ -53,6 +53,11 @@ public final class Bat implements Creature {
         // The sails: skin between long bones, with a hem that hangs in arcs from bone to bone.
         t.fill("sail_l:top", p -> sail(skin, p.fx, p.back, 5.5, 12.6));
         t.fill("sail_tip_l:top", p -> sail(skin, p.fx, p.back, 6.5, 12.6 - 0.04 * p.fx * p.fx));
+        if (rare) {
+            // What sound touches in it glows: the bones of its wings, brightest at the hem.
+            bones(t, "sail_l:top", 5.5, light, dim);
+            bones(t, "sail_tip_l:top", 6.5, light, dim);
+        }
         t.fill("tail:top", p -> p.back > 4 - Math.abs(p.fx - 2.5) ? 0 : skin.at(0.55 - (p.fx == 2 ? 0.2 : 0)));
 
         t.fill("ear_l", p -> ear(p.fx, p.fy) ? fur.at(p.tone() + (p.face == Face.BACK ? 0 : 0.1)) : p.face == Face.FRONT || p.face == Face.BACK || p.side() && p.fy == 0 || p.face == Face.TOP && p.fx != 2 && p.fx != 3 ? 0 : fur.at(0.4));
@@ -64,6 +69,17 @@ public final class Bat implements Creature {
         // Stretched skin that shines through where it is thinnest.
         t.fill("pouch", p -> skin.at(p.tone() + 0.35 - ((p.fx + p.fy * 2) % 5 == 0 ? 0.25 : 0)));
         t.light("pouch", p -> p.face == Face.TOP || p.face == Face.BACK ? 0 : (p.fx + p.fy * 2) % 5 == 0 ? light : p.face == Face.FRONT && p.fx > 0 && p.fx < 5 && p.fy > 0 && p.fy < 4 ? dim : 0);
+    }
+
+    private static void bones(Tex t, String box, double bay, int light, int dim) {
+        t.light(box, p -> {
+            if (t.base[p.v * t.w + p.u] >>> 24 == 0) return 0;
+            double between = p.fx % bay / bay;
+            if (between < 1 / bay) return p.back > 6 ? light : dim;
+            // One vein that leaves each bone and crosses the bay.
+            return p.back == 5 + (int) (p.fx % bay) ? dim : 0;
+        });
+        t.fill(box, p -> t.glow[p.v * t.w + p.u] >>> 24 == 0 ? Tex.KEEP : t.glow[p.v * t.w + p.u]);
     }
 
     /** Round at the top, narrow where it grows out of the head. */

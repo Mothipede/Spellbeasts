@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -25,11 +26,12 @@ public final class Newt implements Creature {
     /** What glows besides eyes and tail. */
     enum Mood { USUAL, MEND, POISON }
 
-    static final Skin CRESTED = new Skin(Ramp.of("#15191A", "#212827", "#303936", "#434E45", "#5A6656", "#78836C"), null,
-        Ramp.of("#8A3210", "#B84A12", "#DE681A", "#F28A2C"), Ramp.of("#1C1F20", "#2C2E2A", "#454232", "#6B5A34", "#94763C"));
-    static final Skin MARBLED = new Skin(Ramp.of("#14160F", "#1E2117", "#2B2F20", "#3B402B", "#4E5438", "#666D4A"),
-        Ramp.of("#26421C", "#365C24", "#4A7A2E", "#64963C", "#86B455"),
-        Ramp.of("#7A3A10", "#A85A16", "#CF7A1E", "#EBA03A"), Ramp.of("#1E2117", "#3B3A1E", "#7A3A10", "#B8601A", "#E08A30"));
+    static final Skin CRESTED = new Skin(Ramp.blend(6, "#1B2119", "#3A4632", "#64744F"), null,
+        Ramp.of("#8A3210", "#B84A12", "#DE681A", "#F28A2C"), Ramp.blend(5, "#20281A", "#3E4C30", "#667850"));
+    static final Skin MARBLED = new Skin(Ramp.blend(6, "#241F15", "#4A402C", "#786A4A"), null,
+        Ramp.of("#8A3210", "#B84A12", "#DE681A", "#F28A2C"), Ramp.blend(5, "#2A2418", "#50452E", "#7C6D4B"));
+    /** The rare ones: black as bog water, and black green. */
+    static final Skin BLACK = new Skin(Ramp.blend(6, "#070907", "#121611", "#2A3226"), null, Ramp.blend(4, "#0C0F0A", "#1E2418"), Ramp.blend(5, "#0A0D08", "#182013", "#2E3C22")), GREEN = new Skin(Ramp.blend(6, "#07120A", "#122A18", "#26502E"), null, Ramp.blend(4, "#0A160C", "#1C3A22"), Ramp.blend(5, "#0A180C", "#183A1C", "#2E6034"));
     private static final Ramp FLESH = Ramp.of("#5E2A30", "#8A4248", "#B4666A", "#D29490");
     private static final Ramp BONE = Ramp.of("#9C9478", "#C9C2A4", "#ECE7D0");
     private static final int DIM = Ramp.hex("#5E9A2C"), LIT = Ramp.hex("#A6F04A"), BRIGHT = Ramp.hex("#E4FFB0");
@@ -51,7 +53,7 @@ public final class Newt implements Creature {
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean rare = look.name().startsWith("rare");
-        Skin skin = look.base().endsWith("_b") ? MARBLED : CRESTED;
+        Skin skin = look.base().endsWith("_b") ? rare ? GREEN : MARBLED : rare ? BLACK : CRESTED;
         Mood mood = look.name().endsWith("_mend") ? Mood.MEND : look.name().endsWith("_poison") ? Mood.POISON : Mood.USUAL;
         t.fill("hips,ridge*,chest,neck,skull,snout,crown,jaw,arm_l,fore_l,thigh_l,shin_l,paw_l,foot_l", p -> hide(p, skin));
         t.fill("comb*", p -> comb(p, skin.comb, 0.75));
@@ -65,14 +67,19 @@ public final class Newt implements Creature {
         tail(t, skin, mood, "");
         tail(t, skin, mood, "extra_");
         sail(t, skin, mood);
-        if (rare) seams(t, mood);
+        if (rare) {
+            seams(t, skin, mood);
+            Rare.tips(t, "comb,comb_hips,comb_head", 3, mood == Mood.POISON ? Ramp.hex("#F28A2C") : LIT);
+            t.fill("claws_l,toes_l", p -> p.fx % 2 == 0 ? LIT : 0);
+            t.light("claws_l,toes_l", p -> p.fx % 2 == 0 ? DIM : 0);
+        }
         if (mood == Mood.POISON) poison(t, skin);
     }
 
     /** Wet black skin with round warts, and the fine white dots a crested newt has along its flanks. */
     private static int hide(Tex.Px p, Skin s) {
         double wart = wart(p.u, p.v);
-        if (p.side() && p.y < 7 && p.y > 3.5 && Pattern.hash(p.u, p.v, 21) > 0.9) return Ramp.hex("#A9B09A");
+        
         boolean wet = p.up > 0.5 && Pattern.hash(p.u / 2, p.v, 4) > 0.86;
         if (s.marbled != null) {
             // Along the middle of the back, as wide as the ridge.
@@ -82,14 +89,14 @@ public final class Newt implements Creature {
                 return s.marbled.at(p.tone() + 0.05 + wart + (wet ? 0.2 : 0));
             }
         }
-        return s.hide.at(p.tone() - 0.08 + wart + (wet ? 0.24 : 0) + 0.08 * Pattern.patches(p.x, p.y, p.z, 4, 5));
+        return s.hide.at(p.tone() - 0.08 + wart + (wet ? 0.12 : 0) + 0.06 * Pattern.patches(p.x, p.y, p.z, 4, 5));
     }
 
     /** Bumps two pixels wide, lit from the upper left. */
     private static double wart(int u, int v) {
         int col = Math.floorDiv(u, 4), slid = v + (col & 1) * 2, row = Math.floorDiv(slid, 4), x = Math.floorMod(u, 4), y = Math.floorMod(slid, 4);
         if (Pattern.hash(col, row, 13) > 0.5 || x > 2 || y > 2) return 0;
-        return x == 0 && y == 0 ? 0.24 : x < 2 && y < 2 ? 0.1 : -0.1;
+        return x == 0 && y == 0 ? 0.18 : x < 2 && y < 2 ? 0.08 : -0.06;
     }
 
     /** A flat sheet with a torn upper edge, held up by darker rays. */
@@ -105,7 +112,7 @@ public final class Newt implements Creature {
         t.fill("chest,hips,neck,jaw,arm_l,thigh_l", p -> {
             boolean low = p.up < -0.5 || p.side() && p.fy >= p.fh - 1 - (int) (Pattern.hash(p.fx / 2, p.box.d, 9) * (p.fh > 5 ? 3.4 : 1.8));
             if (!low) return Tex.KEEP;
-            if (Pattern.field(p.x / 2.2, p.y / 2.2, p.z / 2.2, 17) > 0.64) return s.hide.step(0);
+            if (Pattern.field(p.x / 2.2, p.y / 2.2, p.z / 2.2, 17) > 2) return s.hide.step(0);
             return s.belly.at(p.tone() + (p.up < -0.5 ? 0.55 : 0.2));
         });
     }
@@ -182,24 +189,24 @@ public final class Newt implements Creature {
     private static boolean isWart(int u, int v) { return wart(u, v) > 0; }
 
     /** Where it was torn, it knitted: ragged scars with stitches across. They light up each time it mends, and hardly show in between. */
-    private static void seams(Tex t, Mood mood) {
-        seam(t, mood, "chest", 4, 5);
-        seam(t, mood, "hips", 5, 6);
-        seam(t, mood, "skull", 3, 7);
-        seam(t, mood, "neck", 2, 8);
-        for (String box : new String[] {"arm_l", "thigh_l"}) seam(t, mood, box, 2, 9);
+    private static void seams(Tex t, Skin s, Mood mood) {
+        seam(t, s, mood, "chest", 4, 5);
+        seam(t, s, mood, "hips", 5, 6);
+        seam(t, s, mood, "skull", 3, 7);
+        seam(t, s, mood, "neck", 2, 8);
+        for (String box : new String[] {"arm_l", "thigh_l"}) seam(t, s, mood, box, 2, 9);
     }
 
-    private static void seam(Tex t, Mood mood, String box, int at, int seed) {
+    private static void seam(Tex t, Skin s, Mood mood, String box, int at, int seed) {
         java.util.function.ToIntFunction<Tex.Px> kind = p -> {
             if (p.face == Face.FRONT || p.face == Face.BACK || p.up < -0.5) return 0;
             // One coordinate runs along the seam and one across it, the same on the flank and on the back.
             int along = p.side() ? p.fy : p.fx, off = p.back - at - (Pattern.hash(along / 2, 1, seed) > 0.5 ? 1 : 0);
             return off == 0 ? 1 : Math.abs(off) == 1 ? along % 3 == 1 ? 2 : 3 : 0;
         };
-        t.fill(box, p -> switch (kind.applyAsInt(p)) { case 1 -> DIM; case 2 -> BONE.at(0.6); case 3 -> FLESH.at(p.tone()); default -> Tex.KEEP; });
+        t.fill(box, p -> switch (kind.applyAsInt(p)) { case 1 -> LIT; case 2 -> s.hide.at(0.95); case 3 -> s.hide.at(0.05); default -> Tex.KEEP; });
         t.light(box, p -> switch (kind.applyAsInt(p)) {
-            case 1 -> mood == Mood.MEND ? BRIGHT : Pattern.hash(p.u, p.v, seed) > 0.4 ? DIM : 0;
+            case 1 -> mood == Mood.MEND ? BRIGHT : LIT;
             case 2 -> mood == Mood.MEND ? LIT : 0;
             default -> 0;
         });

@@ -22,30 +22,20 @@ public final class Leadtoad implements Creature {
      */
     private record Colours(Ramp hide, Ramp plate, Ramp belly, Ramp light, String eye, String eyeLow) { }
 
+    private static final Ramp AMETHYST = Ramp.of("#5E4A9A", "#8E74D6", "#CDB8FF", "#F2EAFF");
+    private static final Ramp BLAZE = Ramp.of("#3A1F7A", "#6A3FD0", "#9E6BFF", "#CDB0FF", "#F6EEFF");
     /** Old lead with a violet light. */
-    private static final Colours LEAD = new Colours(
-        Ramp.of("#30313C", "#3D3F4C", "#4A4C5A", "#646778", "#7C7F92", "#989BAC"),
-        Ramp.of("#3A3B47", "#525463", "#6C6F81", "#888B9D", "#A9ACBA", "#C6C8D2"),
-        Ramp.of("#7C6A58", "#9C8872", "#B8A48C", "#CDBBA3"),
-        Ramp.of("#5E4A9A", "#8E74D6", "#CDB8FF", "#F2EAFF"), "#F2A93B", "#C97F24");
+    private static final Colours LEAD = new Colours(Ramp.blend(6, "#33353C", "#5E626D", "#9A9FAA"), Ramp.blend(6, "#3A3D45", "#6E7380", "#B4B9C4"),
+        Ramp.blend(4, "#6B6A6E", "#939298", "#BFBEC2"), AMETHYST, "#CDB8FF", "#8E74D6");
     /** Brown as mud, with nearly black plates and a cold light. */
-    private static final Colours MUD = new Colours(
-        Ramp.of("#26231F", "#36312B", "#494238", "#625949", "#7F745D", "#9C9075"),
-        Ramp.of("#1E2026", "#2D3038", "#40444E", "#585D69", "#787E8B", "#9BA2AE"),
-        Ramp.of("#6E6A5C", "#8D8874", "#A9A48C", "#C2BDA6"),
-        Ramp.of("#1F6F78", "#36A7AC", "#8FE6DF", "#E6FFFA"), "#D8D27A", "#A39A45");
+    private static final Colours MUD = new Colours(Ramp.blend(6, "#1C1D22", "#383A42", "#656873"), Ramp.blend(6, "#25262C", "#494C56", "#7F838F"),
+        Ramp.blend(4, "#4A4A50", "#6C6C74", "#92929A"), AMETHYST, "#CDB8FF", "#8E74D6");
     /** Black slag, orange inside. */
-    private static final Colours SLAG = new Colours(
-        Ramp.of("#121114", "#1C1A1E", "#29262B", "#3A363C", "#524C52", "#6E666B"),
-        Ramp.of("#1A181C", "#2A272C", "#3E3A40", "#575157", "#746D72", "#948C8F"),
-        Ramp.of("#3A1F1A", "#56302A", "#74463A", "#93604E"),
-        Ramp.of("#8E1F0A", "#D4430F", "#FF7A1F", "#FFB347", "#FFE9A8"), "#FFE9A8", "#FF7A1F");
+    private static final Colours SLAG = new Colours(Ramp.blend(6, "#0A090B", "#19171A", "#37333A"), Ramp.blend(6, "#0E0D10", "#211F23", "#454148"),
+        Ramp.blend(4, "#0E0C13", "#262130"), BLAZE, "#EADCFF", "#A884F0");
     /** A crust of rust, dark red inside. */
-    private static final Colours RUST = new Colours(
-        Ramp.of("#1C1412", "#2C1F1B", "#412D26", "#5A4035", "#785747", "#96725E"),
-        Ramp.of("#2A2523", "#3E3734", "#574E49", "#736862", "#91857D", "#B0A49B"),
-        Ramp.of("#2E2523", "#463936", "#5F4F4A", "#7B6861"),
-        Ramp.of("#6A0F0A", "#B3200F", "#EB4318", "#FF7C35", "#FFC98A"), "#FFC98A", "#EB4318");
+    private static final Colours RUST = new Colours(Ramp.blend(6, "#120B1E", "#2A1D42", "#4E3B70"), Ramp.blend(6, "#170F26", "#34264F", "#5E4A82"),
+        Ramp.blend(4, "#150D22", "#35254C"), BLAZE, "#EADCFF", "#A884F0");
 
     @Override public String id() { return "leadtoad"; }
 
@@ -86,7 +76,7 @@ public final class Leadtoad implements Creature {
 
     /** How far a pixel is from the middle of the nearest crack: thin lines that carry on round the corners. */
     private static double crackAt(Tex.Px p) {
-        return Math.abs(Pattern.field(p.x / 2.6, p.y / 2.6, p.z / 2.6, 21) - 0.5);
+        return Math.abs(Pattern.field(p.x / 4.2, p.y / 4.2, p.z / 4.2, 21) - 0.5);
     }
 
     /**
@@ -98,12 +88,12 @@ public final class Leadtoad implements Creature {
         String cracked = "plate_*:sides+top,slag_*,fist_l,torso:sides+back,rump:sides+top,head:sides+top,thigh_l,arm_l";
         t.fill(cracked, p -> {
             double crack = crackAt(p);
-            return crack < 0.02 ? c.light.at(0.6) : crack < 0.045 ? c.light.at(0.1) : Tex.KEEP;
+            return crack < 0.014 ? c.light.at(0.6) : crack < 0.026 ? c.light.at(0.1) : Tex.KEEP;
         });
         t.light(cracked, p -> {
             double crack = crackAt(p);
-            return hot ? crack < 0.03 ? c.light.at(0.95) : crack < 0.055 ? c.light.at(0.55) : crack < 0.085 ? c.light.at(0.05) : 0
-                : crack < 0.02 ? c.light.at(0.45) : crack < 0.045 ? c.light.at(0.05) : 0;
+            return hot ? crack < 0.012 ? c.light.at(0.95) : crack < 0.026 ? c.light.at(0.55) : crack < 0.036 ? c.light.at(0.05) : 0
+                : crack < 0.014 ? c.light.at(0.6) : crack < 0.026 ? c.light.at(0.2) : 0;
         });
         // The skin of the throat is thin: the melt shows between dark blotches, most where it hangs lowest.
         t.fill("throat", p -> throat(p) < 0.42 ? c.belly.at(p.tone() * 0.6) : c.light.at(throat(p) < 0.62 ? 0.02 : 0.3));
@@ -118,7 +108,7 @@ public final class Leadtoad implements Creature {
     private static double wart(int u, int v) {
         int col = Math.floorDiv(u, 4), row = Math.floorDiv(v + (col & 1) * 2, 4), x = Math.floorMod(u, 4), y = Math.floorMod(v + (col & 1) * 2, 4);
         if (Pattern.hash(col, row, 3) > 0.45 || x > 2 || y > 2 || x == 2 && y == 0) return 0;
-        return x == 0 && y == 0 ? 0.26 : x < 2 && y < 2 ? 0.12 : -0.12;
+        return x == 0 && y == 0 ? 0.18 : x < 2 && y < 2 ? 0.08 : -0.07;
     }
 
     /** Cast plates with a worn rim and a dent or two. Below them and on their inside is the light. */
@@ -126,7 +116,7 @@ public final class Leadtoad implements Creature {
         t.fill("plate_*", p -> {
             boolean rim = p.fy == 0;
             boolean dent = Pattern.hash(p.u, p.v, 5) > 0.85;
-            return c.plate.at(p.tone() + (rim ? 0.12 : dent ? -0.2 : -0.08));
+            return c.plate.at(p.tone() + (rim ? 0.12 : dent ? -0.13 : -0.08));
         });
         t.fill("core:top", p -> c.light.at(core(p)));
         t.light("core:top", p -> c.light.at(core(p)));

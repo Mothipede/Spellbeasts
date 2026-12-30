@@ -20,11 +20,11 @@ public final class Gravemare implements Creature {
     private record Skin(Ramp hide, Ramp hollow, Ramp hoof, Ramp bone, Ramp fire, Ramp leather) { }
 
     private static final Skin BLACK = new Skin(
-        Ramp.of("#1B1B1F", "#26262B", "#37383F", "#4B4D57", "#626570"), Ramp.of("#111114", "#1B1B1F"), Ramp.of("#121214", "#1E1E22", "#2E2F35"),
+        Ramp.blend(6, "#1D1D22", "#383A42", "#5C5F6A"), Ramp.of("#111114", "#1B1B1F"), Ramp.of("#121214", "#1E1E22", "#2E2F35"),
         Ramp.of("#5E5A50", "#8D8875", "#B9B4A2", "#D6D2C2"), Ramp.of("#1B6F78", "#2FA3A6", "#52D6D0", "#A6F5EC", "#E9FFFB"),
         Ramp.of("#24160F", "#3B2418", "#573723", "#744D32"));
     private static final Skin SAND = new Skin(
-        Ramp.of("#2A1F1A", "#3A2C24", "#503E32", "#665143", "#7E6756"), Ramp.of("#1A120F", "#2A1F1A"), Ramp.of("#17110E", "#241B17", "#352923"),
+        Ramp.blend(6, "#2C211B", "#524136", "#7C6858"), Ramp.of("#1A120F", "#2A1F1A"), Ramp.of("#17110E", "#241B17", "#352923"),
         Ramp.of("#6B5D4C", "#9A8A70", "#C6B698", "#E2D6BC"), Ramp.of("#175C94", "#1F8FC4", "#3FC4E8", "#9BEBFA", "#EAFDFF"),
         Ramp.of("#1C1A1C", "#2E2A2C", "#443D3E", "#5C5252"));
     private static final Ramp IRON = Ramp.of("#3E3A3A", "#5E5A5A", "#85817E", "#A8A49E");
@@ -50,13 +50,14 @@ public final class Gravemare implements Creature {
     @Override public void paint(Tex t, Look look, int frame) {
         boolean sand = look.base().endsWith("_b"), rare = look.name().startsWith("rare"), flares = look.name().endsWith("_flare");
         Skin skin = sand ? SAND : BLACK;
+        if (rare) skin = new Skin(sand ? Ramp.blend(6, "#0E0906", "#1E1510", "#3A2B22") : Ramp.blend(6, "#060608", "#101014", "#24252C"), skin.hollow, skin.hoof, skin.bone, skin.fire, skin.leather);
         hide(t, skin);
-        if (sand) hollows(t, skin);
+        
         skull(t, skin);
-        fire(t, skin.fire, frame, flares);
-        croup(t, skin.fire, frame, flares);
+        fire(t, skin.fire, frame, flares || rare);
+        croup(t, skin.fire, frame, flares || rare);
         tack(t, skin);
-        if (rare || flares) burn(t, skin.fire, frame, rare && flares ? 1 : flares ? 0.75 : 0.45);
+        if (rare || flares) burn(t, skin.fire, frame, rare ? 1 : 0.75);
     }
 
     /** Short tight hide: broad planes of light, ribs standing out, darker legs and dull hooves. */

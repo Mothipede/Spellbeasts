@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -15,20 +16,15 @@ public final class Owl implements Creature {
     /** The colours of one skin. */
     private record Skin(Ramp dark, Ramp pale, Ramp face, String eye, String heart) { }
 
-    private static final Ramp BONE = Ramp.of("#6A5E50", "#A1937D", "#CBBFA6", "#E6DDC8", "#F4EEDF");
     private static final Ramp HORN = Ramp.of("#0C0B0C", "#1D1B1D", "#37333A", "#5F5A62", "#8D8791");
 
-    private static final Skin BARK = new Skin(Ramp.of("#1C1410", "#2F2119", "#463224", "#5F4530", "#7A5B3E", "#987650"),
-        Ramp.of("#4B4238", "#6E6253", "#948671", "#B7AA92", "#D3C9B4"), BONE, "#FF9A1F", "#FFE07A");
+    private static final Skin BARK = new Skin(Ramp.blend(6, "#24180F", "#4E3826", "#7C5E40"), Ramp.blend(5, "#4A3827", "#6E563E", "#957A5A"), Ramp.blend(5, "#6A543C", "#A38764", "#CDB48E"), "#FF9A1F", "#FFE07A");
     /** B: the grey of birch and lichen, with yellow eyes. */
-    private static final Skin BIRCH = new Skin(Ramp.of("#17181A", "#26282B", "#3B3E41", "#54585B", "#717677", "#90958F"),
-        Ramp.of("#585B59", "#7E827E", "#A4A8A1", "#C5C8BF", "#DFE1D9"), Ramp.of("#5F625F", "#92958F", "#BDC0B8", "#DADCD4", "#EFF0EA"), "#FFD21F", "#FFF6B0");
+    private static final Skin BIRCH = new Skin(Ramp.blend(6, "#211D19", "#453E36", "#71675A"), Ramp.blend(5, "#403930", "#655B4E", "#8D8170"), Ramp.blend(5, "#5E5548", "#968A78", "#C3B8A3"), "#FF9A1F", "#FFE07A");
     /** The rare one: as dark as the inside of a hollow tree, with gold in it. */
-    private static final Skin SOOT = new Skin(Ramp.of("#0D0B0B", "#181415", "#262021", "#372F2E", "#4B403C", "#63554C"),
-        Ramp.of("#332A26", "#54463C", "#776553", "#9A866D", "#B9A689"), Ramp.of("#4A4038", "#7C6D5D", "#A89780", "#C9BAA0", "#DFD3BC"), "#FFB52E", "#FFF0A8");
+    private static final Skin SOOT = new Skin(Ramp.blend(6, "#080707", "#141112", "#2A2424"), Ramp.blend(5, "#120F0F", "#201B1B", "#352D2C"), Ramp.blend(5, "#0E0B0B", "#1C1615", "#2C2220"), "#FF9A1F", "#FFF0A8");
     /** Its B: as white as a pale oak, with orange eyes like resin. */
-    private static final Skin PALE = new Skin(Ramp.of("#4A453E", "#77716A", "#9F998F", "#C1BBAF", "#DAD5CA", "#ECE8DF"),
-        Ramp.of("#8A857A", "#B3AEA2", "#D0CCC0", "#E6E3D9", "#F5F3EC"), Ramp.of("#8A8478", "#B8B2A5", "#D9D4C8", "#ECE8DF", "#FAF8F3"), "#FF7A1A", "#FFD79A");
+    private static final Skin PALE = new Skin(Ramp.blend(6, "#120B08", "#24170F", "#42301F"), Ramp.blend(5, "#1C120C", "#33231A", "#4E3928"), Ramp.blend(5, "#8A8070", "#C9BFAB", "#F4EEDF"), "#FF8A14", "#FFE9A0");
 
     @Override public String id() { return "owl"; }
 
@@ -63,6 +59,13 @@ public final class Owl implements Creature {
             wingEyes(t, skin, words.contains("spots") || words.contains("flare"));
         }
         face(t, skin, words.contains("flare"));
+        if (rare) {
+            int light = Ramp.hex(skin.eye);
+            Rare.tips(t, "horn_end_*,horn_long_l", 3, light);
+            // The rim of its eyes burns, and what it kills with is lit from below.
+            t.light("disc_l:front", p -> (p.fx == p.fw - 1 || p.fy == 0) ? Rare.dim(light, 0.55) : Tex.KEEP);
+            t.light("hook_*", p -> p.side() && p.down == p.fh - 1 || p.up < -0.5 ? Rare.dim(light, 0.8) : 0);
+        }
         // The wings have a light of their own, drawn over the one of the eyes.
         if (words.contains("spots")) t.light("disc_l", p -> 0);
         t.fill("shin_l,sole_l,toe_*", p -> pale.at(p.tone() - 0.18 + (p.fy % 2 == 0 ? 0.12 : 0)));

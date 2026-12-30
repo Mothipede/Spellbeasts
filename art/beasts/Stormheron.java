@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -18,14 +19,12 @@ public final class Stormheron implements Creature {
     private static final Ramp DARK = Ramp.of("#161C27", "#212A39", "#2D394B", "#3B4A5F");
     private static final Ramp SLATE = Ramp.of("#2F3D50", "#3D4F66", "#4B5F78", "#5A718C", "#6A829C", "#8199B0");
     private static final Colours GREY = new Colours(SLATE, DARK, SLATE,
-        Ramp.of("#8E9DAA", "#B3C1CB", "#D9E4EA", "#F1F6F8"), Ramp.of("#8A6423", "#BB8C2C", "#E3B23C", "#F3D272"), Ramp.of("#4E4A37", "#6D6748", "#8B8359", "#A89F70"));
-    private static final Colours GOLIATH = new Colours(Ramp.of("#2C3340", "#3A4352", "#4A5464", "#5B6677", "#6E798A", "#858F9E"), DARK,
-        Ramp.of("#4A2114", "#66301C", "#824127", "#9C5535", "#B46B47"), Ramp.of("#A08C7C", "#C4B3A2", "#E2D7C8", "#F5EFE4"),
-        Ramp.of("#33323A", "#4B4B55", "#686872", "#8B8B94"), Ramp.of("#26262C", "#37373F", "#4A4A54", "#5F5F6A"));
+        Ramp.of("#8E9DAA", "#B3C1CB", "#D9E4EA", "#F1F6F8"), Ramp.blend(4, "#2E3440", "#6C7482"), Ramp.blend(4, "#2E3440", "#6C7482"));
+    private static final Colours GOLIATH = new Colours(Ramp.blend(6, "#4C5868", "#7D8B9C", "#AEBBC8"), DARK, Ramp.blend(6, "#4C5868", "#7D8B9C", "#AEBBC8"), Ramp.blend(4, "#A9B5C0", "#EDF2F5"), Ramp.blend(4, "#2E3440", "#6C7482"), Ramp.blend(4, "#2E3440", "#6C7482"));
 
-    private static final Ramp CHAR = Ramp.of("#0C0E13", "#151920", "#20262F", "#2D3540", "#3D4753");
-    private static final Ramp ASH = Ramp.of("#353B42", "#555D65", "#7A848C", "#A0AAB1");
-    private static final Ramp BLEACHED = Ramp.of("#7E8186", "#9DA0A4", "#BCBEC0", "#D6D7D6", "#EBEBE8");
+    private static final Ramp CHAR = Ramp.blend(6, "#07080B", "#14171D", "#2B313B");
+    private static final Ramp ASH = Ramp.blend(5, "#14171D", "#262B34", "#404857");
+    private static final Ramp BLEACHED = Ramp.blend(6, "#0A1220", "#182742", "#31476C");
     private static final Ramp COPPER = Ramp.of("#3F5A4C", "#5C8A73", "#A0623F", "#C98058");
 
     /** Set at the start of each painting. */
@@ -74,10 +73,17 @@ public final class Stormheron implements Creature {
             return (bleached ? BLEACHED : pale ? ASH : CHAR).at(p.tone() + 0.06 + 0.2 * Pattern.scales(p.u, p.v, 3, 3));
         });
         t.fringe("plume:left", bleached ? BLEACHED : ASH, true, 0.5);
-        String branches = "torso,rump,breast,neck_*,thigh_l,wing_arm_l";
-        t.fill(branches, p -> branch(p) == 0 ? Tex.KEEP : bleached ? CHAR.at(branch(p) > 1 ? 0.1 : 0.7) : Ramp.hex(branch(p) > 1 ? "#4C7F9C" : "#2E4C60"));
-        t.light(branches, p -> branch(p) == 0 ? 0 : calling ? Ramp.hex(branch(p) > 1 ? "#A9E4FF" : "#2F7FB0") : branch(p) > 1 ? Ramp.hex("#173E57") : 0);
-        t.light("knob_*", p -> calling ? Ramp.hex(p.up > 0.5 ? "#C4EDFF" : "#4FA6D6") : p.up > 0.5 && p.fx == 1 && p.fy == 1 ? Ramp.hex("#3B7EA3") : 0);
+        t.fill("skull", p -> CHAR.at(p.tone()));
+        t.pens("e", "#C4EDFF/#C4EDFF", "k", "#050608");
+        t.flanks("skull", 0, 0, "kkkkkk", "eekkkk", "ekk.kk");
+        t.stamp("skull", Face.FRONT, 0, 0, "kkkk", "e..e", "e..e");
+        t.fill("wing_feathers_l,primaries_l", p -> t.base[p.v * t.w + p.u] >>> 24 == 0 ? Tex.KEEP : (bleached ? BLEACHED : CHAR).at(0.3));
+        t.light("quill*", p -> Ramp.hex(p.z > 0 ? "#8AD6FF" : "#3E93C4"));
+        t.fill("quill*", p -> Ramp.hex(p.z > 0 ? "#8AD6FF" : "#3E93C4"));
+        String branches = "torso,rump,breast,neck_*,wing_arm_l";
+        t.fill(branches, p -> branch(p) == 0 ? Tex.KEEP : Ramp.hex(branch(p) > 1 ? "#58B8E8" : "#2E5F7C"));
+        t.light(branches, p -> branch(p) == 0 ? 0 : calling ? Ramp.hex(branch(p) > 1 ? "#A9E4FF" : "#2F7FB0") : Ramp.hex(branch(p) > 1 ? "#58B8E8" : "#1F4C66"));
+        t.light("knob_*", p -> calling ? Ramp.hex(p.up > 0.5 ? "#C4EDFF" : "#4FA6D6") : p.up > 0.5 ? Ramp.hex("#8AD6FF") : Ramp.hex("#2C6E98"));
         if (calling) t.light("rod_*", p -> p.fy % 3 == 0 ? Ramp.hex("#6FC7F2") : 0);
     }
 
@@ -85,8 +91,8 @@ public final class Stormheron implements Creature {
     private static int branch(Tex.Px p) {
         int across = p.side() ? p.back + p.fx * (p.face == Face.FRONT ? 1 : 0) : p.fx, along = p.side() ? p.fy : p.back;
         int bend = Math.abs(Math.floorMod(along, 6) - 3) - 1;
-        int from = Math.floorMod(across - bend + (int) p.box.name.charAt(0), 7);
-        return from == 0 ? 2 : from == 1 + Math.floorMod(along, 3) && Pattern.hash(across, along, 12) > 0.45 ? 1 : 0;
+        int from = Math.floorMod(across - bend + (int) p.box.name.charAt(0), 11);
+        return from == 0 ? 2 : from == 1 + Math.floorMod(along, 3) && Pattern.hash(across, along, 12) > 0.7 ? 1 : 0;
     }
 
     /** Slate shoulders over black flight feathers, with a pale line between them. */

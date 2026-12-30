@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -33,19 +34,17 @@ public final class Mockmonkey implements Creature {
      */
     private record Skin(Ramp fur, Ramp mane, Ramp face, Ramp ridge, Ramp beard, String eye) { }
 
-    private static final Ramp OLIVE = Ramp.of("#1B1710", "#2E281A", "#453C26", "#5F5335", "#7D6E48", "#9A8A5E");
-    private static final Ramp DARK = Ramp.of("#14110D", "#231E16", "#372F21", "#4E4430", "#6B5D42", "#8F7F5B");
-    private static final Ramp SILVER = Ramp.of("#26262A", "#3D3D42", "#5D5D62", "#84848A", "#ACABAE", "#D2D0CE");
-    private static final Ramp SOOT = Ramp.of("#0F0C0D", "#1B1617", "#292122", "#3A2E2C", "#51403A", "#6B564B");
-    private static final Ramp GREY = Ramp.of("#1E1D21", "#34333A", "#54535C", "#7B7A83", "#A5A4AA", "#CDCBCB");
+    private static final Ramp OLIVE = Ramp.blend(6, "#231F12", "#494229", "#776C48");
+    private static final Ramp DARK = Ramp.blend(6, "#1A170D", "#38321F", "#5C533A");
+    private static final Ramp SOOT = Ramp.blend(6, "#17110F", "#342825", "#5B4840");
     private static final Ramp SKIN = Ramp.of("#1D191A", "#312B2B", "#4B4341", "#6A5F5A", "#8A7D75");
-    private static final Ramp PALE = Ramp.of("#5B5148", "#8C7F70", "#B9AC98", "#DDD2BD", "#F1EADA");
     private static final Ramp BLUE = Ramp.of("#1D3357", "#2F5487", "#4A7DB8", "#7FAAD6", "#A9C8E6");
-    private static final Ramp GOLD = Ramp.of("#6B3D10", "#A3631B", "#D18E2F", "#EDB95A");
-    private static final Skin A = new Skin(OLIVE, DARK, SKIN, BLUE, GOLD, "#F2A93B/#F2A93B");
-    private static final Skin A_RARE = new Skin(DARK, SILVER, SKIN, BLUE, SILVER, "#F6D37A/#F6D37A");
-    private static final Skin B = new Skin(SOOT, SOOT, PALE, PALE, PALE, "#E8542A/#FF6A2E");
-    private static final Skin B_RARE = new Skin(SOOT, GREY, PALE, PALE, GREY, "#E9E3D2/#FFF3D0");
+    private static final Ramp BLACK = Ramp.blend(6, "#08080A", "#151519", "#2C2D34"), MANTLE = Ramp.blend(6, "#22252C", "#4A505B", "#7C8490"),
+        GLARE = Ramp.blend(5, "#1748A8", "#2E7BE8", "#6FC0FF");
+    private static final Skin A = new Skin(OLIVE, DARK, SKIN, BLUE, DARK, "#F2A93B/#F2A93B");
+    private static final Skin A_RARE = new Skin(BLACK, BLACK, SKIN, GLARE, BLACK, "#6FC0FF/#6FC0FF");
+    private static final Skin B = new Skin(SOOT, SOOT, SKIN, BLUE, SOOT, "#F2A93B/#F2A93B");
+    private static final Skin B_RARE = new Skin(BLACK, MANTLE, SKIN, GLARE, BLACK, "#6FC0FF/#6FC0FF");
 
     @Override public String id() { return "mockmonkey"; }
 
@@ -76,7 +75,7 @@ public final class Mockmonkey implements Creature {
         t.fill("*", p -> p.box.plane() ? 0 : skin.fur.at(p.tone() + 0.1 + 0.2 * Pattern.coat(p, 0.6, 11)));
         t.fill("belly", p -> skin.fur.at(p.tone() - 0.1 + (p.fy % 2 == 0 ? 0.16 : 0)));
         // Long hair in strands, darker along the spine.
-        t.fill("cape", p -> skin.mane.at(p.tone() + 0.1 + (Math.abs(p.x) < 1 ? -0.18 : 0.04) + 0.34 * Pattern.coat(p, 0.7, 13)));
+        t.fill("cape", p -> skin.mane.at(p.tone() + 0.1 + (Math.abs(p.x) < 1 ? -0.18 : 0.04) + 0.18 * Pattern.coat(p, 0.5, 13)));
         t.fringe("cape_side_l:left", skin.mane, true, 0.5);
         t.fringe("crest:left", skin.mane, false, 0.45);
         t.fringe("tuft:left", skin.mane, false, 0.6);
@@ -88,9 +87,14 @@ public final class Mockmonkey implements Creature {
         t.fill("claw_l,toe_l", p -> p.face == Face.TOP || p.face == Face.BOTTOM ? p.fx % 2 == 1 ? 0 : BONE.at(0.6)
             : p.face == Face.FRONT ? p.fx % 2 == 1 ? 0 : BONE.at(0.8 - 0.3 * p.fy) : p.face == Face.BACK ? 0 : BONE.at(0.5 - 0.25 * p.fy));
         t.fill("tail_3,tail_4", p -> skin.mane.at(p.tone() + (Math.floorMod((int) Math.floor(p.z), 3) == 0 ? -0.2 : 0.2)));
-        if (rare) t.fill("head,brow", p -> skin.mane.at(p.tone() - 0.1 + 0.2 * Pattern.coat(p, 0.6, 11)));
         face(t, skin);
         things(t);
+        if (rare) {
+            // The colours of its face burn.
+            t.light("ridge_l", p -> t.base[p.v * t.w + p.u]);
+            t.light("muzzle:front+top", p -> t.base[p.v * t.w + p.u] == Ramp.hex("#AE2B25") ? Ramp.hex("#D8342A") : 0);
+            Rare.gashes(t, "torso", 2, 1, 6, Ramp.hex("#2E7BE8"), Ramp.hex("#2560B8"));
+        }
         if (look.name().endsWith("copying")) t.light("cape,cape_side_l,arm_l,crest", p -> glow(t, p));
     }
 
@@ -134,6 +138,6 @@ public final class Mockmonkey implements Creature {
         boolean arm = p.box.name.startsWith("arm");
         if (t.base[p.v * t.w + p.u] >>> 24 == 0 || arm && (p.side() ? p.fy > 1 : p.up < 0)) return 0;
         double lock = Pattern.hash(p.side() ? p.fx : p.fx / 2, p.side() ? p.fy / 2 : p.fy, 13) + (Math.abs(p.x) > 2 ? 0.1 : -0.1);
-        return lock < 0.6 ? 0 : Ramp.hex(lock < 0.85 ? "#8E2A17" : "#F0602C");
+        return lock < 0.7 ? 0 : Ramp.hex(lock < 0.85 ? "#1D4FA6" : "#4A9BF0");
     }
 }

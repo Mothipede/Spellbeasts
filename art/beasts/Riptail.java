@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -20,21 +21,17 @@ public final class Riptail implements Creature {
     private static final Ramp IRON = Ramp.of("#3A2A24", "#63463A", "#8F6048", "#B98560");
     private static final Ramp TRIDENT = Ramp.of("#1B4744", "#2A6C66", "#3F948A", "#6FC5B4", "#B7F0DC");
     private static final int GUMS = Ramp.hex("#5A2A28");
-    private static final int SCAR = Ramp.hex("#A08A80");
+    private static final int SCAR = Ramp.hex("#3FC4AE");
 
     /** The colours of one look. */
     private record Colours(Ramp fur, Ramp throat, Ramp saw) { }
 
     private static final Ramp TEAL = Ramp.of("#1C6663", "#2F9E9A", "#45C4BD", "#A6F2EA");
-    private static final Ramp GREEN = Ramp.of("#1F5C48", "#2F8A66", "#57B98A", "#C2F5D2");
-    private static final Colours BLACK = new Colours(Ramp.of("#15100E", "#201815", "#2E231D", "#3F3028", "#574337"),
-        Ramp.of("#6E5A45", "#93795D", "#B89C7B", "#D3BB99"), TEAL);
-    private static final Colours CHESTNUT = new Colours(Ramp.of("#24140D", "#3A2115", "#553220", "#70452D", "#8F6142"),
-        Ramp.of("#8A7350", "#B59A6C", "#DCC592", "#F2E3B8"), GREEN);
-    private static final Colours GREY = new Colours(Ramp.of("#16181A", "#24282B", "#363B3F", "#4D5458", "#6E7679"),
-        Ramp.of("#5B5146", "#7C6F5E", "#9C8E7A", "#B9AC97"), TEAL);
-    private static final Colours WEED = new Colours(Ramp.of("#12150F", "#1E231A", "#2D3426", "#404A34", "#5B6847"),
-        Ramp.of("#565238", "#77714E", "#9A936A", "#B8B28A"), GREEN);
+    private static final Ramp LIT = Ramp.blend(4, "#1E7A70", "#3FC4AE", "#C6FFF0");
+    private static final Colours BLACK = new Colours(Ramp.blend(6, "#1F1510", "#3C2A20", "#614736"), Ramp.blend(5, "#4E3B2C", "#7A604A", "#A1856A"), TEAL);
+    private static final Colours CHESTNUT = new Colours(Ramp.blend(6, "#2B1A10", "#573822", "#865C3C"), Ramp.blend(5, "#5E452F", "#8E6E4E", "#B8966E"), TEAL);
+    private static final Colours GREY = new Colours(Ramp.blend(6, "#07090A", "#13191B", "#2B3538"), Ramp.blend(5, "#12181A", "#232D30", "#3A474A"), LIT);
+    private static final Colours WEED = new Colours(Ramp.blend(6, "#051211", "#0D2625", "#1D4643"), Ramp.blend(5, "#0D2221", "#1C3E3B", "#33605B"), LIT);
 
     @Override public String id() { return "riptail"; }
 
@@ -65,8 +62,15 @@ public final class Riptail implements Creature {
         saw(t, c, works);
         t.fill("stone", p -> Stone.colour(p, -1.5));
         irons(t, works);
-        if (rare) scars(t);
-        if (rare && second) weed(t);
+        if (rare) {
+            scars(t);
+            // Its saw never goes dull, the sea is in its wounds, and the trident hums.
+            if (!works) {
+                t.light("saw_*", p -> tooth(p) < 0 ? 0 : c.saw.at(tooth(p) - 0.25));
+                t.light("fork_1,prong_*", p -> TRIDENT.at(0.3 + 0.3 * p.tone()));
+            }
+            Rare.gashes(t, "hips", 1, 1, 7, Ramp.hex("#3FC4AE"), Ramp.hex("#2A9A88"));
+        }
     }
 
     /** Long wet locks: light strokes that run back along the body. */
@@ -89,7 +93,7 @@ public final class Riptail implements Creature {
         // Every second pixel is a tooth, the rest is air.
         t.fill("teeth,teeth_low", p -> !p.side() ? Ramp.hex("#3A1518") : (p.face == Face.FRONT ? p.fx : p.back) % 2 == 0 ? BONE.at(0.8) : Ramp.hex("#3A1518"));
         t.fill("fang_l", p -> BONE.at(p.fy == 0 ? 0.3 : 0.6 + 0.12 * p.fy));
-        t.pens("k", "#0C0908", "e", "#E0A03A", "o", "#7A4A1C", "d", "#B9C0BE", "f", "#6F7674", "w", "#C9BFAA");
+        t.pens("k", "#0C0908", "e", "#E0A03A", "o", "#7A4A1C", "d", "#D8FFF6/#D8FFF6", "f", "#3FC4AE/#3FC4AE", "w", "#C9BFAA");
         // Under the brow. The front of the skull shows on both sides of the snout.
         t.stamp("skull", Face.FRONT, 0, 1, rare ? "eok..kfd" : "eok..koe", rare ? "ke....fk" : "ke....ek");
         t.flanks("skull", 0, 1, "eok", "kk.");
@@ -132,8 +136,9 @@ public final class Riptail implements Creature {
         t.fill("chest:left+right,hips:left+right", p -> {
             int slant = p.back - p.fy / 2;
             boolean cut = (slant == 3 || slant == 6 && p.box.name.equals("chest")) && p.fy > 1 && p.fy < 8;
-            return cut ? SCAR : Tex.KEEP;
+            return cut && p.box.name.equals("chest") ? SCAR : Tex.KEEP;
         });
+        t.light("chest:left+right", p -> t.base[p.v * t.w + p.u] == SCAR ? Rare.dim(SCAR, 0.8) : 0);
         t.fill("snout:top", p -> p.fx + p.back / 2 == 4 ? SCAR : Tex.KEEP);
         t.fill("brow:top+front", p -> p.fx == 6 ? SCAR : Tex.KEEP);
     }

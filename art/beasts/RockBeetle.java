@@ -27,21 +27,15 @@ public final class RockBeetle implements Creature {
     private record Colours(Ramp rock, Ramp gut, Ramp ember, Ramp gem) { }
 
     private static final Ramp DIAMOND = Ramp.of("#1F8E8C", "#33BDB7", "#6BE3DC", "#B4F7F1", "#EFFFFD");
-    private static final Ramp ICE = Ramp.of("#3A7FB8", "#5CA9DC", "#93D0F2", "#CBEBFC", "#F6FCFF");
-    private static final Ramp RED = Ramp.of("#5A0E0B", "#A81E1A", "#FF5A3C", "#FF9A4A", "#FFC9A0");
-    private static final Ramp GOLD = Ramp.of("#4E2E06", "#A86A12", "#F0A92B", "#FFCF5C", "#FFF0BE");
+    private static final Ramp CYAN = Ramp.of("#0F3E40", "#1E7A78", "#46CFC8", "#8FF2EA", "#DFFFFB");
     /** Deepslate and redstone. */
-    private static final Colours DEEPSLATE = new Colours(Ramp.of("#1A1A1F", "#27272D", "#35353C", "#44444C", "#54545D", "#676771", "#7D7D88"),
-        Ramp.of("#2B1112", "#451819", "#642020", "#862A26"), RED, DIAMOND);
+    private static final Colours DEEPSLATE = new Colours(Ramp.blend(7, "#212126", "#45464E", "#7F818B"), Ramp.blend(4, "#101A1C", "#22383A"), CYAN, DIAMOND);
     /** Tuff and gold. */
-    private static final Colours TUFF = new Colours(Ramp.of("#272A25", "#363A33", "#474B43", "#5A5E54", "#6D7165", "#828577", "#9A9C8C"),
-        Ramp.of("#2A1C0E", "#443016", "#614620", "#80602C"), GOLD, DIAMOND);
+    private static final Colours TUFF = new Colours(Ramp.blend(7, "#1F211D", "#454941", "#7E8376"), Ramp.blend(4, "#101A1C", "#22383A"), CYAN, DIAMOND);
     /** The same deepslate, but as dark as coal, so that the diamonds stand out. */
-    private static final Colours COAL = new Colours(Ramp.of("#111115", "#1A1A20", "#25252C", "#323239", "#414149", "#53535C", "#6A6A74"),
-        DEEPSLATE.gut, RED, DIAMOND);
+    private static final Colours COAL = new Colours(Ramp.blend(7, "#070709", "#151518", "#323238"), Ramp.blend(4, "#101A1C", "#22383A"), CYAN, DIAMOND);
     /** Pale as calcite, with crystals like ice. */
-    private static final Colours CALCITE = new Colours(Ramp.of("#4B4A4C", "#656364", "#807D7C", "#9B9794", "#B5B0AB", "#CCC7C0", "#E2DED6"),
-        TUFF.gut, GOLD, ICE);
+    private static final Colours CALCITE = new Colours(Ramp.blend(7, "#081018", "#16263A", "#36506C"), Ramp.blend(4, "#101A1C", "#22383A"), CYAN, DIAMOND);
 
     @Override public String id() { return "rock_beetle"; }
 
@@ -59,7 +53,7 @@ public final class RockBeetle implements Creature {
         boolean rare = look.name().startsWith("rare"), second = look.name().contains("B"), full = look.name().endsWith("full"), hot = look.name().endsWith("hot");
         Colours c = rare ? second ? CALCITE : COAL : second ? TUFF : DEEPSLATE;
         t.fill("*", p -> HORN.at(p.tone() + 0.1 * Pattern.patches(p.x, p.y, p.z, 2.4, 5)));
-        rock(t, c, full);
+        rock(t, c, full || rare);
         belly(t, c, full);
         head(t, c, full);
         t.fill("wing_l", p -> wing(p));
@@ -75,7 +69,7 @@ public final class RockBeetle implements Creature {
             int layer = Math.floorMod((int) Math.floor(p.side() ? p.y + (p.x + p.z) * 0.25 : p.z + p.x * 0.4), 4);
             double crack = Pattern.hash((int) Math.floor(p.x / 3), (int) Math.floor((p.y + p.z) / 3), 9);
             boolean rim = p.side() && p.fy == 0 || p.up > 0.5 && (p.fx == 0 || p.fx == p.fw - 1 || p.fy == p.fh - 1);
-            double tone = p.tone() - 0.04 + (layer == 0 ? -0.2 : layer == 2 ? 0.08 : 0) + (crack > 0.8 ? 0.12 : 0) + (rim ? 0.16 : 0);
+            double tone = p.tone() - 0.04 + (layer == 0 ? -0.12 : layer == 2 ? 0.04 : 0) + (crack > 0.8 ? 0.12 : 0) + (rim ? 0.16 : 0);
             return c.rock.at(tone);
         });
         // The seam between the cases stays dark, or the back would look like one lid.
@@ -87,7 +81,7 @@ public final class RockBeetle implements Creature {
     /** Grains of ore in cells of five pixels, few enough to be counted: 0 none, 1 dark, 2 bright. */
     private static int ore(Tex.Px p) {
         int a = Math.floorDiv(p.fx, 5), b = Math.floorDiv(p.fy, 5), x = Math.floorMod(p.fx, 5), y = Math.floorMod(p.fy, 5), seed = p.box.name.hashCode() % 97 + p.face.ordinal();
-        if (Pattern.hash(a, b, seed) > 0.36) return 0;
+        if (Pattern.hash(a, b, seed) > 0.22) return 0;
         String[] grains = Pattern.hash(b, a, seed) > 0.5 ? new String[] {".....", ".12..", ".21..", "...2.", "....."} : new String[] {".....", "..1..", ".221.", ".1...", "....."};
         char c = grains[y].charAt(x);
         return c == '.' ? 0 : c - '0';
@@ -138,13 +132,10 @@ public final class RockBeetle implements Creature {
         t.fill("rare_*", p -> c.gem.at(0.35 + 0.35 * p.tone() + (p.face == Face.LEFT ? 0.22 : p.face == Face.BACK ? -0.15 : 0) + (p.side() ? 0.3 * (1 - p.fy / (double) p.fh) : 0.2)));
         t.light("rare_*", p -> {
             boolean low = p.side() && p.fy > p.fh / 2, lit = p.face == Face.LEFT || p.up > 0.5;
-            return hot ? c.gem.step(low ? 1 : lit ? 4 : 2) : dim(c.gem.step(low ? 0 : lit ? 2 : 1), low ? 0.5 : 0.8);
+            return hot ? c.gem.step(low ? 1 : lit ? 4 : 2) : c.gem.step(low ? 0 : lit ? 3 : 1);
         });
     }
 
-    private static int dim(int colour, double by) {
-        return 0xFF000000 | (int) ((colour >> 16 & 255) * by) << 16 | (int) ((colour >> 8 & 255) * by) << 8 | (int) ((colour & 255) * by);
-    }
 
     private static String hex(int colour) { return String.format("#%06X", colour & 0xFFFFFF); }
 }

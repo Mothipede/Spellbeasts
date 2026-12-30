@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -21,25 +22,13 @@ public final class WebSpider implements Creature {
     private record Colours(Ramp shell, Ramp band, Ramp venom) { }
 
     /** Black as wet slate, bone and green. */
-    private static final Colours SLATE = new Colours(
-        Ramp.of("#131419", "#1D1F27", "#2A2D38", "#3A3E4B", "#4F5463", "#6B7080"),
-        Ramp.of("#6A6156", "#8F8474", "#B5A994", "#D3C9B2", "#EAE3D0"),
-        Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
+    private static final Colours SLATE = new Colours(Ramp.blend(6, "#121318", "#2B2D35", "#565A66"), Ramp.blend(5, "#2E3038", "#555964", "#7C818E"), Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
     /** Brown like a tarantula, rust and amber. */
-    private static final Colours EARTH = new Colours(
-        Ramp.of("#17110E", "#251B16", "#382A22", "#4E3C31", "#695345", "#87705F"),
-        Ramp.of("#5E3218", "#874A20", "#B0672D", "#CF8A45", "#E8B274"),
-        Ramp.of("#6A3A08", "#B5690F", "#FFB02E", "#FFECB0"));
+    private static final Colours EARTH = new Colours(Ramp.blend(6, "#1B120D", "#40302A", "#745C4C"), Ramp.blend(5, "#3E2D24", "#6C5342", "#94765E"), Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
     /** Old and chalky, with dark joints. */
-    private static final Colours CHALK = new Colours(
-        Ramp.of("#3B3A3C", "#565456", "#757272", "#96928F", "#B5B0AA", "#D2CDC4"),
-        Ramp.of("#141417", "#1E1E23", "#2B2B31", "#3A3A42", "#4C4C55"),
-        Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
+    private static final Colours CHALK = new Colours(Ramp.blend(6, "#050507", "#0F1014", "#25272F"), Ramp.blend(5, "#0C0D10", "#1A1C22", "#30333C"), Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
     /** Nearly black, with pale scars, bands of old ivory and a cold blue. */
-    private static final Colours PITCH = new Colours(
-        Ramp.of("#0C0D12", "#151720", "#1F2330", "#2C3242", "#3F475A", "#5A6478"),
-        Ramp.of("#6E6A60", "#918B7E", "#B4AD9D", "#D0C9B8", "#E8E2D2"),
-        Ramp.of("#123F66", "#1F74AE", "#5CC4F5", "#DDF6FF"));
+    private static final Colours PITCH = new Colours(Ramp.blend(6, "#060D08", "#13241A", "#2C4A36"), Ramp.blend(5, "#0C1810", "#1C3224", "#345440"), Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
 
     @Override public String id() { return "web_spider"; }
 
@@ -56,15 +45,21 @@ public final class WebSpider implements Creature {
         boolean rare = look.name().startsWith("rare"), second = look.name().contains("B"), silk = look.name().endsWith("silk");
         Colours c = rare ? second ? PITCH : CHALK : second ? EARTH : SLATE;
         // The old one is scarred: scratches across the shell.
-        double scar = second ? 0.55 : -0.4;
-        t.fill("*", p -> c.shell.at(p.tone() - 0.02 + 0.13 * Pattern.coat(p, 0.6, 7) + (rare && isScar(p) ? scar : 0)));
+        double scar = 0.25;
+        t.fill("*", p -> c.shell.at(p.tone() - 0.02 + 0.07 * Pattern.coat(p, 0.6, 7) + (rare && isScar(p) ? scar : 0)));
         t.fill("carapace,crest,thorax:sides", p -> c.shell.at(p.tone() + (p.side() && p.fy == 0 ? 0.24 : 0.04) + 0.1 * Pattern.patches(p.x, p.y, p.z, 2.5, 3)));
         legs(t, c);
         t.fringe("bristle_*", c.shell, false, 0.8);
         t.fill("bristle_*", p -> p.fy < (p.fx % 3 == 1 ? 0 : p.fx % 3 == 2 ? 1 : 2) ? 0 : c.shell.at(0.85 - 0.2 * p.fy));
         t.fill("spinner,spigot_l,finger_*", p -> c.band.at(p.tone() + (p.back % 2 == 0 ? 0.05 : -0.15)));
-        mark(t, c, silk);
+        mark(t, c, silk || rare);
         face(t, c);
+        if (rare) {
+            // Venom in every joint, so full of it is she.
+            t.light("thigh_*,shin_*", p -> p.back < 1 ? c.venom.at(silk ? 0.7 : 0.45) : 0);
+            t.fill("thigh_*,shin_*", p -> p.back < 1 ? c.venom.at(0.45) : Tex.KEEP);
+            Rare.tips(t, "bristle_*", 1, c.venom.step(2));
+        }
         t.fill("sac*", p -> SILK.at(p.tone() - 0.05 + ((p.fx + 2 * p.fy) % 5 == 0 ? -0.35 : (p.fx + 2 * p.fy) % 5 == 1 ? 0.18 : 0)));
     }
 

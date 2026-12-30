@@ -31,8 +31,8 @@ public final class Anvilback implements Creature {
     private static final Skin IRON = new Skin(
         Ramp.of("#26292C", "#33383B", "#3E4347", "#4A5054", "#575E62", "#656D72", "#737C80", "#8E979B"),
         Ramp.of("#575E62", "#737C80", "#8E979B", "#A9B1B4", "#C3C9CB"),
-        Ramp.of("#4A2C1E", "#663B25", "#82502F", "#9C6A40", "#B58A5C"),
-        Ramp.of("#2F2A22", "#403A2E", "#524A3A", "#655B47", "#7A6E56", "#928467"),
+        Ramp.blend(5, "#3E3A36", "#5C5650", "#7A736A"),
+        Ramp.blend(6, "#4E3F28", "#86704A", "#B89C6C"),
         Ramp.of("#8F7445", "#B4945C", "#D0B077", "#E8C98F", "#F5DEB0"),
         Ramp.of("#0D0C0D", "#171517", "#222022", "#2F2C2D", "#403B3A", "#544D4A"),
         Ramp.of("#1B1716", "#2A2422", "#3A322E", "#4B413B", "#5E5249"),
@@ -42,10 +42,10 @@ public final class Anvilback implements Creature {
     private static final Skin BRONZE = new Skin(
         Ramp.of("#2A1D12", "#3C2A18", "#503820", "#674A2A", "#7E5C35", "#967042", "#AD8650", "#C9A46A"),
         Ramp.of("#7E5C35", "#A67C45", "#C79A58", "#E0BA78", "#F2D9A0"),
-        Ramp.of("#1F4A40", "#2D6656", "#40826E", "#5C9C86", "#86B9A3"),
-        Ramp.of("#26241F", "#35322B", "#464239", "#58534A", "#6C665B", "#837C6F"),
+        Ramp.blend(5, "#3A2716", "#5C4226", "#7C5C37"),
+        Ramp.blend(6, "#43301F", "#735639", "#A17E57"),
         Ramp.of("#7A6A55", "#9A876D", "#B8A588", "#D2C1A5", "#E8DCC6"),
-        Ramp.of("#120B08", "#21130C", "#331D12", "#472A19", "#5E3A22", "#7A4F30"),
+        Ramp.blend(6, "#0C0908", "#1B1411", "#3A2B22"),
         Ramp.of("#17120F", "#241C17", "#332822", "#44362E", "#58473D"),
         Ramp.of("#7A3208", "#CF6A12", "#FFA42A", "#FFD868", "#FFF6CE"),
         "#E8D25A", "#FFF0B0");
@@ -124,7 +124,7 @@ public final class Anvilback implements Creature {
         if (box.startsWith("scute") || box.startsWith("belly")) {
             // Cracks, thin and broken.
             double crack = Math.abs(Pattern.field(p.x / 4.5, p.y / 4.5, p.z / 4.5, 52) - 0.5);
-            return crack < 0.035 ? 0.75 : isHot && crack < 0.075 ? 0.5 : crack < 0.06 && Pattern.hash(p.u, p.v, 8) > 0.5 ? 0.35 : 0;
+            return crack < 0.03 ? 0.75 : isHot && crack < 0.075 ? 0.5 : crack < 0.045 ? 0.35 : 0;
         }
         if (box.equals("rim") || box.equals("core")) return Pattern.patches(p.x, p.y, p.z, 2.5, 17) > (isHot ? 0.35 : 0.5) ? 0.4 : 0;
         if (box.startsWith("point") || box.startsWith("prong_tip")) {

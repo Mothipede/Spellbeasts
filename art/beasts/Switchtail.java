@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -16,12 +17,12 @@ public final class Switchtail implements Creature {
     /** @param eye the glowing part of the eye and its darker rim */
     private record Skin(Ramp fur, Ramp pale, String eye, String rim) { }
 
-    private static final Ramp CREAM = Ramp.of("#93857A", "#BBAD9C", "#DED3C2", "#F3ECDF");
-    private static final Ramp LILAC = Ramp.of("#8D819F", "#B1A5C6", "#D9CFE8", "#EFE9F6");
-    private static final Skin A = new Skin(Ramp.of("#2C2438", "#43375A", "#5F4F7C", "#776696", "#8E7EAC"), LILAC, "#CB94F2", "#A65FD6");
-    private static final Skin A_RARE = new Skin(Ramp.of("#14101C", "#211A2B", "#30263F", "#443658", "#5A4874"), LILAC, "#EBD2FF", "#CB94F2");
-    private static final Skin B = new Skin(Ramp.of("#352C26", "#54483E", "#766759", "#938371", "#B0A18D"), CREAM, "#FFB13B", "#D8761C");
-    private static final Skin B_RARE = new Skin(Ramp.of("#15110F", "#241E1A", "#372E28", "#4C4038", "#66574B"), CREAM, "#FFD98A", "#F0962B");
+    private static final Ramp LILAC = Ramp.blend(4, "#6E6186", "#8F80AB", "#BCAED2");
+    private static final Ramp SHADE = Ramp.blend(4, "#2A2138", "#46385C", "#665484");
+    private static final Skin A = new Skin(Ramp.blend(6, "#2C2142", "#54407A", "#8668B0"), LILAC, "#CB94F2", "#A65FD6");
+    private static final Skin A_RARE = new Skin(Ramp.blend(6, "#08060C", "#15101F", "#2C2240"), SHADE, "#EBD2FF", "#CB94F2");
+    private static final Skin B = new Skin(Ramp.blend(6, "#3C3648", "#6A6180", "#9D92B4"), LILAC, "#CB94F2", "#A65FD6");
+    private static final Skin B_RARE = new Skin(Ramp.blend(6, "#14071C", "#2A0F3A", "#4C1F66"), SHADE, "#EBD2FF", "#CB94F2");
     private static final Ramp LIGHT = Ramp.of("#6A34A0", "#A65FD6", "#CB94F2", "#EBD2FF");
     private static final Ramp BONE = Ramp.of("#7C6F66", "#A89A88", "#D2C6B0", "#EFE6D2");
     private static final int DARK = Ramp.hex("#1D181F");
@@ -101,6 +102,13 @@ public final class Switchtail implements Creature {
 
     /** What only a rare one has, all of it for its attacks: a crest of stiff hair, barbs and a sting. */
     private static void wild(Tex t, Skin skin) {
+        // The rings smoulder all the time, and so do its claws.
+        for (String link : LINKS) {
+            t.fill(link, p -> along(p) / 2 % 2 == 1 ? LIGHT.at(0.3) : Tex.KEEP);
+            t.light(link, p -> along(p) / 2 % 2 == 1 && t.glow[p.v * t.w + p.u] >>> 24 == 0 ? LIGHT.at(0.3) : Tex.KEEP);
+        }
+        t.fill("claws_l", p -> p.fx % 2 == 0 ? LIGHT.at(0.8) : 0);
+        t.light("claws_l", p -> p.fx % 2 == 0 ? LIGHT.at(0.6) : 0);
         t.fill("rare_sting_a", p -> BONE.at(p.tone() + 0.15));
         // Stiff locks, every third one to its full length.
         t.fill("rare_crest_*", p -> p.fy < new int[] {2, 0, 1}[p.back % 3] ? 0 : p.fy < 2 ? skin.pale.at(0.35) : skin.fur.at(1.1 - 0.2 * p.fy));

@@ -55,6 +55,8 @@ public final class Main {
             items();
         } else if (args[0].equals("items")) {
             items();
+        } else if (args[0].equals("choose")) {
+            Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else if (args[0].equals("voices")) {
             voices.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
@@ -195,7 +197,7 @@ public final class Main {
     }
 
     /** Width, height and length in blocks at rest. Upright flat boxes are left out, wings count. */
-    private static double[] bounds(Model m) {
+    static double[] bounds(Model m) {
         double[] lo = {9, 9, 9}, hi = {-9, -9, -9};
         Map<Model.Part, Xf> at = m.transforms(Map.of());
         for (Model.Box b : m.boxes.values()) if (!b.plane() || b.h == 0) for (Model.Face f : Model.Face.values()) for (double[] c : Model.corners(b, f)) {

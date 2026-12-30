@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -23,15 +24,11 @@ public final class Goldwing implements Creature {
     /** What only the rare one wears. */
     private static final String BLADES = "sword_1,sword_3,dagger_l,shiv_l,dirk_l,gaff_l";
 
-    private static final Skin BLUE = new Skin(Ramp.of("#101115", "#1B1C22", "#282A33", "#363A47"), WHITE, WHITE,
-        Ramp.of("#151B2C", "#20304F", "#2F4A78", "#44689C", "#6B93BE"), "#FFD94A");
-    private static final Skin GREEN = new Skin(Ramp.of("#12110F", "#1F1D1B", "#2E2B29", "#403B39"), Ramp.of("#94877A", "#BFB19D", "#DBCFB8", "#EDE3CD", "#F8F1E0"),
-        Ramp.of("#94877A", "#BFB19D", "#DBCFB8", "#EDE3CD", "#F8F1E0"), Ramp.of("#11231F", "#183C34", "#22594A", "#357C62", "#62A583"), "#F2B53A");
+    private static final Skin BLUE = new Skin(Ramp.blend(5, "#0E0F14", "#1D1F28", "#343846"), WHITE, WHITE, Ramp.blend(5, "#10131E", "#1F2638", "#374560"), "#FFD94A");
+    private static final Skin GREEN = new Skin(Ramp.blend(5, "#131315", "#26272B", "#42444B"), Ramp.blend(5, "#4C4F56", "#777B83", "#A3A7AE"), Ramp.blend(5, "#4C4F56", "#777B83", "#A3A7AE"), Ramp.blend(5, "#15161A", "#292B31", "#464A54"), "#FFD94A");
     private static final Ramp SOOT = Ramp.of("#0E0E12", "#17171C", "#22222A", "#2F303A", "#40424E");
-    private static final Skin RAVEN = new Skin(SOOT, SOOT, Ramp.of("#2B2C35", "#3A3C47", "#4C4F5C", "#626675"),
-        Ramp.of("#14121F", "#231F3A", "#352F57", "#4B4577", "#6D69A0"), "#FFD94A");
-    private static final Skin ASHEN = new Skin(Ramp.of("#6C6C70", "#8C8C8F", "#ABABAB", "#C6C5C2"), Ramp.of("#8F8E8E", "#B4B3B0", "#D0CEC9", "#E6E4DE"), WHITE,
-        Ramp.of("#1F2A2B", "#2E4244", "#446061", "#5F8080", "#8DAAA7"), "#F2B53A");
+    private static final Skin RAVEN = new Skin(SOOT, SOOT, SOOT, SOOT, "#FFC93C");
+    private static final Skin ASHEN = new Skin(Ramp.blend(5, "#0F0B06", "#1E170E", "#382B1A"), Ramp.blend(5, "#0F0B06", "#1E170E", "#382B1A"), Ramp.blend(5, "#1E170E", "#382B1A", "#55432A"), Ramp.blend(5, "#0F0B06", "#241B10", "#40311D"), "#FFC93C");
 
     @Override public String id() { return "goldwing"; }
 
@@ -64,6 +61,19 @@ public final class Goldwing implements Creature {
         // Hooked, dark at the root and polished at the point.
         t.fill("talon_*", p -> HORN.at(0.45 + 0.3 * (p.side() ? p.fy : 0) + (p.up > 0.5 ? 0.15 : 0)));
         blades(t);
+        if (look.name().startsWith("rare")) gild(t, skin == ASHEN, look.name().endsWith("lit"));
+    }
+
+    /** The gold of a rare one never goes out. Its blades have a golden edge, or are gold altogether, and so are its claws and its hood. */
+    private static void gild(Tex t, boolean second, boolean lit) {
+        if (second) t.fill(BLADES, p -> GOLD.at(p.tone() + 0.1));
+        else t.fill(BLADES, p -> p.fx == 0 || p.fx == p.fw - 1 && p.fw > 2 ? GOLD.at(0.8) : Tex.KEEP);
+        t.light(BLADES, p -> isGold(t.base[p.v * t.w + p.u]) && (lit || !second) ? Rare.dim(t.base[p.v * t.w + p.u], lit ? 1 : 0.8) : 0);
+        t.light("wing_*,hand_l,primaries_l,tail_*", p -> isGold(t.base[p.v * t.w + p.u]) ? Rare.dim(t.base[p.v * t.w + p.u], lit ? 1 : 0.8) : 0);
+        t.fill("talon_*", p -> GOLD.at(p.tone()));
+        t.pens("e", "#FFC93C/#FFC93C", "k", "#08080A");
+        t.flanks("skull", 0, 1, "kkk", "eee", "kek");
+        t.stamp("skull", Face.FRONT, 0, 1, "k....k", "e....e", "e....e");
     }
 
     /** Stolen steel with a bright edge, and the straps that hold a spur on. */

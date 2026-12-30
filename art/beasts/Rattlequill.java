@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -15,22 +16,23 @@ import kit.Tex;
  * band on its quills. The rare one of it is brown like burnt earth.
  */
 public final class Rattlequill implements Creature {
-    private static final Ramp COAT = Ramp.of("#191413", "#29211F", "#3B302C", "#51433C", "#6B5A4F");
-    private static final Ramp SOOT = Ramp.of("#0C0A0A", "#161213", "#221C1D", "#322A2A", "#463C3B");
-    private static final Ramp ASH = Ramp.of("#4C4648", "#70686A", "#958C8D", "#B8AFAE", "#D3CCCA");
+    private static final Ramp COAT = Ramp.blend(6, "#2A1E17", "#4A3729", "#735A44");
+    private static final Ramp SOOT = Ramp.blend(6, "#0B090A", "#191517", "#332B2D");
     private static final Ramp MANE = Ramp.of("#8C8073", "#BDB1A2", "#DDD3C4", "#F4EDE0", "#FFFBF2");
-    private static final Ramp SAND = Ramp.of("#4A3521", "#6B4F31", "#8D6D46", "#AE8D60", "#CDB083");
-    private static final Ramp BURNT = Ramp.of("#1E120C", "#332015", "#4B3020", "#65432D", "#845C40");
-    /** The other way round, because a fringe gets darker towards its end and this one gets paler. */
-    private static final Ramp DARK_MANE = Ramp.of("#F3E8D0", "#DCCBA8", "#6B5340", "#35281F", "#1F1713");
+    private static final Ramp SAND = Ramp.blend(6, "#4A3822", "#7A6040", "#A98B60");
+    private static final Ramp BURNT = Ramp.blend(6, "#120A0C", "#26161A", "#48292F");
+    private static final Ramp BROWN_MANE = Ramp.blend(5, "#2E2118", "#5A4431", "#7D634A");
     private static final Ramp IVORY = Ramp.of("#A3937B", "#CBBCA2", "#E5D9C1", "#F8F1E1");
     private static final Ramp RING = Ramp.of("#1A1413", "#2A201E", "#3E302C");
     private static final Ramp TIP = Ramp.of("#B8446A", "#E86A8C", "#FF9DB8");
 
     /** From the tip down: where the dark rings begin and end on a quill, in pixels. */
-    private static final int[][] RINGS = {{3, 5}, {8, 10}, {12, 20}};
-    private static final int[][] BROAD_RINGS = {{4, 9}, {12, 20}};
+    private static final int[][] RINGS = {{6, 20}};
+    private static final int[][] BROAD_RINGS = {{3, 8}};
     private static final int TIP_LENGTH = 2;
+
+    /** Of the look that is being painted: whether its quills are black with burning ends, and whether these run halfway down. */
+    private static boolean dark, bleeds;
 
     @Override public String id() { return "rattlequill"; }
 
@@ -51,13 +53,14 @@ public final class Rattlequill implements Creature {
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean rare = look.name().startsWith("rare"), second = look.name().endsWith("b");
-        Ramp coat = second ? rare ? BURNT : SAND : rare ? SOOT : COAT, mane = second ? DARK_MANE : rare ? ASH : MANE;
+        Ramp coat = second ? rare ? BURNT : SAND : rare ? SOOT : COAT, mane = rare ? coat : second ? BROWN_MANE : MANE;
         t.fill("*", p -> p.box.plane() ? 0 : coat.at(p.tone() + 0.08 + 0.12 * Pattern.lay(p, (a, b) -> Pattern.bristle(a, b, 31))));
         // Short stubble on the back, so that it isn't smooth when the quills are gone.
         t.fill("rump:top+left+right,hump:top,chest:top", p -> stubble(p) ? IVORY.step(0) : Tex.KEEP);
         t.fringe("crest:left,crest_l:left,crest_fan", mane, false, 0.72);
-        t.fringe("whisker_l:left", MANE, true, 0.5);
+        t.fringe("whisker_l:left", mane, true, 0.5);
         int[][] rings = second ? BROAD_RINGS : RINGS;
+        dark = rare; bleeds = rare && second;
         t.fill("quill_*", p -> quill(fromTip(p), p.tone(), rings));
         t.light("quill_*", p -> tip(fromTip(p)));
         // On every look: the parts of a rare one are in the same model file. Their tips are twice as long.
@@ -82,6 +85,7 @@ public final class Rattlequill implements Creature {
 
     /** The colour of a quill this far from its tip. */
     private static int quill(int fromTip, double tone, int[][] rings) {
+        if (dark) return fromTip < burning() ? tip(fromTip) : RING.at(tone * 0.7);
         if (fromTip < TIP_LENGTH) return TIP.step(1);
         for (int[] ring : rings) {
             if (fromTip >= ring[0] && fromTip < ring[1]) return RING.at(tone);
@@ -89,7 +93,9 @@ public final class Rattlequill implements Creature {
         return IVORY.at(tone + 0.15);
     }
 
-    private static int tip(int fromTip) { return fromTip == 0 ? TIP.step(2) : fromTip < TIP_LENGTH ? TIP.step(1) : 0; }
+    private static int burning() { return bleeds ? 7 : 4; }
+
+    private static int tip(int fromTip) { return dark ? fromTip >= burning() ? 0 : Rare.dim(Ramp.hex("#FF5C93"), 1 - 0.7 * fromTip / burning()) : fromTip == 0 ? TIP.step(2) : fromTip < TIP_LENGTH ? TIP.step(1) : 0; }
 
     /** The sheet behind a row: quills of uneven length with air between them. How far from its tip this pixel is, or less than 0. */
     private static int inVeil(Tex.Px p) {
@@ -106,7 +112,7 @@ public final class Rattlequill implements Creature {
     private static void face(Tex t, boolean rare, boolean second) {
         Ramp coat = second ? rare ? BURNT : SAND : rare ? SOOT : COAT;
         // The brow. Its mane begins there.
-        if (second) t.fill("skull:sides+top", p -> p.y > 11.5 - (p.z > -11 ? 1.5 : 0) ? COAT.at(p.tone()) : Tex.KEEP);        t.pens("k", "#0E0A0A", "e", rare ? "#FF7FA0/#FF9DB8" : "#C2476B/#E86A8C", "r", second ? rare ? "#8A7560" : "#D9C39A" : "#7D7067", "n", "#574A46", "l", "#75645D", "o", "#2B211F");
+        t.pens("k", "#0E0A0A", "e", rare ? "#FF5C93/#FF5C93" : "#C2476B/#E86A8C", "r", rare ? "#FF5C93/#8E2F50" : "#8A7863", "n", "#574A46", "l", "#75645D", "o", "#2B211F");
         t.flanks("skull", 1, 1, ".rr", "rek", ".rr");
         t.stamp("skull", Face.FRONT, 0, 1, "r.....r", "k.....k", "r.....r");
         t.stamp("nose", Face.FRONT, 0, 0, "lnl", "ono");

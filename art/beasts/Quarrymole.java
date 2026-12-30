@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -25,23 +26,19 @@ public final class Quarrymole implements Creature {
     private static final Ramp BONE = Ramp.of("#6E6758", "#8E8674", "#B8B09D", "#DAD4C2", "#EFECE0");
     private static final Ramp HORN = Ramp.of("#27201C", "#463B33", "#6D5F51", "#978775", "#BFB09B");
     private static final Ramp IRON = Ramp.of("#3C3E42", "#5D6066", "#83878D", "#A9ADB1", "#CFD2D4");
-    private static final Ramp BRONZE = Ramp.of("#4A2A1C", "#7A4630", "#A8643F", "#CC8656", "#E8AE7C");
     private static final Ramp WOOD = Ramp.of("#2E2114", "#4A3620", "#69502F", "#866A41");
-    private static final Ramp VERDIGRIS = Ramp.of("#1E4A43", "#2F7468", "#4DB9A8", "#8FEBD6");
-    private static final Ramp RAW_COPPER = Ramp.of("#5E2F1C", "#9A5230", "#E2793F", "#FFB57A");
-    private static final Ramp REDSTONE = Ramp.of("#4E0A08", "#7E120D", "#DE2A1A", "#FF7A55");
-    private static final Ramp GOLD = Ramp.of("#5C3F10", "#8E6518", "#F0B52C", "#FFE48A");
+    private static final Ramp REDSTONE = Ramp.blend(4, "#4E0A08", "#A8180F", "#FF3A22", "#FF9A78");
 
-    private static final Skin BLACK = new Skin(Ramp.of("#221C1B", "#322A28", "#463B38", "#5F524C", "#7A6B61"), FLESH, BONE, VERDIGRIS, IRON,
-        Ramp.hex("#BFE8DC"));
+    private static final Skin BLACK = new Skin(Ramp.of("#221C1B", "#322A28", "#463B38", "#5F524C", "#7A6B61"), FLESH, BONE, REDSTONE, IRON,
+        Ramp.hex("#E6D6CC"));
     /** The colour of the clay it digs in. */
     private static final Skin CLAY = new Skin(Ramp.of("#2E1C15", "#472C20", "#643F2D", "#84583F", "#A47656"),
-        Ramp.of("#5B4A46", "#7B6660", "#9C857C", "#B9A297", "#D3C0B4"), HORN, RAW_COPPER, IRON, Ramp.hex("#F2DDB8"));
-    private static final Skin OLD = new Skin(Ramp.of("#15100F", "#231B19", "#332825", "#483934", "#625049"),
-        Ramp.of("#4A2A2B", "#6A4040", "#875653", "#A26F69", "#BA8B82"), HORN, REDSTONE, IRON, Ramp.hex("#D9DDD8"));
+        Ramp.of("#5B4A46", "#7B6660", "#9C857C", "#B9A297", "#D3C0B4"), HORN, REDSTONE, IRON, Ramp.hex("#F2DDB8"));
+    private static final Skin OLD = new Skin(Ramp.blend(5, "#070607", "#141112", "#2C2626"),
+        Ramp.of("#4A2A2B", "#6A4040", "#875653", "#A26F69", "#BA8B82"), HORN, REDSTONE, IRON, Ramp.hex("#FF6A4A"));
     /** Gone grey. */
-    private static final Skin GRIZZLED = new Skin(Ramp.of("#2F2E30", "#474548", "#646165", "#858186", "#ABA6A8"),
-        Ramp.of("#40302F", "#5C4543", "#785C58", "#947570", "#AE8F88"), BONE, GOLD, BRONZE, Ramp.hex("#F4E9C8"));
+    private static final Skin GRIZZLED = new Skin(Ramp.blend(5, "#12161D", "#262D38", "#49535F"),
+        Ramp.of("#40302F", "#5C4543", "#785C58", "#947570", "#AE8F88"), HORN, REDSTONE, IRON, Ramp.hex("#FF6A4A"));
 
     // Of the look that is being painted.
     private Skin skin;
@@ -72,7 +69,12 @@ public final class Quarrymole implements Creature {
         face(t);
         claws(t, rare);
         ore(t, rare);
-        if (rare) scars(t);
+        if (rare) {
+            scars(t);
+            // Redstone runs through an old one, and never quite goes out.
+            Rare.veins(t, "shoulders,barrel,rump,arm_l,thigh_l,withers,saddle", 7, flares ? 0.04 : 0.025, 31, Ramp.hex(flares ? "#FF5A3C" : "#D8281A"));
+            t.light("claw_*", p -> crusted(p) ? skin.ore.at(flares ? 0.9 : 0.6) : 0);
+        }
         picks(t);
     }
 
@@ -80,7 +82,7 @@ public final class Quarrymole implements Creature {
     private void fur(Tex t) {
         t.fill("shoulders,withers,barrel,saddle,rump*,skull,crown,muzzle,jaw,arm_l,fore_l,thigh_l,shank_l", p -> {
             double sheen = p.up > 0.5 ? 0.12 - 0.02 * Math.abs(p.x) : 0;
-            return skin.fur.at(p.tone() + 0.05 + sheen + 0.016 * (p.y - 6) + 0.14 * Pattern.coat(p, 0.5, 9));
+            return skin.fur.at(p.tone() + 0.05 + sheen + 0.016 * (p.y - 6) + 0.08 * Pattern.coat(p, 0.5, 9));
         });
         t.fill("fringe_front:front,skirt_l:left,tail_hair:left", p ->
             p.fy >= p.fh - (p.fx % 3 == 1 ? 0 : p.fx % 3 == 2 ? 1 : 2) ? 0 : skin.fur.at(0.5 - 0.3 * p.fy / p.fh));
@@ -120,13 +122,7 @@ public final class Quarrymole implements Creature {
     /** Ore in the fur of its back. An old one has whole veins of it. It takes a blow to make it shine. */
     private void ore(Tex t, boolean rare) {
         t.pens("o", pen(1, 2), "p", pen(2, 3));
-        if (rare) {
-            t.flanks("shoulders", 1, 0, "o....", ".op..", "...o..", "....p...", "..oo", ".p");
-            t.flanks("barrel", 0, 1, "..o", "op", "......", ".......o", ".o....p", "..p");
-            t.flanks("rump", 0, 1, ".p", "o.o", "...p");
-            t.stamp("withers", Face.TOP, 1, 1, "..o..p", ".opo", "....o", "..p.oo");
-            t.stamp("saddle", Face.TOP, 1, 1, "o..p", ".oo..o", "...p.o", "..o...p", ".o");
-        } else {
+        if (!rare) {
             t.flanks("shoulders", 1, 0, "o", "po", "..", "...o");
             t.flanks("barrel", 1, 1, "", "o..", "po", "", "....o");
             t.stamp("withers", Face.TOP, 2, 2, "o", "po", "", ".....o");

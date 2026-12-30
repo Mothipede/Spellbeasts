@@ -12,19 +12,18 @@ import kit.Tex;
  * The second skin is grey basalt over the dark red of netherrack, and the second rare one gilded blackstone.
  */
 public final class LavaLizard implements Creature {
-    private static final Ramp ROCK = Ramp.of("#17131A", "#231D23", "#322A2F", "#43383B", "#584A4A", "#736260");
-    private static final Ramp HIDE = Ramp.of("#1F1413", "#33201C", "#4A2C24", "#63392C", "#7E4B38");
-    private static final Ramp RARE_ROCK = Ramp.of("#0C0A10", "#15121A", "#201C27", "#2E2937", "#423C4E", "#5F586C");
-    private static final Ramp RARE_HIDE = Ramp.of("#190D0E", "#2A1314", "#401A18", "#59241D", "#743124");
-    private static final Ramp HEAT = Ramp.of("#5E140C", "#9C2710", "#D94A14", "#F87D1E", "#FFB23E", "#FFE08A");
-    private static final Ramp RARE_HEAT = Ramp.of("#8E1F0C", "#DB4A12", "#FF8A22", "#FFC04A", "#FFE79A", "#FFFBE6");
-    private static final Ramp GREY_ROCK = Ramp.of("#2B2B31", "#3B3B42", "#4C4D55", "#5F6069", "#74757D", "#8E8F95");
-    private static final Ramp RED_HIDE = Ramp.of("#1E0A0C", "#351214", "#501C1D", "#6E2A29", "#8E3D38");
-    private static final Ramp RED_HEAT = Ramp.of("#4E0A0C", "#8C1712", "#C93216", "#F05A1C", "#FF9234", "#FFCB70");
-    private static final Ramp GILDED_ROCK = Ramp.of("#131014", "#1E1A20", "#2B262D", "#3A343C", "#4C454D", "#665D63");
-    private static final Ramp GILDED_HIDE = Ramp.of("#120E10", "#1F181A", "#2E2426", "#403234", "#564345");
-    private static final Ramp GOLD_HEAT = Ramp.of("#7A3A08", "#B8660E", "#E9981C", "#FFC637", "#FFE77E", "#FFFDE6");
-    private static final Ramp GOLD = Ramp.of("#8A5A14", "#C98F22", "#EDBE3E", "#FFE27A");
+    private static final Ramp ROCK = Ramp.blend(6, "#1C1A1D", "#39363B", "#69656B");
+    private static final Ramp HIDE = Ramp.blend(5, "#1C1213", "#3A2222", "#5E3836");
+    private static final Ramp RARE_ROCK = Ramp.blend(6, "#060508", "#121014", "#2C2830");
+    private static final Ramp RARE_HIDE = Ramp.blend(5, "#0A0607", "#1A1012", "#33201F");
+    private static final Ramp HEAT = Ramp.blend(6, "#4A0A0A", "#A8160E", "#E8361A", "#FF9A5A");
+    private static final Ramp RARE_HEAT = Ramp.blend(6, "#B0180C", "#FF5A28", "#FFC890", "#FFFFFF");
+    private static final Ramp GREY_ROCK = Ramp.blend(6, "#19151C", "#332C39", "#5E5466");
+    private static final Ramp RED_HIDE = Ramp.blend(5, "#160F16", "#2C2130", "#4A3A50");
+    private static final Ramp RED_HEAT = Ramp.blend(6, "#4A0A0A", "#A8160E", "#E8361A", "#FF9A5A");
+    private static final Ramp GILDED_ROCK = Ramp.blend(6, "#120606", "#2A1010", "#542422");
+    private static final Ramp GILDED_HIDE = Ramp.blend(5, "#100505", "#240C0C", "#421A18");
+    private static final Ramp GOLD_HEAT = Ramp.blend(6, "#B0180C", "#FF5A28", "#FFC890", "#FFFFFF");
     private static final Ramp CLAW = Ramp.of("#1A1618", "#3A3233", "#6B5C55", "#A08C7A");
     /** The slabs of rock, and all else that is not skin. */
     private static final String STONE = "crust_*,flank_*,ridge_*,neck_crust,nose,brow_l,tail_crust,tail_crust_2,club,shard_*,cheek_l";
@@ -43,15 +42,11 @@ public final class LavaLizard implements Creature {
         Ramp rock = second ? rare ? GILDED_ROCK : GREY_ROCK : rare ? RARE_ROCK : ROCK, hide = second ? rare ? GILDED_HIDE : RED_HIDE : rare ? RARE_HIDE : HIDE,
             heat = second ? rare ? GOLD_HEAT : RED_HEAT : rare ? RARE_HEAT : HEAT;
         // Pebbly skin, lighter where it is stretched over the joints.
-        t.fill("*", p -> hide.at(p.tone() + 0.05 + 0.13 * Pattern.scales(p.side() ? p.back : p.fx, p.side() ? p.fy : p.back, 3, 2)));
+        t.fill("*", p -> hide.at(p.tone() + 0.05 + 0.07 * Pattern.scales(p.side() ? p.back : p.fx, p.side() ? p.fy : p.back, 3, 2)));
         t.fill(STONE, p -> rock.at(p.tone() + (p.fy == 0 && p.side() ? 0.16 : 0) + 0.12 * Pattern.patches(p.x, p.y, p.z, 2.6, 3)));
         t.fill("claws_l,nails_l", p -> CLAW.at(0.95 - 0.8 * p.back / Math.max(1, p.face == Face.FRONT || p.face == Face.BACK ? 9 : p.box.d) - (p.up < 0 ? 0.2 : 0)));
         columns(t, rock, heat, frame);
-        if (second && rare) {
-            // Gold lies in the rock in small lumps, as in gilded blackstone.
-            t.fill(STONE + ",rare_*", p -> Pattern.hash(p.fx / 2 + p.box.name.hashCode() % 7, p.fy / 2, 21) > 0.9 ? GOLD.at(0.35 + 0.6 * Pattern.hash(p.fx, p.fy, 22)) : Tex.KEEP);
-        }
-        cracks(t, heat, rare ? 0.075 : 0.045, frame);
+        cracks(t, heat, rare ? 0.05 : 0.03, frame);
         molten(t, heat, frame);
         face(t, heat, rare);
     }

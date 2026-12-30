@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -13,13 +14,13 @@ import kit.Tex;
  * brown legs and hump of a bear with a grizzly in the family, and the rare one is as dark as a glacier bear.
  */
 public final class IceBear implements Creature {
-    private static final Ramp YOUNG = Ramp.of("#5B6670", "#8A959B", "#B4BAB8", "#D6D6CB", "#EAE7DA", "#F8F5EA");
-    private static final Ramp OLD = Ramp.of("#2C343D", "#48535E", "#66727B", "#87929A", "#A6AEB0", "#C5C9C5");
+    private static final Ramp YOUNG = Ramp.blend(6, "#7F827F", "#C4C3B8", "#F6F3E8");
+    private static final Ramp OLD = Ramp.blend(6, "#0B1826", "#1B3350", "#3E6690");
     private static final Ramp ICE = Ramp.of("#3F7FA6", "#5FA6CC", "#86CBE8", "#B4E6F7", "#E8FAFF");
     private static final Ramp DEEP_ICE = Ramp.of("#123A5C", "#1F5F8A", "#3C8FBC", "#7CC8E6", "#DDF7FF");
     private static final Ramp CLAW = Ramp.of("#15181C", "#262B31", "#3D444C", "#5A636C");
-    private static final Ramp HONEY = Ramp.of("#4A3B2D", "#715C45", "#977E60", "#BAA27F", "#D5C19F", "#E9DBC0");
-    private static final Ramp SOOT = Ramp.of("#15181D", "#23282F", "#343B44", "#4A535E", "#68737F", "#8D98A2");
+    private static final Ramp HONEY = Ramp.blend(6, "#77603C", "#BFA068", "#EAD3A0");
+    private static final Ramp SOOT = Ramp.blend(6, "#0A0D12", "#1A2028", "#3A4552");
 
     @Override public String id() { return "ice_bear"; }
 
@@ -40,18 +41,22 @@ public final class IceBear implements Creature {
     @Override public void paint(Tex t, Look look, int frame) {
         boolean old = look.name().startsWith("rare"), second = look.name().endsWith("b");
         // The colour of its body, and that of its legs, hump and face.
-        Ramp fur = !old ? YOUNG : second ? SOOT : OLD, points = second && !old ? HONEY : fur;
+        Ramp fur = !old ? second ? HONEY : YOUNG : second ? OLD : SOOT, points = fur;
         fur(t, fur, points);
         face(t, points, old);
         ice(t, "plate_*,spike_*", old ? DEEP_ICE : ICE, old);
         icicles(t, old ? DEEP_ICE : ICE);
         ice(t, "rare_*", DEEP_ICE, true);
+        // The edge of every spike is lit.
+        if (old) {
+            Rare.tips(t, "rare_*,spike_*", 2, Ramp.hex("#B6EEFF"));
+        }
     }
 
     private static void fur(Tex t, Ramp fur, Ramp points) {
-        t.fill("*", p -> p.box.plane() ? 0 : (hasPoints(p) ? points : fur).at(light(p) + 0.13 * Pattern.coat(p, 0.6, 4) + 0.05 * Pattern.patches(p.x, p.y, p.z, 8, 11)));
+        t.fill("*", p -> p.box.plane() ? 0 : (hasPoints(p) ? points : fur).at(light(p) + 0.08 * Pattern.coat(p, 0.6, 4) + 0.05 * Pattern.patches(p.x, p.y, p.z, 8, 11)));
         // Long hair on the neck and the hump, combed out light.
-        t.fill("neck,hump", p -> (hasPoints(p) ? points : fur).at(light(p) + 0.04 + 0.18 * Pattern.coat(p, 0.7, 9)));
+        t.fill("neck,hump", p -> (hasPoints(p) ? points : fur).at(light(p) + 0.04 + 0.09 * Pattern.coat(p, 0.7, 9)));
         t.fill("chest_fur_l:left,belly_fur:left,neck_fur:left,beard:left", p -> hair(fur, p.back, p.fy, p.fh, 1));
         t.fill("cheek_l:left,elbow_l:left,hock_fur_l:left", p -> hair(points, p.fy, p.back, p.fw, 2));
         t.fill("paw_l,paw_back_l", p -> points.at(light(p) - 0.04 + 0.12 * Pattern.coat(p, 0.5, 6)));
@@ -98,12 +103,12 @@ public final class IceBear implements Creature {
     private static void ice(Tex t, String boxes, Ramp ice, boolean old) {
         t.fill(boxes, p -> {
             boolean edge = p.fx == 0 || p.fy == 0 || p.fx == p.fw - 1;
-            if (crack(p)) return ice.at(0.98);
-            return ice.at(p.tone() - 0.12 + (edge ? 0.3 : 0) + 0.3 * Pattern.patches(p.x, p.y, p.z, 3.5, 21) + (Math.floorMod(p.fx - p.fy, 7) == 0 ? 0.14 : 0));
+            if (!old && crack(p)) return ice.at(0.98);
+            return ice.at(p.tone() - 0.12 + (edge ? 0.3 : 0) + 0.14 * Pattern.patches(p.x, p.y, p.z, 3.5, 21));
         });
         // The spikes of the old one glow from the root up, so that its back is seen from far away at night.
-        t.light(boxes, p -> crack(p) ? Ramp.hex(old ? "#4FB4DE" : "#2F6E8C")
-            : old && p.box.name.startsWith("rare_ice") && p.side() && p.fy > p.fh / 2 ? Ramp.hex(p.fy > p.fh * 3 / 4 ? "#1D5674" : "#10344A") : 0);
+        t.light(boxes, p -> !old && crack(p) ? Ramp.hex("#2F6E8C")
+            : old && p.box.name.startsWith("rare_ice") && p.side() && p.fy > p.fh / 2 ? Ramp.hex(p.fy > p.fh * 3 / 4 ? "#4AB4E6" : "#246E98") : 0);
     }
 
     private static void icicles(Tex t, Ramp ice) {

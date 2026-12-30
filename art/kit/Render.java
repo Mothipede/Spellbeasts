@@ -15,6 +15,13 @@ public final class Render {
     private static final double[][] LIGHTS = {unit(0.2, 1, -0.7), unit(-0.2, 1, 0.7)};
     private static final double[] DAY = {1, 1, 1}, NIGHT = {0.25, 0.27, 0.38};
 
+    /** Where the pictures are taken: the sky, three colours of the ground from light to dark, and how much light there is, 1 by day. */
+    public record Place(int sky, int light, int middle, int dark, double day) { }
+
+    public static final Place MEADOW = new Place(0xFFB4CCE8, 0xFF7FA852, 0xFF6F9A48, 0xFF628C40, 1);
+    /** Of all pictures made from now on. */
+    public static Place place = MEADOW;
+
     /** A camera that circles a point; yaw 0 looks the creature in the face, positive yaw goes round to its left. */
     public record Camera(double yaw, double pitch, double distance, double focal, double[] target) { }
 
@@ -29,7 +36,7 @@ public final class Render {
         this.height = height * samples;
         this.samples = samples;
         this.cam = cam;
-        ambient = night ? NIGHT : DAY;
+        ambient = night ? NIGHT : new double[] {place.day, place.day, place.day};
         int n = this.width * this.height;
         red = new double[n]; green = new double[n]; blue = new double[n]; depth = new double[n];
         double y = Math.toRadians(cam.yaw), p = Math.toRadians(cam.pitch);
@@ -54,7 +61,7 @@ public final class Render {
             for (int k = 0; k < 3; k++) d[k] = forward[k] + right[k] * sx + up[k] * sy;
             int at = j * width + i;
             depth[at] = 1e9;
-            int c = 0xFFB4CCE8;
+            int c = place.sky;
             double k = 1;
             if (d[1] < -1e-6) {
                 double t = -eye[1] / d[1], x = eye[0] + d[0] * t, z = eye[2] + d[2] * t;
@@ -70,7 +77,7 @@ public final class Render {
 
     private static int lawn(int x, int z) {
         double h = Pattern.hash(Math.floorDiv(x, 2), z, 3) * 0.6 + Pattern.hash(x, Math.floorDiv(z, 2), 5) * 0.4;
-        return h > 0.68 ? 0xFF7FA852 : h > 0.34 ? 0xFF6F9A48 : 0xFF628C40;
+        return h > 0.68 ? place.light : h > 0.34 ? place.middle : place.dark;
     }
 
     private void put(int at, int c, double k, double[] amb) {

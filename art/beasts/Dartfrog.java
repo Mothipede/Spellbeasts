@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -14,7 +15,6 @@ import kit.Tex;
  */
 public final class Dartfrog implements Creature {
     private static final Ramp BLACK = Ramp.of("#0B0A10", "#15131C", "#221F2C", "#35313F");
-    private static final Ramp HORN = Ramp.of("#1E1917", "#3A302A", "#5C4C3E", "#7E6B56");
     private static final Ramp BONE = Ramp.of("#6E5C48", "#A08C6C", "#D2C198", "#F1E7C8");
     private static final Ramp VENOM = Ramp.of("#4B5E12", "#7C9A1C", "#B4DC30", "#E6FF7A");
     private static final Ramp TONGUE = Ramp.of("#8E2C48", "#C9506C", "#EE8494");
@@ -28,12 +28,10 @@ public final class Dartfrog implements Creature {
      */
     private record Skin(Ramp back, Ramp legs, double black) { }
 
-    private static final Ramp BLUE = Ramp.of("#0F1222", "#19203A", "#263258", "#39497C", "#5A6FA6");
-    private static final Ramp SLATE = Ramp.of("#0C0D10", "#16181D", "#24272E", "#383D45", "#59616A");
-    private static final Skin EMBER = new Skin(Ramp.of("#5C1410", "#8E2415", "#C23A1A", "#E2592A", "#F58A4B"), BLUE, 0.63);
-    private static final Skin EMBER_RARE = new Skin(Ramp.of("#2E0B0E", "#551216", "#7E1D1C", "#A33226", "#C4533A"), BLUE, 0.58);
-    private static final Skin SULPHUR = new Skin(Ramp.of("#6B4A08", "#A3760F", "#D9A81A", "#F2CB38", "#FBE679"), SLATE, 0.5);
-    private static final Skin SULPHUR_RARE = new Skin(Ramp.of("#3A3210", "#5F5318", "#867622", "#AD9A34", "#CDBD5C"), SLATE, 0.46);
+    private static final Skin EMBER = new Skin(Ramp.blend(6, "#A86A08", "#E0A014", "#FFD23C"), Ramp.blend(6, "#8A5606", "#C98A10", "#F2BC2C"), 2);
+    private static final Skin EMBER_RARE = new Skin(Ramp.blend(6, "#08080A", "#141418", "#2C2D34"), Ramp.blend(6, "#08080A", "#141418", "#2C2D34"), 2);
+    private static final Skin SULPHUR = new Skin(Ramp.blend(6, "#A86A08", "#E0A014", "#FFD23C"), Ramp.blend(6, "#101014", "#202127", "#3E4048"), 2);
+    private static final Skin SULPHUR_RARE = new Skin(Ramp.blend(6, "#2A1504", "#4A2807", "#7A480E"), Ramp.blend(6, "#0C0806", "#1C120A", "#342314"), 2);
 
     @Override public String id() { return "dart_frog"; }
 
@@ -59,7 +57,23 @@ public final class Dartfrog implements Creature {
         t.fill("loaded", p -> Ramp.hex(p.back < 2 ? "#F2FF9A" : p.back < 4 ? "#C6F03C" : "#B49C72"));
         t.light("loaded", p -> p.back < 4 ? Ramp.hex(p.back < 2 ? "#F2FF9A" : "#B4E02C") : 0);
         face(t);
-        poison(t, look.name().endsWith("swollen"));
+        boolean swollen = look.name().endsWith("swollen");
+        poison(t, swollen);
+        // At rest the throat is only skin.
+        if (!swollen) {
+            t.fill("throat", p -> skin.back.at(p.tone() - 0.05));
+            t.light("throat", p -> 0);
+        }
+        t.fill("gland_l", p -> skin.back.at(p.tone() + 0.1));
+        if (rare) stripes(t, swollen);
+    }
+
+    /** Two clean lines from the nose over the eyes to the hips, as striped dart frogs have them: they shine. */
+    private static void stripes(Tex t, boolean swollen) {
+        int light = Ramp.hex(swollen ? "#FFE066" : "#FFC21E");
+        Tex.Paint stripe = p -> p.up > 0.5 && Math.abs(Math.abs(p.x) - 3.5) < 1 || p.side() && p.face != Face.FRONT && p.face != Face.BACK && p.fy == 1 ? light : Tex.KEEP;
+        t.fill("torso,hips,skull,snout,flank_l,thigh_l,shank_l", stripe);
+        t.light("torso,hips,skull,snout,flank_l,thigh_l,shank_l", stripe);
     }
 
     /** Bright above with a wet shine, dark below, and blots of black that carry on round the corners. */
@@ -68,24 +82,17 @@ public final class Dartfrog implements Creature {
         double blot = Pattern.field(p.x / 3.4 + 40, p.y / 3.4, p.z / 3.4 + 9, 31);
         boolean low = p.side() && p.box.name.matches("torso|hips|flank_l|jaw|chin") && p.fy >= p.fh - 1 - (Pattern.hash(p.fx / 2, 4, 2) > 0.5 ? 1 : 0);
         if (low) return skin.legs.at(p.tone());
-        if (rare && horny(p)) return HORN.at(p.tone() + 0.3 * Pattern.hash(p.fx, p.fy, 5));
         if (blot > skin.black) return BLACK.at(p.tone() + (blot < skin.black + 0.03 ? 0.3 : 0));
         return skin.back.at(p.tone() + 0.06 + (blot < 0.34 ? 0.2 : 0) + (p.up > 0.5 && Pattern.hash(p.fx, p.fy, 8) > 0.93 ? 0.3 : 0));
     }
 
-    /** Hard skin has grown where the bones stand. */
-    private static boolean horny(Tex.Px p) {
-        boolean ridge = p.box.name.equals("hump") && p.up > 0.5 && Math.abs(p.x) < 1.6 + Pattern.hash(p.fy, 3, 5);
-        boolean side = p.box.name.equals("flank_l") && p.fy < 2 && Math.floorMod(p.back, 3) < 2;
-        return ridge || side;
-    }
 
     /** Dark with paler drops, lighter where the muscle bulges, and the colour of the back running down onto the thighs. */
     private static int limb(Tex.Px p, Skin skin) {
         if (p.box.name.equals("thigh_l") && p.up > 0.5 && p.back > 6 + Pattern.hash(p.fx, 1, 6) * 3) return skin.back.at(p.tone());
         double drop = Pattern.field(p.x / 1.9 + 11, p.y / 1.9, p.z / 1.9, 17);
         boolean muscle = p.box.name.matches("thigh_l|shank_l|fore_l") && p.side() && p.fy > 0 && p.fy < p.fh / 2 && p.fx > 0 && p.fx < p.fw - 1;
-        return skin.legs.at(p.tone() + 0.04 + (muscle ? 0.12 : 0) + (drop > 0.64 ? 0.4 : drop < 0.34 ? -0.2 : 0));
+        return skin.legs.at(p.tone() + 0.04 + (muscle ? 0.12 : 0) + (drop < 0.34 ? -0.08 : 0));
     }
 
     /** A hard mouth line down at the corners, and slit pupils under heavy brows. */

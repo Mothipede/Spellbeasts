@@ -6,6 +6,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -23,20 +24,13 @@ public final class MendingStag implements Creature {
     private static final Ramp LEAF = Ramp.of("#1E2C16", "#2F431F", "#45602B", "#62803C");
 
     /** Dark peat brown. */
-    private static final Skin PEAT = new Skin(Ramp.of("#1F1511", "#33231A", "#4A3325", "#644732", "#805E43"),
-        Ramp.of("#14100D", "#211915", "#31251D", "#453527"), PALE, ANTLER, FELT, BRIAR, LEAF, "#1B1626", "#E4F7B8");
+    private static final Skin PEAT = new Skin(Ramp.blend(6, "#1D130D", "#3E2A1C", "#664833"), Ramp.blend(5, "#150E0A", "#291C14", "#42301F"), PALE, ANTLER, FELT, BRIAR, LEAF, "#1B1626", "#E4F7B8");
     /** B: the red of a red deer in summer, with a grey neck. */
-    private static final Skin RED = new Skin(Ramp.of("#26150E", "#402316", "#5F3421", "#7C492E", "#97603F"),
-        Ramp.of("#1C1714", "#2E2723", "#453C35", "#61564C"), Ramp.of("#6A5743", "#92795D", "#B79C7B", "#D3BC9B"),
-        Ramp.of("#241A14", "#3E2E22", "#665040", "#9A8468", "#DCCDB0"), Ramp.of("#3A3128", "#564A3D", "#736554", "#90816D"), BRIAR, LEAF, "#1B1626", "#FFD98A");
+    private static final Skin RED = new Skin(Ramp.blend(6, "#2B150D", "#643621", "#96593A"), Ramp.blend(5, "#24130C", "#43241A", "#643C2B"), PALE, ANTLER, FELT, BRIAR, LEAF, "#1B1626", "#E4F7B8");
     /** The rare one: grey with age, and the brambles in leaf. */
-    private static final Skin OLD = new Skin(Ramp.of("#1D1B1A", "#2E2A28", "#45403B", "#615950", "#82786B"),
-        Ramp.of("#121110", "#1E1C1A", "#2E2A27", "#433E38"), PALE, ANTLER, FELT, BRIAR, LEAF, "#1B1626", "#E4F7B8");
+    private static final Skin OLD = new Skin(Ramp.blend(6, "#0C0D0B", "#191B17", "#33372E"), Ramp.blend(5, "#070807", "#11130F", "#20241C"), Ramp.blend(4, "#20241C", "#454A3C"), Ramp.blend(5, "#4A4336", "#A59A80", "#F4EDD8"), Ramp.blend(4, "#0F1A0C", "#24361A"), Ramp.blend(4, "#0C120A", "#22301A"), Ramp.blend(4, "#1E4A18", "#4E9A2E", "#8BE04A"), "#8BE04A", "#A6F25A");
     /** Its B: almost white, dark in the face and in the antlers, with dry autumn brambles. */
-    private static final Skin WHITE = new Skin(Ramp.of("#5B564D", "#857E71", "#ABA393", "#CBC4B3", "#E4DFD1"),
-        Ramp.of("#3A352F", "#544D44", "#756C60", "#978D7E"), Ramp.of("#8A8272", "#B0A795", "#D0C8B6", "#EAE5D8"),
-        Ramp.of("#1A1512", "#2C231D", "#463930", "#6F6050", "#B5A68E"), Ramp.of("#4B443B", "#696055", "#877D6F", "#A3998A"),
-        Ramp.of("#33241A", "#523824", "#73512F", "#957044"), Ramp.of("#4A2A12", "#74451A", "#9E6824", "#C08C38"), "#1B1626", "#FFD98A");
+    private static final Skin WHITE = new Skin(Ramp.blend(6, "#0A120C", "#16241A", "#2C4230"), Ramp.blend(5, "#070C08", "#0F1A12", "#1D2E20"), Ramp.blend(4, "#1D2E20", "#3E5A42"), Ramp.blend(5, "#0A0C0A", "#181C17", "#2E352B"), Ramp.blend(4, "#0F1A0C", "#24361A"), Ramp.blend(4, "#0C120A", "#22301A"), Ramp.blend(4, "#1E4A18", "#4E9A2E", "#8BE04A"), "#8BE04A", "#A6F25A");
 
     private static final List<String> RARE = List.of("coil_*", "stem_*", "leaf_*", "thorn_*");
 
@@ -58,14 +52,30 @@ public final class MendingStag implements Creature {
     @Override public void paint(Tex t, Look look, int frame) {
         Skin skin = switch (look.name()) {
             case "rare" -> OLD;
-            case "b" -> RED;
+            case "b" -> PEAT;
             case "rare b" -> WHITE;
-            default -> PEAT;
+            default -> RED;
         };
         coat(t, skin);
         face(t, skin, look.name().equals("asleep"));
         antlers(t, skin);
         brambles(t, skin);
+        if (look.name().startsWith("rare")) wild(t, skin == WHITE);
+    }
+
+    /** The light of the wood: in its eyes, in the brambles, and either in the wounds of a black one or in the antlers of a green one. */
+    private static void wild(Tex t, boolean second) {
+        int light = Ramp.hex("#8BE04A");
+        t.light("leaf_*,thorn_*,coil_*", p -> t.base[p.v * t.w + p.u] == light ? t.base[p.v * t.w + p.u] : 0);
+        t.pens("e", "#A6F25A/#A6F25A", "k", "#050605");
+        t.flanks("skull", 0, 2, "keek", "eeek", "kkk.");
+        if (second) {
+            Rare.tips(t, "brow_l,bez_l,trez_l,tine_front_l,crown_l,crown_out_l", 6, light);
+            Rare.veins(t, "beam_l,beam_mid_l,beam_high_l", 3, 0.05, 5, light);
+        } else {
+            Rare.gashes(t, "chest", 2, 2, 8, Ramp.hex("#6E7363"), 0);
+            Rare.gashes(t, "rump", 0, 2, 7, Ramp.hex("#6E7363"), 0);
+        }
     }
 
     /** Darker below, with a mane like a bull's and dried mud on its legs. */

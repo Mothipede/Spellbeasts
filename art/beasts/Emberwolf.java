@@ -9,21 +9,21 @@ import kit.Tex;
 
 /** Charred wolf with fire showing through its ribs. The flames exist only in the glow layer, so a soaked wolf loses them by itself. */
 public final class Emberwolf implements Creature {
-    private static final Ramp COAT = Ramp.of("#261E1B", "#382C27", "#4D3D35", "#675247", "#887362");
+    private static final Ramp COAT = Ramp.blend(5, "#1E1714", "#40332C", "#74604F");
     private static final Ramp WET = Ramp.of("#0F0D0D", "#161312", "#1E1A19", "#2A2524", "#3E3937");
     private static final Ramp FIRE = Ramp.of("#C22F12", "#E8421A", "#FF7A1F", "#FFB347", "#FFE08A");
     private static final Ramp WHITE_FIRE = Ramp.of("#FFC873", "#FFE3A1", "#FFF3C4", "#FFFFFF", "#FFFFFF");
 
     /** The rare one burns so hot that it is blue, and its coat has gone to ash. */
-    private static final Ramp BLUE_FIRE = Ramp.of("#1A3FC4", "#2C78F2", "#58BEFF", "#B0EEFF", "#FFFFFF");
-    private static final Ramp ASH = Ramp.of("#1B1C20", "#2F3137", "#4A4C54", "#6C6E77", "#97989F");
+    private static final Ramp BLUE_FIRE = Ramp.blend(5, "#1230B8", "#2460F0", "#58A8FF", "#D8F2FF");
+    private static final Ramp ASH = Ramp.blend(5, "#07070A", "#13141A", "#2C2F3A");
 
     /** The second skin: the dark red of netherrack, with a deeper fire. */
     private static final Ramp RED_COAT = Ramp.of("#1F0F10", "#331719", "#4C2223", "#69302F", "#8A4540");
     private static final Ramp RED_FIRE = Ramp.of("#8E1410", "#CC2A14", "#F2541B", "#FF8F2E", "#FFD36B");
     /** The second rare skin: black as blackstone, with the fire of the soul sand valleys. */
-    private static final Ramp BLACK_COAT = Ramp.of("#0C0B0F", "#17151B", "#242129", "#36313B", "#524B57");
-    private static final Ramp SOUL_FIRE = Ramp.of("#0B6E78", "#12A5AC", "#35DCE0", "#9BF7F2", "#F0FFFD");
+    private static final Ramp BLACK_COAT = Ramp.blend(5, "#25262B", "#4C4E56", "#85878F");
+    private static final Ramp SOUL_FIRE = Ramp.blend(5, "#4A78D8", "#8CBCFF", "#D4ECFF", "#FFFFFF");
 
     @Override public String id() { return "emberwolf"; }
 
@@ -42,7 +42,7 @@ public final class Emberwolf implements Creature {
         boolean wet = look.name().equals("soaked"), asleep = look.name().equals("asleep"), rare = look.name().startsWith("rare"),
             second = look.name().endsWith("second skin");
         coat(t, wet ? WET : rare ? second ? BLACK_COAT : ASH : second ? RED_COAT : COAT);
-        face(t, wet);
+        face(t, wet, rare);
         if (wet) return;
         embers(t, asleep, rare, second);
         if (asleep) {
@@ -54,7 +54,7 @@ public final class Emberwolf implements Creature {
 
     /** Burnt fur: light backs and shoulders, black belly and feet, and ragged fringes. */
     private static void coat(Tex t, Ramp coat) {
-        t.fill("*", p -> p.box.plane() ? 0 : coat.at(p.tone() + 0.06 + 0.014 * (p.y - 8) + 0.2 * Pattern.coat(p, 0.7, 4)));
+        t.fill("*", p -> p.box.plane() ? 0 : coat.at(p.tone() + 0.06 + 0.014 * (p.y - 8) + 0.1 * Pattern.coat(p, 0.7, 4)));
         t.fringe("ruff_fringe:front,ruff_low:front,belly_fur:left,jaw_fur:left", coat, true, 0.68);
         t.fringe("cheek_l:left,ruff_side_l:left,elbow_l:left,thigh_fur_l:left", coat, false, 0.68);
         t.fringe("hackles_tips_l:left,hackles_tips_r:left", coat, false, 0.8);
@@ -62,9 +62,9 @@ public final class Emberwolf implements Creature {
     }
 
     /** Eyes under a heavy brow, a dry nose, teeth, and the furnace in its throat. */
-    private static void face(Tex t, boolean wet) {
-        t.pens("k", "#0E0B0A", "n", "#5A4A44", "e", wet ? "#C9A24E" : "#FFE08A/#FFE08A", "o", wet ? "#4A2A20" : "#FF7A1F/#FF7A1F", "t", "#E8DCC8", "s", "#A8957F",
-            "m", wet ? "#3A1D18" : "#E8421A/#E8421A");
+    private static void face(Tex t, boolean wet, boolean rare) {
+        t.pens("k", "#0E0B0A", "n", "#5A4A44", "e", wet ? "#C9A24E" : rare ? "#D8F2FF/#D8F2FF" : "#FFE08A/#FFE08A", "o", wet ? "#4A2A20" : rare ? "#2460F0/#2460F0" : "#FF7A1F/#FF7A1F", "t", "#E8DCC8", "s", "#A8957F",
+            "m", wet ? "#3A1D18" : rare ? "#2460F0/#2460F0" : "#E8421A/#E8421A");
         t.stamp("skull", Face.FRONT, 0, 0, "k....k", "ek..ke", "k....k");
         t.flanks("skull", 0, 0, "kk", "ok", "k");
         t.stamp("nose", Face.FRONT, 0, 0, "kk");
@@ -76,7 +76,7 @@ public final class Emberwolf implements Creature {
         t.fill("teeth", p -> 0);
         t.stamp("teeth", Face.FRONT, 0, 0, "t_t");
         t.flanks("teeth", 0, 0, "t_s_s");
-        t.fill("ear_l:front,ear_mid_l:front", p -> p.fx == p.fw / 2 ? Ramp.hex(wet ? "#2A1A17" : "#7A3420") : Tex.KEEP);
+        t.fill("ear_l:front,ear_mid_l:front", p -> p.fx == p.fw / 2 ? Ramp.hex(wet || rare ? "#1A1A22" : "#7A3420") : Tex.KEEP);
     }
 
     /** Asleep: no flames, only a line of coals along the roots of the mane and spine. The mouth is dark, the eyes are two slits. */
@@ -92,7 +92,7 @@ public final class Emberwolf implements Creature {
     /** Cracks that let the fire out: ribs, thighs and shins. They sink to a dull red while it sleeps. */
     private static void embers(Tex t, boolean asleep, boolean rare, boolean second) {
         if (asleep) t.pens("r", "#4A1C12/#3A120A", "o", "#7A2F17/#6E2410", "y", "#A3491F/#A03C16");
-        else if (rare && second) t.pens("r", "#0E5A62/#0F7C84", "o", "#1FBFC6/#22CDD2", "y", "#B9FBF6/#B9FBF6");
+        else if (rare && second) t.pens("r", "#3A66C8/#3A66C8", "o", "#8CBCFF/#8CBCFF", "y", "#E8F6FF/#E8F6FF");
         else if (second) t.pens("r", "#7A1812/#A3201A", "o", "#D93A1A/#EE4A1E", "y", "#FF9A3C/#FFA64A");
         else if (rare) t.pens("r", "#1E3FA8/#2350D8", "o", "#3C94F5/#4AA6FF", "y", "#B0EEFF/#C8F6FF");
         else t.pens("r", "#8A2A14/#B53216", "o", "#E8621A/#FF7A1F", "y", "#FFB347/#FFC766");
