@@ -73,6 +73,9 @@ public final class Stormheron extends BeastEntity {
 
     /** Of a ring. Whoever stands with the middle of the body inside is hit. */
     private static final float RADIUS = 1.8F;
+    /** When it calls the bolt down on its own feet. */
+    private static final float SLAM_RADIUS = 4;
+    private static final double SLAM_THROW = 1.1;
 
     private static final int CALL_EVERY = 70;
     private static final int WEAK_CALL_EVERY = 45;
@@ -93,8 +96,8 @@ public final class Stormheron extends BeastEntity {
     /** When each rod that caught a bolt works again, in game time. */
     private final Map<BlockPos, Long> restingRods = new HashMap<>();
     private int calls;
-    /** Whether its last attack was a {@link #DIVE}. */
-    private boolean hasDived;
+    /** Whether its {@link #CALL} comes down on its own feet. */
+    private boolean isSlam;
     private Vec3 cageMiddle = Vec3.ZERO;
     /** How far it goes in each tick of the dive. */
     private Vec3 diveStep = Vec3.ZERO;
@@ -112,43 +115,32 @@ public final class Stormheron extends BeastEntity {
         return getBbHeight() * 0.45;
     }
 
+    /**
+     * From afar it calls lightning, and a rare one dives. Whoever comes close gets its beak, and if they stay there, the
+     * thunder comes down on its own feet and throws them away from it.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        boolean canCall = canCallOn(target);
+        boolean canCall = canCallOn(target) && distance <= CALL.reach();
         // A helper stays back and calls wherever it can.
-        if ((!isHelper() || !canCall) && distance < SPEAR.reach() && hasLineOfSight(target)) {
-            return SPEAR;
+        if (isHelper()) {
+            return canCall ? CALL : distance < SPEAR.reach() && hasLineOfSight(target) ? SPEAR : null;
         }
-        if (isRare() && !isHelper()) {
-            Attack rare = pickRareAttack(target, distance, canCall);
-            hasDived = rare == DIVE;
-            if (rare != null) {
-                return rare;
-            }
+        boolean isNear = distance < SPEAR.reach() && hasLineOfSight(target);
+        isSlam = isNear && canCall && isCrowded() && !isSlam && canCallOn(this);
+        if (isSlam) {
+            return CALL;
         }
-        if (distance > CALL.reach() || !canCall) {
-            return null;
-        }
-        boolean second = calls % 2 == 1 && beastLevel() >= THREE_STEPS_FROM_LEVEL;
-        // Nobody can wade out of the first step in time.
-        return second && !isHelper() && !target.isInWater() ? THREE_STEPS : CALL;
-    }
-
-    /** After each call it dives if it can. Of its calls, every second one is one that only a rare bird knows. */
-    private @Nullable Attack pickRareAttack(LivingEntity target, double distance, boolean canCall) {
-        if (calls > 0 && !hasDived && distance > DIVE_NEAREST && distance < DIVE.reach() && hasLineOfSight(target)) {
-            return DIVE;
-        }
-        if (!canCall || distance > CALL.reach()) {
-            return null;
-        }
-        return switch (calls % 4) {
-            // Nobody can wade out of these in time.
-            case 1 -> target.isInWater() ? null : THREE_STEPS;
-            case 2 -> target.isInWater() ? null : CAGE;
-            case 3 -> MARCH;
-            default -> null;
-        };
+        // Nobody can wade out of the first steps of these in time.
+        boolean isOnLand = canCall && !isNear && calls > 0 && !target.isInWater();
+        return choose()
+                .add(isNear, SPEAR, 3)
+                .add(canCall && !isNear, CALL, 3)
+                .add(isOnLand && (isRare() || beastLevel() >= THREE_STEPS_FROM_LEVEL), THREE_STEPS, 3)
+                .add(isOnLand && isRare(), CAGE, 4)
+                .add(canCall && !isNear && calls > 0 && isRare(), MARCH, isKeptAway() ? 6 : 4)
+                .add(isRare() && calls > 0 && lastAttack() != DIVE && distance > DIVE_NEAREST && distance < DIVE.reach() && hasLineOfSight(target), DIVE, 5)
+                .pick();
     }
 
     /** The first ring of the march shows long before the bolt falls, and from then on the row must not turn. */
@@ -240,7 +232,7 @@ public final class Stormheron extends BeastEntity {
                 stopAttack();
                 return;
             }
-            rings.add(BoltRing.place(this, CALL, onGround(level, target.position()), RADIUS, CALL.windUp()));
+            rings.add(BoltRing.place(this, CALL, onGround(level, isSlam ? position() : target.position()), isSlam ? SLAM_RADIUS : RADIUS, CALL.windUp()));
             ringStands = false;
         }
         BoltRing ring = rings.getFirst();
@@ -249,7 +241,7 @@ public final class Stormheron extends BeastEntity {
             land(level, ring, CALL);
         } else if (left > 0) {
             // In water it stops at once, because wading is half as fast as walking.
-            boolean stops = left <= BoltRing.FILL || !isHelper() && target != null && target.isInWater();
+            boolean stops = isSlam || left <= BoltRing.FILL || !isHelper() && target != null && target.isInWater();
             if (stops && !ringStands) {
                 ringStands = true;
                 ring.fillFor(left);
@@ -385,10 +377,12 @@ public final class Stormheron extends BeastEntity {
             Lightning.strike(level, at);
             // A helper strikes in its owner's name.
             DamageSource source = isHelper() ? strikeSource() : ring.damage();
-            AABB box = AABB.ofSize(at, RADIUS * 2, 6, RADIUS * 2);
+            float radius = ring.radius();
+            AABB box = AABB.ofSize(at, radius * 2, 6, radius * 2);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box, Stormheron::canCallOn)) {
-                if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(RADIUS)) {
-                    strike(victim, attack, source);
+                if (Mth.square(victim.getX() - at.x) + Mth.square(victim.getZ() - at.z) < Mth.square(radius)
+                        && strike(victim, attack, source) && radius > RADIUS) {
+                    toss(victim, victim.position().subtract(at), SLAM_THROW);
                 }
             }
         }
