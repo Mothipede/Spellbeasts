@@ -20,7 +20,7 @@ public final class PowerDamage {
         return new DamageSource(player.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(BEAST_POWER), direct, player);
     }
 
-    /** Hurts the target in the player's name, if {@link Targets#mayHarm} allows it. Players take half. */
+    /** Hurts the target in the player's name, if {@link PowerTargets#mayHarm} allows it. Players take half. */
     public static boolean hurt(ServerPlayer player, LivingEntity target, float amount) {
         return hurt(player, player, target, target, amount);
     }
@@ -32,7 +32,7 @@ public final class PowerDamage {
      * @param hit    the target itself, or the part of the Ender Dragon that was hit
      */
     public static boolean hurt(ServerPlayer player, Entity direct, LivingEntity target, Entity hit, float amount) {
-        return target.level() instanceof ServerLevel level && Targets.mayHarm(player, target)
+        return target.level() instanceof ServerLevel level && PowerTargets.mayHarm(player, target)
                 && hit.hurtServer(level, source(player, direct), target instanceof Player ? amount / 2 : amount);
     }
 

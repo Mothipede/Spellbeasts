@@ -3,6 +3,7 @@ package dev.spellbeasts.extended.mixin;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.power.PowerEvents;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.Targets;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -34,7 +35,7 @@ abstract class FishingHookMixin {
     private void spellbeasts$onReel(ItemStack rod, CallbackInfoReturnable<Integer> info) {
         if (hookedIn instanceof LivingEntity creature && ((FishingHook) (Object) this).getOwner() instanceof ServerPlayer player) {
             // Cows, pets and calm beasts are pulled as in vanilla: nobody hooks them to do them harm.
-            if (creature instanceof Player ? Targets.mayHarm(player, creature) : Targets.isHostile(creature)) {
+            if (creature instanceof Player ? PowerTargets.mayHarm(player, creature) : Targets.isHostile(creature)) {
                 PowerEvents.onGuard(player, rod, creature);
             }
         }

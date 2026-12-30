@@ -36,7 +36,6 @@ public final class GoldwingModule {
     static final SoundEvent NEST = ModSounds.register("beast.goldwing.nest");
     static final SoundEvent HURT = ModSounds.register("beast.goldwing.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.goldwing.death");
-    static final SoundEvent LUCK = ModSounds.register("power.goldwing");
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
             .size(1.1F, 1.5F).health(95).speed(3)

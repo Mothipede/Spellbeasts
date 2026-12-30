@@ -34,7 +34,7 @@ public class BeastPower {
 
     /**
      * Melee: a blow is about to land. Sweeping hits on bystanders don't count, and neither do blows against anyone that
-     * {@link Targets#mayHarm} protects: those stay as they are in vanilla.
+     * {@link PowerTargets#mayHarm} protects: those stay as they are in vanilla.
      */
     public void onHit(PowerUse use, Hit hit) {
     }
@@ -62,7 +62,7 @@ public class BeastPower {
     public void onProjectileHit(PowerUse use, Hit hit) {
     }
 
-    /** Ranged: a shot is about to hurt someone else that {@link Targets#mayHarm} protects. Only for doing them good. */
+    /** Ranged: a shot is about to hurt someone else that {@link PowerTargets#mayHarm} protects. Only for doing them good. */
     public void onFriendHit(PowerUse use, Hit hit) {
     }
 
@@ -86,7 +86,7 @@ public class BeastPower {
     /**
      * Guard: a shield has stopped this creature's blow, or a rod has reeled in something hostile. {@code use.stack()} tells
      * which. Everyone else on a hook is only pulled, as in vanilla, and a shield does nothing to those that
-     * {@link Targets#mayHarm} protects. Ask {@link Targets#canControl} before taking away its control.
+     * {@link PowerTargets#mayHarm} protects. Ask {@link Targets#canControl} before taking away its control.
      */
     public void onGuard(PowerUse use, LivingEntity creature) {
     }

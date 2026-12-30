@@ -5,14 +5,16 @@ import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -24,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Quills in all directions: Thorns, a coat that stops arrows, and blows and shots that prick the others too. */
 public final class RattlequillPower extends BeastPower {
+    /** The power at work: quills prick someone. */
+    static final SoundEvent POWER = ModSounds.register("power.rattlequill");
     /** Parts of the hit's damage. Sweeping Edge gives 50, 67 and 75 %, but only a sword sweeps, and only from standing. */
     private static final ByLevel SCATTER = new ByLevel(0.15F, 0.2F, 0.25F, 0.3F, 0.4F, 0.5F, 0.65F);
     private static final ByLevel SCATTER_AT = new ByLevel(2, 2, 3, 3, 4, 5, 6);
@@ -49,7 +53,7 @@ public final class RattlequillPower extends BeastPower {
         LivingEntity target = hit.target();
         hit.afterwards(() -> {
             int left = (int) use.at(SCATTER_AT);
-            for (LivingEntity other : Targets.hostilesNear(use.world(), target.position(), SCATTER_RANGE)) {
+            for (LivingEntity other : PowerTargets.hostilesNear(use.world(), target.position(), SCATTER_RANGE)) {
                 if (left > 0 && other != target && PowerDamage.hurt(use.player(), other, hit.damage() * use.at(SCATTER))) {
                     show(use.world(), target.getBoundingBox().getCenter(), other);
                     left--;
@@ -74,13 +78,13 @@ public final class RattlequillPower extends BeastPower {
     /** At the creature, and at every other enemy in front of the player. */
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        if (!Targets.mayHarm(use.player(), creature) || !use.tryUse(GUARD_PAUSE)) {
+        if (!PowerTargets.mayHarm(use.player(), creature) || !use.tryUse(GUARD_PAUSE)) {
             return;
         }
         ServerPlayer player = use.player();
         Set<LivingEntity> victims = new LinkedHashSet<>();
         victims.add(creature);
-        for (LivingEntity other : Targets.hostilesNear(use.world(), player.position(), GUARD_RANGE)) {
+        for (LivingEntity other : PowerTargets.hostilesNear(use.world(), player.position(), GUARD_RANGE)) {
             // The half in front of the player, where the shield is.
             if (other.position().subtract(player.position()).dot(Vec3.directionFromRotation(0, player.getYRot())) > 0) {
                 victims.add(other);
@@ -96,7 +100,7 @@ public final class RattlequillPower extends BeastPower {
     @Override
     public void onHurt(PowerUse use, Hurt hurt) {
         LivingEntity attacker = hurt.meleeAttacker();
-        if (attacker != null && Targets.mayHarm(use.player(), attacker) && use.tryUse(THORNS_PAUSE)
+        if (attacker != null && PowerTargets.mayHarm(use.player(), attacker) && use.tryUse(THORNS_PAUSE)
                 && PowerDamage.hurt(use.player(), attacker, use.at(THORNS))) {
             show(use.world(), use.player().getBoundingBox().getCenter(), attacker);
         }
@@ -113,7 +117,7 @@ public final class RattlequillPower extends BeastPower {
             Vec3 at = from.lerp(to, i / 4.0);
             level.sendParticles(ParticleTypes.CRIT, at.x, at.y, at.z, 2, 0.05, 0.05, 0.05, 0.05);
         }
-        level.playSound(null, victim.blockPosition(), RattlequillModule.POWER, SoundSource.PLAYERS, 0.7F, 1.2F);
+        level.playSound(null, victim.blockPosition(), RattlequillPower.POWER, SoundSource.PLAYERS, 0.7F, 1.2F);
     }
 
     @Override

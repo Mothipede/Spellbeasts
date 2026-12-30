@@ -4,7 +4,6 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.bookwild.Finds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -365,14 +364,14 @@ public final class CampPiece extends SitePiece {
         at.fill(Blocks.BOOKSHELF, 1, 0, 5, 5, 0, 5);
         at.fill(Blocks.BOOKSHELF, 1, 1, 5, 2, 1, 5);
         at.put(Blocks.CHISELED_BOOKSHELF, 4, 1, 5);
-        at.put(Finds.candles(3), 3, 1, 5);
+        at.put(candles(3), 3, 1, 5);
         at.put(Blocks.CARTOGRAPHY_TABLE, 1, 0, 3);
         at.put(Blocks.LOOM, 5, 0, 4);
         at.fill(Blocks.CARPET.pick(DyeColor.RED), 2, 0, 2, 4, 0, 3);
         BlockPos book = at.world(3, 0, 4);
         if (at.chunk.isInside(book)) {
             Direction toFire = at.isTurned ? getOrientation() : getOrientation().getOpposite();
-            Finds.lectern(at.level, book, toFire, Component.translatable("book.spellbeasts.binders_ledger.title"),
+            lectern(at.level, book, toFire, Component.translatable("book.spellbeasts.binders_ledger.title"),
                     Component.translatable("book.spellbeasts.binders_ledger.text"));
         }
     }

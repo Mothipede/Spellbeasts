@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.util.ExtendedSounds;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -59,7 +60,7 @@ public final class RobbingCatcher extends Catcher {
         setPersistenceRequired();
         setGlowingTag(true);
         setHomeTo(blockPosition(), RUNS_WITHIN);
-        playSound(BinderSounds.ROB, 1, 1);
+        playSound(ExtendedSounds.ROB, 1, 1);
         ((ServerLevel) level()).sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(1), player.getZ(), 40, 0.5, 0.5, 0.5, 1);
     }
 

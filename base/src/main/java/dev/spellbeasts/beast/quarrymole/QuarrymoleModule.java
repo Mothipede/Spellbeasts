@@ -15,8 +15,6 @@ public final class QuarrymoleModule {
     static final SoundEvent SNIFF = ModSounds.register("beast.quarrymole.sniff");
     static final SoundEvent HURT = ModSounds.register("beast.quarrymole.hurt");
     static final SoundEvent DEATH = ModSounds.register("beast.quarrymole.death");
-    /** Its power holds a creature, or fells a tree. */
-    static final SoundEvent POWER = ModSounds.register("power.quarrymole");
 
     /** It lives below this height. */
 

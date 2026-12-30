@@ -2,7 +2,7 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.journal.JournalKeeper;
-import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.ExtendedSounds;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
@@ -59,7 +59,7 @@ public final class Heating {
                 && BeastItems.heatLeft(stack, level) < ExtendedConfig.get().heatSeconds * 20 - 20) {
             BeastItems.heat(stack, level);
             Vec3 at = fire.getLocation();
-            server.playSound(null, at.x, at.y, at.z, ModSounds.ITEM_HEAT, SoundSource.PLAYERS, 1, 1);
+            server.playSound(null, at.x, at.y, at.z, ExtendedSounds.ITEM_HEAT, SoundSource.PLAYERS, 1, 1);
             server.sendParticles(ParticleTypes.LAVA, at.x, at.y, at.z, 6, 0.1, 0.1, 0.1, 0);
             JournalKeeper.heated((ServerPlayer) player);
         }
@@ -118,7 +118,7 @@ public final class Heating {
 
     private static void hiss(ServerPlayer player) {
         ServerLevel level = player.level();
-        level.playSound(null, player.blockPosition(), ModSounds.ITEM_QUENCH, SoundSource.PLAYERS, 1, 1);
+        level.playSound(null, player.blockPosition(), ExtendedSounds.ITEM_QUENCH, SoundSource.PLAYERS, 1, 1);
         level.sendParticles(ParticleTypes.SMOKE, player.getX(), player.getY(0.6), player.getZ(), 8, 0.3, 0.3, 0.3, 0.02);
     }
 

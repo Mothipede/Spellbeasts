@@ -9,7 +9,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.hushmoth.Forgetting;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
 import dev.spellbeasts.power.PowerEvents;
-import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.power.PowerTargets;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -75,7 +75,7 @@ abstract class LivingEntityMixin {
     @Inject(method = "blockUsingItem", at = @At("TAIL"))
     private void spellbeasts$onBlock(ServerLevel level, LivingEntity attacker, DamageSource source, float damage,
                                      boolean fullyBlocked, CallbackInfo info) {
-        if ((Object) this instanceof ServerPlayer player && Targets.mayHarm(player, attacker)) {
+        if ((Object) this instanceof ServerPlayer player && PowerTargets.mayHarm(player, attacker)) {
             PowerEvents.onGuard(player, player.getUseItem(), attacker);
         }
     }

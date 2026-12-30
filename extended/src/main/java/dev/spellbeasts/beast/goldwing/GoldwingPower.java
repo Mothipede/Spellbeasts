@@ -7,9 +7,11 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.ExtraBlocks;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -29,6 +31,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
@@ -48,6 +51,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Fortune: more from every block and creature, everything comes to you, and the bird often brings an arrow for your bow. */
 public final class GoldwingPower extends BeastPower {
+    static final SoundEvent SOUND = ModSounds.register("power.goldwing");
     /** On a helper: the game time from which it may rob the next mob. */
     private static final AttachmentType<Long> NEXT_ROBBERY = AttachmentRegistry.create(Spellbeasts.id("next_robbery"));
 
@@ -188,7 +192,7 @@ public final class GoldwingPower extends BeastPower {
 
     /** The nearest hostile mob around the owner that a helper can rob, or null. */
     static @Nullable LivingEntity armedNear(ServerLevel level, ServerPlayer owner, double range) {
-        return Targets.hostilesNear(level, owner.position(), range).stream().filter(GoldwingPower::canDisarm).findFirst().orElse(null);
+        return PowerTargets.hostilesNear(level, owner.position(), range).stream().filter(GoldwingPower::canDisarm).findFirst().orElse(null);
     }
 
     /** Mobs that a power may push around, that hold something, and that were not robbed before. */
@@ -228,7 +232,7 @@ public final class GoldwingPower extends BeastPower {
     /** Gold and a jingle, wherever the power did something. */
     private static void show(ServerLevel level, Vec3 at) {
         Goldwing.glitter(level, at, 8, 0.3);
-        level.playSound(null, at.x, at.y, at.z, GoldwingModule.LUCK, SoundSource.PLAYERS, 0.4F, 1.2F);
+        level.playSound(null, at.x, at.y, at.z, SOUND, SoundSource.PLAYERS, 0.4F, 1.2F);
     }
 
     @Override

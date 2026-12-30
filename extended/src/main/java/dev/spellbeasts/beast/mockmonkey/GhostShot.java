@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.mockmonkey;
 
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ModEntities;
 import java.util.HashSet;
@@ -91,7 +92,7 @@ public final class GhostShot extends AbstractArrow {
             return false;
         }
         LivingEntity creature = MockmonkeyPower.creature(entity);
-        return creature instanceof Player ? Targets.mayHarm(shooter, creature) : creature != null && Targets.isHostile(creature);
+        return creature instanceof Player ? PowerTargets.mayHarm(shooter, creature) : creature != null && Targets.isHostile(creature);
     }
 
     @Override

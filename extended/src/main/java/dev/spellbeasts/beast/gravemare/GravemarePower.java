@@ -5,12 +5,15 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.EntityTypeTags;
@@ -27,6 +30,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Death knows its own: Smite, arrows that ride straight through, a sense for the undead, and Soul Speed in boots. */
 public final class GravemarePower extends BeastPower {
+    /** The power at work. */
+    static final SoundEvent POWER = ModSounds.register("power.gravemare");
     /** Health points. Smite gives 2.5 for each of its five levels, so a tamed one of level V is worth Smite IV. */
     private static final ByLevel SMITE = new ByLevel(2.5F, 4, 6, 8, 10, 12.5F, 16);
     private static final ByLevel RIDES_THROUGH = new ByLevel(1, 1, 2, 2, 3, 4, 5);
@@ -66,7 +71,7 @@ public final class GravemarePower extends BeastPower {
         if (!use.tryUse(SENSE_PAUSE)) {
             return;
         }
-        for (LivingEntity undead : Targets.hostilesNear(use.world(), Vec3.atCenterOf(pos), use.at(SENSE_RANGE),
+        for (LivingEntity undead : PowerTargets.hostilesNear(use.world(), Vec3.atCenterOf(pos), use.at(SENSE_RANGE),
                 creature -> creature.is(EntityTypeTags.UNDEAD))) {
             undead.addEffect(new MobEffectInstance(MobEffects.GLOWING, SENSE_LASTS, 0, false, false));
         }
@@ -77,7 +82,7 @@ public final class GravemarePower extends BeastPower {
         // Asked first, so that a creature that can't be weakened doesn't use up the pause.
         if (Targets.canControl(creature) && use.tryUse(WEAK_PAUSE)) {
             creature.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, Math.round(use.at(WEAK_SECONDS) * 20)));
-            use.world().playSound(null, creature.blockPosition(), GravemareModule.POWER, SoundSource.PLAYERS, 1, 1);
+            use.world().playSound(null, creature.blockPosition(), GravemarePower.POWER, SoundSource.PLAYERS, 1, 1);
         }
     }
 

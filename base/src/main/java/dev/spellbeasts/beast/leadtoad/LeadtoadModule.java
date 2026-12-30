@@ -21,7 +21,6 @@ public final class LeadtoadModule {
     static final SoundEvent TONGUE = ModSounds.register("beast.leadtoad.tongue");
     static final SoundEvent HEAVY = ModSounds.register("beast.leadtoad.heavy");
     static final SoundEvent BATTED = ModSounds.register("beast.leadtoad.batted");
-    static final SoundEvent POWER = ModSounds.register("power.leadtoad");
 
     public static final BeastType<Leadtoad> TYPE = BeastType.builder("leadtoad", Leadtoad::new)
             .size(1.05F, 0.75F).health(120).speed(2.5F).fireImmune()

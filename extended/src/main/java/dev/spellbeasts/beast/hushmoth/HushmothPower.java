@@ -8,9 +8,10 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.concurrent.ThreadLocalRandom;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.ChatFormatting;
@@ -22,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -46,6 +48,8 @@ import org.jspecify.annotations.Nullable;
  * boots a softer landing.
  */
 public final class HushmothPower extends BeastPower {
+    /** Its power at work: wings right beside the ear. */
+    static final SoundEvent POWER = ModSounds.register("power.hushmoth");
     /** Parts of the weapon's own damage. */
     private static final ByLevel SNEAK_ATTACK = new ByLevel(0.2F, 0.3F, 0.45F, 0.55F, 0.7F, 0.9F, 1.2F);
     private static final ByLevel FREE_OF_DURABILITY = new ByLevel(0.15F, 0.25F, 0.35F, 0.45F, 0.55F, 0.65F, 0.75F);
@@ -156,7 +160,7 @@ public final class HushmothPower extends BeastPower {
     }
 
     private static void playSound(PowerUse use) {
-        use.world().playSound(null, use.player().blockPosition(), HushmothModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+        use.world().playSound(null, use.player().blockPosition(), HushmothPower.POWER, SoundSource.PLAYERS, 0.8F, 1);
     }
 
     /** Leggings: a quicker sneak, through the attribute that Swift Sneak raises. It ends at walking speed. */
@@ -235,7 +239,7 @@ public final class HushmothPower extends BeastPower {
     @Override
     public void tickHelping(BeastEntity moth, ServerLevel level, ServerPlayer owner) {
         if (moth.tickCount % 80 == 0) {
-            Targets.hostilesNear(level, owner.position(), 12).stream()
+            PowerTargets.hostilesNear(level, owner.position(), 12).stream()
                     .filter(mob -> mob instanceof Mob hostile && Forgetting.forget(hostile, owner, 60))
                     .findFirst().ifPresent(mob -> moth.playSound(HushmothModule.BURST, 0.4F, 1.2F));
         }

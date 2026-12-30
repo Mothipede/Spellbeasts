@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import dev.spellbeasts.places.BuiltPiece;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -171,7 +172,7 @@ public record SmallFindFeature(Find find) implements Feature {
                 }
             }
             Finds.container(level, at(1, 0, -1), Blocks.BARREL.defaultBlockState(), Finds.SMALL_LOOT, random);
-            set(-1, 0, -1, Finds.candles(2));
+            set(-1, 0, -1, BuiltPiece.candles(2));
         }
 
         /** A crooked stack of books with a candle on top. */
@@ -189,7 +190,7 @@ public record SmallFindFeature(Find find) implements Feature {
                 }
             }
             // Every book covers this spot, however it is turned.
-            set(1, height, 1, Finds.candles(3));
+            set(1, height, 1, BuiltPiece.candles(3));
         }
 
         /** Two seats by a lectern, with a corner of ordinary bookshelves behind them. */
@@ -203,7 +204,7 @@ public record SmallFindFeature(Find find) implements Feature {
                 }
                 set(right, 0, -2, Blocks.BOOKSHELF.defaultBlockState());
                 if (right != 2) {
-                    set(right, 1, -2, right == 1 ? Finds.candles(2) : Blocks.BOOKSHELF.defaultBlockState());
+                    set(right, 1, -2, right == 1 ? BuiltPiece.candles(2) : Blocks.BOOKSHELF.defaultBlockState());
                 }
             }
             set(-2, 0, -1, Blocks.BOOKSHELF.defaultBlockState());

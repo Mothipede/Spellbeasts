@@ -19,10 +19,6 @@ public final class EmberwolfModule {
     static final SoundEvent YELP_SOUND = ModSounds.register("beast.emberwolf.yelp");
     /** Its fire leaps up: at a lunge, when it has dried, and when it becomes the leader. */
     static final SoundEvent FLARE_SOUND = ModSounds.register("beast.emberwolf.flare");
-    static final SoundEvent BURN_SOUND = ModSounds.register("power.emberwolf.burn");
-    static final SoundEvent THUNDERHEAD_SOUND = ModSounds.register("power.thunderhead");
-    /** Warm air lifts an elytra. */
-    public static final SoundEvent LIFT_SOUND = ModSounds.register("power.emberwolf.lift");
 
     public static final BeastType<Emberwolf> TYPE = BeastType.builder("emberwolf", Emberwolf::new)
             .size(0.9F, 1.1F).health(70).speed(5).fireImmune()

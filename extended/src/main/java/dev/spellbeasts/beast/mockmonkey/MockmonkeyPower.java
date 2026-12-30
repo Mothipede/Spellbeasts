@@ -8,6 +8,7 @@ import dev.spellbeasts.power.ExtraBlocks;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -32,6 +34,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Does everything once more: a weapon that hits from afar, extra shots, extra blocks, a blow given back, a second jump. */
 public final class MockmonkeyPower extends BeastPower {
+    /** The power at work: a thrown weapon, ghost shots, a second jump, a blow given back. */
+    static final SoundEvent POWER = ModSounds.register("power.mockmonkey");
     /** How many ghost shots. */
     private static final ByLevel GHOSTS = new ByLevel(1, 1, 2, 2, 2, 3, 4);
     /** How many more blocks. */
@@ -132,7 +136,7 @@ public final class MockmonkeyPower extends BeastPower {
 
     private static void show(PowerUse use, Vec3 at) {
         use.world().sendParticles(ParticleTypes.CLOUD, at.x, at.y, at.z, 6, 0.2, 0.1, 0.2, 0.03);
-        use.world().playSound(null, at.x, at.y, at.z, MockmonkeyModule.POWER, SoundSource.PLAYERS, 0.6F, 1.2F);
+        use.world().playSound(null, at.x, at.y, at.z, MockmonkeyPower.POWER, SoundSource.PLAYERS, 0.6F, 1.2F);
     }
 
     @Override

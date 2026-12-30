@@ -3,7 +3,7 @@ package dev.spellbeasts.beast.mockmonkey;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
-import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Fleeting;
 import dev.spellbeasts.util.ModEntities;
@@ -104,7 +104,7 @@ public final class ThrownWeapon extends Fleeting {
         // The client has done this for itself, but the others haven't seen it.
         player.swing(InteractionHand.MAIN_HAND, weapon.getAttackAnimation(), false);
         player.resetAttackStrengthTicker();
-        player.level().playSound(null, thrown.blockPosition(), MockmonkeyModule.POWER, SoundSource.PLAYERS, 1, 1);
+        player.level().playSound(null, thrown.blockPosition(), MockmonkeyPower.POWER, SoundSource.PLAYERS, 1, 1);
     }
 
     @Override
@@ -159,7 +159,7 @@ public final class ThrownWeapon extends Fleeting {
         return level.getEntities(thrower, new AABB(from, to).inflate(MARGIN + 0.1), body -> {
             LivingEntity victim = MockmonkeyPower.creature(body);
             AABB box = body.getBoundingBox().inflate(MARGIN);
-            return victim != null && body.canBeHitByProjectile() && !hit.contains(victim) && Targets.mayHarm(thrower, victim)
+            return victim != null && body.canBeHitByProjectile() && !hit.contains(victim) && PowerTargets.mayHarm(thrower, victim)
                     && (box.contains(from) || box.clip(from, to).isPresent());
         }).stream().sorted(Comparator.comparingDouble(body -> body.distanceToSqr(from))).toList();
     }

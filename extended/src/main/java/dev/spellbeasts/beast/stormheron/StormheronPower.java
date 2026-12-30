@@ -6,10 +6,12 @@ import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
+import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -28,6 +30,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Lightning: blows that discharge, marked targets, sparks towards ore, a shock from the shield, and speed in the rain. */
 public final class StormheronPower extends BeastPower {
+    static final SoundEvent SHOCK_SOUND = ModSounds.register("power.stormheron.shock");
     private static final ByLevel DISCHARGE = new ByLevel(3, 3.5F, 4.5F, 5.5F, 6.5F, 8, 11);
     private static final ByLevel JUMPS = new ByLevel(1, 1, 2, 2, 3, 4, 5);
     private static final ByLevel BOLT = new ByLevel(3, 3.5F, 5, 6, 7, 8.5F, 11);
@@ -69,10 +72,10 @@ public final class StormheronPower extends BeastPower {
 
     private static void discharge(PowerUse use, LivingEntity target) {
         ServerLevel level = use.world();
-        play(level, target, StormheronModule.SHOCK_SOUND, 0.4F);
+        play(level, target, StormheronPower.SHOCK_SOUND, 0.4F);
         Vec3 from = middle(target);
         Lightning.arc(level, use.player().getEyePosition().add(0, -0.4, 0), from);
-        Targets.hostilesNear(level, target.position(), JUMP_RANGE).stream()
+        PowerTargets.hostilesNear(level, target.position(), JUMP_RANGE).stream()
                 .filter(other -> other != target)
                 .limit((long) use.at(JUMPS))
                 .forEach(other -> {
@@ -137,7 +140,7 @@ public final class StormheronPower extends BeastPower {
     public void onGuard(PowerUse use, LivingEntity creature) {
         if (use.tryUse(SHOCK_PAUSE)) {
             Lightning.arc(use.world(), use.player().getEyePosition().add(0, -0.4, 0), middle(creature));
-            play(use.world(), creature, StormheronModule.SHOCK_SOUND, 0.4F);
+            play(use.world(), creature, StormheronPower.SHOCK_SOUND, 0.4F);
             PowerDamage.hurt(use.player(), creature, use.at(SHOCK));
             Targets.hold(creature, STUN);
         }

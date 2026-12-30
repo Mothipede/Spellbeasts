@@ -12,6 +12,7 @@ import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
@@ -27,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -58,6 +60,8 @@ import org.jspecify.annotations.Nullable;
  * <p>The static methods answer questions of the mixins, for things the shared hooks don't cover.
  */
 public final class AnvilbackPower extends BeastPower {
+    /** The power at work. */
+    static final SoundEvent POWER = ModSounds.register("power.anvilback");
     private static final double DRAWS_WITHIN = 8;
     /** Ticks. Longer than the pause between two pulls, and soon over once it is gone. */
     private static final long ANGRY_FOR = 40;
@@ -268,7 +272,7 @@ public final class AnvilbackPower extends BeastPower {
     private static void show(ServerLevel level, LivingEntity at) {
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.IRON_BLOCK.defaultBlockState()),
                 at.getX(), at.getY(0.6), at.getZ(), 8, at.getBbWidth() / 3, 0.2, at.getBbWidth() / 3, 0.05);
-        level.playSound(null, at.getX(), at.getY(), at.getZ(), AnvilbackModule.POWER, SoundSource.PLAYERS, 1, 1);
+        level.playSound(null, at.getX(), at.getY(), at.getZ(), AnvilbackPower.POWER, SoundSource.PLAYERS, 1, 1);
     }
 
     @Override

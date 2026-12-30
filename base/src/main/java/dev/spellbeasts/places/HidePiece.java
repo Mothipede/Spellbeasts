@@ -2,7 +2,6 @@ package dev.spellbeasts.places;
 
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.bookwild.Finds;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -291,7 +290,7 @@ final class HidePiece extends PlacePiece {
         if (!local.isEmpty() && chunk.isInside(desk)) {
             BeastType<?> beast = local.get(random.nextInt(local.size()));
             String notes = "journal.spellbeasts." + beast.id().getPath();
-            Finds.lectern(level, desk, getOrientation().getOpposite(), Component.translatable("book.spellbeasts.hunters_notes.title"),
+            lectern(level, desk, getOrientation().getOpposite(), Component.translatable("book.spellbeasts.hunters_notes.title"),
                     Component.translatable("book.spellbeasts.hunters_notes.text", beast.displayName(),
                             Component.translatable(notes + ".signs"), Component.translatable(notes + ".hint")));
         }

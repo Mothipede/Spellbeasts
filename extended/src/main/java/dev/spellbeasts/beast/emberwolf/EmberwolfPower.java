@@ -7,9 +7,10 @@ import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -26,6 +27,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
@@ -57,6 +59,10 @@ import org.jspecify.annotations.Nullable;
  * Stormheron, heavy hits explode.
  */
 public final class EmberwolfPower extends BeastPower {
+    static final SoundEvent BURN_SOUND = ModSounds.register("power.emberwolf.burn");
+    static final SoundEvent THUNDERHEAD_SOUND = ModSounds.register("power.thunderhead");
+    /** Warm air lifts an elytra. */
+    public static final SoundEvent LIFT_SOUND = ModSounds.register("power.emberwolf.lift");
     // Seconds of fire.
     private static final ByLevel WEAPON = new ByLevel(3, 4, 6, 7, 9, 11, 14);
     private static final ByLevel GUARD_AND_ARMOUR = new ByLevel(2, 3, 4, 5, 6, 7, 9);
@@ -159,7 +165,7 @@ public final class EmberwolfPower extends BeastPower {
         victim.setAttached(EMBER, new Ember(player, seconds, level.getGameTime() + Math.round(seconds * 20)));
         credit(victim, player, seconds);
         level.sendParticles(ParticleTypes.FLAME, victim.getX(), victim.getY(0.5), victim.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
-        level.playSound(null, victim, EmberwolfModule.BURN_SOUND, SoundSource.PLAYERS, 0.5F, 1);
+        level.playSound(null, victim, EmberwolfPower.BURN_SOUND, SoundSource.PLAYERS, 0.5F, 1);
     }
 
     /**
@@ -179,7 +185,7 @@ public final class EmberwolfPower extends BeastPower {
                 || level.getGameTime() > ember.end) {
             return;
         }
-        for (LivingEntity next : Targets.hostilesNear(level, victim.position(), JUMP_RANGE)) {
+        for (LivingEntity next : PowerTargets.hostilesNear(level, victim.position(), JUMP_RANGE)) {
             if (!next.isOnFire() && !next.fireImmune()) {
                 Vec3 way = next.position().subtract(victim.position());
                 for (int i = 0; i < 8; i++) {
@@ -197,10 +203,10 @@ public final class EmberwolfPower extends BeastPower {
         ServerLevel level = use.world();
         // The target always counts, also if it is a cow.
         Set<LivingEntity> victims = new LinkedHashSet<>(List.of(target));
-        victims.addAll(Targets.hostilesNear(level, target.position(), BLAST_RADIUS));
+        victims.addAll(PowerTargets.hostilesNear(level, target.position(), BLAST_RADIUS));
         level.sendParticles(ParticleTypes.EXPLOSION, target.getX(), target.getY(0.5), target.getZ(), 1, 0, 0, 0, 0);
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY(0.5), target.getZ(), 25, 1.2, 0.7, 1.2, 0.3);
-        level.playSound(null, target, EmberwolfModule.THUNDERHEAD_SOUND, SoundSource.PLAYERS, 0.8F, 1);
+        level.playSound(null, target, EmberwolfPower.THUNDERHEAD_SOUND, SoundSource.PLAYERS, 0.8F, 1);
         victims.forEach(victim -> PowerDamage.hurt(use.player(), victim, damage));
     }
 
@@ -221,7 +227,7 @@ public final class EmberwolfPower extends BeastPower {
         drops.replaceAll(drop -> drop.is(SMELTS) ? smelt(level, drop, extra) : drop);
         Vec3 at = loot.getOptional(LootContextParams.ORIGIN) instanceof Vec3 origin ? origin : use.player().position();
         level.sendParticles(ParticleTypes.FLAME, at.x, at.y, at.z, 8, 0.25, 0.25, 0.25, 0.01);
-        level.playSound(null, at.x, at.y, at.z, EmberwolfModule.BURN_SOUND, SoundSource.BLOCKS, 0.25F, 1.4F);
+        level.playSound(null, at.x, at.y, at.z, EmberwolfPower.BURN_SOUND, SoundSource.BLOCKS, 0.25F, 1.4F);
     }
 
     /** @param extra whether a raw metal gives one more ingot */
@@ -267,7 +273,7 @@ public final class EmberwolfPower extends BeastPower {
 
     /** Not a pet or a friend: unlike with weapons, shields and rods, nobody has asked about that before armour. */
     private static void burnAttacker(PowerUse use, LivingEntity attacker) {
-        if (Targets.mayHarm(use.player(), attacker)) {
+        if (PowerTargets.mayHarm(use.player(), attacker)) {
             ignite(attacker, use.player().getUUID(), bonusFor(attacker, use.at(GUARD_AND_ARMOUR)));
         }
     }

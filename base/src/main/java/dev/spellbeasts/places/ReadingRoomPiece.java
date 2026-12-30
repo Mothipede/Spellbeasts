@@ -1,6 +1,5 @@
 package dev.spellbeasts.places;
 
-import dev.spellbeasts.bookwild.Finds;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
@@ -266,11 +265,11 @@ final class ReadingRoomPiece extends PlacePiece {
         loot(level, chunk, random, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Places.loot(made.name + "_reading_room"), MIDDLE, 1, MIDDLE);
         BlockPos desk = world(2, DEPTH, 8);
         if (chunk.isInside(desk)) {
-            Finds.lectern(level, desk, getOrientation().getOpposite(), Component.translatable("book.spellbeasts.drowned_room.title"),
+            lectern(level, desk, getOrientation().getOpposite(), Component.translatable("book.spellbeasts.drowned_room.title"),
                     Component.translatable("book.spellbeasts." + made.name + "_room.text"));
         }
-        placeBlock(level, Finds.candles(3), 2, DEPTH, 9, chunk);
-        placeBlock(level, Finds.candles(2), 10, DEPTH, 3, chunk);
+        placeBlock(level, candles(3), 2, DEPTH, 9, chunk);
+        placeBlock(level, candles(2), 10, DEPTH, 3, chunk);
         // Tall shelves in the far corners, lower ones beside them.
         for (int x : new int[] {FIRST + 1, LAST - 1}) {
             fill(level, chunk, Blocks.BOOKSHELF, x, DEPTH, LAST - 1, x, DEPTH + 1, LAST - 1);

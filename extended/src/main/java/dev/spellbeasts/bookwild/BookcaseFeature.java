@@ -1,6 +1,7 @@
 package dev.spellbeasts.bookwild;
 
 import com.mojang.serialization.MapCodec;
+import dev.spellbeasts.places.BuiltPiece;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -265,7 +266,7 @@ public class BookcaseFeature implements Feature {
                 return;
             }
             switch (random.nextInt(6)) {
-                case 0 -> set(foot, Finds.candles(1 + random.nextInt(3)));
+                case 0 -> set(foot, BuiltPiece.candles(1 + random.nextInt(3)));
                 case 1 -> set(foot, Blocks.DECORATED_POT.defaultBlockState());
                 case 2 -> set(foot, lying(bookAt(random.nextInt(BookwildBlocks.BOOKS.size()))));
                 case 3 -> {
@@ -292,7 +293,7 @@ public class BookcaseFeature implements Feature {
                 case 4 -> Finds.container(level, foot, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, out), Finds.ROOM_LOOT, random);
                 default -> {
                     set(foot, Blocks.BOOKSHELF.defaultBlockState());
-                    set(foot.above(), slot == 6 ? Finds.candles(3) : Blocks.BOOKSHELF.defaultBlockState());
+                    set(foot.above(), slot == 6 ? BuiltPiece.candles(3) : Blocks.BOOKSHELF.defaultBlockState());
                 }
             }
         }
@@ -339,7 +340,7 @@ public class BookcaseFeature implements Feature {
                 switch (kind) {
                     case 0, 1 -> book(foot, out, bookAt(roll >>> 16), 3 - (int) (roll >>> 20 + i & 1), false);
                     case 2, 3 -> set(foot, lying(bookAt(roll >>> 16 + i * 4)));
-                    default -> set(foot, Finds.candles(3));
+                    default -> set(foot, BuiltPiece.candles(3));
                 }
             }
         }

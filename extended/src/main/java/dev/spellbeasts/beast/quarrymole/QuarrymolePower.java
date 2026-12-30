@@ -10,6 +10,7 @@ import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -23,6 +24,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
@@ -42,6 +44,8 @@ import org.jspecify.annotations.Nullable;
  * an axe that fells trees.
  */
 public final class QuarrymolePower extends BeastPower {
+    /** Its power holds a creature, or fells a tree. */
+    static final SoundEvent POWER = ModSounds.register("power.quarrymole");
     private static final ByLevel ATTACK_SPEED = new ByLevel(4, 7, 10, 13, 17, 22, 30);
     /** Percent less time to load a crossbow. A level of Quick Charge saves a quarter of a second of 1.25. */
     private static final ByLevel QUICK_CHARGE = new ByLevel(12, 18, 24, 30, 38, 48, 60);
@@ -115,7 +119,7 @@ public final class QuarrymolePower extends BeastPower {
         if (!state.isAir()) {
             use.world().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, state), x, y + 0.1, z, 12, 0.3, 0.1, 0.3, 0.1);
         }
-        use.world().playSound(null, x, y, z, QuarrymoleModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+        use.world().playSound(null, x, y, z, QuarrymolePower.POWER, SoundSource.PLAYERS, 0.8F, 1);
     }
 
     // Felling
@@ -128,7 +132,7 @@ public final class QuarrymolePower extends BeastPower {
                 ExtraBlocks.mine(use, tree.subList(0, Math.min(tree.size(), (int) use.at(LOGS))));
                 // The first ones break at once, unless the player sneaks or something forbids it.
                 if (use.world().getBlockState(tree.getFirst()).isAir()) {
-                    use.world().playSound(null, pos, QuarrymoleModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+                    use.world().playSound(null, pos, QuarrymolePower.POWER, SoundSource.PLAYERS, 0.8F, 1);
                 }
             }
         }

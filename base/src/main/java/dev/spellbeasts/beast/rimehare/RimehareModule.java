@@ -25,8 +25,6 @@ public final class RimehareModule {
     static final SoundEvent BLOOM = sound("bloom");
     static final SoundEvent LAY_PLATE = sound("lay_plate");
     static final SoundEvent BREAK_PLATE = sound("break_plate");
-    /** The power at work: something freezes, or its ice shatters. */
-    static final SoundEvent POWER = ModSounds.register("power.rimehare");
 
     public static final BeastType<Rimehare> TYPE = BeastType.builder("rimehare", Rimehare::new)
             .size(1, 1.3F).health(120).speed(4)

@@ -16,7 +16,6 @@ public final class StormheronModule {
     static final SoundEvent CALL_SOUND = ModSounds.register("beast.stormheron.call");
     static final SoundEvent RUMBLE_SOUND = ModSounds.register("beast.stormheron.rumble");
     static final SoundEvent SPEAR_SOUND = ModSounds.register("beast.stormheron.spear");
-    static final SoundEvent SHOCK_SOUND = ModSounds.register("power.stormheron.shock");
     static final SoundEvent WING_BEAT_SOUND = ModSounds.register("power.stormheron.wing_beat");
 
     public static final BeastType<Stormheron> TYPE = BeastType.builder("stormheron", Stormheron::new)

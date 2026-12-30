@@ -5,16 +5,26 @@ import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.network.Filterable;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.WrittenBookContent;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.StairsShape;
@@ -170,5 +180,23 @@ public abstract class BuiltPiece extends StructurePiece {
             prepare.accept(mob);
             level.addFreshEntityWithPassengers(mob);
         }
+    }
+
+    /** Places a lectern with a book of one page on it. */
+    public static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, Component title, Component text) {
+        level.setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing).setValue(LecternBlock.HAS_BOOK, true), Block.UPDATE_CLIENTS);
+        if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
+            ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
+            book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0,
+                List.of(Filterable.passThrough(text)), true));
+            // A book's own title can't be translated, so the item name carries it.
+            book.set(DataComponents.ITEM_NAME, title);
+            lectern.setBook(book);
+        }
+    }
+
+    /** So many candles, burning. */
+    public static BlockState candles(int count) {
+        return Blocks.CANDLE.defaultBlockState().setValue(CandleBlock.CANDLES, count).setValue(CandleBlock.LIT, true);
     }
 }

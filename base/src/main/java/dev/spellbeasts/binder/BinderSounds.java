@@ -28,8 +28,6 @@ public final class BinderSounds {
     /** A chain closes round a player, or comes off. */
     static final SoundEvent CHAIN_ON = ModSounds.register("binder.chain_on");
     static final SoundEvent CHAIN_OFF = ModSounds.register("binder.chain_off");
-    /** The Catcher takes a beast. */
-    static final SoundEvent ROB = ModSounds.register("binder.rob");
     /** The Scribe flicks his quill. */
     static final SoundEvent INK_SHOT = ModSounds.register("binder.ink_shot");
     static final SoundEvent INK_SPLASH = ModSounds.register("binder.ink_splash");
@@ -53,9 +51,6 @@ public final class BinderSounds {
     static final SoundEvent SHUT = ModSounds.register("keymaster.shut");
     /** The great key turns, three times before each Turnkey. */
     static final SoundEvent CLICK = ModSounds.register("keymaster.click");
-    /** The Keymaster pulls a beast out of an item, and it jumps back in. */
-    static final SoundEvent PULL = ModSounds.register("keymaster.pull");
-    static final SoundEvent RETURN = ModSounds.register("keymaster.return");
 
     /** Loads this class, which registers the sounds. */
     static void register() {

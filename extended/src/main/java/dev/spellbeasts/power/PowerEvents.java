@@ -248,7 +248,7 @@ public final class PowerEvents {
             if (hit.isCancelled()) {
                 return false;
             }
-            amount += Targets.takesHalf(victim) ? hit.extra() / 2 : hit.extra();
+            amount += PowerTargets.takesHalf(victim) ? hit.extra() / 2 : hit.extra();
         }
 
         // Remembered first, because this very hit may kill it.
@@ -256,7 +256,7 @@ public final class PowerEvents {
             HotHits.remember(fighter, weapon);
         }
         boolean landed = original.call(level, source, amount);
-        if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level) && Targets.mayHarm(weapon.player(), victim)) {
+        if (landed && weapon != null && BeastItems.isHot(weapon.stack(), level) && PowerTargets.mayHarm(weapon.player(), victim)) {
             victim.igniteForSeconds(HOT_BURN_SECONDS);
         }
         if (landed && hit != null) {
@@ -276,7 +276,7 @@ public final class PowerEvents {
     /** Asks the weapon's beasts about a hit. Null if they have no say in it. */
     private static @Nullable Hit hitWith(Weapon weapon, LivingEntity victim, DamageSource source, float amount) {
         boolean ranged = weapon.projectile() != null;
-        boolean friend = !Targets.mayHarm(weapon.player(), victim);
+        boolean friend = !PowerTargets.mayHarm(weapon.player(), victim);
         if (victim == weapon.player() || friend && !ranged) {
             return null;
         }

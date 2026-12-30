@@ -11,14 +11,8 @@ import net.minecraft.sounds.SoundEvent;
  * {@code src/main/sounds/<module>.json}, which the build merges into {@code sounds.json}.
  */
 public final class ModSounds {
-    /** An item turns red hot. */
-    public static final SoundEvent ITEM_HEAT = register("item.heat");
-    /** A hot item goes cold in water. */
-    public static final SoundEvent ITEM_QUENCH = register("item.quench");
     /** A beast goes into the item that killed it. */
     public static final SoundEvent BEAST_BIND = register("beast.bind");
-    /** A beast breaks out of a dead player's gear or of an item that broke. */
-    public static final SoundEvent BEAST_BREAKOUT = register("beast.breakout");
     /** A trick has worked: the beast is open and takes double damage. */
     public static final SoundEvent BEAST_OPEN = register("beast.open");
 

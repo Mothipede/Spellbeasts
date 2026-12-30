@@ -8,11 +8,13 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -26,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -50,6 +53,8 @@ import org.jspecify.annotations.Nullable;
 
 /** Freezes things: creatures that are hit often enough or blocked, water under the feet, and lava behind a mined block. */
 public final class RimeharePower extends BeastPower {
+    /** The power at work: something freezes, or its ice shatters. */
+    static final SoundEvent POWER = ModSounds.register("power.rimehare");
     private static final ByLevel HITS = new ByLevel(4, 4, 3, 3, 3, 2, 2);
     private static final ByLevel SECONDS = new ByLevel(1, 1.2F, 1.5F, 1.8F, 2.2F, 2.6F, 3);
     private static final ByLevel SHATTER = new ByLevel(2, 3, 4, 5, 6, 7.5F, 10);
@@ -195,7 +200,7 @@ public final class RimeharePower extends BeastPower {
             return;
         }
         long now = use.world().getGameTime();
-        for (LivingEntity next : Targets.hostilesNear(use.world(), shattered.position(), SPREADS)) {
+        for (LivingEntity next : PowerTargets.hostilesNear(use.world(), shattered.position(), SPREADS)) {
             if (next != shattered && Targets.canControl(next) && now >= Chill.of(next).nextFreeze) {
                 freeze(use.world(), next, use.at(SECONDS));
             }
@@ -204,7 +209,7 @@ public final class RimeharePower extends BeastPower {
 
     private static void show(ServerLevel level, LivingEntity creature, float pitch) {
         level.sendParticles(ParticleTypes.SNOWFLAKE, creature.getX(), creature.getY(0.5), creature.getZ(), 25, 0.35, 0.5, 0.35, 0.05);
-        level.playSound(null, creature.getX(), creature.getY(), creature.getZ(), RimehareModule.POWER, SoundSource.PLAYERS, 1, pitch);
+        level.playSound(null, creature.getX(), creature.getY(), creature.getZ(), RimeharePower.POWER, SoundSource.PLAYERS, 1, pitch);
     }
 
     @Override

@@ -25,8 +25,6 @@ public final class RattlequillModule {
     static final SoundEvent STICK = sound("stick");
     /** A player pulls a quill out. */
     static final SoundEvent PULL = sound("pull");
-    /** The power at work: quills prick someone. */
-    static final SoundEvent POWER = ModSounds.register("power.rattlequill");
 
     public static final BeastType<Rattlequill> TYPE = BeastType.builder("rattlequill", Rattlequill::new)
             .size(1.1F, 1.1F).health(120).speed(3.4F)

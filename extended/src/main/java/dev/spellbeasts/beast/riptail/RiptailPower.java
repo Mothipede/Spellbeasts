@@ -5,10 +5,12 @@ import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.ModSounds;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -18,6 +20,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -36,6 +39,8 @@ import org.jspecify.annotations.Nullable;
  * tools that dig and shots that fly under water, and a wave from the shield.
  */
 public final class RiptailPower extends BeastPower {
+    /** The power at work: a wave. */
+    static final SoundEvent POWER = ModSounds.register("power.riptail");
     private static final ByLevel IMPALING = new ByLevel(2, 3.5F, 5, 6.5F, 8, 10, 13);
     /** How far a fully drawn shot goes under water, in blocks. Without a beast it is about 10. */
     private static final ByLevel UNDER_WATER = new ByLevel(14, 18, 22, 28, 36, 46, 60);
@@ -143,20 +148,20 @@ public final class RiptailPower extends BeastPower {
         // The creature first: it may be a player, who is never among the hostile mobs.
         Set<LivingEntity> washed = new LinkedHashSet<>();
         washed.add(creature);
-        washed.addAll(Targets.hostilesNear(use.world(), creature.position(), use.at(WAVE_RADIUS)));
+        washed.addAll(PowerTargets.hostilesNear(use.world(), creature.position(), use.at(WAVE_RADIUS)));
         for (LivingEntity each : washed) {
             Wet.soak(each, SOAKED);
             if (each instanceof Emberwolf wolf) {
                 // Water is water: it does to the wolf what rain does.
                 wolf.soak();
             }
-            if (!(isHooked && each == creature) && Targets.tryThrow(each)) {
+            if (!(isHooked && each == creature) && PowerTargets.tryThrow(each)) {
                 Targets.toss(each, each.position().subtract(player.position()), use.at(WAVE_THROW) / Targets.THROW_LENGTH);
             }
         }
         Vec3 middle = player.position().lerp(creature.position(), 0.6);
         use.world().sendParticles(ParticleTypes.SPLASH, middle.x, middle.y + 0.4, middle.z, 40, 0.8, 0.3, 0.8, 0.2);
-        use.world().playSound(null, middle.x, middle.y, middle.z, RiptailModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+        use.world().playSound(null, middle.x, middle.y, middle.z, RiptailPower.POWER, SoundSource.PLAYERS, 0.8F, 1);
     }
 
     // Texts

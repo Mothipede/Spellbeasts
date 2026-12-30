@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.journal.Deed;
+import dev.spellbeasts.util.ExtendedSounds;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
@@ -276,7 +277,7 @@ public final class FortressKeymaster extends Keymaster {
             champion.setHealth(champion.getMaxHealth() * PULLED_HEALTH);
         }
         level.sendParticles(ParticleTypes.POOF, at.x, at.y + 0.5, at.z, 20, 0.4, 0.4, 0.4, 0.05);
-        playSound(BinderSounds.PULL, 1, 1);
+        playSound(ExtendedSounds.PULL, 1, 1);
         duel = new Duel(champion, player.getUUID(), beast, mark);
         entityData.set(DATA_WAITING, true);
     }
@@ -319,7 +320,7 @@ public final class FortressKeymaster extends Keymaster {
                 LostBeasts.repay(level.getServer(), ended.player, ended.beast);
                 BeastItems.put(item, ended.beast);
                 player.sendOverlayMessage(Component.translatable("spellbeasts.keymaster.returned", ended.beast.displayName(), item.getHoverName()));
-                playSound(BinderSounds.RETURN, 1, 1);
+                playSound(ExtendedSounds.RETURN, 1, 1);
             } else {
                 LostBeasts.giveBackLent(level.getServer(), ended.player, ended.beast);
             }

@@ -6,6 +6,7 @@ import dev.spellbeasts.item.WeaponKind;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
@@ -144,7 +145,7 @@ public final class RazorbackPower extends BeastPower {
         }
         Vec3 ahead = Vec3.directionFromRotation(0, player.getYRot());
         // Up to 2.5 blocks ahead, about as far as the player runs until this is asked again.
-        Targets.hostilesNear(use.world(), player.position().add(ahead), 1.5).stream()
+        PowerTargets.hostilesNear(use.world(), player.position().add(ahead), 1.5).stream()
                 .filter(player::hasLineOfSight).findFirst()
                 .filter(victim -> use.tryUse(HEADBUTT_PAUSE))
                 .ifPresent(victim -> {

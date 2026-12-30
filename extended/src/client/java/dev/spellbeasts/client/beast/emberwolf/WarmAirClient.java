@@ -1,6 +1,5 @@
 package dev.spellbeasts.client.beast.emberwolf;
 
-import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfPower;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
@@ -25,7 +24,7 @@ public final class WarmAirClient {
         boolean lifted = EmberwolfPower.lift(player);
         if (lifted) {
             if (!lifting) {
-                player.playSound(EmberwolfModule.LIFT_SOUND, 1, 1);
+                player.playSound(EmberwolfPower.LIFT_SOUND, 1, 1);
             }
             player.level().addParticle(ParticleTypes.SMALL_FLAME, player.getRandomX(1), player.getY() - 0.3, player.getRandomZ(1), 0, 0.1, 0);
         }

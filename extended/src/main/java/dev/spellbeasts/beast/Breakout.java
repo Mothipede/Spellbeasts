@@ -3,7 +3,7 @@ package dev.spellbeasts.beast;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.util.ModSounds;
+import dev.spellbeasts.util.ExtendedSounds;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -84,7 +84,7 @@ public final class Breakout {
             letOut(level, at, player, next, message);
             return;
         }
-        level.playSound(null, beast.blockPosition(), ModSounds.BEAST_BREAKOUT, SoundSource.HOSTILE, 1.5F, 1);
+        level.playSound(null, beast.blockPosition(), ExtendedSounds.BEAST_BREAKOUT, SoundSource.HOSTILE, 1.5F, 1);
         level.sendParticles(ParticleTypes.POOF, beast.getX(), beast.getY(0.5), beast.getZ(), 30, 0.5, 0.5, 0.5, 0.1);
         ServerPlayer online = level.getServer().getPlayerList().getPlayer(player);
         if (online != null) {

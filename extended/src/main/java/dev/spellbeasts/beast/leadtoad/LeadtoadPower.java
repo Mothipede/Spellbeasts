@@ -7,11 +7,13 @@ import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.ExtraBlocks;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Later;
+import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -20,6 +22,7 @@ import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,6 +38,7 @@ import org.jspecify.annotations.Nullable;
  * that falls harder.
  */
 public final class LeadtoadPower extends BeastPower {
+    static final SoundEvent POWER = ModSounds.register("power.leadtoad");
     private static final ByLevel PILE_RADIUS = new ByLevel(3, 3.5F, 4, 4.5F, 5, 6, 8);
     /** More damage of a mace's smash for each block fallen. Density adds 0.5 for each of its five levels. */
     private static final ByLevel SMASH_DAMAGE = new ByLevel(0.5F, 0.7F, 0.9F, 1.2F, 1.5F, 2, 2.5F);
@@ -72,7 +76,7 @@ public final class LeadtoadPower extends BeastPower {
     /** Drags the enemies around the target to it, and brings down those in the air. The pause only starts if there are any. */
     private static void pile(PowerUse use, LivingEntity target) {
         Vec3 centre = target.position();
-        List<LivingEntity> enemies = Targets.hostilesNear(use.world(), centre, use.at(PILE_RADIUS));
+        List<LivingEntity> enemies = PowerTargets.hostilesNear(use.world(), centre, use.at(PILE_RADIUS));
         boolean isOfUse = enemies.stream()
                 .anyMatch(enemy -> isAloft(enemy) || enemy.position().subtract(centre).horizontalDistance() > 1);
         if (!isOfUse || !use.tryUse(PILE_PAUSE)) {
@@ -83,7 +87,7 @@ public final class LeadtoadPower extends BeastPower {
             // Next to the target and not into it.
             double distance = way.horizontalDistance() - 1;
             boolean falls = isAloft(enemy);
-            if (distance > 0 && Targets.tryThrow(enemy)) {
+            if (distance > 0 && PowerTargets.tryThrow(enemy)) {
                 Targets.toss(enemy, way, distance / Targets.THROW_LENGTH);
             }
             if (falls) {
@@ -119,7 +123,7 @@ public final class LeadtoadPower extends BeastPower {
             bringDown(creature, DOWN_FOR);
         }
         // Looked up before anyone is hurt, because the first one may die of it.
-        List<LivingEntity> enemies = Targets.hostilesNear(use.world(), creature.position(), SLAM_RADIUS);
+        List<LivingEntity> enemies = PowerTargets.hostilesNear(use.world(), creature.position(), SLAM_RADIUS);
         PowerDamage.hurt(use.player(), creature, use.at(SLAM_DAMAGE));
         for (LivingEntity enemy : enemies) {
             if (enemy != creature && enemy.hasLineOfSight(creature)) {
@@ -202,7 +206,7 @@ public final class LeadtoadPower extends BeastPower {
     public void onLanding(PowerUse use) {
         ServerPlayer player = use.player();
         float radius = use.at(POUND_RADIUS);
-        for (LivingEntity enemy : Targets.hostilesNear(use.world(), player.position(), radius)) {
+        for (LivingEntity enemy : PowerTargets.hostilesNear(use.world(), player.position(), radius)) {
             // Not those in a cave below.
             if (player.hasLineOfSight(enemy)) {
                 PowerDamage.hurt(player, enemy, use.at(POUND_DAMAGE));
@@ -222,7 +226,7 @@ public final class LeadtoadPower extends BeastPower {
         if (!dust.isAir()) {
             use.world().sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, dust), at.x, at.y + 0.1, at.z, amount, spread, 0.05, spread, 0.15);
         }
-        use.world().playSound(null, at.x, at.y, at.z, LeadtoadModule.POWER, SoundSource.PLAYERS, 0.8F, 1);
+        use.world().playSound(null, at.x, at.y, at.z, LeadtoadPower.POWER, SoundSource.PLAYERS, 0.8F, 1);
     }
 
     @Override

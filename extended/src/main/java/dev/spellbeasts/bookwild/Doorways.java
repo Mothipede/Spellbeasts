@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.journal.Deed;
+import dev.spellbeasts.places.BuiltPiece;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
@@ -393,7 +394,7 @@ public final class Doorways {
         for (int across = -1; across <= 1; across += 2) {
             BlockPos shelf = foot.relative(side, across);
             level.setBlock(shelf, Finds.shelf(facing), Block.UPDATE_ALL);
-            level.setBlock(shelf.above(), Finds.candles(2), Block.UPDATE_ALL);
+            level.setBlock(shelf.above(), BuiltPiece.candles(2), Block.UPDATE_ALL);
         }
         placePage(level, foot, side.getAxis(), true);
     }

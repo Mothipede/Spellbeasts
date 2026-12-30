@@ -25,8 +25,6 @@ public final class MockmonkeyModule {
     static final SoundEvent CLAWS = beastSound("claws");
     /** It has caught an arrow. */
     static final SoundEvent CATCH = beastSound("catch");
-    /** The power at work: a thrown weapon, ghost shots, a second jump, a blow given back. */
-    static final SoundEvent POWER = ModSounds.register("power.mockmonkey");
 
     public static final BeastType<Mockmonkey> TYPE = BeastType.builder("mockmonkey", Mockmonkey::new)
             .size(0.9F, 1).health(44).speed(5.5F)

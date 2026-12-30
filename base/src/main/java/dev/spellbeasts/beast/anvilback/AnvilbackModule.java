@@ -25,8 +25,6 @@ public final class AnvilbackModule {
     static final SoundEvent SPIN = sound("spin");
     /** A rare one, when a stamp drives the hammer deeper into its crown. */
     static final SoundEvent HAMMER = sound("hammer");
-    /** The power at work. */
-    static final SoundEvent POWER = ModSounds.register("power.anvilback");
 
     public static final BeastType<Anvilback> TYPE = BeastType.builder("anvilback", Anvilback::new)
             .size(1.6F, 1.4F).health(200).speed(2.2F)

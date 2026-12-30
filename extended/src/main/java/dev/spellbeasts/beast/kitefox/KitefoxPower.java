@@ -6,6 +6,7 @@ import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.power.Hit;
 import dev.spellbeasts.power.Hurt;
+import dev.spellbeasts.power.PowerTargets;
 import dev.spellbeasts.power.PowerUse;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
@@ -78,7 +79,7 @@ public final class KitefoxPower extends BeastPower {
         }
         Vec3 way = shot.getDeltaMovement();
         hit.afterwards(() -> {
-            if (Targets.tryThrow(target)) {
+            if (PowerTargets.tryThrow(target)) {
                 Targets.toss(target, way, use.at(PUNCH) / Targets.THROW_LENGTH);
                 show(use, target.getBoundingBox().getCenter());
             }
@@ -106,7 +107,7 @@ public final class KitefoxPower extends BeastPower {
 
     @Override
     public void onGuard(PowerUse use, LivingEntity creature) {
-        if (use.tryUse(GUARD_PAUSE) && Targets.tryThrow(creature)) {
+        if (use.tryUse(GUARD_PAUSE) && PowerTargets.tryThrow(creature)) {
             Targets.lift(creature, use.at(THROWN_UP));
             show(use, creature.position());
         }

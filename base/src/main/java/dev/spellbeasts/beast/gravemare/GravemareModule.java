@@ -24,8 +24,6 @@ public final class GravemareModule {
     static final SoundEvent HELD = sound("held");
     /** A rare one: soul fire breaks out of the ground. */
     static final SoundEvent GRAVE_FIRE = sound("grave_fire");
-    /** The power at work. */
-    static final SoundEvent POWER = ModSounds.register("power.gravemare");
 
     public static final BeastType<Gravemare> TYPE = BeastType.builder("gravemare", Gravemare::new)
             .size(1.3F, 1.7F).health(170).speed(7)

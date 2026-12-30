@@ -22,8 +22,6 @@ public final class RiptailModule {
     static final SoundEvent BITE = sound("bite");
     /** Someone else has its stone, or a rare one is about to lose its temper. */
     static final SoundEvent SNARL = sound("snarl");
-    /** The power at work: a wave. */
-    static final SoundEvent POWER = ModSounds.register("power.riptail");
 
     public static final BeastType<Riptail> TYPE = BeastType.builder("riptail", Riptail::new)
             .size(1.1F, 1).health(110).speed(4.2F)
