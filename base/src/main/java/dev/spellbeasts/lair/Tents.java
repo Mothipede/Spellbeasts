@@ -25,7 +25,7 @@ public final class Tents {
         private boolean isDoor(double across, double along, int up) {
             // A slit, in a big tent wider below.
             double off = Math.abs(across * Math.cos(door) - along * Math.sin(door));
-            return across * Math.sin(door) + along * Math.cos(door) > 0 && up < 3 && off < (up < 2 && radius > 4 ? 1.6 : 0.9);
+            return across * Math.sin(door) + along * Math.cos(door) > 0 && up < 3 && off < (up < 2 && radius >= 4 ? 1.6 : 0.9);
         }
     }
 

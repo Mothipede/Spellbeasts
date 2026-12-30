@@ -89,7 +89,7 @@ final class SnowLair extends LairDesign {
                 {C - 13, 39, 40, 0.35, 15, 8.5, 3.4}, {C + 14, 41, 150, 0.4, 14, 8, 3.4}, {C - 3, 68, 90, 0.25, 9, 9, 3}, {C + 19, 35, 0, 0.5, 7, 5, 2.6},
                 {C - 17, 29, 180, 0.5, 8, 5, 2.6}};
         /** Where the hunters had their tent and their fire: from and to. */
-        private static final int[] CAMP = {C - 19, 2, C - 7, 10};
+        private static final int[] CAMP = {C - 20, 1, C - 6, 11};
         private static final double[][] WAY = {{C - 5, 1}, {C - 3, 8}, {C, DOOR}};
 
         private static final Layout LAYOUT = new Layout(C, C, 21, 26, DOOR, LENGTH - DOOR,
@@ -448,27 +448,27 @@ final class SnowLair extends LairDesign {
             int x = C - 15;
             int z = 6;
             Block snow = isGreen ? Blocks.COARSE_DIRT : Blocks.SNOW_BLOCK;
-            for (int across = -4; across <= 4; across++) {
-                for (int along = -4; along <= 4; along++) {
-                    if (Math.hypot(across, along) < 4.4) {
+            for (int across = -5; across <= 5; across++) {
+                for (int along = -5; along <= 5; along++) {
+                    if (Math.hypot(across, along) < 5) {
                         foot(level, chunk, snow, x + across, -1, z + along);
-                        generateAirBox(level, chunk, x + across, 0, z + along, x + across, 6, z + along);
-                        if (!isGreen && across < -1 && Math.hypot(across, along) > 2.9) {
-                            fill(level, chunk, Blocks.SNOW_BLOCK, x + across, 0, z + along, x + across, Math.hypot(across + 3, along - 2) < 1.5 ? 1 : 0, z + along);
+                        generateAirBox(level, chunk, x + across, 0, z + along, x + across, 8, z + along);
+                        if (!isGreen && across < -1 && Math.hypot(across, along) > 3.5) {
+                            fill(level, chunk, Blocks.SNOW_BLOCK, x + across, 0, z + along, x + across, Math.hypot(across + 4, along - 2) < 1.5 ? 1 : 0, z + along);
                         }
                     }
                 }
             }
-            Tents.build(this, level, chunk, x, 0, z, new Tents.Shape(3.6, 0, 5, 1.1, Math.PI / 2), (out, angle, atX, up, atZ) ->
-                    !isGreen && noise(atX, atZ, 3, 95) > 0.68 ? DyeColor.WHITE : chance(atX, up, atZ, 4) == 0 ? DyeColor.LIGHT_GRAY : DyeColor.BROWN);
+            Tents.build(this, level, chunk, x, 0, z, new Tents.Shape(4, 0, 7, 1.15, Math.PI / 2), (out, angle, atX, up, atZ) ->
+                    !isGreen && out < 0.1 + 0.4 * noise(atX, atZ, 3, 95) ? DyeColor.WHITE : chance(atX, up, atZ, 9) == 0 ? DyeColor.LIGHT_GRAY : DyeColor.BROWN);
             // Its pole, and what one of them slept on.
-            put(level, chunk, Blocks.SPRUCE_FENCE, x, 5, z);
-            put(level, chunk, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), x, 3, z);
+            put(level, chunk, Blocks.SPRUCE_FENCE, x, 7, z);
+            put(level, chunk, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), x, 4, z);
             put(level, chunk, Blocks.CARPET.lightGray(), x, 0, z + 1);
             put(level, chunk, Blocks.CARPET.lightGray(), x - 1, 0, z + 1);
             put(level, chunk, Blocks.BARREL, x - 1, 0, z - 1);
             // The fire went out, and froze.
-            int fireX = x + 7;
+            int fireX = x + 8;
             int fireZ = z;
             for (int acrossX = -2; acrossX <= 2; acrossX++) {
                 for (int along = -2; along <= 2; along++) {
