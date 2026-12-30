@@ -15,7 +15,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 
 ## The real way, from an empty world
 - **Fragments:** raid Archivist camps, or buy them from librarians. Librarians no longer sell enchanted books.
-- **Rune:** four fragments in your crafting grid.
+- **Rune:** four fragments on a rune stone.
 - **On your gear:** anvil, item and rune, always 5 levels. A rune lasts three wins.
 - **Or on a book:** anvil, one book and a rune, same price. The next win makes it an enchanted book, which you can put on gear later. Another rune and the right beast raise it by one, up to the normal maximum. Leave your good gear at home if you like, but die with a runed book on you and it becomes a cursed book.
 - **Map, lair, beast.** Each beast gives its own enchantments. Which ones, and what lives where, is for you to find out. For now, these things make the maps:
