@@ -91,10 +91,6 @@ public final class WebSpider extends BeastEntity {
     private @Nullable SilkThread thread;
     /** Since when the thread has held someone, as the tick of the attack, or -1. */
     private int caughtAt;
-    private long snareAgainAt;
-    private long webAgainAt;
-    private long netAgainAt;
-    private long flurryAgainAt;
     private long broodAgainAt;
     private final List<Mob> young = new ArrayList<>();
     /** Which way round it circles: 1 or -1. */
@@ -132,40 +128,30 @@ public final class WebSpider extends BeastEntity {
 
     // Choosing
 
+    /**
+     * It bites who is near, a rare one with the hooks of its legs if they stay there. It hauls in, webs or jumps at the
+     * others, and sends its young after whoever keeps away.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        long now = level().getGameTime();
         boolean sees = getSensing().hasLineOfSight(target);
-        if (isRare() && !isHelper() && sees) {
-            if (distance < 14 && hasEggs() && now >= broodAgainAt && young.stream().noneMatch(Entity::isAlive)) {
-                broodAgainAt = now + BROOD_INTERVAL;
-                return BROOD;
-            }
-            if (distance < FLURRY_RANGE && now >= flurryAgainAt) {
-                flurryAgainAt = now + FLURRY_INTERVAL;
-                return FLURRY;
-            }
-            if (distance > 4 && distance < NET.reach() && now >= netAgainAt) {
-                netAgainAt = now + NET_INTERVAL;
-                return NET;
-            }
+        boolean canDoMore = isRare() && !isHelper() && sees;
+        boolean canPounce = sees && distance > POUNCE_FROM && distance < POUNCE.reach() && onGround()
+                && !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), POUNCE.reach());
+        Attack next = choose()
+                .add(distance < BITE_RANGE, BITE, 3)
+                .add(canPounce, POUNCE, 3)
+                .add(sees && distance > SNARE_FROM && distance < SNARE.reach() - 1 && hasRested(SNARE, SNARE_INTERVAL), SNARE, isKeptAway() ? 8 : 5)
+                .add(sees && !isHelper() && distance > 4 && distance < WEB.reach() && hasRested(WEB, WEB_INTERVAL), WEB, 3)
+                .add(canDoMore && distance < FLURRY_RANGE && hasRested(FLURRY, FLURRY_INTERVAL), FLURRY, isCrowded() ? 9 : 4)
+                .add(canDoMore && distance > 4 && distance < NET.reach() && hasRested(NET, NET_INTERVAL), NET, 4)
+                .add(canDoMore && distance < 14 && hasEggs() && level().getGameTime() >= broodAgainAt && young.stream().noneMatch(Entity::isAlive),
+                        BROOD, isKeptAway() ? 6 : 3)
+                .pick();
+        if (next == BROOD) {
+            broodAgainAt = level().getGameTime() + BROOD_INTERVAL;
         }
-        if (distance < BITE_RANGE) {
-            return BITE;
-        }
-        if (!sees) {
-            return null;
-        }
-        if (distance > SNARE_FROM && distance < SNARE.reach() - 1 && now >= snareAgainAt) {
-            snareAgainAt = now + SNARE_INTERVAL;
-            return SNARE;
-        }
-        if (distance > 4 && distance < WEB.reach() && now >= webAgainAt && !isHelper()) {
-            webAgainAt = now + WEB_INTERVAL;
-            return WEB;
-        }
-        boolean isSafe = !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), POUNCE.reach());
-        return distance > POUNCE_FROM && distance < POUNCE.reach() && onGround() && isSafe ? POUNCE : null;
+        return next;
     }
 
     @Override
@@ -187,7 +173,8 @@ public final class WebSpider extends BeastEntity {
         } else if (getNavigation().isDone() && tickCount % 5 == 0) {
             Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
             Vec3 next = target.position().add(out.yRot(side * Mth.PI / 3).scale(5));
-            if (getRandom().nextInt(3) == 0 || !getNavigation().moveTo(next.x, next.y, next.z, 1.1)) {
+            // Whoever won't leave it alone has to run after it.
+            if (getRandom().nextInt(3) == 0 || !getNavigation().moveTo(next.x, next.y, next.z, isCrowded() ? 1.4 : 1.1)) {
                 side = -side;
             }
         }

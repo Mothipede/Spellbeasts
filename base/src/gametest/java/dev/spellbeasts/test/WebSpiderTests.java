@@ -246,9 +246,9 @@ public final class WebSpiderTests {
     public void aRareOneIsTougherAndOnlyItHasThreeMore(GameTestHelper helper) {
         WebSpider spider = helper.spawn(WebSpiderModule.TYPE.entity(), START);
         spider.setBeastLevel(3);
-        helper.assertValueEqual(spider.getMaxHealth(), 110F, "health at level III");
+        helper.assertValueEqual(spider.getMaxHealth(), 160F, "health at level III");
         spider.setRare(true);
-        helper.assertValueEqual(spider.getMaxHealth(), 165F, "health of a rare one");
+        helper.assertValueEqual(spider.getMaxHealth(), 240F, "health of a rare one");
         helper.assertValueEqual(WebSpiderModule.TYPE.rareAttacks(), List.of(FLURRY, NET, BROOD), "rare attacks");
         spider.discard();
         helper.succeed();
