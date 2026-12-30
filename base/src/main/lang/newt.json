@@ -1,10 +1,6 @@
 {
   "entity.spellbeasts.newt": "Stitchnewt",
   "entity.spellbeasts.newt_tail": "Stitchnewt's Tail",
-  "journal.spellbeasts.newt.signs": "Slime on the reeds, and a tail that still moves.",
-  "journal.spellbeasts.newt.hint": "Its wounds close by themselves. The light for it comes from behind.",
-  "journal.spellbeasts.newt.trick": "Get behind it and take off its tail.",
-  "journal.spellbeasts.newt.enchantments": "Mending",
   "subtitles.spellbeasts.beast.newt.ambient": "Stitchnewt gurgles",
   "subtitles.spellbeasts.beast.newt.hurt": "Stitchnewt hurts",
   "subtitles.spellbeasts.beast.newt.death": "Stitchnewt dies",

@@ -1,9 +1,5 @@
 {
   "entity.spellbeasts.ice_bear": "Icemaul",
-  "journal.spellbeasts.ice_bear.signs": "Prints as wide as a shovel, and a smooth groove where something heavy slid.",
-  "journal.spellbeasts.ice_bear.hint": "A burnt-out torch lies in a puddle. All the snow around it is untouched.",
-  "journal.spellbeasts.ice_bear.trick": "Fire melts its coat of ice. Even a torch will do.",
-  "journal.spellbeasts.ice_bear.enchantments": "Knockback",
   "subtitles.spellbeasts.beast.ice_bear.ambient": "Icemaul growls",
   "subtitles.spellbeasts.beast.ice_bear.hurt": "Icemaul hurts",
   "subtitles.spellbeasts.beast.ice_bear.death": "Icemaul dies",

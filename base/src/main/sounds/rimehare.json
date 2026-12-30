@@ -10,6 +10,5 @@
   "beast.rimehare.hum": {"subtitle": "subtitles.spellbeasts.beast.rimehare.hum", "sounds": [{"name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 0.7, "volume": 1}]},
   "beast.rimehare.bloom": {"subtitle": "subtitles.spellbeasts.beast.rimehare.bloom", "sounds": [{"name": "minecraft:entity.player.hurt_freeze", "type": "event", "pitch": 0.7, "volume": 1}]},
   "beast.rimehare.lay_plate": {"subtitle": "subtitles.spellbeasts.beast.rimehare.lay_plate", "sounds": [{"name": "minecraft:block.ice_crystal.ambient", "type": "event", "pitch": 1.2, "volume": 1}]},
-  "beast.rimehare.break_plate": {"subtitle": "subtitles.spellbeasts.beast.rimehare.break_plate", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 1.2, "volume": 1}]},
-  "power.rimehare": {"subtitle": "subtitles.spellbeasts.power.rimehare", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 0.7, "volume": 1}]}
+  "beast.rimehare.break_plate": {"subtitle": "subtitles.spellbeasts.beast.rimehare.break_plate", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 1.2, "volume": 1}]}
 }

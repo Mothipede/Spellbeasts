@@ -31,12 +31,12 @@ dependencies {
 abstract class MergeAssets extends DefaultTask {
     @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getLangFiles()
     @InputFiles @PathSensitive(PathSensitivity.RELATIVE) abstract ConfigurableFileCollection getSoundFiles()
-    @Input abstract Property<String> getModId()
+    @Input abstract Property<String> getNamespace()
     @OutputDirectory abstract DirectoryProperty getOutput()
 
     @TaskAction
     void merge() {
-        def assets = output.get().asFile.toPath().resolve("assets/${modId.get()}").toFile()
+        def assets = output.get().asFile.toPath().resolve("assets/${namespace.get()}").toFile()
         assets.deleteDir()
         def lang = mergeFiles(langFiles.files)
         def sounds = mergeFiles(soundFiles.files)
@@ -77,14 +77,15 @@ def registerMerge(SourceSet set, String id) {
     def merge = tasks.register(set.getTaskName('merge', 'assets'), MergeAssets) {
         group = 'build'
         description = "Merges src/${set.name}/lang/*.json and src/${set.name}/sounds/*.json for $id"
-        modId = id
+        namespace = id
         langFiles.from(fileTree("src/${set.name}/lang") { include '*.json' })
         soundFiles.from(fileTree("src/${set.name}/sounds") { include '*.json' })
         output = layout.buildDirectory.dir("generated/merged/${set.name}")
     }
     set.resources.srcDir(merge)
 }
-registerMerge(sourceSets.main, project.modId)
+// Both mods share one namespace, so that nothing has to know which of them it comes from.
+registerMerge(sourceSets.main, 'spellbeasts')
 registerMerge(sourceSets.gametest, "${project.modId}_test")
 
 /** Lists the classes in a mixin folder in a mixin config, so that adding a mixin is only adding its file. */
@@ -133,7 +134,8 @@ def modelCode = tasks.register('modelCode', JavaExec) {
     group = 'build'
     description = 'Writes <Name>Shape and <Name>Animations for every model of this mod'
     def models = rootProject.file(project.models), code = layout.buildDirectory.dir('generated/models').get().asFile
-    inputs.dir(models).withPathSensitivity(PathSensitivity.RELATIVE)
+    // All of them, because a model can use one of the other mod.
+    inputs.dir(rootProject.file('art/models')).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(code)
     classpath = files(compileKit)
     mainClass = 'kit.Code'

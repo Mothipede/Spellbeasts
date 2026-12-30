@@ -1,10 +1,6 @@
 {
   "entity.spellbeasts.rock_beetle": "Gritbeetle",
   "entity.spellbeasts.rock_beetle_stone": "Gritbeetle's Stone",
-  "journal.spellbeasts.rock_beetle.signs": "Bite marks, in solid rock.",
-  "journal.spellbeasts.rock_beetle.hint": "It can't spit until it has chewed.",
-  "journal.spellbeasts.rock_beetle.trick": "Hit it in the face while its mouth is full.",
-  "journal.spellbeasts.rock_beetle.enchantments": "Efficiency",
   "subtitles.spellbeasts.beast.rock_beetle.ambient": "Gritbeetle rasps",
   "subtitles.spellbeasts.beast.rock_beetle.hurt": "Gritbeetle hurts",
   "subtitles.spellbeasts.beast.rock_beetle.death": "Gritbeetle dies",

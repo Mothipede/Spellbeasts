@@ -5,7 +5,6 @@
   },
   "structures": [
     {"structure": "spellbeasts:hunters_hide", "weight": 1},
-    {"structure": "spellbeasts:beast_den", "weight": 1},
     {"structure": "spellbeasts:broken_wagon", "weight": 1}
   ]
 }

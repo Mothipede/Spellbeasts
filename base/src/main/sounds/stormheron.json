@@ -5,6 +5,5 @@
   "beast.stormheron.call": {"subtitle": "subtitles.spellbeasts.beast.stormheron.call", "sounds": [{"name": "minecraft:block.beacon.activate", "type": "event", "pitch": 1.8, "volume": 1}]},
   "beast.stormheron.rumble": {"subtitle": "subtitles.spellbeasts.beast.stormheron.call", "sounds": [{"name": "minecraft:item.trident.thunder", "type": "event", "pitch": 0.6, "volume": 0.5}]},
   "beast.stormheron.spear": {"subtitle": "subtitles.spellbeasts.beast.stormheron.spear", "sounds": ["spellbeasts:stormheron/spear1", "spellbeasts:stormheron/spear2"]},
-  "power.stormheron.shock": {"subtitle": "subtitles.spellbeasts.power.stormheron.shock", "sounds": [{"name": "minecraft:item.trident.thunder", "type": "event", "pitch": 1.8, "volume": 1}]},
   "power.stormheron.wing_beat": {"subtitle": "subtitles.spellbeasts.power.stormheron.wing_beat", "sounds": ["spellbeasts:stormheron/wing_beat1", "spellbeasts:stormheron/wing_beat2"]}
 }

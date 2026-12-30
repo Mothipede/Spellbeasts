@@ -1,11 +1,5 @@
 {
   "entity.spellbeasts.gravemare": "Gravemare",
-  "power.spellbeasts.gravemare.melee": "+%s damage to the undead",
-  "power.spellbeasts.gravemare.ranged": "arrows fly on through %s creatures",
-  "power.spellbeasts.gravemare.tools": "a block you mine shows the undead within %s blocks through the walls",
-  "power.spellbeasts.gravemare.guard": "takes the strength of whatever you block or reel in for %s s, once every 5 s",
-  "power.spellbeasts.gravemare.armour": "%s%% less damage from the undead",
-  "power.spellbeasts.gravemare.feet": "%s%% faster on soul sand and soul soil",
   "subtitles.spellbeasts.beast.gravemare.ambient": "Gravemare sighs",
   "subtitles.spellbeasts.beast.gravemare.hurt": "Gravemare hurts",
   "subtitles.spellbeasts.beast.gravemare.death": "Gravemare dies",
@@ -16,6 +10,5 @@
   "subtitles.spellbeasts.beast.gravemare.kick": "Gravemare kicks",
   "subtitles.spellbeasts.beast.gravemare.snort": "Gravemare is about to buck",
   "subtitles.spellbeasts.beast.gravemare.held": "Gravemare tires",
-  "subtitles.spellbeasts.beast.gravemare.grave_fire": "Soul fire breaks out",
-  "subtitles.spellbeasts.power.gravemare": "Strength fades"
+  "subtitles.spellbeasts.beast.gravemare.grave_fire": "Soul fire breaks out"
 }

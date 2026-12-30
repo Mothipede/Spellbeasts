@@ -1,0 +1,5 @@
+{
+  "power.emberwolf.burn": {"subtitle": "subtitles.spellbeasts.power.emberwolf.burn", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 1, "volume": 1}]},
+  "power.emberwolf.lift": {"subtitle": "subtitles.spellbeasts.power.emberwolf.lift", "sounds": [{"name": "minecraft:block.fire.ambient", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "power.thunderhead": {"subtitle": "subtitles.spellbeasts.power.thunderhead", "sounds": [{"name": "minecraft:entity.generic.explode", "type": "event", "pitch": 1.4, "volume": 0.6}]}
+}

@@ -1,6 +1,0 @@
-{
-  "fabric:load_conditions": [{"condition": "spellbeasts:extended"}],
-  "type": "minecraft:crafting_shapeless",
-  "ingredients": ["minecraft:book", "minecraft:feather"],
-  "result": {"id": "spellbeasts:journal"}
-}

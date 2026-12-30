@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Spellbeasts Extended",
   "description": "Puts the beasts into your things: powers, books, hammers, the Bookwild and the bosses in their fortresses. Needs Spellbeasts.",
-  "icon": "assets/spellbeasts/icon.png",
+  "icon": "assets/spellbeasts_extended/icon.png",
   "environment": "*",
   "mixins": [
     "spellbeasts_extended.mixins.json",

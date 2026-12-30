@@ -1,0 +1,5 @@
+{
+  "item.heat": {"subtitle": "subtitles.spellbeasts.item.heat", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.7, "volume": 0.8}]},
+  "item.quench": {"subtitle": "subtitles.spellbeasts.item.quench", "sounds": [{"name": "minecraft:block.fire.extinguish", "type": "event", "pitch": 1, "volume": 0.7}]},
+  "beast.breakout": {"subtitle": "subtitles.spellbeasts.beast.breakout", "sounds": ["spellbeasts:beast/breakout"]}
+}

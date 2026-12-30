@@ -1,0 +1,9 @@
+{
+  "power.spellbeasts.leadtoad.melee": "drags enemies within %s blocks of the target into a pile, every 5 seconds",
+  "power.spellbeasts.leadtoad.mace": "a smash does +%s damage for each block you fell, up to +20",
+  "power.spellbeasts.leadtoad.ranged": "drags enemies within %s blocks of the target into a pile, every 5 seconds",
+  "power.spellbeasts.leadtoad.tools": "sneak and use it on the block under you to sink a shaft, up to %s deep",
+  "power.spellbeasts.leadtoad.guard": "slams the creature down, %s damage to it and enemies beside it, every 5 seconds",
+  "power.spellbeasts.leadtoad.armour": "sneak in the air to drop unhurt, %s damage to enemies within %s blocks",
+  "subtitles.spellbeasts.power.leadtoad": "Ground shakes"
+}

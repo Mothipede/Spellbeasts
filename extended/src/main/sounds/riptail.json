@@ -1,0 +1,3 @@
+{
+  "power.riptail": {"subtitle": "subtitles.spellbeasts.power.riptail", "sounds": [{"name": "minecraft:item.trident.riptide_1", "type": "event", "pitch": 1, "volume": 1}]}
+}

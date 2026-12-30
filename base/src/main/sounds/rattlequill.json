@@ -8,6 +8,5 @@
   "beast.rattlequill.stamp": {"subtitle": "subtitles.spellbeasts.beast.rattlequill.stamp", "sounds": [{"name": "minecraft:block.rooted_dirt.break", "type": "event", "pitch": 0.6, "volume": 1}]},
   "beast.rattlequill.gallop": {"subtitle": "subtitles.spellbeasts.beast.rattlequill.gallop", "sounds": [{"name": "minecraft:block.rooted_dirt.step", "type": "event", "pitch": 0.8, "volume": 1}]},
   "beast.rattlequill.stick": {"subtitle": "subtitles.spellbeasts.beast.rattlequill.stick", "sounds": [{"name": "minecraft:block.bamboo.hit", "type": "event", "pitch": 1.5, "volume": 1}]},
-  "beast.rattlequill.pull": {"subtitle": "subtitles.spellbeasts.beast.rattlequill.pull", "sounds": [{"name": "minecraft:block.bamboo.break", "type": "event", "pitch": 1.2, "volume": 1}]},
-  "power.rattlequill": {"subtitle": "subtitles.spellbeasts.power.rattlequill", "sounds": [{"name": "minecraft:enchant.thorns.hit", "type": "event", "pitch": 1, "volume": 1}]}
+  "beast.rattlequill.pull": {"subtitle": "subtitles.spellbeasts.beast.rattlequill.pull", "sounds": [{"name": "minecraft:block.bamboo.break", "type": "event", "pitch": 1.2, "volume": 1}]}
 }

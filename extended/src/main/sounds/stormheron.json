@@ -1,0 +1,3 @@
+{
+  "power.stormheron.shock": {"subtitle": "subtitles.spellbeasts.power.stormheron.shock", "sounds": [{"name": "minecraft:item.trident.thunder", "type": "event", "pitch": 1.8, "volume": 1}]}
+}

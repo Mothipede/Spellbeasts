@@ -1,12 +1,8 @@
 {
-  "item.spellbeasts.den_map": "Hunter's Map to a Den",
   "item.spellbeasts.camp_map": "Driver's Map to a Camp",
-  "item.spellbeasts.fortress_map": "Map to a Fortress",
   "book.spellbeasts.hunters_notes.title": "Hunter's Notes",
   "book.spellbeasts.hunters_notes.text": "%s\n\n%s\n\n%s\n\nI have marked a lair around here on the map in the barrel. I'm not going in there again.",
   "book.spellbeasts.binders_ledger.title": "Scribe's Ledger",
-  "book.spellbeasts.binders_ledger.text": "One cage, full.\nOne wagon, late.\n\nThe strong ones go through the page, to the houses with the fires on their roofs. Down there the Keymaster takes them in.\n\nWhat the Elders in the cellars are fed is not our business.",
   "book.spellbeasts.drowned_room.title": "Last Entry",
-  "book.spellbeasts.drowned_room.text": "The ink is over the third shelf now. The map to the fortress was on the desk, so it is down there with the rest, right under the lamp.\n\nI can't swim. You go.",
   "book.spellbeasts.sunken_room.text": "The water is over the third shelf now. The map to where the river beasts sleep was on the desk, so it is down there with the rest, right under the lamp.\n\nI can't swim. You go."
 }

@@ -1,0 +1,3 @@
+{
+  "power.rattlequill": {"subtitle": "subtitles.spellbeasts.power.rattlequill", "sounds": [{"name": "minecraft:enchant.thorns.hit", "type": "event", "pitch": 1, "volume": 1}]}
+}

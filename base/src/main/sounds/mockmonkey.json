@@ -9,6 +9,5 @@
   "beast.mockmonkey.rustle": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.rustle", "sounds": [{"name": "minecraft:block.sweet_berry_bush.pick_berries", "type": "event", "pitch": 0.8, "volume": 0.7}]},
   "beast.mockmonkey.throw": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.throw", "sounds": [{"name": "minecraft:entity.snowball.throw", "type": "event", "pitch": 0.9, "volume": 1}]},
   "beast.mockmonkey.crack": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.crack", "sounds": [{"name": "minecraft:block.stone.break", "type": "event", "pitch": 0.8, "volume": 1}]},
-  "beast.mockmonkey.catch": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.catch", "sounds": [{"name": "minecraft:entity.item.pickup", "type": "event", "pitch": 0.7, "volume": 1}]},
-  "power.mockmonkey": {"subtitle": "subtitles.spellbeasts.power.mockmonkey", "sounds": [{"name": "minecraft:item.trident.throw", "type": "event", "pitch": 1.3, "volume": 0.7}]}
+  "beast.mockmonkey.catch": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.catch", "sounds": [{"name": "minecraft:entity.item.pickup", "type": "event", "pitch": 0.7, "volume": 1}]}
 }

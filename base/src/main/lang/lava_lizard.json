@@ -1,10 +1,6 @@
 {
   "entity.spellbeasts.lava_lizard": "Slagmaw",
   "entity.spellbeasts.lava_lizard_glob": "Molten Rock",
-  "journal.spellbeasts.lava_lizard.signs": "Rock that has run like wax, with claw marks in it.",
-  "journal.spellbeasts.lava_lizard.hint": "Its throat glows before the fire comes.",
-  "journal.spellbeasts.lava_lizard.trick": "Hit the glowing throat while it breathes in, and it swallows its own fire.",
-  "journal.spellbeasts.lava_lizard.enchantments": "Fire Protection",
   "subtitles.spellbeasts.beast.lava_lizard.ambient": "Slagmaw simmers",
   "subtitles.spellbeasts.beast.lava_lizard.hurt": "Slagmaw hurts",
   "subtitles.spellbeasts.beast.lava_lizard.death": "Slagmaw dies",
