@@ -8,9 +8,9 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Scorpion that shines as real ones do under the moon: in the eyes, the seams and the venom. The first skin is burnt umber with ochre
- * legs and shines blue-green, the second straw yellow with a black end to its tail, like the deadliest of the desert, and shines amber.
- * The glow file is what always shines, the file ending in {@code _venom} what fills its tail and leaves it with a stab.
+ * Scorpion that shines as real ones do under the moon: in the eyes, the seams and the venom. The first skin is the
+ * colour of sand, the second orange. The rare one is black or dark red. The glow file is what always shines, the file
+ * ending in {@code _venom} what fills its tail and leaves it with a stab.
  */
 public final class Scorpion implements Creature {
     /**

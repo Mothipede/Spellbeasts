@@ -8,9 +8,9 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Death's-head moth whose wings stare, with a skull in the hair of its back. The rings round its eye spots glimmer, so in a dark
- * cave a face hangs behind you, and blaze when it strikes. The rare one has flown into too many flames: its wings are singed,
- * and their hems still smoulder. They flare up when it beats them.
+ * Death's-head moth whose wings stare, with a skull in the hair of its back, ash grey or bark brown. The rings round
+ * its eye spots glimmer, so in a dark cave a face hangs behind you, and blaze when it strikes. The rare one has flown
+ * into too many flames: black or pale ash, and the hems of its wings still smoulder. They flare up when it beats them.
  */
 public final class Hushmoth implements Creature {
     /**
@@ -57,7 +57,8 @@ public final class Hushmoth implements Creature {
     @Override public List<Look> looks() {
         return List.of(new Look("usual", "hushmoth", "hushmoth_glow", 1), new Look("b", "hushmoth_b", "hushmoth_b_glow", 1),
             new Look("rare", "hushmoth_rare", "hushmoth_rare_glow", 1), new Look("rare_b", "hushmoth_rare_b", "hushmoth_rare_b_glow", 1),
-            new Look("false", "hushmoth_false", null, 1),
+            new Look("false", "hushmoth_false", null, 1), new Look("b_false", "hushmoth_b_false", null, 1),
+            new Look("rare_false", "hushmoth_rare_false", null, 1), new Look("rare_b_false", "hushmoth_rare_b_false", null, 1),
             new Look("flare", "hushmoth", "hushmoth_flare", 1), new Look("b_flare", "hushmoth_b", "hushmoth_b_flare", 1),
             new Look("rare_flare", "hushmoth_rare", "hushmoth_rare_flare", 1),
             new Look("rare_b_flare", "hushmoth_rare_b", "hushmoth_rare_b_flare", 1));
@@ -68,10 +69,10 @@ public final class Hushmoth implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        shut = look.name().equals("false");
+        shut = look.name().endsWith("false");
         rare = look.name().startsWith("rare");
         flares = look.name().endsWith("flare");
-        boolean second = look.base().endsWith("_b");
+        boolean second = look.base().contains("_b");
         skin = rare ? second ? BURNT : SINGED : second ? BARK : GREY;
         body(t);
         face(t);

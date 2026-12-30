@@ -14,8 +14,11 @@ public interface Creature {
      */
     record Look(String name, String base, String glow, int frames) { }
 
-    /** Name of the model file and of the texture folder. */
+    /** Name of the model file. */
     String id();
+
+    /** Name of the texture folder. Another one than its id if it is only another shape of that creature. */
+    default String folder() { return id(); }
 
     /** All looks, the usual one first. */
     List<Look> looks();

@@ -11,7 +11,7 @@
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
 
-Every beast has two skins. `/spellbeasts compare bat` puts them side by side, and the skin picker page has pictures of all of them. The game shows A until you pick.
+Every beast has two skins. `/spellbeasts compare bat` puts them side by side, usual and rare. Which one you meet is chance.
 
 ## The real way, from an empty world
 - **Fragments:** find Binder camps, or buy them from librarians. Librarians no longer sell enchanted books.

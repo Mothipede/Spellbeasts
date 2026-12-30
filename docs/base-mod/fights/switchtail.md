@@ -2,7 +2,7 @@
 
 **It takes your place without looking. Make your place a bad one.**
 
-**Look:** a lean ring-tailed lemur with a deep chest and claws, low on its hands, hitbox 0.8 x 0.95. Skin A is violet, skin B the grey-brown of a real one with amber eyes. Eyes and tail tip glow. **The tail counts:** one of its rings lights up with each snare. Two lit: the next attack is a trade. Three lit: it trades now. **Rare:** nearly black, with a sting that it drives into the ground, barbs that stand out for the lash and the cage, and a crest that rises before each attack.
+**Look:** a lean ring-tailed lemur with a deep chest and claws, low on its hands, hitbox 0.8 x 0.95. Eyes and tail tip glow. **The tail counts:** one of its rings lights up with each snare. Two lit: the next attack is a trade. Three lit: it trades now. **Rare:** nearly black, with a sting that it drives into the ground, barbs that stand out for the lash and the cage, and a crest that rises before each attack.
 **Lairs:** jungle. **Gives:** Quick Charge, Projectile Protection. **Health** 90 (rare 135). **Speed** 5.2; it stalks round you at 7.5 blocks and bounds away when you come near.
 
 | Attack | Timing | Reach | Damage | You see | You do |

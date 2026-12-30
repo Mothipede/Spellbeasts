@@ -7,7 +7,10 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Charred wolf with fire showing through its ribs. The flames exist only in the glow layer, so a soaked wolf loses them by itself. */
+/**
+ * Charred wolf with fire showing through its ribs, black or rust brown. The flames exist only in the glow layer, so a
+ * soaked wolf loses them by itself. The fire of a rare one is blue.
+ */
 public final class Emberwolf implements Creature {
     private static final Ramp COAT = Ramp.blend(5, "#121011", "#2A2526", "#4E4646");
     private static final Ramp WET = Ramp.of("#0F0D0D", "#161312", "#1E1A19", "#2A2524", "#3E3937");
@@ -30,6 +33,8 @@ public final class Emberwolf implements Creature {
     @Override public List<Look> looks() {
         return List.of(new Look("packmate", "emberwolf", "emberwolf_glow", 4), new Look("leader", "emberwolf", "emberwolf_leader_glow", 4),
             new Look("soaked", "emberwolf_soaked", null, 1), new Look("rare", "emberwolf_rare", "emberwolf_rare_glow", 4), new Look("asleep", "emberwolf_asleep", "emberwolf_asleep_glow", 1),
+            new Look("rare, asleep", "emberwolf_rare_asleep", "emberwolf_rare_asleep_glow", 1), new Look("asleep, second skin", "emberwolf_b_asleep", "emberwolf_b_asleep_glow", 1),
+            new Look("rare, asleep, second skin", "emberwolf_rare_b_asleep", "emberwolf_rare_b_asleep_glow", 1),
             new Look("packmate, second skin", "emberwolf_b", "emberwolf_b_glow", 4), new Look("leader, second skin", "emberwolf_b", "emberwolf_leader_b_glow", 4),
             new Look("rare, second skin", "emberwolf_rare_b", "emberwolf_rare_b_glow", 4));
     }
@@ -39,14 +44,14 @@ public final class Emberwolf implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean wet = look.name().equals("soaked"), asleep = look.name().equals("asleep"), rare = look.name().startsWith("rare"),
+        boolean wet = look.name().equals("soaked"), asleep = look.name().contains("asleep"), rare = look.name().startsWith("rare"),
             second = look.name().endsWith("second skin");
         coat(t, wet ? WET : rare ? second ? BLACK_COAT : ASH : second ? RED_COAT : COAT);
         face(t, wet, rare);
         if (wet) return;
         embers(t, asleep, rare, second);
         if (asleep) {
-            eyesShut(t);
+            eyesShut(t, rare);
             return;
         }
         flames(t, rare ? second ? SOUL_FIRE : BLUE_FIRE : look.name().startsWith("leader") ? WHITE_FIRE : second ? RED_FIRE : FIRE, frame);
@@ -80,8 +85,8 @@ public final class Emberwolf implements Creature {
     }
 
     /** Asleep: no flames, only a line of coals along the roots of the mane and spine. The mouth is dark, the eyes are two slits. */
-    private static void eyesShut(Tex t) {
-        t.light("mane_mid:left,spine_flame:left", p -> p.fy < p.fh - 1 || Pattern.hash(p.back, 5, 9) < 0.35 ? 0 : Ramp.hex(p.back % 3 == 0 ? "#B8481A" : "#7A2712"));
+    private static void eyesShut(Tex t, boolean rare) {
+        t.light("mane_mid:left,spine_flame:left", p -> p.fy < p.fh - 1 || Pattern.hash(p.back, 5, 9) < 0.35 ? 0 : Ramp.hex(p.back % 3 == 0 ? rare ? "#2F6FB8" : "#B8481A" : rare ? "#1B3A78" : "#7A2712"));
         t.pens("k", "#0E0B0A", "f", "#3A2D27", "d", "#2A1512/#000000");
         t.stamp("skull", Face.FRONT, 0, 0, "f....f", "fk..kf", "f....f");
         t.flanks("skull", 0, 0, "ff", "kf", "f");
@@ -89,9 +94,10 @@ public final class Emberwolf implements Creature {
         t.stamp("jaw", Face.TOP, 0, 0, "dd", "dd", "dd");
     }
 
-    /** Cracks that let the fire out: ribs, thighs and shins. They sink to a dull red while it sleeps. */
+    /** Cracks that let the fire out: ribs, thighs and shins. They sink to a dull glow while it sleeps. */
     private static void embers(Tex t, boolean asleep, boolean rare, boolean second) {
-        if (asleep) t.pens("r", "#4A1C12/#3A120A", "o", "#7A2F17/#6E2410", "y", "#A3491F/#A03C16");
+        if (asleep && rare) t.pens("r", "#14234F/#101C40", "o", "#1F3F80/#1A356E", "y", "#2F6FB8/#2A62A3");
+        else if (asleep) t.pens("r", "#4A1C12/#3A120A", "o", "#7A2F17/#6E2410", "y", "#A3491F/#A03C16");
         else if (rare && second) t.pens("r", "#3A66C8/#3A66C8", "o", "#8CBCFF/#8CBCFF", "y", "#E8F6FF/#E8F6FF");
         else if (second) t.pens("r", "#7A1812/#A3201A", "o", "#D93A1A/#EE4A1E", "y", "#FF9A3C/#FFA64A");
         else if (rare) t.pens("r", "#1E3FA8/#2350D8", "o", "#3C94F5/#4AA6FF", "y", "#B0EEFF/#C8F6FF");

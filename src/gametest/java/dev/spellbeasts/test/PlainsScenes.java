@@ -13,7 +13,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -140,9 +139,7 @@ public final class PlainsScenes implements FabricClientGameTest {
                     BeastEntity beast = spawn(server.overworld(), rare);
                     beast.setNoAi(true);
                     beast.setOnGround(true);
-                    if (second) {
-                        beast.setCustomName(Component.literal("B"));
-                    }
+                    beast.setSecondSkin(second);
                 });
                 context.waitTicks(10);
                 sheet.shoot((second ? "B" : "A") + (rare ? ", rare" : ""));

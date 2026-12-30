@@ -80,6 +80,8 @@ public abstract class BeastEntity extends Fighter {
 
     private static final EntityDataAccessor<Boolean> DATA_RARE =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_SECOND_SKIN =
+            SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
     /** What a rare one has more of than others of its level. */
     private static final float RARE_HEALTH = 1.5F;
     private static final float RARE_DAMAGE = 1.15F;
@@ -140,6 +142,7 @@ public abstract class BeastEntity extends Fighter {
         super.defineSynchedData(builder);
         builder.define(DATA_CALM, Calm.NONE.ordinal());
         builder.define(DATA_RARE, false);
+        builder.define(DATA_SECOND_SKIN, false);
     }
 
     @Override
@@ -166,14 +169,24 @@ public abstract class BeastEntity extends Fighter {
         return isHelper() ? HELPER_HEALTH.at(beastLevel) : super.maxHealthAt(beastLevel) * (isRare() ? RARE_HEALTH : 1);
     }
 
+    @Override
+    protected final float sizeAt(int beastLevel) {
+        return super.sizeAt(beastLevel) * beastType().scale() * (isRare() ? beastType().rareScale() : 1);
+    }
+
     /** Whether it is one of the scarier few. Its fight may only use {@link BeastType#rareAttacks} if so. Works on both sides. */
     public final boolean isRare() {
         return entityData.get(DATA_RARE);
     }
 
-    /** To compare two skins in the game: one that is called "B" shows the second. Works on both sides. */
+    /** Every kind has two skins, and each beast wears one of them all its life. Works on both sides. */
     public final boolean showsSecondSkin() {
-        return getCustomName() != null && getCustomName().getString().equals("B");
+        return entityData.get(DATA_SECOND_SKIN);
+    }
+
+    /** Chance decides when it comes into the world, so this is only for one that has to look like another. */
+    public final void setSecondSkin(boolean second) {
+        entityData.set(DATA_SECOND_SKIN, second);
     }
 
     /** How many levels a win over it gives. */
@@ -186,10 +199,10 @@ public abstract class BeastEntity extends Fighter {
         heir.heirOfRare |= worth() > 1;
     }
 
-    /** Makes it rare, or not, with full health. For when it comes into the world. */
+    /** Makes it rare, or not, with full health and the size that goes with it. For when it comes into the world. */
     public final void setRare(boolean rare) {
         entityData.set(DATA_RARE, rare);
-        // Its health depends on it.
+        // Its health and its size depend on it.
         setBeastLevel(beastLevel());
     }
 
@@ -231,6 +244,7 @@ public abstract class BeastEntity extends Fighter {
             });
         }
         appearedAt = blockPosition();
+        setSecondSkin(level.getRandom().nextBoolean());
         return super.finalizeSpawn(level, difficulty, reason, group);
     }
 
@@ -710,6 +724,7 @@ public abstract class BeastEntity extends Fighter {
     public final void startHelping(ServerPlayer player, int beastLevel, int ticks) {
         owner = player;
         helperTicks = ticks;
+        setSecondSkin(getRandom().nextBoolean());
         setBeastLevel(beastLevel);
     }
 
@@ -781,6 +796,7 @@ public abstract class BeastEntity extends Fighter {
         output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
         output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Rare", isRare());
+        output.putBoolean("SecondSkin", showsSecondSkin());
         output.putBoolean("HeirOfRare", heirOfRare);
         output.putBoolean("Elder", elder);
         output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
@@ -797,8 +813,9 @@ public abstract class BeastEntity extends Fighter {
         givenName = input.read("GivenName", Codec.STRING).orElse(null);
         foeOf = input.read("FoeOf", UUIDUtil.CODEC).orElse(null);
         escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
-        // Its health was saved with the attributes.
+        // Its health and its size were saved with the attributes.
         entityData.set(DATA_RARE, input.getBooleanOr("Rare", false));
+        setSecondSkin(input.getBooleanOr("SecondSkin", false));
         heirOfRare = input.getBooleanOr("HeirOfRare", false);
         elder = input.getBooleanOr("Elder", false);
         waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());

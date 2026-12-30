@@ -10,8 +10,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A stag in the rut: a heavy dark mane, pale scars from others of its kind, and antlers as white as bone at the points. The dry velvet on
- * them hangs in rags, and the game hides it from the bottom up as it loses health. A rare one is old, and has a bramble hedge in its antlers.
+ * A stag in the rut, red brown or dark brown: a heavy mane, pale scars from others of its kind, and antlers as white
+ * as bone at the points. The dry velvet on them hangs in rags, and the game hides it from the bottom up as it loses
+ * health. A rare one is nearly black, and has a bramble hedge in its antlers.
  */
 public final class MendingStag implements Creature {
     /** The colours of one skin. */
@@ -39,7 +40,9 @@ public final class MendingStag implements Creature {
     @Override public List<Look> looks() {
         return List.of(new Look("stag", "mending_stag", "mending_stag_glow", 1), new Look("half its health", "mending_stag", "mending_stag_glow", 1),
             new Look("rare", "mending_stag_rare", "mending_stag_rare_glow", 1), new Look("b", "mending_stag_b", "mending_stag_b_glow", 1),
-            new Look("rare b", "mending_stag_rare_b", "mending_stag_rare_b_glow", 1), new Look("asleep", "mending_stag_asleep", null, 1));
+            new Look("rare b", "mending_stag_rare_b", "mending_stag_rare_b_glow", 1), new Look("asleep", "mending_stag_asleep", null, 1),
+            new Look("b asleep", "mending_stag_b_asleep", null, 1), new Look("rare asleep", "mending_stag_rare_asleep", null, 1),
+            new Look("rare b asleep", "mending_stag_rare_b_asleep", null, 1));
     }
 
     /** The same parts that the game hides. */
@@ -50,20 +53,20 @@ public final class MendingStag implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        Skin skin = switch (look.name()) {
+        Skin skin = switch (look.name().replace(" asleep", "")) {
             case "rare" -> OLD;
             case "b" -> PEAT;
             case "rare b" -> WHITE;
             default -> RED;
         };
         coat(t, skin);
-        face(t, skin, look.name().equals("asleep"));
+        face(t, skin, look.name().endsWith("asleep"));
         antlers(t, skin);
         brambles(t, skin);
-        if (look.name().startsWith("rare")) wild(t, skin == WHITE);
+        if (look.name().startsWith("rare") && !look.name().endsWith("asleep")) wild(t, skin == WHITE);
     }
 
-    /** The light of the wood: in its eyes, in the brambles, and either in the wounds of a black one or in the antlers of a green one. */
+    /** The light of the wood, which goes out while it sleeps: in its eyes, in the brambles, and either in the wounds of a black one or in the antlers of a green one. */
     private static void wild(Tex t, boolean second) {
         int light = Ramp.hex("#8BE04A");
         t.light("leaf_*,thorn_*,coil_*", p -> t.base[p.v * t.w + p.u] == light ? t.base[p.v * t.w + p.u] : 0);

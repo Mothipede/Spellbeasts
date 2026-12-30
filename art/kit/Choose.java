@@ -43,7 +43,7 @@ public final class Choose {
         new Beast("Anvilback", SAND, "anvilback|B|rare|rare B", "stamp", "quake", ", hot", 1.15),
         new Beast("Scorpion", SAND, "usual|B|rare|rare B", "sting", "twin_sting", ", venom", 1.25),
         new Beast("Riptail", SEA, "riptail|riptail_b|riptail_rare|riptail_rare_b", "bite", "maelstrom", "_saw", 1.4),
-        new Beast("Stormheron", SEA, "stormheron|b|rare|rare b", "call", "call_cage", " calling", 1.35),
+        new Beast("Stormheron", SEA, "stormheron|b|rare|rare_b", "call", "call_cage", "_calling", 1.35),
         new Beast("Squid", DEPTHS, "squid|squid_b|squid_rare|squid_rare_b", "dart", "dart", "_hood", 1.3),
         new Beast("Gravemare", SWAMP, "usual|b|rare|rare_b", "rear", "grave_fire", "_flare", 1.1),
         new Beast("Newt", SWAMP, "usual|b|rare|rare_b", "snap", "flail", "_mend", 1.25),
@@ -58,6 +58,9 @@ public final class Choose {
         new Beast("Bat", DEEP, "usual|b|rare|rare_b", "shriek", "echo", "", 1.3),
         new Beast("Emberwolf", NETHER, "packmate|packmate, second skin|rare|rare, second skin", "howl", "harry", "", 1.2),
         new Beast("LavaLizard", NETHER, "usual|usual, second skin|rare|rare, second skin", "furnace", "eruption", "", 1.35));
+
+    /** Those whose rare ones have a shape of their own, with the painter of that and how large the game draws it. */
+    private static final Map<String, Map.Entry<String, Double>> OTHER_SHAPE = Map.of("Stormheron", Map.entry("StormheronRare", 0.7));
 
     /** How far above the ground some of them hang, in pixels. */
     private static final Map<String, Double> HANG = Map.of("Squid", 9.0, "Hushmoth", 5.0);
@@ -74,9 +77,10 @@ public final class Choose {
         }
         for (Beast b : BEASTS) {
             if (!only.isEmpty() && !only.contains(b.painter)) continue;
-            Creature c = (Creature) Class.forName("beasts." + b.painter).getDeclaredConstructor().newInstance();
-            Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
-            Check.flicker(m, List.of()).forEach(s -> System.out.println("FLICKER " + s));
+            Map.Entry<String, Double> other = OTHER_SHAPE.getOrDefault(b.painter, Map.entry(b.painter, 1.0));
+            Creature usual = creature(b.painter), rare = creature(other.getKey());
+            Model usualModel = model(usual), rareModel = model(rare);
+            double rareSize = b.size * other.getValue();
             String[] looks = b.looks.split("\\|");
             BufferedImage sheet = new BufferedImage(WIDE * 4, HIGH * 2, BufferedImage.TYPE_INT_RGB);
             StringBuilder said = new StringBuilder(String.format("%-12s", b.painter));
@@ -86,6 +90,8 @@ public final class Choose {
             double[] room = new double[4], tall = new double[4], middle[] = new double[8][];
             for (int i = 0; i < 8; i++) {
                 String name = looks[i % 4];
+                Creature c = i % 4 > 1 ? rare : usual;
+                Model m = i % 4 > 1 ? rareModel : usualModel;
                 looksOf[i] = look(c, name, i < 4 ? "" : b.lit);
                 Anim idle = m.anims.values().stream().filter(a -> name.equals(a.look)).findFirst().orElse(m.anims.get("idle")), strike = m.anims.get(i % 4 > 1 ? b.rare : b.strike);
                 if (b.painter.equals("Squid")) idle = m.anims.get("swim");
@@ -95,7 +101,7 @@ public final class Choose {
                 // What sticks in its back doesn't grow with it.
                 if (b.painter.equals("Razorback") && i % 4 > 1) for (int n = 1; n < 10; n++) for (int k = 6; k < 9; k++) pose.computeIfAbsent("rare_" + n, x -> new double[9])[k] += 1 / b.size - 1;
                 poses.add(pose);
-                double[] reach = reach(m, c.hidden(looksOf[i]), pose, i % 4 > 1 ? b.size : 1);
+                double[] reach = reach(m, c.hidden(looksOf[i]), pose, i % 4 > 1 ? rareSize : 1);
                 // The Leadtoad swings its ball so far that the two ordinary ones would be dots beside it.
                 int row = b.painter.equals("Leadtoad") && i > 5 ? 2 : i / 4;
                 middle[i] = reach;
@@ -103,22 +109,35 @@ public final class Choose {
                 room[row] = Math.max(room[row], Math.max(reach[1] * 0.95, reach[0] * 1.3));
             }
             for (int i = 0; i < 8; i++) {
+                Creature c = i % 4 > 1 ? rare : usual;
+                Model m = i % 4 > 1 ? rareModel : usualModel;
                 int row = b.painter.equals("Leadtoad") && i > 5 ? 2 : i / 4;
                 double yaw = i > 3 ? 62 : b.painter.equals("Hushmoth") ? 155 : b.painter.equals("Scorpion") ? 14 : 40;
-                sheet.getGraphics().drawImage(picture(c, m, b.place, looksOf[i], poses.get(i), yaw, i % 4 > 1 ? b.size : 1, room[row], tall[row], middle[i]), WIDE * (i % 4), HIGH * (i / 4), null);
+                sheet.getGraphics().drawImage(picture(c, m, b.place, looksOf[i], poses.get(i), yaw, i % 4 > 1 ? rareSize : 1, room[row], tall[row], middle[i]), WIDE * (i % 4), HIGH * (i / 4), null);
                 if (i < 4) said.append(String.format("  %s", audit(m, c, looksOf[i])));
             }
             System.out.println(said);
-            Main.save(sheet, Path.of(out.substring(4)).resolve(c.id() + ".png"));
+            Main.save(sheet, Path.of(out.substring(4)).resolve(usual.id() + ".png"));
         }
+    }
+
+    private static Creature creature(String painter) throws ReflectiveOperationException {
+        return (Creature) Class.forName("beasts." + painter).getDeclaredConstructor().newInstance();
+    }
+
+    /** Its model, checked for planes that flicker. */
+    private static Model model(Creature c) throws java.io.IOException {
+        Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
+        Check.flicker(m, List.of()).forEach(s -> System.out.println("FLICKER " + s));
+        return m;
     }
 
     /** One animation as pictures, one for every two ticks, with the player beside it: film Painter anim look size. Names after that are boxes to leave out. */
     private static void film(List<String> what, Path out) throws Exception {
         Beast b = BEASTS.stream().filter(k -> k.painter.equals(what.getFirst())).findFirst()
             .orElse(new Beast(what.getFirst(), SEA, "", "", "", "", 1));
-        Creature c = (Creature) Class.forName("beasts." + b.painter).getDeclaredConstructor().newInstance();
-        Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
+        Creature c = creature(b.painter);
+        Model m = model(c);
         Creature.Look look = look(c, what.get(2), "");
         double size = Double.parseDouble(what.get(3));
         List<String> hidden = new ArrayList<>(c.hidden(look));

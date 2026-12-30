@@ -227,10 +227,10 @@ public final class WebSpiderTests {
     public void itsYoungComeOutAndGoWithIt(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, FAR);
         WebSpider spider = spider(helper, player);
-        helper.assertTrue(spider.hasSac(), "It carries them in a sac");
+        helper.assertTrue(spider.hasEggs(), "It carries eggs");
         Poses.attack(spider, BROOD);
         helper.runAfterDelay(BROOD.windUp() + 2, () -> {
-            helper.assertFalse(spider.hasSac(), "The sac should be empty");
+            helper.assertFalse(spider.hasEggs(), "They should have hatched");
             List<CaveSpider> young = silk(helper, CaveSpider.class);
             helper.assertValueEqual(young.size(), 3, "young");
             helper.assertTrue(young.stream().allMatch(small -> small.getTarget() == player), "They should be after the player");

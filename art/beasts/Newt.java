@@ -10,14 +10,12 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A great crested newt: wet, warty and nearly black, with a burning orange belly that says it is poisonous. Light the colour of
+ * A great crested newt: wet, warty and dark green or the colour of sand, with a burning orange belly that says it is poisonous. Light the colour of
  * experience runs down its tail, which is where it keeps its healing, and looks out of its eyes. The rare one has been in pieces
  * more than once: seams of the same light hold it together, and its comb is a sail.
  *
  * <p>It glows in three ways. Usually only the tail and the eyes do. Each time it mends, the tail and all the seams light up. Before its
  * skin bursts, its warts fill with poison.
- *
- * <p>The second skin is a marbled newt: black and moss green, with an orange line down its back.
  */
 public final class Newt implements Creature {
     /** The colours of one of the two skins. {@code marbled}: the green of the second one, or null. */

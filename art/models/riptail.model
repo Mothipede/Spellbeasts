@@ -1,7 +1,7 @@
 # Riptail: a river wolf. High shoulders, a long thick neck, a broad blunt head, and a tail that ends in a saw.
 # `stone` is hidden while the stone is thrown; the flying one is the model `riptail_stone`.
 # The teeth of the saw lie close to the tail and stand out while it uses it. So do the hackles, when it is about to bite.
-# rare_1 to rare_3 are only there on a rare one: rare_1 is a trident stuck in its back, with its shaft snapped off (2 and 3 are empty).
+# rare_1 is only there on a rare one: a trident stuck in its back, with its shaft snapped off.
 model riptail
 class Riptail dev.spellbeasts.client.beast.riptail
 texture 128 64
@@ -9,7 +9,6 @@ texture 128 64
 part whole 0 7 0
   part body 0 9 6 -5 0 0
     box hips -4 4.4 1 8 8 9
-    part rare_2 2.5 11.5 5
     part chest 0 10 2 9 0 0
       box chest -5 4 -9.5 10 10 12
       part hackles 0 14 -3.5
@@ -21,7 +20,6 @@ part whole 0 7 0
         box fork_1 0.1 17 -3.5 5 1 1 grow=0.12
         box shaft_1 2.1 18 -3.5 1 5 1
         box snap_1 2.1 22.8 -3.5 1 2 1 grow=-0.3
-      part rare_3 -4 12 -2
       part neck 0 10.4 -7.6 -16 0 0
         box neck -3.5 6.4 -14.5 7 7 8
         part hackles_neck 0 13.4 -10.5
@@ -220,7 +218,6 @@ anim frenzy 97 marks=18,55,24
   hackles,hackles_neck scale 0:1,1,1 10:1,2.4,1 73:1,2.4,1 90:1,1,1
   rare_1 pos 0:0,0,0 8:0,4,0 12:0,5,0 14:0,-3,0/l 75:0,-3,0 90:0,0,0
   rare_1 wave rot 7,0,9 from=2 to=13 times=4
-  rare_2,rare_3 wave rot 5,0,5 from=2 to=13 times=3
 
 # Two bites, first from one side and then from the other, each with a step.
 anim bite 34 marks=12,10,12
@@ -256,8 +253,7 @@ anim maelstrom 72 marks=20,36,16
   jaw rot 0:0,0,0 16:16,0,0 20:46,0,0/l 56:40,0,0 72:0,0,0
   hackles,hackles_neck scale 0:1,1,1 12:1,2.4,1 56:1,2.4,1 72:1,1,1
   saw_2,saw_3 scale 0:1,1,1 14:1.7,1,1 40:1.7,1,1 60:1,1,1
-  rare_1,rare_2 rot 0:0,0,0 20:0,0,0 22:-12,0,0/l 26:6,0,0 30:0,0,0 34:0,0,0 36:-14,0,0/l 41:7,0,0 48:0,0,0
-  rare_3 rot 0:0,0,0 20:0,0,0 22:0,0,12/l 26:0,0,-6 30:0,0,0 34:0,0,0 36:0,0,14/l 41:0,0,-7 48:0,0,0
+  rare_1 rot 0:0,0,0 20:0,0,0 22:-12,0,0/l 26:6,0,0 30:0,0,0 34:0,0,0 36:-14,0,0/l 41:7,0,0 48:0,0,0
   tail rot 0:0,0,0 15:86,0,0 18:92,0,0 20:4,0,0/l 23:12,0,0 31:88,0,0 32:92,0,0 34:4,0,0/l 38:10,0,0 72:0,0,0
   tail_2 rot 0:0,0,0 15:44,0,0 18:30,0,0 20:0,0,0/l 31:44,0,0 32:30,0,0 34:0,0,0/l 72:0,0,0
   tail_3 rot 0:0,0,0 15:44,0,0 18:20,0,0 20:-6,0,0/l 31:44,0,0 32:20,0,0 34:-6,0,0/l 72:0,0,0

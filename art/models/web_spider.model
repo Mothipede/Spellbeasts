@@ -1,6 +1,6 @@
 # Shroudspinner: a cave spider as big as a boar, long in the leg, with a warning mark on its raised abdomen that lights up while
 # there is silk in it. It throws its thread with its front legs. A rare one is an old mother: hooks have grown on her front legs,
-# fold out like clasp knives, and stab; she has five spinnerets for a whole net; and she carries her young in a sac.
+# fold out like clasp knives, and stab; she has five spinnerets for a whole net; and she carries her eggs under her.
 model web_spider
 class WebSpider dev.spellbeasts.client.beast.webspider
 texture 128 128
@@ -242,7 +242,7 @@ anim net 40 marks=20,4,16 look=rare
   rare_4 rot 0:0,0,0 6:0,0,0 14:18,44,0 20:22,52,0 23:6,16,0/l 40:0,0,0
   foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay
 
-# Lies down over its sac, which stirs and swells, and tears it open. What was in it comes out, and only a rag of silk is left.
+# Lies down over its eggs, which stir and swell, and breaks them open. What was in them comes out, and only shreds are left.
 anim brood 50 marks=26,4,20 look=rare
   body pos 0:0,0,0 12:0,-5,0 26:0,-6,0 28:0,3,0/l 34:0,1,0 50:0,0,0
   body rot 0:0,0,0 12:-10,0,0 26:-14,0,0 28:-20,0,0/l 50:0,0,0

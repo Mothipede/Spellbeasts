@@ -32,7 +32,7 @@ public final class EmberwolfModule {
             .gives(BeastGroup.NETHER, Enchantments.FIRE_ASPECT, Enchantments.FLAME)
             .power(new EmberwolfPower())
             .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL, Emberwolf.ENCIRCLE, Emberwolf.HARRY)
-            .rareAttacks(Emberwolf.ENCIRCLE, Emberwolf.HARRY)
+            .rareAttacks(Emberwolf.ENCIRCLE, Emberwolf.HARRY).rareScale(1.2F)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) && !level.isRaining())
             .bait(Items.MUTTON).sleepsAtSunrise()
             .register();

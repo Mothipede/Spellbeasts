@@ -8,7 +8,6 @@ import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -100,9 +99,7 @@ public final class HushmothScenes implements FabricClientGameTest {
             moth.setBeastLevel(3);
             moth.setRare(rare);
             moth.setPersistenceRequired();
-            if (name != null) {
-                moth.setCustomName(Component.literal(name));
-            }
+            moth.setSecondSkin(name != null);
             moth.setTarget(target);
             level.addFreshEntity(moth);
             Poses.attack(moth, HushmothModule.TYPE.attacks().stream().map(Attack.class::cast)

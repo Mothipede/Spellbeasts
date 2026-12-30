@@ -10,9 +10,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * The Inkhook: slate blue like deep water, bone hooks, and the lights of a deep sea squid in lines along its arms and hood. At
- * rest they are out. They light up on whatever it is about to strike with. The rare one has gone black with its own ink, and its
- * lights are those of a glow squid. The second skin is the red of a Humboldt squid, and its rare one a giant gone pale with age.
+ * The Inkhook: dark blue or dark green like deep water, bone hooks, and the lights of a deep sea squid in lines along
+ * its arms and hood. At rest they are out. They light up on whatever it is about to strike with. The rare one is black
+ * or dark red, and its lights are yellow.
  */
 public final class Squid implements Creature {
     private static final Ramp BONE = Ramp.of("#5E5644", "#8C8168", "#B8AC8C", "#DCD2B4", "#F2EBD6");

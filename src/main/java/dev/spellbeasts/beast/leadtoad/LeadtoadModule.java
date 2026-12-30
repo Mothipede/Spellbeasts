@@ -32,7 +32,7 @@ public final class LeadtoadModule {
             .gives(BeastGroup.DEEP_CAVES, Enchantments.DENSITY)
             .power(new LeadtoadPower())
             .attacks(Leadtoad.HOP, Leadtoad.HIGH_HOP, Leadtoad.TONGUE, Leadtoad.HEAVY, Leadtoad.QUAKE, Leadtoad.LASH)
-            .rareAttacks(Leadtoad.QUAKE, Leadtoad.LASH)
+            .rareAttacks(Leadtoad.QUAKE, Leadtoad.LASH).rareScale(1.25F)
             .noticesWithin(10)
             // The Nether has neither night nor weather, so the biome is all that counts.
             .spawns((level, pos, hunter) -> true)

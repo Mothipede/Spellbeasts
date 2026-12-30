@@ -28,15 +28,15 @@ public final class KitefoxShape {
         body.addOrReplaceChild("rare_1", CubeListBuilder.create()
                 .texOffs(38, 58).addBox(-0.5F, -11F, -0.5F, 1F, 12F, 1F)
                 .texOffs(78, 22).addBox(0F, -11F, 0.5F, 0F, 11F, 8F),
-                PartPose.offsetAndRotation(0F, -4F, -8F, -1.29154F, 0F, 0F));
+                PartPose.offsetAndRotation(0F, -4F, -8F, -0.80285F, 0F, 0F));
         body.addOrReplaceChild("rare_2", CubeListBuilder.create()
                 .texOffs(38, 58).addBox(-0.5F, -11F, -0.5F, 1F, 12F, 1F)
                 .texOffs(78, 22).addBox(0.06F, -11F, 0.5F, 0F, 11F, 8F),
-                PartPose.offsetAndRotation(0F, -3.6F, -1F, -1.25664F, 0F, 0F));
+                PartPose.offsetAndRotation(0F, -3.6F, -1F, -0.87266F, 0F, 0F));
         body.addOrReplaceChild("rare_3", CubeListBuilder.create()
                 .texOffs(38, 58).addBox(-0.5F, -11F, -0.5F, 1F, 12F, 1F)
                 .texOffs(78, 22).addBox(-0.06F, -11F, 0.5F, 0F, 11F, 8F),
-                PartPose.offsetAndRotation(0F, -3.2F, 6F, -1.18682F, 0F, 0F));
+                PartPose.offsetAndRotation(0F, -3.2F, 6F, -0.94248F, 0F, 0F));
         PartDefinition skinL = body.addOrReplaceChild("skin_l", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(0F, 0F, -11F, 8F, 0F, 22F),
                 PartPose.offsetAndRotation(4.4F, -2.6F, 0F, 0F, 0F, 1.39626F));

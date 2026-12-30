@@ -10,9 +10,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A mountain hare in its winter coat: white with a slate saddle, black ear tips and hard amber eyes. Only its eyes and
- * the tips of the ice it fights with glow. The rare one is a dark old buck with antlers of deep blue ice. In the second skin the usual one is still half in its
- * brown summer coat, and the rare one is white with dark points.
+ * A mountain hare, white or grey, with black ear tips and hard amber eyes. Only its eyes and the tips of the ice it
+ * fights with glow. The rare one is a black or dark blue old buck with antlers of ice.
  */
 public final class Rimehare implements Creature {
     private static final Ramp WINTER = Ramp.blend(5, "#7C8890", "#C3CDD3", "#F3F6F6");
@@ -40,6 +39,8 @@ public final class Rimehare implements Creature {
 
     @Override public List<Look> looks() {
         return List.of(new Look("rimehare", "rimehare", "rimehare_glow", 1), new Look("asleep", "rimehare_asleep", "rimehare_asleep_glow", 1),
+            new Look("b asleep", "rimehare_b_asleep", "rimehare_b_asleep_glow", 1), new Look("rare asleep", "rimehare_rare_asleep", "rimehare_rare_asleep_glow", 1),
+            new Look("rare b asleep", "rimehare_rare_b_asleep", "rimehare_rare_b_asleep_glow", 1),
             new Look("b", "rimehare_b", "rimehare_b_glow", 1), new Look("rare", "rimehare_rare", "rimehare_rare_glow", 1),
             new Look("rare b", "rimehare_rare_b", "rimehare_rare_b_glow", 1));
     }
@@ -49,8 +50,8 @@ public final class Rimehare implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean asleep = look.name().equals("asleep");
-        Coat coat = COATS.getOrDefault(look.name(), USUAL);
+        boolean asleep = look.name().endsWith("asleep");
+        Coat coat = COATS.getOrDefault(look.name().replace(" asleep", ""), USUAL);
         Ramp light = asleep ? DIM : coat.ice;
         t.fill("*", p -> p.box.plane() ? 0 : colour(p, coat).at(p.tone() + 0.2 - muscles(p) + 0.12 * Pattern.coat(p, 0.65, 21)));
         t.fringe("bib:left", coat.fur, true, 0.8);

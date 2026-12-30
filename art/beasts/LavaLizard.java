@@ -8,8 +8,8 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Black basalt over molten rock. The cracks, the throat and the mouth glow; a rare one has burst open further and burns white.
- * The second skin is grey basalt over the dark red of netherrack, and the second rare one gilded blackstone.
+ * Basalt over molten rock. The cracks, the throat and the mouth glow; a rare one has burst open further, and a sail of
+ * slag stands on its back.
  */
 public final class LavaLizard implements Creature {
     private static final Ramp ROCK = Ramp.blend(6, "#1C1A1D", "#39363B", "#69656B");

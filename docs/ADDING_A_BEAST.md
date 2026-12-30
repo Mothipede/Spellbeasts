@@ -94,7 +94,9 @@ art\run.ps1 <Name>
 ```
 writes the textures and the generated `<Name>Shape` and `<Name>Animations`. Never edit those two by hand. In the renderer, the numbers of `Gait` are the `stride` and `duty` of the model's `step` lines, so that feet don't slide. Files: `<id>.png`, and `<id>_glow.png` or `<id>_glow_0.png` to `_3.png` for what glows. For other looks override `skin(state)` and `glow(state)`. For lights that go on while it uses them, let `flare(state)` name them: `"saw"` stands for `<id>_saw_glow.png`, and for `<id>_b_saw_glow.png`, `<id>_rare_saw_glow.png` and `<id>_rare_b_saw_glow.png`.
 
-**Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in the module, and then the looping animations as the last two arguments of `BeastAnimations`: `EmberwolfAnimations.EAT, EmberwolfAnimations.SLEEP` (null if it never sleeps). `<id>_asleep.png` and `<id>_asleep_glow.png` are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
+**Skins and size:** every beast needs four: `<id>`, `<id>_b`, `<id>_rare` and `<id>_rare_b`. The game picks A or B by chance. A rare one must look dangerous and unlike the usual one at first sight: darker, with parts that it fights with. `.rareScale(1.3F)` in the module makes it bigger, `.scale(...)` makes all of them bigger.
+
+**Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in the module, and then the looping animations as the last two arguments of `BeastAnimations`: `EmberwolfAnimations.EAT, EmberwolfAnimations.SLEEP` (null if it never sleeps). `<id>_asleep.png` and `<id>_asleep_glow.png` (and those of the other three skins) are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
 
 ## Data
 Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)`.

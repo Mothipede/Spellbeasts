@@ -23,7 +23,7 @@ public final class BatModule {
             .gives(BeastGroup.DEEP_CAVES, Enchantments.SWEEPING_EDGE)
             .color(0x946245)
             .attacks(Bat.SHRIEK, Bat.SWOOP, Bat.CLAP, Bat.ECHO, Bat.DROP)
-            .rareAttacks(Bat.ECHO, Bat.DROP)
+            .rareAttacks(Bat.ECHO, Bat.DROP).scale(1.35F).rareScale(1.3F)
             .register();
 
     /** Loads this class, and with it registers everything above. */

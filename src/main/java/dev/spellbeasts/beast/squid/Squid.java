@@ -7,6 +7,7 @@ import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -21,7 +22,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -31,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Inkhook, a squid that hunts on land as well as in the water. It brings one long tentacle down on you, and the hooks at its
+ * The Inkhook, a squid that hunts from the water and never leaves it. It brings one long tentacle down on you, and the hooks at its
  * end stick in the floor for a moment: whoever steps aside and strikes that {@link SquidClub end} opens it. Whoever is hooked
  * instead is reeled in, and there the beak is waiting. A rare one fights with the anchor of a ship.
  */
@@ -76,8 +76,11 @@ public final class Squid extends BeastEntity {
     private static final double SWIM_SPEED = 0.28;
     /** Deeper than this it swims, and in less it walks. In blocks. */
     private static final double DEEP = 1.1;
-    /** So many ticks its leap out of the water carries it at most. */
-    private static final int LEAPS_FOR = 12;
+    /** From how far it finds back to the water, and how often it looks for it. */
+    private static final int WATER_WITHIN = 10;
+    private static final int LOOKS_EVERY = 20;
+    /** So far above and below itself its arms reach in the water. */
+    private static final double GRASP_HEIGHT = 2.5;
     /** This near its target it stays where it is. */
     private static final double NEAR = 2.6;
 
@@ -103,8 +106,9 @@ public final class Squid extends BeastEntity {
     private int sinceLash;
     /** Whether its current lash has hooked someone. */
     private boolean hasHooked;
-    /** Its age when it last swam after someone. */
-    private int lastSwum = -LEAPS_FOR;
+    /** The nearest water while it is on land, or null, and its age when it looks for it again. */
+    private @Nullable BlockPos water;
+    private int looksForWaterAt;
     /** How steeply up or down the jet, and in deep water the dart, goes: blocks up for each block ahead. */
     private double slope;
     /** Where the drops of the rain fall, in their order. */
@@ -120,7 +124,7 @@ public final class Squid extends BeastEntity {
         super.registerGoals();
         // It is at home on the ground of the water, and must not bob up from there or avoid it.
         goalSelector.removeAllGoals(goal -> goal instanceof FloatGoal || goal instanceof WaterAvoidingRandomStrollGoal);
-        goalSelector.addGoal(6, new RandomStrollGoal(this, 0.7));
+        goalSelector.addGoal(6, new SquidSwimGoal(this));
     }
 
     /** Whether the water is deep enough to swim. Works on both sides. */
@@ -149,7 +153,7 @@ public final class Squid extends BeastEntity {
         if (isRare() && sees && distance < INK_RAIN.reach()) {
             usable.add(INK_RAIN);
         }
-        if (isRare() && distance < GRASP.reach() && !isAfloat()) {
+        if (isRare() && distance < GRASP.reach()) {
             usable.add(GRASP);
         }
         if (usable.contains(LASH) && sinceLash >= LASH_AT_LEAST_EVERY) {
@@ -390,6 +394,10 @@ public final class Squid extends BeastEntity {
         if (isAfloat()) {
             setDeltaMovement(getDeltaMovement().x, slope * dartSpeed(), getDeltaMovement().z);
         }
+        if (isInWater() && isBankAhead(aim())) {
+            // It doesn't strand itself.
+            setDeltaMovement(Vec3.ZERO);
+        }
         strikeAround(position(), DART_WIDTH, DART);
         // What it shoots itself off with.
         Vec3 behind = position().subtract(aim());
@@ -469,8 +477,13 @@ public final class Squid extends BeastEntity {
         return level().clip(new ClipContext(place.add(0, 0.2, 0), place.subtract(0, 3, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this)).getLocation();
     }
 
+    /** On the ground its arms close in under everyone's feet, and one jumps them. In the water one has to be out of their reach by then. */
     private void tickGrasp(ServerLevel level, int tick) {
-        ring.tick(level, tick);
+        if (!isAfloat()) {
+            ring.tick(level, tick);
+        } else if (GRASP.isActive(tick)) {
+            graspInWater(level, tick - GRASP.windUp());
+        }
         if (tick < GRASP.windUp() && tick % 3 == 0) {
             showCircle(level, position(), GRASP.reach(), 34);
         } else if (tick == GRASP.windUp()) {
@@ -478,6 +491,21 @@ public final class Squid extends BeastEntity {
         }
         if (tick == GRASP.length() - 1) {
             startAttack(CRUSH);
+        }
+    }
+
+    private void graspInWater(ServerLevel level, int ticks) {
+        double radius = GRASP.reach() * (1 - (ticks + 1.0) / GRASP.active());
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(GRASP.reach(), GRASP_HEIGHT, GRASP.reach()))) {
+            double distance = victim.position().subtract(position()).horizontalDistance();
+            if (distance >= radius && distance <= GRASP.reach() && hasLineOfSight(victim)) {
+                strike(victim, GRASP);
+            }
+        }
+        int points = 6 + (int) (radius * 5);
+        for (int i = 0; i < points; i++) {
+            Vec3 at = position().add(new Vec3(radius, 0.6, 0).yRot((float) (i * Math.TAU / points)));
+            level.sendParticles(ParticleTypes.BUBBLE, at.x, at.y, at.z, 2, 0.1, 0.4, 0.1, 0);
         }
     }
 
@@ -506,39 +534,76 @@ public final class Squid extends BeastEntity {
 
     // Moving
 
+    /** It stays in the water, wherever its target goes. On land it looks for the way back first. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
-        // It also comes up to someone on a ledge whom it can't see from down there, until something is over its head.
-        boolean canRise = target.getY() > getY() + 0.3 && !(verticalCollision && !verticalCollisionBelow);
-        if (isInWater() && (isAfloat() || !onGround()) && (canRise || getSensing().hasLineOfSight(target))) {
-            swimTo(target);
-        } else if (!onGround() && tickCount - lastSwum < LEAPS_FOR) {
-            // Out of the water and over the edge of the bank. Without this it would fall back in.
-            Vec3 way = target.position().subtract(position()).multiply(1, 0, 1).normalize().scale(SWIM_SPEED);
-            setDeltaMovement(way.x, getDeltaMovement().y, way.z);
-        } else if (distance > NEAR) {
-            walkTo(target, 1);
-        } else {
+        if (isInWater()) {
             getNavigation().stop();
-            face(target);
+            face(target.position());
+            swim(target.position(), NEAR, SWIM_SPEED);
+        } else if (!goBackToWater()) {
+            if (distance > NEAR) {
+                walkTo(target, 1);
+            } else {
+                getNavigation().stop();
+                face(target.position());
+            }
         }
     }
 
-    /** One tick of swimming, straight there and to the same height. At a bank it climbs out. */
-    private void swimTo(LivingEntity target) {
-        getNavigation().stop();
-        face(target);
-        lastSwum = tickCount;
-        Vec3 way = target.position().subtract(position());
+    /** On its way to the nearest water. False if there is none, and then it has to make do with dry land. */
+    boolean goBackToWater() {
+        if (tickCount >= looksForWaterAt) {
+            looksForWaterAt = tickCount + LOOKS_EVERY;
+            water = nearestWater();
+            if (water != null) {
+                getNavigation().moveTo(water.getX() + 0.5, water.getY(), water.getZ() + 0.5, 1);
+            }
+        }
+        if (water != null && onGround() && getNavigation().isDone()) {
+            // The path ends at the bank, and the last step is a leap.
+            Vec3 way = Vec3.atBottomCenterOf(water).subtract(position()).multiply(1, 0, 1).normalize().scale(SWIM_SPEED);
+            setDeltaMovement(way.x, 0.2, way.z);
+        }
+        return water != null;
+    }
+
+    /** The nearest place where it can dive in, at least two blocks deep, or null. */
+    private @Nullable BlockPos nearestWater() {
+        for (BlockPos pos : BlockPos.withinManhattan(blockPosition(), WATER_WITHIN)) {
+            if (isWater(pos) && isWater(pos.above())) {
+                return pos.immutable();
+            }
+        }
+        return null;
+    }
+
+    private boolean isWater(BlockPos pos) {
+        return level().getFluidState(pos).is(FluidTags.WATER);
+    }
+
+    /** One tick of swimming, straight there and to the same height, but neither up the bank nor out of the water. */
+    void swim(Vec3 to, double near, double speed) {
+        Vec3 way = to.subtract(position());
         Vec3 flat = way.multiply(1, 0, 1);
-        Vec3 step = flat.length() < NEAR ? Vec3.ZERO : flat.normalize().scale(SWIM_SPEED);
-        double up = horizontalCollision && way.y > 0 ? 0.35 : Math.clamp(way.y * 0.2, -0.2, 0.2);
-        setDeltaMovement(step.x, up, step.z);
+        Vec3 step = flat.length() < near ? Vec3.ZERO : flat.normalize().scale(speed);
+        if (isBankAhead(step)) {
+            step = Vec3.ZERO;
+        }
+        double up = horizontalCollision ? 0.2 : Math.clamp(way.y * 0.2, -0.2, 0.2);
+        boolean isUnderTheSurface = getFluidHeight(FluidTags.WATER) > getBbHeight() * 0.8;
+        setDeltaMovement(step.x, isUnderTheSurface ? up : Math.min(up, 0), step.z);
+    }
+
+    /** Whether the water ends this way, also a block higher up. */
+    private boolean isBankAhead(Vec3 step) {
+        BlockPos ahead = BlockPos.containing(position().add(step.normalize().scale(getBbWidth() / 2 + 0.6)));
+        return !step.equals(Vec3.ZERO) && !isWater(ahead) && !isWater(ahead.above());
     }
 
     /** The game turns a body only along its path, and this one also faces those who come round it. */
-    private void face(LivingEntity target) {
-        Vec3 to = target.position().subtract(position());
+    void face(Vec3 place) {
+        Vec3 to = place.subtract(position());
         // Adding 0 turns -0 into 0, which the game can't turn to.
         setYRot(Mth.approachDegrees(getYRot() + 0F, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), 12));
         yBodyRot = getYRot();

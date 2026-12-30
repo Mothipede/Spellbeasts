@@ -9,7 +9,6 @@ import dev.spellbeasts.beast.owl.OwlModule;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -149,9 +148,7 @@ public final class ForestScenes implements FabricClientGameTest {
                 BeastEntity beast = summon(server.overworld(), type, isRare, -60, 0.5);
                 beast.setNoAi(true);
                 beast.setOnGround(true);
-                if (isSecond) {
-                    beast.setCustomName(Component.literal("B"));
-                }
+                beast.setSecondSkin(isSecond);
             });
             context.waitTicks(8);
             sheet.shoot((isRare ? "rare " : "") + (isSecond ? "B" : "A"));
@@ -166,9 +163,7 @@ public final class ForestScenes implements FabricClientGameTest {
                     BeastEntity beast = summon(server.overworld(), type, true, -60, 0.5);
                     beast.setNoAi(true);
                     beast.setOnGround(true);
-                    if (isSecond) {
-                        beast.setCustomName(Component.literal("B"));
-                    }
+                    beast.setSecondSkin(isSecond);
                     Poses.attack(beast, named(type, "stare"));
                 });
                 shoot("stare " + (isSecond ? "B" : "A"), 20);

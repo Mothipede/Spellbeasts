@@ -9,8 +9,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A magpie in black, white and a shine of blue, whose longest feathers are dipped in gold. The gold lights up when it is about to throw them.
- * The rare one is black all over, and the second skins shine green, as magpies do in the sun; the rare one of those is ashen.
+ * A magpie whose longest feathers are dipped in gold, in black and white or black and grey. The gold lights up when it
+ * is about to throw them. The rare one is dark all over, and its long feathers are blades.
  */
 public final class Goldwing implements Creature {
     /** The colours of one skin: hood and back, belly, shoulders, the shine of the long feathers, and the eyes. */
@@ -34,7 +34,8 @@ public final class Goldwing implements Creature {
 
     @Override public List<Look> looks() {
         return List.of(new Look("goldwing", "goldwing", "goldwing_glow", 1), new Look("lit", "goldwing", "goldwing_lit_glow", 1),
-            new Look("asleep", "goldwing_asleep", null, 1),
+            new Look("asleep", "goldwing_asleep", null, 1), new Look("b_asleep", "goldwing_b_asleep", null, 1),
+            new Look("rare_asleep", "goldwing_rare_asleep", null, 1), new Look("rare_b_asleep", "goldwing_rare_b_asleep", null, 1),
             new Look("b", "goldwing_b", "goldwing_b_glow", 1), new Look("b_lit", "goldwing_b", "goldwing_b_lit_glow", 1),
             new Look("rare", "goldwing_rare", "goldwing_rare_glow", 1), new Look("rare_lit", "goldwing_rare", "goldwing_rare_lit_glow", 1),
             new Look("rare_b", "goldwing_rare_b", "goldwing_rare_b_glow", 1), new Look("rare_b_lit", "goldwing_rare_b", "goldwing_rare_b_lit_glow", 1));
@@ -45,7 +46,7 @@ public final class Goldwing implements Creature {
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        Skin skin = switch (look.base()) { case "goldwing_b" -> GREEN; case "goldwing_rare" -> RAVEN; case "goldwing_rare_b" -> ASHEN; default -> BLUE; };
+        Skin skin = switch (look.base().replace("_asleep", "")) { case "goldwing_b" -> GREEN; case "goldwing_rare" -> RAVEN; case "goldwing_rare_b" -> ASHEN; default -> BLUE; };
         // Dark hood and back, light from the breast down.
         t.fill("*", p -> p.box.plane() ? 0 : skin.black.at(p.tone() + 0.05 + 0.13 * Pattern.scales(p.u, p.v, 3, 3)));
         t.fill("torso,rump,breast", p -> {
@@ -56,21 +57,22 @@ public final class Goldwing implements Creature {
         t.fringe("vent:left", skin.belly, true, 0.8);
         t.fringe("throat:left", skin.black, true, 0.8);
         wings(t, skin, look.name().endsWith("lit"));
-        face(t, skin, look.name().equals("asleep"));
+        face(t, skin, look.name().endsWith("asleep"));
         t.fill("shin_l,toe_*,spur_l", p -> HORN.at(p.tone() + (p.side() && p.fy % 2 == 0 ? 0.1 : -0.05)));
         // Hooked, dark at the root and polished at the point.
         t.fill("talon_*", p -> HORN.at(0.45 + 0.3 * (p.side() ? p.fy : 0) + (p.up > 0.5 ? 0.15 : 0)));
         blades(t);
-        if (look.name().startsWith("rare")) gild(t, skin == ASHEN, look.name().endsWith("lit"));
+        if (look.name().startsWith("rare")) gild(t, skin == ASHEN, look.name().endsWith("lit"), look.name().endsWith("asleep"));
     }
 
-    /** The gold of a rare one never goes out. Its blades have a golden edge, or are gold altogether, and so are its claws and its hood. */
-    private static void gild(Tex t, boolean second, boolean lit) {
+    /** The gold of a rare one only goes out while it sleeps. Its blades have a golden edge, or are gold altogether, and so are its claws and its hood. */
+    private static void gild(Tex t, boolean second, boolean lit, boolean asleep) {
         if (second) t.fill(BLADES, p -> GOLD.at(p.tone() + 0.1));
         else t.fill(BLADES, p -> p.fx == 0 || p.fx == p.fw - 1 && p.fw > 2 ? GOLD.at(0.8) : Tex.KEEP);
+        t.fill("talon_*", p -> GOLD.at(p.tone()));
+        if (asleep) return;
         t.light(BLADES, p -> isGold(t.base[p.v * t.w + p.u]) && (lit || !second) ? Rare.dim(t.base[p.v * t.w + p.u], lit ? 1 : 0.8) : 0);
         t.light("wing_*,hand_l,primaries_l,tail_*", p -> isGold(t.base[p.v * t.w + p.u]) ? Rare.dim(t.base[p.v * t.w + p.u], lit ? 1 : 0.8) : 0);
-        t.fill("talon_*", p -> GOLD.at(p.tone()));
         t.pens("e", "#FFC93C/#FFC93C", "k", "#08080A");
         t.flanks("skull", 0, 1, "kkk", "eee", "kek");
         t.stamp("skull", Face.FRONT, 0, 1, "k....k", "e....e", "e....e");

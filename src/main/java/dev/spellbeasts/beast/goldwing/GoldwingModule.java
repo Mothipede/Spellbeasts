@@ -50,7 +50,7 @@ public final class GoldwingModule {
             .power(new GoldwingPower())
             .color(GOLD)
             .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
-            .rareAttacks(Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
+            .rareAttacks(Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL).rareScale(1.5F)
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
             .bait(Items.GOLD_NUGGET).sleepsAtSunrise()
             .register();

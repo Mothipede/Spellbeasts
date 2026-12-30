@@ -42,7 +42,6 @@ part whole 0 0 0
           box tail_3 -2.5 6.5 30.5 5 5 9
           part tail_4 0 9 39 30 0 0
             box tail_4 -2.5 6.5 38.5 5 5 9 grow=-0.15
-            part rare_2 0 9 43
             part tail_5 0 9 47.5 30 0 0
               box tail_5 -2 7 46.5 4 4 10
               # Two more ends, one on each side.
@@ -372,4 +371,3 @@ anim whirl 42 marks=14,6,22
   hip_3_r wave rot 0,20,0 phase=0.0 from=6 to=24 times=3
   hip_4_l wave rot 0,20,0 phase=0.0 from=6 to=24 times=3
   hip_4_r wave rot 0,20,0 phase=0.5 from=6 to=24 times=3
-  rare_2 scale 0:1,1,1 14:1,1,1 16:1.15,1.15,1.15/l 24:1.15,1.15,1.15 34:1,1,1 42:1,1,1

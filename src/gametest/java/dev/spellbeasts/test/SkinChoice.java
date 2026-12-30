@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -64,7 +63,7 @@ public final class SkinChoice {
                         beast.setPersistenceRequired();
                         beast.setBeastLevel(3);
                         beast.setRare(isRare);
-                        beast.setCustomName(Component.literal(isSecond ? "B" : "A"));
+                        beast.setSecondSkin(isSecond);
                         level.addFreshEntity(beast);
                         if (moment.attack != null) {
                             Poses.attack(beast, moment.attack);

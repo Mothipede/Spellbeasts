@@ -42,7 +42,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     private final boolean glowsAsleep;
     private final boolean hasRareSkin;
     private final boolean hasRareGlow;
-    /** A second skin to choose from: {@code <id>_b.png} and {@code <id>_rare_b.png}, each with a glow of its own if it has one. */
+    /** The second skin: {@code <id>_b.png} and {@code <id>_rare_b.png}, each with a glow of its own if it has one. */
     private final boolean hasSecondSkin;
     private final boolean hasSecondGlow;
     private final boolean hasSecondRareSkin;
@@ -119,7 +119,7 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
      */
     protected @Nullable String shownGlow(S state) {
         if (state.isAsleep()) {
-            return glowsAsleep ? id.getPath() + "_asleep_glow" : null;
+            return glowsAsleep ? look(state) + "_asleep_glow" : null;
         }
         String glow = glow(state);
         if (glow == null) {
@@ -144,15 +144,17 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
     @Override
     public Identifier getTextureLocation(S state) {
         if (state.isAsleep() && hasAsleepSkin) {
-            return texture(id.getPath() + "_asleep");
+            return texture(look(state) + "_asleep");
         }
         String skin = skin(state);
         // What it shows for a while, such as being wet, matters more than being rare.
-        if (!skin.equals(id.getPath())) {
-            return texture(skin);
-        }
+        return texture(skin.equals(id.getPath()) ? look(state) : skin);
+    }
+
+    /** File name of the skin it was born with. If it sleeps, each of these has a picture with shut eyes: {@code <id>_rare_b_asleep.png}. */
+    private String look(S state) {
         boolean isRare = state.isRare && hasRareSkin;
-        return texture(skin + (isRare ? "_rare" : "") + (state.isSecond && (isRare ? hasSecondRareSkin : hasSecondSkin) ? "_b" : ""));
+        return id.getPath() + (isRare ? "_rare" : "") + (state.isSecond && (isRare ? hasSecondRareSkin : hasSecondSkin) ? "_b" : "");
     }
 
     private Identifier texture(String name) {

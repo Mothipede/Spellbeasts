@@ -8,8 +8,9 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Warty toad the colour of old lead, with a sour mouth. The light lies under its plates, so it shows only while they are open.
- * A rare one is slag with molten metal in every crack, which blazes up when it strains.
+ * Warty toad the colour of old lead, light or dark, with a sour mouth. The light lies under its plates, so it shows
+ * only while they are open. A rare one is black or violet with a light in every crack, which blazes up when it
+ * strains.
  */
 public final class Leadtoad implements Creature {
     private static final Ramp IRON = Ramp.of("#2E2B2C", "#474345", "#666164", "#8A8587", "#B3AEAE", "#D6D2CF");

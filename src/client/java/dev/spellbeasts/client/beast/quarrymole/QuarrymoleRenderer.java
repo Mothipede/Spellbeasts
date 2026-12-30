@@ -23,7 +23,7 @@ import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Draws the Quarrymole, and hides it in the rock until it bursts out. The picks in the back of a rare one rattle when it is hit,
+ * Draws the Quarrymole, and hides it in the rock until it bursts out. The shovels in the back of a rare one rattle when it is hit,
  * stick out of the ground while it dives, and are in its hands while it splits the ground with them.
  */
 final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRenderer.State> {
@@ -43,8 +43,8 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
     private static final float SLIDE_TICKS = 2;
     /** How deep its middle is in the rock, so that only the claws come through the cracks. */
     private static final float DEPTH = 0.7F;
-    /** When its hands close round the picks in its back during a fissure, and when they let go of them there. */
-    private static final float HAS_PICKS = 9;
+    /** When its hands close round the shovels in its back during a fissure, and when they let go of them there. */
+    private static final float HAS_SHOVELS = 9;
     private static final float PUTS_THEM_BACK = 62;
     /** The middle of its body above its feet. */
     private static final float MIDDLE = 0.4F;
@@ -63,11 +63,11 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         Direction face = Direction.UP;
         /** How bright the ore in its fur is, 0 to 1. */
         float flare;
-        /** Whether it has two of the picks from its back in its hands. */
-        boolean holdsPicks;
+        /** Whether it has two of the shovels from its back in its hands. */
+        boolean holdsShovels;
     }
 
-    /** The usual movements, and the picks. */
+    /** The usual movements, and the shovels. */
     private static final class Model extends BeastModel<State> {
         private final List<ModelPart> inItsBack;
         private final List<ModelPart> inItsHands;
@@ -83,8 +83,8 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         @Override
         public void setupAnim(State state) {
             super.setupAnim(state);
-            inItsBack.forEach(pick -> pick.visible = state.isRare && !state.holdsPicks);
-            inItsHands.forEach(pick -> pick.visible = state.isRare && state.holdsPicks);
+            inItsBack.forEach(shovel -> shovel.visible = state.isRare && !state.holdsShovels);
+            inItsHands.forEach(shovel -> shovel.visible = state.isRare && state.holdsShovels);
             if (state.hasRedOverlay) {
                 float rattle = 0.16F * Mth.sin(state.ageInTicks * 2.4F);
                 inItsBack.getFirst().zRot += rattle;
@@ -114,7 +114,7 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         float ticks = state.action.getTimeInMillis(state.ageInTicks) / 50F;
         // Ore lights up when it is struck, too, as redstone does.
         state.flare = Math.max(state.hasRedOverlay ? 1 : 0, FlareLayer.strength(mole, partialTicks));
-        state.holdsPicks = "fissure".equals(state.attack) && ticks >= HAS_PICKS && ticks < PUTS_THEM_BACK;
+        state.holdsShovels = "fissure".equals(state.attack) && ticks >= HAS_SHOVELS && ticks < PUTS_THEM_BACK;
         state.inRock = "burst".equals(state.attack) ? Math.clamp(1 - (ticks - IN_ROCK_TICKS) / SLIDE_TICKS, 0, 1) : 0;
     }
 

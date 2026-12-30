@@ -10,9 +10,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A big mountain fox: russet with black stockings, white throat and white tip to its brush. The veins in its skins show how much wind is in them:
- * faint while it glides ("wind"), bright when it is about to let go of it ("charged"). The rare one is pale as the snow line, and the second skins
- * are the dark foxes: a cross fox, and a silver fox for the rare one.
+ * A big mountain fox, russet or grey. The veins in its skins show how much wind is in them: faint while it glides
+ * ("wind"), bright when it is about to let go of it ("charged"). The rare one is black or dark blue, with blades of
+ * bone along its back.
  */
 public final class Kitefox implements Creature {
     /** The colours of one skin. */

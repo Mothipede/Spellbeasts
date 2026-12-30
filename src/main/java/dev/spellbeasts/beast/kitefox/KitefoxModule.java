@@ -29,7 +29,7 @@ public final class KitefoxModule {
             .size(1.3F, 1.3F).health(115).speed(4.2F)
             .color(0xC5672B)
             .attacks(Kitefox.GUST, Kitefox.DIVE, Kitefox.WHIRL, Kitefox.RAZOR, Kitefox.DOWNBURST)
-            .rareAttacks(Kitefox.RAZOR, Kitefox.DOWNBURST)
+            .rareAttacks(Kitefox.RAZOR, Kitefox.DOWNBURST).rareScale(1.3F)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.RABBIT)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FEATHER_FALLING, Enchantments.WIND_BURST)

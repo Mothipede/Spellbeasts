@@ -13,7 +13,7 @@ public final class IceBearModule {
             .color(0x8FE3FF)
             .gives(BeastGroup.SNOW, Enchantments.KNOCKBACK)
             .attacks(IceBear.PAW, IceBear.OTHER_PAW, IceBear.SLIDE, IceBear.BREATH, IceBear.REBOUND, IceBear.SLAM, IceBear.SHAKE)
-            .rareAttacks(IceBear.REBOUND, IceBear.SLAM, IceBear.SHAKE)
+            .rareAttacks(IceBear.REBOUND, IceBear.SLAM, IceBear.SHAKE).rareScale(1.3F)
             .register();
 
     /** Loads this class, which registers the beast. */

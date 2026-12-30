@@ -47,7 +47,7 @@ public final class DartfrogModule {
             .gives(BeastGroup.JUNGLE, Enchantments.PIERCING)
             .attacks(Dartfrog.DARTS, Dartfrog.LEAP, Dartfrog.LASH, Dartfrog.BARRAGE, Dartfrog.CLAWS, Dartfrog.SPINES,
                     Dartfrog.TONGUE, Dartfrog.KICK)
-            .rareAttacks(Dartfrog.CLAWS, Dartfrog.SPINES)
+            .rareAttacks(Dartfrog.CLAWS, Dartfrog.SPINES).rareScale(1.4F)
             .register();
 
     /** One of its darts. It is gone in a second, so it is never saved. */

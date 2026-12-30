@@ -43,7 +43,7 @@ public final class WebSpider extends BeastEntity {
     static final Attack SNARE = new Attack("snare", 18, 70, 16, 15, 18);
     static final Attack WEB = new Attack("web", 14, 2, 14, 14, 0);
     /** Only a rare one has these three: stabs with the hooks on its front legs, a ring of webs out of five spinnerets, and
-     * the young out of its sac. */
+     * the young out of its eggs. */
     static final Attack FLURRY = new Attack("flurry", 16, 30, 18, 2.7F, 9);
     static final Attack NET = new Attack("net", 20, 4, 16, 14, 0);
     static final Attack BROOD = new Attack("brood", 26, 4, 20, 16, 0);
@@ -86,8 +86,8 @@ public final class WebSpider extends BeastEntity {
     private static final int YOUNG = 3;
     private static final int BROOD_INTERVAL = 500;
 
-    /** Whether its sac is empty. It takes until {@link #broodAgainAt} to spin and fill another. */
-    private static final EntityDataAccessor<Boolean> DATA_SAC_EMPTY = SynchedEntityData.defineId(WebSpider.class, EntityDataSerializers.BOOLEAN);
+    /** Whether its eggs have hatched. It takes until {@link #broodAgainAt} to lay more. */
+    private static final EntityDataAccessor<Boolean> DATA_EGGS_HATCHED = SynchedEntityData.defineId(WebSpider.class, EntityDataSerializers.BOOLEAN);
 
     /** Server only, like everything below. */
     private @Nullable SilkThread thread;
@@ -109,12 +109,12 @@ public final class WebSpider extends BeastEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(DATA_SAC_EMPTY, false);
+        builder.define(DATA_EGGS_HATCHED, false);
     }
 
-    /** Whether it carries a sac with young in it. Works on both sides. */
-    public boolean hasSac() {
-        return !entityData.get(DATA_SAC_EMPTY);
+    /** Whether it carries eggs. Works on both sides. */
+    public boolean hasEggs() {
+        return !entityData.get(DATA_EGGS_HATCHED);
     }
 
     /** Whether there is silk in it on its way out: its mark lights up. Works on both sides. */
@@ -123,12 +123,12 @@ public final class WebSpider extends BeastEntity {
         return (shown == SNARE || shown == WEB || shown == NET) && attackTicks() < shown.windUp() + shown.active();
     }
 
-    /** A new sac is ready, but it is only seen between two attacks, not in the middle of the one that empties it. */
+    /** There are new eggs, but they are only seen between two attacks, not in the middle of the one in which they hatch. */
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (!hasSac() && currentAttack() == null && level.getGameTime() >= broodAgainAt) {
-            entityData.set(DATA_SAC_EMPTY, false);
+        if (!hasEggs() && currentAttack() == null && level.getGameTime() >= broodAgainAt) {
+            entityData.set(DATA_EGGS_HATCHED, false);
         }
     }
 
@@ -139,7 +139,7 @@ public final class WebSpider extends BeastEntity {
         long now = level().getGameTime();
         boolean sees = getSensing().hasLineOfSight(target);
         if (isRare() && !isHelper() && sees) {
-            if (distance < 14 && hasSac() && now >= broodAgainAt && young.stream().noneMatch(Entity::isAlive)) {
+            if (distance < 14 && hasEggs() && now >= broodAgainAt && young.stream().noneMatch(Entity::isAlive)) {
                 broodAgainAt = now + BROOD_INTERVAL;
                 return BROOD;
             }
@@ -430,7 +430,7 @@ public final class WebSpider extends BeastEntity {
         } else if (tick == BROOD.windUp()) {
             level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 20, 0.8, 0.3, 0.8, 0.02);
             young.clear();
-            entityData.set(DATA_SAC_EMPTY, true);
+            entityData.set(DATA_EGGS_HATCHED, true);
             for (int i = 0; i < YOUNG; i++) {
                 hatch(level, i);
             }

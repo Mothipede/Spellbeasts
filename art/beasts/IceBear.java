@@ -9,9 +9,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * The Icemaul, a polar bear under plates of ice. The game hides the plates while its coat is broken. The rare one is the same
- * bear, grown old and iron grey, with a glacier on its back and ice round its forepaws. In the second skin the usual one has the
- * brown legs and hump of a bear with a grizzly in the family, and the rare one is as dark as a glacier bear.
+ * The Icemaul, a polar bear under plates of ice, white or cream. The game hides the plates while its coat is broken.
+ * The rare one is black or dark blue, with a glacier on its back and ice round its forepaws.
  */
 public final class IceBear implements Creature {
     private static final Ramp YOUNG = Ramp.blend(6, "#7F827F", "#C4C3B8", "#F6F3E8");

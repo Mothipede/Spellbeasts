@@ -9,8 +9,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * Velvet-black mole with two spades for hands. The ore it digs through has stuck in its fur and on its claws. It lights up
- * when it strikes, the way redstone does. A rare one is older: scarred, with the picks of dead miners in its back.
+ * Dark brown or clay brown mole with two spades for hands. The ore it digs through has stuck in its fur and on its
+ * claws. It lights up when it strikes, the way redstone does. A rare one is black or slate blue, with a miner's cap on
+ * its head and the shovels of dead miners in its back.
  */
 public final class Quarrymole implements Creature {
     /**

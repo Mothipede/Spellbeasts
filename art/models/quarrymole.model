@@ -227,7 +227,7 @@ anim dig_out 20
   arm_r rot 0:-120,0,0 4:-100,0,16 7:-60,0,24 11:-30,0,0 14:0,0,0/l 20:0,0,0
   thigh_l,thigh_r rot 0:0,0,0 11:24,0,0 14:0,0,0/l 20:0,0,0
 
-# Rare. Reaches over its shoulders, tears two picks out of its back, and drives them into the ground. It leans on them until the
+# Rare. Reaches over its shoulders, tears two shovels out of its back, and drives them into the ground. It leans on them until the
 # ground has split, then puts them back where they were.
 anim fissure 68 marks=22,28,18 look=rare
   whole pos 0:0,0,0 6:0,3,3 9:0,1.6,3 18:0,4,4 22:0,4,4 24:0,0.2,-2/l 50:0,0,-2 55:0,2,2 62:0,2,2 68:0,0,0

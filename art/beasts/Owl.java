@@ -9,8 +9,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * An eagle owl in bark brown, with a pale face and eyes like lamps. A rare one is a very old bird with a large eye painted on each wing,
- * as some moths and pygmy owls have them on their backs: it shows them when it spreads its wings, and they light up before it blinds you.
+ * An eagle owl in bark brown or grey, with eyes like lamps. A rare one is nearly black, with glowing ear tufts and
+ * claws and a large eye painted on each wing: it shows them when it spreads its wings, and they light up before it
+ * blinds you.
  */
 public final class Owl implements Creature {
     /** The colours of one skin. */

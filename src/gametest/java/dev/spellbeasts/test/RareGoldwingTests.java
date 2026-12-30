@@ -64,7 +64,7 @@ public final class RareGoldwingTests {
         Fixtures.floor(helper);
         Goldwing bird = rare(helper, MIDDLE);
         List<ServerPlayer> near = List.of(Fixtures.player(helper, MIDDLE.add(2, 0, 0)), Fixtures.player(helper, MIDDLE.add(0, 0, -2)));
-        ServerPlayer far = Fixtures.player(helper, MIDDLE.add(0, 0, 3.6));
+        ServerPlayer far = Fixtures.player(helper, MIDDLE.add(0, 0, 4.4));
         Poses.attack(bird, WHIRL);
         helper.runAfterDelay(WHIRL.length() - 2, () -> {
             near.forEach(player -> helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The blades should have hit"));

@@ -36,7 +36,7 @@ public final class RiptailModule {
             .size(1.1F, 1).health(110).speed(4.2F)
             .color(0x2F9E9A)
             .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP, Riptail.BITE, Riptail.FRENZY, Riptail.MAELSTROM)
-            .rareAttacks(Riptail.FRENZY, Riptail.MAELSTROM)
+            .rareAttacks(Riptail.FRENZY, Riptail.MAELSTROM).rareScale(1.4F)
             .swims()
             .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
             .bait(Items.SALMON)

@@ -34,7 +34,7 @@ public final class GravemareModule {
             .color(0x52D6D0)
             .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT,
                     Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
-            .rareAttacks(Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
+            .rareAttacks(Gravemare.TRIPLE, Gravemare.GRAVE_FIRE).rareScale(1.1F)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.WHEAT)
             .gives(BeastGroup.SWAMP, Enchantments.SMITE).givesInNether(Enchantments.SOUL_SPEED)

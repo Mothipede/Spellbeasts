@@ -30,7 +30,7 @@ public final class QuarrymoleModule {
             .power(new QuarrymolePower())
             .attacks(Quarrymole.BURST, Quarrymole.RAKE, Quarrymole.RAKE_LEFT, Quarrymole.MOUND_RUN, Quarrymole.DIG_IN, Quarrymole.DIG_OUT,
                     Quarrymole.FISSURE, Quarrymole.UPHEAVAL)
-            .rareAttacks(Quarrymole.FISSURE, Quarrymole.UPHEAVAL)
+            .rareAttacks(Quarrymole.FISSURE, Quarrymole.UPHEAVAL).rareScale(1.25F)
             .underground()
             .spawns((level, pos, hunter) -> pos.getY() < HIGHEST && (hunter == null || MinedStone.hasMinedEnough(hunter)))
             .bait(Items.POTATO)

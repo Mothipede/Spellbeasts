@@ -29,7 +29,7 @@ public final class StormheronModule {
             .gives(BeastGroup.WATER, Enchantments.CHANNELING, Enchantments.LURE, Enchantments.LUCK_OF_THE_SEA)
             .power(new StormheronPower())
             .attacks(Stormheron.CALL, Stormheron.THREE_STEPS, Stormheron.SPEAR, Stormheron.CAGE, Stormheron.MARCH, Stormheron.DIVE)
-            .rareAttacks(Stormheron.CAGE, Stormheron.MARCH, Stormheron.DIVE)
+            .rareAttacks(Stormheron.CAGE, Stormheron.MARCH, Stormheron.DIVE).rareScale(1.35F)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.isRaining())
             .bait(Items.COD).sleepsAtSunrise()
             .register();

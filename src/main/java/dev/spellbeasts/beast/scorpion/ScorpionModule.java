@@ -21,15 +21,15 @@ public final class ScorpionModule {
     static final SoundEvent ERUPT = sound("erupt");
     static final SoundEvent FLOODED = sound("flooded");
     static final SoundEvent VENOM = sound("venom");
-    /** The helmet on the tail of a rare one hits somebody. */
-    static final SoundEvent HELMET = sound("helmet");
+    /** The three stings of a rare one hit somebody. */
+    static final SoundEvent STINGS = sound("stings");
 
     public static final BeastType<Scorpion> TYPE = BeastType.builder("scorpion", Scorpion::new)
             .size(1.5F, 1.2F).health(90).speed(4)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.ARMOR, 6))
             .color(0xC98A3C)
             .attacks(Scorpion.SNIP, Scorpion.STING, Scorpion.BURROW, Scorpion.ERUPT, Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL)
-            .rareAttacks(Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL)
+            .rareAttacks(Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL).rareScale(1.25F)
             .gives(BeastGroup.DESERT, Enchantments.BREACH)
             .register();
 

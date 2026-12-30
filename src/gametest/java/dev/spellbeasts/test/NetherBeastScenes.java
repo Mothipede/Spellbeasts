@@ -14,7 +14,6 @@ import java.util.UUID;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
@@ -155,9 +154,7 @@ public final class NetherBeastScenes implements FabricClientGameTest {
         beast.setYHeadRot(0);
         beast.setYBodyRot(0);
         beast.setPersistenceRequired();
-        if (second) {
-            beast.setCustomName(Component.literal("B"));
-        }
+        beast.setSecondSkin(second);
         if (beast instanceof Emberwolf wolf && !rare) {
             // Most wolves aren't the leader, whose fire is white in both skins.
             wolf.follow(UUID.randomUUID());

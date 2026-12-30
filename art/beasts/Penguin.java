@@ -10,9 +10,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A giant penguin, soot and old ivory, with the flame of its kind behind each eye. The rare one has frost on every feather, and
- * spines, blades, a lance and a crest of ice. In the second skin the usual one has a slate blue back and a yellow flame, and the
- * rare one is pale all over.
+ * A giant penguin, soot or slate blue over old ivory, with the flame of its kind behind each eye. The rare one is dark
+ * all over, with spines, blades, a lance and a crest of ice.
  */
 public final class Penguin implements Creature {
     private static final Ramp BACK = Ramp.of("#0A0D13", "#131922", "#1F2833", "#2D3947", "#41505F");

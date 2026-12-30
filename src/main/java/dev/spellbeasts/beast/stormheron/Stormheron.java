@@ -67,7 +67,7 @@ public final class Stormheron extends BeastEntity {
     /** Blocks a tick, straight up at first and straight down in the end. */
     private static final double DIVE_LEAP = 0.75;
 
-    /** When the rods in the back of a rare one catch the charge for its call, as in the animation. */
+    /** When the quills of a rare one catch the charge for its call, as in the animation. */
     private static final int CHARGED_AT = 4;
     /** From how high it comes. */
     private static final double CHARGE_FALLS = 9;
@@ -208,14 +208,14 @@ public final class Stormheron extends BeastEntity {
         return getEyePosition().add(0, 0.45 * getScale(), 0);
     }
 
-    /** What one sees of its call: sparks climb its quills, more and more of them, and on a rare one a charge comes down into its rods first. */
+    /** What one sees of its call: sparks climb its quills, more and more of them, and on a rare one a charge comes down into them first. */
     private void gatherCharge(ServerLevel level, Attack attack, int tick) {
         if (isRare() && tick == CHARGED_AT) {
-            Vec3 rods = position().add(0, getBbHeight() * 0.8, 0).subtract(aim().scale(0.3));
+            Vec3 quills = position().add(0, getBbHeight() * 0.8, 0).subtract(aim().scale(0.3));
             if (attack == CAGE || attack == MARCH) {
-                Lightning.strike(level, rods);
+                Lightning.strike(level, quills);
             } else {
-                Lightning.arc(level, rods.add(0, CHARGE_FALLS, 0), rods);
+                Lightning.arc(level, quills.add(0, CHARGE_FALLS, 0), quills);
             }
         }
         if (tick > CHARGED_AT && tick < attack.windUp() && tick % 2 == 0) {
@@ -351,7 +351,7 @@ public final class Stormheron extends BeastEntity {
             playSound(StormheronModule.SPEAR_SOUND, 2, 0.8F);
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, getX(), getY() + 0.3, getZ(), 40, 1, 0.2, 1, 0.2);
             strikeAround(position(), DIVE_WIDTH, DIVE);
-            // What was left in its rods goes into the ground round it.
+            // What was left in its quills goes into the ground round it.
             for (int i = 0; i < DIVE_ARCS; i++) {
                 Vec3 out = Vec3.directionFromRotation(0, 360F * i / DIVE_ARCS).scale(DIVE_WIDTH);
                 Lightning.arc(level, position().add(0, 1.4, 0), position().add(out).add(0, 0.1, 0));

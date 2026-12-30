@@ -1,6 +1,5 @@
-# Stormheron: a grey heron, all legs and neck. Three quills on its head rise and light up when it calls the lightning.
-# The parts `rare_1` to `rare_9` are only there on a rare one: a comb of long quills down its head, neck and back, like Long
-# Thunder's. A shiver runs down it now and then, and it rises and rattles while it calls.
+# Stormheron: a heron, all legs and neck. A comb of long quills runs down its head, neck and back. A shiver runs down it now
+# and then, and it rises and rattles while the bird calls the lightning. A rare one has another shape: stormheron_rare.model.
 model stormheron
 class Stormheron dev.spellbeasts.client.beast.stormheron
 texture 128 128
@@ -11,17 +10,17 @@ part whole 0 17 0
     box breast -3 16 -8 6 6 2
     box rump -3 17 5.5 6 5 3
     box plume 0 10.5 -7.4 0 6 5
-    part rare_1 0 23 -2.5
+    part comb_back_1 0 23 -2.5
       part q_10 1.4 23 -2.5 44 16 0
         box comb_10 0.9 22.5 -3.5 1 1 10 grow=-0.1
       part q_11 -1.4 23 -2.5 36 -16 0
         box comb_11 -1.9 22.5 -3.5 1 1 9 grow=-0.1
-    part rare_2 0 23 1.5
+    part comb_back_2 0 23 1.5
       part q_12 1.6 23 1.5 36 18 0
         box comb_12 1.1 22.5 0.5 1 1 9 grow=-0.1
       part q_13 -1.6 23 1.5 28 -18 0
         box comb_13 -2.1 22.5 0.5 1 1 8 grow=-0.1
-    part rare_3 0 23 5
+    part comb_back_3 0 23 5
       part q_14 1.4 23 5 28 16 0
         box comb_14 0.9 22.5 4 1 1 8 grow=-0.1
       part q_15 -1.4 23 5 20 -16 0
@@ -37,7 +36,7 @@ part whole 0 17 0
     mirror wing_l
     part neck_1 0 21.5 -5 68 0 0
       box neck_1 -2 20.5 -7 4 7 4
-      part rare_4 0 25 -3.4
+      part comb_neck_1 0 25 -3.4
         box mane 0 21.5 -3 0 6 4
         part q_8 0.7 25.6 -3.4 -14 20 0
           box comb_8 0.2 25.1 -4.4 1 1 10 grow=-0.1
@@ -45,14 +44,14 @@ part whole 0 17 0
           box comb_9 -1.2 23.1 -4.4 1 1 9 grow=-0.1
       part neck_2 0 26.5 -5 -82 0 0
         box neck_2 -1.5 25.5 -6.5 3 7 3
-        part rare_9 0 30 -3.8
+        part comb_neck_2 0 30 -3.8
           part q_6 0.7 31 -3.8 38 18 0
             box comb_6 0.2 30.5 -4.8 1 1 11 grow=-0.1
           part q_7 -0.7 28.6 -3.8 26 -18 0
             box comb_7 -1.2 28.1 -4.8 1 1 10 grow=-0.1
         part neck_3 0 31.5 -5 38 0 0
           box neck_3 -1.5 30.5 -6.5 3 6 3 grow=-0.05
-          part rare_8 0 34 -3.8
+          part comb_neck_3 0 34 -3.8
             part q_4 0.7 35.6 -3.8 18 16 0
               box comb_4 0.2 35.1 -4.8 1 1 11 grow=-0.1
             part q_5 -0.7 33.2 -3.8 4 -16 0
@@ -69,11 +68,11 @@ part whole 0 17 0
               part quill_l 0.8 38.6 -4.5 -8 12 0
                 box quill_l 0.5 38 -5 1 1 7 grow=-0.15
               mirror quill_l
-              part rare_5 0 39 -3 50 0 0
+              part comb_head_1 0 39 -3 50 0 0
                 box comb_1 -0.5 38.6 -3.4 1 1 13 grow=-0.13
-              part rare_6 1 38.8 -3.5 32 22 0
+              part comb_head_2 1 38.8 -3.5 32 22 0
                 box comb_2 0.6 38.2 -4 1 1 12 grow=-0.1
-              part rare_7 -1 38.8 -3.5 18 -24 0
+              part comb_head_3 -1 38.8 -3.5 18 -24 0
                 box comb_3 -1.6 38.2 -4 1 1 11 grow=-0.1
   part thigh_l 2 17 0 12 0 0
     box thigh_l 0.5 11.5 -1.5 3 6 3
@@ -103,12 +102,12 @@ anim idle 100 loop
   quill_l wave rot 2,0,0 times=2
   quill_r same quill_l
   crest wave rot 3,0,0 times=2 phase=0.3
-  rare_8 rot 0:0,0,0 40:0,0,0 42:22,0,0/l 46:-3,0,0 50:0,0,0 100:0,0,0
-  rare_9 rot 0:0,0,0 42:0,0,0 44:22,0,0/l 48:-3,0,0 52:0,0,0 100:0,0,0
-  rare_4 rot 0:0,0,0 44:0,0,0 46:22,0,0/l 50:-3,0,0 54:0,0,0 100:0,0,0
-  rare_1 rot 0:0,0,0 46:0,0,0 48:22,0,0/l 52:-3,0,0 56:0,0,0 100:0,0,0
-  rare_2 rot 0:0,0,0 48:0,0,0 50:22,0,0/l 54:-3,0,0 58:0,0,0 100:0,0,0
-  rare_3 rot 0:0,0,0 50:0,0,0 52:22,0,0/l 56:-3,0,0 60:0,0,0 100:0,0,0
+  comb_neck_3 rot 0:0,0,0 40:0,0,0 42:22,0,0/l 46:-3,0,0 50:0,0,0 100:0,0,0
+  comb_neck_2 rot 0:0,0,0 42:0,0,0 44:22,0,0/l 48:-3,0,0 52:0,0,0 100:0,0,0
+  comb_neck_1 rot 0:0,0,0 44:0,0,0 46:22,0,0/l 50:-3,0,0 54:0,0,0 100:0,0,0
+  comb_back_1 rot 0:0,0,0 46:0,0,0 48:22,0,0/l 52:-3,0,0 56:0,0,0 100:0,0,0
+  comb_back_2 rot 0:0,0,0 48:0,0,0 50:22,0,0/l 54:-3,0,0 58:0,0,0 100:0,0,0
+  comb_back_3 rot 0:0,0,0 50:0,0,0 52:22,0,0/l 56:-3,0,0 60:0,0,0 100:0,0,0
   foot l stay
   foot r path 0:-0.5,7.5,1 100:-0.5,7.5,1
 
@@ -190,13 +189,13 @@ anim death 20
 
 # Calls the bolt: the beak climbs to the sky, crest and wings open; at 30 it stabs down and the lightning follows.
 anim call 51 marks=30,1,20
-  rare_8 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
-  rare_9 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
-  rare_4 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
-  rare_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
-  rare_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
-  rare_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
-  rare_8,rare_9,rare_4,rare_1,rare_2,rare_3 wave rot 7,0,0 from=15 to=29 times=4
+  comb_neck_3 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
+  comb_neck_2 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
+  comb_neck_1 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
+  comb_back_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
+  comb_back_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
+  comb_back_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 29:30,0,0 33:-8,0,0/l 41:0,0,0
+  comb_neck_3,comb_neck_2,comb_neck_1,comb_back_1,comb_back_2,comb_back_3 wave rot 7,0,0 from=15 to=29 times=4
   whole pos 0:0,0,0 24:0,0.6,1 29:0,0.8,1.5 31:0,-1.5,-1.5/l 36:0,-1.2,-1 51:0,0,0
   body rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:14,0,0/l 37:10,0,0 51:0,0,0
   neck_1 rot 0:0,0,0 22:-18,0,0 29:-22,0,0 31:-10,0,0/l 37:-6,0,0 51:0,0,0
@@ -215,13 +214,13 @@ anim call 51 marks=30,1,20
 
 # Three steps: the crest jerks up three times, then the beak stabs three times, once for each ring.
 anim call_triple 73 marks=24,25,24
-  rare_8 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
-  rare_9 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
-  rare_4 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
-  rare_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
-  rare_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
-  rare_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
-  rare_8,rare_9,rare_4,rare_1,rare_2,rare_3 wave rot 7,0,0 from=15 to=48 times=11
+  comb_neck_3 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
+  comb_neck_2 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
+  comb_neck_1 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
+  comb_back_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
+  comb_back_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
+  comb_back_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 48:30,0,0 52:-8,0,0/l 60:0,0,0
+  comb_neck_3,comb_neck_2,comb_neck_1,comb_back_1,comb_back_2,comb_back_3 wave rot 7,0,0 from=15 to=48 times=11
   whole pos 0:0,0,0 20:0,0.5,1 24:0,0.5,1.5 26:0,-1,-1/l 33:0,0,0.5 38:0,-1,-1/l 45:0,0,0.5 50:0,-1.4,-1.5/l 56:0,-1,-1 73:0,0,0
   body rot 0:0,0,0 20:-12,0,0 24:-14,0,0 26:8,0,0/l 34:-6,0,0 36:-6,0,0 38:8,0,0/l 46:-6,0,0 48:-6,0,0 50:12,0,0/l 57:8,0,0 73:0,0,0
   neck_1 rot 0:0,0,0 20:-20,0,0 24:-24,0,0 26:-6,0,0/l 35:-20,0,0 38:-6,0,0/l 47:-20,0,0 50:-8,0,0/l 57:-6,0,0 73:0,0,0
@@ -252,13 +251,13 @@ anim spear 38 marks=14,4,20
 
 # Fences you in: wings and beak go up and stay there while the circle strikes at 30, and at 50 the beak comes down.
 anim call_cage 71 marks=30,21,20
-  rare_8 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
-  rare_9 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
-  rare_4 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
-  rare_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
-  rare_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
-  rare_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
-  rare_8,rare_9,rare_4,rare_1,rare_2,rare_3 wave rot 7,0,0 from=15 to=50 times=11
+  comb_neck_3 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
+  comb_neck_2 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
+  comb_neck_1 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
+  comb_back_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
+  comb_back_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
+  comb_back_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 50:30,0,0 54:-8,0,0/l 62:0,0,0
+  comb_neck_3,comb_neck_2,comb_neck_1,comb_back_1,comb_back_2,comb_back_3 wave rot 7,0,0 from=15 to=50 times=11
   whole pos 0:0,0,0 24:0,0.8,1 30:0,0.2,1 46:0,1,1.5 50:0,-1.6,-1.5/l 57:0,-1.2,-1 71:0,0,0
   body rot 0:0,0,0 22:-22,0,0 30:-18,0,0/l 34:-24,0,0 46:-26,0,0 50:14,0,0/l 57:10,0,0 71:0,0,0
   neck_1 rot 0:0,0,0 22:-18,0,0 46:-22,0,0 50:-10,0,0/l 57:-6,0,0 71:0,0,0
@@ -275,13 +274,13 @@ anim call_cage 71 marks=30,21,20
 
 # Lets the bolts walk: the neck goes straight out along their way and nods with every one of them, from 30 to 58.
 anim call_march 75 marks=30,29,16
-  rare_8 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
-  rare_9 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
-  rare_4 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
-  rare_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
-  rare_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
-  rare_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
-  rare_8,rare_9,rare_4,rare_1,rare_2,rare_3 wave rot 7,0,0 from=15 to=58 times=14
+  comb_neck_3 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
+  comb_neck_2 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
+  comb_neck_1 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
+  comb_back_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
+  comb_back_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
+  comb_back_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 58:30,0,0 62:-8,0,0/l 70:0,0,0
+  comb_neck_3,comb_neck_2,comb_neck_1,comb_back_1,comb_back_2,comb_back_3 wave rot 7,0,0 from=15 to=58 times=14
   whole pos 0:0,0,0 26:0,-1,2 31:0,-2,-2/l 60:0,-2,-2 75:0,0,0
   body rot 0:0,0,0 26:-10,0,0 31:16,0,0/l 60:16,0,0 75:0,0,0
   neck_1 rot 0:0,0,0 26:-10,0,0 31:6,0,0/l 60:6,0,0 75:0,0,0
@@ -297,13 +296,13 @@ anim call_march 75 marks=30,29,16
 
 # Crouches with its wings up, beats them once, sails over with its legs trailing and comes down beak first. It takes a while to pull it out.
 anim dive 62 marks=22,14,26
-  rare_8 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
-  rare_9 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
-  rare_4 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
-  rare_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
-  rare_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
-  rare_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
-  rare_8,rare_9,rare_4,rare_1,rare_2,rare_3 wave rot 7,0,0 from=14 to=22 times=3
+  comb_neck_3 rot 0:0,0,0 2:0,0,0 7:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
+  comb_neck_2 rot 0:0,0,0 3:0,0,0 8:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
+  comb_neck_1 rot 0:0,0,0 4:0,0,0 9:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
+  comb_back_1 rot 0:0,0,0 5:0,0,0 10:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
+  comb_back_2 rot 0:0,0,0 6:0,0,0 11:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
+  comb_back_3 rot 0:0,0,0 7:0,0,0 12:26,0,0/l 22:30,0,0 26:-8,0,0/l 34:0,0,0
+  comb_neck_3,comb_neck_2,comb_neck_1,comb_back_1,comb_back_2,comb_back_3 wave rot 7,0,0 from=14 to=22 times=3
   whole pos 0:0,0,0 16:0,-6,2 22:0,-6.5,2 25:0,0,0/l 36:0,-3,-2/l 40:0,-7,-3/l 52:0,-7,-3 62:0,0,0
   body rot 0:0,0,0 16:8,0,0 22:10,0,0 25:-26,0,0/l 30:10,0,0 35:58,0,0 40:46,0,0/l 52:44,0,0 62:0,0,0
   neck_1 rot 0:0,0,0 16:16,0,0 22:18,0,0 26:0,0,0/l 35:10,0,0 40:16,0,0 52:16,0,0 62:0,0,0

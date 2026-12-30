@@ -8,9 +8,9 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * Tortoise with plates of metal, polished where the weather and other shells have rubbed them, and rusted where nothing has. The
- * first skin is iron, the second bronze with verdigris. A rare one has been in the fire: its glow file is what glimmers in it all
- * the time, and the file ending in {@code _hot} what flares up on top while it attacks.
+ * Tortoise with plates of metal, polished where the weather and other shells have rubbed them. The first skin is iron,
+ * the second bronze. A rare one has been in the fire: its glow file is what glimmers in it all the time, and the file
+ * ending in {@code _hot} what flares up on top while it attacks.
  */
 public final class Anvilback implements Creature {
     /**

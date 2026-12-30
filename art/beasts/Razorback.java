@@ -9,11 +9,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * Wild boar in coarse grizzled bristle, dirty to the knees, with horn blades down its back that end in a steel edge. A rare one is
- * nearly black and grey with age, scarred, and full of old swords.
- *
- * <p>The second skin, to choose from: an old grey boar of the dry steppe, pale over the shoulders and black in the face and on the legs, with
- * a bristle line of black and yellowed tusks. The rare one of it is rust red gone white along the back, and its swords are green old bronze.
+ * Wild boar in coarse grizzled bristle, brown or grey, dirty to the knees, with horn blades down its back that end in
+ * a steel edge. A rare one is black or dark red, scarred, with burning eyes, and full of old swords.
  */
 public final class Razorback implements Creature {
     private static final Ramp BRISTLE = Ramp.blend(6, "#35251B", "#5A4030", "#8A6A4C");
@@ -38,6 +35,7 @@ public final class Razorback implements Creature {
 
     @Override public List<Look> looks() {
         return List.of(new Look("razorback", "razorback", "razorback_glow", 1), new Look("asleep", "razorback_asleep", null, 1),
+            new Look("asleep_b", "razorback_b_asleep", null, 1), new Look("rare_asleep", "razorback_rare_asleep", null, 1), new Look("rare_asleep_b", "razorback_rare_b_asleep", null, 1),
             new Look("rare", "razorback_rare", "razorback_rare_glow", 1),
             new Look("b", "razorback_b", "razorback_b_glow", 1), new Look("rare_b", "razorback_rare_b", "razorback_rare_b_glow", 1));
     }
@@ -54,11 +52,11 @@ public final class Razorback implements Creature {
         t.fringe("mantle_l:left", coat, true, 0.6);
         t.fringe("belly_fur:left,flank_fur_l:left,beard:left,tail_tuft:left", coat, true, 0.62);
         t.fringe("cheek_l:left", coat, false, 0.78);
-        head(t, look.name().equals("asleep"), second, rare);
+        head(t, look.name().contains("asleep"), second, rare);
         blades(t);
         // On every look: the parts of a rare one are in the same model file.
         swords(t, second);
-        if (rare) scars(t, second);
+        if (rare) scars(t, second, look.name().contains("asleep"));
         t.fill("hoof_*", p -> p.up > 0.5 ? coat.step(0) : Ramp.hex(p.face == Face.FRONT && (p.fx == 1 || p.fx == 2) ? "#17110F" : p.fy == 0 ? "#4A3F38" : "#2C2420"));
         t.fill("forearm_l,hock_l,shank_l", p -> p.side() && p.y < 4.5 + Pattern.hash(p.u, 3, 8) * 2 ? coat.at(p.tone() - 0.3) : Tex.KEEP);
     }
@@ -114,9 +112,9 @@ public final class Razorback implements Creature {
     }
 
     /** Bald pale lines where the hide has healed. */
-    private static void scars(Tex t, boolean second) {
+    private static void scars(Tex t, boolean second, boolean asleep) {
         // In the second skin the wounds under the swords have never closed.
-        if (second) Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#D8301E"), Ramp.hex("#B0241A"));
+        if (second) Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#D8301E"), asleep ? 0 : Ramp.hex("#B0241A"));
         else Rare.gashes(t, "shoulders", 3, 2, 9, Ramp.hex("#8E7468"), 0);
         t.pens("s", "#A58A7C", "d", "#6E5348");
         t.flanks("haunch_l", 1, 2, "s...", "ds..", ".ds.", "..ds");

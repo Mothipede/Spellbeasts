@@ -45,7 +45,7 @@ public final class LavaLizardModule {
             .color(0xE8531F)
             .gives(BeastGroup.NETHER, Enchantments.FIRE_PROTECTION)
             .attacks(LavaLizard.BITE, LavaLizard.TAIL, LavaLizard.SPIT, LavaLizard.FURNACE, LavaLizard.POUNCE, LavaLizard.ERUPTION)
-            .rareAttacks(LavaLizard.POUNCE, LavaLizard.ERUPTION)
+            .rareAttacks(LavaLizard.POUNCE, LavaLizard.ERUPTION).rareScale(1.35F)
             .register();
 
     private static SoundEvent beastSound(String name) {

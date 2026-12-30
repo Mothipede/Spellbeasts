@@ -41,13 +41,15 @@ import org.jspecify.annotations.Nullable;
  * @param gives        the enchantments a win over it can raise
  * @param givesInNether the same for its lairs in the Nether, if it has any there besides those of its group
  * @param rareAttacks  those of {@code attacks} that only a rare one has
+ * @param scale        how much larger it is than its model file and {@link Builder#size} say
+ * @param rareScale    how much larger again a rare one is
  */
 public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
                                                boolean underground, boolean swims, boolean curse, @Nullable Item bait,
                                                boolean sleeps, @Nullable BeastGroup group,
                                                List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
-                                               List<Attack> rareAttacks, Item spawnEgg) {
+                                               List<Attack> rareAttacks, float scale, float rareScale, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -102,6 +104,8 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private List<ResourceKey<Enchantment>> gives = List.of();
         private List<ResourceKey<Enchantment>> givesInNether = List.of();
         private List<Attack> rareAttacks = List.of();
+        private float scale = 1;
+        private float rareScale = 1;
 
         private Builder(Identifier id, EntityType.EntityFactory<T> factory) {
             this.id = id;
@@ -212,6 +216,17 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        /** Makes all of it larger, model and hitbox. */
+        public Builder<T> scale(float scale) {
+            this.scale = scale;
+            return this;
+        }
+
+        public Builder<T> rareScale(float rareScale) {
+            this.rareScale = rareScale;
+            return this;
+        }
+
         /** Registers the entity, its attributes, its spawn egg and the beast itself. */
         public BeastType<T> register() {
             EntityType.Builder<T> entityBuilder = EntityType.Builder.of(factory, MobCategory.MONSTER)
@@ -224,7 +239,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
             BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, swims, curse,
-                    bait, sleeps, group, gives, givesInNether, rareAttacks, ModItems.spawnEgg(id.getPath(), entity, color));
+                    bait, sleeps, group, gives, givesInNether, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

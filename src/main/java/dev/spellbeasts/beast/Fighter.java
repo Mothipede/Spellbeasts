@@ -173,9 +173,14 @@ public abstract class Fighter extends Monster {
         int beastLevel = Math.clamp(newLevel, BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL);
         entityData.set(DATA_LEVEL, beastLevel);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHealthAt(beastLevel));
-        getAttribute(Attributes.SCALE).setBaseValue(SIZE.at(beastLevel));
+        getAttribute(Attributes.SCALE).setBaseValue(sizeAt(beastLevel));
         setHealth(getMaxHealth());
         xpReward = 5 * beastLevel;
+    }
+
+    /** How large it is, compared with its model and its hitbox at level III. */
+    protected float sizeAt(int beastLevel) {
+        return SIZE.at(beastLevel);
     }
 
     protected float maxHealthAt(int beastLevel) {

@@ -9,8 +9,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A cave bat in rust-brown fur with wings like old leather. The inside of its ears is bare skin with veins, which light up a little
- * because that is what it hunts with. The rare one has lived in the deep dark: pale as bone, and what sound touches in it glows.
+ * A cave bat with wings like old leather, rust brown or slate. The inside of its ears lights up a little, because that
+ * is what it hunts with. The rare one is nearly black, and the edges of its wings glow.
  */
 public final class Bat implements Creature {
     private static final Ramp RUST = Ramp.blend(6, "#1C1512", "#43332A", "#7C6351");

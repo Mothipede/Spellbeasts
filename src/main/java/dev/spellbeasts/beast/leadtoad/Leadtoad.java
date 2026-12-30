@@ -40,11 +40,11 @@ public class Leadtoad extends BeastEntity {
     static final Attack TONGUE = new Attack("tongue", 14, 6, 14, 7, 7);
     static final Attack HEAVY = new Attack("heavy", 24, 40, 16, 6, 13);
     /**
-     * Rare: it jumps on the spot, turns over and smites the ground with the mace in its back. A shock runs along the ground from
+     * Rare: it jumps on the spot, turns over and smites the ground with the spiked ball on its back. A shock runs along the ground from
      * there; jump over it. Then it lies belly up for a moment, where no lead covers it.
      */
     static final Attack QUAKE = new Attack("quake", 26, 22, 16, 9, 14);
-    /** Rare: it swings its mace once around on its tongue, just above the ground. Jump over that too, or step back. */
+    /** Rare: it swings its spiked ball once around on its tongue, just above the ground. Jump over that too, or step back. */
     static final Attack LASH = new Attack("lash", 18, 24, 16, 6, 11);
 
     /** Times its usual speed attribute. The game squares it, so this makes 4.6 blocks a second out of 2.5. */
@@ -464,7 +464,7 @@ public class Leadtoad extends BeastEntity {
             victim.igniteForSeconds(BURNS);
         }
         if (attack == LASH) {
-            // Along with the mace.
+            // Along with the ball.
             Vec3 out = victim.position().subtract(position());
             toss(victim, new Vec3(-out.z, 0, out.x), LASH_THROW / Targets.THROW_LENGTH);
         }

@@ -78,13 +78,48 @@ A wild beast that kills a player gets a name, and that player will meet it again
 
 ### Look
 - **Real animals first.** Good proportions, a clear pose, muted natural colours, and one glowing accent each. Close to vanilla in blockiness (16 pixels to a block), with a little more shape: jointed legs, a neck that moves, a readable face.
-- They stand out by silhouette, movement and light, **not by size**. No beast is heavier than a horse, no boss much bigger than a ravager.
+- They stand out by silhouette, movement and light, **not by size**. Only rare ones are bigger. No other beast is heavier than a horse, no boss much bigger than a ravager.
 - Model parts are in pixels, width x height x length. Sizes in blocks are the hitbox (width x height), then the length.
 - Glow is a second texture in the vanilla eyes layer. No shaders of our own, no post effects, no custom render targets, so Iris shader packs work. Screen effects are plain images drawn with the HUD.
 - Every creature needs `idle`, `walk`, `open`, `death` and one animation for each attack. With bait it also needs one for eating, and one for sleeping if it sleeps.
 - Sounds are vanilla ones with the pitch in brackets.
 
 ---
+
+### The two skins and the rare ones
+Every beast has two skins, A and B, with the same shape and movements. Which one it wears is chance, half and half, for usual and rare ones alike, and it keeps it. `/spellbeasts compare <id>` puts all four side by side. A rare one is always darker, has parts that it fights with, and is bigger. Its hitbox grows along, and so does its reach, by half its extra width.
+
+| Beast | A | B | A rare one | Rare size |
+|---|---|---|---|---|
+| Emberwolf | charred black | rust brown | blue fire, on black or on ash | x1.2 |
+| Razorback | brown | grey | black or dark red, red eyes, nine swords | x1.15 (the swords don't grow) |
+| Goldwing | black and white | black and grey | black or dark brown, long gold blades in wings and tail | x1.5 |
+| Stormheron | storm blue with a comb of quills | black as night | the tall shape of Long Thunder, covered in sparking quills | x1.35 |
+| Anvilback | iron | bronze | charred and glowing inside, a helmet, spikes, a hammer in its crown | x1.15 |
+| Quarrymole | dark brown | clay brown | black or slate blue, a miner's cap with a light, shovels in its back | x1.25 |
+| Hushmoth | ash grey | bark brown | black or ash, the hems of its wings on fire | x1.35 |
+| Stag | red brown | dark brown | black or dark green, antlers overgrown with thorns | x1.3 |
+| Leadtoad | light lead | dark lead | black or violet, full of glowing cracks, a spiked ball | x1.25 |
+| Rimehare | white | grey | black or dark blue, antlers of ice | x1.45 |
+| Riptail | dark brown | chestnut | black or dark teal, a snapped trident in its back | x1.4 |
+| Mockmonkey | olive brown | dark brown | black or slate, arrows in its back | x1.4 |
+| Gravemare | black | brown | darker, much more fire, a saddle | x1.1 |
+| Rattlequill | dark, pale mane | brown, brown mane | black or burnt brown, seven quills like lances | x1.3 |
+| Kitefox | russet | grey | black or dark blue, blades of bone on its back | x1.3 |
+| Inkhook | dark blue | dark green | black or dark red, yellow lights, an anchor | x1.3 |
+| Dartfrog | yellow | yellow and black | black or brown, its own bones on its back | x1.4 |
+| Switchtail | violet | grey violet | black or deep violet, a sting and barbs | x1.4 |
+| Shriekwing | rust brown | slate | black or dark brown, edges of its wings glow | x1.3 |
+| Shroudspinner | black | brown | black or dark green, blades on its legs, its eggs under it | x1.2 |
+| Dunesting | sand | orange | black or dark red, three stings | x1.25 |
+| Slagmaw | basalt | bluish basalt | burst open, a sail of slag | x1.35 |
+| Gritbeetle | grey | mossy | black or dark blue, crystals that blaze | x1.3 |
+| Icemaul | white | cream | black or dark blue, armour of ice | x1.3 |
+| Spearbill | black | slate blue | darker, a crest, blades and a lance of ice | x1.2 |
+| Stitchnewt | dark green | sand | black or deep green, bright seams, a sail | x1.25 |
+| Dreadowl | bark brown | grey | nearly black, ear tufts and claws that glow, eyes painted on its wings | x1.35 |
+
+The usual Shriekwing is also a third bigger than its model.
 
 ## 2. The eight beasts
 
@@ -164,9 +199,9 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 ### Stormheron
 **Artillery. Keep moving, or turn its own bolt on it.**
 
-**Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, crest of three quills 1x1x8, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
-Sparks climb its quills before each bolt, and leave them for the sky when it falls. Second skin: the chestnut neck of a goliath heron.
-**A rare one** is charred, with the lightning rods of its hunters in its back. They catch a charge when it calls, and only then light runs in branches under its feathers. What is left goes into the ground where a dive ends. Second skin: bleached, with branching burns.
+**Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, a comb of quills down its head, neck and back, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
+Sparks climb its quills before each bolt, and leave them for the sky when it falls.
+**A rare one** has the shape of Long Thunder: tall, with long sparking quills all over its head, neck and back. They catch a charge when it calls. What is left goes into the ground where a dive ends.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
 **Health** 115. **Speed** 3.4. Stays 10 to 14 away.
@@ -205,7 +240,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 ### Quarrymole
 **It comes out of the wall. Read the cracks, bring a lantern.**
 
-**Look:** a fat mole, 1.0 x 0.9, 1.4 long, with digging claws and a pink star nose. Body 15x13x18, head 9x8x8, ten nose fingers, front paws 7x2x6 with four spades up to 10 long that end in pale points. Fur `#322A28` `#463B38` `#5F524C`, claws `#DAD4C2`. Copper ore has stuck in its fur and on its claws: dull `#2F7468` while it is quiet, bright `#8FEBD6` when it strikes or is struck, the way redstone lights up. Second skin: clay brown with raw copper.
+**Look:** a fat mole, 1.0 x 0.9, 1.4 long, with digging claws and a pink star nose. Body 15x13x18, head 9x8x8, ten nose fingers, front paws 7x2x6 with four spades up to 10 long that end in pale points. Fur `#322A28` `#463B38` `#5F524C`, claws `#DAD4C2`. Copper ore has stuck in its fur and on its claws: dull `#2F7468` while it is quiet, bright `#8FEBD6` when it strikes or is struck, the way redstone lights up.
 **Sound:** digging `block.stone.break` (0.7), sniff `entity.sniffer.sniffing` (1.5).
 **Lives** below y 45, near a player who mined 24 stone blocks in the last 3 minutes. Any time. You hear scratching for 5 s before it first attacks.
 **Health** 115. **Speed** 3.0 in the open.
@@ -217,12 +252,12 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 | Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 16 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
 | Rake (twice) | 12/4/8 | 2.5 | 11 | A paw lifts high, then sparks where the claws scrape the stone | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 15, throws you up | A hump of earth comes at you | Step aside |
-| Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Reaches over its shoulders and tears two picks out of its back, then drives them into the ground, which cracks 8 t before it bursts | Stand between two lines |
+| Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Reaches over its shoulders and tears two shovels out of its back, then drives them into the ground, which cracks 8 t before it bursts | Stand between two lines |
 | Upheaval (rare, instead of every second digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives until only the shafts in its back cut through the ground like fins, they run to you, and a round patch cracks for 20 t | Walk off the patch |
 
 It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and fights on foot where it finds no rock to burst out of.
 
-**Rare:** old and scarred, with miners' picks in its back, which it fights with and which rattle when it is hit, and veins of redstone in its fur that light up like its copper. Second skin: grizzled grey, gold and copper picks.
+**Rare:** old and scarred, with miners' shovels in its back, which it fights with and which rattle when it is hit, and veins of redstone in its fur that light up like its copper.
 
 **Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
@@ -230,7 +265,7 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 ### Hushmoth
 **It is only there when you aren't looking. Look, strike, and get out of the way.**
 
-**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack. Second skin: a real death's-head, bark brown above and ochre below.
+**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** the lairs of the upper caves.
 **Health** 100. **Speed** 5.3, flying: it catches a walking player, and only just not a sprinting one.
@@ -247,13 +282,13 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 **Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **36 t** or until it has lost a third of its health. Then it answers, first with the cloud, the next time with the needle, then with a mirage, and so on; a rare one puts an answer of its own before each of these. Then it falls to dust and comes back after 50 t. Who looks away early is spared the needle.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
-**The rare one** has flown into too many flames: black with soot, the hems of its wings and the two burnt tails of its lower wings still smoulder. What falls from it is embers, so its cloud burns for 2 s, and the images of its mirage hurt for a third. Second skin: burnt to pale ash, with a dark skull.
+**The rare one** has flown into too many flames: black with soot, the hems of its wings and the two burnt tails of its lower wings still smoulder. What falls from it is embers, so its cloud burns for 2 s, and the images of its mirage hurt for a third.
 
 ### Stag
 **A duel. It rides at you three times, and a raised shield catches its antlers.**
 
-**Look:** a red deer stag in the rut, 1.2 x 2.0, dark as peat, with a shaggy neck, a scowl and pale old scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with dry rags of velvet that fall as it loses health. Its antlers and hooves tear up the ground. Skin B is a red deer. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
-**Rare:** grey with age (skin B: white), with a bramble hedge torn out by its antlers. The strands hang down, trail behind it when it runs, blow forward when it roars and fly out in the whirl.
+**Look:** a red deer stag in the rut, 1.2 x 2.0, dark as peat, with a shaggy neck, a scowl and pale old scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with dry rags of velvet that fall as it loses health. Its antlers and hooves tear up the ground. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
+**Rare:** nearly black, with a bramble hedge torn out by its antlers. The strands hang down, trail behind it when it runs, blow forward when it roars and fly out in the whirl.
 **Sound:** deep snorts, a bellow before the first tilt. The rare one roars.
 **Lives in** forests. Attacks on sight.
 **Health** 170. **Speed** 6.0. **Rest** 24 t, 44 t after the last tilt.
@@ -292,14 +327,14 @@ On the ground it takes **40 %** of the damage, and nothing pushes it.
 | High hop (from III, in the base mod at any level, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 18 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still in a ring of light | Don't run into it, or shoot it down |
 | Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 7, pulls you 4 blocks, and it attacks again after 6 t | Its throat swells | Sidestep, or raise a shield. Caught: get away from it at once |
 | Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 13 | Small stones roll towards it, and it swells with the air it draws in | Walk away |
-| Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Flips over backwards onto the mace in its back | Jump the ring, then hit it: until it rolls back over, 28 t after it lands, no lead covers its belly |
-| Lash (rare) | 18/24/16 | Its tongue goes round once to its right, 6 long | 11, throws you 3 blocks | Its throat swells, the mace flies off its back, the tongue catches it, and it turns to its left | Jump over the tongue, or step back |
+| Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Flips over backwards onto the spiked ball on its back | Jump the ring, then hit it: until it rolls back over, 28 t after it lands, no lead covers its belly |
+| Lash (rare) | 18/24/16 | Its tongue goes round once to its right, 6 long | 11, throws you 3 blocks | Its throat swells, the ball flies off its back, the tongue catches it, and it turns to its left | Jump over the tongue, or step back |
 
 The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
 
 **Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
 **Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
-**Rare:** black slag that never cooled down, with molten cracks, fists of slag, and the mace that somebody left in its back, which it has learned to use. The cracks open wide when it strains. Wherever it lands, molten metal splashes: its hops and the heavy burn you for 3 s. Its two attacks take turns with the high hop and the heavy.
+**Rare:** black slag that never cooled down, with molten cracks, fists of slag, and a spiked ball of lead on its back, which it fights with. The cracks open wide when it strains. Wherever it lands, molten metal splashes: its hops and the heavy burn you for 3 s. Its two attacks take turns with the high hop and the heavy.
 
 ---
 
@@ -309,7 +344,7 @@ The high hop and the heavy only come after a small attack. At a target more than
 **It races back along the ice it has just laid. Break the ice.**
 
 **Look:** a big, muscular mountain hare in its winter coat, crouched to jump, ears laid back, with amber eyes and black ear tips. Its ice does the work: boots and spurs of ice on its hind feet thump, kick and lay the track, and grow with every thump. The frozen crest on its back swells up, goes into the plates for the frost bloom, and grows back after it. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
-**A rare one** is dark slate with ash-grey legs and antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
+**A rare one** is nearly black, with antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
 **Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
 **Health** 120. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
@@ -339,8 +374,8 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 ### Riptail
 **A river wolf. Water carries it, dry land doesn't: step aside from its roll, and it lies stranded.**
 
-**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, a broad blunt muzzle, and a tail that ends in a saw. The teeth of the saw lie flat and dull; for the roll and the tail slap they spread and light up. Its hackles stand up before it bites. Fur `#2E231D`, saw `#2F9E9A` `#A6F2EA`, eyes amber. Its stone is under its left arm. Second skin: chestnut.
-**A rare one** has gone grey, is blind in one eye, and has a trident and two harpoons in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three all its irons whirl along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.) Second skin: overgrown with weed.
+**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, a broad blunt muzzle, and a tail that ends in a saw. The teeth of the saw lie flat and dull; for the roll and the tail slap they spread and light up. Its hackles stand up before it bites. Fur `#2E231D`, saw `#2F9E9A` `#A6F2EA`, eyes amber. Its stone is under its left arm.
+**A rare one** is nearly black, is blind in one eye, and has a snapped trident in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three the trident whirls along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.)
 **Sound:** a wet growl, teeth, and three taps on a stone.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
 **Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
@@ -711,7 +746,7 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ### Mockmonkey
 **Three mandrills copy everything you do, and come down for you. Use that.**
 
-**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle, long arms with claws and a whip of a tail. Skin A is coloured like a real one: olive brown, a red nose between blue ridges, a golden beard. Skin B is nearly black with a pale mask. The mane stands on end before every attack, and glows when it copies you.
+**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle, long arms with claws and a whip of a tail. The mane stands on end before every attack, and glows when it copies you.
 **Sound:** hoarse barks, a rising growl before each attack, a scream when you didn't fool it.
 **Lives in** jungle lairs, day and night. Always three, on leaves or logs 3 to 7 above you if there are any. Whoever has the only perch hops on the spot, and without trees they hop on any block.
 **Health** 44 each. **Speed** 5.5.
@@ -737,7 +772,7 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **Trick: jump at the right moment.** One that has just landed has to catch itself for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again, beats the ground and screams. Only your first jump in 30 t counts, so holding the key does nothing.
 **The win is in the last one standing.** The others leave nothing but cocoa and melon.
 **Low health:** the last one throws all three stones itself and hops more often. **Extras:** cocoa beans, melon slices.
-**A rare troop** is rare altogether: grey manes, pale eyes, and four old arrows in their backs, which they throw. Another works its way out of the fur every 6 s, and each one that you hit them with stays in there too.
+**A rare troop** is rare altogether: nearly black, with four old arrows in their backs, which they throw. Another works its way out of the fur every 6 s, and each one that you hit them with stays in there too.
 
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**
@@ -792,7 +827,7 @@ The long quills of a rare one also fly with the others and stand in the ground l
 **It rides the wind it makes. Ride it too, and strike from above.**
 
 **Look:** a starved fox the size of a wolf, rust red with black legs, a pale snarling muzzle, slit green eyes, spines along its back and torn skins between its legs (hitbox 1 x 1). While it glides, the veins in the skins glow `#B4E07A`.
-**A rare one** is bone white with black skins, long tusks and blades of bone, and the wreck of a red kite hangs in its spines.
+**A rare one** is black, with long tusks and blades of bone along its back.
 **Sound:** it screams like a fox at night. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
 **Lives in** windswept hills, forest and savanna, savanna plateaus, stony peaks. Night.
 **Health** 115. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.

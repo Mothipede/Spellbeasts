@@ -43,7 +43,7 @@ public final class MockmonkeyModule {
             .attacks(Mockmonkey.STONE, Mockmonkey.THREE, Mockmonkey.DROP, Mockmonkey.HOP, Mockmonkey.WOBBLE, Mockmonkey.SLIP,
                     Mockmonkey.JUMP, Mockmonkey.RAGE, Mockmonkey.CATCH, Mockmonkey.POUNCE, Mockmonkey.RAKE, Mockmonkey.SWING,
                     Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY)
-            .rareAttacks(Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY)
+            .rareAttacks(Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY).rareScale(1.4F)
             .spawns((level, pos, hunter) -> Perches.above(level, pos).size() >= Mockmonkey.TROOP)
             .bait(Items.MELON_SLICE)
             .gives(BeastGroup.JUNGLE, Enchantments.MULTISHOT)

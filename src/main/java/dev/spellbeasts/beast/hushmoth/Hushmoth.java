@@ -129,7 +129,7 @@ public final class Hushmoth extends BeastEntity {
     private static final EntityDataAccessor<Boolean> DATA_IMAGE =
             SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
 
-    private static final EntityDataAccessor<Boolean> DATA_IMAGE_OF_RARE =
+    private static final EntityDataAccessor<Boolean> DATA_COPY_OF_RARE =
             SynchedEntityData.defineId(Hushmoth.class, EntityDataSerializers.BOOLEAN);
 
     /** The number of the player it hunts, or 0. The client can't tell otherwise. */
@@ -171,7 +171,7 @@ public final class Hushmoth extends BeastEntity {
         builder.define(DATA_DUST, false);
         builder.define(DATA_FALSE, false);
         builder.define(DATA_IMAGE, false);
-        builder.define(DATA_IMAGE_OF_RARE, false);
+        builder.define(DATA_COPY_OF_RARE, false);
         builder.define(DATA_PREY, 0);
     }
 
@@ -198,9 +198,9 @@ public final class Hushmoth extends BeastEntity {
         return entityData.get(DATA_IMAGE);
     }
 
-    /** Whether a rare one made this image, so that it has to look like that. It isn't rare itself. Works on both sides. */
-    public boolean isImageOfRare() {
-        return entityData.get(DATA_IMAGE_OF_RARE);
+    /** Whether a rare one made this copy, so that it has to look like that. It isn't rare itself. Works on both sides. */
+    public boolean isCopyOfRare() {
+        return entityData.get(DATA_COPY_OF_RARE);
     }
 
     /** Whether the world falls silent for this player, because it hunts them right now. Works on both sides. */
@@ -561,6 +561,9 @@ public final class Hushmoth extends BeastEntity {
             moth.entityData.set(DATA_FALSE, true);
             moth.snapTo(getX(), getY(), getZ(), getYRot(), 0);
             moth.setBeastLevel(beastLevel());
+            moth.setSecondSkin(showsSecondSkin());
+            moth.entityData.set(DATA_COPY_OF_RARE, isRare());
+            moth.getAttribute(Attributes.SCALE).setBaseValue(getAttributeBaseValue(Attributes.SCALE));
             moth.setTarget(getTarget());
             moth.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1);
             moth.setHealth(1);
@@ -662,8 +665,6 @@ public final class Hushmoth extends BeastEntity {
             Hushmoth image = falseMoth(level);
             if (image != null) {
                 image.entityData.set(DATA_IMAGE, true);
-                image.entityData.set(DATA_IMAGE_OF_RARE, isRare());
-                image.setCustomName(getCustomName());
                 level.addFreshEntity(image);
                 image.joinRing(target, first + i * 360F / (IMAGES + 1));
             }

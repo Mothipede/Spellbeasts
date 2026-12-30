@@ -2,7 +2,7 @@
 
 **It hauls you in with its tongue and kicks you out again. Don't be on the tongue.**
 
-**Look:** a dart frog as wide as a bulldog, hitbox 1.2 x 1.1: thick forearms, a wide low head, and hind legs far too big for it. Eyes, throat and the glands on its shoulders glow. Skin A is ember red on dark blue, skin B sulphur yellow on black; both exist. **Rare:** darker, with its own bones standing on its back and sides, each in a collar of horn, and bones in its fingers that only come out when it strikes.
+**Look:** a dart frog as wide as a bulldog, hitbox 1.2 x 1.1: thick forearms, a wide low head, and hind legs far too big for it. Eyes, throat and the glands on its shoulders glow. **Rare:** darker, with its own bones standing on its back and sides, each in a collar of horn, and bones in its fingers that only come out when it strikes.
 **Lairs:** jungle. **Gives:** Piercing. **Health** 120 (rare 180). **Speed** 5, in high hops, round you at 6.5 blocks. It never sits still.
 
 | Attack | Timing | Reach | Damage | You see | You do |

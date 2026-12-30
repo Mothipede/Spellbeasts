@@ -11,7 +11,6 @@ import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.entity.EntityTypeTest;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * The two skins of the beasts of the upper caves, large, to choose from. Only with
+ * The two skins of the beasts of the upper caves, large. Only with
  * {@code -Pbeast=choose}. Written to {@code build/pictures/choose_<id>.png}: a row for each look, bright from
  * the front and from behind, and twice at night as it strikes.
  */
@@ -89,9 +88,7 @@ public final class SkinPictures implements FabricClientGameTest {
             beast.setOnGround(true);
             beast.setBeastLevel(3);
             beast.setRare(rare);
-            if (skin.equals("B")) {
-                beast.setCustomName(Component.literal(skin));
-            }
+            beast.setSecondSkin(skin.equals("B"));
             level.addFreshEntity(beast);
         });
         context.waitTicks(attack == null ? 8 : 5);

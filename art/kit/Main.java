@@ -81,7 +81,7 @@ public final class Main {
         Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
         c.looks().stream().flatMap(look -> Check.flicker(m, c.hidden(look)).stream()).distinct().forEach(s -> System.out.println("FLICKER " + s));
         Map<Creature.Look, List<Tex>> looks = new java.util.LinkedHashMap<>();
-        Path dir = ASSETS.resolve("entity/" + c.id());
+        Path dir = ASSETS.resolve("entity/" + c.folder());
         for (Creature.Look look : c.looks()) {
             List<Tex> frames = new ArrayList<>();
             for (int i = 0; i < look.frames(); i++) {
@@ -96,7 +96,7 @@ public final class Main {
             looks.put(look, frames);
         }
         BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
-        if (head != null) save(head, JOURNAL.resolve(c.id() + ".png"));
+        if (head != null && c.folder().equals(c.id())) save(head, JOURNAL.resolve(c.id() + ".png"));
         Path java = Path.of("src/client/java").resolve(m.pkg.replace('.', '/'));
         Files.createDirectories(java);
         if (!m.borrowed) Files.writeString(java.resolve(m.className + "Shape.java"), JavaGen.shape(m));

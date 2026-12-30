@@ -11,7 +11,6 @@ import java.util.stream.StreamSupport;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -121,9 +120,7 @@ public final class DesertScenes implements FabricClientGameTest {
             beast.removeAllGoals(goal -> true);
             beast.setBeastLevel(3);
             beast.setRare(rare);
-            if (second) {
-                beast.setCustomName(Component.literal("B"));
-            }
+            beast.setSecondSkin(second);
             beast.snapTo(STAGE, 0, 0);
             beast.setYHeadRot(0);
             beast.setYBodyRot(0);

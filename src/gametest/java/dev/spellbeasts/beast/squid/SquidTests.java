@@ -19,7 +19,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The Inkhook's fight, on a dry floor and in deep water. */
+/** The Inkhook's fight, on a dry floor without any water near, and in deep water. */
 public final class SquidTests {
     /** 24 x 8 x 24 blocks of air. */
     private static final String ARENA = "spellbeasts_test:arena";
@@ -326,22 +326,50 @@ public final class SquidTests {
         });
     }
 
-    /** From the water it must get at someone on a ledge. */
-    @GameTest(structure = ARENA, maxTicks = 600)
-    public void itClimbsOutOfTheWater(GameTestHelper helper) {
+    /** Whoever stands on the bank is hunted from the water. */
+    @GameTest(structure = ARENA, maxTicks = 700)
+    public void itStaysInTheWater(GameTestHelper helper) {
         // Not as deep as the others, so that there is some air under the roof of the arena.
         pool(helper, 4);
         BlockPos.betweenClosed(1, 1, 15, SIZE - 2, 4, SIZE - 2).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
-        Vec3 ledge = new Vec3(12, 5, 20);
-        ServerPlayer player = Fixtures.player(helper, ledge);
+        Vec3 bank = new Vec3(12, 5, 18);
+        ServerPlayer player = Fixtures.player(helper, bank);
         Squid squid = squid(helper, player, false);
+        boolean[] hasHit = {false};
         helper.onEachTick(() -> {
+            hasHit[0] |= player.getHealth() < 20;
             player.setHealth(20);
-            player.snapTo(helper.absoluteVec(ledge));
+            player.snapTo(helper.absoluteVec(bank));
+            helper.assertTrue(squid.isInWater() || helper.getTick() < 20, "It left the water for " + helper.relativeVec(squid.position()));
         });
-        helper.succeedWhen(() -> {
-            helper.assertTrue(squid.onGround() && helper.relativeVec(squid.position()).y >= 4.9, "Still in the water at " + helper.relativeVec(squid.position()));
-            Fixtures.leave(player);
+        helper.runAfterDelay(600, () -> {
+            helper.assertTrue(hasHit[0], "It should have reached the bank with its ink");
+            end(helper, player);
+        });
+    }
+
+    /** One that lands on the bank gets back by itself. */
+    @GameTest(structure = ARENA, maxTicks = 300)
+    public void itFindsBackToTheWater(GameTestHelper helper) {
+        pool(helper, 4);
+        BlockPos.betweenClosed(1, 1, 1, SIZE - 2, 4, 14).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Squid squid = helper.spawn(SquidModule.TYPE.entity(), SQUID.add(0, 4, 0));
+        helper.succeedWhen(() -> helper.assertTrue(squid.isInWater(), "Still at " + helper.relativeVec(squid.position())));
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void aRareOneGraspsInDeepWaterToo(GameTestHelper helper) {
+        pool(helper, 6);
+        Vec3 near = SQUID.add(0, 2, 3);
+        ServerPlayer player = Fixtures.player(helper, near);
+        Squid squid = helper.spawn(SquidModule.TYPE.entity(), SQUID.add(0, 2, 0));
+        squid.setBeastLevel(3);
+        squid.setRare(true);
+        squid.setTarget(player);
+        Poses.attack(squid, Squid.GRASP);
+        helper.runAfterDelay(Squid.GRASP.length() - 2, () -> {
+            helper.assertTrue(player.getHealth() < 20, "It should be caught");
+            end(helper, player);
         });
     }
 

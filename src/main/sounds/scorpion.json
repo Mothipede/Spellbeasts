@@ -10,5 +10,5 @@
   "beast.scorpion.flooded": {"subtitle": "subtitles.spellbeasts.beast.scorpion.flooded", "sounds": ["spellbeasts:scorpion/flooded1", "spellbeasts:scorpion/flooded2"]},
   "beast.scorpion.erupt": {"subtitle": "subtitles.spellbeasts.beast.scorpion.erupt", "sounds": ["spellbeasts:scorpion/erupt1", "spellbeasts:scorpion/erupt2"]},
   "beast.scorpion.dig": {"subtitle": "subtitles.spellbeasts.beast.scorpion.dig", "sounds": [{"name": "minecraft:block.sand.break", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.scorpion.helmet": {"subtitle": "subtitles.spellbeasts.beast.scorpion.helmet", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.3, "volume": 0.5}]}
+  "beast.scorpion.stings": {"subtitle": "subtitles.spellbeasts.beast.scorpion.stings", "sounds": ["spellbeasts:scorpion/sting1", "spellbeasts:scorpion/sting2"]}
 }

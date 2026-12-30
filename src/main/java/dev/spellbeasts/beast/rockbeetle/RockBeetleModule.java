@@ -43,7 +43,7 @@ public final class RockBeetleModule {
             .color(0xE0523A)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.EFFICIENCY)
             .attacks(RockBeetle.BITE, RockBeetle.SPEW, RockBeetle.RUSH, RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER)
-            .rareAttacks(RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER)
+            .rareAttacks(RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER).rareScale(1.3F)
             .register();
 
     private static final ResourceKey<EntityType<?>> STONE_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("rock_beetle_stone"));

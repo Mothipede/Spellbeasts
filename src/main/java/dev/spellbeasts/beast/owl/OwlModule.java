@@ -23,7 +23,7 @@ public final class OwlModule {
             .gives(BeastGroup.FOREST, Enchantments.PROTECTION)
             .color(0xC98A3C)
             .attacks(Owl.SWOOP, Owl.TALONS, Owl.GUST, Owl.SNATCH, Owl.STARE, Owl.CARRY)
-            .rareAttacks(Owl.SNATCH, Owl.STARE, Owl.CARRY)
+            .rareAttacks(Owl.SNATCH, Owl.STARE, Owl.CARRY).rareScale(1.35F)
             .register();
 
     /** Loads this class, and with it registers everything above. */

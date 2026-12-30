@@ -56,14 +56,14 @@ final class HushmothRenderer extends BeastRenderer<Hushmoth, HushmothRenderer.St
         state.isFalseMoth = moth.isFalseMoth() && !moth.isImage();
         state.isImage = moth.isImage();
         state.imagePhase = moth.getId() * 2;
-        state.isRare |= moth.isImage() && moth.isImageOfRare();
+        state.isRare |= moth.isCopyOfRare();
         state.flare = state.isFalseMoth || moth.isDust() ? 0 : FlareLayer.strength(moth, partialTicks);
         state.dustAge = moth.isDust() ? moth.dustTicks() + partialTicks : -1;
     }
 
     @Override
     protected String skin(State state) {
-        return state.isFalseMoth ? "hushmoth_false" : super.skin(state);
+        return state.isFalseMoth ? "hushmoth" + (state.isRare ? "_rare" : "") + (state.isSecond ? "_b" : "") + "_false" : super.skin(state);
     }
 
     @Override

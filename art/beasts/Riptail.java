@@ -10,8 +10,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A river wolf, always wet, with the torn pale throat of a giant otter. The teeth of its saw are like a guardian's spines: dull
- * while they lie flat, and lit while it works with them. A rare one is old, blind in one eye, and scarred. The second skin is chestnut, and its rare one overgrown with weed.
+ * A river wolf, always wet, dark brown or chestnut, with the torn pale throat of a giant otter. The teeth of its saw
+ * are like a guardian's spines: dull while they lie flat, and lit while it works with them. A rare one is black or
+ * dark teal, blind in one eye, and scarred.
  */
 public final class Riptail implements Creature {
     private static final Ramp SKIN = Ramp.of("#17120F", "#261D19", "#3A2D27", "#51413A");

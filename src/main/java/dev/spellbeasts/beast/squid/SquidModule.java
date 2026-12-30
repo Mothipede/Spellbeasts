@@ -39,7 +39,7 @@ public final class SquidModule {
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1))
             .color(0x48617B)
             .attacks(Squid.LASH, Squid.JET, Squid.DART, Squid.WHIRL, Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH, Squid.BITE)
-            .rareAttacks(Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH)
+            .rareAttacks(Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH).rareScale(1.3F)
             .gives(BeastGroup.WATER, Enchantments.RIPTIDE, Enchantments.LOYALTY, Enchantments.RESPIRATION)
             .register();
 

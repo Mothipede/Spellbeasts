@@ -15,7 +15,7 @@ public final class RazorbackModule {
             .power(new RazorbackPower())
             .attacks(Razorback.CHARGE, Razorback.SWEEP, Razorback.WALLOW_LEFT, Razorback.WALLOW_RIGHT,
                     Razorback.RAMPAGE, Razorback.QUAKE, Razorback.SWORD_SPIN)
-            .rareAttacks(Razorback.RAMPAGE, Razorback.QUAKE, Razorback.SWORD_SPIN)
+            .rareAttacks(Razorback.RAMPAGE, Razorback.QUAKE, Razorback.SWORD_SPIN).rareScale(1.15F)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.APPLE).sleepsAtSunrise()
             .register();

@@ -40,7 +40,7 @@ public final class AnvilbackModule {
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
             .color(0x8E9A78)
             .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER, Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
-            .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
+            .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE).rareScale(1.15F)
             .noticesWithin(5)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .bait(Items.CACTUS).sleepsAtSunrise()

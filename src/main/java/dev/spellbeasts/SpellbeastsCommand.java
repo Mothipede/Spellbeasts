@@ -104,6 +104,7 @@ final class SpellbeastsCommand {
             beast.setRare(i >= 2);
             beast.setNoAi(true);
             beast.setPersistenceRequired();
+            beast.setSecondSkin(i % 2 == 1);
             beast.setCustomName(Component.literal(i % 2 == 0 ? "A" : "B"));
             beast.setCustomNameVisible(true);
             player.level().addFreshEntity(beast);

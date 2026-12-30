@@ -9,9 +9,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * The colours that say "don't". Skin A is ember red with black blots and dark blue legs, skin B is black with bands of
- * sulphur yellow; there are real dart frogs of both kinds. Only the eyes and the poison shine: in the throat, and in the glands
- * on its shoulders. A rare one is darker, and its own bones stand on its back, each in a collar of horn.
+ * The colours that say "don't". Skin A is yellow all over, skin B yellow and black, as real dart frogs are. Only the
+ * eyes and the poison shine: in the throat, and in the glands on its shoulders. A rare one is black or brown, and its
+ * own bones stand on its back, each in a collar of horn.
  */
 public final class Dartfrog implements Creature {
     private static final Ramp BLACK = Ramp.of("#0B0A10", "#15131C", "#221F2C", "#35313F");

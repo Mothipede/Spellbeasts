@@ -629,7 +629,7 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
-    /** Its claws, or its picks, scrape over the stone: crumbs of it fly, and sparks of the ore that sticks to them. */
+    /** Its claws, or its shovels, scrape over the stone: crumbs of it fly, and sparks of the ore that sticks to them. */
     private void strikeSparks(ServerLevel level, Vec3 at, int sparks) {
         BlockPos ground = BurstSpot.groundNear(level, at);
         if (ground != null) {
@@ -654,7 +654,7 @@ public final class Quarrymole extends BeastEntity {
 
     // What only a rare one does
 
-    /** It drives two of the picks from its back into the ground, and three lines of cracks run out from there. Each piece of them bursts soon after. */
+    /** It drives two of the shovels from its back into the ground, and three lines of cracks run out from there. Each piece of them bursts soon after. */
     private void tickFissure(ServerLevel level, int tick) {
         int run = tick - FISSURE.windUp();
         if (tick == 0) {
@@ -662,7 +662,7 @@ public final class Quarrymole extends BeastEntity {
             playSound(QuarrymoleModule.RUMBLE, 1.5F, 0.8F);
         }
         if (run == 0) {
-            // The picks go in.
+            // The shovels go in.
             playSound(SoundEvents.ANVIL_LAND, 0.6F, 0.6F);
             strikeSparks(level, position().add(aim().scale(1.2)), 24);
         }

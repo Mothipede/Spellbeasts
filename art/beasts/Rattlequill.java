@@ -9,11 +9,9 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * Crested porcupine: a coat nearly black, a pale mane, and ivory quills in dark rings whose tips glow like a cactus flower. A rare one is
- * black as soot with an ashen mane, its eyes burn, and seven of its quills are half as long again.
- *
- * <p>The second skin, to choose from: a sand coloured one of the savanna with a dark brow, a dark mane with pale ends, and one broad black
- * band on its quills. The rare one of it is brown like burnt earth.
+ * Crested porcupine, dark with a pale mane or brown with a brown one, with ivory quills in dark rings whose tips glow
+ * like a cactus flower. A rare one is black or burnt brown, its eyes burn, and seven of its quills are half as long
+ * again.
  */
 public final class Rattlequill implements Creature {
     private static final Ramp COAT = Ramp.blend(6, "#2A1E17", "#4A3729", "#735A44");

@@ -64,6 +64,12 @@ final class RazorbackRenderer extends BeastRenderer<Razorback, RazorbackRenderer
         @Override
         public void setupAnim(State state) {
             super.setupAnim(state);
+            // They are swords for people, so they don't grow with it.
+            for (ModelPart sword : swords) {
+                sword.xScale /= RazorbackModule.TYPE.rareScale();
+                sword.yScale /= RazorbackModule.TYPE.rareScale();
+                sword.zScale /= RazorbackModule.TYPE.rareScale();
+            }
             if (state.swordDepth == 0) {
                 return;
             }

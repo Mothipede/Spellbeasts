@@ -39,7 +39,7 @@ public final class NewtModule {
             .color(0x9BE04A)
             .gives(BeastGroup.SWAMP, Enchantments.MENDING)
             .attacks(Newt.SNAP, Newt.SWEEP, Newt.SLIDE, Newt.ARCH, Newt.FLAIL, Newt.CAST)
-            .rareAttacks(Newt.FLAIL, Newt.CAST)
+            .rareAttacks(Newt.FLAIL, Newt.CAST).rareScale(1.25F)
             .noticesWithin(16)
             .register();
 

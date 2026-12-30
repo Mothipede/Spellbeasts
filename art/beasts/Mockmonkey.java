@@ -10,9 +10,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * A mandrill. Skin A is painted like a real one: olive brown, with a red nose between blue ridges and a golden beard. Skin B is
- * nearly black, with a pale mask of a face. The mane lights up while it copies you. A rare one has gone grey, and the
- * arrows that stick in its back are what it throws.
+ * A mandrill, olive brown or dark brown, with a red nose between blue ridges. The mane lights up while it copies you.
+ * A rare one is black or slate, and the arrows that stick in its back are what it throws.
  */
 public final class Mockmonkey implements Creature {
     private static final Ramp HAND = Ramp.of("#0C0A0B", "#171314", "#262022", "#3A3133");

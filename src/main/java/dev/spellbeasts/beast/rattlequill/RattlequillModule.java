@@ -38,7 +38,7 @@ public final class RattlequillModule {
             .size(1.1F, 1.1F).health(120).speed(3.4F)
             .color(0xE86A8C)
             .attacks(Rattlequill.VOLLEY, Rattlequill.RAIN, Rattlequill.RUSH, Rattlequill.RECALL, Rattlequill.BURST, Rattlequill.LANCES)
-            .rareAttacks(Rattlequill.BURST, Rattlequill.LANCES)
+            .rareAttacks(Rattlequill.BURST, Rattlequill.LANCES).rareScale(1.3F)
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .gives(BeastGroup.PLAINS, Enchantments.THORNS, Enchantments.SWEEPING_EDGE)
             .power(new RattlequillPower())

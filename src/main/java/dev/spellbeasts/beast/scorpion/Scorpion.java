@@ -379,8 +379,7 @@ public final class Scorpion extends BeastEntity {
             Targets.lift(victim, THROWS_UP);
         } else if (attack == WHIRL) {
             toss(victim, victim.position().subtract(position()), 0.8);
-            // The helmet on its tail hits like the head of a mace.
-            playSound(ScorpionModule.HELMET);
+            playSound(ScorpionModule.STINGS);
         } else if (attack == BURROW) {
             toss(victim, victim.position().subtract(position()), SPINES_THROW);
         } else {

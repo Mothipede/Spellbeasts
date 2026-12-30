@@ -41,7 +41,7 @@ public final class RimehareModule {
             .color(0xA9DDF0)
             .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BOX,
                     Rimehare.FRENZY, Rimehare.THORNS)
-            .rareAttacks(Rimehare.FRENZY, Rimehare.THORNS)
+            .rareAttacks(Rimehare.FRENZY, Rimehare.THORNS).rareScale(1.45F)
             // In a cave of ice it makes no difference what time it is.
             .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.getBiome(pos).is(Biomes.ICE_CAVES))
             .bait(Items.CARROT).sleepsAtSunrise()

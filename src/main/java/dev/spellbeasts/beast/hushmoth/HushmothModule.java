@@ -41,7 +41,7 @@ public final class HushmothModule {
             .power(new HushmothPower())
             .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD,
                     Hushmoth.MIRAGE, Hushmoth.CIRCLE)
-            .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD)
+            .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD).rareScale(1.35F)
             .underground()
             .spawns((level, pos, hunter) -> !isDeepInTheDark(level, pos))
             .bait(Items.SUGAR)

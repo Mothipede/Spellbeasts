@@ -10,8 +10,8 @@ import kit.Rare;
 import kit.Tex;
 
 /**
- * Ring-tailed lemur: skin A in violet, skin B in the greys and browns of a real one, with amber eyes. The light is the same on
- * both, because it is that of its rings on the ground. The rings of its tail light up one after the other with each snare.
+ * Ring-tailed lemur, violet or grey violet, and nearly black when it is rare. The light is the same on all of them,
+ * because it is that of its rings on the ground. The rings of its tail light up one after the other with each snare.
  */
 public final class Switchtail implements Creature {
     /** @param eye the glowing part of the eye and its darker rim */
