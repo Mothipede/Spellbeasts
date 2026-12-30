@@ -8,6 +8,7 @@ import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.flag.FeatureFlags;
@@ -23,7 +24,7 @@ public final class MapsModule {
     /** The one lair, from the moment somebody holds the map for the first time. */
     static final DataComponentType<LairTarget> TARGET = component("map_target", LairTarget.CODEC);
 
-    public static final Item LAIR_MAP = ModItems.register("lair_map", LairMapItem::new, new Item.Properties().stacksTo(1));
+    public static final Item LAIR_MAP = ModItems.register("lair_map", LairMapItem::new, new Item.Properties().stacksTo(1).component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true));
     public static final MenuType<MapTableMenu> MAP_TABLE = Registry.register(BuiltInRegistries.MENU, Spellbeasts.id("map_table"),
             new MenuType<>(MapTableMenu::new, FeatureFlags.VANILLA_SET));
 

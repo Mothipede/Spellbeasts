@@ -27,6 +27,11 @@ import org.jspecify.annotations.Nullable;
  * {@code worldgen/structure_set}. The beast comes by itself, see {@link LairKeeper}.
  */
 public final class Lairs {
+    /** So close to the ground in front of the way in one has got there, in blocks. */
+    private static final int AT_THE_ENTRANCE = 8;
+    /** So far above or below the beast's place one is still in its room, and not on the land over it. */
+    private static final int IN_THE_ROOM = 7;
+
     static final StructureType<LairStructure> LAIR =
             Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Spellbeasts.id("lair"), () -> LairStructure.CODEC);
     /** What lies in the chest at the end, if a lair has nothing of its own. */
@@ -98,6 +103,26 @@ public final class Lairs {
     public static BlockPos entrance(StructureStart start) {
         StructurePiece first = start.getPieces().getFirst();
         return first instanceof LairPiece piece ? piece.inWorld(piece.entrance()) : first.getBoundingBox().getCenter();
+    }
+
+    /**
+     * Whether a map that leads there has done its work: at the way in, or in the beast's room for those who get in otherwise.
+     * Anywhere in the lair isn't enough, because one can stand on top of it and still be 80 blocks away from the way in.
+     */
+    public static boolean hasReached(StructureStart start, BlockPos pos) {
+        if (!(start.getPieces().getFirst() instanceof LairPiece)) {
+            return start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().inflatedBy(3).isInside(pos));
+        }
+        BlockPos entrance = entrance(start);
+        if (isNear(pos, entrance, AT_THE_ENTRANCE, AT_THE_ENTRANCE)) {
+            return true;
+        }
+        return start.getPieces().stream().anyMatch(piece -> piece instanceof LairPiece room && room.home() != null
+                && isNear(pos, room.inWorld(room.home()), room.homeRadius() + 2, IN_THE_ROOM));
+    }
+
+    private static boolean isNear(BlockPos pos, BlockPos place, int around, int height) {
+        return Math.abs(pos.getY() - place.getY()) <= height && Math.hypot(pos.getX() - place.getX(), pos.getZ() - place.getZ()) <= around;
     }
 
     /** The lair that has a part at this place, beaten or not, or null. Never loads a chunk. */
