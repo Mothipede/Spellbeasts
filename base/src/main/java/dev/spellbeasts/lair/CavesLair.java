@@ -86,7 +86,6 @@ final class CavesLair extends LairDesign {
                 Mix.of(Blocks.ANDESITE, Blocks.STONE), STONE, Mix.of(Blocks.GRANITE, Blocks.STONE), STONE};
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.COARSE_DIRT, Blocks.STONE);
         private static final Mix MASONRY = Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS);
-        private static final Mix RUBBLE = Mix.of(Blocks.COBBLESTONE, Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF);
 
         private static final Block TIMBER = Blocks.DARK_OAK_LOG;
         private static final Block HEWN = Blocks.STRIPPED_SPRUCE_LOG;
