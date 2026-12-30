@@ -26,8 +26,11 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -271,6 +274,13 @@ public final class LairTests {
                     helper.assertFalse(player[0].gameMode.destroyBlock(own), "Stone that nobody placed should hold too");
                     LairKeeper.placed(level, own);
                     helper.assertTrue(player[0].gameMode.destroyBlock(own), "One's own blocks can be taken away");
+                    // The scorpion's trick needs water in here. Straight down, onto the floor in front of the feet.
+                    player[0].setXRot(90);
+                    ItemStack bucket = new ItemStack(Items.WATER_BUCKET);
+                    player[0].setItemInHand(InteractionHand.MAIN_HAND, bucket);
+                    player[0].gameMode.useItem(player[0], level, bucket, InteractionHand.MAIN_HAND);
+                    helper.assertTrue(level.getBlockState(player[0].blockPosition()).is(Blocks.WATER), "Water can be poured out in a lair");
+                    helper.assertTrue(player[0].getMainHandItem().is(Items.BUCKET), "The bucket should be empty");
                     // Lost without a fight.
                     first[0].remove(Entity.RemovalReason.KILLED);
                 })
