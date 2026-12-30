@@ -18,7 +18,9 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
@@ -87,6 +89,10 @@ public final class PlacePictures implements FabricClientGameTest {
                 client.options.broadcastOptions();
             });
             for (Kind kind : Arrays.stream(Kind.values()).filter(kind -> kind.getSerializedName().startsWith(part)).toList()) {
+                if (!kind.isInPlay()) {
+                    world.getServer().runOnServer(server -> assertNone(server, kind));
+                    continue;
+                }
                 for (List<Found> nearest : world.getServer().computeOnServer(server -> find(server, kind))) {
                     all.add(shootFirstComplete(nearest));
                 }
@@ -106,6 +112,18 @@ public final class PlacePictures implements FabricClientGameTest {
             }
             Spellbeasts.LOGGER.info("PLACES all {} are complete after a restart", all.size());
         }
+    }
+
+    /** A place that is kept for the add-on must not be in a world of the base mod. */
+    private static void assertNone(MinecraftServer server, Kind kind) {
+        ServerLevel level = new Found(kind, null).level(server);
+        var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(kind.getSerializedName())));
+        var found = level.findNearestMapStructure(HolderSet.direct(structure), BlockPos.ZERO, REACH, false);
+        if (found != null) {
+            throw new AssertionError("The base mod has a " + kind.getSerializedName() + " at " + found);
+        }
+        Spellbeasts.LOGGER.info("PLACES {}: none, as it should be without the add-on", kind.getSerializedName());
     }
 
     /** The nearest few of each look. */

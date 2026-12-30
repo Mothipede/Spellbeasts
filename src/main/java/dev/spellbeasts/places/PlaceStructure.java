@@ -3,6 +3,7 @@ package dev.spellbeasts.places;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -52,6 +53,10 @@ public final class PlaceStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
+        if (!kind.isInPlay()) {
+            // The game then takes another place of the same set for this spot.
+            return Optional.empty();
+        }
         for (int i = 0; i < TRIES; i++) {
             // Anywhere in the chunk where all of it fits in.
             BlockPos corner = context.chunkPos().getBlockAt(context.random().nextInt(17 - PlacePiece.SIZE), 0, context.random().nextInt(17 - PlacePiece.SIZE));
@@ -109,6 +114,11 @@ public final class PlaceStructure extends Structure {
         Kind(String name, Maker maker) {
             this.name = name;
             this.maker = maker;
+        }
+
+        /** In the base mod beasts live only in lairs and cages, so the dens wait for the add-on. */
+        boolean isInPlay() {
+            return this != BEAST_DEN || SpellbeastsConfig.isExtended();
         }
 
         boolean isInLake() {
