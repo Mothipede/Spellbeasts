@@ -60,7 +60,7 @@ public final class ModItems {
                 .title(Component.translatable("itemGroup.spellbeasts"))
                 .icon(RuneItems.RUNE::getDefaultInstance)
                 .displayItems((parameters, output) -> {
-                    BeastTypes.all().forEach(type -> output.accept(type.spawnEgg()));
+                    BeastTypes.inPlay().forEach(type -> output.accept(type.spawnEgg()));
                     if (!SpellbeastsConfig.isExtended()) {
                         return;
                     }

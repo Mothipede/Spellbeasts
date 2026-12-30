@@ -1,7 +1,6 @@
 package dev.spellbeasts.test;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.clinger.ClingerModule;
@@ -212,9 +211,7 @@ public final class NightHunterScenes implements FabricClientGameTest {
         if (name != null) {
             fighter.setCustomName(Component.literal(name));
             fighter.setCustomNameVisible(true);
-            if (fighter instanceof BeastEntity beast) {
-                beast.setSecondSkin(name.equals("B"));
-            }
+            fighter.setSecondSkin(name.equals("B"));
         }
         level.addFreshEntity(fighter);
         return fighter;

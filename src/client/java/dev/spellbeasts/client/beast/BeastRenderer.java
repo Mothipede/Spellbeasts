@@ -167,10 +167,10 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         Attack attack = fighter.shownAttack();
         state.attack = attack == null ? null : attack.name();
         state.isOpen = fighter.isOpen();
+        state.isSecond = fighter.showsSecondSkin();
         if (fighter instanceof BeastEntity beast) {
             state.isWeak = beast.isWeak();
             state.isRare = beast.isRare();
-            state.isSecond = beast.showsSecondSkin();
             state.eating = beast.eating.getFactor(partialTicks);
             state.sleeping = beast.sleeping.getFactor(partialTicks);
         }

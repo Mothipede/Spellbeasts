@@ -59,7 +59,8 @@ About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback 
 Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - **Redesign:** Riptail, Rimehare (a killer rabbit), Kitefox, Mockmonkey, Stag.
 - **A bit meaner:** Hushmoth.
-- **Keep:** Stormheron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Clinger, Gone Cat, Glutton Hound, Binder, Keymaster.
+- **Keep:** Stormheron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Binder, Keymaster, and for the add-on Clinger, Gone Cat and Glutton Hound.
+- **Two skins:** every beast, every Binder and the Keymaster in his hold have two, and chance picks one for each.
 - The penguin must be dangerous too: nothing that waddles around harmlessly.
 
 ## Places
@@ -71,9 +72,9 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
 
 ## Dying to a beast
-Your things stay at the lair. All your runes lose one use. You are cursed: one armor piece gets Curse of Binding, and you get a lasting bad effect after the Clinger, the Gone Cat or the Glutton Hound. Milk doesn't remove it. Beating the same kind of beast lifts both (my pick).
+Your things stay at the lair. All your runes lose one use. You are cursed: one armor piece gets Curse of Binding, and you get a lasting bad effect. Milk doesn't remove it. Beating the same kind of beast lifts both (my pick). The three effects are Heavy Limbs (slower), Thin Blood (two hearts fewer) and Hollow Gut (hungry twice as fast), and any beast can leave any of them.
 
-**Night hunters:** those three stay in the base mod and hunt you on rare nights.
+**Night hunters:** the Clinger, the Gone Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
 
 ## The big vanilla bosses
 - **Ender Dragon:** a bit stronger, a few new attacks. The first win gives +2 to every enchantment on your runed items, every later one +1. Normal maximums.
@@ -83,7 +84,7 @@ Your things stay at the lair. All your runes lose one use. You are cursed: one a
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.
 
 ## Saved for the add-on, "Spellbeasts Extended"
-**Never delete any of this.** It is switched off in the base mod and stays in the code: the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+**Never delete any of this.** It is switched off in the base mod and stays in the code: the night hunters (Clinger, Gone Cat, Glutton Hound), the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
 
 ## Done means
 Everything above is in the game. The automatic tests pass. Every beast, lair and building has been looked at in pictures from the running game. One jar, and a short guide on what to try first.
