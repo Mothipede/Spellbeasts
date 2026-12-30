@@ -86,8 +86,7 @@ final class EmberwolfPower extends BeastPower {
 - Nothing a power causes sets off another power.
 
 ## The journal
-It gets a page by itself. Its three texts are in `extended/src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. A fourth, `.enchantments`, names the enchantments of the game that it is really like, not those it is only partly, as in the table of `docs/POWERS.md`; leave it out if there are none. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
-It gets a page by itself. Its three texts are in `extended/src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. If it makes a pair with another beast, `.pair` hints at that once it is taken, on the pages of both. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
+It gets a page by itself. Its three texts are in `extended/src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. A fourth, `.enchantments`, names the enchantments of the game that it is really like, not those it is only partly, as in the table of `docs/POWERS.md`; leave it out if there are none. If it makes a pair with another beast, `.pair` hints at that once it is taken, on the pages of both. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
 
 ## Art
 ```

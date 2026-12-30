@@ -246,6 +246,17 @@ public final class PlaceTests {
         helper.succeed();
     }
 
+    @GameTest
+    public void everyLoreBookHasItsText(GameTestHelper helper) {
+        for (int book = 1; book <= 4; book++) {
+            for (String part : List.of("title", "1", "2", "3")) {
+                String key = "book.spellbeasts.archivists." + book + "." + part;
+                helper.assertTrue(Language.getInstance().has(key), key + " is missing");
+            }
+        }
+        helper.succeed();
+    }
+
     /** Whatever lives around a hide, its hunter has seen the tracks. */
     @GameTest
     public void theHunterKnowsEveryBeastOnLand(GameTestHelper helper) {

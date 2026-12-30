@@ -6,6 +6,7 @@ import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.ModStats;
 import net.minecraft.core.particles.ParticleTypes;
@@ -37,8 +38,13 @@ public final class Capture {
         if (beast.holdsPower()) {
             boolean taken = weapon != null && bind(level, beast, weapon);
             boolean passedOn = beast.onPowerLeaves(level, taken);
+            ExtendedBeast extra = ExtendedBeast.of(beast);
+            if (!passedOn && !extra.isBorrowed() && !extra.isOwed() && beast.winner() instanceof ServerPlayer winner) {
+                // As in the base mod. One that came out of somebody's item was won before.
+                Rewards.beaten(winner, beast);
+            }
             // One that burns or falls to death after a player's blow is their kill too, unless it goes back to its owner.
-            Player credited = killer != null || ExtendedBeast.of(beast).isOwed() ? killer : beast.getLastHurtByPlayer();
+            Player credited = killer != null || extra.isOwed() ? killer : beast.getLastHurtByPlayer();
             if (credited instanceof ServerPlayer player && !taken && !passedOn) {
                 dropEssence(level, beast);
                 // One that is hit with a hot weapon and then falls to its death wasn't lost for want of heat.

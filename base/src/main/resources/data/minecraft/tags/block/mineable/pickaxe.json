@@ -1,7 +1,7 @@
 {
   "values": [
-    "spellbeasts:petrified_bone",
     "spellbeasts:trophy",
-    "spellbeasts:rune_stone"
+    "spellbeasts:rune_stone",
+    "spellbeasts:petrified_bone"
   ]
 }

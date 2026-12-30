@@ -4,17 +4,25 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.QuartPos;
+import net.minecraft.server.level.ChunkLevel;
+import net.minecraft.server.level.ChunkResult;
+import net.minecraft.server.level.ServerChunkCache;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.Ticket;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Util;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
-import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacement;
@@ -34,6 +42,9 @@ final class LairSearch {
     private static final int[][] SPOTS = {{8, 8}, {0, 0}, {15, 0}, {0, 15}, {15, 15}};
     private static final int[] HEIGHTS = {0, 80, -50, -100};
 
+    /** Keeps the chunk that is being looked at until its lairs are worked out. */
+    static final TicketType TICKET = new TicketType(30 * 20, TicketType.FLAG_LOADING);
+
     private final ServerLevel level;
     private final BlockPos from;
     private final int range;
@@ -45,6 +56,8 @@ final class LairSearch {
     private int ring;
     /** The next square of the ring. */
     private int square;
+    /** The chunk of this square, whose lairs are worked out in the background. Null until it is asked for. */
+    private @Nullable CompletableFuture<ChunkResult<ChunkAccess>> chunk;
     private @Nullable StructureStart nearest;
     private double nearestDistance = Double.MAX_VALUE;
 
@@ -81,7 +94,7 @@ final class LairSearch {
         return Math.hypot(pos.getX() - from.getX(), pos.getZ() - from.getZ()) > range / 4.0;
     }
 
-    /** Goes on for about so long. Always looks at one square at least, or a slow server would never find anything. */
+    /** Goes on for about so long. Always looks at one square at least, or a slow server would never find anything. Stops at one whose land isn't made yet. */
     void step(long nanos) {
         long end = System.nanoTime() + nanos;
         do {
@@ -97,7 +110,10 @@ final class LairSearch {
                 square = 0;
                 continue;
             }
-            look(spread, sets.getFirst().getValue());
+            if (!look(spread, sets.getFirst().getValue())) {
+                return;
+            }
+            chunk = null;
             square++;
             if (square >= Math.max(1, 8 * ring)) {
                 ring++;
@@ -106,8 +122,8 @@ final class LairSearch {
         } while (System.nanoTime() < end);
     }
 
-    /** Looks at the current square. */
-    private void look(RandomSpreadStructurePlacement spread, List<Holder<Structure>> lairs) {
+    /** Looks at the current square. @return false if it has to be looked at again in a later tick */
+    private boolean look(RandomSpreadStructurePlacement spread, List<Holder<Structure>> lairs) {
         int x = 0;
         int z = 0;
         if (ring > 0) {
@@ -120,25 +136,38 @@ final class LairSearch {
                 default -> { x = -ring; z = -along; }
             }
         }
-        ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
+        ChunkPos pos = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
                 (from.getX() >> 4) + x * spread.spacing(), (from.getZ() >> 4) + z * spread.spacing());
-        double distance = Math.hypot(chunk.getMiddleBlockX() - from.getX(), chunk.getMiddleBlockZ() - from.getZ());
-        if (distance >= Math.min(nearestDistance, range)) {
-            return;
+        double distance = Math.hypot(pos.getMiddleBlockX() - from.getX(), pos.getMiddleBlockZ() - from.getZ());
+        // The biome rules out most squares. Only the others have to measure their land, which takes hundreds of times as long.
+        if (distance >= Math.min(nearestDistance, range) || lairs.stream().noneMatch(lair -> hasBiomeFor(lair.value(), pos))) {
+            return true;
         }
+        if (chunk == null) {
+            chunk = load(pos);
+        }
+        if (!chunk.isDone()) {
+            return false;
+        }
+        ChunkAccess made = chunk.join().orElse(null);
         for (Holder<Structure> lair : lairs) {
-            // Both rule out squares without making any land. The biome comes first, because the lairs themselves only ask for it
-            // after they have measured the land, and that takes a hundred times as long.
-            if (!hasBiomeFor(lair.value(), chunk) || level.structureManager().checkStructurePresence(chunk, lair.value(), spread, false) == StructureCheckResult.START_NOT_PRESENT) {
-                continue;
-            }
-            StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(lair.value());
+            StructureStart start = made == null ? null : made.getStartForStructure(lair.value());
             if (start != null && wanted.test(start)) {
                 nearest = start;
                 nearestDistance = distance;
-                return;
+                break;
             }
         }
+        return true;
+    }
+
+    /** Works out which structures begin in this chunk, and nothing more of it. */
+    private CompletableFuture<ChunkResult<ChunkAccess>> load(ChunkPos pos) {
+        ServerChunkCache chunks = level.getChunkSource();
+        chunks.addTicket(new Ticket(TICKET, ChunkLevel.byStatus(ChunkStatus.STRUCTURE_STARTS)), pos);
+        // Asked from another thread, because on its own the server waits for the answer.
+        return CompletableFuture.supplyAsync(() -> chunks.getChunkFuture(pos.x(), pos.z(), ChunkStatus.STRUCTURE_STARTS, true), Util.backgroundExecutor())
+                .thenCompose(Function.identity());
     }
 
     /** Whether the chunk has a biome for this lair at its corners or in its middle, at the surface or in the caves below. */

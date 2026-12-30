@@ -3,7 +3,7 @@
   "id": "spellbeasts",
   "version": "${version}",
   "name": "Spellbeasts",
-  "description": "Magic lives in wild beasts, and it goes into whatever you kill them with.",
+  "description": "Magic lives in wild beasts. Beat them in their lairs, and it makes your enchantments stronger.",
   "icon": "assets/spellbeasts/icon.png",
   "environment": "*",
   "entrypoints": {

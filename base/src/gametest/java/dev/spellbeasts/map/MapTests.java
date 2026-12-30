@@ -19,6 +19,7 @@ import net.minecraft.core.HolderSet;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.resources.Identifier;
@@ -205,7 +206,7 @@ public final class MapTests {
     // The search
 
     /** Lairs in several squares: the closest one is found, and the next one if that is beaten. */
-    @GameTest
+    @GameTest(maxTicks = 2000)
     public void theSearchFindsTheClosest(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Holder<Structure> lair = lair(level);
@@ -218,21 +219,21 @@ public final class MapTests {
                 .sorted(Comparator.comparingDouble(chunk -> Math.hypot(chunk.getMiddleBlockX() - from.getX(), chunk.getMiddleBlockZ() - from.getZ()))).toList();
         chunks.forEach(chunk -> put(level, lair, chunk, chunk.getBlockAt(8, 5, 8)));
         Set<ChunkPos> beaten = new HashSet<>();
+        GameTestSequence sequence = helper.startSequence();
         for (ChunkPos expected : chunks) {
             LairSearch search = new LairSearch(level, from, LairSearch.FARTHEST, HolderSet.direct(lair), start -> !beaten.contains(start.getChunkPos()));
             helper.assertFalse(search.isDone(), "There is something to look through");
-            for (int step = 0; step < 100_000 && !search.isDone(); step++) {
-                search.step(0);
-            }
-            helper.assertTrue(search.isDone() && search.nearest() != null, "Found nothing");
-            helper.assertValueEqual(search.nearest().getChunkPos(), expected, "the closest that isn't beaten");
-            beaten.add(expected);
+            sequence.thenWaitUntil(() -> finish(helper, search)).thenExecute(() -> {
+                helper.assertTrue(search.nearest() != null, "Found nothing");
+                helper.assertValueEqual(search.nearest().getChunkPos(), expected, "the closest that isn't beaten");
+                beaten.add(expected);
+            });
         }
-        helper.succeed();
+        sequence.thenSucceed();
     }
 
     /** A lair two squares away is too far for a weak map. */
-    @GameTest
+    @GameTest(maxTicks = 2000)
     public void aWeakMapDoesNotLookFar(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         Holder<Structure> lair = lair(level);
@@ -241,14 +242,19 @@ public final class MapTests {
         ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
                 (from.getX() >> 4) + 3 * spread.spacing(), from.getZ() >> 4);
         put(level, lair, chunk, chunk.getBlockAt(8, 5, 8));
+        GameTestSequence sequence = helper.startSequence();
         for (MapStrength strength : MapStrength.values()) {
             LairSearch search = new LairSearch(level, from, strength.range(), HolderSet.direct(lair), start -> true);
-            for (int step = 0; step < 100_000 && !search.isDone(); step++) {
-                search.step(0);
-            }
-            helper.assertTrue(search.isDone() && (search.nearest() == null) == (strength == MapStrength.WEAK), strength + " found " + search.nearest());
+            sequence.thenWaitUntil(() -> finish(helper, search)).thenExecute(() ->
+                    helper.assertTrue((search.nearest() == null) == (strength == MapStrength.WEAK), strength + " found " + search.nearest()));
         }
-        helper.succeed();
+        sequence.thenSucceed();
+    }
+
+    /** Goes on with a search. The land is made in the background, so this takes some ticks. */
+    private static void finish(GameTestHelper helper, LairSearch search) {
+        search.step(50_000_000);
+        Fixtures.assertInTime(helper, search.isDone(), "Still looking");
     }
 
     /** The whole way: a new map is held, finds a lair, and shows prints. */

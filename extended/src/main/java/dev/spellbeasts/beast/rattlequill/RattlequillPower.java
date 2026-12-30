@@ -123,7 +123,7 @@ public final class RattlequillPower extends BeastPower {
     @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
-            case MELEE, RANGED -> new Object[] {SCATTER_AT.text(level), percent(SCATTER, level)};
+            case MELEE, RANGED -> new Object[] {SCATTER_AT.text(level), SCATTER.percent(level)};
             case TOOLS -> new Object[] {REACH.text(level)};
             case GUARD -> new Object[] {GUARD.text(level)};
             case ARMOUR -> new Object[] {THORNS.text(level)};
@@ -132,10 +132,6 @@ public final class RattlequillPower extends BeastPower {
 
     @Override
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
-        return slot == EquipmentSlot.CHEST ? new Object[] {percent(COAT, level)} : null;
-    }
-
-    private static int percent(ByLevel table, int level) {
-        return Math.round(table.at(level) * 100);
+        return slot == EquipmentSlot.CHEST ? new Object[] {COAT.percent(level)} : null;
     }
 }

@@ -35,23 +35,42 @@ public final class RuneStonePictures implements FabricClientGameTest {
             context.waitTicks(20);
             Sheet sheet = new Sheet(context, "rune_stone", 1280, 720);
             sheet.shoot("empty, between vanilla blocks");
-            server.runCommand("tp @a 0.5 -59.6 -0.9 0 42");
+            server.runCommand("tp @a 0.5 -59.8 -0.9 0 32");
             server.runOnServer(running -> stone(running.overworld()).setFragments(3));
             context.waitTicks(10);
             sheet.shoot("three fragments");
+            // Every tick of it, for a clip. A picture takes longer than a tick, so the game waits for it.
+            server.runCommand("tick freeze");
+            Sheet clip = new Sheet(context, "rune_stone_clip", 640, 360);
+            for (int count = 0; count <= RuneStoneBlock.FRAGMENTS; count++) {
+                int fragments = count;
+                server.runOnServer(running -> stone(running.overworld()).setFragments(fragments));
+                for (int i = 0; i < 4 && count < RuneStoneBlock.FRAGMENTS; i++) {
+                    server.runCommand("tick step 1");
+                    context.waitTicks(3);
+                    clip.shoot("");
+                }
+            }
             server.runOnServer(running -> {
                 ServerLevel level = running.overworld();
-                stone(level).setFragments(4);
                 stone(level).begin();
                 level.setBlockAndUpdate(AT, RuneItems.STONE.defaultBlockState().setValue(RuneStoneBlock.LIT, true));
                 level.scheduleTick(AT, RuneItems.STONE, RuneStoneBlock.TAKES);
             });
-            context.waitTicks(8);
-            sheet.shoot("they shake");
-            context.waitTicks(5);
-            sheet.shoot("they fly together");
-            context.waitTicks(35);
-            sheet.shoot("the rune");
+            for (int i = 0; i < 50; i++) {
+                server.runCommand("tick step 1");
+                context.waitTicks(3);
+                clip.shoot("");
+                if (i == 8) {
+                    sheet.shoot("they shake");
+                } else if (i == 14) {
+                    sheet.shoot("they fly together");
+                } else if (i == 40) {
+                    sheet.shoot("the rune");
+                }
+            }
+            server.runCommand("tick unfreeze");
+            clip.save();
             sheet.save();
         }
     }

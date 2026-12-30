@@ -24,6 +24,8 @@ public class Catcher extends Binder {
 
     /** Blocks a tick that he steps into his slap, because whoever moves is out of his reach by the time it lands. */
     private static final double SLAP_STEP = 0.7;
+    /** Any closer and he stands in the player's face, where neither can see what he does. */
+    private static final double SLAP_STOP = 2;
     /** Fast enough to catch up with someone who runs from him. */
     private static final double HOOK_SPEED = 1.8;
     private static final double THROW_FROM = 6;
@@ -78,7 +80,9 @@ public class Catcher extends Binder {
             if (SLAP.isActive(tick)) {
                 // Narrow, because he comes along: whoever backs off or turns round in time gets away.
                 strikeInFront(SLAP, 70);
-                dash(SLAP_STEP);
+                // He slides on for about twice as far as he steps.
+                double room = getTarget() == null ? SLAP_STEP : (distanceTo(getTarget()) - SLAP_STOP) / 2;
+                dash(Math.clamp(room, 0, SLAP_STEP));
             }
         } else if (tick < CHAIN_THROW.windUp()) {
             if (tick % 5 == 0) {

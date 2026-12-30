@@ -25,6 +25,7 @@ abstract class AnvilMenuMixin extends ItemCombinerMenu {
     /** How many of the second item are used up. */
     @Shadow
     private int repairItemCountCost;
+
     private AnvilMenuMixin(MenuType<?> type, int id, Inventory inventory, ContainerLevelAccess access, ItemCombinerMenuSlotDefinition slots) {
         super(type, id, inventory, access, slots);
     }

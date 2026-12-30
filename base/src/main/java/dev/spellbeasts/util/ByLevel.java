@@ -18,4 +18,9 @@ public record ByLevel(float... values) {
     public String text(int level) {
         return new BigDecimal(Float.toString(at(level))).stripTrailingZeros().toPlainString();
     }
+
+    /** The number for a tooltip that shows this part of a whole in percent: 24 for 0.24. */
+    public int percent(int level) {
+        return Math.round(at(level) * 100);
+    }
 }

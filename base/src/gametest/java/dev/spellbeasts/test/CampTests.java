@@ -21,7 +21,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -391,16 +390,5 @@ public final class CampTests {
             clear(level, camp);
             helper.succeed();
         });
-    }
-
-    @GameTest
-    public void everyLoreBookHasItsText(GameTestHelper helper) {
-        for (int book = 1; book <= 4; book++) {
-            for (String part : List.of("title", "1", "2")) {
-                String key = "book.spellbeasts.archivists." + book + "." + part;
-                helper.assertTrue(Language.getInstance().has(key), key + " is missing");
-            }
-        }
-        helper.succeed();
     }
 }

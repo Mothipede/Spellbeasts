@@ -36,6 +36,7 @@ public final class MapsModule {
     }
 
     public static void register() {
+        Registry.register(BuiltInRegistries.TICKET_TYPE, Spellbeasts.id("lair_search"), LairSearch.TICKET);
         Pawprints.register();
         MapTrail.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {

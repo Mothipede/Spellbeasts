@@ -6,7 +6,6 @@ import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.bat.BatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
-import java.util.List;
 import java.util.Locale;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;

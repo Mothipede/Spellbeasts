@@ -45,7 +45,7 @@ public final class RuneStoneBlock extends Block implements EntityBlock {
     static final SoundEvent TAKE = ModSounds.register("rune_stone.take");
     static final SoundEvent COMBINE = ModSounds.register("rune_stone.combine");
     static final SoundEvent DONE = ModSounds.register("rune_stone.done");
-    private static final VoxelShape SHAPE = Shapes.or(Block.column(14, 0, 3), Block.column(10, 3, 10), Block.column(16, 10, 14));
+    private static final VoxelShape SHAPE = Shapes.or(Block.column(14, 0, 3), Block.column(10, 3, 9), Block.column(16, 9, 14));
 
     RuneStoneBlock(Properties properties) {
         super(properties);
@@ -107,10 +107,10 @@ public final class RuneStoneBlock extends Block implements EntityBlock {
         }
         stone.setFragments(0);
         level.setBlockAndUpdate(pos, state.setValue(LIT, false));
-        ItemEntity rune = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + TOP + 0.1, pos.getZ() + 0.5, new ItemStack(RuneItems.RUNE), 0, 0.15, 0);
+        ItemEntity rune = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + TOP + 0.1, pos.getZ() + 0.5, new ItemStack(RuneItems.RUNE), 0, 0.08, 0);
         rune.setDefaultPickUpDelay();
         level.addFreshEntity(rune);
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5, pos.getY() + TOP + 0.3, pos.getZ() + 0.5, 12, 0.15, 0.1, 0.15, 0.1);
+        level.sendParticles(ParticleTypes.ENCHANTED_HIT, pos.getX() + 0.5, pos.getY() + TOP + 0.3, pos.getZ() + 0.5, 12, 0.15, 0.1, 0.15, 0.1);
         level.playSound(null, pos, DONE, SoundSource.BLOCKS, 1, 1);
     }
 

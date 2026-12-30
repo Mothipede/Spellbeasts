@@ -54,7 +54,8 @@ abstract class SitePiece extends BuiltPiece {
         int book = chance(x, y, z, LORE_BOOKS * 2) + 1;
         if (book <= LORE_BOOKS) {
             String key = "book.spellbeasts.archivists." + book;
-            lectern(level, pos, facing, Component.translatable(key + ".title"), Component.translatable(key + ".1"), Component.translatable(key + ".2"));
+            lectern(level, pos, facing, Component.translatable(key + ".title"),
+                    Component.translatable(key + ".1"), Component.translatable(key + ".2"), Component.translatable(key + ".3"));
         } else {
             level.setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing), Block.UPDATE_CLIENTS);
         }

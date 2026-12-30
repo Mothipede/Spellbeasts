@@ -55,7 +55,7 @@ public final class Journey implements FabricClientGameTest {
         if (System.getProperty("spellbeasts.beast", "").endsWith(":far")) {
             for (String seed : SEEDS) {
                 try (TestSingleplayerContext world = world(context, seed)) {
-                    world.getServer().runOnServer(server -> measure(server, seed));
+                    measure(context, world.getServer(), seed);
                 }
             }
             return;
@@ -88,27 +88,35 @@ public final class Journey implements FabricClientGameTest {
     }
 
     /** How far it is from the first step into the world to each kind of lair, to a camp and to the hold, and how long looking for it takes. */
-    private static void measure(MinecraftServer server, String seed) {
+    private static void measure(ClientGameTestContext context, TestServerContext world, String seed) {
         for (BeastGroup group : BeastGroup.values()) {
-            ServerLevel level = server.getLevel(group == BeastGroup.NETHER ? Level.NETHER : Level.OVERWORLD);
-            BlockPos from = player(server).blockPosition();
-            if (group == BeastGroup.NETHER) {
-                from = new BlockPos(from.getX() / 8, 64, from.getZ() / 8);
-            }
-            LairSearch search = new LairSearch(level, from, LairSearch.FARTHEST, level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(group.lairs()), start -> true);
-            long time = 0;
+            BlockPos from = world.computeOnServer(server -> {
+                BlockPos at = player(server).blockPosition();
+                return group == BeastGroup.NETHER ? new BlockPos(at.getX() / 8, 64, at.getZ() / 8) : at;
+            });
+            LairSearch search = world.computeOnServer(server -> {
+                ServerLevel level = server.getLevel(group == BeastGroup.NETHER ? Level.NETHER : Level.OVERWORLD);
+                return new LairSearch(level, from, LairSearch.FARTHEST, level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(group.lairs()), start -> true);
+            });
+            long begin = System.nanoTime();
             long longest = 0;
+            // The land is worked out in the background, so the server has to go on between two steps.
             while (!search.isDone()) {
-                long before = System.nanoTime();
-                search.step(3_000_000);
-                long step = System.nanoTime() - before;
-                time += step;
-                longest = Math.max(longest, step);
+                longest = Math.max(longest, world.computeOnServer(server -> {
+                    long before = System.nanoTime();
+                    search.step(3_000_000);
+                    return System.nanoTime() - before;
+                }));
+                context.waitTick();
             }
             StructureStart found = search.nearest();
-            Spellbeasts.LOGGER.info("JOURNEY {}: {} {} blocks away, {} ms of searching, longest step {} ms", seed, group.getSerializedName(),
-                    found == null ? "none" : (int) Math.sqrt(Lairs.entrance(found).distSqr(from)), time / 1_000_000, longest / 1_000_000);
+            Spellbeasts.LOGGER.info("JOURNEY {}: {} {} blocks away, found after {} ms, longest step {} ms", seed, group.getSerializedName(),
+                    found == null ? "none" : (int) Math.sqrt(Lairs.entrance(found).distSqr(from)), (System.nanoTime() - begin) / 1_000_000, longest / 1_000_000);
         }
+        world.runOnServer(server -> measureOwnSearch(server, seed));
+    }
+
+    private static void measureOwnSearch(MinecraftServer server, String seed) {
         for (String name : List.of("binder_camp", "keymaster_hold", "hunters_hide", "broken_wagon")) {
             long before = System.nanoTime();
             BlockPos at = locate(server.overworld(), name, player(server).blockPosition());
