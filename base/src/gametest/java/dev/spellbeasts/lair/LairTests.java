@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -640,10 +641,10 @@ public final class LairTests {
         return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
     }
 
-    /** Fences and bars join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
+    /** Fences, bars and the corners of stairs join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
     private static BlockState connected(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof CrossCollisionBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
+        return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof StairBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {
