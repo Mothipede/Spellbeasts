@@ -2,20 +2,30 @@ package dev.spellbeasts.client.beast.quarrymole;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.quarrymole.Quarrymole;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
-import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
+import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
+import dev.spellbeasts.client.beast.FlareLayer;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
-/** Draws the Quarrymole, and hides it in the rock until it bursts out. */
+/**
+ * Draws the Quarrymole, and hides it in the rock until it bursts out. The picks in the back of a rare one rattle when it is hit,
+ * stick out of the ground while it dives, and are in its hands while it splits the ground with them.
+ */
 final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             QuarrymoleAnimations.IDLE,
@@ -33,12 +43,17 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
     private static final float SLIDE_TICKS = 2;
     /** How deep its middle is in the rock, so that only the claws come through the cracks. */
     private static final float DEPTH = 0.7F;
+    /** When its hands close round the picks in its back during a fissure, and when they let go of them there. */
+    private static final float HAS_PICKS = 9;
+    private static final float PUTS_THEM_BACK = 62;
     /** The middle of its body above its feet. */
     private static final float MIDDLE = 0.4F;
 
     QuarrymoleRenderer(EntityRendererProvider.Context context) {
         super(context, QuarrymoleModule.TYPE,
-                new BeastModel<>(context.bakeLayer(QuarrymoleClientModule.LAYER), ANIMATIONS, "head"), 0.5F);
+                new Model(context.bakeLayer(QuarrymoleClientModule.LAYER)), 0.5F);
+        addLayer(new FlareLayer<>(this, state -> Spellbeasts.id("textures/entity/quarrymole/" + FlareLayer.name("quarrymole", state) + ".png"),
+                state -> state.flare));
     }
 
     /** How far it is still in the rock, and behind which side of a block. */
@@ -46,6 +61,36 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         /** 1 is all the way in, 0 is out. */
         float inRock;
         Direction face = Direction.UP;
+        /** How bright the ore in its fur is, 0 to 1. */
+        float flare;
+        /** Whether it has two of the picks from its back in its hands. */
+        boolean holdsPicks;
+    }
+
+    /** The usual movements, and the picks. */
+    private static final class Model extends BeastModel<State> {
+        private final List<ModelPart> inItsBack;
+        private final List<ModelPart> inItsHands;
+
+        private Model(ModelPart root) {
+            super(root, ANIMATIONS, "head");
+            Function<String, @Nullable ModelPart> parts = root.createPartLookup();
+            inItsBack = List.of(parts.apply("rare_1"), parts.apply("rare_2"));
+            // The one in the right hand is the mirror image of number 4.
+            inItsHands = List.of(parts.apply("rare_4"), parts.apply("rare_16"));
+        }
+
+        @Override
+        public void setupAnim(State state) {
+            super.setupAnim(state);
+            inItsBack.forEach(pick -> pick.visible = state.isRare && !state.holdsPicks);
+            inItsHands.forEach(pick -> pick.visible = state.isRare && state.holdsPicks);
+            if (state.hasRedOverlay) {
+                float rattle = 0.16F * Mth.sin(state.ageInTicks * 2.4F);
+                inItsBack.getFirst().zRot += rattle;
+                inItsBack.getLast().zRot -= rattle;
+            }
+        }
     }
 
     @Override
@@ -53,12 +98,13 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         return new State();
     }
 
-    /** Nothing is drawn while it is hidden, except the claws in the cracks. */
+    /** Nothing is drawn while it is hidden, except the claws in the cracks, and the shafts in the back of a rare one that dives. */
     @Override
     public boolean shouldRender(Quarrymole mole, Frustum culler, double camX, double camY, double camZ, float partialTicks) {
         // Weak, it cracks three spots at once. Claws would give away the real one.
-        boolean showsClaws = mole.shownAttack() != null && "burst".equals(mole.shownAttack().name()) && !mole.isWeak();
-        return (!mole.isHidden() || showsClaws) && super.shouldRender(mole, culler, camX, camY, camZ, partialTicks);
+        String attack = mole.shownAttack() == null ? "" : mole.shownAttack().name();
+        boolean showsSomething = attack.equals("burst") && !mole.isWeak() || attack.equals("upheaval");
+        return (!mole.isHidden() || showsSomething) && super.shouldRender(mole, culler, camX, camY, camZ, partialTicks);
     }
 
     @Override
@@ -66,7 +112,21 @@ final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRende
         super.extractRenderState(mole, state, partialTicks);
         state.face = mole.burstFace();
         float ticks = state.action.getTimeInMillis(state.ageInTicks) / 50F;
+        // Ore lights up when it is struck, too, as redstone does.
+        state.flare = Math.max(state.hasRedOverlay ? 1 : 0, FlareLayer.strength(mole, partialTicks));
+        state.holdsPicks = "fissure".equals(state.attack) && ticks >= HAS_PICKS && ticks < PUTS_THEM_BACK;
         state.inRock = "burst".equals(state.attack) ? Math.clamp(1 - (ticks - IN_ROCK_TICKS) / SLIDE_TICKS, 0, 1) : 0;
+    }
+
+    /** In the ground it is dark, but what sticks out of it is not. */
+    @Override
+    protected int getSkyLightLevel(Quarrymole mole, BlockPos pos) {
+        return super.getSkyLightLevel(mole, mole.isHidden() ? pos.above() : pos);
+    }
+
+    @Override
+    protected int getBlockLightLevel(Quarrymole mole, BlockPos pos) {
+        return super.getBlockLightLevel(mole, mole.isHidden() ? pos.above() : pos);
     }
 
     /** Its shadow grows as it comes out. In the rock it would lie in the air in front of it. */

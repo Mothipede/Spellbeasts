@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -20,12 +21,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.animal.cow.Cow;
 
 /**
  * Pictures of what only the Quarrymole does, seen by the player it attacks: coming out of a wall, a floor and a ceiling,
- * three cracks at once, and a mound. The shared pictures have no rock. Writes {@code build/pictures/quarrymole_scenes.png},
+ * three cracks at once, and a mound. Then some of them again from the side, with a cow as the target. The shared pictures have no rock. Writes {@code build/pictures/quarrymole_scenes.png},
  * one row for each scene, one picture every 4 ticks.
  */
 public final class QuarrymoleScenes implements FabricClientGameTest {
@@ -76,6 +80,11 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
             }, 4);
             rare(Quarrymole.FISSURE, 7);
             rare(Quarrymole.UPHEAVAL, 9);
+            command("gamemode spectator @p");
+            fromTheSide(Quarrymole.RAKE, false, 1.4, 3);
+            fromTheSide(Quarrymole.FISSURE, true, 3, 6);
+            // Far enough to see the shafts cut through the ground on the way, near enough to stay in the picture.
+            fromTheSide(Quarrymole.UPHEAVAL, true, 4, 6);
         }
         save();
     }
@@ -87,6 +96,25 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
             mole.setYBodyRot(180);
             mole.setRare(true);
             Poses.attack(mole, attack);
+        }, ticksBetween);
+    }
+
+    /** The same with a cow as the target, to see what its body does. */
+    private void fromTheSide(Attack attack, boolean rare, double distance, int ticksBetween) {
+        scene(0, mole -> {
+            ServerLevel level = (ServerLevel) mole.level();
+            Cow cow = EntityTypes.COW.create(level, EntitySpawnReason.COMMAND);
+            cow.snapTo(-0.5, STAND.getY(), 3.2 - distance, 90, 0);
+            cow.setNoAi(true);
+            cow.getAttribute(Attributes.MAX_HEALTH).setBaseValue(1000);
+            cow.setHealth(1000);
+            level.addFreshEntity(cow);
+            mole.snapTo(-0.5, STAND.getY(), 3.2, 180, 0);
+            mole.setYBodyRot(180);
+            mole.setRare(rare);
+            mole.setTarget(cow);
+            Poses.attack(mole, attack);
+            level.players().getFirst().teleportTo(level, 3.8, STAND.getY(), 3.2 - distance / 2, Set.of(), 90, 24, true);
         }, ticksBetween);
     }
 
@@ -107,7 +135,12 @@ public final class QuarrymoleScenes implements FabricClientGameTest {
     /** Sets everything back, lets the mole begin, and takes a row of pictures. */
     private void scene(int pitch, Start start, int ticksBetween) {
         command(String.format(Locale.ROOT, "tp @p %.1f %d %.1f 0 %d", 0.5, STAND.getY(), 0.5, pitch));
-        command("kill @e[type=!minecraft:player]");
+        // Killed, they would leave clouds and meat in the picture.
+        world.getServer().runOnServer(server -> {
+            List<Entity> all = new ArrayList<>();
+            server.overworld().getAllEntities().forEach(all::add);
+            all.stream().filter(entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
+        });
         context.waitTicks(25);
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
