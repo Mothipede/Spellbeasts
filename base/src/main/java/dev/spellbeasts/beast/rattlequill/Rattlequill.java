@@ -96,12 +96,8 @@ public final class Rattlequill extends BeastEntity {
     private final List<RattlequillSpine> quills = new ArrayList<>();
     /** How many of them players have pulled out. */
     private int pulled;
-    private boolean hasJustRushed;
-    private boolean hasJustRun;
     /** Whether its last run with the long quills has hurt somebody. */
     private boolean lancesHit;
-    /** Whether a rare one shoots all round next, and not at its target only. Drawn anew with each shot. */
-    private boolean wantsBurst = true;
 
     public Rattlequill(EntityType<? extends Rattlequill> type, Level level) {
         super(type, level);
@@ -133,25 +129,16 @@ public final class Rattlequill extends BeastEntity {
             }
             growBack();
         }
-        if (distance < RUSH_RANGE && !hasJustRushed
-                && !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), RUSH.reach() + 1)) {
-            hasJustRushed = true;
-            return RUSH;
-        }
-        if (!canShoot) {
-            return null;
-        }
-        hasJustRushed = false;
-        if (isRare() && !hasJustRun && distance >= RUSH_RANGE
-                && !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), distance + 1)) {
-            hasJustRun = true;
-            return LANCES;
-        }
-        hasJustRun = false;
-        if (isRare() && rows() > ROWS / 2 && wantsBurst) {
-            return BURST;
-        }
-        return rows() <= ROWS / 2 && beastLevel() >= RAIN_LEVEL ? RAIN : VOLLEY;
+        boolean isNear = distance < RUSH_RANGE;
+        boolean isGroundSafe = !Abyss.isOnTheWay(level(), position(), target.position().subtract(position()), isNear ? RUSH.reach() + 1 : distance + 1);
+        boolean canRain = canShoot && rows() <= ROWS / 2 && beastLevel() >= RAIN_LEVEL;
+        return choose()
+                .add(isNear && isGroundSafe && lastAttack() != RUSH, RUSH, isCrowded() ? 12 : 8)
+                .add(canRain, RAIN, 4)
+                .add(canShoot && !canRain, VOLLEY, 3)
+                .add(canShoot && isRare() && rows() > ROWS / 2, BURST, isNear ? 5 : 2)
+                .add(canShoot && isRare() && !isNear && isGroundSafe, LANCES, 5)
+                .pick();
     }
 
     @Override
@@ -198,7 +185,6 @@ public final class Rattlequill extends BeastEntity {
 
     private void tickVolley(ServerLevel level, int tick) {
         if (tick == 0) {
-            wantsBurst = getRandom().nextBoolean();
             playSound(RattlequillModule.RATTLE, 1.5F, 1);
         } else if (tick == VOLLEY.windUp()) {
             shootFan(level, FAN);
@@ -210,7 +196,6 @@ public final class Rattlequill extends BeastEntity {
 
     private void tickBurst(ServerLevel level, int tick) {
         if (tick == 0) {
-            wantsBurst = getRandom().nextBoolean();
             playSound(RattlequillModule.RATTLE, 1.5F, 0.6F);
         } else if (tick == BURST.windUp()) {
             shootAround(level, 0);

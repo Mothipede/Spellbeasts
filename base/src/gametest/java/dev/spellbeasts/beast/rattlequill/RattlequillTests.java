@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.rattlequill;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.test.Runner;
 import java.util.Comparator;
@@ -169,14 +170,17 @@ public final class RattlequillTests {
 
     // Close by
 
-    @GameTest(structure = ARENA, maxTicks = 80)
+    @GameTest(structure = ARENA, maxTicks = 300)
     public void rushesBackwardsIntoWhoeverIsClose(GameTestHelper helper) {
         ServerPlayer player = arena(helper, new Vec3(12, 2, 9));
         Rattlequill beast = rattlequill(helper, player, START, 3);
         int[] tick = {0};
         helper.onEachTick(() -> {
             tick[0] += beast.currentAttack() == Rattlequill.RUSH ? 1 : 0;
-            if (player.getHealth() < 20) {
+            if (tick[0] == 0) {
+                // It may also begin with its quills.
+                heal(player);
+            } else if (player.getHealth() < 20) {
                 helper.assertTrue(tick[0] > Rattlequill.RUSH.windUp(), "It hurt at tick " + tick[0]);
                 helper.assertValueEqual(player.getHealth(), 6F, "health after the rush");
                 Vec3 way = beast.getDeltaMovement();
@@ -214,6 +218,9 @@ public final class RattlequillTests {
         boolean[] ran = {false};
         boolean[] burst = {false};
         helper.onEachTick(() -> {
+            if (beast.currentAttack() == null && !burst[0]) {
+                Poses.attack(beast, ran[0] ? Rattlequill.BURST : Rattlequill.LANCES);
+            }
             Attack attack = beast.currentAttack();
             if (attack == Rattlequill.LANCES && !beast.isWindingUp() && player.getHealth() < 20) {
                 helper.assertValueEqual(player.getHealth(), 20 - 15 * 1.15F, "health after its lances");
@@ -221,7 +228,6 @@ public final class RattlequillTests {
             }
             burst[0] |= attack == Rattlequill.BURST;
             if (burst[0] && attack == null) {
-                helper.assertTrue(ran[0], "It should have run first");
                 helper.assertValueEqual(quills(helper).size(), 16, "quills of two rings");
                 helper.assertValueEqual((int) quills(helper).stream().filter(RattlequillSpine::isLong).count(), 4, "long ones among them");
                 helper.assertValueEqual(beast.rows(), 2, "rows of quills left");
@@ -230,7 +236,7 @@ public final class RattlequillTests {
             }
             heal(player);
             // Back to where it began, because it throws the player.
-            if (attack == null && !burst[0]) {
+            if (attack == Rattlequill.BURST && !burst[0]) {
                 player.snapTo(helper.absoluteVec(CENTRE));
             }
         });
