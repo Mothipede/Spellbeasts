@@ -131,7 +131,7 @@ public final class HoldTests {
         helper.runAfterDelay(LOADING, () -> {
             ground(level, HOLD);
             BinderCommands.buildHold(level, HOLD, Direction.SOUTH);
-            PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 31));
+            PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 43));
             List<Keymaster> masters = level.getEntitiesOfClass(Keymaster.class, around);
             helper.assertTrue(masters.size() == 1, "One Keymaster should keep it, not " + masters);
             // Out of the way, or the beast would go for him.
@@ -173,7 +173,7 @@ public final class HoldTests {
             for (int look = 0; look < 4; look++) {
                 ground(level, CAMPS);
                 BinderCommands.buildCamp(level, CAMPS, Direction.from2DDataValue(look), look, look % 2 == 0);
-                PlaceTests.nothingFloats(helper, level, "camp " + look + ": ", box(CAMPS, 25));
+                PlaceTests.nothingFloats(helper, level, "camp " + look + ": ", box(CAMPS, 39));
             }
             CampTests.clear(level, CAMPS);
             helper.succeed();
@@ -181,12 +181,12 @@ public final class HoldTests {
     }
 
     private static BoundingBox box(BlockPos corner, int size) {
-        return new BoundingBox(corner.getX(), corner.getY() - 3, corner.getZ(), corner.getX() + size - 1, corner.getY() + 24, corner.getZ() + size - 1);
+        return new BoundingBox(corner.getX(), corner.getY() - 3, corner.getZ(), corner.getX() + size - 1, corner.getY() + 28, corner.getZ() + size - 1);
     }
 
     /** Level earth, and nothing on it. */
     private static void ground(ServerLevel level, BlockPos corner) {
-        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-1, -3, -1), corner.offset(31, 24, 31))) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-1, -3, -1), corner.offset(43, 28, 43))) {
             level.setBlockAndUpdate(pos, (pos.getY() < corner.getY() ? Blocks.DIRT : Blocks.AIR).defaultBlockState());
         }
     }

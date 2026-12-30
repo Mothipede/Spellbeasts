@@ -49,7 +49,7 @@ final class ReadingRoomPiece extends PlacePiece {
 
     /** Nothing but blocks of the normal game. */
     private static final Materials WOOD = new Materials(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.STRIPPED_SPRUCE_LOG,
-            Blocks.WATER, Blocks.BONE_BLOCK, Direction.Axis.X, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(),
+            Blocks.WATER, Blocks.STRIPPED_PALE_OAK_LOG, Direction.Axis.X, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(),
             Stream.of(DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW).map(color -> Blocks.DYED_TERRACOTTA.pick(color).defaultBlockState()).toList(), "sunken");
 
     /**

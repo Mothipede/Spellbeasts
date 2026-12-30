@@ -3,6 +3,5 @@
   "site": "camp",
   "biomes": "#spellbeasts:has_structure/binder_camp",
   "spawn_overrides": {},
-  "step": "surface_structures",
-  "terrain_adaptation": "beard_thin"
+  "step": "surface_structures"
 }

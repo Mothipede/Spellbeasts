@@ -86,7 +86,7 @@ final class HidePiece extends PlacePiece {
             }
         }
         drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState(), MIDDLE + 1, 11);
-        drop(level, chunk, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), MIDDLE - 1, 12);
+        drop(level, chunk, Blocks.CALCITE_SLAB.defaultBlockState(), MIDDLE - 1, 12);
         // A straw figure to practise on from above.
         drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState(), 10, 11);
         drop(level, chunk, Blocks.TARGET.defaultBlockState(), 10, 11);

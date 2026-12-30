@@ -58,7 +58,7 @@ public abstract class LairPiece extends BuiltPiece {
      * @param home       where the beast waits, or null if it is in another piece. At the height of its feet
      * @param homeRadius how far from there the beast goes, in blocks. Its room should lie within
      */
-    protected record Layout(int left, int right, int below, int above, int before, int behind,
+    public record Layout(int left, int right, int below, int above, int before, int behind,
                             BlockPos entrance, @Nullable BlockPos home, int homeRadius) {
     }
 
@@ -110,8 +110,10 @@ public abstract class LairPiece extends BuiltPiece {
         return layout.homeRadius;
     }
 
-    /** The room in which one fights the beast. Nothing in it may be in the way of its attacks. */
-    abstract Arena arena();
+    /** The room in which one fights the beast. Nothing in it may be in the way of its attacks. Null for places of others that are built in the same way. */
+    Arena arena() {
+        return null;
+    }
 
     /** From the coordinates of the piece to those of the world. */
     final BlockPos inWorld(BlockPos pos) {
