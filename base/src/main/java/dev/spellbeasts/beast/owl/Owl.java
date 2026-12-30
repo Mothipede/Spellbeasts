@@ -59,6 +59,7 @@ public final class Owl extends BeastEntity {
     private static final int LONGEST_FLIGHT = 200;
     /** Between landing and taking off again: time to get at it with a sword. */
     private static final int ON_FOOT_TICKS = 110;
+    private static final int SHORTEST_ON_FOOT = 30;
 
     /** How high above your feet its claws come when it goes for the head: over somebody who sneaks, not over one who stands. */
     private static final double HEAD = 1.5;
@@ -94,8 +95,6 @@ public final class Owl extends BeastEntity {
     private boolean aloft;
     /** For how long it has been circling, or on foot. */
     private int phase;
-    private boolean gustNext;
-    private boolean snatchNext;
     private boolean stareNext = true;
     /** Weak: whether it has already dived a second time in this flight. */
     private boolean divedAgain;
@@ -126,19 +125,24 @@ public final class Owl extends BeastEntity {
 
     // What it does next
 
+    /** On foot it kicks at whoever is near, and blows them away if they won't leave it alone. In the air it only waits for the right moment. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        boolean sees = hasLineOfSight(target);
-        if (aloft) {
-            return sees && phase >= CIRCLE_TICKS && distance < SWOOP.reach() ? isRare() && snatchNext ? SNATCH : SWOOP : null;
-        }
-        if (!sees || !onGround()) {
+        if (!hasLineOfSight(target)) {
             return null;
         }
-        if (distance < TALONS.reach()) {
-            return gustNext ? GUST : TALONS;
+        if (aloft) {
+            boolean canDive = phase >= CIRCLE_TICKS && distance < SWOOP.reach();
+            return choose().add(canDive, SWOOP, 3).add(canDive && isRare() && lastAttack() != null && lastAttack() != STARE, SNATCH, 3).pick();
         }
-        return isRare() && stareNext && distance > 4 && distance < STARE.reach() - 2 ? STARE : null;
+        if (!onGround()) {
+            return null;
+        }
+        return choose()
+                .add(distance < TALONS.reach(), TALONS, 3)
+                .add(distance < TALONS.reach(), GUST, isCrowded() ? 9 : 1.5)
+                .add(isRare() && stareNext && distance > 4 && distance < STARE.reach() - 2, STARE, 3)
+                .pick();
     }
 
     @Override
@@ -155,8 +159,14 @@ public final class Owl extends BeastEntity {
             // It has to come while they can't see. Its call and its screech tell them when.
             phase = CIRCLE_TICKS / 2;
         } else if (!aloft) {
+            // It doesn't run after anybody: out of reach of its feet, it goes back to where it is at home.
+            boolean isOutOfReach = distance > 5 && phase > SHORTEST_ON_FOOT;
             if (phase > ON_FOOT_TICKS) {
                 takeOff();
+            } else if (isOutOfReach || lastAttack() == GUST && phase > SHORTEST_ON_FOOT) {
+                takeOff();
+                // It had no rest to speak of, and they have little time to eat.
+                phase = CIRCLE_TICKS / 2;
             } else {
                 super.moveInFight(target, distance);
             }
@@ -214,7 +224,6 @@ public final class Owl extends BeastEntity {
     private void tickDive(ServerLevel level, Attack attack, int tick) {
         int windUp = attack.windUp();
         if (tick == 0) {
-            snatchNext = attack == SWOOP;
             playSound(attack == SWOOP ? OwlModule.CALL : OwlModule.HISS, 2, 1);
         }
         if (tick < windUp) {
@@ -344,9 +353,6 @@ public final class Owl extends BeastEntity {
 
     /** One foot and then the other. */
     private void tickTalons(int tick) {
-        if (tick == 0) {
-            gustNext = true;
-        }
         int second = TALONS.windUp() + TALONS.active() / 2;
         if (tick == TALONS.windUp() || tick == second) {
             playSound(OwlModule.TALONS, 1, tick == second ? 1.15F : 1);
@@ -359,9 +365,6 @@ public final class Owl extends BeastEntity {
 
     /** Beats the air at whoever is in front of it. */
     private void tickGust(ServerLevel level, int tick) {
-        if (tick == 0) {
-            gustNext = false;
-        }
         if (tick == GUST.windUp()) {
             playSound(OwlModule.GUST, 1.5F, 1);
             Vec3 aim = aim();

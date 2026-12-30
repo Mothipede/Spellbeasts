@@ -19,7 +19,7 @@ public final class OwlModule {
     static final SoundEvent DEATH = ModSounds.register("beast.owl.death");
 
     public static final BeastType<Owl> TYPE = BeastType.builder("owl", Owl::new)
-            .size(0.95F, 1.75F).health(100).speed(4.2F)
+            .size(0.95F, 1.75F).health(125).speed(4.2F)
             .sounds(HOOT, HURT, DEATH)
             .gives(BeastGroup.FOREST, Enchantments.PROTECTION)
             .color(0xC98A3C)
