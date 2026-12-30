@@ -83,6 +83,8 @@ public class Leadtoad extends BeastEntity {
 
     // Heavy
     private static final int HEAVY_PAUSE = 12 * 20;
+    /** From one lash or one quake to the next. */
+    private static final int RARE_PAUSE = 9 * 20;
     private static final double HEAVY_WITHIN = 5;
     /** In blocks a tick, half of what a walking player does. Someone who stands still ends up next to it. */
     private static final double DRAG = 0.1;
@@ -129,14 +131,7 @@ public class Leadtoad extends BeastEntity {
     /** The light under its plates. */
     private static final DustParticleOptions GLOW = new DustParticleOptions(0xCDB8FF, 1);
 
-    private @Nullable Attack lastAttack;
     private long nextHopAt;
-    private long nextHighHopAt;
-    private long nextHeavyAt;
-    /** A rare one uses its own big attacks in turn with those that every toad has. */
-    private boolean isRareTurn = true;
-    /** Whether its last rare attack was the quake. The two take turns. */
-    private boolean hasQuaked;
     private final GroundRing ring = new GroundRing(this, QUAKE);
     private int hopsInRow;
     /** Whether the current hop or high hop has come down. */
@@ -175,41 +170,30 @@ public class Leadtoad extends BeastEntity {
         }
         Attack next = isHelper() ? distance <= HOP.reach() ? HOP : null : pickWild(target, distance);
         if (next != null) {
-            lastAttack = next;
             hopsInRow = 0;
         }
         return next;
     }
 
     /**
-     * Near its target, the two big attacks only come after a small one, so they never follow each other. From far away the
-     * high hop may come at any time, or an archer who keeps away would have nothing to fear.
+     * A hop is when it can be hurt, so whoever sticks to it and waits for the next one gets what keeps it on the ground: it
+     * draws them in and stamps, and a rare one swings its ball. Those farther away it catches with its tongue or comes down
+     * on. Near its target, the big attacks only come after a small one, so they never follow each other.
      */
     private @Nullable Attack pickWild(LivingEntity target, double distance) {
-        long now = level().getGameTime();
-        boolean isAfterSmallOne = lastAttack == HOP || lastAttack == TONGUE;
-        if (isRare() && isRareTurn && isAfterSmallOne && now >= nextHopAt && distance <= LASH.reach()) {
-            isRareTurn = false;
-            hasQuaked = !hasQuaked;
-            return hasQuaked ? QUAKE : LASH;
-        }
-        // Before the high hop, because its pause is longer. The high hop is ready every time and would never let it have a turn.
-        if (isAfterSmallOne && now >= nextHeavyAt && distance <= HEAVY_WITHIN) {
-            // A rare one has fewer turns for it, and would never get round to the high hop.
-            nextHeavyAt = now + (isRare() ? 2 : 1) * HEAVY_PAUSE;
-            isRareTurn = true;
-            return HEAVY;
-        }
-        if ((isAfterSmallOne || isFar(distance)) && (beastLevel() >= HIGH_HOP_FROM_LEVEL || extra().knowsEverything()) && now >= nextHighHopAt && now >= nextHopAt
-                && distance <= HIGH_HOP.reach() && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
-            nextHighHopAt = now + HIGH_HOP_PAUSE;
-            isRareTurn = true;
-            return HIGH_HOP;
-        }
-        if (lastAttack != TONGUE && distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target)) {
-            return TONGUE;
-        }
-        return distance <= HOP.reach() && now >= nextHopAt ? HOP : null;
+        boolean mayHop = level().getGameTime() >= nextHopAt;
+        boolean isAfterSmallOne = lastAttack() == HOP || lastAttack() == TONGUE || isCrowded();
+        boolean canGoUp = (beastLevel() >= HIGH_HOP_FROM_LEVEL || extra().knowsEverything()) && mayHop && hasRested(HIGH_HOP, HIGH_HOP_PAUSE)
+                && distance <= HIGH_HOP.reach() && (isAfterSmallOne || isFar(distance)) && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING;
+        boolean canDoMore = isRare() && isAfterSmallOne && distance <= LASH.reach();
+        return choose()
+                .add(distance <= HOP.reach() && mayHop, HOP, isCrowded() ? 1 : 3)
+                .add(distance >= TONGUE_FROM && distance <= TONGUE.reach() && isLevelWith(target), TONGUE, 4)
+                .add(isAfterSmallOne && distance <= HEAVY_WITHIN && hasRested(HEAVY, isCrowded() ? HEAVY_PAUSE / 2 : HEAVY_PAUSE), HEAVY, isCrowded() ? 8 : 4)
+                .add(canGoUp, HIGH_HOP, isKeptAway() ? 9 : 4)
+                .add(canDoMore && hasRested(LASH, RARE_PAUSE), LASH, isCrowded() ? 6 : 3)
+                .add(canDoMore && hasRested(QUAKE, RARE_PAUSE), QUAKE, isCrowded() ? 4 : 3)
+                .pick();
     }
 
     /** Whether only the high hop reaches a target at this distance. */
