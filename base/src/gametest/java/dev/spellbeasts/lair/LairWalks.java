@@ -110,7 +110,7 @@ public final class LairWalks implements FabricClientGameTest {
     private static void cut(ClientGameTestContext context, TestSingleplayerContext world, Walk walk, LairPiece piece) {
         world.getServer().runCommand("tick freeze");
         world.getServer().runCommand("effect give @a night_vision infinite 0 true");
-        int last = 92;
+        int last = 78;
         int side = walk.cut[walk.cut.length - 1][1];
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();

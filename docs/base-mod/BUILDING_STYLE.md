@@ -37,7 +37,7 @@ Suggestions. Every lair has: something you see from about 60 blocks away, a worn
 | Swamp | A sunken chapel with a leaning tower, graves with wooden lids, lanterns on crooked posts | A flooded nave, knee-deep water, candles |
 | Snow | A crevasse between tilted ice slabs, frozen banners and a frozen hunter's camp | An ice cave with a frozen pool and bones in the ice |
 | Mountain | A carved face in the cliff or a broken watchtower on crossed beams, worn stairs up to it | A cave behind it, open to the sky on one side |
-| Desert | One giant skeleton with spikes along its back. Outside are the hollow skull, the neck that reaches down into the sand, the spikes and the tail | A round hall inside its chest, closed and below the sand, with the backbone along the roof and thick ribs down the walls |
+| Desert | One giant skeleton with spikes along its back. Outside are the hollow skull, the neck that reaches down into the sand and the spikes | A round hall inside its chest, closed and below the sand, with a dome of stairs, the backbone along the roof and thick ribs down the walls |
 | Jungle | An overgrown sinkhole with worn steps round its wall and a waterfall | The floor of the sinkhole with a pool, and a temple hall behind |
 | Upper caves, Quarrymole | Molehills that lead to a hole through old mine props | A round den of earth with roots in its roof |
 | Upper caves, Hushmoth | A pale stone moth over a door in the cave wall | A round reading room with a gallery and a painted sky |

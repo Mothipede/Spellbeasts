@@ -42,8 +42,6 @@ final class MapTrail {
     /** The trail can't climb or dig. So close, if the lair is that much higher or lower, words have to do. */
     private static final double ABOVE_IT = 16;
     private static final int MUCH_LOWER = 10;
-    /** So close to a lair's outermost blocks one has got there. */
-    private static final int ARRIVES_WITHIN = 3;
     /** The time in each tick that one player's search may take. A tick has 50 million. */
     private static final long SEARCH_NANOS = 3_000_000;
 
@@ -237,7 +235,7 @@ final class MapTrail {
             }
             Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(target.structure());
             StructureStart lair = structure == null ? null : chunk.getStartForStructure(structure);
-            if (lair != null && isAt(lair, player.blockPosition())) {
+            if (lair != null && Lairs.hasReached(lair, player.blockPosition())) {
                 arrive(level, player, map);
             } else if (lair == null || Lairs.isBeaten(level, lair)) {
                 // Somebody else was faster, or the lair is gone. The map looks for another one.
@@ -245,11 +243,6 @@ final class MapTrail {
                 player.removeAttached(TRAIL);
             }
         }
-    }
-
-    /** Asks the single pieces, because the box of the whole structure reaches 12 blocks further where the land is smoothed around it. */
-    private static boolean isAt(StructureStart lair, BlockPos pos) {
-        return lair.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().inflatedBy(ARRIVES_WITHIN).isInside(pos));
     }
 
     private static void arrive(ServerLevel level, ServerPlayer player, ItemStack map) {

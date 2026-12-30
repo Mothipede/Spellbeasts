@@ -28,7 +28,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
    | Max | 15 or more | 10,000 blocks away, a Strong map | 1 lapis, 1 item |
 
    A map that finds nothing is kept, and looks again once you are a quarter of its reach away. Maps from chests look 10,000 blocks far.
-3. **Follow it.** Holding the map shows a trail in the group's colour to the closest lair. A map works once.
+3. **Follow it.** Holding the map shows a trail in the group's colour to the closest lair. A map works once. It is used up at the way in, or in the beast's room. Lair maps have the enchanted glint (moth, 31 December 2026).
 4. **Beat the beast.** One random enchantment from that beast's list goes up 1 level on your runed items. It skips anything you can't use or have maxed.
 5. **Do it again.** A beaten lair stays empty.
 
