@@ -343,8 +343,13 @@ public final class StormheronTests {
     /** Lets it fight a golem that doesn't die, and writes down every attack it starts. Returns the golem. */
     private static LivingEntity fight(GameTestHelper helper, int level, Vec3 at, List<String> seen) {
         Fixtures.floor(helper);
+        return fight(helper, level, PERCH, at, seen);
+    }
+
+    /** The same on whatever floor there is. */
+    private static LivingEntity fight(GameTestHelper helper, int level, Vec3 perch, Vec3 at, List<String> seen) {
         LivingEntity golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, at);
-        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), PERCH);
+        Stormheron heron = helper.spawn(StormheronModule.TYPE.entity(), perch);
         heron.setBeastLevel(level);
         Attack[] last = new Attack[1];
         helper.onEachTick(() -> {
@@ -411,10 +416,12 @@ public final class StormheronTests {
         });
     }
 
-    @GameTest(maxTicks = 900, skyAccess = true)
+    /** On wide ground, because such a big bird needs room to get away again after its dive. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = 1500, skyAccess = true)
     public void onlyARareOneUsesTheRareAttacks(GameTestHelper helper) {
         List<String> seen = new ArrayList<>();
-        fight(helper, 3, PREY.add(0, 0, 2), seen);
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        fight(helper, 3, new Vec3(22, 2, 12), new Vec3(22, 2, 22), seen);
         Stormheron heron = helper.getEntities(StormheronModule.TYPE.entity()).getFirst();
         List<String> rare = StormheronModule.TYPE.rareAttacks().stream().map(Attack::name).toList();
         helper.runAtTickTime(300, () -> {
