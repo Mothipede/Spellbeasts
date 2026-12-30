@@ -66,16 +66,15 @@ final class DesertLair extends LairDesign {
     }
 
     /** What it is built of. Everything has the colour of the land around it, and one colour stands out: green copper. */
-    private record Stone(LairPiece.Mix wall, LairPiece.Mix foot, LairPiece.Mix trodden, Block cut, Block chiseled, Block smooth, Block stairs, Block slab,
+    private record Stone(LairPiece.Mix wall, LairPiece.Mix foot, LairPiece.Mix ruin, Block cut, Block chiseled, Block smooth, Block stairs, Block slab,
                          Block post, Block sand, Block dome) {
-        static final Stone YELLOW = new Stone(LairPiece.Mix.of(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.CUT_SANDSTONE),
-                LairPiece.Mix.of(Blocks.CUT_SANDSTONE, Blocks.SANDSTONE, Blocks.SMOOTH_SANDSTONE),
-                LairPiece.Mix.of(Blocks.SMOOTH_SANDSTONE, Blocks.SAND, Blocks.CUT_SANDSTONE, Blocks.SANDSTONE),
+        // Smooth stone for whatever one sees from below: other sandstone has a rough side there, which looks like a mistake.
+        static final Stone YELLOW = new Stone(LairPiece.Mix.of(Blocks.SMOOTH_SANDSTONE), LairPiece.Mix.of(Blocks.CUT_SANDSTONE),
+                LairPiece.Mix.of(Blocks.SANDSTONE, Blocks.CUT_SANDSTONE),
                 Blocks.CUT_SANDSTONE, Blocks.CHISELED_SANDSTONE, Blocks.SMOOTH_SANDSTONE, Blocks.SANDSTONE_STAIRS, Blocks.SANDSTONE_SLAB,
                 Blocks.SANDSTONE_WALL, Blocks.SAND, Blocks.SMOOTH_SANDSTONE_STAIRS);
-        static final Stone RED = new Stone(LairPiece.Mix.of(Blocks.RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.TERRACOTTA),
-                LairPiece.Mix.of(Blocks.CUT_RED_SANDSTONE, Blocks.TERRACOTTA, Blocks.RED_SANDSTONE, Blocks.TERRACOTTA),
-                LairPiece.Mix.of(Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_SAND, Blocks.CUT_RED_SANDSTONE, Blocks.TERRACOTTA),
+        static final Stone RED = new Stone(LairPiece.Mix.of(Blocks.SMOOTH_RED_SANDSTONE), LairPiece.Mix.of(Blocks.CUT_RED_SANDSTONE),
+                LairPiece.Mix.of(Blocks.RED_SANDSTONE, Blocks.CUT_RED_SANDSTONE),
                 Blocks.CUT_RED_SANDSTONE, Blocks.CHISELED_RED_SANDSTONE, Blocks.SMOOTH_RED_SANDSTONE, Blocks.RED_SANDSTONE_STAIRS, Blocks.RED_SANDSTONE_SLAB,
                 Blocks.RED_SANDSTONE_WALL, Blocks.RED_SAND, Blocks.SMOOTH_RED_SANDSTONE_STAIRS);
     }
@@ -140,8 +139,8 @@ final class DesertLair extends LairDesign {
         @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             dunes(level, chunk);
-            path(level, chunk, stone.trodden, 7, 1, 13, 9, 2.6);
-            path(level, chunk, stone.trodden, 13, 9, C, STAIRS - 1, 3.2);
+            path(level, chunk, stone.wall, 7, 1, 13, 9, 2.6);
+            path(level, chunk, stone.wall, 13, 9, C, STAIRS - 1, 3.2);
             masonry(level, chunk);
             stairs(level, chunk);
             landing(level, chunk);
@@ -215,7 +214,8 @@ final class DesertLair extends LairDesign {
                 int z = STAIRS + step;
                 generateAirBox(level, chunk, C - 2, -step, z, C + 2, z < GATE ? 0 : 3 - step, z);
                 for (int x = C - 2; x <= C + 2; x++) {
-                    boolean isBuried = chance(x / 2, 3, z, 9) == 0 || Math.abs(x - C) == 2 && chance(x, 4, z, 3) == 0;
+                    // Sand has blown in from above, less and less of it.
+                    boolean isBuried = Math.abs(x - C) > step / 2;
                     if (isBuried) {
                         put(level, chunk, stone.sand, x, -1 - step, z);
                     } else {
@@ -229,12 +229,10 @@ final class DesertLair extends LairDesign {
                     }
                 }
             }
-            // A band of darker stone along both walls, broken here and there.
+            // A band of darker stone along both walls.
             for (int step = 0; step < STEPS; step++) {
                 for (int side : new int[] {-3, 3}) {
-                    if (chance(C + side, 5, STAIRS + step, 6) > 0) {
-                        put(level, chunk, step % 4 == 2 ? stone.chiseled : stone.cut, C + side, 1 - step, STAIRS + step);
-                    }
+                    put(level, chunk, step % 4 == 2 ? stone.chiseled : stone.cut, C + side, 1 - step, STAIRS + step);
                 }
             }
         }
@@ -264,21 +262,21 @@ final class DesertLair extends LairDesign {
         }
 
         private void floor(WorldGenLevel level, BoundingBox chunk, int x0, int z0, int x1, int z1) {
-            mix(level, chunk, stone.trodden, x0, FLOOR - 1, z0, x1, FLOOR - 1, z1);
+            mix(level, chunk, stone.wall, x0, FLOOR - 1, z0, x1, FLOOR - 1, z1);
         }
 
         private void hall(WorldGenLevel level, BoundingBox chunk) {
-            HALL.hollow(this, level, chunk, stone.trodden, null);
+            HALL.hollow(this, level, chunk, stone.wall, null);
             for (int x = C - 13; x <= C + 13; x++) {
                 for (int z = HALL.z() - 13; z <= HALL.z() + 13; z++) {
                     if (HALL.isIn(x, z) && isHere(chunk, x, z)) {
                         // Rings of light and dark stone.
                         double out = Math.hypot(x - C, z - HALL.z());
                         for (int y = HALL.ceiling(x, z); y < HALL.ceiling(x, z) + 3 && y < -1; y++) {
-                            put(level, chunk, y == HALL.floor() + HALL.wall() ? stone.chiseled : y % 2 == 0 ? stone.smooth : stone.wall.main(), x, y, z);
+                            put(level, chunk, y == HALL.floor() + HALL.wall() ? stone.chiseled : y % 2 == 0 ? stone.smooth : stone.cut, x, y, z);
                         }
-                        if (out > 5.6 && out < 6.6) {
-                            put(level, chunk, HALL.fromRib(x, z, 12, 0.5) < 0.55 ? stone.chiseled : stone.cut, x, FLOOR - 1, z);
+                        if (out < 10.5) {
+                            put(level, chunk, stone.sand, x, FLOOR - 1, z);
                         }
                     }
                 }
@@ -321,7 +319,7 @@ final class DesertLair extends LairDesign {
             put(level, chunk, copper(), C, top, ALTAR + 2);
             skullOn(level, chunk, C, top + 1, ALTAR + 2, 0);
             for (int side : new int[] {-1, 1}) {
-                candles(level, chunk, C + side, top + 1, ALTAR + 2, 2 + chance(C + side, 9, ALTAR + 2, 3));
+                candles(level, chunk, C + side, top + 1, ALTAR + 2, 3);
                 fill(level, chunk, stone.cut, C + side * 3, top, ALTAR + 1, C + side * 3, top + 1, ALTAR + 1);
                 put(level, chunk, stone.chiseled, C + side * 3, top + 2, ALTAR + 1);
                 put(level, chunk, Blocks.DECORATED_POT, C + side * 5, top, ALTAR + 1);
@@ -333,15 +331,15 @@ final class DesertLair extends LairDesign {
             // Low walls along the open stairs, lower and lower towards the outside.
             for (int z = STAIRS - 1; z < GATE; z++) {
                 for (int side : new int[] {-3, 3}) {
-                    int height = (z - STAIRS + 3) / 3 - chance(C + side, 6, z, 2);
+                    int height = (z - STAIRS + 2) / 3;
                     if (height > 0) {
-                        mix(level, chunk, stone.foot, C + side, 0, z, C + side, height - 1, z);
+                        mix(level, chunk, stone.ruin, C + side, 0, z, C + side, height - 1, z);
                     } else {
                         put(level, chunk, stone.slab, C + side, 0, z);
                     }
                 }
             }
-            mix(level, chunk, stone.wall, C - 4, -2, GATE, C + 4, 1, GATE + 1);
+            mix(level, chunk, stone.ruin, C - 4, -2, GATE, C + 4, 1, GATE + 1);
             generateAirBox(level, chunk, C - 2, -6, GATE, C + 2, -3, GATE);
             for (int side : new int[] {-1, 1}) {
                 // Two pillars in front of it. The right one has lost its head.
@@ -363,7 +361,7 @@ final class DesertLair extends LairDesign {
             // The gable, broken off to the right.
             int[] heights = {3, 4, 5, 5, 4, 3, 2, 1, 1};
             for (int i = 0; i < heights.length; i++) {
-                mix(level, chunk, stone.wall, C - 4 + i, 2, GATE, C - 4 + i, heights[i], GATE);
+                mix(level, chunk, stone.ruin, C - 4 + i, 2, GATE, C - 4 + i, heights[i], GATE);
                 if (heights[i] >= 2) {
                     put(level, chunk, stone.slab, C - 4 + i, heights[i] + 1, GATE);
                 }

@@ -167,6 +167,7 @@ public abstract class LairPiece extends BuiltPiece {
     }
 
     /** What walls are made of: mostly the first block, and the worn ones in patches. */
+    /** What a wall is made of. With one block alone it is in good condition, which is the rule for rooms that somebody built. */
     public record Mix(Block main, List<Block> worn) {
         public static Mix of(Block main, Block... worn) {
             return new Mix(main, List.of(worn));

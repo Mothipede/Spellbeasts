@@ -468,19 +468,18 @@ final class MountainLair extends LairDesign {
             // The platform. The corner over the broken leg has come down.
             for (int x = x0 - 1; x <= x1 + 1; x++) {
                 for (int z = z0 - 1; z <= z1 + 1; z++) {
-                    double broken = Math.hypot(x - x1 - 1, z - z1 - 1) + 1.5 * noise(x, z, 2, 9);
-                    if (broken < 5.2) {
+                    if (!isPlatform(x, z, x1, z1)) {
                         continue;
                     }
-                    boolean isEdge = x == x0 - 1 || x == x1 + 1 || z == z0 - 1 || z == z1 + 1;
+                    boolean isEdge = isEdge(x, z, x0, z0, x1, z1);
                     boolean isHatch = x == x0 + 1 && z == z0 + 1;
                     if (!isHatch) {
                         put(level, chunk, isEdge ? log(Blocks.STRIPPED_SPRUCE_LOG, x == x0 - 1 || x == x1 + 1 ? Direction.Axis.Z : Direction.Axis.X)
                                 : (chance(x, 70, z, 4) == 0 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS).defaultBlockState(), x, floor, z);
                     }
-                    if (isEdge && chance(x, 71, z, 5) > 0) {
-                        // No fences, because their shape would depend on which chunk is made first.
-                        board(level, chunk, Blocks.SPRUCE_TRAPDOOR, x == x0 - 1 ? Direction.EAST : x == x1 + 1 ? Direction.WEST : z == z0 - 1 ? AHEAD : BACK, x, floor + 1, z);
+                    if (isEdge) {
+                        rail(level, chunk, Blocks.SPRUCE_FENCE, (atX, atZ) -> isEdge(atX, atZ, x0, z0, x1, z1) && isPlatform(atX, atZ, x1, z1)
+                                || atX == x0 && (atZ == z0 || atZ == z1) || atX == x1 && atZ == z0, x, floor + 1, z);
                     }
                 }
             }
@@ -528,6 +527,14 @@ final class MountainLair extends LairDesign {
             for (int[] rag : new int[][] {{1, 10}, {1, 9}, {2, 10}, {2, 9}, {3, 9}, {3, 8}, {4, 9}}) {
                 put(level, chunk, Blocks.WOOL.orange(), x0 + rag[0], floor + rag[1], z0);
             }
+        }
+
+        private boolean isPlatform(int x, int z, int x1, int z1) {
+            return Math.hypot(x - x1 - 1, z - z1 - 1) + 1.5 * noise(x, z, 2, 9) >= 5.2;
+        }
+
+        private static boolean isEdge(int x, int z, int x0, int z0, int x1, int z1) {
+            return x >= x0 - 1 && x <= x1 + 1 && z >= z0 - 1 && z <= z1 + 1 && (x == x0 - 1 || x == x1 + 1 || z == z0 - 1 || z == z1 + 1);
         }
 
         /** Whether a piece of the roof of the watchtower is gone, so far from the post that broke. */
