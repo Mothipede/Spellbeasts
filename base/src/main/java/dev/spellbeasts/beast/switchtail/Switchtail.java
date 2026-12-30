@@ -115,9 +115,6 @@ public final class Switchtail extends BeastEntity {
     /** Whether a ring has caught someone since the current attack began. */
     private boolean hasCaught;
     private boolean isSecondSwap;
-    /** Of a rare one: every second trade is three of them, and it never lashes twice in a row. */
-    private boolean isJuggleNext;
-    private boolean isLashNext = true;
     /** The middle of the current cage. */
     private @Nullable Vec3 cage;
 
@@ -170,23 +167,25 @@ public final class Switchtail extends BeastEntity {
 
     // Choosing
 
+    /**
+     * From where it likes to be it lays rings, and trades once there are enough. Whoever comes near is scratched. Whoever stays
+     * there gets a ring under their own feet, so that it can skip off, or the tail of a rare one.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (distance > SNARE.reach() || !getSensing().hasLineOfSight(target)) {
             return null;
         }
-        if (isRare() && isLashNext && distance < LASHES_WITHIN) {
-            return LASH;
+        boolean isNear = distance < SCRATCHES_WITHIN;
+        if (!isNear && isReadyToTrade() && canTrade(target) && !(isRare() && distance < LASHES_WITHIN && lastAttack() != LASH)) {
+            return choose().add(true, SWAP, 3).add(isRare(), JUGGLE, 3).pick();
         }
-        if (distance < SCRATCHES_WITHIN) {
-            return SCRATCH;
-        }
-        if (isReadyToTrade() && canTrade(target)) {
-            boolean juggles = isRare() && isJuggleNext;
-            isJuggleNext = !isJuggleNext;
-            return juggles ? JUGGLE : SWAP;
-        }
-        return isRare() && snaresSinceSwap == 1 ? CAGE : SNARE;
+        return choose()
+                .add(isNear, SCRATCH, 3)
+                .add(!isNear || isCrowded() || lastAttack() == SCRATCH, SNARE, 4)
+                .add(isRare() && distance < LASHES_WITHIN, LASH, isCrowded() ? 8 : 4)
+                .add(isRare() && !isNear, CAGE, 5)
+                .pick();
     }
 
     /** Whoever just keeps running arrives in the ring when it lights up. */
@@ -207,7 +206,6 @@ public final class Switchtail extends BeastEntity {
         if (tick == 0) {
             hasCaught = false;
             side = -side;
-            isLashNext = attack != LASH;
             rings.removeIf(ring -> !ring.isWhole());
         }
         if (attack == SNARE) {

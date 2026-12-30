@@ -24,7 +24,7 @@ public final class SwitchtailModule {
     static final SoundEvent RING_SNAP = sound("ring_snap");
 
     public static final BeastType<Switchtail> TYPE = BeastType.builder("switchtail", Switchtail::new)
-            .size(0.8F, 0.95F).health(90).speed(5.2F)
+            .size(0.8F, 0.95F).health(120).speed(5.2F)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xA65FD6)
             .attacks(Switchtail.SNARE, Switchtail.SWAP, Switchtail.SCRATCH, Switchtail.CAGE, Switchtail.LASH, Switchtail.JUGGLE)
