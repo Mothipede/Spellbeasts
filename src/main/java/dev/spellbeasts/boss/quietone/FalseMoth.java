@@ -1,5 +1,6 @@
 package dev.spellbeasts.boss.quietone;
 
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -12,14 +13,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LinearInterpolationHandler;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -27,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * One of the three shadows that circle with the Quiet One. It isn't a mob but only a moving picture: nothing targets it, it
  * counts for nothing, drops nothing, is never saved, and goes as soon as its moth no longer knows it.
  */
-public final class FalseMoth extends Entity {
+public final class FalseMoth extends Fleeting {
     /** Whoever hits the wrong one stands in the dark for so long. */
     private static final int DARKNESS = 60;
     private static final EntityDataAccessor<Boolean> DATA_SWOOPING =
@@ -145,13 +143,5 @@ public final class FalseMoth extends Entity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_SWOOPING, false);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

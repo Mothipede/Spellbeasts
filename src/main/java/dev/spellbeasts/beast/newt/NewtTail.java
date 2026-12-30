@@ -1,19 +1,16 @@
 package dev.spellbeasts.beast.newt;
 
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -21,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * A tail without its newt. One that was struck off lies there thrashing for a while and harms nobody. One that a rare newt has
  * thrown flies in an arc, swells up where it lands, and bursts.
  */
-public final class NewtTail extends Entity {
+public final class NewtTail extends Fleeting {
     /** Ticks in the air, and from landing to bursting: as long as its animation. */
     static final int FLIGHT = 14;
     static final int SWELLS_FOR = 30;
@@ -161,28 +158,8 @@ public final class NewtTail extends Entity {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
-        return MovementEmission.NONE;
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_STATE, LYING);
         builder.define(DATA_SECOND, false);
-    }
-
-    // Never saved, see NewtModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

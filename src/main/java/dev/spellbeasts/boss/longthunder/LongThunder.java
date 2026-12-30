@@ -708,5 +708,4 @@ public final class LongThunder extends Boss {
         }
         super.die(source);
     }
-
 }

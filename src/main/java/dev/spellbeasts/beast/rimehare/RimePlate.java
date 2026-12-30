@@ -1,17 +1,15 @@
 package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * One flat piece of ice in a Rimehare's track. Any hit breaks it, and that is the way to beat the hare. It lies on the ground
  * without changing a block, and {@link Rimehare} does everything else that happens on it.
  */
-public final class RimePlate extends Entity {
+public final class RimePlate extends Fleeting {
     static final float WIDTH = 0.9F;
     /** Higher than it looks, so that it is easy to hit. */
     static final float HEIGHT = 0.2F;
@@ -141,25 +139,10 @@ public final class RimePlate extends Entity {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
-        return MovementEmission.NONE;
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_LIT, false);
         builder.define(DATA_SHATTERED, false);
         builder.define(DATA_THORNS, false);
         builder.define(DATA_RARE, false);
-    }
-
-    // Never saved, see RimehareModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

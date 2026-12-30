@@ -1,7 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.test.TestMod.TestPower;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -12,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.gamerules.GameRules;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** Powers that break more than one block. The test beast mines what is below the block. */
 public final class ExtraBlocksTests {

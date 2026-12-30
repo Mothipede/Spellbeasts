@@ -15,6 +15,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,6 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -50,6 +52,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -716,6 +719,29 @@ public abstract class Fighter extends Monster {
     /** Whether a player near the start of its first fight makes it stronger. */
     protected boolean isPartOfCrowd(Player player) {
         return !player.isSpectator() && !player.isCreative();
+    }
+
+    /**
+     * Whether the ground ends just in front of it, with a deep drop or lava behind the edge. Water is no edge.
+     *
+     * @param step    how far it gets in the next tick
+     * @param above   how many blocks above its feet a step may be
+     * @param deepest the deepest drop it takes, in blocks
+     */
+    protected final boolean isEdgeAhead(double step, int above, int deepest) {
+        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + step))).above(above).mutable();
+        // From there down to the ground below the deepest drop.
+        for (int down = -above; down <= deepest + 1; down++) {
+            BlockState state = level().getBlockState(pos);
+            if (state.getFluidState().is(FluidTags.LAVA)) {
+                return true;
+            }
+            if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level(), pos).isEmpty()) {
+                return false;
+            }
+            pos.move(Direction.DOWN);
+        }
+        return true;
     }
 
     /** The part of its health that it gains for each player after the first. */

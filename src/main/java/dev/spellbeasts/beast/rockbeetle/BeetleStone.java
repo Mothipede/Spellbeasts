@@ -1,6 +1,7 @@
 package dev.spellbeasts.beast.rockbeetle;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.util.Fleeting;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -8,12 +9,9 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.ClipContext;
@@ -21,8 +19,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -31,7 +27,7 @@ import org.jspecify.annotations.Nullable;
  * A stone of the Gritbeetle: either it flies straight, or it hangs from the ceiling for a moment and falls. It looks like the
  * block it came from, but takes and leaves none. Server and client move it the same way, from the direction it is sent with.
  */
-public final class BeetleStone extends Entity {
+public final class BeetleStone extends Fleeting {
     static final float SMALL = 0.45F;
     /** One that falls is as big as a block, nearly. */
     static final float BIG = 0.9F;
@@ -182,16 +178,6 @@ public final class BeetleStone extends Entity {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
-        return MovementEmission.NONE;
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
     public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entity) {
         return new ClientboundAddEntityPacket(this, entity, Block.getId(stone));
     }
@@ -201,19 +187,5 @@ public final class BeetleStone extends Entity {
         super.recreateFromPacket(packet);
         stone = Block.stateById(packet.getData());
         path = getDeltaMovement();
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    }
-
-    // Never saved, see RockBeetleModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

@@ -4,12 +4,10 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -250,7 +248,7 @@ public final class Penguin extends BeastEntity {
         }
         boolean isBlocked = tick > attack.windUp() && horizontalCollision;
         boolean isFarEnough = position().subtract(slideStart).horizontalDistance() >= slideLength;
-        if (isBlocked || isFarEnough || isEdgeAhead() || hasHit && isHelper()) {
+        if (isBlocked || isFarEnough || isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP) || hasHit && isHelper()) {
             finishSlide();
         } else {
             dash(SLIDE_SPEED);
@@ -276,23 +274,6 @@ public final class Penguin extends BeastEntity {
         }
         isPressing = isWeak() && !hasHit;
         endEarly();
-    }
-
-    /** Whether the ground ends just in front of it, with a deep drop or lava behind the edge. */
-    private boolean isEdgeAhead() {
-        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + SLIDE_SPEED))).mutable();
-        // From the height of its feet down to the ground below the deepest drop.
-        for (int down = 0; down <= DEEPEST_DROP + 1; down++) {
-            BlockState state = level().getBlockState(pos);
-            if (state.getFluidState().is(FluidTags.LAVA)) {
-                return true;
-            }
-            if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level(), pos).isEmpty()) {
-                return false;
-            }
-            pos.move(Direction.DOWN);
-        }
-        return true;
     }
 
     /** Crouches, leaps to where its target will be, and comes down there beak first. */
@@ -356,7 +337,7 @@ public final class Penguin extends BeastEntity {
         }
         if (sinceStab < 2) {
             strikeInFront(JABS, 50);
-            if (!isEdgeAhead()) {
+            if (!isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP)) {
                 dash(0.35);
             }
         } else if (sinceStab < STAB_EVERY - AIM_LOCK + 1 && getTarget() != null) {

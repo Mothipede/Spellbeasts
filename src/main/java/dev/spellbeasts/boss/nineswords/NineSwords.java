@@ -517,5 +517,4 @@ public final class NineSwords extends Boss {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), amount, 0.7, 0.1, 0.7, 0.1);
         }
     }
-
 }

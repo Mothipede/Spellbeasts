@@ -7,8 +7,6 @@ import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
@@ -19,7 +17,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -29,7 +26,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -304,7 +300,7 @@ public final class IceBear extends BeastEntity {
             playSound(SWING, 1, 1);
         }
         if (paw.isActive(tick)) {
-            if (!isDropAhead()) {
+            if (!isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP)) {
                 dash(PAW_STEP);
             }
             strikeInFront(paw, PAW_DEGREES);
@@ -331,7 +327,7 @@ public final class IceBear extends BeastEntity {
                 hitWall(slide);
                 return;
             }
-            if (isDropAhead()) {
+            if (isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP)) {
                 stopSliding();
                 endEarly();
                 return;
@@ -340,7 +336,7 @@ public final class IceBear extends BeastEntity {
             dash(isInWater() ? SLIDE_SPEED / 2 : SLIDE_SPEED);
             strikeAround(position(), SLIDE_HALF_WIDTH, slide);
             level.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY() + 0.2, getZ(), 8, 0.7, 0.1, 0.7, 0.05);
-        } else if (isDropAhead()) {
+        } else if (isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP)) {
             // On ice it goes on by itself.
             stopSliding();
         }
@@ -372,22 +368,6 @@ public final class IceBear extends BeastEntity {
                 WarningParticles.send(level, FROST, middle.x + side * aside.x, getY() + 0.15, middle.z + side * aside.z, 1, 0.05, 0, 0.05, 0);
             }
         }
-    }
-
-    /** Whether the ground ends just in front of it, with a deep drop or lava behind the edge. */
-    private boolean isDropAhead() {
-        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + SLIDE_SPEED))).mutable();
-        for (int down = 0; down <= DEEPEST_DROP + 1; down++) {
-            BlockState state = level().getBlockState(pos);
-            if (state.getFluidState().is(FluidTags.LAVA)) {
-                return true;
-            }
-            if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level(), pos).isEmpty()) {
-                return false;
-            }
-            pos.move(Direction.DOWN);
-        }
-        return true;
     }
 
     // Breath

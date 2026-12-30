@@ -469,5 +469,4 @@ public final class Stormheron extends BeastEntity {
     public int getAmbientSoundInterval() {
         return 160;
     }
-
 }

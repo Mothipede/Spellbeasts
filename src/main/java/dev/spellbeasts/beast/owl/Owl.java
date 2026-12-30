@@ -1,8 +1,8 @@
 package dev.spellbeasts.beast.owl;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.WingControl;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -87,7 +87,7 @@ public final class Owl extends BeastEntity {
 
     private final PathNavigation wings = createWings();
     private final PathNavigation legs = navigation;
-    private final MoveControl<?> wingControl = new WingControl();
+    private final MoveControl<?> wingControl = new WingControl<>(this, FLIGHT_SPEED, 20);
     private final MoveControl<?> legControl = moveControl;
 
     /** Whether it is in the air, or on its way there. */
@@ -480,28 +480,6 @@ public final class Owl extends BeastEntity {
     /** Client: how much it is flying in this frame, 0 to 1. */
     public float flight(float partialTicks) {
         return flightBefore + (flight - flightBefore) * partialTicks;
-    }
-
-    /** Steers it through the air at an even speed, with soft turns. The game's own control is far too slow for a chase. */
-    private final class WingControl extends MoveControl<Owl> {
-        private WingControl() {
-            super(Owl.this);
-        }
-
-        @Override
-        public void tick() {
-            if (operation != Operation.MOVE_TO) {
-                return;
-            }
-            operation = Operation.WAIT;
-            Vec3 way = new Vec3(wantedX, wantedY, wantedZ).subtract(mob.position());
-            double speed = Math.min(FLIGHT_SPEED * speedModifier, way.length());
-            // Keeps four fifths of the old speed. The game has already slowed that by air resistance, 0.91.
-            mob.setDeltaMovement(mob.getDeltaMovement().scale(0.8 / 0.91).add(way.normalize().scale(speed * 0.2)));
-            if (way.horizontalDistanceSqr() > 0.01) {
-                mob.setYRot(rotlerp(mob.getYRot(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 20));
-            }
-        }
     }
 
     // Voice. Its wings have none: that is what makes it an owl.

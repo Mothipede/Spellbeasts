@@ -1,8 +1,8 @@
 package dev.spellbeasts.beast.bat;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.WingControl;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -15,7 +15,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.level.ClipContext;
@@ -102,7 +101,7 @@ public final class Bat extends BeastEntity {
 
     public Bat(EntityType<? extends Bat> type, Level level) {
         super(type, level);
-        moveControl = new Wings();
+        moveControl = new WingControl<>(this, FLIGHT_SPEED, 25);
     }
 
     @Override
@@ -449,28 +448,6 @@ public final class Bat extends BeastEntity {
 
     @Override
     protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
-    }
-
-    /** Steers it through the air at an even speed, with soft turns. */
-    private final class Wings extends MoveControl<Bat> {
-        private Wings() {
-            super(Bat.this);
-        }
-
-        @Override
-        public void tick() {
-            if (operation != Operation.MOVE_TO) {
-                return;
-            }
-            operation = Operation.WAIT;
-            Vec3 there = new Vec3(wantedX, wantedY, wantedZ).subtract(mob.position());
-            double speed = Math.min(FLIGHT_SPEED * speedModifier, there.length());
-            // Keeps four fifths of the old speed. The game has already slowed that by air resistance, 0.91.
-            mob.setDeltaMovement(mob.getDeltaMovement().scale(0.8 / 0.91).add(there.normalize().scale(speed * 0.2)));
-            if (there.horizontalDistanceSqr() > 0.01) {
-                mob.setYRot(rotlerp(mob.getYRot(), (float) Math.toDegrees(Math.atan2(-there.x, there.z)), 25));
-            }
-        }
     }
 
     // Sounds

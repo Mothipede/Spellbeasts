@@ -5,6 +5,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Family;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.Fleeting;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
@@ -30,8 +31,6 @@ import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * A weapon with a Mockmonkey on its way through the air and back. It is only a picture: the real one never leaves the
  * player's hand, so nothing can be lost. It hits in the player's name, with everything the weapon can do.
  */
-public final class ThrownWeapon extends Entity {
+public final class ThrownWeapon extends Fleeting {
     static final ByLevel RANGE = new ByLevel(10, 11, 12, 14, 16, 18, 22);
     /** Of the weapon's own damage, in percent. */
     static final ByLevel DAMAGE = new ByLevel(70, 75, 80, 85, 90, 95, 100);
@@ -192,22 +191,7 @@ public final class ThrownWeapon extends Entity {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
     public boolean canUsePortal(boolean ignorePassenger) {
         return false;
-    }
-
-    // Never saved, see MockmonkeyModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

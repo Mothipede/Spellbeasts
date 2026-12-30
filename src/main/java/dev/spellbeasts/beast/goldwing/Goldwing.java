@@ -1,9 +1,9 @@
 package dev.spellbeasts.beast.goldwing;
 
-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.WingControl;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.EnumSet;
 import java.util.List;
@@ -149,7 +149,7 @@ public final class Goldwing extends BeastEntity {
 
     public Goldwing(EntityType<? extends Goldwing> type, Level level) {
         super(type, level);
-        moveControl = new WingControl();
+        moveControl = new Wings();
         legs = new GroundPathNavigation(this, level);
         legs.setCanFloat(true);
     }
@@ -674,7 +674,7 @@ public final class Goldwing extends BeastEntity {
         }
         navigation.stop();
         navigation = fly ? wings : legs;
-        moveControl = fly ? new WingControl() : legControl;
+        moveControl = fly ? new Wings() : legControl;
         if (!fly) {
             // A wing breaks, also in the middle of a dive.
             stealing = false;
@@ -709,26 +709,16 @@ public final class Goldwing extends BeastEntity {
         return untilLast >= 0 && untilLast % STORM_EVERY < GLEAMS;
     }
 
-    /** Steers it through the air at an even speed, with soft turns. The game's own control is far too slow for a chase. */
-    private final class WingControl extends MoveControl<Goldwing> {
-        private WingControl() {
-            super(Goldwing.this);
+    /** The game's own control is far too slow for a chase. */
+    private final class Wings extends WingControl<Goldwing> {
+        private Wings() {
+            super(Goldwing.this, FLIGHT_SPEED, 20);
         }
 
         @Override
         public void tick() {
-            boolean moving = operation == Operation.MOVE_TO;
-            operation = Operation.WAIT;
-            mob.setNoGravity(moving || currentAttack() == SWOOP || currentAttack() == REAP || hovering && getTarget() != null);
-            if (moving) {
-                Vec3 way = new Vec3(wantedX, wantedY, wantedZ).subtract(mob.position());
-                double speed = Math.min(FLIGHT_SPEED * speedModifier, way.length());
-                // Keeps four fifths of the old speed. The game has already slowed that by air resistance, 0.91.
-                mob.setDeltaMovement(mob.getDeltaMovement().scale(0.8 / 0.91).add(way.normalize().scale(speed * 0.2)));
-                if (way.horizontalDistanceSqr() > 0.01) {
-                    mob.setYRot(rotlerp(mob.getYRot(), (float) Math.toDegrees(Math.atan2(-way.x, way.z)), 20));
-                }
-            }
+            mob.setNoGravity(operation == Operation.MOVE_TO || currentAttack() == SWOOP || currentAttack() == REAP || hovering && getTarget() != null);
+            super.tick();
         }
     }
 
