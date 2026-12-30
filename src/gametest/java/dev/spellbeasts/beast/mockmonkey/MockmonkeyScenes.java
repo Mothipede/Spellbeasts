@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Pictures of what the shared ones can't show, seen by the player: the hop, the wobble and the fall after a real jump,
- * the drop, the leap at the player, three stones at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
+ * the drop, the leap and the swing at the player, the arrows out of the back of a rare one, three stones at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
  * {@code build/pictures/mockmonkey_scenes.png}.
  */
 public final class MockmonkeyScenes implements FabricClientGameTest {
@@ -55,6 +55,10 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             drop();
             pounce(false);
             pounce(true);
+            swing();
+            hopOnVine();
+            look(40);
+            barrage();
             look(50);
             three();
             look(40);
@@ -103,6 +107,62 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             Poses.attack(troop.getFirst(), leap);
         });
         shots(rare ? "slam, rare" : "pounce", 12, leap.windUp() + 4, leap.windUp() + 8, leap.windUp() + 13);
+        clear();
+    }
+
+    /** Under a roof of leaves it goes from tree to tree on a liana. */
+    private void hopOnVine() {
+        trees();
+        command("fill -8 -50 2 8 -50 14 jungle_leaves[persistent=true]");
+        stand("0.5 -60 -1.5 0 -25");
+        spawn(new Vec3(-2.5, -56, 6.5));
+        await(Mockmonkey.HOP);
+        shots("hop on a liana", 4, 7, 9, 12);
+        command("fill -8 -50 2 8 -50 14 air");
+        clear();
+    }
+
+    /** On its liana, seen by the player and from the side. */
+    private void swing() {
+        for (boolean fromTheSide : new boolean[] {false, true}) {
+            trees();
+            command("fill -4 -50 -4 4 -50 4 jungle_leaves[persistent=true]");
+            stand("0.5 -60 -1.5 0 -25");
+            spawn(new Vec3(0.5, -56, 6.5));
+            world.getServer().runOnServer(server -> Poses.attack(troop.getFirst(), Mockmonkey.SWING));
+            if (fromTheSide) {
+                int now = 0;
+                for (int tick : new int[] {12, 17, 21, 25, 30, 38}) {
+                    context.waitTicks(tick - now);
+                    now = tick;
+                    // Only the camera: the aim is fixed by then.
+                    if (tick == 12) {
+                        command("gamemode spectator @p");
+                        command("tp @p 9.5 -57.5 1.5 90 0");
+                        context.waitTicks(1);
+                        now++;
+                    }
+                    sheet.shoot("swing from the side, tick " + tick);
+                }
+                command("gamemode survival @p");
+            } else {
+                shots("swing", 6, 13, 18, 21, 24, 30, 40);
+            }
+            command("fill -4 -50 -4 4 -50 4 air");
+            clear();
+        }
+    }
+
+    /** A rare one tears the arrows out of its back and throws them. */
+    private void barrage() {
+        trees();
+        stand("0.5 -60 -1.5 0 -20");
+        spawn(new Vec3(0.5, -56, 6.5));
+        world.getServer().runOnServer(server -> {
+            troop.getFirst().setRare(true);
+            Poses.attack(troop.getFirst(), Mockmonkey.BARRAGE);
+        });
+        shots("barrage, rare", 2, 10, 18, 25, 28, 40, 50);
         clear();
     }
 
@@ -205,6 +265,8 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             for (Vec3 at : places) {
                 Mockmonkey monkey = MockmonkeyModule.TYPE.entity().create(level, EntitySpawnReason.COMMAND);
                 monkey.snapTo(at.x, at.y, at.z, 180, 0);
+                monkey.setYBodyRot(180);
+                monkey.setYHeadRot(180);
                 monkey.setPersistenceRequired();
                 monkey.setBeastLevel(3);
                 level.addFreshEntity(monkey);

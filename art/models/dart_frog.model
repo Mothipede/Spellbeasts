@@ -1,106 +1,116 @@
-# Dartfrog: a dart frog as big as a wolf. It sits high on thin front legs, all haunch behind, and spits through a pointed snout.
+# Dartfrog: a dart frog with the build of a bulldog: a wide low head, thick forearms, and hind legs like a kangaroo's.
+# What it fights with is what you see: the tongue, the hind legs, the throat with the poison, the glands on its shoulders
+# that feed it, and the dart that comes out between its lips before it is spat.
 model dart_frog
 class Dartfrog dev.spellbeasts.client.beast.dartfrog
 texture 128 64
 
 part whole 0 0 0
-  part body 0 6 7 -20 0 0
-    box torso -5 4 -6 10 6 9
-    box hips -4 4.4 3 8 5 6
-    box hump -3 9.7 -2 6 1 8
-    box flank_l 4.4 5 -4 1 4 6
-    box flank_r -5.4 5 -4 1 4 6 like=flank_l flip
-    # The bones of a rare one have grown out through its back and its sides.
-    part rare_1 0 10 -3.6 34 0 0
-      box bone_1 -0.5 9 -4.1 1 7 1
-    part rare_2 0.5 10 -0.6 28 0 -8
-      box bone_2 0 9 -1.1 1 9 1
-    part rare_3 -0.6 10 2.4 34 0 10
-      box bone_3 -1.1 9 1.9 1 8 1
-    part rare_4 0.4 9 5.6 44 0 -6
-      box bone_4 -0.1 8 5.1 1 7 1
-    part rare_5 5 8 -2.4 0 -24 62
-      box rib_1 4.5 7.4 -2.9 1 8 1
-    part rare_6 5 7.6 0.8 0 -34 56
-      box rib_2 4.5 7 0.3 1 9 1
-    part rare_7 -5 8 -2.4 0 24 -62
-      box rib_3 -5.5 7.4 -2.9 1 8 1 like=rib_1
-    part rare_8 -5 7.6 0.8 0 34 -56
-      box rib_4 -5.5 7 0.3 1 9 1 like=rib_2
-    part neck 0 7 -5.4 14 0 0
+  part body 0 6 7 -18 0 0
+    box torso -6 3.6 -6 12 7 9
+    box hips -5 4 3 10 6 6
+    box hump -4 10.2 -3 8 1 9
+    box flank_l 5.4 4.6 -4 1 5 6
+    box flank_r -6.4 4.6 -4 1 5 6 like=flank_l flip
+    # Fill up with poison while it draws breath for a dart.
+    part gland_l 4.4 10 -4.6 0 -8 0
+      box gland_l 3 9.4 -4.4 3 2 6
+    mirror gland_l
+    # The bones of a rare one stand on its back and its sides, and fly off when it fights. Those of the back go first.
+    part rare_1 0 11 -3.6 34 0 0
+      box bone_1 -0.5 10 -4.1 1 7 1
+    part rare_2 0.5 11 -0.6 28 0 -8
+      box bone_2 0 10 -1.1 1 9 1
+    part rare_3 -0.6 11 2.4 34 0 10
+      box bone_3 -1.1 10 1.9 1 8 1
+    part rare_4 0.4 10 5.6 44 0 -6
+      box bone_4 -0.1 9 5.1 1 7 1
+    part rare_5 6 8 -2.4 0 -24 62
+      box rib_1 5.5 7.4 -2.9 1 8 1
+    part rare_6 6 7.6 0.8 0 -34 56
+      box rib_2 5.5 7 0.3 1 9 1
+    part rare_7 -6 8 -2.4 0 24 -62
+      box rib_3 -6.5 7.4 -2.9 1 8 1 like=rib_1
+    part rare_8 -6 7.6 0.8 0 34 -56
+      box rib_4 -6.5 7 0.3 1 9 1 like=rib_2
+    part neck 0 7 -5.4 12 0 0
       part head 0 7 -5.6
-        box skull -5.5 6.4 -13 11 4 8
-        box snout -3.5 6.4 -15.6 7 3 3
-        box nose -1.5 6.9 -16.8 3 2 2
-        part brow_l 4 10.4 -9 14 -12 -16
-          box brow_l 2.4 10.2 -12.4 3 1 6
+        box skull -6.5 6.4 -13 13 5 8
+        box snout -4.5 6.4 -15.6 9 4 3
+        box nose -2 6.9 -16.8 4 3 2
+        part brow_l 4.6 11.2 -9 16 -12 -20
+          box brow_l 2.4 10.8 -12.8 4 2 7
         mirror brow_l
-        part eye_l 5 9.4 -9.4
-          box eye_l 3.4 8.2 -11.4 3 3 3
+        part eye_l 6 9.8 -9.4
+          box eye_l 4.4 8.6 -11.4 3 3 3
         mirror eye_l
-        part rare_9 3.4 7 -14 0 0 -10
-          box fang_1 2.6 3.6 -14.6 1 4 1
-        part rare_10 -3.4 7 -14 0 0 10
-          box fang_2 -3.6 3.6 -14.6 1 4 1 like=fang_1
+        # Lies in the mouth like the tongue, and is pushed out between the lips before it flies.
+        part loaded 0 6.4 -9
+          box loaded -0.5 5.9 -14.4 1 1 6
         part jaw 0 6.4 -5.8
-          box jaw -5 4.4 -12.8 10 2 8
-          box chin -3 4.6 -15.2 6 2 3
+          box jaw -6 3.9 -12.8 12 3 8 grow=-0.05
+          box chin -4 4.4 -15.2 8 2 3
           # Swells up like a balloon before the great spray. That is what to hit.
-          part throat 0 5 -8
-            box throat -4 2 -12.2 8 3 7
-        # Both lie hidden in the mouth and shoot out for the lash.
+          part throat 0 4.6 -8
+            box throat -5 1.6 -12.2 10 3 7
+        # Both lie hidden in the mouth. For the lash the animation moves them, and for the long shot the game does.
         part tongue 0 6.2 -6
           box tongue -1 5.8 -12.4 2 1 6
         part tongue_tip 0 6.2 -11
           box tongue_tip -1.5 5.4 -12.8 3 1 2
-  part arm_l 4.6 9.6 -4 -10 0 14
-    box arm_l 3.6 4.6 -5 2 6 2
-    part fore_l 4.6 5 -4 4 0 -18
-      box fore_l 3.8 0.6 -4.8 2 5 2 grow=-0.05
-      part hand_l 4.8 0.9 -4 6 -12 4
-        box palm_l 3.3 0 -6 3 1 3
-        box finger_a_l 2.5 0 -8 1 1 3 grow=-0.05
-        box finger_b_l 4.3 0 -9 1 1 3 grow=-0.05
-        box finger_c_l 6.1 0 -8 1 1 3 grow=-0.05
-        # Only a rare one: its finger bones have come out through the skin.
-        part claws_l 4.8 0.6 -8 14 0 0
-          box claw_a_l 2.5 0.2 -11 1 1 3 grow=-0.15
-          box claw_b_l 4.3 0.2 -12.6 1 1 4 grow=-0.15
-          box claw_c_l 6.1 0.2 -11 1 1 3 grow=-0.15
+  part arm_l 5.4 9.6 -4 -8 0 16
+    box arm_l 3.8 4.6 -5.6 3 6 3
+    part fore_l 5.4 5 -4 4 0 -20
+      box fore_l 3.8 0.6 -5.6 3 5 3 grow=0.1
+      part hand_l 5.4 0.9 -4 4 -10 4
+        box palm_l 3.4 0 -6.4 4 1 4
+        box finger_a_l 2.8 0 -8.8 1 1 4 grow=-0.05
+        box finger_b_l 4.9 0 -9.8 1 1 4 grow=-0.05
+        box finger_c_l 7 0 -8.8 1 1 4 grow=-0.05
+        # Only a rare one: finger bones that it pushes out through the skin when it strikes.
+        part claws_l 5.4 0.6 -8.4 14 0 0
+          box claw_a_l 2.8 0.2 -10.4 1 1 2 grow=-0.15
+          box claw_b_l 4.9 0.2 -11.8 1 1 3 grow=-0.15
+          box claw_c_l 7 0.2 -10.4 1 1 2 grow=-0.15
   mirror arm_l
-  part thigh_l 3.6 6 9 -26 -26 0
-    box thigh_l 2.6 4 -1 4 5 11
-    part shank_l 4.8 6 -0.4 -14 16 0
-      box shank_l 3.7 4.8 -1 3 3 11
-      part foot_l 5.2 5.6 9.6 42 -14 0
-        box foot_l 4.1 4.6 2.6 3 1 8
-        box toe_a_l 3 4.6 -1.4 1 1 5 grow=-0.05
-        box toe_b_l 5.1 4.6 -2.6 1 1 6 grow=-0.05
-        box toe_c_l 7.2 4.6 -1 1 1 5 grow=-0.05
+  # Folded like a spring, and far too big for the rest of it. This is what hurts most.
+  part thigh_l 4.2 6 9 -28 -28 0
+    box thigh_l 2.2 3.4 -1 5 7 11
+    part shank_l 5 6 -0.4 -12 18 0
+      box shank_l 3.2 4.2 -1 4 4 11
+      part foot_l 5.2 5.6 9.6 40 -14 0
+        box foot_l 3.4 4.4 1.6 4 2 9 grow=0.05
+        box toe_a_l 2.6 4.4 -3 1 1 6 grow=-0.05
+        box toe_b_l 4.9 4.4 -4.4 1 1 7 grow=-0.05
+        box toe_c_l 7.2 4.4 -2.6 1 1 6 grow=-0.05
   mirror thigh_l
 
 anim idle 80 loop
+  claws_l,claws_r scale 0:1,1,0.4
   throat scale 0:1,1,1 4:1.05,1.25,1.05 8:1,1,1 12:1.05,1.25,1.05 16:1,1,1 20:1.05,1.25,1.05 24:1,1,1 60:1,1,1 64:1.05,1.25,1.05 68:1,1,1 80:1,1,1
   body wave rot 1,0,0 times=2
   head rot 0:0,0,0 28:0,0,0 31:3,22,0 50:3,22,0 53:0,-14,0 70:0,-14,0 73:0,0,0 80:0,0,0
   eye_l pos 0:0,0,0 30:0,0,0 32:0,-1.4,0 35:0,0,0 80:0,0,0
   eye_r same eye_l
 
-# Covers ground in long flat hops and lands with its head low.
+# Never walks: long high hops, legs right out behind it, and it lands on its hands with its head low.
 anim walk 14 loop
-  whole pos 0:0,0,0 3:0,0,0 5:0,2,0/l 8:0,5,0 11:0,1.6,0 12:0,0,0/l 14:0,0,0
-  whole rot 0:2,0,0 5:-14,0,0 10:12,0,0 12:4,0,0/l 14:2,0,0
-  thigh_l rot 0:0,0,0 3:0,0,0 6:84,10,0/l 9:50,6,0 12:0,0,0 14:0,0,0
+  claws_l,claws_r scale 0:1,1,0.4
+  whole pos 0:0,0,0 3:0,0,0 5:0,4,0/l 8:0,9,0 11:0,3,0 12:0,0,0/l 14:0,0,0
+  whole rot 0:2,0,0 5:-20,0,0 8:-6,0,0 11:16,0,0 12:5,0,0/l 14:2,0,0
+  body pos 0:0,-1.4,0 3:0,-2.4,0 5:0,0,0/l 11:0,0,0 12:0,-1.8,0/l 14:0,-1.4,0
+  thigh_l rot 0:0,0,0 3:0,0,0 6:96,12,0/l 9:60,6,0 12:0,0,0 14:0,0,0
   thigh_r same thigh_l
-  shank_l rot 0:0,0,0 3:0,0,0 6:-62,0,0/l 9:-36,0,0 12:0,0,0 14:0,0,0
+  shank_l rot 0:0,0,0 3:0,0,0 6:-78,0,0/l 9:-40,0,0 12:0,0,0 14:0,0,0
   shank_r same shank_l
-  foot_l rot 0:0,0,0 3:0,0,0 6:-60,0,0/l 9:-30,0,0 12:0,0,0 14:0,0,0
+  foot_l rot 0:0,0,0 3:0,0,0 6:-74,0,0/l 9:-34,0,0 12:0,0,0 14:0,0,0
   foot_r same foot_l
-  arm_l,arm_r rot 0:0,0,0 5:44,0,0 10:-38,0,0 12:0,0,0/l 14:0,0,0
+  arm_l,arm_r rot 0:0,0,0 3:0,0,0 5:44,0,0 10:-46,0,0 12:0,0,0/l 14:0,0,0
   body rot 0:0,0,0 5:-4,0,0 12:6,0,0/l 14:0,0,0
 
 # The throat has burst: it lies flat on its chin, its legs slide away and its mouth hangs open.
 anim open 40 loop
+  claws_l,claws_r scale 0:1,1,0.4
   body pos 0:0,-3.4,-1 20:0,-3,-1 40:0,-3.4,-1
   body rot 0:20,0,4 20:18,0,-4 40:20,0,4
   head rot 0:6,0,-12 10:2,10,0 20:6,0,12 30:2,-10,0 40:6,0,-12
@@ -123,6 +133,7 @@ anim open 40 loop
 
 # One last leap that goes nowhere, and it falls on its back with its legs drawn up.
 anim death 20
+  claws_l,claws_r scale 0:1,1,0.4
   whole pos 0:0,0,0 4:0,5,0 9:0,10,0 14:0,11.5,0/l 20:0,11,0
   whole rot 0:0,0,0 4:-30,0,30 9:0,0,120 14:0,0,180/l 20:0,0,180
   body rot 0:0,0,0 14:20,0,0 20:20,0,0
@@ -137,6 +148,7 @@ anim death 20
 
 # Draws its head back like a snake, and then three short jerks, a dart with each.
 anim darts 47 marks=16,21,10
+  claws_l,claws_r scale 0:1,1,0.4
   whole pos 0:0,0,0 12:0,0,1.6 16:0,0,1.8 17:0,0,-1/l 22:0,0,1 26:0,0,1.2 27:0,0,-1/l 32:0,0,1 36:0,0,1.2 37:0,0,-1/l 47:0,0,0
   body rot 0:0,0,0 12:-10,0,0 16:-12,0,0 17:7,0,0/l 22:-6,0,0 26:-8,0,0 27:7,0,0/l 32:-6,0,0 36:-8,0,0 37:7,0,0/l 47:0,0,0
   head rot 0:0,0,0 12:14,0,0 16:16,0,0 17:-3,0,0/l 22:8,0,0 26:10,0,0 27:-3,0,0/l 32:8,0,0 36:10,0,0 37:-3,0,0/l 47:0,0,0
@@ -145,9 +157,13 @@ anim darts 47 marks=16,21,10
   throat scale 0:1,1,1 12:1.1,1.4,1.1 16:1.12,1.5,1.12 17:0.95,0.8,0.95/l 25:1.1,1.4,1.1 27:0.95,0.8,0.95/l 35:1.1,1.4,1.1 37:0.95,0.8,0.95/l 47:1,1,1
   eye_l pos 0:0,0,0 14:0,0.3,0 17:0,-1,0/l 21:0,0,0 27:0,-1,0/l 31:0,0,0 37:0,-1,0/l 41:0,0,0 47:0,0,0
   eye_r same eye_l
+  gland_l scale 0:1,1,1 14:1.3,1.7,1.1 17:0.9,0.6,1/l 25:1.3,1.6,1.1 27:0.9,0.6,1/l 35:1.3,1.6,1.1 37:0.9,0.6,1/l 47:1,1,1
+  gland_r same gland_l
+  loaded pos 0:0,0,0 5:0,0,0 13:0,0,-6 16:0,0,-6.4 16.4:0,0,0/l 21:0,0,0 25:0,0,-6.4 26:0,0,-6.4 26.4:0,0,0/l 31:0,0,0 35:0,0,-6.4 36:0,0,-6.4 36.4:0,0,0/l 47:0,0,0
 
 # Sinks between its own knees until only the eyes stand out, and goes off like a spring, hands spread for the landing.
 anim leap 44 marks=14,18,12
+  claws_l,claws_r scale 0:1,1,0.4 18:1,1,0.4 28:1.2,1.2,2 36:1.2,1.2,2 44:1,1,0.4
   whole pos 0:0,0,0 10:0,0,1.4 14:0,0,1.8 16:0,2,-1/l 30:0,1,0 32:0,0,0/l 44:0,0,0
   whole rot 0:0,0,0 14:0,0,0 17:-32,0,0/l 23:-4,0,0 30:18,0,0 32:3,0,0/l 44:0,0,0
   body pos 0:0,0,0 10:0,-2,0 14:0,-2.4,0 16:0,0,0/l 30:0,0,0 32:0,-2.6,0/l 38:0,0,0 44:0,0,0
@@ -169,6 +185,7 @@ anim leap 44 marks=14,18,12
 
 # The tongue lies ready to one side and whips round to the other. Then it springs away backwards.
 anim lash 36 marks=12,5,19
+  claws_l,claws_r scale 0:1,1,0.4
   whole pos 0:0,0,0 17:0,0,0 19:0,1,0/l 27:0,1,0 29:0,0,0/l 36:0,0,0
   whole rot 0:0,0,0 17:0,0,0 20:16,0,0/l 27:-14,0,0 29:0,0,0/l 36:0,0,0
   body rot 0:0,0,0 9:-4,-10,0 12:-5,-12,0 15:4,12,0/l 19:0,6,0 36:0,0,0
@@ -187,6 +204,7 @@ anim lash 36 marks=12,5,19
 
 # Rears up on its hands and blows its throat up to the size of its head. Then all of it comes out at once.
 anim barrage 80 marks=36,26,18
+  claws_l,claws_r scale 0:1,1,0.4
   whole pos 0:0,0,0 30:0,0,2 36:0,0,2.4 38:0,0,-1/l 62:0,0,-1 80:0,0,0
   whole wave rot 0,0,1.6 from=16 to=62 times=16
   body rot 0:0,0,0 10:-9,0,0 30:-15,0,0 36:-17,0,0 38:8,0,0/l 62:8,0,0 80:0,0,0
@@ -198,9 +216,12 @@ anim barrage 80 marks=36,26,18
   eye_r same eye_l
   arm_l rot 0:0,0,0 30:-10,0,10 36:-12,0,12 62:0,0,14 80:0,0,0
   arm_r same arm_l
+  gland_l scale 0:1,1,1 6:1.4,1.9,1.1 34:0.8,0.4,1 62:0.8,0.4,1 80:1,1,1
+  gland_r same gland_l
+  loaded wave pos 0,0,3 bias=0,0,-3 from=37 to=62 times=6
 
 # Rare only: rears up, and the bones in its fingers come down twice, right and then left.
-anim claws 41 marks=12,15,14
+anim claws 41 marks=12,15,14 look=rare
   whole pos 0:0,0,0 9:0,1,2 12:0,1,2 14:0,0,-2/l 20:0,1,0 23:0,1,0 25:0,0,-2/l 41:0,0,0
   body rot 0:0,0,0 9:-22,-12,0 12:-24,-14,0 14:12,14,0/l 20:-16,12,0 23:-18,14,0 25:12,-14,0/l 41:0,0,0
   head rot 0:0,0,0 9:14,10,0 12:16,12,0 14:-8,-10,0/l 23:12,-10,0 25:-8,10,0/l 41:0,0,0
@@ -209,14 +230,49 @@ anim claws 41 marks=12,15,14
   hand_r rot 0:0,0,0 9:-30,0,0 12:-36,0,0 14:36,0,0/l 20:0,0,0 41:0,0,0
   arm_l rot 0:0,0,0 14:0,0,0 20:-120,0,24 23:-128,0,28 25:-20,0,-16/l 33:0,0,0 41:0,0,0
   hand_l rot 0:0,0,0 14:0,0,0 20:-30,0,0 23:-36,0,0 25:36,0,0/l 33:0,0,0 41:0,0,0
+  claws_l,claws_r scale 0:1,1,0.4 3:1,1,0.4 6:1.3,1.3,2.6/l 28:1.3,1.3,2.6 41:1,1,0.4
 
 # Rare only: curls up until the bones stand on end, shakes, and they fly out all round. Twice.
-anim spines 54 marks=24,13,17
+anim spines 54 marks=24,13,17 look=rare
+  claws_l,claws_r scale 0:1,1,0.4
   whole wave rot 0,0,2.6 from=8 to=24 times=7
   body pos 0:0,0,0 10:0,-1.6,0 24:0,-2,0 26:0,1,0/l 32:0,-1.6,0 34:0,-1.6,0 36:0,1,0/l 54:0,0,0
   body rot 0:0,0,0 10:12,0,0 24:15,0,0 26:3,0,0/l 32:12,0,0 36:6,0,0/l 54:0,0,0
   body scale 0:1,1,1 10:1,0.9,1 24:1.02,0.86,1 26:1.12,1.14,1.06/l 32:1,0.9,1 36:1.12,1.14,1.06/l 44:1,1,1 54:1,1,1
   head rot 0:0,0,0 10:12,0,0 24:15,0,0 26:-10,0,0/l 32:10,0,0 36:-10,0,0/l 54:0,0,0
   rare_1,rare_2,rare_3,rare_4 rot 0:0,0,0 10:-30,0,0 24:-36,0,0 54:0,0,0
-  rare_1,rare_2,rare_3,rare_4 scale 0:1,1,1 10:1,1.3,1 24:1.1,1.7,1.1 26:1,0.3,1/l 34:1,1.2,1 36:1,0.3,1/l 54:1,1,1
-  rare_5,rare_6,rare_7,rare_8 scale 0:1,1,1 24:1,1.5,1 26:1,0.3,1/l 34:1,1.2,1 36:1,0.3,1/l 54:1,1,1
+  rare_1,rare_2,rare_3,rare_4 scale 0:1,1,1 10:1,1.3,1 24:1.1,1.7,1.1 25:0.01,0.01,0.01/l 44:0.01,0.01,0.01 54:1,1,1
+  rare_5,rare_6,rare_7,rare_8 scale 0:1,1,1 24:1,1.3,1 34:1.1,1.7,1.1 35:0.01,0.01,0.01/l 44:0.01,0.01,0.01 54:1,1,1
+
+# Braces its hind legs, opens its mouth as wide as it goes, and shoots its tongue out. The game draws the tongue as long as it
+# needs to be. Then it throws its weight back and hauls.
+anim tongue 46 marks=14,20,12
+  claws_l,claws_r scale 0:1,1,0.4
+  whole pos 0:0,0,0 10:0,0,1.6 13:0,0,2 15:0,0,-1.6/l 19:0,0,-1 23:0,0,2.4 34:0,0,2.8 46:0,0,0
+  body pos 0:0,0,0 10:0,-1.6,0 13:0,-2,0 15:0,0,0/l 34:0,-1,0 46:0,0,0
+  body rot 0:0,0,0 10:-6,0,0 13:-8,0,0 15:6,0,0/l 23:-14,0,0 34:-18,0,0 46:0,0,0
+  head rot 0:0,0,0 10:10,0,0 13:12,0,0 15:-6,0,0/l 23:10,0,0 34:14,0,0 46:0,0,0
+  jaw rot 0:0,0,0 9:0,0,0 13:34,0,0 15:42,0,0/l 32:30,0,0 36:0,0,0 46:0,0,0
+  throat scale 0:1,1,1 10:1.1,1.5,1.1 15:0.9,0.6,0.9/l 34:1,1.2,1 46:1,1,1
+  arm_l rot 0:0,0,0 13:0,0,0 23:-26,0,8 34:-30,0,10 46:0,0,0
+  arm_r same arm_l
+  hand_l rot 0:0,0,0 23:24,0,0 34:26,0,0 46:0,0,0
+  hand_r same hand_l
+  eye_l pos 0:0,0,0 13:0,0.4,0 15:0,-1.2,0/l 34:0,-0.8,0 46:0,0,0
+  eye_r same eye_l
+
+# Throws itself back on its rump with both hind legs drawn up before its belly, and kicks straight out with all it has.
+anim kick 34 marks=12,3,19
+  claws_l,claws_r scale 0:1,1,0.4
+  whole pos 0:0,0,0 6:0,1.4,5 12:0,1,6.4 13:0,3,0/l 18:0,2,1 34:0,0,0
+  whole rot 0:0,0,0 6:-50,0,0 12:-60,0,0 13:-66,0,0/l 18:-58,0,0 34:0,0,0
+  head rot 0:0,0,0 6:36,0,0 18:40,0,0 34:0,0,0
+  jaw rot 0:0,0,0 11:0,0,0 13:24,0,0/l 20:0,0,0 34:0,0,0
+  arm_l rot 0:0,0,0 6:62,0,20 18:66,0,20 34:0,0,0
+  arm_r same arm_l
+  thigh_l rot 0:0,0,0 6:20,10,0 12:4,10,0 13:58,24,0/l 18:52,24,0 34:0,0,0
+  thigh_r same thigh_l
+  shank_l rot 0:0,0,0 6:-30,-8,0 12:-24,-8,0 13:-168,-18,0/l 18:-160,-18,0 34:0,0,0
+  shank_r same shank_l
+  foot_l rot 0:0,0,0 6:-20,0,0 12:-10,0,0 13:84,0,0/l 18:78,0,0 34:0,0,0
+  foot_r same foot_l

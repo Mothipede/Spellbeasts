@@ -204,7 +204,109 @@ public final class MockmonkeyTests {
         });
     }
 
+    // The liana
+
+    @GameTest(structure = ARENA, maxTicks = 70)
+    public void itSwingsThroughWhoStandsStill(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        canopy(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        Poses.attack(monkey, Mockmonkey.SWING);
+        helper.runAfterDelay(Mockmonkey.SWING.windUp() + 4, () -> helper.assertValueEqual(player.getHealth(), 20F, "health while it is still high up"));
+        helper.runAfterDelay(Mockmonkey.SWING.length() + 2, () -> {
+            helper.assertValueEqual(player.getHealth(), 9F, "health after its feet");
+            Vec3 at = helper.relativeVec(monkey.position());
+            helper.assertTrue(at.z > 14 && at.y < 2.5, "It should be on the ground on the other side, not at " + at);
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 70)
+    public void steppingAsideDodgesTheSwing(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        canopy(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        Poses.attack(monkey, Mockmonkey.SWING);
+        // At walking speed, from the moment its aim is fixed.
+        helper.onEachTick(() -> stand(helper, player, CENTRE.add(Math.clamp(helper.getTick() - 9, 0, 14) * 0.215, 0, 0)));
+        helper.runAfterDelay(Mockmonkey.SWING.length(), () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health after stepping aside");
+            done(helper, player);
+        });
+    }
+
+    /** The game otherwise puts a roof over each test, and that would do. */
+    @GameTest(structure = ARENA, maxTicks = 60, skyAccess = true)
+    public void underTheOpenSkyItCannotSwing(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Vec3 perch = perch(helper, 12, 5);
+        Mockmonkey monkey = monkey(helper, player, perch);
+        Poses.attack(monkey, Mockmonkey.SWING);
+        helper.runAfterDelay(Mockmonkey.SWING.windUp() + 2, () -> {
+            helper.assertTrue(monkey.currentAttack() != Mockmonkey.SWING, "There is nothing to hang from");
+            helper.assertTrue(helper.relativeVec(monkey.position()).distanceTo(perch) < 0.3, "It should have stayed where it was");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 90)
+    public void aBlowKnocksItOffItsLiana(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        canopy(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        Poses.attack(monkey, Mockmonkey.SWING);
+        helper.onEachTick(() -> {
+            if (!monkey.isOpen() && monkey.currentAttack() == Mockmonkey.SWING && !monkey.isWindingUp() && monkey.distanceTo(player) < 3.5) {
+                monkey.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 1);
+                helper.assertTrue(monkey.isOpen(), "It should have lost its hold");
+            }
+        });
+        helper.runAfterDelay(Mockmonkey.SWING.windUp() + Mockmonkey.SWING.active(), () -> {
+            helper.assertTrue(monkey.isOpen() && helper.relativeVec(monkey.position()).y < 2.5, "It should lie on the ground");
+            helper.assertValueEqual(player.getHealth(), 20F, "health");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aShieldThrowsItOffItsLiana(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        canopy(helper);
+        player.snapTo(player.getX(), player.getY(), player.getZ(), 180, 0);
+        player.setYHeadRot(180);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
+        helper.onEachTick(() -> Fixtures.tick(player, 1));
+        helper.runAfterDelay(8, () -> Poses.attack(monkey, Mockmonkey.SWING));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(monkey.isOpen(), "It should lie on its back");
+            helper.assertValueEqual(player.getHealth(), 20F, "health behind the shield");
+            Fixtures.leave(player);
+        });
+    }
+
     // Rare ones
+
+    @GameTest(structure = ARENA, maxTicks = 90)
+    public void aRareOneThrowsTheArrowsOutOfItsBack(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 3));
+        monkey.setRare(true);
+        helper.assertValueEqual(monkey.arrows(), Mockmonkey.ARROWS, "arrows in its back");
+        Poses.attack(monkey, Mockmonkey.BARRAGE);
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            helper.assertTrue(helper.getEntities(MockmonkeyModule.STONE).stream().allMatch(MonkeyStone::isArrow), "It should throw arrows");
+        });
+        helper.runAfterDelay(Mockmonkey.BARRAGE.windUp() + Mockmonkey.BARRAGE.active(), () -> {
+            helper.assertValueEqual(monkey.arrows(), Mockmonkey.ARROWS - 3, "arrows left");
+            Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+            monkey.hurtServer(helper.getLevel(), helper.getLevel().damageSources().arrow(arrow, player), 1);
+            helper.assertValueEqual(monkey.arrows(), Mockmonkey.ARROWS - 2, "arrows after another one hit it");
+            done(helper, player);
+        });
+    }
 
     @GameTest(structure = ARENA, maxTicks = 70)
     public void aRareOneShakesTheGroundAroundIt(GameTestHelper helper) {
@@ -418,7 +520,8 @@ public final class MockmonkeyTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 950)
+    /** Under the open sky, because swinging would take the time that it needs for the rest. */
+    @GameTest(structure = ARENA, maxTicks = 950, skyAccess = true)
     public void theLastOneHopsAndThrowsWhenItIsWeak(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
@@ -745,6 +848,11 @@ public final class MockmonkeyTests {
     private static Vec3 perch(GameTestHelper helper, int x, int z) {
         helper.setBlock(x, HIGH - 1, z, Blocks.JUNGLE_LOG);
         return new Vec3(x + 0.5, HIGH, z + 0.5);
+    }
+
+    /** Leaves high over the player, for a liana to hang from. */
+    private static void canopy(GameTestHelper helper) {
+        BlockPos.betweenClosed(11, 7, 11, 13, 7, 13).forEach(pos -> helper.setBlock(pos, Blocks.JUNGLE_LEAVES));
     }
 
     private static void stand(GameTestHelper helper, ServerPlayer player, Vec3 at) {

@@ -2,11 +2,16 @@ package dev.spellbeasts.beast.dartfrog;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.Comparator;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -15,13 +20,19 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Spits darts that no shield stops, leaps on whoever keeps away and lashes whoever comes close. Before its great spray the
- * throat swells up like a balloon: any hit from the front bursts it, and it lies there open.
+ * Hops round its target, and fights with its tongue and its hind legs: the tongue shoots out far, hauls in whoever it catches,
+ * and then comes a kick that nobody wants to take. It also spits darts that no shield stops, leaps on whoever keeps away and
+ * lashes whoever comes close. Before its great spray the throat swells up like a balloon: any hit from the front bursts it, and
+ * it lies there open.
  */
 public class Dartfrog extends BeastEntity {
     /** Three single darts, each aimed anew. */
@@ -31,6 +42,10 @@ public class Dartfrog extends BeastEntity {
     static final Attack LASH = new Attack("lash", 12, 5, 19, 4, 9);
     /** The great spray: a row of low darts from one side to the other. */
     static final Attack BARRAGE = new Attack("barrage", 36, 26, 18, 16, 10);
+    /** Shoots its tongue out in a straight line and pulls whoever it sticks to right in front of its feet, for {@link #KICK}. */
+    static final Attack TONGUE = new Attack("tongue", 14, 20, 12, 10, 4);
+    /** On its back, with both hind legs. The hardest blow it has. */
+    static final Attack KICK = new Attack("kick", 12, 3, 19, 2.8F, 20);
     /** Rare only: two blows with the bones of its fingers. */
     static final Attack CLAWS = new Attack("claws", 12, 15, 14, 2.5F, 9);
     /** Rare only: the bones in its back fly out all round, twice. */
@@ -42,7 +57,14 @@ public class Dartfrog extends BeastEntity {
     private static final int OTHERS_BEFORE_BARRAGE = 2;
     /** Nearer than this, the great spray would be over before anyone could get out of its way. */
     private static final double BARRAGE_FROM = 2;
-    private static final double KEEPS_WITHIN = 8;
+    private static final double KEEPS_WITHIN = 9;
+
+    // Hopping about
+    /** How far it likes to be from its target: right for the tongue. */
+    private static final double CIRCLE = 6.5;
+    /** The place it hops to lies this far ahead on the circle, in radians: about two hops. */
+    private static final float ROUND = 0.8F;
+    private static final double HURRY = 1.25;
 
     // Darts
     static final double DART_SPEED = 1.2;
@@ -57,6 +79,28 @@ public class Dartfrog extends BeastEntity {
     /** With this speed upwards, gravity brings it back to the same height after {@link #LEAP_FLIGHT} ticks. */
     private static final double LEAP_RISE = 0.665;
     private static final int LEAP_FLIGHT = 17;
+
+    // Tongue
+    private static final double TONGUE_FROM = 3.5;
+    /** So many ticks it flies out, and it is as fast on the way back when it has caught nothing. */
+    private static final int TONGUE_OUT = 5;
+    /** It sticks to whoever is this near to its line, on each side. Less than a step. */
+    private static final double TONGUE_MARGIN = 0.25;
+    /** It can't be aimed up or down. */
+    private static final double TONGUE_HEIGHT = 1.5;
+    private static final double HAUL_SPEED = 0.9;
+    /** Whoever is hauled in ends up so far from its middle. */
+    private static final double HAULED_TO = 1.7;
+    /** The tongue still holds for the first ticks of the kick. After that there is just time to jump aside or raise a shield. */
+    private static final int HELD = 6;
+    /** A shield that the tongue sticks to drags the frog off its feet. */
+    static final int YANKED = 30;
+
+    // Kick
+    private static final float KICK_ANGLE = 60;
+    private static final double KICK_THROW = 1.4;
+    /** Whoever stands right under its nose may get the kick without the tongue. */
+    private static final double KICK_WITHIN = 2.4;
 
     // Lash
     private static final float LASH_ANGLE = 140;
@@ -93,7 +137,18 @@ public class Dartfrog extends BeastEntity {
     private static final int STRONG_POISON_LEVEL = 3;
     private static final DustParticleOptions VENOM = new DustParticleOptions(DartfrogModule.VENOM, 1.4F);
 
+    /** How far its tongue is out, in blocks from its middle; 0 while it is in the mouth. */
+    private static final EntityDataAccessor<Float> DATA_TONGUE = SynchedEntityData.defineId(Dartfrog.class, EntityDataSerializers.FLOAT);
+
     private @Nullable Attack lastAttack;
+    /** Which way round it hops: 1 or -1. */
+    private int side = 1;
+    /** Who sticks to its tongue, and whether that is on its way back with nobody. */
+    private @Nullable LivingEntity caught;
+    private boolean hasMissed;
+    /** Client: how far the tongue was out a tick ago and is now. */
+    private float tongueBefore;
+    private float tongueNow;
     private int othersSinceBarrage;
     /** Whether the current leap has come down, and how far it goes, in blocks. */
     private boolean landed;
@@ -104,6 +159,12 @@ public class Dartfrog extends BeastEntity {
 
     public Dartfrog(EntityType<? extends Dartfrog> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_TONGUE, 0F);
     }
 
     // Choosing
@@ -128,15 +189,22 @@ public class Dartfrog extends BeastEntity {
         if (isRare() && lastAttack != SPINES && distance <= SPINES_WITHIN && getRandom().nextInt(3) == 0) {
             return SPINES;
         }
-        if (isRare() && lastAttack != CLAWS && distance <= CLAWS_WITHIN) {
+        if (isRare() && lastAttack != CLAWS && distance <= CLAWS_WITHIN && getRandom().nextBoolean()) {
             return CLAWS;
+        }
+        if (distance <= KICK_WITHIN && lastAttack != KICK && getRandom().nextInt(3) == 0) {
+            return KICK;
         }
         if (distance <= LASH.reach()) {
             return LASH;
         }
+        if (lastAttack != TONGUE && lastAttack != KICK && distance >= TONGUE_FROM && distance <= TONGUE.reach() - 1
+                && Math.abs(target.getY() - getY()) < TONGUE_HEIGHT && getRandom().nextInt(5) < 3) {
+            return TONGUE;
+        }
         boolean canLeap = distance >= LEAP_FROM && distance <= LEAP.reach() && lastAttack != LEAP
                 && !Abyss.isBelow(level(), target.position());
-        if (canLeap && (lastAttack == DARTS || getRandom().nextBoolean())) {
+        if (canLeap && (lastAttack == DARTS || lastAttack == TONGUE || getRandom().nextBoolean())) {
             return LEAP;
         }
         return distance <= DARTS.reach() ? DARTS : null;
@@ -151,8 +219,15 @@ public class Dartfrog extends BeastEntity {
     protected void moveInFight(LivingEntity target, double distance) {
         if (distance > KEEPS_WITHIN || !getSensing().hasLineOfSight(target)) {
             super.moveInFight(target, distance);
-        } else {
+        } else if (isHelper()) {
             getNavigation().stop();
+        } else if (tickCount % 10 == 0 || getNavigation().isDone()) {
+            // Never sits still: from one side of its target to the other, always at the distance that suits its tongue.
+            Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
+            Vec3 place = target.position().add(out.yRot(side * ROUND).scale(CIRCLE));
+            if (Abyss.isBelow(level(), place) || !getNavigation().moveTo(place.x, place.y, place.z, HURRY) || horizontalCollision) {
+                side = -side;
+            }
         }
     }
 
@@ -165,7 +240,8 @@ public class Dartfrog extends BeastEntity {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == DARTS ? AIM_LOCK + distance / DART_SPEED : attack == LEAP ? AIM_LOCK + LEAP_FLIGHT : 0;
+        return attack == DARTS ? AIM_LOCK + distance / DART_SPEED : attack == LEAP ? AIM_LOCK + LEAP_FLIGHT
+                : attack == TONGUE ? AIM_LOCK + TONGUE_OUT * distance / TONGUE.reach() : 0;
     }
 
     /** Whoever turns round just before the lava must not make it leap in, where nobody can fight it. */
@@ -179,6 +255,9 @@ public class Dartfrog extends BeastEntity {
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+        if (tick == 0 && attack != KICK) {
+            side = -side;
+        }
         if (attack == DARTS) {
             tickDarts(level, tick);
         } else if (attack == LEAP) {
@@ -187,6 +266,10 @@ public class Dartfrog extends BeastEntity {
             tickLash(tick);
         } else if (attack == BARRAGE) {
             tickBarrage(level, tick);
+        } else if (attack == TONGUE) {
+            tickTongue(level, tick);
+        } else if (attack == KICK) {
+            tickKick(tick);
         } else if (attack == CLAWS) {
             tickClaws(tick);
         } else {
@@ -255,6 +338,148 @@ public class Dartfrog extends BeastEntity {
         }
     }
 
+    private void tickTongue(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(DartfrogModule.GULP, 1.2F, 0.6F);
+            caught = null;
+            hasMissed = false;
+        }
+        int since = tick - TONGUE.windUp();
+        if (since == 0) {
+            playSound(DartfrogModule.LASH, 1.5F, 1.2F);
+        }
+        if (!TONGUE.isActive(tick)) {
+            if (since > 0) {
+                letGo();
+            }
+        } else if (caught != null) {
+            haul(caught);
+        } else if (since < TONGUE_OUT && !hasMissed) {
+            shoot(level, TONGUE.reach() * (since + 1) / TONGUE_OUT);
+        } else {
+            hasMissed = true;
+            stretch(Math.max(0, tongue() - TONGUE.reach() / TONGUE_OUT));
+        }
+    }
+
+    /** The tongue is this far out now, unless there is a wall. The first one in its way sticks to it. */
+    private void shoot(ServerLevel level, double length) {
+        Vec3 from = with(position(), getY(MOUTH));
+        Vec3 to = from.add(aim().scale(length));
+        HitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (wall.getType() != HitResult.Type.MISS) {
+            to = wall.getLocation();
+            hasMissed = true;
+        }
+        Vec3 end = to;
+        stretch(end.subtract(from).length());
+        level.getEntitiesOfClass(LivingEntity.class, new AABB(from, end).inflate(1), victim -> mayStrike(victim)
+                        && (victim.getBoundingBox().inflate(TONGUE_MARGIN, 0.4, TONGUE_MARGIN).clip(from, end).isPresent()
+                        || victim.getBoundingBox().contains(from)))
+                .stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(victim -> {
+                    // A shield may end the attack here, see blockedByItem.
+                    if (strike(victim, TONGUE) && victim.isAlive() && !isHelper()) {
+                        caught = victim;
+                    }
+                    hasMissed = true;
+                    stretch(distanceAlongGround(victim));
+                });
+    }
+
+    private static Vec3 with(Vec3 place, double height) {
+        return place.with(Direction.Axis.Y, height);
+    }
+
+    private double distanceAlongGround(LivingEntity other) {
+        return other.position().subtract(position()).horizontalDistance();
+    }
+
+    /** Drags its catch closer. Once that lies before its feet, it kicks. */
+    private void haul(LivingEntity victim) {
+        double distance = distanceAlongGround(victim);
+        if (!mayStrike(victim) || distance > TONGUE.reach() + 2 || !hasLineOfSight(victim)
+                || !Targets.canControl(victim) && !(victim instanceof Player)) {
+            letGo();
+            return;
+        }
+        turnAim(victim.position(), turnSpeed());
+        stretch(distance);
+        if (distance <= HAULED_TO + 0.3) {
+            letGo();
+            victim.setDeltaMovement(Vec3.ZERO);
+            victim.syncVelocity = true;
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HELD, 5, false, false));
+            startAttack(KICK);
+            return;
+        }
+        Vec3 way = position().subtract(victim.position()).multiply(1, 0, 1).normalize();
+        if (Abyss.isOnTheWay(level(), victim.position(), way, distance - HAULED_TO)) {
+            // Nobody is pulled into lava. The tongue slips off.
+            letGo();
+            return;
+        }
+        Vec3 pull = way.scale(Math.min(HAUL_SPEED, distance - HAULED_TO));
+        victim.setDeltaMovement(pull.x, victim.onGround() ? 0.1 : Math.min(0, victim.getDeltaMovement().y), pull.z);
+        // Players move themselves, so they have to be told.
+        victim.syncVelocity = true;
+        victim.resetFallDistance();
+    }
+
+    private void letGo() {
+        caught = null;
+        hasMissed = true;
+        stretch(0);
+    }
+
+    private void stretch(double length) {
+        entityData.set(DATA_TONGUE, (float) length);
+    }
+
+    private float tongue() {
+        return entityData.get(DATA_TONGUE);
+    }
+
+    /** How far its tongue is out, in blocks from its middle, for drawing. Client only. */
+    public float tongue(float partialTicks) {
+        return Mth.lerp(partialTicks, tongueBefore, tongueNow);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (level().isClientSide()) {
+            tongueBefore = tongueNow;
+            tongueNow = tongue();
+        } else if (tongue() > 0 && currentAttack() != TONGUE) {
+            // Whatever ended the attack.
+            letGo();
+        }
+    }
+
+    /** The tongue sticks to the shield, and whoever holds it doesn't move an inch. So the frog does. */
+    @Override
+    protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
+        super.blockedByItem(defender, source, damage, fullyBlocked);
+        if (currentAttack() == TONGUE) {
+            Vec3 way = aim();
+            letGo();
+            if (openByChance(YANKED)) {
+                setDeltaMovement(way.scale(0.5).add(0, 0.2, 0));
+            }
+        }
+    }
+
+    private void tickKick(int tick) {
+        if (tick == 0) {
+            playSound(DartfrogModule.GULP, 1.3F, 0.5F);
+        } else if (tick == KICK.windUp()) {
+            playSound(DartfrogModule.KICK, 1.5F, 0.9F);
+        }
+        if (KICK.isActive(tick)) {
+            strikeInFront(KICK, KICK_ANGLE);
+        }
+    }
+
     private void tickLash(int tick) {
         if (tick == 0) {
             playSound(DartfrogModule.GULP, 1, 1.2F);
@@ -303,8 +528,8 @@ public class Dartfrog extends BeastEntity {
     }
 
     /** One dart along the ground, at a height that a jump clears. */
-    private void sprayLow(ServerLevel level, Attack attack, Vec3 way, double speed) {
-        Dart.spit(level, this, attack, position().add(way.scale(getBbWidth() * 0.7)).add(0, SPRAY_HEIGHT, 0), way, speed);
+    private Dart sprayLow(ServerLevel level, Attack attack, Vec3 way, double speed) {
+        return Dart.spit(level, this, attack, position().add(way.scale(getBbWidth() * 0.7)).add(0, SPRAY_HEIGHT, 0), way, speed);
     }
 
     private void tickClaws(int tick) {
@@ -339,7 +564,7 @@ public class Dartfrog extends BeastEntity {
         float gap = Mth.TWO_PI / SPINES_IN_RING;
         for (int i = 0; i < SPINES_IN_RING; i++) {
             // Those of the second ring fly through the gaps of the first.
-            sprayLow(level, SPINES, aim().yRot(gap * (i + (ring == 0 ? 0 : 0.5F))), SPINE_SPEED);
+            sprayLow(level, SPINES, aim().yRot(gap * (i + (ring == 0 ? 0 : 0.5F))), SPINE_SPEED).makeBone();
         }
     }
 
@@ -350,10 +575,13 @@ public class Dartfrog extends BeastEntity {
                 registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DartfrogModule.DART_DAMAGE), dart, this));
     }
 
-    /** Everything about it is poisonous, but the bones are only sharp. */
+    /** Its skin and what it spits are poisonous. The bones are only sharp, and a kick is bad enough. */
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == CLAWS || attack == SPINES) {
+        if (attack == KICK) {
+            toss(victim, aim(), KICK_THROW);
+        }
+        if (attack == CLAWS || attack == SPINES || attack == TONGUE || attack == KICK) {
             return;
         }
         victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON_TICKS, beastLevel() >= STRONG_POISON_LEVEL ? 1 : 0), this);
@@ -373,6 +601,11 @@ public class Dartfrog extends BeastEntity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         boolean bursts = isSwollen() && !isHelper() && isFromTheFront(source);
         boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && caught != null && source.getEntity() == caught && currentAttack() == TONGUE) {
+            // A blow from whoever sticks to it: it has to let go. That takes good timing on the way in.
+            stopAttack();
+            letGo();
+        }
         if (hurt && bursts && isAlive() && open(OPEN)) {
             playSound(DartfrogModule.BURST, 1.5F, 1);
             Vec3 throat = mouth();

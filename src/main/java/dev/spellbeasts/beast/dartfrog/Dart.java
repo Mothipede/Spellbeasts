@@ -2,6 +2,9 @@ package dev.spellbeasts.beast.dartfrog;
 
 import dev.spellbeasts.beast.Attack;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -27,6 +30,8 @@ public final class Dart extends Projectile {
     private static final DustParticleOptions TRAIL = new DustParticleOptions(DartfrogModule.VENOM, 0.7F);
     private static final int VISIBLE_FROM = 48;
 
+    private static final EntityDataAccessor<Boolean> DATA_BONE = SynchedEntityData.defineId(Dart.class, EntityDataSerializers.BOOLEAN);
+
     /** The attack it belongs to, and how many ticks it still flies. Server only. */
     private @Nullable Attack attack;
     private int ticksLeft;
@@ -36,7 +41,7 @@ public final class Dart extends Projectile {
     }
 
     /** Sends one off. @param way one block long @param speed in blocks a tick */
-    static void spit(ServerLevel level, Dartfrog frog, Attack attack, Vec3 from, Vec3 way, double speed) {
+    static Dart spit(ServerLevel level, Dartfrog frog, Attack attack, Vec3 from, Vec3 way, double speed) {
         Dart dart = new Dart(DartfrogModule.DART, level);
         dart.setOwner(frog);
         dart.attack = attack;
@@ -47,6 +52,17 @@ public final class Dart extends Projectile {
         dart.setYRot((float) Math.toDegrees(Mth.atan2(-way.x, way.z)));
         dart.setXRot((float) Math.toDegrees(-Mth.atan2(way.y, way.horizontalDistance())));
         level.addFreshEntity(dart);
+        return dart;
+    }
+
+    /** This one didn't come out of the mouth but off the back of a rare one. */
+    void makeBone() {
+        entityData.set(DATA_BONE, true);
+    }
+
+    /** Works on both sides. */
+    public boolean isBone() {
+        return entityData.get(DATA_BONE);
     }
 
     @Override
@@ -56,7 +72,7 @@ public final class Dart extends Projectile {
         Vec3 to = from.add(getDeltaMovement());
         if (!(level() instanceof ServerLevel level)) {
             // A thin line in the air shows where the gaps are.
-            level().addParticle(TRAIL, getX(), getY(0.5), getZ(), 0, 0, 0);
+            level().addParticle(isBone() ? ParticleTypes.CRIT : TRAIL, getX(), getY(0.5), getZ(), 0, 0, 0);
             setPos(to);
             return;
         }
@@ -79,7 +95,7 @@ public final class Dart extends Projectile {
             // Also tells targets and the like that they were hit.
             onHit(wall);
             playSound(DartfrogModule.STICK, 0.5F, 1.1F + getRandom().nextFloat() * 0.3F);
-            level.sendParticles(TRAIL, end.x, end.y, end.z, 5, 0.08, 0.08, 0.08, 0);
+            level.sendParticles(isBone() ? ParticleTypes.CRIT : TRAIL, end.x, end.y, end.z, 5, 0.08, 0.08, 0.08, 0);
             discard();
         }
     }
@@ -103,5 +119,6 @@ public final class Dart extends Projectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_BONE, false);
     }
 }

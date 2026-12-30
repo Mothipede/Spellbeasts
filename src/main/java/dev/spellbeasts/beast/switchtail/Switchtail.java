@@ -11,6 +11,9 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -34,6 +37,7 @@ public final class Switchtail extends BeastEntity {
     static final Attack SNARE = new Attack("snare", 16, 20, 10, 14, 12);
     /** The damage is that of the ring it leaves behind. */
     static final Attack SWAP = new Attack("swap", 28, 1, 20, 16, 13);
+    /** With a leap forward, so a step back isn't enough. */
     static final Attack SCRATCH = new Attack("scratch", 12, 3, 10, 2.2F, 10);
 
     // Only a rare one has these.
@@ -51,11 +55,17 @@ public final class Switchtail extends BeastEntity {
     private static final double CIRCLE = 7.5;
     /** The place it walks to lies this far ahead on the circle, in radians. */
     private static final float ROUND = 0.6F;
-    /** Any closer and it skips away at full speed instead of strutting. */
+    /** Any closer and it bounds away at full speed instead of stalking. */
     private static final double TOO_CLOSE = 5;
     private static final double STRUT = 0.75;
     /** Less than the reach of the lash, or a step back would be enough. */
     private static final double LASHES_WITHIN = 5.5;
+
+    /** It leaps at who is this near with its claws. */
+    private static final double SCRATCHES_WITHIN = 4;
+    private static final double SPRING = 0.45;
+    /** So many ticks before its claws come down. */
+    private static final int SPRINGS_BEFORE = 2;
 
     // The rings
 
@@ -91,6 +101,13 @@ public final class Switchtail extends BeastEntity {
     /** At low health it does it again this soon after it has arrived. */
     private static final int TRADES_AGAIN_AFTER = 10;
 
+    /** How many of the rings of its tail are lit, from 0 to {@link #TRADES_NOW}. */
+    private static final EntityDataAccessor<Integer> DATA_CHARGE = SynchedEntityData.defineId(Switchtail.class, EntityDataSerializers.INT);
+    /** The charge with which its next attack is a trade, if it sees its target. */
+    private static final int READY = 2;
+    /** The charge while a trade winds up. */
+    private static final int TRADES_NOW = 3;
+
     /** Client and server: the shock of {@link #LASH}. */
     private final GroundRing lash = new GroundRing(this, LASH);
     private final List<TailRing> rings = new ArrayList<>();
@@ -110,9 +127,24 @@ public final class Switchtail extends BeastEntity {
         super(type, level);
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_CHARGE, 0);
+    }
+
+    /** How many of the rings of its tail are lit: one more for each ring on the ground, and the last one means a trade. */
+    public int charge() {
+        return entityData.get(DATA_CHARGE);
+    }
+
+    private boolean isReadyToTrade() {
+        return snaresSinceSwap >= (isWeak() ? 1 : SNARES_BEFORE_SWAP);
+    }
+
     // Moving
 
-    /** Struts round its target, and skips off when that comes near. */
+    /** Stalks round its target, and skips off when that comes near. */
     @Override
     protected void moveInFight(LivingEntity target, double distance) {
         if (distance > SNARE.reach() || !getSensing().hasLineOfSight(target)) {
@@ -148,10 +180,10 @@ public final class Switchtail extends BeastEntity {
         if (isRare() && isLashNext && distance < LASHES_WITHIN) {
             return LASH;
         }
-        if (distance < SCRATCH.reach() + 0.8) {
+        if (distance < SCRATCHES_WITHIN) {
             return SCRATCH;
         }
-        if (snaresSinceSwap >= (isWeak() ? 1 : SNARES_BEFORE_SWAP) && canTrade(target)) {
+        if (isReadyToTrade() && canTrade(target)) {
             boolean juggles = isRare() && isJuggleNext;
             isJuggleNext = !isJuggleNext;
             return juggles ? JUGGLE : SWAP;
@@ -197,8 +229,13 @@ public final class Switchtail extends BeastEntity {
         if (tick == 0) {
             playSound(SwitchtailModule.SCREECH, 1, getVoicePitch());
         }
+        if (tick >= SCRATCH.windUp() - SPRINGS_BEFORE && tick < SCRATCH.windUp() + SCRATCH.active()) {
+            dash(SPRING);
+        }
         if (SCRATCH.isActive(tick)) {
             strikeInFront(SCRATCH, 110);
+        } else if (tick == SCRATCH.windUp() + SCRATCH.active()) {
+            dash(0);
         }
     }
 
@@ -407,6 +444,10 @@ public final class Switchtail extends BeastEntity {
     @Override
     public void tick() {
         super.tick();
+        if (level() instanceof ServerLevel) {
+            boolean trades = (currentAttack() == SWAP || currentAttack() == JUGGLE) && attackTicks() <= currentAttack().windUp() + currentAttack().active();
+            entityData.set(DATA_CHARGE, trades ? TRADES_NOW : isReadyToTrade() ? READY : Math.min(snaresSinceSwap, READY));
+        }
         if (level().isClientSide()) {
             lash.show();
         }

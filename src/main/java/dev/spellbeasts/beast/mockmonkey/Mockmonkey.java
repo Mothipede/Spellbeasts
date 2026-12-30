@@ -15,6 +15,9 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -43,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * One of three mandrills that sit in the trees, throw stones, leap down at the player with their claws first, and copy them.
+ * One of three mandrills that sit in the trees, throw stones, come down at the player with a leap or on a liana, and copy them.
  * Whoever jumps just after one has landed on a new perch makes it jump too, miss the branch and fall.
  *
  * <p>No monkey commands the others, as with the Emberwolf: each one looks at who fights the same player and works out
@@ -72,7 +75,12 @@ public final class Mockmonkey extends BeastEntity {
     static final Attack POUNCE = new Attack("pounce", 14, 10, 20, 11, 12);
     /** Its claws, on the ground. */
     static final Attack RAKE = new Attack("rake", 12, 3, 12, 2.4F, 9);
-    /** Rare: three stones one after the other, each to where the player is running by then. */
+    /**
+     * Tears a liana loose and flies down on it, feet first, through where the player will be and up on the other side. Only
+     * under something it can hang from. A shield stops it, and so does a blow from whoever stands their ground.
+     */
+    static final Attack SWING = new Attack("swing", 14, 20, 18, 12, 11);
+    /** Rare: three arrows out of its own back, one after the other, each to where the player is running by then. */
     static final Attack BARRAGE = new Attack("barrage", 20, 30, 16, 20, 7);
     /** Rare: a leap that ends with both fists on the ground, which everyone near feels. */
     static final Attack SLAM = new Attack("slam", 20, 12, 24, 11, 14);
@@ -83,6 +91,8 @@ public final class Mockmonkey extends BeastEntity {
     static final int OPEN = 70;
     /** How long a shield knocks it over. */
     static final int THROWN_BACK = 40;
+    /** How long a blow knocks it down that hits it on its liana. */
+    static final int KNOCKED_OFF = 50;
     /** How far from the fists of a rare one the ground still hurts. */
     static final double SLAM_RADIUS = 3.5;
     /** Between two throws of the three of a barrage, and between two blows of a frenzy. */
@@ -95,6 +105,20 @@ public final class Mockmonkey extends BeastEntity {
     private static final int STAYS_DOWN = 100;
     /** Before the first leap, so that a player has seen where they sit. */
     private static final int FIRST_POUNCE = 80;
+    /** Of the way down to the other side, how much is left of its swing after the lowest point. */
+    private static final double SPENT = 0.6;
+    /** The highest and lowest place to swing from: its height over the player, for each block of distance. */
+    private static final double STEEPEST = 0.9;
+    private static final double FLATTEST = 0.33;
+    /** The first part of a swing, in which it pulls itself up on its liana. */
+    private static final double JUMPS_OFF = 0.36;
+    /** From where its feet are to where the liana hangs from, on a hop. */
+    private static final double HOP_VINE = 6;
+    /** A rare one has this many arrows in its back, and a new one works its way out of its fur every so often. */
+    static final int ARROWS = 4;
+    private static final int ARROW_EVERY = 120;
+    /** When it pulls the first arrow out, in ticks since the start. The others follow 15 and 25 ticks later. */
+    private static final int GRAB = 10;
     /** The part of a hop, slip or jump that it is in the air, in ticks since its start. */
     static final int LIFT_OFF = 5;
     static final int LANDING = 13;
@@ -132,6 +156,12 @@ public final class Mockmonkey extends BeastEntity {
     private static final double HANGS = 1.8;
     private static final double DROP_SPEED = 0.9;
 
+    /** From its feet to where its liana hangs from, in blocks. 0 without one. */
+    private static final EntityDataAccessor<Float> DATA_VINE = SynchedEntityData.defineId(Mockmonkey.class, EntityDataSerializers.FLOAT);
+    /** How far its liana hangs to the side at the start of a swing, in radians. */
+    private static final EntityDataAccessor<Float> DATA_ANGLE = SynchedEntityData.defineId(Mockmonkey.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_ARROWS = SynchedEntityData.defineId(Mockmonkey.class, EntityDataSerializers.INT);
+
     /** Shared by the three that appeared together. Null for one that was always alone. */
     private @Nullable UUID troop;
     /** One of the troop carries the power, and hands it on when it dies. It only comes out with the last one. */
@@ -156,7 +186,9 @@ public final class Mockmonkey extends BeastEntity {
 
     private Vec3 leapFrom = Vec3.ZERO;
     private Vec3 leapTo = Vec3.ZERO;
-    /** Whether its leap has a place to end. Known when its aim is fixed. */
+    /** The lowest point of its swing. */
+    private Vec3 lowest = Vec3.ZERO;
+    /** Whether its leap or swing has a place to end. Known when its aim is fixed. */
     private boolean canLand;
     /** Whether no perch was in reach when it last looked, so that it has to walk. */
     private boolean isStranded;
@@ -178,6 +210,14 @@ public final class Mockmonkey extends BeastEntity {
 
     public Mockmonkey(EntityType<? extends Mockmonkey> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_VINE, 0F);
+        builder.define(DATA_ANGLE, 0F);
+        builder.define(DATA_ARROWS, ARROWS);
     }
 
     @Override
@@ -334,7 +374,7 @@ public final class Mockmonkey extends BeastEntity {
         if (isBusy || !inRange || random.nextInt(8) != 0) {
             return null;
         }
-        return throwing(isRare() && random.nextBoolean() ? BARRAGE : STONE, List.of(0), Vec3.ZERO);
+        return throwing(isRare() && arrows() >= 3 && random.nextInt(3) > 0 ? BARRAGE : STONE, List.of(0), Vec3.ZERO);
     }
 
     /** Whether it has leapt down and isn't done there yet. */
@@ -357,11 +397,18 @@ public final class Mockmonkey extends BeastEntity {
         }
         double away = target.position().subtract(position()).horizontalDistance();
         boolean itsTurn = fellows().stream().noneMatch(monkey -> now < monkey.nextPounce);
-        if (!itsTurn || away < POUNCE_FROM || distance > POUNCE.reach() || !target.onGround() || !hasLineOfSight(target)
+        if (!itsTurn || away < POUNCE_FROM || distance > SWING.reach() || !target.onGround() || !hasLineOfSight(target)
                 || random.nextInt(8) != 0) {
             return null;
         }
+        boolean canSwing = planSwing(target.position());
+        if (!canSwing && distance > POUNCE.reach()) {
+            return null;
+        }
         nextPounce = now + POUNCE_EVERY;
+        if (canSwing && random.nextInt(3) > 0) {
+            return SWING;
+        }
         return isRare() && random.nextBoolean() ? SLAM : POUNCE;
     }
 
@@ -425,6 +472,9 @@ public final class Mockmonkey extends BeastEntity {
             if (arrow != null && currentAttack() != CATCH) {
                 letGo();
             }
+            if (tickCount % ARROW_EVERY == 0 && currentAttack() != BARRAGE) {
+                setArrows(arrows() + 1);
+            }
             if (tickCount % 40 == 0 && getTarget() != null && !isHelper()
                     && (getTarget().level() != level() || distanceTo(getTarget()) > GIVE_UP)) {
                 // The game does this only for one that found the player itself, not for one that another called.
@@ -458,6 +508,8 @@ public final class Mockmonkey extends BeastEntity {
             tickLeap(attack, tick);
         } else if (attack == POUNCE || attack == SLAM) {
             tickPounce(level, attack, tick);
+        } else if (attack == SWING) {
+            tickSwing(level, tick);
         } else if (attack == RAKE || attack == FRENZY) {
             tickClaws(level, attack, tick);
         } else if (attack == STONE || attack == THREE || attack == BARRAGE) {
@@ -488,7 +540,21 @@ public final class Mockmonkey extends BeastEntity {
             // An attack begins in the direction of the body.
             yBodyRot = (float) Math.toDegrees(Math.atan2(-way.x, way.z));
         }
+        boolean hangs = leap == HOP && way.horizontalDistance() >= 2.5 && Perches.hasHold(level(), leapFrom.lerp(to, 0.5), HOP_VINE)
+                && Perches.isClear(level(), p -> Perches.onVine(leapFrom, leapTo, p), leapFrom.distanceTo(to));
+        entityData.set(DATA_VINE, hangs ? (float) HOP_VINE : 0);
         return leap;
+    }
+
+    /** How long its liana is while it hops or swings on one, in blocks from its feet, for drawing. 0 without one. */
+    public float vine() {
+        return entityData.get(DATA_VINE);
+    }
+
+    /** How far its liana hangs to the side this many ticks after the start of its swing, in radians: at first behind it. */
+    public float swingAngle(float ticks) {
+        double progress = Math.clamp((ticks - SWING.windUp()) / SWING.active(), 0, 1);
+        return (float) (entityData.get(DATA_ANGLE) * Math.cos(progress * Math.PI) * (progress > 0.5 ? SPENT : 1));
     }
 
     private void tickLeap(Attack attack, int tick) {
@@ -496,7 +562,8 @@ public final class Mockmonkey extends BeastEntity {
             playSound(MockmonkeyModule.RUSTLE, 1, getVoicePitch());
         }
         if (tick >= LIFT_OFF && tick < LANDING) {
-            fly(Perches.onLeap(leapFrom, leapTo, (tick - LIFT_OFF + 1.0) / (LANDING - LIFT_OFF)));
+            double progress = (tick - LIFT_OFF + 1.0) / (LANDING - LIFT_OFF);
+            fly(attack == HOP && vine() > 0 ? Perches.onVine(leapFrom, leapTo, progress) : Perches.onLeap(leapFrom, leapTo, progress));
         } else if (tick == LANDING) {
             setDeltaMovement(Vec3.ZERO);
             if (attack == HOP) {
@@ -640,7 +707,13 @@ public final class Mockmonkey extends BeastEntity {
         if (tick == 0) {
             busyUntil = level.getGameTime() + (attack == STONE ? TURN : attack.windUp() + attack.active());
             playSound(MockmonkeyModule.CHATTER, attack == THREE ? 2 : 1.5F, getVoicePitch());
-        } else if (tick == attack.windUp() + RELEASE
+        }
+        if (attack == BARRAGE && (tick == GRAB || tick == GRAB + 15 || tick == GRAB + 25)) {
+            // Its hand is on the next arrow.
+            setArrows(arrows() - 1);
+            playSound(MockmonkeyModule.CATCH, 1, 0.8F);
+        }
+        if (tick == attack.windUp() + RELEASE
                 || attack == BARRAGE && (tick == BARRAGE.windUp() + RELEASE + AGAIN || tick == BARRAGE.windUp() + RELEASE + 2 * AGAIN)) {
             if (attack == BARRAGE && target != null) {
                 turnAim(target.position(), 180);
@@ -650,7 +723,7 @@ public final class Mockmonkey extends BeastEntity {
                 // Where the player will be if they just run on. The stone is slow enough to stop or turn meanwhile.
                 Vec3 at = ahead(target, MonkeyStone.flightTicks(target.position().subtract(hand())));
                 for (int side : stones) {
-                    MonkeyStone.fling(level, this, hand(), at.add(across.scale(side * SPREAD)).add(0, target.getBbHeight() / 2, 0));
+                    MonkeyStone.fling(level, this, hand(), at.add(across.scale(side * SPREAD)).add(0, target.getBbHeight() / 2, 0), attack == BARRAGE);
                 }
                 playSound(MockmonkeyModule.THROW, 1, getVoicePitch());
             }
@@ -658,6 +731,15 @@ public final class Mockmonkey extends BeastEntity {
                 endEarly();
             }
         }
+    }
+
+    /** How many arrows still stick in the back of a rare one. */
+    public int arrows() {
+        return entityData.get(DATA_ARROWS);
+    }
+
+    private void setArrows(int count) {
+        entityData.set(DATA_ARROWS, Math.clamp(count, 0, ARROWS));
     }
 
     /** Where it lets go of what it throws: in front of its head, outside its own hitbox. */
@@ -672,7 +754,7 @@ public final class Mockmonkey extends BeastEntity {
 
     void onStoneHit(MonkeyStone stone, LivingEntity victim) {
         if (isAlive()) {
-            strike(victim, currentAttack() == BARRAGE ? BARRAGE : STONE, isHelper() ? strikeSource() : damageSources().mobProjectile(stone, this));
+            strike(victim, stone.isArrow() ? BARRAGE : STONE, isHelper() ? strikeSource() : damageSources().mobProjectile(stone, this));
         }
     }
 
@@ -680,7 +762,93 @@ public final class Mockmonkey extends BeastEntity {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == POUNCE || attack == SLAM ? AIM_LOCK + attack.active() : 0;
+        return attack == SWING ? AIM_LOCK + SWING.active() / 2.0 : attack == POUNCE || attack == SLAM ? AIM_LOCK + attack.active() : 0;
+    }
+
+    /**
+     * Works out how it swings through this place on the ground. False if it sits too low or too far away for that, if there
+     * is nothing up there that a liana could hang from, or if something is in the way.
+     */
+    private boolean planSwing(Vec3 place) {
+        Vec3 low = place.add(0, 0.2, 0);
+        double height = getY() - low.y;
+        double away = low.subtract(position()).horizontalDistance();
+        if (height < 2 || height > away * STEEPEST || height < away * FLATTEST) {
+            return false;
+        }
+        leapFrom = position();
+        lowest = low;
+        double length = (away * away + height * height) / (2 * height);
+        entityData.set(DATA_VINE, (float) length);
+        entityData.set(DATA_ANGLE, (float) (2 * Math.atan(height / away)));
+        // Up to a little past the player. What is behind them makes it let go earlier.
+        return Perches.hasHold(level(), low, length) && Perches.isClear(level(), p -> onSwing(p * 0.6), away * 1.3);
+    }
+
+    /** Where its feet are on its swing, from 0 at the start to 1 at the highest point on the other side. */
+    private Vec3 onSwing(double progress) {
+        double angle = swingAngle((float) (SWING.windUp() + progress * SWING.active()));
+        Vec3 way = lowest.subtract(leapFrom).multiply(1, 0, 1).normalize();
+        // It jumps off, or it would go down through its own branch.
+        double jump = progress < JUMPS_OFF ? 1.1 * Math.sin(Math.PI * progress / JUMPS_OFF) : 0;
+        return lowest.add(way.scale(-vine() * Math.sin(angle))).add(0, vine() * (1 - Math.cos(angle)) + jump, 0);
+    }
+
+    private void tickSwing(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
+        if (tick == 0) {
+            busyUntil = level.getGameTime() + SWING.length();
+            canLand = false;
+            playSound(MockmonkeyModule.CHATTER, 2, getVoicePitch());
+            playSound(MockmonkeyModule.RUSTLE, 1.5F, 0.7F);
+        }
+        if (tick == SWING.windUp() - AIM_LOCK && target != null) {
+            canLand = planSwing(landing(aimedPlace(SWING, target)));
+        }
+        if (tick == SWING.windUp() && !canLand) {
+            stopAttack();
+        } else if (SWING.isActive(tick)) {
+            if (tick == SWING.windUp()) {
+                playSound(MockmonkeyModule.SCREAM, 1.5F, getVoicePitch() * 1.2F);
+            }
+            double progress = (tick - SWING.windUp() + 1.0) / SWING.active();
+            Vec3 next = onSwing(progress);
+            if (progress > 0.5 && !Perches.isOpenAt(level, next)) {
+                // Against a trunk or a wall: it lets go here.
+                endEarly();
+                return;
+            }
+            fly(next);
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class,
+                    getBoundingBox().inflate(0.35, 0.2, 0.35).expandTowards(getDeltaMovement()))) {
+                strike(victim, SWING);
+                if (currentAttack() != SWING) {
+                    // A shield threw it off.
+                    return;
+                }
+            }
+        } else if (tick == SWING.windUp() + SWING.active()) {
+            setDeltaMovement(aim().scale(0.25));
+            stayDown(level.getGameTime());
+        }
+    }
+
+    /** Whoever hits it on its liana knocks it off, and an arrow that hits a rare one stays in its back. */
+    @Override
+    protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        super.actuallyHurt(level, source, amount);
+        if (source.getDirectEntity() instanceof AbstractArrow) {
+            setArrows(arrows() + 1);
+        } else if (currentAttack() == SWING && SWING.isActive(attackTicks()) && isAlive() && source.getDirectEntity() instanceof LivingEntity) {
+            fallOff();
+            openByChance(KNOCKED_OFF);
+        }
+    }
+
+    private void fallOff() {
+        setDeltaMovement(aim().scale(-0.3).add(0, 0.1, 0));
+        stayDown(level().getGameTime());
+        playSound(MockmonkeyModule.RUSTLE, 1.5F, 0.6F);
     }
 
     /** Flies to where the player will be if they just run on, and hurts whoever it touches or, with its fists, all around. */
@@ -760,18 +928,24 @@ public final class Mockmonkey extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == POUNCE) {
+        if (attack == SWING) {
+            toss(victim, aim(), 1);
+            Targets.lift(victim, 0.35);
+        } else if (attack == POUNCE) {
             toss(victim, aim(), 0.5);
         } else if (attack == SLAM) {
             Targets.lift(victim, 1.2);
         }
     }
 
-    /** Whoever holds a shield against its leap knocks it on its back. */
+    /** Whoever holds a shield against its leap or its feet knocks it on its back. */
     @Override
     protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
         super.blockedByItem(defender, source, damage, fullyBlocked);
-        if (currentAttack() == POUNCE) {
+        if (currentAttack() == SWING) {
+            fallOff();
+            openByChance(THROWN_BACK);
+        } else if (currentAttack() == POUNCE) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
             stayDown(level().getGameTime());
             openByChance(THROWN_BACK);

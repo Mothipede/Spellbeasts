@@ -113,6 +113,46 @@ public final class SwitchtailTests {
         });
     }
 
+    /** Whoever counts the lit rings of its tail knows when a trade comes. */
+    @GameTest(structure = ARENA, maxTicks = 1500)
+    public void itsTailTellsWhenATradeComes(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Switchtail beast = still(helper, player);
+        beast.setNoAi(false);
+        int[] before = {0};
+        Set<Integer> seen = new HashSet<>();
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            player.removeAllEffects();
+            boolean trades = beast.currentAttack() == Switchtail.SWAP;
+            if (trades && beast.isWindingUp() && Poses.attackTicks(beast) > 1) {
+                helper.assertValueEqual(beast.charge(), 3, "lit rings while it trades");
+                helper.assertTrue(before[0] >= 2, "Two should have been lit before that, not " + before[0]);
+            } else if (!trades) {
+                before[0] = beast.charge();
+            }
+            seen.add(beast.charge());
+            if (seen.containsAll(Set.of(0, 1, 2, 3))) {
+                done(helper, player, beast);
+            }
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 40)
+    public void itLeapsWithItsClaws(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Switchtail beast = still(helper, player);
+        // On the side to which it looks already.
+        Vec3 near = helper.absoluteVec(BEAST.add(0, 0, 3.6));
+        player.snapTo(near.x, near.y, near.z, 0, 0);
+        beast.setNoAi(false);
+        Poses.attack(beast, Switchtail.SCRATCH);
+        helper.runAtTickTime(20, () -> {
+            helper.assertValueEqual(player.getHealth(), 10F, "health of someone who stands further away than its arms reach");
+            done(helper, player, beast);
+        });
+    }
+
     /** Its trick, with the ring that it has thrown itself. */
     @GameTest(structure = ARENA, maxTicks = 80)
     public void besideItsRingATradeCatchesIt(GameTestHelper helper) {

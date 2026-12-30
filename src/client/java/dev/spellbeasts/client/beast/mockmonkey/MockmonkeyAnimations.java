@@ -112,6 +112,8 @@ public final class MockmonkeyAnimations {
 
     /** 40 ticks. */
     public static final AnimationDefinition RAGE = AnimationDefinition.Builder.withLength(2F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(5, 1.14, 1.14, 1.2), key(34, 1.12, 1.12, 1.18), key(40, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(5, 1.14, 1.14, 1.2), key(34, 1.12, 1.12, 1.18), key(40, 1, 1, 1)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(5, -40, 0, 0), line(9, 12, 0, 0), key(11, 8, 0, 0), key(16, -40, 0, 0), line(20, 12, 0, 0), key(22, 8, 0, 0), key(27, -20, 0, 0), key(34, -10, 0, 0), key(40, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(5, 22, 0, 0), line(9, -24, 0, 0), key(16, 22, 0, 0), line(20, -24, 0, 0), key(27, 4, 0, 0), key(30, 4, 0, 14), key(33, 4, 0, -14), key(36, 0, 0, 0), key(40, 0, 0, 0)))
             .addAnimation("jaw", rot(key(0, 0, 0, 0), key(4, 40, 0, 0), key(27, 36, 0, 0), key(34, 44, 0, 0), key(38, 0, 0, 0), key(40, 0, 0, 0)))
@@ -185,6 +187,8 @@ public final class MockmonkeyAnimations {
 
     /** 56 ticks: wind-up 14, active 30, recovery 12. */
     public static final AnimationDefinition STONE = AnimationDefinition.Builder.withLength(2.8F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(11, 1.1, 1.1, 1.14), key(18, 1, 1, 1), key(56, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(11, 1.1, 1.1, 1.14), key(18, 1, 1, 1), key(56, 1, 1, 1)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(9, 0, 24, 6), key(13, 0, 28, 8), line(17, 0, -26, -6), key(24, 0, -18, -4), key(40, 0, 0, 0), key(56, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(9, -34, 0, 0), key(13, -40, 0, 0), line(17, 6, 0, 0), key(26, 0, 0, 0), key(56, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(9, 26, -24, -6), key(13, 30, -28, -8), line(17, -6, 20, 0), key(26, 0, 10, 0), key(40, 0, 0, 0), key(56, 0, 0, 0)))
@@ -204,6 +208,8 @@ public final class MockmonkeyAnimations {
 
     /** 70 ticks: wind-up 20, active 30, recovery 20. */
     public static final AnimationDefinition THREE = AnimationDefinition.Builder.withLength(3.5F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(6, 1.16, 1.16, 1.22), key(20, 1.16, 1.16, 1.22), key(26, 1, 1, 1), key(70, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(6, 1.16, 1.16, 1.22), key(20, 1.16, 1.16, 1.22), key(26, 1, 1, 1), key(70, 1, 1, 1)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(5, -40, 0, 0), key(19, -46, 0, 0), line(23, 10, 0, 0), key(32, 4, 0, 0), key(70, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(5, 20, 0, 0), key(19, 14, 0, 0), line(23, -10, 0, 0), key(34, 0, 0, 0), key(70, 0, 0, 0)))
             .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(5, -150, 0, 20), key(10, -158, 0, 34), key(15, -150, 0, 20), key(19, -164, 0, 34), line(22, -40, 0, 0), key(32, 0, 0, 0), key(70, 0, 0, 0)))
@@ -239,10 +245,12 @@ public final class MockmonkeyAnimations {
 
     /** 44 ticks: wind-up 14, active 10, recovery 20. */
     public static final AnimationDefinition POUNCE = AnimationDefinition.Builder.withLength(2.2F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(8, 1.16, 1.16, 1.24), key(14, 1.16, 1.16, 1.24), key(24, 1, 1, 1), key(44, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(8, 1.16, 1.16, 1.24), key(14, 1.16, 1.16, 1.24), key(24, 1, 1, 1), key(44, 1, 1, 1)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(6, 0, -1, 2), key(13, 0, -1.6, 3), line(15, 0, 1, 0), key(23, 0, 1, 0), line(26, 0, 0, 0), key(44, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(6, -16, 0, 0), key(13, -24, 0, 0), line(16, 20, 0, 0), key(22, 16, 0, 0), line(26, 14, 0, 0), key(34, 8, 0, 0), key(44, 0, 0, 0)))
-            .addAnimation("head", rot(key(0, 0, 0, 0), key(6, 16, 0, 0), key(13, 22, 0, 0), line(16, -22, 0, 0), key(23, -10, 0, 0), key(28, -10, 0, 0), key(44, 0, 0, 0)))
-            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(6, 26, 0, 0), key(13, 34, 0, 0), key(22, 46, 0, 0), line(25, 4, 0, 0), key(34, 0, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(6, 16, 0, 0), key(13, 22, 0, 0), line(16, -22, 0, 0), key(22, -30, 0, 0), line(24, 14, 0, 0), key(26, 8, 0, 14), key(28, 8, 0, -14), key(30, 8, 0, 10), key(34, 0, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(6, 26, 0, 0), key(13, 34, 0, 0), key(22, 50, 0, 0), line(24, 4, 0, 0), key(34, 0, 0, 0), key(44, 0, 0, 0)))
             .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(6, 30, 0, -6), key(13, 44, 0, -10), line(16, -104, 0, -26), key(21, -96, 0, -14), line(25, -10, 0, 0), key(30, -4, 0, 0), key(44, 0, 0, 0)))
             .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(6, 30, 0, 6), key(13, 44, 0, 10), line(16, -104, 0, 26), key(21, -96, 0, 14), line(25, -10, 0, 0), key(30, -4, 0, 0), key(44, 0, 0, 0)))
             .addAnimation("fore_l", rot(key(0, 0, 0, 0), key(13, -24, 0, 0), line(16, 36, 0, 0), key(21, 20, 0, 0), line(25, 0, 0, 0), key(44, 0, 0, 0)))
@@ -256,6 +264,8 @@ public final class MockmonkeyAnimations {
 
     /** 27 ticks: wind-up 12, active 3, recovery 12. */
     public static final AnimationDefinition RAKE = AnimationDefinition.Builder.withLength(1.35F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(9, 1.12, 1.12, 1.18), key(16, 1, 1, 1), key(27, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(9, 1.12, 1.12, 1.18), key(16, 1, 1, 1), key(27, 1, 1, 1)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(9, 0, 30, 0), key(11, 0, 34, 0), line(14, 0, -34, 0), key(18, 0, -26, 0), key(27, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(9, -22, 0, 0), key(11, -24, 0, 0), line(14, 4, 0, 0), key(27, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(9, 18, -28, 0), key(11, 20, -32, 0), line(14, -4, 28, 0), key(27, 0, 0, 0)))
@@ -273,25 +283,31 @@ public final class MockmonkeyAnimations {
 
     /** 66 ticks: wind-up 20, active 30, recovery 16. */
     public static final AnimationDefinition BARRAGE = AnimationDefinition.Builder.withLength(3.3F)
-            .addAnimation("whole", rot(key(0, 0, 0, 0), key(14, 0, 20, 0), key(19, 0, 24, 0), line(22, 0, -22, 0), key(28, 0, -24, 0), line(32, 0, 22, 0), key(38, 0, 24, 0), line(42, 0, -22, 0), key(50, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("body", rot(key(0, 0, 0, 0), key(12, -44, 0, 0), key(19, -48, 0, 0), line(22, -20, 0, 0), key(29, -40, 0, 0), line(32, -20, 0, 0), key(39, -40, 0, 0), line(42, -14, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("head", rot(key(0, 0, 0, 0), key(12, 34, 0, 0), key(42, 26, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(12, 34, 0, 0), key(42, 34, 0, 0), key(50, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(14, -150, 0, 30), key(19, -170, 0, 34), line(22, -30, 0, 0), key(26, -40, 0, 0), key(36, -150, 0, 30), key(39, -170, 0, 34), line(42, -30, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(14, -100, 0, -30), key(26, -150, 0, -30), key(29, -170, 0, -34), line(32, -30, 0, 0), key(42, -30, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("stone_r", scale(key(0, 0.2, 0.2, 0.2), key(8, 1, 1, 1), key(21, 1, 1, 1), line(22, 0, 0, 0), key(28, 0, 0, 0), key(34, 1, 1, 1), key(41, 1, 1, 1), line(42, 0, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("stone_l", scale(key(0, 0.2, 0.2, 0.2), key(8, 1, 1, 1), key(31, 1, 1, 1), line(32, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(8, 1.16, 1.16, 1.24), key(42, 1.16, 1.16, 1.24), key(50, 1, 1, 1), key(66, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(8, 1.16, 1.16, 1.24), key(42, 1.16, 1.16, 1.24), key(50, 1, 1, 1), key(66, 1, 1, 1)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(9, 0, -14, 0), key(19, 0, 26, 0), line(22, 0, -24, 0), key(26, 0, -20, 0), line(32, 0, 24, 0), key(35, 0, 14, 0), key(40, 0, 26, 0), line(42, 0, -24, 0), key(50, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(9, -40, 0, 0), key(19, -50, 0, 0), line(22, -18, 0, 0), key(25, -34, 0, 0), key(29, -44, 0, 0), line(32, -18, 0, 0), key(35, -34, 0, 0), key(39, -46, 0, 0), line(42, -10, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(9, 26, 16, 0), key(19, 36, -20, 0), key(25, 26, -10, 0), key(35, 26, 10, 0), key(42, 20, 16, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(9, 10, 0, 0), key(11, 40, 0, 0), key(20, 24, 0, 0), key(25, 40, 0, 0), key(32, 24, 0, 0), key(35, 40, 0, 0), key(42, 24, 0, 0), key(50, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(9, -229, 0, 15), key(11, -229, 0, 15), key(15, -170, 0, 40), key(19, -164, 0, 36), line(22, -40, 0, 0), key(28, -60, 0, 0), key(34, -250, 0, 38), key(36, -250, 0, 38), key(40, -164, 0, 36), line(42, -40, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("fore_r", rot(key(0, 0, 0, 0), key(9, 16, 0, 0), key(11, 16, 0, 0), key(15, -30, 0, 0), key(19, -20, 0, 0), line(22, 30, 0, 0), key(28, 0, 0, 0), key(34, 46, 0, 0), key(36, 46, 0, 0), key(40, -20, 0, 0), line(42, 30, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(14, -60, 0, -20), key(24, -243, 0, -16), key(26, -243, 0, -16), key(29, -164, 0, -36), line(32, -40, 0, 0), key(42, -30, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("fore_l", rot(key(0, 0, 0, 0), key(14, 20, 0, 0), key(24, 48, 0, 0), key(26, 48, 0, 0), key(29, -20, 0, 0), line(32, 30, 0, 0), key(42, 10, 0, 0), key(54, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("spear_r", scale(key(0, 0, 0, 0), key(10, 0, 0, 0), line(10.2, 1, 1, 1), key(21.6, 1, 1, 1), line(22, 0, 0, 0), key(35, 0, 0, 0), line(35.2, 1, 1, 1), key(41.6, 1, 1, 1), line(42, 0, 0, 0), key(66, 0, 0, 0)))
+            .addAnimation("spear_l", scale(key(0, 0, 0, 0), key(25, 0, 0, 0), line(25.2, 1, 1, 1), key(31.6, 1, 1, 1), line(32, 0, 0, 0), key(66, 0, 0, 0)))
             .addAnimation("tail", rot(key(0, 0, 0, 0), key(14, 30, 0, 0), key(42, 30, 0, 0), key(66, 0, 0, 0)))
-            .addAnimation("thigh_l", rot(line(0, 0.71, 0, -2.28), line(14, 8.34, 0, 12.45), line(17, 11.04, 0, 17.62), line(18, 10.99, 0, 17.54), line(19, 9.94, 0, 15.52), line(21, -1.41, 0, -6.51), line(22, -4.54, 0, -14.25), line(24, -4.87, 0, -16.35), line(27, -4.86, 0, -16.1), line(28, -4.72, 0, -15.04), line(29, -2.93, 0, -9.81), line(30, 0.37, 0, -2.94), line(32, 9.14, 0, 13.98), line(35, 11.83, 0, 19.11), line(37, 11.11, 0, 17.76), line(38, 9.94, 0, 15.52), line(40, 1.06, 0, -1.6), line(42, -4.54, 0, -14.25), line(45, -3.97, 0, -12.41), line(50, 0.71, 0, -2.28), line(55, 1.27, 0, -1.18), line(66, 0.71, 0, -2.28)))
-            .addAnimation("shin_l", rot(line(0, 0, 0, 0), line(9, 0.99, 0, 0), line(18, -3.11, 0, 0), line(20, 1.22, 0, 0), line(21, -2.39, 0, 0), line(22, -12.66, 0, 0), line(24, -18.23, 0, 0), line(25, -19.37, 0, 0), line(26, -19.12, 0, 0), line(28, -14.5, 0, 0), line(29, -5.51, 0, 0), line(30, -0.28, 0, 0), line(31, 1.2, 0, 0), line(33, -2.53, 0, 0), line(35, -4.21, 0, 0), line(37, -3.26, 0, 0), line(39, 1.07, 0, 0), line(40, 0.25, 0, 0), line(41, -4.33, 0, 0), line(42, -12.66, 0, 0), line(43, -12.97, 0, 0), line(48, -1.9, 0, 0), line(50, 0, 0, 0), line(66, 0, 0, 0)))
-            .addAnimation("foot_l", rot(line(0, -0.71, 0, 2.28), line(4, -3.32, 0, -0.98), line(10, -7.06, 0, -8.51), line(14, -7.9, 0, -12.45), line(17, -7.87, 0, -17.62), line(18, -7.88, 0, -17.54), line(19, -8.04, 0, -15.52), line(20, -5.09, 0, -3.84), line(21, 3.8, 0, 6.51), line(22, 17.2, 0, 14.25), line(24, 23.11, 0, 16.35), line(25, 24.24, 0, 16.69), line(26, 23.99, 0, 16.62), line(28, 19.22, 0, 15.04), line(29, 8.44, 0, 9.81), line(30, -0.09, 0, 2.94), line(31, -5.78, 0, -5.2), line(32, -8.03, 0, -13.98), line(35, -7.61, 0, -19.11), line(37, -7.85, 0, -17.76), line(38, -8.04, 0, -15.52), line(39, -6.43, 0, -6.71), line(40, -1.31, 0, 1.6), line(41, 6.78, 0, 8.72), line(42, 17.2, 0, 14.25), line(44, 15.98, 0, 13.74), line(48, 2.98, 0, 5.84), line(50, -0.71, 0, 2.28), line(55, -1.67, 0, 1.18), line(66, -0.71, 0, 2.28)))
-            .addAnimation("thigh_r", rot(line(0, 0.71, 0, 2.28), line(10, -3.44, 0, 11.02), line(18, -4.85, 0, 16), line(19, -4.72, 0, 15.04), line(20, -1.97, 0, 7.69), line(22, 9.14, 0, -13.98), line(25, 11.83, 0, -19.11), line(27, 11.11, 0, -17.76), line(28, 9.94, 0, -15.52), line(30, 1.06, 0, 1.6), line(32, -4.54, 0, 14.25), line(34, -4.87, 0, 16.35), line(38, -4.72, 0, 15.04), line(40, 0.37, 0, 2.94), line(42, 9.14, 0, -13.98), line(44, 8.65, 0, -13.04), line(48, 2.7, 0, -1.57), line(50, 0.71, 0, 2.28), line(55, 0.16, 0, 3.35), line(66, 0.71, 0, 2.28)))
-            .addAnimation("shin_r", rot(line(0, 0, 0, 0), line(5, -2.24, 0, 0), line(14, -10.93, 0, 0), line(17, -17.25, 0, 0), line(18, -17.13, 0, 0), line(19, -14.5, 0, 0), line(20, -3.35, 0, 0), line(21, 1.13, 0, 0), line(25, -4.21, 0, 0), line(27, -3.26, 0, 0), line(29, 1.07, 0, 0), line(30, 0.25, 0, 0), line(31, -4.33, 0, 0), line(32, -12.66, 0, 0), line(34, -18.23, 0, 0), line(35, -19.37, 0, 0), line(36, -19.12, 0, 0), line(38, -14.5, 0, 0), line(39, -5.51, 0, 0), line(40, -0.28, 0, 0), line(41, 1.2, 0, 0), line(42, -1.11, 0, 0), line(43, -1.24, 0, 0), line(47, 1.22, 0, 0), line(53, -0.39, 0, 0), line(66, 0, 0, 0)))
-            .addAnimation("foot_r", rot(line(0, -0.71, 0, -2.28), line(5, 3.54, 0, -6.31), line(14, 15.24, 0, -13.41), line(17, 22.1, 0, -16.04), line(18, 21.99, 0, -16), line(19, 19.22, 0, -15.04), line(20, 5.32, 0, -7.69), line(21, -4.24, 0, 2.38), line(22, -8.03, 0, 13.98), line(24, -7.76, 0, 18.33), line(26, -7.65, 0, 18.94), line(28, -8.04, 0, 15.52), line(29, -6.43, 0, 6.71), line(30, -1.31, 0, -1.6), line(31, 6.78, 0, -8.72), line(32, 17.2, 0, -14.25), line(34, 23.11, 0, -16.35), line(35, 24.24, 0, -16.69), line(36, 23.99, 0, -16.62), line(38, 19.22, 0, -15.04), line(39, 8.44, 0, -9.81), line(40, -0.09, 0, -2.94), line(41, -5.78, 0, 5.2), line(42, -8.03, 0, 13.98), line(44, -7.96, 0, 13.04), line(46, -6.82, 0, 7.75), line(48, -3.72, 0, 1.57), line(50, -0.71, 0, -2.28), line(55, 0.3, 0, -3.35), line(66, -0.71, 0, -2.28)))
+            .addAnimation("thigh_l", rot(line(0, 0.71, 0, -2.28), line(6, -3, 0, -9.97), line(9, -3.26, 0, -10.58), line(12, -0.33, 0, -4.33), line(17, 9.5, 0, 14.67), line(19, 10.73, 0, 17.04), line(21, -1.6, 0, -6.91), line(22, -4.72, 0, -15.04), line(24, -4.87, 0, -16.41), line(26, -4.3, 0, -13.41), line(27, -2.97, 0, -9.89), line(29, 1.41, 0, -0.92), line(32, 9.94, 0, 15.52), line(33, 9.88, 0, 15.4), line(35, 5.96, 0, 7.84), line(36, 6.74, 0, 9.36), line(39, 11.22, 0, 17.96), line(40, 10.73, 0, 17.04), line(41, 1.06, 0, -1.6), line(42, -4.72, 0, -15.04), line(45, -4.22, 0, -13.14), line(50, 0.71, 0, -2.28), line(55, 1.33, 0, -1.08), line(66, 0.71, 0, -2.28)))
+            .addAnimation("shin_l", rot(line(0, 0, 0, 0), line(8, -6.96, 0, 0), line(10, -5.07, 0, 0), line(13, 0.56, 0, 0), line(15, 0.91, 0, 0), line(19, -2.79, 0, 0), line(20, 1.22, 0, 0), line(21, -2.7, 0, 0), line(22, -14.5, 0, 0), line(23, -18.27, 0, 0), line(24, -18.42, 0, 0), line(25, -15.54, 0, 0), line(28, -1.81, 0, 0), line(30, 1.22, 0, 0), line(32, -1.89, 0, 0), line(36, 0.57, 0, 0), line(39, -3.39, 0, 0), line(40, -2.79, 0, 0), line(41, 0.25, 0, 0), line(42, -14.5, 0, 0), line(43, -14.86, 0, 0), line(48, -2.11, 0, 0), line(50, 0, 0, 0), line(66, 0, 0, 0)))
+            .addAnimation("foot_l", rot(line(0, -0.71, 0, 2.28), line(7, 9.94, 0, 10.71), line(9, 9.73, 0, 10.58), line(12, 1.29, 0, 4.33), line(15, -6.82, 0, -7.76), line(17, -8.05, 0, -14.67), line(19, -7.94, 0, -17.04), line(20, -5.35, 0, -4.33), line(21, 4.3, 0, 6.91), line(22, 19.22, 0, 15.04), line(23, 23.14, 0, 16.36), line(24, 23.29, 0, 16.41), line(25, 20.33, 0, 15.44), line(27, 8.58, 0, 9.89), line(29, -1.88, 0, 0.92), line(31, -7.44, 0, -9.88), line(32, -8.04, 0, -15.52), line(33, -8.04, 0, -15.4), line(35, -6.85, 0, -7.84), line(36, -7.31, 0, -9.36), line(39, -7.82, 0, -17.96), line(40, -7.94, 0, -17.04), line(41, -1.31, 0, 1.6), line(42, 19.22, 0, 15.04), line(43, 19.6, 0, 15.18), line(44, 17.84, 0, 14.51), line(48, 3.34, 0, 6.14), line(50, -0.71, 0, 2.28), line(55, -1.75, 0, 1.08), line(66, -0.71, 0, 2.28)))
+            .addAnimation("thigh_r", rot(line(0, 0.71, 0, 2.28), line(6, 5.49, 0, -6.94), line(9, 5.96, 0, -7.84), line(11, 3.63, 0, -3.36), line(14, -1.85, 0, 7.45), line(16, -4.15, 0, 12.94), line(19, -4.83, 0, 15.77), line(20, -2.15, 0, 8.07), line(22, 9.94, 0, -15.52), line(23, 11.42, 0, -18.35), line(24, 11.48, 0, -18.46), line(26, 8.34, 0, -12.45), line(29, 0.04, 0, 3.6), line(32, -4.72, 0, 15.04), line(33, -4.71, 0, 14.98), line(35, -3.26, 0, 10.58), line(38, -4.76, 0, 15.27), line(40, -4.83, 0, 15.77), line(41, 0.37, 0, 2.94), line(42, 9.94, 0, -15.52), line(44, 9.39, 0, -14.48), line(48, 2.88, 0, -1.93), line(50, 0.71, 0, 2.28), line(55, 0.11, 0, 3.45), line(66, 0.71, 0, 2.28)))
+            .addAnimation("shin_r", rot(line(0, 0, 0, 0), line(12, 0.69, 0, 0), line(14, -3.14, 0, 0), line(17, -13.47, 0, 0), line(19, -16.46, 0, 0), line(20, -3.7, 0, 0), line(21, 1.17, 0, 0), line(23, -3.66, 0, 0), line(24, -3.74, 0, 0), line(27, 1.05, 0, 0), line(28, 1, 0, 0), line(30, -3.7, 0, 0), line(32, -14.5, 0, 0), line(33, -14.36, 0, 0), line(34, -9.1, 0, 0), line(35, -6.47, 0, 0), line(36, -7.83, 0, 0), line(39, -17.72, 0, 0), line(40, -16.46, 0, 0), line(41, -0.28, 0, 0), line(43, -2.06, 0, 0), line(47, 1.2, 0, 0), line(53, -0.42, 0, 0), line(66, 0, 0, 0)))
+            .addAnimation("foot_r", rot(line(0, -0.71, 0, -2.28), line(7, -6.91, 0, 8.03), line(9, -6.85, 0, 7.84), line(10, -6.21, 0, 6.16), line(12, -2.5, 0, -0.13), line(15, 9.63, 0, -10.53), line(17, 18.09, 0, -14.61), line(19, 21.29, 0, -15.77), line(20, 5.84, 0, -8.07), line(21, -4.54, 0, 2.86), line(22, -8.04, 0, 15.52), line(23, -7.76, 0, 18.35), line(24, -7.74, 0, 18.46), line(26, -7.9, 0, 12.45), line(28, -3.62, 0, 1.42), line(30, 5.84, 0, -8.07), line(32, 19.22, 0, -15.04), line(33, 19.06, 0, -14.98), line(34, 13.06, 0, -12.39), line(35, 9.73, 0, -10.58), line(36, 11.49, 0, -11.57), line(39, 22.58, 0, -16.19), line(40, 21.29, 0, -15.77), line(41, -0.09, 0, -2.94), line(42, -8.04, 0, 15.52), line(44, -8.05, 0, 14.48), line(46, -7.12, 0, 8.7), line(48, -3.96, 0, 1.93), line(50, -0.71, 0, -2.28), line(55, 0.4, 0, -3.45), line(66, -0.71, 0, -2.28)))
             .build();
 
     /** 56 ticks: wind-up 20, active 12, recovery 24. */
     public static final AnimationDefinition SLAM = AnimationDefinition.Builder.withLength(2.8F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(10, 1.18, 1.18, 1.26), key(31, 1.18, 1.18, 1.26), key(44, 1, 1, 1), key(56, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(10, 1.18, 1.18, 1.26), key(31, 1.18, 1.18, 1.26), key(44, 1, 1, 1), key(56, 1, 1, 1)))
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(8, 0, -1.6, 2), key(18, 0, -2, 3), line(21, 0, 1, 0), key(31, 0, 1, 0), line(32, 0, 0, 0), key(56, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(10, -44, 0, 0), key(18, -50, 0, 0), line(22, -46, 0, 0), key(28, -50, 0, 0), line(32, 22, 0, 0), key(44, 18, 0, 0), key(56, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(10, 34, 0, 0), key(18, 38, 0, 0), key(28, 36, 0, 0), line(32, -16, 0, 0), key(44, -6, 0, 0), key(56, 0, 0, 0)))
@@ -309,6 +325,8 @@ public final class MockmonkeyAnimations {
 
     /** 54 ticks: wind-up 14, active 24, recovery 16. */
     public static final AnimationDefinition FRENZY = AnimationDefinition.Builder.withLength(2.7F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(10, 1.16, 1.16, 1.24), key(38, 1.16, 1.16, 1.24), key(54, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(10, 1.16, 1.16, 1.24), key(38, 1.16, 1.16, 1.24), key(54, 1, 1, 1)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(12, 0, 30, 0), line(15, 0, -34, 0), key(21, 0, -34, 0), line(25, 0, 34, 0), key(32, 0, 34, 0), line(35, 0, -34, 0), key(44, 0, -10, 0), key(54, 0, 0, 0)))
             .addAnimation("body", rot(key(0, 0, 0, 0), key(12, -36, 0, 0), line(15, -16, 0, 0), key(21, -32, 0, 0), line(25, -14, 0, 0), key(32, -32, 0, 0), line(35, -6, 0, 0), key(54, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(12, 30, -26, 0), line(15, 12, 28, 0), key(21, 26, 28, 0), line(25, 12, -28, 0), key(32, 26, -28, 0), line(35, 4, 26, 0), key(54, 0, 0, 0)))
@@ -324,5 +342,49 @@ public final class MockmonkeyAnimations {
             .addAnimation("thigh_r", rot(line(0, 0.71, 0, 2.28), line(7, -4.61, 0, 14.51), line(10, -4.84, 0, 17.1), line(12, -4.85, 0, 17.08), line(13, -1.97, 0, 7.69), line(15, 13.91, 0, -22.96), line(16, 15.7, 0, -26.11), line(18, 17.24, 0, -28.62), line(20, 15.78, 0, -26.24), line(21, 13.91, 0, -22.96), line(23, 0.71, 0, 2.28), line(24, -3.84, 0, 12.06), line(25, -4.54, 0, 18.17), line(26, -3.83, 0, 19.09), line(29, -2.6, 0, 19.79), line(32, -4.54, 0, 18.17), line(33, -2.65, 0, 9.18), line(34, 4.91, 0, -5.83), line(35, 13.91, 0, -22.96), line(36, 14.42, 0, -23.88), line(38, 13.23, 0, -21.73), line(44, 4.39, 0, -4.83), line(49, 1.94, 0, -0.12), line(54, 0.71, 0, 2.28)))
             .addAnimation("shin_r", rot(line(0, 0, 0, 0), line(4, -4.77, 0, 0), line(9, -18.99, 0, 0), line(11, -21.59, 0, 0), line(12, -20.78, 0, 0), line(13, -3.35, 0, 0), line(14, 1.05, 0, 0), line(15, -7.51, 0, 0), line(17, -13.37, 0, 0), line(18, -14.29, 0, 0), line(19, -13.51, 0, 0), line(21, -7.51, 0, 0), line(22, 0.36, 0, 0), line(23, 0, 0, 0), line(24, -8.57, 0, 0), line(25, -25.67, 0, 0), line(27, -35.83, 0, 0), line(28, -38.19, 0, 0), line(29, -38.19, 0, 0), line(30, -35.83, 0, 0), line(32, -25.67, 0, 0), line(33, -4.81, 0, 0), line(34, 1.16, 0, 0), line(35, -7.51, 0, 0), line(36, -8.44, 0, 0), line(38, -6.35, 0, 0), line(41, -0.55, 0, 0), line(43, 1.06, 0, 0), line(54, 0, 0, 0)))
             .addAnimation("foot_r", rot(line(0, -0.71, 0, -2.28), line(3, 4.49, 0, -7.06), line(6, 14.28, 0, -12.97), line(9, 23.87, 0, -16.58), line(11, 26.4, 0, -17.28), line(12, 25.62, 0, -17.08), line(13, 5.32, 0, -7.69), line(14, -6.48, 0, 6.83), line(15, -6.4, 0, 22.96), line(17, -3.46, 0, 27.97), line(19, -3.38, 0, 28.07), line(21, -6.4, 0, 22.96), line(22, -7.5, 0, 10.14), line(23, -0.71, 0, -2.28), line(24, 12.41, 0, -12.06), line(25, 30.21, 0, -18.17), line(27, 38.91, 0, -19.58), line(29, 40.79, 0, -19.79), line(30, 38.91, 0, -19.58), line(32, 30.21, 0, -18.17), line(33, 7.46, 0, -9.18), line(34, -6.06, 0, 5.83), line(35, -6.4, 0, 22.96), line(36, -5.98, 0, 23.88), line(38, -6.88, 0, 21.73), line(41, -7.93, 0, 12.73), line(44, -5.6, 0, 4.83), line(49, -2.69, 0, 0.12), line(54, -0.71, 0, -2.28)))
+            .build();
+
+    /** 52 ticks: wind-up 14, active 18, recovery 20. */
+    public static final AnimationDefinition SWING = AnimationDefinition.Builder.withLength(2.6F)
+            .addAnimation("cape", scale(key(0, 1, 1, 1), key(10, 1.16, 1.16, 1.24), key(34, 1.1, 1.1, 1.16), key(40, 1, 1, 1), key(52, 1, 1, 1)))
+            .addAnimation("crest_part", scale(key(0, 1, 1, 1), key(10, 1.16, 1.16, 1.24), key(34, 1.1, 1.1, 1.16), key(40, 1, 1, 1), key(52, 1, 1, 1)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(13, 0, 0, 0), line(14, 46, 0, 0), key(24, 0, 0, 0), key(34, -28, 0, 0), line(38, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(13, 0, 0, 3), line(15, 0, 0, 0), key(34, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("vine", rot(key(0, 0, 0, 0), key(6, 20, 0, 0), key(13, 46, 0, 0), line(15, 0, 0, 0), key(34, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("vine", scale(key(0, 1, 0, 1), key(5, 1, 1, 1), key(34, 1, 1, 1), line(35, 0, 0, 0), line(52, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(6, -46, 0, 0), key(13, -54, 0, 0), key(34, -54, 0, 0), line(38, 14, 0, 0), key(44, 10, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(6, 30, 0, 0), key(13, 34, 0, 0), key(20, 26, 0, 0), key(34, 30, 0, 0), key(38, -8, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(6, 16, 0, 0), key(13, 30, 0, 0), key(18, 46, 0, 0), key(28, 46, 0, 0), key(36, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(6, -150, 0, -26), key(13, -133, 0, -40), line(34, -133, 0, -40), key(36, -60, 0, -20), line(39, -6, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(6, -150, 0, 26), key(13, -133, 0, 40), line(34, -133, 0, 40), key(36, -60, 0, 20), line(39, -6, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("fore_l", rot(key(0, 0, 0, 0), key(6, 26, 0, 0), key(13, 27, 0, 0), line(34, 27, 0, 0), line(39, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("fore_r", rot(key(0, 0, 0, 0), key(6, 26, 0, 0), key(13, 27, 0, 0), line(34, 27, 0, 0), line(39, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(13, -10, 0, 0), line(15, 20, 0, 0), key(19, -24, 6, 0), key(27, -30, 6, 0), key(34, 10, 0, 0), line(38, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(13, -10, 0, 0), line(15, 20, 0, 0), key(19, -24, -6, 0), key(27, -30, -6, 0), key(34, 10, 0, 0), line(38, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 0, 0, 0), key(13, 14, 0, 0), line(15, 10, 0, 0), key(19, -70, 0, 0), key(27, -74, 0, 0), key(34, -10, 0, 0), line(38, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 0, 0, 0), key(13, 14, 0, 0), line(15, 10, 0, 0), key(19, -70, 0, 0), key(27, -74, 0, 0), key(34, -10, 0, 0), line(38, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("foot_l", rot(key(0, 0, 0, 0), key(15, 0, 0, 0), key(19, -20, 0, 0), key(27, -20, 0, 0), key(34, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("foot_r", rot(key(0, 0, 0, 0), key(15, 0, 0, 0), key(19, -20, 0, 0), key(27, -20, 0, 0), key(34, 0, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("tail", rot(key(0, 0, 0, 0), key(13, 30, 0, 0), key(20, -40, 0, 0), key(30, 10, 0, 0), key(38, 20, 0, 0), key(52, 0, 0, 0)))
+            .addAnimation("tail_3", rot(key(0, 0, 0, 0), key(13, 20, 0, 0), key(20, 30, 0, 0), key(30, -20, 0, 0), key(38, 0, 0, 0), key(52, 0, 0, 0)))
+            .build();
+
+    /** 16 ticks. */
+    public static final AnimationDefinition SWING_OVER = AnimationDefinition.Builder.withLength(0.8F)
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(5, 0, 0, 0), line(5.6, 38, 0, 0), key(9.3, 0, 0, 0), key(12.8, -34, 0, 0), line(13.6, 0, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("vine", rot(key(0, 0, 0, 0), key(5, 38, 0, 0), line(5.6, 0, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("vine", scale(key(0, 1, 0, 1), key(4, 1, 1, 1), key(12.8, 1, 1, 1), line(13, 0, 0, 0), line(16, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(4, -40, 0, 0), line(5.6, -54, 0, 0), key(12.4, -54, 0, 0), line(13.6, 16, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(4, 26, 0, 0), key(9.3, 30, 0, 0), key(12.4, 30, 0, 0), line(13.6, -10, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(4, -153, 0, -21), line(5.6, -133, 0, -40), key(12.4, -133, 0, -40), line(13.6, -8, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(4, -153, 0, 21), line(5.6, -133, 0, 40), key(12.4, -133, 0, 40), line(13.6, -8, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("fore_l", rot(key(0, 0, 0, 0), key(4, 26, 0, 0), line(5.6, 27, 0, 0), key(12.4, 27, 0, 0), line(13.6, -10, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("fore_r", rot(key(0, 0, 0, 0), key(4, 26, 0, 0), line(5.6, 27, 0, 0), key(12.4, 27, 0, 0), line(13.6, -10, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(5, -10, 0, 0), key(6, 10, 0, 0), key(9, -20, 0, 0), key(12, -10, 0, 0), line(13.6, -12, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(5, -10, 0, 0), key(6, 10, 0, 0), key(9, -20, 0, 0), key(12, -10, 0, 0), line(13.6, -12, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("shin_l", rot(key(0, 0, 0, 0), key(5, 14, 0, 0), key(7.5, 0, 0, 0), key(12, -30, 0, 0), line(13.6, 16, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("shin_r", rot(key(0, 0, 0, 0), key(5, 14, 0, 0), key(7.5, 0, 0, 0), key(12, -30, 0, 0), line(13.6, 16, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("tail", rot(key(0, 0, 0, 0), key(5.6, 30, 0, 0), key(9.3, -30, 0, 0), key(12.8, 10, 0, 0), key(16, 0, 0, 0)))
+            .addAnimation("tail_3", rot(key(0, 19.02, 0, 0), key(2, 9.08, 0, 0), key(4, -6.18, 0, 0), key(6, -17.82, 0, 0), key(8, -19.02, 0, 0), key(10, -9.08, 0, 0), key(12, 6.18, 0, 0), key(14, 17.82, 0, 0), key(16, 19.02, 0, 0)))
             .build();
 }

@@ -711,7 +711,7 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ### Mockmonkey
 **Three mandrills copy everything you do, and come down for you. Use that.**
 
-**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle with fangs in a mask like a skull, blood red down the nose, long arms with claws and a whip of a tail. Fur `#1B1617` `#292122` `#3A2E2C`, mask `#DDD2BD`, red `#AE2B25`, eyes `#E8542A`. The mane glows when it copies you.
+**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle, long arms with claws and a whip of a tail. Skin A is coloured like a real one: olive brown, a red nose between blue ridges, a golden beard. Skin B is nearly black with a pale mask. The mane stands on end before every attack, and glows when it copies you.
 **Sound:** hoarse barks, a rising growl before each attack, a scream when you didn't fool it.
 **Lives in** jungle lairs, day and night. Always three, on leaves or logs 3 to 7 above you if there are any. Whoever has the only perch hops on the spot, and without trees they hop on any block.
 **Health** 44 each. **Speed** 5.5.
@@ -722,21 +722,22 @@ Shortly after you, each one sneaks when you sneak and jumps when you jump. They 
 |---|---|---|---|---|---|
 | Stone | 14/30/12 | 20, in an arc, to where you are running | 8 | Arm goes back | Turn or stop when it is in the air |
 | Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 8 | All rear up with a stone in each hand | Go forwards or back |
-| Pounce (one of them every 4.5 s) | 14/10/20 | 3 to 11, to where you are running | 12, throws you | Draws itself together, teeth bare | Step aside, or raise a shield: that throws it on its back, open 40 t |
+| Pounce (one of them every 4.5 s) | 14/10/20 | 3 to 11, to where you are running | 12, throws you | Draws itself together, teeth bare, and bites as it lands | Step aside, or raise a shield: that throws it on its back, open 40 t |
+| Swing (instead of two pounces in three, under leaves or a roof) | 14/20/18 | 12, through where you are running and up on the other side | 11, throws you far along | Tears a liana loose and leans back into it | Turn off to the side. Or stand your ground and **hit it as it comes**: it loses its hold, open 50 t. A shield does it too, 40 t |
 | Rake (on the ground) | 12/3/12 | 2.4, 110 degrees | 9 | One arm goes out wide | Step back |
 | Drop (you stand under it) | 14/10/24 | Straight down | 13 | Hangs by its tail, looks down | Step away, then hit it |
-| Barrage (**rare**) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Rears up, a stone in each hand | Turn with each one |
+| Barrage (**rare**, with three arrows or more in its back) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Reaches over its shoulder and tears an arrow out of its own back for each throw | Turn with each one. Count the arrows that are left |
 | Slam (**rare**) | 20/12/24 | Like the pounce, and 3.5 all round where it lands | 14, throws you up | Both fists over its head | Get well away |
 | Frenzy (**rare**, on the ground) | 14/24/16 | 2.6, three blows with a step after each | 8 each | One arm out wide, screaming teeth | Walk round it or back off |
 
-After a pounce it fights on the ground for 5 s, then climbs again. That is the time to hit it.
+In the trees it swings from one to the next on a liana as well. After a pounce or a swing it fights on the ground for 5 s, then climbs again. That is the time to hit it.
 
 Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
 
 **Trick: jump at the right moment.** One that has just landed has to catch itself for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again, beats the ground and screams. Only your first jump in 30 t counts, so holding the key does nothing.
 **The win is in the last one standing.** The others leave nothing but cocoa and melon.
 **Low health:** the last one throws all three stones itself and hops more often. **Extras:** cocoa beans, melon slices.
-**A rare troop** is rare altogether: grey manes, pale eyes, old arrows in their backs, and a cord with three small skulls round the neck.
+**A rare troop** is rare altogether: grey manes, pale eyes, and four old arrows in their backs, which they throw. Another works its way out of the fur every 6 s, and each one that you hit them with stays in there too.
 
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**
