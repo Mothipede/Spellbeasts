@@ -10,6 +10,8 @@
 2. **One line** in `Lairs.register()`.
 3. **Data:** `worldgen/structure/lair_<group>.json` and `worldgen/structure_set/lair_<group>.json`. Copy those of the desert and change the group, the `salt` (another number for each) and, for biomes that are rare or rarely level, a smaller `spacing`. The tags exist already. For a lair with walls of plain stone, andesite, granite, diorite or tuff set `"step": "underground_decoration"`: it is then built after the ores, and no coal or dirt gets into its walls.
 
+The room in which one fights is an `Arena` (see below), and the piece returns it from `arena()`.
+
 The beast, its level, the 1 in 20 rare ones, the walls that hold, and remembering a win come by themselves (`LairKeeper`). Override `LairDesign.beasts()` only if one of the group can't fight in there.
 
 ## Rules for building
@@ -25,8 +27,17 @@ The beast, its level, the 1 in 20 rare ones, the walls that hold, and rememberin
 - Chest: `Lairs.LOOT`, or a table of your own.
 - Caves lairs stay below y 30 and deep ones below y 0, so that they don't cut into the lairs above them.
 
+## The room in which one fights
+Beasts are up to 2.5 blocks wide, charge up to 16 blocks and have to see whom they attack. A room that fits them all:
+- An oval of at least 25 blocks across, 5 high at the wall and 8 or more in the middle. `Arena.shell` and `hollow` build it.
+- A flat floor with nothing on it that is higher than one block. No pillars, bays or niches: one could stand behind them until the beast gives up. Pillars become `Arena.ribs`, which begin 5 blocks above the floor.
+- Altars, thrones and shelves stand on a sill 3 high (`Arena.sill`), because nobody can jump on that. The chest is in its front.
+- Ways lead straight towards the middle. At an angle they leave a wedge of rock beside their mouth to hide behind.
+- No open water one block deep where heavy beasts walk: they swim on the spot in it. Waterlogged mangrove roots look wet and carry them.
+- The Keymaster's hold is the exception: its pillars are meant to be cover from his keys.
+
 ## Checking
-- `sh ./gradlew runGameTest -Ptests=lair` tests every registered lair without a line from you: data, all four directions, halves that match at chunk borders, nothing floats, a way on foot to the beast and to the chest, room for the beast.
+- `sh ./gradlew runGameTest -Ptests=lair` tests every registered lair without a line from you: data, all four directions, halves that match at chunk borders, nothing floats, no lava runs out, nothing to hide behind in the `Arena`, a way on foot to the beast and to the chest, room for the beast.
 - `sh ./gradlew runGameTest -Ptests=lair -Pbase` also puts every beast of the group in and checks that it fights somebody who stands in its room.
 - `sh ./gradlew runClientGameTest -Pbeast=lair_<group>` finds two in a normal world and puts pictures on one sheet, `build/pictures/lair_<group>.png`. It also logs how often there is one (`LAIRS`). Add your own views to `VIEWS` in `LairPictures`, and biomes to `BIOMES` if you build differently there.
 - In the game: `/locate structure spellbeasts:lair_<group>`.

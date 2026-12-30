@@ -3,7 +3,7 @@
 From moth's own reference board of Minecraft builds, all of it looked through. Most builds there are far bigger than ours should be. What counts is how much happens in a small space.
 
 ## What the board has in common
-1. **No flat walls.** Pillars, buttresses and windows stand a block in front of the wall or sit a block behind it. Stairs, slabs, walls and trapdoors break every edge.
+1. **No flat walls.** Pillars, buttresses and windows stand a block in front of the wall or sit a block behind it, but in the room of a beast only from 5 blocks above the floor. Stairs, slabs, walls and trapdoors break every edge.
 2. **Mixed materials.** Three to five blocks close in colour, in patches: darker and mossier at the foot, lighter towards the top. Never a chequered mix.
 3. **A silhouette you know from far away.** A sword, a ribcage, a horned gate, a leaning tower, a crooked roof. One strong shape for each place.
 4. **Built into the land.** Rock grows up round the build, roots hang over it, a path leads to it. Terrain in layers and slabs, like the rock assets on the board.
@@ -27,12 +27,12 @@ From moth's own reference board of Minecraft builds, all of it looked through. M
 Leave out what doesn't belong: modern houses, space bases, trains, farms, jokes and banners with faces.
 
 ## A lair for each group
-Suggestions. Every lair has: something you see from about 60 blocks away, a worn path or marks that lead in, an entrance at least 3 wide and 3 high, a short way in with a bend so that you don't see the beast at once, and a room in which its fight works (usually 17 to 25 across, 7 or more high; check the reach and leaps of the group's beasts). Loot at the far end. Traces of former hunters.
+Suggestions. Every lair has: something you see from about 60 blocks away, a worn path or marks that lead in, an entrance at least 3 wide and 3 high, a short way in with a bend so that you don't see the beast at once, and a room in which its fight works (an `Arena`: at least 25 across, round, and nothing to hide behind; see `ADDING_A_LAIR.md`). Loot at the far end. Traces of former hunters.
 
 | Group | Outside | Inside |
 |---|---|---|
 | Water | A broken ship's hull or a huge stone head at the water's edge; on open ocean a reef that rises to an arch | A half-flooded grotto with dry ledges, so that nobody has to fight only under water |
-| Plains | A long barrow with a broken stone front, standing stones, old carts and spears | A burial hall with fallen pillars |
+| Plains | A long barrow with a broken stone front, standing stones, old carts and spears | A round burial hall under stone ribs |
 | Forest | A giant hollow stump or an uprooted tree whose roots make the gate; bare forked trunks around | A root hall with a beam of light from above |
 | Swamp | A sunken chapel with a leaning tower, graves with wooden lids, lanterns on crooked posts | A flooded nave, knee-deep water, candles |
 | Snow | A crevasse between tilted ice slabs, frozen banners and a frozen hunter's camp | An ice cave with a frozen pool and bones in the ice |

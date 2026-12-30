@@ -413,7 +413,7 @@ final class NetherLair extends LairDesign {
         private static int windowTop(int x, int z) {
             Direction side = HALL.outwards(x, z);
             double middle = HALL.fromRib(x, z, 12, 0);
-            boolean isWindow = middle < 1.6 && z < THRONE - 1 && !(z < HALL.z() && x < C - 4 && side == BACK)
+            boolean isWindow = middle < 1.6 && z < THRONE - 1 && !(x <= C + 4 && side == BACK)
                     && !HALL.isIn(x + side.getStepX(), z - side.getStepZ()) && !HALL.isRim(x + side.getStepX(), z - side.getStepZ());
             return !isWindow ? FLOOR : middle < 0.6 ? FLOOR + 5 : FLOOR + 4;
         }

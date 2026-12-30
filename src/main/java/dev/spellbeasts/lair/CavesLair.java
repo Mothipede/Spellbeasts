@@ -539,7 +539,7 @@ final class CavesLair extends LairDesign {
             put(level, chunk, Blocks.LANTERN, C + 14, terrace + 2, MIDDLE + 4);
             block(level, chunk, Blocks.SMOOTH_STONE, C + 14, terrace, MIDDLE - 5, C + 14, terrace, MIDDLE - 3);
             block(level, chunk, Blocks.SMOOTH_STONE, C - 14, terrace, MIDDLE - 5, C - 14, terrace, MIDDLE - 4);
-            for (int[] at : new int[][] {{-6, -6}, {7, -3}, {-7, 5}, {4, 4}}) {
+            for (int[] at : new int[][] {{-6, -6}, {7, -3}, {-7, 5}, {4, 4}, {0, 0}}) {
                 int x = C + at[0];
                 int z = MIDDLE + at[1];
                 chain(level, chunk, x, ceiling(x, z), PIT + 7, z);

@@ -290,7 +290,7 @@ final class PlainsLair extends LairDesign {
                     }
                 }
             }
-            for (int[] at : new int[][] {{-6, -5}, {6, -5}, {-6, 5}, {6, 5}}) {
+            for (int[] at : new int[][] {{-6, -5}, {6, -5}, {-6, 5}, {6, 5}, {0, 2}}) {
                 int x = C + at[0];
                 int z = D + 33 + at[1];
                 hang(level, chunk, x, FLOOR + 6, z, HALL.ceiling(x, z) - FLOOR - 7);
