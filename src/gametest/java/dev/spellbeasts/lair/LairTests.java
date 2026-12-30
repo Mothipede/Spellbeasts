@@ -292,13 +292,35 @@ public final class LairTests {
                     player[0].gameMode.useItem(player[0], level, bucket, InteractionHand.MAIN_HAND);
                     helper.assertTrue(level.getBlockState(player[0].blockPosition()).is(Blocks.WATER), "Water can be poured out in a lair");
                     helper.assertTrue(player[0].getMainHandItem().is(Items.BUCKET), "The bucket should be empty");
+                    helper.assertFalse(chest(lair).canOpen(player[0]), "The chest should be locked");
+                    helper.assertFalse(player[0].gameMode.destroyBlock(chest(lair).getBlockPos()), "The chest should hold");
+                    chest(lair).unpackLootTable(null);
+                    helper.assertTrue(chest(lair).getLootTable() != null, "A hopper should find nothing");
                     // Lost without a fight.
                     first[0].remove(Entity.RemovalReason.KILLED);
                 })
                 .thenWaitUntil(() -> helper.assertTrue(lair.beasts().size() == 1 && lair.beasts().getFirst() != first[0], "Another one of its kind should come"))
                 .thenExecute(() -> {
                     helper.assertTrue(lair.beasts().getFirst().beastType() == first[0].beastType(), "It should be of the same kind");
-                    Fixtures.kill(player[0], lair.beasts().getFirst());
+                    BeastEntity second = lair.beasts().getFirst();
+                    second.hurtServer(level, second.damageSources().lava(), 10000);
+                    helper.assertTrue(second.isDeadOrDying(), "Lava should kill it");
+                    helper.assertFalse(Lairs.isBeaten(level, lair.start()), "Lava is no win");
+                    helper.assertFalse(chest(lair).canOpen(player[0]), "The chest should stay locked");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(lair.beasts().stream().anyMatch(Entity::isAlive), "It should come back"))
+                .thenExecute(() -> {
+                    BeastEntity third = lair.beasts().stream().filter(Entity::isAlive).findFirst().orElseThrow();
+                    BeastEntity mate = (BeastEntity) third.beastType().entity().create(level, EntitySpawnReason.COMMAND);
+                    mate.snapTo(third.position());
+                    level.addFreshEntity(mate);
+                    Fixtures.kill(player[0], third);
+                    helper.assertFalse(Lairs.isBeaten(level, lair.start()), "One of its pack is left");
+                    Fixtures.kill(player[0], mate);
+                    RandomizableContainerBlockEntity chest = chest(lair);
+                    helper.assertTrue(chest.canOpen(player[0]), "The chest should open now");
+                    chest.unpackLootTable(player[0]);
+                    helper.assertFalse(chest.isEmpty(), "Something should be in it");
                     helper.assertTrue(Lairs.isBeaten(level, lair.start()), "Now it is beaten");
                     helper.assertTrue(player[0].gameMode.destroyBlock(wall), "The walls don't hold any more");
                 })
@@ -309,6 +331,12 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    private static RandomizableContainerBlockEntity chest(Built lair) {
+        return BlockPos.betweenClosedStream(lair.land).map(pos -> lair.level.getBlockEntity(pos))
+                .filter(RandomizableContainerBlockEntity.class::isInstance).map(RandomizableContainerBlockEntity.class::cast)
+                .filter(store -> store.getLootTable() != null).findFirst().orElseThrow();
     }
 
     /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. Only with {@code -Pbase}. */

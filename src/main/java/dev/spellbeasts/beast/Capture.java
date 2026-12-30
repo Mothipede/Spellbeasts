@@ -38,7 +38,7 @@ public final class Capture {
         ServerPlayer killer = weapon != null ? weapon.player() : source.getEntity() instanceof ServerPlayer player ? player : null;
         if (beast.holdsPower() && !SpellbeastsConfig.isExtended()) {
             // The last of a pack: what it carries goes to nobody else.
-            if (!beast.onPowerLeaves(level, false) && beast.getKillCredit() instanceof ServerPlayer winner && winner.level() == level) {
+            if (!beast.onPowerLeaves(level, false) && beast.winner() instanceof ServerPlayer winner) {
                 Rewards.beaten(winner, beast);
             }
         } else if (beast.holdsPower()) {

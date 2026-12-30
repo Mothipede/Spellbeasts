@@ -260,7 +260,7 @@ public final class DeathCurse {
     }
 
     private static void onBeaten(LivingEntity loser, Identifier kind, DamageSource source) {
-        ServerPlayer winner = source.getEntity() instanceof ServerPlayer player ? player
+        ServerPlayer winner = loser instanceof BeastEntity beast ? beast.winner() : source.getEntity() instanceof ServerPlayer player ? player
                 : loser.getKillCredit() instanceof ServerPlayer player ? player : null;
         if (winner == null || !(loser.level() instanceof ServerLevel level)) {
             return;

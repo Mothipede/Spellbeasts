@@ -34,7 +34,9 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -47,6 +49,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.alchemy.PotionContents;
@@ -68,6 +71,8 @@ public abstract class BeastEntity extends Fighter {
     private static final ByLevel HELPER_HEALTH = new ByLevel(20, 25, 30, 36, 43, 52, 64);
     private static final ByLevel HELPER_DAMAGE = new ByLevel(3, 3.5F, 4.5F, 5.5F, 6.5F, 8, 10);
 
+    /** Of all the health it lost, the part that players have to take with blows of their own for a win. */
+    private static final float FAIR_SHARE = 0.75F;
     private static final int LEAVE_AFTER = 60 * 20;
     private static final double LONELY_RANGE = 128;
     private static final double HELPER_RANGE = 16;
@@ -111,6 +116,12 @@ public abstract class BeastEntity extends Fighter {
     private boolean isLockedIn;
     /** Its pack lies in its den, and comes out when the fight begins. */
     private boolean hasPackInDen;
+    /** The health that players took with blows of their own, and all that it lost otherwise. */
+    private float foughtDamage;
+    private float otherDamage;
+    /** Whether the last blow was a player's own, and whose the last one of those was. */
+    private boolean wasFought;
+    private @Nullable UUID foughtBy;
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
 
@@ -384,9 +395,55 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        if (getHealth() >= getMaxHealth()) {
+            // It has healed, so what was done to it before no longer matters.
+            foughtDamage = 0;
+            otherDamage = 0;
+        }
+        float before = getHealth();
         super.actuallyHurt(level, source, amount);
+        count(source, before - getHealth());
         // Here and not after the whole hit, because what a power adds in the end is no first blow any more.
         calmGoal.disturb();
+    }
+
+    /** Remembers whether this was a blow of a player's own. Lava, traps, explosions and pets are none, whoever set them up. */
+    private void count(DamageSource source, float lost) {
+        if (source.getEntity() == this) {
+            return;
+        }
+        // What a blow leaves behind goes on hurting for a while, and no longer says whose it was.
+        boolean goesOn = source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.WITHER)
+                || source.is(DamageTypes.LIGHTNING_BOLT);
+        if (!goesOn) {
+            wasFought = source.getEntity() instanceof Player
+                    && (!source.is(DamageTypeTags.IS_EXPLOSION) || source.getDirectEntity() instanceof Projectile);
+            if (wasFought) {
+                foughtBy = source.getEntity().getUUID();
+            }
+        }
+        if (wasFought) {
+            foughtDamage += lost;
+        } else {
+            otherDamage += lost;
+        }
+    }
+
+    /** The player who beat it, once it is dead. Null if too much of its health was lost to anything but the blows of players. */
+    public final @Nullable ServerPlayer winner() {
+        return foughtBy != null && foughtDamage >= FAIR_SHARE * (foughtDamage + otherDamage)
+                && level().getPlayerByUUID(foughtBy) instanceof ServerPlayer player ? player : null;
+    }
+
+    /** What died without a fight leaves nothing, or lava in a lair would be a farm. */
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && winner() != null;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return super.shouldDropExperience() && winner() != null;
     }
 
     /** It keeps quiet in its sleep. */
@@ -793,6 +850,8 @@ public abstract class BeastEntity extends Fighter {
         output.storeNullable("Cage", BlockPos.CODEC, cage);
         output.putBoolean("LockedIn", isLockedIn);
         output.putBoolean("PackInDen", hasPackInDen);
+        output.putFloat("FoughtDamage", foughtDamage);
+        output.putFloat("OtherDamage", otherDamage);
     }
 
     @Override
@@ -811,5 +870,7 @@ public abstract class BeastEntity extends Fighter {
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);
         isLockedIn = input.getBooleanOr("LockedIn", false);
         hasPackInDen = input.getBooleanOr("PackInDen", false);
+        foughtDamage = input.getFloatOr("FoughtDamage", 0);
+        otherDamage = input.getFloatOr("OtherDamage", 0);
     }
 }

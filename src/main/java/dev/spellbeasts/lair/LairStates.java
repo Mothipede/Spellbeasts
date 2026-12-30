@@ -113,6 +113,8 @@ final class LairStates extends SavedData {
         private @Nullable Identifier kind;
         private boolean rare;
         private boolean beaten;
+        /** Until when nothing new moves in, in game time. Not saved. */
+        private long restsUntil;
         /** The blocks that players have put here, which they may take away again. */
         private final Set<BlockPos> placed = new HashSet<>();
 
@@ -140,6 +142,14 @@ final class LairStates extends SavedData {
         /** What lives there, also when it has to be brought back. Null as long as nobody has been there. */
         @Nullable Identifier kind() {
             return kind;
+        }
+
+        void restUntil(long time) {
+            restsUntil = time;
+        }
+
+        boolean isResting(long now) {
+            return now < restsUntil;
         }
 
         boolean isRare() {
