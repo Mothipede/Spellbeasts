@@ -1,4 +1,5 @@
 {
+  "spellbeasts.emberwolf.passed_on": "The white fire leapt to another wolf. Only a red-hot weapon can hold it",
   "spellbeasts.emberwolf.not_the_last": "Nothing in this one. The power is in the wolf with the white mane",
   "power.spellbeasts.emberwolf.melee": "burns for %s seconds, and the fire jumps on when the target dies",
   "power.spellbeasts.emberwolf.ranged": "shots burn for %s seconds, and the fire jumps on when the target dies",
