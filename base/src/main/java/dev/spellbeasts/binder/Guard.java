@@ -1,7 +1,7 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.power.PowerEvents;
+import dev.spellbeasts.power.Swing;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
@@ -180,7 +180,7 @@ public final class Guard extends Binder {
             return hurt;
         }
         if (source.getDirectEntity() instanceof Player player && player.getMainHandItem().is(ItemTags.AXES)
-                && PowerEvents.swingCharge() > 0.9F) {
+                && Swing.chargeNow() > 0.9F) {
             jam();
         } else {
             playSound(BinderSounds.SHIELD, 1, 0.9F + random.nextFloat() * 0.2F);

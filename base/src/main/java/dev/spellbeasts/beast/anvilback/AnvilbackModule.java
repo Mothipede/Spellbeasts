@@ -2,13 +2,11 @@ package dev.spellbeasts.beast.anvilback;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Anvilback: an iron-shelled tortoise that can only be hurt from the front, best when it rears up. */
@@ -37,11 +35,7 @@ public final class AnvilbackModule {
             .color(0x8E9A78)
             .attacks(Anvilback.STAMP, Anvilback.BUTT, Anvilback.BOULDER, Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE)
             .rareAttacks(Anvilback.SPIN, Anvilback.QUAKE, Anvilback.ROCKSLIDE).rareScale(1.15F)
-            .noticesWithin(5)
-            .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
-            .bait(Items.CACTUS).sleepsAtSunrise()
             .gives(BeastGroup.DESERT, Enchantments.UNBREAKING, Enchantments.BLAST_PROTECTION)
-            .power(new AnvilbackPower())
             .register();
 
     /** The stone it rolls. It only lives for two seconds, so it is never saved. */

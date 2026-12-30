@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -100,8 +99,6 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     /** Off its brambles. */
     private static final BlockParticleOption LEAVES = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.SWEET_BERRY_BUSH.defaultBlockState());
 
-    private static final int HELP_INTERVAL = 40;
-    private static final double HELP_RANGE = 8;
 
     private static final EntityDataAccessor<Boolean> DATA_GRAZING =
             SynchedEntityData.defineId(MendingStag.class, EntityDataSerializers.BOOLEAN);
@@ -555,17 +552,6 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     protected boolean canReach(LivingEntity target) {
         // A helper doesn't go after anyone, so there is nothing to give up.
         return isHelper() || super.canReach(target);
-    }
-
-    @Override
-    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-        if (tickCount % HELP_INTERVAL == 0 && distanceTo(owner) < HELP_RANGE && owner.getHealth() < owner.getMaxHealth()) {
-            owner.heal(1);
-            level.sendParticles(ParticleTypes.HEART, owner.getX(), owner.getY(1), owner.getZ(), 1, 0.3, 0.2, 0.3, 0);
-            // Sparks that fly from its antlers to the one it heals.
-            level.sendParticles(new TrailParticleOption(owner.getEyePosition().add(0, -0.4, 0), MendingStagModule.GREEN, 12),
-                    getX(), getY(1.1), getZ(), 8, 0.4, 0.3, 0.4, 0);
-        }
     }
 
     // Every tick

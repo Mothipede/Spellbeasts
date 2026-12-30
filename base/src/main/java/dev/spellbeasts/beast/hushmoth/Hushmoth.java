@@ -2,7 +2,6 @@ package dev.spellbeasts.beast.hushmoth;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -26,7 +25,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
@@ -876,13 +874,4 @@ public final class Hushmoth extends BeastEntity {
         return null;
     }
 
-    /** From a book it hides its owner: every 4 seconds the nearest hostile mob forgets them. */
-    @Override
-    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-        if (tickCount % 80 == 0) {
-            Targets.hostilesNear(level, owner.position(), 12).stream()
-                    .filter(mob -> mob instanceof Mob hostile && Forgetting.forget(hostile, owner, 60))
-                    .findFirst().ifPresent(mob -> playSound(HushmothModule.BURST, 0.4F, 1.2F));
-        }
-    }
 }

@@ -1,11 +1,7 @@
 package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.journal.JournalKeeper;
 import dev.spellbeasts.power.Targets;
-import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
@@ -14,6 +10,9 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.event.Event;
+import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,7 +21,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -68,6 +66,11 @@ import org.jspecify.annotations.Nullable;
  * attack happen, and {@link #moveInFight} says how it moves in between.
  */
 public abstract class Fighter extends Monster {
+    public static final int MIN_LEVEL = 1;
+    public static final int MAX_LEVEL = 7;
+    /** Told when somebody has solved its trick. */
+    public static final Event<Consumer<Fighter>> TRICK_WORKED = EventFactory.createArrayBacked(Consumer.class,
+            listeners -> fighter -> List.of(listeners).forEach(listener -> listener.accept(fighter)));
     // The level tables of docs/FIGHTS.md. Level III is the one on the sheets.
     private static final ByLevel HEALTH = new ByLevel(0.65F, 0.8F, 1, 1.2F, 1.45F, 1.75F, 2.15F);
     private static final ByLevel DAMAGE = new ByLevel(0.75F, 0.85F, 1, 1.15F, 1.35F, 1.55F, 1.75F);
@@ -82,7 +85,7 @@ public abstract class Fighter extends Monster {
     private static final double PACE_NEWEST = 0.4;
     private static final int OPEN_IMMUNITY = 60;
     private static final int RETREAT_AFTER_SECONDS = 5;
-    private static final int BURN_CREDIT = 15 * 20;
+    public static final int BURN_CREDIT = 15 * 20;
     protected static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
 
     private static final EntityDataAccessor<Integer> DATA_LEVEL =
@@ -120,10 +123,6 @@ public abstract class Fighter extends Monster {
     private boolean byChance;
     /** Everyone the current strike has hit already. */
     private final Set<Entity> struck = new HashSet<>();
-    /** The hot weapon that hit it last, and when. */
-    private @Nullable Weapon hotWeapon;
-    private long hotWeaponTime;
-
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
     }
@@ -197,7 +196,7 @@ public abstract class Fighter extends Monster {
 
     /** I to VII as 1 to 7. */
     public final int beastLevel() {
-        return Math.max(BoundBeast.MIN_LEVEL, entityData.get(DATA_LEVEL));
+        return Math.max(MIN_LEVEL, entityData.get(DATA_LEVEL));
     }
 
     /** Whether it still needs a level, because nothing has set one since it was created. */
@@ -224,7 +223,7 @@ public abstract class Fighter extends Monster {
 
     /** Sets the level with the health and size that go with it, and heals it fully. */
     public final void setBeastLevel(int newLevel) {
-        int beastLevel = Math.clamp(newLevel, BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL);
+        int beastLevel = Math.clamp(newLevel, MIN_LEVEL, MAX_LEVEL);
         entityData.set(DATA_LEVEL, beastLevel);
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(maxHealthAt(beastLevel));
         getAttribute(Attributes.SCALE).setBaseValue(sizeAt(beastLevel));
@@ -534,24 +533,6 @@ public abstract class Fighter extends Monster {
     public void onSplash(PotionContents potion) {
     }
 
-    // The power in it
-
-    /** What a hot weapon takes from it, or null if there is nothing to take. */
-    protected @Nullable BoundBeast powerToTake() {
-        return null;
-    }
-
-    /** Called for every hit by a player, just before it lands. */
-    public final void rememberHit(Weapon weapon) {
-        Capture.warn(this, weapon);
-        // A cold hit changes nothing: it may still be burning from the hot one before.
-        if (BeastItems.isHot(weapon.stack(), level())) {
-            // A copy, because the player may move the item before the end, and that empties the old stack.
-            hotWeapon = new Weapon(weapon.player(), weapon.stack().copy(), weapon.projectile());
-            hotWeaponTime = level().getGameTime();
-        }
-    }
-
     /** The game forgets after 5 seconds who hurt a mob, but the fire of a weapon can last longer. */
     @Override
     protected @Nullable Player resolvePlayerResponsibleForDamage(DamageSource source) {
@@ -560,19 +541,6 @@ public abstract class Fighter extends Monster {
             setLastHurtByPlayer(player, BURN_CREDIT);
         }
         return responsible;
-    }
-
-    /**
-     * The weapon that set it alight. A hot weapon burns what it hits, so the victim often dies from the fire and not from
-     * the blade; then this weapon gets its power. Null if that was too long ago or its player has left.
-     */
-    final @Nullable Weapon recentHotWeapon() {
-        if (hotWeapon == null) {
-            return null;
-        }
-        // Looked up again, because the game makes a new player object after a death or a new login.
-        ServerPlayer player = level().getServer().getPlayerList().getPlayer(hotWeapon.player().getUUID());
-        return player == null ? null : new Weapon(player, hotWeapon.stack(), hotWeapon.projectile());
     }
 
     // Open
@@ -586,7 +554,7 @@ public abstract class Fighter extends Monster {
 
     /**
      * Opens it for this many ticks and ends its attack. Does nothing while it is open or for 60 ticks afterwards, so a trick
-     * can't be repeated without end. Everyone who sees it has learned its trick; if this wasn't the trick, use
+     * can't be repeated without end. That is how its trick shows; if this wasn't the trick, use
      * {@link #openByChance}.
      *
      * @return whether it opened
@@ -606,7 +574,7 @@ public abstract class Fighter extends Monster {
         return true;
     }
 
-    /** The same as {@link #open}, for a mistake that isn't the trick, like running into a shield. The journal stays silent. */
+    /** The same as {@link #open}, for a mistake that isn't the trick, like running into a shield. {@link #TRICK_WORKED} stays silent. */
     protected final boolean openByChance(int ticks) {
         byChance = true;
         try {
@@ -616,9 +584,9 @@ public abstract class Fighter extends Monster {
         }
     }
 
-    /** Writes its trick into the journal of everyone who sees it. Call it if the trick does something else than open it. */
+    /** Tells whoever wants to know that its trick was solved. Call it if the trick does something else than open it. */
     protected final void trickWorked() {
-        JournalKeeper.trickWorked(this);
+        TRICK_WORKED.invoker().accept(this);
     }
 
     /** Ends the open state early. */
@@ -703,10 +671,6 @@ public abstract class Fighter extends Monster {
     @Override
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
-        if (hotWeapon != null && level.getGameTime() - hotWeaponTime >= BURN_CREDIT) {
-            // It would also keep a player in memory who has left.
-            hotWeapon = null;
-        }
         if (attack != null) {
             tickCurrentAttack(level);
         } else {
@@ -882,7 +846,7 @@ public abstract class Fighter extends Monster {
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
             // Commands can write any number here, but the tables end at the highest level.
-            int beastLevel = Math.clamp(saved, BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL);
+            int beastLevel = Math.clamp(saved, MIN_LEVEL, MAX_LEVEL);
             entityData.set(DATA_LEVEL, beastLevel);
             xpReward = 5 * beastLevel;
         });

@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Leadtoad: a tiny toad as heavy as an anvil, except in the air. */
@@ -31,13 +30,8 @@ public final class LeadtoadModule {
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
             .color(0x7C7F92)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.DENSITY)
-            .power(new LeadtoadPower())
             .attacks(Leadtoad.HOP, Leadtoad.HIGH_HOP, Leadtoad.TONGUE, Leadtoad.HEAVY, Leadtoad.QUAKE, Leadtoad.LASH)
             .rareAttacks(Leadtoad.QUAKE, Leadtoad.LASH).rareScale(1.25F)
-            .noticesWithin(10)
-            // The Nether has neither night nor weather, so the biome is all that counts.
-            .spawns((level, pos, hunter) -> true)
-            .bait(Items.MAGMA_CREAM)
             .register();
 
     /** Loads this class, which registers everything above. */

@@ -1,17 +1,18 @@
 package dev.spellbeasts.places;
 
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.lair.LairStructure;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.levelgen.structure.StructureType;
 public final class PlaceStructure extends Structure {
     static final MapCodec<PlaceStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             settingsCodec(instance),
-            StringRepresentable.fromEnum(Kind::values).fieldOf("place").forGetter(structure -> structure.kind),
+            Kind.CODEC.fieldOf("place").forGetter(structure -> structure.kind),
             Codec.intRange(1, 4096).fieldOf("cell").forGetter(structure -> structure.cell)
     ).apply(instance, PlaceStructure::new));
     /** How much higher one side may be than the other. The terrain is smoothed around the place for the rest. */
@@ -59,20 +60,16 @@ public final class PlaceStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        if (!kind.isInPlay()) {
-            // The game then takes another place of the same set for this spot.
-            return Optional.empty();
-        }
         for (int i = 0; i < TRIES; i++) {
             // Anywhere in the chunk where all of it fits in.
             BlockPos corner = context.chunkPos().getBlockAt(context.random().nextInt(17 - PlacePiece.SIZE), 0, context.random().nextInt(17 - PlacePiece.SIZE));
-            OptionalInt floor = kind.isInLake() ? floorInLake(context, corner) : floorOnLand(context, corner);
+            OptionalInt floor = kind.inLake() ? floorInLake(context, corner) : floorOnLand(context, corner);
             if (floor.isPresent() && !LairStructure.isAnyAt(context, around(corner.atY(floor.getAsInt())))) {
                 Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
                 BlockPos at = corner.atY(floor.getAsInt());
                 int half = PlacePiece.SIZE / 2;
                 return Optional.of(new GenerationStub(at.offset(half, 0, half),
-                        pieces -> pieces.addPiece(kind.maker.make(at, facing, look(context.chunkPos(), cell)))));
+                        pieces -> pieces.addPiece(kind.maker().make(at, facing, look(context.chunkPos(), cell)))));
             }
         }
         return Optional.empty();
@@ -111,34 +108,19 @@ public final class PlaceStructure extends Structure {
         return Places.PLACE;
     }
 
-    /** What to build. The names are used in {@code worldgen/structure}. */
-    enum Kind implements StringRepresentable {
-        HUNTERS_HIDE("hunters_hide", HidePiece::new),
-        BEAST_DEN("beast_den", DenPiece::new),
-        BROKEN_WAGON("broken_wagon", WagonPiece::new),
-        DROWNED_READING_ROOM("drowned_reading_room", ReadingRoomPiece::inInk),
-        SUNKEN_READING_ROOM("sunken_reading_room", ReadingRoomPiece::inWater);
+    /**
+     * What to build.
+     *
+     * @param inLake whether it stands in water, or in any other liquid
+     */
+    record Kind(String name, Maker maker, boolean inLake) {
+        private static final Map<String, Kind> ALL = new HashMap<>();
+        static final Codec<Kind> CODEC = Codec.STRING.comapFlatMap(name -> ALL.containsKey(name) ? DataResult.success(ALL.get(name))
+                : DataResult.error(() -> "No such place: " + name), Kind::name);
 
-        private final String name;
-        final Maker maker;
-
-        Kind(String name, Maker maker) {
-            this.name = name;
-            this.maker = maker;
-        }
-
-        /** In the base mod beasts live only in lairs and cages, so the dens wait for the add-on. */
-        boolean isInPlay() {
-            return this != BEAST_DEN || SpellbeastsConfig.isExtended();
-        }
-
-        boolean isInLake() {
-            return this == DROWNED_READING_ROOM || this == SUNKEN_READING_ROOM;
-        }
-
-        @Override
-        public String getSerializedName() {
-            return name;
+        /** @param name what {@code worldgen/structure} calls it */
+        static void add(String name, Maker maker, boolean inLake) {
+            ALL.put(name, new Kind(name, maker, inLake));
         }
     }
 

@@ -4,11 +4,8 @@ import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Mockmonkey: three mandrills that hunt together and copy the player, and fall when they do it at the wrong moment. */
@@ -39,26 +36,18 @@ public final class MockmonkeyModule {
                     Mockmonkey.JUMP, Mockmonkey.RAGE, Mockmonkey.CATCH, Mockmonkey.POUNCE, Mockmonkey.RAKE, Mockmonkey.SWING,
                     Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY)
             .rareAttacks(Mockmonkey.BARRAGE, Mockmonkey.SLAM, Mockmonkey.FRENZY).rareScale(1.4F)
-            .spawns((level, pos, hunter) -> Perches.above(level, pos).size() >= Mockmonkey.TROOP)
-            .bait(Items.MELON_SLICE)
             .gives(BeastGroup.JUNGLE, Enchantments.MULTISHOT)
-            .power(new MockmonkeyPower())
             .register();
 
-    // None of these is ever saved: they fly for a few seconds at most.
-
+    /** Never saved: it flies for a few seconds at most. */
     public static final EntityType<MonkeyStone> STONE = ModEntities.fleeting("mockmonkey_stone", MonkeyStone::new, 0.3F, 0.3F, 6, 20);
-    /** The client only follows it, so it needs to hear of every step. */
-    public static final EntityType<ThrownWeapon> THROWN_WEAPON = ModEntities.fleeting("mockmonkey_thrown_weapon", ThrownWeapon::new, 0.5F, 0.5F, 6, 1);
-    public static final EntityType<GhostShot> GHOST_SHOT = ModEntities.fleeting("mockmonkey_ghost_shot", GhostShot::new, 0.5F, 0.5F, 4, 20);
 
     private static SoundEvent beastSound(String name) {
         return ModSounds.register("beast.mockmonkey." + name);
     }
 
+    /** Loading this class has already registered everything. */
     public static void register() {
-        PayloadTypeRegistry.serverboundPlay().register(ThrowPayload.TYPE, ThrowPayload.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(ThrowPayload.TYPE, (payload, context) -> ThrownWeapon.throwFor(context.player()));
     }
 
     private MockmonkeyModule() {

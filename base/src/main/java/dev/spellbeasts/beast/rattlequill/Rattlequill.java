@@ -2,7 +2,7 @@ package dev.spellbeasts.beast.rattlequill;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.Abyss;
 import java.util.ArrayList;
 import java.util.List;
@@ -475,7 +475,7 @@ public final class Rattlequill extends BeastEntity {
         boolean isHurt = super.hurtServer(level, source, damage);
         // Not for thorns and powers, or two of these would go on for ever.
         if (isHurt && isAlive() && rows() > 0 && source.isDirect() && source.getEntity() instanceof LivingEntity attacker
-                && !source.is(DamageTypes.THORNS) && !source.is(PowerDamage.BEAST_POWER) && mayStrike(attacker)
+                && !source.is(DamageTypes.THORNS) && !source.is(Weapon.POWERS) && mayStrike(attacker)
                 && attacker.position().subtract(position()).dot(Vec3.directionFromRotation(0, yBodyRot)) < 0) {
             attacker.hurtServer(level, damageSources().thorns(this), PRICK);
         }

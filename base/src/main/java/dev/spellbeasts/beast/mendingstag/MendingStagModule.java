@@ -3,14 +3,12 @@ package dev.spellbeasts.beast.mendingstag;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Stag, whose id is still the one of the Mending Stag it was, and the hinds that went with it. */
@@ -50,10 +48,6 @@ public final class MendingStagModule {
             .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT, MendingStag.ROAR, MendingStag.WHIRL)
             .rareAttacks(MendingStag.ROAR, MendingStag.WHIRL).rareScale(1.3F)
             .gives(BeastGroup.FOREST, Enchantments.POWER, Enchantments.PUNCH, Enchantments.INFINITY)
-            .power(new MendingStagPower())
-            // Dusk to noon.
-            .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
-            .bait(Items.SWEET_BERRIES).sleepsAtSunrise()
             .register();
 
     public static final EntityType<MendingHind> HIND = registerHind();

@@ -3,9 +3,6 @@ package dev.spellbeasts.beast.emberwolf;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.Hunts;
-import dev.spellbeasts.beast.Tracks;
-import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
@@ -192,7 +189,7 @@ public final class Emberwolf extends BeastEntity {
     @Override
     protected void onAppear(ServerLevel level) {
         pack = getUUID();
-        int others = Hunts.isFirst(this) ? 1 : beastLevel() >= 3 ? 3 : 2;
+        int others = extra().packmates(beastLevel() >= 3 ? 3 : 2);
         for (int i = 0; i < others; i++) {
             Emberwolf mate = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
             // The one place that surely has room. They push each other apart from there.
@@ -286,8 +283,7 @@ public final class Emberwolf extends BeastEntity {
         }
         passWorthTo(heir);
         heir.succeed(level, this);
-        // Somebody whose weapon is hot but full has been told so already.
-        if (getLastHurtByPlayer() instanceof ServerPlayer killer && !BeastItems.isHot(killer.getMainHandItem(), level)) {
+        if (getLastHurtByPlayer() instanceof ServerPlayer killer && !extra().isTold(killer)) {
             killer.sendOverlayMessage(Component.translatable("spellbeasts.emberwolf.passed_on"));
         }
         return true;
@@ -296,7 +292,7 @@ public final class Emberwolf extends BeastEntity {
     /** Takes the power over from a leader that died. It keeps its wounds, so nothing the players did was for nothing. */
     private void succeed(ServerLevel level, Emberwolf old) {
         entityData.set(DATA_LEADER, true);
-        Tracks.passOn(old, this);
+        old.extra().followedBy(this);
         getAttribute(Attributes.MAX_HEALTH).removeModifier(PACKMATE_HEALTH);
         // It howls as soon as it can, so that everyone sees who leads now.
         nextHowl = 0;
@@ -321,10 +317,8 @@ public final class Emberwolf extends BeastEntity {
     @Override
     public void die(DamageSource source) {
         super.die(source);
-        // Somewhere a new player with a hot sword has to learn why this wolf gave nothing.
-        if (!isLeader() && fleeTicks == 0 && getLastHurtByPlayer() instanceof ServerPlayer killer
-                && BeastItems.isHot(killer.getMainHandItem(), level())) {
-            killer.sendOverlayMessage(Component.translatable("spellbeasts.emberwolf.not_the_leader"));
+        if (!isLeader() && fleeTicks == 0 && getLastHurtByPlayer() instanceof ServerPlayer killer) {
+            extra().onOneOfMany(killer);
         }
     }
 

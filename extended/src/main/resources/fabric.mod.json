@@ -6,8 +6,27 @@
   "description": "Puts the beasts into your things: powers, books, hammers, the Bookwild and the bosses in their fortresses. Needs Spellbeasts.",
   "icon": "assets/spellbeasts/icon.png",
   "environment": "*",
-  "mixins": ["spellbeasts_extended.mixins.json", {"config": "spellbeasts_extended.client.mixins.json", "environment": "client"}],
+  "mixins": [
+    "spellbeasts_extended.mixins.json",
+    {
+      "config": "spellbeasts_extended.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "spellbeasts": "${version}"
+  },
+  "entrypoints": {
+    "spellbeasts": [
+      "dev.spellbeasts.SpellbeastsExtended"
+    ],
+    "client": [
+      "dev.spellbeasts.client.ExtendedClient"
+    ]
+  },
+  "custom": {
+    "fabric:resource_load_order": {
+      "after": "spellbeasts"
+    }
   }
 }

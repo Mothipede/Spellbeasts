@@ -150,7 +150,7 @@ public final class DeathCurseTests {
             player = dieBy(helper, hunter, player);
             Affliction affliction = DeathCurse.of(player).getFirst().affliction().orElseThrow();
             helper.assertValueEqual(affliction.getSerializedName(), hunter.id().getPath(), "affliction");
-            helper.assertTrue(DeathCurse.isHaunted(player), "The next hunter should come sooner");
+            helper.assertTrue(DeathCurse.isByKin(player), "The next hunter should come sooner");
             boolean isClinger = affliction == Affliction.CLINGER;
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * (isClinger ? 0.85 : 1)) < 0.001, "speed");
             helper.assertValueEqual(player.getMaxHealth(), affliction == Affliction.GONE_CAT ? 16F : 20F, "most health");

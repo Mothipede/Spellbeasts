@@ -8,7 +8,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.biome.Biomes;
 
@@ -40,23 +39,19 @@ public final class HushmothModule {
             .attributes(attributes -> attributes.add(Attributes.FLYING_SPEED, SPEED).add(Attributes.MOVEMENT_SPEED, SPEED))
             .color(0xA79BC9)
             .gives(BeastGroup.CAVES, Enchantments.SILK_TOUCH)
-            .power(new HushmothPower())
             .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD,
                     Hushmoth.MIRAGE, Hushmoth.CIRCLE)
             .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD).rareScale(1.35F)
-            .underground()
-            .spawns((level, pos, hunter) -> !isDeepInTheDark(level, pos))
-            .bait(Items.SUGAR)
             .register();
-
-    public static void register() {
-        Forgetting.register();
-    }
 
     /** Whether there is only deep dark around. It lives at the edges: a fight in the middle would always wake a Warden. */
     private static boolean isDeepInTheDark(ServerLevel level, BlockPos pos) {
         return level.getBiome(pos).is(Biomes.DEEP_DARK) && Direction.Plane.HORIZONTAL.stream()
                 .allMatch(side -> level.getBiome(pos.relative(side, 24)).is(Biomes.DEEP_DARK));
+    }
+
+    /** Loading this class has already registered everything. */
+    public static void register() {
     }
 
     private HushmothModule() {

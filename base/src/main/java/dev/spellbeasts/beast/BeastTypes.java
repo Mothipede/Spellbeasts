@@ -1,6 +1,5 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -37,15 +36,9 @@ public final class BeastTypes {
         return Collections.unmodifiableCollection(BY_ID.values());
     }
 
-    /** All that belong in the mod as it is set. The night hunters are kept for the add-on. */
-    public static List<BeastType<?>> inPlay() {
-        return BY_ID.values().stream().filter(type -> SpellbeastsConfig.isExtended() || !type.curse()).<BeastType<?>>map(type -> type).toList();
-    }
-
-    /** The wild beasts that live on the surface in this biome. A curse is no wild beast. */
+    /** The beasts that are met under the open sky in this biome. */
     public static List<BeastType<?>> onLandIn(Holder<Biome> biome) {
-        return BY_ID.values().stream().filter(type -> type.spawns() != null && !type.curse() && !type.underground() && biome.is(type.biomes()))
-                .<BeastType<?>>map(type -> type).toList();
+        return BY_ID.values().stream().filter(type -> type.group() != BeastGroup.CAVES && biome.is(type.biomes())).<BeastType<?>>map(type -> type).toList();
     }
 
     private BeastTypes() {

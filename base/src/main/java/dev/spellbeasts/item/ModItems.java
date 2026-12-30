@@ -2,7 +2,6 @@ package dev.spellbeasts.item;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
 import java.util.function.Function;
@@ -22,10 +21,6 @@ import net.minecraft.world.item.component.CustomModelData;
 
 /** The shared items and the creative tab. Spawn eggs are made by whoever owns the creature. */
 public final class ModItems {
-    public static final Item BEAST_ESSENCE = register("beast_essence", Essence::new, new Item.Properties());
-    public static final Item BEAST_BOOK = register("beast_book", BeastBook::new, new Item.Properties().stacksTo(1));
-    public static final Item CHAINED_BOOK = register("chained_book", ChainedBook::new, new Item.Properties().stacksTo(16));
-
     /** Modules add their own items to it with {@code CreativeModeTabEvents.modifyOutputEvent}. */
     public static final ResourceKey<CreativeModeTab> TAB = ResourceKey.create(Registries.CREATIVE_MODE_TAB, Spellbeasts.id("spellbeasts"));
 
@@ -59,15 +54,7 @@ public final class ModItems {
         Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, TAB, FabricCreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.spellbeasts"))
                 .icon(RuneItems.RUNE::getDefaultInstance)
-                .displayItems((parameters, output) -> {
-                    BeastTypes.inPlay().forEach(type -> output.accept(type.spawnEgg()));
-                    if (!SpellbeastsConfig.isExtended()) {
-                        return;
-                    }
-                    output.accept(CHAINED_BOOK);
-                    BeastTypes.all().forEach(type -> output.accept(BeastBook.of(new BoundBeast(type, 3))));
-                    BeastTypes.all().forEach(type -> output.accept(Essence.of(type, 1)));
-                })
+                .displayItems((parameters, output) -> BeastTypes.all().forEach(type -> output.accept(type.spawnEgg())))
                 .build());
     }
 

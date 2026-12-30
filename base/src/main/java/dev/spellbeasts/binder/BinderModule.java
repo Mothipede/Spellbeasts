@@ -3,6 +3,7 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.Maker;
 import dev.spellbeasts.util.ModEntities;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
@@ -18,10 +19,13 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /** The Binders: people in iron masks who want every beast in a book. */
 public final class BinderModule {
-    public static final EntityType<Catcher> CATCHER = binder("binder_catcher", Catcher::new, 0.6F, 1.95F, 45, 5, 0x8A2F2F);
+    public static final Maker<Catcher> CATCHERS = new Maker<>(Catcher::new);
+    public static final Maker<Keymaster> KEYMASTERS = new Maker<>(Keymaster::new);
+
+    public static final EntityType<Catcher> CATCHER = binder("binder_catcher", CATCHERS, 0.6F, 1.95F, 45, 5, 0x8A2F2F);
     public static final EntityType<Guard> GUARD = binder("binder_warden", Guard::new, 0.7F, 1.95F, 66, 3, 0x9BA1A5);
     public static final EntityType<Scribe> SCRIBE = binder("binder_scribe", Scribe::new, 0.6F, 1.9F, 36, 3.9, 0xE8E0CC);
-    public static final EntityType<Keymaster> KEYMASTER = binder("keymaster", Keymaster::new, 0.8F, 2.4F, 140, 3.6, 0xB08D3C);
+    public static final EntityType<Keymaster> KEYMASTER = binder("keymaster", KEYMASTERS, 0.8F, 2.4F, 140, 3.6, 0xB08D3C);
     public static final EntityType<InkShot> INK_SHOT = shot("ink_shot", InkShot::new);
     public static final EntityType<ChainHook> CHAIN_HOOK = shot("chain_hook", ChainHook::new);
     public static final EntityType<KeyShot> KEY_SHOT = shot("key_shot", KeyShot::new);
@@ -34,7 +38,6 @@ public final class BinderModule {
             () -> BinderStructure.CODEC);
     static final StructurePieceType CAMP_PIECE = piece("binder_camp", CampPiece::new);
     static final StructurePieceType HOLD_PIECE = piece("keymaster_hold", HoldPiece::new);
-    static final StructurePieceType KEY_HALL = piece("key_hall", KeyHallPiece::new);
 
     /** @param health and speed in blocks a second, as in {@code docs/FIGHTS.md}, at level III */
     private static <T extends Binder> EntityType<T> binder(String path, EntityType.EntityFactory<T> factory, float width, float height,
@@ -52,7 +55,7 @@ public final class BinderModule {
         return ModEntities.fleeting(path, factory, 0.5F, 0.5F, 4, 1);
     }
 
-    private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
+    static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {
         return Registry.register(BuiltInRegistries.STRUCTURE_PIECE, Spellbeasts.id(path), type);
     }
 

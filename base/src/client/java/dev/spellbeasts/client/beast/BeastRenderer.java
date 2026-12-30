@@ -53,9 +53,6 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
 
     protected BeastRenderer(EntityRendererProvider.Context context, BeastType<?> type, BeastModel<S> model, float shadow) {
         this(context, type.id(), type.attacks(), model, shadow);
-        if (type.bait() != null && !model.canEat() || type.sleeps() && !model.canSleep()) {
-            throw new IllegalStateException(type.id() + " has no animation for eating or sleeping");
-        }
     }
 
     /** For those that aren't beasts. */

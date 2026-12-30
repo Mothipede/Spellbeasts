@@ -3,7 +3,6 @@ package dev.spellbeasts.beast.leadtoad;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.GroundRing;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
@@ -201,7 +200,7 @@ public class Leadtoad extends BeastEntity {
             isRareTurn = true;
             return HEAVY;
         }
-        if ((isAfterSmallOne || isFar(distance)) && (beastLevel() >= HIGH_HOP_FROM_LEVEL || !SpellbeastsConfig.isExtended()) && now >= nextHighHopAt && now >= nextHopAt
+        if ((isAfterSmallOne || isFar(distance)) && (beastLevel() >= HIGH_HOP_FROM_LEVEL || extra().knowsEverything()) && now >= nextHighHopAt && now >= nextHopAt
                 && distance <= HIGH_HOP.reach() && Math.min(freeAbove(this), freeAbove(target)) >= LOWEST_CEILING) {
             nextHighHopAt = now + HIGH_HOP_PAUSE;
             isRareTurn = true;

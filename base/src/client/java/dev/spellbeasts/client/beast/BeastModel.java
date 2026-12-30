@@ -58,11 +58,12 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         return attacks.containsKey(attack);
     }
 
-    boolean canEat() {
+    /** Not every beast can, because by themselves none does. */
+    public boolean canEat() {
         return eat != null;
     }
 
-    boolean canSleep() {
+    public boolean canSleep() {
         return sleep != null;
     }
 

@@ -5,15 +5,16 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
@@ -59,6 +60,12 @@ import org.jspecify.annotations.Nullable;
  * can choose which of them comes, and so do all Binders.
  */
 public final class DeathCurse {
+    /**
+     * Beasts that count as one kind: a win over any of them lifts the curse of any other. Empty here; a mod built on this one that
+     * adds to it also has the text {@code spellbeasts.death_curse.by_kin}, which says who they are.
+     */
+    public static final Set<Identifier> KIN = new HashSet<>();
+
     private static final int CHECK_EVERY = 20;
     /** Friends this near share the win, as they share the fight. */
     private static final double SHARED_WITHIN = 32;
@@ -122,17 +129,13 @@ public final class DeathCurse {
         return player.getAttachedOrElse(CURSES, List.of());
     }
 
-    /** Whether a night hunter has cursed this player. They have to meet another to get rid of it. */
-    public static boolean isHaunted(ServerPlayer player) {
-        return of(player).stream().anyMatch(curse -> isHunter(curse.beast()));
-    }
-
-    private static boolean isHunter(Identifier beast) {
-        return BeastTypes.get(beast) instanceof BeastType<?> type && type.curse();
+    /** Whether one of {@link #KIN} has cursed this player. */
+    public static boolean isByKin(ServerPlayer player) {
+        return of(player).stream().anyMatch(curse -> KIN.contains(curse.beast()));
     }
 
     private static boolean isSameKind(Identifier one, Identifier other) {
-        return one.equals(other) || isHunter(one) && isHunter(other);
+        return one.equals(other) || KIN.contains(one) && KIN.contains(other);
     }
 
     // Being killed
@@ -166,11 +169,11 @@ public final class DeathCurse {
         if (free.isEmpty() || curses.stream().anyMatch(curse -> isSameKind(curse.beast(), type.id()))) {
             return;
         }
-        // A night hunter leaves its own, the others any.
+        // One that an affliction is named after leaves that, the others any.
         Affliction affliction = free.stream().filter(one -> one.getSerializedName().equals(type.id().getPath()))
                 .findFirst().orElseGet(() -> Util.getRandom(free, player.getRandom()));
         add(player, new Curse(type.id(), Optional.of(affliction), UUID.randomUUID()));
-        player.sendSystemMessage(Component.translatable(type.curse() ? "spellbeasts.death_curse.by_hunter" : "spellbeasts.death_curse.by_beast",
+        player.sendSystemMessage(Component.translatable(KIN.contains(type.id()) ? "spellbeasts.death_curse.by_kin" : "spellbeasts.death_curse.by_beast",
                 type.displayName(), Component.translatable("spellbeasts.death_curse." + affliction.getSerializedName())));
     }
 

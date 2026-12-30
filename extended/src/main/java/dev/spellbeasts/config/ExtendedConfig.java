@@ -1,0 +1,38 @@
+package dev.spellbeasts.config;
+
+import dev.spellbeasts.SpellbeastsExtended;
+
+/** {@code config/spellbeasts_extended.json}, read once at start. */
+public final class ExtendedConfig implements ConfigFile.Settings {
+    private static ExtendedConfig instance = new ExtendedConfig();
+
+    /** How long a heated item stays red hot, in seconds. */
+    public int heatSeconds = 300;
+    /** Whether the strongest beast in a dead player's gear breaks out. Never happens while keepInventory is on. */
+    public boolean breakoutOnDeath = true;
+    /** Multiplies the chance that a hunt starts. 0 turns natural spawns off. */
+    public double spawnRate = 1.0;
+    /** Whether new players see a few lines above the hotbar that explain the basics, each once or a few times ever. */
+    public boolean hints = true;
+    /**
+     * Whether enchanting tables offer nothing above level II until a hammer improves them. Books, loot and villagers are
+     * never touched. Turn it off to keep vanilla enchanting, for example in an old world.
+     */
+    public boolean weakEnchantingTables = true;
+    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. They have at least level 3. */
+    public boolean nightHunters = true;
+
+    public static ExtendedConfig get() {
+        return instance;
+    }
+
+    public static void load() {
+        instance = ConfigFile.load(SpellbeastsExtended.MOD_ID, ExtendedConfig.class, new ExtendedConfig());
+    }
+
+    @Override
+    public void clamp() {
+        heatSeconds = Math.clamp(heatSeconds, 5, 86400);
+        spawnRate = Double.isFinite(spawnRate) ? Math.clamp(spawnRate, 0.0, 20.0) : 1.0;
+    }
+}

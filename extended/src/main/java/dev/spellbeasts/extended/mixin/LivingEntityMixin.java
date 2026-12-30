@@ -1,0 +1,97 @@
+package dev.spellbeasts.extended.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.hushmoth.Forgetting;
+import dev.spellbeasts.beast.hushmoth.HushmothPower;
+import dev.spellbeasts.power.PowerEvents;
+import dev.spellbeasts.power.Targets;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.golem.AbstractGolem;
+import net.minecraft.world.entity.player.Player;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(LivingEntity.class)
+abstract class LivingEntityMixin {
+    @Shadow
+    public int damageCooldownTime;
+
+    /** The damage of the last hit, after shield and powers. */
+    @Shadow
+    protected float lastHurt;
+
+    /** Lets the powers of weapons change damage before shields and armour. Fabric's event can only allow or refuse it. */
+    @WrapMethod(method = "hurtServer")
+    private boolean spellbeasts$aroundHurt(ServerLevel level, DamageSource source, float damage, Operation<Boolean> original) {
+        return PowerEvents.aroundHurt((LivingEntity) (Object) this, level, source, damage, spellbeasts$counts(source, damage), original);
+    }
+
+    /** Whether the game will count this hit. Right after another one it only does if this one is stronger. */
+    @Unique
+    private boolean spellbeasts$counts(DamageSource source, float damage) {
+        boolean tooSoon = damageCooldownTime > 10 && !source.is(DamageTypeTags.BYPASSES_COOLDOWN);
+        return damage > (tooSoon ? lastHurt : 0);
+    }
+
+    /** A player's attack is over, also one that hit nobody. */
+    @Inject(method = "postPiercingAttack", at = @At("TAIL"))
+    private void spellbeasts$afterAttack(CallbackInfo info) {
+        if ((Object) this instanceof ServerPlayer player) {
+            PowerEvents.afterAttack(player);
+        }
+    }
+
+    /**
+     * Armour powers. After the shield, so that a blocked blow doesn't use them up; and before the game compares this hit
+     * with the last one, or their protection would be gone when two hits come quickly.
+     */
+    @Inject(method = "hurtServer", cancellable = true, at = @At(value = "FIELD",
+            target = "Lnet/minecraft/tags/DamageTypeTags;IS_FREEZING:Lnet/minecraft/tags/TagKey;"))
+    private void spellbeasts$onHurt(ServerLevel level, DamageSource source, float unused, CallbackInfoReturnable<Boolean> info,
+                                    @Local(argsOnly = true) LocalFloatRef damage) {
+        if (spellbeasts$counts(source, damage.get()) && (Object) this instanceof ServerPlayer player) {
+            damage.set(PowerEvents.onHurt(player, source, damage.get()));
+            if (damage.get() <= 0) {
+                info.setReturnValue(false);
+            }
+        }
+    }
+
+    /** A shield has stopped a blow. If a friend struck it by accident, nothing happens to them. */
+    @Inject(method = "blockUsingItem", at = @At("TAIL"))
+    private void spellbeasts$onBlock(ServerLevel level, LivingEntity attacker, DamageSource source, float damage,
+                                     boolean fullyBlocked, CallbackInfo info) {
+        if ((Object) this instanceof ServerPlayer player && Targets.mayHarm(player, attacker)) {
+            PowerEvents.onGuard(player, player.getUseItem(), attacker);
+        }
+    }
+
+    /** A mob can't attack a player it has forgotten, nor a golem a helper. This also makes them drop the target they have. */
+    @Inject(method = "canAttack", at = @At("HEAD"), cancellable = true)
+    private void spellbeasts$leavesAlone(LivingEntity target, CallbackInfoReturnable<Boolean> info) {
+        boolean isGolemAndHelper = (Object) this instanceof AbstractGolem && target instanceof BeastEntity beast && beast.isHelper();
+        if (isGolemAndHelper || Forgetting.hasForgotten((LivingEntity) (Object) this, target)) {
+            info.setReturnValue(false);
+        }
+    }
+
+    /** Mobs notice a player with a Hushmoth in the armour later. */
+    @ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
+    private double spellbeasts$noticeRange(double visibility) {
+        return (Object) this instanceof Player player ? visibility * HushmothPower.noticeRange(player) : visibility;
+    }
+}

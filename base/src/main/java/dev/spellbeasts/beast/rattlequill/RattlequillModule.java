@@ -2,7 +2,6 @@ package dev.spellbeasts.beast.rattlequill;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
@@ -35,9 +34,7 @@ public final class RattlequillModule {
             .color(0xE86A8C)
             .attacks(Rattlequill.VOLLEY, Rattlequill.RAIN, Rattlequill.RUSH, Rattlequill.RECALL, Rattlequill.BURST, Rattlequill.LANCES)
             .rareAttacks(Rattlequill.BURST, Rattlequill.LANCES).rareScale(1.3F)
-            .spawns((level, pos, hunter) -> SpawnRule.isNight(level))
             .gives(BeastGroup.PLAINS, Enchantments.THORNS, Enchantments.SWEEPING_EDGE)
-            .power(new RattlequillPower())
             .register();
 
     /** One of its quills, in the air or in the ground. It goes with its beast, so it is never saved. */

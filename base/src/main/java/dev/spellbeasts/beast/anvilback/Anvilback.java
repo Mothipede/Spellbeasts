@@ -10,17 +10,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.Brain;
-import net.minecraft.world.entity.ai.memory.MemoryModuleType;
-import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -89,9 +84,6 @@ public class Anvilback extends BeastEntity {
 
     private static final int EXTRA_WEAR = 4;
     private static final float HELPER_TAKES = 0.3F;
-    private static final double DRAWS_WITHIN = 8;
-    /** Ticks. Longer than the pause between two pulls, and soon over once it is gone. */
-    private static final long ANGRY_FOR = 40;
     /** How much it rolls over in a tick when it topples or gets up. */
     private static final float ROLL_SPEED = 1 / 8F;
 
@@ -449,26 +441,6 @@ public class Anvilback extends BeastEntity {
     }
 
     // Helping from a book
-
-    @Override
-    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-        if (tickCount % 10 != 0) {
-            return;
-        }
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, getBoundingBox().inflate(DRAWS_WITHIN), mob -> mob.getTarget() == owner)) {
-            mob.setTarget(this);
-            // Piglins and others like them keep their target somewhere else.
-            Brain<?> brain = mob.getBrain();
-            if (brain.checkMemory(MemoryModuleType.ATTACK_TARGET, MemoryStatus.REGISTERED)) {
-                brain.setMemory(MemoryModuleType.ATTACK_TARGET, this);
-            }
-            // Piglins forget a target at once if they aren't angry at it.
-            if (brain.checkMemory(MemoryModuleType.ANGRY_AT, MemoryStatus.REGISTERED)) {
-                brain.setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, getUUID(), ANGRY_FOR);
-            }
-            level.sendParticles(ParticleTypes.ANGRY_VILLAGER, mob.getX(), mob.getY(1.1), mob.getZ(), 1, 0, 0, 0, 0);
-        }
-    }
 
     // Body
 

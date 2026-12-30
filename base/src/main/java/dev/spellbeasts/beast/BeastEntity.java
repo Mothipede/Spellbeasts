@@ -1,23 +1,15 @@
 package dev.spellbeasts.beast;
 
-import com.mojang.serialization.Codec;
-import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
-import dev.spellbeasts.item.BeastBook;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.BoundBeast;
-import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Targets;
-import dev.spellbeasts.power.Weapon;
 import dev.spellbeasts.util.Abyss;
-import dev.spellbeasts.util.ByLevel;
+import dev.spellbeasts.util.Daytime;
 import dev.spellbeasts.util.Later;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -59,27 +51,22 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What all beasts share on top of the fight: living in the wild, being caught, and helping from a book.
+ * What all beasts share on top of the fight: living in the wild, being rare, and sitting in a Binders' cage.
  *
- * <p>See {@link Fighter} for what a beast's own class usually overrides.
+ * <p>See {@link Fighter} for what a beast's own class usually overrides, and {@link BeastExtra} for what a mod built on this one
+ * can add to all of them.
  */
 public abstract class BeastEntity extends Fighter {
-    // The table for beasts that help from a book, docs/POWERS.md.
-    private static final ByLevel HELPER_HEALTH = new ByLevel(20, 25, 30, 36, 43, 52, 64);
-    private static final ByLevel HELPER_DAMAGE = new ByLevel(3, 3.5F, 4.5F, 5.5F, 6.5F, 8, 10);
-
     private static final int LEAVE_AFTER = 60 * 20;
     private static final double LONELY_RANGE = 128;
-    private static final double HELPER_RANGE = 16;
-    private static final double HELPER_LEASH = 24;
     private static final int CALM_DOWN_TICKS = 12;
-    private static final int ON_SIGHT = 24;
-
     private static final EntityDataAccessor<Integer> DATA_CALM =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.INT);
 
     private static final EntityDataAccessor<Boolean> DATA_RARE =
             SynchedEntityData.defineId(BeastEntity.class, EntityDataSerializers.BOOLEAN);
+    /** Where every beast is a strong one, however near the way in is. */
+    public static final Set<ResourceKey<Level>> STRONG_LANDS = new HashSet<>(Set.of(Level.END));
     /** What a rare one has more of than others of its level. */
     private static final float RARE_HEALTH = 1.5F;
     private static final float RARE_DAMAGE = 1.15F;
@@ -90,30 +77,13 @@ public abstract class BeastEntity extends Fighter {
 
     private @Nullable BlockPos appearedAt;
     private int lonelyTicks;
-    /** Not known until its first tick. */
-    private @Nullable Boolean cameByNight;
-    private final CalmGoal calmGoal = new CalmGoal(this);
-    /** The name it got when it killed a player, and the player it comes back for. */
-    private @Nullable String givenName;
-    private @Nullable UUID foeOf;
-    /** The player whose gear it broke out of, and whether it was an Elder there. */
-    private @Nullable UUID escapedFrom;
-    private boolean elder;
-    /** What else was in the item that broke. The next one breaks out when this one has been killed or caught. */
-    private List<BoundBeast> waiting = List.of();
-
-    private @Nullable ServerPlayer owner;
-    private int helperTicks;
-
+    private final BeastExtra extra = BeastExtra.of(this);
     /** The middle of the Binders' cage it sits in, or null. */
     private @Nullable BlockPos cage;
     /** Whether that cage stays shut until somebody comes with its key. */
     private boolean isLockedIn;
     /** Its pack lies in its den, and comes out when the fight begins. */
     private boolean hasPackInDen;
-    /** The mark of the item that the Keymaster has pulled it out of, or 0. */
-    private long pulledFrom;
-
     /** Whether it has taken over from a rare one, so that beating it is worth as much. */
     private boolean heirOfRare;
 
@@ -123,7 +93,12 @@ public abstract class BeastEntity extends Fighter {
     protected BeastEntity(EntityType<? extends BeastEntity> entityType, Level level) {
         super(entityType, level);
         // Not in registerGoals, because that runs before this class has any fields.
-        goalSelector.addGoal(3, calmGoal);
+        extra.addGoals(goalSelector);
+    }
+
+    /** What a mod built on this one has added to it. */
+    public final BeastExtra extra() {
+        return extra;
     }
 
     public final BeastType<?> beastType() {
@@ -155,20 +130,14 @@ public abstract class BeastEntity extends Fighter {
         goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 12));
         targetSelector.addGoal(1, new HurtByTargetGoal(this, BeastEntity.class));
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(noticeRange())).setUnseenMemoryTicks(REMEMBERS));
-    }
-
-    /** In the base mod every beast attacks on sight, also those that only want to be left alone in the wild. */
-    private int noticeRange() {
-        int range = beastType().noticeRange();
-        return SpellbeastsConfig.isExtended() ? range : Math.max(range, ON_SIGHT);
+                (target, level) -> !isHelper() && !isDistracted() && target.distanceToSqr(this) < Mth.square(extra.noticeRange())).setUnseenMemoryTicks(REMEMBERS));
     }
 
     // Level
 
     @Override
     protected final float maxHealthAt(int beastLevel) {
-        return isHelper() ? HELPER_HEALTH.at(beastLevel) : super.maxHealthAt(beastLevel) * (isRare() ? RARE_HEALTH : 1);
+        return extra.maxHealthAt(beastLevel, super.maxHealthAt(beastLevel) * (isRare() ? RARE_HEALTH : 1));
     }
 
     @Override
@@ -200,12 +169,11 @@ public abstract class BeastEntity extends Fighter {
 
     /**
      * The level a wild beast has here: higher far from spawn and where the local difficulty is high. The Nether counts as
-     * far as the places in the Overworld that its portals lead to. The End and the Bookwild are only for strong ones.
+     * far as the places in the Overworld that its portals lead to. The dimensions in {@link #STRONG_LANDS} are only for strong ones.
      */
     public static int wildLevel(ServerLevelAccessor level, BlockPos pos) {
         SpellbeastsConfig config = SpellbeastsConfig.get();
-        ResourceKey<Level> dimension = level.getLevel().dimension();
-        if (dimension == Level.END || dimension == BookwildModule.DIMENSION) {
+        if (STRONG_LANDS.contains(level.getLevel().dimension())) {
             return Math.min(3 + level.getRandom().nextInt(3), config.maxWildLevel);
         }
         double scale = level.dimensionType().coordinateScale();
@@ -248,6 +216,11 @@ public abstract class BeastEntity extends Fighter {
         return appearedAt;
     }
 
+    /** Takes this for the place where it came into the world. */
+    final void appearHere() {
+        appearedAt = blockPosition();
+    }
+
     /**
      * Called once when it appears in the wild, by itself, from an egg or by a command. A pack brings its other members
      * here. Spawn those with {@link EntitySpawnReason#REINFORCEMENT}, or each would bring its own pack, and give them the
@@ -263,7 +236,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** A player pulled it in with a fishing rod, with or without a beast in it. Wild beasts only. */
     public void onReeled(ServerPlayer player) {
-        calmGoal.disturb();
+        extra.disturb();
     }
 
     @Override
@@ -276,12 +249,12 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     protected float damageOf(Attack attack) {
-        return isHelper() ? HELPER_DAMAGE.at(beastLevel()) : super.damageOf(attack) * (isRare() ? RARE_DAMAGE : 1);
+        return extra.damageOf(super.damageOf(attack) * (isRare() ? RARE_DAMAGE : 1));
     }
 
     @Override
     protected final DamageSource strikeSource() {
-        return isHelper() ? PowerDamage.source(owner, this) : super.strikeSource();
+        return extra.strikeSource(super.strikeSource());
     }
 
     @Override
@@ -293,61 +266,32 @@ public abstract class BeastEntity extends Fighter {
     /** So that the owner's sweeping blows spare a helper, like a pet. */
     @Override
     protected boolean considersEntityAsAlly(Entity other) {
-        return isHelper() && other == owner || super.considersEntityAsAlly(other);
+        return isHelper() && other == owner() || super.considersEntityAsAlly(other);
     }
 
-    /** At a quarter of its health it limps, fights differently, and can be caught in a chained book. */
+    /** At a quarter of its health it limps and fights differently. */
     public final boolean isWeak() {
         return isAlive() && getHealth() <= getMaxHealth() / 4;
     }
 
     @Override
     public void onSplash(PotionContents potion) {
-        calmGoal.disturb();
+        extra.disturb();
     }
 
-    // An old foe
-
-    /** Gives it a name that is seen over its head and goes into an item with it. */
-    private void giveName(String name) {
-        givenName = name;
-        setCustomName(Component.literal(name));
-        setCustomNameVisible(true);
-    }
-
-    /** From now on this player has something to settle with it. See {@link OldFoes}. */
-    final void nameFoe(String name, UUID player) {
-        giveName(name);
-        foeOf = player;
-    }
-
-    final @Nullable UUID foeOf() {
-        return foeOf;
-    }
-
-    /** Another one takes over the power of this one, and with it the name and what a player has to settle. */
-    protected final void passNameTo(BeastEntity heir) {
+    /** Another one takes over for this one, as the last of its pack or because this one wasn't real. */
+    protected final void passOnTo(BeastEntity heir) {
         passWorthTo(heir);
-        givenName().ifPresent(heir::giveName);
-        heir.foeOf = foeOf;
-        foeOf = null;
-    }
-
-    /** The name it got when it killed a player. On the server only; clients see it as its custom name. */
-    public final Optional<String> givenName() {
-        return Optional.ofNullable(givenName);
+        extra.passOnTo(heir);
     }
 
     // Eating and sleeping
 
-    /** Its bait lies here. It comes if it is hungry and at peace. */
-    final void smell(ItemEntity food) {
-        calmGoal.smell(food);
-    }
+    // The animations for both are here, but only a mod built on this one makes a beast do so.
 
-    /** The bait it is after, or null. */
+    /** The food it is after, or null. */
     protected final @Nullable ItemEntity bait() {
-        return calmGoal.bait();
+        return extra.bait();
     }
 
     /** Whether it has only its bait or its sleep in mind, and nobody has disturbed it yet. */
@@ -368,12 +312,6 @@ public abstract class BeastEntity extends Fighter {
         entityData.set(DATA_CALM, calm.ordinal());
     }
 
-    /** In the morning, if it came by night. One that has a home goes back there first. */
-    protected boolean isTimeToSleep() {
-        return SpellbeastsConfig.isExtended() && beastType().sleeps() && Boolean.TRUE.equals(cameByNight) && onGround() && isWithinHome() && level() instanceof ServerLevel level
-                && SpawnRule.hasDays(level) && SpawnRule.isBetween(level, 23000, 6100);
-    }
-
     /** The first blow by a player, while it eats or sleeps, does double damage. */
     @Override
     protected float damageTaken(DamageSource source, float amount) {
@@ -386,7 +324,7 @@ public abstract class BeastEntity extends Fighter {
     protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
         super.actuallyHurt(level, source, amount);
         // Here and not after the whole hit, because what a power adds in the end is no first blow any more.
-        calmGoal.disturb();
+        extra.disturb();
     }
 
     /** It keeps quiet in its sleep. */
@@ -405,16 +343,11 @@ public abstract class BeastEntity extends Fighter {
             sleeping.tick(isAsleep());
         }
         if (level() instanceof ServerLevel level && isAlive()) {
-            if (cameByNight == null) {
-                cameByNight = SpawnRule.hasDays(level) && SpawnRule.isNight(level);
-            }
             if (isWeak() && tickCount % 10 == 0) {
                 level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.PAPER),
                         getX(), getY(0.6), getZ(), 2, 0.2, 0.2, 0.2, 0.02);
             }
-            if (isHelper()) {
-                tickHelper(level);
-            }
+            extra.tick(level);
             if (cage != null && tickCount % 10 == 0) {
                 // Without AI it never notices the floor by itself, and one with wings would beat them all the time.
                 setOnGround(true);
@@ -439,7 +372,7 @@ public abstract class BeastEntity extends Fighter {
             return;
         }
         if (level().getDifficulty() == Difficulty.PEACEFUL) {
-            if (escapedFrom == null) {
+            if (!extra.staysInPeaceful()) {
                 discard();
             } else {
                 setTarget(null);
@@ -462,7 +395,7 @@ public abstract class BeastEntity extends Fighter {
 
     /** At noon. Where the sun never rises, after 10 minutes. */
     private boolean isTimeToLeave(ServerLevel level) {
-        return SpawnRule.hasDays(level) ? SpawnRule.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
+        return Daytime.hasDays(level) ? Daytime.isBetween(level, 6000, 6100) : tickCount > 10 * 60 * 20;
     }
 
     /**
@@ -474,8 +407,7 @@ public abstract class BeastEntity extends Fighter {
     public final void liveInDen(BlockPos den, int within) {
         setHomeTo(den, within);
         hasPackInDen = true;
-        // It sleeps every morning, whenever somebody first comes near its den.
-        cameByNight = true;
+        extra.onMovingIn();
     }
 
     // Prisoner of the Binders
@@ -521,137 +453,46 @@ public abstract class BeastEntity extends Fighter {
                 .min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(this::setLastHurtByMob);
     }
 
-    /**
-     * Makes this a beast that the Keymaster has pulled out of an item. It exists only for that fight, and only the marked
-     * item hurts it fully. He looks after what becomes of the beast in the end.
-     *
-     * @param mark see {@link BeastItems#mark}
-     */
-    public final void pullOut(BoundBeast beast, long mark) {
-        setBeastLevel(beast.elder() ? BoundBeast.MAX_LEVEL : beast.level());
-        pulledFrom = mark;
-    }
-
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        if (pulledFrom != 0) {
-            Weapon weapon = Weapon.of(source);
-            if (weapon == null || !BeastItems.hasMark(weapon.stack(), pulledFrom)) {
-                return super.hurtServer(level, source, damage / 4);
-            }
-        }
-        return super.hurtServer(level, source, damage);
+        return super.hurtServer(level, source, extra.damageBy(source, damage));
     }
 
     /**
-     * Whether it is only here for a while and has its real place in an item. It is never saved, and whatever catches beasts
-     * must leave it alone, or there would be two of it.
+     * Whether it is only here for a while and has its real place somewhere else. It is never saved, or there would be two of it.
      */
     public final boolean isBorrowed() {
-        return isHelper() || pulledFrom != 0;
+        return extra.isBorrowed();
     }
 
-    // Being caught
+    // The end
 
-    /** Whether it carries the power. Packmates that are only there for the fight return false. */
+    /** Whether a win over it counts. Packmates that are only there for the fight return false. */
     public boolean holdsPower() {
         return true;
     }
 
     /**
-     * Called once when it dies or is caught while it holds the power. A pack reacts here.
+     * Called once when it is beaten while it {@link #holdsPower}. A pack reacts here.
      *
-     * @param taken whether an item or book has the power now; false if it dies with this beast
-     * @return whether another beast took the power over, so that this one leaves no essence
+     * @param taken whether all of them are beaten with it. Never so in this mod, but one built on it may catch beasts alive
+     * @return whether another beast stands for the pack now, so that this win doesn't count yet
      */
     protected boolean onPowerLeaves(ServerLevel level, boolean taken) {
         return false;
     }
 
-    /** What goes into an item or book when it is caught. */
-    public final BoundBeast asBound() {
-        return new BoundBeast(beastType().id(), beastLevel(), elder, givenName());
-    }
-
-    /** Moves it into a book and takes it out of the world. Null if it is too strong, borrowed, an Elder, or holds no power. */
-    final @Nullable ItemStack catchInBook() {
-        if (isBorrowed() || elder || !isWeak() || !holdsPower()) {
-            return null;
-        }
-        ItemStack book = BeastBook.of(asBound());
-        if (level() instanceof ServerLevel level) {
-            settle(level);
-            OldFoes.settle(this);
-            onPowerLeaves(level, true);
-        }
-        discard();
-        return book;
-    }
-
-    /**
-     * Makes this the beast that broke out of a player's gear: it stays near this spot and never leaves by itself.
-     *
-     * @param next those that come out after it, one by one
-     */
-    public final void escapeFrom(UUID player, BoundBeast beast, List<BoundBeast> next) {
-        release(beast);
-        escapedFrom = player;
-        waiting = next;
-        setHomeTo(blockPosition(), 16);
-    }
-
-    /** A player has decided what becomes of it, so it is no longer owed to anyone, and the next one may come out. */
-    private void settle(ServerLevel level) {
-        if (escapedFrom != null) {
-            Breakout.letOut(level, position(), escapedFrom, waiting, Breakout.ITEM_BROKE);
-        }
-        escapedFrom = null;
-        waiting = List.of();
-    }
-
-    /** Makes this the wild beast that was in an item or book until now. It doesn't leave by itself. */
-    public final void release(BoundBeast beast) {
-        elder = beast.elder();
-        setBeastLevel(beast.level());
-        beast.name().ifPresent(this::giveName);
-        appearedAt = blockPosition();
-        setPersistenceRequired();
-    }
-
-    /** Whether it broke out of this player's gear and hasn't been caught since. */
-    final boolean isOwedTo(ServerPlayer player) {
-        return player.getUUID().equals(escapedFrom);
-    }
-
-    @Override
-    protected final @Nullable BoundBeast powerToTake() {
-        return holdsPower() ? asBound() : null;
-    }
-
-    /** Whether it broke out of a player's gear and goes back to them unless a player kills or catches it. */
-    final boolean isOwed() {
-        return escapedFrom != null;
-    }
-
     @Override
     public void die(DamageSource source) {
-        if (isHelper()) {
-            stopHelping(true);
-            return;
-        }
-        if (pulledFrom != 0) {
-            vanish((ServerLevel) level());
+        if (extra.onDying()) {
             return;
         }
         if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
-            OldFoes.settle(this);
             // Whoever has gone through a portal since stands at a place that means nothing here.
             if (getKillCredit() instanceof ServerPlayer killer && killer.level() == level && Abyss.isBelow(level, position())) {
                 lootGoesTo = killer.position();
             }
-            if (Capture.onDeath(level, this, source)) {
-                settle(level);
-            }
+            extra.onDeath(level, source);
         }
         super.die(source);
     }
@@ -672,98 +513,31 @@ public abstract class BeastEntity extends Fighter {
 
     @Override
     public void remove(RemovalReason reason) {
-        // Lost to lava, the void or a command: it goes back to the player it broke out of, with those that were still to come.
-        if (escapedFrom != null && reason.shouldDestroy() && level() instanceof ServerLevel level && !isRemoved()) {
-            LostBeasts.giveBack(level.getServer(), escapedFrom, asBound());
-            for (BoundBeast next : waiting) {
-                LostBeasts.giveBack(level.getServer(), escapedFrom, next);
-            }
-            escapedFrom = null;
-            waiting = List.of();
+        if (reason.shouldDestroy() && level() instanceof ServerLevel level && !isRemoved()) {
+            extra.onLost(level);
         }
         super.remove(reason);
     }
 
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
-        // In Peaceful nobody can fight it, so it gives itself back at a touch.
-        if (level().getDifficulty() == Difficulty.PEACEFUL && player.getUUID().equals(escapedFrom)) {
-            if (level() instanceof ServerLevel) {
-                discard();
-            }
+        if (extra.onTouch(player)) {
             return InteractionResult.SUCCESS;
         }
         return super.mobInteract(player, hand);
     }
 
-    // Helping from a book
+    // Fighting for a player
+    // No beast of this mod does so, but one built on it may let them.
 
-    /** Whether it was called from a book to help its owner. Server only. */
+    /** Whether it fights for {@link #owner} and not for itself. Server only. */
     public final boolean isHelper() {
-        return owner != null;
+        return owner() != null;
     }
 
     /** The player it helps, or null. Server only. */
     public final @Nullable ServerPlayer owner() {
-        return owner;
-    }
-
-    /**
-     * Turns it into a helper for a while. It then follows its owner, fights the owner's target, and hurts nobody else.
-     * Called before it is added to the world, instead of {@link #finalizeSpawn}.
-     */
-    public final void startHelping(ServerPlayer player, int beastLevel, int ticks) {
-        owner = player;
-        helperTicks = ticks;
-        setSecondSkin(getRandom().nextBoolean());
-        setBeastLevel(beastLevel);
-    }
-
-    /** What it does for its owner besides fighting the owner's target. Every tick, helpers only. */
-    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-    }
-
-    private void tickHelper(ServerLevel level) {
-        if (--helperTicks <= 0 || !owner.isAlive() || owner.isRemoved() || owner.level() != level) {
-            stopHelping(false);
-            return;
-        }
-        setTarget(helperTarget());
-        double distance = distanceTo(owner);
-        if (distance > HELPER_LEASH) {
-            teleportTo(owner.getX(), owner.getY(), owner.getZ());
-        } else if (getTarget() == null && distance > 5 && tickCount % 10 == 0) {
-            getNavigation().moveTo(owner, 1);
-        }
-        tickHelping(level, owner);
-    }
-
-    /** The mob its owner hit last, or that hit its owner last, whichever is newer. */
-    private @Nullable LivingEntity helperTarget() {
-        LivingEntity hitByOwner = owner.getLastHurtMob();
-        LivingEntity hitOwner = owner.getLastHurtByMob();
-        boolean attackerIsNewer = owner.getLastHurtByMobTimestamp() > owner.getLastHurtMobTimestamp();
-        LivingEntity first = attackerIsNewer ? hitOwner : hitByOwner;
-        LivingEntity second = attackerIsNewer ? hitByOwner : hitOwner;
-        return isHelperTarget(first) ? first : isHelperTarget(second) ? second : null;
-    }
-
-    private boolean isHelperTarget(@Nullable LivingEntity target) {
-        return target != null && target.isAlive() && canStrike(target) && target.distanceTo(owner) < HELPER_RANGE;
-    }
-
-    /** Sends it back into the book. @param beaten whether it lost all its health, so it has to rest twice as long */
-    public final void stopHelping(boolean beaten) {
-        ServerPlayer player = owner;
-        if (player != null && !isRemoved()) {
-            BeastBook.startRest(player, beastLevel(), beaten);
-            vanish((ServerLevel) level());
-        }
-    }
-
-    private void vanish(ServerLevel level) {
-        level.sendParticles(ParticleTypes.POOF, getX(), getY(0.5), getZ(), 10, 0.3, 0.3, 0.3, 0.02);
-        discard();
+        return extra.owner();
     }
 
     @Override
@@ -782,34 +556,24 @@ public abstract class BeastEntity extends Fighter {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.store("AppearedAt", BlockPos.CODEC, appearedAt());
-        output.storeNullable("CameByNight", Codec.BOOL, cameByNight);
-        output.storeNullable("GivenName", Codec.STRING, givenName);
-        output.storeNullable("FoeOf", UUIDUtil.CODEC, foeOf);
-        output.storeNullable("EscapedFrom", UUIDUtil.CODEC, escapedFrom);
         output.putBoolean("Rare", isRare());
         output.putBoolean("HeirOfRare", heirOfRare);
-        output.putBoolean("Elder", elder);
-        output.store("Waiting", BoundBeast.CODEC.listOf(), waiting);
         output.storeNullable("Cage", BlockPos.CODEC, cage);
         output.putBoolean("LockedIn", isLockedIn);
         output.putBoolean("PackInDen", hasPackInDen);
+        extra.save(output);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         appearedAt = input.read("AppearedAt", BlockPos.CODEC).orElse(null);
-        cameByNight = input.read("CameByNight", Codec.BOOL).orElse(null);
-        givenName = input.read("GivenName", Codec.STRING).orElse(null);
-        foeOf = input.read("FoeOf", UUIDUtil.CODEC).orElse(null);
-        escapedFrom = input.read("EscapedFrom", UUIDUtil.CODEC).orElse(null);
         // Its health and its size were saved with the attributes.
         entityData.set(DATA_RARE, input.getBooleanOr("Rare", false));
         heirOfRare = input.getBooleanOr("HeirOfRare", false);
-        elder = input.getBooleanOr("Elder", false);
-        waiting = input.read("Waiting", BoundBeast.CODEC.listOf()).orElse(List.of());
         cage = input.read("Cage", BlockPos.CODEC).orElse(null);
         isLockedIn = input.getBooleanOr("LockedIn", false);
         hasPackInDen = input.getBooleanOr("PackInDen", false);
+        extra.read(input);
     }
 }

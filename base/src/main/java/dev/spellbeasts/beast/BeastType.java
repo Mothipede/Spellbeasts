@@ -2,7 +2,6 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
-import dev.spellbeasts.power.BeastPower;
 import dev.spellbeasts.util.ModEntities;
 import java.util.List;
 import java.util.function.Consumer;
@@ -27,28 +26,17 @@ import org.jspecify.annotations.Nullable;
  * Everything about a beast that is data. Make one with {@link #builder}; that also registers the entity and its spawn egg.
  *
  * @param sounds       its voice
- * @param power        what it does in an item
- * @param color        its colour in text, essence and spawn egg, as {@code 0xRRGGBB}
+ * @param color        its colour in text, trails and spawn egg, as {@code 0xRRGGBB}
  * @param attacks      all its attacks; the order must not depend on anything, because it is sent to clients by number
- * @param noticeRange  how close a player may come before it attacks unprovoked, in blocks; 0 means never
- * @param spawns       when it can appear by itself, or null if only something else brings it (curses, commands)
- * @param underground  whether it appears in caves instead of on the surface. Without it, the ice caves are still open to a
- *                     beast that has them among its biomes
- * @param swims        whether it appears on open water too, and not only on land
- * @param curse        a curse refuses to help from a book
- * @param bait         what it comes to eat when a player throws it on the ground, or null if nothing tempts it
- * @param sleeps       whether one that came by night sleeps from sunrise until it leaves
- * @param group        the kind of land its lairs are in, or null if it has none (curses)
+ * @param group        the kind of land its lairs are in, or null if it has none
  * @param gives        the enchantments a win over it can raise
  * @param givesInNether the same for its lairs in the Nether, if it has any there besides those of its group
  * @param rareAttacks  those of {@code attacks} that only a rare one has
  * @param scale        how much larger it is than its model file and {@link Builder#size} say
  * @param rareScale    how much larger again a rare one is
  */
-public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, FighterSounds sounds, BeastPower power, int color,
-                                               List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
-                                               boolean underground, boolean swims, boolean curse, @Nullable Item bait,
-                                               boolean sleeps, @Nullable BeastGroup group,
+public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, FighterSounds sounds, int color,
+                                               List<Attack> attacks, @Nullable BeastGroup group,
                                                List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
                                                List<Attack> rareAttacks, float scale, float rareScale, Item spawnEgg) {
 
@@ -57,7 +45,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         return TagKey.create(Registries.BIOME, id.withPrefix("spawns/"));
     }
 
-    /** Colours the grey parts of its egg, book and essence. */
+    /** Colours the grey parts of its egg and of whatever else is made of it. */
     public CustomModelData itemTint() {
         return ModItems.tint(color);
     }
@@ -92,16 +80,8 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private float eyeHeight = 0.85F;
         private boolean fireImmune;
         private FighterSounds sounds = FighterSounds.VANILLA;
-        private BeastPower power = new BeastPower();
         private int color = 0xFFFFFF;
         private List<Attack> attacks = List.of();
-        private int noticeRange = 24;
-        private @Nullable SpawnRule spawns;
-        private boolean underground;
-        private boolean swims;
-        private boolean curse;
-        private @Nullable Item bait;
-        private boolean sleeps;
         private @Nullable BeastGroup group;
         private List<ResourceKey<Enchantment>> gives = List.of();
         private List<ResourceKey<Enchantment>> givesInNether = List.of();
@@ -151,11 +131,6 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
-        public Builder<T> power(BeastPower power) {
-            this.power = power;
-            return this;
-        }
-
         public Builder<T> color(int color) {
             this.color = color;
             return this;
@@ -163,43 +138,6 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
 
         public Builder<T> attacks(Attack... attacks) {
             this.attacks = List.of(attacks);
-            return this;
-        }
-
-        public Builder<T> noticesWithin(int blocks) {
-            noticeRange = blocks;
-            return this;
-        }
-
-        public Builder<T> spawns(SpawnRule rule) {
-            spawns = rule;
-            return this;
-        }
-
-        public Builder<T> underground() {
-            underground = true;
-            return this;
-        }
-
-        public Builder<T> swims() {
-            swims = true;
-            return this;
-        }
-
-        public Builder<T> curse() {
-            curse = true;
-            return this;
-        }
-
-        /** Its renderer then needs an animation for eating. */
-        public Builder<T> bait(Item bait) {
-            this.bait = bait;
-            return this;
-        }
-
-        /** Its renderer then needs an animation for sleeping. */
-        public Builder<T> sleepsAtSunrise() {
-            sleeps = true;
             return this;
         }
 
@@ -245,8 +183,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             EntityType<T> entity = ModEntities.register(id, entityBuilder);
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, sounds, power, color, attacks, noticeRange, spawns, underground, swims, curse,
-                    bait, sleeps, group, gives, givesInNether, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
+            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, gives, givesInNether, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

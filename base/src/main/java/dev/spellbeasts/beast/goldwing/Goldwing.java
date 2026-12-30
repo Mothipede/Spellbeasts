@@ -4,7 +4,6 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.WingControl;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
@@ -13,6 +12,7 @@ import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -140,8 +140,6 @@ public final class Goldwing extends BeastEntity {
     private Vec3 aimedAt = Vec3.ZERO;
     private Vec3 dive = Vec3.ZERO;
 
-    /** Helper: the tick at which it may rob the next mob. */
-    private int nextRobbery;
 
     /** Client: how much it is flying, 0 to 1, now and a tick ago, so that wings open and fold smoothly. */
     private float flight;
@@ -177,9 +175,9 @@ public final class Goldwing extends BeastEntity {
 
     // Whom it bothers
 
-    /** Whether it lives in a lair or den and fights whoever comes in, instead of roaming about to steal. In the base mod all do. */
+    /** Whether it lives in a lair or den and fights whoever comes in, instead of roaming about to steal. */
     private boolean guardsLair() {
-        return !SpellbeastsConfig.isExtended() || hasHome();
+        return extra().keepsToLair();
     }
 
     /** Outside of a lair it leaves everyone in peace who has nothing to steal, stays away from its nest and didn't hurt it. */
@@ -401,7 +399,7 @@ public final class Goldwing extends BeastEntity {
 
     private void glint(ServerLevel level) {
         playSound(GoldwingModule.GLINT, 1, 1);
-        GoldwingPower.glitter(level, getEyePosition(), 10, 0.4);
+        glitter(level, getEyePosition(), 10, 0.4);
     }
 
     /**
@@ -652,7 +650,7 @@ public final class Goldwing extends BeastEntity {
                     playSound(GoldwingModule.WINGS, 0.4F, 1);
                 }
                 if (!loot().isEmpty() && tickCount % 4 == 0) {
-                    GoldwingPower.glitter(level, position(), 1, 0.1);
+                    glitter(level, position(), 1, 0.1);
                 }
             }
         } else if (level().isClientSide()) {
@@ -910,31 +908,6 @@ public final class Goldwing extends BeastEntity {
 
     // Helping from a book
 
-    @Override
-    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-        if (tickCount % 10 != 0) {
-            return;
-        }
-        LivingEntity armed = tickCount < nextRobbery ? null : GoldwingPower.armedNear(level, owner, 12);
-        if (armed != null) {
-            getNavigation().moveTo(armed, 1.4);
-            if (distanceTo(armed) < 2.5) {
-                GoldwingPower.disarm(owner, armed);
-                nextRobbery = tickCount + 100;
-            }
-            return;
-        }
-        ItemEntity drop = level.getNearestEntity(level.getEntitiesOfClass(ItemEntity.class, owner.getBoundingBox().inflate(12),
-                item -> item.distanceTo(owner) > 2 && Fetch.isFree(item, owner)), getX(), getY(), getZ());
-        if (drop != null) {
-            getNavigation().moveTo(drop, 1.6);
-            if (distanceTo(drop) < 3) {
-                level.getEntitiesOfClass(ItemEntity.class, getBoundingBox().inflate(3), item -> Fetch.isFree(item, owner))
-                        .forEach(item -> Fetch.bring(item, owner));
-            }
-        }
-    }
-
     // Saving. The loot is saved as an item in the hand.
 
     @Override
@@ -955,5 +928,10 @@ public final class Goldwing extends BeastEntity {
         nextTheft = input.getLongOr("NextTheft", 0);
         robbed = input.read("Robbed", UUIDUtil.CODEC).orElse(null);
         lastGround = input.read("LastGround", BlockPos.CODEC).orElse(null);
+    }
+
+    /** Golden dust, the sign of everything this bird does. */
+    static void glitter(ServerLevel level, Vec3 at, int count, double spread) {
+        level.sendParticles(new DustParticleOptions(GoldwingModule.GOLD, 1), at.x, at.y, at.z, count, spread, spread, spread, 0);
     }
 }

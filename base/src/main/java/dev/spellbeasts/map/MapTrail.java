@@ -2,7 +2,6 @@ package dev.spellbeasts.map;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
-import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.lair.Lairs;
 import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -169,7 +168,7 @@ final class MapTrail {
             Vec3 ground = ground(level, at.x, height, at.z, !player.isUnderWater());
             if (ground != null) {
                 height = ground.y;
-                Tracks.show(level, ground, ahead, i, second, group.color());
+                Pawprints.show(level, ground, ahead, i, second, group.color());
                 // The way is long and leads through high grass, so it also hangs in the air.
                 level.sendParticles(new DustParticleOptions(group.color(), 0.8F), ground.x, ground.y + 0.7, ground.z, 2, 0.3, 0.2, 0.3, 0);
             }
@@ -205,7 +204,7 @@ final class MapTrail {
             int offset = i % 2 == 0 ? -i / 2 : (i + 1) / 2;
             BlockPos open = BlockPos.containing(x, height + offset, z);
             if (isGround(level, open.below(), isOnWater) && !isGround(level, open, isOnWater)) {
-                return Tracks.onTop(level, x, open.getY(), z);
+                return Pawprints.onTop(level, x, open.getY(), z);
             }
         }
         return null;

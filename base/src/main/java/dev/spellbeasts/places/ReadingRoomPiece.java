@@ -1,7 +1,5 @@
 package dev.spellbeasts.places;
 
-import dev.spellbeasts.bookwild.BookBlock;
-import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.Finds;
 import java.util.List;
 import java.util.stream.Stream;
@@ -16,7 +14,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LanternBlock;
-import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -24,8 +21,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
- * A reading room that has sunk into a lake: into an ink lake of the Bookwild, or into the shallow sea and the rivers of the normal
- * world. Its roof is a giant open book, face down. Inside, a gallery runs round a dark
+ * A reading room that has sunk into the shallow sea or a river. Its roof is a giant open book, face down. Inside, a gallery runs round a dark
  * basin just above the ink, and what is worth having lies at the bottom, right below the lamp: a chest with a map.
  *
  * <p>Height 0 is the floor of the basin, {@link #DEPTH} blocks below the surface. The door is at low z.
@@ -52,11 +48,7 @@ final class ReadingRoomPiece extends PlacePiece {
     /** One for each look, in the colour of its roof. */
     private static final List<DyeColor> CARPETS = List.of(DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW);
 
-    /** What it is made of in the Bookwild. */
-    private static final Materials PAPER = new Materials(BookwildBlocks.SHELF_PLANKS, BookwildBlocks.SHELF_STAIRS, BookwildBlocks.PAPER_LOG,
-            BookwildBlocks.INK, BookwildBlocks.PAGE_BLOCK, Direction.Axis.Z, BookwildBlocks.PAGE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true),
-            BookwildBlocks.BOOKS.stream().map(book -> book.defaultBlockState().setValue(BookBlock.FACING, Direction.UP)).toList(), "drowned");
-    /** The same with nothing but blocks of the normal game. */
+    /** Nothing but blocks of the normal game. */
     private static final Materials WOOD = new Materials(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.STRIPPED_SPRUCE_LOG,
             Blocks.WATER, Blocks.BONE_BLOCK, Direction.Axis.X, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(),
             Stream.of(DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW).map(color -> Blocks.DYED_TERRACOTTA.pick(color).defaultBlockState()).toList(), "sunken");
@@ -68,7 +60,7 @@ final class ReadingRoomPiece extends PlacePiece {
      * @param covers of books, one for each look
      * @param name   the chest and the book in it are called after this
      */
-    private record Materials(Block planks, Block stairs, Block log, Block liquid, Block pages, Direction.Axis lines, BlockState loose, List<BlockState> covers, String name) {
+    record Materials(Block planks, Block stairs, Block log, Block liquid, Block pages, Direction.Axis lines, BlockState loose, List<BlockState> covers, String name) {
         private Block book(int number) {
             return covers.get(number % covers.size()).getBlock();
         }
@@ -76,22 +68,14 @@ final class ReadingRoomPiece extends PlacePiece {
 
     private final Materials made;
 
-    private ReadingRoomPiece(StructurePieceType type, BlockPos corner, Direction facing, int look, Materials made) {
+    ReadingRoomPiece(StructurePieceType type, BlockPos corner, Direction facing, int look, Materials made) {
         super(type, corner, HEIGHT, facing, look);
         this.made = made;
     }
 
-    private ReadingRoomPiece(StructurePieceType type, CompoundTag tag, Materials made) {
+    ReadingRoomPiece(StructurePieceType type, CompoundTag tag, Materials made) {
         super(type, tag);
         this.made = made;
-    }
-
-    static ReadingRoomPiece inInk(BlockPos corner, Direction facing, int look) {
-        return new ReadingRoomPiece(Places.READING_ROOM, corner, facing, look, PAPER);
-    }
-
-    static ReadingRoomPiece inInk(CompoundTag tag) {
-        return new ReadingRoomPiece(Places.READING_ROOM, tag, PAPER);
     }
 
     static ReadingRoomPiece inWater(BlockPos corner, Direction facing, int look) {

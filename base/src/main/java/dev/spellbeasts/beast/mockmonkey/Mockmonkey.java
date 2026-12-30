@@ -2,7 +2,6 @@ package dev.spellbeasts.beast.mockmonkey;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
@@ -14,7 +13,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -314,9 +312,8 @@ public final class Mockmonkey extends BeastEntity {
         if (level() instanceof ServerLevel level && !dead && !isBorrowed()) {
             letGo();
             passOnPower();
-            // Somewhere a new player with a hot sword has to learn why this monkey gave nothing, also far from its troop.
-            if (!holdsPower() && getLastHurtByPlayer() instanceof ServerPlayer killer && BeastItems.isHot(killer.getMainHandItem(), level)) {
-                killer.sendOverlayMessage(Component.translatable("spellbeasts.mockmonkey.not_the_last"));
+            if (!holdsPower() && getLastHurtByPlayer() instanceof ServerPlayer killer) {
+                extra().onOneOfMany(killer);
             }
         }
         super.die(source);
@@ -327,7 +324,7 @@ public final class Mockmonkey extends BeastEntity {
         mates().stream().min(Comparator.comparingDouble(this::distanceToSqr)).ifPresent(heir -> {
             if (carriesPower) {
                 heir.carriesPower = true;
-                passNameTo(heir);
+                passOnTo(heir);
                 carriesPower = false;
             }
         });

@@ -55,8 +55,7 @@ public final class Targets {
 
     /**
      * Whether a power may do this creature any harm: not to pets, villagers, helpers from a book, friends and players that
-     * the server protects. Powers don't need to ask. {@link PowerEvents} never gives them such a creature in a hook that
-     * harms, and {@link PowerDamage} does nothing to it.
+     * the server protects. Powers don't need to ask: they are never given such a creature to harm.
      */
     public static boolean mayHarm(ServerPlayer player, LivingEntity creature) {
         if (creature instanceof Player other) {

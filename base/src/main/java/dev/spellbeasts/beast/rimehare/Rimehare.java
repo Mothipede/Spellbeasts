@@ -2,7 +2,6 @@ package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
@@ -15,8 +14,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
@@ -790,12 +787,4 @@ public final class Rimehare extends BeastEntity {
         }
     }
 
-    @Override
-    protected void tickHelping(ServerLevel level, ServerPlayer owner) {
-        LivingEntity target = getTarget();
-        if (tickCount % 10 == 0 && target != null && distanceTo(target) < 4 && Targets.canControl(target)) {
-            target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, false, false));
-            level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.3), target.getZ(), 4, 0.3, 0.2, 0.3, 0.02);
-        }
-    }
 }

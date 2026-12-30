@@ -36,7 +36,6 @@ public final class NewtModule {
             .gives(BeastGroup.SWAMP, Enchantments.MENDING)
             .attacks(Newt.SNAP, Newt.SWEEP, Newt.SLIDE, Newt.ARCH, Newt.FLAIL, Newt.CAST)
             .rareAttacks(Newt.FLAIL, Newt.CAST).rareScale(1.25F)
-            .noticesWithin(16)
             .register();
 
     /** What it loses or throws. Gone after a few seconds, so it is never saved. */

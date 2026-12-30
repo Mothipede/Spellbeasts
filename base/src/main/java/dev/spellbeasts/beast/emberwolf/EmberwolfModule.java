@@ -2,10 +2,8 @@ package dev.spellbeasts.beast.emberwolf;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Emberwolf: a pack of burning wolves that circle and take turns to lunge. */
@@ -31,15 +29,12 @@ public final class EmberwolfModule {
             .sounds(AMBIENT_SOUND, HURT_SOUND, DEATH_SOUND)
             .color(0xFF7A1F)
             .gives(BeastGroup.NETHER, Enchantments.FIRE_ASPECT, Enchantments.FLAME)
-            .power(new EmberwolfPower())
             .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL, Emberwolf.ENCIRCLE, Emberwolf.HARRY)
             .rareAttacks(Emberwolf.ENCIRCLE, Emberwolf.HARRY).rareScale(1.2F)
-            .spawns((level, pos, hunter) -> SpawnRule.isNight(level) && !level.isRaining())
-            .bait(Items.MUTTON).sleepsAtSunrise()
             .register();
 
+    /** Loading this class has already registered everything. */
     public static void register() {
-        EmberwolfPower.register();
     }
 
     private EmberwolfModule() {

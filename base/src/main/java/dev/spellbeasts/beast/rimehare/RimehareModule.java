@@ -2,14 +2,11 @@ package dev.spellbeasts.beast.rimehare;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
-import net.minecraft.world.level.biome.Biomes;
 
 /** The Rimehare, a killer hare: lays a track of ice past you and races back along it. Break the ice and it falls. */
 public final class RimehareModule {
@@ -38,11 +35,7 @@ public final class RimehareModule {
             .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BOX,
                     Rimehare.FRENZY, Rimehare.THORNS)
             .rareAttacks(Rimehare.FRENZY, Rimehare.THORNS).rareScale(1.45F)
-            // In a cave of ice it makes no difference what time it is.
-            .spawns((level, pos, hunter) -> SpawnRule.isNight(level) || level.getBiome(pos).is(Biomes.ICE_CAVES))
-            .bait(Items.CARROT).sleepsAtSunrise()
             .gives(BeastGroup.SNOW, Enchantments.FROST_WALKER)
-            .power(new RimeharePower())
             .register();
 
     /** One piece of its track. It is gone after 10 seconds, so it is never saved. */
@@ -54,9 +47,8 @@ public final class RimehareModule {
         return ModSounds.register("beast.rimehare." + name);
     }
 
-    /** Loads this class, which registers all of this. */
+    /** Loading this class has already registered everything. */
     public static void register() {
-        RimeharePower.registerEvents();
     }
 
     private RimehareModule() {

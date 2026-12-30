@@ -1,7 +1,6 @@
 package dev.spellbeasts.client.binder;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.binder.Fortress;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
@@ -13,9 +12,8 @@ import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
-import org.jspecify.annotations.Nullable;
 
-/** Draws the Keymaster in the colours of his fortress, or in crimson in his own hold. */
+/** Draws the Keymaster. */
 final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer.State> {
     private static final Identifier ID = Spellbeasts.id("keymaster");
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
@@ -31,10 +29,9 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
         super(context, ID, Keymaster.ATTACKS, new Model(context.bakeLayer(BinderClientModule.KEYMASTER)), 0.5F);
     }
 
-    /** He has two skins only in his own hold, because the others wear their Elder's colours. */
     @Override
     protected String skin(State state) {
-        return "keymaster_" + (state.fortress != null ? state.fortress.id() : state.isSecond ? "hold_b" : "hold");
+        return "keymaster_" + state.skin;
     }
 
     @Override
@@ -50,14 +47,13 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
     @Override
     public void extractRenderState(Keymaster keymaster, State state, float partialTicks) {
         super.extractRenderState(keymaster, state, partialTicks);
-        state.fortress = keymaster.fortress();
+        state.skin = keymaster.skin();
         state.isWaiting = keymaster.isWaiting();
     }
 
     /** What to draw in one frame. */
     static final class State extends BeastRenderState {
-        /** Null in his own hold. */
-        private @Nullable Fortress fortress;
+        private String skin = "hold";
         private boolean isWaiting;
     }
 

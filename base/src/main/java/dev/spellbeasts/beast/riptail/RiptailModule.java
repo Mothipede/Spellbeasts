@@ -2,12 +2,10 @@ package dev.spellbeasts.beast.riptail;
 
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Riptail: a river wolf with a tail like a saw. It is at home in the water, and stranded when its roll ends on dry land. */
@@ -33,11 +31,7 @@ public final class RiptailModule {
             .color(0x2F9E9A)
             .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP, Riptail.BITE, Riptail.FRENZY, Riptail.MAELSTROM)
             .rareAttacks(Riptail.FRENZY, Riptail.MAELSTROM).rareScale(1.4F)
-            .swims()
-            .spawns((level, pos, hunter) -> SpawnRule.isBetween(level, 12000, 6000))
-            .bait(Items.SALMON)
             .gives(BeastGroup.WATER, Enchantments.IMPALING, Enchantments.AQUA_AFFINITY, Enchantments.DEPTH_STRIDER)
-            .power(new RiptailPower())
             .register();
 
     /** Its stone. Part of the otter and no item, so it is never saved. */
