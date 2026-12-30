@@ -25,9 +25,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
- * The skeleton of something huge, half in the sand. The stairs of a buried temple go down under its neck and end at a wall; the hall is
- * round the corner. It is round, because it was built into the chest: the ribs that stand in the sand outside come down through
- * its roof and along its wall to the floor, and through the glass in the roof one sees where they meet.
+ * The skeleton of something huge that had spikes along its back. Its skull lies on the sand, and its neck reaches over the gate of a
+ * buried temple and down into the ground. The stairs end at a wall; the hall is round the corner. It is round and was built into the
+ * chest: the backbone runs along its roof and the ribs come down its walls. Of all that only the spikes stick out of the sand, up to
+ * where the tail comes out again.
  */
 final class DesertLair extends LairDesign {
     /** Here and not in the piece, because this class is loaded while the game starts, and later it is too late. */
@@ -72,7 +73,7 @@ final class DesertLair extends LairDesign {
         private static final int C = 20;
         /** Where the stairs begin, and the door is. */
         private static final int STAIRS = 18;
-        private static final int LENGTH = 82;
+        private static final int LENGTH = 92;
         private static final int STEPS = 13;
         /** From here on the stairs have a roof. */
         private static final int GATE = STAIRS + 6;
@@ -82,14 +83,18 @@ final class DesertLair extends LairDesign {
         /** The room in front of the hall ends here. */
         private static final int FRONT = 39;
         private static final int ALTAR = 64;
-        private static final Arena HALL = new Arena(C, FLOOR, 53, 13, 13, 7, 11, ALTAR);
-        /** How far the glass in the middle of the roof reaches. The top of the roof is level with the sand. */
-        private static final double EYE = 4.6;
+        private static final Arena HALL = new Arena(C, FLOOR, 53, 13, 13, 7, 10, ALTAR);
         private static final int RIGHT = C + 10;
-        /** Where the skeleton ends. */
-        private static final int TAIL = 80;
-        /** Height of the backbone at some places along the way. */
-        private static final int[][] SPINE = {{10, 5}, {14, 7}, {20, 9}, {30, 9}, {38, 10}, {46, 11}, {56, 11}, {64, 9}, {70, 6}, {75, 2}, {80, -1}};
+        /** Where the tail comes out of the sand, and where it ends. */
+        private static final int TAIL = 74;
+        private static final int TIP = 90;
+        /** Height of the backbone at some places along the way. In between it follows the roof of the hall. */
+        private static final int[][] NECK = {{10, 5}, {15, 7}, {20, 9}, {26, 8}, {31, 4}, {36, -1}, {40, FLOOR + 7}};
+        private static final int[][] RISE = {{66, FLOOR + 7}, {TAIL, 0}};
+        /** The middle of each pair of ribs. */
+        private static final int[] RIBS = {44, 50, 56, 62};
+        /** Where the spikes stand and how high. Those over the hall are in line with the ribs. */
+        private static final int[][] SPIKES = {{14, 3}, {19, 4}, {25, 4}, {30, 5}, {37, 7}, {44, 9}, {50, 12}, {56, 11}, {62, 9}, {68, 7}, {TAIL, 4}};
 
         private static final Layout LAYOUT = new Layout(C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS,
                 new BlockPos(C, 0, STAIRS - 2), new BlockPos(C, FLOOR, HALL.z()), 15);
@@ -129,17 +134,18 @@ final class DesertLair extends LairDesign {
             stairs(level, chunk);
             landing(level, chunk);
             hall(level, chunk);
-            eye(level, chunk);
             gate(level, chunk);
             backbone(level, chunk);
+            spikes(level, chunk);
             ribs(level, chunk);
+            tail(level, chunk);
             skull(level, chunk);
             camp(level, chunk);
         }
 
         // The land
 
-        /** Moves the sand off the stairs and the glass, and heaps it over the roof of the hall. */
+        /** Moves the sand off the stairs and the backbone, and heaps it over the roof of the hall. */
         private void dunes(WorldGenLevel level, BoundingBox chunk) {
             for (int x = 0; x <= 2 * C; x++) {
                 for (int z = 0; z <= LENGTH; z++) {
@@ -147,7 +153,7 @@ final class DesertLair extends LairDesign {
                     if (ground == ELSEWHERE) {
                         continue;
                     }
-                    int away = Math.min(stepsAway(x, z, C - 3, STAIRS - 3, C + 3, GATE + 1), Math.min(Math.max(0, (int) Math.round(fromEye(x, z) - EYE - 1.5)), stepsAway(x, z, C - 4, 0, C + 4, 12)));
+                    int away = Math.min(stepsAway(x, z, C - 3, STAIRS - 3, C + 3, GATE + 1), Math.min(stepsAway(x, z, C - 1, GATE, C + 1, TAIL) + 1, stepsAway(x, z, C - 4, 0, C + 4, 12)));
                     int highest = Math.max(0, away - 1);
                     for (int y = highest; y < ground; y++) {
                         put(level, chunk, Blocks.AIR, x, y, z);
@@ -158,8 +164,8 @@ final class DesertLair extends LairDesign {
                     int overSkull = stepsAway(x, z, C - 3, 1, C + 3, 12);
                     double least = Math.max(overHall < 3 ? Math.max(-3, -2 + wave) : -2 + wave - 0.7 * (overHall - 2), overSkull < 2 ? 0 : wave / 2 - 0.6 * overSkull);
                     if (HALL.isIn(x, z)) {
-                        // The roof is never bare.
-                        least = Math.max(least, HALL.ceiling(x, z) + 2);
+                        // There is sand on all of the roof.
+                        least = Math.max(least, HALL.ceiling(x, z) + 4);
                     }
                     if (away <= 3) {
                         least = Math.max(least, -away);
@@ -251,15 +257,14 @@ final class DesertLair extends LairDesign {
         }
 
         private void hall(WorldGenLevel level, BoundingBox chunk) {
-            HALL.hollow(this, level, chunk, stone.trodden, stone.slab);
+            HALL.hollow(this, level, chunk, stone.trodden, null);
             for (int x = C - 13; x <= C + 13; x++) {
                 for (int z = HALL.z() - 13; z <= HALL.z() + 13; z++) {
                     if (HALL.isIn(x, z) && isHere(chunk, x, z)) {
-                        // Rings and rays in the roof, and a ring in the floor below the glass.
-                        double out = fromEye(x, z);
-                        boolean isLine = out > 8.4 && out < 9.5 || HALL.fromRib(x, z, 12, 0.5) < 0.55;
-                        put(level, chunk, isLine ? stone.cut : stone.smooth, x, HALL.ceiling(x, z), z);
-                        if (out > EYE + 1 && out < EYE + 2) {
+                        // Darker than bone, like the walls, with two rings of lighter stone in the roof and one in the floor.
+                        double out = Math.hypot(x - C, z - HALL.z());
+                        put(level, chunk, out > 5 && out < 6 || out > 9.4 && out < 10.4 ? stone.cut : stone.dark, x, HALL.ceiling(x, z), z);
+                        if (out > 5.6 && out < 6.6) {
                             put(level, chunk, HALL.fromRib(x, z, 12, 0.5) < 0.55 ? stone.chiseled : stone.cut, x, FLOOR - 1, z);
                         }
                     }
@@ -268,18 +273,22 @@ final class DesertLair extends LairDesign {
             // Darker at the foot, with a band of pictures at the height of the eyes.
             HALL.rim(this, level, chunk, (x, z, out) -> {
                 mix(level, chunk, stone.foot, x, FLOOR, z);
-                // Darker than bone, so that the ribs stand out.
                 fill(level, chunk, stone.dark, x, FLOOR + 1, z, x, HALL.ceiling(x, z) - 1, z);
                 put(level, chunk, HALL.fromRib(x, z, 12, 0) < 0.6 ? copper() : stone.chiseled, x, FLOOR + 3, z);
             });
             altar(level, chunk);
             // Someone came this far.
             skullOn(level, chunk, C + 9, FLOOR, 60, 11);
-            for (int[] at : new int[][] {{-9, -3}, {9, -3}, {-9, 3}, {9, 3}, {-4, -9}, {4, -9}, {-4, 9}, {4, 9}}) {
-                int z = HALL.z() + at[1];
-                int top = HALL.ceiling(C + at[0], z) - 1;
-                put(level, chunk, Blocks.IRON_CHAIN, C + at[0], top, z);
-                hang(level, chunk, C + at[0], top - 1, z);
+            for (int z : new int[] {47, 53, 59}) {
+                hang(level, chunk, C, HALL.ceiling(C, z) - 4, z);
+            }
+            for (int z : RIBS) {
+                for (int side : new int[] {-1, 1}) {
+                    boolean isEnd = z == RIBS[0] || z == RIBS[3];
+                    for (int x : isEnd ? new int[] {C + side * 5} : new int[] {C + side * 4, C + side * 9}) {
+                        hang(level, chunk, x, HALL.ceiling(x, z) - 3, z);
+                    }
+                }
             }
         }
 
@@ -297,30 +306,6 @@ final class DesertLair extends LairDesign {
                 fill(level, chunk, stone.cut, C + side * 3, top, ALTAR + 1, C + side * 3, top + 1, ALTAR + 1);
                 put(level, chunk, stone.chiseled, C + side * 3, top + 2, ALTAR + 1);
                 put(level, chunk, Blocks.DECORATED_POT, C + side * 5, top, ALTAR + 1);
-            }
-        }
-
-        private static double fromEye(int x, int z) {
-            return Math.hypot(x - C, z - HALL.z());
-        }
-
-        /** Glass in the roof, right under the backbone. From outside it is a ring of old stone in the sand. */
-        private void eye(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - 6; x <= C + 6; x++) {
-                for (int z = HALL.z() - 6; z <= HALL.z() + 6; z++) {
-                    double out = fromEye(x, z);
-                    if (out <= EYE) {
-                        for (int y = HALL.ceiling(x, z) - 1; y < -1; y++) {
-                            put(level, chunk, Blocks.AIR, x, y, z);
-                        }
-                        put(level, chunk, Blocks.GLASS, x, -1, z);
-                    } else if (out <= EYE + 1.1) {
-                        fill(level, chunk, stone.cut, x, HALL.ceiling(x, z), z, x, -1, z);
-                        if (chance(x, 10, z, 3) > 0) {
-                            put(level, chunk, stone.slab, x, 0, z);
-                        }
-                    }
-                }
             }
         }
 
@@ -368,109 +353,113 @@ final class DesertLair extends LairDesign {
 
         // The skeleton
 
-        private static double back(double z) {
-            for (int i = 1; i < SPINE.length; i++) {
-                if (z <= SPINE[i][0]) {
-                    double part = Math.max(0, (z - SPINE[i - 1][0]) / (SPINE[i][0] - SPINE[i - 1][0]));
+        private static int back(int z) {
+            if (z > 40 && z < 66) {
+                return HALL.ceiling(C, z) - 1;
+            }
+            int[][] line = z <= 40 ? NECK : RISE;
+            for (int i = 1; i < line.length; i++) {
+                if (z <= line[i][0]) {
+                    double part = Math.max(0, (z - line[i - 1][0]) / (double) (line[i][0] - line[i - 1][0]));
                     // Smooth at the points in between.
                     part = part * part * (3 - 2 * part) * 0.5 + part * 0.5;
-                    return Mth.lerp(part, SPINE[i - 1][1], SPINE[i][1]);
+                    return (int) Math.round(Mth.lerp(part, line[i - 1][1], line[i][1]));
                 }
             }
-            return SPINE[SPINE.length - 1][1];
+            return line[line.length - 1][1];
         }
 
         private void bone(WorldGenLevel level, BoundingBox chunk, Direction.Axis axis, int x, int y, int z) {
             put(level, chunk, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis), x, y, z);
         }
 
+        /** Three blocks thick, from the skull down into the sand, along the roof of the hall and up again to the tail. */
         private void backbone(WorldGenLevel level, BoundingBox chunk) {
-            int before = (int) Math.round(back(10));
-            for (int z = 10; z < TAIL; z++) {
-                int y = (int) Math.round(back(z));
-                boolean isBody = z > 36 && z < 72;
+            int before = back(10);
+            for (int z = 10; z <= TAIL; z++) {
+                int y = back(z);
                 // Steps are filled up, so that it never falls apart into single blocks.
-                for (int between = Math.min(y, before); between <= Math.max(y, before); between++) {
-                    bone(level, chunk, Direction.Axis.Z, C, between, z);
-                }
-                before = y;
-                if (z < 74) {
-                    bone(level, chunk, Direction.Axis.Z, C, y - 1, z);
-                }
-                if (isBody || z % 2 == 0 && z < 76) {
-                    bone(level, chunk, Direction.Axis.X, C - 1, y, z);
-                    bone(level, chunk, Direction.Axis.X, C + 1, y, z);
-                }
-                if (z % 2 == 0) {
-                    bone(level, chunk, Direction.Axis.Y, C, y + 1, z);
-                    if (isBody && z % 4 == 0) {
-                        bone(level, chunk, Direction.Axis.Y, C, y + 2, z);
+                for (int at = Math.min(y, before) - 1; at <= Math.max(y, before); at++) {
+                    for (int x = C - 1; x <= C + 1; x++) {
+                        bone(level, chunk, Direction.Axis.Z, x, at, z);
                     }
                 }
-            }
-            // The hips.
-            for (int side : new int[] {-1, 1}) {
-                for (int i = 1; i <= 5; i++) {
-                    int y = (int) Math.round(back(72)) + 1 - i;
-                    bone(level, chunk, Direction.Axis.X, C + side * i, y, 72);
-                    bone(level, chunk, Direction.Axis.X, C + side * i, y, 73);
-                    bone(level, chunk, Direction.Axis.X, C + side * i, y - 1, 72);
+                before = y;
+                if (z % 3 == 2) {
+                    // Each of its bones is a little thicker in the middle.
+                    bone(level, chunk, Direction.Axis.X, C - 2, y, z);
+                    bone(level, chunk, Direction.Axis.X, C + 2, y, z);
+                    bone(level, chunk, Direction.Axis.Y, C, y - 2, z);
+                }
+                // Over the hall its ridge lies in the sand, one block out of it.
+                fill(level, chunk, Blocks.BONE_BLOCK, C, y, z, C, z < 35 ? y + 1 : 1, z);
+                if (z >= 35 && z % 3 != 0) {
+                    fill(level, chunk, Blocks.BONE_BLOCK, C - 1, 0, z, C + 1, 1, z);
                 }
             }
         }
 
-        /** Five pairs hold the hall, and a short one before and behind them ends in the sand. Some have broken off outside. */
-        private void ribs(WorldGenLevel level, BoundingBox chunk) {
-            for (int i = -3; i <= 3; i++) {
-                for (int side : new int[] {-1, 1}) {
-                    // 0 is whole, 1 has a gap, 2 ends in the air.
-                    int broken = side < 0 && i == 1 ? 1 : side > 0 && i == -1 ? 2 : 0;
-                    for (int z : new int[] {HALL.z() + 5 * i, HALL.z() + 5 * i + (i > 0 ? -1 : 1)}) {
-                        boolean isInHall = Math.abs(i) < 3;
-                        int foot = isInHall ? HALL.side(z, side) : C + side * 8;
-                        arch(level, chunk, z, side, Math.abs(foot - C), broken);
-                        if (isInHall) {
-                            wall(level, chunk, z, side, foot);
+        /** Leaning back, and thinner towards the top. One has broken off. */
+        private void spikes(WorldGenLevel level, BoundingBox chunk) {
+            for (int[] spike : SPIKES) {
+                int foot = Math.max(0, back(spike[0]) + 1);
+                int high = spike[1];
+                for (int up = 0; up < (spike[0] == 62 ? 5 : high); up++) {
+                    double part = up / (double) high;
+                    int length = part < 0.25 && high > 6 ? 4 : part < 0.5 ? 3 : part < 0.8 ? 2 : 1;
+                    int from = spike[0] + 2 + (int) Math.round(part * part * high * 0.35) - length;
+                    int half = high > 4 && part < 0.45 ? 1 : 0;
+                    for (int z = from; z < from + length; z++) {
+                        for (int x = C - half; x <= C + half; x++) {
+                            if (x == C || z < from + length - 1) {
+                                bone(level, chunk, Direction.Axis.Y, x, foot + up, z);
+                            }
                         }
                     }
                 }
             }
         }
 
-        /** From the backbone out to the sand. */
-        private void arch(WorldGenLevel level, BoundingBox chunk, int z, int side, int wide, int broken) {
-            for (double angle = 4; angle <= 90; angle++) {
-                if (broken == 1 && angle > 48 && angle < 68 || broken == 2 && angle > 52) {
-                    continue;
+        /** Four pairs, three blocks thick. From the backbone along the roof, down the wall and a little way into the floor. */
+        private void ribs(WorldGenLevel level, BoundingBox chunk) {
+            for (int middle : RIBS) {
+                for (int z = middle - 1; z <= middle + 1; z++) {
+                    for (int side : new int[] {-1, 1}) {
+                        int wall = HALL.side(z, side);
+                        for (int y = FLOOR - 1; y <= HALL.ceiling(wall - side, z); y++) {
+                            bone(level, chunk, Direction.Axis.Y, wall, y, z);
+                        }
+                        // It stands out only above everybody's heads, most in the middle.
+                        int before = HALL.ceiling(wall - side, z);
+                        for (int x = wall - side; x != C; x -= side) {
+                            int top = HALL.ceiling(x, z);
+                            for (int y = Math.min(before, top - (z == middle ? 2 : 1)); y < top; y++) {
+                                bone(level, chunk, Direction.Axis.X, x, y, z);
+                            }
+                            before = top;
+                        }
+                        for (int in = 1; in <= 3; in++) {
+                            bone(level, chunk, Direction.Axis.X, wall - side * in, FLOOR - 1, z);
+                        }
+                    }
                 }
-                double cos = Math.cos(Math.toRadians(angle));
-                // They sweep back a little on their way down.
-                int at = z - (int) Math.round(2 * cos);
-                double high = back(at);
-                int x = C + side * (int) Math.round(wide * Math.pow(Math.sin(Math.toRadians(angle)), 0.85));
-                int y = (int) Math.round((high + 1) * Math.pow(cos, 0.85)) - 1;
-                boolean isFlat = angle < 45;
-                bone(level, chunk, isFlat ? Direction.Axis.X : Direction.Axis.Y, x, y, at);
-                bone(level, chunk, isFlat ? Direction.Axis.X : Direction.Axis.Y, isFlat ? x : x + side, isFlat ? y - 1 : y, at);
-            }
-            if (broken != 2) {
-                foot(level, chunk, Blocks.BONE_BLOCK, C + side * wide, -2, z);
             }
         }
 
-        /** The same rib below the sand: through the roof, down along the wall and a little way into the floor. */
-        private void wall(WorldGenLevel level, BoundingBox chunk, int z, int side, int x) {
-            for (int y = FLOOR - 1; y < 0; y++) {
-                bone(level, chunk, Direction.Axis.Y, x, y, z);
-                bone(level, chunk, Direction.Axis.Y, x + side, y, z);
-            }
-            // Above everybody's heads it bends in under the roof, towards the glass.
-            bone(level, chunk, Direction.Axis.Y, x - side, HALL.ceiling(x - side, z) - 2, z);
-            for (int in = 1; fromEye(x - side * in, z) > EYE + 1.1 && in < Math.abs(x - C); in++) {
-                bone(level, chunk, Direction.Axis.X, x - side * in, HALL.ceiling(x - side * in, z) - (in < 4 ? 1 : 0), z);
-            }
-            for (int in = 1; in <= 3; in++) {
-                bone(level, chunk, Direction.Axis.X, x - side * in, FLOOR - 1, z);
+        /** It lies on the sand in a bend, thinner and thinner. */
+        private void tail(WorldGenLevel level, BoundingBox chunk) {
+            for (int z = TAIL; z <= TIP; z++) {
+                int middle = C - (int) Math.round(Mth.square(z - TAIL) * 0.045);
+                int half = z < TAIL + 7 ? 1 : 0;
+                for (int x = middle - half; x <= middle + half + (z > TAIL + 10 ? 1 : 0); x++) {
+                    int ground = ground(x, z);
+                    if (ground != ELSEWHERE) {
+                        int high = x != middle || z > TAIL + 12 ? 0 : z % 3 == 1 ? 2 : 1;
+                        for (int y = ground - 1; y <= ground + high; y++) {
+                            bone(level, chunk, Direction.Axis.Z, x, y, z);
+                        }
+                    }
+                }
             }
         }
 

@@ -36,7 +36,7 @@ public final class LairWalks implements FabricClientGameTest {
     private record Walk(String name, BeastGroup group, String biome, Class<? extends LairPiece> piece, double[][] way, double[] end, int[]... cut) {
     }
 
-    private static final double[][] DESERT = {{-14, 6, -46}, {-3, 3, -20}, {6, 1.6, -2}, {12, 1.6, 8}, {19, 1.6, 15}, {20, 0.6, 19}, {20, -4.4, 24}, {20, -11.2, 31}, {21, -11.4, 33.5},
+    private static final double[][] DESERT = {{66, 3, 70}, {52, 3, 44}, {42, 3, 20}, {33, 1.6, 6}, {27, 1.6, 10}, {21, 1.6, 15}, {20, 0.6, 19}, {20, -4.4, 24}, {20, -11.2, 31}, {21, -11.4, 33.5},
             {25, -11.4, 34}, {26, -11.4, 37.5}, {25, -11.4, 43}, {20, -11.4, 53}};
     private static final double STEP = 0.5;
     private static final int TURN = 72;
@@ -110,7 +110,7 @@ public final class LairWalks implements FabricClientGameTest {
     private static void cut(ClientGameTestContext context, TestSingleplayerContext world, Walk walk, LairPiece piece) {
         world.getServer().runCommand("tick freeze");
         world.getServer().runCommand("effect give @a night_vision infinite 0 true");
-        int last = 78;
+        int last = 92;
         int side = walk.cut[walk.cut.length - 1][1];
         world.getServer().runOnServer(server -> {
             ServerLevel level = server.overworld();
@@ -123,7 +123,7 @@ public final class LairWalks implements FabricClientGameTest {
                     for (int y = -34; y <= 50; y++) {
                         BlockPos pos = piece.inWorld(new BlockPos(x, y, z));
                         // The skeleton stays whole.
-                        if (walk.group != BeastGroup.DESERT || y < 0 || !piece.getBoundingBox().isInside(pos) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.SAND)) {
+                        if (walk.group != BeastGroup.DESERT || y < 0 || !piece.getBoundingBox().isInside(pos) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.SAND) || !level.getBlockState(pos).isSolid()) {
                             level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
                         }
                     }
@@ -157,6 +157,10 @@ public final class LairWalks implements FabricClientGameTest {
         for (int i = 0; i < frames; i++) {
             Vec3 eye = eyes.get(Math.min(i, eyes.size() - 1));
             Vec3 to = i + 14 < eyes.size() ? eyes.get(i + 14) : end;
+            if (walk.group == BeastGroup.DESERT && i < 105) {
+                // Past the spikes on the way to the skull.
+                to = at(piece, new double[] {20, 3, 52 - 0.42 * i});
+            }
             Vec3 way = to.subtract(eye);
             double wantedYaw = Math.toDegrees(Math.atan2(-way.x, way.z));
             double wantedPitch = Math.clamp(Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance())), -40, 50);
@@ -171,9 +175,9 @@ public final class LairWalks implements FabricClientGameTest {
                 double part = (i - eyes.size() + 1) / (double) TURN;
                 double turned = 360 * part * part * (3 - 2 * part);
                 yaw += (Mth.wrapDegrees(wantedYaw + turned - yaw)) * 0.5;
-                // Up through the glass as well, where there is some.
+                // Up at the backbone as well.
                 boolean isUp = walk.group == BeastGroup.DESERT && part > 0.3 && part < 0.7;
-                pitch += ((part > 0.85 ? wantedPitch : isUp ? -65 : -8) - pitch) * 0.1;
+                pitch += ((part > 0.85 ? wantedPitch : isUp ? -50 : -8) - pitch) * 0.1;
             }
             if (i % 24 == 0) {
                 // The server has to come along, or it wouldn't send the land.
@@ -231,7 +235,7 @@ public final class LairWalks implements FabricClientGameTest {
                     place[k] = Mth.catmullrom(part / 100F, (float) values[0], (float) values[1], (float) values[2], (float) values[3]);
                 }
                 Vec3 eye = at(piece, place);
-                if (walk.group == BeastGroup.DESERT && place[2] < 14) {
+                if (walk.group == BeastGroup.DESERT && (place[2] < 14 || place[0] > 28 && place[1] > 0)) {
                     if (fine.isEmpty()) {
                         feet = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(eye.x), Mth.floor(eye.z));
                     }
