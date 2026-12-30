@@ -7,6 +7,7 @@ import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -457,15 +458,15 @@ public final class HushmothTests {
         });
     }
 
-    /** It answers in turn: first the cloud, then the needle, then a mirage, and a rare one has an answer of its own every other time. */
-    @GameTest(maxTicks = 900)
-    public void itAnswersInTurn(GameTestHelper helper) {
-        answersInTurn(helper, false, List.of("scale_cloud", "needle", "mirage"));
+    /** The cloud, the needle and the mirage, and a rare one has two answers of its own. */
+    @GameTest(maxTicks = 3000)
+    public void itKnowsAllItsAnswers(GameTestHelper helper) {
+        assertUses(helper, false, Set.of("scale_cloud", "needle", "mirage"));
     }
 
-    @GameTest(maxTicks = 900)
-    public void aRareOneAnswersInTurn(GameTestHelper helper) {
-        answersInTurn(helper, true, List.of("gale", "scale_cloud", "brood", "needle"));
+    @GameTest(maxTicks = 3000)
+    public void aRareOneKnowsTwoMore(GameTestHelper helper) {
+        assertUses(helper, true, Set.of("gale", "scale_cloud", "brood", "needle", "mirage"));
     }
 
     /** Whoever stares it free gets the answer, even if it had just forgotten whom it was hunting. */
@@ -494,7 +495,7 @@ public final class HushmothTests {
         });
     }
 
-    private static void answersInTurn(GameTestHelper helper, boolean rare, List<String> expected) {
+    private static void assertUses(GameTestHelper helper, boolean rare, Set<String> expected) {
         ServerPlayer player = room(helper);
         Hushmoth moth = behind(helper, player, rare);
         List<String> answers = new ArrayList<>();
@@ -513,8 +514,7 @@ public final class HushmothTests {
             before[0] = now;
         });
         helper.succeedWhen(() -> {
-            helper.assertTrue(answers.size() >= expected.size(), "Only " + answers);
-            helper.assertValueEqual(answers.subList(0, expected.size()), expected, "answers");
+            helper.assertTrue(answers.containsAll(expected), "Only " + answers);
             Fixtures.leave(player);
         });
     }

@@ -146,8 +146,6 @@ public final class Hushmoth extends BeastEntity {
     /** Where it was in the last ticks, by tick number. A player's screen is always a little behind. */
     private final Vec3[] trail = new Vec3[16];
     private boolean leftFalseMoths;
-    /** How often it has torn itself loose. It answers in turn, so that a player learns what comes. */
-    private int outbursts;
     /** Where its needle points, up and down too. */
     private Vec3 needleWay = Vec3.ZERO;
     /** The middle of the ring of a mirage, and its own place in it in degrees. */
@@ -331,20 +329,16 @@ public final class Hushmoth extends BeastEntity {
         }
         LivingEntity target = getTarget();
         boolean canHit = seen && target != null && distanceTo(target) < NEEDLE.reach() && hasLineOfSight(target);
-        int turn = outbursts++;
-        if (isRare()) {
-            if (turn % 2 == 0) {
-                return canHit && turn % 4 == 0 ? GALE : BROOD;
-            }
-            // That leaves every other turn for the rest.
-            turn /= 2;
-        }
         boolean leavesCloud = beastLevel() >= CLOUD_FROM_LEVEL;
-        if (canHit && (turn % 3 == 1 || !leavesCloud)) {
-            return NEEDLE;
-        }
-        boolean canCircle = target != null && distanceTo(target) < MIRAGE.reach() && hasLineOfSight(target);
-        return !leavesCloud ? null : canCircle && turn % 3 == 2 ? MIRAGE : SCALE_CLOUD;
+        boolean canCircle = leavesCloud && target != null && distanceTo(target) < MIRAGE.reach() && hasLineOfSight(target);
+        // The cloud comes first, and the mirage only once one has met the real one.
+        return choose()
+                .add(canHit && (lastAttack() != null || !leavesCloud), NEEDLE, 4)
+                .add(leavesCloud, SCALE_CLOUD, canHit ? 3 : 2)
+                .add(canCircle && lastAttack() != null && lastAttack() != NEEDLE, MIRAGE, 4)
+                .add(isRare() && canHit && lastAttack() != null, GALE, 5)
+                .add(isRare() && lastAttack() != null, BROOD, 3)
+                .pick();
     }
 
     private boolean isSeen(ServerLevel level) {
