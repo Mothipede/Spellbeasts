@@ -402,6 +402,8 @@ public final class LairTests {
             player.clearFire();
             player.setAirSupply(player.getMaxAirSupply());
             player.snapTo(stand.x, stand.y, stand.z);
+            // It starts out at random, and in play it always follows the eyes. A Hushmoth goes by it to find what is behind somebody.
+            player.setYHeadRot(player.getYRot());
             player.setOnGround(true);
             if (hits >= HITS || ++ticks > LONGEST) {
                 String name = lair.design.id() + (rare ? " rare " : " ") + types.get(next).id().getPath();
