@@ -127,7 +127,7 @@ public final class Choose {
 
     /** Its model, checked for planes that flicker. */
     private static Model model(Creature c) throws java.io.IOException {
-        Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
+        Model m = Model.load(Mods.model(c.id()));
         Check.flicker(m, List.of()).forEach(s -> System.out.println("FLICKER " + s));
         return m;
     }

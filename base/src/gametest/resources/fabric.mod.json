@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "spellbeasts_test",
+  "version": "1.0.0",
+  "name": "Spellbeasts tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.spellbeasts.test.TestMod"],
+    "fabric-gametest": [$tests],
+    "fabric-client-gametest": [
+      "dev.spellbeasts.beast.gravemare.GravemareScenes",
+      "dev.spellbeasts.beast.mockmonkey.MockmonkeyScenes",
+      "dev.spellbeasts.beast.quarrymole.QuarrymoleScenes",
+      "dev.spellbeasts.beast.riptail.RiptailScenes",
+      "dev.spellbeasts.beast.squid.SquidScenes",
+      "dev.spellbeasts.beast.switchtail.SwitchtailScenes",
+      "dev.spellbeasts.binder.BinderGallery",
+      "dev.spellbeasts.binder.BinderPictures",
+      "dev.spellbeasts.curse.CursePictures",
+      "dev.spellbeasts.lair.BuildersWorld",
+      "dev.spellbeasts.lair.JoinPictures",
+      "dev.spellbeasts.lair.LairPictures",
+      "dev.spellbeasts.map.MapPictures",
+      "dev.spellbeasts.places.PlaceGallery",
+      "dev.spellbeasts.places.PlacePictures",
+      "dev.spellbeasts.test.AnvilbackScenes",
+      "dev.spellbeasts.test.DartfrogScenes",
+      "dev.spellbeasts.test.DesertScenes",
+      "dev.spellbeasts.test.ForestScenes",
+      "dev.spellbeasts.test.HushmothScenes",
+      "dev.spellbeasts.test.LeadtoadScenes",
+      "dev.spellbeasts.test.MountainScenes",
+      "dev.spellbeasts.test.NetherBeastScenes",
+      "dev.spellbeasts.test.NewtScenes",
+      "dev.spellbeasts.test.Pictures",
+      "dev.spellbeasts.test.PlainsScenes",
+      "dev.spellbeasts.test.RimehareScenes",
+      "dev.spellbeasts.test.RockBeetleScenes",
+      "dev.spellbeasts.test.SilenceTest",
+      "dev.spellbeasts.test.SkinPictures",
+      "dev.spellbeasts.test.SnowScenes",
+      "dev.spellbeasts.test.SoundFilesTest",
+      "dev.spellbeasts.test.StormheronScenes",
+      "dev.spellbeasts.test.TrophyPictures",
+      "dev.spellbeasts.test.WebSpiderScenes",
+      "dev.spellbeasts.vanillaboss.VanillaBossScenes"
+    ]
+  },
+  "depends": {
+    "spellbeasts": "*"
+  }
+}

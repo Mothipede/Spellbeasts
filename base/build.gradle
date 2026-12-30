@@ -1,0 +1,21 @@
+plugins {
+    id 'net.fabricmc.fabric-loom'
+}
+
+base { archivesName = 'spellbeasts' }
+ext {
+    modId = 'spellbeasts'
+    mixinPackage = 'dev.spellbeasts.mixin'
+    models = 'art/models'
+}
+
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        spellbeasts {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+apply from: rootProject.file('gradle/mod.gradle')

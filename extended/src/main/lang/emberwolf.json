@@ -1,0 +1,14 @@
+{
+  "spellbeasts.emberwolf.not_the_last": "Nothing in this one. The power is in the wolf with the white mane",
+  "power.spellbeasts.emberwolf.melee": "burns for %s seconds, and the fire jumps on when the target dies",
+  "power.spellbeasts.emberwolf.ranged": "shots burn for %s seconds, and the fire jumps on when the target dies",
+  "power.spellbeasts.emberwolf.tools": "smelts what you mine %s%% of the time%s. Sneak to keep it raw (with a Hushmoth: to smelt it)",
+  "power.spellbeasts.emberwolf.tools.extra": ", with one more ingot from %s%% of ores",
+  "power.spellbeasts.emberwolf.guard": "whoever you block or reel in burns for %s seconds",
+  "power.spellbeasts.emberwolf.armour": "attackers burn for %s seconds. Elytra rise over fire up to %s blocks below",
+  "power.spellbeasts.emberwolf.chest": "%s%% less damage from fire and lava, and you stop burning as much sooner",
+  "power.spellbeasts.thunderhead": "Thunderhead: critical hits and fully drawn shots explode for %s damage, every 3 seconds",
+  "subtitles.spellbeasts.power.emberwolf.burn": "Something catches fire",
+  "subtitles.spellbeasts.power.emberwolf.lift": "Warm air rises",
+  "subtitles.spellbeasts.power.thunderhead": "Thunderhead bursts"
+}

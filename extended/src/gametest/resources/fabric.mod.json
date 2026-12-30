@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "id": "spellbeasts_test_extended",
+  "version": "1.0.0",
+  "name": "Spellbeasts Extended tests",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.spellbeasts.test.ExtendedTestMod"],
+    "fabric-gametest": [$tests],
+    "fabric-client-gametest": [
+      "dev.spellbeasts.binder.DuelPictures",
+      "dev.spellbeasts.binder.FortressGallery",
+      "dev.spellbeasts.binder.FortressPictures",
+      "dev.spellbeasts.boss.ArenaPictures",
+      "dev.spellbeasts.boss.grandmothershell.GrandmotherShellScenes",
+      "dev.spellbeasts.boss.quietone.QuietRoomTest",
+      "dev.spellbeasts.test.HammerPictures",
+      "dev.spellbeasts.test.ItemPictures",
+      "dev.spellbeasts.test.JournalPictures",
+      "dev.spellbeasts.test.LongThunderScenes",
+      "dev.spellbeasts.test.NightHunterScenes",
+      "dev.spellbeasts.test.PowerScenes",
+      "dev.spellbeasts.test.TrackPictures",
+      "dev.spellbeasts.test.bookwild.BookwildPictures"
+    ]
+  },
+  "depends": {
+    "spellbeasts_extended": "*",
+    "spellbeasts_test": "*"
+  },
+  "custom": {
+    "fabric:resource_load_order": {
+      "after": "spellbeasts_test"
+    }
+  }
+}

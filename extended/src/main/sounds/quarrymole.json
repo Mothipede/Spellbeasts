@@ -1,0 +1,3 @@
+{
+  "power.quarrymole": {"subtitle": "subtitles.spellbeasts.power.quarrymole", "sounds": [{"name": "minecraft:block.rooted_dirt.break", "type": "event", "pitch": 0.6, "volume": 1}]}
+}

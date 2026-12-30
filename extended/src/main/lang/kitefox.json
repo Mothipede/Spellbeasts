@@ -1,0 +1,8 @@
+{
+  "power.spellbeasts.kitefox.melee": "a critical hit throws you up again, %s blocks high, without hurting you when you land. Sneak to stay down",
+  "power.spellbeasts.kitefox.ranged": "shots blow the target %s blocks back",
+  "power.spellbeasts.kitefox.tools": "digs at %s%% speed while you are off the ground, instead of 20%%",
+  "power.spellbeasts.kitefox.guard": "throws whatever you block or reel in %s blocks up, once every 4 s",
+  "power.spellbeasts.kitefox.armour": "wind turns a shot aside, once every %s s",
+  "power.spellbeasts.kitefox.feet": "%s%% less fall damage"
+}

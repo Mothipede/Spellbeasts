@@ -1,0 +1,9 @@
+{
+  "type": "spellbeasts:place",
+  "place": "hunters_hide",
+  "cell": 40,
+  "biomes": "#minecraft:is_overworld",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin"
+}

@@ -1,0 +1,8 @@
+{
+  "item.spellbeasts.cage_key": "Cage Key",
+  "entity.spellbeasts.key_trap": "Ring of Keys",
+  "spellbeasts.cage.locked": "Locked. The Keymaster has the key",
+  "book.spellbeasts.binders_ledger.text": "One cage on the cart.\nTwo hooks bent.\n\nThe rare ones go to the black hall, where the statue has no eyes. The Keymaster locks them in himself, and he carries the only key.\n\nKeep off the floor when he stabs it.",
+  "subtitles.spellbeasts.keymaster.stab": "Great key hits the floor",
+  "subtitles.spellbeasts.keymaster.shut": "Ring of keys shuts"
+}

@@ -1,0 +1,47 @@
+package dev.spellbeasts.map;
+
+import com.mojang.serialization.Codec;
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModSounds;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.flag.FeatureFlags;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.Item;
+
+/** Maps to lairs: the enchanting table that makes them, and the trail they show. */
+public final class MapsModule {
+    /** Whose lairs a map leads to. */
+    static final DataComponentType<BeastGroup> GROUP = component("map_group", BeastGroup.CODEC);
+    /** The one lair, from the moment somebody holds the map for the first time. */
+    static final DataComponentType<LairTarget> TARGET = component("map_target", LairTarget.CODEC);
+
+    public static final Item LAIR_MAP = ModItems.register("lair_map", LairMapItem::new, new Item.Properties().stacksTo(1));
+    public static final MenuType<MapTableMenu> MAP_TABLE = Registry.register(BuiltInRegistries.MENU, Spellbeasts.id("map_table"),
+            new MenuType<>(MapTableMenu::new, FeatureFlags.VANILLA_SET));
+
+    static final SoundEvent TRAIL_SOUND = ModSounds.register("map.trail");
+    static final SoundEvent ARRIVE_SOUND = ModSounds.register("map.arrive");
+
+    private static <T> DataComponentType<T> component(String path, Codec<T> codec) {
+        return Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Spellbeasts.id(path), DataComponentType.<T>builder().persistent(codec).build());
+    }
+
+    public static void register() {
+        Pawprints.register();
+        MapTrail.register();
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            for (BeastGroup group : BeastGroup.values()) {
+                output.accept(LairMapItem.of(group));
+            }
+        });
+    }
+
+    private MapsModule() {
+    }
+}

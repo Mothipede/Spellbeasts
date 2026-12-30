@@ -1,0 +1,15 @@
+{
+  "entity.spellbeasts.scorpion": "Dunesting",
+  "subtitles.spellbeasts.beast.scorpion.ambient": "Dunesting chirrs",
+  "subtitles.spellbeasts.beast.scorpion.step": "Claws patter",
+  "subtitles.spellbeasts.beast.scorpion.hurt": "Dunesting hurts",
+  "subtitles.spellbeasts.beast.scorpion.death": "Dunesting dies",
+  "subtitles.spellbeasts.beast.scorpion.snip": "Pincers snap",
+  "subtitles.spellbeasts.beast.scorpion.rattle": "Tail rattles",
+  "subtitles.spellbeasts.beast.scorpion.sting": "Stinger stabs",
+  "subtitles.spellbeasts.beast.scorpion.dig": "Something digs",
+  "subtitles.spellbeasts.beast.scorpion.erupt": "Dunesting bursts out",
+  "subtitles.spellbeasts.beast.scorpion.flooded": "Dunesting splutters",
+  "subtitles.spellbeasts.beast.scorpion.venom": "Venom sprays",
+  "subtitles.spellbeasts.beast.scorpion.stings": "Dunesting stings"
+}

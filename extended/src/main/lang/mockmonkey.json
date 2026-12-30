@@ -1,0 +1,11 @@
+{
+  "entity.spellbeasts.mockmonkey_thrown_weapon": "Thrown Weapon",
+  "entity.spellbeasts.mockmonkey_ghost_shot": "Ghost Shot",
+  "spellbeasts.mockmonkey.not_the_last": "Nothing in this one. The last of the troop still standing holds the power",
+  "power.spellbeasts.mockmonkey.melee": "sneak and swing at nothing to throw it %s blocks for %s%% damage, every 3 seconds. It comes back",
+  "power.spellbeasts.mockmonkey.ranged": "%s ghost shots fly along, for %s%% damage each",
+  "power.spellbeasts.mockmonkey.tools": "mines the next %s of the same kind in the row. Sneak to mine only one",
+  "power.spellbeasts.mockmonkey.guard": "whoever you block or reel in is hit with %s%% of its own strength, every 3 seconds",
+  "power.spellbeasts.mockmonkey.armour": "jump again in the air, %s%% as high",
+  "subtitles.spellbeasts.power.mockmonkey": "Something whooshes"
+}

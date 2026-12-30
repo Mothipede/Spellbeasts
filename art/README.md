@@ -4,7 +4,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 
 | Where | What |
 |---|---|
-| `art/models/<id>.model` | Parts, boxes, legs and animations |
+| `art/models/<id>.model` | Parts, boxes, legs and animations. Those of Extended are in `art/models/extended` |
 | `art/beasts/<Name>.java` | The painter: colours, markings and looks |
 | `art/items.icons` | Item icons, block and particle textures and the journal's small pictures, drawn with letters |
 | `art/mod.icons` | The picture of the mod for lists, drawn the same way; `run.ps1 items` makes it too |
@@ -24,15 +24,15 @@ art\run.ps1 all                    everything, the item icons and the contact sh
 art\run.ps1 voices                 all sounds
 art\run.ps1 voices emberwolf/howl  only sounds with this in their name
 ```
-It writes:
-- `src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
-- `src/main/resources/assets/spellbeasts/textures/item/*.png`, `block/` and `particle/` from `art/items.icons`, and `build/art/items.png` to look at.
-- `src/main/resources/assets/spellbeasts/textures/gui/sprites/journal/`: `<id>.png`, a painted head made from the model (or what `head()` names in the painter), the open book, and the small pictures from `art/items.icons`.
+It writes into the base mod, `base/`, or into `extended/` if the file is there already. So move a new picture or sound of Extended there once:
+- `<mod>/src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
+- `<mod>/src/main/resources/assets/spellbeasts/textures/item/*.png`, `block/` and `particle/` from `art/items.icons`, and `build/art/items.png` to look at.
+- `<mod>/src/main/resources/assets/spellbeasts/textures/gui/sprites/journal/`: `<id>.png`, a painted head made from the model (or what `head()` names in the painter), the open book, and the small pictures from `art/items.icons`.
 - `build/art/<id>_views.png`, `_anims.png`, `_textures.png` and `_warnings.png` to look at. They are not committed. The last one shows every wind-up from 10 blocks away as a black shape and at night: if two look alike, rework one.
 
 It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
 
-The build itself writes `<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...) from every model file, into `build/generated/models`. They are not in the repository, so a change in a model is in the game after the next build.
+The build itself writes `<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...) from every model file, into `build/generated/models` of its mod. They are not in the repository, so a change in a model is in the game after the next build.
 
 ## The model file
 Pixels, 16 to a block. **y points up, the ground is 0, the creature looks towards -z, its left is +x.** Pivots and boxes are absolute, as if no part were turned. Turns are the game's own, in degrees: `rx+` tips a nose down and swings a foot back, `ry+` turns the face to its right, `rz+` swings a foot to its right (and a head to its left).
@@ -86,7 +86,7 @@ Style: 16 pixels to a block. Four or five tones to a colour, light from above, o
 ## Voices
 No recordings: `Recipes.java` builds each sound from a throat (`Voice`: pitch, size of the mouth, vowels, breath, growl), noise, struck metal and thuds, and `Vorbis.java` writes it as OGG, mono, 32 kHz. The same recipe always gives the same file.
 
-`make("razorback/hurt", 3, HURT, t -> ...)` writes three takes to `src/main/resources/assets/spellbeasts/sounds/razorback/hurt1.ogg` to `hurt3.ogg`. Name them in `src/main/sounds/razorback.json`: `"sounds": ["spellbeasts:razorback/hurt1", ...]`. A game test finds files that are missing or that nothing plays.
+`make("razorback/hurt", 3, HURT, t -> ...)` writes three takes to `<mod>/src/main/resources/assets/spellbeasts/sounds/razorback/hurt1.ogg` to `hurt3.ogg`. Name them in `base/src/main/sounds/razorback.json`: `"sounds": ["spellbeasts:razorback/hurt1", ...]`. A game test finds files that are missing or that nothing plays.
 
 - **Size** of the mouth, against a human's, says more about the body than the pitch does. **Curves** are `"0:120 .3:180 1:90"`: how far through the sound, and the value there.
 - It prints length, peak, loudness, pitch at the loudest moment (0: none, or too rough to tell) and the ten pairs of creatures that sound most alike. `build/art/voices/<creature>.png` shows each take, time to the right and pitch upwards.

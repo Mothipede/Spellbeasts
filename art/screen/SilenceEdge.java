@@ -28,7 +28,7 @@ public final class SilenceEdge {
                 image.setRGB(x, y, (int) (alpha * 255) << 24 | colour);
             }
         }
-        File file = new File("src/main/resources/assets/spellbeasts/textures/misc/silence.png");
+        File file = new File("base/src/main/resources/assets/spellbeasts/textures/misc/silence.png");
         file.getParentFile().mkdirs();
         ImageIO.write(image, "png", file);
     }

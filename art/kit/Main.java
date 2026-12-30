@@ -17,8 +17,7 @@ import javax.imageio.ImageIO;
  * {@code Main voices} makes the sounds, which take a minute and so are not part of "all".
  */
 public final class Main {
-    private static final Path PREVIEW = Path.of("build/art"), ASSETS = Path.of("src/main/resources/assets/spellbeasts/textures"),
-        JOURNAL = ASSETS.resolve(Journal.FOLDER);
+    private static final Path PREVIEW = Path.of("build/art");
 
     /** Where the camera of the frame strips stands, see {@link Render.Camera}. */
     private static double yaw = 62;
@@ -70,18 +69,18 @@ public final class Main {
     }
 
     private static void items() throws IOException {
-        save(Journal.book(false), JOURNAL.resolve("book.png"));
-        save(Journal.book(true), JOURNAL.resolve("book_gold.png"));
-        for (String file : new String[] {"items", "mod", "curse"}) save(Icons.make(Path.of("art/" + file + ".icons"), ASSETS), PREVIEW.resolve(file + ".png"));
+        save(Journal.book(false), Mods.asset(Journal.FOLDER + "book.png"));
+        save(Journal.book(true), Mods.asset(Journal.FOLDER + "book_gold.png"));
+        for (String file : new String[] {"items", "mod", "curse"}) save(Icons.make(Path.of("art/" + file + ".icons")), PREVIEW.resolve(file + ".png"));
     }
 
     /** Loads, checks, paints and saves one creature. */
     private static Ready make(String name) throws Exception {
         Creature c = (Creature) Class.forName("beasts." + name).getDeclaredConstructor().newInstance();
-        Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
+        Model m = Model.load(Mods.model(c.id()));
         c.looks().stream().flatMap(look -> Check.flicker(m, c.hidden(look)).stream()).distinct().forEach(s -> System.out.println("FLICKER " + s));
         Map<Creature.Look, List<Tex>> looks = new java.util.LinkedHashMap<>();
-        Path dir = ASSETS.resolve("entity/" + c.folder());
+        String folder = "textures/entity/" + c.folder() + "/";
         for (Creature.Look look : c.looks()) {
             List<Tex> frames = new ArrayList<>();
             for (int i = 0; i < look.frames(); i++) {
@@ -89,14 +88,14 @@ public final class Main {
                 c.paint(t, look, i);
                 t.finish();
                 frames.add(t);
-                if (look.glow() != null) save(t.image(t.glow), dir.resolve(look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));
+                if (look.glow() != null) save(t.image(t.glow), Mods.asset(folder + look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));
                 else if (t.glows()) throw new IllegalStateException(look.name() + " glows but has no glow file");
             }
-            save(frames.getFirst().image(frames.getFirst().base), dir.resolve(look.base() + ".png"));
+            save(frames.getFirst().image(frames.getFirst().base), Mods.asset(folder + look.base() + ".png"));
             looks.put(look, frames);
         }
         BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
-        if (head != null && c.folder().equals(c.id())) save(head, JOURNAL.resolve(c.id() + ".png"));
+        if (head != null && c.folder().equals(c.id())) save(head, Mods.asset(Journal.FOLDER + c.id() + ".png"));
         return new Ready(c, m, looks);
     }
 

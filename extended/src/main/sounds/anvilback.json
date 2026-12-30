@@ -1,0 +1,3 @@
+{
+  "power.anvilback": {"subtitle": "subtitles.spellbeasts.power.anvilback", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.6, "volume": 0.2}]}
+}

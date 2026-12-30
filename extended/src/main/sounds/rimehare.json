@@ -1,0 +1,3 @@
+{
+  "power.rimehare": {"subtitle": "subtitles.spellbeasts.power.rimehare", "sounds": [{"name": "minecraft:entity.ice_ball.break", "type": "event", "pitch": 0.7, "volume": 1}]}
+}

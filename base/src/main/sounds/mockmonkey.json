@@ -1,0 +1,13 @@
+{
+  "beast.mockmonkey.ambient": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.ambient", "sounds": ["spellbeasts:mockmonkey/ambient1", "spellbeasts:mockmonkey/ambient2", "spellbeasts:mockmonkey/ambient3", "spellbeasts:mockmonkey/ambient4", "spellbeasts:mockmonkey/ambient5"]},
+  "beast.mockmonkey.hurt": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.hurt", "sounds": ["spellbeasts:mockmonkey/hurt1", "spellbeasts:mockmonkey/hurt2", "spellbeasts:mockmonkey/hurt3"]},
+  "beast.mockmonkey.death": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.death", "sounds": ["spellbeasts:mockmonkey/death1", "spellbeasts:mockmonkey/death2"]},
+  "beast.mockmonkey.chatter": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.chatter", "sounds": ["spellbeasts:mockmonkey/chatter1", "spellbeasts:mockmonkey/chatter2", "spellbeasts:mockmonkey/chatter3"]},
+  "beast.mockmonkey.scream": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.scream", "sounds": ["spellbeasts:mockmonkey/scream1", "spellbeasts:mockmonkey/scream2", "spellbeasts:mockmonkey/scream3"]},
+  "beast.mockmonkey.slam": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.slam", "sounds": ["spellbeasts:mockmonkey/slam1", "spellbeasts:mockmonkey/slam2"]},
+  "beast.mockmonkey.claws": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.claws", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.mockmonkey.rustle": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.rustle", "sounds": [{"name": "minecraft:block.sweet_berry_bush.pick_berries", "type": "event", "pitch": 0.8, "volume": 0.7}]},
+  "beast.mockmonkey.throw": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.throw", "sounds": [{"name": "minecraft:entity.snowball.throw", "type": "event", "pitch": 0.9, "volume": 1}]},
+  "beast.mockmonkey.crack": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.crack", "sounds": [{"name": "minecraft:block.stone.break", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.mockmonkey.catch": {"subtitle": "subtitles.spellbeasts.beast.mockmonkey.catch", "sounds": [{"name": "minecraft:entity.item.pickup", "type": "event", "pitch": 0.7, "volume": 1}]}
+}

@@ -1,0 +1,15 @@
+{
+  "entity.spellbeasts.anvilback": "Anvilback",
+  "entity.spellbeasts.anvilback_boulder": "Boulder",
+  "subtitles.spellbeasts.beast.anvilback.ambient": "Anvilback grunts",
+  "subtitles.spellbeasts.beast.anvilback.step": "Heavy footsteps",
+  "subtitles.spellbeasts.beast.anvilback.hurt": "Anvilback hurts",
+  "subtitles.spellbeasts.beast.anvilback.death": "Anvilback dies",
+  "subtitles.spellbeasts.beast.anvilback.clang": "Shell clangs",
+  "subtitles.spellbeasts.beast.anvilback.rear": "Anvilback rears up",
+  "subtitles.spellbeasts.beast.anvilback.slam": "Anvilback slams the ground",
+  "subtitles.spellbeasts.beast.anvilback.butt": "Anvilback rams",
+  "subtitles.spellbeasts.beast.anvilback.rake": "Anvilback rakes the ground",
+  "subtitles.spellbeasts.beast.anvilback.spin": "Shell scrapes the ground",
+  "subtitles.spellbeasts.beast.anvilback.hammer": "Hammer rings"
+}
