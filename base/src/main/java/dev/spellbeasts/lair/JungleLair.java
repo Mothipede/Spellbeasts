@@ -345,7 +345,10 @@ final class JungleLair extends LairDesign {
                         temple(level, chunk, side == 0 && (y == 3 || y == 4) || side == 2 && y == 3 ? Blocks.DYED_TERRACOTTA.red() : Blocks.STONE_BRICKS, C + across, y0 + 4 + y, TOP - 2);
                     }
                 }
-                put(level, chunk, Blocks.STONE_BRICK_SLAB, C + across, y0 + 5 + comb[side], TOP - 2);
+                int top = y0 + 5 + comb[side];
+                if (broken(C + across, TOP - 2) - 0.03 * top >= 1) {
+                    put(level, chunk, Blocks.STONE_BRICK_SLAB, C + across, top, TOP - 2);
+                }
             }
         }
 
