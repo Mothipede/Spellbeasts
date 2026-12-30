@@ -27,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -122,7 +124,7 @@ public final class PlaceTests {
         });
     }
 
-    /** Everything has to touch something that touches the ground, if only at a corner. */
+    /** Everything has to touch something that touches the ground, if only at a corner, and chains and lanterns what they hang from. */
     public static void nothingFloats(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
         Set<BlockPos> held = new HashSet<>();
         ArrayDeque<BlockPos> open = new ArrayDeque<>();
@@ -138,8 +140,23 @@ public final class PlaceTests {
             }
         }
         for (BlockPos pos : blocks(around)) {
-            helper.assertTrue(!isThing(level, pos) || held.contains(pos), name + level.getBlockState(pos) + " floats at " + pos);
+            BlockState state = level.getBlockState(pos);
+            helper.assertTrue(!isThing(level, pos) || held.contains(pos), name + state + " floats at " + pos);
+            helper.assertTrue(!(state.getBlock() instanceof LanternBlock) || state.canSurvive(level, pos), name + "nothing holds the lantern at " + pos);
+            // One that lies on the ground needs no holding.
+            if (state.getBlock() instanceof ChainBlock && (state.getValue(ChainBlock.AXIS) == Direction.Axis.Y || !isThing(level, pos.below()))) {
+                for (Direction end : Direction.values()) {
+                    // Only the lower end of one that hangs down may be free.
+                    helper.assertTrue(end == Direction.DOWN || end.getAxis() != state.getValue(ChainBlock.AXIS) || holdsChain(level, pos.relative(end), end.getAxis()),
+                            name + "the chain at " + pos + " ends in the air, " + end);
+                }
+            }
         }
+    }
+
+    private static boolean holdsChain(ServerLevel level, BlockPos pos, Direction.Axis axis) {
+        BlockState state = level.getBlockState(pos);
+        return state.getBlock() instanceof ChainBlock ? state.getValue(ChainBlock.AXIS) == axis : isThing(level, pos);
     }
 
     private static Iterable<BlockPos> blocks(BoundingBox box) {
