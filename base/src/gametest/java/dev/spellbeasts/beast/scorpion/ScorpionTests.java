@@ -299,8 +299,9 @@ public final class ScorpionTests {
         List<Attack> rareOnes = ScorpionModule.TYPE.rareAttacks();
         helper.onEachTick(() -> {
             player.setHealth(20);
-            // Now near, now as far away as there is room.
-            Vec3 at = helper.absoluteVec(new Vec3(4, 2, helper.getTick() % 200 < 100 ? 6.5 : 1));
+            // From corner to corner. Across the middle it would be just too near to burrow at times, wherever it stands.
+            double corner = helper.getTick() % 200 < 100 ? 6.5 : 1;
+            Vec3 at = helper.absoluteVec(new Vec3(corner, 2, corner));
             player.snapTo(at.x, at.y, at.z, 0, 0);
             beast.setTarget(player);
             if (beast.currentAttack() != null) {
