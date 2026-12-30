@@ -49,7 +49,7 @@ final class ReadingRoomPiece extends PlacePiece {
 
     /** Nothing but blocks of the normal game. */
     private static final Materials WOOD = new Materials(Blocks.DARK_OAK_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.STRIPPED_SPRUCE_LOG,
-            Blocks.WATER, Blocks.BONE_BLOCK, Direction.Axis.X, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(),
+            Blocks.WATER, Blocks.STRIPPED_PALE_OAK_WOOD, Direction.Axis.X, Blocks.WOOL.pick(DyeColor.WHITE).defaultBlockState(),
             Stream.of(DyeColor.RED, DyeColor.BLUE, DyeColor.GREEN, DyeColor.YELLOW).map(color -> Blocks.DYED_TERRACOTTA.pick(color).defaultBlockState()).toList(), "sunken");
 
     /**
@@ -117,8 +117,8 @@ final class ReadingRoomPiece extends PlacePiece {
                     fill(level, chunk, made.log, i, DEPTH, wall, i, EAVES - 1, wall);
                     fill(level, chunk, made.log, wall, DEPTH, i, wall, EAVES - 1, i);
                 } else {
-                    put(level, chunk, books(i, DEPTH, wall), i, DEPTH, wall);
-                    put(level, chunk, books(wall, DEPTH, i), wall, DEPTH, i);
+                    put(level, chunk, Blocks.BOOKSHELF, i, DEPTH, wall);
+                    put(level, chunk, Blocks.BOOKSHELF, wall, DEPTH, i);
                 }
             }
         }
@@ -152,18 +152,14 @@ final class ReadingRoomPiece extends PlacePiece {
         }
     }
 
-    private Block books(int x, int y, int z) {
-        return chance(x, y, z, 4) == 0 ? made.book(chance(x, y + 7, z, made.covers.size())) : Blocks.BOOKSHELF;
-    }
-
     /** The ink in it is level with the lake and with the gallery, so that one can climb out again. */
     private void basin(WorldGenLevel level, BoundingBox chunk) {
         int far = SIZE - 1 - EDGE;
         for (int y = 1; y < DEPTH - 1; y++) {
             for (int i = EDGE - 1; i <= far + 1; i++) {
                 for (int side : new int[] {EDGE - 1, far + 1}) {
-                    put(level, chunk, books(i, y, side), i, y, side);
-                    put(level, chunk, books(side, y, i), side, y, i);
+                    put(level, chunk, Blocks.BOOKSHELF, i, y, side);
+                    put(level, chunk, Blocks.BOOKSHELF, side, y, i);
                 }
             }
         }
@@ -206,7 +202,7 @@ final class ReadingRoomPiece extends PlacePiece {
                     // The raised bands of the spine.
                     placeBlock(level, made.planks.defaultBlockState(), x, y + 2, z, chunk);
                 }
-                if ((x == 0 || x == SIZE - 1) && chance(x, y, z, 3) == 0) {
+                if ((x == 0 || x == SIZE - 1) && (z - MIDDLE) % 4 == 0) {
                     // Loose pages hang from the eaves.
                     placeBlock(level, made.loose, x, y, z, chunk);
                 }

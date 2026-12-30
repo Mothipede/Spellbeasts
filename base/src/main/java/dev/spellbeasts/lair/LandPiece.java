@@ -20,10 +20,10 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
- * What the lairs on dry land have in common: land that is moved to fit them, trodden trails, winding ways down, and roots,
- * trunks and fallen pillars that go in any direction.
+ * What the lairs on dry land and the places of the Binders have in common: land that is moved to fit them, trodden trails,
+ * winding ways down, and roots, trunks and fallen pillars that go in any direction.
  */
-abstract class LandPiece extends LairPiece {
+public abstract class LandPiece extends LairPiece {
     protected LandPiece(StructurePieceType type, Layout layout, BlockPos door, Direction ahead) {
         super(type, layout, door, ahead);
     }
@@ -84,7 +84,7 @@ abstract class LandPiece extends LairPiece {
      * @param half   half its width
      * @param height from the floor to the ceiling
      */
-    protected record Way(double half, int height, double[]... points) {
+    public record Way(double half, int height, double[]... points) {
         /** What this column has to do with it, or null if it is further away than this. */
         Step at(int x, int z, double reach) {
             double nearest = half + reach;
@@ -129,7 +129,7 @@ abstract class LandPiece extends LairPiece {
      * @param floor  the lowest free block
      * @param isHalf whether a slab lies on the floor
      */
-    protected record Step(double away, double along, int floor, boolean isHalf) {
+    public record Step(double away, double along, int floor, boolean isHalf) {
     }
 
     /** The rock around a way, but nothing above the land. Build it before anything that the way leads to is hollowed out. */

@@ -22,10 +22,12 @@ public final class BinderStructure extends Structure {
             settingsCodec(instance),
             StringRepresentable.fromEnum(Kind::values).fieldOf("site").forGetter(structure -> structure.kind)
     ).apply(instance, BinderStructure::new));
-    /** How much higher one side may be than the other. The terrain is smoothed around the place for the rest. */
-    private static final int MAX_SLOPE = 5;
+    /** How much higher one side of the yard may be than the other. The piece evens it out. */
+    private static final int MAX_SLOPE = 6;
+    /** So wide is the edge of a piece in which its ground runs out into the land. */
+    private static final int EDGE = 4;
     /** At least as high as what stands above the ground. */
-    private static final int HEIGHT = 20;
+    private static final int HEIGHT = 24;
     /** Blocks between a camp or the hold and a lair. */
     private static final int MARGIN = 8;
 
@@ -43,7 +45,7 @@ public final class BinderStructure extends Structure {
         }
         int half = kind.size / 2;
         BlockPos corner = context.chunkPos().getBlockAt(8 - half, 0, 8 - half);
-        int[] heights = IntStream.of(0, half, kind.size - 1).flatMap(x -> IntStream.of(0, half, kind.size - 1)
+        int[] heights = IntStream.of(EDGE, half, kind.size - 1 - EDGE).flatMap(x -> IntStream.of(EDGE, half, kind.size - 1 - EDGE)
                 .map(z -> context.chunkGenerator().getFirstFreeHeight(corner.getX() + x, corner.getZ() + z,
                         Heightmap.Types.WORLD_SURFACE_WG, context.heightAccessor(), context.randomState()))).sorted().toArray();
         int last = heights.length - 1;
