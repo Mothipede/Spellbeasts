@@ -389,7 +389,7 @@ public final class Mockmonkey extends BeastEntity {
     /** What it does with its claws: strikes who is in reach, or leaps down at who isn't. Null if it is no time for either. */
     private @Nullable Attack upClose(LivingEntity target, double distance, long now) {
         if (distance < RAKE.reach() && Math.abs(target.getY() - getY()) < 1.5) {
-            return isRare() && random.nextInt(3) == 0 ? FRENZY : RAKE;
+            return choose().add(true, RAKE, 3).add(isRare(), FRENZY, isCrowded() ? 6 : 2).pick();
         }
         double away = target.position().subtract(position()).horizontalDistance();
         boolean itsTurn = fellows().stream().noneMatch(monkey -> now < monkey.nextPounce);
@@ -402,10 +402,7 @@ public final class Mockmonkey extends BeastEntity {
             return null;
         }
         nextPounce = now + POUNCE_EVERY;
-        if (canSwing && random.nextInt(3) > 0) {
-            return SWING;
-        }
-        return isRare() && random.nextBoolean() ? SLAM : POUNCE;
+        return choose().add(canSwing, SWING, 4).add(isRare(), SLAM, 3).add(true, POUNCE, 3).pick();
     }
 
     /** From one of its hops to its next: long enough that each of the others has its turn in between. */
