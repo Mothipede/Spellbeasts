@@ -14,14 +14,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** What a cursed player sees: the effects, the armour that stays on, and a night on which they are hunted. */
+/** What a cursed player sees: the effects, the cursed items, and a night on which they are hunted. */
 public final class CursePictures implements FabricClientGameTest {
     // The size of the window, because the interface is laid out for it.
     private static final int WIDTH = 854;
     private static final int HEIGHT = 480;
-    /** Where the four pieces of armour are in the inventory, from the middle of the screen. */
-    private static final int ARMOUR_X = -72;
+    /** Where the helmet and the first place of the hotbar are in the inventory, from the middle of the screen. */
+    private static final int LEFT = -72;
     private static final int ARMOUR_Y = -67;
+    private static final int HOTBAR_Y = 67;
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -43,20 +44,22 @@ public final class CursePictures implements FabricClientGameTest {
             }
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
                 DeathCurse.curse(player, ClingerModule.TYPE);
-                player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
                 DeathCurse.curse(player, RiptailModule.TYPE);
                 DeathCurse.curse(player, RazorbackModule.TYPE);
+                player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+                DeathCurse.curseItem(player);
+                player.getInventory().setItem(0, new ItemStack(Items.DIAMOND_SWORD));
+                DeathCurse.curseItem(player);
             });
             context.waitTicks(40);
             sheet.shoot("cursed three times");
             context.getInput().pressKey(options -> options.keyInventory);
             context.waitForScreen(InventoryScreen.class);
-            point(context, 0);
-            sheet.shoot("helmet, by a night hunter");
-            point(context, 1);
-            sheet.shoot("chestplate, by a beast");
+            point(context, ARMOUR_Y);
+            sheet.shoot("helmet, by a Binder");
+            point(context, HOTBAR_Y);
+            sheet.shoot("sword, by a Binder");
             context.setScreen(() -> null);
             world.getServer().runCommand("execute as @p run spellbeasts cursednight");
             // Until the sky has its full colour, but before the hunter gets here.
@@ -66,12 +69,12 @@ public final class CursePictures implements FabricClientGameTest {
         sheet.save();
     }
 
-    /** Holds the mouse over a piece of worn armour, counted from the helmet. */
-    private static void point(ClientGameTestContext context, int piece) {
+    /** Holds the mouse over the first item at this height. */
+    private static void point(ClientGameTestContext context, int below) {
         double[] cursor = context.computeOnClient(client -> {
             var window = client.getWindow();
-            double x = window.getGuiScaledWidth() / 2.0 + ARMOUR_X;
-            double y = window.getGuiScaledHeight() / 2.0 + ARMOUR_Y + piece * 18;
+            double x = window.getGuiScaledWidth() / 2.0 + LEFT;
+            double y = window.getGuiScaledHeight() / 2.0 + below;
             return new double[] {x * window.getGuiScale(), y * window.getGuiScale()};
         });
         context.getInput().setCursorPos(cursor[0], cursor[1]);

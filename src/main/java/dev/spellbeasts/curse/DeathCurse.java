@@ -6,14 +6,18 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.util.ModSounds;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -46,12 +50,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
+import org.jspecify.annotations.Nullable;
 
 /**
- * What it costs to be killed by a beast: a use of every rune, an {@link Affliction}, and Curse of Binding on a piece of the
- * armour that was worn.
- * Neither milk nor another death ends it. A win over the same kind of beast lifts both. The night hunters count as one kind,
- * because nobody can choose which of them comes.
+ * What it costs to be killed by a beast or a Binder: a use of every rune and a curse. A beast leaves an {@link Affliction}.
+ * The Binders and the Keymaster put a curse of the game on an item: Binding on what can be worn, Vanishing on anything else.
+ * Neither milk nor another death ends it, only a win over the same kind. The night hunters count as one kind, because nobody
+ * can choose which of them comes, and so do all Binders.
  */
 public final class DeathCurse {
     private static final int CHECK_EVERY = 20;
@@ -59,8 +64,10 @@ public final class DeathCurse {
     private static final double SHARED_WITHIN = 32;
     /** A pack is beaten when none that carries its power is left this near. */
     private static final double PACK_WITHIN = 32;
-    private static final List<EquipmentSlot> ARMOUR =
-            List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET);
+    private static final Identifier BINDERS = Spellbeasts.id("binder");
+    /** What a Binder may curse besides the hotbar. */
+    private static final List<EquipmentSlot> WORN =
+            List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND);
 
     private static final AttachmentType<List<Curse>> CURSES = AttachmentRegistry.create(Spellbeasts.id("death_curses"),
             builder -> builder.persistent(Curse.CODEC.listOf()).copyOnDeath());
@@ -68,14 +75,14 @@ public final class DeathCurse {
     private static final SoundEvent LIFTED = ModSounds.register("death_curse.lifted");
 
     /**
-     * @param beast      the kind that killed the player
-     * @param affliction what it does to them; each only once at a time
-     * @param id         tells the armour that belongs to this curse from that of earlier ones
+     * @param beast      the kind that killed the player, or {@link #BINDERS}
+     * @param affliction what it does to them; each only once at a time. The Binders leave none
+     * @param id         tells the items that belong to this curse from those of earlier ones
      */
-    record Curse(Identifier beast, Affliction affliction, UUID id) {
+    record Curse(Identifier beast, Optional<Affliction> affliction, UUID id) {
         private static final Codec<Curse> CODEC = RecordCodecBuilder.create(fields -> fields.group(
                 Identifier.CODEC.fieldOf("beast").forGetter(Curse::beast),
-                Affliction.CODEC.fieldOf("affliction").forGetter(Curse::affliction),
+                Affliction.CODEC.optionalFieldOf("affliction").forGetter(Curse::affliction),
                 UUIDUtil.CODEC.fieldOf("id").forGetter(Curse::id)).apply(fields, Curse::new));
     }
 
@@ -93,13 +100,15 @@ public final class DeathCurse {
         ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, AFTER_THE_COPY);
         ServerPlayerEvents.AFTER_RESPAWN.register(AFTER_THE_COPY, (oldPlayer, newPlayer, alive) -> check(newPlayer));
         ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
-            if (victim instanceof BeastEntity beast) {
-                onBeaten(beast, source);
+            if (victim instanceof Binder) {
+                onBeaten(victim, BINDERS, source);
+            } else if (victim instanceof BeastEntity beast && !beast.isBorrowed() && !isPackLeft(beast)) {
+                onBeaten(beast, beast.beastType().id(), source);
             }
         });
         // Milk, a totem and commands. A curse that is being lifted is no longer on the list by then.
         ServerMobEffectEvents.ALLOW_EARLY_REMOVE.register((effect, entity, context) -> !(entity instanceof ServerPlayer player)
-                || of(player).stream().noneMatch(curse -> effect.is(curse.affliction().effect())));
+                || of(player).stream().flatMap(curse -> curse.affliction().stream()).noneMatch(affliction -> effect.is(affliction.effect())));
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
                 // The whole word needs the rights: whoever registers it first decides that for all its parts.
                 Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
@@ -131,77 +140,109 @@ public final class DeathCurse {
     /** Called while a dead player still has their things. */
     public static void onDeath(ServerPlayer player, DamageSource source) {
         // The fire or the fall after its blow is its kill too.
-        LivingEntity killer = source.getEntity() instanceof BeastEntity beast ? beast : player.getKillCredit();
-        if (SpellbeastsConfig.get().deathCurse && killer instanceof BeastEntity beast && !beast.isBorrowed()) {
-            if (Runes.loseUse(player) > 0) {
-                player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.runes"));
-            }
-            curse(player, beast.beastType());
+        LivingEntity killer = source.getEntity() instanceof LivingEntity direct && canCurse(direct) ? direct : player.getKillCredit();
+        if (!SpellbeastsConfig.get().deathCurse || !canCurse(killer)) {
+            return;
         }
+        if (Runes.loseUse(player) > 0) {
+            player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.runes"));
+        }
+        if (killer instanceof BeastEntity beast) {
+            curse(player, beast.beastType());
+        } else {
+            curseItem(player);
+        }
+    }
+
+    private static boolean canCurse(@Nullable LivingEntity killer) {
+        return killer instanceof Binder || killer instanceof BeastEntity beast && !beast.isBorrowed();
     }
 
     /** Nothing happens to someone who has the curse of this kind already, or all three afflictions. */
     static void curse(ServerPlayer player, BeastType<?> type) {
-        List<Curse> curses = new ArrayList<>(of(player));
+        List<Curse> curses = of(player);
         List<Affliction> free = Arrays.stream(Affliction.values())
-                .filter(affliction -> curses.stream().noneMatch(curse -> curse.affliction() == affliction)).toList();
+                .filter(affliction -> curses.stream().noneMatch(curse -> curse.affliction().equals(Optional.of(affliction)))).toList();
         if (free.isEmpty() || curses.stream().anyMatch(curse -> isSameKind(curse.beast(), type.id()))) {
             return;
         }
         // A night hunter leaves its own, the others any.
         Affliction affliction = free.stream().filter(one -> one.getSerializedName().equals(type.id().getPath()))
                 .findFirst().orElseGet(() -> Util.getRandom(free, player.getRandom()));
-        Curse curse = new Curse(type.id(), affliction, UUID.randomUUID());
-        curses.add(curse);
-        player.setAttached(CURSES, List.copyOf(curses));
-        bindArmour(player, curse);
+        add(player, new Curse(type.id(), Optional.of(affliction), UUID.randomUUID()));
         player.sendSystemMessage(Component.translatable(type.curse() ? "spellbeasts.death_curse.by_hunter" : "spellbeasts.death_curse.by_beast",
                 type.displayName(), Component.translatable("spellbeasts.death_curse." + affliction.getSerializedName())));
     }
 
-    /** One worn piece, if there is one that isn't bound yet. */
-    private static void bindArmour(ServerPlayer player, Curse curse) {
-        Holder<Enchantment> binding = binding(player);
-        List<ItemStack> worn = ARMOUR.stream().map(player::getItemBySlot)
-                .filter(stack -> !stack.isEmpty() && binding.value().canEnchant(stack)
-                        && EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(binding) == 0).toList();
-        if (!worn.isEmpty()) {
-            ItemStack stack = Util.getRandom(worn, player.getRandom());
-            stack.enchant(binding, 1);
-            stack.set(CurseMark.COMPONENT, new CurseMark(player.getUUID(), curse.id(), curse.beast()));
-        }
+    private static void add(ServerPlayer player, Curse curse) {
+        List<Curse> curses = new ArrayList<>(of(player));
+        curses.add(curse);
+        player.setAttached(CURSES, List.copyOf(curses));
     }
 
-    private static Holder<Enchantment> binding(ServerPlayer player) {
-        return player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.BINDING_CURSE);
+    /**
+     * One more thing that was worn or in the hotbar with every death by a Binder. It is only marked here and gets its curse once
+     * the player has it back: with Vanishing on it, it would be gone at once.
+     */
+    static void curseItem(ServerPlayer player) {
+        List<ItemStack> free = Stream.concat(WORN.stream().map(player::getItemBySlot),
+                        IntStream.range(0, Inventory.getSelectionSize()).mapToObj(player.getInventory()::getItem))
+                .filter(stack -> !stack.isEmpty() && !stack.has(CurseMark.COMPONENT) && curseFor(player, stack).value().canEnchant(stack)
+                        && EnchantmentHelper.getEnchantmentsForCrafting(stack).getLevel(curseFor(player, stack)) == 0).toList();
+        if (free.isEmpty()) {
+            return;
+        }
+        if (of(player).stream().noneMatch(DeathCurse::isByBinders)) {
+            add(player, new Curse(BINDERS, Optional.empty(), UUID.randomUUID()));
+        }
+        Curse curse = of(player).stream().filter(DeathCurse::isByBinders).findFirst().orElseThrow();
+        ItemStack stack = Util.getRandom(free, player.getRandom());
+        stack.set(CurseMark.COMPONENT, new CurseMark(player.getUUID(), curse.id()));
+        player.sendSystemMessage(Component.translatable("spellbeasts.death_curse.by_binder", stack.getHoverName(),
+                curseFor(player, stack).value().description()));
+    }
+
+    private static boolean isByBinders(Curse curse) {
+        return curse.beast().equals(BINDERS);
+    }
+
+    /** Binding for what can be worn, or else Vanishing. */
+    private static Holder<Enchantment> curseFor(ServerPlayer player, ItemStack stack) {
+        var enchantments = player.registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        Holder<Enchantment> binding = enchantments.getOrThrow(Enchantments.BINDING_CURSE);
+        return binding.value().canEnchant(stack) ? binding : enchantments.getOrThrow(Enchantments.VANISHING_CURSE);
     }
 
     // While it lasts
 
-    /** Keeps the effects going, and frees armour whose curse is over, also if it lay somewhere else when that happened. */
+    /** Keeps the effects going and the items as they should be. */
     private static void check(ServerPlayer player) {
         if (!SpellbeastsConfig.get().deathCurse && !of(player).isEmpty()) {
             lift(player, curse -> true);
         }
         for (Curse curse : of(player)) {
-            if (!player.hasEffect(curse.affliction().effect())) {
-                player.addEffect(new MobEffectInstance(curse.affliction().effect(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true));
-            }
+            curse.affliction().filter(affliction -> !player.hasEffect(affliction.effect())).ifPresent(affliction -> player.addEffect(
+                    new MobEffectInstance(affliction.effect(), MobEffectInstance.INFINITE_DURATION, 0, false, false, true)));
         }
-        freeArmour(player);
+        checkItems(player);
     }
 
-    private static void freeArmour(ServerPlayer player) {
+    /** Curses what the Binders have marked, and frees it when that is over, also if it lay somewhere else when that happened. */
+    private static void checkItems(ServerPlayer player) {
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             CurseMark mark = stack.get(CurseMark.COMPONENT);
             // Somebody else's says nothing about whether that player is still cursed.
-            if (mark != null && mark.owner().equals(player.getUUID())
-                    && of(player).stream().noneMatch(curse -> curse.id().equals(mark.curse()))) {
+            if (mark == null || !mark.owner().equals(player.getUUID())) {
+                continue;
+            }
+            Holder<Enchantment> enchantment = curseFor(player, stack);
+            if (of(player).stream().anyMatch(curse -> isByBinders(curse) && curse.id().equals(mark.curse()))) {
+                stack.enchant(enchantment, 1);
+            } else {
                 stack.remove(CurseMark.COMPONENT);
-                Holder<Enchantment> binding = binding(player);
-                EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.removeIf(binding::equals));
+                EnchantmentHelper.updateEnchantments(stack, enchantments -> enchantments.removeIf(enchantment::equals));
             }
         }
     }
@@ -213,20 +254,20 @@ public final class DeathCurse {
 
     // Getting rid of it
 
-    private static void onBeaten(BeastEntity beast, DamageSource source) {
-        ServerPlayer winner = source.getEntity() instanceof ServerPlayer player ? player
-                : beast.getKillCredit() instanceof ServerPlayer player ? player : null;
-        if (winner == null || !(beast.level() instanceof ServerLevel level) || beast.isBorrowed()) {
-            return;
-        }
-        boolean isPackLeft = !level.getEntitiesOfClass(BeastEntity.class, beast.getBoundingBox().inflate(PACK_WITHIN),
+    private static boolean isPackLeft(BeastEntity beast) {
+        return !beast.level().getEntitiesOfClass(BeastEntity.class, beast.getBoundingBox().inflate(PACK_WITHIN),
                 other -> other != beast && other.isAlive() && other.beastType() == beast.beastType() && other.holdsPower()).isEmpty();
-        if (isPackLeft) {
+    }
+
+    private static void onBeaten(LivingEntity loser, Identifier kind, DamageSource source) {
+        ServerPlayer winner = source.getEntity() instanceof ServerPlayer player ? player
+                : loser.getKillCredit() instanceof ServerPlayer player ? player : null;
+        if (winner == null || !(loser.level() instanceof ServerLevel level)) {
             return;
         }
         for (ServerPlayer player : List.copyOf(level.players())) {
-            if (player == winner || player.isAlive() && player.distanceTo(beast) < SHARED_WITHIN) {
-                lift(player, curse -> isSameKind(curse.beast(), beast.beastType().id()));
+            if (player == winner || player.isAlive() && player.distanceTo(loser) < SHARED_WITHIN) {
+                lift(player, curse -> isSameKind(curse.beast(), kind));
             }
         }
     }
@@ -239,8 +280,8 @@ public final class DeathCurse {
         }
         // First, because as long as it is on the list its effect can't be removed.
         player.setAttached(CURSES, of(player).stream().filter(which.negate()).toList());
-        lifted.forEach(curse -> player.removeEffect(curse.affliction().effect()));
-        freeArmour(player);
+        lifted.forEach(curse -> curse.affliction().ifPresent(affliction -> player.removeEffect(affliction.effect())));
+        checkItems(player);
         player.sendOverlayMessage(Component.translatable("spellbeasts.death_curse.lifted"));
         player.level().playSound(null, player.blockPosition(), LIFTED, SoundSource.PLAYERS, 1, 1);
         player.level().sendParticles(ParticleTypes.SOUL, player.getX(), player.getY(0.6), player.getZ(), 20, 0.4, 0.5, 0.4, 0.05);
