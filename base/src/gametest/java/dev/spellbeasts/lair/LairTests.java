@@ -87,6 +87,28 @@ public final class LairTests {
         helper.succeed();
     }
 
+    /** A map is used up at the way in and in the beast's room, but not somewhere on top of the lair or behind it. */
+    @GameTest
+    public void mapsLeadAllTheWayIn(GameTestHelper helper) {
+        for (LairDesign design : Lairs.all()) {
+            for (Direction ahead : Direction.Plane.HORIZONTAL) {
+                Built lair = new Built(helper.getLevel(), design, new BlockPos(0, GROUND, 0), ahead);
+                StructureStart start = lair.start();
+                String name = design.group() + " looking " + ahead + ": ";
+                BlockPos entrance = Lairs.entrance(start);
+                helper.assertTrue(Lairs.hasReached(start, entrance), name + "not there at the way in");
+                for (BlockPos place : lair.arena()) {
+                    helper.assertTrue(Lairs.hasReached(start, place), name + "not there in the beast's room at " + place);
+                }
+                start.getBoundingBox().forAllCorners(corner -> {
+                    BlockPos onLand = corner.atY(entrance.getY());
+                    helper.assertTrue(onLand.closerThan(entrance, 12) || !Lairs.hasReached(start, onLand), name + "there already at " + onLand.subtract(entrance));
+                });
+            }
+        }
+        helper.succeed();
+    }
+
     /** Builds each lair in all four directions, and once more for every biome in which it looks different. */
     @GameTest(maxTicks = 6000)
     public void everyLairIsWhole(GameTestHelper helper) {
