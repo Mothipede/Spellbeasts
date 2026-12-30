@@ -14,6 +14,8 @@ import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.power.PowerDamage;
+import dev.spellbeasts.rune.Runes;
+import dev.spellbeasts.trophy.Trophies;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -69,6 +71,19 @@ public final class CaptureTests {
         helper.assertFalse(BeastItems.hasBeasts(sword), "A cold sword must not take a beast");
         int essence = Fixtures.count(helper, ExtendedItems.BEAST_ESSENCE);
         helper.assertTrue(essence >= 4 && essence <= 6, "Expected 4 to 6 essence at level III, got " + essence);
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** What the base mod gives for a win comes on top. */
+    @GameTest
+    public void aWinAlsoRaisesAnEnchantmentAndGivesATrophy(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD);
+        Runes.apply(sword);
+        Fixtures.kill(player, Fixtures.beast(helper, WOLF, 3, MIDDLE.add(1, 0, 0)));
+        helper.assertFalse(sword.getEnchantments().isEmpty(), "No enchantment");
+        helper.assertValueEqual(player.getInventory().countItem(Trophies.ITEM), 1, "trophies");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -384,6 +399,8 @@ public final class CaptureTests {
         player.setItemSlot(EquipmentSlot.CHEST, chest);
         Fixtures.kill(player, Fixtures.beast(helper, WOLF, 1, MIDDLE.add(1, 0, 0)));
         helper.assertFalse(BeastItems.hasBeasts(chest), "Not on fire, so this was a cold kill");
+        // The trophy of the first win.
+        player.setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
         player.igniteForSeconds(5);
         Fixtures.kill(player, Fixtures.beast(helper, WOLF, 1, MIDDLE.add(1, 0, 0)));
         helper.assertTrue(BeastItems.hasBeasts(chest), "The chestplate should hold the beast");
