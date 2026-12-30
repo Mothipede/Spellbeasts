@@ -5,7 +5,7 @@
 1. **One class**, `<Group>Lair extends LairDesign`, with its `LairPiece` inside:
    - `height(Site)`: the height of the door if the lair fits here. `Site.level(...)` for dry land, `caveFloor(...)` for caves and the Nether, `ground`/`surface` for water. It is asked for many chunks at once (maps search with it), so look at few columns.
    - `pieces(door, ahead, biome)`: usually one piece. One piece may be up to 100 blocks long and is cut at chunk borders by itself. Put the piece with the way in first.
-   - In the piece: `build(level, chunk)`, `home()` (where the beast waits, with 5x5x3 free around it), `homeRadius()`, and `entrance()` if the way in isn't in the middle of the near side.
+   - In the piece: `build(level, chunk)`, and a `Layout` with the size of its box, the way in, where the beast waits (with 5x5x3 free around it) and how far it goes from there.
    - **Register the piece type in a constant of the design**, not of the piece (`Lairs.piece("lair_<group>", Piece::new)`). Otherwise the registry is frozen by then.
 2. **One line** in `Lairs.register()`.
 3. **Data:** `worldgen/structure/lair_<group>.json` and `worldgen/structure_set/lair_<group>.json`. Copy those of the desert and change the group, the `salt` (another number for each) and, for biomes that are rare or rarely level, a smaller `spacing`. The tags exist already. For a lair with walls of plain stone, andesite, granite, diorite or tuff set `"step": "underground_decoration"`: it is then built after the ores, and no coal or dirt gets into its walls.
