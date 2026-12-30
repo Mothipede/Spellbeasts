@@ -132,9 +132,9 @@ final class BurrowLair extends LairDesign {
             hoard(level, chunk);
         }
 
-        /** Lumps in the walls, as earth is dug. Only ever smaller than the smooth room. */
+        /** Lumps in the walls, as earth is dug. Only ever smaller than the smooth room, and small at the height of a head, or one could hide behind them. */
         private Room bumpy() {
-            return Rooms.bumpy(ALL, (x, y, z) -> (z > MIDDLE - 13 ? 1.7 : z > GATE + 1 ? 0.5 : 0) * noise(x + y, z - y, 5, 5, 40));
+            return Rooms.bumpy(ALL, (x, y, z) -> (z > MIDDLE - 13 && y > PIT + 4 ? 1.7 : z > GATE + 1 ? 0.5 : 0) * noise(x + y, z - y, 5, 5, 40));
         }
 
         private void earth(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
@@ -347,7 +347,7 @@ final class BurrowLair extends LairDesign {
         private void hoard(WorldGenLevel level, BoundingBox chunk) {
             put(level, chunk, Blocks.BARREL, C + 5, PIT, MIDDLE + 11);
             put(level, chunk, Blocks.BARREL, C + 6, PIT, MIDDLE + 11);
-            put(level, chunk, Blocks.LANTERN, C + 5, PIT + 1, MIDDLE + 11);
+            put(level, chunk, Blocks.LANTERN, C + 7, PIT, MIDDLE + 10);
             put(level, chunk, Blocks.LANTERN, C - 6, PIT, MIDDLE + 11);
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 9), C - 7, PIT, MIDDLE + 10);
             cart(level, chunk, Blocks.COARSE_DIRT.defaultBlockState(), C - 12, PIT, MIDDLE + 3);

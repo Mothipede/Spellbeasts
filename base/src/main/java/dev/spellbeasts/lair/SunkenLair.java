@@ -81,6 +81,8 @@ final class SunkenLair extends LairDesign {
         private static final int RIM = 9;
         /** Where the air in the pockets begins. */
         private static final int AIR = 3;
+        /** The ship begins where the room to fight in ends. */
+        private static final int SHIP_FROM = C + 13;
         private static final double[] VENTS = {35, 155, 275};
 
         private static final Mix DEEP = Mix.of(Blocks.TUFF, Blocks.COBBLED_DEEPSLATE, Blocks.ANDESITE, Blocks.STONE);
@@ -95,10 +97,10 @@ final class SunkenLair extends LairDesign {
         private static final Room MOUTH = (x, y, z) -> y < 0 ? 99 : Math.hypot(x - C, z - C) - 4.6 - 0.35 * Math.max(0, y - 5);
         /** The hull of the ship that it pulled in lies in here, open towards the cave. */
         private static final Room SHIP = (x, y, z) -> {
-            double in = z - C - 9;
-            double wide = in < 0 || in > 13 ? 0.01 : 4.6 * Math.sqrt(1 - Math.pow(in / 13.5, 2));
+            double in = z - SHIP_FROM;
+            double wide = in < 0 || in > 11 ? 0.01 : 4.6 * Math.sqrt(1 - Math.pow(in / 11.5, 2));
             double keel = FLOOR + 3.2 * Math.pow(Math.min(1.4, Math.abs(x - C) / wide), 3);
-            return Math.max(Math.max(Math.abs(x - C) - wide, Math.max(-in, in - 13)), Math.max(Math.round(keel) - y, y - FLOOR - 6));
+            return Math.max(Math.max(Math.abs(x - C) - wide, Math.max(-in, in - 11)), Math.max(Math.round(keel) - y, y - FLOOR - 6));
         };
         private static final Room ALL = CAVE.and(MOUTH).and(SHIP);
 
@@ -142,8 +144,9 @@ final class SunkenLair extends LairDesign {
 
         private double rough(int x, int y, int z) {
             double away = ALL.away(x, y, z);
-            boolean isShip = z > C + 9 && Math.abs(x - C) < 8;
-            return y > FLOOR + 1 && !isShip ? away + 1.6 * noise(x + y, z - y, 6, 60) : away;
+            boolean isShip = z > SHIP_FROM && Math.abs(x - C) < 8;
+            // Hardly at the foot of the wall, or one could stand behind a lump.
+            return y > FLOOR + 1 && !isShip ? away + (y > FLOOR + 4 ? 1.6 : 0.7) * noise(x + y, z - y, 6, 60) : away;
         }
 
         /** In tilted layers. */
@@ -302,31 +305,31 @@ final class SunkenLair extends LairDesign {
         /** Half of a ship, stern first. Its ribs stand open to the cave, and at the far end lies what the captain left. */
         private void ship(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 6; x <= C + 6; x++) {
-                for (int z = C + 9; z <= 2 * C; z++) {
+                for (int z = SHIP_FROM; z <= 2 * C; z++) {
                     for (int y = FLOOR - 1; y <= FLOOR + 7 && isHere(chunk, x, z); y++) {
                         // As if it went on into the cave, or there would be a wall across its open end.
-                        double away = z == C + 9 ? 99 : SHIP.away(x, y, z);
+                        double away = z == SHIP_FROM ? 99 : SHIP.away(x, y, z);
                         // Each plank has snapped somewhere else, and holds on to the rest of the ship.
-                        boolean isRagged = z < C + 10 + chance(x, y, 74, 4);
+                        boolean isRagged = z < SHIP_FROM + 1 + chance(x, y, 74, 4);
                         if (away > 0 && away <= 1.05 && y < FLOOR + 7 && !isRagged) {
                             mix(level, chunk, HULL, x, y, z);
-                        } else if (away <= 0 && away > -1 && z % 3 == 0 && z > C + 10 && y < FLOOR + 6 && y > FLOOR) {
+                        } else if (away <= 0 && away > -1 && z % 3 == 0 && z > SHIP_FROM + 1 && y < FLOOR + 6 && y > FLOOR) {
                             // Ribs, each against the planks behind it.
                             put(level, chunk, Blocks.STRIPPED_SPRUCE_WOOD, x, y, z);
                         } else if (y == FLOOR + 6 && away <= 1.05 && away > 0 - 1 && z % 3 == 0) {
                             put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), x, y, z);
-                        } else if (y == FLOOR + 7 && away <= 1.5 && z > C + 13 && chance(x, 69, z, 6) > 0) {
+                        } else if (y == FLOOR + 7 && away <= 1.5 && z > SHIP_FROM + 4 && chance(x, 69, z, 6) > 0) {
                             mix(level, chunk, HULL, x, y, z);
                         }
                     }
                 }
             }
             BlockState chest = Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK).setValue(BlockStateProperties.WATERLOGGED, true);
-            loot(level, chunk, chest, Lairs.LOOT, C, FLOOR + 1, C + 19);
-            mix(level, chunk, HULL, C - 1, FLOOR, C + 18, C + 1, FLOOR, C + 20);
-            put(level, chunk, Blocks.BARREL, C - 2, FLOOR + 1, C + 17);
-            pickles(level, chunk, C + 1, FLOOR + 1, C + 18);
-            pickles(level, chunk, C - 1, FLOOR + 1, C + 18);
+            loot(level, chunk, chest, Lairs.LOOT, C, FLOOR + 1, C + 20);
+            mix(level, chunk, HULL, C - 1, FLOOR, C + 19, C + 1, FLOOR, C + 21);
+            put(level, chunk, Blocks.BARREL, C - 2, FLOOR + 1, C + 18);
+            pickles(level, chunk, C + 1, FLOOR + 1, C + 19);
+            pickles(level, chunk, C - 1, FLOOR + 1, C + 19);
         }
 
         private void vents(WorldGenLevel level, BoundingBox chunk) {
@@ -368,7 +371,7 @@ final class SunkenLair extends LairDesign {
         /** As much as would fall through the mouth on a clear day. */
         private void light(WorldGenLevel level, BoundingBox chunk) {
             BlockState light = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.WATERLOGGED, true);
-            for (int[] at : new int[][] {{-4, 4, 0, 15}, {4, 4, 0, 15}, {0, 4, -4, 15}, {-13, FLOOR, -4, 12}, {13, FLOOR, -4, 12}, {-12, FLOOR, 6, 12}, {12, FLOOR, 6, 12}, {0, FLOOR, -13, 12}, {0, -8, 17, 13}}) {
+            for (int[] at : new int[][] {{-4, 4, 0, 15}, {4, 4, 0, 15}, {0, 4, -4, 15}, {-13, FLOOR, -4, 12}, {13, FLOOR, -4, 12}, {-12, FLOOR, 6, 12}, {12, FLOOR, 6, 12}, {0, FLOOR, -13, 12}, {0, -8, 18, 13}}) {
                 put(level, chunk, light.setValue(LightBlock.LEVEL, at[3]), C + at[0], at[1], C + at[2]);
             }
         }

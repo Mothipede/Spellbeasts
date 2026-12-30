@@ -437,6 +437,7 @@ final class LibraryLair extends LairDesign {
                         put(level, chunk, Blocks.POLISHED_TUFF, x, 5, GATE - 2);
                     }
                 }
+                put(level, chunk, Blocks.POLISHED_TUFF, C + side * 6, 5, GATE - 2);
                 hang(level, chunk, Blocks.LANTERN, C + side * 6, 4, GATE - 2);
             }
         }
