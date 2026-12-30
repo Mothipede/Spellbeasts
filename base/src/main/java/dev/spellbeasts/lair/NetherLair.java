@@ -2,6 +2,7 @@ package dev.spellbeasts.lair;
 
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -154,68 +155,47 @@ final class NetherLair extends LairDesign {
             lie(level, chunk, FRONT, along(COLUMN, Direction.Axis.Z), C - 8, 17);
         }
 
-        /** How wide the face is at this height, to one side. */
-        private static final int[] WIDTH = {5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 7, 6, 4};
-
-        /** How far it stands out of the wall here. Less than 0 are holes. */
-        private static int out(int side, int y) {
-            int half = WIDTH[y];
-            if (y >= 8 && y <= 10 && side >= 3 && side <= 6 && !(side == 3 && y == 10) && !(side == 6 && y == 8)) {
-                return -2;
-            }
-            if (y >= 7 && y <= 8 && side == 1 || y == 8 && side == 0) {
-                return -1;
-            }
-            // The brow comes down towards the nose, so it looks angry.
-            int brow = side <= 2 ? 10 : side <= 4 ? 11 : 12;
-            if (side <= 7 && (y == brow || y == brow + 1)) {
-                return 4;
-            }
-            if (y >= 9 && y <= 10 && side <= 1) {
-                return 3;
-            }
-            if (y >= 6 && y <= 7 && side >= 3 && side <= 7) {
-                return 3;
-            }
-            if (y >= 5 && y <= 6 && side <= 4) {
-                return 3;
-            }
-            return side == half ? 1 : 2;
-        }
+        private static final Relief FACE_FRONT = new Relief(Map.of(
+                's', new Relief.Stone(Blocks.POLISHED_BLACKSTONE_BRICKS, STAIR), 'b', new Relief.Stone(SMOOTH, Blocks.POLISHED_BLACKSTONE_STAIRS),
+                'd', Relief.Stone.of(Blocks.BLACKSTONE), 'e', Relief.Stone.of(Blocks.SHROOMLIGHT)), new String[] {
+                    "bsss",
+                    "bsssbbb",
+                    "bssbbbbbb",
+                    "bsbbbbsss",
+                    "bbbbdeeds",
+                    "bsdeeedss",
+                    "bsddddsss",
+                    "bdbsbbbbs",
+                    "bbbbbssbs",
+                    "bbbbssss",
+                    "   bsssb",
+                    "   bsssb",
+                    "   bsss",
+                    "   bss",
+                    "   bss",
+                }, new String[] {
+                    "4222",
+                    "4222444",
+                    "422455543",
+                    "525554333",
+                    "555511112",
+                    "421111132",
+                    "532111332",
+                    "624234443",
+                    "555543332",
+                    "55554332",
+                    "   43223",
+                    "   43223",
+                    "   4322",
+                    "   432",
+                    "   432",
+                });
 
         private void face(WorldGenLevel level, BoundingBox chunk) {
-            for (int y = 0; y < WIDTH.length; y++) {
-                for (int side = -WIDTH[y]; side <= WIDTH[y]; side++) {
-                    int across = Math.abs(side);
-                    int out = out(across, y);
-                    for (int z = GATE + 3; z >= GATE - out; z--) {
-                        boolean isFront = z == GATE - out;
-                        boolean isSmooth = isFront && out >= 3 && y >= 5;
-                        if (isSmooth) {
-                            put(level, chunk, chance(side, y, 1, 14) == 0 ? Blocks.GILDED_BLACKSTONE : SMOOTH, C + side, y, z);
-                        } else {
-                            mix(level, chunk, y < 5 ? FOOT : FACE, C + side, y, z);
-                        }
-                    }
-                    if (out < 0) {
-                        generateAirBox(level, chunk, C + side, y, GATE - 3, C + side, y, GATE - out - 1);
-                        put(level, chunk, out == -2 ? Blocks.SHROOMLIGHT : Blocks.CONCRETE.black(), C + side, y, GATE - out);
-                    }
-                }
+            for (int side = -8; side <= 8; side++) {
+                fill(level, chunk, Blocks.POLISHED_BLACKSTONE_BRICKS, C + side, 0, GATE + 1, C + side, 14 - Math.max(0, Math.abs(side) - 3) / 2, GATE + 3);
             }
-            // Sharp edges to the brow and the cheekbones.
-            for (int side : new int[] {-1, 1}) {
-                for (int across = 0; across <= 7; across++) {
-                    int brow = across <= 2 ? 10 : across <= 4 ? 11 : 12;
-                    stair(level, chunk, STAIR, AHEAD, Half.TOP, C + side * across, brow, GATE - 4);
-                    stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, C + side * across, brow + 1, GATE - 4);
-                }
-                for (int across = 3; across <= 7; across++) {
-                    stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, C + side * across, 7, GATE - 3);
-                }
-                // A slit in the middle of each eye.
-                put(level, chunk, SMOOTH, C + side * 5, 9, GATE + 1);
-            }
+            FACE_FRONT.build(this, level, chunk, C, 0, GATE);
             mouth(level, chunk);
         }
 
@@ -259,10 +239,10 @@ final class NetherLair extends LairDesign {
                     double x = Mth.lerp(part, points[i][0], points[i + 1][0]);
                     double y = Mth.lerp(part, points[i][1], points[i + 1][1]);
                     double z = GATE - 1 + Mth.lerp(part, points[i][2], points[i + 1][2]);
-                    double thick = 1.5 - 0.28 * t;
-                    for (int dx = -1; dx <= 1; dx++) {
-                        for (int dy = -1; dy <= 1; dy++) {
-                            for (int dz = -1; dz <= 1; dz++) {
+                    double thick = 1.9 - 0.36 * t;
+                    for (int dx = -2; dx <= 2; dx++) {
+                        for (int dy = -2; dy <= 2; dy++) {
+                            for (int dz = -2; dz <= 2; dz++) {
                                 int blockX = (int) Math.round(x) + dx;
                                 int blockY = (int) Math.round(y) + dy;
                                 int blockZ = (int) Math.round(z) + dz;
