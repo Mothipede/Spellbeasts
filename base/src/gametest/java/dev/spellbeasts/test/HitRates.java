@@ -50,13 +50,15 @@ final class HitRates {
     /** 44 x 14 x 44 blocks of air. */
     static final String GROUND = "spellbeasts_test:running_ground";
     /** For the {@link GameTestHelper}: more than all ways of moving take together. */
-    static final int AT_MOST = 12000;
+    static final int AT_MOST = 15000;
     private static final int SIZE = 44;
     private static final Vec3 MIDDLE = new Vec3(22, 4, 22);
     private static final double RADIUS = 19;
     private static final int TRIES = 12;
     /** One way of moving ends after this many ticks, even if a rare attack hasn't had all its tries. */
     private static final int TICKS = 3000;
+    /** With fewer tries than this at someone who heeds the warnings, that way goes on for as long again. Chance can keep a beast away. */
+    private static final int TOO_FEW = 6;
     /** Of the stag's hinds. Its duel only begins without them. */
     private static final int HINDS_LEAVE = 1200;
     /** After the three careless ways comes the one who heeds the warnings. */
@@ -186,7 +188,7 @@ final class HitRates {
                 return;
             }
             tick();
-            if (++ticks >= TICKS || counts.values().stream().allMatch(row -> row.get(way).tries >= TRIES)) {
+            if (++ticks >= (isTooEarly() ? 2 * TICKS : TICKS) || counts.values().stream().allMatch(row -> row.get(way).tries >= TRIES)) {
                 end();
                 if (++way <= HEEDS) {
                     begin();
@@ -197,6 +199,10 @@ final class HitRates {
                 }
             }
         });
+    }
+
+    private boolean isTooEarly() {
+        return way == HEEDS && counts.values().stream().mapToInt(row -> row.get(way).tries).sum() < TOO_FEW;
     }
 
     /** Fails unless these attacks together hit someone careless now and then, over all three ways of moving. */
