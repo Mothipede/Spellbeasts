@@ -91,15 +91,12 @@ public final class Penguin extends BeastEntity {
     private int reboundsLeft;
     /** Whether it slides next if it can, after a short rest. */
     private boolean isPressing;
-    private @Nullable Attack last;
 
     /** Where it comes down. */
     private Vec3 landing = Vec3.ZERO;
     private boolean isDiving;
 
     private int spinTicks;
-    private long riftAgainAt;
-    private long brayAgainAt;
     private int circleSide = 1;
 
     public Penguin(EntityType<? extends Penguin> type, Level level) {
@@ -110,15 +107,15 @@ public final class Penguin extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        Attack next = choose(target, distance);
+        Attack next = pickFor(target, distance);
         if (next != null) {
-            last = next;
             isPressing = false;
         }
         return next;
     }
 
-    private @Nullable Attack choose(LivingEntity target, double distance) {
+    /** Up close it stabs, or claps whoever crowds it away and slides after them. Farther off it slides or leaps, and a rare one splits the ice. */
+    private @Nullable Attack pickFor(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
             return null;
         }
@@ -129,26 +126,15 @@ public final class Penguin extends BeastEntity {
         if (isPressing && canSlide) {
             return SLIDE;
         }
-        if (isRare()) {
-            long now = level().getGameTime();
-            if (distance < BRAY.reach() - 2 && now >= brayAgainAt) {
-                brayAgainAt = now + BRAY_EVERY;
-                return BRAY;
-            }
-            if (distance > 3 && distance < RIFT.reach() - 1 && now >= riftAgainAt && onGround()) {
-                riftAgainAt = now + RIFT_EVERY;
-                return RIFT;
-            }
-        }
-        if (distance < CLOSE) {
-            return last == SLAP ? JABS : last == JABS || random.nextBoolean() ? SLAP : JABS;
-        }
-        boolean canPlunge = distance >= PLUNGE_FROM && distance <= PLUNGE.reach() && onGround()
-                && Math.abs(target.getY() - getY()) < 3;
-        if (canPlunge && (!canSlide || last == SLIDE || last != PLUNGE && random.nextInt(3) == 0)) {
-            return PLUNGE;
-        }
-        return canSlide ? SLIDE : null;
+        boolean canPlunge = distance >= PLUNGE_FROM && distance <= PLUNGE.reach() && onGround() && Math.abs(target.getY() - getY()) < 3;
+        return choose()
+                .add(distance < CLOSE, JABS, 3)
+                .add(distance < CLOSE, SLAP, isCrowded() ? 7 : 2)
+                .add(canPlunge, PLUNGE, 2)
+                .add(canSlide, SLIDE, isKeptAway() ? 5 : 4)
+                .add(isRare() && distance < BRAY.reach() - 2 && hasRested(BRAY, BRAY_EVERY), BRAY, isCrowded() ? 5 : 3)
+                .add(isRare() && distance > 3 && distance < RIFT.reach() - 1 && onGround() && hasRested(RIFT, RIFT_EVERY), RIFT, 5)
+                .pick();
     }
 
     private boolean canSlideAt(LivingEntity target, double distance) {

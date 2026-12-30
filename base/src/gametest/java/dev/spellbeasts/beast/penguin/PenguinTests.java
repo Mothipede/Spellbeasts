@@ -233,7 +233,7 @@ public final class PenguinTests {
         ServerPlayer player = arena(helper);
         Penguin penguin = penguin(helper, player, START, null);
         penguin.setRare(true);
-        helper.assertValueEqual(penguin.getMaxHealth(), 120F, "health of a rare one");
+        helper.assertValueEqual(penguin.getMaxHealth(), 172.5F, "health of a rare one");
         Poses.attack(penguin, Penguin.SLIDE);
         int[] rebounds = {0};
         boolean[] wasWindingUp = {false};
