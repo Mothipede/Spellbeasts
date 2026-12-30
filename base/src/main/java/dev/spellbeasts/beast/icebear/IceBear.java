@@ -100,7 +100,6 @@ public final class IceBear extends BeastEntity {
     /** Ticks until its coat grows again. */
     private int bareTicks;
     private Vec3 slidFrom = Vec3.ZERO;
-    private @Nullable Attack lastAttack;
 
     public IceBear(EntityType<? extends IceBear> type, Level level) {
         super(type, level);
@@ -194,33 +193,24 @@ public final class IceBear extends BeastEntity {
 
     // Choosing
 
-    /** Never the same twice in a row, except for its paws. */
+    /**
+     * It hits with its paws, and slides at whoever gives it the room. Its breath is for those near enough to get round it. A rare
+     * one slams the ice when somebody won't leave it alone, and shakes its ice off at those who keep away.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        List<Attack> options = new ArrayList<>();
-        if (distance < PAW.reach() + 1) {
-            options.add(PAW);
-        }
-        if (distance >= CLOSEST_SLIDE && distance < SLIDE.reach() - 1 && Math.abs(target.getY() - getY()) < DEEPEST_DROP) {
-            // Twice, because it is what this bear is about.
-            options.add(SLIDE);
-            options.add(SLIDE);
-        }
-        if (distance < BREATH.reach() - 2) {
-            // Further out nobody could get round it in time.
-            options.add(BREATH);
-        }
-        if (isRare() && distance < SLAM.reach() - 1) {
-            options.add(SLAM);
-        }
-        if (isRare() && distance < SHAKE.reach() - 2) {
-            options.add(SHAKE);
-        }
-        options.removeIf(option -> option == lastAttack && option != PAW);
-        return options.isEmpty() ? null : options.get(random.nextInt(options.size()));
+        boolean canSlide = distance >= CLOSEST_SLIDE && distance < SLIDE.reach() - 1 && Math.abs(target.getY() - getY()) < DEEPEST_DROP;
+        boolean hasSlid = lastAttack() == SLIDE || lastAttack() == REBOUND;
+        return choose()
+                .add(distance < PAW.reach() + 1, PAW, lastAttack() == OTHER_PAW ? 1 : 4)
+                .add(canSlide, SLIDE, hasSlid ? 1 : 6)
+                .add(distance < BREATH.reach() - 2, BREATH, isCrowded() ? 5 : 3)
+                .add(isRare() && distance < SLAM.reach() - 1, SLAM, isCrowded() ? 8 : 3)
+                .add(isRare() && distance < SHAKE.reach() - 2, SHAKE, isKeptAway() || distance > 6 ? 5 : 2)
+                .pick();
     }
 
     @Override
@@ -243,7 +233,6 @@ public final class IceBear extends BeastEntity {
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
-        lastAttack = attack == REBOUND ? SLIDE : attack;
         if (attack == PAW || attack == OTHER_PAW) {
             tickPaw(attack, tick);
         } else if (attack == SLIDE || attack == REBOUND) {
