@@ -202,7 +202,7 @@ final class ReadingRoomPiece extends PlacePiece {
                     // The raised bands of the spine.
                     placeBlock(level, made.planks.defaultBlockState(), x, y + 2, z, chunk);
                 }
-                if ((x == 0 || x == SIZE - 1) && z % 4 == 2) {
+                if ((x == 0 || x == SIZE - 1) && (z - MIDDLE) % 4 == 0) {
                     // Loose pages hang from the eaves.
                     placeBlock(level, made.loose, x, y, z, chunk);
                 }
