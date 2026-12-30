@@ -5,13 +5,10 @@ import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModBlocks;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
@@ -51,9 +48,7 @@ public final class TheQuietOneModule {
             new FighterSounds(null, HURT, DEATH), BossEvent.BossBarColor.WHITE);
 
     private static Block registerBell() {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("quiet_bell"));
-        Block bell = Registry.register(BuiltInRegistries.BLOCK, key,
-                new QuietBellBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BELL).noLootTable().setId(key)));
+        Block bell = ModBlocks.register("quiet_bell", QuietBellBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BELL).noLootTable());
         BlockEntityTypes.BELL.addValidBlock(bell);
         return bell;
     }

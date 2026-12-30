@@ -88,17 +88,20 @@ final class DesertLair extends LairDesign {
         /** Height of the backbone at some places along the way. */
         private static final int[][] SPINE = {{10, 5}, {14, 8}, {20, 11}, {27, 13}, {36, 12}, {44, 9}, {50, 5}, {56, 1}, {61, -1}};
 
+        private static final Layout LAYOUT = new Layout(C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS,
+                new BlockPos(C, 0, STAIRS - 2), new BlockPos(C, FLOOR, 50), 14);
+
         private final boolean isRed;
         private final Stone stone;
 
         Piece(BlockPos door, Direction ahead, boolean isRed) {
-            super(PIECE, door, ahead, C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS);
+            super(PIECE, LAYOUT, door, ahead);
             this.isRed = isRed;
             stone = isRed ? Stone.RED : Stone.YELLOW;
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             isRed = tag.getBooleanOr("Red", false);
             stone = isRed ? Stone.RED : Stone.YELLOW;
         }
@@ -107,21 +110,6 @@ final class DesertLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Red", isRed);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, STAIRS - 2);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, FLOOR, 50);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
         }
 
         @Override
@@ -151,15 +139,15 @@ final class DesertLair extends LairDesign {
                     if (ground == ELSEWHERE) {
                         continue;
                     }
-                    int away = Math.min(away(x, z, C - 3, STAIRS - 3, C + 3, GATE + 1), Math.min(away(x, z, C - 2, 55, C + 2, 59), away(x, z, C - 4, 0, C + 4, 12)));
+                    int away = Math.min(stepsAway(x, z, C - 3, STAIRS - 3, C + 3, GATE + 1), Math.min(stepsAway(x, z, C - 2, 55, C + 2, 59), stepsAway(x, z, C - 4, 0, C + 4, 12)));
                     int highest = Math.max(0, away - 1);
                     for (int y = highest; y < ground; y++) {
                         put(level, chunk, Blocks.AIR, x, y, z);
                     }
                     // Low, uneven hills over the roof of the hall and around the skull. A little higher than the roof everywhere.
                     double wave = 0.8 * Math.sin(x * 0.55 + z * 0.2) + 0.7 * Math.sin(z * 0.42 - x * 0.25 + 1);
-                    int overHall = away(x, z, HALL_LEFT, LANDING, HALL_RIGHT, HALL_END);
-                    int overSkull = away(x, z, C - 3, 1, C + 3, 12);
+                    int overHall = stepsAway(x, z, HALL_LEFT, LANDING, HALL_RIGHT, HALL_END);
+                    int overSkull = stepsAway(x, z, C - 3, 1, C + 3, 12);
                     double least = Math.max(overHall < 3 ? Math.max(-3, -2 + wave) : -2 + wave - 0.7 * (overHall - 2), overSkull < 2 ? 0 : wave / 2 - 0.6 * overSkull);
                     if (away <= 3) {
                         least = Math.max(least, -away);
@@ -175,7 +163,7 @@ final class DesertLair extends LairDesign {
         }
 
         /** Steps from this place to the rectangle. */
-        private static int away(int x, int z, int x0, int z0, int x1, int z1) {
+        private static int stepsAway(int x, int z, int x0, int z0, int x1, int z1) {
             int across = Math.max(0, Math.max(x0 - x, x - x1));
             int along = Math.max(0, Math.max(z0 - z, z - z1));
             return (int) Math.round(Math.hypot(across, along));

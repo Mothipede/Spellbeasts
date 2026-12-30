@@ -1,16 +1,12 @@
 package dev.spellbeasts.boss.grandmothershell;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModBlocks;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
@@ -33,7 +29,8 @@ public final class GrandmotherShellModule {
     static final SoundEvent SLAM = ModSounds.register("boss.grandmother_shell.slam");
     static final SoundEvent PLATE_MOVES = ModSounds.register("boss.grandmother_shell.plate");
 
-    static final Block PLATE = registerPlate();
+    static final Block PLATE = ModBlocks.register("scale_plate", PlateBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().unaffected()).noLootTable());
 
     public static final BossType<GrandmotherShell> TYPE = BossType.register("grandmother_shell", GrandmotherShell::new, 3, 2.6F,
             // A sunk plate is a little lower, and she has to get over its kerb again.
@@ -42,12 +39,6 @@ public final class GrandmotherShellModule {
                     GrandmotherShell.BUCK, GrandmotherShell.KNEEL),
             AnvilbackModule.TYPE, new GrandmotherShellArena(), SoundEvents.MUSIC_DISC_RELIC,
             new FighterSounds(AMBIENT, HURT, DEATH), BossEvent.BossBarColor.YELLOW);
-
-    private static Block registerPlate() {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("scale_plate"));
-        return Registry.register(BuiltInRegistries.BLOCK, key, new PlateBlock(
-                BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().unaffected()).noLootTable().setId(key)));
-    }
 
     /** Loading this class has already registered the boss. */
     public static void register() {

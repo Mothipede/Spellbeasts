@@ -2,6 +2,7 @@ package dev.spellbeasts.lair;
 
 import dev.spellbeasts.places.BuiltPiece;
 import java.util.List;
+import java.util.function.IntBinaryOperator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -34,6 +35,7 @@ public abstract class LairPiece extends BuiltPiece {
     /** What {@link #ground} says about a column outside of the chunk that is being built. */
     protected static final int ELSEWHERE = Integer.MIN_VALUE;
 
+    private final Layout layout;
     /** The height in the world that y 0 stands for. */
     private final int zero;
     /** The first free block above the land of each column of the chunk, as it was before this piece. */
@@ -41,23 +43,35 @@ public abstract class LairPiece extends BuiltPiece {
     private @Nullable BoundingBox groundOf;
 
     /**
-     * @param door  the place of x {@code left}, y 0 and z {@code before}
-     * @param left  how far the box reaches to the left of the door, and so the x of the door
-     * @param right how far it reaches to the right of the door
-     * @param below how far it reaches down from the door
-     * @param above how far it reaches up from the door
-     * @param before how far it reaches out in front of the door, and so the z of the door
-     * @param behind how far it reaches ahead from the door
+     * The size of a piece and the places in it, in the coordinates of the piece.
+     *
+     * @param left       how far the box reaches to the left of the door, and so the x of the door
+     * @param right      how far it reaches to the right of the door
+     * @param below      how far it reaches down from the door
+     * @param above      how far it reaches up from the door
+     * @param before     how far it reaches out in front of the door, and so the z of the door
+     * @param behind     how far it reaches ahead from the door
+     * @param entrance   where a map leads to: the ground in front of the way in. Only asked of the first piece of a lair, so
+     *                   put the one with the way in first
+     * @param home       where the beast waits, or null if it is in another piece. At the height of its feet
+     * @param homeRadius how far from there the beast goes, in blocks. Its room should lie within
      */
-    protected LairPiece(StructurePieceType type, BlockPos door, Direction ahead, int left, int right, int below, int above, int before, int behind) {
+    protected record Layout(int left, int right, int below, int above, int before, int behind,
+                            BlockPos entrance, @Nullable BlockPos home, int homeRadius) {
+    }
+
+    /** @param door the place of x {@code left}, y 0 and z {@code before} */
+    protected LairPiece(StructurePieceType type, Layout layout, BlockPos door, Direction ahead) {
         super(type, BoundingBox.fromCorners(
-                door.relative(right(ahead), -left).relative(ahead, -before).below(below),
-                door.relative(right(ahead), right).relative(ahead, behind).above(above)), ahead);
+                door.relative(right(ahead), -layout.left).relative(ahead, -layout.before).below(layout.below),
+                door.relative(right(ahead), layout.right).relative(ahead, layout.behind).above(layout.above)), ahead);
+        this.layout = layout;
         zero = door.getY();
     }
 
-    protected LairPiece(StructurePieceType type, CompoundTag tag) {
+    protected LairPiece(StructurePieceType type, Layout layout, CompoundTag tag) {
         super(type, tag);
+        this.layout = layout;
         zero = tag.getIntOr("Zero", 0);
     }
 
@@ -81,27 +95,22 @@ public abstract class LairPiece extends BuiltPiece {
     /** Builds what of it lies in this chunk. */
     protected abstract void build(WorldGenLevel level, BoundingBox chunk);
 
-    /**
-     * Where a map leads to, in the coordinates of the piece: the ground in front of the way in. Only asked of the first piece of
-     * a lair, so put the one with the way in first.
-     */
-    public BlockPos entrance() {
-        return new BlockPos((getOrientation().getAxis() == Direction.Axis.Z ? getBoundingBox().getXSpan() : getBoundingBox().getZSpan()) / 2, 0, 0);
+    /** See {@link Layout}, like the next ones. */
+    public final BlockPos entrance() {
+        return layout.entrance;
     }
 
-    /** Where the beast waits, in the coordinates of the piece, or null if it is in another piece. At the height of its feet. */
-    public @Nullable BlockPos home() {
-        return null;
+    public final @Nullable BlockPos home() {
+        return layout.home;
+    }
+
+    public final int homeRadius() {
+        return layout.homeRadius;
     }
 
     /** From the coordinates of the piece to those of the world. */
     final BlockPos inWorld(BlockPos pos) {
         return world(pos.getX(), pos.getY(), pos.getZ());
-    }
-
-    /** How far from there the beast goes, in blocks. Its room should lie within. */
-    public int homeRadius() {
-        return 12;
     }
 
     @Override
@@ -193,19 +202,6 @@ public abstract class LairPiece extends BuiltPiece {
         fillColumnDown(level, block.defaultBlockState(), x, y, z, chunk);
     }
 
-    /**
-     * A room as nature makes them: the inside of a bumpy ellipsoid, cut off level at its floor, with a skin of rock around it
-     * that keeps out water, lava and caves.
-     *
-     * @param floor the height of the feet of whoever stands in it
-     * @param up    from the floor to the highest place of the ceiling
-     * @param skin  blocks of rock around it
-     */
-    protected final void cavern(WorldGenLevel level, BoundingBox chunk, Mix rock, int x, int floor, int z, double across, double up, double in, int skin) {
-        shell(level, chunk, rock, x, floor, z, across, up, in, skin);
-        hollow(level, chunk, x, floor, z, across, up, in);
-    }
-
     /** The skin of a {@link #cavern}. Build those of all rooms that touch first, and hollow them out afterwards. */
     protected final void shell(WorldGenLevel level, BoundingBox chunk, Mix rock, int x, int floor, int z, double across, double up, double in, int skin) {
         for (int dx = -Mth.ceil(across) - skin; dx <= Mth.ceil(across) + skin; dx++) {
@@ -237,17 +233,46 @@ public abstract class LairPiece extends BuiltPiece {
     }
 
     /**
+     * Rises and falls smoothly from 0 to 1, with hills of about this size. The same place always gives the same.
+     *
+     * @param step what the number of a hill is multiplied with before it is asked for its height by {@link #chance}. The two
+     *             kinds of lairs that use this differ in it, and would look different otherwise
+     */
+    final double noise(int x, int z, int size, int step, int salt) {
+        int hillX = Math.floorDiv(x, size);
+        int hillZ = Math.floorDiv(z, size);
+        double partX = smooth(Math.floorMod(x, size) / (double) size);
+        double partZ = smooth(Math.floorMod(z, size) / (double) size);
+        return Mth.lerp(partZ, Mth.lerp(partX, hill(hillX, hillZ, step, salt), hill(hillX + 1, hillZ, step, salt)),
+                Mth.lerp(partX, hill(hillX, hillZ + 1, step, salt), hill(hillX + 1, hillZ + 1, step, salt)));
+    }
+
+    private double hill(int x, int z, int step, int salt) {
+        return chance(x * step, salt, z * step, 1000) / 999.0;
+    }
+
+    private static double smooth(double part) {
+        return part * part * (3 - 2 * part);
+    }
+
+    /** Steps from this place to the rectangle. */
+    protected static double away(int x, int z, int x0, int z0, int x1, int z1) {
+        return Math.hypot(Math.max(0, Math.max(x0 - x, x - x1)), Math.max(0, Math.max(z0 - z, z - z1)));
+    }
+
+    /**
      * A path that was walked on for a long time: it widens and narrows, and loses blocks at its edge. From one place to
      * another along the ground.
      *
-     * @param width of its middle part, in blocks
+     * @param width  of its middle part, in blocks
+     * @param height the first free block above the ground in a column, or {@link #ELSEWHERE} to leave it out
      */
-    protected final void path(WorldGenLevel level, BoundingBox chunk, Mix trodden, int x0, int z0, int x1, int z1, double width) {
+    final void path(WorldGenLevel level, BoundingBox chunk, Mix trodden, int x0, int z0, int x1, int z1, double width, IntBinaryOperator height) {
         double length = Math.max(1, Math.hypot(x1 - x0, z1 - z0));
         int reach = Mth.ceil(width) + 1;
         for (int x = Math.min(x0, x1) - reach; x <= Math.max(x0, x1) + reach; x++) {
             for (int z = Math.min(z0, z1) - reach; z <= Math.max(z0, z1) + reach; z++) {
-                int y = ground(x, z);
+                int y = height.applyAsInt(x, z);
                 if (y == ELSEWHERE) {
                     continue;
                 }
@@ -259,5 +284,10 @@ public abstract class LairPiece extends BuiltPiece {
                 }
             }
         }
+    }
+
+    /** The same, on the land as it was before. */
+    protected final void path(WorldGenLevel level, BoundingBox chunk, Mix trodden, int x0, int z0, int x1, int z1, double width) {
+        path(level, chunk, trodden, x0, z0, x1, z1, width, this::ground);
     }
 }

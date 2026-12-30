@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,7 +23,8 @@ public final class TestBoss extends Boss {
     static final int HEIGHT = 5;
 
     public static final BossType<TestBoss> TYPE = BossType.register("test_boss", TestBoss::new, 1.8F, 2, attributes(90, 4),
-            List.of(PHASE_CHANGE, POKE, NUDGE), EmberwolfModule.TYPE, new Room(), SoundEvents.MUSIC_DRAGON, BossEvent.BossBarColor.RED);
+            List.of(PHASE_CHANGE, POKE, NUDGE), EmberwolfModule.TYPE, new Room(), SoundEvents.MUSIC_DRAGON,
+            FighterSounds.VANILLA, BossEvent.BossBarColor.RED);
 
     /** What it attacked with, in order. */
     final List<Attack> done = new ArrayList<>();

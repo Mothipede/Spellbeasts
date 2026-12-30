@@ -3,12 +3,11 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModEntities;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -27,7 +26,7 @@ public final class BinderModule {
     public static final EntityType<ChainHook> CHAIN_HOOK = shot("chain_hook", ChainHook::new);
     public static final EntityType<KeyShot> KEY_SHOT = shot("key_shot", KeyShot::new);
 
-    public static final EntityType<KeyTrap> KEY_TRAP = trap();
+    public static final EntityType<KeyTrap> KEY_TRAP = ModEntities.fleeting("key_trap", KeyTrap::new, 0.5F, 0.5F, 4, 3);
     public static final Item CAGE_KEY = ModItems.register("cage_key", CageKey::new,
             new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON).fireResistant());
 
@@ -40,9 +39,8 @@ public final class BinderModule {
     /** @param health and speed in blocks a second, as in {@code docs/FIGHTS.md}, at level III */
     private static <T extends Binder> EntityType<T> binder(String path, EntityType.EntityFactory<T> factory, float width, float height,
                                                            double health, double speed, int eggColor) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(path));
-        EntityType<T> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MONSTER)
-                .sized(width, height).eyeHeight(height * 0.88F).clientTrackingRange(8).build(key));
+        EntityType<T> type = ModEntities.register(Spellbeasts.id(path), EntityType.Builder.of(factory, MobCategory.MONSTER)
+                .sized(width, height).eyeHeight(height * 0.88F).clientTrackingRange(8));
         FabricDefaultAttributeRegistry.register(type, Fighter.baseAttributes()
                 .add(Attributes.MAX_HEALTH, health).add(Attributes.MOVEMENT_SPEED, Fighter.walkingSpeed(speed)));
         Item egg = ModItems.spawnEgg(path, type, eggColor);
@@ -51,15 +49,7 @@ public final class BinderModule {
     }
 
     private static <T extends BinderShot> EntityType<T> shot(String path, EntityType.EntityFactory<T> factory) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
-                .sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(1).noSave().noSummon().noLootTable().build(key));
-    }
-
-    private static EntityType<KeyTrap> trap() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("key_trap"));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(KeyTrap::new, MobCategory.MISC)
-                .sized(0.5F, 0.5F).clientTrackingRange(4).noSave().noSummon().noLootTable().build(key));
+        return ModEntities.fleeting(path, factory, 0.5F, 0.5F, 4, 1);
     }
 
     private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {

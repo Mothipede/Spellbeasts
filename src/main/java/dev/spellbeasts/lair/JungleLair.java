@@ -103,27 +103,15 @@ final class JungleLair extends LairDesign {
                 ".. .. .. s4 s5 s4 s3 s2 s0");
         private static final int EYES = -3;
 
+        private static final Layout LAYOUT = new Layout(C, C, -FLOOR + 4, 28, D, LENGTH - D,
+                new BlockPos(C, 0, D - 3), new BlockPos(C - 2, FLOOR, HALL + 13), 14);
+
         Piece(BlockPos door, Direction ahead) {
-            super(PIECE, door, ahead, C, C, -FLOOR + 4, 28, D, LENGTH - D);
+            super(PIECE, LAYOUT, door, ahead);
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, D - 3);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C - 2, FLOOR, HALL + 13);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
+            super(PIECE, LAYOUT, tag);
         }
 
         @Override

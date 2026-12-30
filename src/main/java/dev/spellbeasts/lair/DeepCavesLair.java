@@ -90,27 +90,15 @@ final class DeepCavesLair extends LairDesign {
         private static final Block PALE = Blocks.POLISHED_TUFF;
         private static final Block PALE_CHISELED = Blocks.CHISELED_TUFF_BRICKS;
 
+        private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
+                new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, MIDDLE + 3), 13);
+
         Piece(BlockPos door, Direction ahead) {
-            super(PIECE, door, ahead, C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR);
+            super(PIECE, LAYOUT, door, ahead);
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, DOOR);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, FLOOR, MIDDLE + 3);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 13;
+            super(PIECE, LAYOUT, tag);
         }
 
         @Override

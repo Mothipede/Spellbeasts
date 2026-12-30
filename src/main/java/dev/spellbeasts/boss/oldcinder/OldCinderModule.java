@@ -1,18 +1,14 @@
 package dev.spellbeasts.boss.oldcinder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
 import dev.spellbeasts.util.Later;
+import dev.spellbeasts.util.ModBlocks;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
@@ -36,18 +32,13 @@ public final class OldCinderModule {
     static final SoundEvent HOWL_SOUND = ModSounds.register("boss.old_cinder.howl");
     static final SoundEvent TANK = ModSounds.register("boss.old_cinder.tank");
 
-    static final Block TANK_BLOCK = registerTank();
+    static final Block TANK_BLOCK = ModBlocks.register("water_tank", TankBlock::new,
+            BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noLootTable());
 
     public static final BossType<OldCinder> TYPE = BossType.register("old_cinder", OldCinder::new, 2, 2.2F, Boss.attributes(750, 4.8),
             List.of(Boss.PHASE_CHANGE, OldCinder.LUNGE, OldCinder.SWIPE, OldCinder.TAIL, OldCinder.BREATH, OldCinder.WILDFIRE, OldCinder.HOWL),
             EmberwolfModule.TYPE, new OldCinderArena(), SoundEvents.MUSIC_DISC_PRECIPICE,
             new FighterSounds(AMBIENT, HURT, DEATH), BossEvent.BossBarColor.RED);
-
-    private static Block registerTank() {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("water_tank"));
-        return Registry.register(BuiltInRegistries.BLOCK, key, new TankBlock(
-                BlockBehaviour.Properties.ofFullCopy(Blocks.COPPER_BLOCK.waxed().exposed()).noLootTable().setId(key)));
-    }
 
     /** Loading this class has already registered the boss. */
     public static void register() {

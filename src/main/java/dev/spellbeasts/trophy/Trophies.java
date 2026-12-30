@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -16,9 +17,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -36,9 +35,8 @@ public final class Trophies {
     static final DataComponentType<Trophy> COMPONENT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE, Spellbeasts.id("trophy"),
             DataComponentType.<Trophy>builder().persistent(Trophy.CODEC).networkSynchronized(Trophy.STREAM_CODEC).build());
 
-    private static final ResourceKey<Block> KEY = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("trophy"));
-    public static final Block BLOCK = Registry.register(BuiltInRegistries.BLOCK, KEY, new TrophyBlock(BlockBehaviour.Properties.of()
-            .setId(KEY).mapColor(MapColor.DEEPSLATE).strength(1.5F, 6).sound(BlockSoundSets.POLISHED_DEEPSLATE).noOcclusion()));
+    public static final Block BLOCK = ModBlocks.register("trophy", TrophyBlock::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.DEEPSLATE).strength(1.5F, 6).sound(BlockSoundSets.POLISHED_DEEPSLATE).noOcclusion());
     public static final BlockEntityType<TrophyBlockEntity> BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             Spellbeasts.id("trophy"), new BlockEntityType<>(TrophyBlockEntity::new, Set.of(BLOCK)));
     public static final Item ITEM = ModItems.register("trophy", properties -> new BlockItem(BLOCK, properties) {

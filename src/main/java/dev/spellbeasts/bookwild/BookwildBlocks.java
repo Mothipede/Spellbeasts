@@ -1,9 +1,9 @@
 package dev.spellbeasts.bookwild;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.util.ModBlocks;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
@@ -54,12 +54,12 @@ public final class BookwildBlocks {
             .fallDistanceMultiplier(0.0F)
             .pathfindable()));
 
-    public static final Block INK = register("ink", p -> new LiquidBlock(INK_FLUID, p), BlockBehaviour.Properties.of()
+    public static final Block INK = ModBlocks.register("ink", p -> new LiquidBlock(INK_FLUID, p), BlockBehaviour.Properties.of()
         .mapColor(MapColor.COLOR_BLACK).replaceable().noCollision().strength(100.0F)
         .pushReaction(PushReaction.POPPED).noLootTable().liquid().noSound());
 
-    public static final Block SHELF_PLANKS = register("shelf_planks", Block::new, wood());
-    public static final Block SHELF_STAIRS = register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
+    public static final Block SHELF_PLANKS = ModBlocks.register("shelf_planks", Block::new, wood());
+    public static final Block SHELF_STAIRS = ModBlocks.register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
 
     // Giant books, one block per cover colour.
     public static final Block CRIMSON_BOOK = book("crimson", MapColor.CRIMSON_NYLIUM);
@@ -69,32 +69,32 @@ public final class BookwildBlocks {
     public static final Block PLUM_BOOK = book("plum", MapColor.TERRACOTTA_PURPLE);
     public static final List<Block> BOOKS = List.of(CRIMSON_BOOK, NAVY_BOOK, MOSS_BOOK, OCHRE_BOOK, PLUM_BOOK);
 
-    public static final Block PAGE_BLOCK = register("page_block", RotatedPillarBlock::new, paper().strength(0.6F));
-    public static final Block PRESSED_PAPER = register("pressed_paper", Block::new, paper().strength(1.0F));
-    public static final Block PAPER_SOIL = register("paper_soil", Block::new, paper().strength(0.5F));
-    public static final Block PAPER_TURF = register("paper_turf", Block::new, paper().strength(0.5F));
+    public static final Block PAGE_BLOCK = ModBlocks.register("page_block", RotatedPillarBlock::new, paper().strength(0.6F));
+    public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, paper().strength(1.0F));
+    public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F));
+    public static final Block PAPER_TURF = ModBlocks.register("paper_turf", Block::new, paper().strength(0.5F));
 
-    public static final Block PAPER_LOG = register("paper_log", RotatedPillarBlock::new, paper().strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
-    public static final Block PAGE_LEAVES = register("page_leaves",
+    public static final Block PAPER_LOG = ModBlocks.register("paper_log", RotatedPillarBlock::new, paper().strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block PAGE_LEAVES = ModBlocks.register("page_leaves",
         p -> new UntintedParticleLeavesBlock(0.03F, BookwildModule.PAGE_SCRAP, Optional.empty(), p),
         paper().strength(0.2F).randomTicks().sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion()
             .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false)
             .pushReaction(PushReaction.POPPED));
-    public static final Block PAPER_SAPLING = register("paper_sapling", p -> new SaplingBlock(PAPER_TREE, p), plant().randomTicks());
+    public static final Block PAPER_SAPLING = ModBlocks.register("paper_sapling", p -> new SaplingBlock(PAPER_TREE, p), plant().randomTicks());
 
-    public static final Block PAGE_GRASS = register("page_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block WAX_BLOOM = register("wax_bloom", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block PAGE_GRASS = ModBlocks.register("page_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block WAX_BLOOM = ModBlocks.register("wax_bloom", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
     // Glows a little, so the fen has points of light over the black water.
-    public static final Block INKCAP = register("inkcap", PaperPlantBlock::new, plant().lightLevel(state -> 6));
-    public static final Block QUILL_REED = register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block INKCAP = ModBlocks.register("inkcap", PaperPlantBlock::new, plant().lightLevel(state -> 6));
+    public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
-    public static final Block RUNESILVER_ORE = register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
+    public static final Block RUNESILVER_ORE = ModBlocks.register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).requiresCorrectToolForDrops().strength(4.0F, 6.0F).sound(BlockSoundSets.WOOD));
-    public static final Block RUNESILVER_BLOCK = register("runesilver_block", Block::new,
+    public static final Block RUNESILVER_BLOCK = ModBlocks.register("runesilver_block", Block::new,
         BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_BLUE).requiresCorrectToolForDrops().strength(10.0F, 600.0F).sound(BlockSoundSets.METAL));
 
     /** The upright page you step through. It has no item: it only appears between two bookshelves, or in the wild. */
-    public static final Block DOORWAY = register("doorway", DoorwayBlock::new, BlockBehaviour.Properties.of()
+    public static final Block DOORWAY = ModBlocks.register("doorway", DoorwayBlock::new, BlockBehaviour.Properties.of()
         .mapColor(MapColor.SNOW).noCollision().strength(-1.0F, 3600000.0F).noLootTable().sound(BlockSoundSets.CHERRY_LEAVES)
         .lightLevel(state -> 9).pushReaction(PushReaction.IMMOVEABLE));
 
@@ -114,7 +114,7 @@ public final class BookwildBlocks {
     }
 
     private static Block book(String colour, MapColor mapColor) {
-        return register(colour + "_book", BookBlock::new, BlockBehaviour.Properties.of()
+        return ModBlocks.register(colour + "_book", BookBlock::new, BlockBehaviour.Properties.of()
             .mapColor(mapColor).strength(1.0F).sound(BlockSoundSets.CHISELED_BOOKSHELF).ignitedByLava());
     }
 
@@ -133,10 +133,5 @@ public final class BookwildBlocks {
 
     private static ResourceKey<Feature> tree(String name) {
         return ResourceKey.create(Registries.FEATURE, Spellbeasts.id(name));
-    }
-
-    private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id(name));
-        return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.setId(key)));
     }
 }

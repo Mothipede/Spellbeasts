@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModBlocks;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import java.util.Set;
@@ -13,8 +14,6 @@ import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.BlockItem;
@@ -58,10 +57,9 @@ public final class GoldwingModule {
 
     public static final EntityType<GoldFeather> FEATHER = ModEntities.fleeting("gold_feather", GoldFeather::new, 0.3F, 0.3F, 4, 10);
 
-    private static final ResourceKey<Block> NEST_KEY = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("goldwing_nest"));
-    public static final Block NEST_BLOCK = Registry.register(BuiltInRegistries.BLOCK, NEST_KEY, new GoldwingNest(BlockBehaviour.Properties.of()
-            .setId(NEST_KEY).mapColor(MapColor.WOOD).strength(0.4F).sound(BlockSoundSets.AZALEA_LEAVES).noOcclusion().ignitedByLava()
-            .pushReaction(PushReaction.IMMOVEABLE)));
+    public static final Block NEST_BLOCK = ModBlocks.register("goldwing_nest", GoldwingNest::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).strength(0.4F).sound(BlockSoundSets.AZALEA_LEAVES).noOcclusion().ignitedByLava()
+            .pushReaction(PushReaction.IMMOVEABLE));
     static final BlockEntityType<GoldwingNestEntity> NEST_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
             Spellbeasts.id("goldwing_nest"), new BlockEntityType<>(GoldwingNestEntity::new, Set.of(NEST_BLOCK)));
     private static final Item NEST_ITEM = ModItems.register("goldwing_nest", properties -> new BlockItem(NEST_BLOCK, properties),

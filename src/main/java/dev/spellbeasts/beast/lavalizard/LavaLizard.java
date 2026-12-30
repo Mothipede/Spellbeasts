@@ -227,7 +227,7 @@ public class LavaLizard extends BeastEntity {
         } else if (attack == SPIT) {
             tickSpit(level, tick);
         } else if (attack == FURNACE) {
-            tickFurnace(level, tick);
+            tickFurnace(tick);
         } else if (attack == POUNCE) {
             tickPounce(level, tick);
         } else {
@@ -290,7 +290,7 @@ public class LavaLizard extends BeastEntity {
         burn(ground, SPLASH);
     }
 
-    private void tickFurnace(ServerLevel level, int tick) {
+    private void tickFurnace(int tick) {
         if (tick == 0) {
             playSound(LavaLizardModule.INHALE, 2, getVoicePitch());
         } else if (tick == FURNACE.windUp()) {

@@ -4,13 +4,12 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModBlocks;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
@@ -74,8 +73,7 @@ public final class HundredhideModule {
 
     /** Nobody can break them, because a stand holds something that took four bosses to earn. */
     private static Block registerBlock(String path, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.strength(-1, 3600000).noLootTable().setId(key)));
+        return ModBlocks.register(path, factory, properties.strength(-1, 3600000).noLootTable());
     }
 
     private static <T extends Entity> EntityType<T> registerThing(String path, EntityType.EntityFactory<T> factory, float size) {

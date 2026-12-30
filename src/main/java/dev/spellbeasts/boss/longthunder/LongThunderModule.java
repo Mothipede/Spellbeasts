@@ -1,18 +1,14 @@
 package dev.spellbeasts.boss.longthunder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.boss.ArenaThing;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModBlocks;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
 import java.util.function.Function;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
@@ -61,8 +57,7 @@ public final class LongThunderModule {
             new FighterSounds(CROAK, HURT, DEATH), BossEvent.BossBarColor.BLUE);
 
     private static Block registerBlock(String path, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.noLootTable().setId(key)));
+        return ModBlocks.register(path, factory, properties.noLootTable());
     }
 
     /** Loads this class, which registers the boss. */

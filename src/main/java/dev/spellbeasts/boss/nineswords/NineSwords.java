@@ -320,7 +320,7 @@ public final class NineSwords extends Boss {
         } else if (attack == CLOD_RAIN) {
             tickRain(level, tick);
         } else if (attack == OLD_IRON) {
-            tickIron(level, tick);
+            tickIron(tick);
         } else if (attack != PHASE_CHANGE) {
             tickHorns(attack, tick);
         } else if (tick == attack.windUp() / 2) {
@@ -476,7 +476,7 @@ public final class NineSwords extends Boss {
     }
 
     /** Calls its blades. Each flies to it along a straight line and glances off, back to where it was. */
-    private void tickIron(ServerLevel level, int tick) {
+    private void tickIron(int tick) {
         if (tick == 0) {
             isNewPhase = false;
             nextIron = tickCount + IRON_PAUSE;

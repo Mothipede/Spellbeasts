@@ -96,17 +96,20 @@ final class ForestLair extends LairDesign {
         /** The ground in front of the gate is trampled, so that no tree hides it. */
         private static final Way CLEARING = new Way(5, 0, new double[][] {{C + 1, 0, 11}, {C, 0, S - 8}});
 
+        private static final Layout LAYOUT = new Layout(C, C, -FLOOR + 4, 23, D, LENGTH - D,
+                new BlockPos(C, 0, D - 5), new BlockPos(HX, FLOOR, HZ + 1), 14);
+
         private final String kind;
         private final Wood wood;
 
         Piece(BlockPos door, Direction ahead, String kind) {
-            super(PIECE, door, ahead, C, C, -FLOOR + 4, 23, D, LENGTH - D);
+            super(PIECE, LAYOUT, door, ahead);
             this.kind = kind;
             wood = WOODS.get(kind);
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             kind = tag.getStringOr("Kind", "forest");
             wood = WOODS.getOrDefault(kind, OAK);
         }
@@ -115,21 +118,6 @@ final class ForestLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putString("Kind", kind);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, D - 5);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(HX, FLOOR, HZ + 1);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
         }
 
         @Override

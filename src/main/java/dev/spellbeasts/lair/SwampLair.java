@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -104,17 +103,20 @@ final class SwampLair extends LairDesign {
         private static final int TOWER_Z = DOOR + 3;
         private static final int BELFRY = 14;
 
+        private static final Layout LAYOUT = new Layout(C, RIGHT - C, 10, 34, DOOR, LENGTH - DOOR,
+                new BlockPos(C, 0, DOOR - 3), new BlockPos(C, FLOOR_Y, NAVE + 16), 15);
+
         private final int kind;
         private final Look look;
 
         Piece(BlockPos door, Direction ahead, int kind) {
-            super(PIECE, door, ahead, C, RIGHT - C, 10, 34, DOOR, LENGTH - DOOR);
+            super(PIECE, LAYOUT, door, ahead);
             this.kind = kind;
             look = Look.ALL[kind];
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             kind = tag.getIntOr("Look", 0);
             look = Look.ALL[kind];
         }
@@ -123,21 +125,6 @@ final class SwampLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putInt("Look", kind);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, DOOR - 3);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, FLOOR_Y, NAVE + 16);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 15;
         }
 
         @Override

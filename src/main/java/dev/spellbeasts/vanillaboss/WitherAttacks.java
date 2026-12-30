@@ -80,10 +80,6 @@ public final class WitherAttacks {
         }
     }
 
-    public @Nullable Kind current() {
-        return current;
-    }
-
     /** Called every tick, also while it is still growing. */
     void tick(ServerLevel level) {
         if (wither.getInvulnerableTicks() > 0) {

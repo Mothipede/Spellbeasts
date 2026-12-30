@@ -21,32 +21,19 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /** Shapes without straight lines, and the small things that lie about. The lairs of the water, the swamp and the snow share it. */
 abstract class WildPiece extends LairPiece {
-    protected WildPiece(StructurePieceType type, BlockPos door, Direction ahead, int left, int right, int below, int above, int before, int behind) {
-        super(type, door, ahead, left, right, below, above, before, behind);
+    protected WildPiece(StructurePieceType type, Layout layout, BlockPos door, Direction ahead) {
+        super(type, layout, door, ahead);
     }
 
-    protected WildPiece(StructurePieceType type, CompoundTag tag) {
-        super(type, tag);
+    protected WildPiece(StructurePieceType type, Layout layout, CompoundTag tag) {
+        super(type, layout, tag);
     }
 
     // Numbers
 
     /** Hills from 0 to 1, about this many blocks from one to the next. The same place always gives the same, like {@link #chance}. */
     protected final double noise(int x, int z, int scale, int salt) {
-        int x0 = Math.floorDiv(x, scale);
-        int z0 = Math.floorDiv(z, scale);
-        double partX = smooth(Math.floorMod(x, scale) / (double) scale);
-        double partZ = smooth(Math.floorMod(z, scale) / (double) scale);
-        return Mth.lerp(partZ, Mth.lerp(partX, knot(x0, z0, scale, salt), knot(x0 + 1, z0, scale, salt)),
-                Mth.lerp(partX, knot(x0, z0 + 1, scale, salt), knot(x0 + 1, z0 + 1, scale, salt)));
-    }
-
-    private double knot(int x, int z, int scale, int salt) {
-        return chance(x * scale, salt, z * scale, 1000) / 999.0;
-    }
-
-    private static double smooth(double part) {
-        return part * part * (3 - 2 * part);
+        return noise(x, z, scale, scale, salt);
     }
 
     /** What lies between the given points: {@code {at, value}}, rising by at. Beyond them it stays level. */
@@ -72,11 +59,6 @@ abstract class WildPiece extends LairPiece {
             nearest = Math.min(nearest, Math.hypot(x - line[i - 1][0] - part * alongX, z - line[i - 1][1] - part * alongZ));
         }
         return nearest;
-    }
-
-    /** Steps from this place to the rectangle. */
-    protected static double away(int x, int z, int x0, int z0, int x1, int z1) {
-        return Math.hypot(Math.max(0, Math.max(x0 - x, x - x1)), Math.max(0, Math.max(z0 - z, z - z1)));
     }
 
     // Shapes
@@ -139,14 +121,6 @@ abstract class WildPiece extends LairPiece {
     }
 
     // Small things
-
-    /** On the land as it was, wherever that is. */
-    protected final void lie(WorldGenLevel level, BoundingBox chunk, BlockState state, int x, int z) {
-        int y = ground(x, z);
-        if (y != ELSEWHERE) {
-            put(level, chunk, state, x, y, z);
-        }
-    }
 
     protected final void hang(WorldGenLevel level, BoundingBox chunk, Block lantern, int x, int y, int z) {
         put(level, chunk, lantern.defaultBlockState().setValue(LanternBlock.HANGING, true), x, y, z);
