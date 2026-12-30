@@ -1,6 +1,8 @@
 package dev.spellbeasts.lair;
 
 import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.squid.SquidModule;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
@@ -51,6 +53,12 @@ final class WaterLair extends LairDesign {
             }
         }
         return OptionalInt.of(sea);
+    }
+
+    /** The squid has {@link SunkenLair a hole of its own}. */
+    @Override
+    protected List<BeastType<?>> beasts() {
+        return super.beasts().stream().filter(type -> type != SquidModule.TYPE).toList();
     }
 
     @Override

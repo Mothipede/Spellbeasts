@@ -34,11 +34,12 @@ public final class LairWalks implements FabricClientGameTest {
      * @param look a hall to put in the place of the one that is there, or null
      * @param way  the eyes of whoever walks, in the coordinates of the piece
      * @param end  what they look at last
+     * @param cut  where the rock ends in the picture of the lair cut open: from which z on, up to which x
      */
-    private record Walk(String name, BeastGroup group, String biome, Class<? extends LairPiece> piece, @Nullable Look look, double[][] way, double[] end) {
+    private record Walk(String name, BeastGroup group, String biome, Class<? extends LairPiece> piece, @Nullable Look look, double[][] way, double[] end, int[]... cut) {
     }
 
-    private static final double[][] DESERT = {{-2, 6, -34}, {2, 3, -16}, {6, 1.6, -2}, {12, 1.6, 8}, {19, 1.6, 15}, {20, 0.6, 19}, {20, -4.4, 24}, {20, -11.2, 31}, {21, -11.4, 33.5},
+    private static final double[][] DESERT = {{-14, 6, -46}, {-3, 3, -20}, {6, 1.6, -2}, {12, 1.6, 8}, {19, 1.6, 15}, {20, 0.6, 19}, {20, -4.4, 24}, {20, -11.2, 31}, {21, -11.4, 33.5},
             {25, -11.4, 34}, {26, -11.4, 37.5}, {25, -11.4, 43}, {20, -11.4, 53}};
     private static final double STEP = 0.5;
     private static final int TURN = 72;
@@ -46,15 +47,15 @@ public final class LairWalks implements FabricClientGameTest {
     private static List<Walk> walks() {
         List<Walk> walks = new ArrayList<>();
         for (Look look : Look.values()) {
-            walks.add(new Walk("hall_" + look.name().toLowerCase(Locale.ROOT), BeastGroup.DESERT, "desert", DesertLair.Piece.class, look, DESERT, new double[] {20, -11, 66}));
+            walks.add(new Walk("hall_" + look.name().toLowerCase(Locale.ROOT), BeastGroup.DESERT, "desert", DesertLair.Piece.class, look, DESERT, new double[] {20, -11, 66}, new int[] {-99, 20}, new int[] {36, 26}));
         }
         walks.add(new Walk("burrow", BeastGroup.CAVES, "", BurrowLair.Piece.class, null, new double[][] {{24, 2.6, 2}, {22, 1.8, 10}, {22, 1.6, 18}, {22, 1.6, 26}, {15.3, -0.4, 32},
-                {15.3, -2.4, 37}, {20, -4.4, 43}, {22, -4.4, 53}}, new double[] {22, -5.5, 70}));
+                {15.3, -2.4, 37}, {20, -4.4, 43}, {22, -4.4, 53}}, new double[] {22, -5.5, 70}, new int[] {-99, 22}, new int[] {27, 16}, new int[] {42, 22}));
         walks.add(new Walk("library", BeastGroup.CAVES, "", LibraryLair.Piece.class, null, new double[][] {{23, 2.6, 2}, {20, 1.8, 10}, {20, 1.6, 25}, {20, -6.2, 33}, {21, -6.4, 35.5},
-                {26, -6.4, 36}, {27, -6.4, 40}, {26, -6.4, 45}, {20, -6.4, 54}}, new double[] {20, -5, 69}));
+                {26, -6.4, 36}, {27, -6.4, 40}, {26, -6.4, 45}, {20, -6.4, 54}}, new double[] {20, -5, 69}, new int[] {-99, 20}, new int[] {34, 27}, new int[] {42, 20}));
         // Heights above 20 count from the surface: the sea is not equally deep everywhere.
         walks.add(new Walk("sunken", BeastGroup.WATER, "deep_ocean", SunkenLair.Piece.class, null, new double[][] {{0, 103, -26}, {12, 102, -8}, {20, 99, 4}, {27, 17, 16}, {27, 12, 25}, {27, 4, 27},
-                {27, -4, 26}, {27, -6, 23}}, new double[] {27, -7, 47}));
+                {27, -4, 26}, {27, -6, 23}}, new double[] {27, -7, 47}, new int[] {-99, 27}));
         return walks;
     }
 
@@ -65,7 +66,7 @@ public final class LairWalks implements FabricClientGameTest {
         }
         String[] asked = System.getProperty("spellbeasts.beast", "").split(":");
         for (Walk walk : walks()) {
-            if (asked.length < 2 || walk.name.contains(asked[1])) {
+            if (asked.length < 2 || walk.name.matches(".*(" + asked[1] + ").*")) {
                 try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(settings -> settings.setSeed("lairs")).create()) {
                     record(context, world, walk);
                 }
@@ -80,13 +81,19 @@ public final class LairWalks implements FabricClientGameTest {
         }
         context.runOnClient(client -> {
             client.gui.hud.toggle();
-            client.options.renderDistance().set(8);
+            client.options.renderDistance().set(6);
             client.options.vignette().set(false);
             client.options.gamma().set(1.0);
             client.options.broadcastOptions();
         });
-        StructureStart start = world.getServer().computeOnServer(server -> LairPictures.find(server, walk.group, walk.biome, BlockPos.ZERO,
-                found -> walk.piece.isInstance(found.getPieces().getFirst())));
+        StructureStart start = world.getServer().computeOnServer(server -> {
+            StructureStart found = null;
+            for (int i = 0; found == null && i < 9; i++) {
+                found = LairPictures.find(server, walk.group, walk.biome, new BlockPos((i % 3) * 3500, 0, i / 3 * 3500),
+                        any -> walk.piece.isInstance(any.getPieces().getFirst()) && isAlone(server.overworld(), any, walk));
+            }
+            return found;
+        });
         if (start == null) {
             throw new AssertionError("No " + walk.name);
         }
@@ -103,6 +110,55 @@ public final class LairWalks implements FabricClientGameTest {
             level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.AABB.of(piece.getBoundingBox().inflatedBy(20))).forEach(net.minecraft.world.entity.Entity::discard);
             return eyes(level, piece, walk);
         });
+        if (!System.getProperty("spellbeasts.beast", "").endsWith(":cut")) {
+            film(context, world, walk, piece, eyes);
+        }
+        cut(context, world, walk, piece);
+    }
+
+    /** From the side, with everything taken away that is in front of its middle. */
+    private static void cut(ClientGameTestContext context, TestSingleplayerContext world, Walk walk, LairPiece piece) {
+        world.getServer().runCommand("tick freeze");
+        world.getServer().runCommand("effect give @a night_vision infinite 0 true");
+        int last = 78;
+        int side = walk.cut[walk.cut.length - 1][1];
+        world.getServer().runOnServer(server -> {
+            ServerLevel level = server.overworld();
+            for (int z = -30; z <= last + 30; z++) {
+                int keep = 0;
+                for (int[] from : walk.cut) {
+                    keep = z >= from[0] ? from[1] : keep;
+                }
+                for (int x = keep + 1; x <= side + 74; x++) {
+                    for (int y = -34; y <= 50; y++) {
+                        BlockPos pos = piece.inWorld(new BlockPos(x, y, z));
+                        // The skeleton stays whole.
+                        if (walk.look == null || y < 0 || !piece.getBoundingBox().isInside(pos) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.SAND)) {
+                            level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
+                        }
+                    }
+                }
+            }
+        });
+        context.runOnClient(client -> client.options.fov().set(55));
+        Vec3 eye = at(piece, new double[] {side + 66, 14, 36});
+        Vec3 way = at(piece, new double[] {side, walk.group == BeastGroup.WATER ? 6 : -1, 36}).subtract(eye);
+        world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.2f %.2f %.2f %.1f %.1f", eye.x, eye.y - 1.62, eye.z,
+                Math.toDegrees(Math.atan2(-way.x, way.z)), Math.toDegrees(-Math.atan2(way.y, way.horizontalDistance()))));
+        context.waitTicks(20);
+        world.getConnection().waitForChunksRender(true, 20 * 90);
+        context.waitTicks(20);
+        Path shot = context.takeScreenshot(TestScreenshotOptions.of("cut").withSize(1920, 1080));
+        try {
+            Files.createDirectories(Path.of(System.getProperty("spellbeasts.pictures")));
+            Files.move(shot, Path.of(System.getProperty("spellbeasts.pictures")).resolve("cut_" + walk.name + ".png"), StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static void film(ClientGameTestContext context, TestSingleplayerContext world, Walk walk, LairPiece piece, List<Vec3> eyes) {
+        world.getServer().runCommand("kill @e[type=item]");
         Vec3 end = at(piece, walk.end);
         int frames = eyes.size() + TURN;
         Path folder = Path.of(System.getProperty("spellbeasts.pictures")).resolve("walk_" + walk.name);
@@ -150,6 +206,13 @@ public final class LairWalks implements FabricClientGameTest {
         }
     }
 
+    /** Far enough from other land that one sees what it looks like in its own. */
+    private static boolean isAlone(ServerLevel level, StructureStart start, Walk walk) {
+        LairPiece piece = (LairPiece) start.getPieces().getFirst();
+        return walk.group != BeastGroup.DESERT || BlockPos.betweenClosedStream(-1, 0, -3, 2, 0, 3).map(way -> piece.inWorld(new BlockPos(way.getX() * 20, 0, way.getZ() * 20)))
+                .allMatch(pos -> level.getUncachedBiome(pos.getX(), pos.getY(), pos.getZ()).is(net.minecraft.world.level.biome.Biomes.DESERT));
+    }
+
     private static Vec3 at(LairPiece piece, double[] place) {
         // Between blocks as well.
         Vec3 corner = Vec3.atCenterOf(piece.inWorld(BlockPos.ZERO));
@@ -163,6 +226,7 @@ public final class LairWalks implements FabricClientGameTest {
         List<Vec3> fine = new ArrayList<>();
         int zero = piece.inWorld(BlockPos.ZERO).getY();
         double[][] way = walk.way;
+        int feet = 0;
         for (int i = 0; i + 1 < way.length; i++) {
             for (int part = 0; part < 100; part++) {
                 double[] place = new double[3];
@@ -176,11 +240,16 @@ public final class LairWalks implements FabricClientGameTest {
                 }
                 Vec3 eye = at(piece, place);
                 if (walk.group == BeastGroup.DESERT && place[2] < 14) {
-                    double ground = 0;
-                    for (int[] near : new int[][] {{0, 0}, {2, 0}, {-2, 0}, {0, 2}, {0, -2}}) {
-                        ground = Math.max(ground, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(eye.x) + near[0], Mth.floor(eye.z) + near[1]) + 1.7);
+                    if (fine.isEmpty()) {
+                        feet = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(eye.x), Mth.floor(eye.z));
                     }
-                    eye = new Vec3(eye.x, Math.max(eye.y, ground), eye.z);
+                    // On foot, so under the bones and not over them.
+                    BlockPos at = BlockPos.containing(eye.x, feet + 1, eye.z);
+                    while (level.getBlockState(at.below()).getCollisionShape(level, at.below()).isEmpty() && at.getY() > feet - 6) {
+                        at = at.below();
+                    }
+                    feet = at.getY();
+                    eye = new Vec3(eye.x, feet + 1.7, eye.z);
                 }
                 fine.add(eye);
             }
@@ -202,7 +271,8 @@ public final class LairWalks implements FabricClientGameTest {
                 y += even.get(j).y;
                 count++;
             }
-            smooth.add(new Vec3(even.get(i).x, y / count, even.get(i).z));
+            // Never in the step of a dune.
+            smooth.add(new Vec3(even.get(i).x, walk.group == BeastGroup.DESERT ? Math.max(y / count, even.get(i).y - 0.3) : y / count, even.get(i).z));
         }
         return smooth;
     }

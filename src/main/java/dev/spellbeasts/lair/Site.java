@@ -1,7 +1,12 @@
 package dev.spellbeasts.lair;
 
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.OptionalInt;
+import java.util.PriorityQueue;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,14 +25,36 @@ import net.minecraft.world.level.levelgen.structure.Structure;
  * trees, ravines and the narrow kind of caves. Places are given as in a {@link LairPiece}: across to the right, and ahead.
  */
 public final class Site {
+    /** How far apart the places are that {@link #leadsOut} looks at. */
+    private static final int STRIDE = 6;
+
     private final Structure.GenerationContext context;
     private final BlockPos door;
     private final Direction ahead;
+    /** What has been looked at already. The land takes long to ask. */
+    private final Map<Part, NoiseColumn> columns;
+
+    private record Part(int x, int z, int lowest, int highest) {
+    }
 
     Site(Structure.GenerationContext context, BlockPos door, Direction ahead) {
+        this(context, door, ahead, new HashMap<>());
+    }
+
+    private Site(Structure.GenerationContext context, BlockPos door, Direction ahead, Map<Part, NoiseColumn> columns) {
         this.context = context;
         this.door = door;
         this.ahead = ahead;
+        this.columns = columns;
+    }
+
+    /** The same place, for a lair that is turned to the right. */
+    Site turned() {
+        return new Site(context, door, ahead.getClockWise(), columns);
+    }
+
+    Direction ahead() {
+        return ahead;
     }
 
     public int seaLevel() {
@@ -110,7 +137,8 @@ public final class Site {
     private NoiseColumn column(BlockPos at, int minY, int maxY) {
         int lowest = Math.max(bottom(), Math.floorDiv(minY, 16) * 16);
         int highest = Math.min(context.heightAccessor().getMaxY() + 1, Math.floorDiv(maxY, 16) * 16 + 16);
-        return context.chunkGenerator().getBaseColumn(at.getX(), at.getZ(), LevelHeightAccessor.create(lowest, highest - lowest), context.randomState());
+        return columns.computeIfAbsent(new Part(at.getX(), at.getZ(), lowest, highest), part ->
+                context.chunkGenerator().getBaseColumn(part.x, part.z, LevelHeightAccessor.create(lowest, highest - lowest), context.randomState()));
     }
 
     /** The game doesn't know yet which rock it will be, and gives null for it. */
@@ -130,8 +158,8 @@ public final class Site {
     }
 
     /**
-     * For a lair whose gate is in the wall of a cave: whether there is a cave in front of the door, and mostly rock where its rooms
-     * will be. Looks at eight columns, and at the likeliest reasons against it first.
+     * For a lair whose gate is in the wall of a cave: whether there is a cave in front of the door that leads somewhere, and mostly
+     * rock where its rooms will be. Looks at the likeliest reasons against it first.
      *
      * @param y    the floor of the cave at the door
      * @param gate how far ahead from the door the wall with the gate is
@@ -152,7 +180,42 @@ public final class Site {
                 open++;
             }
         }
-        return open >= 2;
+        return open >= 2 && leadsOut(y, gate);
+    }
+
+    /**
+     * Whether one can walk far away from the door, on the floor of a cave that is not just a pocket: only so somebody who explores
+     * the caves will come by. Feels its way from the door, a few blocks at a time, over any slope that a cave has.
+     */
+    private boolean leadsOut(int y, int gate) {
+        Map<List<Integer>, Integer> floors = new HashMap<>();
+        // The furthest from the door first.
+        PriorityQueue<List<Integer>> open = new PriorityQueue<>(Comparator.comparingInt(at -> -at.get(0) * at.get(0) - at.get(1) * at.get(1)));
+        List<Integer> first = List.of(0, -1);
+        floors.put(first, y);
+        open.add(first);
+        boolean isFar = false;
+        for (int looked = 0; looked < 80 && !open.isEmpty();) {
+            List<Integer> at = open.remove();
+            isFar |= Math.hypot(at.get(0), at.get(1)) * STRIDE >= 30;
+            if (isFar && floors.size() >= 12) {
+                return true;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                List<Integer> next = List.of(at.get(0) + side.getStepX(), at.get(1) + side.getStepZ());
+                int across = next.get(0) * STRIDE;
+                int in = next.get(1) * STRIDE;
+                if (!floors.containsKey(next) && (in < gate - STRIDE || Math.abs(across) > 24)) {
+                    looked++;
+                    OptionalInt floor = caveFloor(across, in, floors.get(at) - STRIDE, floors.get(at) + STRIDE, 3);
+                    if (floor.isPresent()) {
+                        floors.put(next, floor.getAsInt());
+                        open.add(next);
+                    }
+                }
+            }
+        }
+        return false;
     }
 
     private BlockPos at(int across, int in) {

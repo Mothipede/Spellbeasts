@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,6 +33,8 @@ public final class Lairs {
     public static final ResourceKey<LootTable> LOOT = loot("lair");
 
     private static final Map<BeastGroup, List<LairDesign>> DESIGNS = new EnumMap<>(BeastGroup.class);
+    /** Those that are no longer built, but still stand in older worlds. */
+    private static final List<LairDesign> RETIRED = new ArrayList<>();
 
     /** One line for each lair. Git keeps both sides when two branches add one. */
     public static void register() {
@@ -42,7 +45,6 @@ public final class Lairs {
         add(new ForestLair());
         add(new MountainLair());
         add(new JungleLair());
-        add(new CavesLair());
         add(new DeepCavesLair());
         add(new NetherLair());
         add(new WaterLair());
@@ -51,6 +53,8 @@ public final class Lairs {
         add(new BurrowLair());
         add(new LibraryLair());
         add(new SunkenLair());
+        // The quarry. To bring it back, add it like the others.
+        RETIRED.add(new CavesLair());
     }
 
     private static void add(LairDesign design) {
@@ -64,7 +68,7 @@ public final class Lairs {
 
     /** The kind of lair that this piece belongs to. Pieces are classes inside of their design. */
     static LairDesign designOf(BeastGroup group, LairPiece piece) {
-        return designs(group).stream().filter(design -> design.getClass() == piece.getClass().getEnclosingClass()).findFirst().orElseThrow();
+        return Stream.concat(designs(group).stream(), RETIRED.stream()).filter(design -> design.getClass() == piece.getClass().getEnclosingClass()).findFirst().orElseThrow();
     }
 
     /** All kinds of lairs there are. */

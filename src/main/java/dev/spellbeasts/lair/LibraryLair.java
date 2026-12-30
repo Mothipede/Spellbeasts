@@ -49,7 +49,7 @@ final class LibraryLair extends LairDesign {
 
     @Override
     protected int tries() {
-        return 100;
+        return 120;
     }
 
     @Override
@@ -63,8 +63,8 @@ final class LibraryLair extends LairDesign {
     }
 
     static final class Piece extends UndergroundPiece {
-        static final int BELOW = 11;
-        static final int ABOVE = 13;
+        static final int BELOW = 12;
+        static final int ABOVE = 14;
         /** The middle, across. */
         private static final int C = 20;
         static final int DOOR = 11;
@@ -74,6 +74,8 @@ final class LibraryLair extends LairDesign {
         private static final int FLOOR = -8;
         private static final int MIDDLE = 54;
         private static final double RADIUS = 13.4;
+        /** So much stone lies around everything that burns, or lava in a cave next to it would set it on fire. */
+        private static final int SHELL = 3;
         /** Heights above the floor: the gallery that runs round it, and where the dome begins. */
         private static final int GALLERY = 6;
         private static final int DOME = 12;
@@ -132,6 +134,16 @@ final class LibraryLair extends LairDesign {
             return up >= 0 && Math.hypot(x - C, z - MIDDLE) <= radius(up);
         }
 
+        /** Whether it is the floor, a bookcase or the painted sky, or could be. */
+        private static boolean isLining(int x, int up, int z) {
+            return up >= -1 && (Math.hypot(x - C, z - MIDDLE) <= radius(Math.max(0, up)) + 1.4 || isInside(x, up - 1, z));
+        }
+
+        /** Whether the lining comes this close, also across a corner. */
+        private static boolean isShell(int x, int up, int z) {
+            return isLining(x - Math.clamp(x - C, -SHELL, SHELL), Math.max(-1, up - SHELL), z - Math.clamp(z - MIDDLE, -SHELL, SHELL));
+        }
+
         /** Towards the middle of the room, along the straighter of the two ways, or null if that side is not open. */
         private static Direction inwards(int x, int z) {
             int across = C - x;
@@ -152,22 +164,24 @@ final class LibraryLair extends LairDesign {
 
         private void room(WorldGenLevel level, BoundingBox chunk) {
             for (int x = 0; x <= 2 * C; x++) {
-                for (int z = MIDDLE - 17; z <= MIDDLE + 17; z++) {
+                for (int z = MIDDLE - 18; z <= MIDDLE + 18; z++) {
                     double out = Math.hypot(x - C, z - MIDDLE);
-                    if (!isHere(chunk, x, z) || out > RADIUS + 3) {
+                    if (!isHere(chunk, x, z)) {
                         continue;
                     }
                     Direction in = out > RADIUS ? inwards(x, z) : null;
-                    for (int up = -3; up <= DOME + 9; up++) {
+                    for (int up = -1 - SHELL; up <= DOME + 7 + SHELL; up++) {
                         int y = FLOOR + up;
                         if (isInside(x, up, z)) {
                             put(level, chunk, Blocks.AIR, x, y, z);
-                        } else if (up < 0) {
-                            floor(level, chunk, x, y, z, up, out);
-                        } else if (up >= DOME) {
-                            if (out <= radius(up) + 3 || out <= radius(up - 1) + 2 || up > DOME + 6 && out < 8) {
-                                sky(level, chunk, x, y, z, out);
+                        } else if (!isLining(x, up, z)) {
+                            if (isShell(x, up, z)) {
+                                mix(level, chunk, WALL, x, y, z);
                             }
+                        } else if (up < 0) {
+                            floor(level, chunk, x, y, z, out);
+                        } else if (up >= DOME) {
+                            sky(level, chunk, x, y, z, out);
                         } else if (in != null) {
                             bookcase(level, chunk, x, up, z, in);
                         } else {
@@ -194,10 +208,8 @@ final class LibraryLair extends LairDesign {
         }
 
         /** Parquet with a border of stone, and a carpet that the moth has been at. It lies in the floor, so that nobody trips. */
-        private void floor(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int up, double out) {
-            if (up < -1) {
-                mix(level, chunk, WALL, x, y, z);
-            } else if (out < 7.4 && noise(x, z, 3, 3, 51) + 0.12 * chance(x, 52, z, 3) < 0.93) {
+        private void floor(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, double out) {
+            if (out < 7.4 && noise(x, z, 3, 3, 51) + 0.12 * chance(x, 52, z, 3) < 0.93) {
                 put(level, chunk, out > 6.4 || out > 3.3 && out < 4.2 ? Blocks.WOOL.gray() : out < 1.5 ? Blocks.WOOL.lightGray() : Blocks.WOOL.purple(), x, y, z);
             } else if (out > 11.4) {
                 mix(level, chunk, PAVING, x, y, z);
@@ -323,7 +335,7 @@ final class LibraryLair extends LairDesign {
 
         // The way in
 
-        /** Down to a landing with a bookcase at its end, and to the right into the room. */
+        /** Down to a landing with a bookcase of stone at its end, and to the right into the room. Nothing here burns. */
         private void stairs(WorldGenLevel level, BoundingBox chunk) {
             int steps = -FLOOR;
             for (int step = -2; step <= steps; step++) {
@@ -348,6 +360,9 @@ final class LibraryLair extends LairDesign {
                     }
                 }
             }
+        }
+
+        private void doorway(WorldGenLevel level, BoundingBox chunk) {
             int right = C + 9;
             generateAirBox(level, chunk, C - 2, FLOOR, LANDING, right, FLOOR + 4, LANDING + 4);
             generateAirBox(level, chunk, C + 5, FLOOR, LANDING + 4, right, FLOOR + 4, MIDDLE - 9);
@@ -355,15 +370,10 @@ final class LibraryLair extends LairDesign {
             mix(level, chunk, PAVING, C + 5, FLOOR - 1, LANDING + 4, right, FLOOR - 1, MIDDLE - 10);
             hang(level, chunk, Blocks.LANTERN, C + 7, FLOOR + 4, LANDING + 3);
             hang(level, chunk, Blocks.LANTERN, C, FLOOR + 4, LANDING + 3);
-        }
-
-        private void doorway(WorldGenLevel level, BoundingBox chunk) {
-            int right = C + 9;
-            generateAirBox(level, chunk, C + 5, FLOOR, LANDING + 4, right, FLOOR + 4, MIDDLE - 9);
             for (int x = C - 2; x <= C + 2; x++) {
                 for (int up = 0; up <= 4; up++) {
                     boolean isFrame = Math.abs(x - C) == 2 || up == 0 || up == 4;
-                    put(level, chunk, isFrame ? (up == 4 ? Blocks.DARK_OAK_PLANKS : POST).defaultBlockState() : books(x, FLOOR + up, LANDING + 5, BACK), x, FLOOR + up, LANDING + 5);
+                    put(level, chunk, isFrame ? Blocks.POLISHED_TUFF : Blocks.CHISELED_TUFF_BRICKS, x, FLOOR + up, LANDING + 5);
                 }
             }
             // The arch into the room. Each corner stone touches the jamb and the lintel.
@@ -449,13 +459,13 @@ final class LibraryLair extends LairDesign {
 
         /** Opposite the door: the desk of the librarian, and over it the cocoon that the moth came out of. */
         private void apse(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - 6; x <= C + 6; x++) {
+            for (int x = C - 8; x <= C + 8; x++) {
                 for (int z = MIDDLE + 11; z <= LENGTH; z++) {
                     double out = Math.hypot(x - C, z - APSE);
-                    if (!isHere(chunk, x, z) || out > 6.4) {
+                    if (!isHere(chunk, x, z) || out > 4.4 + SHELL + 1) {
                         continue;
                     }
-                    for (int up = -2; up <= 9; up++) {
+                    for (int up = -1 - SHELL; up <= 9 + SHELL; up++) {
                         double wide = up <= 5 ? 4.4 : 4.4 * Math.sqrt(Math.max(0, 1 - Math.pow((up - 5) / 3.6, 2)));
                         if (up >= 0 && out <= wide) {
                             put(level, chunk, Blocks.AIR, x, FLOOR + up, z);

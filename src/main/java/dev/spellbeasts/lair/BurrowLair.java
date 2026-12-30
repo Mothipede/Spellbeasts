@@ -45,7 +45,7 @@ final class BurrowLair extends LairDesign {
 
     @Override
     protected int tries() {
-        return 100;
+        return 120;
     }
 
     @Override
@@ -70,11 +70,13 @@ final class BurrowLair extends LairDesign {
         private static final int PIT = -6;
         private static final int MIDDLE = 53;
         private static final int NEST = 68;
+        /** So much earth lies around it, roots included, or lava in a cave next to it would set them on fire. */
+        private static final double SKIN = 5.8;
 
         private static final Hollow FRONT = new Hollow(C, 18, 12, 10, 12, GATE);
         private static final Mix STONE = Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.STONE, Blocks.TUFF);
         /** The ground lies in layers, from the floor of the den up. */
-        private static final Mix[] LAYERS = {Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.GRAVEL), Mix.of(Blocks.COARSE_DIRT, Blocks.GRAVEL, Blocks.STONE),
+        private static final Mix[] LAYERS = {Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF), Mix.of(Blocks.COARSE_DIRT, Blocks.TUFF, Blocks.STONE),
                 Mix.of(Blocks.COARSE_DIRT, Blocks.DIRT, Blocks.ROOTED_DIRT), Mix.of(Blocks.DIRT, Blocks.COARSE_DIRT),
                 Mix.of(Blocks.DYED_TERRACOTTA.brown(), Blocks.COARSE_DIRT), Mix.of(Blocks.DIRT, Blocks.ROOTED_DIRT, Blocks.COARSE_DIRT),
                 Mix.of(Blocks.ROOTED_DIRT, Blocks.DIRT, Blocks.COARSE_DIRT)};
@@ -118,12 +120,13 @@ final class BurrowLair extends LairDesign {
         @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             hollow(level, chunk, STONE, FRONT, BELOW);
-            Rooms.carve(this, level, chunk, new int[] {0, -BELOW, GATE - 1, 2 * C, ABOVE, LENGTH}, bumpy(), 3.8, Blocks.AIR.defaultBlockState(),
+            Rooms.carve(this, level, chunk, new int[] {0, -BELOW, GATE - 1, 2 * C, ABOVE, LENGTH}, bumpy(), SKIN, Blocks.AIR.defaultBlockState(),
                     (x, y, z) -> earth(level, chunk, x, y, z));
             floor(level, chunk);
             mouth(level, chunk);
             hills(level, chunk);
             claws(level, chunk);
+            lanterns(level, chunk);
             roof(level, chunk);
             nest(level, chunk);
             hoard(level, chunk);
@@ -272,7 +275,8 @@ final class BurrowLair extends LairDesign {
                 }
             }
             for (int x = C - 15; x <= C + 15; x++) {
-                for (int z = GATE + 3; z <= NEST + 4; z++) {
+                // Not near the mouth, or a fire out there would follow them in.
+                for (int z = GATE + 11; z <= NEST + 4; z++) {
                     int top = isHere(chunk, x, z) ? top(x, z) : PIT;
                     if (top < PIT + 4 && !(z < MIDDLE - 13 && top > PIT)) {
                         continue;
@@ -290,6 +294,15 @@ final class BurrowLair extends LairDesign {
                         }
                     }
                 }
+            }
+        }
+
+        /** Two lanterns that the miners left, or nobody would dare to go on. */
+        private void lanterns(WorldGenLevel level, BoundingBox chunk) {
+            for (int[] at : new int[][] {{C - 6, GATE + 9}, {C - 6, GATE + 15}}) {
+                int top = top(at[0], at[1]);
+                put(level, chunk, Blocks.PACKED_MUD, at[0], top + 1, at[1]);
+                hang(level, chunk, Blocks.LANTERN, at[0], top, at[1]);
             }
         }
 
