@@ -193,6 +193,12 @@ public abstract class LairPiece extends BuiltPiece {
         }
     }
 
+    /** A floor on which the worn blocks lie in large patches, the later ones of the mix in the middle of each. */
+    protected final void ground(WorldGenLevel level, BoundingBox chunk, Mix mix, int x, int y, int z) {
+        double worn = (noise(x, z, 5, 5, 97) - 0.6) / 0.4 * mix.worn.size();
+        put(level, chunk, worn <= 0 ? mix.main : mix.worn.get(Math.min(mix.worn.size() - 1, (int) worn)), x, y, z);
+    }
+
     protected final void put(WorldGenLevel level, BoundingBox chunk, BlockState state, int x, int y, int z) {
         placeBlock(level, state, x, y, z, chunk);
     }
