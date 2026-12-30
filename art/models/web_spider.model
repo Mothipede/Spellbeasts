@@ -74,6 +74,10 @@ part whole 0 0 0
       part shin_b_l 4.6 10 -12 118 0 0
         box knee_b_l 3.6 9.2 -14 2 2 3 grow=0.3 like=knee_a_l
         box shin_b_l 3.6 9 -25 2 2 12
+        part rare_7 4.6 11 -23.6
+          box hook_b_l 4.1 10.8 -24 1 2 5
+          part scythe_b_l 4.6 11.4 -19.2 -22 0 0
+            box hook_b_tip_l 4.1 11.4 -19.2 1 1 4 grow=-0.06
         part toe_b_l 4.6 10 -25 14 0 0
           box toe_b_l 4.1 9.5 -30 1 1 5 like=toe_a_l
     mirror leg_b_l
@@ -82,6 +86,10 @@ part whole 0 0 0
       part shin_c_l 4.6 10 -9.4 118 0 0
         box knee_c_l 3.6 9.2 -11.4 2 2 3 grow=0.3 like=knee_a_l
         box shin_c_l 3.6 9 -22.4 2 2 12 like=shin_b_l
+        part rare_8 4.6 11 -21
+          box hook_c_l 4.1 10.8 -21.4 1 2 5
+          part scythe_c_l 4.6 11.4 -16.6 -22 0 0
+            box hook_c_tip_l 4.1 11.4 -16.6 1 1 4 grow=-0.06
         part toe_c_l 4.6 10 -22.4 14 0 0
           box toe_c_l 4.1 9.5 -27.4 1 1 5 like=toe_a_l
     mirror leg_c_l
@@ -90,6 +98,10 @@ part whole 0 0 0
       part shin_d_l 4.4 10 -9 100 0 0
         box knee_d_l 3.4 9.2 -11 2 2 3 grow=0.35 like=knee_a_l
         box shin_d_l 3.4 9 -25 2 2 15 like=shin_a_l
+        part rare_9 4.4 11 -23.6
+          box hook_d_l 3.9 10.8 -24 1 2 5
+          part scythe_d_l 4.4 11.4 -19.2 -22 0 0
+            box hook_d_tip_l 3.9 11.4 -19.2 1 1 4 grow=-0.06
         part toe_d_l 4.4 10 -25 29 0 0
           box toe_d_l 3.9 9.5 -30 1 1 5 like=toe_a_l
     mirror leg_d_l

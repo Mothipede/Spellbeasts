@@ -33,31 +33,31 @@ public final class Choose {
     private static final List<Beast> BEASTS = List.of(
         new Beast("Razorback", Render.MEADOW, "razorback|b|rare|rare_b", "charge", "rampage", "", 1.15),
         new Beast("Rattlequill", Render.MEADOW, "rattlequill|b|rare|rare_b", "volley", "lances", "", 1.3),
-        new Beast("MendingStag", FOREST, "stag|b|rare|rare b", "antler_toss", "whirl", "", 1.12),
-        new Beast("Owl", FOREST, "owl|b|rare|rare b", "talons", "stare", " flare", 1.2),
-        new Beast("Mockmonkey", JUNGLE, "mockmonkey|B|rare|B rare", "pounce", "frenzy", " copying", 1.25),
-        new Beast("Switchtail", JUNGLE, "usual|b|rare|rare_b", "snare", "lash", " 3", 1.25),
-        new Beast("Dartfrog", JUNGLE, "usual|B|rare|B rare", "darts", "spines", " swollen", 1.25),
+        new Beast("MendingStag", FOREST, "stag|b|rare|rare b", "antler_toss", "whirl", "", 1.3),
+        new Beast("Owl", FOREST, "owl|b|rare|rare b", "talons", "stare", " flare", 1.35),
+        new Beast("Mockmonkey", JUNGLE, "mockmonkey|B|rare|B rare", "pounce", "frenzy", " copying", 1.4),
+        new Beast("Switchtail", JUNGLE, "usual|b|rare|rare_b", "snare", "lash", " 3", 1.4),
+        new Beast("Dartfrog", JUNGLE, "usual|B|rare|B rare", "darts", "spines", " swollen", 1.4),
         new Beast("Goldwing", STONE, "goldwing|b|rare|rare_b", "feathers", "storm", "_lit", 1.5),
         new Beast("Kitefox", STONE, "usual|b|rare|rare_b", "gust", "downburst", "_charged", 1.3),
         new Beast("Anvilback", SAND, "anvilback|B|rare|rare B", "stamp", "quake", ", hot", 1.15),
-        new Beast("Scorpion", SAND, "usual|B|rare|rare B", "sting", "twin_sting", ", venom", 1.1),
-        new Beast("Riptail", SEA, "riptail|riptail_b|riptail_rare|riptail_rare_b", "bite", "maelstrom", "_saw", 1.25),
+        new Beast("Scorpion", SAND, "usual|B|rare|rare B", "sting", "twin_sting", ", venom", 1.25),
+        new Beast("Riptail", SEA, "riptail|riptail_b|riptail_rare|riptail_rare_b", "bite", "maelstrom", "_saw", 1.4),
         new Beast("Stormheron", SEA, "stormheron|b|rare|rare b", "call", "call_cage", " calling", 1.2),
         new Beast("Squid", DEPTHS, "squid|squid_b|squid_rare|squid_rare_b", "dart", "dart", "_hood", 1.3),
         new Beast("Gravemare", SWAMP, "usual|b|rare|rare_b", "rear", "grave_fire", "_flare", 1.1),
         new Beast("Newt", SWAMP, "usual|b|rare|rare_b", "snap", "flail", "_mend", 1.25),
-        new Beast("Rimehare", SNOW, "rimehare|b|rare|rare b", "kick", "thorns", "", 1.3),
-        new Beast("IceBear", SNOW, "coat|b|rare|rare b", "paw", "slam", "", 1.15),
+        new Beast("Rimehare", SNOW, "rimehare|b|rare|rare b", "kick", "thorns", "", 1.45),
+        new Beast("IceBear", SNOW, "coat|b|rare|rare b", "paw", "slam", "", 1.3),
         new Beast("Penguin", SNOW, "penguin|b|rare|rare b", "jabs", "rift", "", 1.2),
         new Beast("Hushmoth", CAVE, "usual|b|rare|rare_b", "dust_kiss", "gale", "_flare", 1.35),
         new Beast("Quarrymole", CAVE, "usual|b|rare|rare_b", "rake", "rake", "_flare", 1.25),
         new Beast("Leadtoad", DEEP, "leadtoad|B|rare|rare, B", "heavy", "lash", ", hot", 1.25),
         new Beast("WebSpider", DEEP, "web_spider|B|rare|rare, B", "bite", "flurry", ", silk", 1.2),
-        new Beast("RockBeetle", DEEP, "rock_beetle|B|rare|rare, B", "bite", "shatter", ", full", 1.15),
+        new Beast("RockBeetle", DEEP, "rock_beetle|B|rare|rare, B", "bite", "shatter", ", full", 1.3),
         new Beast("Bat", DEEP, "usual|b|rare|rare_b", "shriek", "echo", "", 1.3),
         new Beast("Emberwolf", NETHER, "packmate|packmate, second skin|rare|rare, second skin", "howl", "harry", "", 1.2),
-        new Beast("LavaLizard", NETHER, "usual|usual, second skin|rare|rare, second skin", "furnace", "eruption", "", 1.2));
+        new Beast("LavaLizard", NETHER, "usual|usual, second skin|rare|rare, second skin", "furnace", "eruption", "", 1.35));
 
     /** How far above the ground some of them hang, in pixels. */
     private static final Map<String, Double> HANG = Map.of("Squid", 9.0, "Hushmoth", 5.0);
@@ -69,7 +69,7 @@ public final class Choose {
         String out = only.stream().filter(a -> a.startsWith("out=")).findFirst().orElse("out=build/art/choose");
         only.remove(out);
         if (!only.isEmpty() && only.getFirst().equals("film")) {
-            film(only.get(1), only.get(2), only.get(3), Double.parseDouble(only.get(4)), Path.of(out.substring(4)));
+            film(only.subList(1, only.size()), Path.of(out.substring(4)));
             return;
         }
         for (Beast b : BEASTS) {
@@ -113,20 +113,30 @@ public final class Choose {
         }
     }
 
-    /** One animation as pictures, one for every two ticks, with the player beside it: film Painter anim look size. */
-    private static void film(String painter, String anim, String name, double size, Path out) throws Exception {
-        Creature c = (Creature) Class.forName("beasts." + painter).getDeclaredConstructor().newInstance();
+    /** One animation as pictures, one for every two ticks, with the player beside it: film Painter anim look size. Names after that are boxes to leave out. */
+    private static void film(List<String> what, Path out) throws Exception {
+        Beast b = BEASTS.stream().filter(k -> k.painter.equals(what.getFirst())).findFirst().orElseThrow();
+        Creature c = (Creature) Class.forName("beasts." + b.painter).getDeclaredConstructor().newInstance();
         Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
-        Creature.Look look = look(c, name, "");
-        Tex t = paint(c, m, look);
-        Anim a = m.anims.get(anim);
-        Render.place = DEEP;
+        Creature.Look look = look(c, what.get(2), "");
+        double size = Double.parseDouble(what.get(3));
+        List<String> hidden = new ArrayList<>(c.hidden(look));
+        hidden.addAll(what.subList(4, what.size()));
+        List<Tex> glows = new ArrayList<>();
+        for (int i = 0; i < look.frames(); i++) {
+            Tex t = new Tex(m);
+            c.paint(t, look, i);
+            t.finish();
+            glows.add(t);
+        }
+        Anim a = m.anims.get(what.get(1));
+        Render.place = b.place;
         for (int i = 0; i * 2 < a.length; i++) {
             Render v = new Render(640, 480, 2, new Render.Camera(40, 10, 10.5, 900, new double[] {0.5, 1.6, 0}), false, Main.bounds(m)[0] * 0.6 * size);
             v.size = size;
             v.player(2.7, -0.4);
-            v.model(t, a.at(i * 2), c.hidden(look));
-            Main.save(v.image(1), out.resolve(String.format("%s_%s_%03d.png", c.id(), anim, i)));
+            v.model(glows.get(i * 2 / 3 % glows.size()), a.at(i * 2), hidden);
+            Main.save(v.image(1), out.resolve(String.format("%s_%s_%03d.png", c.id(), a.name, i)));
         }
     }
 

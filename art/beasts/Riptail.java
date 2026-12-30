@@ -16,6 +16,7 @@ import kit.Tex;
 public final class Riptail implements Creature {
     private static final Ramp SKIN = Ramp.of("#17120F", "#261D19", "#3A2D27", "#51413A");
     private static final Ramp BONE = Ramp.of("#8E7E5E", "#C2B38C", "#E2D7B6", "#F4EDD6");
+    private static final Ramp TRIDENT = Ramp.of("#2A6C66", "#3F948A", "#6FC5B4", "#A9E8D8", "#D8F8EC");
     private static final int GUMS = Ramp.hex("#5A2A28");
     private static final int SCAR = Ramp.hex("#3FC4AE");
 
@@ -38,7 +39,7 @@ public final class Riptail implements Creature {
     }
 
     @Override public List<String> hidden(Look look) {
-        return List.of();
+        return look.name().contains("rare") ? List.of() : List.of("prong_*", "fork_1", "shaft_1", "snap_1");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -57,6 +58,10 @@ public final class Riptail implements Creature {
         face(t, c, rare);
         saw(t, c, works);
         t.fill("stone", p -> Stone.colour(p, -1.5));
+        // Pale as the tridents of the sea ruins, and torn off to bare fibres.
+        t.fill("prong_*,fork_1", p -> TRIDENT.at(p.tone() + 0.35));
+        t.fill("shaft_1", p -> p.fy == 0 ? Ramp.hex("#E9D9AE") : TRIDENT.at(p.tone() + (p.fy % 3 == 1 ? -0.2 : 0.1)));
+        t.fill("snap_1", p -> Ramp.hex("#8A6B42"));
         if (rare) {
             scars(t);
             // Its saw never goes dull, and the sea is in its wounds.
