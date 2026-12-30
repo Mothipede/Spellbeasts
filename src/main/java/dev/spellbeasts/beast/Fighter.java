@@ -23,13 +23,16 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -45,6 +48,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerExplosion;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -82,6 +86,8 @@ public abstract class Fighter extends Monster {
     /** What to play: a running number, times {@link #ANIMATION_CODES}, plus one of the codes below. */
     private static final EntityDataAccessor<Integer> DATA_ANIMATION =
             SynchedEntityData.defineId(Fighter.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_SECOND_SKIN =
+            SynchedEntityData.defineId(Fighter.class, EntityDataSerializers.BOOLEAN);
     private static final int ANIMATION_CODES = 64;
     private static final int CODE_NONE = 0;
     private static final int CODE_OPEN = 1;
@@ -137,6 +143,7 @@ public abstract class Fighter extends Monster {
         super.defineSynchedData(builder);
         builder.define(DATA_LEVEL, 0);
         builder.define(DATA_ANIMATION, CODE_NONE);
+        builder.define(DATA_SECOND_SKIN, false);
     }
 
     @Override
@@ -166,6 +173,23 @@ public abstract class Fighter extends Monster {
     /** Whether it still needs a level, because nothing has set one since it was created. */
     protected final boolean hasNoLevel() {
         return entityData.get(DATA_LEVEL) == 0;
+    }
+
+    /** Beasts and Binders have two skins, and each wears one of them all its life. Works on both sides. */
+    public final boolean showsSecondSkin() {
+        return entityData.get(DATA_SECOND_SKIN);
+    }
+
+    /** Chance decides when it comes into the world, so this is only for one that has to look like another. */
+    public final void setSecondSkin(boolean second) {
+        entityData.set(DATA_SECOND_SKIN, second);
+    }
+
+    @Override
+    public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
+                                                  EntitySpawnReason reason, @Nullable SpawnGroupData group) {
+        setSecondSkin(level.getRandom().nextBoolean());
+        return super.finalizeSpawn(level, difficulty, reason, group);
     }
 
     /** Sets the level with the health and size that go with it, and heals it fully. */
@@ -795,11 +819,13 @@ public abstract class Fighter extends Monster {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("BeastLevel", beastLevel());
+        output.putBoolean("SecondSkin", showsSecondSkin());
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        setSecondSkin(input.getBooleanOr("SecondSkin", false));
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
             // Commands can write any number here, but the tables end at the highest level.

@@ -66,7 +66,7 @@ final class SpellbeastsCommand {
     /** {@code <name> <beast> [level]}. One word for each beast, so that the game completes them by itself. */
     private static LiteralArgumentBuilder<CommandSourceStack> forEachBeast(String name, Action action) {
         LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal(name);
-        for (BeastType<?> type : BeastTypes.all()) {
+        for (BeastType<?> type : BeastTypes.inPlay()) {
             command.then(Commands.literal(type.id().getPath())
                     .executes(context -> action.run(context.getSource().getPlayerOrException(), type, DEFAULT_LEVEL))
                     .then(Commands.argument("level", IntegerArgument.integer(BoundBeast.MIN_LEVEL, BoundBeast.MAX_LEVEL))

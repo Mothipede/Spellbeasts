@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Some nights a night hunter, the Clinger, the Gone Cat or the Glutton Hound, follows a player who has beaten a few beasts.
- * The code calls them curses. It is over at sunrise, when the hunter is gone, or when it has got its prey. Each player has nights of their own; the others see and hear nothing of the warning.
+ * The code calls them curses. They belong to the add-on: the base mod has no such nights. It is over at sunrise, when the hunter is gone, or when it has got its prey. Each player has nights of their own; the others see and hear nothing of the warning.
  */
 public final class CursedNight {
     private static final int BEATEN = 3;
@@ -97,7 +97,7 @@ public final class CursedNight {
         CommandRegistrationCallback.EVENT.register((dispatcher, context, selection) -> dispatcher.register(
                 // The whole word needs the rights: whoever registers it first decides that for all its parts.
                 Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("cursednight").executes(command -> force(command.getSource().getPlayerOrException())))));
+                        .then(Commands.literal("cursednight").requires(source -> SpellbeastsConfig.isExtended()).executes(command -> force(command.getSource().getPlayerOrException())))));
     }
 
     static boolean isCursed(ServerPlayer player) {
@@ -145,7 +145,7 @@ public final class CursedNight {
     static boolean isDue(ServerPlayer player) {
         ServerLevel level = player.level();
         Long last = player.getAttached(LAST);
-        return SpellbeastsConfig.get().nightHunters && player.canBeSeenAsEnemy() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL
+        return SpellbeastsConfig.isExtended() && SpellbeastsConfig.get().nightHunters && player.canBeSeenAsEnemy() && level.isSpawningMonsters() && level.getDifficulty() != Difficulty.PEACEFUL
                 && beaten(player) >= BEATEN
                 // An operator may have set the time back.
                 && (last == null || DeathCurse.isHaunted(player) || Math.abs(day(level) - last) >= NIGHTS_BETWEEN);
@@ -173,8 +173,8 @@ public final class CursedNight {
     /** Ends the night, or keeps the curse on the player's heels. Every second. */
     private static void follow(ServerPlayer player) {
         ServerLevel level = player.level();
-        // Another day: the player logged out in a cursed night, and it is long over.
-        if (!SpawnRule.isNight(level) || player.getAttachedOrElse(LAST, -1L) != day(level)) {
+        // Another day: the player logged out in a cursed night, and it is long over. Or the add-on was turned off meanwhile.
+        if (!SpellbeastsConfig.isExtended() || !SpawnRule.isNight(level) || player.getAttachedOrElse(LAST, -1L) != day(level)) {
             end(player);
             return;
         }

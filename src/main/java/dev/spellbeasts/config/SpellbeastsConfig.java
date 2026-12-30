@@ -32,10 +32,12 @@ public final class SpellbeastsConfig {
      * never touched. Turn it off to keep vanilla enchanting, for example in an old world.
      */
     public boolean weakEnchantingTables = true;
+    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. */
+    public boolean nightHunters = true;
 
     /**
-     * Turns on what is saved for the add-on: hunts at night, powers, heat, essence, beast books, the journal, hammers, the big
-     * bosses and the Bookwild. The base mod has none of it. Best chosen before a world is made.
+     * Turns on what is saved for the add-on: hunts at night and the night hunters, powers, heat, essence, beast books, the journal,
+     * hammers, the big bosses and the Bookwild. The base mod has none of it. Best chosen before a world is made.
      */
     public boolean extended = false;
 
@@ -54,8 +56,6 @@ public final class SpellbeastsConfig {
     public boolean lairWallsHold = true;
     /** Whether a player who is killed by a beast is cursed and their runes lose a use. */
     public boolean deathCurse = true;
-    /** Whether the Clinger, the Gone Cat and the Glutton Hound come on rare nights. */
-    public boolean nightHunters = true;
     /** Whether the Keymaster and his hold can be found. */
     public boolean keymaster = true;
     /** The first win over each kind of beast, and over each rare one, leaves a small one for the shelf. */

@@ -39,7 +39,7 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 | 3b | **Lairs**: plains, forest, jungle, mountain | the same | after 2 |
 | 3c | **Lairs**: upper caves, deep caves, Nether | the same | after 2 |
 | 4 | **Binders**: camps, caged rare beasts, fragments as drops and in vanilla chests, the Keymaster's new main attack, his hold and key; rework of hide, wagon and drowned reading room | `binder/` except fortresses, `places/` hide, wagon, reading room | now; fragments when the core has them |
-| 5 | **Death curse and night hunters** | new `curse/`, `CurseRemoval`, `CursedNight`, `clinger/`, `gonecat/`, `gluttonhound/` | now; `Runes.loseUse` later |
+| 5 | **Death curse and night hunters** (those are for the add-on since 30 December) | new `curse/`, `CurseRemoval`, `CursedNight`, `clinger/`, `gonecat/`, `gluttonhound/` | now; `Runes.loseUse` later |
 | 6 | **Ender Dragon and Wither** | new `vanillaboss/` and its mixins | now; rewards later |
 | 7 | **New beasts**, one thread each: 7a squid, 7b owl, 7c newt, 7d ice bear, 7e penguin, 7f scorpion, 7g dart frog, 7h spider, 7i rock beetle, 7j lava lizard, 7k Switchtail's fight | that beast's own folder, art, text, sounds, tests | now |
 | 8 | **Existing beasts**: balance for diamond, rare version, and the new look where the plan asks for one. 8a Riptail (redesign) and Stormheron. 8b Rattlequill and Razorback. 8c Stag (redesign, shown as "Stag"; the id stays `mending_stag`) and Gravemare. 8d Rimehare and Kitefox (both redesign). 8e Goldwing and Anvilback. 8f Mockmonkey (redesign) and Hushmoth (meaner). 8g Quarrymole and Leadtoad. 8h Emberwolf | those beasts' own folders, art, text, sounds, tests | now |

@@ -3,8 +3,10 @@ package dev.spellbeasts.test;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
+import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.ModItems;
@@ -21,6 +23,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
@@ -65,21 +68,27 @@ public final class BeastTests {
 
     @GameTest
     public void bothSkinsAppearAndAreKept(GameTestHelper helper) {
+        bothSkins(helper, EmberwolfModule.TYPE.entity());
+        bothSkins(helper, BinderModule.SCRIBE);
+        bothSkins(helper, BinderModule.KEYMASTER);
+        helper.succeed();
+    }
+
+    private static void bothSkins(GameTestHelper helper, EntityType<? extends Fighter> type) {
         ServerLevel level = helper.getLevel();
         Set<Boolean> seen = new HashSet<>();
         // The chance that all of them look the same is one in 2^39.
         for (int i = 0; i < 40; i++) {
-            BeastEntity beast = EmberwolfModule.TYPE.entity().spawn(level, helper.absolutePos(BlockPos.containing(MIDDLE)), EntitySpawnReason.NATURAL);
+            Fighter beast = type.spawn(level, helper.absolutePos(BlockPos.containing(MIDDLE)), EntitySpawnReason.NATURAL);
             seen.add(beast.showsSecondSkin());
             TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, level.registryAccess());
             beast.saveWithoutId(saved);
-            BeastEntity loaded = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.LOAD);
+            Fighter loaded = type.create(level, EntitySpawnReason.LOAD);
             loaded.load(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), saved.buildResult()));
             helper.assertValueEqual(loaded.showsSecondSkin(), beast.showsSecondSkin(), "second skin after loading");
             beast.discard();
         }
         helper.assertValueEqual(seen.size(), 2, "number of skins");
-        helper.succeed();
     }
 
     @GameTest

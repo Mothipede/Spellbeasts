@@ -68,6 +68,11 @@ public final class Poses {
         OldFoes.mayBe(beast, player);
     }
 
+    /** Whether a night hunter may come for this player tonight. */
+    public static boolean mayBeHunted(ServerPlayer player) {
+        return CursedNight.isDue(player);
+    }
+
     private Poses() {
     }
 }

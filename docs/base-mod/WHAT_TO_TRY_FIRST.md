@@ -11,7 +11,7 @@
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
 
-Every beast has two skins. `/spellbeasts compare bat` puts them side by side, usual and rare. Which one you meet is chance.
+Every beast has two skins. `/spellbeasts compare bat` puts them side by side, usual and rare. Which one you meet is chance. The Binders and the Keymaster have two as well.
 
 ## The real way, from an empty world
 - **Fragments:** find Binder camps, or buy them from librarians. Librarians no longer sell enchanted books.
@@ -31,7 +31,6 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 ## Also worth finding
 - **The Keymaster** in his hold: `/locate structure spellbeasts:keymaster_hold`. Camps: `/locate structure spellbeasts:binder_camp`.
 - **Dying to a beast** curses you, and your runes lose a use. Beating one of its kind lifts the curse.
-- **Bad nights:** after you have beaten a few beasts, now and then something comes looking for you.
 - **The Ender Dragon and the Wither** fight in new ways, and raise every enchantment on your runed items.
 - **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges.
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.
