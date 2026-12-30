@@ -257,11 +257,11 @@ final class WaterLair extends LairDesign {
         private void head(WorldGenLevel level, BoundingBox chunk) {
             for (int y = -10; y <= CROWN; y++) {
                 for (int across = -9; across <= 9; across++) {
-                    for (int back = y == CROWN ? -7 : 0; back <= 8; back++) {
+                    for (int back = y == CROWN ? -8 : 0; back <= 8; back++) {
                         // Hair in strands, which end in tips under the water.
                         double out = Math.pow(Math.abs(across) / 9.0, 3) + Math.pow(Math.abs(back) / 8.0, 3);
                         int strand = Math.abs(across) + Math.abs(back);
-                        if (out <= (strand % 3 == 0 ? 0.8 : 1.1) && y >= -10 + strand % 3 * 2) {
+                        if (out <= (strand % 3 == 0 && y < CROWN ? 0.8 : 1.1) && y >= -10 + strand % 3 * 2) {
                             put(level, chunk, strand % 3 == 0 ? Blocks.DARK_PRISMARINE : Blocks.PRISMARINE_BRICKS, C + across, y, HEAD + back);
                         }
                     }
@@ -279,7 +279,7 @@ final class WaterLair extends LairDesign {
             crown(level, chunk);
         }
 
-        /** One of its points has broken off and lies in the water before it. */
+        /** One of its points has broken off and sticks in a rock before it. */
         private void crown(WorldGenLevel level, BoundingBox chunk) {
             for (int step = -36; step < 36; step++) {
                 double angle = Math.toRadians(step * 5);
@@ -295,7 +295,7 @@ final class WaterLair extends LairDesign {
                     put(level, chunk, Blocks.SEA_LANTERN, x, CROWN + 1, z);
                 }
             }
-            fill(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), C + 13, -2, DOOR + 1, C + 13, 1, DOOR + 1);
+            fill(level, chunk, Blocks.CUT_COPPER.waxed().exposed(), C + 12, -3, 9, C + 12, 3, 9);
         }
 
         // The way in
