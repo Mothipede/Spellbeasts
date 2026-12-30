@@ -314,7 +314,7 @@ final class ForestLair extends LairDesign {
                 }
             }
             // A chain with a lantern, from a beam high up.
-            limb(chunk, logs(level, chunk, wood.stripped), new double[] {C - 6, 8, S + 2, 0.5}, new double[] {C + 6, 9, S - 1, 0.5});
+            limb(chunk, logs(level, chunk, wood.stripped), new double[] {C - 6, 8, S + 1, 0.5}, new double[] {C + 6, 8, S - 1, 0.5});
             hang(level, chunk, C, -3, S, 10);
         }
 

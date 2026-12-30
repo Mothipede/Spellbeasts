@@ -314,7 +314,7 @@ public final class HoldPiece extends SitePiece {
                     placeBlock(level, Blocks.WALL_BANNER.pick(DyeColor.RED).defaultBlockState().setValue(WallBannerBlock.FACING, in), pillar - side, 9, z, chunk);
                 }
                 placeBlock(level, Blocks.REDSTONE_WALL_TORCH.defaultBlockState().setValue(RedstoneWallTorchBlock.FACING, in), pillar - side, 3, z, chunk);
-                placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), pillar + 2 * side, LOW - 1, z, chunk);
+                placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), pillar + 2 * side, LOW, z, chunk);
             }
             int length = z % 8 == 1 ? 3 : 2;
             fill(level, chunk, Blocks.IRON_CHAIN, MIDDLE, HIGH - length, z, MIDDLE, HIGH - 1, z);
@@ -360,7 +360,7 @@ public final class HoldPiece extends SitePiece {
             fill(level, chunk, Blocks.STAINED_GLASS.pick(DyeColor.RED), x + side * 3 / 2, 2, z + 1, x + side * 3 / 2, 3, z + 1);
         }
         fill(level, chunk, Blocks.POLISHED_BLACKSTONE_BRICKS, x - 2, 5, z - 2, x + 2, 5, z + 2);
-        fill(level, chunk, Blocks.IRON_CHAIN, x, 6, z, x, 9, z);
+        fill(level, chunk, Blocks.IRON_CHAIN, x, 6, z, x, HIGH + 5, z);
         BlockState door = Blocks.IRON_DOOR.defaultBlockState().setValue(DoorBlock.FACING, AHEAD);
         placeBlock(level, door, x, 2, z - 2, chunk);
         placeBlock(level, door.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), x, 3, z - 2, chunk);

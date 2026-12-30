@@ -5,6 +5,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.places.PlaceTests;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -120,7 +121,7 @@ public final class LairTests {
                 chunk.getMaxBlockX(), lair.land.maxY(), chunk.getMaxBlockZ())).toList());
         whole.forEach((pos, state) -> helper.assertValueEqual(connected(level, pos), state, name + "built in chunks, at " + pos));
 
-        nothingFloats(helper, level, name, lair.land);
+        PlaceTests.nothingFloats(helper, level, name, lair.land);
         lavaStaysIn(helper, level, name, lair.land);
         BlockPos entrance = Lairs.entrance(lair.start());
         BlockPos home = lair.home();
@@ -582,30 +583,5 @@ public final class LairTests {
     private static boolean canStand(ServerLevel level, BlockPos pos) {
         return isOpen(level, pos) && isOpen(level, pos.above()) && (!isOpen(level, pos.below()) || !level.getFluidState(pos).isEmpty()
                 || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.CLIMBABLE));
-    }
-
-    /** Everything has to touch something that touches the ground, if only at a corner. */
-    private static void nothingFloats(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
-        Set<BlockPos> held = new HashSet<>();
-        ArrayDeque<BlockPos> open = new ArrayDeque<>();
-        BlockPos start = new BlockPos(around.minX(), around.minY(), around.minZ());
-        held.add(start);
-        open.add(start);
-        while (!open.isEmpty()) {
-            BlockPos at = open.poll();
-            for (BlockPos next : BlockPos.betweenClosed(at.offset(-1, -1, -1), at.offset(1, 1, 1))) {
-                if (around.isInside(next) && isThing(level, next) && held.add(next.immutable())) {
-                    open.add(next.immutable());
-                }
-            }
-        }
-        for (BlockPos pos : blocks(around)) {
-            helper.assertTrue(!isThing(level, pos) || held.contains(pos), name + level.getBlockState(pos) + " floats at " + pos);
-        }
-    }
-
-    private static boolean isThing(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        return !state.isAir() && !state.liquid();
     }
 }

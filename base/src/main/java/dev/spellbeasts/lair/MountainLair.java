@@ -353,10 +353,10 @@ final class MountainLair extends LairDesign {
             clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 6, FLOOR + 12, HZ + 4, 2.7, 1.7);
             clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 2, FLOOR + 8, HZ + 6, 1.8, 1.2);
             clump(level, chunk, Blocks.SPRUCE_LEAVES, HX + 8, FLOOR + 8, HZ + 6, 1.8, 1.1);
-            // Rags on chains, for the wind.
+            // Rags for the wind, on a chain from wall to wall. Any higher it would end in the gash.
             for (int x = HX - 13; x <= HX + 13; x++) {
                 int z = HZ + 2;
-                int y = FLOOR + 8 + Mth.square(x - HX) / 60;
+                int y = FLOOR + 6;
                 if (isHere(chunk, x, z) && isFree(level, chunk, x, y, z)) {
                     put(level, chunk, log(Blocks.IRON_CHAIN, Direction.Axis.X), x, y, z);
                     if (Math.floorMod(x, 3) == 0) {

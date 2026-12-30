@@ -435,10 +435,9 @@ public final class CampPiece extends SitePiece {
             put(level, chunk, Blocks.SPRUCE_FENCE, post, 7, 1);
             put(level, chunk, Blocks.SPRUCE_LOG, post, 0, 2);
             stair(level, chunk, Blocks.SPRUCE_STAIRS, BACK, Half.BOTTOM, post, 1, 2);
-            stair(level, chunk, Blocks.DARK_OAK_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.TOP, post - side, 4, 1);
             placeBlock(level, Blocks.WALL_BANNER.pick(DyeColor.BLACK).defaultBlockState().setValue(WallBannerBlock.FACING, BACK), post, 4, 0, chunk);
             // A lamp on each side, inside, where it can't be seen from far away.
-            placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), post - side, 3, 1, chunk);
+            placeBlock(level, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), post - side, 4, 1, chunk);
         }
         BlockState beam = Blocks.DARK_OAK_LOG.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X);
         generateBox(level, chunk, MIDDLE - 4, 5, 1, MIDDLE + 4, 5, 1, beam, beam, false);
