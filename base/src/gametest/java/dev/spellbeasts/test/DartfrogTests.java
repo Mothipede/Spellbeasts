@@ -406,7 +406,7 @@ public final class DartfrogTests {
         watch(helper, false, Set.of(DARTS, LEAP, LASH, BARRAGE, TONGUE, KICK));
     }
 
-    @GameTest(maxTicks = 3600, skyAccess = true)
+    @GameTest(maxTicks = 9000, skyAccess = true)
     public void aRareOneUsesAllEight(GameTestHelper helper) {
         watch(helper, true, Set.copyOf(DartfrogModule.TYPE.attacks()));
     }

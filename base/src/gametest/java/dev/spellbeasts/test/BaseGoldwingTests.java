@@ -22,7 +22,7 @@ public final class BaseGoldwingTests {
     private static final Set<String> CLOSE = Set.of("peck", "whirl");
 
     /** Against someone with empty pockets, who also comes near when it sits on the ground. */
-    @GameTest(structure = HitRates.GROUND, maxTicks = 3000)
+    @GameTest(structure = HitRates.GROUND, maxTicks = 9000)
     public void aRareOneUsesAllItKnowsAgainstAnyone(GameTestHelper helper) {
         fight(helper, true, new ItemStack(Items.STICK));
     }

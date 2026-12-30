@@ -12,7 +12,7 @@ import dev.spellbeasts.binder.Scribe;
 import java.util.List;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.server.MinecraftServer;
@@ -292,8 +292,9 @@ public final class BinderTests {
             helper.assertTrue(stays.getHealth() <= stays.getMaxHealth() - 3, "Two blows should have landed");
             helper.assertTrue(stays.hasEffect(MobEffects.SLOWNESS), "The stain should slow");
             helper.assertValueEqual(walks.getHealth(), walks.getMaxHealth(), "health of the one who walked off");
+            // The trail of a map in a test next to this one is dust too, but finer.
             List<ClientboundLevelParticlesPacket> stain = Fixtures.take(stays, ClientboundLevelParticlesPacket.class).stream()
-                    .filter(packet -> packet.particle().getType() == ParticleTypes.DUST).toList();
+                    .filter(packet -> packet.particle() instanceof DustParticleOptions dust && dust.getScale() == 2).toList();
             helper.assertTrue(!stain.isEmpty() && stain.stream().allMatch(ClientboundLevelParticlesPacket::overrideLimiter),
                     "The Particles setting would hide the stain");
             Fixtures.leave(stays);
