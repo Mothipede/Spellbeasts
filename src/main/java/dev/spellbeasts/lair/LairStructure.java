@@ -2,17 +2,25 @@ package dev.spellbeasts.lair;
 
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 
 /**
  * Finds the spot for a lair of one group: {@code worldgen/structure/lair_<group>.json} says in which biomes and in which step,
@@ -23,6 +31,12 @@ public final class LairStructure extends Structure {
             settingsCodec(instance),
             BeastGroup.CODEC.fieldOf("group").forGetter(LairStructure::group)
     ).apply(instance, LairStructure::new));
+
+    /** The groups whose lairs can meet something that stands on the ground or in the sea. */
+    private static final List<BeastGroup> ON_THE_SURFACE = Arrays.stream(BeastGroup.values())
+            .filter(group -> group != BeastGroup.CAVES && group != BeastGroup.DEEP_CAVES && group != BeastGroup.NETHER).toList();
+    /** Chunks. A piece is up to 100 blocks long and begins in the chunk of its lair. */
+    private static final int FAR = 9;
 
     private final BeastGroup group;
 
@@ -55,6 +69,42 @@ public final class LairStructure extends Structure {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * Whether a lair will be built here, for others that look for a spot. The game can only keep two kinds of structures apart by
+     * where they might be, and lairs might be nearly everywhere. This finds out where they really are, the same way the game does.
+     */
+    public static boolean isAnyAt(GenerationContext context, BoundingBox box) {
+        for (BeastGroup group : ON_THE_SURFACE) {
+            var id = ResourceKey.create(Registries.STRUCTURE_SET, Spellbeasts.id("lair_" + group.getSerializedName()));
+            StructureSet set = context.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET).getOrThrow(id).value();
+            RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) set.placement();
+            LairStructure lair = (LairStructure) set.structures().getFirst().structure().value();
+            if (lair.biomes().stream().noneMatch(context.biomeSource().possibleBiomes()::contains)) {
+                // Another dimension.
+                continue;
+            }
+            int step = spread.spacing();
+            int lastX = Math.floorDiv(context.chunkPos().x() + FAR, step);
+            int lastZ = Math.floorDiv(context.chunkPos().z() + FAR, step);
+            for (int x = Math.floorDiv(context.chunkPos().x() - FAR, step); x <= lastX; x++) {
+                for (int z = Math.floorDiv(context.chunkPos().z() - FAR, step); z <= lastZ; z++) {
+                    ChunkPos chunk = spread.getPotentialStructureChunk(context.seed(), x * step, z * step);
+                    if (chunk.getChessboardDistance(context.chunkPos()) <= FAR && lair.isAt(context, chunk, box)) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean isAt(GenerationContext context, ChunkPos chunk, BoundingBox box) {
+        GenerationContext own = new GenerationContext(context.registryAccess(), context.chunkGenerator(), context.biomeSource(), context.climateSampler(),
+                context.randomState(), context.structureTemplateManager(), context.seed(), chunk, context.heightAccessor(), biomes()::contains);
+        return findValidGenerationPoint(own).stream().flatMap(stub -> stub.getPiecesBuilder().build().pieces().stream())
+                .anyMatch(piece -> piece.getBoundingBox().intersects(box));
     }
 
     @Override

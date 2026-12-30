@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.config.SpellbeastsConfig;
+import dev.spellbeasts.lair.LairStructure;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -13,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 
@@ -29,6 +31,10 @@ public final class PlaceStructure extends Structure {
     ).apply(instance, PlaceStructure::new));
     /** How much higher one side may be than the other. The terrain is smoothed around the place for the rest. */
     private static final int MAX_SLOPE = 4;
+    /** At least as high as every place. */
+    private static final int HEIGHT = 20;
+    /** Blocks between a place and a lair. */
+    private static final int MARGIN = 8;
     /** Spots in one chunk that are looked at. Few, because a map in a barrel asks for many chunks at once. */
     private static final int TRIES = 2;
 
@@ -61,7 +67,7 @@ public final class PlaceStructure extends Structure {
             // Anywhere in the chunk where all of it fits in.
             BlockPos corner = context.chunkPos().getBlockAt(context.random().nextInt(17 - PlacePiece.SIZE), 0, context.random().nextInt(17 - PlacePiece.SIZE));
             OptionalInt floor = kind.isInLake() ? floorInLake(context, corner) : floorOnLand(context, corner);
-            if (floor.isPresent()) {
+            if (floor.isPresent() && !LairStructure.isAnyAt(context, around(corner.atY(floor.getAsInt())))) {
                 Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(context.random());
                 BlockPos at = corner.atY(floor.getAsInt());
                 int half = PlacePiece.SIZE / 2;
@@ -70,6 +76,11 @@ public final class PlaceStructure extends Structure {
             }
         }
         return Optional.empty();
+    }
+
+    /** What the place and the land that is smoothed around it take up. */
+    private static BoundingBox around(BlockPos corner) {
+        return new BoundingBox(corner).encapsulate(corner.offset(PlacePiece.SIZE - 1, HEIGHT, PlacePiece.SIZE - 1)).inflatedBy(MARGIN);
     }
 
     /** Dry and nearly level ground. */

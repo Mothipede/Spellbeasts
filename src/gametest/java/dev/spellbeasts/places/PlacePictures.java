@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.lair.LairStructure;
 import dev.spellbeasts.places.PlaceStructure.Kind;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Pictures of every look of every small place, in a normal world that has made them by itself. It also counts
@@ -126,6 +128,35 @@ public final class PlacePictures implements FabricClientGameTest {
         Spellbeasts.LOGGER.info("PLACES {}: none, as it should be without the add-on", kind.getSerializedName());
     }
 
+    /** Asks the lairs that the world has really made, not where they should be. */
+    private static void assertNoLair(ServerLevel level, Kind kind, BoundingBox box) {
+        StructureStart lair = lairAt(level, box);
+        if (lair != null) {
+            throw new AssertionError("A " + kind.getSerializedName() + " at " + box + " stands in the lair at " + lair.getBoundingBox());
+        }
+    }
+
+    private static @Nullable StructureStart lairAt(ServerLevel level, BoundingBox box) {
+        long seed = level.getChunkSource().getGeneratorState().getLevelSeed();
+        BlockPos middle = box.getCenter();
+        for (var set : level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)) {
+            if (!(set.structures().getFirst().structure().value() instanceof LairStructure lair) || !(set.placement() instanceof RandomSpreadStructurePlacement spread)) {
+                continue;
+            }
+            int step = spread.spacing();
+            for (int x = Math.floorDiv((middle.getX() >> 4) - 9, step); x <= Math.floorDiv((middle.getX() >> 4) + 9, step); x++) {
+                for (int z = Math.floorDiv((middle.getZ() >> 4) - 9, step); z <= Math.floorDiv((middle.getZ() >> 4) + 9, step); z++) {
+                    ChunkPos chunk = spread.getPotentialStructureChunk(seed, x * step, z * step);
+                    StructureStart start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(lair);
+                    if (start != null && start.getPieces().stream().anyMatch(piece -> piece.getBoundingBox().intersects(box))) {
+                        return start;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
     /** The nearest few of each look. */
     private static List<List<Found>> find(MinecraftServer server, Kind kind) {
         ServerLevel level = new Found(kind, null).level(server);
@@ -146,6 +177,7 @@ public final class PlacePictures implements FabricClientGameTest {
                         if (start != null) {
                             count++;
                             PlacePiece piece = (PlacePiece) start.getPieces().getFirst();
+                            assertNoLair(level, kind, piece.getBoundingBox());
                             looks.computeIfAbsent(piece.look, look -> new ArrayList<>()).add(new Found(kind, piece));
                         }
                     }
