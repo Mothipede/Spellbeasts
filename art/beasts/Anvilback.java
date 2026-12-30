@@ -54,7 +54,7 @@ public final class Anvilback implements Creature {
     private static final Ramp WOOD = Ramp.of("#2E2015", "#453020", "#5E432C", "#795A3B");
 
     /** The boxes that only a rare one has. */
-    static final List<String> RARE = List.of("spike_*", "point_*", "prong_*", "hammer", "shaft", "wrap");
+    static final List<String> RARE = List.of("spike_*", "point_*", "helm*", "hammer", "shaft", "wrap");
 
     @Override public String id() { return "anvilback"; }
 
@@ -94,10 +94,13 @@ public final class Anvilback implements Creature {
             int wide = p.fw > 13 ? p.fw / (p.fw > 14 ? 3 : 2) : p.fw;
             return skin.burnt.at(0.1 + 0.3 * p.tone() + 0.55 * Pattern.plate(p.fx, p.fy, wide, p.fh));
         });
-        t.fill("spike_*,point_*,prong_*,hammer", p -> skin.burnt.at(p.tone() + 0.15 + (p.side() && p.fy == 0 ? 0.3 : 0)));
+        t.fill("spike_*,point_*,hammer", p -> skin.burnt.at(p.tone() + 0.15 + (p.side() && p.fy == 0 ? 0.3 : 0)));
         t.fill("shaft,wrap", p -> p.box.name.equals("wrap") ? skin.ashen.at(p.fy % 2 == 0 ? 0.9 : 0.3) : WOOD.at(p.tone() + 0.2));
         t.fill("belly,belly_front", p -> skin.ashen.at(p.tone() + 0.3 + 0.4 * (Pattern.plate(p.fx, p.fy, p.fw / 2, 8) - 0.45)));
         plough(t, skin.burnt, skin.burnt);
+        // A smith's iron cap with a comb, its rivets worn bright.
+        t.fill("helm*", p -> skin.metal.at(p.tone() - 0.1 + (p.box.name.equals("helm_rim") && p.side() ? 0.3 : 0) + (p.box.name.equals("helm_crest") && p.fy == 0 ? 0.25 : 0)));
+        t.fill("helm:left+right,helm:front", p -> p.fy == 1 && p.fx % 3 == 1 ? skin.metal.at(1) : Tex.KEEP);
     }
 
     /** The fire inside that shows between the plates, on the worn crown and in its eyes: a glimmer, or all of it at full heat. */
@@ -127,12 +130,12 @@ public final class Anvilback implements Creature {
             return crack < 0.03 ? 0.75 : isHot && crack < 0.075 ? 0.5 : crack < 0.045 ? 0.35 : 0;
         }
         if (box.equals("rim") || box.equals("core")) return Pattern.patches(p.x, p.y, p.z, 2.5, 17) > (isHot ? 0.35 : 0.5) ? 0.4 : 0;
-        if (box.startsWith("point") || box.startsWith("prong_tip")) {
+        if (box.startsWith("point")) {
             // At rest only their ends still glimmer.
-            boolean isEnd = box.startsWith("point_1") ? p.x > 14.5 : box.startsWith("point") ? p.z < -13 : p.back < 2;
+            boolean isEnd = box.startsWith("point_1") ? p.x > 14.5 : p.z < -13;
             return isHot ? 0.55 + 0.3 * Pattern.hash(p.u, p.v, 5) : isEnd ? 0.6 + 0.2 * Pattern.hash(p.u, p.v, 5) : 0;
         }
-        return isHot && (box.startsWith("prong") || box.startsWith("spike")) ? 0.3 : 0;
+        return isHot && box.startsWith("spike") ? 0.3 : 0;
     }
 
     /** Scutes with growth rings, bright metal on the crown and horn. */

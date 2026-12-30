@@ -1,6 +1,6 @@
 # Shriekwing: a cave bat as wide as a cart. It sees with its ears, so they are the biggest thing on its head and turn to you before
-# every shriek. The thumbs of its wings are hooks, and its feet are made to hold on. `rare_*`: the throat pouch that the echo comes
-# out of, and the long thumbs it drops on you with.
+# every shriek. The thumbs of its wings are hooks, and its feet are made to hold on. `rare_*`: a frill that opens
+# when it screams, fangs, longer ears, a mane, and claws on its wings.
 model bat
 class Bat dev.spellbeasts.client.beast.bat
 texture 128 64
@@ -9,17 +9,24 @@ part whole 0 0 0
   part body 0 11 0 -24 0 0
     box torso -3.5 7.5 -4 7 7 10
     box ruff -4.5 7.2 -7 9 8 6
-    part rare_1 0 9 -7.5 0 0 0
-      box pouch -3.2 5 -10 6 5 5
+    part rare_5 0 14.5 -4
+      box mane 0 14 -5 0 4 13
+    part rare_1 0 11 -7
+      box frill -10 2.6 -7.2 20 18 0
     part head 0 12.5 -6.5 24 0 0
       box skull -3 9.5 -12 6 6 6
       box muzzle -2 9.8 -14.5 4 3 3
       box leaf -1.5 12.8 -14.2 3 3 1
+      part rare_3 0 9.8 -13.5
+        box fang_l 0.9 7.4 -14.2 1 3 1
+        box fang_r -1.9 7.4 -14.2 1 3 1 like=fang_l flip
       part jaw 0 10 -9 4 0 0
         box jaw -1.5 8.9 -14 3 1 5
       part ear_l 1.6 14.5 -9 -6 -12 20
         box ear_l 0.4 14 -9.5 5 9 1
         box ear_in_l 0.9 14.5 -9.7 4 7 0
+        part rare_4 2.9 22 -9
+          box ear_tip_l 1.9 22.4 -9.5 2 5 1 grow=-0.05
       mirror ear_l
     part hips 0 10.5 6 12 0 0
       box hips -2.5 8.7 5 5 4 4
@@ -34,8 +41,8 @@ part whole 0 0 0
       part tip_l 14 13.6 -2.5 0 0 6
         box thumb_l 13.4 13.2 -5.8 1 1 3
         part rare_2 14 13.6 -5 0 0 0
-          box hook_l 13 12.7 -10.7 2 2 5
-          box hook_tip_l 13.5 9.8 -11 1 3 1
+          box hook_l 13.4 13 -8.4 1 1 3 grow=0.05
+          box hook_tip_l 13.4 11.2 -9 1 2 1 grow=-0.05
         box finger_l 14 13.1 -3 14 1 1
         box sail_tip_l 14 13.6 -2.5 14 0 13
     mirror wing_l

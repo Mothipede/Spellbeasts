@@ -9,7 +9,7 @@ import kit.Tex;
 
 /** Charred wolf with fire showing through its ribs. The flames exist only in the glow layer, so a soaked wolf loses them by itself. */
 public final class Emberwolf implements Creature {
-    private static final Ramp COAT = Ramp.blend(5, "#1E1714", "#40332C", "#74604F");
+    private static final Ramp COAT = Ramp.blend(5, "#121011", "#2A2526", "#4E4646");
     private static final Ramp WET = Ramp.of("#0F0D0D", "#161312", "#1E1A19", "#2A2524", "#3E3937");
     private static final Ramp FIRE = Ramp.of("#C22F12", "#E8421A", "#FF7A1F", "#FFB347", "#FFE08A");
     private static final Ramp WHITE_FIRE = Ramp.of("#FFC873", "#FFE3A1", "#FFF3C4", "#FFFFFF", "#FFFFFF");
@@ -19,7 +19,7 @@ public final class Emberwolf implements Creature {
     private static final Ramp ASH = Ramp.blend(5, "#07070A", "#13141A", "#2C2F3A");
 
     /** The second skin: the dark red of netherrack, with a deeper fire. */
-    private static final Ramp RED_COAT = Ramp.of("#1F0F10", "#331719", "#4C2223", "#69302F", "#8A4540");
+    private static final Ramp RED_COAT = Ramp.blend(5, "#4A1C18", "#85392F", "#BC6652");
     private static final Ramp RED_FIRE = Ramp.of("#8E1410", "#CC2A14", "#F2541B", "#FF8F2E", "#FFD36B");
     /** The second rare skin: black as blackstone, with the fire of the soul sand valleys. */
     private static final Ramp BLACK_COAT = Ramp.blend(5, "#25262B", "#4C4E56", "#85878F");

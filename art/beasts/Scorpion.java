@@ -33,8 +33,6 @@ public final class Scorpion implements Creature {
     private static final Skin RARE_B = new Skin(Ramp.blend(7, "#0E0504", "#260E0A", "#4C2117"), Ramp.blend(7, "#0E0504", "#260E0A", "#4C2117"), Ramp.blend(6, "#120706", "#2C120C", "#54271B"), TEAL, "#8FFFE0", "#46D0AE", Ramp.hex("#33C2A2"));
 
     private static final Ramp TIPS = Ramp.of("#120C0C", "#1F1515", "#33211E", "#4E332B", "#6E4C3E");
-    private static final Ramp IRON = Ramp.of("#3B3432", "#5A5350", "#7C7672", "#A19B96", "#C6C1BB");
-    private static final int RUST = Ramp.hex("#7A4526"), HOLE = Ramp.hex("#0D0B0C");
 
     @Override public String id() { return "scorpion"; }
 
@@ -48,7 +46,7 @@ public final class Scorpion implements Creature {
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().startsWith("rare") ? List.of() : List.of("fork_*", "helm", "spines_*");
+        return look.name().startsWith("rare") ? List.of() : List.of("fork_*", "twin_*", "spines_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -72,6 +70,10 @@ public final class Scorpion implements Creature {
         t.fill("toe_1_l", p -> p.face == Face.LEFT || p.face != Face.RIGHT && p.fx >= 4 ? TIPS.at(p.tone()) : Tex.KEEP);
         t.fill("jaw_l", p -> p.face == Face.FRONT ? TIPS.at(0.3) : limb.at(p.tone() + (p.back == 0 ? -0.4 : 0.1)));
         stinger(t, skin);
+        // The two outer stings of a rare one, smaller and always full.
+        t.fill("fork_3,fork_4", p -> p.back == 0 ? skin.end.at(0.1) : skin.end.at(p.tone() + 0.2 + grain(p)));
+        t.fill("fork_bulb", p -> p.back == 0 || p.fy == 0 && p.side() ? skin.end.at(p.tone()) : skin.venom.at(p.tone() + 0.35));
+        t.fill("fork_barb", p -> p.back > 2 ? skin.venom.at(0.9) : TIPS.at(p.tone() + 0.1));
         eyes(t, skin);
         // The seams of the plates and the beads of the tail shine.
         t.light("plate_*:top+left+right", p -> p.back == 3 && (rare || p.side() || p.fx % 3 != 1) ? seam : 0);
@@ -81,6 +83,9 @@ public final class Scorpion implements Creature {
         t.light("thigh_1_l:top,shin_1_l:top", p -> p.fx % 5 == 3 ? seam : 0);
         relics(t, shell);
         if (look.name().endsWith("venom")) venom(t, skin);
+        t.light("fork_bulb", p -> p.back == 0 || p.fy == 0 && p.side() ? 0 : skin.venom.at(look.name().endsWith("venom") ? 0.9 : p.tone() + 0.1));
+        t.light("fork_barb", p -> p.back > 2 ? skin.venom.at(1) : 0);
+        t.light("fork_3:left+right", p -> p.fy == 1 && p.back % 2 == 1 ? seam : 0);
     }
 
     /** The last two joints of the tail may have a colour of their own. */
@@ -144,16 +149,9 @@ public final class Scorpion implements Creature {
         t.flanks("carapace", 0, 0, "ekd", "k");
     }
 
-    /** What only the rare one has: spines, and the helmet it ran through. */
+    /** What only the rare one has: spines along its back. */
     private static void relics(Tex t, Ramp shell) {
         t.fill("spines_*", p -> p.fy < 5 - spine(p.back) ? 0 : p.fy == 5 - spine(p.back) ? Ramp.hex("#B9AFA6") : shell.at(0.75 - 0.1 * p.fy));
-        t.fill("helm", p -> {
-            boolean rust = Pattern.field(p.x / 3, p.y / 3, p.z / 3, 77) > 0.6;
-            return p.face == Face.FRONT && p.fx > 0 && p.fx < p.fw - 1 && p.fy > 0 ? HOLE : rust ? RUST : IRON.at(p.tone() + 0.1);
-        });
-        // The slit for the eyes, and the torn hole the tail came through.
-        t.fill("helm:top", p -> (p.fy == 5 && p.fx > 0 && p.fx < p.fw - 1) || p.fx == p.fw / 2 && p.fy > 4 ? HOLE : Tex.KEEP);
-        t.fill("helm:back", p -> Math.hypot(p.fx - 4, p.fy - 4) < 3.4 + Pattern.hash(p.fx, p.fy, 9) ? HOLE : Tex.KEEP);
     }
 
     /** How high the row of spines is at this place: a tooth every four pixels. */

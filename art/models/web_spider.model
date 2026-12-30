@@ -47,10 +47,12 @@ part whole 0 0 0
           box finger_low_r -2.2 7.2 22.6 1 1 4 like=finger_low_l flip
       # Tied under her with silk. The game leaves it out from when they hatch until she has spun another.
       part rare_5 0 5.4 13 14 0 0
-        box sac -4.5 -1.2 8.6 9 7 10
-        box sac_front -3.5 -0.2 7.4 7 5 1
-        box sac_end -3.5 -0.2 18.8 7 5 2
-        box sac_tie -5 3.4 10.6 10 3 2 grow=-0.1
+        box egg_1 -3.6 1.6 9 4 4 4
+        box egg_2 0.2 1.2 10 4 4 4 like=egg_1
+        box egg_3 -2.2 0.8 13.4 4 4 4 like=egg_1
+        box egg_4 1.8 2 14 3 3 3
+        box egg_5 -4.6 2.4 13 3 3 3 like=egg_4
+        box egg_6 -1 2 6.8 3 3 3 like=egg_4
     part leg_a_l 4.4 10 -4.4 -44 -32 0
       box thigh_a_l 3.4 9 -16.4 2 2 12 grow=0.25
       part shin_a_l 4.4 10 -16.4 100 0 0
@@ -58,9 +60,12 @@ part whole 0 0 0
         box shin_a_l 3.4 9 -32.4 2 2 15
         # Folded back along the shin.
         part rare_6 4.4 11.4 -31.4
-          box hook_l 3.9 10.9 -31.4 1 3 9
-          box hook_tip_l 3.9 11.6 -22.4 1 2 4
-          box hook_point_l 3.9 12.4 -18.4 1 1 2
+          box hook_l 3.9 10.9 -33 1 4 11
+          part scythe_l 4.4 12.4 -22.4 -20 0 0
+            box hook_mid_l 3.9 11.4 -22.4 1 4 8 grow=-0.04
+            part scythe_tip_l 4.4 13 -14.8 -24 0 0
+              box hook_tip_l 3.9 12.4 -14.8 1 3 6 grow=-0.08
+              box hook_point_l 3.9 13.4 -9 1 1 4 grow=-0.12
         part toe_a_l 4.4 10 -32.4 29 0 0
           box toe_a_l 3.9 9.5 -37.4 1 1 5
     mirror leg_a_l

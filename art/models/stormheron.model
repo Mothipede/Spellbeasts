@@ -1,6 +1,5 @@
 # Stormheron: a grey heron, all legs and neck. Three quills on its head rise and light up when it calls the lightning.
-# The parts `rare_1` to `rare_7` are only there on a rare one: lightning rods that hunters have driven into it, and longer quills.
-# The rods catch the charge when it calls: they jerk and tremble, and at the end of its dive they throw it off.
+# The parts `rare_1` to `rare_7` are only there on a rare one: longer quills (1 to 4 are empty now).
 model stormheron
 class Stormheron dev.spellbeasts.client.beast.stormheron
 texture 128 64
@@ -11,15 +10,9 @@ part whole 0 17 0
     box breast -3 16 -8 6 6 2
     box rump -3 17 5.5 6 5 3
     box plume 0 10.5 -7.4 0 6 5
-    part rare_1 2 23 -3 -14 0 -24
-      box rod_1 1.5 22 -3.5 1 10 1
-      box knob_1 0.5 32 -4.5 3 3 3 grow=-0.2
-    part rare_2 -2 23 0.5 22 0 30
-      box rod_2 -2.5 22 0 1 12 1
-      box knob_2 -3.5 34 -1 3 3 3 grow=-0.2
-    part rare_3 1 23 4.5 48 0 -12
-      box rod_3 0.5 22 4 1 8 1
-      box knob_3 -0.5 30 3 3 3 3 grow=-0.2
+    part rare_1 2 23 -3
+    part rare_2 -2 23 0.5
+    part rare_3 1 23 4.5
     part tail 0 20.5 8 10 0 0
       box tail -2.5 20 7.5 5 1 6 grow=-0.1
     part wing_l 3.9 22.8 -4.4 -96 -94 0
@@ -31,9 +24,7 @@ part whole 0 17 0
     mirror wing_l
     part neck_1 0 21.5 -5 68 0 0
       box neck_1 -2 20.5 -7 4 7 4
-      part rare_4 -1 25 -4 28 0 46
-        box rod_4 -1.5 24 -4.5 1 6 1
-        box knob_4 -2.5 30 -5.5 3 3 3 grow=-0.2
+      part rare_4 -1 25 -4
       part neck_2 0 26.5 -5 -82 0 0
         box neck_2 -1.5 25.5 -6.5 3 7 3
         part neck_3 0 31.5 -5 38 0 0
@@ -51,11 +42,11 @@ part whole 0 17 0
                 box quill_l 0.5 38 -5 1 1 7 grow=-0.15
               mirror quill_l
               part rare_5 0 39 -3 22 0 0
-                box quill_top -0.5 38.6 -3.4 1 1 13 grow=-0.2
+                box quill_top -0.5 38.6 -3.4 1 1 16 grow=-0.2
               part rare_6 1 38.8 -3.5 6 26 0
-                box quill_far_l 0.6 38.2 -4 1 1 11 grow=-0.14
+                box quill_far_l 0.6 38.2 -4 1 1 14 grow=-0.14
               part rare_7 -1 38.8 -3.5 6 -26 0
-                box quill_far_r -1.6 38.2 -4 1 1 11 grow=-0.14
+                box quill_far_r -1.6 38.2 -4 1 1 14 grow=-0.14
   part thigh_l 2 17 0 12 0 0
     box thigh_l 0.5 11.5 -1.5 3 6 3
     box drumstick_l 1 8 -1 2 4 2

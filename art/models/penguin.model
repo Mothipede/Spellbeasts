@@ -1,6 +1,5 @@
 # Spearbill: a penguin as tall as a man, as there were long ago, with a beak like a lance and flippers like blades.
-# The rare_* parts are ice, and each has its work: the three spines on its back run through the ground as the three cracks of
-# `rift`, the blades on its flippers dig in when it turns in `rebound` and cut in `slap`, the lance on its beak breaks off in the
+# The rare_* parts are ice, and each has its work: the blades on its flippers dig in when it turns in `rebound` and cut in `slap`, the lance on its beak breaks off in the
 # ground, and the crest stands up when it brays.
 # `glide` belongs to its speed: on its belly it is faster than anyone runs. `spin` plays by itself before `open`.
 model penguin
@@ -18,13 +17,9 @@ part whole 0 0 0
     part spine 0 21 5 -12 0 0
       box quills_1 0 15 5.2 0 8 3
       box quills_2 0 8 5.2 0 7 2
-    part rare_1 0 17 5 -52 0 8
-      box ice_1 -1.5 16 4 3 9 3
-      box ice_2 -0.5 24.5 5 1 5 1 grow=0.1
-    part rare_2 -3 14 5 -66 24 0
-      box ice_3 -4 13.5 4 2 8 2
-    part rare_3 3 13 5 -70 -26 0
-      box ice_4 2 12.5 4 2 6 2
+    part rare_1 0 17 5
+    part rare_2 -3 14 5
+    part rare_3 3 13 5
     part wing_l 5 20 0.6 -4 0 -20
       box flipper_l 4.6 10.6 -2.2 2 10 6
       part hand_l 5.6 11 0.6 -8 0 4
@@ -49,14 +44,14 @@ part whole 0 0 0
         mirror brow_l
         part crest 0 28.4 0 -10 0 0
           box crest 0 27.8 -1.6 0 4 7
-        box beak -1.5 24.2 -9.2 3 3 4
-        box beak_mid -1 24.6 -15 2 2 6
-        box beak_tip -0.5 24.8 -20.4 1 1 6 grow=0.15
+        box beak -1.5 24.2 -7.4 3 3 2
+        box beak_mid -1 24.6 -9.4 2 2 2
+        box beak_tip -0.5 24.6 -11.2 1 1 2 grow=0.1
         part jaw 0 24 -5
-          box jaw -1 23 -13.6 2 1 9
-        part rare_6 0 25.4 -13
-          box ice_beak -1.5 24.2 -17.6 3 3 5 grow=-0.25
-          box ice_lance -1 24.7 -24.4 2 2 7 grow=-0.2
+          box jaw -1 23 -9 2 1 4
+        part rare_6 0 25.4 -11
+          box ice_beak -1 24.6 -9.6 2 2 2 grow=0.2
+          box ice_lance -0.5 24.8 -12.8 1 1 4 grow=0.25
         part rare_7 0 28 -1 -48 0 0
           box ice_crest_1 -1 27.4 -2.4 2 7 1
           box ice_crest_2 -2.6 27.4 -1.8 1 5 1

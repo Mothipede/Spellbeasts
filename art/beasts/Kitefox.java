@@ -58,7 +58,7 @@ public final class Kitefox implements Creature {
         int white = Ramp.hex("#CDEEFF");
         if (light == 0) {
             t.light("skin_l:top,hem_l:top", p -> isOutside(p) || !isVein(p) ? 0 : wind(out(p) / 16.0, 1));
-            t.light("sail_1:left", p -> t.base[p.v * t.w + p.u] == Ramp.hex("#BDE4F7") ? Rare.dim(white, 0.75) : 0);
+            t.light("sail_1:left", p -> t.base[p.v * t.w + p.u] == Ramp.hex("#BDE4F7") ? white : 0);
         }
         Rare.tips(t, "hackles:left", 3, white);
         Rare.tips(t, "rib_1", 3, white);

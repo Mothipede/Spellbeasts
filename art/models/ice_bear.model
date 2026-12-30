@@ -1,6 +1,6 @@
 # The Icemaul: a polar bear under plates of ice, in the shape of the boss Slow Winter. High shoulders and a long low neck.
 # Its ice works with it: the plates are its armour and the runners of its slide, and the spikes feed its breath. All the rare_*
-# parts are ice too and break off with the plates: a glacier on its back that it throws in splinters when it shakes itself, and
+# parts are ice too and break off with the plates: a spine of ice on its back that it throws in splinters when it shakes itself, and
 # clubs of ice round its forepaws that burst when it slams them down.
 model ice_bear
 class IceBear dev.spellbeasts.client.beast.icebear
@@ -40,16 +40,21 @@ part whole 0 0 0
       box plate_hip_l 7.4 16 11.6 2 8 8
       box icicles_hip_l 8.5 12 12.4 0 4 6
     mirror plate_hip_l
-    part rare_1 0 30 -9 -30 0 5
-      box rare_ice_1 -2.5 28 -11.5 5 18 5
-    part rare_2 5 28 -4 -30 0 26
-      box rare_ice_2 3.5 26 -5.5 3 15 3
-    part rare_3 -5 28 -2 -36 0 -28
-      box rare_ice_3 -6.5 26 -3.5 3 14 3
-    part rare_4 2 25 6 -46 0 10
-      box rare_ice_4 0 23 4 4 15 4
-    part rare_5 -1.5 24 17 -56 0 -12
-      box rare_ice_5 -3 22 15.5 3 13 3
+    part rare_1 0 30 -9 -14 0 5
+      box rare_ice_1 -1 28 -12 2 11 2
+      box rare_ice_6 -1 27 -7 2 9 2
+    part rare_2 5 28 -4 -22 0 30
+      box rare_ice_2 4 26 -7 2 8 2
+      box rare_ice_7 4 25 -2 2 7 2
+    part rare_3 -5 28 -4 -22 0 -30
+      box rare_ice_3 -6 26 -7 2 8 2
+      box rare_ice_8 -6 25 -2 2 7 2
+    part rare_4 2 25 6 -22 0 8
+      box rare_ice_4 0 23 3 2 11 2
+      box rare_ice_9 -1 21 8 2 9 2
+    part rare_5 0 24 16 -30 0 -4
+      box rare_ice_5 -1 21 14 2 9 2
+      box rare_ice_10 -1 20 19 2 7 2
     part neck 0 23 -11 12 0 0
       box neck -4.5 16.4 -23 9 11 13
       box neck_fur 0 13 -21 0 4 10

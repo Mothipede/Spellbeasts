@@ -49,7 +49,8 @@ public final class IceBear implements Creature {
         ice(t, "rare_*", DEEP_ICE, true);
         // The edge of every spike is lit.
         if (old) {
-            Rare.tips(t, "rare_*,spike_*", 2, Ramp.hex("#B6EEFF"));
+            Rare.tips(t, "rare_ice_*,spike_*", 6, Ramp.hex("#C6F3FF"));
+            Rare.tips(t, "rare_club_*", 2, Ramp.hex("#B6EEFF"));
         }
     }
 

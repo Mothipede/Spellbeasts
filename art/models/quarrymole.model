@@ -1,4 +1,4 @@
-# A rare one carries the picks of the miners it has met. It pulls them out of its back to split the ground (rare_4 is one in its
+# A rare one carries the shovels and the cap of the miners it has met. It pulls them out of its back to split the ground (rare_4 is one in its
 # hand, see QuarrymoleRenderer), and under the ground their shafts still show where it is.
 # Quarrymole: a fat velvet barrel with no neck, a pink star for a nose, and two spades for hands that stick out at the sides.
 model quarrymole
@@ -18,18 +18,27 @@ part whole 0 0 0
       box skirt_l 7.1 0.3 -4 0 3 14
     mirror skirt_l
     part rare_1 -3.2 12.5 3 -24 0 34
-      box pick_shaft -3.7 12.5 2.5 1 14 1
-      box pick_head -4.2 14 -2.5 2 2 11
-      box pick_tip_a -4.2 12.6 -3.9 2 2 2 grow=0.08
-      box pick_tip_b -4.2 12.6 7.9 2 2 2 grow=0.08 like=pick_tip_a
-    part rare_2 4 12 6.5 30 24 -40
-      box pick_shaft_b 3.5 12 6 1 12 1 like=pick_shaft
-      box pick_head_b 3 13.5 1 2 2 11 like=pick_head
-      box pick_tip_c 3 12.1 -0.4 2 2 2 grow=0.08 like=pick_tip_a
-      box pick_tip_d 3 12.1 11.4 2 2 2 grow=0.08 like=pick_tip_a
-    part rare_3 0.5 10 10 48 0 8
-      box stump 0 10 9.5 1 7 1
+      box shovel_shaft -3.7 11.5 2.5 1 10 1
+      box shovel_neck -4.2 21 2.0 2 2 2 grow=-0.1
+      box shovel_blade -5.7 22.6 2.5 5 5 1
+      box shovel_tip -4.7 27.6 2.5 3 2 1
+    part rare_2 4 12 6.5 -34 24 -40
+      box shovel_shaft_b 3.5 11.5 6 1 10 1 like=shovel_shaft
+      box shovel_neck_b 3.0 21 5.5 2 2 2 grow=-0.1 like=shovel_neck
+      box shovel_blade_b 1.5 22.6 6 5 5 1 like=shovel_blade
+      box shovel_tip_b 2.5 27.6 6 3 2 1 like=shovel_tip
     part head 0 7.5 -5 6 0 0
+      # A miner's cap, with what is left of three candles on it, or a lamp.
+      part rare_3 0 11 -6 -4 0 0
+        box cap -4 10.9 -9.8 8 2 7 grow=0.1
+        box cap_rim -5 10.5 -11 10 1 9 grow=0.05
+        box candle_1 -1 13 -7.4 2 4 2 grow=-0.1
+        box flame_1 -0.5 17 -6.9 1 2 1
+        box candle_2 -3.4 13 -6 2 2 2 grow=-0.1
+        box flame_2 -2.9 15 -5.5 1 2 1 like=flame_1
+        box candle_3 1.6 13 -5.4 2 3 2 grow=-0.1
+        box flame_3 2.1 16 -4.9 1 2 1 like=flame_1
+        box lamp -1.5 11.4 -12 3 3 2
       box skull -5 3.6 -10 10 6 6
       box crown -3.5 9.4 -9.4 7 2 6
       box eye_l 4.3 7.2 -10.3 1 1 1
@@ -71,10 +80,10 @@ part whole 0 0 0
         box claw_d_l 11 0.3 -14 1 2 5 grow=-0.06
         box claw_d_tip_l 11 0.1 -16.5 1 1 3 grow=-0.12
         part rare_4 8.5 1.7 -11 90 0 0
-          box held_shaft_l 8 1.7 -11.5 1 14 1 like=pick_shaft
-          box held_head_l 7.5 13 -16.5 2 2 11 like=pick_head
-          box held_tip_a_l 7.5 11.6 -17.9 2 2 2 grow=0.08 like=pick_tip_a
-          box held_tip_b_l 7.5 11.6 -6.1 2 2 2 grow=0.08 like=pick_tip_a
+          box held_shaft_l 8 1.7 -11.5 1 12 1
+          box held_neck_l 7.5 13 -12 2 2 2 grow=-0.1 like=shovel_neck
+          box held_blade_l 6 14.6 -11.5 5 5 1 like=shovel_blade
+          box held_tip_l 7 19.6 -11.5 3 2 1 like=shovel_tip
   mirror arm_l
   part thigh_l 4.4 7 8
     box thigh_l 2.8 2.4 5.6 4 6 6

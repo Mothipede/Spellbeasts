@@ -20,7 +20,7 @@ public final class Rattlequill implements Creature {
     private static final Ramp SOOT = Ramp.blend(6, "#0B090A", "#191517", "#332B2D");
     private static final Ramp MANE = Ramp.of("#8C8073", "#BDB1A2", "#DDD3C4", "#F4EDE0", "#FFFBF2");
     private static final Ramp SAND = Ramp.blend(6, "#4A3822", "#7A6040", "#A98B60");
-    private static final Ramp BURNT = Ramp.blend(6, "#120A0C", "#26161A", "#48292F");
+    private static final Ramp BURNT = Ramp.blend(6, "#2A1A12", "#553626", "#8A6248");
     private static final Ramp BROWN_MANE = Ramp.blend(5, "#2E2118", "#5A4431", "#7D634A");
     private static final Ramp IVORY = Ramp.of("#A3937B", "#CBBCA2", "#E5D9C1", "#F8F1E1");
     private static final Ramp RING = Ramp.of("#1A1413", "#2A201E", "#3E302C");
@@ -60,7 +60,7 @@ public final class Rattlequill implements Creature {
         t.fringe("crest:left,crest_l:left,crest_fan", mane, false, 0.72);
         t.fringe("whisker_l:left", mane, true, 0.5);
         int[][] rings = second ? BROAD_RINGS : RINGS;
-        dark = rare; bleeds = rare && second;
+        dark = rare; bleeds = false;
         t.fill("quill_*", p -> quill(fromTip(p), p.tone(), rings));
         t.light("quill_*", p -> tip(fromTip(p)));
         // On every look: the parts of a rare one are in the same model file. Their tips are twice as long.

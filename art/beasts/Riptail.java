@@ -11,15 +11,11 @@ import kit.Tex;
 
 /**
  * A river wolf, always wet, with the torn pale throat of a giant otter. The teeth of its saw are like a guardian's spines: dull
- * while they lie flat, and lit while it works with them. A rare one is old, blind in one eye, scarred, and has a trident and
- * two harpoons in its back. The second skin is chestnut, and its rare one overgrown with weed.
+ * while they lie flat, and lit while it works with them. A rare one is old, blind in one eye, and scarred. The second skin is chestnut, and its rare one overgrown with weed.
  */
 public final class Riptail implements Creature {
     private static final Ramp SKIN = Ramp.of("#17120F", "#261D19", "#3A2D27", "#51413A");
     private static final Ramp BONE = Ramp.of("#8E7E5E", "#C2B38C", "#E2D7B6", "#F4EDD6");
-    private static final Ramp WOOD = Ramp.of("#33241A", "#4E3828", "#6D5138", "#8A6B4B");
-    private static final Ramp IRON = Ramp.of("#3A2A24", "#63463A", "#8F6048", "#B98560");
-    private static final Ramp TRIDENT = Ramp.of("#1B4744", "#2A6C66", "#3F948A", "#6FC5B4", "#B7F0DC");
     private static final int GUMS = Ramp.hex("#5A2A28");
     private static final int SCAR = Ramp.hex("#3FC4AE");
 
@@ -42,7 +38,7 @@ public final class Riptail implements Creature {
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().contains("rare") ? List.of() : List.of("shaft_*", "fork_1", "prong_*", "barb_*");
+        return List.of();
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -61,14 +57,10 @@ public final class Riptail implements Creature {
         face(t, c, rare);
         saw(t, c, works);
         t.fill("stone", p -> Stone.colour(p, -1.5));
-        irons(t, works);
         if (rare) {
             scars(t);
-            // Its saw never goes dull, the sea is in its wounds, and the trident hums.
-            if (!works) {
-                t.light("saw_*", p -> tooth(p) < 0 ? 0 : c.saw.at(tooth(p) - 0.25));
-                t.light("fork_1,prong_*", p -> TRIDENT.at(0.3 + 0.3 * p.tone()));
-            }
+            // Its saw never goes dull, and the sea is in its wounds.
+            if (!works) t.light("saw_*", p -> tooth(p) < 0 ? 0 : c.saw.at(tooth(p) - 0.25));
             Rare.gashes(t, "hips", 1, 1, 7, Ramp.hex("#3FC4AE"), Ramp.hex("#2A9A88"));
         }
     }
@@ -115,14 +107,6 @@ public final class Riptail implements Creature {
         }
         double out = Math.abs(p.x) - (p.box.name.startsWith("saw_3") ? 2 : 2.5), length = 1 + Math.floorMod((int) Math.floor(p.z), 4) * 0.8;
         return out > length ? -1 : out > length - 1 ? 0.95 : 0.3 + 0.12 * Math.max(out, 0);
-    }
-
-    /** A trident out of a ruin in the sea, which lights up when it is driven in, and two harpoons of ash wood and rusty iron. */
-    private static void irons(Tex t, boolean works) {
-        t.fill("shaft_*", p -> WOOD.at(p.tone() + (p.fy % 5 == 0 ? -0.2 : 0.1)));
-        t.fill("barb_*", p -> IRON.at(p.tone() + 0.3 * Pattern.patches(p.x, p.y, p.z, 2, 9)));
-        t.fill("shaft_1,fork_1,prong_*", p -> TRIDENT.at(p.tone() + (p.box.name.equals("shaft_1") && p.fy % 4 == 1 ? -0.3 : 0.05)));
-        if (works) t.light("shaft_1,fork_1,prong_*", p -> p.box.name.equals("shaft_1") && p.fy % 4 == 1 ? 0 : TRIDENT.at(0.55 + 0.3 * p.tone()));
     }
 
     /** Water weed that has taken root in the fur of its back. */

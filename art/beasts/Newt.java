@@ -26,10 +26,10 @@ public final class Newt implements Creature {
     /** What glows besides eyes and tail. */
     enum Mood { USUAL, MEND, POISON }
 
-    static final Skin CRESTED = new Skin(Ramp.blend(6, "#1B2119", "#3A4632", "#64744F"), null,
+    static final Skin CRESTED = new Skin(Ramp.blend(6, "#121810", "#28331F", "#4A5A38"), null,
         Ramp.of("#8A3210", "#B84A12", "#DE681A", "#F28A2C"), Ramp.blend(5, "#20281A", "#3E4C30", "#667850"));
-    static final Skin MARBLED = new Skin(Ramp.blend(6, "#241F15", "#4A402C", "#786A4A"), null,
-        Ramp.of("#8A3210", "#B84A12", "#DE681A", "#F28A2C"), Ramp.blend(5, "#2A2418", "#50452E", "#7C6D4B"));
+    static final Skin MARBLED = new Skin(Ramp.blend(6, "#6A5A3A", "#A48E60", "#D6C394"), null,
+        Ramp.of("#8A3210", "#B84A12", "#DE681A", "#F28A2C"), Ramp.blend(5, "#5C4C30", "#907A50", "#C2AC7C"));
     /** The rare ones: black as bog water, and black green. */
     static final Skin BLACK = new Skin(Ramp.blend(6, "#070907", "#121611", "#2A3226"), null, Ramp.blend(4, "#0C0F0A", "#1E2418"), Ramp.blend(5, "#0A0D08", "#182013", "#2E3C22")), GREEN = new Skin(Ramp.blend(6, "#07120A", "#122A18", "#26502E"), null, Ramp.blend(4, "#0A160C", "#1C3A22"), Ramp.blend(5, "#0A180C", "#183A1C", "#2E6034"));
     private static final Ramp FLESH = Ramp.of("#5E2A30", "#8A4248", "#B4666A", "#D29490");

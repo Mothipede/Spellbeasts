@@ -2,8 +2,8 @@
 # `whole` turns about the hips, so it can rear up on its hind legs.
 # Under its chin the floor of the shell runs out into a plough, as on a ploughshare tortoise, which turns its rivals over with it:
 # it rams people with that, shoves its boulder off and, if it is a rare one, breaks stones out of the ground.
-# The parts `rare_...` are only there on a rare one: spikes that slide out of the shell when it spins, two iron shares on the
-# plough, and a smith's hammer stuck in its crown, which every blow of a quake drives deeper.
+# The parts `rare_...` are only there on a rare one: spikes that slide out of the shell when it spins, an iron helmet
+# on its head, and a smith's hammer stuck in its crown, which every blow of a quake drives deeper.
 model anvilback
 class Anvilback dev.spellbeasts.client.beast.anvilback
 texture 256 96
@@ -26,12 +26,6 @@ part whole 0 6 10
       box plough -3.5 5.6 -18 7 2 8 grow=-0.1
       part share 0 6.2 -17.5 -22 0 0
         box share -3.5 5.2 -23 7 2 6 grow=-0.05
-      part rare_5 0 6.2 -17 -8 0 0
-        box prong_l 1.4 4.9 -23 3 3 7
-        box prong_r -4.4 4.9 -23 3 3 7 like=prong_l flip
-        part prongs 0 6.4 -22.5 -20 0 0
-          box prong_tip_l 1.9 5.5 -27.5 2 2 6
-          box prong_tip_r -3.9 5.5 -27.5 2 2 6 like=prong_tip_l flip
     part side_l 12 11.5 2 0 0 -31
       box scute_1_l 10 11 -8 2 9 10
       box scute_2_l 10 11 2 2 9 9 grow=-0.05
@@ -79,6 +73,12 @@ part whole 0 6 10
       box nape -2.5 6.8 -8.2 5 5 10 grow=-0.1
       box wattle 0 4.2 -15.5 0 3 5
       part head 0 9.6 -15 14 0 0
+        part rare_5 0 12 -18 -4 0 0
+          box helm -5 12 -22 10 3 8 grow=0.1
+          box helm_rim -5.5 11.4 -23 11 1 10
+          box helm_crest -1 14.6 -22.6 2 2 9
+          box helm_cheek_l 4.2 7.4 -18.4 1 5 4
+          box helm_cheek_r -5.2 7.4 -18.4 1 5 4 like=helm_cheek_l flip
         box skull -4 7 -22.5 8 5 8
         box brow -4.5 11 -21.5 9 2 6
         box beak -2.5 7.1 -24.4 5 4 2

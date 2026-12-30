@@ -39,7 +39,7 @@ public final class WebSpider implements Creature {
             new Look("B, silk", "web_spider_b", "web_spider_b_glow_silk", 1), new Look("rare, B, silk", "web_spider_rare_b", "web_spider_rare_b_glow_silk", 1));
     }
 
-    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("finger_*", "sac*", "hook_*"); }
+    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("finger_*", "egg_*", "hook_*"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean rare = look.name().startsWith("rare"), second = look.name().contains("B"), silk = look.name().endsWith("silk");
@@ -60,8 +60,12 @@ public final class WebSpider implements Creature {
             t.fill("thigh_*,shin_*", p -> p.back < 1 ? c.venom.at(0.45) : Tex.KEEP);
             Rare.tips(t, "bristle_*", 1, c.venom.step(2));
         }
-        t.fill("sac*", p -> SILK.at(p.tone() - 0.05 + ((p.fx + 2 * p.fy) % 5 == 0 ? -0.35 : (p.fx + 2 * p.fy) % 5 == 1 ? 0.18 : 0)));
+        // Her eggs: something moves in them.
+        t.fill("egg_*", p -> isYolk(p) ? c.venom.at(0.35) : SILK.at(p.tone() - 0.25 + ((p.fx + p.fy) % 3 == 0 ? -0.2 : 0)));
+        t.light("egg_*", p -> isYolk(p) ? c.venom.at(silk ? 0.6 : 0.3) : 0);
     }
+
+    private static boolean isYolk(Tex.Px p) { return p.side() && p.fx > 0 && p.fx < p.fw - 1 && p.fy > 0 && p.fy < p.fh - 1; }
 
     private static boolean isScar(Tex.Px p) {
         return Math.floorMod(p.fx + 2 * p.fy, 17) == 0 && Pattern.hash(p.fx / 5, p.fy / 4, 12) > 0.6;
@@ -72,7 +76,9 @@ public final class WebSpider implements Creature {
         t.fill("thigh_*,shin_*", p -> p.back < 2 || p.back % 6 == 5 ? c.band.at(p.tone() - 0.12) : c.shell.at(p.tone() + 0.05 + 0.15 * Pattern.bristle(p.back, p.fy, 5)));
         t.fill("knee_a_l", p -> c.shell.at(p.tone() + 0.22));
         t.fill("toe_a_l", p -> p.back < 2 ? c.band.at(0.95) : c.shell.at(p.tone() + 0.1));
-        t.fill("hook_l,hook_tip_l,hook_point_l", p -> p.up > 0.5 || p.side() && p.fy == 0 ? Ramp.hex("#E6DFCF") : p.side() && p.fy == 1 ? Ramp.hex("#A59C8B") : Ramp.hex("#3A342E"));
+        // Scythes: black at the back, ground white along the edge.
+        t.fill("hook_*", p -> p.side() && p.face != Face.FRONT && p.face != Face.BACK
+            ? p.fy == 0 ? Ramp.hex("#F2EEDF") : p.fy == 1 ? Ramp.hex("#B9B3A2") : p.fy == 2 ? Ramp.hex("#5C584F") : Ramp.hex("#24231F") : Ramp.hex(p.up < -0.5 ? "#24231F" : "#CFC9B8"));
     }
 
     /** Three arrows and an hourglass down its back, pointing at the spinnerets. Full of silk, all of it is lit. */

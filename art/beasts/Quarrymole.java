@@ -27,6 +27,7 @@ public final class Quarrymole implements Creature {
     private static final Ramp HORN = Ramp.of("#27201C", "#463B33", "#6D5F51", "#978775", "#BFB09B");
     private static final Ramp IRON = Ramp.of("#3C3E42", "#5D6066", "#83878D", "#A9ADB1", "#CFD2D4");
     private static final Ramp WOOD = Ramp.of("#2E2114", "#4A3620", "#69502F", "#866A41");
+    private static final Ramp LEATHER = Ramp.blend(4, "#2A1C12", "#5A3E28", "#86623F"), BRASS = Ramp.blend(4, "#4A3412", "#9A7428", "#E0BC5C"), WAX = Ramp.blend(4, "#8E836A", "#CFC4A4", "#F2EBD4");
     private static final Ramp REDSTONE = Ramp.blend(4, "#4E0A08", "#A8180F", "#FF3A22", "#FF9A78");
 
     private static final Skin BLACK = new Skin(Ramp.of("#221C1B", "#322A28", "#463B38", "#5F524C", "#7A6B61"), FLESH, BONE, REDSTONE, IRON,
@@ -57,7 +58,7 @@ public final class Quarrymole implements Creature {
 
     /** The picks in its hands are only there while it uses them. */
     @Override public List<String> hidden(Look look) {
-        return look.name().startsWith("rare") ? List.of("held_*") : List.of("held_*", "pick_*", "stump");
+        return look.name().startsWith("rare") ? List.of("held_*") : List.of("held_*", "shovel_*", "cap*", "candle_*", "flame_*", "lamp");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -75,7 +76,7 @@ public final class Quarrymole implements Creature {
             Rare.veins(t, "shoulders,barrel,rump,arm_l,thigh_l,withers,saddle", 7, flares ? 0.04 : 0.025, 31, Ramp.hex(flares ? "#FF5A3C" : "#D8281A"));
             t.light("claw_*", p -> crusted(p) ? skin.ore.at(flares ? 0.9 : 0.6) : 0);
         }
-        picks(t);
+        tools(t, second);
     }
 
     /** Short dense velvet: a broad sheen along the back, hardly any strokes, and ragged hems where the coat meets the ground. */
@@ -146,10 +147,22 @@ public final class Quarrymole implements Creature {
         t.stamp("muzzle", Face.TOP, 0, 0, "s", ".d", "..s", "...d");
     }
 
-    /** Rusty picks and broken shafts. */
-    private void picks(Tex t) {
-        t.fill("pick_shaft,stump", p -> WOOD.at(p.tone() + 0.05 + 0.3 * (Pattern.hash(p.fx, p.fy / 2, 7) - 0.5)));
-        t.fill("pick_head,pick_tip_a", p -> skin.iron == IRON && Pattern.hash(p.u, p.v, 23) > 0.78 ? Ramp.hex("#7A4A2C")
-            : skin.iron.at(p.tone() + 0.15 * (Pattern.hash(p.u, p.v, 5) - 0.5)));
+    /** Shovels with worn edges, and a miner's cap: with candles on the first skin, with a lamp on the second. */
+    private void tools(Tex t, boolean second) {
+        t.fill("shovel_shaft,held_shaft_l", p -> WOOD.at(p.tone() + 0.25 + 0.3 * (Pattern.hash(p.fx, p.fy / 2, 7) - 0.5)));
+        t.fill("shovel_neck", p -> skin.iron.at(p.tone() - 0.1));
+        t.fill("shovel_blade,shovel_tip", p -> skin.iron.at(p.tone() + 0.05 + (p.fx == 0 || p.fx == p.fw - 1 || p.box.name.equals("shovel_tip") ? 0.3 : p.fx == p.fw / 2 ? -0.2 : 0)));
+        t.fill("cap,cap_rim", p -> LEATHER.at(p.tone() + 0.1 + (p.box.name.equals("cap_rim") ? 0.15 : 0) + (p.side() && p.fy == p.fh - 1 ? -0.2 : 0)));
+        if (second) {
+            t.fill("candle_*,flame_1", p -> 0);
+            t.fill("lamp", p -> p.face == Face.FRONT && p.fx == 1 && p.fy == 1 ? Ramp.hex("#FFF3C8") : BRASS.at(p.tone() + 0.2));
+            t.light("lamp:front", p -> p.fx == 1 || p.fy == 1 ? Ramp.hex(p.fx == 1 && p.fy == 1 ? "#FFF3C8" : "#FFB84A") : 0);
+        } else {
+            t.fill("lamp", p -> 0);
+            t.fill("candle_*", p -> WAX.at(p.tone() + 0.25 + (p.side() && p.fy > 1 && Pattern.hash(p.fx, p.u, 3) > 0.5 ? -0.2 : 0)));
+            t.light("candle_*", p -> p.up > 0.5 || p.side() && p.fy == 0 ? Ramp.hex("#C8843A") : 0);
+            t.fill("flame_1", p -> Ramp.hex(p.side() && p.fy == 0 || p.up > 0.5 ? "#FF9A30" : "#FFF0B0"));
+            t.light("flame_1", p -> Ramp.hex(p.side() && p.fy == 0 || p.up > 0.5 ? "#FF9A30" : "#FFF0B0"));
+        }
     }
 }

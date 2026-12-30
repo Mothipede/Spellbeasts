@@ -13,7 +13,6 @@ import kit.Tex;
  */
 public final class Leadtoad implements Creature {
     private static final Ramp IRON = Ramp.of("#2E2B2C", "#474345", "#666164", "#8A8587", "#B3AEAE", "#D6D2CF");
-    private static final Ramp WOOD = Ramp.of("#3A2A1E", "#54402D", "#70573D", "#8B7050");
     private static final Ramp TONGUE = Ramp.of("#7E3B46", "#A6525C", "#C46F74", "#DB9390");
 
     /**
@@ -45,7 +44,7 @@ public final class Leadtoad implements Creature {
             new Look("rare, hot", "leadtoad_rare", "leadtoad_rare_glow_hot", 1), new Look("rare, B, hot", "leadtoad_rare_b", "leadtoad_rare_b_glow_hot", 1));
     }
 
-    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("mace_*", "slag_*", "fist_l", "fist_r"); }
+    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("ball*", "slag_*", "fist_l", "fist_r"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean rare = look.name().startsWith("rare"), second = look.name().contains("B"), hot = look.name().endsWith("hot");
@@ -61,17 +60,18 @@ public final class Leadtoad implements Creature {
         t.fill("tongue,tongue_tip", p -> TONGUE.at(p.tone() + 0.2 + (p.fx == p.fw / 2 ? 0.12 : 0)));
         // Lumpy, with the light edge that metal has where it set last.
         t.fill("slag_*,fist_l", p -> c.plate.at(p.tone() + 0.05 + 0.22 * Pattern.patches(p.x, p.y, p.z, 1.6, 17) + (p.side() && p.fy == 0 ? 0.14 : 0)));
-        mace(t);
+        ball(t, c);
         if (rare) {
             melt(t, c, hot);
         }
     }
 
-    /** Good iron on a wooden handle, like the one that players make. */
-    private static void mace(Tex t) {
-        t.fill("mace_*", p -> IRON.at(p.tone() + 0.05 + 0.18 * Pattern.patches(p.x, p.y, p.z, 1.8, 13) + (p.side() && p.fy == 0 ? 0.15 : 0)));
-        t.fill("mace_flange_*", p -> IRON.at(p.tone() + 0.2));
-        t.fill("mace_shaft", p -> WOOD.at(0.2 + 0.4 * p.tone() + (p.fy % 3 == 0 ? 0.2 : 0)));
+    /** Cast lead, dull and dented, with blunt spikes worn bright at the ends. */
+    private static void ball(Tex t, Colours c) {
+        t.fill("ball", p -> IRON.at(0.8 * p.tone() - 0.2 + 0.1 * Pattern.patches(p.x, p.y, p.z, 1.8, 13)));
+        t.fill("ball_top", p -> IRON.at(p.up > 0.5 ? 1 : 0.9 - 0.2 * p.fy));
+        t.fill("ball_l", p -> IRON.at(p.face == Face.LEFT ? 1 : p.face == Face.FRONT ? 0.45 + 0.2 * p.fx : p.tone() + 0.25));
+        t.fill("ball_front", p -> IRON.at(p.face == Face.FRONT ? 1 : 0.85 - 0.15 * p.back));
     }
 
     /** How far a pixel is from the middle of the nearest crack: thin lines that carry on round the corners. */
@@ -85,7 +85,7 @@ public final class Leadtoad implements Creature {
      * @param hot only changes the light, because both share the skin below it
      */
     private static void melt(Tex t, Colours c, boolean hot) {
-        String cracked = "plate_*:sides+top,slag_*,fist_l,torso:sides+back,rump:sides+top,head:sides+top,thigh_l,arm_l";
+        String cracked = "plate_*:sides+top,slag_*,fist_l,torso:sides+back,rump:sides+top,head:sides+top";
         t.fill(cracked, p -> {
             double crack = crackAt(p);
             return crack < 0.014 ? c.light.at(0.6) : crack < 0.026 ? c.light.at(0.1) : Tex.KEEP;

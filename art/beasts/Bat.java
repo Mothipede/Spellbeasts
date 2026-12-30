@@ -5,6 +5,7 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
+import kit.Rare;
 import kit.Tex;
 
 /**
@@ -30,7 +31,7 @@ public final class Bat implements Creature {
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().startsWith("rare") ? List.of() : List.of("pouch", "hook_*");
+        return look.name().startsWith("rare") ? List.of() : List.of("frill", "fang_*", "ear_tip_*", "mane", "hook_*");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
@@ -66,9 +67,12 @@ public final class Bat implements Creature {
         t.light("ear_in_l:front", p -> !innerEar(p.fx, p.fy) || !(p.fx == 2 && p.fy > 2 || p.fx == 1 && p.fy < 3 || p.fx == 3 && p.fy == 2) ? 0 : p.fy > 4 ? light : dim);
         t.light("skull:front", p -> p.fy == 1 && (p.fx == 0 || p.fx == 5) ? light : 0);
 
-        // Stretched skin that shines through where it is thinnest.
-        t.fill("pouch", p -> skin.at(p.tone() + 0.35 - ((p.fx + p.fy * 2) % 5 == 0 ? 0.25 : 0)));
-        t.light("pouch", p -> p.face == Face.TOP || p.face == Face.BACK ? 0 : (p.fx + p.fy * 2) % 5 == 0 ? light : p.face == Face.FRONT && p.fx > 0 && p.fx < 5 && p.fy > 0 && p.fy < 4 ? dim : 0);
+        // The frill: stiff hair in long points, like a second pair of ears, with a vein of light in every third.
+        t.fill("frill:front", p -> frill(p) < 0 ? 0 : frill(p) < 1.5 ? skin.at(0.95) : isRay(p) ? skin.at(0.75) : skin.at(0.4 - 0.02 * frill(p)));
+        t.light("frill:front", p -> frill(p) >= 0 && isRay(p) && frill(p) < 5 ? Rare.dim(light, 1 - 0.15 * frill(p)) : 0);
+        t.fill("mane:left", p -> p.fy < new int[] {0, 1, 2, 3}[p.back % 4] ? 0 : fur.at(0.85 - 0.18 * p.fy));
+        t.fill("fang_l", p -> HORN.at(p.fy < 1 ? 0.6 : 1));
+        t.fill("ear_tip_l", p -> p.fy == 0 && p.fx == 0 && p.face != Face.TOP ? 0 : fur.at(p.tone() + 0.05));
     }
 
     private static void bones(Tex t, String box, double bay, int light, int dim) {
@@ -76,10 +80,20 @@ public final class Bat implements Creature {
             if (t.base[p.v * t.w + p.u] >>> 24 == 0) return 0;
             double between = p.fx % bay / bay;
             if (between < 1 / bay) return p.back > 6 ? light : dim;
-            // One vein that leaves each bone and crosses the bay.
-            return p.back == 5 + (int) (p.fx % bay) ? dim : 0;
+            return 0;
         });
         t.fill(box, p -> t.glow[p.v * t.w + p.u] >>> 24 == 0 ? Tex.KEEP : t.glow[p.v * t.w + p.u]);
+    }
+
+    /** How many pixels inside the points of the frill this is, less than 0 outside of it. */
+    private static double frill(Tex.Px p) {
+        double x = p.fx - 9.5, y = p.fy - 8, turn = Math.atan2(y, x), point = Math.abs(Math.floorMod((int) Math.round(Math.toDegrees(turn)) + 360, 30) - 15) / 15.0;
+        return 10 - 4.5 * point - Math.hypot(x, y * 1.05);
+    }
+
+    private static boolean isRay(Tex.Px p) {
+        int turn = Math.floorMod((int) Math.round(Math.toDegrees(Math.atan2(p.fy - 8, p.fx - 9.5))) + 360, 60);
+        return Math.min(Math.abs(turn - 15), 60 - Math.abs(turn - 15)) < 5;
     }
 
     /** Round at the top, narrow where it grows out of the head. */

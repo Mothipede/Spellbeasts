@@ -23,18 +23,20 @@ public final class Hushmoth implements Creature {
      */
     private record Skin(Ramp coat, Ramp under, int ring, int dim, int shine, int bone) { }
 
-    private static final Ramp ASH = Ramp.blend(6, "#2B2B2F", "#5D5D64", "#A3A3AB");
+    private static final Ramp ASH = Ramp.of("#2C2833", "#433D4C", "#5C5566", "#787182", "#9790A1", "#BBB4C3");
     private static final Skin GREY = new Skin(ASH, ASH, Ramp.hex("#A79BC9"), Ramp.hex("#7D70A0"), Ramp.hex("#DCD3F5"), Ramp.hex("#D6CFC0"));
     /** What a real death's-head wears: bark above, ochre below. */
-    private static final Skin BARK = new Skin(Ramp.blend(6, "#221C18", "#544941", "#988B7E"), Ramp.blend(6, "#2A231D", "#5C5046", "#988B7E"),
-        Ramp.hex("#A79BC9"), Ramp.hex("#7D70A0"), Ramp.hex("#DCD3F5"), Ramp.hex("#D6CFC0"));
-    private static final Ramp SOOT = Ramp.blend(6, "#08070A", "#141216", "#2E2A30");
-    private static final Skin SINGED = new Skin(SOOT, SOOT, Ramp.hex("#FF8A30"), Ramp.hex("#E0641C"), Ramp.hex("#FFE3B0"), Ramp.hex("#CDBFA6"));
+    private static final Skin BARK = new Skin(Ramp.of("#1D1512", "#30231C", "#4A372A", "#66503B", "#867054", "#AD9877"),
+        Ramp.of("#3B2410", "#65401A", "#936026", "#B98233", "#D6A24A", "#E9C27A"),
+        Ramp.hex("#D9A441"), Ramp.hex("#A07028"), Ramp.hex("#F7E3AE"), Ramp.hex("#E0CC9A"));
+    private static final Ramp SOOT = Ramp.of("#0E0B0C", "#1A1516", "#292122", "#3B3030", "#51433F", "#6E5C54");
+    private static final Skin SINGED = new Skin(SOOT, SOOT, Ramp.hex("#FF8A30"), Ramp.hex("#E0641C"), Ramp.hex("#FFD9A0"), Ramp.hex("#CDBFA6"));
     /** Burnt out to pale ash, like the end of a log. */
-    private static final Skin BURNT = new Skin(Ramp.blend(6, "#150D09", "#2E1F17", "#55402F"), Ramp.blend(6, "#120B08", "#271A13", "#463426"),
-        Ramp.hex("#FFB43C"), Ramp.hex("#E8902A"), Ramp.hex("#FFF0C0"), Ramp.hex("#E8DCC4"));
+    private static final Skin BURNT = new Skin(Ramp.of("#4A4441", "#6B635E", "#8E857D", "#ADA398", "#C9BFB2", "#E2DACD"),
+        Ramp.of("#221D1C", "#332C2A", "#4A403C", "#655853", "#83746C", "#A39389"),
+        Ramp.hex("#FFB43C"), Ramp.hex("#E8902A"), Ramp.hex("#FFE7B0"), Ramp.hex("#2B2423"));
     private static final Ramp HOOK = Ramp.of("#120F16", "#251F2C", "#473E50", "#8F8698", "#C9C2CC");
-    private static final Ramp EMBER = Ramp.blend(4, "#B8380C", "#F2701C", "#FFC060");
+    private static final Ramp EMBER = Ramp.of("#6B220A", "#B0400F", "#E8701C", "#FFB04A");
     private static final int SPOT = Ramp.hex("#2A2438"), DEEP = Ramp.hex("#0F0C17"), CHAR = Ramp.hex("#0C090A");
 
     // Of the look that is being painted.
@@ -83,12 +85,12 @@ public final class Hushmoth implements Creature {
         t.light("wingtip_l:top", p -> lit(p.fx + 8, p.back, upper(p.fx + 8, p.back)));
         t.light("lower_l:top", p -> smoulders(lower(p.fx, p.back)));
         t.light("streamer_l:top", p -> smoulders(rag(p.fx, p.back, p.fw, p.fh)));
-        t.light("eye_l", p -> glint(p) ? flares ? skin.shine : skin.dim : 0);
+        t.light("eye_l", p -> glint(p) ? flares || rare ? skin.shine : skin.dim : 0);
     }
 
     /** Soft hair on thorax and ruff, dark bands on the abdomen, and the two hooks it holds its prey with. */
     private void body(Tex t) {
-        t.fill("thorax,ruff,head", p -> skin.coat.at(p.tone() + 0.06 + 0.08 * Pattern.coat(p, 0.75, 5)));
+        t.fill("thorax,ruff,head", p -> skin.coat.at(p.tone() + 0.06 + 0.16 * Pattern.coat(p, 0.75, 5)));
         t.fill("abdomen,abdomen_tip", p -> {
             boolean end = p.face == Face.FRONT || p.face == Face.BACK;
             return !end && p.back % 3 == 2 ? skin.coat.at(p.tone() - 0.3) : skin.under.at(p.tone() - 0.02);
@@ -126,7 +128,7 @@ public final class Hushmoth implements Creature {
 
     /** The death's head: a pale skull across the hair of its back, eyes and teeth dark. It is what you see as it dives at you. */
     private void skull(Tex t) {
-        int hollow = DEEP;
+        int hollow = rare && skin == BURNT ? skin.coat.at(0.95) : DEEP;
         t.fill("thorax:top", p -> {
             String[] rows = {".ssss.", "skssks", "skssks", ".skks.", ".s.ss."};
             char c = rows[Math.clamp(p.back, 0, 4)].charAt(p.fx);
@@ -150,7 +152,7 @@ public final class Hushmoth implements Creature {
 
     /** The hem of a singed wing: embers, and burnt black behind them. */
     private int singe(int a, int b, boolean hem) {
-        return hem && Pattern.hash(a, b, 17) > 0.12 ? EMBER.at(Pattern.hash(a, b, 5)) : CHAR;
+        return hem && Pattern.hash(a, b, 17) > 0.08 ? EMBER.at(0.25 + 0.75 * Pattern.hash(a, b, 5)) : CHAR;
     }
 
     /** Distance from the middle of the eye spot. */
@@ -176,8 +178,8 @@ public final class Hushmoth implements Creature {
         if (rare && (edge || b > hem - 2 && Pattern.hash(a, 3, 8) > 0.4)) return singe(a, b, edge);
         double tone = 0.72 - 0.02 * (b - front);
         if (edge) tone -= 0.3;
-        else if (Math.abs(a - 5.5 - Math.sin(b * 0.9)) < 0.8) tone -= 0.16;
-        else if ((a * 2 + b * 3) % 9 == 0) tone -= 0.05;
+        else if (Math.abs(a - 5.5 - Math.sin(b * 0.9)) < 0.8) tone -= 0.26;
+        else if ((a * 2 + b * 3) % 9 == 0) tone -= 0.12;
         return skin.coat.at(tone);
     }
 
@@ -193,7 +195,7 @@ public final class Hushmoth implements Creature {
     /** Embers shine by themselves. In a flare even the darkest are bright. */
     private int smoulders(int paint) {
         if (!rare) return 0;
-        for (int i = 0; i < 4; i++) if (paint == EMBER.step(i)) return EMBER.step(flares ? i + 1 : i);
+        for (int i = 0; i < 4; i++) if (paint == EMBER.step(i)) return EMBER.step(flares ? i + 2 : i);
         return 0;
     }
 
@@ -202,6 +204,6 @@ public final class Hushmoth implements Creature {
         double r = Math.hypot(a, b * 1.15), edge = 11.6 - (int) (Math.atan2(b, a + 0.5) * 7) % 2;
         if (r > edge || b < 1 - a) return 0;
         if (rare && r > edge - (Pattern.hash(a, b, 9) > 0.5 ? 2.2 : 1.2)) return singe(a, b, r > edge - 1.2);
-        return skin.under.at(0.62 - (r > edge - 1.2 ? 0.4 : r > 6.5 && r < 8 ? 0.2 : 0));
+        return skin.under.at(0.62 - (r > edge - 1.2 ? 0.4 : r > 6.5 && r < 8 ? 0.34 : 0) - ((a * 3 + b * 2) % 7 == 0 ? 0.1 : 0));
     }
 }

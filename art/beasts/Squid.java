@@ -47,7 +47,7 @@ public final class Squid implements Creature {
             .flatMap(skin -> FLARES.stream().map(flare -> new Look(skin + flare, skin, skin + flare + "_glow", 1))).toList();
     }
 
-    @Override public List<String> hidden(Look look) { return look.base().contains("rare") ? List.of() : List.of("anchor_*"); }
+    @Override public List<String> hidden(Look look) { return look.base().contains("rare") ? List.of() : List.of("anchor_*", "spine_*", "fin_wing_*", "fin_hook_*"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean rare = look.base().contains("rare"), second = look.base().endsWith("_b");
@@ -62,6 +62,14 @@ public final class Squid implements Creature {
         arms(t, c, rare || flare.equals("_arms"));
         clubs(t, c, rare || flare.equals("_club"));
         anchor(t);
+        t.fill("spine_*,fin_hook_l", p -> BONE.at(p.tone() + 0.2 + (p.side() && p.fy < 2 ? 0.2 : 0)));
+        t.fill("fin_wing_l", p -> p.fx == p.fw - 1 || p.fy % 4 == 1 ? c.skin.at(0.12) : c.skin.at(p.tone() + 0.05));
+        if (rare) {
+            // Light runs along the edge of its fins and up the spines.
+            t.fill("fin_wing_l:top", p -> p.fx == p.fw - 2 || p.fy == p.fh - 1 ? c.lightAt() : p.fy % 4 == 3 ? c.edgeAt() : Tex.KEEP);
+            t.light("fin_wing_l:top", p -> p.fx == p.fw - 2 || p.fy == p.fh - 1 ? c.lightAt() : p.fy % 4 == 3 ? c.edgeAt() : 0);
+            t.light("spine_*", p -> p.side() && p.fy > 4 ? c.edgeAt() : 0);
+        }
     }
 
     /** Colour cells: small clusters two pixels wide, thicker towards the top. */

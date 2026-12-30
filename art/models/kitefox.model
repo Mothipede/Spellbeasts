@@ -13,13 +13,13 @@ part whole 0 13.4 0
     box rump -4.5 10.2 6.3 9 8 7
     part hackles 0 18.4 -2
       box hackles 0.12 18 -9.5 0 3 18
-    part rare_1 0 18.4 -8 -74 0 0
+    part rare_1 0 18.4 -8 -46 0 0
       box rib_1 -0.5 17.4 -8.5 1 12 1
       box sail_1 0 18.4 -7.5 0 11 8
-    part rare_2 0 18 -1 -72 0 0
+    part rare_2 0 18 -1 -50 0 0
       box rib_2 -0.5 17 -1.5 1 12 1 like=rib_1
       box sail_2 0.06 18 -0.5 0 11 8 like=sail_1
-    part rare_3 0 17.6 6 -68 0 0
+    part rare_3 0 17.6 6 -54 0 0
       box rib_3 -0.5 16.6 5.5 1 12 1 like=rib_1
       box sail_3 -0.06 17.6 6.5 0 11 8 like=sail_1
     part skin_l 4.4 17 0 0 0 80

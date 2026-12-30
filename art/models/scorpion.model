@@ -1,7 +1,6 @@
 # Dunesting: a scorpion as big as a horse. Pincers held out in front, and a tail that arches over its back to above a
 # player's head. The legs hang on `whole` and everything else on `body`, so it can crouch and lunge while its feet stay.
-# The rare one's tail forks (rare_1) and has run through a helmet (rare_2), which sits loose and swings out like the head of a
-# mace when it whirls. The spines on its back (rare_3) stand up when it burrows, and cut through the sand like a fin.
+# The rare one's tail ends in three stings (rare_1 and rare_4 are the outer ones). The spines on its back (rare_3) stand up when it burrows, and cut through the sand like a fin.
 model scorpion
 class Scorpion dev.spellbeasts.client.beast.scorpion
 texture 128 128
@@ -43,26 +42,33 @@ part whole 0 0 0
           box tail_3 -2.5 6.5 30.5 5 5 9
           part tail_4 0 9 39 30 0 0
             box tail_4 -2.5 6.5 38.5 5 5 9 grow=-0.15
-            part rare_2 0 9 43 8 0 -14
-              box helm -4.5 4.5 39 9 9 8
+            part rare_2 0 9 43
             part tail_5 0 9 47.5 30 0 0
               box tail_5 -2 7 46.5 4 4 10
+              # Two more ends, one on each side.
+              part rare_1 1 9 48 4 62 0
+                box fork_3 -0.5 7.5 47 3 3 8
+                part fork_4 1 9 54.5 14 -26 0
+                  box fork_4 -0.5 7.5 53.6 3 3 5 grow=-0.1
+                  part fork_5 1 9 58 20 -14 0
+                    part fork_stinger 1 9 58 20 0 0
+                      box fork_bulb -1 7 57.4 4 4 4
+                      part fork_barb 1 9 61 25 0 0
+                        box fork_barb 0.5 8.5 60.8 1 1 5
+              part rare_4 -1 9 48 4 -62 0
+                box twin_3 -2.5 7.5 47 3 3 8 like=fork_3 flip
+                part twin_4 -1 9 54.5 14 26 0
+                  box twin_4 -2.5 7.5 53.6 3 3 5 grow=-0.1 like=fork_4 flip
+                  part twin_5 -1 9 58 20 14 0
+                    part twin_stinger -1 9 58 20 0 0
+                      box twin_bulb -3 7 57.4 4 4 4 like=fork_bulb flip
+                      part twin_barb -1 9 61 25 0 0
+                        box twin_barb -1.5 8.5 60.8 1 1 5 like=fork_barb flip
               part stinger 0 9 56 35 0 0
                 box bulb -3 6 55.5 6 6 6
                 part barb 0 9 61.5 25 0 0
                   box barb -1 8 61 2 2 4
                   box barb_tip -0.5 8.5 64.5 1 1 4
-        part rare_1 0 9 30.5 26 52 0
-          box fork_3 -2.5 6.5 29.5 5 5 9 grow=-0.3 like=tail_3
-          part fork_4 0 9 38 32 -12 0
-            box fork_4 -2.5 6.5 37.5 5 5 9 grow=-0.4 like=tail_4
-            part fork_5 0 9 46.5 34 -12 0
-              box fork_5 -2 7 45.5 4 4 10 grow=-0.2 like=tail_5
-              part fork_stinger 0 9 55 34 0 0
-                box fork_bulb -3 6 54.5 6 6 6 grow=-0.3 like=bulb
-                part fork_barb 0 9 60.5 25 0 0
-                  box fork_barb -1 8 60 2 2 4 like=barb
-                  box fork_barb_tip -0.5 8.5 63.5 1 1 4 like=barb_tip
   part hip_1_l 5 7 -7 0 38 0
     part leg_1_l 5 7 -7 0 0 -32
       box thigh_1_l 4 6 -8 10 2 2 grow=0.2
@@ -100,15 +106,15 @@ anim idle 80 loop
   tail_5 wave rot 5,0,0 phase=0.6 times=2
   stinger wave rot 6,0,0 phase=0.5 times=2
   rare_1 wave rot 6,6,0 phase=0.3
+  rare_4 wave rot 6,-6.0,0 phase=0.3
   fork_5 wave rot 8,0,0 phase=0.1 times=2
+  twin_5 wave rot 8,0,0 phase=0.1 times=2
   arm_l wave rot 0,4,2 times=1
   arm_r wave rot 0,-4,-2 times=1 phase=0.3
   thumb_l rot 0:0,0,0 20:0,0,0 23:0,16,0 25:0,-12,0/l 28:0,14,0 30:0,-12,0/l 36:0,0,0 80:0,0,0
   thumb_r rot 0:0,0,0 52:0,0,0 55:0,-16,0 57:0,12,0/l 62:0,0,0 80:0,0,0
   jaw_l wave rot 0,14,0 times=8
   jaw_r wave rot 0,-14,0 times=8 phase=0.5
-  # The helmet slides a little on its tail and settles again.
-  rare_2 wave rot 0,0,5 phase=0.4 times=2
   rare_3 wave scale 0,0.06,0 times=2
 
 # Four feet on the ground at a time. The body hardly moves, only the tail nods.
@@ -137,7 +143,7 @@ anim walk 16 loop
   tail_3 wave rot 3,0,0 times=2
   stinger wave rot 4,0,0 times=2 phase=0.5
   rare_1 wave rot 3,4,0 phase=0.4
-  rare_2 wave rot 0,0,7 times=2 phase=0.2
+  rare_4 wave rot 3,-4.0,0 phase=0.4
 
 # Flooded out of its hole: flat on its belly, the tail in the sand behind it, legs paddling at nothing.
 anim open 40 loop
@@ -150,8 +156,11 @@ anim open 40 loop
   tail_5 wave rot 3,9,0 bias=-26,0,0 phase=0.5
   stinger wave rot 3,9,0 bias=-20,0,0 phase=0.4
   rare_1 wave rot 4,8,0 bias=-26,0,0
+  rare_4 wave rot 4,-8.0,0 bias=-26,0,0
   fork_4 wave rot 4,0,0 bias=-28,0,0
+  twin_4 wave rot 4,0,0 bias=-28,0,0
   fork_5 wave rot 4,0,0 bias=-28,0,0
+  twin_5 wave rot 4,0,0 bias=-28,0,0
   arm_l wave rot 0,8,0 bias=16,-16,0
   arm_r wave rot 0,8,0 bias=16,16,0 phase=0.4
   thumb_l wave rot 0,10,0 bias=0,16,0 times=2
@@ -176,8 +185,11 @@ anim death 20
   tail_5 rot 0:0,0,0 4:0,0,0 11:-20,0,0 16:-24,0,0/l 20:-24,0,0
   stinger rot 0:0,0,0 4:10,0,0 11:-20,0,0 16:-10,0,0/l 20:0,0,0
   rare_1 rot 0:0,0,0 16:-28,0,0/l 20:-28,0,0
+  rare_4 rot 0:0,0,0 16:-28,0,0/l 20:-28,0,0
   fork_4 rot 0:0,0,0 16:-30,0,0/l 20:-30,0,0
+  twin_4 rot 0:0,0,0 16:-30,0,0/l 20:-30,0,0
   fork_5 rot 0:0,0,0 16:-28,0,0/l 20:-28,0,0
+  twin_5 rot 0:0,0,0 16:-28,0,0/l 20:-28,0,0
   arm_l rot 0:0,0,0 5:-30,-20,0 14:14,-10,0 20:10,-20,0
   arm_r rot 0:0,0,0 5:-30,20,0 14:14,30,0 20:12,24,0
   thumb_l rot 0:0,0,0 5:0,30,0 20:0,26,0
@@ -226,6 +238,7 @@ anim sting 45 marks=16,3,26
   tail_5 rot 0:0,0,0 10:-6,0,0 16:-8,0,0 17:-20,0,0/l 20:-20,0,0 32:-18,0,0 38:0,0,0 45:0,0,0
   stinger rot 0:0,0,0 10:16,0,0 16:20,0,0 17:-23,0,0/l 20:-23,0,0 32:-20,0,0 38:0,0,0 45:0,0,0
   rare_1 rot 0:0,0,0 16:-14,14,0 17:10,18,0/l 32:8,16,0 45:0,0,0
+  rare_4 rot 0:0,0,0 16:-14,-14.0,0 17:10,-18.0,0/l 32:8,-16.0,0 45:0,0,0
   arm_l rot 0:0,0,0 10:-4,-22,0 15:-4,-24,0 17:4,30,0/l 30:4,28,0 45:0,0,0
   arm_r same arm_l
   thumb_l rot 0:0,0,0 10:0,34,0 15:0,36,0 17:0,-10,0/l 30:0,-8,0 45:0,0,0
@@ -234,7 +247,6 @@ anim sting 45 marks=16,3,26
   fore_r same fore_l
   stinger scale 0:1,1,1 12:1.3,1.3,1.2 15:1.35,1.35,1.2 17:1.3,1.3,1.2/l 20:0.85,0.85,1/l 22:1,1,1/l 25:0.78,0.78,1/l 34:0.8,0.8,1 45:1,1,1
   tail_5 wave rot 0,7,0 from=9 to=15 times=4
-  rare_2 pos 0:0,0,0 15:0,0,-1 17:0,0,3/l 24:0,0,2.4 40:0,0,0 45:0,0,0
 
 # It shovels itself under in a second. After that only the stinger is above the ground. The rare one's spines stand up as well,
 # and cut through the sand like a fin. They leave the back for that, which nobody can see down there.
@@ -295,16 +307,20 @@ anim twin_sting 52 marks=14,14,24
   tail_5 rot 0:0,0,0 9:-6,0,0 14:-8,0,0 16:-20,0,0/l 18:-20,0,0 23:-6,0,0 26:-6,0,0/l 38:-6,0,0 52:0,0,0
   stinger rot 0:0,0,0 9:16,0,0 14:20,0,0 16:-23,0,0/l 18:-23,0,0 23:6,0,0 26:6,0,0/l 38:4,0,0 52:0,0,0
   rare_1 rot 0:0,0,0 14:-14,10,0 22:-16,-6,0 26:-2,-24,0/l 38:-2,-22,0 52:0,0,0
+  rare_4 rot 0:0,0,0 14:-14,-10.0,0 22:-16,6.0,0 26:-2,24.0,0/l 38:-2,22.0,0 52:0,0,0
   fork_4 rot 0:0,0,0 14:-10,0,0 22:-16,0,0 26:-16,4,0/l 38:-16,4,0 52:0,0,0
+  twin_4 rot 0:0,0,0 14:-10,0,0 22:-16,0,0 26:-16,-4.0,0/l 38:-16,-4.0,0 52:0,0,0
   fork_5 rot 0:0,0,0 22:-10,0,0 26:-24,4,0/l 38:-24,4,0 52:0,0,0
+  twin_5 rot 0:0,0,0 22:-10,0,0 26:-24,-4.0,0/l 38:-24,-4.0,0 52:0,0,0
   fork_stinger rot 0:0,0,0 14:20,0,0 22:20,0,0 26:-24,0,0/l 38:-22,0,0 52:0,0,0
+  twin_stinger rot 0:0,0,0 14:20,0,0 22:20,0,0 26:-24,0,0/l 38:-22,0,0 52:0,0,0
   arm_l rot 0:0,0,0 12:0,-26,0 38:0,-18,0 52:0,0,0
   arm_r same arm_l
   thumb_l rot 0:0,0,0 12:0,30,0 38:0,24,0 52:0,0,0
   thumb_r same thumb_l
   stinger scale 0:1,1,1 12:1.3,1.3,1.2 16:1.3,1.3,1.2/l 19:0.8,0.8,1/l 36:0.85,0.85,1 52:1,1,1
   fork_stinger scale 0:1,1,1 14:1.1,1.1,1.1 23:1.35,1.35,1.2 26:1.3,1.3,1.2/l 29:0.8,0.8,1/l 38:0.85,0.85,1 52:1,1,1
-  rare_2 pos 0:0,0,0 14:0,0,-1 16:0,0,3/l 22:0,0,0 26:0,0,3/l 34:0,0,2 48:0,0,0 52:0,0,0
+  twin_stinger scale 0:1,1,1 14:1.1,1.1,1.1 23:1.35,1.35,1.2 26:1.3,1.3,1.2/l 29:0.8,0.8,1/l 38:0.85,0.85,1 52:1,1,1
 
 # Rare. The pincers dig in, both bulbs swell, and the tails whip forward and spray.
 anim venom 46 marks=20,10,16
@@ -318,14 +334,17 @@ anim venom 46 marks=20,10,16
   stinger rot 0:0,0,0 12:0,0,0 20:4,0,0 22:-14,0,0/l 26:-18,0,0 30:-10,0,0 46:0,0,0
   stinger scale 0:1,1,1 8:1.1,1.1,1.1 12:1.05,1.05,1.05 20:1.45,1.45,1.3 23:0.9,0.9,1.1/l 30:0.8,0.8,1 46:1,1,1
   rare_1 rot 0:0,0,0 20:-20,0,0 22:14,-10,0/l 30:12,-14,0 46:0,0,0
+  rare_4 rot 0:0,0,0 20:-20,0,0 22:14,10.0,0/l 30:12,14.0,0 46:0,0,0
   fork_4 rot 0:0,0,0 20:-16,0,0 22:0,0,0/l 46:0,0,0
+  twin_4 rot 0:0,0,0 20:-16,0,0 22:0,0,0/l 46:0,0,0
   fork_stinger rot 0:0,0,0 20:4,0,0 22:-20,0,0/l 30:-14,0,0 46:0,0,0
+  twin_stinger rot 0:0,0,0 20:4,0,0 22:-20,0,0/l 30:-14,0,0 46:0,0,0
   fork_stinger scale 0:1,1,1 10:1.1,1.1,1.1 20:1.45,1.45,1.3 23:0.9,0.9,1.1/l 30:0.8,0.8,1 46:1,1,1
+  twin_stinger scale 0:1,1,1 10:1.1,1.1,1.1 20:1.45,1.45,1.3 23:0.9,0.9,1.1/l 30:0.8,0.8,1 46:1,1,1
   arm_l rot 0:0,0,0 10:26,-14,0 20:28,-14,0 32:16,-10,0 46:0,0,0
   arm_r same arm_l
-  rare_2 pos 0:0,0,0 20:0,0,-1 22:0,0,3/l 30:0,0,2 44:0,0,0 46:0,0,0
 
-# Rare. Winds up like a spring with the tails stretched out low behind it, and whips once all the way round. The helmet flies out to the bulb.
+# Rare. Winds up like a spring with the tails stretched out low behind it, and whips once all the way round.
 anim whirl 42 marks=14,6,22
   whole rot 0:0,0,0 10:0,44,0 14:0,50,0 20:0,-360,0/l 42:0,-360,0
   body pos 0:0,0,0 12:0,-2.5,0 20:0,-1.5,0 42:0,0,0
@@ -336,8 +355,11 @@ anim whirl 42 marks=14,6,22
   tail_5 rot 0:0,0,0 11:-20,0,0 14:-26,0,0 20:-26,0,0/l 26:-14,0,0 42:0,0,0
   stinger rot 0:0,0,0 11:-10,0,0 14:-22,0,0 20:-22,0,0/l 26:-10,0,0 42:0,0,0
   rare_1 rot 0:0,0,0 12:-26,0,0 20:-26,0,0 42:0,0,0
+  rare_4 rot 0:0,0,0 12:-26,0,0 20:-26,0,0 42:0,0,0
   fork_4 rot 0:0,0,0 12:-26,0,0 20:-26,0,0 42:0,0,0
+  twin_4 rot 0:0,0,0 12:-26,0,0 20:-26,0,0 42:0,0,0
   fork_5 rot 0:0,0,0 12:-26,0,0 20:-26,0,0 42:0,0,0
+  twin_5 rot 0:0,0,0 12:-26,0,0 20:-26,0,0 42:0,0,0
   arm_l rot 0:0,0,0 12:0,30,0 16:0,-30,0/l 22:0,-20,0 42:0,0,0
   arm_r same arm_l
   thumb_l rot 0:0,0,0 14:0,30,0 42:0,0,0
@@ -350,5 +372,4 @@ anim whirl 42 marks=14,6,22
   hip_3_r wave rot 0,20,0 phase=0.0 from=6 to=24 times=3
   hip_4_l wave rot 0,20,0 phase=0.0 from=6 to=24 times=3
   hip_4_r wave rot 0,20,0 phase=0.5 from=6 to=24 times=3
-  rare_2 pos 0:0,0,0 11:0,0,0 14:0,0,1 16:0,0,8/l 24:0,0,8 32:0,0,2 38:0,0,0 42:0,0,0
   rare_2 scale 0:1,1,1 14:1,1,1 16:1.15,1.15,1.15/l 24:1.15,1.15,1.15 34:1,1,1 42:1,1,1

@@ -25,6 +25,8 @@ public final class Render {
     /** A camera that circles a point; yaw 0 looks the creature in the face, positive yaw goes round to its left. */
     public record Camera(double yaw, double pitch, double distance, double focal, double[] target) { }
 
+    /** How large the next model is drawn, 1 for as large as it is made. */
+    public double size = 1;
     private final int width, height, samples;
     private final double[] red, green, blue, depth;
     private final Camera cam;
@@ -96,7 +98,10 @@ public final class Render {
                 int[] r = b.faceRect(f);
                 if (r[2] == 0 || r[3] == 0) continue;
                 double[][] c = Model.corners(b, f), w = new double[4][];
-                for (int i = 0; i < 4; i++) w[i] = xf.point(c[i]);
+                for (int i = 0; i < 4; i++) {
+                    w[i] = xf.point(c[i]);
+                    for (int k = 0; k < 3; k++) w[i][k] *= size;
+                }
                 double[] n = Model.normal(b, f);
                 quad(w, xf.dir(n[0], n[1], n[2]), (s, t) -> {
                     int u = r[0] + Math.clamp((int) (s * r[2]), 0, r[2] - 1), v = r[1] + Math.clamp((int) (t * r[3]), 0, r[3] - 1);
