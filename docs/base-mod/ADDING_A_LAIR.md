@@ -37,9 +37,9 @@ Beasts are up to 2.5 blocks wide, charge up to 16 blocks and have to see whom th
 - The Keymaster's hold is the exception: its pillars are meant to be cover from his keys.
 
 ## Checking
-- `sh ./gradlew runGameTest -Ptests=lair` tests every registered lair without a line from you: data, all four directions, halves that match at chunk borders, nothing floats, no lava runs out, nothing to hide behind in the `Arena`, a way on foot to the beast and to the chest, room for the beast.
-- `sh ./gradlew runGameTest -Ptests=lair -Pbase` also puts every beast of the group in and checks that it fights somebody who stands in its room.
-- `sh ./gradlew runClientGameTest -Pbeast=lair_<group>` finds two in a normal world and puts pictures on one sheet, `build/pictures/lair_<group>.png`. It also logs how often there is one (`LAIRS`). Add your own views to `VIEWS` in `LairPictures`, and biomes to `BIOMES` if you build differently there.
+- `sh ./gradlew :base:runGameTest -Ptests=lair` tests every registered lair without a line from you: data, all four directions, halves that match at chunk borders, nothing floats, no lava runs out, nothing to hide behind in the `Arena`, a way on foot to the beast and to the chest, room for the beast.
+- It also puts every beast of the group in and checks that it fights somebody who stands in its room.
+- `sh ./gradlew :base:runClientGameTest -Pbeast=lair_<group>` finds two in a normal world and puts pictures on one sheet, `base/build/pictures/lair_<group>.png`. It also logs how often there is one (`LAIRS`). Add your own views to `VIEWS` in `LairPictures`, and biomes to `BIOMES` if you build differently there.
 - In the game: `/locate structure spellbeasts:lair_<group>`.
 
 For other threads: `Lairs.isBeaten(level, start)`, `Lairs.entrance(start)`, `Lairs.at(level, pos)`.

@@ -27,5 +27,10 @@
   "depends": {
     "spellbeasts_extended": "*",
     "spellbeasts_test": "*"
+  },
+  "custom": {
+    "fabric:resource_load_order": {
+      "after": "spellbeasts_test"
+    }
   }
 }

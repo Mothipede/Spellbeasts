@@ -22,7 +22,7 @@ final class Icons {
     private Icons() { }
 
     /** Writes every drawing into the folder of its kind and returns the preview. */
-    static BufferedImage make(Path source, Path textures) throws IOException {
+    static BufferedImage make(Path source) throws IOException {
         Map<Character, Integer> pens = new HashMap<>();
         Map<String, Drawing> icons = new LinkedHashMap<>();
         List<BufferedImage> tiles = new ArrayList<>();
@@ -42,12 +42,12 @@ final class Icons {
                         i += size;
                     }
                     icons.put(w[1], drawing);
-                    if (w[0].equals("mod")) Main.save(enlarged(image(w[1], drawing)), textures.resolveSibling(w[1] + ".png"));
-                    else Main.save(image(w[1], drawing), textures.resolve(switch (w[0]) {
-                        case "icon" -> "item";
+                    if (w[0].equals("mod")) Main.save(enlarged(image(w[1], drawing)), Mods.asset(w[1] + ".png"));
+                    else Main.save(image(w[1], drawing), Mods.asset(switch (w[0]) {
+                        case "icon" -> "textures/item/";
                         case "gui" -> Journal.FOLDER;
-                        default -> w[0];
-                    }).resolve(w[1] + ".png"));
+                        default -> "textures/" + w[0] + "/";
+                    } + w[1] + ".png"));
                 }
                 case "show" -> {
                     BufferedImage stack = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);

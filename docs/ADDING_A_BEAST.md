@@ -1,6 +1,6 @@
 # Adding a beast
 
-A beast is one folder of code, one folder of client code, its art and a few small data files. Nothing shared needs editing except one line in `Modules` and one in `ClientModules`. **The Emberwolf is the full example**: copy its files and change them.
+A beast is one folder of code, one folder of client code, its art and a few small data files. Nothing shared needs editing except one line in `Modules` and one in `ClientModules`, and for Extended one entry in `WildBeasts`. **The Emberwolf is the full example**: copy its files and change them.
 
 `docs/FIGHTS.md` says how the beast fights, `docs/POWERS.md` what it does in an item.
 
@@ -14,23 +14,23 @@ A beast is one folder of code, one folder of client code, its art and a few smal
 7. Read your own diff as a stranger who wants to find a mistake, before you call it done.
 
 ## Files
-With `<id>` as `emberwolf` and `<Name>` as `Emberwolf`:
+The beast itself is in the base mod, `base/`. What it does in an item, when it comes by itself, its bait and its page in the journal belong to Extended, `extended/`. With `<id>` as `emberwolf` and `<Name>` as `Emberwolf`:
 
 | File | What |
 |---|---|
-| `src/main/java/dev/spellbeasts/beast/<id>/<Name>Module.java` | Its data, and `register()` |
-| `src/main/java/dev/spellbeasts/beast/<id>/<Name>.java` | How it fights |
-| `src/main/java/dev/spellbeasts/beast/<id>/<Name>Power.java` | What it does in an item |
-| `src/client/java/dev/spellbeasts/client/beast/<id>/<Name>ClientModule.java` | Registers model and renderer |
-| `src/client/java/dev/spellbeasts/client/beast/<id>/<Name>Renderer.java` | Joins shape, animations and textures |
+| `base/src/main/java/dev/spellbeasts/beast/<id>/<Name>Module.java` | Its data, and `register()` |
+| `base/src/main/java/dev/spellbeasts/beast/<id>/<Name>.java` | How it fights |
+| `extended/src/main/java/dev/spellbeasts/beast/<id>/<Name>Power.java` | What it does in an item |
+| `base/src/client/java/dev/spellbeasts/client/beast/<id>/<Name>ClientModule.java` | Registers model and renderer |
+| `base/src/client/java/dev/spellbeasts/client/beast/<id>/<Name>Renderer.java` | Joins shape, animations and textures |
 | `art/models/<id>.model`, `art/beasts/<Name>.java` | The art; see `art/README.md` |
-| `src/main/lang/<id>.json` | Text. Merged into `en_us.json` by the build |
-| `src/main/sounds/<id>.json` | Sounds, each with a subtitle. Merged into `sounds.json` |
-| `src/main/resources/data/spellbeasts/loot_table/entities/<id>.json` | Ordinary drops |
-| `src/main/resources/data/spellbeasts/tags/worldgen/biome/spawns/<id>.json` | Where it lives |
-| `src/gametest/java/dev/spellbeasts/test/<Name>Tests.java` | Its tests. Found by the name ending in `Tests` |
+| `base/src/main/lang/<id>.json` | Text. Merged into `en_us.json` by the build |
+| `base/src/main/sounds/<id>.json` | Sounds, each with a subtitle. Merged into `sounds.json` |
+| `base/src/main/resources/data/spellbeasts/loot_table/entities/<id>.json` | Ordinary drops |
+| `extended/src/main/resources/data/spellbeasts/tags/worldgen/biome/spawns/<id>.json` | Where it lives |
+| `base/src/gametest/java/dev/spellbeasts/test/<Name>Tests.java` | Its tests. Found by the name ending in `Tests` |
 
-Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`. The spawn egg, essence and beast book come by themselves, in the beast's colour.
+Then add `<Name>Module::register` to `Modules` and `<Name>ClientModule::register` to `ClientModules`, and what Extended knows about it to `WildBeasts` there. The spawn egg, essence and beast book come by themselves, in the beast's colour.
 
 ## The fight
 `BeastEntity` (and its parent `Fighter`) does levels, rhythm, aiming, the open state, leaving, capture and helping from a book. A beast says three things:
@@ -60,7 +60,7 @@ protected void moveInFight(LivingEntity target, double distance) { ... }
 - `isEdgeAhead` before a dash, `WingControl` for a flier. What it throws or leaves on the ground for a moment extends `Fleeting` and is registered with `ModEntities.fleeting`; on the client, `ThingRenderer` or `BlockThingRenderer` draws it.
 
 ## The power
-Extend `BeastPower`, override only the hooks it uses, and give it to the builder with `.power(new <Name>Power())`.
+Extend `BeastPower`, override only the hooks it uses, and give it to the beast in `WildBeasts` with `.power(new <Name>Power())`.
 
 ```java
 /** Burns what the item hits. */
@@ -81,13 +81,13 @@ final class EmberwolfPower extends BeastPower {
 ```
 
 - Text: `"power.spellbeasts.<id>.<family>": "burns for %s s"` for `melee`, `ranged`, `tools`, `guard` and `armour`. All five are shown to players, so all five are needed.
-- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `Targets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing or pulling with `Targets.toss`, straight up with `Targets.lift`, and only if `Targets.tryThrow` allows it. More blocks with `ExtraBlocks.mine`, or `mineSneaking` from `onSneakUse`.
+- Damage only through `PowerDamage.hurt` or `hit.add`. Groups only through `PowerTargets.hostilesNear`. Holding, slowing or robbing only if `Targets.canControl`. Throwing or pulling with `Targets.toss`, straight up with `Targets.lift`, and only if `PowerTargets.tryThrow` allows it. More blocks with `ExtraBlocks.mine`, or `mineSneaking` from `onSneakUse`.
 - `use.tryUse(ticks)` is a pause, `use.count(n)` counts to n, `use.modify(attribute, ...)` lasts while the item is worn.
 - Nothing a power causes sets off another power.
 
 ## The journal
-It gets a page by itself. Its three texts are in `src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. A fourth, `.enchantments`, names the enchantments of the game that it is really like, not those it is only partly, as in the table of `docs/POWERS.md`; leave it out if there are none. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
-It gets a page by itself. Its three texts are in `src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. If it makes a pair with another beast, `.pair` hints at that once it is taken, on the pages of both. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
+It gets a page by itself. Its three texts are in `extended/src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. A fourth, `.enchantments`, names the enchantments of the game that it is really like, not those it is only partly, as in the table of `docs/POWERS.md`; leave it out if there are none. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
+It gets a page by itself. Its three texts are in `extended/src/main/lang/journal.json`: `journal.spellbeasts.<id>.signs`, `.hint` and `.trick`. A player reads the hint after a lost fight and the trick once it has worked. If it makes a pair with another beast, `.pair` hints at that once it is taken, on the pages of both. The painted head is `textures/gui/sprites/journal/<id>.png`, from `art/README.md`.
 
 ## Art
 ```
@@ -97,10 +97,10 @@ writes the textures. The build writes `<Name>Shape` and `<Name>Animations` from 
 
 **Skins and size:** every beast needs four: `<id>`, `<id>_b`, `<id>_rare` and `<id>_rare_b`. The game picks A or B by chance. A rare one must look dangerous and unlike the usual one at first sight: darker, with parts that it fights with. `.rareScale(1.3F)` in the module makes it bigger, `.scale(...)` makes all of them bigger.
 
-**Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in the module, and looping animations called `eat` and `sleep` in the model file: they are found by their names. `<id>_asleep.png` and `<id>_asleep_glow.png` (and those of the other three skins) are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
+**Bait and sleep:** `.bait(Items.MUTTON).sleepsAtSunrise()` in `WildBeasts`, and looping animations called `eat` and `sleep` in the model file: they are found by their names. `<id>_asleep.png` and `<id>_asleep_glow.png` (and those of the other three skins) are used by themselves if they exist; without the second one it doesn't glow in its sleep. All the rest is in `CalmGoal`. Whatever the beast does by itself every tick, outside a goal, must ask `isDistracted()` first.
 
 ## Data
-Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)`.
+Biomes: `{"values": ["minecraft:plains", "#minecraft:is_taiga"]}`. Time, weather and place go into `.spawns((level, pos, hunter) -> ...)` in `WildBeasts`.
 
 Sounds: `.sounds(AMBIENT, HURT, DEATH)` in the module gives it its three usual ones (null if it has no voice). A creature's voice is made in `art/voices/Recipes.java` (see `art/README.md`), so that it doesn't sound like a vanilla mob. Only stone, water, chains and the like are borrowed: `"beast.<id>.dig": {"subtitle": "subtitles.spellbeasts.beast.<id>.dig", "sounds": [{"name": "minecraft:block.stone.break", "type": "event", "pitch": 0.7}]}`, registered with `ModSounds.register("beast.<id>.dig")`.
 
@@ -108,12 +108,13 @@ Loot: write `"modifier": [{"type": "minecraft:set_count", ...}]` and `"condition
 
 ## Tests and pictures
 ```
-gradlew runGameTest                          server tests, about a minute
-gradlew runClientGameTest -Pbeast=<id>       pictures of one beast, about two minutes
-gradlew runClientGameTest                    pictures of all of them
-gradlew build                                all of it, and the jar in build/libs
+gradlew :base:runGameTest                       server tests of the base mod
+gradlew :extended:runGameTest                   server tests of both mods together
+gradlew :base:runClientGameTest -Pbeast=<id>    pictures of one beast, about two minutes
+gradlew :extended:runClientGameTest             pictures of all of them, with Extended
+gradlew build                                   all of it, and the jars in base/build/libs and extended/build/libs
 ```
-- `Fixtures` has what tests need: a floor, a real player, beasts that stand still, hot items.
+- `Fixtures` has what tests need: a floor, a real player, beasts that stand still; `ExtendedFixtures` has hot items.
 - Test each attack's timing and dodge, the trick (and that it doesn't work otherwise), low health, drops, and each family with its numbers.
 - Each test stands between barrier walls, with others right behind them and little land loaded. A beast that flies or runs out of its test needs `padding`, a start outside the walls and loaded chunks: see `GoldwingTests.withoutANestItDropsTheLootWhereItLands`.
 - The pictures need no code. They end up in `build/pictures/<id>.png`: all sides, night, each attack at its wind-up and strike, open, eating, asleep, dying. **Look at them**: floating feet, clipping, missing glow, wrong size.

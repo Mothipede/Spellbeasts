@@ -8,7 +8,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
 
-/** Applied after {@link LivingEntityMixin}, and so around it: the powers of armour then see the full damage. */
+/** Applied after the mixins with the usual priority, and so around them: whatever a mod does with the damage then sees all of it. */
 @Mixin(value = LivingEntity.class, priority = 1100)
 abstract class VanillaBossDamageMixin {
     /** The bites, skulls and breath of the vanilla bosses hurt more. One place for all of them. */

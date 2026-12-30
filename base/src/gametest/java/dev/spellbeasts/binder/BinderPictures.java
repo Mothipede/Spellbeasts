@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Takes pictures of what the Binders throw and build: shots in flight, the chains over the hotbar, and a camp that a
- * normal world has made by itself. It also stops and starts the server for real, to see whether the camp is still the same. Run it with {@code gradlew runClientGameTest -Pbeast=binders}.
+ * normal world has made by itself. It also stops and starts the server for real, to see whether the camp is still the same. Run it with {@code gradlew :base:runClientGameTest -Pbeast=binders}.
  */
 public final class BinderPictures implements FabricClientGameTest {
     private static final Vec3 STAGE = new Vec3(0.5, -60, 0.5);

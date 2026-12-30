@@ -116,7 +116,7 @@ public final class Quarrymole extends BeastEntity {
     private static final double HEARS = 24;
     private static final double FOLLOWS = 96;
     private static final double FOLLOWS_FROM_HOME = 32;
-    /** How long a helper's burst holds what it hits, see docs/POWERS.md section 5. */
+    /** How long its burst holds what it hits when it fights for a player. */
     private static final int HELPER_HOLD = 20;
 
     private static final EntityDataAccessor<Boolean> DATA_HIDDEN =

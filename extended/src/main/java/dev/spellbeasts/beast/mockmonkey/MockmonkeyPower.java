@@ -151,6 +151,8 @@ public final class MockmonkeyPower extends BeastPower {
     }
 
     public static void register() {
+        ThrownWeapon.register();
+        GhostShot.register();
         PayloadTypeRegistry.serverboundPlay().register(ThrowPayload.TYPE, ThrowPayload.CODEC);
         ServerPlayNetworking.registerGlobalReceiver(ThrowPayload.TYPE, (payload, context) -> ThrownWeapon.throwFor(context.player()));
     }

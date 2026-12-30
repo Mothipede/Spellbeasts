@@ -18,8 +18,8 @@ public final class MendingStagModule {
     /** Blocks a second, for the stag and its hinds alike. */
     static final float SPEED = 6;
     /**
-     * How many hinds come with a stag. They heal it, and a horn scatters them. In the base mod it is a loner and has none;
-     * everything about the herd is kept for the add-on, where this was 3.
+     * How many hinds come with a stag. They heal it, and a horn scatters them. Now it is a loner and has none.
+     * Everything about the herd is kept, for a time when it has three again.
      */
     static final int HINDS = 0;
     private static final float WIDTH = 1.2F;

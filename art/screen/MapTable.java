@@ -8,7 +8,7 @@ import javax.imageio.ImageIO;
  * of {@code MapTableMenu} and {@code MapTableScreen}. Run it from the project folder with {@code java art/screen/MapTable.java}.
  */
 public final class MapTable {
-    private static final String TEXTURES = "src/main/resources/assets/spellbeasts/textures/gui/";
+    private static final String TEXTURES = "base/src/main/resources/assets/spellbeasts/textures/gui/";
     private static final int LINE = 0xFF000000;
     private static final int LIGHT = 0xFFFFFFFF;
     private static final int FACE = 0xFFC6C6C6;

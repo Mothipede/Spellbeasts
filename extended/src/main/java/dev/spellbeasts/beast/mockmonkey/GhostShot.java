@@ -51,6 +51,10 @@ public final class GhostShot extends AbstractArrow {
     /** Whom the ghosts of the same shot have hit already. They share this set, so that they don't add up on one creature. */
     private Set<LivingEntity> struck = new HashSet<>();
 
+    /** Loads this class, which registers {@link #TYPE}. Later the game takes no new kinds. */
+    static void register() {
+    }
+
     public GhostShot(EntityType<? extends GhostShot> type, Level level) {
         super(type, level);
     }

@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.fabricmc.loader.api.FabricLoader;
@@ -28,12 +27,12 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-/** Everything the mod registers has a name and a picture. The game itself only shows a raw key or a purple square. */
+/** Everything the mod registers, and a mod built on it, has a name and a picture. The game itself only shows a raw key or a purple square. */
 public final class AssetTests {
     @GameTest
     public void everythingHasANameAndAPicture(GameTestHelper helper) {
         List<String> missing = new ArrayList<>();
-        JsonObject lang = json("lang/en_us.json").orElseThrow().getAsJsonObject();
+        JsonObject lang = merged("lang/en_us.json");
         for (Item item : BuiltInRegistries.ITEM) {
             ItemStack stack = new ItemStack(item);
             if (isOurs(BuiltInRegistries.ITEM.getKey(item))) {
@@ -52,7 +51,7 @@ public final class AssetTests {
     /** Every sound the mod registers is described, every file it names is there, and no file lies there unused. */
     @GameTest
     public void everySoundHasItsFiles(GameTestHelper helper) throws IOException {
-        JsonObject sounds = json("sounds.json").orElseThrow().getAsJsonObject();
+        JsonObject sounds = merged("sounds.json");
         List<String> wrong = new ArrayList<>();
         BuiltInRegistries.SOUND_EVENT.keySet().stream().filter(id -> isOurs(id) && !sounds.has(id.getPath())).forEach(id -> wrong.add(id.getPath()));
         Set<String> named = new HashSet<>();
@@ -68,12 +67,14 @@ public final class AssetTests {
                 }
             }
         }
-        Path folder = find("sounds").orElseThrow();
-        try (Stream<Path> files = Files.walk(folder)) {
-            Set<String> there = files.filter(Files::isRegularFile).map(file -> folder.relativize(file).toString().replace('\\', '/')).collect(Collectors.toSet());
-            named.stream().filter(name -> !there.contains(name)).forEach(name -> wrong.add("no file " + name));
-            there.stream().filter(name -> !named.contains(name)).forEach(name -> wrong.add("unused " + name));
+        Set<String> there = new HashSet<>();
+        for (Path folder : findAll("sounds")) {
+            try (Stream<Path> files = Files.walk(folder)) {
+                files.filter(Files::isRegularFile).forEach(file -> there.add(folder.relativize(file).toString().replace('\\', '/')));
+            }
         }
+        named.stream().filter(name -> !there.contains(name)).forEach(name -> wrong.add("no file " + name));
+        there.stream().filter(name -> !named.contains(name)).forEach(name -> wrong.add("unused " + name));
         helper.assertTrue(wrong.isEmpty(), "Wrong: " + wrong);
         helper.succeed();
     }
@@ -129,17 +130,30 @@ public final class AssetTests {
     }
 
     private static Optional<JsonElement> json(String file) {
-        return find(file).map(path -> {
-            try {
-                return JsonParser.parseString(Files.readString(path));
-            } catch (IOException e) {
-                throw new UncheckedIOException(e);
-            }
-        });
+        return find(file).map(AssetTests::read);
     }
 
-    /** @param file inside the mod's assets */
+    /** What all mods together say in this file. The game puts them together in the same way. */
+    private static JsonObject merged(String file) {
+        JsonObject all = new JsonObject();
+        findAll(file).forEach(path -> read(path).getAsJsonObject().asMap().forEach(all::add));
+        return all;
+    }
+
+    private static JsonElement read(Path path) {
+        try {
+            return JsonParser.parseString(Files.readString(path));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     private static Optional<Path> find(String file) {
-        return FabricLoader.getInstance().getModContainer(Spellbeasts.MOD_ID).orElseThrow().findPath("assets/" + Spellbeasts.MOD_ID + "/" + file);
+        return findAll(file).stream().findFirst();
+    }
+
+    /** @param file inside the assets, which a mod built on this one has under the same name */
+    private static List<Path> findAll(String file) {
+        return FabricLoader.getInstance().getAllMods().stream().flatMap(mod -> mod.findPath("assets/" + Spellbeasts.MOD_ID + "/" + file).stream()).toList();
     }
 }

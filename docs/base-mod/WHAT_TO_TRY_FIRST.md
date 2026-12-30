@@ -39,7 +39,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.
 
 ## If something is too much
-Close the game and open `config/spellbeasts.json`. Every change has its own switch there. The old catching of beasts is all still in the mod, switched off, for the add-on: `"extended": true` brings it back.
+Close the game and open `config/spellbeasts.json`. Every change has its own switch there. The old catching of beasts is a mod of its own now, Spellbeasts Extended. Put its jar next to this one to have it back.
 
 ## What to tell me
 Which fights are too easy or too hard in diamond gear, which sounds are annoying, and which lairs look wrong. Those three are what I couldn't judge myself: I have looked at pictures of everything and the tests play the fights, but nobody has played it yet.

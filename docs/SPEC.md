@@ -85,7 +85,7 @@ Each Elder has its own arena, three phases, a boss bar, music cue, at least five
 **Elder hammers** (the Nine Hammers idea): each boss except Slow Winter and Nine Swords drops a hammer. Use it on an anvil, smithing table, enchanting table or grindstone to upgrade that block type **for everyone in the world, permanently**. Two tiers each; Hundredhide's hammer raises all four. Upgrades strengthen gear past netherite.
 
 ## Code contracts
-Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`.
+Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbeasts/client`. There are two mods with these packages, `base/` and `extended/`: see the README. The powers, the journal, heat and all that is caught are Extended.
 
 - **Feature modules.** Each feature registers itself through one class with `public static void register()` (`beast/emberwolf/EmberwolfModule`, and `client/beast/emberwolf/EmberwolfClientModule`). `Modules.java` and `ClientModules.java` hold the only shared lists, and only the lead edits them.
 - **Beasts.** `beast/BeastEntity` (extends `Monster`) holds level, the place it appeared, its helper timer (when called from a book) and how it is caught. What it shares with Binders and bosses is in its parent `beast/Fighter`: attacks, the open state (`isOpen()`) and synced animation. `beast/BeastType` holds id, power, colours, biomes and spawn rules. `beast/BeastTypes` is the registry.
@@ -96,7 +96,7 @@ Package `dev.spellbeasts`. Client-only code goes in `src/client/java/dev/spellbe
 - **Art.** Textures are painted by our own Java programs in `art/` (one per module), written to the assets folder as PNG, and looked at by eye before they count as done. No game or third-party assets are copied. Enchanted shimmer comes from the vanilla glint layer.
 - **Animation.** Vanilla keyframe animations (`AnimationDefinition`). Every attack has a wind-up the player can read, of at least 12 ticks.
 - **Sound.** Vanilla sounds, repitched and layered through our own `sounds.json`, so everything has subtitles.
-- **Config.** `config/spellbeasts.json`, read once at start, with safe defaults.
+- **Config.** `config/spellbeasts.json`, read once at start, with safe defaults. Extended has its own, `config/spellbeasts_extended.json`.
 - **Test command.** `/spellbeasts` (needs operator): `summon <beast> [level]`, `give <beast> [level]`, `heat`, `tracks`, `kit`, `camp`, `key_hall <elder>`, `boss <id>`, `cursednight`, `unbind [player]`, and with the Bookwild also `bookwild`. This is the quick way to try things.
 
 ## Done means

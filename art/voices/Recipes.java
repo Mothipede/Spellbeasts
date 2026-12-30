@@ -4,7 +4,7 @@ import static voices.Main.make;
 
 /**
  * What every creature sounds like. The first word of a name is the creature, the second the sound, both as in
- * {@code src/main/sounds/<creature>.json}. Sounds that aren't a voice (stone, chains, water) are still borrowed from the game.
+ * {@code src/main/sounds/<creature>.json} of its mod. Sounds that aren't a voice (stone, chains, water) are still borrowed from the game.
  *
  * <p>How loud: measured from the game's own mobs, whose idle sounds lie around -20, being hurt at -14, a ravager's roar at -10.
  */

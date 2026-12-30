@@ -69,6 +69,10 @@ public final class ThrownWeapon extends Fleeting {
     private final Set<LivingEntity> hit = new HashSet<>();
     private boolean isReturning;
 
+    /** Loads this class, which registers {@link #TYPE}. Later the game takes no new kinds. */
+    static void register() {
+    }
+
     public ThrownWeapon(EntityType<? extends ThrownWeapon> type, Level level) {
         super(type, level);
     }
