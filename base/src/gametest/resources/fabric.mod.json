@@ -22,6 +22,7 @@
       "dev.spellbeasts.lair.LairCensus",
       "dev.spellbeasts.lair.LairPictures",
       "dev.spellbeasts.lair.LairWalks",
+      "dev.spellbeasts.map.Journey",
       "dev.spellbeasts.map.MapPictures",
       "dev.spellbeasts.places.PlaceGallery",
       "dev.spellbeasts.places.PlacePictures",
