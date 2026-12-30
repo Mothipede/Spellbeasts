@@ -81,6 +81,7 @@ public final class Quarrymole extends BeastEntity {
     private static final int STAYS_HIDDEN_HELPER = 5;
     /** When it can't come out in front of the player for this long, it takes any place the player could see. */
     private static final int PATIENCE = 60;
+    private static final int LONGEST_WAIT = 120;
     /** With no place to come out for this long it starts to heal. That is 5 seconds after it began to take any place. */
     private static final int HEALS_AFTER = 200;
     /** With nobody to fight it comes back up after this long. */
@@ -142,9 +143,6 @@ public final class Quarrymole extends BeastEntity {
     private final List<Crack> cracks = new ArrayList<>();
     /** How many of these the current attack has made. */
     private int cracksMade;
-    private long nextFissureAt;
-    /** Whether a rare one dives under its target the next time, and doesn't just dig in. */
-    private boolean divesNext = true;
     /** The ground above it while it dives. */
     private @Nullable BlockPos above;
 
@@ -270,7 +268,10 @@ public final class Quarrymole extends BeastEntity {
                 spots.add(spot);
             }
         }
-        if (spot == null) {
+        if (spot != null && !isHelper() && untilBurst < -LONGEST_WAIT) {
+            // Somebody who never stands still. It comes up and goes after them through the earth.
+            comeUp(level);
+        } else if (spot == null) {
             if (patient) {
                 // It scratches where it is, so that you know it is there.
                 dig(level, position());
@@ -532,21 +533,21 @@ public final class Quarrymole extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (canDigHere() && (isHelper() || tickCount >= digsAt)) {
-            divesNext = !divesNext;
-            return isRare() && !divesNext && BurstSpot.groundNear((ServerLevel) level(), target.position()) != null ? UPHEAVAL : DIG_IN;
+        boolean canDig = canDigHere();
+        if (canDig && (isHelper() || tickCount >= digsAt)) {
+            boolean canHeave = isRare() && BurstSpot.groundNear((ServerLevel) level(), target.position()) != null;
+            return choose().add(true, DIG_IN, 3).add(canHeave, UPHEAVAL, isCrowded() ? 2 : 4).pick();
         }
         if (isHelper()) {
             return null;
         }
-        if (isRare() && distance <= FISSURE_WITHIN && canDigHere() && level().getGameTime() >= nextFissureAt) {
-            nextFissureAt = level().getGameTime() + FISSURE_PAUSE;
-            return FISSURE;
-        }
-        if (distance < RAKE.reach()) {
-            return RAKE;
-        }
-        return distance > 4 && distance <= MOUND_RUN.reach() && hasEarthUpTo(target) ? MOUND_RUN : null;
+        return choose()
+                .add(distance < RAKE.reach(), RAKE, 3)
+                // Whoever won't leave it alone loses sight of it a little sooner.
+                .add(canDig && isCrowded() && tickCount >= digsAt - STAYS_OUT / 3, DIG_IN, 6)
+                .add(isRare() && canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 6)
+                .add(distance > 4 && distance <= MOUND_RUN.reach() && hasEarthUpTo(target), MOUND_RUN, 3)
+                .pick();
     }
 
     /** Whether it can get into the ground here. A wild one needs two blocks of natural ground, a helper any ground. */

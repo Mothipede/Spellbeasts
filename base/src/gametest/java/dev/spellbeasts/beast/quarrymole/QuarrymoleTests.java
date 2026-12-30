@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.quarrymole;
 
+import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Fixtures;
@@ -8,6 +9,8 @@ import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
@@ -448,18 +451,20 @@ public final class QuarrymoleTests {
         Quarrymole mole = mole(helper, new Vec3(4, 2, 1));
         mole.setOnGround(true);
         // It has been out for long enough, so it wants to get back into the ground.
-        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.DIG_IN, "An ordinary one digs in");
-        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.DIG_IN, "Every time");
+        helper.assertValueEqual(choices(mole, player), Set.of(Quarrymole.DIG_IN), "what an ordinary one does");
         mole.setRare(true);
         helper.assertValueEqual(mole.getMaxHealth(), 172.5F, "health of a rare one");
-        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.UPHEAVAL, "A rare one dives");
-        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.DIG_IN, "But only every second time");
+        helper.assertValueEqual(choices(mole, player), Set.of(Quarrymole.UPHEAVAL, Quarrymole.DIG_IN), "what a rare one does");
         mole.stayOut();
-        helper.assertTrue(mole.pickAttack(player, 5) == Quarrymole.FISSURE, "In the open it splits the ground");
-        helper.assertTrue(mole.pickAttack(player, 5) != Quarrymole.FISSURE, "But not twice in a row");
+        helper.assertTrue(choices(mole, player).contains(Quarrymole.FISSURE), "In the open it splits the ground");
         mole.discard();
         Fixtures.leave(player);
         helper.succeed();
+    }
+
+    /** All that it would choose from right now, 5 blocks away. */
+    private static Set<Attack> choices(Quarrymole mole, ServerPlayer player) {
+        return IntStream.range(0, 60).mapToObj(i -> mole.pickAttack(player, 5)).collect(Collectors.toSet());
     }
 
     @GameTest(maxTicks = 300)
