@@ -4,6 +4,9 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.lair.Rooms;
 import dev.spellbeasts.lair.Rooms.Room;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -42,14 +45,17 @@ public final class HoldPiece extends SitePiece {
     /** Everything outside of the walls. */
     private static final Room OUTSIDE = (x, y, z) -> ROOM.away(x, y, z) <= THICK || isFront(x, y, z) ? 1 : 0;
     private static final int[] AROUND = {0, 0, 0, SIZE - 1, 20, SIZE - 1};
+    /** Where the walls end and the domes begin, inside and outside. */
+    private static final int DOME = 7;
+    private static final int[] LOW = {0, 0, 0, SIZE - 1, DOME - 1, SIZE - 1};
+    private static final int[] HIGH = {0, DOME, 0, SIZE - 1, 20, SIZE - 1};
     /** Where the pillars and the horns stand on both sides, in degrees from ahead. The lights are between them. */
     private static final int[] HORNS = {42, 78, 114, 150};
 
-    private static final Mix WALL = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE);
-    private static final Mix ROOF = Mix.of(Blocks.DEEPSLATE_TILES, Blocks.CRACKED_DEEPSLATE_TILES, Blocks.COBBLED_DEEPSLATE, Blocks.DEEPSLATE_BRICKS);
-    private static final Mix LINING = Mix.of(Blocks.RED_NETHER_BRICKS, Blocks.NETHER_BRICKS);
-    private static final Mix HORN = Mix.of(Blocks.POLISHED_BLACKSTONE, Blocks.BLACKSTONE);
-    private static final Mix WAY = Mix.of(Blocks.GRAVEL, Blocks.BLACKSTONE, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.PACKED_MUD);
+    private static final Mix WALL = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS);
+    private static final Mix ROOF = Mix.of(Blocks.DEEPSLATE_TILES);
+    private static final Mix LINING = Mix.of(Blocks.RED_NETHER_BRICKS);
+    private static final Mix HORN = Mix.of(Blocks.POLISHED_BLACKSTONE);
     private static final Block STAIR = Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS;
     private static final Block RED = Blocks.STAINED_GLASS.pick(DyeColor.RED);
     private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/keymaster_hold"));
@@ -72,12 +78,16 @@ public final class HoldPiece extends SitePiece {
         land(level, chunk);
         front(level, chunk);
         Rooms.carve(this, level, chunk, AROUND, ROOM, THICK, Blocks.AIR.defaultBlockState(), (x, y, z) -> wall(level, chunk, x, y, z));
-        Rooms.soften(this, level, chunk, AROUND, ROOM, (x, y, z) -> false, Blocks.RED_NETHER_BRICK_STAIRS);
-        Rooms.soften(this, level, chunk, AROUND, OUTSIDE, (x, y, z) -> false, Blocks.DEEPSLATE_TILE_STAIRS, Half.BOTTOM);
-        horns(level, chunk);
+        Rooms.Covered inside = covered(this::pillars);
+        Rooms.soften(this, level, chunk, LOW, ROOM, inside, STAIR);
+        Rooms.soften(this, level, chunk, HIGH, ROOM, inside, Blocks.RED_NETHER_BRICK_STAIRS);
+        Rooms.Covered outside = covered(this::horns);
+        Rooms.soften(this, level, chunk, LOW, OUTSIDE, outside, STAIR, Half.BOTTOM);
+        Rooms.soften(this, level, chunk, HIGH, OUTSIDE, outside, Blocks.DEEPSLATE_TILE_STAIRS, Half.BOTTOM);
+        horns(chunk, stones(level, chunk, HORN));
         gate(level, chunk);
         court(level, chunk);
-        pillars(level, chunk);
+        pillars(chunk, stones(level, chunk, HORN));
         chandelier(level, chunk);
         keys(level, chunk);
         things(level, chunk);
@@ -89,7 +99,7 @@ public final class HoldPiece extends SitePiece {
 
     // Outside
 
-    /** Walls below, tiles above that are red from inside, and in the walls of the hall red lights behind glass. */
+    /** Walls with a foot and a band below, tiles above that are red from inside, and in the walls of the hall red lights behind glass. */
     private void wall(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
         double away = ROOM.away(x, y, z);
         if (y < 1) {
@@ -97,7 +107,7 @@ public final class HoldPiece extends SitePiece {
         } else if (y >= 3 && y <= 5 && z < CAGE - 3 && z > HALL - 10 && away <= 2 && fromHorn(x, z) > 2.5) {
             put(level, chunk, away <= 1 ? RED : Blocks.SHROOMLIGHT, x, y, z);
         } else {
-            mix(level, chunk, y < 7 ? WALL : away <= 1.3 ? LINING : ROOF, x, y, z);
+            mix(level, chunk, y == 1 || y == DOME - 1 ? HORN : y < DOME ? WALL : away <= 1.3 ? LINING : ROOF, x, y, z);
         }
     }
 
@@ -111,32 +121,40 @@ public final class HoldPiece extends SitePiece {
         return Math.toRadians(off) * Math.hypot(x - M, z - HALL);
     }
 
+    /** All places that these limbs fill, also those in other chunks. */
+    private static Rooms.Covered covered(BiConsumer<BoundingBox, Paint> limbs) {
+        Set<BlockPos> places = new HashSet<>();
+        limbs.accept(BoundingBox.infinite(), (x, y, z, along) -> places.add(new BlockPos(x, y, z)));
+        return (x, y, z) -> places.contains(new BlockPos(x, y, z));
+    }
+
     private static double[] round(int side, int degrees, double radius, double y, double thick) {
         double angle = Math.toRadians(degrees);
         return new double[] {M + side * radius * Math.sin(angle), y, HALL + radius * Math.cos(angle), thick};
     }
 
     /** They stand off from the walls, bend in over the dome and end in the air above it. */
-    private void horns(WorldGenLevel level, BoundingBox chunk) {
+    private void horns(BoundingBox chunk, Paint paint) {
         for (int side : new int[] {-1, 1}) {
             for (int horn : HORNS) {
-                limb(chunk, stones(level, chunk, HORN), round(side, horn, 16.4, -1, 1.6), round(side, horn, 16.6, 5, 1.5), round(side, horn, 15, 11, 1.3),
+                limb(chunk, paint, round(side, horn, 16.4, -1, 1.6), round(side, horn, 16.6, 5, 1.5), round(side, horn, 15, 11, 1.3),
                         round(side, horn, 11.6, 16, 1.1), round(side, horn, 9.6, 20, 0.9), round(side, horn, 9.4, 23, 0.6));
             }
         }
     }
 
-    /** The front of the way in, a wide shield. */
+    /** The front of the way in, a wide shield whose edge stands out. */
     private static boolean isFront(int x, int y, int z) {
-        return z >= FRONT && z <= HALL - 10 && y >= -1 && Math.pow(Math.abs(x - M) / 7.4, 2.6) + Math.pow(Math.max(0, y) / 14.4, 2.6) <= 1;
+        double out = Math.pow(Math.pow(Math.abs(x - M) / 7.4, 2.6) + Math.pow(Math.max(0, y) / 14.4, 2.6), 1 / 2.6);
+        return z >= (out > 0.86 ? FRONT - 1 : FRONT) && z <= HALL - 10 && y >= -1 && out <= 1;
     }
 
     private void front(WorldGenLevel level, BoundingBox chunk) {
         for (int x = M - 7; x <= M + 7; x++) {
-            for (int z = FRONT; z <= HALL - 10; z++) {
+            for (int z = FRONT - 1; z <= HALL - 10; z++) {
                 for (int y = -1; y <= 14; y++) {
                     if (isFront(x, y, z)) {
-                        mix(level, chunk, WALL, x, y, z);
+                        mix(level, chunk, z < FRONT ? HORN : WALL, x, y, z);
                     }
                 }
             }
@@ -172,7 +190,7 @@ public final class HoldPiece extends SitePiece {
         }
     }
 
-    /** What lies before the door: a worn way, two bowls of fire and what is left of a colonnade. */
+    /** What lies before the door: a paved way, two bowls of fire and two columns. */
     private void court(WorldGenLevel level, BoundingBox chunk) {
         for (int side : new int[] {-1, 1}) {
             int bowl = M + 7 * side;
@@ -181,36 +199,33 @@ public final class HoldPiece extends SitePiece {
             ledge(level, chunk, STAIR, Half.TOP, false, 2, bowl - 1, 1, bowl + 1, 3);
             put(level, chunk, Blocks.POLISHED_BLACKSTONE_BRICKS, bowl, 2, 2);
             put(level, chunk, Blocks.CAMPFIRE, bowl, 3, 2);
-            column(level, chunk, M + 12 * side, 3, side < 0 ? 5 : 2);
+            column(level, chunk, M + 12 * side, 4);
         }
-        // The rest of one of them lies where it fell.
-        for (int x = M + 14; x <= M + 17; x++) {
-            lie(level, chunk, log(Blocks.POLISHED_BASALT, Direction.Axis.X), x, 3);
-        }
-        trail(level, chunk, WAY, new Way(2.6, 0, new double[] {M, 0, FRONT - 2}, new double[] {M, 0, 0}));
-        for (int x = M - 9; x <= M + 9; x++) {
-            for (int z = 0; z < FRONT; z++) {
-                if (isHere(chunk, x, z) && Math.abs(x - M) > 2 && noise(x, z, 4, 3) > 0.35) {
-                    tread(level, chunk, x, z);
+        for (int x = M - 3; x <= M + 3; x++) {
+            for (int z = 0; z < FRONT - 1; z++) {
+                int y = top(x, z);
+                if (y != ELSEWHERE) {
+                    put(level, chunk, Math.abs(x - M) == 3 ? Blocks.POLISHED_BLACKSTONE : Blocks.POLISHED_BLACKSTONE_BRICKS, x, y - 1, z);
                 }
             }
         }
     }
 
-    private void column(WorldGenLevel level, BoundingBox chunk, int x, int z, int height) {
+    private void column(WorldGenLevel level, BoundingBox chunk, int x, int z) {
         int y = top(x, z);
         if (y != ELSEWHERE) {
-            fill(level, chunk, Blocks.POLISHED_BASALT, x, y, z, x, y + height - 1, z);
+            fill(level, chunk, Blocks.POLISHED_BASALT, x, y, z, x, y + 5, z);
             put(level, chunk, Blocks.CHISELED_POLISHED_BLACKSTONE, x, y, z);
+            put(level, chunk, Blocks.CHISELED_POLISHED_BLACKSTONE, x, y + 5, z);
         }
     }
 
     // Inside
 
-    /** Rings around the middle, and a worn carpet from the door to the cage. It lies in the floor, so that nobody trips. */
+    /** Rings around the middle, and a carpet from the door to the cage. It lies in the floor, so that nobody trips. */
     private void floor(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
         double out = Math.hypot(x - M, z - HALL);
-        if (y == 0 && Math.abs(x - M) <= 1 && z > FRONT + 2 && z < CAGE - 3 && out > 3.4 && chance(x, 1, z, 7) > 0) {
+        if (y == 0 && Math.abs(x - M) <= 1 && z > FRONT + 2 && z < CAGE - 3 && out > 3.4) {
             put(level, chunk, Blocks.WOOL.red(), x, y, z);
         } else if (y == 0 && (out < 1.5 || out > 2.5 && out < 3.5 || out > 6 && out < 7)) {
             put(level, chunk, Blocks.RED_NETHER_BRICKS, x, y, z);
@@ -222,10 +237,10 @@ public final class HoldPiece extends SitePiece {
     }
 
     /** Wide at the foot, and at the top they run on as ribs to the middle of the roof. */
-    private void pillars(WorldGenLevel level, BoundingBox chunk) {
+    private void pillars(BoundingBox chunk, Paint paint) {
         for (int side : new int[] {-1, 1}) {
             for (int horn : HORNS) {
-                limb(chunk, stones(level, chunk, HORN), round(side, horn, 8.4, 1, 1.5), round(side, horn, 8.4, 2, 1), round(side, horn, 8.4, 8, 1),
+                limb(chunk, paint, round(side, horn, 8.4, 1, 1.5), round(side, horn, 8.4, 2, 1), round(side, horn, 8.4, 8, 1),
                         round(side, horn, 8, 11, 1.5), round(side, horn, 5, 13, 1), round(side, horn, 1, 14, 1));
             }
         }
@@ -239,7 +254,7 @@ public final class HoldPiece extends SitePiece {
                 if (out > 2.4 && out < 3.5) {
                     put(level, chunk, Blocks.POLISHED_BLACKSTONE_BRICKS, M + x, 9, HALL + z);
                     if ((x + z) % 2 == 0) {
-                        candles(level, chunk, Blocks.DYED_CANDLE.red(), M + x, 10, HALL + z, 2 + chance(x, 4, z, 3));
+                        candles(level, chunk, Blocks.DYED_CANDLE.red(), M + x, 10, HALL + z, 3);
                     }
                 } else if (out <= 2.4 && (x == 0 || z == 0)) {
                     put(level, chunk, log(Blocks.POLISHED_BASALT, x == 0 ? Direction.Axis.Z : Direction.Axis.X), M + x, 9, HALL + z);
@@ -266,7 +281,7 @@ public final class HoldPiece extends SitePiece {
             for (int z = HALL - 9; z < CAGE - 3; z++) {
                 for (int y = 2; y <= 6 && isHere(chunk, x, z); y++) {
                     Direction in = x < M ? Direction.EAST : Direction.WEST;
-                    if (Math.abs(x - M) > 6 && ROOM.isOpen(x, y, z) && !ROOM.isOpen(x - in.getStepX(), y, z) && fromHorn(x, z) < 2.4 && chance(x, y, z, 4) > 0) {
+                    if (Math.abs(x - M) > 6 && (y + z) % 2 == 0 && ROOM.isOpen(x, y, z) && !ROOM.isOpen(x - in.getStepX(), y, z) && fromHorn(x, z) < 2.4) {
                         put(level, chunk, Blocks.TRIPWIRE_HOOK.defaultBlockState().setValue(TripWireHookBlock.FACING, in), x, y, z);
                     }
                 }
@@ -283,7 +298,7 @@ public final class HoldPiece extends SitePiece {
         put(level, chunk, Blocks.SMITHING_TABLE, M + 7, 1, CAGE);
         put(level, chunk, Blocks.CAULDRON, M + 8, 1, CAGE - 1);
         for (int z = HALL - 1; z <= HALL + 1; z++) {
-            fill(level, chunk, Blocks.BOOKSHELF, M - 12, 1, z, M - 12, 2 + chance(M, 2, z, 2), z);
+            fill(level, chunk, Blocks.BOOKSHELF, M - 12, 1, z, M - 12, 2, z);
         }
         book(level, chunk, M - 10, 1, HALL, Direction.EAST);
     }
