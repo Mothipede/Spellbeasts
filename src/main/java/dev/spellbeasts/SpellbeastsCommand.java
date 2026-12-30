@@ -193,7 +193,7 @@ final class SpellbeastsCommand {
         }
         List<ItemStack> stacks = new ArrayList<>(List.of(runed(Items.DIAMOND_SWORD), runed(Items.BOW), new ItemStack(Items.SHIELD),
                 new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.GOLDEN_CARROT, 32), new ItemStack(Items.ARROW, 64),
-                new ItemStack(RuneItems.RUNE, 8), new ItemStack(Items.ENCHANTING_TABLE), new ItemStack(Items.ANVIL),
+                new ItemStack(RuneItems.RUNE, 8), new ItemStack(Items.BOOK, 4), new ItemStack(Items.ENCHANTING_TABLE), new ItemStack(Items.ANVIL),
                 new ItemStack(Items.MAP, 16), new ItemStack(Items.LAPIS_LAZULI, 64), new ItemStack(Items.EXPERIENCE_BOTTLE, 64)));
         for (BeastGroup group : BeastGroup.values()) {
             stacks.add(new ItemStack(group.mapItem(), 2));
