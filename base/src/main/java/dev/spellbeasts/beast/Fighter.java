@@ -7,8 +7,10 @@ import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.Event;
@@ -84,6 +86,20 @@ public abstract class Fighter extends Monster {
     /** How much the newest tick counts for {@link #targetPace}. It has forgotten a change of direction after about 5 ticks. */
     private static final double PACE_NEWEST = 0.4;
     private static final int OPEN_IMMUNITY = 60;
+
+    // What it notices about its target
+
+    /** So many blows it takes since its last attack began, and then its rest is over. Hit it, and then get away. */
+    private static final int PATIENCE = 3;
+    /** What is left of its rest then, and when its target eats or draws a bow in front of it. */
+    private static final int STARTLED = 8;
+    /** So near to its body somebody is at its side, so far from it they keep away, in blocks. */
+    private static final double AT_ITS_SIDE = 2.6;
+    private static final double AWAY = 8;
+    /** For so many ticks at its side, somebody crowds it, and for so many ticks away they mean to stay there. */
+    private static final int CROWDS_AFTER = 50;
+    private static final int KEEPS_AWAY_AFTER = 60;
+    private static final double SEES_EATING = 10;
     private static final int RETREAT_AFTER_SECONDS = 5;
     public static final int BURN_CREDIT = 15 * 20;
     protected static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
@@ -115,6 +131,15 @@ public abstract class Fighter extends Monster {
      */
     private Vec3 targetPace = Vec3.ZERO;
     private int rest;
+    /** Its last attack and the one before, and in which of its ticks each of them began last. */
+    private @Nullable Attack lastAttack;
+    private @Nullable Attack beforeLast;
+    private final Map<Attack, Integer> lastUsed = new HashMap<>();
+    /** The blows of its target since its last attack began. */
+    private int blows;
+    /** For how many ticks its target has been at its side, and far away. */
+    private int besideFor;
+    private int awayFor;
     private int openTicks;
     private int openImmunity;
     /** For how long it hasn't been able to get at its target in this fight. */
@@ -257,6 +282,58 @@ public abstract class Fighter extends Monster {
      */
     protected abstract void tickAttack(ServerLevel level, Attack attack, int tick);
 
+    // Reading its target. pickAttack goes by these, so that what it does is an answer to what the player does.
+
+    /** Begins a choice among the attacks that make sense right now. */
+    protected final Choice choose() {
+        return new Choice(random, lastAttack, beforeLast);
+    }
+
+    /** Its last attack, also while that is still going on. Null before the first. */
+    protected final @Nullable Attack lastAttack() {
+        return lastAttack;
+    }
+
+    /** Whether this attack has not begun for so many ticks. */
+    protected final boolean hasRested(Attack attack, int ticks) {
+        return tickCount - lastUsed.getOrDefault(attack, -ticks) >= ticks;
+    }
+
+    /** Whether its target sticks to its side or has just hit it several times. Time to get them off. */
+    protected final boolean isCrowded() {
+        return blows >= PATIENCE || besideFor >= CROWDS_AFTER;
+    }
+
+    /** Whether its target has stayed out of its reach for a while. Time to go and get them. */
+    protected final boolean isKeptAway() {
+        return awayFor >= KEEPS_AWAY_AFTER;
+    }
+
+    /** Whether its target eats, drinks or draws a bow: whatever takes both hands, but not a raised shield. */
+    protected static boolean isBusy(LivingEntity target) {
+        return target.isUsingItem() && !target.isBlocking();
+    }
+
+    /** Whether this creature is behind it, or beside its hind legs. */
+    protected final boolean isAtItsBack(LivingEntity target) {
+        return target.position().subtract(position()).dot(Vec3.directionFromRotation(0, yBodyRot)) < 0;
+    }
+
+    /** Whether it cuts its rest short when somebody hits it again and again, or eats in front of it. Those with phases of their own don't. */
+    protected boolean isImpatient() {
+        return true;
+    }
+
+    /** Called every tick with its target. */
+    private void readTarget(LivingEntity target) {
+        double distance = distanceTo(target);
+        besideFor = distance - getBbWidth() / 2 < AT_ITS_SIDE ? besideFor + 1 : Math.max(besideFor - 3, 0);
+        awayFor = distance > AWAY ? awayFor + 1 : 0;
+        if (rest > STARTLED && isImpatient() && distance < SEES_EATING && isBusy(target) && hasLineOfSight(target)) {
+            rest = STARTLED;
+        }
+    }
+
     /** How it moves between attacks, every tick. Walks up to the target unless overridden. */
     protected void moveInFight(LivingEntity target, double distance) {
         walkTo(target, 1);
@@ -285,6 +362,10 @@ public abstract class Fighter extends Monster {
         }
         attack = next;
         attackTick = 0;
+        beforeLast = lastAttack;
+        lastAttack = next;
+        lastUsed.put(next, tickCount);
+        blows = 0;
         // Adding 0 turns -0 into 0. The game's approachDegrees crashes when it turns from -0 to 0.
         aimYaw = yBodyRot - facing(next) + 0F;
         struck.clear();
@@ -295,7 +376,7 @@ public abstract class Fighter extends Monster {
     /** Ends the current attack early. It then rests as usual. */
     protected final void stopAttack() {
         if (attack != null) {
-            rest = restAfter(attack);
+            rest = blows >= PATIENCE && isImpatient() ? Math.min(restAfter(attack), STARTLED) : restAfter(attack);
             attack = null;
             play(CODE_NONE);
         }
@@ -594,6 +675,8 @@ public abstract class Fighter extends Monster {
         if (isOpen()) {
             openTicks = 0;
             openImmunity = OPEN_IMMUNITY;
+            // Those were for solving its trick.
+            blows = 0;
             play(CODE_NONE);
         }
     }
@@ -623,6 +706,10 @@ public abstract class Fighter extends Monster {
     @Override
     protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
         super.actuallyHurt(level, source, damageTaken(source, amount));
+        if (source.isDirect() && source.getEntity() != null && source.getEntity() == getTarget() && !isOpen()
+                && ++blows == PATIENCE && isImpatient()) {
+            rest = Math.min(rest, STARTLED);
+        }
     }
 
     // Animation
@@ -761,6 +848,8 @@ public abstract class Fighter extends Monster {
         @Override
         public void start() {
             secondsOutOfReach = 0;
+            besideFor = 0;
+            awayFor = 0;
         }
 
         @Override
@@ -778,6 +867,9 @@ public abstract class Fighter extends Monster {
                     // Or it would first finish its walk to the target, and might get near enough to attack after all.
                     getNavigation().stop();
                 }
+            }
+            if (target != null) {
+                readTarget(target);
             }
             if (attack != null || target == null) {
                 return;

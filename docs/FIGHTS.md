@@ -24,6 +24,45 @@ Timings, speeds and ranges are the same at every level: learn a beast once. Easy
 - A creature rests 40 t between attacks unless its sheet says otherwise.
 - Speeds: blocks a second (b/s) for walking, blocks a tick (b/t) for leaps and shots. You walk 4.3 b/s and sprint 5.6. For a walking mob the speed attribute is `sqrt(b/s / 43.2)`.
 
+### Which attack
+A creature does what the moment asks for, not the next move of a list. `Fighter.choose()` holds the attacks that make sense right now, each with a weight, and picks one by chance. What it has just done counts 0.15 of its weight, the one before that 0.6. So you can tell what it wants from where you stand, but not count its attacks along.
+- **Every attack has a job:** get somebody off (push, throw, sweep), reach somebody (leap, charge, pull), or make the ground bad for whoever stays away (rain, lightning, thorns).
+- **Crowded:** you have been at its side for 2.5 s, or hit it three times since its last attack. Now it wants you gone, and the attacks that do that weigh two or three times as much. After the third blow it also rests only 8 t more: three hits and out.
+- **Kept away:** you have been more than 8 away for 3 s. Now it reaches for you.
+- **Eating, drinking or drawing a bow** within 10 blocks of it cuts its rest short too. Heal behind something, or right after an opening.
+- **Behind it:** the attacks that reach there weigh more.
+- Wind-ups never get shorter, and a trick always opens it. Bosses keep their phases and don't get impatient.
+
+| Beast | Health | You won't leave it alone | You keep away |
+|---|---|---|---|
+| Anvilback | 200 | stamp; rare: quake | boulder; rare: spin, rockslide |
+| Bat | 120 | clap, and then the shriek for the dive; rare: drop | shriek; rare: echo |
+| Dartfrog | 120 | kick; rare: spines | tongue, darts and the leap after them |
+| Emberwolf | 70 | rare: encircle | rare: harry |
+| Goldwing | 130 | rare: whirl | feathers; rare: storm, reap |
+| Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
+| Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
+| Ice bear | 120 | breath; rare: slam | slide; rare: shake |
+| Kitefox | 150 | whirl; rare: downburst | gust and dive; rare: razor |
+| Lava lizard | 150 | tail, which throws you to where its fire reaches | furnace, spit; rare: pounce, eruption |
+| Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
+| Stag | 170 | vault; rare: whirl | tilt; rare: roar |
+| Mockmonkey | 44 | rare: frenzy | stones, swing; rare: barrage, slam |
+| Newt | 150 | arch, sweep; rare: flail | slide; rare: cast |
+| Owl | 125 | gust, and then it takes off | swoop; rare: stare, snatch |
+| Penguin | 115 | slap, and it slides after you; rare: bray | slide, plunge; rare: rift |
+| Quarrymole | 115 | digs in sooner; rare: fissure | mound run; rare: upheaval |
+| Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
+| Razorback | 140 | throws itself on its side; rare: sword spin | charge; rare: rampage, quake |
+| Rimehare | 150 | rare: thorns | the track; rare: frenzy |
+| Riptail | 140 | slap; rare: maelstrom | stone, spin, wave; rare: frenzy |
+| Rock beetle | 170 | bite; rare: shatter | rush, spew; rare: rockfall, rampage |
+| Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
+| Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
+| Stormheron | 115 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps; rare: cage, march, dive |
+| Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
+| Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
+
 ### Open
 Solving a trick makes the creature **open**: it can't act and takes **double damage** (bosses x1.5). The sign is the same for all: `crit` over its head and `entity.ravager.stunned`. It can't be opened again for 60 t afterwards.
 
@@ -139,7 +178,7 @@ The usual Shriekwing is also a third bigger than its model.
 | Encircle (rare) | 20/44/18 | A ring 3.6 wide round where you are | 6 for touching the wolf or its fire, burns 4 s | Looks round, the tail flares up | Get out before the ring is closed, or jump the low fire. When it is closed the wolf lunges through the middle |
 | Harry (rare) | 16/50/30 | Three leaps of 5, one every 20 t | 12 each, burns 4 s | Crouch, hackles up | Step aside three times. Then it pants with its fire low: that is your chance. A shield opens it as with the lunge |
 
-**Rare:** a heavier wolf with hackles that rise before it attacks, more fire on neck, back and tail, blue, and a coat of ash. The two rare attacks in turns, 6 s between them, never while wet. Water also puts out the ring it has made. The rest of the pack is ordinary.
+**Rare:** a heavier wolf with hackles that rise before it attacks, more fire on neck, back and tail, blue, and a coat of ash. 6 s between its two rare attacks, never while wet. Water also puts out the ring it has made. The rest of the pack is ordinary.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
@@ -153,7 +192,7 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 **Look:** a wild boar, 1.3 x 1.4, 2.1 long, heavy in the shoulder, with a ridge of steel-edged bristles. Shoulders 17x15x12, rump 13x12x11, head 10x10x10 carried low, snout 6x5x3, two curved tusks, legs 5x7x5, five ridge plates getting smaller. Bristle `#4A3528` `#5E4433` `#7A5A42`, tusks `#EFE6CF`, steel `#B9C0C4`, eyes `#D9412E`.
 **Sound:** `entity.pig.ambient` (0.5), charge `entity.hoglin.angry` (0.7).
 **Lives in** forest, birch and dark forest, swamp, old growth taiga, jungles, mushroom fields. Night. Leaves you alone until you come within 10.
-**Health** 60. **Speed** 2.1, charge 0.6 b/t.
+**Health** 140. **Speed** 2.1, charge 0.6 b/t.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
@@ -182,7 +221,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 **Look:** a large magpie, 0.8 x 1.1, 1.9 long with its tail, wings 3 across. Body 8x8x12, head 6x6x6, beak 2x2x5, legs 1x6x1, wings in two sections 10x1x9 and 10x1x7, a tail fan of three blades 5x1x14. Black `#17181C` with a blue shine `#2F4A78`, white belly `#EDEBE2`, gold feather tips `#F5C63C`. You can see your item in its beak.
 **Sound:** `entity.parrot.ambient` (0.5) as a rattle, wings `entity.phantom.flap` (1.3).
 **Lives in** windswept hills and forests, savanna plateau, cherry grove, snowy slopes and all peaks. Night to noon.
-**Health** 36. **Speed** flying 5.2, a little slower than your sprint.
+**Health** 130. **Speed** flying 5.2, a little slower than your sprint.
 **Its nest** is one block (`goldwing_nest`) on natural leaves (`persistent=false`) within 24 blocks of where it appears, with a few gold nuggets and an ingot inside. It opens like a barrel. With no such leaves in range, or with `mobGriefing` off, it has no nest, and drops what it stole where it lands.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -225,7 +264,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 **Look:** a heavy tortoise, 1.6 x 1.4, 2.1 long, with a shell worn flat like an anvil. Shell base 25x8x28, top 20x7x22, flat crown 13x3x15 with a small horn, head 8x7x9, neck 5x5x6, legs 7x7x7. Iron `#3E4347` `#575E62` `#737C80`, moss `#8E9A78`, skin `#6B6A4F`, belly `#E8C98F`, eyes `#F2B84B`.
 **Sound:** steps `entity.ravager.step` (0.8), a hit on the shell `block.anvil.land` (1.6, quiet).
 **Lives in** badlands, desert, stony shore, windswept savanna. Night. Leaves you alone until you come within 5.
-**Health** 90. **Speed** 1.2, and it can't be pushed.
+**Health** 200. **Speed** 1.2, and it can't be pushed.
 **Armour:** hits do 10 % and wear your weapon 4 extra, except from its front, on the head: 50 %.
 
 | Attack | Timing | Reach | Damage | You see | You do |
@@ -253,7 +292,7 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 | Rake (twice) | 12/4/8 | 2.5 | 11 | A paw lifts high, then sparks where the claws scrape the stone | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 15, throws you up | A hump of earth comes at you | Step aside |
 | Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Reaches over its shoulders and tears two shovels out of its back, then drives them into the ground, which cracks 8 t before it bursts | Stand between two lines |
-| Upheaval (rare, instead of every second digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives until only the shafts in its back cut through the ground like fins, they run to you, and a round patch cracks for 20 t | Walk off the patch |
+| Upheaval (rare, often instead of digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives until only the shafts in its back cut through the ground like fins, they run to you, and a round patch cracks for 20 t | Walk off the patch |
 
 It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and fights on foot where it finds no rock to burst out of.
 
@@ -317,7 +356,7 @@ After its tilts it comes close for two attacks, and then makes room again for th
 **Look:** a broad toad as heavy as an anvil, 1.05 x 0.75, in grey lead plates, with heavy lids over its eyes. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`: that is when it can be hurt. A blow counts in a box a tenth of a block larger all round.
 **Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
 **Lives in** basalt deltas, nether wastes, crimson forest.
-**Health** 120. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
+**Health** 160. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
 
 On the ground it takes **40 %** of the damage, and nothing pushes it.
 
@@ -334,7 +373,7 @@ The high hop and the heavy only come after a small attack. At a target more than
 
 **Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
 **Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
-**Rare:** black slag that never cooled down, with molten cracks, fists of slag, and a spiked ball of lead on its back, which it fights with. The cracks open wide when it strains. Wherever it lands, molten metal splashes: its hops and the heavy burn you for 3 s. Its two attacks take turns with the high hop and the heavy.
+**Rare:** black slag that never cooled down, with molten cracks, fists of slag, and a spiked ball of lead on its back, which it fights with. The cracks open wide when it strains. Wherever it lands, molten metal splashes: its hops and the heavy burn you for 3 s.
 
 ---
 
@@ -347,7 +386,7 @@ The high hop and the heavy only come after a small attack. At a target more than
 **A rare one** is nearly black, with antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
 **Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
-**Health** 120. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
+**Health** 150. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
 It runs past you in a curve and leaves a track of ice plates, up to 24. At the far end it thumps three times, then races back along the same line. Standing on the plates freezes you slowly, like powder snow.
 
@@ -361,7 +400,7 @@ It runs past you in a curve and leaves a track of ice plates, up to 24. At the f
 | Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, antlers lowered, a snarl before each leap | Step aside three times. Stand in front of a wall: its antlers get stuck in it, **open 50 t** |
 | Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Rams its antlers into the ground. They are gone from its head, and the ice spreads from it like a star and lights up. They grow back at the end | Stand between two rays, or break the plates near you |
 
-A rare one uses these two by turns, one every 8 s at most.
+A rare one uses one of these every 8 s at most.
 
 **Trick: cut its track.** Any hit breaks a plate, also an arrow. If the hare comes to a gap on its way back, it goes head over heels: **open 70 t**. A block in its way does the same. It never leaps while a plate ahead of it is broken, so a cut always works. Gaps from before the first thump it can still mend.
 **Low health:** the track turns back and crosses itself. **Extras:** snowballs, rabbit hide.
@@ -378,7 +417,7 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 **A rare one** is nearly black, is blind in one eye, and has a snapped trident in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three the trident whirls along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.)
 **Sound:** a wet growl, teeth, and three taps on a stone.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
-**Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
+**Health** 140. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
 
 It swims round you, 4 to 8 blocks off, and after about every second attack it comes straight for you, on land too. After the others it goes back to the water first. It never dives and never pulls you under.
 
@@ -809,13 +848,13 @@ Each of them catches one arrow in its life, the first that comes while it has it
 **Look:** a crested porcupine, 1.1 x 1.1, wider than high. Nearly black coat, a pale mane, and four rows of quills in ivory and dark rings. The tips glow like cactus flowers `#E86A8C`. A row that it has shot is gone from its back, so you see how many are left.
 **Sound:** grumbles through its nose. Its quills rattle like dry reeds before it shoots, and it wails when it calls them back.
 **Lives in** savanna, savanna plateau, wooded badlands, sparse and bamboo jungle. Night. Leaves you alone until you come within 12 blocks.
-**Health** 56. **Speed** 3.4.
+**Health** 120. **Speed** 3.4.
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Volley (first two rows) | 22/11/14 | 12, a fan of 5 quills, 20 degrees apart, and 10 t later 4 into the gaps | 4.5 | Turns its back, quills up, rattles | Turn round when it has aimed, or stand in a gap and step into the next one |
 | Rain (last two rows, from level III; below that a second volley) | 20/32/14 | A row of 7 across your way, 20 t in the air, and 10 t later 3 on top of you | 5.5 | Makes itself round, every quill on end. Pink dust where they come down | Stop in front of the row, then go on |
-| Rush (within 4, never twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back and ducks, quills flat towards you, stamps twice | Step aside |
+| Rush (within 4, hardly ever twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back and ducks, quills flat towards you, stamps twice | Step aside |
 | Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | It is bald, throws its head back, shakes itself and wails. The quills tremble, and sparks run along their ways | Pull them out, or stand where no line goes through |
 | Burst (only a rare one) | 22/14/14 | 12, a ring of 8 quills, and 10 t later 8 into the gaps | 12 | Stands up tall with every quill spread, and shakes | Stand in a gap and step into the next one |
 | Lances (only a rare one) | 20/32/14 | 14 at 0.45 b/t, backwards, turns 1.5 degrees a tick | 15, throws you | Turns its back, stamps its hind feet, then drops its seven long quills level towards you | Step aside late. If it misses, it shoots almost at once |
@@ -834,7 +873,7 @@ The long quills of a rare one also fly with the others and stand in the ground l
 **A rare one** is black, with long tusks and blades of bone along its back.
 **Sound:** it screams like a fox at night. Before a gust the air is drawn in, before a dive it whistles, higher and higher.
 **Lives in** windswept hills, forest and savanna, savanna plateaus, stony peaks. Night.
-**Health** 115. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.
+**Health** 150. **Speed** 4.2 on foot, 6.6 in the air. It rests 28 t.
 
 On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away and 3 up. No fall hurts it.
 
@@ -846,7 +885,7 @@ On foot it is an ordinary fox. In a fight it takes off and circles you, 6.5 away
 | Rare: razor wind | 22/12/14 | Three blades of wind, 14 long, 1.2 wide, 24 degrees apart | 11 | Low in the air, skins pulled up and back, a rising hiss | Step between two blades |
 | Rare: downburst | 34/26/24 | Falls 7 on the place where you will be, 2 round it, then a ring to 7, 0.35 b/t | 15 | Climbs high and folds up | Leave the place, then jump over the ring |
 
-A rare one takes one of these for every fourth attack; every second one stays a gust, so the trick always comes round.
+Every second attack stays a gust, so the trick always comes round.
 
 After a gust that threw somebody it dives at once, 8 t later instead of 28.
 

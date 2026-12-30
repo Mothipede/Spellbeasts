@@ -239,6 +239,12 @@ public abstract class Boss extends Fighter implements HoldsPower {
         return last;
     }
 
+    /** Its fights are timed by its phases. */
+    @Override
+    protected boolean isImpatient() {
+        return false;
+    }
+
     /** It rests less with every phase. */
     @Override
     protected int restAfter(Attack attack) {
