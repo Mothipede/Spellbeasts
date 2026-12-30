@@ -204,7 +204,8 @@ public class Dartfrog extends BeastEntity {
         }
         boolean canLeap = distance >= LEAP_FROM && distance <= LEAP.reach() && lastAttack != LEAP
                 && !Abyss.isBelow(level(), target.position());
-        if (canLeap && (lastAttack == DARTS || lastAttack == TONGUE || getRandom().nextBoolean())) {
+        // After its darts it always follows, after its tongue mostly.
+        if (canLeap && (lastAttack == DARTS || getRandom().nextInt(6) < (lastAttack == TONGUE ? 4 : 3))) {
             return LEAP;
         }
         return distance <= DARTS.reach() ? DARTS : null;
