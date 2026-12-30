@@ -2,7 +2,19 @@
   "item.spellbeasts.cage_key": "Cage Key",
   "entity.spellbeasts.key_trap": "Ring of Keys",
   "spellbeasts.cage.locked": "Locked. The Keymaster has the key",
-  "book.spellbeasts.binders_ledger.text": "One cage on the cart.\nTwo hooks bent.\n\nThe rare ones go to the black hall, where the statue has no eyes. The Keymaster locks them in himself, and he carries the only key.\n\nKeep off the floor when he stabs it.",
   "subtitles.spellbeasts.keymaster.stab": "Great key hits the floor",
-  "subtitles.spellbeasts.keymaster.shut": "Ring of keys shuts"
+  "subtitles.spellbeasts.keymaster.shut": "Ring of keys shuts",
+  "item.spellbeasts.hold_map": "Map to the Black Hall",
+  "book.spellbeasts.archivists.1.title": "The Archive",
+  "book.spellbeasts.archivists.1.1": "Villagers trade for what they want. Pillagers burn for it.\n\nWe write it down.\n\nEvery beast is a page nobody has read. So we take it, we record it, and we keep it.",
+  "book.spellbeasts.archivists.1.2": "We bear nobody a grudge. Walk through our camp. Warm your hands. Touch nothing.\n\nBut whoever strikes one of us has struck the whole Archive.",
+  "book.spellbeasts.archivists.2.title": "Duties in Camp",
+  "book.spellbeasts.archivists.2.1": "The Catcher goes first. Three chains, and any hand lets go of what it holds. Throw it far. They always run after it.\n\nThe Guard stands in between, and never turns their back.",
+  "book.spellbeasts.archivists.2.2": "The Scribe stays behind and puts it all in ink. If somebody comes too close, the page may burn.\n\nThe stores stay shut as long as one of us is standing.",
+  "book.spellbeasts.archivists.3.title": "On the Runes",
+  "book.spellbeasts.archivists.3.1": "We didn't make the first rune. It came from the other side, like our masks and our craft. Most of them came through in pieces.\n\nFour pieces make a whole one.",
+  "book.spellbeasts.archivists.3.2": "On a blade it is only a mark. But when its bearer beats a beast by their own hand, something of the beast goes over into the iron.\n\nThree times, then the mark is worn off. The cages are there to find out why.",
+  "book.spellbeasts.archivists.4.title": "The Black Hall",
+  "book.spellbeasts.archivists.4.1": "The rare ones don't stay in camp. They go to the black hall, where the statue has no eyes.\n\nThe Keymaster locks them in himself, and he carries the only key.",
+  "book.spellbeasts.archivists.4.2": "Fire didn't end him. Neither did powder, nor the pit. Each time he was back at his post by evening.\n\nKeep off the floor when he stabs it."
 }

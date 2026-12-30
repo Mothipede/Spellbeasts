@@ -1,0 +1,70 @@
+{
+  "criteria": {
+    "fragment": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:rune_fragment"
+          }
+        ]
+      }
+    },
+    "map": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:lair_map"
+          }
+        ]
+      }
+    },
+    "trophy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy"
+          }
+        ]
+      }
+    },
+    "camp": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "spellbeasts:binder_camp"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "fragment",
+      "map",
+      "trophy",
+      "camp"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.root.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.root.description"
+    },
+    "icon": {
+      "id": "spellbeasts:rune_fragment"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  }
+}

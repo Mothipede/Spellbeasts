@@ -11,10 +11,10 @@
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
 
-Every beast has two skins. `/spellbeasts compare bat` puts them side by side, usual and rare. Which one you meet is chance. The Binders and the Keymaster have two as well.
+Every beast has two skins. `/spellbeasts compare bat` puts them side by side, usual and rare. Which one you meet is chance. The Archivists and the Keymaster have two as well.
 
 ## The real way, from an empty world
-- **Fragments:** find Binder camps, or buy them from librarians. Librarians no longer sell enchanted books.
+- **Fragments:** raid Archivist camps, or buy them from librarians. Librarians no longer sell enchanted books.
 - **Rune:** four fragments in your crafting grid.
 - **On your gear:** anvil, item and rune, always 5 levels. A rune lasts three wins.
 - **Or on a book:** anvil, one book and a rune, same price. The next win makes it an enchanted book, which you can put on gear later. Another rune and the right beast raise it by one, up to the normal maximum. Leave your good gear at home if you like, but die with a runed book on you and it becomes a cursed book.
@@ -30,9 +30,11 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 | Nether | Glowstone dust |  |  |
 
 ## Also worth finding
+- **Rune stone:** craft one from six stone bricks and a lapis lazuli (lapis in the middle of the top row, one brick below it, three at the bottom), and hold right click on it with four fragments.
+- **Archivists:** walk into a camp. They leave you alone and their barrel is locked, until you hit one. Let a Catcher put three chains on you with a sword in your hand. Half of the camps have a book on the lectern, and some barrels a map to the Keymaster.
 - **The Keymaster** in his hold: `/locate structure spellbeasts:keymaster_hold`. Camps: `/locate structure spellbeasts:binder_camp`.
 - **Dying to a beast** curses you: you are slower, have two hearts fewer or get hungry twice as fast. Beating one of its kind lifts it.
-- **Dying to a Binder or the Keymaster** curses something you wear or have in your hotbar: Binding on armor, Vanishing on anything else. Beating any Binder lifts it.
+- **Dying to an Archivist or the Keymaster** curses something you wear or have in your hotbar: Binding on armor, Vanishing on anything else. Beating any Archivist lifts it.
 - Either way, every rune you carry loses a use, and books with a rune become cursed books.
 - **The Ender Dragon and the Wither** fight in new ways, and raise every enchantment on your runed items.
 - **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges.

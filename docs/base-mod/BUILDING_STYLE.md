@@ -45,6 +45,6 @@ Suggestions. Every lair has: something you see from about 60 blocks away, a worn
 | Deep caves | A cracked wall of deepslate tiles with a round broken gate | A round black shaft with galleries, one cold light |
 | Nether | A blackstone gate with horns and hanging chains, a skull half in the wall | A red-lit hall, lava behind bars, islands of soul sand |
 
-**Binder camps:** palisades of sharpened logs with gaps, a watchtower on crossed beams, a cage on a cart, a fire with seats, chains and hooks, a dark banner. Two or three layouts. **The Keymaster's hold:** a small black hall with red light, a barred cage at the end, a blindfolded crowned statue over the door.
+**Archivist camps:** palisades of sharpened logs with gaps, a watchtower on crossed beams, a cage on a cart, a fire with seats, chains and hooks, a dark banner. Two or three layouts. **The Keymaster's hold:** a small black hall with red light, a barred cage at the end, a blindfolded crowned statue over the door.
 
 Keep each lair small enough to build in a few pieces. Everything goes through `BuiltPiece`, which cuts at chunk borders by itself: anything random must come from `chance(x, y, z, bound)`, not from the random source, or the halves won't match.

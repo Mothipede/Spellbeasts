@@ -17,7 +17,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - **Two skins, by chance.** Model and movements stay the same, only the painting differs a little. The first keeps its names, the second is `<id>_b.png` with `<id>_b_glow(_0..3).png`, and `<id>_rare_b.png` with `<id>_rare_b_glow(_0..3).png` (more `Look`s in the painter of the beast). `/spellbeasts compare <id>` puts all four side by side in the game; which one a wild beast wears is chance, and it is saved. `runClientGameTest -Pbeast=<id>` takes pictures of both.
 
 ## The loop
-1. **Get a rune.** Raid Binder camps for rune fragments and craft them into a rune. Put it on an item at the anvil for a small XP price that never goes up and doesn't depend on the item's enchantments: 5 levels (my pick).
+1. **Get a rune.** Raid Archivist camps for rune fragments and put four of them on a **rune stone** (moth, 31 December 2026), a carved stone made of six stone bricks and a lapis lazuli. They go in one by one like eyes into an End portal, shake, fly together and leave a rune, all in about a second. The crafting grid no longer makes runes (my pick). Put it on an item at the anvil for a small XP price that never goes up and doesn't depend on the item's enchantments: 5 levels (my pick).
 2. **Make a map.** At the enchanting table: a blank map, three lapis and two of the natural thing that stands for the land you want. No XP. This replaces normal table enchanting. The map is named after the whole land, for example "Dry Lands Map". The table and the maps never tell which beasts live there or what they give, and neither do they list which thing stands for which land: that is for finding out, and later for the bestiary (moth, 30 December 2026). Bookshelves around the table make it better (moth, 30 December 2026), and its title and the maps say how good:
 
    | Table | Bookshelves (my split of the 15 that the game counts) | A map finds lairs up to (my pick) | It takes |
@@ -62,7 +62,7 @@ The End has no beast, so everything can be earned before the Ender Dragon. That 
 - Always hostile, and they attack on sight. They are not pets and not Pokémon.
 - Balanced for **diamond** gear. A very good player can manage in iron. If in doubt, too strong rather than too weak.
 - One simple trick for each beast makes the fight easier, but is never required. A trick must make sense without reading anything.
-- Beasts live only in lairs and Binder cages. They no longer roam at night.
+- Beasts live only in lairs and Archivist cages. They no longer roam at night.
 
 ## Rare versions
 About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with nine old swords stuck in it is the example moth gave. Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels**.
@@ -71,24 +71,36 @@ About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback 
 Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - **Redesign:** Riptail, Rimehare (a killer rabbit), Kitefox, Mockmonkey, Stag.
 - **A bit meaner:** Hushmoth.
-- **Keep:** Stormheron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Binder, Keymaster, and for the add-on Clinger, Gone Cat and Glutton Hound.
-- **Two skins:** every beast, every Binder and the Keymaster in his hold have two, and chance picks one for each.
+- **Keep:** Stormheron, Emberwolf, Rattlequill, Razorback, Gravemare, Leadtoad, Goldwing, Quarrymole, Anvilback, Switchtail, Archivist, Keymaster, and for the add-on Clinger, Gone Cat and Glutton Hound.
+- **Two skins:** every beast, every Archivist and the Keymaster in his hold have two, and chance picks one for each.
 - The penguin must be dangerous too: nothing that waddles around harmlessly.
 
 ## Places
 - Every building gets a rework. See `BUILDING_STYLE.md`.
 - Lairs are part of the land and fit their biome. No boxes or cylinders that stick out of the ground. A proper entrance and a way in. The walls can't be mined while the beast lives (my pick).
 - Every biome of some size must be able to hold a lair of its group.
-- **Binder camps** are common, drop rune fragments, and sometimes hold a caged rare beast. A few fragments lie in chests of vanilla structures.
-- **The Keymaster** is a rare Binder boss. He drops a full rune and the key to a locked cage with a rare beast. He needs a new main attack; his current one is saved for the add-on.
+- **Archivist camps** are common, hold a chest with rune fragments, and sometimes a caged rare beast. A few fragments lie in chests of vanilla structures.
+- **The Keymaster** is the rare boss of the Archivists. He drops a full rune and the key to a locked cage with a rare beast. His ring of keys is his main attack here; the old one is saved for the add-on.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
+
+## The Archivists (moth, 30 December 2026, 22:18)
+The players know them as Archivists. In the code and in ids they are still `binder`.
+- **Who they are:** something between villagers and pillagers. They take what they want, record it, save it and study it, with craft that came from another dimension.
+- **They leave you alone until you hit one.** Then the whole camp is after you, like wolves. They stay near their camp, but follow you up to 40 blocks from it (my pick), and then let you go. Beasts they fight on sight. In the add-on's fortresses they still attack everyone (my pick).
+- **The Catcher's third chain** snatches what you hold and throws it about 5 blocks behind him. You are slow for 5 seconds and weak for 10. The item never burns or vanishes, and only you can pick it up (my picks).
+- **Fragments are no grind:** 1 or 2 from every Archivist, 2 to 4 in a camp's chest with 2 the likeliest, a full rune from the Keymaster.
+- **Only a real fight counts,** by the same rule as in the lairs: lava, flint and steel, TNT and creepers give nothing, fire from your weapon counts as yours. The Keymaster comes back to his hold unharmed, or his key would be lost (my pick).
+- **Chests in camps and in the hold stay locked** as long as an Archivist of that place is alive.
+- **Some camps have a map to the Keymaster's hold:** 1 in 3 (my pick).
+- **Lore books:** every second camp has one of four on its lectern: The Archive, Duties in Camp, On the Runes, The Black Hall.
+- **Advancements** like the ones of vanilla, in a tab of their own. They don't say where a beast lives or what it gives.
 
 ## Dying to a beast
 Your things stay at the lair, every rune you carry loses one use, and you are cursed with a lasting bad effect: Heavy Limbs (slower), Thin Blood (two hearts fewer) or Hollow Gut (hungry twice as fast). Any beast can leave any of them. Milk doesn't remove it. Beating the same kind of beast lifts it (my pick).
 
-**Books with a rune** become cursed books, whether a beast or a Binder kills you (moth, 30 December 2026): Binding or Vanishing by chance, next to the enchantment they already had. This stays on the book for good (my pick). The one curse on your gear from a Binder comes on top.
+**Books with a rune** become cursed books, whether a beast or an Archivist kills you (moth, 30 December 2026): Binding or Vanishing by chance, next to the enchantment they already had. This stays on the book for good (my pick). The one curse on your gear from an Archivist comes on top.
 
-**Dying to a Binder or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Binder lifts it (my pick).
+**Dying to an Archivist or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Archivist lifts it (my pick).
 
 **Night hunters:** the Clinger, the Gone Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
 

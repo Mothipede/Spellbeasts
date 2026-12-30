@@ -31,6 +31,7 @@ import dev.spellbeasts.client.binder.BinderClientModule;
 import dev.spellbeasts.client.curse.DeathCurseClientModule;
 import dev.spellbeasts.client.lightning.LightningClientModule;
 import dev.spellbeasts.client.map.MapsClientModule;
+import dev.spellbeasts.client.rune.RuneStoneRenderer;
 import dev.spellbeasts.client.trophy.TrophyClientModule;
 
 /** The client half of every feature module; see {@code Modules} in the common code. */
@@ -68,6 +69,7 @@ final class ClientModules {
             MapsClientModule::register,
             SquidClientModule::register,
             TrophyClientModule::register,
+            RuneStoneRenderer::register,
     };
 
     static void registerAll() {
