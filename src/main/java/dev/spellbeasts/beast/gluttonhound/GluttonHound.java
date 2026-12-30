@@ -13,8 +13,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -454,22 +452,5 @@ public final class GluttonHound extends BeastEntity {
             Vec3 speed = out.scale(-0.09);
             level().addParticle(ParticleTypes.POOF, mouth.x + out.x, mouth.y + out.y, mouth.z + out.z, speed.x, speed.y, speed.z);
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return GluttonHoundModule.BELLY;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return GluttonHoundModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return GluttonHoundModule.DEATH;
     }
 }

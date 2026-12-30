@@ -49,9 +49,9 @@ public final class Razorback extends BeastEntity {
     static final Attack SWORD_SPIN = new Attack("sword_spin", 14, 10, 16, 2.6F, 14);
 
     static final SoundEvent GRUNT = ModSounds.register("beast.razorback.attack");
-    private static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
-    private static final SoundEvent HURT = ModSounds.register("beast.razorback.hurt");
-    private static final SoundEvent DEATH = ModSounds.register("beast.razorback.death");
+    static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
+    static final SoundEvent HURT = ModSounds.register("beast.razorback.hurt");
+    static final SoundEvent DEATH = ModSounds.register("beast.razorback.death");
     private static final SoundEvent SCRAPE = ModSounds.register("beast.razorback.scrape");
     private static final SoundEvent ANGRY = ModSounds.register("beast.razorback.charge");
     private static final SoundEvent SWORDS = ModSounds.register("beast.razorback.swords");
@@ -518,22 +518,5 @@ public final class Razorback extends BeastEntity {
                 level.sendParticles(ParticleTypes.WHITE_SMOKE, snout.x, getY(0.35), snout.z, 3, 0.1, 0.05, 0.1, 0.01);
             }
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return DEATH;
     }
 }

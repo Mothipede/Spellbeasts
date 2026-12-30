@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import java.util.Set;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
@@ -16,7 +17,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -46,6 +46,7 @@ public final class GoldwingModule {
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
             .size(1.1F, 1.5F).health(95).speed(3)
+            .sounds(RATTLE, HURT, DEATH)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .power(new GoldwingPower())
             .color(GOLD)
@@ -55,10 +56,7 @@ public final class GoldwingModule {
             .bait(Items.GOLD_NUGGET).sleepsAtSunrise()
             .register();
 
-    private static final ResourceKey<EntityType<?>> FEATHER_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("gold_feather"));
-    public static final EntityType<GoldFeather> FEATHER = Registry.register(BuiltInRegistries.ENTITY_TYPE, FEATHER_KEY,
-            EntityType.Builder.<GoldFeather>of(GoldFeather::new, MobCategory.MISC).sized(0.3F, 0.3F).noSave().noSummon().noLootTable()
-                    .clientTrackingRange(4).updateInterval(10).build(FEATHER_KEY));
+    public static final EntityType<GoldFeather> FEATHER = ModEntities.fleeting("gold_feather", GoldFeather::new, 0.3F, 0.3F, 4, 10);
 
     private static final ResourceKey<Block> NEST_KEY = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("goldwing_nest"));
     public static final Block NEST_BLOCK = Registry.register(BuiltInRegistries.BLOCK, NEST_KEY, new GoldwingNest(BlockBehaviour.Properties.of()

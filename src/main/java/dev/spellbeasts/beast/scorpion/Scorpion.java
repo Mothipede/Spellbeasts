@@ -12,7 +12,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -479,20 +478,5 @@ public final class Scorpion extends BeastEntity {
         if (!isBurrowed()) {
             playSound(ScorpionModule.STEP, 0.5F, 1);
         }
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return ScorpionModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return ScorpionModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return ScorpionModule.DEATH;
     }
 }

@@ -3,7 +3,9 @@ package dev.spellbeasts.boss;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModEntities;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -33,13 +35,14 @@ import org.jspecify.annotations.Nullable;
  *
  * @param attacks all its attacks, {@link Boss#PHASE_CHANGE} included; clients are sent the number
  * @param beast   the beast it is the Elder of. Null for Hundredhide, which came before all of them
+ * @param sounds  its voice
  * @param music   played to everyone in the arena during the fight
  * @param lectern stands in the middle of the arena and runs the fight, see {@link ArenaLecternBlockEntity}
  * @param key     wakes it, and is not used up. Null for one that isn't an Elder: the keys of the Elders wake it
  */
 public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List<Attack> attacks,
                                        @Nullable BeastType<?> beast, ArenaPlan arena, Holder<SoundEvent> music,
-                                       BossEvent.BossBarColor barColor, LecternBlock lectern, @Nullable Item key) {
+                                       FighterSounds sounds, BossEvent.BossBarColor barColor, LecternBlock lectern, @Nullable Item key) {
     private static final Map<EntityType<?>, BossType<?>> ALL = new LinkedHashMap<>();
 
     /**
@@ -53,12 +56,11 @@ public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List
     public static <T extends Boss> BossType<T> register(
             String path, EntityType.EntityFactory<T> factory, float width, float height, AttributeSupplier.Builder attributes,
             List<Attack> attacks, @Nullable BeastType<?> beast, ArenaPlan arena, Holder<SoundEvent> music,
-            BossEvent.BossBarColor barColor) {
+            FighterSounds sounds, BossEvent.BossBarColor barColor) {
         Identifier id = Spellbeasts.id(path);
-        ResourceKey<EntityType<?>> entityKey = ResourceKey.create(Registries.ENTITY_TYPE, id);
         // Not saved: the lectern alone remembers how things stand, so a boss can't be lost or be there twice.
-        EntityType<T> entity = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, EntityType.Builder.of(factory, MobCategory.MONSTER)
-                .sized(width, height).eyeHeight(height * 0.85F).clientTrackingRange(8).fireImmune().noSave().noSummon().build(entityKey));
+        EntityType<T> entity = ModEntities.register(id, EntityType.Builder.of(factory, MobCategory.MONSTER)
+                .sized(width, height).eyeHeight(height * 0.85F).clientTrackingRange(8).fireImmune().noSave().noSummon());
         FabricDefaultAttributeRegistry.register(entity, attributes);
 
         ResourceKey<Block> lecternKey = ResourceKey.create(Registries.BLOCK, id.withSuffix("_lectern"));
@@ -66,7 +68,7 @@ public record BossType<T extends Boss>(Identifier id, EntityType<T> entity, List
                 BlockBehaviour.Properties.ofFullCopy(Blocks.LECTERN).strength(-1, 3600000).noLootTable().setId(lecternKey)));
         ArenaLecternBlockEntity.TYPE.addValidBlock(lectern);
 
-        BossType<T> type = new BossType<>(id, entity, attacks, beast, arena, music, barColor, lectern,
+        BossType<T> type = new BossType<>(id, entity, attacks, beast, arena, music, sounds, barColor, lectern,
                 beast == null ? null : ModItems.register(path + "_key", Item::new, new Item.Properties().stacksTo(1).fireResistant()));
         ALL.put(entity, type);
         return type;

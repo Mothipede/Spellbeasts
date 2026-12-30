@@ -9,6 +9,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 public final class IceBearModule {
     public static final BeastType<IceBear> TYPE = BeastType.builder("ice_bear", IceBear::new)
             .size(1.8F, 1.8F).health(120).speed(4.4F)
+            .sounds(IceBear.AMBIENT, IceBear.HURT, IceBear.DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 0.8))
             .color(0x8FE3FF)
             .gives(BeastGroup.SNOW, Enchantments.KNOCKBACK)

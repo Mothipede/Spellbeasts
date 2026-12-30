@@ -513,21 +513,6 @@ public class LavaLizard extends BeastEntity {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return LavaLizardModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return LavaLizardModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return LavaLizardModule.DEATH;
-    }
-
-    @Override
     public float getVoicePitch() {
         // A rare one can be told by ear.
         return super.getVoicePitch() * (isRare() ? 0.8F : 1);

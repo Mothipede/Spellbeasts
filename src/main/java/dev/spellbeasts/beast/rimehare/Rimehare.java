@@ -14,9 +14,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -799,22 +797,5 @@ public final class Rimehare extends BeastEntity {
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 30, 1, false, false));
             level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(), target.getY(0.3), target.getZ(), 4, 0.3, 0.2, 0.3, 0.02);
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return RimehareModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return RimehareModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return RimehareModule.DEATH;
     }
 }

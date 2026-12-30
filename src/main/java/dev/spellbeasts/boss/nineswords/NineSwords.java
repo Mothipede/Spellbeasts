@@ -15,7 +15,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -519,20 +518,4 @@ public final class NineSwords extends Boss {
         }
     }
 
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return NineSwordsModule.GRUNT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return NineSwordsModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return NineSwordsModule.DEATH;
-    }
 }

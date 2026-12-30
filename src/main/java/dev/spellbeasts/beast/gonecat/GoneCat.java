@@ -10,7 +10,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -353,15 +352,5 @@ public final class GoneCat extends BeastEntity {
     /** A player must have something to go by. */
     private void show(ParticleOptions particle, double x, double y, double z, double xd, double yd, double zd) {
         WarningParticles.add(level(), particle, x, y, z, xd, yd, zd);
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return GoneCatModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return GoneCatModule.DEATH;
     }
 }

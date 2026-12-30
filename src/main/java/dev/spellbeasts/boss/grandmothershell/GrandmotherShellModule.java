@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss.grandmothershell;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
@@ -39,7 +40,8 @@ public final class GrandmotherShellModule {
             Boss.attributes(500, 1.7).add(Attributes.STEP_HEIGHT, 1.25),
             List.of(Boss.PHASE_CHANGE, GrandmotherShell.STAMP, GrandmotherShell.HEAD_SWEEP, GrandmotherShell.PLOUGH, GrandmotherShell.STONES,
                     GrandmotherShell.BUCK, GrandmotherShell.KNEEL),
-            AnvilbackModule.TYPE, new GrandmotherShellArena(), SoundEvents.MUSIC_DISC_RELIC, BossEvent.BossBarColor.YELLOW);
+            AnvilbackModule.TYPE, new GrandmotherShellArena(), SoundEvents.MUSIC_DISC_RELIC,
+            new FighterSounds(AMBIENT, HURT, DEATH), BossEvent.BossBarColor.YELLOW);
 
     private static Block registerPlate() {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("scale_plate"));

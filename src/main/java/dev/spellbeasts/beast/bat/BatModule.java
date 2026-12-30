@@ -20,6 +20,7 @@ public final class BatModule {
 
     public static final BeastType<Bat> TYPE = BeastType.builder("bat", Bat::new)
             .size(1.15F, 1.4F).health(105).speed(4.2F)
+            .sounds(CHATTER, HURT, DEATH)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.SWEEPING_EDGE)
             .color(0x946245)
             .attacks(Bat.SHRIEK, Bat.SWOOP, Bat.CLAP, Bat.ECHO, Bat.DROP)

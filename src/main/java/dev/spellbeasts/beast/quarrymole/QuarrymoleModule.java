@@ -23,6 +23,7 @@ public final class QuarrymoleModule {
     private static final int HIGHEST = 45;
 
     public static final BeastType<Quarrymole> TYPE = BeastType.builder("quarrymole", Quarrymole::new)
+            .sounds(SNIFF, HURT, DEATH)
             // A little narrower than it looks, so that every level fits through a tunnel one block wide.
             .size(0.86F, 0.9F).health(115).speed(3)
             .color(0xB98A6A)

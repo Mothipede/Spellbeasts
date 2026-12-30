@@ -26,6 +26,7 @@ public final class GoneCatModule {
 
     public static final BeastType<GoneCat> TYPE = BeastType.builder("gone_cat", GoneCat::new)
             .size(0.7F, 0.9F).health(75).speed(3.2F)
+            .sounds(null, HURT, DEATH)
             .color(0x5F6B7A)
             .attacks(GoneCat.POUNCE, GoneCat.RAKE)
             .power(new GoneCatPower())

@@ -5,8 +5,8 @@ import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.boss.Boss;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.core.Direction;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -14,7 +14,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -746,22 +745,5 @@ public final class FatherFathom extends Boss {
             basins.reset();
             basins = null;
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return FatherFathomModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return FatherFathomModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return FatherFathomModule.DEATH;
     }
 }

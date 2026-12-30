@@ -51,9 +51,9 @@ public final class IceBear extends BeastEntity {
     static final Attack SLAM = new Attack("slam", 20, 18, 20, 10, 13);
     static final Attack SHAKE = new Attack("shake", 18, 46, 10, 14, 8);
 
-    private static final SoundEvent AMBIENT = sound("ambient");
-    private static final SoundEvent HURT = sound("hurt");
-    private static final SoundEvent DEATH = sound("death");
+    static final SoundEvent AMBIENT = sound("ambient");
+    static final SoundEvent HURT = sound("hurt");
+    static final SoundEvent DEATH = sound("death");
     private static final SoundEvent ROAR = sound("roar");
     private static final SoundEvent SWING = sound("swing");
     private static final SoundEvent SLIDING = sound("slide");
@@ -483,22 +483,5 @@ public final class IceBear extends BeastEntity {
             }
         }
         return false;
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return DEATH;
     }
 }

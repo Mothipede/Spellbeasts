@@ -1,17 +1,11 @@
 package dev.spellbeasts.beast.webspider;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** The Shroudspinner: a spider of the deep caves that hauls you in on a thread. Cut the thread and it falls on its back. */
@@ -39,28 +33,23 @@ public final class WebSpiderModule {
 
     public static final BeastType<WebSpider> TYPE = BeastType.builder("web_spider", WebSpider::new)
             .size(1.6F, 1.2F).health(110).speed(4.6F)
+            .sounds(AMBIENT, HURT, DEATH)
             .color(0x9BEF4A)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.BANE_OF_ARTHROPODS)
             .attacks(WebSpider.BITE, WebSpider.POUNCE, WebSpider.SNARE, WebSpider.WEB, WebSpider.FLURRY, WebSpider.NET, WebSpider.BROOD)
             .rareAttacks(WebSpider.FLURRY, WebSpider.NET, WebSpider.BROOD).rareScale(1.2F)
             .register();
 
+    // Silk is gone with its spider, so it is never saved.
+
     /** The thread it throws. */
-    public static final EntityType<SilkThread> THREAD_ENTITY = silk("silk_thread",
-            EntityType.Builder.<SilkThread>of(SilkThread::new, MobCategory.MISC).sized(SilkThread.SIZE, SilkThread.SIZE).updateInterval(1));
+    public static final EntityType<SilkThread> THREAD_ENTITY = ModEntities.fleeting("silk_thread", SilkThread::new,
+            SilkThread.SIZE, SilkThread.SIZE, 8, 1);
     /** A ball of silk, and the web that it becomes. */
-    public static final EntityType<SilkWeb> WEB_ENTITY = silk("silk_web",
-            EntityType.Builder.<SilkWeb>of(SilkWeb::new, MobCategory.MISC).sized(SilkWeb.WIDTH, SilkWeb.HEIGHT).updateInterval(10));
+    public static final EntityType<SilkWeb> WEB_ENTITY = ModEntities.fleeting("silk_web", SilkWeb::new, SilkWeb.WIDTH, SilkWeb.HEIGHT, 8, 10);
 
     private static SoundEvent sound(String name) {
         return ModSounds.register("beast.web_spider." + name);
-    }
-
-    /** Silk is gone with its spider, so it is never saved. */
-    private static <T extends Entity> EntityType<T> silk(String name, EntityType.Builder<T> builder) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(name));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
-                builder.clientTrackingRange(8).noSave().noSummon().noLootTable().build(key));
     }
 
     /** Loads this class, which registers all of this. */

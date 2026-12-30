@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss.longthunder;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.boss.ArenaThing;
 import dev.spellbeasts.boss.Boss;
@@ -56,7 +57,8 @@ public final class LongThunderModule {
 
     public static final BossType<LongThunder> TYPE = BossType.register("long_thunder", LongThunder::new, 1.4F, 3.4F, Boss.attributes(500, 3.6),
             List.of(Boss.PHASE_CHANGE, LongThunder.VOLLEY, LongThunder.DIVE, LongThunder.GALE, LongThunder.SPOKES, LongThunder.BALLS),
-            StormheronModule.TYPE, new LongThunderArena(), SoundEvents.MUSIC_DISC_CREATOR, BossEvent.BossBarColor.BLUE);
+            StormheronModule.TYPE, new LongThunderArena(), SoundEvents.MUSIC_DISC_CREATOR,
+            new FighterSounds(CROAK, HURT, DEATH), BossEvent.BossBarColor.BLUE);
 
     private static Block registerBlock(String path, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id(path));

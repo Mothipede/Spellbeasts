@@ -18,7 +18,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.PotionTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -32,7 +31,6 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
  * The first beast: one hide that folds itself into a wolf, a tortoise and a heron. Each shape has its own attacks and falls
@@ -721,21 +719,6 @@ public final class Hundredhide extends Boss {
     }
 
     // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return HundredhideModule.RUSTLE;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return HundredhideModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return HundredhideModule.DEATH;
-    }
 
     /** The same paper sounds heavier or lighter in each shape. */
     @Override

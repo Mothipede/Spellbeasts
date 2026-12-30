@@ -20,6 +20,7 @@ public final class OwlModule {
 
     public static final BeastType<Owl> TYPE = BeastType.builder("owl", Owl::new)
             .size(0.95F, 1.75F).health(100).speed(4.2F)
+            .sounds(HOOT, HURT, DEATH)
             .gives(BeastGroup.FOREST, Enchantments.PROTECTION)
             .color(0xC98A3C)
             .attacks(Owl.SWOOP, Owl.TALONS, Owl.GUST, Owl.SNATCH, Owl.STARE, Owl.CARRY)

@@ -13,7 +13,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -627,22 +626,5 @@ public class Dartfrog extends BeastEntity {
     @Override
     public boolean causeFallDamage(double distance, float factor, DamageSource source) {
         return false;
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return DartfrogModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return DartfrogModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return DartfrogModule.DEATH;
     }
 }

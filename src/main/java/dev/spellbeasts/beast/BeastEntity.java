@@ -131,6 +131,11 @@ public abstract class BeastEntity extends Fighter {
     }
 
     @Override
+    protected final FighterSounds sounds() {
+        return beastType().sounds();
+    }
+
+    @Override
     public final List<Attack> attacks() {
         return beastType().attacks();
     }

@@ -9,7 +9,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -484,22 +483,5 @@ public final class Penguin extends BeastEntity {
     private BlockState groundBelow() {
         BlockState ground = getBlockStateOn();
         return ground.isAir() ? Blocks.SNOW_BLOCK.defaultBlockState() : ground;
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return PenguinModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return PenguinModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return PenguinModule.DEATH;
     }
 }

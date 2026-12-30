@@ -18,6 +18,7 @@ public final class GluttonHoundModule {
 
     public static final BeastType<GluttonHound> TYPE = BeastType.builder("glutton_hound", GluttonHound::new)
             .size(1.2F, 1.2F).health(120).speed(3.6F)
+            .sounds(BELLY, HURT, DEATH)
             .color(0xC4574E)
             .attacks(GluttonHound.GULP, GluttonHound.BELLY_FLOP, GluttonHound.INHALE, GluttonHound.EAT, GluttonHound.WHIRL)
             .power(new GluttonHoundPower())

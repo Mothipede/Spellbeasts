@@ -17,7 +17,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.BinaryAnimator;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -610,23 +609,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     // Sounds
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return MendingStagModule.BREATHE;
-    }
-
-    @Override
     public int getAmbientSoundInterval() {
         return 200;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return MendingStagModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return MendingStagModule.DEATH;
     }
 
     // Saving

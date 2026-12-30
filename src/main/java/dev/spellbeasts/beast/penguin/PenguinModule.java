@@ -24,6 +24,7 @@ public final class PenguinModule {
 
     public static final BeastType<Penguin> TYPE = BeastType.builder("penguin", Penguin::new)
             .size(0.95F, 1.8F).health(80).speed(3.2F)
+            .sounds(AMBIENT, HURT, DEATH)
             // In the water it is as fast as on land, and its leaps don't hurt it.
             .attributes(more -> more.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.SAFE_FALL_DISTANCE, 10)
                     .add(Attributes.KNOCKBACK_RESISTANCE, 0.4))

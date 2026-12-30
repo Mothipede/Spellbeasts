@@ -851,17 +851,7 @@ public final class Quarrymole extends BeastEntity {
     /** Its sniffing would give away where it is in the rock. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return isHidden() ? null : QuarrymoleModule.SNIFF;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return QuarrymoleModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return QuarrymoleModule.DEATH;
+        return isHidden() ? null : super.getAmbientSound();
     }
 
     // Saving

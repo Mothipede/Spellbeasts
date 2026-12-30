@@ -3,14 +3,11 @@ package dev.spellbeasts.beast;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.journal.JournalKeeper;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.ModStats;
-import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -27,10 +24,9 @@ import net.minecraft.world.phys.HitResult;
 
 /** A chained book in the air. It catches the weak beast it hits, or else drops where it lands. */
 public final class ThrownChainedBook extends ThrowableItemProjectile {
-    private static final ResourceKey<EntityType<?>> KEY = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("chained_book"));
-    public static final EntityType<ThrownChainedBook> TYPE = Registry.register(BuiltInRegistries.ENTITY_TYPE, KEY,
+    public static final EntityType<ThrownChainedBook> TYPE = ModEntities.register(Spellbeasts.id("chained_book"),
             EntityType.Builder.<ThrownChainedBook>of(ThrownChainedBook::new, MobCategory.MISC).noLootTable()
-                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10).build(KEY));
+                    .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10));
 
     private ThrownChainedBook(EntityType<ThrownChainedBook> type, Level level) {
         super(type, level);

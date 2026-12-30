@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.bat;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.util.WarningParticles;
@@ -10,8 +11,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -474,25 +473,10 @@ public final class Bat extends BeastEntity {
         }
     }
 
-    // Voice
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return BatModule.CHATTER;
-    }
+    // Sounds
 
     @Override
     public int getAmbientSoundInterval() {
         return 120;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return BatModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return BatModule.DEATH;
     }
 }

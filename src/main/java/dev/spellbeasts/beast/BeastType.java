@@ -3,15 +3,15 @@ package dev.spellbeasts.beast;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.power.BeastPower;
+import dev.spellbeasts.util.ModEntities;
 import java.util.List;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -26,6 +26,7 @@ import org.jspecify.annotations.Nullable;
 /**
  * Everything about a beast that is data. Make one with {@link #builder}; that also registers the entity and its spawn egg.
  *
+ * @param sounds       its voice
  * @param power        what it does in an item
  * @param color        its colour in text, essence and spawn egg, as {@code 0xRRGGBB}
  * @param attacks      all its attacks; the order must not depend on anything, because it is sent to clients by number
@@ -44,7 +45,7 @@ import org.jspecify.annotations.Nullable;
  * @param scale        how much larger it is than its model file and {@link Builder#size} say
  * @param rareScale    how much larger again a rare one is
  */
-public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, BeastPower power, int color,
+public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> entity, FighterSounds sounds, BeastPower power, int color,
                                                List<Attack> attacks, int noticeRange, @Nullable SpawnRule spawns,
                                                boolean underground, boolean swims, boolean curse, @Nullable Item bait,
                                                boolean sleeps, @Nullable BeastGroup group,
@@ -90,6 +91,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private float height = 1;
         private float eyeHeight = 0.85F;
         private boolean fireImmune;
+        private FighterSounds sounds = FighterSounds.VANILLA;
         private BeastPower power = new BeastPower();
         private int color = 0xFFFFFF;
         private List<Attack> attacks = List.of();
@@ -140,6 +142,12 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
 
         public Builder<T> fireImmune() {
             fireImmune = true;
+            return this;
+        }
+
+        /** @param ambient null if it has no voice */
+        public Builder<T> sounds(@Nullable SoundEvent ambient, SoundEvent hurt, SoundEvent death) {
+            sounds = new FighterSounds(ambient, hurt, death);
             return this;
         }
 
@@ -234,11 +242,10 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             if (fireImmune) {
                 entityBuilder.fireImmune();
             }
-            ResourceKey<EntityType<?>> entityKey = ResourceKey.create(Registries.ENTITY_TYPE, id);
-            EntityType<T> entity = Registry.register(BuiltInRegistries.ENTITY_TYPE, entityKey, entityBuilder.build(entityKey));
+            EntityType<T> entity = ModEntities.register(id, entityBuilder);
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, power, color, attacks, noticeRange, spawns, underground, swims, curse,
+            BeastType<T> type = new BeastType<>(id, entity, sounds, power, color, attacks, noticeRange, spawns, underground, swims, curse,
                     bait, sleeps, group, gives, givesInNether, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;

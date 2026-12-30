@@ -12,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -436,20 +435,5 @@ public class RockBeetle extends BeastEntity {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         playSound(RockBeetleModule.STEP, 0.3F, 1);
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return RockBeetleModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return RockBeetleModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return RockBeetleModule.DEATH;
     }
 }

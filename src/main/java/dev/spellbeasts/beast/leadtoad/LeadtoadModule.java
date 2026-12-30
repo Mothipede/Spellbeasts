@@ -26,6 +26,7 @@ public final class LeadtoadModule {
 
     public static final BeastType<Leadtoad> TYPE = BeastType.builder("leadtoad", Leadtoad::new)
             .size(1.05F, 0.75F).health(120).speed(2.5F).fireImmune()
+            .sounds(AMBIENT, HURT, DEATH)
             // Nothing pushes it. What bats it away in the air sets its speed directly.
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1).add(Attributes.EXPLOSION_KNOCKBACK_RESISTANCE, 1))
             .color(0x7C7F92)

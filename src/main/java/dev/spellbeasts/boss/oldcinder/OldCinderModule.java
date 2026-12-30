@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss.oldcinder;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
@@ -39,7 +40,8 @@ public final class OldCinderModule {
 
     public static final BossType<OldCinder> TYPE = BossType.register("old_cinder", OldCinder::new, 2, 2.2F, Boss.attributes(750, 4.8),
             List.of(Boss.PHASE_CHANGE, OldCinder.LUNGE, OldCinder.SWIPE, OldCinder.TAIL, OldCinder.BREATH, OldCinder.WILDFIRE, OldCinder.HOWL),
-            EmberwolfModule.TYPE, new OldCinderArena(), SoundEvents.MUSIC_DISC_PRECIPICE, BossEvent.BossBarColor.RED);
+            EmberwolfModule.TYPE, new OldCinderArena(), SoundEvents.MUSIC_DISC_PRECIPICE,
+            new FighterSounds(AMBIENT, HURT, DEATH), BossEvent.BossBarColor.RED);
 
     private static Block registerTank() {
         ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("water_tank"));

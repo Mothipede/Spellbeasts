@@ -22,6 +22,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -137,6 +138,26 @@ public abstract class Fighter extends Monster {
 
     /** All its attacks. The order must not depend on anything, because clients are sent the number. */
     public abstract List<Attack> attacks();
+
+    /** Its voice. */
+    protected FighterSounds sounds() {
+        return FighterSounds.VANILLA;
+    }
+
+    @Override
+    protected @Nullable SoundEvent getAmbientSound() {
+        return sounds().ambient();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return sounds().hurt();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return sounds().death();
+    }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {

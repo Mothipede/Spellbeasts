@@ -20,7 +20,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -1096,23 +1095,6 @@ public final class Mockmonkey extends BeastEntity {
     @Override
     public int getMaxFallDistance() {
         return 16;
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return MockmonkeyModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return MockmonkeyModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return MockmonkeyModule.DEATH;
     }
 
     // Saving

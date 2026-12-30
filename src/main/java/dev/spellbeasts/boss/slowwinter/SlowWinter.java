@@ -16,7 +16,6 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -434,22 +433,5 @@ public final class SlowWinter extends Boss {
             fires.reset();
             fires = null;
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return SlowWinterModule.VOICE;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return SlowWinterModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return SlowWinterModule.DEATH;
     }
 }

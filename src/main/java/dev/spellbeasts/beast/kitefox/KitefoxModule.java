@@ -27,6 +27,7 @@ public final class KitefoxModule {
 
     public static final BeastType<Kitefox> TYPE = BeastType.builder("kitefox", Kitefox::new)
             .size(1.3F, 1.3F).health(115).speed(4.2F)
+            .sounds(AMBIENT, HURT, DEATH)
             .color(0xC5672B)
             .attacks(Kitefox.GUST, Kitefox.DIVE, Kitefox.WHIRL, Kitefox.RAZOR, Kitefox.DOWNBURST)
             .rareAttacks(Kitefox.RAZOR, Kitefox.DOWNBURST).rareScale(1.3F)

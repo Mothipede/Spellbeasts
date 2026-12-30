@@ -1,17 +1,12 @@
 package dev.spellbeasts.beast.riptail;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -34,6 +29,7 @@ public final class RiptailModule {
 
     public static final BeastType<Riptail> TYPE = BeastType.builder("riptail", Riptail::new)
             .size(1.1F, 1).health(110).speed(4.2F)
+            .sounds(AMBIENT, HURT, DEATH)
             .color(0x2F9E9A)
             .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP, Riptail.BITE, Riptail.FRENZY, Riptail.MAELSTROM)
             .rareAttacks(Riptail.FRENZY, Riptail.MAELSTROM).rareScale(1.4F)
@@ -45,18 +41,12 @@ public final class RiptailModule {
             .register();
 
     /** Its stone. Part of the otter and no item, so it is never saved. */
-    public static final EntityType<RiptailStone> STONE = stone();
+    // Only the server knows its way, so clients hear of every step.
+    public static final EntityType<RiptailStone> STONE = ModEntities.fleeting("riptail_stone", RiptailStone::new,
+            RiptailStone.SIZE, RiptailStone.SIZE, 8, 1);
 
     private static SoundEvent sound(String name) {
         return ModSounds.register("beast.riptail." + name);
-    }
-
-    private static EntityType<RiptailStone> stone() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("riptail_stone"));
-        // Only the server knows its way, so clients hear of every step.
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<RiptailStone>of(RiptailStone::new, MobCategory.MISC)
-                .sized(RiptailStone.SIZE, RiptailStone.SIZE).clientTrackingRange(8).updateInterval(1)
-                .noSave().noSummon().noLootTable().build(key));
     }
 
     /** Loads this class, which registers all of this. */

@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.goldwing;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
@@ -16,7 +17,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -943,23 +943,6 @@ public final class Goldwing extends BeastEntity {
                         .forEach(item -> Fetch.bring(item, owner));
             }
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return GoldwingModule.RATTLE;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return GoldwingModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return GoldwingModule.DEATH;
     }
 
     // Saving. The loot is saved as an item in the hand.

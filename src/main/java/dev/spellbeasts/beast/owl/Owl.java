@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.owl;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
@@ -9,8 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -508,22 +507,7 @@ public final class Owl extends BeastEntity {
     // Voice. Its wings have none: that is what makes it an owl.
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return OwlModule.HOOT;
-    }
-
-    @Override
     public int getAmbientSoundInterval() {
         return 160;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return OwlModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return OwlModule.DEATH;
     }
 }

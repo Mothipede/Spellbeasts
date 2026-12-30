@@ -10,6 +10,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 public final class RazorbackModule {
     public static final BeastType<Razorback> TYPE = BeastType.builder("razorback", Razorback::new)
             .size(1.3F, 1.4F).health(140).speed(3)
+            .sounds(Razorback.AMBIENT, Razorback.HURT, Razorback.DEATH)
             .color(0xC9B79A)
             .gives(BeastGroup.PLAINS, Enchantments.SHARPNESS, Enchantments.LUNGE)
             .power(new RazorbackPower())
