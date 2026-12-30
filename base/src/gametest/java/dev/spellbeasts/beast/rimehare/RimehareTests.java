@@ -491,7 +491,7 @@ public final class RimehareTests {
         RareFights.assertUsesAll(helper, RimehareModule.TYPE, false, 1600);
     }
 
-    @GameTest(structure = ARENA, maxTicks = 200)
+    @GameTest(structure = ARENA, maxTicks = 1200)
     public void theFrenzyIsThreeLeaps(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Rimehare hare = hare(helper, player, START, 3);

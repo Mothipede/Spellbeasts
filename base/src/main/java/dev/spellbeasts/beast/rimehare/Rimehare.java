@@ -93,6 +93,7 @@ public final class Rimehare extends BeastEntity {
     private static final double BOX_RANGE = 3.6;
     private static final double BOX_SPEED = (double) BOX.reach() / BOX.active();
     private static final int REST = 28;
+    private static final int UP_CLOSE_BEFORE_TRACK = 2;
 
     static final int FRENZY_LEAPS = 3;
     private static final double FRENZY_SPEED = (double) FRENZY.reach() / FRENZY.active();
@@ -136,11 +137,10 @@ public final class Rimehare extends BeastEntity {
     private int racingTo;
 
     private long bloomAgainAt;
-    /** What it did last to someone close by, or null. First it kicks, then it boxes, then it makes room for a track. */
-    private @Nullable Attack lastUpClose;
+    /** How often it has kicked or boxed since its last track. */
+    private int upCloseSinceTrack;
 
     private long rareAgainAt;
-    private boolean isThornsNext;
     private int leapsLeft;
     /** The way of the first ray. */
     private float thornsYaw;
@@ -153,6 +153,10 @@ public final class Rimehare extends BeastEntity {
 
     // Choosing
 
+    /**
+     * Up close it kicks and boxes, but after two of those it wants its track. A rare one leaps after those who keep away, and
+     * lets thorns grow round it when somebody won't.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (isHelper()) {
@@ -163,44 +167,30 @@ public final class Rimehare extends BeastEntity {
         }
         if (isTrackReady) {
             isTrackReady = false;
-            lastUpClose = null;
+            upCloseSinceTrack = 0;
             return TRACK;
         }
         if (canBloom(target)) {
             return BLOOM;
         }
-        if (distance < KICK_RANGE && lastUpClose == null) {
-            lastUpClose = KICK;
-            return KICK;
-        }
-        if (distance < BOX_RANGE && lastUpClose == KICK) {
-            lastUpClose = BOX;
-            return BOX;
-        }
-        Attack rare = pickRareAttack(target, distance);
-        if (rare != null) {
-            return rare;
-        }
-        if (distance < (isWeak() ? LOOP_RANGE : LAY_RANGE) && onGround() && level().getGameTime() >= layAgainAt
-                && getSensing().hasLineOfSight(target)) {
+        boolean sees = getSensing().hasLineOfSight(target);
+        boolean isNear = upCloseSinceTrack < UP_CLOSE_BEFORE_TRACK;
+        boolean canDoMore = isRare() && onGround() && sees && lastAttack() != null && level().getGameTime() >= rareAgainAt;
+        Attack next = choose()
+                .add(isNear && distance < KICK_RANGE, KICK, 4)
+                .add(isNear && distance < BOX_RANGE && lastAttack() != null, BOX, 3)
+                .add(canDoMore && distance <= FRENZY_RANGE, FRENZY, distance > BOX_RANGE ? 5 : 2)
+                .add(canDoMore && distance <= THORNS_RANGE, THORNS, isCrowded() ? 8 : 2)
+                .pick();
+        if (next == KICK || next == BOX) {
+            upCloseSinceTrack++;
+        } else if (next != null) {
+            rareAgainAt = level().getGameTime() + RARE_INTERVAL;
+            leapsLeft = FRENZY_LEAPS;
+        } else if (distance < (isWeak() ? LOOP_RANGE : LAY_RANGE) && onGround() && level().getGameTime() >= layAgainAt && sees) {
             startTrack(target);
         }
-        return null;
-    }
-
-    /** By turns, and only now and then. */
-    private @Nullable Attack pickRareAttack(LivingEntity target, double distance) {
-        if (!isRare() || level().getGameTime() < rareAgainAt || !onGround() || !getSensing().hasLineOfSight(target)
-                || distance > (isThornsNext ? THORNS_RANGE : FRENZY_RANGE)) {
-            return null;
-        }
-        rareAgainAt = level().getGameTime() + RARE_INTERVAL;
-        isThornsNext = !isThornsNext;
-        if (isThornsNext) {
-            leapsLeft = FRENZY_LEAPS;
-            return FRENZY;
-        }
-        return THORNS;
+        return next;
     }
 
     @Override
@@ -391,7 +381,7 @@ public final class Rimehare extends BeastEntity {
         dropTrack();
         layAgainAt = level().getGameTime() + 40;
         // Where there is no room for a track, it still has its hind legs.
-        lastUpClose = null;
+        upCloseSinceTrack = 0;
     }
 
     private void dropTrack() {

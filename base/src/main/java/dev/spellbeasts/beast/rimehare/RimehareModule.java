@@ -27,7 +27,7 @@ public final class RimehareModule {
     static final SoundEvent BREAK_PLATE = sound("break_plate");
 
     public static final BeastType<Rimehare> TYPE = BeastType.builder("rimehare", Rimehare::new)
-            .size(1, 1.3F).health(120).speed(4)
+            .size(1, 1.3F).health(150).speed(4)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0xA9DDF0)
             .attacks(Rimehare.TRACK, Rimehare.KICK, Rimehare.BLOOM, Rimehare.LEAP, Rimehare.BOX,
