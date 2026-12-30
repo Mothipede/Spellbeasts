@@ -368,7 +368,7 @@ final class MountainLair extends LairDesign {
             throne(level, chunk);
             nest(level, chunk);
             put(level, chunk, skull(7), HX - 9, FLOOR, HZ + 2);
-            put(level, chunk, log(Blocks.BONE_BLOCK, Direction.Axis.X), HX - 9, FLOOR, HZ + 4);
+            put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), HX - 9, FLOOR, HZ + 4);
             wayLight(level, chunk, THROAT, C - 1, F + 3);
             wayLight(level, chunk, THROAT, C - 8, F + 10);
             candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX + 5, FLOOR, HZ - 9, 3);

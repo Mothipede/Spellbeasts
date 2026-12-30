@@ -388,7 +388,7 @@ final class ForestLair extends LairDesign {
             }
         }
 
-        /** Woven from branches and bones, in the corner furthest from the way in. */
+        /** Woven from branches and roots, in the corner furthest from the way in. */
         private void nest(WorldGenLevel level, BoundingBox chunk) {
             int x0 = HX - 7;
             int z0 = HZ - 5;
@@ -401,7 +401,7 @@ final class ForestLair extends LairDesign {
                     if (away > 2.1) {
                         Direction.Axis along = Math.abs(x - x0) > Math.abs(z - z0) ? Direction.Axis.Z : Direction.Axis.X;
                         int kind = chance(x, 57, z, 6);
-                        put(level, chunk, kind == 0 ? log(Blocks.BONE_BLOCK, along) : kind < 3 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : log(wood.stripped, along), x, FLOOR, z);
+                        put(level, chunk, kind < 3 ? Blocks.MANGROVE_ROOTS.defaultBlockState() : log(wood.stripped, along), x, FLOOR, z);
                     } else {
                         put(level, chunk, chance(x, 58, z, 3) == 0 ? Blocks.HAY_BLOCK : wood.moss, x, FLOOR - 1, z);
                         put(level, chunk, Blocks.AIR, x, FLOOR, z);

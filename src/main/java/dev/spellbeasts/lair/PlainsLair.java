@@ -381,7 +381,7 @@ final class PlainsLair extends LairDesign {
                         fill(level, chunk, Blocks.SPRUCE_SLAB, Math.min(x, deep), FLOOR + 1, z, Math.max(x, deep), FLOOR + 1, z + 1);
                         candles(level, chunk, Blocks.CANDLE, deep, FLOOR + 1, z - 1, 2);
                     } else if (kind == 1) {
-                        put(level, chunk, log(Blocks.BONE_BLOCK, Direction.Axis.Z), deep, FLOOR + 1, z);
+                        put(level, chunk, Blocks.WOOL_SLAB.white(), deep, FLOOR + 1, z);
                         put(level, chunk, Blocks.COBWEB, deep, FLOOR + 2, z + 1);
                     } else {
                         put(level, chunk, Blocks.DECORATED_POT, x, FLOOR + 1, z + 1);
@@ -414,7 +414,7 @@ final class PlainsLair extends LairDesign {
                 candles(level, chunk, Blocks.DYED_CANDLE.red(), C + side * 5, FLOOR + 1, SWORD - 1, 2);
                 put(level, chunk, Blocks.DECORATED_POT, C + side * 4, FLOOR + 1, HALL_END);
             }
-            put(level, chunk, log(Blocks.BONE_BLOCK, Direction.Axis.X), C + 1, FLOOR + 2, SWORD);
+            put(level, chunk, Blocks.WOOL.red(), C + 1, FLOOR + 2, SWORD);
             put(level, chunk, skull(1), C + 2, FLOOR + 3, SWORD - 1);
             loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR + 1, HALL_END);
             put(level, chunk, Blocks.DYED_TERRACOTTA.red(), C, FLOOR + 3, HALL_END + 1);

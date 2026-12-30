@@ -320,7 +320,7 @@ public final class CampPiece extends SitePiece {
             // It has been gone for a while, or hasn't been caught yet.
             at.put(Blocks.CARPET.pick(DyeColor.YELLOW), 2, 2, 5);
             at.put(Blocks.IRON_CHAIN, 4, 4, 5);
-            at.put(Blocks.BONE_BLOCK, 4, 2, 5);
+            at.put(Blocks.HAY_BLOCK, 4, 2, 5);
             return;
         }
         BlockPos middle = at.world(3, 2, 4);

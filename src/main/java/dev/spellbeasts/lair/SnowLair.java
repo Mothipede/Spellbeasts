@@ -330,7 +330,7 @@ final class SnowLair extends LairDesign {
             }
         }
 
-        /** Clear ice over the bones of something with a long tail. */
+        /** Clear ice over a pine that fell into the water, with its roots. */
         private void pool(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 10; x <= C + 10; x++) {
                 for (int z = CAVE - 9; z <= CAVE + 9; z++) {
@@ -343,15 +343,14 @@ final class SnowLair extends LairDesign {
                     put(level, chunk, Blocks.BLUE_ICE, x, FLOOR - 3, z);
                 }
             }
-            Block bone = Blocks.BONE_BLOCK;
             for (int along = -6; along <= 6; along++) {
                 int bend = (int) Math.round(1.6 * Math.sin(along * 0.45));
-                put(level, chunk, log(bone, Direction.Axis.X), C + along, FLOOR - 2, CAVE + bend);
+                put(level, chunk, log(Blocks.SPRUCE_LOG, Direction.Axis.X), C + along, FLOOR - 2, CAVE + bend);
                 if (along >= -2 && along <= 4 && along % 2 == 0) {
                     int length = along == 4 || along == -2 ? 2 : 3;
                     for (int side : new int[] {-1, 1}) {
                         for (int i = 1; i <= length; i++) {
-                            put(level, chunk, log(bone, Direction.Axis.Z), C + along - (i == length ? 1 : 0), FLOOR - 2, CAVE + bend + side * i);
+                            put(level, chunk, log(Blocks.SPRUCE_LOG, Direction.Axis.Z), C + along - (i == length ? 1 : 0), FLOOR - 2, CAVE + bend + side * i);
                         }
                     }
                 }
@@ -359,7 +358,7 @@ final class SnowLair extends LairDesign {
             for (int i = 0; i < 3; i++) {
                 for (int side = -1; side <= 1; side++) {
                     if (!(i == 1 && side != 0) || i == 0) {
-                        put(level, chunk, bone, C + 6 + i, FLOOR - 2, CAVE + 1 + side);
+                        put(level, chunk, Blocks.SPRUCE_WOOD, C + 6 + i, FLOOR - 2, CAVE + 1 + side);
                     }
                 }
             }
@@ -420,8 +419,8 @@ final class SnowLair extends LairDesign {
                 put(level, chunk, Blocks.PACKED_ICE_BRICKS, C + at[0], FLOOR, CAVE + at[1]);
                 put(level, chunk, Blocks.SOUL_LANTERN, C + at[0], FLOOR + 1, CAVE + at[1]);
             }
-            put(level, chunk, log(Blocks.BONE_BLOCK, Direction.Axis.Z), C - 9, FLOOR, CAVE + 1);
-            put(level, chunk, log(Blocks.BONE_BLOCK, Direction.Axis.X), C + 9, FLOOR, CAVE - 1);
+            put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), C - 9, FLOOR, CAVE + 1);
+            put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), C + 9, FLOOR, CAVE - 1);
             skull(level, chunk, C + 9, FLOOR, CAVE + 1, 13);
         }
 

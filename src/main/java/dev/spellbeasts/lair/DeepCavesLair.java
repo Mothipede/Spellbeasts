@@ -583,7 +583,7 @@ final class DeepCavesLair extends LairDesign {
             for (int[] at : new int[][] {{-15, -3}, {10, 11}}) {
                 put(level, chunk, Blocks.SOUL_LANTERN, C + at[0], 0, MIDDLE + at[1]);
             }
-            put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.Z), C - 6, FLOOR, MIDDLE + 7);
+            put(level, chunk, Blocks.DECORATED_POT, C - 6, FLOOR, MIDDLE + 7);
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 11), C - 5, FLOOR, MIDDLE + 6);
         }
     }

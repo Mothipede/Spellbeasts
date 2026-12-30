@@ -565,7 +565,7 @@ final class CavesLair extends LairDesign {
             lamp(level, chunk, C + 9, PIT, MIDDLE - 6, 2);
             put(level, chunk, Blocks.COBBLESTONE_SLAB, C - 9, PIT, MIDDLE);
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 12), C - 8, PIT, MIDDLE - 4);
-            put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.X), C + 10, PIT, MIDDLE - 4);
+            put(level, chunk, along(Blocks.STRIPPED_OAK_LOG, Direction.Axis.X), C + 10, PIT, MIDDLE - 4);
         }
     }
 }

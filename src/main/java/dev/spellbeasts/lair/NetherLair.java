@@ -87,6 +87,7 @@ final class NetherLair extends LairDesign {
         private static final Block STAIR = Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS;
         private static final Block SPIKE = Blocks.POLISHED_BLACKSTONE_BRICK_WALL;
         private static final Block COLUMN = Blocks.POLISHED_BASALT;
+        private static final Block TOOTH = Blocks.CALCITE;
 
         /** 0 for netherrack, 1 for the valleys of soul sand and 2 for basalt. */
         private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
@@ -143,8 +144,8 @@ final class NetherLair extends LairDesign {
             for (int[] at : new int[][] {{6, 15, 9}}) {
                 lie(level, chunk, FRONT, skull(Blocks.WITHER_SKELETON_SKULL, at[2]), C + at[0], at[1]);
             }
-            lie(level, chunk, FRONT, along(Blocks.BONE_BLOCK, Direction.Axis.X), C + 7, 16);
-            lie(level, chunk, FRONT, along(Blocks.BONE_BLOCK, Direction.Axis.Z), C - 8, 17);
+            lie(level, chunk, FRONT, along(COLUMN, Direction.Axis.X), C + 7, 16);
+            lie(level, chunk, FRONT, along(COLUMN, Direction.Axis.Z), C - 8, 17);
         }
 
         /** How wide the face is at this height, to one side. */
@@ -222,7 +223,7 @@ final class NetherLair extends LairDesign {
                 for (int side : new int[] {-1, 1}) {
                     put(level, chunk, SMOOTH, C + side * half, 0, z);
                     if (Math.floorMod(z, 2) == 0) {
-                        put(level, chunk, Blocks.BONE_BLOCK, C + side * half, 1, z);
+                        put(level, chunk, TOOTH, C + side * half, 1, z);
                         if (z >= GATE - 5) {
                             put(level, chunk, Blocks.QUARTZ_SLAB, C + side * half, 2, z);
                         }
@@ -232,11 +233,11 @@ final class NetherLair extends LairDesign {
             mix(level, chunk, TONGUE, C - 1, -1, GATE - 8, C + 1, -1, GATE + 4);
             // Fangs, two long ones and short ones between them.
             for (int side : new int[] {-2, 2}) {
-                fill(level, chunk, Blocks.BONE_BLOCK, C + side, 3, GATE - 3, C + side, 4, GATE - 3);
+                fill(level, chunk, TOOTH, C + side, 3, GATE - 3, C + side, 4, GATE - 3);
                 put(level, chunk, Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(
                         BlockStateProperties.VERTICAL_DIRECTION, Direction.DOWN), C + side, 2, GATE - 3);
             }
-            put(level, chunk, Blocks.BONE_BLOCK, C, 4, GATE - 3);
+            put(level, chunk, TOOTH, C, 4, GATE - 3);
             stair(level, chunk, Blocks.QUARTZ_STAIRS, AHEAD, Half.TOP, C - 1, 4, GATE - 3);
             stair(level, chunk, Blocks.QUARTZ_STAIRS, AHEAD, Half.TOP, C + 1, 4, GATE - 3);
         }
@@ -260,7 +261,7 @@ final class NetherLair extends LairDesign {
                                 int blockY = (int) Math.round(y) + dy;
                                 int blockZ = (int) Math.round(z) + dz;
                                 if (Math.hypot(Math.hypot(blockX - x, blockY - y), blockZ - z) <= thick) {
-                                    Block block = blockX < 10 ? SMOOTH : Blocks.BONE_BLOCK;
+                                    Block block = blockX < 10 ? SMOOTH : COLUMN;
                                     if (block == SMOOTH) {
                                         put(level, chunk, block, C + side * blockX, blockY, blockZ);
                                     } else {
@@ -528,11 +529,11 @@ final class NetherLair extends LairDesign {
                 put(level, chunk, Blocks.SHROOMLIGHT, C + side, FLOOR + 5, HALL_END);
                 stair(level, chunk, STAIR, AHEAD, Half.TOP, C + side, FLOOR + 6, HALL_END - 1);
                 stair(level, chunk, STAIR, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 2, FLOOR + 6, HALL_END - 1);
-                put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.X), C + side * 3, FLOOR + 7, HALL_END - 1);
-                put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.X), C + side * 4, FLOOR + 7, HALL_END - 1);
-                put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.Y), C + side * 5, FLOOR + 8, HALL_END - 1);
-                put(level, chunk, along(Blocks.BONE_BLOCK, Direction.Axis.Y), C + side * 5, FLOOR + 9, HALL_END - 1);
-                put(level, chunk, Blocks.BONE_BLOCK, C + side, FLOOR + 3, HALL_END);
+                put(level, chunk, along(COLUMN, Direction.Axis.X), C + side * 3, FLOOR + 7, HALL_END - 1);
+                put(level, chunk, along(COLUMN, Direction.Axis.X), C + side * 4, FLOOR + 7, HALL_END - 1);
+                put(level, chunk, along(COLUMN, Direction.Axis.Y), C + side * 5, FLOOR + 8, HALL_END - 1);
+                put(level, chunk, along(COLUMN, Direction.Axis.Y), C + side * 5, FLOOR + 9, HALL_END - 1);
+                put(level, chunk, TOOTH, C + side, FLOOR + 3, HALL_END);
                 // The arms of the seat.
                 stair(level, chunk, Blocks.NETHER_BRICK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 2, FLOOR + 1, HALL_END - 1);
             }
