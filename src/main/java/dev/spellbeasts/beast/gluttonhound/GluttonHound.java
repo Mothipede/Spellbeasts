@@ -31,17 +31,30 @@ import org.jspecify.annotations.Nullable;
 
 /** Eats its prey's food to heal, and would rather eat than fight. Something rotten among it makes it sick. */
 public final class GluttonHound extends BeastEntity {
-    static final Attack GULP = new Attack("gulp", 16, 5, 16, 3.5F, 11);
+    static final Attack GULP = new Attack("gulp", 16, 5, 16, 2.4F, 11);
     static final Attack BELLY_FLOP = new Attack("belly_flop", 20, 9, 26, 2.5F, 17);
     static final Attack INHALE = new Attack("inhale", 20, 40, 20, 7, 14);
+    /** Round once, with all of its broken chain flying. For whoever got behind it. */
+    static final Attack WHIRL = new Attack("whirl", 14, 8, 22, 2.4F, 10);
     /** No attack, only a meal off the ground. It bites at {@link #BITE_AT}, long before the "wind-up" is over. */
     static final Attack EAT = new Attack("eat", 12, 1, 11, 0, 0);
 
     private static final int BITE_AT = 6;
     /** As far as its neck stretches. The game takes it no closer than a block, so less would leave it standing there. */
     private static final double BITE_REACH = 1.2;
+    /** It bites from this near. The jaws themselves don't reach so far, but it lunges with them. */
+    private static final double GULP_FROM = 3.5;
     /** Blocks a tick that it lunges with a bite, because nobody stands still in front of its jaws. */
-    private static final double GULP_STEP = 0.25;
+    private static final double GULP_STEP = 0.5;
+    /** Its jaws fall shut this many ticks into the lunge. */
+    private static final int JAWS_SHUT = 2;
+    private static final double WHIRL_FROM = 3.2;
+    private static final int WHIRL_EVERY = 100;
+    /** Degrees, clockwise from its nose: where the chain lies when the whirl begins, and how far it flies. See the animation. */
+    private static final double CHAIN_FROM = 142;
+    private static final double CHAIN_FLIES = 510;
+    /** What the chain sweeps over in one tick, and a little more. */
+    private static final float CHAIN_WIDTH = 110;
     /** It hops at the end of the wind-up. So the aim is fixed 12 ticks before it lands, which is time to get out from under it. */
     private static final int LANDS_AT = 26;
     private static final double HOP = 5;
@@ -73,6 +86,7 @@ public final class GluttonHound extends BeastEntity {
 
     private int sickTicks;
     private int inhaleWait;
+    private int whirlWait;
     /** The food on the ground that it is going for, or null. */
     private @Nullable ItemEntity food;
 
@@ -227,6 +241,7 @@ public final class GluttonHound extends BeastEntity {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
         inhaleWait--;
+        whirlWait--;
     }
 
     @Override
@@ -247,11 +262,28 @@ public final class GluttonHound extends BeastEntity {
         if (food != null || distance > INHALE.reach() || !hasLineOfSight(target)) {
             return null;
         }
+        if (canWhirlAt(target)) {
+            whirlWait = WHIRL_EVERY;
+            return WHIRL;
+        }
         if (inhaleWait <= 0) {
             inhaleWait = INHALE_EVERY;
             return INHALE;
         }
-        return distance < GULP.reach() ? GULP : BELLY_FLOP;
+        return distance < GULP_FROM ? GULP : BELLY_FLOP;
+    }
+
+    /** Whether this one stands close behind it. To run round it is the answer to its breath, but nobody should stay there. */
+    private boolean canWhirlAt(LivingEntity target) {
+        Vec3 to = target.position().subtract(position()).multiply(1, 0, 1);
+        return whirlWait <= 0 && distanceTo(target) < WHIRL_FROM
+                && to.normalize().dot(Vec3.directionFromRotation(0, yBodyRot)) < -0.2;
+    }
+
+    /** It doesn't turn to the one behind it first. */
+    @Override
+    protected float turnSpeed() {
+        return currentAttack() == WHIRL ? 0 : super.turnSpeed();
     }
 
     @Override
@@ -271,6 +303,10 @@ public final class GluttonHound extends BeastEntity {
         if (attack == EAT) {
             return isWeak() ? REST_AFTER_MEAL_WHEN_WEAK : 10;
         }
+        if ((attack == INHALE || attack == BELLY_FLOP) && getTarget() != null && canWhirlAt(getTarget())) {
+            // At once, before it has turned round.
+            return 0;
+        }
         return super.restAfter(attack);
     }
 
@@ -286,11 +322,15 @@ public final class GluttonHound extends BeastEntity {
             }
         } else if (attack == GULP) {
             if (attack.isActive(tick)) {
-                strikeInFront(attack, 60);
                 dash(GULP_STEP);
+                if (tick >= attack.windUp() + JAWS_SHUT) {
+                    strikeInFront(attack, 60);
+                }
             }
         } else if (attack == INHALE) {
             tickInhale(level, tick);
+        } else if (attack == WHIRL) {
+            tickWhirl(tick);
         } else {
             tickBellyFlop(level, tick);
         }
@@ -300,6 +340,17 @@ public final class GluttonHound extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == GULP && victim instanceof ServerPlayer player && level() instanceof ServerLevel level) {
             eatFromHotbar(level, player);
+        }
+    }
+
+    private void tickWhirl(int tick) {
+        if (tick < WHIRL.windUp() ? tick % 5 == 0 : tick == WHIRL.windUp()) {
+            playSound(GluttonHoundModule.CHAIN, tick == WHIRL.windUp() ? 1.4F : 0.8F, tick == WHIRL.windUp() ? 0.7F : 1.1F);
+        }
+        if (WHIRL.isActive(tick)) {
+            // Only where the chain is right now, so whoever sees it coming still has a moment.
+            double flown = (tick - WHIRL.windUp() + 0.5) / WHIRL.active();
+            strikeToward(aim().yRot((float) -Math.toRadians(CHAIN_FROM + CHAIN_FLIES * flown)), WHIRL, CHAIN_WIDTH);
         }
     }
 

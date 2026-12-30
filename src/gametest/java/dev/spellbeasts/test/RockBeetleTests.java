@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.rockbeetle.BeetleStone;
+import dev.spellbeasts.beast.rockbeetle.RockBeetle;
 import dev.spellbeasts.beast.rockbeetle.RockBeetleModule;
 import java.util.HashSet;
 import java.util.List;
@@ -127,6 +128,20 @@ public final class RockBeetleTests {
     }
 
     @GameTest(maxTicks = 60)
+    public void whoeverItBitesGoesOverItsBack(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2.2));
+        attack(helper, "bite", MIDDLE);
+        helper.runAtTickTime(20, () -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "It should bite");
+            Vec3 way = player.getDeltaMovement();
+            helper.assertTrue(way.z < -0.4 && way.y > 0.4, "They should fly up and backwards over it, not " + way);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 60)
     public void theRushHitsWhatIsInItsWay(GameTestHelper helper) {
         Fixtures.floor(helper);
         LivingEntity ahead = cow(helper, START.add(0, 0, 3.5));
@@ -190,6 +205,34 @@ public final class RockBeetleTests {
         helper.runAtTickTime(45, () -> {
             helper.assertValueEqual(ahead.getHealth(), 29F, "health of the one in front");
             helper.assertValueEqual(behind.getHealth(), 29F, "health of the one behind");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 220)
+    public void burstCrystalsOnlyGrowBackOutOfAMeal(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 2.5));
+        player.setGameMode(GameType.CREATIVE);
+        RockBeetle beetle = (RockBeetle) attack(helper, "shatter", MIDDLE);
+        beetle.setRare(true);
+        helper.assertFalse(beetle.isBare(), "It begins with its crystals");
+        Attack spew = RockBeetleModule.TYPE.attacks().stream().filter(one -> one.name().equals("spew")).findFirst().orElseThrow();
+        helper.runAtTickTime(30, () -> {
+            helper.assertTrue(beetle.isBare(), "They should have flown off");
+            Poses.attack(beetle, spew);
+        });
+        helper.runAtTickTime(50, () -> {
+            hit(player, beetle, 4);
+            helper.assertTrue(beetle.isOpen(), "It should choke");
+        });
+        helper.runAtTickTime(110, () -> {
+            helper.assertTrue(beetle.isBare(), "It has eaten nothing");
+            Poses.attack(beetle, spew);
+        });
+        helper.runAtTickTime(110 + spew.windUp() + 3, () -> {
+            helper.assertFalse(beetle.isBare(), "They should be back after a meal");
+            Fixtures.leave(player);
             helper.succeed();
         });
     }

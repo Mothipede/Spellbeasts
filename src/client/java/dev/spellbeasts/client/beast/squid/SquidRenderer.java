@@ -12,6 +12,7 @@ import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /** Draws the Inkhook, on its arms or swimming. */
 final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
@@ -22,8 +23,11 @@ final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
             SquidAnimations.OPEN,
             SquidAnimations.DEATH,
             Map.of("lash", SquidAnimations.LASH, "jet", SquidAnimations.JET, "dart", SquidAnimations.DART, "whirl", SquidAnimations.WHIRL,
-                    "ink_rain", SquidAnimations.INK_RAIN, "grasp", SquidAnimations.GRASP, "crush", SquidAnimations.CRUSH),
+                    "bite", SquidAnimations.BITE, "ink_rain", SquidAnimations.INK_RAIN, "grasp", SquidAnimations.GRASP, "crush", SquidAnimations.CRUSH),
             null, null);
+    /** Which of its lights go on in which attack: those on the part that it is about to strike with. */
+    private static final Map<String, String> FLARES = Map.of("lash", "club", "bite", "club", "jet", "hood", "dart", "hood", "ink_rain", "hood",
+            "whirl", "arms", "grasp", "arms", "crush", "arms");
     /** How much further than its arms the tentacle reaches, in blocks. */
     private static final double TENTACLE = 5;
 
@@ -40,6 +44,11 @@ final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
     public void extractRenderState(Squid squid, State state, float partialTicks) {
         super.extractRenderState(squid, state, partialTicks);
         state.isAfloat = squid.isAfloat();
+    }
+
+    @Override
+    protected @Nullable String flare(State state) {
+        return state.attack == null ? null : FLARES.get(state.attack);
     }
 
     /** Someone who looks only at the end of the tentacle must still see it. */

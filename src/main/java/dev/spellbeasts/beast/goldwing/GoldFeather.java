@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,9 +17,12 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** One feather of a Goldwing's fan. Flies straight, and is gone after 16 blocks. */
+/** One feather of a Goldwing's fan, or one of the blades that a rare one wears between its feathers. Flies straight, and is gone after 16 blocks. */
 public final class GoldFeather extends ThrowableItemProjectile {
     static final double SPEED = 0.8;
+    private static final Identifier FEATHER = Spellbeasts.id("gold_feather");
+    private static final Identifier BLADE = Spellbeasts.id("hoard_blade");
+    private static final int STEEL = 0xCDD4D8;
 
     /** What it was thrown with. The server only needs it, and it is never saved. */
     private Attack attack = Goldwing.FEATHERS;
@@ -27,17 +31,17 @@ public final class GoldFeather extends ThrowableItemProjectile {
         super(type, level);
     }
 
-    GoldFeather(Level level, Goldwing thrower, Attack attack, Vec3 from, Vec3 way) {
-        super(GoldwingModule.FEATHER, from.x, from.y, from.z, level, look());
+    GoldFeather(Level level, Goldwing thrower, Attack attack, Vec3 from, Vec3 way, boolean isBlade) {
+        super(GoldwingModule.FEATHER, from.x, from.y, from.z, level, look(isBlade ? BLADE : FEATHER));
         setOwner(thrower);
         this.attack = attack;
         setDeltaMovement(way.scale(SPEED));
     }
 
-    /** A vanilla feather with a golden look, so it needs no item of its own. */
-    private static ItemStack look() {
+    /** A vanilla feather that looks like something else, so it needs no item of its own. */
+    private static ItemStack look(Identifier model) {
         ItemStack feather = new ItemStack(Items.FEATHER);
-        feather.set(DataComponents.ITEM_MODEL, Spellbeasts.id("gold_feather"));
+        feather.set(DataComponents.ITEM_MODEL, model);
         return feather;
     }
 
@@ -50,8 +54,9 @@ public final class GoldFeather extends ThrowableItemProjectile {
     public void tick() {
         super.tick();
         if (level().isClientSide()) {
-            // A thin golden line shows where the gaps are.
-            level().addParticle(new DustParticleOptions(GoldwingModule.GOLD, 0.6F), getX(), getY(0.5), getZ(), 0, 0, 0);
+            // A thin line, golden or grey, shows where the gaps are.
+            int color = BLADE.equals(getItem().get(DataComponents.ITEM_MODEL)) ? STEEL : GoldwingModule.GOLD;
+            level().addParticle(new DustParticleOptions(color, 0.6F), getX(), getY(0.5), getZ(), 0, 0, 0);
         } else if (tickCount > Goldwing.FEATHERS.reach() / SPEED) {
             discard();
         }

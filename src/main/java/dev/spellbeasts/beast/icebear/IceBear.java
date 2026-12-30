@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A polar bear whose coat of ice takes the force out of every blow. Any fire melts the coat: then it is open, and easier to hurt
- * until the ice has grown again. It fights like the boss Slow Winter, whose shape it has, but needs no arena and no hot weapon.
+ * until the ice has grown again. A rare one also throws its ice, and has none for a moment. It fights like the boss Slow Winter, whose shape it has, but needs no arena and no hot weapon.
  */
 public final class IceBear extends BeastEntity {
     static final Attack PAW = new Attack("paw", 16, 4, 4, 3.5F, 10);
@@ -153,7 +153,12 @@ public final class IceBear extends BeastEntity {
 
     @Override
     protected float damageTaken(DamageSource source, float amount) {
-        return super.damageTaken(source, isBare() ? amount : amount * WITH_COAT);
+        return super.damageTaken(source, isBare() || hasThrownItsIce() ? amount : amount * WITH_COAT);
+    }
+
+    /** Whether it has shaken off all its ice and new ice hasn't grown yet. The animation shows it. */
+    private boolean hasThrownItsIce() {
+        return currentAttack() == SHAKE && attackTicks() >= SHAKE.windUp() + (FANS - 1) * FAN_EVERY;
     }
 
     @Override
@@ -432,7 +437,7 @@ public final class IceBear extends BeastEntity {
         }
         int since = tick - SHAKE.windUp();
         if (since >= 0 && since % FAN_EVERY == 0 && since / FAN_EVERY < FANS) {
-            throwFan(tick, since / FAN_EVERY);
+            throwFan(level, tick, since / FAN_EVERY);
         }
         if (shards.isEmpty()) {
             return;
@@ -451,8 +456,11 @@ public final class IceBear extends BeastEntity {
     }
 
     /** Every second fan is turned by half a gap, so that it flies through the gaps of the one before. */
-    private void throwFan(int tick, int fan) {
+    private void throwFan(ServerLevel level, int tick, int fan) {
         playSound(SHARDS, 1.5F, 1 + 0.1F * fan);
+        // The ice that breaks off its rump, then its shoulders, and at last all over, as in the animation.
+        Vec3 breaks = position().add(aim().scale(fan * 0.6 - 0.8));
+        level.sendParticles(ICE, breaks.x, getY(1), breaks.z, 40, 0.5, 0.4, 0.5, 0.2);
         // The next fan can hurt someone again who was hit by the last.
         nextStrike();
         double middle = (SHARDS_IN_FAN - 1) / 2.0 + (fan % 2 == 0 ? 0 : 0.5);

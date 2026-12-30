@@ -38,7 +38,10 @@ public class LavaLizard extends BeastEntity {
     static final Attack FURNACE = new Attack("furnace", 30, 33, 16, 7, 6);
     // Only a rare one has these two.
     static final Attack POUNCE = new Attack("pounce", 16, 16, 16, 10, 14);
-    /** Its damage is that of each vent. */
+    /**
+     * Two press-ups, as lizards threaten each other, and then the columns on its back shoot up and come down where fire
+     * marks the ground. Its damage is that of each.
+     */
     static final Attack ERUPTION = new Attack("eruption", 22, 64, 14, 20, 12);
 
     /** It is a big beast, so it leaves less time than others. */
@@ -78,9 +81,14 @@ public class LavaLizard extends BeastEntity {
     private static final double POUNCE_SPLASH = 2;
     private static final int RARE_PAUSE = 8 * 20;
 
-    private static final int VENTS = 5;
-    private static final int VENT_EVERY = 9;
-    /** Ticks between the mark on the ground and the fire that comes out of it. */
+    /** As many as there are columns on its back. The first flies this many ticks after it has slammed down, as in the animation. */
+    private static final int VENTS = 6;
+    private static final int VENT_EVERY = 8;
+    private static final int FIRST_VENT = 2;
+    /** How far behind the middle of its body the first column stands, and the way from one to the next. It looks the other way. */
+    private static final double FIRST_COLUMN = 0.35;
+    private static final double NEXT_COLUMN = -0.2;
+    /** Ticks between the mark on the ground, when a column flies up, and the moment it comes down there. */
     private static final int VENT_WARNS = 22;
     /** It marks the place where its target will be after this many ticks if it just runs on. */
     private static final int VENT_AIMS_AHEAD = 12;
@@ -93,7 +101,7 @@ public class LavaLizard extends BeastEntity {
     private record Patch(Vec3 at, double radius, long until) {
     }
 
-    /** A place where fire will come out of the ground, at this tick of the attack. */
+    /** A place where a column will come down and burst, at this tick of the attack. */
     private record Vent(Vec3 at, int erupts) {
     }
 
@@ -340,10 +348,14 @@ public class LavaLizard extends BeastEntity {
             strikeAround(position(), 2, ERUPTION);
         }
         LivingEntity target = getTarget();
-        if (since >= 0 && since % VENT_EVERY == 0 && since / VENT_EVERY < VENTS && target != null) {
+        if (since >= FIRST_VENT && (since - FIRST_VENT) % VENT_EVERY == 0 && (since - FIRST_VENT) / VENT_EVERY < VENTS && target != null) {
             Vec3 place = groundBelow(ahead(target, VENT_AIMS_AHEAD));
             if (place != null) {
                 vents.add(new Vent(place, tick + VENT_WARNS));
+                int column = (since - FIRST_VENT) / VENT_EVERY;
+                Vec3 back = position().add(aim().scale((FIRST_COLUMN + column * NEXT_COLUMN) * getScale())).add(0, 1.1 * getScale(), 0);
+                MoltenGlob.throwColumn(level, this, back, place, VENT_WARNS);
+                playSound(LavaLizardModule.SPIT, 1.5F, getVoicePitch() * 0.7F);
             }
         }
         for (Vent vent : vents) {

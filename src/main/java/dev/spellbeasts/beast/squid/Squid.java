@@ -3,9 +3,11 @@ package dev.spellbeasts.beast.squid;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.GroundRing;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -30,7 +32,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The Inkhook, a squid that hunts on land as well as in the water. It brings one long tentacle down on you, and the hooks at its
- * end stick in the floor for a moment: whoever steps aside and strikes that {@link SquidClub end} opens it.
+ * end stick in the floor for a moment: whoever steps aside and strikes that {@link SquidClub end} opens it. Whoever is hooked
+ * instead is reeled in, and there the beak is waiting. A rare one fights with the anchor of a ship.
  */
 public final class Squid extends BeastEntity {
     /** The tentacle. Its long recovery is the time in which the hooks are stuck. */
@@ -39,6 +42,8 @@ public final class Squid extends BeastEntity {
     /** Squids shoot off backwards. */
     static final Attack DART = new Attack("dart", 18, 10, 16, 10, 14);
     static final Attack WHIRL = new Attack("whirl", 14, 10, 14, 3.4F, 13);
+    /** Follows a lash that has hooked someone. The time before it is the chance to get away, or to raise a shield. */
+    static final Attack BITE = new Attack("bite", 12, 3, 14, 2.2F, 14);
     // The rare one's
     static final Attack INK_RAIN = new Attack("ink_rain", 24, 61, 14, 16, 10);
     static final Attack GRASP = new Attack("grasp", 26, 20, 0, 5.5F, 8);
@@ -55,6 +60,10 @@ public final class Squid extends BeastEntity {
     /** The tick of the attack in which the hooks come loose, as in the animation. */
     static final int COMES_LOOSE = 48;
     static final int CLUB_HURT = 80;
+    /** How far from it someone lands whom it reels in. */
+    private static final double REELED_TO = 1.5;
+    /** To both sides taken together, in degrees. */
+    private static final float BITE_WIDTH = 100;
     /** After so many other attacks it uses the tentacle, so that nobody waits for it in vain. */
     private static final int LASH_AT_LEAST_EVERY = 3;
 
@@ -72,6 +81,13 @@ public final class Squid extends BeastEntity {
     /** This near its target it stays where it is. */
     private static final double NEAR = 2.6;
 
+    // The anchor
+    /** What a rare one's whirl reaches, because the anchor swings round with it. */
+    private static final double ANCHOR_REACH = 4.6;
+    /** Where the anchor comes down in the crush, ahead of it, and how wide it hits there. */
+    private static final double ANCHOR_AT = 4.6;
+    private static final double ANCHOR_RADIUS = 1.5;
+
     // Ink rain
     private static final int DROPS = 6;
     private static final int DROP_EVERY = 12;
@@ -85,6 +101,8 @@ public final class Squid extends BeastEntity {
     // Server only, all of it.
     private @Nullable Attack lastAttack;
     private int sinceLash;
+    /** Whether its current lash has hooked someone. */
+    private boolean hasHooked;
     /** Its age when it last swam after someone. */
     private int lastSwum = -LEAPS_FOR;
     /** How steeply up or down the jet, and in deep water the dart, goes: blocks up for each block ahead. */
@@ -181,6 +199,8 @@ public final class Squid extends BeastEntity {
             tickWhirl(level, tick);
         } else if (attack == INK_RAIN) {
             tickRain(level, tick);
+        } else if (attack == BITE) {
+            tickBite(tick);
         } else if (attack == GRASP) {
             tickGrasp(level, tick);
         } else {
@@ -192,8 +212,9 @@ public final class Squid extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         Vec3 away = victim.position().subtract(position()).multiply(1, 0, 1);
         if (attack == LASH) {
-            // The hooks pull, and there the arms are waiting.
-            toss(victim, away.scale(-1), 0.6);
+            // The hooks pull, from however far, and there the beak is waiting.
+            hasHooked = true;
+            toss(victim, away.scale(-1), Math.max(0.1, (away.length() - REELED_TO) / Targets.THROW_LENGTH));
         } else if (attack == GRASP) {
             toss(victim, away.scale(-1), 0.45);
         } else if (attack == WHIRL) {
@@ -244,6 +265,7 @@ public final class Squid extends BeastEntity {
             return;
         }
         if (left == 0) {
+            hasHooked = false;
             playSound(SquidModule.SLAM, 2, 1);
             if (!isHelper()) {
                 level.addFreshEntity(new SquidClub(level, this, clubPlace()));
@@ -260,6 +282,18 @@ public final class Squid extends BeastEntity {
                     strike(victim, LASH);
                 }
             }
+        } else if (hasHooked && !isHelper()) {
+            startAttack(BITE);
+        }
+    }
+
+    /** The beak comes down on whoever is still there. */
+    private void tickBite(int tick) {
+        if (tick == BITE.windUp()) {
+            playSound(SquidModule.BITE, 2, 1);
+        }
+        if (BITE.isActive(tick)) {
+            strikeInFront(BITE, BITE_WIDTH);
         }
     }
 
@@ -368,7 +402,10 @@ public final class Squid extends BeastEntity {
     @Override
     protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
         super.blockedByItem(defender, source, damage, fullyBlocked);
-        if (currentAttack() == DART) {
+        if (currentAttack() == BITE) {
+            // It has bitten into the shield, and holds its beak.
+            openByChance(SHIELDED);
+        } else if (currentAttack() == DART) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
             openByChance(SHIELDED);
         }
@@ -376,16 +413,20 @@ public final class Squid extends BeastEntity {
 
     // Round itself
 
+    private double whirlReach() {
+        return isRare() ? ANCHOR_REACH : WHIRL.reach();
+    }
+
     private void tickWhirl(ServerLevel level, int tick) {
         if (tick < WHIRL.windUp()) {
             if (tick % 3 == 0) {
-                showCircle(level, position(), WHIRL.reach(), 24);
+                showCircle(level, position(), whirlReach(), 24);
             }
         } else if (WHIRL.isActive(tick)) {
             if ((tick - WHIRL.windUp()) % 4 == 0) {
                 playSound(SquidModule.SWING, 1.5F, 1);
             }
-            strikeAround(position(), WHIRL.reach(), WHIRL);
+            strikeAround(position(), whirlReach(), WHIRL);
         }
     }
 
@@ -440,15 +481,25 @@ public final class Squid extends BeastEntity {
         }
     }
 
+    /** Only a rare one crushes, and with its arms the anchor comes down in front of it. */
+    private Vec3 anchorPlace() {
+        return position().add(aim().scale(ANCHOR_AT * getScale()));
+    }
+
     private void tickCrush(ServerLevel level, int tick) {
         if (tick < CRUSH.windUp()) {
             if (tick % 3 == 0) {
                 showCircle(level, position(), CRUSH.reach(), 24);
                 showCircle(level, position(), CRUSH.reach() * 0.6, 12);
+                showCircle(level, anchorPlace(), ANCHOR_RADIUS, 12);
             }
         } else if (tick == CRUSH.windUp()) {
             playSound(SquidModule.SLAM, 2.5F, 0.8F);
             strikeAround(position(), CRUSH.reach(), CRUSH);
+            Vec3 anchor = anchorPlace();
+            strikeAround(anchor, ANCHOR_RADIUS, CRUSH);
+            level.playSound(null, anchor.x, anchor.y, anchor.z, SquidModule.ANCHOR, getSoundSource(), 1, 1);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn()), anchor.x, anchor.y + 0.1, anchor.z, 40, 0.8, 0.1, 0.8, 0.1);
             level.sendParticles(ParticleTypes.SQUID_INK, getX(), getY() + 0.2, getZ(), 60, 1.5, 0.1, 1.5, 0.05);
         }
     }

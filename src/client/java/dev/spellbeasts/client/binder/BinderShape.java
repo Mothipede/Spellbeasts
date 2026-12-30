@@ -44,21 +44,21 @@ public final class BinderShape {
                 .texOffs(86, 53).addBox(-5F, -11.4F, -3.2F, 10F, 4F, 6F),
                 PartPose.offset(0F, -13F, 0F));
         torso.addOrReplaceChild("belt_chain", CubeListBuilder.create()
-                .texOffs(122, 81).addBox(-1F, 0F, -0.2F, 3F, 5F, 0F),
+                .texOffs(22, 93).addBox(-1F, 0F, -0.2F, 3F, 5F, 0F),
                 PartPose.offsetAndRotation(2F, 0.5F, -3.2F, -0.10472F, 0F, 0F));
         PartDefinition head = torso.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(80, 15).addBox(-3.5F, -7.4F, -3.5F, 7F, 8F, 7F)
-                .texOffs(88, 88).addBox(-4F, -7F, -4.6F, 8F, 6F, 1F)
-                .texOffs(70, 95).addBox(-3.5F, -8F, -4.4F, 7F, 1F, 1F)
-                .texOffs(44, 95).addBox(-3F, -1.6F, -4.4F, 6F, 3F, 1F),
+                .texOffs(108, 88).addBox(-4F, -7F, -4.6F, 8F, 6F, 1F)
+                .texOffs(102, 95).addBox(-3.5F, -8F, -4.4F, 7F, 1F, 1F)
+                .texOffs(72, 95).addBox(-3F, -1.6F, -4.4F, 6F, 3F, 1F),
                 PartPose.offset(0F, -11F, 0F));
         PartDefinition catcherHood = head.addOrReplaceChild("catcher_hood", CubeListBuilder.create()
                 .texOffs(36, 0).addBox(-4.5F, -8F, -3.4F, 9F, 9F, 8F)
-                .texOffs(76, 81).addBox(3.6F, -6.8F, -5.5F, 1F, 6F, 2F)
-                .texOffs(76, 81).mirror(true).addBox(-4.6F, -6.8F, -5.5F, 1F, 6F, 2F),
+                .texOffs(96, 81).addBox(3.6F, -6.8F, -5.5F, 1F, 6F, 2F)
+                .texOffs(96, 81).mirror(true).addBox(-4.6F, -6.8F, -5.5F, 1F, 6F, 2F),
                 PartPose.offset(0F, 0F, 0F));
         catcherHood.addOrReplaceChild("catcher_brow", CubeListBuilder.create()
-                .texOffs(36, 89).addBox(-4.7F, -0.2F, -3.3F, 9F, 2F, 4F),
+                .texOffs(60, 89).addBox(-4.7F, -0.2F, -3.3F, 9F, 2F, 4F),
                 PartPose.offsetAndRotation(0F, -8F, -3F, 0.15708F, 0F, 0F));
         PartDefinition catcherTip = catcherHood.addOrReplaceChild("catcher_tip", CubeListBuilder.create()
                 .texOffs(0, 69).addBox(-3.5F, 0.6F, -0.4F, 7F, 6F, 3F),
@@ -81,39 +81,39 @@ public final class BinderShape {
                 PartPose.offsetAndRotation(5.4F, -9.6F, 0F, 0F, 0F, -0.08727F));
         armL.addOrReplaceChild("guard_plate_l", CubeListBuilder.create()
                 .texOffs(74, 63).addBox(-2.2F, -2F, -3F, 6F, 4F, 6F)
-                .texOffs(0, 86).addBox(-1F, 1.6F, -2.6F, 5F, 2F, 5F),
+                .texOffs(108, 81).addBox(-1F, 1.6F, -2.6F, 5F, 2F, 5F),
                 PartPose.offset(0.6F, -0.4F, 0F));
         PartDefinition foreL = armL.addOrReplaceChild("fore_l", CubeListBuilder.create()
                 .texOffs(16, 78).addBox(-1.5F, 0.4F, -2.1F, 3F, 5F, 3F)
-                .texOffs(106, 88).addBox(-2F, 3.4F, -2.6F, 4F, 3F, 4F)
-                .texOffs(62, 89).addBox(-1.5F, 5.6F, -2.1F, 3F, 3F, 3F),
+                .texOffs(28, 89).addBox(-2F, 3.4F, -2.6F, 4F, 3F, 4F)
+                .texOffs(86, 89).addBox(-1.5F, 5.6F, -2.1F, 3F, 3F, 3F),
                 PartPose.offset(0.6F, 4.6F, 0.6F));
         PartDefinition catcherChain = foreL.addOrReplaceChild("catcher_chain", CubeListBuilder.create()
-                .texOffs(82, 81).addBox(-1.5F, 0F, 0F, 3F, 8F, 0F)
+                .texOffs(102, 81).addBox(-1.5F, 0F, 0F, 3F, 8F, 0F)
                 .texOffs(80, 43).addBox(-0.5F, 0F, -1F, 0F, 8F, 3F),
                 PartPose.offset(0F, 7.5F, -0.6F));
         catcherChain.addOrReplaceChild("catcher_hook", CubeListBuilder.create()
-                .texOffs(8, 93).addBox(-1.5F, 0F, -1F, 3F, 3F, 2F),
+                .texOffs(12, 93).addBox(-1.5F, 0F, -1F, 3F, 3F, 2F),
                 PartPose.offset(0F, 7.5F, 0F));
         foreL.addOrReplaceChild("guard_shield", CubeListBuilder.create()
                 .texOffs(8, 0).addBox(-9F, -8F, -2.4F, 13F, 21F, 1F)
                 .texOffs(0, 0).addBox(-10F, -7.9F, -2.9F, 2F, 21F, 2F)
-                .texOffs(36, 95).addBox(-4F, 1F, -3.4F, 3F, 4F, 1F),
+                .texOffs(60, 95).addBox(-4F, 1F, -3.4F, 3F, 4F, 1F),
                 PartPose.offset(0F, 7F, -1.6F));
         foreL.addOrReplaceChild("scribe_ink", CubeListBuilder.create()
-                .texOffs(74, 89).addBox(-1.6F, -1F, -2.4F, 3F, 3F, 3F),
+                .texOffs(0, 93).addBox(-1.6F, -1F, -2.4F, 3F, 3F, 3F),
                 PartPose.offset(0F, 8F, -1.6F));
         PartDefinition armR = torso.addOrReplaceChild("arm_r", CubeListBuilder.create()
                 .texOffs(50, 43).mirror(true).addBox(-2.6F, -1.8F, -2F, 4F, 7F, 4F),
                 PartPose.offsetAndRotation(-5.4F, -9.6F, 0F, 0F, 0F, 0.08727F));
         armR.addOrReplaceChild("guard_plate_r", CubeListBuilder.create()
                 .texOffs(74, 63).mirror(true).addBox(-3.8F, -2F, -3F, 6F, 4F, 6F)
-                .texOffs(0, 86).addBox(-4F, 1.6F, -2.6F, 5F, 2F, 5F),
+                .texOffs(108, 81).addBox(-4F, 1.6F, -2.6F, 5F, 2F, 5F),
                 PartPose.offset(-0.6F, -0.4F, 0F));
         PartDefinition foreR = armR.addOrReplaceChild("fore_r", CubeListBuilder.create()
                 .texOffs(16, 78).mirror(true).addBox(-1.5F, 0.4F, -2.1F, 3F, 5F, 3F)
-                .texOffs(106, 88).addBox(-2F, 3.4F, -2.6F, 4F, 3F, 4F)
-                .texOffs(62, 89).addBox(-1.5F, 5.6F, -2.1F, 3F, 3F, 3F),
+                .texOffs(28, 89).addBox(-2F, 3.4F, -2.6F, 4F, 3F, 4F)
+                .texOffs(86, 89).addBox(-1.5F, 5.6F, -2.1F, 3F, 3F, 3F),
                 PartPose.offset(-0.6F, 4.6F, 0.6F));
         PartDefinition catcherBook = foreR.addOrReplaceChild("catcher_book", CubeListBuilder.create()
                 .texOffs(70, 64).addBox(-0.5F, -4F, -0.9F, 1F, 8F, 1F),
@@ -128,15 +128,24 @@ public final class BinderShape {
                 PartPose.offsetAndRotation(0F, 0F, -0.9F, 0F, 0.41888F, 0F));
         foreR.addOrReplaceChild("guard_mace", CubeListBuilder.create()
                 .texOffs(114, 0).addBox(-0.5F, -9.7F, -0.5F, 1F, 14F, 1F)
-                .texOffs(58, 95).addBox(-2F, -9.7F, 0F, 4F, 4F, 0F)
+                .texOffs(86, 95).addBox(-2F, -9.7F, 0F, 4F, 4F, 0F)
                 .texOffs(0, 78).addBox(-2.5F, -14.2F, -1.5F, 5F, 5F, 3F),
                 PartPose.offsetAndRotation(0F, 7.2F, -0.6F, 1.29154F, 0F, 0F));
         PartDefinition scribeQuill = foreR.addOrReplaceChild("scribe_quill", CubeListBuilder.create()
-                .texOffs(122, 86).addBox(-0.5F, -0.5F, -0.5F, 1F, 4F, 1F),
+                .texOffs(68, 95).addBox(-0.5F, -0.5F, -0.5F, 1F, 4F, 1F),
                 PartPose.offsetAndRotation(0F, 7.5F, -1.6F, 0.34907F, 0F, 0F));
         scribeQuill.addOrReplaceChild("scribe_vane", CubeListBuilder.create()
                 .texOffs(70, 0).addBox(0F, -12F, -0.8F, 0F, 12F, 5F),
                 PartPose.offsetAndRotation(0F, -0.5F, 0F, 0F, 0.7854F, 0F));
+        PartDefinition scribeTorch = foreR.addOrReplaceChild("scribe_torch", CubeListBuilder.create()
+                .texOffs(80, 81).addBox(-1F, -5F, -0.8F, 2F, 6F, 2F),
+                PartPose.offset(0F, 7.5F, -1.6F));
+        PartDefinition scribeBlaze = scribeTorch.addOrReplaceChild("scribe_blaze", CubeListBuilder.create()
+                .texOffs(56, 81).addBox(-3F, -7.6F, 0F, 6F, 8F, 0F),
+                PartPose.offset(0F, -4.5F, 0F));
+        scribeBlaze.addOrReplaceChild("scribe_blaze_side", CubeListBuilder.create()
+                .texOffs(56, 81).addBox(-3F, -7.6F, 0F, 6F, 8F, 0F),
+                PartPose.offsetAndRotation(0F, 0F, 0F, 0F, 1.5708F, 0F));
         torso.addOrReplaceChild("catcher_books", CubeListBuilder.create()
                 .texOffs(66, 43).addBox(4.6F, -1F, -2.4F, 2F, 6F, 5F)
                 .texOffs(44, 73).addBox(-6.6F, -1F, -1.8F, 2F, 5F, 4F),
@@ -144,38 +153,42 @@ public final class BinderShape {
         torso.addOrReplaceChild("guard_cuirass", CubeListBuilder.create()
                 .texOffs(80, 0).addBox(-5F, -4.4F, -3.6F, 10F, 8F, 7F),
                 PartPose.offset(0F, -5F, 0F));
-        torso.addOrReplaceChild("scribe_desk", CubeListBuilder.create()
+        PartDefinition scribeDesk = torso.addOrReplaceChild("scribe_desk", CubeListBuilder.create()
                 .texOffs(32, 64).addBox(-5.5F, -0.5F, -7F, 11F, 1F, 8F)
-                .texOffs(88, 81).addBox(-4F, -1.5F, -6.4F, 8F, 1F, 6F)
-                .texOffs(122, 91).addBox(3.8F, -3.5F, -1.6F, 1F, 3F, 1F)
-                .texOffs(66, 95).addBox(3.3F, -6.5F, -1.1F, 2F, 3F, 0F)
+                .texOffs(0, 86).addBox(-4F, -1.5F, -6.4F, 8F, 1F, 6F)
+                .texOffs(94, 95).addBox(3.8F, -3.5F, -1.6F, 1F, 3F, 1F)
                 .texOffs(28, 78).addBox(3.4F, -8F, -0.4F, 1F, 8F, 0F)
                 .texOffs(28, 78).mirror(true).addBox(-4.4F, -8F, -0.4F, 1F, 8F, 0F),
                 PartPose.offsetAndRotation(0F, -2.5F, -3F, -0.13963F, 0F, 0F));
-        torso.addOrReplaceChild("scribe_scrolls", CubeListBuilder.create()
+        scribeDesk.addOrReplaceChild("scribe_wick", CubeListBuilder.create()
+                .texOffs(98, 95).addBox(-1F, -3F, 0F, 2F, 3F, 0F),
+                PartPose.offset(4.3F, -3.5F, -1.1F));
+        PartDefinition scribeScrolls = torso.addOrReplaceChild("scribe_scrolls", CubeListBuilder.create()
                 .texOffs(108, 15).addBox(-2.5F, -5F, -0.4F, 5F, 9F, 4F)
-                .texOffs(68, 81).addBox(-2F, -11F, 0F, 2F, 6F, 2F)
-                .texOffs(0, 93).addBox(0.2F, -9F, 1F, 2F, 4F, 2F),
+                .texOffs(98, 89).addBox(0.2F, -9F, 1F, 2F, 4F, 2F),
                 PartPose.offsetAndRotation(0F, -4F, 3F, 0F, 0F, 0.41888F));
+        scribeScrolls.addOrReplaceChild("scribe_scroll", CubeListBuilder.create()
+                .texOffs(88, 81).addBox(-1F, -6F, -1F, 2F, 6F, 2F),
+                PartPose.offset(-1F, -5F, 1F));
         PartDefinition thighL = whole.addOrReplaceChild("thigh_l", CubeListBuilder.create()
                 .texOffs(28, 47).addBox(-1.6F, -0.6F, -2F, 3F, 7F, 4F),
                 PartPose.offset(2F, -12.4F, 0F));
         PartDefinition shinL = thighL.addOrReplaceChild("shin_l", CubeListBuilder.create()
-                .texOffs(56, 81).addBox(-1.5F, 0.1F, -1.2F, 3F, 5F, 3F),
+                .texOffs(68, 81).addBox(-1.5F, 0.1F, -1.2F, 3F, 5F, 3F),
                 PartPose.offset(0F, 5.8F, -0.4F));
         shinL.addOrReplaceChild("foot_l", CubeListBuilder.create()
                 .texOffs(108, 73).addBox(-2F, -0.2F, -3.5F, 4F, 2F, 6F)
-                .texOffs(20, 89).addBox(-2F, -3.2F, -2.1F, 4F, 3F, 4F),
+                .texOffs(44, 89).addBox(-2F, -3.2F, -2.1F, 4F, 3F, 4F),
                 PartPose.offset(0F, 4.8F, 0.6F));
         PartDefinition thighR = whole.addOrReplaceChild("thigh_r", CubeListBuilder.create()
                 .texOffs(28, 47).mirror(true).addBox(-1.4F, -0.6F, -2F, 3F, 7F, 4F),
                 PartPose.offset(-2F, -12.4F, 0F));
         PartDefinition shinR = thighR.addOrReplaceChild("shin_r", CubeListBuilder.create()
-                .texOffs(56, 81).mirror(true).addBox(-1.5F, 0.1F, -1.2F, 3F, 5F, 3F),
+                .texOffs(68, 81).mirror(true).addBox(-1.5F, 0.1F, -1.2F, 3F, 5F, 3F),
                 PartPose.offset(0F, 5.8F, -0.4F));
         shinR.addOrReplaceChild("foot_r", CubeListBuilder.create()
                 .texOffs(108, 73).mirror(true).addBox(-2F, -0.2F, -3.5F, 4F, 2F, 6F)
-                .texOffs(20, 89).addBox(-2F, -3.2F, -2.1F, 4F, 3F, 4F),
+                .texOffs(44, 89).addBox(-2F, -3.2F, -2.1F, 4F, 3F, 4F),
                 PartPose.offset(0F, 4.8F, 0.6F));
         return LayerDefinition.create(mesh, 128, 128);
     }

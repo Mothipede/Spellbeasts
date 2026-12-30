@@ -27,7 +27,7 @@ final class IceBearModel extends BeastModel<IceBearRenderState> {
         super(root, ANIMATIONS, "neck");
         plates = find(root, "plate_back_1", "plate_back_2", "plate_back_3", "plate_side_l", "plate_side_r", "plate_hip_l", "plate_hip_r",
                 "plate_brow", "spike_1", "spike_2", "spike_3", "spike_4");
-        rareIce = find(root, "rare_1", "rare_2", "rare_3", "rare_4", "rare_5", "rare_6", "rare_7", "rare_8", "rare_9");
+        rareIce = find(root, "rare_1", "rare_2", "rare_3", "rare_4", "rare_5", "rare_6", "rare_18");
     }
 
     private static List<ModelPart> find(ModelPart root, String... names) {

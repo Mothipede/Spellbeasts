@@ -101,10 +101,10 @@ A wild beast that kills a player gets a name, and that player will meet it again
 | Lunge | 14/8/18 | Leaps 6 at 0.8 b/t | 12, burns 3 s | Crouch, mane flares, growl | Sidestep. On a shield it bounces off: open 30 t |
 | Snap | 12/3/10 | 2 | 7 | Head pulls back | Step back |
 | Howl (leader, every 14 s) | 24/10/20 | Pack | - | Leader stops, head up | Hit it to cancel, or face two lunges from opposite sides |
-| Stamp (rare) | 24/14/18 | Ring to 9 | 14, burns 4 s | Rears up, fire streams back | Jump the ring |
-| Fire breath (rare) | 20/32/20 | 7, 50 degrees | 7 every 10 t, burns 4 s | Draws in air, chest low | Run round it: it turns slowly |
+| Encircle (rare) | 20/44/18 | A ring 3.6 wide round where you are | 6 for touching the wolf or its fire, burns 4 s | Looks round, the tail flares up | Get out before the ring is closed, or jump the low fire. When it is closed the wolf lunges through the middle |
+| Harry (rare) | 16/50/30 | Three leaps of 5, one every 20 t | 12 each, burns 4 s | Crouch, hackles up | Step aside three times. Then it pants with its fire low: that is your chance. A shield opens it as with the lunge |
 
-**Rare:** its fire is blue, its coat ash. Spears of old hunts stand in its back, and a torn chain hangs from its collar. One of the two rare attacks every 6 s, never while wet. The rest of the pack is ordinary.
+**Rare:** a heavier wolf with hackles that rise before it attacks, more fire on neck, back and tail, blue, and a coat of ash. The two rare attacks in turns, 6 s between them, never while wet. Water also puts out the ring it has made. The rest of the pack is ordinary.
 
 They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time, every 32 t, mostly one you are looking at. The first howl comes after 7 s, and only while two others burn.
 
@@ -124,7 +124,19 @@ They circle at 6 blocks, 60 t before the first lunge. One wolf attacks at a time
 |---|---|---|---|---|---|
 | Charge (5 to 16 away, with a free way) | 30/28/24 | 16 in a line, 1.6 wide | 9, long throw | Scrapes the ground **three times** with its head up. With the third it roars and drops its head | Step aside after the third scrape. If you run, turn round: it cuts off your way, unless a tree or wall is in between |
 | Tusk sweep (close) | 12/4/14 | 2.5, 100 degrees | 6.5 | Head dips to one side | Step back |
-| Back kick (behind it) | 12/3/12 | 2 | 5 | Looks over its shoulder | Don't stay there |
+| Wallow (beside or behind it) | 16/4/26 | 2.2, to that side | 13 | Leans away from you, and the ridge on its back stands up | Step back. It lies on its side for a second: hit it |
+
+The ridge stands up like the hackles of any angry boar: before a charge, while it runs, and when it is about to come down on you.
+
+**A rare one** has nine old swords in its back, and fights with them.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Rampage | 16/20/8 | 16, up to three runs, each with a new aim | 14 | One scrape | Step aside each time, best with a wall behind you |
+| Sword spin (close) | 14/10/16 | 2.6 all round | 14 | Winds itself up. The swords fly out level | Step back |
+| Quake (up to 5.5) | 20/14/26 | 8, a ring along the ground | 12 | Rears up and throws itself on its back, onto the swords | Jump the ring, then run in: for 24 t it is belly up and takes x1.5 |
+
+**The swords.** Landing on them drives them in deeper, and for 10 s it hardly rests and only runs, tusks or wallows. A wall that holds its tusks jolts them loose again.
 
 **Trick: make it hit a wall.** A charge of 4 blocks or more into any full solid block, also one you just placed, sticks it fast: **open 50 t**, about four blows of an iron sword, so it takes two crashes. It doesn't charge at all when something solid is in the way already. It runs up slopes and jumps down 3 blocks, but stops at a deeper drop or lava. Fences and doors end the charge without holding it. In water it charges at half speed.
 **Low health:** a charge that misses is followed at once by another, one time. **Extras:** porkchops, leather.
@@ -153,7 +165,8 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 **Artillery. Keep moving, or turn its own bolt on it.**
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, crest of three quills 1x1x8, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
-**A rare one** is charred, with light running in branches under its feathers and the lightning rods of its hunters in its back.
+Sparks climb its quills before each bolt, and leave them for the sky when it falls. Second skin: the chestnut neck of a goliath heron.
+**A rare one** is charred, with the lightning rods of its hunters in its back. They catch a charge when it calls, and only then light runs in branches under its feathers. What is left goes into the ground where a dive ends. Second skin: bleached, with branching burns.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
 **Health** 115. **Speed** 3.4. Stays 10 to 14 away.
@@ -238,8 +251,8 @@ With several players it goes for someone nobody is covering.
 ### Stag
 **A duel. It rides at you three times, and a raised shield catches its antlers.**
 
-**Look:** a red deer stag in the rut, 1.2 x 2.0, black with the peat it has rolled in, with a shaggy neck, a scowl and scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with bloody rags of velvet that fall as it loses health. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
-**Rare:** grey with age, full of old arrows, and the skull of the last stag that fought it still hangs locked in its antlers.
+**Look:** a red deer stag in the rut, 1.2 x 2.0, dark as peat, with a shaggy neck, a scowl and pale old scars on its flanks. Antlers wider than its body is long, polished to bone at the points, with dry rags of velvet that fall as it loses health. Its antlers and hooves tear up the ground. Skin B is a red deer. Eyes that throw the light back `#D6F29A`. Its id is still `mending_stag`.
+**Rare:** grey with age (skin B: white), with a bramble hedge torn out by its antlers. The strands hang down, trail behind it when it runs, blow forward when it roars and fly out in the whirl.
 **Sound:** deep snorts, a bellow before the first tilt. The rare one roars.
 **Lives in** forests. Attacks on sight.
 **Health** 170. **Speed** 6.0. **Rest** 24 t, 44 t after the last tilt.
@@ -250,7 +263,7 @@ With several players it goes for someone nobody is covering.
 | Antler toss | 16/4/18 | 3, 100 degrees | 12, throws you up. **Tears a raised shield aside** for 5 s | Head goes down into the grass | Step back |
 | Vault and kick | 14/14/16 | Leaps over the place you are running to, kicks behind it | 14 | Sits back on its haunches | Run under it |
 | Roar (rare) | 22/12/16 | 9, 100 degrees, not through trees | 7, pushes you off and slows you 2.5 s. The tilts follow at once | Head up and back, breath like smoke | Get beside it or behind a tree |
-| Whirl (rare) | 18/8/18 | 3.6 all round | 14, throws you off | Winds itself up to one side | Step back |
+| Whirl (rare) | 18/8/18 | 3.6 all round | 14. **The brambles drag you in** and slow you 1.5 s, and the toss follows at once | Lays its antlers down and winds itself up to one side | Step back or raise a shield. Once caught, get behind it before the toss |
 
 After its tilts it comes close for two attacks, and then makes room again for the next run. At somebody 8 or more blocks away it tilts at once.
 
@@ -265,7 +278,7 @@ After its tilts it comes close for two attacks, and then makes room again for th
 ### Leadtoad
 **Heavy as an anvil on the ground, light as a ball in the air.**
 
-**Look:** a toad, 0.7 x 0.5, in grey lead plates. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`. Because it is so small, a blow counts in a box of 1 x 0.8. For shots the game itself is as generous as with any mob.
+**Look:** a broad toad as heavy as an anvil, 1.05 x 0.75, in grey lead plates, with heavy lids over its eyes. Colour `#7C7F92`. In the air the plates open and glow `#CDB8FF`: that is when it can be hurt. A blow counts in a box a tenth of a block larger all round.
 **Sound:** croak `entity.frog.ambient` (0.5), about every 3 s and 40 blocks far until it has a target, because the Nether has no tracks. Landing `item.mace.smash_ground` (0.8).
 **Lives in** basalt deltas, nether wastes, crimson forest.
 **Health** 120. **Speed** 2.5, hopping, and 4.6 while its target is more than 7 away: faster than you walk, slower than you sprint. Fire, lava and falls don't hurt it, but it never walks into lava.
@@ -276,16 +289,16 @@ On the ground it takes **40 %** of the damage, and nothing pushes it.
 |---|---|---|---|---|---|
 | Hop | 14/18/12 | 6, lands in radius 1.8 | 14 | Squats down | Step aside, or hit it in the air |
 | High hop (from III, in the base mod at any level, every 10 s, needs 8 blocks of free height) | 22/44/24 | Up to 16 away, lands in radius 2.5 | 18 | It is gone, and a shadow runs just ahead of you. For the last 20 t the shadow stands still in a ring of light | Don't run into it, or shoot it down |
-| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 7, pulls you 4 blocks | Its throat swells | Sidestep, or raise a shield |
-| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 13 | Small stones roll towards it | Walk away |
-| Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Squats, then jumps on the spot | Jump the ring, or hit it while it is in the air |
-| Lash (rare) | 18/24/16 | Its tongue goes round once to its right, 6 long | 11, throws you 3 blocks | Its throat swells and it turns to its left | Jump over the tongue, or step back |
+| Tongue | 14/6/14 | 7 in a line, at targets 3 to 7 away | 7, pulls you 4 blocks, and it attacks again after 6 t | Its throat swells | Sidestep, or raise a shield. Caught: get away from it at once |
+| Heavy (every 12 s) | 24/40/16 | Drags in everyone in sight within 6, then stamps in radius 2.5 | 13 | Small stones roll towards it, and it swells with the air it draws in | Walk away |
+| Quake (rare) | 26/22/16 | A ground ring to 9 blocks | 14 | Flips over backwards onto the mace in its back | Jump the ring, then hit it: until it rolls back over, 28 t after it lands, no lead covers its belly |
+| Lash (rare) | 18/24/16 | Its tongue goes round once to its right, 6 long | 11, throws you 3 blocks | Its throat swells, the mace flies off its back, the tongue catches it, and it turns to its left | Jump over the tongue, or step back |
 
 The high hop and the heavy only come after a small attack. At a target more than 7 away the high hop may come first.
 
 **Trick: hit it while it hops.** Any hit bats it about 8 blocks away, where you look or your arrow flies, and it lands on its back: **open 80 t**. With lava or the void on the way it falls straight down instead. An enemy on its way takes 5.
 **Low health:** three hops in a row. **Extras:** iron nuggets, magma cream.
-**Rare:** black slag that never cooled down, with molten cracks, spikes, a torn chain and the mace that somebody broke on it. Its two attacks take turns with the high hop and the heavy.
+**Rare:** black slag that never cooled down, with molten cracks, fists of slag, and the mace that somebody left in its back, which it has learned to use. The cracks open wide when it strains. Wherever it lands, molten metal splashes: its hops and the heavy burn you for 3 s. Its two attacks take turns with the high hop and the heavy.
 
 ---
 
@@ -294,9 +307,9 @@ The high hop and the heavy only come after a small attack. At a target more than
 ### Rimehare
 **It races back along the ice it has just laid. Break the ice.**
 
-**Look:** a killer hare: hunched, starved and dirty white, with glowing red eyes, a muzzle and paws full of blood, long incisors, torn ears and spikes of ice in its back. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
-**A rare one** is black with a bald white face, antlers and tusks of red ice, and the spear and arrows of its hunters in its back. Its ice is red.
-**Sound:** it gnashes its teeth and snarls, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
+**Look:** a big, muscular mountain hare in its winter coat, crouched to jump, ears laid back, with amber eyes and black ear tips. Its ice does the work: boots and spurs of ice on its hind feet thump, kick and lay the track, and grow with every thump. The frozen crest on its back swells up, goes into the plates for the frost bloom, and grows back after it. Colour `#A9DDF0`. Blows and shots hit it in a box of 1 x 1.3.
+**A rare one** is dark slate with ash-grey legs and antlers of ice, which it gores with and rams into the ground. Its ice is deep blue.
+**Sound:** it snarls, its paws drum, thump `block.brittle_ice.crack` (0.6), run `block.ice.ambient` (1.5).
 **Lives in** snowy biomes, on frozen rivers and oceans, at night. In ice caves at any time.
 **Health** 120. **Speed** 7.0 while it lays ice, 4.0 otherwise. It rests 28 t.
 
@@ -307,10 +320,10 @@ It runs past you in a curve and leaves a track of ice plates, up to 24. At the f
 | Track run | 24/50/20 | The whole track, 0.7 b/t | 14 | Three thumps, the plates light up one by one | Break the ice, or get off it and watch for the leap |
 | Leap (out of the race, if you are off the ice and within 8) | 16/9/14 | 8 in a line, 0.9 b/t | 12 | Skids to a halt where it is nearest to you, ears up, a high thump, and turns to you | Step aside |
 | Kick (up close) | 12/3/12 | 2 | 11, long throw | Turns its back and looks over its shoulder | Step away |
-| Bite (after a kick, up to 3.6 away; then it makes room) | 12/5/10 | 3 in a line | 9 | Rears up, head thrown back, jaws open | Step aside |
+| Boxing (after a kick, up to 3.6 away; then it makes room) | 12/8/10 | 3 in a line | 9 | Stands up tall on its hind legs, forepaws raised, then drums with them | Step aside |
 | Frost bloom (from III, every 12 s, if you stand near 4 or more plates) | 24/8/12 | 1 round each plate | 12 | All plates shine and hum | Get off the ice |
-| Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, ears back, a snarl before each leap | Step aside three times |
-| Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Head on the ground, ice spreads from it like a star and lights up | Stand between two rays, or break the plates near you |
+| Rare: frenzy | 13/8/24 | Three leaps of 7, aimed anew each time | 11 each | Flat on the ground, antlers lowered, a snarl before each leap | Step aside three times. Stand in front of a wall: its antlers get stuck in it, **open 50 t** |
+| Rare: thorns | 26/8/16 | Six straight rays of ice, 8 long, 1 round each plate | 13 | Rams its antlers into the ground. They are gone from its head, and the ice spreads from it like a star and lights up. They grow back at the end | Stand between two rays, or break the plates near you |
 
 A rare one uses these two by turns, one every 8 s at most.
 
@@ -325,8 +338,8 @@ Plates are small entities, gone after 10 s, never saved, and change no blocks.
 ### Riptail
 **A river wolf. Water carries it, dry land doesn't: step aside from its roll, and it lies stranded.**
 
-**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, fangs that no lip covers, and a tail that ends in a glowing saw. Fur `#2E231D`, saw and eyes `#2F9E9A` `#7BF0E6`. Its stone is under its left arm.
-**A rare one** has gone grey, is blind in one eye, and carries harpoons, a trident, an iron collar and a hook that others have left in it.
+**Look:** an otter as heavy as a hound, 1.1 x 1.0, 3 long with its tail. Nearly black and always wet, high shoulders, a pale torn throat, a broad blunt muzzle, and a tail that ends in a saw. The teeth of the saw lie flat and dull; for the roll and the tail slap they spread and light up. Its hackles stand up before it bites. Fur `#2E231D`, saw `#2F9E9A` `#A6F2EA`, eyes amber. Its stone is under its left arm. Second skin: chestnut.
+**A rare one** has gone grey, is blind in one eye, and has a trident and two harpoons in its back. Before a frenzy the trident shakes loose, and it throws itself down and drives it back in: its Riptide carries the three rolls. In those three all its irons whirl along, so they hit 0.4 blocks wider than its usual roll. (Measured with `HitRates`: 61 of 69 hit someone who only runs about, 0 of 22 someone who heeds the warning. With the usual roll just as wide, 6 of 13 hit even the latter, so that one stays narrow.) Second skin: overgrown with weed.
 **Sound:** a wet growl, teeth, and three taps on a stone.
 **Lives in** oceans, rivers and on beaches where nothing freezes, from dusk until noon. It never sleeps.
 **Health** 110. **Speed** 7.0 in the water, 4.2 on land, 5.3 when it hunts. It rests 22 t.
@@ -367,9 +380,9 @@ Whoever is killed by a beast loses a use of every rune, gets Curse of Binding on
 |---|---|---|---|---|---|
 | Drop (from above) | 16/15/20 | Straight down, onto the place you are running to | 5, clings | Dust falls just ahead of you, a creak | Stop or turn round |
 | Leap (from up to 9 away) | 18/12/20 | 11 in a line, 0.9 b/t | 5, clings | Folds flat, arms spread | Sidestep, against the way you were running, or shield |
-| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back | Step back |
+| Arm lash (within 2.5) | 12/4/14 | 3.5 | 10 | One arm swings back, then its empty sleeve runs out to more than twice its length | Step back |
 
-**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
+**Trick: shake it off.** While it clings it does 5 every 30 t and you can't hit it. **Jump into a wall**, or get into water: it falls off, **open 60 t**. Before each squeeze the seams of the coat light up and it closes round your sides. Otherwise it lets go by itself after 200 t. Friends can hit it while it rides you. In first person you see only its arms around you.
 **Low health:** it only leaps, every 50 t. **Extras:** leather, string.
 
 ### Gone Cat
@@ -384,7 +397,9 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Pounce | 16/9/40 | Leaps 8, 0.95 b/t | 16 | The prints stop. **Two amber eyes open**, a hiss | Sidestep, or turn round if you run. It stays visible for the 40 t, 80 t after a shield |
-| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up | Step back |
+| Rake (visible, close) | 12/8/12 | 2, two swipes, and creeps 2.5 forward | 9 | Ears flat, paw up, claws out | Step back |
+
+Its claws only come out to pounce and rake. Before it vanishes again its tail smokes more and more for 16 t: the last chance to hit it.
 
 **Trick: strike first.** Hit it while it is unseen: **open 60 t**, and visible. Swing where the prints lead. A snowball or splash bottle that hits it counts too.
 **Low health:** Darkness for 60 t and three pounces, each with its eyes and hiss. Then it stands panting: open 60 t. **Extras:** string, phantom membrane.
@@ -398,9 +413,10 @@ Unseen, it is not drawn at all, but always leaves pawprints, rustles grass and d
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Gulp | 16/5/16 | 3.5, and lunges 1 | 11, and eats one food from your hotbar | Jaw drops open | Step back, or shield |
+| Gulp (within 3.5) | 16/5/16 | 2.4, and lunges 2.5. The jaws shut at 18 | 11, and eats one food from your hotbar | Jaw drops open, its throat lights up | Step back, or shield |
 | Belly flop | 20/9/26, lands at 26 | Hops 5 towards the place you are running to, radius 2.5 | 17 | Squats and looks up. The aim is fixed 12 t before it lands | Turn round, or stay close: it hops over you |
 | Inhale (every 12 s) | 20/40/20 | Cone of 7, pulls you and dropped items in, turns after you by 1.5 degrees a tick | 14 at the mouth | Plants its feet, chest swells | Run round behind it, or behind a block |
+| Whirl (every 5 s, only at who stands within 3.2 behind it) | 14/8/22 | 2.4 all round, once and a half, with its broken chain | 10 | Turns its head away and the chain rattles out to full length | Don't stay behind it: hit and back off |
 
 Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes before you, but between two meals it fights for 3 s. It never takes golden or named food, and eats nothing off the ground while it has nobody to fight, so what a dead player lost stays there.
 
@@ -447,6 +463,7 @@ The raised shield stops everything from the front. **Trick:** a fully charged ax
 |---|---|---|---|---|---|
 | Ink shot (every 60 t) | 18/8/14 | 0.6 b/t, 24 far. If you run, two drops: one to where you are, one to where you are running | 4, Blindness 2 s | Dips the quill | Get between the two or turn, or **hit it back** like a ghast's fireball: he is **open 80 t** |
 | Blot (every 8.5 s) | 30/20/14 | Puddle, radius 2.5, lies 94 t while he moves on | 1.5 every 20 t, slows | He lifts his inkwell. For 20 t a dark stain spreads where you are running to, or under you if you stand | Turn round, or walk off it |
+| Burn (every 7 s, within 3.2) | 17/5/18 | 2.2, a wide swing | 5, and you burn for 3 s | Pulls a roll of paper off his back and lights it at his candle | Step back, or hit him first and go |
 
 ---
 
@@ -466,6 +483,7 @@ He counts as a boss: nothing throws or holds him. He comes a few steps out of hi
 |---|---|---|---|---|---|
 | Key fan | 16/2/16 | 5 keys, 16 far, 1 b/t. Every second fan flies to where you are running | 6 | Five keys turn to you | Between two keys, or behind a pillar |
 | Chain sweep | 20/14/18 | 5 all round, ankle high | 8 | Chain drags on the floor | Jump, or run straight away from him: only the first of its two rounds hurts |
+| Shut (from 4.5 to 16 away, every 6.5 s) | 30/14/16 | A ring of keys where you will be | 8, holds and slows | He stabs the floor, and the keys behind his head shoot into it and rise round you | Out between two keys before they shut. He has none behind his head until they are back |
 | **Turnkey** (at 75, 50 and 25 %) | 50/20/0 | The item in your hand, 24 away | - | A great key turns three times at your weapon | Choose what you hold |
 
 **Trick: Turnkey.** He pulls the strongest beast out of the item in your hand and sets it on you, with 60 % of its health. He can't be hurt meanwhile. **Only that item hurts the beast fully**, everything else does a quarter. Beat it and it jumps back in, and he is **open 100 t** (x1.5). An Elder comes out as a level VII beast and goes back in as an Elder.
@@ -723,8 +741,8 @@ Each of them catches one arrow in its life, the first that comes while it has it
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**
 
-**Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`. It is undead.
-**Rare:** it still wears a saddle and drags its last rider by the stirrup, with a lance and a sword stuck in it and the fire showing between its ribs.
+**Look:** a starved black horse, 1.3 x 1.7, 2 long, with a bare skull for a nose. It carries its head low like an old nag until it runs. Mane, tail and fetlocks are soul fire `#52D6D0`, low at rest. **They flare up for every attack**, white at the root, and the fire shows between its ribs and in its nostrils; most of all where the attack comes from, like the front hooves for the stamp and the hind ones for the kick. After the stamp they burn down to almost nothing: then it is tired. It is undead.
+**Rare:** it is burning up from inside. The fire always shows between its ribs, stands along its croup and is higher behind the hooves, and it feeds the two rare attacks. It still wears a saddle, with empty stirrups that swing: a hint at the trick.
 **Sound:** the skeleton horse, lower (0.7). Before a pass a hoof tears at the ground twice. When it rears, it neighs.
 **Lives in** plains, savanna, dark forest and swamp, where horses once lived. Night.
 **Health** 170. **Speed** 7: faster than a sprint. It circles you at 7 blocks, and in front of a runner it cuts in.
@@ -733,12 +751,14 @@ Each of them catches one arrow in its life, the first that comes while it has it
 |---|---|---|---|---|---|
 | Pass (at 5 to 16 blocks, at a runner from 2) | 20/28/16 | 16 at 0.6 b/t, straight through you | 15, throws you along | Head down, fire pulled back, two scrapes | Turn off to the side when the second scrape is over, or raise a shield |
 | Rear (within 4.5) | 26/10/30 | A ring of soul fire that runs out to 9 at 0.85 b/t | 12 | Neighs, up on its hind legs | **Jump** as the hooves come down |
-| Hind kick (you stand or creep behind it) | 12/3/12 | 2 | 12, long throw | Ears flat, looks over its shoulder | Step away |
+| Hind kick (you stand or creep behind it, or are still beside it when it has rested after the stamp) | 12/3/12 | 2 | 12, long throw | Whirls round, ears flat, looks over its shoulder, hind fetlocks flare | Step away. Get on it or get away before its head comes up |
 | Buck (you sit on it) | 18/5/17 | Its rider | 9, throws you off | Its head turns to one side and stays there | Hold the key to that side |
 | Threefold stamp (rare) | 26/44/30 | Three rings to 9, 16 t apart | 11 each | Rears and stays up longer | Jump three times. Then get on |
-| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up. A ring of small flames 14 t before each fire | Turn round when a ring appears |
+| Grave fire (rare) | 20/50/14 | Four fires, 1.6 wide, where you are running to, one every 10 t | 10 each, throws you up | Screams with its mane straight up and beats the ground. Fire runs from the hoof to a ring of small flames, 14 t before each fire | Turn round when a ring appears |
 
 **A pass aims ahead:** at the place where you are when it gets there, if you run on like that. If it misses it wheels round and comes a second time, 24 t later. So who only runs is ridden down, and who turns at the right moment isn't.
+
+**Soul fire burns:** its rings and fires set you alight for 3 s.
 
 **Trick: ride it.** For the 30 t after the stamp its head hangs: use it to get on. Not when the Keymaster has pulled it out of your item. It bucks, left or right as it likes. Lean to the side its head turns to, by holding left or right when the back humps up. Stay on for **three** in a row and it kneels: **open 90 t**, and you stand beside it. Lean wrong, or not at all, and it throws you.
 **Low health:** three passes in a row. **Extras:** bones, leather.
@@ -757,6 +777,10 @@ Each of them catches one arrow in its life, the first that comes while it has it
 | Rain (last two rows, from level III; below that a second volley) | 20/32/14 | A row of 7 across your way, 20 t in the air, and 10 t later 3 on top of you | 5.5 | Makes itself round, every quill on end. Pink dust where they come down | Stop in front of the row, then go on |
 | Rush (within 4, never twice in a row) | 14/10/14 | 6 at 0.6 b/t, backwards | 6.5, throws you | Turns its back and ducks, quills flat towards you, stamps twice | Step aside |
 | Recall (no row left) | 28/24/16 | From every quill in a straight line to the beast | 5, once | It is bald, throws its head back, shakes itself and wails. The quills tremble, and sparks run along their ways | Pull them out, or stand where no line goes through |
+| Burst (only a rare one) | 22/14/14 | 12, a ring of 8 quills, and 10 t later 8 into the gaps | 12 | Stands up tall with every quill spread, and shakes | Stand in a gap and step into the next one |
+| Lances (only a rare one) | 20/32/14 | 14 at 0.45 b/t, backwards, turns 1.5 degrees a tick | 15, throws you | Turns its back, stamps its hind feet, then drops its seven long quills level towards you | Step aside late. If it misses, it shoots almost at once |
+
+The long quills of a rare one also fly with the others and stand in the ground like them.
 
 **It aims ahead**, at where you will be when the quills arrive, and the rain falls across the way you are running. A blow by hand from behind pricks you for 2 as long as it has quills.
 

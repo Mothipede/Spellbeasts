@@ -14,6 +14,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -85,6 +86,9 @@ public final class Riptail extends BeastEntity {
     private static final int SECOND_BITE = 7;
     private static final int BITE_TICKS = 3;
     private static final double BITE_STEP = 0.3;
+    /** How far from its body a roll still hits. In a frenzy the irons in its back whirl along. */
+    private static final double SPIN_WIDTH = 0.3;
+    private static final double FRENZY_WIDTH = 0.7;
     private static final double FRENZY_SPEED = 0.6;
     private static final int FRENZY_ROLL = 13;
     /** From one roll to the next. In between it turns round. */
@@ -336,7 +340,7 @@ public final class Riptail extends BeastEntity {
         }
     }
 
-    /** Three rolls, each at where its target is by then. */
+    /** Three rolls, each at where its target is by then. The Riptide of the trident in its back carries them. */
     private void tickFrenzy(ServerLevel level, int tick) {
         aimAhead(tick, FRENZY, FRENZY_SPEED);
         if (tick == 0) {
@@ -349,6 +353,8 @@ public final class Riptail extends BeastEntity {
             if (ticks == 0) {
                 nextStrike();
                 playSound(RiptailModule.SPIN, 1.5F, 1);
+                // The trident in its shoulders, which it has just driven in again.
+                playSound(SoundEvents.TRIDENT_RIPTIDE_1.value(), 1.2F, 1);
             }
             if (ticks < FRENZY_ROLL) {
                 roll(level, FRENZY, FRENZY_SPEED, ticks == 0);
@@ -381,7 +387,7 @@ public final class Riptail extends BeastEntity {
             setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, 0.42));
         }
         level.sendParticles(ParticleTypes.SPLASH, getX(), getY(0.5), getZ(), 8, 0.3, 0.3, 0.3, 0.2);
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(attack == FRENZY ? FRENZY_WIDTH : SPIN_WIDTH))) {
             strike(victim, attack);
         }
     }

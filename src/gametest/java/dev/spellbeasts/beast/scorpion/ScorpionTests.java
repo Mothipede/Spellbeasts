@@ -10,6 +10,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -27,6 +28,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** The Dunesting's stabs, its way under the ground, the water that floods it out, and what only the rare one does. */
 public final class ScorpionTests {
+    /** 44 blocks each way, for those that run far. */
+    private static final String GROUND = "spellbeasts_test:running_ground";
     /** It looks to the south from here. */
     private static final Vec3 START = new Vec3(4, 2, 1.5);
 
@@ -194,6 +197,45 @@ public final class ScorpionTests {
     }
 
     // The rare one
+
+    /** Its spines stand out of the sand. It rushes past, turns round, and comes up near whoever it was after. */
+    @GameTest(maxTicks = 140, structure = GROUND)
+    public void aRareOneCutsPastAndComesBack(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        LivingEntity golem = golem(helper, new Vec3(22, 2, 21));
+        LivingEntity aside = golem(helper, new Vec3(24, 2, 18));
+        Scorpion beast = attack(helper, Scorpion.BURROW, true, new Vec3(22, 2, 14));
+        beast.setTarget(golem);
+        boolean[] passed = {false};
+        helper.onEachTick(() -> {
+            if (!passed[0] && beast.getZ() > golem.getZ() + 2) {
+                passed[0] = true;
+                // 6 damage, times 1.15 for a rare one.
+                lost(helper, golem, 6.9F);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(passed[0], "It should have rushed past");
+            helper.assertTrue(beast.currentAttack() == Scorpion.ERUPT && !beast.isWindingUp(), "It should have come up");
+            helper.assertTrue(beast.distanceTo(golem) < 2.5, "It came up too far away: " + beast.distanceTo(golem));
+            lost(helper, aside, 0);
+        });
+    }
+
+    /** Sideways out of its line while it comes is enough. An ordinary one has no spines to cut with. */
+    @GameTest(maxTicks = 80, structure = GROUND)
+    public void theSpinesMissWhoeverStepsAside(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 43, 1, 43).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        ServerPlayer player = Fixtures.player(helper, new Vec3(22, 2, 21));
+        Scorpion beast = attack(helper, Scorpion.BURROW, true, new Vec3(22, 2, 14));
+        beast.setTarget(player);
+        helper.runAtTickTime(17, () -> player.snapTo(helper.absoluteVec(new Vec3(23.5, 2, 21))));
+        helper.succeedWhen(() -> {
+            helper.assertTrue(beast.getZ() > player.getZ() + 2, "It should have rushed past");
+            helper.assertValueEqual(player.getHealth(), 20F, "health of whoever stepped aside");
+            Fixtures.leave(player);
+        });
+    }
 
     @GameTest(maxTicks = 60)
     public void bothTailsStab(GameTestHelper helper) {

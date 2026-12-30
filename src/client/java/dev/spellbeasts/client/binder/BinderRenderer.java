@@ -8,6 +8,7 @@ import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.network.chat.Component;
 
 /** Draws all three Binders. They share one texture. */
 final class BinderRenderer<T extends Binder> extends BeastRenderer<T, BinderRenderState> {
@@ -25,6 +26,8 @@ final class BinderRenderer<T extends Binder> extends BeastRenderer<T, BinderRend
     @Override
     public void extractRenderState(T binder, BinderRenderState state, float partialTicks) {
         super.extractRenderState(binder, state, partialTicks);
+        // As for the beasts: one that is called "B" shows the second skin.
+        state.isSecond = Component.literal("B").equals(binder.getCustomName());
         if (binder instanceof Guard guard) {
             state.jammed.copyFrom(guard.jammedAnimation);
         }

@@ -1,5 +1,5 @@
 # Slagmaw: a long, low monitor lizard under slabs of cooled lava. The rock in between is still molten. A rare one has let the
-# basalt grow: a crest of columns down its back, a crown of longer horns and two tusks.
+# basalt grow into a crest of columns down its back, which it shoots into the air, and its tail has a heavier head.
 model lava_lizard
 class LavaLizard dev.spellbeasts.client.beast.lavalizard
 texture 128 96
@@ -28,7 +28,7 @@ part whole 0 0 0
       box ridge_2 -1 10.8 -0.4 2 3 3
     part ridge_3 0 11 7 24 0 0
       box ridge_3 -1 10.2 6 2 3 2
-    # Basalt columns, broken off at different heights.
+    # Basalt columns, broken off at different heights. Its eruption throws them off one by one, from the neck to the tail.
     part rare_1 -1.6 10 -5.5 18 0 16
       box rare_1 -3 9.6 -7 3 7 3
     part rare_2 2 10 -3 26 0 -20
@@ -41,10 +41,6 @@ part whole 0 0 0
       box rare_5 -2.6 9.4 5 3 7 3
     part rare_6 1.4 9.4 10 48 0 -12
       box rare_6 0.4 8.8 8.8 2 6 2
-    part rare_7 5.6 9 -4 10 0 -52
-      box rare_7 4.6 8.6 -5 2 6 2
-    part rare_8 -5.6 9 4 14 0 54
-      box rare_8 -6.6 8.6 3 2 6 2
     part neck 0 7.6 -7.6 -4 0 0
       box neck -4 4.2 -13.5 8 6 7
       box neck_crust -3.5 9.6 -13 7 2 5
@@ -58,28 +54,14 @@ part whole 0 0 0
         part brow_l 3 10.4 -18 0 -8 -10
           box brow_l 1.8 9.9 -20.2 3 2 6
         mirror brow_l
-        part horn_l 3.4 9.6 -13 14 16 0
-          box horn_l 2.4 8.8 -13.4 2 2 5
-          part horn_tip_l 3.4 9.8 -8.8 12 0 0
-            box horn_tip_l 2.9 9.2 -8.8 1 1 4
-        mirror horn_l
         part cheek_l 4.4 7 -14 0 26 0
           box cheek_l 3.8 5.4 -14.4 1 2 4
         mirror cheek_l
-        part rare_9 3.4 10.4 -13 34 22 -10
-          box rare_9 2.4 10 -13.4 2 2 9
-          box rare_9_tip 2.9 10.6 -4.8 1 1 4
-        part rare_10 -3.4 10.4 -13 34 -22 10
-          box rare_10 -4.4 10 -13.4 2 2 6
         part jaw 0 5.8 -13.6 3 0 0
           box jaw -3.5 3 -25.6 7 2 12
           box teeth_low -3.5 4.8 -25.5 7 1 8 grow=-0.12
           part tongue 0 5 -14.5
             box tongue -1 4.6 -23 2 1 9
-          part rare_11 2.8 4.4 -23.6 14 0 -14
-            box rare_11 2.4 4 -24.4 1 5 1
-          part rare_12 -2.8 4.4 -23.6 14 0 14
-            box rare_12 -3.4 4 -24.4 1 4 1
     part tail 0 7.6 13 -8 0 0
       box tail -3.5 4.4 13 7 5 8
       box tail_crust -3 9 13.6 6 1 6
@@ -94,12 +76,12 @@ part whole 0 0 0
           part shard_l 2.4 6.8 35 0 0 -14
             box shard_l 2.2 6 34 3 2 3
           mirror shard_l
-          part rare_13 0 9 35 -30 0 0
-            box rare_13 -1.5 8.6 34.6 2 6 2
-          part rare_14 1.6 7 36 -20 0 -60
-            box rare_14 0.8 7 35.4 2 6 2
-          part rare_15 -1.6 7 36 -20 0 60
-            box rare_15 -2.8 7 35.4 2 6 2
+          part rare_7 0 9 35 -30 0 0
+            box rare_7 -1.5 8.6 34.6 2 6 2
+          part rare_8 1.6 7 36 -20 0 -60
+            box rare_8 0.8 7 35.4 2 6 2
+          part rare_9 -1.6 7 36 -20 0 60
+            box rare_9 -2.8 7 35.4 2 6 2
   part arm_l 5 6.6 -5
     box arm_l 4 4.8 -7 6 4 4
     part fore_l 8.6 7.4 -2.8
@@ -157,6 +139,11 @@ anim open 40 loop
   tongue pos 0:0,0,-4 40:0,0,-4
   tongue rot 0:14,20,0 40:14,20,0
   throat scale 0:1,0.8,1 8:1.2,1.3,1.1 12:0.9,0.7,1 16:1.2,1.3,1.1 40:1,0.8,1
+  crust_1,crust_3 rot 0:-9,0,5 40:-9,0,5
+  crust_2,crust_4 rot 0:-7,0,-6 40:-7,0,-6
+  crust_1,crust_2,crust_3,crust_4 wave pos 0,0.4,0 bias=0,0.9,0 times=2
+  flank_l rot 0:0,0,16 40:0,0,16
+  flank_r rot 0:0,0,-16 40:0,0,-16
   tail wave rot 0,5,0 bias=-2,0,0
   tail_2 wave rot 0,9,0 phase=0.8
   foot front_l path 0:2,0,-1.5 40:2,0,-1.5
@@ -223,12 +210,20 @@ anim furnace 79 marks=30,33,16
   jaw rot 0:0,0,0 8:10,0,0 24:14,0,0 30:4,0,0 33:30,0,0/l 60:28,0,0 68:6,0,0 79:0,0,0
   throat scale 0:1,1,1 6:1.15,1.3,1.1 10:1.1,1.2,1.1 16:1.35,1.7,1.25 20:1.3,1.6,1.2 28:1.6,2.2,1.45 30:1.6,2.2,1.45 34:1.2,1.3,1.1 62:0.9,0.8,0.9 79:1,1,1
   throat pos 0:0,0,0 28:0,1,-0.4 34:0,0,0 79:0,0,0
+  crust_4,ridge_3 pos 0:0,0,0 6:0,0,0 12:0,1.6,0.4 30:0,2,0.6 34:0,0.4,0/l 62:0,0.4,0 79:0,0,0
+  crust_3 pos 0:0,0,0 9:0,0,0 16:0,1.8,0.4 30:0,2.2,0.6 34:0,0.4,0/l 62:0,0.4,0 79:0,0,0
+  crust_2,ridge_2 pos 0:0,0,0 13:0,0,0 20:0,1.8,0.4 30:0,2.2,0.6 34:0,0.4,0/l 62:0,0.4,0 79:0,0,0
+  crust_1,ridge_1 pos 0:0,0,0 17:0,0,0 24:0,1.6,0.4 30:0,2,0.6 34:0,0.4,0/l 62:0,0.4,0 79:0,0,0
+  crust_1,crust_2,crust_3,crust_4 rot 0:0,0,0 16:0,0,0 26:-13,0,0 30:-15,0,0 34:-3,0,0/l 62:-3,0,0 79:0,0,0
+  crust_1,crust_2,crust_3,crust_4 wave pos 0,0.5,0 from=34 to=62 times=9
+  flank_l rot 0:0,0,0 14:0,0,0 26:0,0,20 30:0,0,24 34:0,0,4/l 62:0,0,4 79:0,0,0
+  flank_r rot 0:0,0,0 14:0,0,0 26:0,0,-20 30:0,0,-24 34:0,0,-4/l 62:0,0,-4 79:0,0,0
   tail rot 0:0,0,0 12:12,0,0 26:18,0,0 30:19,0,0 33:0,0,0/l 79:0,0,0
   tail_2 rot 0:0,0,0 26:4,0,0 33:0,0,0/l 79:0,0,0
   foot front_l,front_r,back_l,back_r stay
 
 # Presses itself flat with the tail straight up, then flies with all claws out.
-anim pounce 48 marks=16,16,16
+anim pounce 48 marks=16,16,16 look=rare
   whole pos 0:0,0,0 12:0,-2.6,2.6 16:0,-2.8,3.2 18:0,1,-1/l 30:0,0,0 33:0,-1.8,0/l 40:0,-1,0 48:0,0,0
   whole rot 0:0,0,0 12:3,0,0 16:4,0,0 18:-18,0,0/l 24:0,0,0 30:14,0,0 33:2,0,0/l 48:0,0,0
   neck rot 0:0,0,0 12:-10,0,0 16:-12,0,0 18:-4,0,0 30:-20,0,0 34:2,0,0/l 48:0,0,0
@@ -239,18 +234,29 @@ anim pounce 48 marks=16,16,16
   foot front_l,front_r path 0:0,0,0 16:0,0,0 18:0,3,-5/l 28:0,3,-6 32:0,0,-3/l 40:0,0,-3 45:0,0,0 48:0,0,0
   foot back_l,back_r path 0:0,0,0 16:0,0,0 18:0,1.5,4/l 28:0,2,3 32:0,0,-1/l 40:0,0,-1 45:0,0,0 48:0,0,0
 
-# Rises on its hind legs and comes down with both hands. Then it leans on them and presses its fire into the ground.
-anim eruption 100 marks=22,64,14
-  whole pos 0:0,0,0 14:0,3,3 19:0,3.6,3.6 22:0,-1.4,-1/l 30:0,-1.4,0 86:0,-1.4,0 100:0,0,0
-  body rot 0:0,0,0 14:-32,0,0 19:-38,0,0 22:6,0,0/l 30:4,0,0 86:4,0,0 100:0,0,0
-  body wave rot 0,0,1.5 from=26 to=86 times=28
-  neck rot 0:0,0,0 14:-10,0,0 19:-14,0,0 22:4,0,0/l 30:0,0,0 86:0,0,0 100:0,0,0
-  head rot 0:0,0,0 14:16,0,0 19:16,0,0 22:0,0,0/l 100:0,0,0
-  jaw rot 0:0,0,0 14:30,0,0 19:36,0,0 22:10,0,0/l 40:12,0,0 86:12,0,0 100:0,0,0
-  throat scale 0:1,1,1 14:1.2,1.4,1.1 22:1,1,1 32:1.3,1.6,1.1 42:1,1,1 52:1.3,1.6,1.1 62:1,1,1 72:1.3,1.6,1.1 82:1,1,1 100:1,1,1
-  tail rot 0:0,0,0 14:22,0,0 19:26,0,0 22:-6,0,0/l 100:0,0,0
-  tail_2 rot 0:0,0,0 14:10,0,0 19:10,0,0 23:-4,0,0/l 100:0,0,0
+# Two press-ups, as lizards do to threaten each other, and with each the columns on its back stand higher. Then it drops on its
+# belly, and they shoot up one after the other. At the end new ones push out of the stumps.
+anim eruption 100 marks=22,64,14 look=rare
+  whole pos 0:0,0,0 6:0,2.4,1 11:0,-2.6,0 17:0,3.2,1.2 19:0,3.2,1.2 22:0,-3,-0.6/l 30:0,-2.6,0 86:0,-2.6,0 100:0,0,0
+  body rot 0:0,0,0 6:-13,0,0 11:3,0,0 17:-17,0,0 19:-17,0,0 22:3,0,0/l 30:0,0,0 100:0,0,0
+  body wave rot 1.2,0,0 from=22 to=78 times=7
+  neck rot 0:0,0,0 6:-10,0,0 11:6,0,0 17:-14,0,0 22:6,0,0/l 30:-8,0,0 86:-8,0,0 100:0,0,0
+  head rot 0:0,0,0 6:12,0,0 11:0,0,0 17:18,0,0 22:0,0,0/l 30:4,0,0 86:4,0,0 100:0,0,0
+  jaw rot 0:0,0,0 6:10,0,0 11:2,0,0 17:22,0,0 22:4,0,0/l 40:12,0,0 86:12,0,0 100:0,0,0
+  throat scale 0:1,1,1 6:1.2,1.4,1.1 11:1,1,1 17:1.4,1.8,1.2 22:1,1,1 32:1.2,1.4,1.1 42:1,1,1 52:1.2,1.4,1.1 62:1,1,1 72:1.2,1.4,1.1 82:1,1,1 100:1,1,1
+  tail rot 0:0,0,0 6:10,0,0 11:0,0,0 17:16,0,0 22:2,0,0/l 100:0,0,0
   tail_3 wave rot 0,12,0 from=24 to=90 times=6
-  foot front_l path 0:0,0,0 14:-1,11,-5 19:-1,13,-6 22:1,0,-3/l 86:1,0,-3 93:0.5,1.5,-1.5 99:0,0,0/l 100:0,0,0/l
-  foot front_r path 0:0,0,0 14:1,11,-5 19:1,13,-6 22:-1,0,-3/l 86:-1,0,-3 93:-0.5,1.5,-1.5 99:0,0,0/l 100:0,0,0/l
-  foot back_l,back_r stay
+  crust_1,crust_2,crust_3,crust_4 pos 0:0,0,0 6:0,0.7,0 11:0,0,0 17:0,1.6,0 22:0,0.3,0/l 78:0,0.5,0 92:0,0,0 100:0,0,0
+  rare_1 pos 0:0,0,0 6:0,0.6,0 11:0,0,0 17:0,1.4,0 23:0,0.6,0 25:0,9,0/l 26:0,0,0/l 100:0,0,0
+  rare_1 scale 0:1,1,1 6:1,1.15,1 11:1,1,1 17:1,1.3,1 23:1,1.1,1 25:1,1.1,1/l 26:0.9,0.12,0.9/l 87:0.9,0.12,0.9 97:1,1.1,1 100:1,1,1
+  rare_2 pos 0:0,0,0 6:0,0.6,0 11:0,0,0 17:0,1.4,0 31:0,0.6,0 33:0,9,0/l 34:0,0,0/l 100:0,0,0
+  rare_2 scale 0:1,1,1 6:1,1.15,1 11:1,1,1 17:1,1.3,1 31:1,1.1,1 33:1,1.1,1/l 34:0.9,0.12,0.9/l 87:0.9,0.12,0.9 97:1,1.1,1 100:1,1,1
+  rare_3 pos 0:0,0,0 6:0,0.6,0 11:0,0,0 17:0,1.4,0 39:0,0.6,0 41:0,9,0/l 42:0,0,0/l 100:0,0,0
+  rare_3 scale 0:1,1,1 6:1,1.15,1 11:1,1,1 17:1,1.3,1 39:1,1.1,1 41:1,1.1,1/l 42:0.9,0.12,0.9/l 87:0.9,0.12,0.9 97:1,1.1,1 100:1,1,1
+  rare_4 pos 0:0,0,0 6:0,0.6,0 11:0,0,0 17:0,1.4,0 47:0,0.6,0 49:0,9,0/l 50:0,0,0/l 100:0,0,0
+  rare_4 scale 0:1,1,1 6:1,1.15,1 11:1,1,1 17:1,1.3,1 47:1,1.1,1 49:1,1.1,1/l 50:0.9,0.12,0.9/l 87:0.9,0.12,0.9 97:1,1.1,1 100:1,1,1
+  rare_5 pos 0:0,0,0 6:0,0.6,0 11:0,0,0 17:0,1.4,0 55:0,0.6,0 57:0,9,0/l 58:0,0,0/l 100:0,0,0
+  rare_5 scale 0:1,1,1 6:1,1.15,1 11:1,1,1 17:1,1.3,1 55:1,1.1,1 57:1,1.1,1/l 58:0.9,0.12,0.9/l 87:0.9,0.12,0.9 97:1,1.1,1 100:1,1,1
+  rare_6 pos 0:0,0,0 6:0,0.6,0 11:0,0,0 17:0,1.4,0 63:0,0.6,0 65:0,9,0/l 66:0,0,0/l 100:0,0,0
+  rare_6 scale 0:1,1,1 6:1,1.15,1 11:1,1,1 17:1,1.3,1 63:1,1.1,1 65:1,1.1,1/l 66:0.9,0.12,0.9/l 87:0.9,0.12,0.9 97:1,1.1,1 100:1,1,1
+  foot front_l,front_r,back_l,back_r stay

@@ -9,7 +9,8 @@ import kit.Tex;
 
 /**
  * The Icemaul, a polar bear under plates of ice. The game hides the plates while its coat is broken. The rare one is the same
- * bear, grown old: grey, starved, scarred and blind in one eye, with a glacier on its back and the weapons of others in its hide.
+ * bear, grown old and iron grey, with a glacier on its back and ice round its forepaws. In the second skin the usual one has the
+ * brown legs and hump of a bear with a grizzly in the family, and the rare one is as dark as a glacier bear.
  */
 public final class IceBear implements Creature {
     private static final Ramp YOUNG = Ramp.of("#5B6670", "#8A959B", "#B4BAB8", "#D6D6CB", "#EAE7DA", "#F8F5EA");
@@ -17,62 +18,53 @@ public final class IceBear implements Creature {
     private static final Ramp ICE = Ramp.of("#3F7FA6", "#5FA6CC", "#86CBE8", "#B4E6F7", "#E8FAFF");
     private static final Ramp DEEP_ICE = Ramp.of("#123A5C", "#1F5F8A", "#3C8FBC", "#7CC8E6", "#DDF7FF");
     private static final Ramp CLAW = Ramp.of("#15181C", "#262B31", "#3D444C", "#5A636C");
-    private static final Ramp IRON = Ramp.of("#2A2422", "#4A3A32", "#6E6660", "#94989A", "#C2CACD");
-    private static final Ramp WOOD = Ramp.of("#2B1D14", "#443022", "#5E4531", "#7A5C42");
-    private static final String PLATES = "plate_*,spike_*,icicles_*", RARE_ICE = "rare_ice_*";
+    private static final Ramp HONEY = Ramp.of("#4A3B2D", "#715C45", "#977E60", "#BAA27F", "#D5C19F", "#E9DBC0");
+    private static final Ramp SOOT = Ramp.of("#15181D", "#23282F", "#343B44", "#4A535E", "#68737F", "#8D98A2");
 
     @Override public String id() { return "ice_bear"; }
 
     @Override public List<Look> looks() {
         return List.of(new Look("coat", "ice_bear", "ice_bear_glow", 1), new Look("bare", "ice_bear", "ice_bear_glow", 1),
-            new Look("rare", "ice_bear_rare", "ice_bear_rare_glow", 1), new Look("rare, bare", "ice_bear_rare", "ice_bear_rare_glow", 1));
+            new Look("b", "ice_bear_b", "ice_bear_b_glow", 1), new Look("rare", "ice_bear_rare", "ice_bear_rare_glow", 1),
+            new Look("rare, bare", "ice_bear_rare", "ice_bear_rare_glow", 1), new Look("rare b", "ice_bear_rare_b", "ice_bear_rare_b_glow", 1));
     }
 
     @Override public List<String> hidden(Look look) {
         return switch (look.name()) {
-            case "coat" -> List.of("rare_*");
-            case "bare" -> List.of("rare_*", "plate_*", "spike_*", "icicles_*");
-            case "rare" -> List.of();
-            default -> List.of(RARE_ICE, "plate_*", "spike_*", "icicles_*");
+            case "coat", "b" -> List.of("rare_*");
+            case "rare", "rare b" -> List.of();
+            default -> List.of("rare_*", "plate_*", "spike_*", "icicles_*");
         };
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean old = look.name().startsWith("rare");
-        fur(t, old ? OLD : YOUNG, old);
-        face(t, old ? OLD : YOUNG, old);
-        ice(t, PLATES.replace(",icicles_*", ""), old ? DEEP_ICE : ICE, old);
+        boolean old = look.name().startsWith("rare"), second = look.name().endsWith("b");
+        // The colour of its body, and that of its legs, hump and face.
+        Ramp fur = !old ? YOUNG : second ? SOOT : OLD, points = second && !old ? HONEY : fur;
+        fur(t, fur, points);
+        face(t, points, old);
+        ice(t, "plate_*,spike_*", old ? DEEP_ICE : ICE, old);
         icicles(t, old ? DEEP_ICE : ICE);
-        if (old) {
-            ice(t, RARE_ICE, DEEP_ICE, true);
-            weapons(t);
-        } else {
-            t.fill("rare_*", p -> 0);
-        }
+        ice(t, "rare_*", DEEP_ICE, true);
     }
 
-    private static void fur(Tex t, Ramp fur, boolean old) {
-        t.fill("*", p -> p.box.plane() ? 0 : fur.at(light(p) + 0.13 * Pattern.coat(p, 0.6, 4) + 0.05 * Pattern.patches(p.x, p.y, p.z, 8, 11)));
+    private static void fur(Tex t, Ramp fur, Ramp points) {
+        t.fill("*", p -> p.box.plane() ? 0 : (hasPoints(p) ? points : fur).at(light(p) + 0.13 * Pattern.coat(p, 0.6, 4) + 0.05 * Pattern.patches(p.x, p.y, p.z, 8, 11)));
         // Long hair on the neck and the hump, combed out light.
-        t.fill("neck,hump", p -> fur.at(light(p) + 0.04 + 0.18 * Pattern.coat(p, 0.7, 9)));
+        t.fill("neck,hump", p -> (hasPoints(p) ? points : fur).at(light(p) + 0.04 + 0.18 * Pattern.coat(p, 0.7, 9)));
         t.fill("chest_fur_l:left,belly_fur:left,neck_fur:left,beard:left", p -> hair(fur, p.back, p.fy, p.fh, 1));
-        t.fill("cheek_l:left,elbow_l:left,hock_fur_l:left", p -> hair(fur, p.fy, p.back, p.fw, 2));
-        t.fill("paw_l,paw_back_l", p -> fur.at(light(p) - 0.04 + 0.12 * Pattern.coat(p, 0.5, 6)));
-        t.fill("paw_l:front,paw_back_l:front", p -> fur.at(p.fx % 3 == 2 && p.fy > 0 ? 0.08 : 0.72 - 0.1 * p.fy));
-        t.fill("claw_l_1", p -> old ? DEEP_ICE.at(p.tone() + 0.3) : CLAW.at(p.tone() + 0.1));
+        t.fill("cheek_l:left,elbow_l:left,hock_fur_l:left", p -> hair(points, p.fy, p.back, p.fw, 2));
+        t.fill("paw_l,paw_back_l", p -> points.at(light(p) - 0.04 + 0.12 * Pattern.coat(p, 0.5, 6)));
+        t.fill("paw_l:front,paw_back_l:front", p -> points.at(p.fx % 3 == 2 && p.fy > 0 ? 0.08 : 0.72 - 0.1 * p.fy));
+        t.fill("claw_l_1", p -> CLAW.at(p.tone() + 0.1));
         t.fill("ear_l:front", p -> p.fx > 0 && p.fx < p.fw - 1 && p.fy > 0 ? Ramp.hex("#5E5552") : Tex.KEEP);
-        if (old) {
-            // Starved: the ribs show as dark hollows that lean back towards the belly.
-            t.fill("flank:left", p -> {
-                int along = Math.floorMod(p.back * 2 - p.fy, 8);
-                boolean rib = p.fy > 1 && p.fy < 11;
-                return fur.at(light(p) - 0.04 + (rib ? along < 3 ? -0.3 : along == 5 ? 0.16 : 0 : 0) + 0.1 * Pattern.coat(p, 0.5, 4));
-            });
-            // Scars where the fur never grew again.
-            t.pens("s", "#A8766E", "d", "#6E4440");
-            t.flanks("arm_l", 1, 3, "s..s...", ".s..s..", ".d...s.", "..s..d.", "..d...s", "......d");
-            t.flanks("rump", 2, 3, "ss.......", "..dss....", ".s...ds..", "..ds...s.");
-        }
+    }
+
+    /** The hump, the head and the legs, with a ragged edge at the shoulder and the hip. */
+    private static boolean hasPoints(Tex.Px p) {
+        String box = p.box.name;
+        if (box.startsWith("arm") || box.startsWith("thigh")) return p.y < 16 + 5 * Pattern.patches(p.x, p.y, p.z, 4, 13);
+        return box.equals("hump") || box.equals("skull") || box.startsWith("ear") || box.startsWith("shin") || box.startsWith("shank");
     }
 
     /** The plates throw a deep shade on the fur below them. Without them it would look like dirt, so most of it is taken back. */
@@ -86,13 +78,11 @@ public final class IceBear implements Creature {
         return along >= end ? 0 : fur.at(0.72 - 0.4 * along / length + ((across & 1) == 0 ? 0.08 : 0));
     }
 
-    /** Small eyes far forward under a dark frown, a long black nose, and teeth. The old one is blind in its left eye. */
+    /** Small eyes far forward under a dark frown, a long black nose, and teeth. */
     private static void face(Tex t, Ramp fur, boolean old) {
         t.fill("snout,snout_ridge,jaw", p -> fur.at(p.tone() + 0.14 + 0.08 * Pattern.coat(p, 0.5, 6)));
-        String eye = old ? "#FFE3D6/#FF5A3C" : "#C9F4FF/#8FE3FF";
-        t.pens("k", "#171B20", "e", eye, "w", "#F4F6F2", "s", "#A8766E", "m", "#4C2A34", "g", old ? "#39424B" : "#7D8890", "b", "#D9DEDA");
-        if (old) t.stamp("skull", Face.FRONT, 0, 1, "kk....s.kk", "gkk...skkg", "kek...kskk", "gkg...kbsg", ".......s..", "......s...");
-        else t.stamp("skull", Face.FRONT, 0, 1, "kk......kk", "gkk....kkg", "kek....kek", "gkg....gkg");
+        t.pens("k", "#171B20", "e", "#C9F4FF/#8FE3FF", "w", "#F4F6F2", "m", "#4C2A34", "g", old ? "#39424B" : "#7D8890");
+        t.stamp("skull", Face.FRONT, 0, 1, "kk......kk", "gkk....kkg", "kek....kek", "gkg....gkg");
         t.stamp("skull", Face.LEFT, 0, 2, "g", "kk", "g");
         t.stamp("skull", Face.RIGHT, 0, 2, ".........g", "........kk", ".........g");
         t.fill("nose", p -> Ramp.hex(p.face == Face.TOP ? "#48525B" : p.face == Face.FRONT && p.fy == 1 && p.fx % 3 == 0 ? "#050607" : "#20262C"));
@@ -126,15 +116,5 @@ public final class IceBear implements Creature {
     private static boolean crack(Tex.Px p) {
         int bend = p.fx + (int) (3 * Pattern.hash(p.fx / 2, p.box.name.length(), 5));
         return p.fw > 2 && p.fh > 4 && Math.floorMod(bend + 2 * p.fy, 13) == 0;
-    }
-
-    /** What hunters have left in it: three broken shafts, one with a rag, and a rusty sword. */
-    private static void weapons(Tex t) {
-        t.fill("rare_shaft_*", p -> WOOD.at(p.tone() + (p.fy % 5 == 0 ? -0.2 : 0.1)));
-        t.fill("rare_blade_1", p -> IRON.at(p.tone() + 0.1 + 0.4 * Pattern.patches(p.x, p.y, p.z, 3, 8)));
-        t.fill("rare_guard_1", p -> IRON.at(p.tone() - 0.1));
-        t.fill("rare_grip_1", p -> WOOD.at(p.tone() + (p.fy % 2 == 0 ? 0.2 : -0.1)));
-        t.fill("rare_rope_1", p -> p.fy >= p.fh - 3 * Pattern.hash(p.back, 4, 2) - (p.back & 1) ? 0
-            : Ramp.hex(p.fy % 4 == 3 ? "#5A1C1E" : p.back % 3 == 0 ? "#7A2A28" : "#963932"));
     }
 }

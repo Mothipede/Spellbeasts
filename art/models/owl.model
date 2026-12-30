@@ -1,5 +1,6 @@
 # Dreadowl: an eagle owl as tall as a man, upright, with hunched shoulders, two horns of feathers and feet like bear traps.
 # The body is built lying down, as in flight, and stood up by the turn of its part. At rest the wings are folded along it.
+# Rare (rare_*): a very old one with longer horns, a ruff that it puffs up, hooks for claws and a large eye on each wing.
 model owl
 class Owl dev.spellbeasts.client.beast.owl
 texture 128 128
@@ -25,24 +26,15 @@ part whole 0 11 0
         box hand_l 15.4 10.1 -8 9 1 4
         part tips_l 15.4 10.6 -4.2 -74 0 0
           box primaries_l 15.4 10.6 -4.2 16 0 11
+          # Thin, and not a flat sheet: the light on one would flicker against its own back.
+          part rare_5 15.4 10.6 -4.2
+            box wing_eye_l 16.4 10.1 -3.2 9 1 8 grow=-0.3
     mirror wing_l
-    part rare_2 0 6 -5
-      box plate -5.5 4.2 -9.6 11 3 8 grow=0.15
-    part rare_3 5 15 -7 0 0 -24
-      box pauldron_l 2 14.6 -10.6 6 3 7
-      box spike_l 5 17.6 -8 1 3 1
-    part rare_4 -5 15 -7 0 0 20
-      box pauldron_r -8 14.6 -10.6 6 3 7
-    # What is left of those who tried: a spear, and two arrows.
-    part rare_5 1.5 15 -2 76 22 0
-      box spear 1 14.5 -4 1 1 16
-    part rare_6 -3 15 -5 66 -34 0
-      box arrow_a -3.5 14.5 -6 1 1 10
-      box fletch_a -4.5 15 1 3 0 3
-    part rare_7 -2 14 1 58 -12 0
-      box arrow_b -2.5 13.5 0 1 1 9
-      box fletch_b -3.5 14 6 3 0 3
     part neck 0 11.5 -10.5 62 0 0
+      # Lies back along the neck, and stands up all round the face when it wants to look big.
+      part rare_2 4 13 -9 0 -72 0
+        box ruff_l 4 9 -9 7 10 0
+      mirror rare_2
       part head 0 11.5 -10.5
         box skull -5 11.5 -15 10 8 9
         box chin -4 10.2 -14.6 8 2 7
@@ -55,15 +47,14 @@ part whole 0 11 0
         part horn_l 4 19 -13 -18 0 -20
           box horn_l 3 18.4 -14 2 5 3
           box horn_tip_l 3.5 23.4 -13 1 3 1
+          part rare_1 4 23 -12.5 -16 0 40
+            box horn_long_l 3 22.4 -14 2 5 2 grow=-0.2
+            box horn_end_l 3.5 27 -13 1 3 1 grow=0.05
         mirror horn_l
         box beak -1 13.4 -18.2 2 3 3
         box beak_tip -0.5 11.4 -18.4 1 3 2
         part jaw 0 13.4 -15.5
           box jaw -1 12.2 -17 2 1 2
-        part rare_1 0 18 -11
-          box helm -5.5 17.4 -14.8 11 3 9 grow=0.1
-          box nasal -1 14.6 -18.6 2 5 1 grow=0.1
-          box cheek -6.2 11.4 -14.6 1 6 6
   part thigh_l 3.2 10 0 18 0 0
     box thigh_l 0.8 4.4 -2.6 5 7 5
     part shin_l 3.2 5 0.2 -34 0 0
@@ -73,9 +64,15 @@ part whole 0 11 0
         part toe_l 3.2 0.5 -0.8
           box toe_l 2.2 0 -4.6 2 1 4 grow=0.1
           box claw_l 2.7 -0.2 -7.4 1 1 3
+          part rare_3 3.2 0.6 -4.4
+            box hook_l 2.7 0.25 -8.4 1 2 5 grow=0.12
+            box hook_tip_l 2.7 -0.2 -9.8 1 1 2
         part toe_out_l 3.7 0.5 -0.4 0 -40 0
           box toe_out_l 2.9 0 -3.8 2 1 4
           box claw_out_l 3.4 -0.1 -6.6 1 1 3 grow=-0.05
+          part rare_4 3.9 0.6 -3.6
+            box hook_out_l 3.4 0.3 -7.6 1 2 5 grow=0.08 like=hook_l
+            box hook_out_tip_l 3.4 -0.15 -9 1 1 2 grow=-0.04 like=hook_tip_l
         part toe_in_l 2.9 0.5 -0.4 0 20 0
           box toe_in_l 1.9 0 -3.4 1 1 3 grow=0.05
           box claw_in_l 1.9 -0.1 -5.4 1 1 2 grow=-0.06
@@ -86,10 +83,6 @@ part whole 0 11 0
 
 leg l thigh_l shin_l foot_l
 leg r thigh_r shin_r foot_r
-
-# Hardly moves. Only the head turns, much further than a head should.
-
-# Hardly moves. Only the head turns, much further than a head should.
 
 # Hardly moves. Only the head turns, much further than a head should.
 anim idle 100 loop
@@ -197,9 +190,11 @@ anim swoop 60 marks=22,14,24
   tips_r same tips_l
   hand_l rot 0:0,0,0 8:0,0,8 13:0,0,-14 16:0,0,-14 22:0,-27.2,6 26:0,-14.4,0 31:0,-16,0 36:0,0,-10 41:0,0,24 46:0,0,-10 55:0,0,0 60:0,0,0
   hand_r same hand_l
+  horn_l rot 0:0,0,0 12:14,0,0 16:-46,0,0 36:-46,0,0 52:-10,0,0 60:0,0,0
+  horn_r same horn_l
 
 # The same, but it lets both feet hang wide open for a long time before it comes.
-anim snatch 66 marks=28,14,24
+anim snatch 66 marks=28,14,24 look=rare
   whole pos 0:0,0,0 18:0,3,2 28:0,1,1 35:0,0,0 42:0,1,0 58:0,-0.5,0 66:0,0,0
   whole rot 0:0,0,0 18:-26,0,0 28:26,0,0 33:4,0,0 42:-12,0,0 58:4,0,0 66:0,0,0
   body rot 0:50,0,0 18:26,0,0 28:56,0,0 33:44,0,0 42:26,0,0 66:0,0,0
@@ -220,6 +215,8 @@ anim snatch 66 marks=28,14,24
   tips_r same tips_l
   hand_l rot 0:0,0,0 14:0,0,8 19:0,0,-14 22:0,0,-14 28:0,-27.2,6 32:0,-14.4,0 37:0,-16,0 42:0,0,-10 47:0,0,24 52:0,0,-10 61:0,0,0 66:0,0,0
   hand_r same hand_l
+  horn_l rot 0:0,0,0 18:14,0,0 22:-46,0,0 42:-46,0,0 58:-10,0,0 66:0,0,0
+  horn_r same horn_l
 
 # Leans back on one foot and strikes with the other, then with the first.
 anim talons 32 marks=12,6,14
@@ -239,6 +236,8 @@ anim talons 32 marks=12,6,14
   tips_r same tips_l
   hand_l rot 0:0,0,0 8:0,0,0 12:0,0,-10 15:0,0,10 18:0,0,0 26:0,0,0 32:0,0,0
   hand_r same hand_l
+  horn_l rot 0:0,0,0 12:-40,0,0 20:-40,0,0 32:0,0,0
+  horn_r same horn_l
 
 # Stands up tall with the wings far back, and throws the air at you.
 anim gust 42 marks=18,6,18
@@ -258,9 +257,13 @@ anim gust 42 marks=18,6,18
   tips_r same tips_l
   hand_l rot 0:0,0,0 7:0,0,0 13:0,19.2,-6 18:0,30.4,-12 21:0,3.2,16/l 26:0,-6.4,24 34:0,0,0 42:0,0,0
   hand_r same hand_l
+  horn_l rot 0:0,0,0 14:18,0,8 20:-30,0,0 42:0,0,0
+  horn_r same horn_l
+  rare_2 rot 0:0,0,0 16:0,64,0 21:0,30,0 42:0,0,0
+  rare_14 same rare_2
 
-# Bends down, spreads its wings like a wall, and opens its eyes all the way.
-anim stare 56 marks=30,6,20 look=stare
+# Bends down and turns its spread wings to the front, as owls do to look big, so that the eyes on them face you. Then its own open all the way.
+anim stare 56 marks=30,6,20 look=rare_flare
   whole pos 0:0,0,0 12:0,-1.5,0 30:0,-1.5,0 32:0,-1,-3/l 38:0,-1,-3 56:0,0,0
   body rot 0:0,0,0 12:26,0,0 30:30,0,0 32:22,0,0/l 56:0,0,0
   neck rot 0:0,0,0 12:-26,0,0 30:-30,0,0 32:-34,0,0/l 38:-30,0,0 56:0,0,0
@@ -269,11 +272,40 @@ anim stare 56 marks=30,6,20 look=stare
   brow_l rot 0:0,0,0 26:0,0,0 30:0,0,-26 38:0,0,-26 56:0,0,0
   brow_r same brow_l
   foot l,r stay
-  wing_l rot 0:0,0,0 8:-50.4,58.2,-16 14:-84,119,-32 30:-84,123,-38 32:-84,127,-50 38:-84,125,-46 50:-33.6,38.8,-8 56:0,0,0
+  wing_l rot 0:0,0,0 6:-30,50,-20 12:30,97,-10 30:36,97,-16 32:36,97,-30/l 38:34,97,-26 48:-50,97,-20 56:0,0,0
   wing_r same wing_l
   feathers_l rot 0:0,0,0 8:39.6,0,0 14:66,0,0 30:66,0,0 32:66,0,0 38:66,0,0 50:26.4,0,0 56:0,0,0
   feathers_r same feathers_l
   tips_l rot 0:0,0,0 8:44.4,0,0 14:74,0,0 30:74,0,0 32:74,0,0 38:74,0,0 50:29.6,0,0 56:0,0,0
   tips_r same tips_l
-  hand_l rot 0:0,0,0 8:0,0,0 14:0,17.6,-12 30:0,20.8,-12 32:0,24,-16 38:0,22.4,-14 50:0,0,0 56:0,0,0
+  hand_l rot 0:0,0,0 12:0,0,-10 30:0,0,-14 32:0,0,-20 38:0,0,-18 50:0,0,0 56:0,0,0
   hand_r same hand_l
+  horn_l rot 0:0,0,0 14:24,0,12 38:24,0,12 56:0,0,0
+  horn_r same horn_l
+  rare_2 rot 0:0,0,0 12:0,70,0 38:0,74,0 56:0,0,0
+  rare_14 same rare_2
+
+# Rare. With somebody in its claws: heavy strokes, straight up, and then both feet let go.
+anim carry 44 marks=26,4,14 look=rare
+  whole pos 0:0,0,0 4:0,1.6,0 8:0,-1,0 12:0,1.6,0 16:0,-1,0 20:0,1.6,0 24:0,-1,0 30:0,1.5,0 44:0,0,0
+  whole rot 0:-8,0,0 24:-12,0,0 28:-24,0,0 44:0,0,0
+  body rot 0:34,0,0 26:30,0,0 44:44,0,0
+  neck rot 0:-18,0,0 20:-10,0,0 26:14,0,0 32:10,0,0 44:-40,0,0
+  jaw rot 0:20,0,0 6:0,0,0 24:0,0,0 27:30,0,0 34:0,0,0 44:0,0,0
+  tail_l rot 0:0,24,0 28:0,26,0 44:0,6,0
+  tail_r same tail_l
+  thigh_l,thigh_r rot 0:-30,0,0 26:-24,0,0 28:-46,0,0 44:40,0,0
+  shin_l,shin_r rot 0:30,0,0 26:30,0,0 28:6,0,0 44:20,0,0
+  foot_l,foot_r rot 0:20,0,0 26:20,0,0 28:-20,0,0 44:30,0,0
+  toe_l,toe_r,toe_out_l,toe_out_r,toe_in_l,toe_in_r rot 0:40,0,0 26:44,0,0 28:-34,0,0/l 34:-30,0,0 44:0,0,0
+  toe_back_l,toe_back_r rot 0:-40,0,0 26:-44,0,0 28:30,0,0/l 44:0,0,0
+  wing_l rot 0:-84,97,-56 4:-84,97,34 8:-84,97,-58 12:-84,97,34 16:-84,97,-58 20:-84,97,34 24:-84,97,-58 29:-84,97,28 36:-84,97,-30 44:-84,97,-8
+  wing_r same wing_l
+  feathers_l rot 0:66,0,0 44:66,0,0
+  feathers_r same feathers_l
+  tips_l rot 0:74,0,0 44:74,0,0
+  tips_r same tips_l
+  hand_l rot 0:0,0,-14 4:0,0,22 8:0,0,-16 12:0,0,22 16:0,0,-16 20:0,0,22 24:0,0,-16 29:0,0,20 36:0,0,-8 44:0,0,0
+  hand_r same hand_l
+  horn_l rot 0:-46,0,0 30:-40,0,0 44:0,0,0
+  horn_r same horn_l

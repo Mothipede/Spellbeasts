@@ -45,7 +45,7 @@ public final class GoldwingModule {
     static final SoundEvent LUCK = ModSounds.register("power.goldwing");
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
-            .size(0.8F, 1.1F).health(95).speed(3)
+            .size(1.1F, 1.5F).health(95).speed(3)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .power(new GoldwingPower())
             .color(GOLD)

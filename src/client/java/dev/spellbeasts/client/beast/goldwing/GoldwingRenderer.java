@@ -20,12 +20,15 @@ import net.minecraft.client.renderer.item.ItemModelResolver;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.jspecify.annotations.Nullable;
 
 /** Draws the Goldwing on foot and in flight, with what it stole in its beak. */
 final class GoldwingRenderer extends BeastRenderer<Goldwing, GoldwingRenderer.State> {
+    /** It is drawn this much larger than its model, as big as an eagle. */
+    private static final float SIZE = 1.35F;
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             GoldwingAnimations.IDLE,
-            new Gait(GoldwingAnimations.WALK, 9, 0.5F),
+            new Gait(GoldwingAnimations.WALK, 9 * SIZE, 0.5F),
             null,
             GoldwingAnimations.OPEN,
             GoldwingAnimations.DEATH,
@@ -36,7 +39,7 @@ final class GoldwingRenderer extends BeastRenderer<Goldwing, GoldwingRenderer.St
     private final ItemModelResolver items;
 
     GoldwingRenderer(EntityRendererProvider.Context context) {
-        super(context, GoldwingModule.TYPE, new Model(context.bakeLayer(GoldwingClientModule.LAYER)), 0.4F);
+        super(context, GoldwingModule.TYPE, new Model(context.bakeLayer(GoldwingClientModule.LAYER)), 0.55F);
         items = context.getItemModelResolver();
         addLayer(new LootLayer(this));
     }
@@ -50,20 +53,28 @@ final class GoldwingRenderer extends BeastRenderer<Goldwing, GoldwingRenderer.St
     public void extractRenderState(Goldwing bird, State state, float partialTicks) {
         super.extractRenderState(bird, state, partialTicks);
         state.flight = bird.flight(partialTicks);
+        state.isAboutToThrow = bird.isAboutToThrow();
         // No steps in the air.
         state.walkAnimationSpeed *= 1 - state.flight;
         items.updateForLiving(state.loot, bird.getMainHandItem(), ItemDisplayContext.GROUND, bird);
     }
 
-    /** The edges of its feathers light up while it gets ready to throw them. */
     @Override
-    protected String glow(State state) {
-        return "feathers".equals(state.attack) ? "goldwing_lit_glow" : super.glow(state);
+    protected void scale(State state, PoseStack pose) {
+        pose.scale(SIZE, SIZE, SIZE);
     }
 
-    /** With how much it is flying, and the thing in its beak. */
+    /** The gold on its feathers lights up while it gets ready to throw them, and goes out with the throw. */
+    @Override
+    protected @Nullable String shownGlow(State state) {
+        return state.isAsleep() ? super.shownGlow(state)
+                : "goldwing" + (state.isRare ? "_rare" : "") + (state.isSecond ? "_b" : "") + (state.isAboutToThrow ? "_lit_glow" : "_glow");
+    }
+
+    /** With how much it is flying, the thing in its beak, and {@link Goldwing#isAboutToThrow}. */
     static final class State extends BeastRenderState {
         private float flight;
+        private boolean isAboutToThrow;
         private final ItemStackRenderState loot = new ItemStackRenderState();
     }
 

@@ -5,6 +5,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.List;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
@@ -21,11 +22,15 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Keeps his distance and flicks ink, which can be hit back at him, or pours a stain under his enemy's feet. */
+/**
+ * Keeps his distance and flicks ink, which can be hit back at him, or pours a stain under his enemy's feet. Whoever gets to him
+ * anyway has a burning roll of paper swung in their face.
+ */
 public final class Scribe extends Binder {
     public static final Attack INK_SHOT = new Attack("ink_shot", 18, 8, 14, 24, 4);
     public static final Attack BLOT = new Attack("blot", 30, 94, 14, 20, 1.5F);
-    public static final List<Attack> ATTACKS = List.of(INK_SHOT, BLOT);
+    public static final Attack BURN = new Attack("burn", 17, 5, 18, 2.2F, 5);
+    public static final List<Attack> ATTACKS = List.of(INK_SHOT, BLOT, BURN);
 
     /** With the attack itself, one shot every 60 ticks. */
     private static final int SHOT_REST = 20;
@@ -49,10 +54,20 @@ public final class Scribe extends Binder {
     /** Hurts whoever stands in the stain. Without a push, or it would throw people out of it. */
     private static final ResourceKey<DamageType> INK = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("ink"));
 
+    /** He lights the roll at his candle. Until then nothing burns. */
+    private static final int LIGHTS_AT = 10;
+    private static final double BURN_FROM = 3.2;
+    private static final int BURN_PAUSE = 140;
+    private static final double BURN_STEP = 0.2;
+    private static final int BURNS_FOR = 3;
+
     private static final double TOO_NEAR = 10;
     private static final double TOO_FAR = 16;
 
     private int untilBlot;
+    private int untilBurn;
+    /** Whether it is the paper that hurts right now, and not the stain. */
+    private boolean isSwinging;
     /** The middle of the current stain, on the ground. */
     private Vec3 stain = Vec3.ZERO;
     /** How long the stain will still be there. */
@@ -74,6 +89,10 @@ public final class Scribe extends Binder {
         if (!hasLineOfSight(target)) {
             return null;
         }
+        if (untilBurn <= 0 && distance < BURN_FROM) {
+            untilBurn = BURN_PAUSE;
+            return BURN;
+        }
         if (untilBlot <= 0 && distance < BLOT.reach() && target.onGround()) {
             untilBlot = BLOT_PAUSE;
             return BLOT;
@@ -88,13 +107,15 @@ public final class Scribe extends Binder {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == INK_SHOT ? AIM_LOCK + distance / SHOT_SPEED : BLOT_SPREADS;
+        return attack == INK_SHOT ? AIM_LOCK + distance / SHOT_SPEED : attack == BURN ? AIM_LOCK : BLOT_SPREADS;
     }
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (attack == BLOT) {
             tickBlot(tick);
+        } else if (attack == BURN) {
+            tickBurn(level, tick);
         } else if (tick == INK_SHOT.windUp()) {
             flick(level);
         }
@@ -117,6 +138,24 @@ public final class Scribe extends Binder {
 
     private void throwInk(ServerLevel level, Vec3 from, Vec3 direction) {
         new InkShot(BinderModule.INK_SHOT, level).shoot(this, INK_SHOT, from, direction.scale(SHOT_SPEED));
+    }
+
+    private void tickBurn(ServerLevel level, int tick) {
+        if (tick == LIGHTS_AT) {
+            playSound(BinderSounds.LIGHT, 1, 1);
+        } else if (tick == BURN.windUp()) {
+            playSound(BinderSounds.BURN, 1, 1);
+        }
+        if (BURN.isActive(tick)) {
+            isSwinging = true;
+            strikeInFront(BURN, 100);
+            isSwinging = false;
+            dash(BURN_STEP);
+            // From his right to his left, as he swings.
+            float turn = 0.9F - 1.8F * (tick - BURN.windUp()) / BURN.active();
+            Vec3 flames = getEyePosition().add(aim().yRot(-turn).scale(1.5)).add(0, -0.4, 0);
+            level.sendParticles(ParticleTypes.FLAME, flames.x, flames.y, flames.z, 5, 0.15, 0.15, 0.15, 0.02);
+        }
     }
 
     private void tickBlot(int tick) {
@@ -160,16 +199,18 @@ public final class Scribe extends Binder {
         return hit.getLocation();
     }
 
-    /** Only the stain asks for this: his shots have a source of their own. */
+    /** The stain is ink. His shots have a source of their own. */
     @Override
     protected DamageSource strikeSource() {
-        return damageSources().source(INK, this);
+        return isSwinging ? super.strikeSource() : damageSources().source(INK, this);
     }
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == BLOT) {
             victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BLOT_EVERY + 10, 1), this);
+        } else if (attack == BURN) {
+            victim.igniteForSeconds(BURNS_FOR);
         } else {
             victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, BLIND), this);
         }
@@ -198,6 +239,7 @@ public final class Scribe extends Binder {
     public void aiStep() {
         super.aiStep();
         untilBlot--;
+        untilBurn--;
         if (stainTicks > 0 && level() instanceof ServerLevel level && isAlive()) {
             tickStain(level);
         }

@@ -57,10 +57,10 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 | **Anvilback** | Badlands, desert, stony shore, windswept savanna. Night | An iron tortoise with heavy steps; leaves you alone until you are close | When it rears up, hit its belly from the front until it topples. Hits on the shell do little and wear out your weapon | Ignores part of the armour, wears slowly and never breaks |
 | **Quarrymole** | Underground below y 45, after you mined 24 blocks of stone in 3 minutes | Scratching, cracks and dust for 5 seconds | Hold a lantern and look at it when it comes out. A torch is too dim | Faster attacks |
 | **Hushmoth** | Lush, dripstone and sulfur caves, deep dark. Any time | Cave sounds fade, then two heartbeats | Turn round and look at it: it freezes | More damage from behind or unnoticed |
-| **Stag** | Forests | A black stag with huge antlers in bloody velvet. Attacks on sight | Raise a shield when it charges: its antlers lock. Close by it tears the shield aside | Kills heal you, and the item repairs itself |
+| **Stag** | Forests | A dark stag with huge antlers in torn velvet. Attacks on sight | Raise a shield when it charges: its antlers lock. Close by it tears the shield aside | Kills heal you, and the item repairs itself |
 | **Leadtoad** | Nether: basalt deltas, nether wastes, crimson forest | A deep croak every few seconds, heard 40 blocks away. No pawprints | Hit it while it hops: it lands on its back. On the ground it takes only a quarter of the damage | Drags nearby enemies into a pile, every 5 seconds |
 | **Mockmonkey** | Jungles, day and night | Three monkeys on branches. They sneak and jump when you do | Jump just when one has landed: it copies you, misses the branch and falls. Only the last one standing carries the power | Sneak and swing at nothing: you throw the weapon, and it comes back |
-| **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A starved white hare with red eyes and a bloody muzzle lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
+| **Rimehare** | Snowy land, frozen rivers and oceans at night. Ice caves at any time | A big white hare with boots of ice lays plates of ice, thumps three times and races back along them. If you only step off the ice, it stops beside you and leaps | Break a plate after the first thump, or put a block in its way: it tumbles | A few hits freeze the enemy, the next one shatters the ice for more damage |
 | **Gravemare** | Plains, savanna, dark forest, swamp. Night | A black horse with a skull for a nose and a mane of blue fire. It paws the ground twice, then gallops through where you would be | Jump over the ring when it stamps, then get on its back. Three times it turns its head to one side: hold left or right to that side, and it kneels | More damage to the undead |
 | **Rattlequill** | Savanna, savanna plateau, wooded badlands, sparse and bamboo jungle. Night | A black porcupine with glowing pink tips. It turns its back, rattles and shoots its quills, which stay in the ground | Walk over the quills and pull out at least half of them before it calls them back: it sits there bald | Also pricks other enemies around your target |
 | **Riptail** | Oceans, rivers and beaches that don't freeze. Dusk until noon | An otter in the water taps its stone three times and skips it at you | Get to the stone before the otter does. It follows you up the beach and begs | More damage to whatever is wet, also in rain |
@@ -340,7 +340,8 @@ No test can judge these.
 - [ ] Is the Mockmonkey's copying funny, and do you find its trick through it?
 - [ ] The Kitefox's gust: do you see it come early enough to jump into it? Does the ride bring you within reach of the fox, and does it feel good? Try it on a slope too.
 - [ ] The Kitefox's dive and whirl: can you tell where they go while you are running? Is it ever out of reach for so long that it gets boring?
-- [ ] The Rimehare and the Kitefox: are they frightening now? And their rare versions (black with red ice, bone white with a wrecked kite)?
+- [ ] The Rimehare and the Kitefox: do they look like enemies to take seriously, and does everything on them do something in the fight? And their rare versions (dark with antlers of ice, bone white with a wrecked kite)?
+- [ ] The rare Rimehare's leaps: do you get its antlers stuck in a wall? The rare Icemaul: do you notice that it is unprotected once it has shaken its ice off?
 - [ ] The rare Rimehare's star of ice: do you see in time where to stand? The rare Kitefox's fall: do you jump over the ring?
 - [ ] The Kitefox in a sword: is bouncing from one critical hit to the next fun, or in the way?
 - [ ] **Sounds: a person has to listen to them.** See the next part.
@@ -365,7 +366,7 @@ All voices are made by a program and were only measured: length, loudness, pitch
 | Keymaster | `keymaster.` ambient, hurt, death |
 | Emberwolf | `beast.emberwolf.` ambient, hurt, death, yelp, snap, **growl**, **howl** |
 | Razorback | `beast.razorback.` ambient, hurt, death, attack, **charge** |
-| Rimehare | `beast.rimehare.` ambient, hurt, death, kick, bite, snarl |
+| Rimehare | `beast.rimehare.` ambient, hurt, death, kick, box, snarl |
 | Rattlequill | `beast.rattlequill.` ambient, hurt, death, **rattle**, **call** |
 | Stormheron | `beast.stormheron.` ambient, hurt, death, **spear**; `power.stormheron.wing_beat` |
 | Anvilback | `beast.anvilback.` ambient, hurt, death, step, butt, **rear** |

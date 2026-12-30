@@ -1,6 +1,7 @@
 package beasts;
 
 import java.util.List;
+import java.util.stream.Stream;
 import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
@@ -8,11 +9,11 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The Inkhook: slate blue like deep water, bone hooks, and one light: the sour green of its eyes and of a line along each arm.
- * The rare one has gone black with its own ink, burns red, and carries the harpoons, the chain and the anchor of its hunters.
+ * The Inkhook: slate blue like deep water, bone hooks, and the lights of a deep sea squid in lines along its arms and hood. At
+ * rest they are out. They light up on whatever it is about to strike with. The rare one has gone black with its own ink, and its
+ * lights are those of a glow squid. The second skin is the red of a Humboldt squid, and its rare one a giant gone pale with age.
  */
 public final class Squid implements Creature {
-    private static final Look USUAL = new Look("squid", "squid", "squid_glow", 1), RARE = new Look("squid_rare", "squid_rare", "squid_rare_glow", 1);
     private static final Ramp BONE = Ramp.of("#5E5644", "#8C8168", "#B8AC8C", "#DCD2B4", "#F2EBD6");
     private static final Ramp HORN = Ramp.of("#0C0B10", "#17151C", "#26232C", "#3D3843", "#5E5660");
     private static final Ramp INK = Ramp.of("#0B0C14", "#12141F", "#1B1F2D", "#272D3D");
@@ -28,9 +29,18 @@ public final class Squid implements Creature {
     private static final Colours SLATE = new Colours(
         Ramp.of("#131B2B", "#1C283C", "#27374F", "#354A64", "#48617B", "#648095", "#8AA3AE"),
         Ramp.of("#4C5A62", "#74858A", "#9CABA9", "#C0CBC2", "#DDE2D2"), "#D6F04A", "#6F8A24", "#0B0D12");
+    private static final Colours RED = new Colours(
+        Ramp.of("#250D0F", "#3C1417", "#581E22", "#742B2F", "#913D40", "#AC5A59", "#C98683"),
+        Ramp.of("#7E655C", "#A48B7D", "#C6B09F", "#DFCFBD", "#F0E6D6"), "#FFE6A0", "#A8803A", "#120808");
     private static final Colours BLACK = new Colours(
         Ramp.of("#08080D", "#0F0F17", "#171722", "#21212E", "#2E2C3B", "#413C4C", "#5C5563"),
-        Ramp.of("#2B2730", "#443D45", "#625860", "#82767A", "#A2958F"), "#FF4A32", "#8A1E1C", "#120406");
+        Ramp.of("#2B2730", "#443D45", "#625860", "#82767A", "#A2958F"), "#74F2E2", "#22807C", "#041012");
+    private static final Colours PALE = new Colours(
+        Ramp.of("#44424B", "#5F5D66", "#7B7981", "#97959B", "#B1AFB3", "#C9C7C9", "#E0DFDE"),
+        Ramp.of("#8A8078", "#ABA197", "#C8BFB4", "#DFD8CD", "#F1ECE3"), "#FFB84E", "#9A5F1C", "#140C04");
+
+    /** What lights up in which attacks; see {@code SquidRenderer}. */
+    private static final List<String> FLARES = List.of("", "_club", "_arms", "_hood");
 
     @Override public String id() { return "squid"; }
 
@@ -39,21 +49,26 @@ public final class Squid implements Creature {
 
     @Override public double[] headTurn() { return new double[] {-40, 8}; }
 
-    @Override public List<Look> looks() { return List.of(USUAL, RARE); }
+    @Override public List<Look> looks() {
+        return Stream.of("squid", "squid_b", "squid_rare", "squid_rare_b")
+            .flatMap(skin -> FLARES.stream().map(flare -> new Look(skin + flare, skin, skin + flare + "_glow", 1))).toList();
+    }
 
-    @Override public List<String> hidden(Look look) { return look == RARE ? List.of() : List.of("rare_*"); }
+    @Override public List<String> hidden(Look look) { return look.base().contains("rare") ? List.of() : List.of("anchor_*"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        Colours c = look == RARE ? BLACK : SLATE;
+        boolean rare = look.base().contains("rare"), second = look.base().endsWith("_b");
+        Colours c = rare ? second ? PALE : BLACK : second ? RED : SLATE;
+        String flare = look.name().substring(look.base().length());
         t.fill("*", p -> c.skin.at(p.tone() + 0.02 + 0.1 * Pattern.patches(p.x, p.y, p.z, 3.5, 121) + spots(p)));
         // Pale underneath, with a soft ragged border.
         t.fill("mantle_*,collar,head", p -> p.up < -0.5 || p.side() && p.face != Face.BACK && p.fy > p.fh - 2 - 2 * Pattern.hash(p.fx / 2, 3, 128)
             ? c.pale.at((p.up < -0.5 ? 0.55 : 0.34 + p.tone()) + 0.12 * Pattern.patches(p.x, p.y, p.z, 3, 122)) : Tex.KEEP);
-        hood(t, c, look == RARE);
+        hood(t, c, rare, flare.equals("_hood"));
         face(t, c);
-        arms(t, c);
-        clubs(t, c);
-        trophies(t);
+        arms(t, c, flare.equals("_arms"));
+        clubs(t, c, flare.equals("_club"));
+        anchor(t);
     }
 
     /** Colour cells: small clusters two pixels wide, thicker towards the top. */
@@ -62,7 +77,7 @@ public final class Squid implements Creature {
     }
 
     /** Dark bars across the back, old scars, and ink that has run down from the tip. */
-    private static void hood(Tex t, Colours c, boolean isRare) {
+    private static void hood(Tex t, Colours c, boolean isRare, boolean lit) {
         t.fill("mantle_1:top+left+right,mantle_2:top+left+right,mantle_3:top+left+right", p -> {
             int along = p.back + (p.side() ? p.fy / 3 : Math.abs(p.fx - p.fw / 2) / 2);
             return along % 5 == 1 && !(p.side() && p.fy > p.fh / 2 + Pattern.hash(along / 5, 7, 133) * 3) ? c.skin.at(p.tone() - 0.3) : Tex.KEEP;
@@ -77,8 +92,8 @@ public final class Squid implements Creature {
         t.fill("mantle_2:top", p -> Math.abs(p.fx - p.fy - 2) < 1 && p.fy > 0 && p.fy < 7 || Math.abs(p.fx - p.fy - 5) < 1 && p.fy > 1 ? c.pale.at(0.3) : Tex.KEEP);
         // One line of lights along each side of the mantle.
         String flanks = "mantle_1:left+right,mantle_2:left+right,mantle_3:left+right";
-        t.fill(flanks, p -> p.fy == 5 && p.back % 4 != 3 ? p.back % 4 == 1 ? c.lightAt() : c.edgeAt() : Tex.KEEP);
-        t.light(flanks, p -> p.fy == 5 && p.back % 4 != 3 ? p.back % 4 == 1 ? c.lightAt() : c.edgeAt() : 0);
+        t.fill(flanks, p -> p.fy == 5 && p.back % 4 != 3 ? p.back % 4 == 1 ? c.edgeAt() : c.skin.at(0.75) : Tex.KEEP);
+        if (lit) t.light(flanks, p -> p.fy == 5 && p.back % 4 != 3 ? p.back % 4 == 1 ? c.lightAt() : c.edgeAt() : 0);
     }
 
     /** Slit eyes under a heavy frown, a black parrot's beak, and the dark mouth of the siphon. */
@@ -95,21 +110,21 @@ public final class Squid implements Creature {
     }
 
     /** Pale suckers in two rows below, a bone claw at the end of every arm, and a thread of light down the outside. */
-    private static void arms(Tex t, Colours c) {
+    private static void arms(Tex t, Colours c, boolean lit) {
         t.fill("arm_1_l:bottom,fore_1_l:bottom,hand_1_l:bottom", p -> p.fx != p.fw / 2 && p.fy % 3 != 2 ? c.pale.at(p.fy % 3 == 0 ? 0.95 : 0.6) : c.pale.at(0.1));
         t.fill("hand_1_l:top+left+right", p -> p.back < 3 + 2 * Pattern.hash(p.fx, p.fy, 151) ? INK.at(p.tone() + 0.2) : Tex.KEEP);
         t.fill("tip_1_l", p -> INK.at(p.tone() + 0.2));
         t.fill("claw_1_l", p -> BONE.at(p.tone() + 0.25 - 0.06 * p.back));
-        t.fill("arm_1_l:left+right,fore_1_l:left+right", p -> p.fy == 1 && p.back % 4 < 2 ? p.back % 4 == 0 ? c.lightAt() : c.edgeAt() : Tex.KEEP);
-        t.light("arm_1_l:left+right,fore_1_l:left+right", p -> p.fy == 1 && p.back % 4 < 2 ? p.back % 4 == 0 ? c.lightAt() : c.edgeAt() : 0);
+        t.fill("arm_1_l:left+right,fore_1_l:left+right", p -> p.fy == 1 && p.back % 4 < 2 ? p.back % 4 == 0 ? c.edgeAt() : c.skin.at(0.75) : Tex.KEEP);
+        if (lit) t.light("arm_1_l:left+right,fore_1_l:left+right", p -> p.fy == 1 && p.back % 4 < 2 ? p.back % 4 == 0 ? c.lightAt() : c.edgeAt() : 0);
     }
 
     /** The tentacles are bare pale muscle. The club has hooks to both sides, and a light in its palm: that is where it hurts. */
-    private static void clubs(Tex t, Colours c) {
+    private static void clubs(Tex t, Colours c, boolean lit) {
         t.fill("tent_1_l,tent_2_l", p -> c.pale.at(p.tone() - 0.08 + spots(p)));
         t.fill("club_l", p -> p.up < -0.5 ? c.pale.at(p.fy % 2 == 0 ? 0.8 : 0.35) : c.skin.at(p.tone() + 0.05 + spots(p)));
         t.fill("club_l:top", p -> (p.fx == 1 || p.fx == 2) && p.fy > 1 && p.fy < 6 ? p.fy == 2 || p.fy == 5 ? c.edgeAt() : c.lightAt() : Tex.KEEP);
-        t.light("club_l:top", p -> (p.fx == 1 || p.fx == 2) && p.fy > 1 && p.fy < 6 ? p.fy == 2 || p.fy == 5 ? c.edgeAt() : c.lightAt() : 0);
+        t.light("club_l:top", p -> (p.fx == 1 || p.fx == 2) && p.fy > 1 && p.fy < 6 ? !lit && (p.fy == 2 || p.fy == 5) ? 0 : lit && p.fy > 2 && p.fy < 5 ? c.lightAt() : c.edgeAt() : 0);
         t.fill("club_tip_l", p -> BONE.at(p.tone() + 0.1));
         // Three hooks to each side, bent backwards.
         t.fill("barbs_l", p -> 0);
@@ -117,17 +132,11 @@ public final class Squid implements Creature {
         t.stamp("barbs_l", Face.TOP, 0, 0, "........", "b......b", "cb....bc", ".a....a.", "b......b", "cb....bc", ".a....a.", "bb....bb", ".a....a.");
     }
 
-    /** What its hunters have left in it. Rust, wet wood, and bare iron only where it rubs. */
-    private static void trophies(Tex t) {
-        t.fill("rare_shaft_1,rare_shaft_2", p -> p.back % 6 == 3 ? WOOD.at(0.05) : WOOD.at(p.tone() + 0.1 * Pattern.bristle(p.fx + p.fy, p.back, 171)));
-        t.fill("rare_iron_1,rare_ring,rare_shank,rare_stock,rare_arms,rare_fluke_1", p -> IRON.at(p.tone() + 0.05 + 0.16 * Pattern.patches(p.x, p.y, p.z, 2, 172)));
-        // Links with holes between them; the hood shows through.
-        t.fill("rare_chain:front+back", p -> 0);
-        t.fill("rare_chain:left+right", p -> chain(p, p.fy, p.fx));
-        t.fill("rare_chain:top+bottom", p -> chain(p, p.fx, p.fy));
-    }
-
-    private static int chain(Tex.Px p, int along, int across) {
-        return along % 4 == 3 ? across == 0 ? IRON.at(0.3) : 0 : IRON.at(p.tone() + (along % 4 == 0 ? 0.3 : 0.05));
+    /** A ship's anchor: rust, and bare iron on the flukes, where it strikes. The stock is wood. */
+    private static void anchor(Tex t) {
+        t.fill("anchor_*", p -> IRON.at(p.tone() + 0.05 + 0.16 * Pattern.patches(p.x, p.y, p.z, 2, 172)));
+        t.fill("anchor_stock", p -> WOOD.at(p.tone() + 0.1));
+        t.fill("anchor_fluke_1", p -> IRON.at(p.back < 2 ? 0.95 : 0.4 + p.tone()));
+        t.fill("anchor_ring", p -> p.up != 0 && p.fx > 0 && p.fx < 3 && p.fy > 0 && p.fy < 3 ? 0 : IRON.at(p.tone() + 0.1));
     }
 }

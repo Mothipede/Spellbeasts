@@ -471,17 +471,17 @@ public final class RimehareTests {
     }
 
     @GameTest(maxTicks = 100)
-    public void whoeverStepsBackFromTheKickIsBitten(GameTestHelper helper) {
+    public void whoeverStepsBackFromTheKickIsBoxed(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 6.2));
         Rimehare hare = hare(helper, player, new Vec3(4, 2, 3), 3);
         hare.setNoAi(true);
         helper.runAfterDelay(2, () -> {
             hare.setNoAi(false);
-            Poses.attack(hare, Rimehare.BITE);
+            Poses.attack(hare, Rimehare.BOX);
         });
-        helper.runAfterDelay(2 + Rimehare.BITE.windUp() + Rimehare.BITE.active() + 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 11F, "health after the bite");
+        helper.runAfterDelay(2 + Rimehare.BOX.windUp() + Rimehare.BOX.active() + 1, () -> {
+            helper.assertValueEqual(player.getHealth(), 11F, "health after its fists");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -517,6 +517,27 @@ public final class RimehareTests {
                 helper.succeed();
             }
         });
+    }
+
+    /** Whoever has a wall behind them and steps aside gets a free blow. */
+    @GameTest(maxTicks = 80)
+    public void itsAntlersGetStuckInAWall(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        for (int x = 0; x < 8; x++) {
+            helper.setBlock(x, 2, 6, Blocks.STONE);
+            helper.setBlock(x, 3, 6, Blocks.STONE);
+            helper.setBlock(x, 4, 6, Blocks.STONE);
+        }
+        Rimehare hare = still(helper, new Vec3(4, 2, 2), 3);
+        hare.setRare(true);
+        hare.setYRot(0);
+        hare.setYHeadRot(0);
+        hare.setYBodyRot(0);
+        helper.runAfterDelay(2, () -> {
+            hare.setNoAi(false);
+            Poses.attack(hare, Rimehare.FRENZY);
+        });
+        helper.succeedWhen(() -> helper.assertTrue(hare.isOpen(), "It should be stuck"));
     }
 
     /** One stands on a ray of the star, one between two of them, and one on a ray that was broken in time. */

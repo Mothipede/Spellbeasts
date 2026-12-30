@@ -3,16 +3,19 @@ package dev.spellbeasts.beast.emberwolf;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.item.BeastItems;
+import dev.spellbeasts.util.Abyss;
+import dev.spellbeasts.util.WarningParticles;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -24,6 +27,7 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.PotionTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -37,6 +41,7 @@ import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -52,10 +57,13 @@ public final class Emberwolf extends BeastEntity {
     static final Attack SNAP = new Attack("snap", 12, 3, 10, 2, 7);
     /** Hurts nobody: at its end two wolves lunge from opposite sides. */
     static final Attack HOWL = new Attack("howl", 24, 10, 20, 0, 0);
-    /** Rare: both paws come down and a ring of fire runs out. Whoever jumps it isn't burnt. */
-    static final Attack STAMP = new Attack("stamp", 24, 14, 18, 9, 14);
-    /** Rare: a long breath of fire that follows its prey slowly. Run round it, not away. */
-    static final Attack BREATH = new Attack("breath", 20, 32, 20, 7, 7);
+    /**
+     * Rare: runs a whole ring round its prey, as a pack does, and its tail leaves a wall of low fire behind. Then it lunges
+     * through the middle. Get out before the ring is closed, or jump over the fire.
+     */
+    static final Attack ENCIRCLE = new Attack("encircle", 20, 44, 18, 8, 6);
+    /** Rare: three leaps through its prey, each from where the last one ended. Then it stands and pants for a while. */
+    static final Attack HARRY = new Attack("harry", 16, 50, 30, 7, 12);
 
     /** Ticks from the start of one wolf's attack to that of the next. */
     static final int TURN = 32;
@@ -69,11 +77,23 @@ public final class Emberwolf extends BeastEntity {
     private static final int FLEE = 15 * 20;
     /** Ticks between two rare attacks. */
     private static final int RARE_EVERY = 6 * 20;
-    /** Every how many ticks its breath burns whoever is still in it. */
-    private static final int BREATH_BURNS = 10;
-    private static final float BREATH_WIDTH = 50;
-    /** Degrees a tick. Someone who runs round it close by is faster. */
-    private static final float BREATH_TURNS = 3;
+
+    /** The ring it runs: how wide, how fast in blocks a tick, and how far ahead on it the wolf looks, in radians. */
+    private static final double RING = 3.6;
+    private static final double RING_SPEED = 0.66;
+    private static final double RING_AHEAD = 0.55;
+    private static final int RING_BURNS = 6 * 20;
+    /** Blocks between two flames of the ring. */
+    private static final double FLAME_EVERY = 0.6;
+    private static final double FLAME_RADIUS = 0.6;
+    /** Whoever is this high above the ground jumps over the flames. */
+    private static final double FLAME_HEIGHT = 0.5;
+
+    /** From one of the three leaps to the next, and how much of that it flies. */
+    private static final int LEAP_EVERY = 20;
+    private static final int LEAP = 7;
+    /** Degrees a tick while it turns round between two leaps. It stops turning {@link #AIM_LOCK} ticks before the next. */
+    private static final float SPINS_ROUND = 30;
 
     /** Blocks a tick. */
     private static final double LUNGE_SPEED = 0.8;
@@ -110,7 +130,18 @@ public final class Emberwolf extends BeastEntity {
     private long busyUntil;
     private long nextHowl;
     private long nextRareAttack;
-    private final GroundRing ring = new GroundRing(this, STAMP);
+    /** So that it uses its two rare attacks in turns. */
+    private boolean harriesNext;
+
+    /** A flame that its tail has left on the ground. The wolf remembers it, so no block changes, and it goes out with the wolf. */
+    private record Flame(Vec3 at, long until) {
+    }
+
+    private final List<Flame> flames = new ArrayList<>();
+    /** The middle of the ring that it runs, and how much of it is left, in radians. */
+    private Vec3 ringMiddle = Vec3.ZERO;
+    private double ringLeft;
+    private double ringAngle;
     /** Whether its howl hasn't been answered yet. Ask {@link #isCalling} instead, because a howl can end early. */
     private boolean calling;
     /** Game time at which a wounded leader follows one lunge up with another. */
@@ -311,8 +342,9 @@ public final class Emberwolf extends BeastEntity {
             // Also from close by, because its fire is what it is there for.
             return LUNGE;
         }
-        if (isRare() && !isSoaked() && now >= nextRareAttack && distance < BREATH.reach() && hasLineOfSight(target)) {
-            return distance < 4 || random.nextBoolean() ? STAMP : BREATH;
+        if (isRare() && !isSoaked() && now >= nextRareAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)) {
+            harriesNext = !harriesNext;
+            return harriesNext ? HARRY : ENCIRCLE;
         }
         if (distance < SNAP.reach()) {
             return SNAP;
@@ -331,7 +363,7 @@ public final class Emberwolf extends BeastEntity {
 
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return attack == LUNGE ? AIM_LOCK + distance / LUNGE_SPEED : 0;
+        return attack == LUNGE || attack == HARRY ? AIM_LOCK + distance / LUNGE_SPEED : 0;
     }
 
     @Override
@@ -346,8 +378,10 @@ public final class Emberwolf extends BeastEntity {
             tickLunge(level, tick);
         } else if (attack == HOWL) {
             tickHowl(level, tick);
-        } else if (attack == STAMP || attack == BREATH) {
-            tickRareAttack(level, attack, tick);
+        } else if (attack == ENCIRCLE) {
+            tickEncircle(level, tick);
+        } else if (attack == HARRY) {
+            tickHarry(level, tick);
         } else if (tick == 0) {
             busyUntil = level.getGameTime() + TURN;
             playSound(EmberwolfModule.GROWL_SOUND, 0.8F, getVoicePitch() * 1.3F);
@@ -389,43 +423,120 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
-    private void tickRareAttack(ServerLevel level, Attack attack, int tick) {
+    private void startRareAttack(ServerLevel level, Attack attack) {
+        // The pack keeps out of its way.
+        busyUntil = level.getGameTime() + attack.length();
+        nextRareAttack = busyUntil + RARE_EVERY;
+        playSound(EmberwolfModule.GROWL_SOUND, 2, getVoicePitch() * 0.8F);
+    }
+
+    private void tickEncircle(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
         if (tick == 0) {
-            // The pack keeps out of the fire.
-            busyUntil = level.getGameTime() + attack.length();
-            nextRareAttack = busyUntil + RARE_EVERY;
-            playSound(EmberwolfModule.GROWL_SOUND, 2, getVoicePitch() * 0.8F);
-        } else if (tick == attack.windUp()) {
+            startRareAttack(level, ENCIRCLE);
+        } else if (tick == ENCIRCLE.windUp()) {
+            // The ring stays where its prey is now.
+            ringMiddle = target == null ? position().add(aim().scale(RING)) : target.position();
+            ringAngle = angleOnRing();
+            ringLeft = Math.TAU;
             playSound(EmberwolfModule.FLARE_SOUND, 2, getVoicePitch() * 0.7F);
         }
-        if (attack == STAMP) {
-            ring.tick(level, tick);
-        } else if (attack.isActive(tick)) {
-            breathe(level, tick - attack.windUp());
+        if (!ENCIRCLE.isActive(tick)) {
+            return;
+        }
+        double angle = angleOnRing();
+        ringLeft -= Math.max(0, Math.toRadians(Mth.wrapDegrees(Math.toDegrees(angle - ringAngle))));
+        ringAngle = angle;
+        Vec3 ahead = onRing(angle + RING_AHEAD);
+        turnAim(ahead, 180);
+        if (horizontalCollision && tick > ENCIRCLE.windUp() + 2 || Abyss.isBelow(level, position().add(aim()))) {
+            // A wall or a lake of lava is in the way.
+            endEarly();
+            return;
+        }
+        dash(RING_SPEED);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.3))) {
+            strike(victim, ENCIRCLE);
+        }
+        Vec3 tail = position().subtract(aim().scale(0.8));
+        if (onGround() && Math.abs(tail.subtract(ringMiddle).horizontalDistance() - RING) < 1.2
+                && (flames.isEmpty() || flames.getLast().at().distanceTo(tail) >= FLAME_EVERY)) {
+            flames.add(new Flame(tail, level.getGameTime() + RING_BURNS));
+        }
+        if (ringLeft <= 0) {
+            if (target != null && distanceTo(target) < LUNGE.reach() + 2) {
+                startAttack(LUNGE);
+            } else {
+                endEarly();
+            }
         }
     }
 
-    private void breathe(ServerLevel level, int tick) {
+    /** Where on the ring it is, in radians. */
+    private double angleOnRing() {
+        return Math.atan2(getZ() - ringMiddle.z, getX() - ringMiddle.x);
+    }
+
+    private Vec3 onRing(double angle) {
+        return ringMiddle.add(Math.cos(angle) * RING, 0, Math.sin(angle) * RING);
+    }
+
+    private void tickHarry(ServerLevel level, int tick) {
+        if (tick == 0) {
+            startRareAttack(level, HARRY);
+        }
+        if (!HARRY.isActive(tick)) {
+            return;
+        }
         LivingEntity target = getTarget();
-        if (target != null) {
-            turnAim(target.position(), BREATH_TURNS);
-        }
-        if (tick % BREATH_BURNS == 0) {
+        int leapTick = (tick - HARRY.windUp()) % LEAP_EVERY;
+        if (leapTick == 0) {
+            // Each leap can hit again.
             nextStrike();
+            setDeltaMovement(getDeltaMovement().with(Direction.Axis.Y, 0.25));
+            playSound(EmberwolfModule.FLARE_SOUND, 1, getVoicePitch());
         }
-        strikeInFront(BREATH, BREATH_WIDTH);
-        Vec3 mouth = position().add(aim().scale(1.1)).add(0, getBbHeight() * 0.7, 0);
-        for (int i = 0; i < 7; i++) {
-            Vec3 way = aim().yRot((random.nextFloat() - 0.5F) * BREATH_WIDTH * Mth.DEG_TO_RAD);
-            // With a count of 0 the numbers are its speed.
-            level.sendParticles(random.nextInt(3) == 0 ? ParticleTypes.FLAME : ParticleTypes.SOUL_FIRE_FLAME,
-                    mouth.x, mouth.y, mouth.z, 0, way.x, -0.06, way.z, 0.35 + random.nextDouble() * 0.15);
+        if (leapTick < LEAP) {
+            dash(LUNGE_SPEED);
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.4))) {
+                strike(victim, HARRY);
+            }
+        } else {
+            if (leapTick == LEAP) {
+                playSound(EmberwolfModule.SNAP_SOUND, 1, getVoicePitch());
+            }
+            // Slides to a stop, and turns only as long as the next leap can still be read.
+            if (onGround()) {
+                setDeltaMovement(getDeltaMovement().multiply(0.5, 1, 0.5));
+            }
+            if (target != null && leapTick < LEAP_EVERY - AIM_LOCK) {
+                turnAim(aimedPlace(HARRY, target), SPINS_ROUND);
+            }
+        }
+    }
+
+    /** The flames that its ring has left burn whoever walks through them. */
+    private void tickFlames(ServerLevel level) {
+        flames.removeIf(flame -> level.getGameTime() >= flame.until());
+        // Not its own body: a shield held against the flames must not throw the wolf back.
+        DamageSource burning = new DamageSource(level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.IN_FIRE), null, this);
+        for (int i = 0; i < flames.size(); i++) {
+            Vec3 at = flames.get(i).at();
+            if ((tickCount + i) % 4 == 0) {
+                WarningParticles.send(level, ParticleTypes.SOUL_FIRE_FLAME, at.x, at.y + 0.2, at.z, 2, 0.2, 0.1, 0.2, 0.01);
+            }
+            for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, AABB.ofSize(at, FLAME_RADIUS * 2, 2, FLAME_RADIUS * 2), this::mayStrike)) {
+                if (Math.abs(victim.getY() - at.y) < FLAME_HEIGHT && victim.position().subtract(at).horizontalDistance() < FLAME_RADIUS
+                        && victim.hurtServer(level, burning, damageOf(ENCIRCLE))) {
+                    victim.igniteForSeconds(4);
+                }
+            }
         }
     }
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == STAMP || attack == BREATH) {
+        if (attack == ENCIRCLE || attack == HARRY) {
             victim.igniteForSeconds(4);
         }
     }
@@ -473,7 +584,7 @@ public final class Emberwolf extends BeastEntity {
     @Override
     protected void blockedByItem(LivingEntity defender, DamageSource source, float damage, boolean fullyBlocked) {
         super.blockedByItem(defender, source, damage, fullyBlocked);
-        if (currentAttack() == LUNGE) {
+        if (currentAttack() == LUNGE || currentAttack() == HARRY) {
             setDeltaMovement(aim().scale(-0.4).add(0, 0.2, 0));
             openByChance(BOUNCE);
         }
@@ -530,6 +641,8 @@ public final class Emberwolf extends BeastEntity {
     /** Puts the fire out for a while, and ends a lunge or howl that has begun. */
     public void soak() {
         soakedTicks = SOAKED;
+        // What it has set alight goes out with it.
+        flames.clear();
         if (isSoaked() || !(level() instanceof ServerLevel level)) {
             return;
         }
@@ -559,8 +672,6 @@ public final class Emberwolf extends BeastEntity {
             return;
         }
         if (!(level() instanceof ServerLevel level)) {
-            ring.show();
-            showRing();
             if (random.nextInt(5) == 0) {
                 // Sparks off its mane, or drops off its belly.
                 level().addParticle(isSoaked() ? ParticleTypes.FALLING_WATER : isRare() ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.SMALL_FLAME,
@@ -573,26 +684,13 @@ public final class Emberwolf extends BeastEntity {
         } else if (isSoaked() && fleeTicks == 0 && --soakedTicks <= 0) {
             flareUp(level);
         }
+        tickFlames(level);
         if (fleeTicks > 0) {
             if (--fleeTicks == 0 || level.getNearestPlayer(this, PACK_RANGE) == null) {
                 discard();
             }
         } else if (tickCount % 40 == 0) {
             keepUpWithPack();
-        }
-    }
-
-    /** Client: flames on the ring of its stamp. */
-    private void showRing() {
-        int ticks = shownAttack() == STAMP ? attackTicks() - STAMP.windUp() : -1;
-        if (ticks < 0 || ticks >= STAMP.active()) {
-            return;
-        }
-        double radius = STAMP.reach() * (ticks + 1) / STAMP.active();
-        for (int i = 0; i < 8 + radius * 5; i++) {
-            double angle = random.nextDouble() * Math.TAU;
-            level().addParticle(ParticleTypes.SOUL_FIRE_FLAME, getX() + Math.cos(angle) * radius, getY() + 0.15,
-                    getZ() + Math.sin(angle) * radius, 0, 0.05, 0);
         }
     }
 

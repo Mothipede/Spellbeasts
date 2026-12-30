@@ -16,7 +16,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State> {
     private static final BeastAnimations ANIMATIONS = new BeastAnimations(
             KitefoxAnimations.IDLE,
-            new Gait(KitefoxAnimations.WALK, 11, 0.48F),
+            new Gait(KitefoxAnimations.WALK, 15, 0.48F),
             null,
             KitefoxAnimations.OPEN,
             KitefoxAnimations.DEATH,
@@ -25,7 +25,7 @@ final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State
             KitefoxAnimations.EAT, null);
 
     KitefoxRenderer(EntityRendererProvider.Context context) {
-        super(context, KitefoxModule.TYPE, new Model(context.bakeLayer(KitefoxClientModule.LAYER)), 0.5F);
+        super(context, KitefoxModule.TYPE, new Model(context.bakeLayer(KitefoxClientModule.LAYER)), 0.7F);
     }
 
     @Override
@@ -37,19 +37,22 @@ final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State
     public void extractRenderState(Kitefox fox, State state, float partialTicks) {
         super.extractRenderState(fox, state, partialTicks);
         state.flight = fox.flight(partialTicks);
+        state.wind = fox.wind();
         // No steps in the air.
         state.walkAnimationSpeed *= 1 - state.flight;
     }
 
-    /** The veins in its skins only light up while the wind carries it. */
+    /** The veins in its skins show how much wind is in them, so you see it fill up and let go. */
     @Override
-    protected String glow(State state) {
-        return state.flight > 0.5F ? "kitefox_wind_glow" : super.glow(state);
+    protected String shownGlow(State state) {
+        return "kitefox" + (state.isRare ? "_rare" : "") + (state.isSecond ? "_b" : "")
+                + (state.wind == 2 ? "_charged_glow" : state.wind == 1 ? "_wind_glow" : "_glow");
     }
 
-    /** With how much it is gliding. */
+    /** With how much it is gliding, and {@link Kitefox#wind}. */
     static final class State extends BeastRenderState {
         private float flight;
+        private int wind;
     }
 
     /** Lies on the wind when it does nothing else. */

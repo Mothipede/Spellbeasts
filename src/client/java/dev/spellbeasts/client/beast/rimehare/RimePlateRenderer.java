@@ -22,8 +22,8 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/rime_plate/rime_plate.png");
     private static final Identifier LIT = Spellbeasts.id("textures/entity/rime_plate/rime_plate_lit_glow.png");
 
-    private static final Identifier RED = Spellbeasts.id("textures/entity/rime_plate/rime_plate_red.png");
-    private static final Identifier RED_LIT = Spellbeasts.id("textures/entity/rime_plate/rime_plate_red_lit_glow.png");
+    private static final Identifier RARE = Spellbeasts.id("textures/entity/rime_plate/rime_plate_rare.png");
+    private static final Identifier RARE_LIT = Spellbeasts.id("textures/entity/rime_plate/rime_plate_rare_lit_glow.png");
 
     private final Model model;
 
@@ -42,7 +42,7 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
         super.extractRenderState(plate, state, partialTicks);
         state.yRot = plate.getYRot();
         state.isLit = plate.isLit() && !plate.isShattered();
-        state.isRed = plate.isRed();
+        state.isRare = plate.isRare();
         state.piercing.copyFrom(plate.piercing);
         state.shattering.copyFrom(plate.shattering);
     }
@@ -54,10 +54,10 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
         pose.rotateDegrees(Axis.YP, 180 - state.yRot);
         pose.scale(-1, -1, 1);
         pose.translate(0, -1.501F, 0);
-        collector.submitModel(model, state, pose, state.isRed ? RED : TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        collector.submitModel(model, state, pose, state.isRare ? RARE : TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         if (state.isLit) {
             // Like the glow of the beasts, see BeastRenderer.
-            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(state.isRed ? RED_LIT : LIT), state.lightCoords, OverlayTexture.NO_OVERLAY,
+            collector.order(1).submitModel(model, state, pose, RenderTypes.eyes(state.isRare ? RARE_LIT : LIT), state.lightCoords, OverlayTexture.NO_OVERLAY,
                     state.outlineColor);
         }
         pose.popPose();
@@ -68,7 +68,7 @@ final class RimePlateRenderer extends EntityRenderer<RimePlate, RimePlateRendere
     static final class State extends EntityRenderState {
         private float yRot;
         private boolean isLit;
-        private boolean isRed;
+        private boolean isRare;
         private final AnimationState piercing = new AnimationState();
         private final AnimationState shattering = new AnimationState();
     }

@@ -19,7 +19,7 @@ final class EmberwolfRenderer extends BeastRenderer<Emberwolf, EmberwolfRenderer
             EmberwolfAnimations.OPEN,
             EmberwolfAnimations.DEATH,
             Map.of("lunge", EmberwolfAnimations.LUNGE, "snap", EmberwolfAnimations.SNAP, "howl", EmberwolfAnimations.HOWL,
-                    "stamp", EmberwolfAnimations.STAMP, "breath", EmberwolfAnimations.BREATH),
+                    "encircle", EmberwolfAnimations.ENCIRCLE, "harry", EmberwolfAnimations.HARRY),
             EmberwolfAnimations.EAT, EmberwolfAnimations.SLEEP);
 
     /** What only this beast has to show. */
@@ -52,6 +52,6 @@ final class EmberwolfRenderer extends BeastRenderer<Emberwolf, EmberwolfRenderer
 
     @Override
     protected String glow(State state) {
-        return state.isSoaked ? null : state.isLeader ? "emberwolf_leader_glow" : super.glow(state);
+        return state.isSoaked ? null : state.isLeader ? state.isSecond ? "emberwolf_leader_b_glow" : "emberwolf_leader_glow" : super.glow(state);
     }
 }

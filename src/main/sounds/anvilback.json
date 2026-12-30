@@ -9,5 +9,6 @@
   "beast.anvilback.butt": {"subtitle": "subtitles.spellbeasts.beast.anvilback.butt", "sounds": ["spellbeasts:anvilback/butt1", "spellbeasts:anvilback/butt2"]},
   "beast.anvilback.rake": {"subtitle": "subtitles.spellbeasts.beast.anvilback.rake", "sounds": [{"name": "minecraft:block.gravel.break", "type": "event", "pitch": 0.6, "volume": 1}]},
   "beast.anvilback.spin": {"subtitle": "subtitles.spellbeasts.beast.anvilback.spin", "sounds": [{"name": "minecraft:block.grindstone.use", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.anvilback.hammer": {"subtitle": "subtitles.spellbeasts.beast.anvilback.hammer", "sounds": [{"name": "minecraft:block.anvil.use", "type": "event", "pitch": 0.8, "volume": 1}]},
   "power.anvilback": {"subtitle": "subtitles.spellbeasts.power.anvilback", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 1.6, "volume": 0.2}]}
 }

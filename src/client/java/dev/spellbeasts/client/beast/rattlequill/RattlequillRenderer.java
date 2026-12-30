@@ -22,7 +22,7 @@ final class RattlequillRenderer extends BeastRenderer<Rattlequill, RattlequillRe
             RattlequillAnimations.OPEN,
             RattlequillAnimations.DEATH,
             Map.of("volley", RattlequillAnimations.VOLLEY, "rain", RattlequillAnimations.RAIN, "rush", RattlequillAnimations.RUSH,
-                    "recall", RattlequillAnimations.RECALL, "burst", RattlequillAnimations.BURST, "roll", RattlequillAnimations.ROLL));
+                    "recall", RattlequillAnimations.RECALL, "burst", RattlequillAnimations.BURST, "lances", RattlequillAnimations.LANCES));
 
     RattlequillRenderer(EntityRendererProvider.Context context) {
         super(context, RattlequillModule.TYPE, new Model(context.bakeLayer(RattlequillClientModule.LAYER)), 0.55F);

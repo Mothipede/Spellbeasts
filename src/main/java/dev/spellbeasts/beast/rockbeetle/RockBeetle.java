@@ -2,11 +2,15 @@ package dev.spellbeasts.beast.rockbeetle;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -23,9 +27,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Bites, rushes at its target on short wings, and every now and then tears a mouthful out of the floor, chews it and spits it.
- * A blow in the face while it chews makes it choke. The rare one also brings down the ceiling, rushes three times in a row and
- * bursts its crystals.
+ * Heaves whoever it bites over its back, as stag beetles do, rushes at its target on short wings, and every now and then tears a
+ * mouthful out of the floor, chews it and spits it. A blow in the face while it chews makes it choke. The rare one also brings
+ * down the ceiling with its fists, rushes three times in a row and bursts the crystals on its back. New ones only grow out of a
+ * meal, so whoever makes it choke keeps it bare.
  */
 public class RockBeetle extends BeastEntity {
     static final Attack BITE = new Attack("bite", 14, 4, 14, 2.4F, 11);
@@ -54,6 +59,10 @@ public class RockBeetle extends BeastEntity {
     /** Degrees between two of the crystals. The gaps are wide enough for a player from about 3 blocks on. */
     private static final double CRYSTALS_APART = 36;
 
+    /** Over its back: how fast it throws whoever it has bitten, in blocks a tick, and how high, in blocks. */
+    private static final double HEAVE = 0.6;
+    private static final double HEAVE_HEIGHT = 2.2;
+
     /** Blocks a tick. */
     private static final double RUSH_SPEED = 0.75;
     private static final double THROW = 0.8;
@@ -70,6 +79,17 @@ public class RockBeetle extends BeastEntity {
     private static final int REST = 30;
     private static final int REST_WHEN_WEAK = 16;
 
+    /** From this tick of {@link #SHATTER} on its crystals blaze. */
+    private static final int BLAZES = 8;
+    /** Ticks in which its crystals grow. */
+    private static final int GROWS_FOR = 15;
+
+    /** Whether it has burst its crystals and not eaten since. */
+    private static final EntityDataAccessor<Boolean> DATA_BARE = SynchedEntityData.defineId(RockBeetle.class, EntityDataSerializers.BOOLEAN);
+
+    /** Client: how far its crystals have grown. They are there from the start, and gone at once. */
+    private int crystals = GROWS_FOR;
+
     private int attacksSinceMeal;
     private int noMealBefore;
     private boolean hasLanded;
@@ -80,6 +100,12 @@ public class RockBeetle extends BeastEntity {
 
     public RockBeetle(EntityType<? extends RockBeetle> type, Level level) {
         super(type, level);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_BARE, false);
     }
 
     // Choosing
@@ -114,10 +140,10 @@ public class RockBeetle extends BeastEntity {
         return distance >= RUSH_FROM && distance <= RUSH.reach() + 1 ? RUSH : null;
     }
 
-    /** Never the same one twice in a row, and the crystals only at someone who is near enough for them. */
+    /** Never the same one twice in a row, and the crystals only if it has any, at someone who is near enough for them. */
     private @Nullable Attack pickRare(double distance) {
         List<Attack> fitting = RARE.stream().filter(attack -> attack != lastRare
-                && (attack == SHATTER ? distance < 5 : attack != RAMPAGE || distance >= RUSH_FROM && distance <= RAMPAGE.reach())).toList();
+                && (attack == SHATTER ? distance < 5 && !isBare() : attack != RAMPAGE || distance >= RUSH_FROM && distance <= RAMPAGE.reach())).toList();
         return fitting.isEmpty() ? null : fitting.get(random.nextInt(fitting.size()));
     }
 
@@ -184,6 +210,11 @@ public class RockBeetle extends BeastEntity {
             for (int i = 0; i < STONES; i++) {
                 fling(level, SPEW, mouthful, Math.toRadians((i - (STONES - 1) / 2.0) * SPREAD), 1.1);
             }
+            if (isRare() && isBare()) {
+                // It has swallowed enough of it.
+                entityData.set(DATA_BARE, false);
+                playSound(RockBeetleModule.STRAIN, 1, 1.4F);
+            }
         }
     }
 
@@ -195,6 +226,30 @@ public class RockBeetle extends BeastEntity {
     /** Whether its belly glows with what it has just eaten. Works on both sides. */
     public boolean isFull() {
         return shownAttack() == SPEW && hasMouthFull(attackTicks());
+    }
+
+    /** Whether its back is bare, because it has burst its crystals. Works on both sides. */
+    public boolean isBare() {
+        return entityData.get(DATA_BARE);
+    }
+
+    /** Whether its crystals blaze, just before they burst or while it beats the ground with them. Works on both sides. */
+    public boolean blazes() {
+        return shownAttack() == SHATTER && attackTicks() >= BLAZES && attackTicks() < SHATTER.windUp()
+                || shownAttack() == ROCKFALL && attackTicks() >= BLAZES && attackTicks() < ROCKFALL.windUp() + ROCKFALL.active();
+    }
+
+    /** Client: how large its crystals are, from 0 to 1. */
+    public float crystals(float partialTicks) {
+        return isBare() ? 0 : Math.min(1, (crystals + partialTicks) / GROWS_FOR);
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (level().isClientSide()) {
+            crystals = isBare() ? 0 : Math.min(crystals + 1, GROWS_FOR);
+        }
     }
 
     /** Sends a stone off from in front of it. @param angle to the left of its aim, in radians */
@@ -305,6 +360,7 @@ public class RockBeetle extends BeastEntity {
             playSound(RockBeetleModule.STRAIN, 1.2F, 1.2F);
         } else if (tick == SHATTER.windUp()) {
             playSound(RockBeetleModule.SHATTER, 1.5F, 1);
+            entityData.set(DATA_BARE, true);
             for (double angle = 0; angle < 360; angle += CRYSTALS_APART) {
                 fling(level, SHATTER, Blocks.DIAMOND_BLOCK.defaultBlockState(), Math.toRadians(angle), 0.8);
             }
@@ -338,6 +394,10 @@ public class RockBeetle extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == RUSH || attack == RAMPAGE) {
             toss(victim, aim(), THROW);
+        } else if (attack == BITE) {
+            // Not into lava behind it either: then it only goes up and comes down again.
+            toss(victim, aim().scale(-1), HEAVE);
+            Targets.lift(victim, HEAVE_HEIGHT);
         }
     }
 

@@ -22,7 +22,7 @@ final class RimehareRenderer extends BeastRenderer<Rimehare, BeastRenderState> {
             RimehareAnimations.OPEN,
             RimehareAnimations.DEATH,
             Map.of("track", RimehareAnimations.TRACK, "kick", RimehareAnimations.KICK, "bloom", RimehareAnimations.BLOOM,
-                    "leap", RimehareAnimations.LEAP, "bite", RimehareAnimations.BITE, "frenzy", RimehareAnimations.FRENZY,
+                    "leap", RimehareAnimations.LEAP, "box", RimehareAnimations.BOX, "frenzy", RimehareAnimations.FRENZY,
                     "thorns", RimehareAnimations.THORNS),
             RimehareAnimations.EAT, RimehareAnimations.SLEEP);
 

@@ -23,6 +23,8 @@ final class RattlequillSpineRenderer extends EntityRenderer<RattlequillSpine, Ra
     private static final Identifier GLOW = Spellbeasts.id("textures/entity/rattlequill_spine/rattlequill_spine_glow.png");
     /** How high above the ground its shaft lies in the model, in blocks. */
     private static final float SHAFT = 0.25F;
+    /** How much longer the long quills of a rare beast are. */
+    private static final float LONG = 1.5F;
 
     private final Model model;
 
@@ -41,6 +43,7 @@ final class RattlequillSpineRenderer extends EntityRenderer<RattlequillSpine, Ra
         super.extractRenderState(quill, state, partialTicks);
         state.yRot = quill.getYRot(partialTicks);
         state.xRot = quill.getXRot(partialTicks);
+        state.isLong = quill.isLong();
         state.isTrembling = quill.isTrembling();
         state.isLit = quill.isCalled() || !quill.isStanding();
         state.sticking.copyFrom(quill.sticking);
@@ -51,6 +54,9 @@ final class RattlequillSpineRenderer extends EntityRenderer<RattlequillSpine, Ra
         pose.pushPose();
         pose.rotateDegrees(Axis.YP, 180 - state.yRot);
         pose.rotateDegrees(Axis.XP, -state.xRot);
+        if (state.isLong) {
+            pose.scale(1, 1, LONG);
+        }
         // It turns round its shaft and not round a point below it.
         pose.translate(0, -SHAFT, 0);
         // The same steps that turn the model of any mob the right way up.
@@ -70,6 +76,7 @@ final class RattlequillSpineRenderer extends EntityRenderer<RattlequillSpine, Ra
     static final class State extends EntityRenderState {
         private float yRot;
         private float xRot;
+        private boolean isLong;
         private boolean isTrembling;
         private boolean isLit;
         private final AnimationState sticking = new AnimationState();

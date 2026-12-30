@@ -8,5 +8,7 @@
   "beast.squid.shriek": {"subtitle": "subtitles.spellbeasts.beast.squid.shriek", "sounds": ["spellbeasts:squid/shriek1", "spellbeasts:squid/shriek2"]},
   "beast.squid.slam": {"subtitle": "subtitles.spellbeasts.beast.squid.slam", "sounds": [{"name": "minecraft:block.honey_block.fall", "type": "event", "pitch": 0.5, "volume": 1}]},
   "beast.squid.swing": {"subtitle": "subtitles.spellbeasts.beast.squid.swing", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.7, "volume": 1}]},
-  "beast.squid.splat": {"subtitle": "subtitles.spellbeasts.beast.squid.splat", "sounds": [{"name": "minecraft:block.slime_block.fall", "type": "event", "pitch": 0.6, "volume": 1}]}
+  "beast.squid.splat": {"subtitle": "subtitles.spellbeasts.beast.squid.splat", "sounds": [{"name": "minecraft:block.slime_block.fall", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.squid.bite": {"subtitle": "subtitles.spellbeasts.beast.squid.bite", "sounds": [{"name": "minecraft:entity.evoker_fangs.attack", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.squid.anchor": {"subtitle": "subtitles.spellbeasts.beast.squid.anchor", "sounds": [{"name": "minecraft:block.anvil.land", "type": "event", "pitch": 0.6, "volume": 0.7}]}
 }

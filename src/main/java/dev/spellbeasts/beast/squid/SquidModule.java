@@ -29,13 +29,16 @@ public final class SquidModule {
     static final SoundEvent SLAM = sound("slam");
     static final SoundEvent SWING = sound("swing");
     static final SoundEvent SPLAT = sound("splat");
+    static final SoundEvent BITE = sound("bite");
+    /** The anchor of a rare one comes down. */
+    static final SoundEvent ANCHOR = sound("anchor");
 
     public static final BeastType<Squid> TYPE = BeastType.builder("squid", Squid::new)
             .size(1.3F, 1.5F).health(110).speed(4.4F)
             // Water up to its knees doesn't slow it down.
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1))
             .color(0x48617B)
-            .attacks(Squid.LASH, Squid.JET, Squid.DART, Squid.WHIRL, Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH)
+            .attacks(Squid.LASH, Squid.JET, Squid.DART, Squid.WHIRL, Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH, Squid.BITE)
             .rareAttacks(Squid.INK_RAIN, Squid.GRASP, Squid.CRUSH)
             .gives(BeastGroup.WATER, Enchantments.RIPTIDE, Enchantments.LOYALTY, Enchantments.RESPIRATION)
             .register();

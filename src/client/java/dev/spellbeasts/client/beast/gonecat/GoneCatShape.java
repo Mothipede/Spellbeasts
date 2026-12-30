@@ -36,18 +36,18 @@ public final class GoneCatShape {
                 .texOffs(0, 14).addBox(-3F, -2.8F, -4.4F, 6F, 5F, 5F)
                 .texOffs(0, 34).addBox(-1.5F, 0.3F, -6.4F, 3F, 2F, 2F)
                 .texOffs(10, 40).addBox(-1F, -0.4F, -5.4F, 2F, 1F, 2F)
-                .texOffs(18, 40).addBox(-0.5F, 0F, -6.7F, 1F, 1F, 1F),
+                .texOffs(24, 40).addBox(-0.5F, 0F, -6.7F, 1F, 1F, 1F),
                 PartPose.offsetAndRotation(0F, -0.4F, -3F, 0.34907F, 0F, 0F));
         head.addOrReplaceChild("jaw", CubeListBuilder.create()
                 .texOffs(0, 38).addBox(-1F, 0.1F, -1.7F, 2F, 1F, 3F),
                 PartPose.offset(0F, 2F, -4.4F));
         head.addOrReplaceChild("ear_l", CubeListBuilder.create()
                 .texOffs(52, 39).addBox(-1.2F, -2.8F, -0.5F, 2F, 3F, 1F)
-                .texOffs(22, 40).addBox(-0.6F, -4.5F, 0F, 1F, 2F, 0F),
+                .texOffs(0, 42).addBox(-0.6F, -4.5F, 0F, 1F, 2F, 0F),
                 PartPose.offsetAndRotation(2F, -2.4F, -0.8F, -0.20944F, -0.27925F, 0.20944F));
         head.addOrReplaceChild("ear_r", CubeListBuilder.create()
                 .texOffs(52, 39).mirror(true).addBox(-0.8F, -2.8F, -0.5F, 2F, 3F, 1F)
-                .texOffs(22, 40).addBox(-0.4F, -4.5F, 0F, 1F, 2F, 0F),
+                .texOffs(0, 42).addBox(-0.4F, -4.5F, 0F, 1F, 2F, 0F),
                 PartPose.offsetAndRotation(-2F, -2.4F, -0.8F, -0.20944F, 0.27925F, -0.20944F));
         head.addOrReplaceChild("cheek_l", CubeListBuilder.create()
                 .texOffs(52, 24).addBox(0F, -0.6F, 0F, 0F, 5F, 3F),
@@ -76,18 +76,28 @@ public final class GoneCatShape {
         PartDefinition shinL = armL.addOrReplaceChild("shin_l", CubeListBuilder.create()
                 .texOffs(56, 32).addBox(-1F, -0.2F, -0.7F, 2F, 5F, 2F, new CubeDeformation(-0.1F)),
                 PartPose.offsetAndRotation(0F, 4.8F, 0F, 0.24435F, 0F, 0F));
-        shinL.addOrReplaceChild("paw_l", CubeListBuilder.create()
+        PartDefinition pawL = shinL.addOrReplaceChild("paw_l", CubeListBuilder.create()
                 .texOffs(28, 39).addBox(-1.3F, -0.5F, -2.2F, 3F, 2F, 3F),
                 PartPose.offsetAndRotation(0F, 4.2F, 0F, -0.10472F, 0F, 0F));
+        pawL.addOrReplaceChild("claws_l", CubeListBuilder.create()
+                .texOffs(18, 40).addBox(-1.5F, -0.4F, -1.1F, 1F, 1F, 2F, new CubeDeformation(-0.2F))
+                .texOffs(18, 40).addBox(-0.5F, -0.4F, -1.1F, 1F, 1F, 2F, new CubeDeformation(-0.2F))
+                .texOffs(18, 40).addBox(0.5F, -0.4F, -1.1F, 1F, 1F, 2F, new CubeDeformation(-0.2F)),
+                PartPose.offset(0.2F, 0.7F, -1F));
         PartDefinition armR = whole.addOrReplaceChild("arm_r", CubeListBuilder.create()
                 .texOffs(0, 24).mirror(true).addBox(-1F, -1.4F, -1.2F, 2F, 7F, 3F),
                 PartPose.offsetAndRotation(-1.9F, -10.6F, -4F, -0.13963F, 0F, 0F));
         PartDefinition shinR = armR.addOrReplaceChild("shin_r", CubeListBuilder.create()
                 .texOffs(56, 32).mirror(true).addBox(-1F, -0.2F, -0.7F, 2F, 5F, 2F, new CubeDeformation(-0.1F)),
                 PartPose.offsetAndRotation(0F, 4.8F, 0F, 0.24435F, 0F, 0F));
-        shinR.addOrReplaceChild("paw_r", CubeListBuilder.create()
+        PartDefinition pawR = shinR.addOrReplaceChild("paw_r", CubeListBuilder.create()
                 .texOffs(28, 39).mirror(true).addBox(-1.7F, -0.5F, -2.2F, 3F, 2F, 3F),
                 PartPose.offsetAndRotation(0F, 4.2F, 0F, -0.10472F, 0F, 0F));
+        pawR.addOrReplaceChild("claws_r", CubeListBuilder.create()
+                .texOffs(18, 40).mirror(true).addBox(0.5F, -0.4F, -1.1F, 1F, 1F, 2F, new CubeDeformation(-0.2F))
+                .texOffs(18, 40).addBox(-0.5F, -0.4F, -1.1F, 1F, 1F, 2F, new CubeDeformation(-0.2F))
+                .texOffs(18, 40).addBox(-1.5F, -0.4F, -1.1F, 1F, 1F, 2F, new CubeDeformation(-0.2F)),
+                PartPose.offset(-0.2F, 0.7F, -1F));
         PartDefinition thighL = whole.addOrReplaceChild("thigh_l", CubeListBuilder.create()
                 .texOffs(48, 0).addBox(-1.2F, -1.8F, -2F, 3F, 8F, 4F),
                 PartPose.offsetAndRotation(1.9F, -12F, 7.4F, -0.5236F, 0F, 0F));

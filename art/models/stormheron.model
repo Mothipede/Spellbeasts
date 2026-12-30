@@ -1,5 +1,6 @@
 # Stormheron: a grey heron, all legs and neck. Three quills on its head rise and light up when it calls the lightning.
 # The parts `rare_1` to `rare_7` are only there on a rare one: lightning rods that hunters have driven into it, and longer quills.
+# The rods catch the charge when it calls: they jerk and tremble, and at the end of its dive they throw it off.
 model stormheron
 class Stormheron dev.spellbeasts.client.beast.stormheron
 texture 128 64
@@ -164,6 +165,11 @@ anim death 20
 
 # Calls the bolt: the beak climbs to the sky, crest and wings open; at 30 it stabs down and the lightning follows.
 anim call 51 marks=30,1,20
+  rare_1 rot 0:0,0,0 4:0,0,0 6:-10,0,-8/l 11:4,0,3.2 15:0,0,0
+  rare_2 rot 0:0,0,0 4:0,0,0 6:9,0,9/l 11:-3.6,0,-3.6 15:0,0,0
+  rare_3 rot 0:0,0,0 4:0,0,0 6:12,0,-6/l 11:-4.8,0,2.4 15:0,0,0
+  rare_4 rot 0:0,0,0 4:0,0,0 6:8,0,8/l 11:-3.2,0,-3.2 15:0,0,0
+  rare_1,rare_2,rare_3,rare_4 wave rot 2.5,0,2.5 from=15 to=29 times=4
   whole pos 0:0,0,0 24:0,0.6,1 29:0,0.8,1.5 31:0,-1.5,-1.5/l 36:0,-1.2,-1 51:0,0,0
   body rot 0:0,0,0 22:-20,0,0 29:-24,0,0 31:14,0,0/l 37:10,0,0 51:0,0,0
   neck_1 rot 0:0,0,0 22:-18,0,0 29:-22,0,0 31:-10,0,0/l 37:-6,0,0 51:0,0,0
@@ -171,7 +177,7 @@ anim call 51 marks=30,1,20
   neck_3 rot 0:0,0,0 22:-44,0,0 29:-50,0,0 31:-10,0,0/l 37:-14,0,0 51:0,0,0
   head rot 0:0,0,0 22:-36,0,0 29:-42,0,0 31:-6,0,0/l 37:-14,0,0 51:0,0,0
   jaw rot 0:0,0,0 20:0,0,0 25:16,0,0 29:18,0,0 31:0,0,0/l 51:0,0,0
-  crest rot 0:0,0,0 6:0,0,0 22:78,0,0 29:88,0,0 32:20,0,0 51:0,0,0
+  crest rot 0:0,0,0 6:0,0,0 22:122,0,0 29:136,0,0 32:20,0,0 51:0,0,0
   quill_l rot 0:0,0,0 6:0,0,0 22:0,16,0 29:0,22,0 33:0,0,0 51:0,0,0
   quill_r same quill_l
   wing_l rot 0:0,0,0 8:60,44,-10 22:97,92,-30 29:97,96,-40 31:97,96,24/l 38:80,70,20 51:0,0,0
@@ -182,6 +188,11 @@ anim call 51 marks=30,1,20
 
 # Three steps: the crest jerks up three times, then the beak stabs three times, once for each ring.
 anim call_triple 73 marks=24,25,24
+  rare_1 rot 0:0,0,0 4:0,0,0 6:-10,0,-8/l 11:4,0,3.2 15:0,0,0
+  rare_2 rot 0:0,0,0 4:0,0,0 6:9,0,9/l 11:-3.6,0,-3.6 15:0,0,0
+  rare_3 rot 0:0,0,0 4:0,0,0 6:12,0,-6/l 11:-4.8,0,2.4 15:0,0,0
+  rare_4 rot 0:0,0,0 4:0,0,0 6:8,0,8/l 11:-3.2,0,-3.2 15:0,0,0
+  rare_1,rare_2,rare_3,rare_4 wave rot 2.5,0,2.5 from=15 to=48 times=11
   whole pos 0:0,0,0 20:0,0.5,1 24:0,0.5,1.5 26:0,-1,-1/l 33:0,0,0.5 38:0,-1,-1/l 45:0,0,0.5 50:0,-1.4,-1.5/l 56:0,-1,-1 73:0,0,0
   body rot 0:0,0,0 20:-12,0,0 24:-14,0,0 26:8,0,0/l 34:-6,0,0 36:-6,0,0 38:8,0,0/l 46:-6,0,0 48:-6,0,0 50:12,0,0/l 57:8,0,0 73:0,0,0
   neck_1 rot 0:0,0,0 20:-20,0,0 24:-24,0,0 26:-6,0,0/l 35:-20,0,0 38:-6,0,0/l 47:-20,0,0 50:-8,0,0/l 57:-6,0,0 73:0,0,0
@@ -212,6 +223,11 @@ anim spear 38 marks=14,4,20
 
 # Fences you in: wings and beak go up and stay there while the circle strikes at 30, and at 50 the beak comes down.
 anim call_cage 71 marks=30,21,20
+  rare_1 rot 0:0,0,0 4:0,0,0 6:-10,0,-8/l 11:4,0,3.2 15:0,0,0
+  rare_2 rot 0:0,0,0 4:0,0,0 6:9,0,9/l 11:-3.6,0,-3.6 15:0,0,0
+  rare_3 rot 0:0,0,0 4:0,0,0 6:12,0,-6/l 11:-4.8,0,2.4 15:0,0,0
+  rare_4 rot 0:0,0,0 4:0,0,0 6:8,0,8/l 11:-3.2,0,-3.2 15:0,0,0
+  rare_1,rare_2,rare_3,rare_4 wave rot 2.5,0,2.5 from=15 to=50 times=11
   whole pos 0:0,0,0 24:0,0.8,1 30:0,0.2,1 46:0,1,1.5 50:0,-1.6,-1.5/l 57:0,-1.2,-1 71:0,0,0
   body rot 0:0,0,0 22:-22,0,0 30:-18,0,0/l 34:-24,0,0 46:-26,0,0 50:14,0,0/l 57:10,0,0 71:0,0,0
   neck_1 rot 0:0,0,0 22:-18,0,0 46:-22,0,0 50:-10,0,0/l 57:-6,0,0 71:0,0,0
@@ -219,7 +235,7 @@ anim call_cage 71 marks=30,21,20
   neck_3 rot 0:0,0,0 22:-34,0,0 46:-40,0,0 50:-10,0,0/l 71:0,0,0
   head rot 0:0,0,0 22:-26,0,0 46:-30,0,0 50:-6,0,0/l 57:-14,0,0 71:0,0,0
   jaw rot 0:0,0,0 18:0,0,0 24:18,0,0 46:20,0,0 50:0,0,0/l 71:0,0,0
-  crest rot 0:0,0,0 8:0,0,0 14:84,0,0/l 46:88,0,0 52:20,0,0 71:0,0,0
+  crest rot 0:0,0,0 8:0,0,0 14:112,0,0/l 22:126,0,0 46:132,0,0 52:20,0,0 71:0,0,0
   wing_l rot 0:0,0,0 8:60,44,-10 22:97,92,-30 30:97,96,10/l 36:97,92,-34 46:97,96,-44 50:97,96,24/l 57:80,70,20 71:0,0,0
   wing_r same wing_l
   hand_l rot 0:0,0,0 22:0,-14,8 46:0,-10,6 50:0,-6,20/l 71:0,0,0
@@ -228,6 +244,11 @@ anim call_cage 71 marks=30,21,20
 
 # Lets the bolts walk: the neck goes straight out along their way and nods with every one of them, from 30 to 58.
 anim call_march 75 marks=30,29,16
+  rare_1 rot 0:0,0,0 4:0,0,0 6:-10,0,-8/l 11:4,0,3.2 15:0,0,0
+  rare_2 rot 0:0,0,0 4:0,0,0 6:9,0,9/l 11:-3.6,0,-3.6 15:0,0,0
+  rare_3 rot 0:0,0,0 4:0,0,0 6:12,0,-6/l 11:-4.8,0,2.4 15:0,0,0
+  rare_4 rot 0:0,0,0 4:0,0,0 6:8,0,8/l 11:-3.2,0,-3.2 15:0,0,0
+  rare_1,rare_2,rare_3,rare_4 wave rot 2.5,0,2.5 from=15 to=58 times=14
   whole pos 0:0,0,0 26:0,-1,2 31:0,-2,-2/l 60:0,-2,-2 75:0,0,0
   body rot 0:0,0,0 26:-10,0,0 31:16,0,0/l 60:16,0,0 75:0,0,0
   neck_1 rot 0:0,0,0 26:-10,0,0 31:6,0,0/l 60:6,0,0 75:0,0,0
@@ -243,6 +264,11 @@ anim call_march 75 marks=30,29,16
 
 # Crouches with its wings up, beats them once, sails over with its legs trailing and comes down beak first. It takes a while to pull it out.
 anim dive 62 marks=22,14,26
+  rare_1 rot 0:0,0,0 2:-10,0,-8/l 7:4,0,3.2 11:0,0,0 36:0,0,0 38:-18,0,-14.4/l 45:4,0,3.2 50:0,0,0
+  rare_2 rot 0:0,0,0 2:9,0,9/l 7:-3.6,0,-3.6 11:0,0,0 36:0,0,0 38:16.2,0,16.2/l 45:-3.6,0,-3.6 50:0,0,0
+  rare_3 rot 0:0,0,0 2:12,0,-6/l 7:-4.8,0,2.4 11:0,0,0 36:0,0,0 38:21.6,0,-10.8/l 45:-4.8,0,2.4 50:0,0,0
+  rare_4 rot 0:0,0,0 2:8,0,8/l 7:-3.2,0,-3.2 11:0,0,0 36:0,0,0 38:14.4,0,14.4/l 45:-3.2,0,-3.2 50:0,0,0
+  rare_1,rare_2,rare_3,rare_4 wave rot 2.5,0,2.5 from=11 to=22 times=3
   whole pos 0:0,0,0 16:0,-6,2 22:0,-6.5,2 25:0,0,0/l 36:0,-3,-2/l 40:0,-7,-3/l 52:0,-7,-3 62:0,0,0
   body rot 0:0,0,0 16:8,0,0 22:10,0,0 25:-26,0,0/l 30:10,0,0 35:58,0,0 40:46,0,0/l 52:44,0,0 62:0,0,0
   neck_1 rot 0:0,0,0 16:16,0,0 22:18,0,0 26:0,0,0/l 35:10,0,0 40:16,0,0 52:16,0,0 62:0,0,0

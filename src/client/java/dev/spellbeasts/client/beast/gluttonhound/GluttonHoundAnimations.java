@@ -150,6 +150,7 @@ public final class GluttonHoundAnimations {
     public static final AnimationDefinition GULP = AnimationDefinition.Builder.withLength(1.85F)
             .addAnimation("whole", pos(key(0, 0, 0, 0), key(10, 0, -0.8, 2.4), key(16, 0, -1, 3), line(18, 0, 0.6, -5), key(20, 0, -0.8, -4), key(27, 0, -0.4, -1.6), key(37, 0, 0, 0)))
             .addAnimation("whole", rot(key(0, 0, 0, 0), key(10, -6, 0, 0), key(16, -8, 0, 0), line(18, 7, 0, 0), key(21, 3, 0, 0), key(37, 0, 0, 0)))
+            .addAnimation("neck", pos(key(0, 0, 0, 0), key(10, 0, 0, 1), key(16, 0, 0, 1.4), line(18, 0, 0, -2.4), key(21, 0, 0, -1.6), key(28, 0, 0, 0), key(37, 0, 0, 0)))
             .addAnimation("neck", rot(key(0, 0, 0, 0), key(10, -10, 0, 0), key(16, -12, 0, 0), line(18, 8, 0, 0), key(21, 6, 0, 0), key(25, -20, 0, 0), key(30, -12, 0, 0), key(37, 0, 0, 0)))
             .addAnimation("head", rot(key(0, 0, 0, 0), key(8, -22, 0, 0), key(16, -27, 0, 0), line(18.5, 4, 0, 0), key(25, -8, 0, 0), key(37, 0, 0, 0)))
             .addAnimation("jaw", rot(key(0, 0, 0, 0), key(3, -3, 0, 0), key(9, 52, 0, 0), key(11, 60, 0, 0), key(13, 56, 0, 0), key(16, 62, 0, 0), line(18.5, -3, 0, 0), key(20, 5, 0, 0), key(22, -3, 0, 0), key(25, 7, 0, 0), key(28, -3, 0, 0), key(31, 4, 0, 0), key(37, 0, 0, 0)))
@@ -264,5 +265,28 @@ public final class GluttonHoundAnimations {
             .addAnimation("thigh_r", rot(line(0, -0.05, 0, 3.06), line(1, 2.67, 0, 3.1), line(4, 20.34, 0, 3.19), line(5, 21.87, 0, 3.22), line(6, 14.57, 0, 3.29), line(7, 2.39, 0, 3.35), line(8, -7.71, 0, 3.34), line(9, -11.98, 0, 3.28), line(14, -10.16, 0, 3.21), line(24, -0.05, 0, 3.06)))
             .addAnimation("shank_r", rot(line(0, 0.14, 0, 0), line(2, 1.03, 0, 0), line(4, -5.3, 0, 0), line(5, -5.62, 0, 0), line(7, 11.48, 0, 0), line(8, 13.71, 0, 0), line(9, 11.29, 0, 0), line(24, 0.14, 0, 0)))
             .addAnimation("foot_r", rot(line(0, -0.09, 0, -3.06), line(3, -18.06, 0, -3.17), line(4, -21.68, 0, -3.19), line(5, -23.25, 0, -3.22), line(6, -22.33, 0, -3.29), line(7, -15.55, 0, -3.35), line(8, -4.12, 0, -3.34), line(9, 4.69, 0, -3.28), line(13, 6.32, 0, -3.22), line(24, -0.09, 0, -3.06)))
+            .build();
+
+    /** 44 ticks: wind-up 14, active 8, recovery 22. */
+    public static final AnimationDefinition WHIRL = AnimationDefinition.Builder.withLength(2.2F)
+            .addAnimation("whole", pos(key(0, 0, 0, 0), key(14, 0, 0, 0), key(17, 0, 2, 0), key(21, 0, 1.6, 0), line(22.5, 0, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("whole", rot(key(0, 0, 0, 0), key(10, 0, -26, 0), key(14, 0, -38, 0), line(22, 0, 366, 0), key(25, 0, 374, 0), key(32, 0, 358, 0), key(38, 0, 361, 0), key(44, 0, 360, 0)))
+            .addAnimation("body", pos(key(0, 0, 0, 0), key(10, 0, -1.6, 0), key(14, 0, -2, 0), key(17, 0, 0.6, 0), key(22, 0, -0.6, 0), key(24, 0, -2, 0), key(30, 0, -0.8, 0), key(44, 0, 0, 0)))
+            .addAnimation("body", rot(key(0, 0, 0, 0), key(14, 0, 0, -5), key(18, 0, 0, 8), key(22, 0, 0, 8), key(26, 0, 0, -6), key(32, 0, 0, 4), key(38, 0, 0, -2), key(44, 0, 0, 0)))
+            .addAnimation("belly", rot(key(0, 0, 0, 0), key(22, 0, 0, 0), key(22.56, 0, 0, 6.36), key(23.12, 0, 0, 9), key(23.69, 0, 0, 6.36), key(24.25, 0, 0, 0), key(24.81, 0, 0, -6.36), key(25.38, 0, 0, -9), key(25.94, 0, 0, -6.36), key(26.5, 0, 0, 0), key(27.06, 0, 0, 6.36), key(27.62, 0, 0, 9), key(28.19, 0, 0, 6.36), key(28.75, 0, 0, 0), key(29.31, 0, 0, -6.36), key(29.88, 0, 0, -9), key(30.44, 0, 0, -6.36), key(31, 0, 0, 0), key(31.56, 0, 0, 6.36), key(32.12, 0, 0, 9), key(32.69, 0, 0, 6.36), key(33.25, 0, 0, 0), key(33.81, 0, 0, -6.36), key(34.38, 0, 0, -9), key(34.94, 0, 0, -6.36), key(35.5, 0, 0, 0), key(36.06, 0, 0, 6.36), key(36.62, 0, 0, 9), key(37.19, 0, 0, 6.36), key(37.75, 0, 0, 0), key(38.31, 0, 0, -6.36), key(38.88, 0, 0, -9), key(39.44, 0, 0, -6.36), key(40, 0, 0, 0)))
+            .addAnimation("neck", rot(key(0, 0, 0, 0), key(5, 0, -34, 0), key(10, 4, -44, 8), key(14, 6, -48, 8), line(17, -4, 20, 0), key(22, -4, 20, 0), key(27, 10, -8, 10), key(33, 8, 6, -8), key(44, 0, 0, 0)))
+            .addAnimation("head", rot(key(0, 0, 0, 0), key(10, 0, -20, 0), key(14, 0, -22, 0), key(17, 0, 14, 0), key(22, 0, 14, 0), key(27, 6, 0, 12), key(33, 4, 0, -10), key(44, 0, 0, 0)))
+            .addAnimation("jaw", rot(key(0, 0, 0, 0), key(8, 12, 0, 0), key(14, 16, 0, 0), key(17, 30, 0, 0), key(22, 26, 0, 0), key(26, 8, 0, 0), key(32, 16, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("ear_l", rot(key(0, 0, 0, 0), key(14, -20, 0, 0), key(18, 0, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("ear_r", rot(key(0, 0, 0, 0), key(14, -20, 0, 0), key(18, 0, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("eye_l", scale(key(0, 1, 1, 1), key(10, 1.1, 1.4, 1), key(22, 1.1, 1.4, 1), key(28, 1, 0.4, 1), key(38, 1, 0.6, 1), key(44, 1, 1, 1)))
+            .addAnimation("eye_r", scale(key(0, 1, 1, 1), key(10, 1.1, 1.4, 1), key(22, 1.1, 1.4, 1), key(28, 1, 0.4, 1), key(38, 1, 0.6, 1), key(44, 1, 1, 1)))
+            .addAnimation("chain_whip", rot(key(0, 0, 0, 0), key(4, 80, 40, 0), key(14, 82, 48, 0), line(17, 86, 96, 0), key(22, 86, 116, 0), key(26, 80, 150, 0), key(32, 78, 172, 0), key(44, 78, 176, 0)))
+            .addAnimation("chain_whip", scale(key(0, 1, 0.2, 1), key(4, 1, 0.3, 1), key(12, 1, 1, 1), key(30, 1, 1, 1), key(42, 1, 0.2, 1), key(44, 1, 0.2, 1)))
+            .addAnimation("tail", rot(key(0, 0, 0, 0), key(14, 20, 0, 0), key(18, 0, -30, 0), key(22, 0, -30, 0), key(30, 0, 0, 0), key(44, 0, 0, 0)))
+            .addAnimation("arm_l", rot(key(0, 0, 0, 0), key(14, 4, 0, 0), key(17, -26, 0, -10), key(21, -18, 0, -10), line(23, 4, 0, -8), key(38, 4, 0, -8), key(44, 0, 0, 0)))
+            .addAnimation("arm_r", rot(key(0, 0, 0, 0), key(14, 4, 0, 0), key(17, -10, 0, 14), key(21, -18, 0, 14), line(23, 4, 0, 8), key(38, 4, 0, 8), key(44, 0, 0, 0)))
+            .addAnimation("thigh_l", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), key(17, 16, 0, -10), key(21, 16, 0, -10), line(23, 0, 0, -6), key(38, 0, 0, -6), key(44, 0, 0, 0)))
+            .addAnimation("thigh_r", rot(key(0, 0, 0, 0), key(14, 0, 0, 0), key(17, -8, 0, 12), key(21, 8, 0, 12), line(23, 0, 0, 6), key(38, 0, 0, 6), key(44, 0, 0, 0)))
             .build();
 }

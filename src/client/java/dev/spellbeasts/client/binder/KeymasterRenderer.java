@@ -12,6 +12,7 @@ import java.util.Map;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -33,7 +34,7 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
 
     @Override
     protected String skin(State state) {
-        return "keymaster_" + (state.fortress == null ? "hold" : state.fortress.id());
+        return "keymaster_" + (state.fortress != null ? state.fortress.id() : state.isSecond ? "hold_b" : "hold");
     }
 
     @Override
@@ -49,6 +50,8 @@ final class KeymasterRenderer extends BeastRenderer<Keymaster, KeymasterRenderer
     @Override
     public void extractRenderState(Keymaster keymaster, State state, float partialTicks) {
         super.extractRenderState(keymaster, state, partialTicks);
+        // As for the beasts: one that is called "B" shows the second skin. Only in his hold, because the others wear their Elder's colours.
+        state.isSecond = Component.literal("B").equals(keymaster.getCustomName());
         state.fortress = keymaster.fortress();
         state.isWaiting = keymaster.isWaiting();
     }

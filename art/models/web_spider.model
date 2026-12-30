@@ -1,4 +1,6 @@
-# Shroudspinner: a cave spider as big as a boar, long in the leg, with a bone-pale mask on its raised abdomen. It throws its silk with its front legs.
+# Shroudspinner: a cave spider as big as a boar, long in the leg, with a warning mark on its raised abdomen that lights up while
+# there is silk in it. It throws its thread with its front legs. A rare one is an old mother: hooks have grown on her front legs,
+# fold out like clasp knives, and stab; she has five spinnerets for a whole net; and she carries her young in a sac.
 model web_spider
 class WebSpider dev.spellbeasts.client.beast.webspider
 texture 128 128
@@ -34,39 +36,31 @@ part whole 0 0 0
         box spinner -1.5 7.4 21.2 3 3 3
         box spigot_l 0.6 8 23.8 1 1 2
         box spigot_r -1.6 8 23.8 1 1 2 like=spigot_l flip
-      # What only a rare one carries: the heads of those it has caught, tied to its back, a sword that didn't help, and a bundle that still has a hand.
-      part rare_1 -1.5 16.8 10 -14 16 -8
-        box skull_1 -4.5 16.6 7 6 5 6
-        box silk_1 -5 17.4 9 7 2 3 grow=0.12
-      part rare_2 3.6 16 14.4 -10 -30 14
-        box skull_2 1 15.8 12 6 5 6 like=skull_1
-        box silk_2 0.5 17 14 7 2 3 like=silk_1 grow=0.12
-      part rare_3 -4 13.6 18 -18 34 -24
-        box skull_3 -7 13.4 15.4 6 5 6 like=skull_1
-      part rare_4 3 14 10 -28 0 -34
-        box blade 2.5 13 9 1 9 3
-        box guard 1.5 22 7.4 3 1 6
-        box grip 2.6 23 9.8 1 4 1
-        box pommel 2 27 9.3 2 2 2
-      part rare_5 0 5.6 13 14 0 0
-        box bundle -3.5 0.6 9.4 7 6 9
-        box bundle_end -2.5 1.4 18.2 5 4 2
-        part hand 1.5 3 9.6 24 20 0
-          box arm 0.9 2.4 4.8 1 1 5
-          box hand 0.4 2.2 2.8 2 1 2
-    # Thorns all along its shield, long ones.
-    part rare_6 0 14 0
-      box thorn_1 -0.5 15 -3.6 1 5 2
-      box thorn_2 -0.5 15 -0.6 1 7 2
-    part rare_7 3 13.6 -2 0 0 -34
-      box thorn_l 2.5 13.4 -2.9 1 5 2
-    part rare_8 -3 13.6 -2 0 0 34
-      box thorn_r -3.5 13.4 -3 1 5 2 like=thorn_l flip
+        # Four more, that spread like fingers when all five throw at once.
+        part rare_1 1.4 9.6 23 0 0 0
+          box finger_l 0.9 9.1 22.6 1 1 5
+        part rare_2 -1.4 9.6 23 0 0 0
+          box finger_r -1.9 9.1 22.6 1 1 5 like=finger_l flip
+        part rare_3 1.6 8 23 0 0 0
+          box finger_low_l 1.2 7.2 22.6 1 1 4
+        part rare_4 -1.6 8 23 0 0 0
+          box finger_low_r -2.2 7.2 22.6 1 1 4 like=finger_low_l flip
+      # Tied under her with silk. The game leaves it out from when they hatch until she has spun another.
+      part rare_5 0 5.4 13 14 0 0
+        box sac -4.5 -1.2 8.6 9 7 10
+        box sac_front -3.5 -0.2 7.4 7 5 1
+        box sac_end -3.5 -0.2 18.8 7 5 2
+        box sac_tie -5 3.4 10.6 10 3 2 grow=-0.1
     part leg_a_l 4.4 10 -4.4 -44 -32 0
       box thigh_a_l 3.4 9 -16.4 2 2 12 grow=0.25
       part shin_a_l 4.4 10 -16.4 100 0 0
         box knee_a_l 3.4 9.2 -18.4 2 2 3 grow=0.35
         box shin_a_l 3.4 9 -32.4 2 2 15
+        # Folded back along the shin.
+        part rare_6 4.4 11.4 -31.4
+          box hook_l 3.9 10.9 -31.4 1 3 9
+          box hook_tip_l 3.9 11.6 -22.4 1 2 4
+          box hook_point_l 3.9 12.4 -18.4 1 1 2
         part toe_a_l 4.4 10 -32.4 29 0 0
           box toe_a_l 3.9 9.5 -37.4 1 1 5
     mirror leg_a_l
@@ -203,7 +197,7 @@ anim web 30 marks=14,2,14
   foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay
 
 # Both front legs high like two blades. Then they come down in turn, five times, while it walks into you.
-anim flurry 64 marks=16,30,18
+anim flurry 64 marks=16,30,18 look=rare
   body pos 0:0,0,0 14:0,4,3 16:0,4,3 18:0,2,-2/l 44:0,2,-2 50:0,-1,0 64:0,0,0
   body rot 0:0,0,0 14:-28,0,0 16:-30,0,0 18:-14,0,0/l 44:-14,0,0 50:6,0,0 64:0,0,0
   body wave rot 0,9,0 from=16 to=46 times=2.5
@@ -212,23 +206,31 @@ anim flurry 64 marks=16,30,18
   jaw_r same jaw_l
   foot a_l path 0:0,0,0 13:-5,28,-2 16:-5,30,0 18:-9,0,-9/l 20:-9,0,-9 24:-6,22,-2 28:-6,24,0 30:-9,0,-9/l 32:-9,0,-9 36:-6,22,-2 40:-6,24,0 42:-9,0,-9/l 48:-9,0,-9 56:-3,4,-3 64:0,0,0
   foot a_r path 0:0,0,0 13:5,28,-2 16:5,30,0 22:6,24,0 24:9,0,-9/l 26:9,0,-9 30:6,22,-2 34:6,24,0 36:9,0,-9/l 48:9,0,-9 56:3,4,-3 64:0,0,0
+  rare_6 rot 0:0,0,0 4:0,0,0 10:-196,0,0/l 13:-180,0,0 48:-180,0,0 58:0,0,0/l 64:0,0,0
+  rare_18 rot 0:0,0,0 7:0,0,0 13:-196,0,0/l 16:-180,0,0 50:-180,0,0 60:0,0,0/l 64:0,0,0
   foot b_l,c_r,d_l step stride=9 lift=4 phase=0 duty=0.55 from=16 to=46 times=4
   foot b_r,c_l,d_r step stride=9 lift=4 phase=0.5 duty=0.55 from=16 to=46 times=4
 
 # Up on the tips of its toes with the abdomen straight up, shaking, and five balls fly.
-anim net 40 marks=20,4,16
+anim net 40 marks=20,4,16 look=rare
   body pos 0:0,0,0 14:0,5,0 20:0,6,0 23:0,-2,0/l 40:0,0,0
   body wave rot 0,0,4 from=6 to=20 times=5
   abdomen rot 0:0,0,0 14:72,0,0 20:76,0,0 22:104,0,0/l 26:96,0,0 40:0,0,0
   abdomen wave scale 0.08,0.08,0.05 from=6 to=20 times=4
   head rot 0:0,0,0 14:16,0,0 40:0,0,0
+  spinner rot 0:0,0,0 14:-24,0,0 20:-30,0,0 22:24,0,0/l 40:0,0,0
+  rare_1 rot 0:0,0,0 6:0,0,0 14:-18,-34,0 20:-22,-40,0 23:-6,-14,0/l 40:0,0,0
+  rare_2 rot 0:0,0,0 6:0,0,0 14:-18,34,0 20:-22,40,0 23:-6,14,0/l 40:0,0,0
+  rare_3 rot 0:0,0,0 6:0,0,0 14:18,-44,0 20:22,-52,0 23:6,-16,0/l 40:0,0,0
+  rare_4 rot 0:0,0,0 6:0,0,0 14:18,44,0 20:22,52,0 23:6,16,0/l 40:0,0,0
   foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay
 
-# Lies down over its bundle and presses. What was in it comes out.
-anim brood 50 marks=26,4,20
+# Lies down over its sac, which stirs and swells, and tears it open. What was in it comes out, and only a rag of silk is left.
+anim brood 50 marks=26,4,20 look=rare
   body pos 0:0,0,0 12:0,-5,0 26:0,-6,0 28:0,3,0/l 34:0,1,0 50:0,0,0
   body rot 0:0,0,0 12:-10,0,0 26:-14,0,0 28:-20,0,0/l 50:0,0,0
   abdomen rot 0:0,0,0 26:-6,0,0 28:30,0,0/l 50:0,0,0
-  abdomen scale 0:1,1,1 6:1.08,1.06,1.05 10:1,1,1 14:1.12,1.08,1.06 18:1,1,1 22:1.16,1.12,1.08 26:1.2,1.14,1.1 28:0.92,0.92,0.95/l 36:1,1,1 50:1,1,1
+  rare_5 scale 0:1,1,1 6:1.1,1.08,1.06 10:1,1,1 14:1.18,1.14,1.08 18:1.04,1,1 22:1.28,1.22,1.12 26:1.36,1.3,1.16 28:1.3,0.3,1.2/l 36:0.9,0.14,0.9 50:0,0,0
+  rare_5 wave rot 0,0,7 from=6 to=27 times=6
   palp_l,palp_r wave rot 20,0,0 times=10
   foot a_l,a_r,b_l,b_r,c_l,c_r,d_l,d_r stay

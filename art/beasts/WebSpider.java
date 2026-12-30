@@ -7,91 +7,119 @@ import kit.Pattern;
 import kit.Ramp;
 import kit.Tex;
 
-/** Black as wet slate, with banded legs and a skull of bone-coloured hair on its back. Eyes, fangs and the eyes of the skull are green as venom; those of a rare one are red. */
+/**
+ * A hard shell, banded legs and a mark on the back that warns, as such spiders really have. Eyes and fangs shine with its venom.
+ * The mark is dull until there is silk behind it.
+ */
 public final class WebSpider implements Creature {
-    private static final Ramp SHELL = Ramp.of("#131419", "#1D1F27", "#2A2D38", "#3A3E4B", "#4F5463", "#6B7080");
-    private static final Ramp BONE = Ramp.of("#6A6156", "#8F8474", "#B5A994", "#D3C9B2", "#EAE3D0");
     private static final Ramp SILK = Ramp.of("#8E9A94", "#B4BFB6", "#D3DBD0", "#EDF2E6");
-    private static final Ramp IRON = Ramp.of("#3B2A22", "#5C4033", "#7C6455", "#8E8A86", "#B4B6B8");
-    private static final Ramp LEATHER = Ramp.of("#2A1B12", "#3F2A1C", "#5A3D28");
+
+    /**
+     * The colours of a skin: its shell, the bands on its legs, and its venom from dark to bright, which is also the colour of the
+     * mark.
+     */
+    private record Colours(Ramp shell, Ramp band, Ramp venom) { }
+
+    /** Black as wet slate, bone and green. */
+    private static final Colours SLATE = new Colours(
+        Ramp.of("#131419", "#1D1F27", "#2A2D38", "#3A3E4B", "#4F5463", "#6B7080"),
+        Ramp.of("#6A6156", "#8F8474", "#B5A994", "#D3C9B2", "#EAE3D0"),
+        Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
+    /** Brown like a tarantula, rust and amber. */
+    private static final Colours EARTH = new Colours(
+        Ramp.of("#17110E", "#251B16", "#382A22", "#4E3C31", "#695345", "#87705F"),
+        Ramp.of("#5E3218", "#874A20", "#B0672D", "#CF8A45", "#E8B274"),
+        Ramp.of("#6A3A08", "#B5690F", "#FFB02E", "#FFECB0"));
+    /** Old and chalky, with dark joints. */
+    private static final Colours CHALK = new Colours(
+        Ramp.of("#3B3A3C", "#565456", "#757272", "#96928F", "#B5B0AA", "#D2CDC4"),
+        Ramp.of("#141417", "#1E1E23", "#2B2B31", "#3A3A42", "#4C4C55"),
+        Ramp.of("#2E5A18", "#4E9A26", "#9BEF4A", "#E9FFC2"));
+    /** Nearly black, with pale scars, bands of old ivory and a cold blue. */
+    private static final Colours PITCH = new Colours(
+        Ramp.of("#0C0D12", "#151720", "#1F2330", "#2C3242", "#3F475A", "#5A6478"),
+        Ramp.of("#6E6A60", "#918B7E", "#B4AD9D", "#D0C9B8", "#E8E2D2"),
+        Ramp.of("#123F66", "#1F74AE", "#5CC4F5", "#DDF6FF"));
 
     @Override public String id() { return "web_spider"; }
 
     @Override public List<Look> looks() {
-        return List.of(new Look("web_spider", "web_spider", "web_spider_glow", 1), new Look("rare", "web_spider_rare", "web_spider_rare_glow", 1));
+        return List.of(new Look("web_spider", "web_spider", "web_spider_glow", 1), new Look("rare", "web_spider_rare", "web_spider_rare_glow", 1),
+            new Look("B", "web_spider_b", "web_spider_b_glow", 1), new Look("rare, B", "web_spider_rare_b", "web_spider_rare_b_glow", 1),
+            new Look("silk", "web_spider", "web_spider_glow_silk", 1), new Look("rare, silk", "web_spider_rare", "web_spider_rare_glow_silk", 1),
+            new Look("B, silk", "web_spider_b", "web_spider_b_glow_silk", 1), new Look("rare, B, silk", "web_spider_rare_b", "web_spider_rare_b_glow_silk", 1));
     }
 
-    @Override public List<String> hidden(Look look) {
-        return look.name().equals("rare") ? List.of()
-            : List.of("skull_*", "silk_*", "blade", "guard", "grip", "pommel", "bundle*", "arm", "hand", "thorn_*");
-    }
+    @Override public List<String> hidden(Look look) { return look.name().startsWith("rare") ? List.of() : List.of("finger_*", "sac*", "hook_*"); }
 
     @Override public void paint(Tex t, Look look, int frame) {
-        boolean rare = look.name().equals("rare");
-        // The old one is scarred: pale scratches across the shell.
-        t.fill("*", p -> SHELL.at(p.tone() - 0.02 + 0.13 * Pattern.coat(p, 0.6, 7) + (rare && scar(p) ? 0.55 : 0)));
-        t.fill("carapace,crest,thorax:sides", p -> SHELL.at(p.tone() + (p.side() && p.fy == 0 ? 0.24 : 0.04) + 0.1 * Pattern.patches(p.x, p.y, p.z, 2.5, 3)));
-        legs(t);
-        t.fringe("bristle_*", SHELL, false, 0.8);
-        t.fill("bristle_*", p -> p.fy < (p.fx % 3 == 1 ? 0 : p.fx % 3 == 2 ? 1 : 2) ? 0 : SHELL.at(0.85 - 0.2 * p.fy));
-        t.fill("spinner,spigot_l", p -> BONE.at(p.tone() - 0.1));
-        skullMark(t, rare);
-        face(t, rare);
-        trophies(t);
+        boolean rare = look.name().startsWith("rare"), second = look.name().contains("B"), silk = look.name().endsWith("silk");
+        Colours c = rare ? second ? PITCH : CHALK : second ? EARTH : SLATE;
+        // The old one is scarred: scratches across the shell.
+        double scar = second ? 0.55 : -0.4;
+        t.fill("*", p -> c.shell.at(p.tone() - 0.02 + 0.13 * Pattern.coat(p, 0.6, 7) + (rare && isScar(p) ? scar : 0)));
+        t.fill("carapace,crest,thorax:sides", p -> c.shell.at(p.tone() + (p.side() && p.fy == 0 ? 0.24 : 0.04) + 0.1 * Pattern.patches(p.x, p.y, p.z, 2.5, 3)));
+        legs(t, c);
+        t.fringe("bristle_*", c.shell, false, 0.8);
+        t.fill("bristle_*", p -> p.fy < (p.fx % 3 == 1 ? 0 : p.fx % 3 == 2 ? 1 : 2) ? 0 : c.shell.at(0.85 - 0.2 * p.fy));
+        t.fill("spinner,spigot_l,finger_*", p -> c.band.at(p.tone() + (p.back % 2 == 0 ? 0.05 : -0.15)));
+        mark(t, c, silk);
+        face(t, c);
+        t.fill("sac*", p -> SILK.at(p.tone() - 0.05 + ((p.fx + 2 * p.fy) % 5 == 0 ? -0.35 : (p.fx + 2 * p.fy) % 5 == 1 ? 0.18 : 0)));
     }
 
-    private static boolean scar(Tex.Px p) {
+    private static boolean isScar(Tex.Px p) {
         return Math.floorMod(p.fx + 2 * p.fy, 17) == 0 && Pattern.hash(p.fx / 5, p.fy / 4, 12) > 0.6;
     }
 
-    /** Pale rings at the joints, and toes like needles. */
-    private static void legs(Tex t) {
-        t.fill("thigh_*,shin_*", p -> p.back < 2 || p.back % 6 == 5 ? BONE.at(p.tone() - 0.12) : SHELL.at(p.tone() + 0.05 + 0.15 * Pattern.bristle(p.back, p.fy, 5)));
-        t.fill("knee_a_l", p -> SHELL.at(p.tone() + 0.22));
-        t.fill("toe_a_l", p -> p.back < 2 ? BONE.at(0.95) : SHELL.at(p.tone() + 0.1));
+    /** Pale rings at the joints, toes like needles, and hooks that are worn sharp along the lower edge. */
+    private static void legs(Tex t, Colours c) {
+        t.fill("thigh_*,shin_*", p -> p.back < 2 || p.back % 6 == 5 ? c.band.at(p.tone() - 0.12) : c.shell.at(p.tone() + 0.05 + 0.15 * Pattern.bristle(p.back, p.fy, 5)));
+        t.fill("knee_a_l", p -> c.shell.at(p.tone() + 0.22));
+        t.fill("toe_a_l", p -> p.back < 2 ? c.band.at(0.95) : c.shell.at(p.tone() + 0.1));
+        t.fill("hook_l,hook_tip_l,hook_point_l", p -> p.up > 0.5 || p.side() && p.fy == 0 ? Ramp.hex("#E6DFCF") : p.side() && p.fy == 1 ? Ramp.hex("#A59C8B") : Ramp.hex("#3A342E"));
     }
 
-    /** The skull on its back looks at whoever is behind or above it: brow at the front, teeth at the end. */
-    private static void skullMark(Tex t, boolean rare) {
-        String glow = rare ? "#FF4A2E/#E83A20" : "#9BEF4A/#7FD63A";
-        t.pens("b", "#D3C9B2", "l", "#EAE3D0", "d", "#8F8474", "k", "#0E0F13", "g", glow);
-        t.stamp("hump", Face.TOP, 0, 0,
-            ".bllllllb.",
-            "bllllllllb",
-            "blkkllkklb",
-            "blkgllgklb",
-            "blkkllkklb",
-            "dbllkkllbd",
-            ".dblkklbd.",
-            "..bkbbkb..",
-            "..dkddkd..");
-        t.stamp("tail", Face.BACK, 0, 1, "..b.bb.b.", "..d.dd.d.", "...d..d..");
-        // Ribs down its flanks.
-        t.fill("abdomen:left+right", p -> p.fy < 8 - Math.abs(p.back - 6) / 2 && (p.back + p.fy / 3) % 4 == 1 ? BONE.at(p.tone() - 0.08) : Tex.KEEP);
+    /** Three arrows and an hourglass down its back, pointing at the spinnerets. Full of silk, all of it is lit. */
+    private static void mark(Tex t, Colours c, boolean silk) {
+        String[] rows = {
+            "....mm....",
+            "...mmmm...",
+            "..mm..mm..",
+            "....mm....",
+            "..mmmmmm..",
+            ".mm.mm.mm.",
+            "...mmmm...",
+            "..mmmmmm..",
+            ".mm....mm."};
+        t.fill("hump:top", p -> p.fy < rows.length && rows[p.fy].charAt(p.fx) == 'm' ? c.venom.at(p.fx == 4 || p.fx == 5 ? 0.45 : 0.3) : Tex.KEEP);
+        String[] end = {"...mmm...", "..mmmmm..", ".mm...mm.", "........."};
+        t.fill("tail:back", p -> p.fy < end.length && end[p.fy].charAt(p.fx) == 'm' ? c.venom.at(0.3) : Tex.KEEP);
+        // Slanting stripes on its flanks, where the glands are.
+        t.fill("abdomen:left+right", p -> isStripe(p) ? c.venom.at(0.1) : Tex.KEEP);
+        if (silk) {
+            t.light("hump:top", p -> p.fy < rows.length && rows[p.fy].charAt(p.fx) == 'm' ? c.venom.at(p.fx == 4 || p.fx == 5 ? 0.9 : 0.6) : 0);
+            t.light("tail:back", p -> p.fy < end.length && end[p.fy].charAt(p.fx) == 'm' ? c.venom.at(0.6) : 0);
+            t.light("abdomen:left+right", p -> isStripe(p) ? c.venom.at(0.4) : 0);
+        }
     }
+
+    private static boolean isStripe(Tex.Px p) { return p.fy < 8 - Math.abs(p.back - 6) / 2 && (p.back + p.fy / 2) % 4 == 1; }
 
     /** Two big eyes that slant down towards the middle and six small ones, and fangs that drip. */
-    private static void face(Tex t, boolean rare) {
-        String bright = rare ? "#FFD2A0/#FFD2A0" : "#E9FFC2/#E9FFC2", mid = rare ? "#FF4A2E/#FF4A2E" : "#9BEF4A/#9BEF4A", deep = rare ? "#A81E12/#A81E12" : "#4E9A26/#4E9A26";
-        t.pens("w", bright, "m", mid, "d", deep, "k", "#0E0F13");
+    private static void face(Tex t, Colours c) {
+        String bright = hex(c.venom.at(0.9)), mid = hex(c.venom.at(0.6)), deep = hex(c.venom.at(0.3));
+        t.pens("w", bright + "/" + bright, "m", mid + "/" + mid, "d", deep + "/" + deep, "k", "#0E0F13");
         t.stamp("eye_l", Face.FRONT, 0, 0, "kkm", "mwm", "dmd");
-        t.fill("eye_l:left+right+top+bottom", p -> SHELL.at(0.2));
+        t.fill("eye_l:left+right+top+bottom", p -> c.shell.at(0.2));
         t.stamp("brow", Face.FRONT, 0, 0, "m.......m", ".w.m.m.w.");
         t.flanks("brow", 1, 0, "m..", "..d");
-        t.fill("jaw_l", p -> SHELL.at(p.tone() + 0.18 + 0.15 * Pattern.bristle(p.fx, p.fy, 9)));
-        t.fill("fang_l", p -> p.side() && p.fy >= 3 || p.face == Face.BOTTOM ? Ramp.hex(rare ? "#FF4A2E" : "#9BEF4A") : BONE.at(0.9 - 0.2 * p.fy));
-        t.light("fang_l", p -> p.side() && p.fy >= 3 || p.face == Face.BOTTOM ? Ramp.hex(rare ? "#C93420" : "#6FBF33") : 0);
+        t.fill("jaw_l", p -> c.shell.at(p.tone() + 0.18 + 0.15 * Pattern.bristle(p.fx, p.fy, 9)));
+        t.fill("fang_l", p -> drips(p) ? c.venom.at(0.6) : Ramp.hex(p.fy < 2 ? "#D8D0BE" : "#A89F8C"));
+        t.light("fang_l", p -> drips(p) ? c.venom.at(0.4) : 0);
     }
 
-    private static void trophies(Tex t) {
-        t.fill("skull_1", p -> BONE.at(p.tone() + 0.12 + 0.1 * Pattern.patches(p.x, p.y, p.z, 2, 21)));
-        t.pens("k", "#17130F", "d", "#8F8474");
-        t.stamp("skull_1", Face.FRONT, 0, 0, "......", ".kk.kk", ".kk.kk", "...k..", "dkdkdk");
-        t.fill("silk_1,bundle,bundle_end", p -> SILK.at(p.tone() - 0.05 + ((p.fx + 2 * p.fy) % 5 == 0 ? -0.35 : (p.fx + 2 * p.fy) % 5 == 1 ? 0.18 : 0)));
-        t.fill("arm,hand", p -> BONE.at(p.tone() + 0.1));
-        t.fill("blade", p -> IRON.at(0.75 + 0.35 * Pattern.patches(p.fx, p.fy, 0, 2, 30) - (p.fy > 5 ? 0.3 : 0)));
-        t.fill("guard,pommel", p -> IRON.at(p.tone()));
-        t.fill("grip", p -> LEATHER.at(p.fy % 2 == 0 ? 0.8 : 0.3));
-        t.fill("thorn_*", p -> p.side() ? BONE.at(0.95 - 0.16 * p.fy) : BONE.at(0.9));
-    }
+    private static boolean drips(Tex.Px p) { return p.side() && p.fy >= 3 || p.face == Face.BOTTOM; }
+
+    private static String hex(int colour) { return String.format("#%06X", colour & 0xFFFFFF); }
 }
