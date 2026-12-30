@@ -28,6 +28,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 /**
  * A few large pictures of each lair for people to look at, one file for each: its outside, the way in and the room. In a normal world,
  * {@code -Pbeast=tour_jungle,tour_water}. A second biome is asked for like this: {@code tour_forest@cherry_grove}.
+ * With {@code look_} in place of {@code tour_} it leaves out the way in and the room.
  */
 public final class LairTour implements FabricClientGameTest {
     private static final int VIEW = 6;
@@ -76,7 +77,7 @@ public final class LairTour implements FabricClientGameTest {
     public void runTest(ClientGameTestContext context) {
         this.context = context;
         List<String> names = List.of(System.getProperty("spellbeasts.beast", "").split(",")).stream()
-                .filter(name -> name.startsWith("tour_")).map(name -> name.substring(5)).toList();
+                .filter(name -> name.startsWith("tour_") || name.startsWith("look_")).map(name -> name.substring(5)).toList();
         if (names.isEmpty()) {
             return;
         }
@@ -113,6 +114,9 @@ public final class LairTour implements FabricClientGameTest {
         Spellbeasts.LOGGER.info("LAIRS {} looks {}", name, first.getOrientation());
         for (Shot shot : SHOTS.get(group)) {
             shoot(group, name + "_" + shot.name, first, shot.isOutside, shot.at);
+        }
+        if (System.getProperty("spellbeasts.beast").startsWith("look_")) {
+            return;
         }
         BlockPos in = first.entrance();
         shoot(group, name + "_6_way_in", first, false, in.getX(), in.getY() + 2, in.getZ() - 2, in.getX(), in.getY(), in.getZ() + 6);

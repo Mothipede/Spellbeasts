@@ -16,8 +16,10 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
@@ -301,6 +303,10 @@ public abstract class LairPiece extends BuiltPiece {
 
     private static double smooth(double part) {
         return part * part * (3 - 2 * part);
+    }
+
+    protected static BlockState upperSlab(Block slab) {
+        return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
     }
 
     /** Steps from this place to the rectangle. */

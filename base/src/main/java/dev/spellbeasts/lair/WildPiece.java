@@ -13,9 +13,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SkullBlock;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -89,10 +87,6 @@ abstract class WildPiece extends LairPiece {
 
     protected static BlockState log(Block log, Direction.Axis axis) {
         return log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, axis);
-    }
-
-    protected static BlockState upperSlab(Block slab) {
-        return slab.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP);
     }
 
     /** Glass or bars that fill a window in a wall which runs that way. Something has to stand on both sides of it. */
