@@ -49,26 +49,26 @@ final class ForestLair extends LairDesign {
     }
 
     /** @param carpet and {@code moss} go with it, and {@code leaves} for the few twigs that still live */
-    private record Wood(Block log, Block stripped, Block leaves, Block slab, Block fence, Block moss, Block carpet) {
+    private record Wood(Block log, Block bark, Block stripped, Block leaves, Block slab, Block fence, Block moss, Block carpet) {
     }
 
-    private static final Wood OAK = new Wood(Blocks.OAK_LOG, Blocks.STRIPPED_OAK_LOG, Blocks.OAK_LEAVES, Blocks.OAK_SLAB, Blocks.OAK_FENCE,
+    private static final Wood OAK = new Wood(Blocks.OAK_LOG, Blocks.OAK_WOOD, Blocks.STRIPPED_OAK_LOG, Blocks.OAK_LEAVES, Blocks.OAK_SLAB, Blocks.OAK_FENCE,
             Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET);
-    private static final Wood BIRCH = new Wood(Blocks.BIRCH_LOG, Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_LEAVES, Blocks.BIRCH_SLAB, Blocks.BIRCH_FENCE,
+    private static final Wood BIRCH = new Wood(Blocks.BIRCH_LOG, Blocks.BIRCH_WOOD, Blocks.STRIPPED_BIRCH_LOG, Blocks.BIRCH_LEAVES, Blocks.BIRCH_SLAB, Blocks.BIRCH_FENCE,
             Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET);
     /** By biome. Everywhere else it is oak. */
     private static final Map<String, Wood> WOODS = Map.of(
             "forest", OAK,
             "birch_forest", BIRCH,
             "old_growth_birch_forest", BIRCH,
-            "dark_forest", new Wood(Blocks.DARK_OAK_LOG, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_FENCE,
+            "dark_forest", new Wood(Blocks.DARK_OAK_LOG, Blocks.DARK_OAK_WOOD, Blocks.STRIPPED_DARK_OAK_LOG, Blocks.DARK_OAK_LEAVES, Blocks.DARK_OAK_SLAB, Blocks.DARK_OAK_FENCE,
                     Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET),
-            "pale_garden", new Wood(Blocks.PALE_OAK_LOG, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_SLAB, Blocks.PALE_OAK_FENCE,
+            "pale_garden", new Wood(Blocks.PALE_OAK_LOG, Blocks.PALE_OAK_WOOD, Blocks.STRIPPED_PALE_OAK_LOG, Blocks.PALE_OAK_LEAVES, Blocks.PALE_OAK_SLAB, Blocks.PALE_OAK_FENCE,
                     // Its own carpet climbs walls, and would end at the edge of each chunk.
                     Blocks.PALE_MOSS_BLOCK, Blocks.CARPET.lightGray()),
-            "cherry_grove", new Wood(Blocks.CHERRY_LOG, Blocks.STRIPPED_CHERRY_LOG, Blocks.CHERRY_LEAVES, Blocks.CHERRY_SLAB, Blocks.SPRUCE_FENCE,
+            "cherry_grove", new Wood(Blocks.CHERRY_LOG, Blocks.CHERRY_WOOD, Blocks.STRIPPED_CHERRY_LOG, Blocks.CHERRY_LEAVES, Blocks.CHERRY_SLAB, Blocks.SPRUCE_FENCE,
                     Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET),
-            "dappled_forest", new Wood(Blocks.POPLAR_LOG, Blocks.STRIPPED_POPLAR_LOG, Blocks.ORANGE_POPLAR_LEAVES, Blocks.POPLAR_SLAB, Blocks.SPRUCE_FENCE,
+            "dappled_forest", new Wood(Blocks.POPLAR_LOG, Blocks.POPLAR_WOOD, Blocks.STRIPPED_POPLAR_LOG, Blocks.ORANGE_POPLAR_LEAVES, Blocks.POPLAR_SLAB, Blocks.SPRUCE_FENCE,
                     Blocks.MOSS_BLOCK, Blocks.MOSS_CARPET));
 
     static final class Piece extends LandPiece {
@@ -178,16 +178,17 @@ final class ForestLair extends LairDesign {
             return Math.atan2(x - C, S - z);
         }
 
-        /** The jagged edge: high behind and to the right, and broken off low at the front. */
+        /** The jagged edge, in splinters: high behind and to the right, and broken off low at the front. */
         private int edge(int x, int z) {
             double angle = angle(x, z);
-            int splinter = Mth.floor((angle + Math.PI) * 5);
-            double tooth = Math.abs((angle + Math.PI) * 5 - splinter - 0.5) * 2;
-            return (int) Math.round(12 + 5 * Math.cos(angle - 2.3) + chance(splinter, 51, 0, 5) * (1 - tooth));
+            double splinter = (angle + Math.PI) * 14 / (2 * Math.PI);
+            double tooth = 1 - 2 * Math.abs(splinter - Math.floor(splinter) - 0.5);
+            return (int) Math.round(10.5 + 4 * Math.cos(angle - 2.3) + (Mth.floor(splinter) % 2 == 0 ? 6 : 3) * tooth);
         }
 
+        /** Its foot runs out into the roots, and furrows go up from there. */
         private static double thickness(double y, double angle) {
-            return 6.2 + 2.6 * Math.exp(-Math.max(0, y) / 2.5) + 0.7 * Math.cos(7 * angle + 0.5) * Math.exp(-Math.max(0, y) / 9);
+            return 6.3 + 2.4 * Math.exp(-Math.max(0, y) / 2.5) + 0.9 * Math.cos(7 * angle) * Math.exp(-Math.max(0, y) / 12);
         }
 
         private static final double INSIDE = 4.6;
@@ -210,11 +211,9 @@ final class ForestLair extends LairDesign {
                                 mix(level, chunk, EARTH, x, y, z);
                             }
                         } else if (away < INSIDE + 1.1) {
-                            put(level, chunk, log(chance(x, y / 3, z, 5) == 0 ? wood.log : wood.stripped, Direction.Axis.Y), x, y, z);
-                        } else if (y < 5 && noise(x + y, z, 3, 3) > 0.72) {
-                            put(level, chunk, wood.moss, x, y, z);
+                            put(level, chunk, log(wood.stripped, Direction.Axis.Y), x, y, z);
                         } else {
-                            put(level, chunk, log(wood.log, Direction.Axis.Y), x, y, z);
+                            put(level, chunk, log(wood.bark, Direction.Axis.Y), x, y, z);
                         }
                     }
                 }
@@ -222,36 +221,47 @@ final class ForestLair extends LairDesign {
         }
 
         private void roots(WorldGenLevel level, BoundingBox chunk) {
-            Paint log = logs(level, chunk, wood.log);
-            // All around, and down into the ground.
-            int[][] ways = {{62, 16, 8}, {-58, 18, -10}, {98, 18, -8}, {-100, 16, 12}, {135, 17, 10}, {-140, 18, -8}, {176, 16, 6}};
-            for (int[] way : ways) {
-                double from = Math.toRadians(way[0]);
-                double to = Math.toRadians(way[0] + way[2]);
-                double end = Math.toRadians(way[0] + 2.5 * way[2]);
-                limb(chunk, log, radial(from, 5.5, 5, 1.9), radial(from, 9.5, 3.4, 1.6), radial(to, way[1] * 0.78, 1.4, 1.3), radial(end, way[1], -2.5, 0.8));
+            Paint bark = logs(level, chunk, wood.bark);
+            // All around, and down into the ground. Each goes on from one of the ridges of the stump.
+            for (int ridge = 1; ridge <= 6; ridge++) {
+                double from = 2 * Math.PI * ridge / 7;
+                double bend = ridge % 2 == 0 ? 0.2 : -0.2;
+                limb(chunk, bark, radial(from, 5.5, 4.5, 2.2), radial(from, 9, 2.8, 1.8), radial(from + bend, 13, 1.2, 1.3), radial(from + 2.5 * bend, 17, -2.5, 0.8));
             }
-            // The gate: they come far out, high over the path, and cross each other.
-            limb(chunk, log, new double[] {C - 4, 6, S - 5, 1.9}, new double[] {C - 5.5, 6.5, S - 10, 1.6}, new double[] {C - 7, 3.5, S - 13.5, 1.4},
-                    new double[] {C - 8, -3, S - 15.5, 1.1});
-            limb(chunk, log, new double[] {C + 4, 7, S - 5, 1.9}, new double[] {C + 6, 8, S - 9, 1.6}, new double[] {C + 7.5, 4.5, S - 13, 1.4},
-                    new double[] {C + 7, -3, S - 15, 1.2});
-            limb(chunk, log, new double[] {C - 6, 6.5, S - 10, 1.3}, new double[] {C - 1, 8.5, S - 11.5, 1.1}, new double[] {C + 3, 8.3, S - 11, 0.9},
-                    new double[] {C + 7, 6, S - 11.5, 1});
-            limb(chunk, log, new double[] {C - 7, 4, S - 13, 0.6}, new double[] {C - 10, 1, S - 14, 0.6}, new double[] {C - 12, -2, S - 13, 0.6});
-            limb(chunk, log, new double[] {C + 7, 5, S - 13, 0.6}, new double[] {C + 11, 2, S - 12, 0.6}, new double[] {C + 13, -2, S - 13, 0.6});
-            for (int[] at : new int[][] {{-3, -11}, {-2, -11}, {0, -12}, {2, -11}, {4, -11}, {-1, -12}, {3, -11}, {5, -11}, {1, -12}}) {
-                int x = C + at[0];
-                int z = S + at[1];
-                // Down from the crossing root. What is over it is only known where it is being built.
-                if (isHere(chunk, x, z)) {
-                    int up = ceiling(level, chunk, x, 4, z, 6);
+            for (int side : new int[] {-1, 1}) {
+                // The gate: two of them come out over the path, like an arch, and lesser ones branch off.
+                limb(chunk, bark, new double[] {C + side * 1.5, 9, S - 5, 1.9}, new double[] {C + side * 3.5, 8.6, S - 9, 1.7}, new double[] {C + side * 6.5, 6, S - 12, 1.5},
+                        new double[] {C + side * 8, 1, S - 13.5, 1.4}, new double[] {C + side * 9, -3, S - 14.5, 1.4});
+                limb(chunk, bark, new double[] {C + side * 7, 5, S - 12, 1}, new double[] {C + side * 11, 2.5, S - 13, 0.8}, new double[] {C + side * 13, -2, S - 14, 0.8});
+                limb(chunk, bark, new double[] {C + side * 8, 1, S - 13.5, 1}, new double[] {C + side * 8, -1, S - 17, 0.8});
+            }
+            for (int x = C - 3; x <= C + 3; x++) {
+                // Down from the arch. What is over it is only known where it is being built.
+                for (int z = S - 9; z <= S - 8; z++) {
+                    int up = (x + z) % 2 == 0 ? ceiling(level, chunk, x, 5, z, 6) : ELSEWHERE;
                     if (up != ELSEWHERE && up > 5) {
-                        if (chance(x, 52, z, 2) == 0) {
-                            put(level, chunk, Blocks.MANGROVE_ROOTS, x, up - 1, z);
-                            put(level, chunk, Blocks.HANGING_ROOTS, x, up - 2, z);
-                        } else {
-                            put(level, chunk, Blocks.HANGING_ROOTS, x, up - 1, z);
+                        put(level, chunk, Blocks.HANGING_ROOTS, x, up - 1, z);
+                    }
+                }
+            }
+            // One branch still lives.
+            limb(chunk, bark, new double[] {C - 4.5, 7, S + 4, 1}, new double[] {C - 8, 10.5, S + 4, 0.8}, new double[] {C - 9, 13, S + 3, 0.6});
+            clump(level, chunk, wood.leaves, C - 9, 14, S + 3, 3.6, 2);
+            clump(level, chunk, wood.leaves, C - 11, 11.5, S + 5, 2.4, 1.4);
+            moss(level, chunk);
+        }
+
+        /** It grows on what lies level, most of it on the shady side. */
+        private void moss(WorldGenLevel level, BoundingBox chunk) {
+            for (int x = C - 17; x <= C + 17; x++) {
+                for (int z = S - 17; z <= S + 17; z++) {
+                    if (!isHere(chunk, x, z) || Math.hypot(x - C, z - S) < 6 || noise(x, z, 4, 3) < (x < C ? 0.45 : 0.65)) {
+                        continue;
+                    }
+                    for (int y = 11; y > 0; y--) {
+                        if (getBlock(level, x, y - 1, z, chunk).is(wood.bark)) {
+                            put(level, chunk, wood.carpet, x, y, z);
+                            break;
                         }
                     }
                 }
@@ -414,21 +424,18 @@ final class ForestLair extends LairDesign {
         // Around it
 
         /** Dead trees, forked and bare. */
+        /** Dead trees. */
         private void snags(WorldGenLevel level, BoundingBox chunk) {
-            Paint log = logs(level, chunk, wood.log);
-            int[][] trees = {{6, 8, 10, 1}, {33, 14, 12, -1}, {35, 40, 9, -1}, {5, 47, 11, 1}, {31, 3, 7, 1}};
+            Paint bark = logs(level, chunk, wood.bark);
+            int[][] trees = {{5, 10, 11, 1}, {35, 40, 10, -1}};
             for (int[] tree : trees) {
                 double x = tree[0];
                 double z = tree[1];
                 double high = tree[2];
                 int side = tree[3];
-                limb(chunk, log, new double[] {x, -5, z, 1.1}, new double[] {x + 0.5 * side, high * 0.5, z, 0.9});
-                limb(chunk, log, new double[] {x + 0.5 * side, high * 0.5, z, 0.6}, new double[] {x - 2 * side, high * 0.8, z + 1, 0.6},
-                        new double[] {x - 2.5 * side, high + 1, z + 1, 0.5});
-                limb(chunk, log, new double[] {x + 0.5 * side, high * 0.5, z, 0.6}, new double[] {x + 2.5 * side, high * 0.7, z - 1, 0.6},
-                        new double[] {x + 4 * side, high, z - 2, 0.5});
-                limb(chunk, log, new double[] {x + 2.5 * side, high * 0.7, z - 1, 0.5}, new double[] {x + 4 * side, high * 0.65, z + 1, 0.5});
-                clump(level, chunk, wood.leaves, x + 4 * side, high, z - 2, 1.6, 1.2);
+                limb(chunk, bark, new double[] {x, -5, z, 1.8}, new double[] {x, 1, z, 1.4}, new double[] {x + 0.6 * side, high * 0.6, z, 1}, new double[] {x, high, z, 0.5});
+                limb(chunk, bark, new double[] {x, high * 0.45, z, 0.8}, new double[] {x + 3 * side, high * 0.6, z - 1, 0.6}, new double[] {x + 4 * side, high * 0.9, z - 1, 0.5});
+                limb(chunk, bark, new double[] {x, high * 0.6, z, 0.7}, new double[] {x - 2 * side, high * 0.7, z + 1, 0.5}, new double[] {x - 3 * side, high * 0.85, z + 2, 0.5});
             }
         }
 
