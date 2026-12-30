@@ -31,6 +31,7 @@ public final class GravemareModule {
 
     public static final BeastType<Gravemare> TYPE = BeastType.builder("gravemare", Gravemare::new)
             .size(1.3F, 1.7F).health(170).speed(7)
+            .sounds(AMBIENT, HURT, DEATH)
             .color(0x52D6D0)
             .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT,
                     Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)

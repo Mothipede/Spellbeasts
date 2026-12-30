@@ -483,17 +483,7 @@ public class Anvilback extends BeastEntity {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return AnvilbackModule.AMBIENT;
-    }
-
-    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return isBlowOnShell(source) ? AnvilbackModule.CLANG : AnvilbackModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return AnvilbackModule.DEATH;
+        return isBlowOnShell(source) ? AnvilbackModule.CLANG : super.getHurtSound(source);
     }
 }

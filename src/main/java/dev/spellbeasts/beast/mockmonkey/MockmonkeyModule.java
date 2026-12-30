@@ -1,19 +1,13 @@
 package dev.spellbeasts.beast.mockmonkey;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -39,6 +33,7 @@ public final class MockmonkeyModule {
 
     public static final BeastType<Mockmonkey> TYPE = BeastType.builder("mockmonkey", Mockmonkey::new)
             .size(0.9F, 1).health(44).speed(5.5F)
+            .sounds(AMBIENT, HURT, DEATH)
             .color(0xE8542A)
             .attacks(Mockmonkey.STONE, Mockmonkey.THREE, Mockmonkey.DROP, Mockmonkey.HOP, Mockmonkey.WOBBLE, Mockmonkey.SLIP,
                     Mockmonkey.JUMP, Mockmonkey.RAGE, Mockmonkey.CATCH, Mockmonkey.POUNCE, Mockmonkey.RAKE, Mockmonkey.SWING,
@@ -52,21 +47,13 @@ public final class MockmonkeyModule {
 
     // None of these is ever saved: they fly for a few seconds at most.
 
-    public static final EntityType<MonkeyStone> STONE = flying("mockmonkey_stone",
-            EntityType.Builder.<MonkeyStone>of(MonkeyStone::new, MobCategory.MISC).sized(0.3F, 0.3F).clientTrackingRange(6).updateInterval(20));
+    public static final EntityType<MonkeyStone> STONE = ModEntities.fleeting("mockmonkey_stone", MonkeyStone::new, 0.3F, 0.3F, 6, 20);
     /** The client only follows it, so it needs to hear of every step. */
-    public static final EntityType<ThrownWeapon> THROWN_WEAPON = flying("mockmonkey_thrown_weapon",
-            EntityType.Builder.<ThrownWeapon>of(ThrownWeapon::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(6).updateInterval(1));
-    public static final EntityType<GhostShot> GHOST_SHOT = flying("mockmonkey_ghost_shot",
-            EntityType.Builder.<GhostShot>of(GhostShot::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(4).updateInterval(20));
+    public static final EntityType<ThrownWeapon> THROWN_WEAPON = ModEntities.fleeting("mockmonkey_thrown_weapon", ThrownWeapon::new, 0.5F, 0.5F, 6, 1);
+    public static final EntityType<GhostShot> GHOST_SHOT = ModEntities.fleeting("mockmonkey_ghost_shot", GhostShot::new, 0.5F, 0.5F, 4, 20);
 
     private static SoundEvent beastSound(String name) {
         return ModSounds.register("beast.mockmonkey." + name);
-    }
-
-    private static <T extends Entity> EntityType<T> flying(String name, EntityType.Builder<T> builder) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(name));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, builder.noSave().noSummon().noLootTable().build(key));
     }
 
     public static void register() {

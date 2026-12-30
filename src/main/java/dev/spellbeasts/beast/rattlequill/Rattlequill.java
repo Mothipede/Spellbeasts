@@ -12,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -492,22 +491,5 @@ public final class Rattlequill extends BeastEntity {
             // The fight is over. Nobody should have to pick up after it.
             growBack();
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return RattlequillModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return RattlequillModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return RattlequillModule.DEATH;
     }
 }

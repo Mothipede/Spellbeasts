@@ -1,21 +1,20 @@
 package dev.spellbeasts.boss.hundredhide;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModBlocks;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import java.util.List;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -64,7 +63,8 @@ public final class HundredhideModule {
 
     public static final BossType<Hundredhide> TYPE = BossType.register("hundredhide", Hundredhide::new,
             Hundredhide.Shape.WOLF.width, Hundredhide.Shape.WOLF.height, Boss.attributes(1200, Hundredhide.Shape.WOLF.speed),
-            Hundredhide.ATTACKS, null, new HundredhideArena(), SoundEvents.MUSIC_DISC_OTHERSIDE, BossEvent.BossBarColor.PURPLE);
+            Hundredhide.ATTACKS, null, new HundredhideArena(), SoundEvents.MUSIC_DISC_OTHERSIDE,
+            new FighterSounds(RUSTLE, HURT, DEATH), BossEvent.BossBarColor.PURPLE);
 
     static final StructureType<HundredhideStructure> STRUCTURE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE,
             Spellbeasts.id("hundredhide_arena"), () -> HundredhideStructure.CODEC);
@@ -73,16 +73,12 @@ public final class HundredhideModule {
 
     /** Nobody can break them, because a stand holds something that took four bosses to earn. */
     private static Block registerBlock(String path, Function<BlockBehaviour.Properties, Block> factory, BlockBehaviour.Properties properties) {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.BLOCK, key, factory.apply(properties.strength(-1, 3600000).noLootTable().setId(key)));
+        return ModBlocks.register(path, factory, properties.strength(-1, 3600000).noLootTable());
     }
 
     private static <T extends Entity> EntityType<T> registerThing(String path, EntityType.EntityFactory<T> factory, float size) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
-                .sized(size, size).noSave().noSummon().noLootTable().fireImmune()
-                // Every tick, so that they move without jerks.
-                .clientTrackingRange(4).updateInterval(1).build(key));
+        // Every tick, so that they move without jerks.
+        return ModEntities.register(Spellbeasts.id(path), ModEntities.fleeting(factory, size, size, 4, 1).fireImmune());
     }
 
     /** Loads this class, which registers everything above. */

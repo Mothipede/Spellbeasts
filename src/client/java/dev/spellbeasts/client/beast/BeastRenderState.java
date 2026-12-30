@@ -15,6 +15,8 @@ public class BeastRenderState extends LivingEntityRenderState {
     /** How far it has settled down to eat or to sleep, 0 to 1. */
     public float eating;
     public float sleeping;
+    /** How much of its flying animation to show, 0 on the ground to 1 in the air. */
+    public float flight;
     /** How long the attack or the open state has been going. */
     public final AnimationState action = new AnimationState();
 

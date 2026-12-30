@@ -23,6 +23,7 @@ public final class StormheronModule {
 
     public static final BeastType<Stormheron> TYPE = BeastType.builder("stormheron", Stormheron::new)
             .size(0.9F, 2.4F).health(115).speed(3.4F)
+            .sounds(AMBIENT_SOUND, HURT_SOUND, DEATH_SOUND)
             // Wading doesn't slow it down.
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1))
             .color(0x6FC7F2)

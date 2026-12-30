@@ -7,21 +7,14 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws the Glutton Hound, which turns green after a bad meal. */
 final class GluttonHoundRenderer extends BeastRenderer<GluttonHound, GluttonHoundRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            GluttonHoundAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(GluttonHoundAnimations.ALL,
             new Gait(GluttonHoundAnimations.WALK, 10, 0.6F),
-            new Gait(GluttonHoundAnimations.RUN, 11, 0.36F),
-            GluttonHoundAnimations.OPEN,
-            GluttonHoundAnimations.DEATH,
-            Map.of("gulp", GluttonHoundAnimations.GULP, "belly_flop", GluttonHoundAnimations.BELLY_FLOP,
-                    "inhale", GluttonHoundAnimations.INHALE, "eat", GluttonHoundAnimations.EAT,
-                    "whirl", GluttonHoundAnimations.WHIRL));
+            new Gait(GluttonHoundAnimations.RUN, 11, 0.36F));
 
     GluttonHoundRenderer(EntityRendererProvider.Context context) {
         super(context, GluttonHoundModule.TYPE,

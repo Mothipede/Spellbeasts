@@ -1,5 +1,7 @@
 package dev.spellbeasts.boss;
 
+import java.util.List;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
@@ -22,6 +24,11 @@ public abstract class ArenaPlan {
     protected ArenaPlan(int radius, int height) {
         this.radius = radius;
         this.height = height;
+    }
+
+    /** Four places in a square round the middle, this far from it along both axes. */
+    protected static List<BlockPos> corners(int at, int y) {
+        return List.of(new BlockPos(at, y, at), new BlockPos(at, y, -at), new BlockPos(-at, y, -at), new BlockPos(-at, y, at));
     }
 
     /**

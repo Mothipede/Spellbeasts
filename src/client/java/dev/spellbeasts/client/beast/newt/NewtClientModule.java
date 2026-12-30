@@ -1,22 +1,17 @@
 package dev.spellbeasts.client.beast.newt;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.newt.NewtModule;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import dev.spellbeasts.client.Shown;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 
 /** Shows the newt and the tails it loses. */
 public final class NewtClientModule {
-    static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("newt"), "main");
-    static final ModelLayerLocation TAIL_LAYER = new ModelLayerLocation(Spellbeasts.id("newt_tail"), "main");
+    static final ModelLayerLocation LAYER = Shown.layer("newt", NewtShape::createLayer);
+    static final ModelLayerLocation TAIL_LAYER = Shown.layer("newt_tail", NewtTailShape::createLayer);
 
     public static void register() {
-        ModelLayerRegistry.registerModelLayer(LAYER, NewtShape::createLayer);
-        ModelLayerRegistry.registerModelLayer(TAIL_LAYER, NewtTailShape::createLayer);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, NewtModule.TYPE.entity(), NewtRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, NewtModule.TAIL, NewtTailRenderer::new);
+        Shown.entity(NewtModule.TYPE.entity(), NewtRenderer::new);
+        Shown.entity(NewtModule.TAIL, NewtTailRenderer::new);
     }
 
     private NewtClientModule() {

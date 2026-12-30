@@ -2,19 +2,10 @@ package dev.spellbeasts.boss;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.Attack;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
+import dev.spellbeasts.util.Fleeting;
+import dev.spellbeasts.util.ModEntities;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -22,7 +13,7 @@ import org.jspecify.annotations.Nullable;
  * right place. It does nothing by itself: the boss moves it and does the damage. When that attack ends, for whatever
  * reason, it goes away.
  */
-public abstract class ArenaThing extends Entity {
+public abstract class ArenaThing extends Fleeting {
     private @Nullable Boss boss;
     private @Nullable Attack attack;
 
@@ -33,11 +24,8 @@ public abstract class ArenaThing extends Entity {
 
     /** Registers one kind of these, with a hitbox of this size. */
     public static <T extends ArenaThing> EntityType<T> register(String path, EntityType.EntityFactory<T> factory, float size) {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id(path));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(factory, MobCategory.MISC)
-                .sized(size, size).noSave().noSummon().noLootTable().fireImmune()
-                // Every tick, so that it follows without jerks.
-                .clientTrackingRange(4).updateInterval(1).build(key));
+        // Every tick, so that it follows without jerks.
+        return ModEntities.register(Spellbeasts.id(path), ModEntities.fleeting(factory, size, size, 4, 1).fireImmune());
     }
 
     /** Ties it to the attack that is going on, and shows it. */
@@ -58,26 +46,6 @@ public abstract class ArenaThing extends Entity {
     /** The game would go by the tiny hitbox and hide it from a few blocks away. */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        double range = 64 * getViewScale();
-        return distance < range * range;
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return false;
-    }
-
-    // Never saved: without its boss it means nothing.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
+        return isSeenAcrossArena(distance);
     }
 }

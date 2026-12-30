@@ -6,30 +6,18 @@ import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
-import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
+import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Puts Slow Winter's shape, animations and textures together. While it is open, and when it dies, its coat of ice is gone. */
-final class SlowWinterRenderer extends BeastRenderer<SlowWinter, BeastRenderState> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            SlowWinterAnimations.IDLE,
+final class SlowWinterRenderer extends PlainBeastRenderer<SlowWinter> {
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(SlowWinterAnimations.ALL,
             new Gait(SlowWinterAnimations.WALK, 20, 0.6F),
-            new Gait(SlowWinterAnimations.RUN, 22, 0.4F),
-            SlowWinterAnimations.OPEN,
-            SlowWinterAnimations.DEATH,
-            Map.of("phase", SlowWinterAnimations.PHASE, "paw", SlowWinterAnimations.PAW, "other_paw", SlowWinterAnimations.OTHER_PAW,
-                    "slide", SlowWinterAnimations.SLIDE, "rebound", SlowWinterAnimations.REBOUND, "breath", SlowWinterAnimations.BREATH,
-                    "kerb", SlowWinterAnimations.KERB, "shake", SlowWinterAnimations.SHAKE));
+            new Gait(SlowWinterAnimations.RUN, 22, 0.4F));
 
     SlowWinterRenderer(EntityRendererProvider.Context context) {
         super(context, SlowWinterModule.TYPE.id(), SlowWinterModule.TYPE.attacks(),
                 new BeastModel<>(context.bakeLayer(SlowWinterClientModule.LAYER), ANIMATIONS, "neck"), 1.1F);
-    }
-
-    @Override
-    public BeastRenderState createRenderState() {
-        return new BeastRenderState();
     }
 
     @Override

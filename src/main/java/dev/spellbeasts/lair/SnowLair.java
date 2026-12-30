@@ -92,15 +92,18 @@ final class SnowLair extends LairDesign {
         private static final int[] CAMP = {C - 18, 2, C - 7, 9};
         private static final double[][] WAY = {{C - 5, 1}, {C - 3, 8}, {C, DOOR}};
 
+        private static final Layout LAYOUT = new Layout(C, C, 21, 26, DOOR, LENGTH - DOOR,
+                new BlockPos(C, 0, DOOR - 2), new BlockPos(C, FLOOR, CAVE), 14);
+
         private final boolean isGreen;
 
         Piece(BlockPos door, Direction ahead, boolean isGreen) {
-            super(PIECE, door, ahead, C, C, 21, 26, DOOR, LENGTH - DOOR);
+            super(PIECE, LAYOUT, door, ahead);
             this.isGreen = isGreen;
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             isGreen = tag.getBooleanOr("Green", false);
         }
 
@@ -108,21 +111,6 @@ final class SnowLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Green", isGreen);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, DOOR - 2);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, FLOOR, CAVE);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
         }
 
         @Override

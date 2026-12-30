@@ -4,12 +4,9 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.SpawnRule;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -48,6 +45,7 @@ public final class MendingStagModule {
 
     public static final BeastType<MendingStag> TYPE = BeastType.builder("mending_stag", MendingStag::new)
             .size(WIDTH, HEIGHT).health(170).speed(SPEED)
+            .sounds(BREATHE, HURT, DEATH)
             .color(GREEN)
             .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT, MendingStag.ROAR, MendingStag.WHIRL)
             .rareAttacks(MendingStag.ROAR, MendingStag.WHIRL).rareScale(1.3F)
@@ -61,12 +59,11 @@ public final class MendingStagModule {
     public static final EntityType<MendingHind> HIND = registerHind();
 
     private static EntityType<MendingHind> registerHind() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("mending_hind"));
         // The hitbox of the stag, because she is a smaller stag; the scale attribute does the rest. In category MISC she
         // takes no place in the mob limits.
-        EntityType<MendingHind> hind = Registry.register(BuiltInRegistries.ENTITY_TYPE, key,
+        EntityType<MendingHind> hind = ModEntities.register(Spellbeasts.id("mending_hind"),
                 EntityType.Builder.of(MendingHind::new, MobCategory.MISC).sized(WIDTH, HEIGHT).eyeHeight(HEIGHT * 0.85F)
-                        .clientTrackingRange(8).noLootTable().build(key));
+                        .clientTrackingRange(8).noLootTable());
         FabricDefaultAttributeRegistry.register(hind, MendingHind.createAttributes());
         return hind;
     }

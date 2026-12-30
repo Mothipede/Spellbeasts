@@ -18,7 +18,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -885,17 +884,5 @@ public final class Hushmoth extends BeastEntity {
                     .filter(mob -> mob instanceof Mob hostile && Forgetting.forget(hostile, owner, 60))
                     .findFirst().ifPresent(mob -> playSound(HushmothModule.BURST, 0.4F, 1.2F));
         }
-    }
-
-    // Sounds. It has no voice, only what a soft body makes when it is hit.
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return HushmothModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return HushmothModule.DEATH;
     }
 }

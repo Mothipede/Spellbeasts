@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
@@ -23,14 +22,7 @@ final class ClingerRenderer extends BeastRenderer<Clinger, ClingerRenderer.State
     private static final int SQUEEZE_ROUND = 30;
     private static final int TIGHT_FROM = 22;
 
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            ClingerAnimations.IDLE,
-            new Gait(ClingerAnimations.WALK, 16, 0.5F),
-            null,
-            ClingerAnimations.OPEN,
-            ClingerAnimations.DEATH,
-            Map.of("drop", ClingerAnimations.DROP, "leap", ClingerAnimations.LEAP,
-                    "arm_lash", ClingerAnimations.ARM_LASH, "cling", ClingerAnimations.CLING));
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(ClingerAnimations.ALL, new Gait(ClingerAnimations.WALK, 16, 0.5F));
 
     ClingerRenderer(EntityRendererProvider.Context context) {
         super(context, ClingerModule.TYPE,

@@ -16,15 +16,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Draws the Inkhook, on its arms or swimming. */
 final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            SquidAnimations.IDLE,
-            new Gait(SquidAnimations.WALK, 14, 0.5F),
-            null,
-            SquidAnimations.OPEN,
-            SquidAnimations.DEATH,
-            Map.of("lash", SquidAnimations.LASH, "jet", SquidAnimations.JET, "dart", SquidAnimations.DART, "whirl", SquidAnimations.WHIRL,
-                    "bite", SquidAnimations.BITE, "ink_rain", SquidAnimations.INK_RAIN, "grasp", SquidAnimations.GRASP, "crush", SquidAnimations.CRUSH),
-            null, null);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(SquidAnimations.ALL, new Gait(SquidAnimations.WALK, 14, 0.5F));
     /** Which of its lights go on in which attack: those on the part that it is about to strike with. */
     private static final Map<String, String> FLARES = Map.of("lash", "club", "bite", "club", "jet", "hood", "dart", "hood", "ink_rain", "hood",
             "whirl", "arms", "grasp", "arms", "crush", "arms");

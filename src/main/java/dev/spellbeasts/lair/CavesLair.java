@@ -15,7 +15,6 @@ import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.CopperBulbBlock;
 import net.minecraft.world.level.block.RailBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.RailShape;
@@ -88,27 +87,15 @@ final class CavesLair extends LairDesign {
         private static final Block TIMBER = Blocks.DARK_OAK_LOG;
         private static final Block HEWN = Blocks.STRIPPED_SPRUCE_LOG;
 
+        private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
+                new BlockPos(C, 0, DOOR), new BlockPos(C, PIT, MIDDLE), 14);
+
         Piece(BlockPos door, Direction ahead) {
-            super(PIECE, door, ahead, C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR);
+            super(PIECE, LAYOUT, door, ahead);
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, DOOR);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, PIT, MIDDLE);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
+            super(PIECE, LAYOUT, tag);
         }
 
         @Override

@@ -1,7 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
@@ -57,6 +55,8 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.scores.PlayerTeam;
 import net.minecraft.world.scores.Scoreboard;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Stag: its attacks, its powers, and the herd that the add-on gives back to it. */
 public final class MendingStagTests {

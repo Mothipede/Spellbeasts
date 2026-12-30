@@ -134,15 +134,18 @@ final class MountainLair extends LairDesign {
         private static final int CROWN = 22;
         private static final int EYES = 14;
 
+        private static final Layout LAYOUT = new Layout(C, C, 9, 34, D, LENGTH - D,
+                new BlockPos(C, 0, D - 2), new BlockPos(HX, FLOOR, HZ - 1), 14);
+
         private final Kind kind;
 
         Piece(BlockPos door, Direction ahead, Kind kind) {
-            super(PIECE, door, ahead, C, C, 9, 34, D, LENGTH - D);
+            super(PIECE, LAYOUT, door, ahead);
             this.kind = kind;
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             kind = Kind.values()[Math.clamp(tag.getIntOr("Kind", 0), 0, Kind.values().length - 1)];
         }
 
@@ -150,21 +153,6 @@ final class MountainLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putInt("Kind", kind.ordinal());
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, D - 2);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(HX, FLOOR, HZ - 1);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
         }
 
         @Override

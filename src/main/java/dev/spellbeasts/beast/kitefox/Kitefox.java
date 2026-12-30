@@ -11,7 +11,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -635,22 +634,5 @@ public final class Kitefox extends BeastEntity {
                 level().addParticle(ParticleTypes.SMALL_GUST, at.x, floor, at.z, 0, 0, 0);
             }
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return KitefoxModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return KitefoxModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return KitefoxModule.DEATH;
     }
 }

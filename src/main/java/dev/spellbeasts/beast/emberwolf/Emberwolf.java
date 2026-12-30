@@ -23,7 +23,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.PotionTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -710,21 +709,6 @@ public final class Emberwolf extends BeastEntity {
     }
 
     // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return EmberwolfModule.AMBIENT_SOUND;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return EmberwolfModule.HURT_SOUND;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return EmberwolfModule.DEATH_SOUND;
-    }
 
     @Override
     public float getVoicePitch() {

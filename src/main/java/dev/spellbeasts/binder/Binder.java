@@ -3,9 +3,9 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.FighterSounds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -32,6 +32,7 @@ import org.jspecify.annotations.Nullable;
  * <p>In Peaceful they stay, because one of them may have a player's beast, but the game lets nobody attack a player there.
  */
 public abstract class Binder extends Fighter {
+    private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.AMBIENT, BinderSounds.HURT, BinderSounds.DEATH);
     /** How close someone may come before a Binder attacks, in blocks. */
     private static final double NOTICE_RANGE = 20;
 
@@ -103,23 +104,13 @@ public abstract class Binder extends Fighter {
     }
 
     @Override
-    protected @Nullable SoundEvent getAmbientSound() {
-        return BinderSounds.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return BinderSounds.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return BinderSounds.DEATH;
-    }
-
-    @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         super.playStepSound(pos, state);
         playSound(BinderSounds.STEP, 0.25F, 1);
+    }
+
+    @Override
+    protected FighterSounds sounds() {
+        return SOUNDS;
     }
 }

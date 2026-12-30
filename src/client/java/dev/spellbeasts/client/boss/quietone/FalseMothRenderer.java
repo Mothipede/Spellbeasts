@@ -4,28 +4,22 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.boss.quietone.FalseMoth;
+import dev.spellbeasts.client.ThingRenderer;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.AABB;
 
 /** Draws a false moth exactly like the Quiet One, only that its eyes never open. */
-final class FalseMothRenderer extends EntityRenderer<FalseMoth, BeastRenderState> {
+final class FalseMothRenderer extends ThingRenderer<FalseMoth, BeastRenderState> {
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/the_quiet_one/the_quiet_one.png");
     /** How far the wings of the real one beat in a tick on the circle, as the game counts steps. */
     private static final float STEPS_PER_TICK = 0.63F;
 
-    private final BeastModel<BeastRenderState> model;
-
     FalseMothRenderer(EntityRendererProvider.Context context) {
-        super(context);
-        model = new BeastModel<>(context.bakeLayer(TheQuietOneClientModule.LAYER), TheQuietOneRenderer.ANIMATIONS, null);
+        super(context, new BeastModel<>(context.bakeLayer(TheQuietOneClientModule.LAYER), TheQuietOneRenderer.ANIMATIONS, null));
         shadowRadius = 0.9F;
     }
 
@@ -51,14 +45,12 @@ final class FalseMothRenderer extends EntityRenderer<FalseMoth, BeastRenderState
     }
 
     @Override
-    public void submit(BeastRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
-        poseStack.pushPose();
-        // What the game does for every mob.
-        poseStack.rotateDegrees(Axis.YP, 180 - state.bodyRot);
-        poseStack.scale(-1, -1, 1);
-        poseStack.translate(0, -1.501F, 0);
-        collector.submitModel(model, state, poseStack, TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-        poseStack.popPose();
-        super.submit(state, poseStack, collector, camera);
+    protected void place(BeastRenderState state, PoseStack pose) {
+        pose.rotateDegrees(Axis.YP, 180 - state.bodyRot);
+    }
+
+    @Override
+    protected Identifier skin(BeastRenderState state) {
+        return TEXTURE;
     }
 }

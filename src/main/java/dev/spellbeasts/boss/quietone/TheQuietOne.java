@@ -19,7 +19,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -806,17 +805,5 @@ public final class TheQuietOne extends Boss {
             bells.reset();
             bells = null;
         }
-    }
-
-    // Sounds. It has no voice, only what a soft body makes when it is hit.
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return TheQuietOneModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return TheQuietOneModule.DEATH;
     }
 }

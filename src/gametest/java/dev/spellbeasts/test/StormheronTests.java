@@ -1,7 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
@@ -32,6 +30,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Stormheron's fight and its powers, with the numbers of docs/FIGHTS.md and docs/POWERS.md at level III. */
 public final class StormheronTests {

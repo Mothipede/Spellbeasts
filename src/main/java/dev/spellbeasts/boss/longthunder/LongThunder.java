@@ -21,7 +21,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySelector;
@@ -708,22 +707,5 @@ public final class LongThunder extends Boss {
             song.stop(level);
         }
         super.die(source);
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return LongThunderModule.CROAK;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return LongThunderModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return LongThunderModule.DEATH;
     }
 }

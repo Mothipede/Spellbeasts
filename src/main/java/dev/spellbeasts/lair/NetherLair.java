@@ -89,15 +89,18 @@ final class NetherLair extends LairDesign {
         private static final Block COLUMN = Blocks.POLISHED_BASALT;
 
         /** 0 for netherrack, 1 for the valleys of soul sand and 2 for basalt. */
+        private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
+                new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, 53), 15);
+
         private final int land;
 
         Piece(BlockPos door, Direction ahead, int land) {
-            super(PIECE, door, ahead, C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR);
+            super(PIECE, LAYOUT, door, ahead);
             this.land = land;
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             land = Math.clamp(tag.getIntOr("Land", 0), 0, LAND.length - 1);
         }
 
@@ -105,21 +108,6 @@ final class NetherLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putInt("Land", land);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, DOOR);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, FLOOR, 53);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 15;
         }
 
         @Override

@@ -2,7 +2,6 @@ package dev.spellbeasts.client.beast.mendingstag;
 
 import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastModel;
-import java.util.Map;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 
@@ -19,7 +18,7 @@ final class MendingHindModel extends BeastModel<MendingStagRenderState> {
                 new BeastAnimations.Gait(MendingHindAnimations.RUN, 17, 0.3F),
                 MendingHindAnimations.IDLE,
                 MendingHindAnimations.DEATH,
-                Map.of(KNEEL, MendingHindAnimations.KNEEL)), "neck");
+                MendingHindAnimations.ALL), "neck");
         graze = MendingHindAnimations.GRAZE.bake(root);
     }
 

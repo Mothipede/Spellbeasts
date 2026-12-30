@@ -7,20 +7,13 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Puts the Quiet One's shape, animations and textures together. The faces on its wings wake up when it has been found. */
 final class TheQuietOneRenderer extends BeastRenderer<TheQuietOne, TheQuietOneRenderer.State> {
-    static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            TheQuietOneAnimations.IDLE,
+    static final BeastAnimations ANIMATIONS = BeastAnimations.of(TheQuietOneAnimations.ALL,
             // One beat of the wings carries it 3 blocks.
-            new Gait(TheQuietOneAnimations.FLY, 48, 1),
-            null,
-            TheQuietOneAnimations.OPEN,
-            TheQuietOneAnimations.DEATH,
-            Map.of("phase", TheQuietOneAnimations.PHASE, "dust_line", TheQuietOneAnimations.DUST_LINE, "kiss", TheQuietOneAnimations.KISS,
-                    "snuff", TheQuietOneAnimations.SNUFF, "silk", TheQuietOneAnimations.SILK, "false_moths", TheQuietOneAnimations.FALSE_MOTHS));
+            new Gait(TheQuietOneAnimations.FLY, 48, 1));
     /** Among its false moths it can't keep its eyes shut: they open for a moment, again and again. */
     private static final int BLINK_EVERY = 50;
     private static final int BLINK = 12;

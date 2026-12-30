@@ -679,11 +679,6 @@ public class Leadtoad extends BeastEntity {
         return 0.1F;
     }
 
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return LeadtoadModule.AMBIENT;
-    }
-
     /**
      * Whether it should be heard from afar. It is low, and the Nether keeps no tracks, so until a fight begins its voice is
      * what gives it away.
@@ -704,11 +699,6 @@ public class Leadtoad extends BeastEntity {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource source) {
-        return isTooHeavyFor(source) ? LeadtoadModule.CLANG : LeadtoadModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return LeadtoadModule.DEATH;
+        return isTooHeavyFor(source) ? LeadtoadModule.CLANG : super.getHurtSound(source);
     }
 }

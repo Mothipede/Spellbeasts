@@ -6,33 +6,20 @@ import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
-import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
+import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws the Rimehare. */
-final class RimehareRenderer extends BeastRenderer<Rimehare, BeastRenderState> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            RimehareAnimations.IDLE,
+final class RimehareRenderer extends PlainBeastRenderer<Rimehare> {
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(RimehareAnimations.ALL,
             new Gait(RimehareAnimations.WALK, 8, 0.5F),
             // It has no step lines, because it is all leaps. With these numbers it takes its 10 ticks at full speed.
-            new Gait(RimehareAnimations.RUN, 20, 0.5F),
-            RimehareAnimations.OPEN,
-            RimehareAnimations.DEATH,
-            Map.of("track", RimehareAnimations.TRACK, "kick", RimehareAnimations.KICK, "bloom", RimehareAnimations.BLOOM,
-                    "leap", RimehareAnimations.LEAP, "box", RimehareAnimations.BOX, "frenzy", RimehareAnimations.FRENZY,
-                    "thorns", RimehareAnimations.THORNS),
-            RimehareAnimations.EAT, RimehareAnimations.SLEEP);
+            new Gait(RimehareAnimations.RUN, 20, 0.5F));
 
     RimehareRenderer(EntityRendererProvider.Context context) {
         super(context, RimehareModule.TYPE, new Model(context.bakeLayer(RimehareClientModule.LAYER)), 0.5F);
-    }
-
-    @Override
-    public BeastRenderState createRenderState() {
-        return new BeastRenderState();
     }
 
     /** Gallops while it races, and trips before it lies there. */

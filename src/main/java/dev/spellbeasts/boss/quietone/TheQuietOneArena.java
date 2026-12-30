@@ -1,6 +1,6 @@
 package dev.spellbeasts.boss.quietone;
 
-import dev.spellbeasts.boss.ArenaPlan;
+import dev.spellbeasts.boss.RoundArenaPlan;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -15,12 +15,11 @@ import org.jspecify.annotations.Nullable;
  * A round reading room, 27 across and 8 high. A bell hangs in each quarter, and a pale ring in the floor shows how far it
  * reaches. The lamp over a bell burns while the bell can be rung.
  */
-final class TheQuietOneArena extends ArenaPlan {
+final class TheQuietOneArena extends RoundArenaPlan {
     /** From the middle to each bell, along both axes. */
     private static final int BELL_AT = 6;
     private static final int BELL_HEIGHT = 3;
-    static final List<BlockPos> BELLS = List.of(new BlockPos(BELL_AT, BELL_HEIGHT, BELL_AT), new BlockPos(BELL_AT, BELL_HEIGHT, -BELL_AT),
-            new BlockPos(-BELL_AT, BELL_HEIGHT, -BELL_AT), new BlockPos(-BELL_AT, BELL_HEIGHT, BELL_AT));
+    static final List<BlockPos> BELLS = corners(BELL_AT, BELL_HEIGHT);
     /** How far along the floor a bell reaches. The ring on the floor is one block wide with this in its middle. */
     static final double REACH = 6.5;
 
@@ -63,16 +62,11 @@ final class TheQuietOneArena extends ArenaPlan {
     }
 
     @Override
-    protected boolean covers(double x, double z) {
-        return x * x + z * z <= (RADIUS + 0.5) * (RADIUS + 0.5);
-    }
-
-    @Override
     protected @Nullable BlockState blockAt(int x, int y, int z) {
         int ax = Math.abs(x);
         int az = Math.abs(z);
         boolean isInside = covers(x, z);
-        if (y < 0 || !isInside && !covers(Math.max(ax - 1, 0), Math.max(az - 1, 0))) {
+        if (y < 0 || !coversWall(x, z)) {
             return null;
         }
         if (!isInside) {

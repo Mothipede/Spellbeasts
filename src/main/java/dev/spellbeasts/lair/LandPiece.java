@@ -23,35 +23,20 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  * trunks and fallen pillars that go in any direction.
  */
 abstract class LandPiece extends LairPiece {
-    protected LandPiece(StructurePieceType type, BlockPos door, Direction ahead, int left, int right, int below, int above, int before, int behind) {
-        super(type, door, ahead, left, right, below, above, before, behind);
+    protected LandPiece(StructurePieceType type, Layout layout, BlockPos door, Direction ahead) {
+        super(type, layout, door, ahead);
     }
 
-    protected LandPiece(StructurePieceType type, CompoundTag tag) {
-        super(type, tag);
+    protected LandPiece(StructurePieceType type, Layout layout, CompoundTag tag) {
+        super(type, layout, tag);
     }
 
     /** The first free block above the land once this lair has moved it, or {@link #ELSEWHERE}. */
     protected abstract int top(int x, int z);
 
-    // Chance
-
     /** Rises and falls smoothly from 0 to 1, with hills of about this size. */
     protected final double noise(int x, int z, int size, int salt) {
-        int cellX = Math.floorDiv(x, size);
-        int cellZ = Math.floorDiv(z, size);
-        double partX = smooth((x - cellX * size) / (double) size);
-        double partZ = smooth((z - cellZ * size) / (double) size);
-        return Mth.lerp(partZ, Mth.lerp(partX, corner(cellX, cellZ, salt), corner(cellX + 1, cellZ, salt)),
-                Mth.lerp(partX, corner(cellX, cellZ + 1, salt), corner(cellX + 1, cellZ + 1, salt)));
-    }
-
-    private static double smooth(double part) {
-        return part * part * (3 - 2 * part);
-    }
-
-    private double corner(int cellX, int cellZ, int salt) {
-        return chance(cellX, salt, cellZ, 1000) / 999.0;
+        return noise(x, z, size, 1, salt);
     }
 
     // The land
@@ -68,11 +53,6 @@ abstract class LandPiece extends LairPiece {
             put(level, chunk, under, x, y, z);
         }
         put(level, chunk, surface, x, to - 1, z);
-    }
-
-    /** Blocks from this place to the rectangle, or 0 inside of it. */
-    protected static double away(int x, int z, int x0, int z0, int x1, int z1) {
-        return Math.hypot(Math.max(0, Math.max(x0 - x, x - x1)), Math.max(0, Math.max(z0 - z, z - z1)));
     }
 
     /** Something that lies on the ground. */

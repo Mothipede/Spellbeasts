@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -28,14 +27,7 @@ final class NewtRenderer extends BeastRenderer<Newt, NewtRenderer.State> {
     private static final int SECOND = 20;
     private static final int MENDING = 9;
 
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            NewtAnimations.IDLE,
-            new Gait(NewtAnimations.WALK, 7 * SIZE, 0.58F),
-            null,
-            NewtAnimations.OPEN,
-            NewtAnimations.DEATH,
-            Map.of("snap", NewtAnimations.SNAP, "sweep", NewtAnimations.SWEEP, "slide", NewtAnimations.SLIDE,
-                    "arch", NewtAnimations.ARCH, "flail", NewtAnimations.FLAIL, "cast", NewtAnimations.CAST));
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(NewtAnimations.ALL, new Gait(NewtAnimations.WALK, 7 * SIZE, 0.58F));
 
     NewtRenderer(EntityRendererProvider.Context context) {
         super(context, NewtModule.TYPE, new Model(context.bakeLayer(NewtClientModule.LAYER)), 0.8F);

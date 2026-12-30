@@ -5,14 +5,13 @@ import com.mojang.math.Axis;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.quarrymole.Quarrymole;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
-import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastAnimations;
+import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import dev.spellbeasts.client.beast.FlareLayer;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.culling.Frustum;
@@ -27,16 +26,7 @@ import org.jspecify.annotations.Nullable;
  * stick out of the ground while it dives, and are in its hands while it splits the ground with them.
  */
 final class QuarrymoleRenderer extends BeastRenderer<Quarrymole, QuarrymoleRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            QuarrymoleAnimations.IDLE,
-            new Gait(QuarrymoleAnimations.WALK, 8, 0.52F),
-            null,
-            QuarrymoleAnimations.OPEN,
-            QuarrymoleAnimations.DEATH,
-            Map.of("burst", QuarrymoleAnimations.BURST, "rake", QuarrymoleAnimations.RAKE, "rake_left", QuarrymoleAnimations.RAKE_LEFT,
-                    "mound_run", QuarrymoleAnimations.MOUND_RUN, "dig_in", QuarrymoleAnimations.DIG_IN, "dig_out", QuarrymoleAnimations.DIG_OUT,
-                    "fissure", QuarrymoleAnimations.FISSURE, "upheaval", QuarrymoleAnimations.UPHEAVAL),
-            QuarrymoleAnimations.EAT, null);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(QuarrymoleAnimations.ALL, new Gait(QuarrymoleAnimations.WALK, 8, 0.52F));
 
     /** The wind-up of the burst, and how long it then takes to slide out of the rock. */
     private static final float IN_ROCK_TICKS = 20;

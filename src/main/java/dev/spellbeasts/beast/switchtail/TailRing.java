@@ -1,18 +1,15 @@
 package dev.spellbeasts.beast.switchtail;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -21,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  * round the first one who stands in it. Whoever jumps over it is safe, and so is the Switchtail, as long as it knows where it
  * is going; see {@link Switchtail}.
  */
-public final class TailRing extends Entity {
+public final class TailRing extends Fleeting {
     /** Blocks, as it is drawn. */
     static final float RADIUS = 1.25F;
     /** Feet higher than this above it are out of its reach: a jump, or a step up. */
@@ -120,11 +117,6 @@ public final class TailRing extends Entity {
     }
 
     @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return false;
-    }
-
-    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
         super.onSyncedDataUpdated(accessor);
         if (DATA_SNAPPED.equals(accessor) && isSnapped()) {
@@ -133,23 +125,8 @@ public final class TailRing extends Entity {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
-        return MovementEmission.NONE;
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_LIT, false);
         builder.define(DATA_SNAPPED, false);
-    }
-
-    // Never saved, see SwitchtailModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

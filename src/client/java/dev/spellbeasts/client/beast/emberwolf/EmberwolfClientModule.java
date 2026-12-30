@@ -1,27 +1,23 @@
 package dev.spellbeasts.client.beast.emberwolf;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfPower;
+import dev.spellbeasts.client.Shown;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.core.particles.ParticleTypes;
 
 /** Shows the Emberwolf, and lifts the player's elytra over heat. */
 public final class EmberwolfClientModule {
-    static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("emberwolf"), "main");
+    static final ModelLayerLocation LAYER = Shown.layer("emberwolf", EmberwolfShape::createLayer);
 
     /** Whether warm air lifted the player in the last tick, so that the sound plays once for each rise. */
     private static boolean lifting;
 
     public static void register() {
-        ModelLayerRegistry.registerModelLayer(LAYER, EmberwolfShape::createLayer);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, EmberwolfModule.TYPE.entity(), EmberwolfRenderer::new);
+        Shown.entity(EmberwolfModule.TYPE.entity(), EmberwolfRenderer::new);
         ClientTickEvents.END_CLIENT_TICK.register(EmberwolfClientModule::liftElytra);
     }
 

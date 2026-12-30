@@ -1,17 +1,15 @@
 package dev.spellbeasts.boss.slowwinter;
 
 import dev.spellbeasts.boss.Boss;
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * One piece of the wall that Slow Winter raises in somebody's way. An entity and not a block, so that it can stand at any angle
  * and nothing has to be put back afterwards. It is as solid as a boat, one block high, and any blow breaks it.
  */
-public final class IceKerb extends Entity {
+public final class IceKerb extends Fleeting {
     static final int STANDS_FOR = 60;
 
     /** Server only. */
@@ -72,24 +70,5 @@ public final class IceKerb extends Entity {
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
         shatter();
         return true;
-    }
-
-    @Override
-    protected MovementEmission getMovementEmission() {
-        return MovementEmission.NONE;
-    }
-
-    @Override
-    protected void defineSynchedData(SynchedEntityData.Builder builder) {
-    }
-
-    // Never saved, see SlowWinterModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

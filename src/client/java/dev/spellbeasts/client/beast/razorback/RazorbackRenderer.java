@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -17,16 +16,7 @@ import org.joml.Vector3f;
 
 /** Puts the Razorback's shape, animations and textures together, and shows how deep the swords of a rare one are in its back. */
 final class RazorbackRenderer extends BeastRenderer<Razorback, RazorbackRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            RazorbackAnimations.IDLE,
-            new Gait(RazorbackAnimations.WALK, 8, 0.6F),
-            null,
-            RazorbackAnimations.OPEN,
-            RazorbackAnimations.DEATH,
-            Map.of("charge", RazorbackAnimations.CHARGE, "sweep", RazorbackAnimations.SWEEP,
-                    "wallow_left", RazorbackAnimations.WALLOW_LEFT, "wallow_right", RazorbackAnimations.WALLOW_RIGHT,
-                    "rampage", RazorbackAnimations.RAMPAGE, "quake", RazorbackAnimations.QUAKE, "sword_spin", RazorbackAnimations.SWORD_SPIN),
-            RazorbackAnimations.EAT, RazorbackAnimations.SLEEP);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(RazorbackAnimations.ALL, new Gait(RazorbackAnimations.WALK, 8, 0.6F));
 
     RazorbackRenderer(EntityRendererProvider.Context context) {
         super(context, RazorbackModule.TYPE, new Model(context.bakeLayer(RazorbackClientModule.LAYER)), 0.7F);

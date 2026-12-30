@@ -34,6 +34,8 @@ public final class HushmothModule {
 
     public static final BeastType<Hushmoth> TYPE = BeastType.builder("hushmoth", Hushmoth::new)
             .size(0.8F, 1).health(100)
+            // It has no voice, only what a soft body makes when it is hit.
+            .sounds(null, HURT, DEATH)
             // It also flies when it touches the ground, so both speeds are the same.
             .attributes(attributes -> attributes.add(Attributes.FLYING_SPEED, SPEED).add(Attributes.MOVEMENT_SPEED, SPEED))
             .color(0xA79BC9)

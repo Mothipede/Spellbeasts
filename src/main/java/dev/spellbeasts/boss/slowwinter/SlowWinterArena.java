@@ -1,6 +1,6 @@
 package dev.spellbeasts.boss.slowwinter;
 
-import dev.spellbeasts.boss.ArenaPlan;
+import dev.spellbeasts.boss.RoundArenaPlan;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -12,29 +12,21 @@ import org.jspecify.annotations.Nullable;
  * A round den of ice and spruce, 27 across and 8 high. Four campfires stand in rings of stone, far enough apart that the bear's
  * breath reaches only one of them at a time. The floor is grey, so that white frost can be read on it.
  */
-final class SlowWinterArena extends ArenaPlan {
+final class SlowWinterArena extends RoundArenaPlan {
     static final int RADIUS = 13;
     private static final int HEIGHT = 8;
     private static final int FIRE_AT = 6;
-    static final List<BlockPos> FIRES = List.of(new BlockPos(FIRE_AT, 1, FIRE_AT), new BlockPos(FIRE_AT, 1, -FIRE_AT),
-            new BlockPos(-FIRE_AT, 1, -FIRE_AT), new BlockPos(-FIRE_AT, 1, FIRE_AT));
-
-    private static final int PILLARS = 12;
+    static final List<BlockPos> FIRES = corners(FIRE_AT, 1);
 
     SlowWinterArena() {
         super(RADIUS, HEIGHT);
     }
 
     @Override
-    protected boolean covers(double x, double z) {
-        return x * x + z * z <= (RADIUS + 0.5) * (RADIUS + 0.5);
-    }
-
-    @Override
     protected @Nullable BlockState blockAt(int x, int y, int z) {
         int ax = Math.abs(x);
         int az = Math.abs(z);
-        if (y < 0 || !covers(Math.max(ax - 1, 0), Math.max(az - 1, 0))) {
+        if (y < 0 || !coversWall(x, z)) {
             return null;
         }
         return block(ax, y, az).defaultBlockState();
@@ -65,8 +57,7 @@ final class SlowWinterArena extends ArenaPlan {
 
     /** Spruce posts with a lamp each hold the ice back. */
     private static Block wall(int ax, int y, int az) {
-        double turn = Math.atan2(az, ax) / Math.TAU * PILLARS;
-        if (Math.abs(turn - Math.round(turn)) < 0.14) {
+        if (isPillar(ax, az)) {
             return y == 5 ? Blocks.SEA_LANTERN : Blocks.STRIPPED_SPRUCE_LOG;
         }
         return y <= 2 ? Blocks.SPRUCE_PLANKS : Blocks.PACKED_ICE;

@@ -1,19 +1,23 @@
 package dev.spellbeasts.client.boss.fatherfathom;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.boss.fatherfathom.FatherFathomModule;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import dev.spellbeasts.client.Shown;
+import dev.spellbeasts.client.beast.BeastAnimations;
+import dev.spellbeasts.client.beast.BeastAnimations.Gait;
+import dev.spellbeasts.client.beast.BeastModel;
+import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 
 /** Shows Father Fathom. */
 public final class FatherFathomClientModule {
-    static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("father_fathom"), "main");
+    private static final ModelLayerLocation LAYER = Shown.layer("father_fathom", FatherFathomShape::createLayer);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(FatherFathomAnimations.ALL, new Gait(FatherFathomAnimations.WALK, 24, 0.6F));
 
     public static void register() {
-        ModelLayerRegistry.registerModelLayer(LAYER, FatherFathomShape::createLayer);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, FatherFathomModule.TYPE.entity(), FatherFathomRenderer::new);
+        Shown.entity(FatherFathomModule.TYPE.entity(),
+                // Nothing turns to look: head and mantle are one stiff body, and it always faces its target.
+                context -> new PlainBeastRenderer<>(context, FatherFathomModule.TYPE.id(), FatherFathomModule.TYPE.attacks(),
+                        new BeastModel<>(context.bakeLayer(LAYER), ANIMATIONS, null), 1.6F));
     }
 
     private FatherFathomClientModule() {

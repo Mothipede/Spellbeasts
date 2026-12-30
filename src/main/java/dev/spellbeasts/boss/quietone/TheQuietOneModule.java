@@ -1,20 +1,18 @@
 package dev.spellbeasts.boss.quietone;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModBlocks;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
@@ -40,24 +38,19 @@ public final class TheQuietOneModule {
 
     static final Block BELL_BLOCK = registerBell();
 
-    public static final EntityType<FalseMoth> FALSE_MOTH = registerFalseMoth();
+    public static final EntityType<FalseMoth> FALSE_MOTH = ModEntities.register(Spellbeasts.id("false_moth"),
+            ModEntities.<FalseMoth>fleeting(FalseMoth::new, 1.6F, 1.4F, 8, 1).fireImmune());
 
     public static final BossType<TheQuietOne> TYPE = BossType.register("the_quiet_one", TheQuietOne::new, 1.6F, 1.4F, Boss.attributes(540, 5.5),
             List.of(Boss.PHASE_CHANGE, TheQuietOne.DUST_LINE, TheQuietOne.KISS, TheQuietOne.SNUFF, TheQuietOne.SILK, TheQuietOne.FALSE_MOTHS),
-            HushmothModule.TYPE, new TheQuietOneArena(), SoundEvents.MUSIC_DISC_WARD, BossEvent.BossBarColor.WHITE);
+            HushmothModule.TYPE, new TheQuietOneArena(), SoundEvents.MUSIC_DISC_WARD,
+            // It has no voice, only what a soft body makes when it is hit.
+            new FighterSounds(null, HURT, DEATH), BossEvent.BossBarColor.WHITE);
 
     private static Block registerBell() {
-        ResourceKey<Block> key = ResourceKey.create(Registries.BLOCK, Spellbeasts.id("quiet_bell"));
-        Block bell = Registry.register(BuiltInRegistries.BLOCK, key,
-                new QuietBellBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BELL).noLootTable().setId(key)));
+        Block bell = ModBlocks.register("quiet_bell", QuietBellBlock::new, BlockBehaviour.Properties.ofFullCopy(Blocks.BELL).noLootTable());
         BlockEntityTypes.BELL.addValidBlock(bell);
         return bell;
-    }
-
-    private static EntityType<FalseMoth> registerFalseMoth() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("false_moth"));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(FalseMoth::new, MobCategory.MISC)
-                .sized(1.6F, 1.4F).clientTrackingRange(8).updateInterval(1).fireImmune().noSave().noSummon().noLootTable().build(key));
     }
 
     /** Loads this class, which registers the boss. */

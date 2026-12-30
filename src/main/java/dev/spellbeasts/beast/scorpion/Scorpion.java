@@ -5,16 +5,13 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -241,7 +238,7 @@ public final class Scorpion extends BeastEntity {
     private void stabAt(Attack attack, int tick, int lands) {
         if (tick > lands - LUNGE_TICKS && tick <= lands) {
             boolean isNear = getTarget() != null && distanceTo(getTarget()) < LUNGE_ENDS_AT;
-            if (!isNear && !isEdgeAhead()) {
+            if (!isNear && !isEdgeAhead(BURROW_SPEED, 1, DEEPEST_DROP)) {
                 dash(LUNGE);
             }
         }
@@ -271,7 +268,7 @@ public final class Scorpion extends BeastEntity {
         if (isRare()) {
             strikeAround(position(), SPINES, BURROW);
         }
-        if (tick < cutEnds && !horizontalCollision && !isEdgeAhead()) {
+        if (tick < cutEnds && !horizontalCollision && !isEdgeAhead(BURROW_SPEED, 1, DEEPEST_DROP)) {
             // Its aim is fixed: one step aside, and it rushes by.
             dash(CUT_SPEED);
             return;
@@ -283,7 +280,7 @@ public final class Scorpion extends BeastEntity {
         if (!isThere) {
             turnAim(position().add(way), 25);
         }
-        if (isThere || isEdgeAhead()) {
+        if (isThere || isEdgeAhead(BURROW_SPEED, 1, DEEPEST_DROP)) {
             setDeltaMovement(0, getDeltaMovement().y, 0);
             nextBurrowAt = level.getGameTime() + ERUPT.length() + BURROW_PAUSE;
             startAttack(ERUPT);
@@ -444,23 +441,6 @@ public final class Scorpion extends BeastEntity {
         return !isBurrowed() && super.isPushable();
     }
 
-    /** Whether the ground ends just in front of it, with a deep drop or lava behind the edge. Water is no edge: it runs into that. */
-    private boolean isEdgeAhead() {
-        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + BURROW_SPEED))).above().mutable();
-        // From one above its feet, where a step may be, down to the ground below the deepest drop.
-        for (int down = -1; down <= DEEPEST_DROP + 1; down++) {
-            BlockState state = level().getBlockState(pos);
-            if (state.getFluidState().is(FluidTags.LAVA)) {
-                return true;
-            }
-            if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level(), pos).isEmpty()) {
-                return false;
-            }
-            pos.move(Direction.DOWN);
-        }
-        return true;
-    }
-
     private BlockParticleOption ground() {
         return new BlockParticleOption(ParticleTypes.BLOCK, getBlockStateOn());
     }
@@ -479,20 +459,5 @@ public final class Scorpion extends BeastEntity {
         if (!isBurrowed()) {
             playSound(ScorpionModule.STEP, 0.5F, 1);
         }
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return ScorpionModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return ScorpionModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return ScorpionModule.DEATH;
     }
 }

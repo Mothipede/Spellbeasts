@@ -1,16 +1,12 @@
 package dev.spellbeasts.boss.hundredhide;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +15,7 @@ import org.jspecify.annotations.Nullable;
  * draws it smoothly at the right place. It does nothing by itself: Hundredhide does the damage. When the attack that it
  * belongs to ends, for whatever reason, it goes away.
  */
-public final class InkMark extends Entity {
+public final class InkMark extends Fleeting {
     private static final EntityDataAccessor<Float> DATA_LENGTH = SynchedEntityData.defineId(InkMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_HALF_WIDTH = SynchedEntityData.defineId(InkMark.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_LIFE = SynchedEntityData.defineId(InkMark.class, EntityDataSerializers.INT);
@@ -90,8 +86,7 @@ public final class InkMark extends Entity {
     /** The game would go by the tiny hitbox and hide it from a few blocks away. */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        double range = 64 * getViewScale();
-        return distance < range * range;
+        return isSeenAcrossArena(distance);
     }
 
     @Override
@@ -99,20 +94,5 @@ public final class InkMark extends Entity {
         builder.define(DATA_LENGTH, 0F);
         builder.define(DATA_HALF_WIDTH, 1F);
         builder.define(DATA_LIFE, 1);
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return false;
-    }
-
-    // Never saved: without its owner it means nothing.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

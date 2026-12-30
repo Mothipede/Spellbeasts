@@ -48,8 +48,15 @@ public final class VanillaBossTests {
     private static void onFloor(GameTestHelper helper, int number, Consumer<Vec3> test) {
         Vec3 middle = floor(helper.getLevel(), number);
         helper.startSequence()
-                .thenWaitUntil(() -> Fixtures.assertInTime(helper, helper.getLevel().isPositionEntityTicking(BlockPos.containing(middle)), "No land yet"))
+                .thenWaitUntil(() -> Fixtures.assertInTime(helper, isReady(helper.getLevel(), middle), "No land yet"))
                 .thenExecute(() -> test.accept(middle));
+    }
+
+    /** Whether all of the floor's land is there. Bosses don't see a player who stands where it isn't yet. */
+    private static boolean isReady(ServerLevel level, Vec3 middle) {
+        BlockPos pos = BlockPos.containing(middle);
+        return BlockPos.betweenClosedStream(-2, 0, -2, 2, 0, 2).allMatch(chunk ->
+                level.isPositionEntityTicking(pos.offset(chunk.getX() * 16, 0, chunk.getZ() * 16)));
     }
 
     /** The middle of the floor, which stands high up with its land loaded. */

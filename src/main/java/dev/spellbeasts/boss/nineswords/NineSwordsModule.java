@@ -1,20 +1,17 @@
 package dev.spellbeasts.boss.nineswords;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.BossType;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import java.util.List;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 
 /** Nine Swords, the Elder of the Razorbacks, with its arena and the blades that come out of it. */
 public final class NineSwordsModule {
@@ -42,18 +39,14 @@ public final class NineSwordsModule {
     static final SoundEvent CLANG = ModSounds.register("boss.nine_swords.clang");
     static final SoundEvent BLOOD_UP = ModSounds.register("power.nine_swords.blood_up");
 
-    public static final EntityType<OldBlade> BLADE = registerBlade();
+    public static final EntityType<OldBlade> BLADE = ModEntities.register(Spellbeasts.id("old_blade"),
+            ModEntities.<OldBlade>fleeting(OldBlade::new, 0.4F, 1.2F, 8, 1).fireImmune());
 
     public static final BossType<NineSwords> TYPE = BossType.register("nine_swords", NineSwords::new, 1.8F, 1.8F, Boss.attributes(1250, 4.8),
             List.of(Boss.PHASE_CHANGE, NineSwords.HORN_LEFT, NineSwords.HORN_RIGHT, NineSwords.HORN_HIGH, NineSwords.GALLOP, NineSwords.GALLOP_BACK,
                     NineSwords.WALLOW_LEFT, NineSwords.WALLOW_RIGHT, NineSwords.CLOD_RAIN, NineSwords.OLD_IRON),
-            RazorbackModule.TYPE, new NineSwordsArena(), SoundEvents.MUSIC_DISC_STAL, BossEvent.BossBarColor.RED);
-
-    private static EntityType<OldBlade> registerBlade() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("old_blade"));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.of(OldBlade::new, MobCategory.MISC)
-                .sized(0.4F, 1.2F).clientTrackingRange(8).updateInterval(1).fireImmune().noSave().noSummon().noLootTable().build(key));
-    }
+            RazorbackModule.TYPE, new NineSwordsArena(), SoundEvents.MUSIC_DISC_STAL,
+            new FighterSounds(GRUNT, HURT, DEATH), BossEvent.BossBarColor.RED);
 
     /** Loads this class, which registers the boss. */
     public static void register() {

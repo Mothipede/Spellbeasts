@@ -10,7 +10,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -391,22 +390,5 @@ public class Newt extends BeastEntity {
         if (level() instanceof ServerLevel level && isAlive()) {
             tickTail(level);
         }
-    }
-
-    // Body
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return NewtModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return NewtModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return NewtModule.DEATH;
     }
 }

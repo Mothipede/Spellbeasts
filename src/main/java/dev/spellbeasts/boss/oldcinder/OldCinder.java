@@ -12,7 +12,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -407,22 +406,5 @@ public final class OldCinder extends Boss {
             playEntityOnFireExtinguishedSound();
             level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 40, 0.8, 0.6, 0.8, 0.05);
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return OldCinderModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return OldCinderModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return OldCinderModule.DEATH;
     }
 }

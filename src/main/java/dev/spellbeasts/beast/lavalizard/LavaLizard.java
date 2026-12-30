@@ -227,7 +227,7 @@ public class LavaLizard extends BeastEntity {
         } else if (attack == SPIT) {
             tickSpit(level, tick);
         } else if (attack == FURNACE) {
-            tickFurnace(level, tick);
+            tickFurnace(tick);
         } else if (attack == POUNCE) {
             tickPounce(level, tick);
         } else {
@@ -290,7 +290,7 @@ public class LavaLizard extends BeastEntity {
         burn(ground, SPLASH);
     }
 
-    private void tickFurnace(ServerLevel level, int tick) {
+    private void tickFurnace(int tick) {
         if (tick == 0) {
             playSound(LavaLizardModule.INHALE, 2, getVoicePitch());
         } else if (tick == FURNACE.windUp()) {
@@ -510,21 +510,6 @@ public class LavaLizard extends BeastEntity {
     public boolean causeFallDamage(double distance, float factor, DamageSource source) {
         // It leaps by itself.
         return false;
-    }
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return LavaLizardModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return LavaLizardModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return LavaLizardModule.DEATH;
     }
 
     @Override

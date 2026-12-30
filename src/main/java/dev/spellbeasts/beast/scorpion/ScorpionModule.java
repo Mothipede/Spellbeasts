@@ -26,6 +26,7 @@ public final class ScorpionModule {
 
     public static final BeastType<Scorpion> TYPE = BeastType.builder("scorpion", Scorpion::new)
             .size(1.5F, 1.2F).health(90).speed(4)
+            .sounds(AMBIENT, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.ARMOR, 6))
             .color(0xC98A3C)
             .attacks(Scorpion.SNIP, Scorpion.STING, Scorpion.BURROW, Scorpion.ERUPT, Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL)

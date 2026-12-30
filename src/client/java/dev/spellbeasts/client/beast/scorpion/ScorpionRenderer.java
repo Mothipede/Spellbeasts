@@ -7,23 +7,14 @@ import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
-import dev.spellbeasts.client.beast.BeastRenderer;
 import dev.spellbeasts.client.beast.FlareLayer;
-import java.util.Map;
+import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
 
 /** Puts the Scorpion's shape, animations and textures together. */
-final class ScorpionRenderer extends BeastRenderer<Scorpion, BeastRenderState> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            ScorpionAnimations.IDLE,
-            new Gait(ScorpionAnimations.WALK, 9, 0.5F),
-            null,
-            ScorpionAnimations.OPEN,
-            ScorpionAnimations.DEATH,
-            Map.of("snip", ScorpionAnimations.SNIP, "sting", ScorpionAnimations.STING, "burrow", ScorpionAnimations.BURROW,
-                    "erupt", ScorpionAnimations.ERUPT, "twin_sting", ScorpionAnimations.TWIN_STING, "venom", ScorpionAnimations.VENOM,
-                    "whirl", ScorpionAnimations.WHIRL));
+final class ScorpionRenderer extends PlainBeastRenderer<Scorpion> {
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(ScorpionAnimations.ALL, new Gait(ScorpionAnimations.WALK, 9, 0.5F));
 
     /** How much venom shows while it does nothing. */
     private static final double AT_REST = 0.45;
@@ -63,10 +54,5 @@ final class ScorpionRenderer extends BeastRenderer<Scorpion, BeastRenderState> {
     /** Filled up at one tick, held until the next, and empty at the last. */
     private static double pumped(double now, double full, double lands, double empty) {
         return now < lands ? AT_REST + (1 - AT_REST) * FlareLayer.ramp(now, 0, full) : FlareLayer.ramp(now, empty, lands);
-    }
-
-    @Override
-    public BeastRenderState createRenderState() {
-        return new BeastRenderState();
     }
 }

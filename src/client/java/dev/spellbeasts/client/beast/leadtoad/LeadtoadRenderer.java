@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.util.Mth;
@@ -20,17 +19,9 @@ final class LeadtoadRenderer extends BeastRenderer<Leadtoad, LeadtoadRenderer.St
     /** As big as a boar. The model is smaller. */
     private static final float SCALE = 1.5F;
     private static final float SHADOW_STRENGTH = 0.9F;
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            LeadtoadAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(LeadtoadAnimations.ALL,
             // It hops, so no foot slides over the ground. These numbers make one hop 2 blocks long, about twice its own length.
-            new Gait(LeadtoadAnimations.WALK, 16, 0.5F),
-            null,
-            LeadtoadAnimations.OPEN,
-            LeadtoadAnimations.DEATH,
-            Map.of("hop", LeadtoadAnimations.HOP, "high_hop", LeadtoadAnimations.HIGH_HOP,
-                    "tongue", LeadtoadAnimations.TONGUE, "heavy", LeadtoadAnimations.HEAVY,
-                    "quake", LeadtoadAnimations.QUAKE, "lash", LeadtoadAnimations.LASH),
-            LeadtoadAnimations.EAT, null);
+            new Gait(LeadtoadAnimations.WALK, 16, 0.5F));
 
     LeadtoadRenderer(EntityRendererProvider.Context context) {
         super(context, LeadtoadModule.TYPE,

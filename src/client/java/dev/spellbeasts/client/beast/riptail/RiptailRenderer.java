@@ -7,7 +7,6 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -16,15 +15,7 @@ import org.jspecify.annotations.Nullable;
 
 /** Draws the Riptail, with its stone under its arm or without it. */
 final class RiptailRenderer extends BeastRenderer<Riptail, RiptailRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            RiptailAnimations.IDLE,
-            new Gait(RiptailAnimations.WALK, 9, 0.5F),
-            null,
-            RiptailAnimations.OPEN,
-            RiptailAnimations.DEATH,
-            Map.of("skip", RiptailAnimations.SKIP, "spin", RiptailAnimations.SPIN, "slap", RiptailAnimations.SLAP,
-                    "bite", RiptailAnimations.BITE, "frenzy", RiptailAnimations.FRENZY, "maelstrom", RiptailAnimations.MAELSTROM),
-            RiptailAnimations.EAT, null);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(RiptailAnimations.ALL, new Gait(RiptailAnimations.WALK, 9, 0.5F));
 
     private static final Set<String> USE_THE_SAW = Set.of("spin", "slap", "frenzy", "maelstrom");
 

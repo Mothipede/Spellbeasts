@@ -84,17 +84,20 @@ final class PlainsLair extends LairDesign {
                 {C - 8, FLOOR, HALL + 1}});
         private static final Way TRAIL = new Way(1.8, 0, new double[][] {{C - 9, 0, 0}, {C - 6, 0, 8}, {C, 0, 15}, {C, 0, D}});
 
+        private static final Layout LAYOUT = new Layout(C, C, -FLOOR + 4, 30, D, LENGTH - D,
+                new BlockPos(C, 0, D - 4), new BlockPos(C, FLOOR, HALL + 9), 14);
+
         private final boolean isSavanna;
         private final Stone stone;
 
         Piece(BlockPos door, Direction ahead, boolean isSavanna) {
-            super(PIECE, door, ahead, C, C, -FLOOR + 4, 30, D, LENGTH - D);
+            super(PIECE, LAYOUT, door, ahead);
             this.isSavanna = isSavanna;
             stone = isSavanna ? Stone.BROWN : Stone.GREY;
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             isSavanna = tag.getBooleanOr("Savanna", false);
             stone = isSavanna ? Stone.BROWN : Stone.GREY;
         }
@@ -103,21 +106,6 @@ final class PlainsLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Savanna", isSavanna);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, D - 4);
-        }
-
-        @Override
-        public BlockPos home() {
-            return new BlockPos(C, FLOOR, HALL + 9);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 14;
         }
 
         @Override

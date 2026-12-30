@@ -15,7 +15,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -321,7 +320,7 @@ public final class NineSwords extends Boss {
         } else if (attack == CLOD_RAIN) {
             tickRain(level, tick);
         } else if (attack == OLD_IRON) {
-            tickIron(level, tick);
+            tickIron(tick);
         } else if (attack != PHASE_CHANGE) {
             tickHorns(attack, tick);
         } else if (tick == attack.windUp() / 2) {
@@ -477,7 +476,7 @@ public final class NineSwords extends Boss {
     }
 
     /** Calls its blades. Each flies to it along a straight line and glances off, back to where it was. */
-    private void tickIron(ServerLevel level, int tick) {
+    private void tickIron(int tick) {
         if (tick == 0) {
             isNewPhase = false;
             nextIron = tickCount + IRON_PAUSE;
@@ -517,22 +516,5 @@ public final class NineSwords extends Boss {
         if (!ground.isAir()) {
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), amount, 0.7, 0.1, 0.7, 0.1);
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return NineSwordsModule.GRUNT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return NineSwordsModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return NineSwordsModule.DEATH;
     }
 }

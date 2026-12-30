@@ -671,7 +671,7 @@ public final class Quarrymole extends BeastEntity {
                 Vec3 way = aim().yRot((float) Math.toRadians(side * FISSURE_ANGLE));
                 BlockPos ground = BurstSpot.groundNear(level, position().add(way.scale(1 + run * FISSURE_SPEED)));
                 if (ground != null) {
-                    crack(level, ground, tick + CRACKS_FOR);
+                    crack(ground, tick + CRACKS_FOR);
                 }
             }
         }
@@ -696,7 +696,7 @@ public final class Quarrymole extends BeastEntity {
             for (BlockPos pos : BlockPos.betweenClosed(above.offset(-reach, 0, -reach), above.offset(reach, 0, reach))) {
                 BlockPos ground = pos.distSqr(above) > Mth.square(UPHEAVAL.reach()) ? null : BurstSpot.groundNear(level, Vec3.atBottomCenterOf(pos.above()));
                 if (ground != null) {
-                    crack(level, ground, UPHEAVAL.windUp() + UPHEAVAL.active());
+                    crack(ground, UPHEAVAL.windUp() + UPHEAVAL.active());
                 }
             }
         } else if (tick == UPHEAVAL.windUp() + UPHEAVAL.active()) {
@@ -745,7 +745,7 @@ public final class Quarrymole extends BeastEntity {
         strikeAround(position(), UPHEAVAL.reach(), UPHEAVAL);
     }
 
-    private void crack(ServerLevel level, BlockPos ground, int burstsAt) {
+    private void crack(BlockPos ground, int burstsAt) {
         if (cracks.stream().noneMatch(other -> other.ground().equals(ground))) {
             cracks.add(new Crack(ground.immutable(), burstsAt, 3 + cracksMade++));
         }
@@ -851,17 +851,7 @@ public final class Quarrymole extends BeastEntity {
     /** Its sniffing would give away where it is in the rock. */
     @Override
     protected @Nullable SoundEvent getAmbientSound() {
-        return isHidden() ? null : QuarrymoleModule.SNIFF;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return QuarrymoleModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return QuarrymoleModule.DEATH;
+        return isHidden() ? null : super.getAmbientSound();
     }
 
     // Saving

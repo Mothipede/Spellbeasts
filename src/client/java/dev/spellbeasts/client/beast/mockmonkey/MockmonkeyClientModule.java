@@ -1,32 +1,27 @@
 package dev.spellbeasts.client.beast.mockmonkey;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
 import dev.spellbeasts.beast.mockmonkey.ThrowPayload;
 import dev.spellbeasts.beast.mockmonkey.ThrownWeapon;
+import dev.spellbeasts.client.Shown;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.phys.HitResult;
 
 /** Shows the Mockmonkey and everything it throws, and notices when the player swings a weapon at nothing. */
 public final class MockmonkeyClientModule {
-    static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("mockmonkey"), "main");
-    static final ModelLayerLocation STONE_LAYER = new ModelLayerLocation(Spellbeasts.id("mockmonkey"), "stone");
+    static final ModelLayerLocation LAYER = Shown.layer("mockmonkey", MockmonkeyShape::createLayer);
+    static final ModelLayerLocation STONE_LAYER = Shown.layer("mockmonkey", "stone", MonkeyStoneRenderer::createLayer);
 
     public static void register() {
-        ModelLayerRegistry.registerModelLayer(LAYER, MockmonkeyShape::createLayer);
-        ModelLayerRegistry.registerModelLayer(STONE_LAYER, MonkeyStoneRenderer::createLayer);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.TYPE.entity(), MockmonkeyRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.STONE, MonkeyStoneRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.THROWN_WEAPON, ThrownWeaponRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, MockmonkeyModule.GHOST_SHOT, GhostShotRenderer::new);
+        Shown.entity(MockmonkeyModule.TYPE.entity(), MockmonkeyRenderer::new);
+        Shown.entity(MockmonkeyModule.STONE, MonkeyStoneRenderer::new);
+        Shown.entity(MockmonkeyModule.THROWN_WEAPON, ThrownWeaponRenderer::new);
+        Shown.entity(MockmonkeyModule.GHOST_SHOT, GhostShotRenderer::new);
         ClientPreAttackCallback.EVENT.register(MockmonkeyClientModule::throwWeapon);
     }
 

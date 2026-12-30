@@ -13,7 +13,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -625,22 +624,5 @@ public final class Squid extends BeastEntity {
             Vec3 speed = getDeltaMovement();
             setDeltaMovement(speed.x * 0.8, Math.max(speed.y * 0.8, 0), speed.z * 0.8);
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return SquidModule.AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return SquidModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return SquidModule.DEATH;
     }
 }

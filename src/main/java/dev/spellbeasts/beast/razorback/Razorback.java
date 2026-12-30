@@ -13,7 +13,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -49,9 +48,9 @@ public final class Razorback extends BeastEntity {
     static final Attack SWORD_SPIN = new Attack("sword_spin", 14, 10, 16, 2.6F, 14);
 
     static final SoundEvent GRUNT = ModSounds.register("beast.razorback.attack");
-    private static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
-    private static final SoundEvent HURT = ModSounds.register("beast.razorback.hurt");
-    private static final SoundEvent DEATH = ModSounds.register("beast.razorback.death");
+    static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
+    static final SoundEvent HURT = ModSounds.register("beast.razorback.hurt");
+    static final SoundEvent DEATH = ModSounds.register("beast.razorback.death");
     private static final SoundEvent SCRAPE = ModSounds.register("beast.razorback.scrape");
     private static final SoundEvent ANGRY = ModSounds.register("beast.razorback.charge");
     private static final SoundEvent SWORDS = ModSounds.register("beast.razorback.swords");
@@ -300,7 +299,7 @@ public final class Razorback extends BeastEntity {
                 strikeInFront(attack, 150);
             }
         } else if (attack.isActive(tick)) {
-            if (attack == SWEEP && !isHelper() && !isEdgeAhead()) {
+            if (attack == SWEEP && !isHelper() && !isEdgeAhead(speedOf(currentAttack()), 0, DEEPEST_DROP)) {
                 dash(LUNGE);
             }
             strikeInFront(attack, 100);
@@ -333,7 +332,7 @@ public final class Razorback extends BeastEntity {
             if (!isOpen() && (!goesOn || tick == attack.windUp() + attack.active() - 1)) {
                 finishCharge(attack);
             }
-        } else if (isEdgeAhead()) {
+        } else if (isEdgeAhead(speedOf(currentAttack()), 0, DEEPEST_DROP)) {
             // It skids to a halt, on ice for several blocks.
             stopRunning();
         }
@@ -359,7 +358,7 @@ public final class Razorback extends BeastEntity {
         // The collision is the one of the last tick. Full blocks were found above, so this is a fence, a door or a trunk
         // at its shoulder.
         boolean isHeldUp = tick > attack.windUp() && horizontalCollision && !slipPast();
-        if (isHeldUp || isEdgeAhead()) {
+        if (isHeldUp || isEdgeAhead(speedOf(currentAttack()), 0, DEEPEST_DROP)) {
             stopRunning();
             return false;
         }
@@ -461,23 +460,6 @@ public final class Razorback extends BeastEntity {
                 && (isFull(pos.relative(ahead.getClockWise())) || isFull(pos.relative(ahead.getCounterClockWise())));
     }
 
-    /** Whether the ground ends just in front of it, with a deep drop or lava behind the edge. */
-    private boolean isEdgeAhead() {
-        BlockPos.MutableBlockPos pos = BlockPos.containing(position().add(aim().scale(getBbWidth() / 2 + speedOf(currentAttack())))).mutable();
-        // From the height of its feet down to the ground below the deepest drop.
-        for (int down = 0; down <= DEEPEST_DROP + 1; down++) {
-            BlockState state = level().getBlockState(pos);
-            if (state.getFluidState().is(FluidTags.LAVA)) {
-                return true;
-            }
-            if (!state.getFluidState().isEmpty() || !state.getCollisionShape(level(), pos).isEmpty()) {
-                return false;
-            }
-            pos.move(Direction.DOWN);
-        }
-        return true;
-    }
-
     /** Moves aside a little when only a shoulder is caught. Returns whether the way is free then. */
     private boolean slipPast() {
         for (float turn : new float[] {Mth.HALF_PI, -Mth.HALF_PI}) {
@@ -518,22 +500,5 @@ public final class Razorback extends BeastEntity {
                 level.sendParticles(ParticleTypes.WHITE_SMOKE, snout.x, getY(0.35), snout.z, 3, 0.1, 0.05, 0.1, 0.01);
             }
         }
-    }
-
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return DEATH;
     }
 }

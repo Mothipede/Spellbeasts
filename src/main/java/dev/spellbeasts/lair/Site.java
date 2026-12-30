@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
@@ -29,14 +28,6 @@ public final class Site {
         this.context = context;
         this.door = door;
         this.ahead = ahead;
-    }
-
-    public Direction ahead() {
-        return ahead;
-    }
-
-    public RandomSource random() {
-        return context.random();
     }
 
     public int seaLevel() {

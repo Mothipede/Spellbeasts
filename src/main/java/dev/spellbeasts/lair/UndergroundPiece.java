@@ -26,12 +26,12 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  * it, and rock around the rooms that keeps out water, lava and other caves but leaves the rock that is there as it is.
  */
 abstract class UndergroundPiece extends LairPiece {
-    protected UndergroundPiece(StructurePieceType type, BlockPos door, Direction ahead, int left, int right, int below, int above, int before, int behind) {
-        super(type, door, ahead, left, right, below, above, before, behind);
+    protected UndergroundPiece(StructurePieceType type, Layout layout, BlockPos door, Direction ahead) {
+        super(type, layout, door, ahead);
     }
 
-    protected UndergroundPiece(StructurePieceType type, CompoundTag tag) {
-        super(type, tag);
+    protected UndergroundPiece(StructurePieceType type, Layout layout, CompoundTag tag) {
+        super(type, layout, tag);
     }
 
     // Rock
@@ -144,20 +144,7 @@ abstract class UndergroundPiece extends LairPiece {
 
     /** Like {@link #path}, on the level floor of a hollow. */
     protected final void way(WorldGenLevel level, BoundingBox chunk, Hollow hollow, Mix trodden, int x0, int z0, int x1, int z1, double width) {
-        double length = Math.max(1, Math.hypot(x1 - x0, z1 - z0));
-        int reach = Mth.ceil(width);
-        for (int x = Math.min(x0, x1) - reach; x <= Math.max(x0, x1) + reach; x++) {
-            for (int z = Math.min(z0, z1) - reach; z <= Math.max(z0, z1) + reach; z++) {
-                if (isHere(chunk, x, z) && isLevel(hollow, x, z)) {
-                    double along = Math.clamp(((x - x0) * (x1 - x0) + (z - z0) * (z1 - z0)) / (length * length), 0, 1);
-                    double away = Math.hypot(x - x0 - along * (x1 - x0), z - z0 - along * (z1 - z0));
-                    double half = width / 2 + 0.6 * Math.sin(along * length * 0.7);
-                    if (away <= half - 0.7 || away <= half + 0.4 && chance(x, 7, z, 3) > 0) {
-                        mix(level, chunk, trodden, x, -1, z);
-                    }
-                }
-            }
-        }
+        path(level, chunk, trodden, x0, z0, x1, z1, width, (x, z) -> isHere(chunk, x, z) && isLevel(hollow, x, z) ? 0 : ELSEWHERE);
     }
 
     // Small things

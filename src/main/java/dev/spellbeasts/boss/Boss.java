@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Capture;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.item.Essence;
 import dev.spellbeasts.power.Weapon;
@@ -84,6 +85,11 @@ public abstract class Boss extends Fighter {
 
     public final BossType<?> type() {
         return BossType.of(getType());
+    }
+
+    @Override
+    protected final FighterSounds sounds() {
+        return type().sounds();
     }
 
     @Override

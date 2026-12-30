@@ -1,19 +1,22 @@
 package dev.spellbeasts.client.boss.grandmothershell;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.boss.grandmothershell.GrandmotherShellModule;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import dev.spellbeasts.client.Shown;
+import dev.spellbeasts.client.beast.BeastAnimations;
+import dev.spellbeasts.client.beast.BeastAnimations.Gait;
+import dev.spellbeasts.client.beast.BeastModel;
+import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 
 /** Shows Grandmother Shell. */
 public final class GrandmotherShellClientModule {
-    static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("grandmother_shell"), "main");
+    private static final ModelLayerLocation LAYER = Shown.layer("grandmother_shell", GrandmotherShellShape::createLayer);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(GrandmotherShellAnimations.ALL, new Gait(GrandmotherShellAnimations.WALK, 14, 0.7F));
 
     public static void register() {
-        ModelLayerRegistry.registerModelLayer(LAYER, GrandmotherShellShape::createLayer);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, GrandmotherShellModule.TYPE.entity(), GrandmotherShellRenderer::new);
+        Shown.entity(GrandmotherShellModule.TYPE.entity(),
+                context -> new PlainBeastRenderer<>(context, GrandmotherShellModule.TYPE.id(), GrandmotherShellModule.TYPE.attacks(),
+                        new BeastModel<>(context.bakeLayer(LAYER), ANIMATIONS, "neck"), 1.6F));
     }
 
     private GrandmotherShellClientModule() {

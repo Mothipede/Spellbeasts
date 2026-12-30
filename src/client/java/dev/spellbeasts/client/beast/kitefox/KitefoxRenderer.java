@@ -7,25 +7,14 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
-import net.minecraft.client.animation.KeyframeAnimation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws the Kitefox on foot and on the wind. */
 final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            KitefoxAnimations.IDLE,
-            new Gait(KitefoxAnimations.WALK, 15, 0.48F),
-            null,
-            KitefoxAnimations.OPEN,
-            KitefoxAnimations.DEATH,
-            Map.of("gust", KitefoxAnimations.GUST, "dive", KitefoxAnimations.DIVE, "whirl", KitefoxAnimations.WHIRL,
-                    "razor", KitefoxAnimations.RAZOR, "downburst", KitefoxAnimations.DOWNBURST),
-            KitefoxAnimations.EAT, null);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(KitefoxAnimations.ALL, new Gait(KitefoxAnimations.WALK, 15, 0.48F));
 
     KitefoxRenderer(EntityRendererProvider.Context context) {
-        super(context, KitefoxModule.TYPE, new Model(context.bakeLayer(KitefoxClientModule.LAYER)), 0.7F);
+        super(context, KitefoxModule.TYPE, new BeastModel<>(context.bakeLayer(KitefoxClientModule.LAYER), ANIMATIONS, "neck"), 0.7F);
     }
 
     @Override
@@ -34,12 +23,14 @@ final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State
     }
 
     @Override
+    protected float flight(Kitefox fox, float partialTicks) {
+        return fox.flight(partialTicks);
+    }
+
+    @Override
     public void extractRenderState(Kitefox fox, State state, float partialTicks) {
         super.extractRenderState(fox, state, partialTicks);
-        state.flight = fox.flight(partialTicks);
         state.wind = fox.wind();
-        // No steps in the air.
-        state.walkAnimationSpeed *= 1 - state.flight;
     }
 
     /** The veins in its skins show how much wind is in them, so you see it fill up and let go. */
@@ -51,25 +42,6 @@ final class KitefoxRenderer extends BeastRenderer<Kitefox, KitefoxRenderer.State
 
     /** With how much it is gliding, and {@link Kitefox#wind}. */
     static final class State extends BeastRenderState {
-        private float flight;
         private int wind;
-    }
-
-    /** Lies on the wind when it does nothing else. */
-    private static final class Model extends BeastModel<State> {
-        private final KeyframeAnimation fly;
-
-        private Model(ModelPart root) {
-            super(root, ANIMATIONS, "neck");
-            fly = KitefoxAnimations.FLY.bake(root);
-        }
-
-        @Override
-        public void setupAnim(State state) {
-            super.setupAnim(state);
-            if (state.attack == null && !state.isOpen && state.deathTime == 0) {
-                fly.apply((long) (state.ageInTicks * 50), state.flight);
-            }
-        }
     }
 }

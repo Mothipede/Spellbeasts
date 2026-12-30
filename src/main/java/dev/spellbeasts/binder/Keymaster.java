@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.FighterSounds;
 import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.item.BeastItems;
@@ -21,7 +22,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -61,6 +61,7 @@ import org.jspecify.annotations.Nullable;
  * ends the fight, a server that stops included, it comes back at least as a book.
  */
 public final class Keymaster extends Binder {
+    private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.KEYMASTER_AMBIENT, BinderSounds.KEYMASTER_HURT, BinderSounds.KEYMASTER_DEATH);
     public static final Attack KEY_FAN = new Attack("key_fan", 16, 2, 16, 16, 6);
     public static final Attack CHAIN_SWEEP = new Attack("chain_sweep", 20, 14, 18, 5, 8);
     public static final Attack TURNKEY = new Attack("turnkey", 50, 20, 0, 24, 0);
@@ -609,23 +610,6 @@ public final class Keymaster extends Binder {
         bossBar.removePlayer(player);
     }
 
-    // Sounds
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return BinderSounds.KEYMASTER_AMBIENT;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return BinderSounds.KEYMASTER_HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return BinderSounds.KEYMASTER_DEATH;
-    }
-
     // Saving
 
     @Override
@@ -648,5 +632,10 @@ public final class Keymaster extends Binder {
         turnkeysLeft = input.getIntOr("TurnkeysLeft", 0);
         fighters.clear();
         fighters.addAll(input.read("Fighters", UUIDUtil.CODEC.listOf()).orElse(List.of()));
+    }
+
+    @Override
+    protected FighterSounds sounds() {
+        return SOUNDS;
     }
 }

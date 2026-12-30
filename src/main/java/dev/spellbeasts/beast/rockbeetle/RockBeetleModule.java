@@ -1,16 +1,11 @@
 package dev.spellbeasts.beast.rockbeetle;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -39,6 +34,7 @@ public final class RockBeetleModule {
 
     public static final BeastType<RockBeetle> TYPE = BeastType.builder("rock_beetle", RockBeetle::new)
             .size(1.6F, 1.2F).health(110).speed(2.8F)
+            .sounds(AMBIENT, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.8))
             .color(0xE0523A)
             .gives(BeastGroup.DEEP_CAVES, Enchantments.EFFICIENCY)
@@ -46,11 +42,9 @@ public final class RockBeetleModule {
             .rareAttacks(RockBeetle.ROCKFALL, RockBeetle.RAMPAGE, RockBeetle.SHATTER).rareScale(1.3F)
             .register();
 
-    private static final ResourceKey<EntityType<?>> STONE_KEY = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("rock_beetle_stone"));
     /** What it spits, shakes loose and bursts into. It moves by itself on the client, so it needs few updates. */
-    public static final EntityType<BeetleStone> STONE = Registry.register(BuiltInRegistries.ENTITY_TYPE, STONE_KEY,
-            EntityType.Builder.<BeetleStone>of(BeetleStone::new, MobCategory.MISC).sized(BeetleStone.SMALL, BeetleStone.SMALL)
-                    .clientTrackingRange(8).updateInterval(20).noSave().noSummon().noLootTable().build(STONE_KEY));
+    public static final EntityType<BeetleStone> STONE = ModEntities.fleeting("rock_beetle_stone", BeetleStone::new,
+            BeetleStone.SMALL, BeetleStone.SMALL, 8, 20);
 
     private static SoundEvent sound(String name) {
         return ModSounds.register("beast.rock_beetle." + name);

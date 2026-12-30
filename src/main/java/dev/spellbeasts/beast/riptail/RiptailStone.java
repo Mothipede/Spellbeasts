@@ -1,5 +1,6 @@
 package dev.spellbeasts.beast.riptail;
 
+import dev.spellbeasts.util.Fleeting;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -11,15 +12,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -29,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * A Riptail's favourite stone while the beast doesn't have it. It skips over water and land, lies there ringed with bubbles
  * for whoever comes first, and hovers over the player who has taken it. It never sinks, so nobody has to dive for it.
  */
-public final class RiptailStone extends Entity {
+public final class RiptailStone extends Fleeting {
     static final float SIZE = 0.4F;
     static final double SPEED = 0.9;
     /** One skip, in blocks. */
@@ -236,27 +233,7 @@ public final class RiptailStone extends Entity {
     }
 
     @Override
-    protected MovementEmission getMovementEmission() {
-        return MovementEmission.NONE;
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_FLYING, false);
-    }
-
-    // Never saved, see RiptailModule.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

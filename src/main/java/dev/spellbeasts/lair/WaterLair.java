@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
@@ -98,15 +97,19 @@ final class WaterLair extends LairDesign {
         private static final double[][] HALF_DEPTH = {{-10, 4}, {-4, 6}, {0, 7}, {11, 7.5}, {15, 7}, {18, 5}, {19, 3.5}};
         private static final int CROWN = 14;
 
+        /** The beast waits in the lagoon. Those that don't swim come up by themselves. */
+        private static final Layout LAYOUT = new Layout(C, C, DEEPEST + 2, 28, DOOR, LENGTH - DOOR,
+                new BlockPos(C, 0, DOOR - 2), new BlockPos(POOL_X, -2, POOL_Z), 15);
+
         private final boolean isWarm;
 
         Piece(BlockPos door, Direction ahead, boolean isWarm) {
-            super(PIECE, door, ahead, C, C, DEEPEST + 2, 28, DOOR, LENGTH - DOOR);
+            super(PIECE, LAYOUT, door, ahead);
             this.isWarm = isWarm;
         }
 
         Piece(CompoundTag tag) {
-            super(PIECE, tag);
+            super(PIECE, LAYOUT, tag);
             isWarm = tag.getBooleanOr("Warm", false);
         }
 
@@ -114,22 +117,6 @@ final class WaterLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Warm", isWarm);
-        }
-
-        @Override
-        public BlockPos entrance() {
-            return new BlockPos(C, 0, DOOR - 2);
-        }
-
-        /** In the lagoon. Those that don't swim come up by themselves. */
-        @Override
-        public BlockPos home() {
-            return new BlockPos(POOL_X, -2, POOL_Z);
-        }
-
-        @Override
-        public int homeRadius() {
-            return 15;
         }
 
         @Override

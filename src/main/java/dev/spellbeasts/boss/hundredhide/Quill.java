@@ -1,17 +1,14 @@
 package dev.spellbeasts.boss.hundredhide;
 
+import dev.spellbeasts.util.Fleeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +16,7 @@ import org.jspecify.annotations.Nullable;
  * A quill that the heron throws. It flies straight to its place on the floor, through everyone on the way, and stands there
  * for a while. A bolt that falls beside it runs through it back into the heron.
  */
-public final class Quill extends Entity {
+public final class Quill extends Fleeting {
     /** How long it stands in the floor. */
     private static final int STANDS_FOR = 200;
     /** How far it leans while it stands, in degrees from the level. */
@@ -88,27 +85,11 @@ public final class Quill extends Entity {
     /** The game would go by the small hitbox and hide it from across the arena. */
     @Override
     public boolean shouldRenderAtSqrDistance(double distance) {
-        double range = 64 * getViewScale();
-        return distance < range * range;
+        return isSeenAcrossArena(distance);
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_STUCK, false);
-    }
-
-    @Override
-    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
-        return false;
-    }
-
-    // Never saved: without its owner it means nothing.
-
-    @Override
-    protected void readAdditionalSaveData(ValueInput input) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(ValueOutput output) {
     }
 }

@@ -13,7 +13,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -464,25 +463,10 @@ public final class Stormheron extends BeastEntity {
         }
     }
 
-    // Voice
-
-    @Override
-    protected SoundEvent getAmbientSound() {
-        return StormheronModule.AMBIENT_SOUND;
-    }
+    // Sounds
 
     @Override
     public int getAmbientSoundInterval() {
         return 160;
-    }
-
-    @Override
-    protected SoundEvent getHurtSound(DamageSource source) {
-        return StormheronModule.HURT_SOUND;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return StormheronModule.DEATH_SOUND;
     }
 }

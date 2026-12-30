@@ -1,16 +1,11 @@
 package dev.spellbeasts.beast.squid;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.enchantment.Enchantments;
 
@@ -35,6 +30,7 @@ public final class SquidModule {
 
     public static final BeastType<Squid> TYPE = BeastType.builder("squid", Squid::new)
             .size(1.3F, 1.5F).health(110).speed(4.4F)
+            .sounds(AMBIENT, HURT, DEATH)
             // Water up to its knees doesn't slow it down.
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.6).add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1))
             .color(0x48617B)
@@ -44,16 +40,10 @@ public final class SquidModule {
             .register();
 
     /** The end of its tentacle. Part of the squid, so it is never saved. */
-    public static final EntityType<SquidClub> CLUB = club();
+    public static final EntityType<SquidClub> CLUB = ModEntities.fleeting("squid_club", SquidClub::new, SquidClub.WIDTH, SquidClub.HEIGHT, 8, 3);
 
     private static SoundEvent sound(String name) {
         return ModSounds.register("beast.squid." + name);
-    }
-
-    private static EntityType<SquidClub> club() {
-        ResourceKey<EntityType<?>> key = ResourceKey.create(Registries.ENTITY_TYPE, Spellbeasts.id("squid_club"));
-        return Registry.register(BuiltInRegistries.ENTITY_TYPE, key, EntityType.Builder.<SquidClub>of(SquidClub::new, MobCategory.MISC)
-                .sized(SquidClub.WIDTH, SquidClub.HEIGHT).clientTrackingRange(8).noSave().noSummon().noLootTable().build(key));
     }
 
     /** Loads this class, which registers all of this. */

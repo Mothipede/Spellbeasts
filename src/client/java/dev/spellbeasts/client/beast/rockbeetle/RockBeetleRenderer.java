@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,14 +15,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 /** Puts the Gritbeetle's shape, animations and textures together, lights up its belly while its mouth is full, and leaves out the
  * crystals that it has burst. */
 final class RockBeetleRenderer extends BeastRenderer<RockBeetle, RockBeetleRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            RockBeetleAnimations.IDLE,
-            new Gait(RockBeetleAnimations.WALK, 9, 0.6F),
-            null,
-            RockBeetleAnimations.OPEN,
-            RockBeetleAnimations.DEATH,
-            Map.of("bite", RockBeetleAnimations.BITE, "spew", RockBeetleAnimations.SPEW, "rush", RockBeetleAnimations.RUSH,
-                    "rockfall", RockBeetleAnimations.ROCKFALL, "rampage", RockBeetleAnimations.RAMPAGE, "shatter", RockBeetleAnimations.SHATTER));
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(RockBeetleAnimations.ALL, new Gait(RockBeetleAnimations.WALK, 9, 0.6F));
 
     RockBeetleRenderer(EntityRendererProvider.Context context) {
         super(context, RockBeetleModule.TYPE, new Model(context.bakeLayer(RockBeetleClientModule.LAYER)), 0.9F);

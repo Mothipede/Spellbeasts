@@ -4,21 +4,14 @@ import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.client.model.geom.ModelPart;
 
 /** Leaves out all the ice while its coat is gone, also what only a rare one has. */
 final class IceBearModel extends BeastModel<IceBearRenderState> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            IceBearAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(IceBearAnimations.ALL,
             new Gait(IceBearAnimations.WALK, 20, 0.6F),
-            new Gait(IceBearAnimations.RUN, 22, 0.4F),
-            IceBearAnimations.OPEN,
-            IceBearAnimations.DEATH,
-            Map.of("paw", IceBearAnimations.PAW, "other_paw", IceBearAnimations.OTHER_PAW, "slide", IceBearAnimations.SLIDE,
-                    "breath", IceBearAnimations.BREATH, "rebound", IceBearAnimations.REBOUND, "slam", IceBearAnimations.SLAM,
-                    "shake", IceBearAnimations.SHAKE));
+            new Gait(IceBearAnimations.RUN, 22, 0.4F));
 
     private final List<ModelPart> plates;
     private final List<ModelPart> rareIce;

@@ -386,21 +386,11 @@ public final class GrandmotherShell extends Boss {
     }
 
     @Override
-    protected SoundEvent getAmbientSound() {
-        return GrandmotherShellModule.AMBIENT;
-    }
-
-    @Override
     protected SoundEvent getHurtSound(DamageSource source) {
         float share = share(source);
         if (share > 1) {
             return GrandmotherShellModule.CRACK;
         }
-        return share < 0.2F ? GrandmotherShellModule.CLANG : GrandmotherShellModule.HURT;
-    }
-
-    @Override
-    protected SoundEvent getDeathSound() {
-        return GrandmotherShellModule.DEATH;
+        return share < 0.2F ? GrandmotherShellModule.CLANG : super.getHurtSound(source);
     }
 }
