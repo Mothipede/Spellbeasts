@@ -101,7 +101,6 @@ public final class Squid extends BeastEntity {
     private final GroundRing ring = GroundRing.closingIn(this, GRASP);
 
     // Server only, all of it.
-    private @Nullable Attack lastAttack;
     private int sinceLash;
     /** Whether its current lash has hooked someone. */
     private boolean hasHooked;
@@ -133,36 +132,22 @@ public final class Squid extends BeastEntity {
 
     // Choosing
 
+    /** Whoever sticks to it is whirled away or held. At the others it shoots, and ink rains on those who keep away. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean sees = getSensing().hasLineOfSight(target);
-        List<Attack> usable = new ArrayList<>();
-        if (sees && distance < LASH.reach() && !isHelper()) {
-            usable.add(LASH);
-        }
-        if (distance < WHIRL.reach()) {
-            usable.add(WHIRL);
-        }
-        if (sees && distance > NEAR && distance < JET.reach()) {
-            usable.add(JET);
-        }
-        if (sees && distance > 4 && distance < DART.reach()) {
-            usable.add(DART);
-        }
-        if (isRare() && sees && distance < INK_RAIN.reach()) {
-            usable.add(INK_RAIN);
-        }
-        if (isRare() && distance < GRASP.reach()) {
-            usable.add(GRASP);
-        }
-        if (usable.contains(LASH) && sinceLash >= LASH_AT_LEAST_EVERY) {
+        boolean canLash = sees && distance < LASH.reach() && !isHelper();
+        if (canLash && sinceLash >= LASH_AT_LEAST_EVERY) {
             return LASH;
         }
-        if (usable.size() > 1) {
-            // Never the same twice in a row while there is something else to do.
-            usable.remove(lastAttack);
-        }
-        return usable.isEmpty() ? null : usable.get(getRandom().nextInt(usable.size()));
+        return choose()
+                .add(canLash, LASH, 3)
+                .add(distance < WHIRL.reach(), WHIRL, isCrowded() ? 8 : 3)
+                .add(sees && distance > NEAR && distance < JET.reach(), JET, 3)
+                .add(sees && distance > 4 && distance < DART.reach(), DART, isKeptAway() ? 5 : 3)
+                .add(isRare() && sees && distance < INK_RAIN.reach(), INK_RAIN, distance > NEAR ? 4 : 1)
+                .add(isRare() && distance < GRASP.reach(), GRASP, 4)
+                .pick();
     }
 
     @Override
@@ -188,7 +173,6 @@ public final class Squid extends BeastEntity {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (tick == 0) {
-            lastAttack = attack;
             sinceLash = attack == LASH ? 0 : sinceLash + 1;
             playSound(attack == JET || attack == INK_RAIN ? SquidModule.SWELL : SquidModule.WARN, 1.6F, 1);
         }

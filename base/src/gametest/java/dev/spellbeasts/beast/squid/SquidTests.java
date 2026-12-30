@@ -26,7 +26,7 @@ public final class SquidTests {
     private static final int SIZE = 24;
     /** Where it begins. */
     private static final Vec3 SQUID = new Vec3(12, 1, 8);
-    private static final float HEALTH = 110;
+    private static final float HEALTH = 140;
 
     // The tentacle
 
