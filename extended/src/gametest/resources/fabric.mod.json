@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "spellbeasts_extended_test",
+  "version": "1.0.0",
+  "name": "Spellbeasts Extended tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [$tests],
+    "fabric-client-gametest": []
+  },
+  "depends": {
+    "spellbeasts_extended": "*",
+    "spellbeasts_test": "*"
+  }
+}
