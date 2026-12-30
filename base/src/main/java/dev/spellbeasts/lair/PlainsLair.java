@@ -53,16 +53,16 @@ final class PlainsLair extends LairDesign {
      */
     private record Stone(LairPiece.Mix slab, LairPiece.Mix wall, LairPiece.Mix trodden, LairPiece.Mix floor, Block cut, Block carved, Block stairs, Block half) {
         static final Stone GREY = new Stone(
-                LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE),
-                LairPiece.Mix.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE, Blocks.ANDESITE, Blocks.MOSSY_COBBLESTONE),
+                LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE),
+                LairPiece.Mix.of(Blocks.COBBLESTONE, Blocks.MOSSY_COBBLESTONE),
                 LairPiece.Mix.of(Blocks.DIRT_PATH, Blocks.GRAVEL, Blocks.PACKED_MUD, Blocks.DIRT_PATH),
-                LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.GRAVEL, Blocks.CRACKED_STONE_BRICKS, Blocks.PACKED_MUD, Blocks.MOSSY_STONE_BRICKS),
+                LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS),
                 Blocks.POLISHED_ANDESITE, Blocks.CHISELED_STONE_BRICKS, Blocks.COBBLESTONE_STAIRS, Blocks.COBBLESTONE_SLAB);
         static final Stone BROWN = new Stone(
-                LairPiece.Mix.of(Blocks.GRANITE, Blocks.POLISHED_GRANITE, Blocks.PACKED_MUD, Blocks.TERRACOTTA),
-                LairPiece.Mix.of(Blocks.PACKED_MUD, Blocks.GRANITE, Blocks.MUD_BRICKS, Blocks.GRANITE),
+                LairPiece.Mix.of(Blocks.GRANITE, Blocks.POLISHED_GRANITE),
+                LairPiece.Mix.of(Blocks.PACKED_MUD, Blocks.MUD_BRICKS),
                 LairPiece.Mix.of(Blocks.DIRT_PATH, Blocks.PACKED_MUD, Blocks.GRAVEL, Blocks.DIRT_PATH),
-                LairPiece.Mix.of(Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.POLISHED_GRANITE, Blocks.GRAVEL),
+                LairPiece.Mix.of(Blocks.MUD_BRICKS, Blocks.PACKED_MUD),
                 Blocks.POLISHED_GRANITE, Blocks.MUD_BRICKS, Blocks.GRANITE_STAIRS, Blocks.GRANITE_SLAB);
     }
 
@@ -278,12 +278,12 @@ final class PlainsLair extends LairDesign {
         private void hall(WorldGenLevel level, BoundingBox chunk) {
             HALL.hollow(this, level, chunk, stone.floor, stone.half);
             HALL.ribs(this, level, chunk, stone.cut.defaultBlockState(), stone.stairs, 12, 0.5, 5);
-            // A ring of finer stone in the floor, and a worn strip from the way in to the tomb.
+            // A ring of finer stone in the floor, and a strip from the way in to the tomb.
             for (int x = C - 13; x <= C + 13; x++) {
                 for (int z = HALL.z() - 15; z < TOMB; z++) {
                     double away = Math.hypot(x - C, z - D - 33);
                     boolean isRing = Math.abs(away - 7) < 0.6;
-                    if (HALL.isIn(x, z) && (isRing || away > 7 && z > D + 33 && Math.abs(x - C) <= 2) && chance(x, 35, z, 5) > 0) {
+                    if (HALL.isIn(x, z) && (isRing || away > 7 && z > D + 33 && Math.abs(x - C) <= 2)) {
                         put(level, chunk, isRing || Math.abs(x - C) == 2 ? stone.carved : stone.cut, x, FLOOR - 1, z);
                     }
                 }
@@ -299,7 +299,7 @@ final class PlainsLair extends LairDesign {
         private void graves(WorldGenLevel level, BoundingBox chunk) {
             for (int side : new int[] {-1, 1}) {
                 for (int middle = HALL.z() - 7; middle <= HALL.z() + 7; middle += 7) {
-                    int kind = chance(C + side, 38, middle, 3);
+                    int kind = (middle - HALL.z() + 7) / 7;
                     for (int z = middle - 1; z <= middle + 1; z++) {
                         int x = HALL.side(z, side);
                         int deep = x + side;
@@ -308,9 +308,7 @@ final class PlainsLair extends LairDesign {
                         fill(level, chunk, stone.cut, Math.min(x, deep), FLOOR + 4, z, Math.max(x, deep), FLOOR + 4, z);
                         if (z < middle) {
                             put(level, chunk, skull(side < 0 ? 12 : 4), x, FLOOR + 2, z);
-                            if (kind == 0) {
-                                candles(level, chunk, Blocks.CANDLE, deep, FLOOR + 2, z, 2);
-                            }
+                            candles(level, chunk, Blocks.CANDLE, deep, FLOOR + 2, z, 3);
                         } else if (kind == 0) {
                             // Still closed.
                             fill(level, chunk, Blocks.SPRUCE_SLAB, Math.min(x, deep), FLOOR + 2, z, Math.max(x, deep), FLOOR + 2, z);
@@ -368,7 +366,7 @@ final class PlainsLair extends LairDesign {
             }
             // What came down with it has grown into the floor.
             for (int[] at : new int[][] {{-8, -4}, {-7, -4}, {-7, -5}, {6, -3}, {7, -4}, {7, -3}, {5, -5}, {-4, -3}}) {
-                put(level, chunk, chance(at[0], 39, at[1], 2) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSS_BLOCK, C + at[0], FLOOR - 1, SWORD + at[1]);
+                put(level, chunk, stone.wall.main(), C + at[0], FLOOR - 1, SWORD + at[1]);
             }
         }
 
