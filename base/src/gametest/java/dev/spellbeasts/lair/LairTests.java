@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.places.PlaceTests;
+import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -335,19 +336,24 @@ public final class LairTests {
                 .thenSucceed();
     }
 
-    /** One kind of apple in each, and much gold only with an ordinary one. */
+    /** Always steak, iron, gold and one kind of apple, and always worth the same, but for a few points that buy nothing. */
     @GameTest
-    public void theChestHasOneAppleAndSomeGold(GameTestHelper helper) {
+    public void theChestIsAlwaysWorthTheSame(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         LootTable table = level.getServer().reloadableRegistries().getLootTable(Lairs.LOOT);
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
-        for (int seed = 1; seed <= 500; seed++) {
+        for (int seed = 1; seed <= 1000; seed++) {
             SimpleContainer chest = new SimpleContainer(27);
             table.fill(chest, params, seed);
-            int golden = chest.countItem(Items.GOLDEN_APPLE) + chest.countItem(Items.ENCHANTED_GOLDEN_APPLE);
+            int points = chest.getItems().stream().filter(stack -> !stack.isEmpty()).mapToInt(stack -> stack.getCount() * LairLoot.price(stack)).sum();
+            helper.assertTrue(points <= LairLoot.POINTS && points > LairLoot.POINTS - 5, points + " points in chest " + seed);
+            boolean isBest = chest.countItem(Items.ENCHANTED_GOLDEN_APPLE) > 0;
+            int golden = chest.countItem(Items.GOLDEN_APPLE) + (isBest ? 1 : 0);
             int gold = chest.countItem(Items.GOLD_INGOT);
             helper.assertValueEqual(golden + chest.countItem(Items.APPLE), 1, "apples in chest " + seed);
+            helper.assertTrue(chest.countItem(Items.COOKED_BEEF) > 0 && chest.countItem(Items.IRON_INGOT) > 0, "No steak or iron in chest " + seed);
             helper.assertTrue(gold >= 1 && gold <= (golden == 1 ? 2 : 7), gold + " gold in chest " + seed);
+            helper.assertFalse(isBest && chest.hasAnyOf(Set.of(Items.DIAMOND, Items.EMERALD, MapsModule.LAIR_MAP)), "Too good: chest " + seed);
         }
         helper.succeed();
     }

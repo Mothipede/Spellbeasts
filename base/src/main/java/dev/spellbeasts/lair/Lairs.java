@@ -37,6 +37,7 @@ public final class Lairs {
     public static void register() {
         LairPlacement.register();
         LairKeeper.register();
+        LairLoot.register();
         add(new DesertLair());
         add(new PlainsLair());
         add(new ForestLair());
