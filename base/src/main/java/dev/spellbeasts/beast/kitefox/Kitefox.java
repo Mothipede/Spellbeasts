@@ -135,9 +135,6 @@ public final class Kitefox extends BeastEntity {
     private Vec3 dive = Vec3.ZERO;
     private boolean isSecondDive;
     private long whirlAgainAt;
-    /** Whether the next attack that is no gust is one of the rare ones, and which. */
-    private boolean isRareNext = true;
-    private boolean isDownburstNext;
     /** Where the wind blades started. */
     private Vec3 razorFrom = Vec3.ZERO;
 
@@ -219,6 +216,10 @@ public final class Kitefox extends BeastEntity {
 
     // Attacks
 
+    /**
+     * Its gust begins every round, and it dives at whoever has been blown off their feet. At the others it whirls or dives. A
+     * rare one comes down on those who stay under it, and throws its blade at those who keep away.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (distance > RANGE || !getSensing().hasLineOfSight(target)) {
@@ -230,15 +231,14 @@ public final class Kitefox extends BeastEntity {
         if (isGustNext) {
             return GUST;
         }
-        if (isRare() && !hasBlownAway) {
-            isRareNext = !isRareNext;
-            if (!isRareNext) {
-                isDownburstNext = !isDownburstNext;
-                return isDownburstNext ? RAZOR : DOWNBURST;
-            }
-        }
         boolean canWhirl = beastLevel() >= WHIRL_LEVEL && level().getGameTime() >= whirlAgainAt;
-        return canWhirl && !hasBlownAway ? WHIRL : DIVE;
+        boolean canDoMore = isRare() && !hasBlownAway;
+        return choose()
+                .add(true, DIVE, 2)
+                .add(canWhirl && !hasBlownAway, WHIRL, 4)
+                .add(canDoMore, RAZOR, isKeptAway() || distance > 8 ? 5 : 2)
+                .add(canDoMore, DOWNBURST, distance > 8 ? 2 : 4)
+                .pick();
     }
 
     @Override
