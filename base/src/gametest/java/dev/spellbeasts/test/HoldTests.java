@@ -4,8 +4,11 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.binder.BinderCommands;
 import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.CampPiece;
+import dev.spellbeasts.binder.HoldPiece;
 import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.places.PlaceTests;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
@@ -21,9 +24,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -138,8 +143,15 @@ public final class HoldTests {
         AABB around = new AABB(HOLD).inflate(40);
         helper.runAfterDelay(LOADING, () -> {
             ground(level, HOLD);
+            for (Direction ahead : Direction.Plane.HORIZONTAL) {
+                HoldPiece piece = new HoldPiece(HOLD, ahead);
+                asNew(level, piece);
+                PlaceTests.stairsJoin(helper, level, "hold " + ahead + ": ", piece.getBoundingBox());
+                level.getEntities((Entity) null, around).forEach(Entity::discard);
+                ground(level, HOLD);
+            }
             BinderCommands.buildHold(level, HOLD, Direction.SOUTH);
-            PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 31));
+            PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 43));
             List<Keymaster> masters = level.getEntitiesOfClass(Keymaster.class, around);
             helper.assertTrue(masters.size() == 1, "One Keymaster should keep it, not " + masters);
             // Out of the way, or the beast would go for him.
@@ -181,20 +193,28 @@ public final class HoldTests {
             for (int look = 0; look < 4; look++) {
                 ground(level, CAMPS);
                 BinderCommands.buildCamp(level, CAMPS, Direction.from2DDataValue(look), look, look % 2 == 0);
-                PlaceTests.nothingFloats(helper, level, "camp " + look + ": ", box(CAMPS, 25));
+                PlaceTests.nothingFloats(helper, level, "camp " + look + ": ", box(CAMPS, 39));
+                ground(level, CAMPS);
+                asNew(level, new CampPiece(CAMPS, Direction.from2DDataValue(look), look, false));
+                PlaceTests.stairsJoin(helper, level, "camp " + look + ": ", box(CAMPS, 39));
             }
             CampTests.clear(level, CAMPS);
             helper.succeed();
         });
     }
 
+    private static void asNew(ServerLevel level, StructurePiece piece) {
+        piece.postProcess(LairTests.asWhenNew(level), level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                piece.getBoundingBox(), ChunkPos.containing(piece.getBoundingBox().getCenter()), piece.getBoundingBox().getCenter());
+    }
+
     private static BoundingBox box(BlockPos corner, int size) {
-        return new BoundingBox(corner.getX(), corner.getY() - 3, corner.getZ(), corner.getX() + size - 1, corner.getY() + 24, corner.getZ() + size - 1);
+        return new BoundingBox(corner.getX(), corner.getY() - 3, corner.getZ(), corner.getX() + size - 1, corner.getY() + 28, corner.getZ() + size - 1);
     }
 
     /** Level earth, and nothing on it. */
     private static void ground(ServerLevel level, BlockPos corner) {
-        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-1, -3, -1), corner.offset(31, 24, 31))) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-1, -3, -1), corner.offset(43, 28, 43))) {
             level.setBlockAndUpdate(pos, (pos.getY() < corner.getY() ? Blocks.DIRT : Blocks.AIR).defaultBlockState());
         }
     }

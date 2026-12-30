@@ -29,6 +29,7 @@ public final class MapsModule {
             new MenuType<>(MapTableMenu::new, FeatureFlags.VANILLA_SET));
 
     static final SoundEvent TRAIL_SOUND = ModSounds.register("map.trail");
+    static final SoundEvent NEAR_SOUND = ModSounds.register("map.near");
     static final SoundEvent ARRIVE_SOUND = ModSounds.register("map.arrive");
 
     private static <T> DataComponentType<T> component(String path, Codec<T> codec) {
@@ -38,6 +39,7 @@ public final class MapsModule {
     public static void register() {
         Registry.register(BuiltInRegistries.TICKET_TYPE, Spellbeasts.id("lair_search"), LairSearch.TICKET);
         Pawprints.register();
+        TrailRunes.register();
         MapTrail.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             for (BeastGroup group : BeastGroup.values()) {

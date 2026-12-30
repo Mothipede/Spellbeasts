@@ -119,7 +119,7 @@ public final class BinderPictures implements FabricClientGameTest {
         Vec3 hold = goTo("keymaster_hold").add(0, world.getServer().computeOnServer(server -> server.overworld()
                 .getEntitiesOfClass(Keymaster.class, around(server)).stream().findFirst().orElseThrow(() -> new AssertionError("Nobody keeps the hold")).getY()), 0);
         Spellbeasts.LOGGER.info("The first hold stands at {}", hold);
-        look(hold.add(-20, 14, -24), -40, 24);
+        look(hold.add(-24, 16, -29), -40, 22);
         context.waitTicks(40);
         shoot("hold");
         // The last one, because after a restart the player is still here.
@@ -129,10 +129,10 @@ public final class BinderPictures implements FabricClientGameTest {
         for (int time : new int[] {NOON, MIDNIGHT}) {
             command("time set " + time);
             String suffix = time == NOON ? "" : "_night";
-            look(middle.add(0, 14, -22), 0, 32);
+            look(middle.add(0, 17, -27), 0, 34);
             context.waitTicks(40);
             shoot("camp_north" + suffix);
-            look(middle.add(22, 12, 0), 90, 28);
+            look(middle.add(27, 15, 0), 90, 30);
             context.waitTicks(40);
             shoot("camp_east" + suffix);
         }
