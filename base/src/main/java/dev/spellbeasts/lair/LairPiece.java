@@ -15,6 +15,7 @@ import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.ChunkGenerator;
@@ -136,6 +137,7 @@ public abstract class LairPiece extends BuiltPiece {
             }
         }
         build(level, chunk);
+        holdUp(level);
         ground = null;
         groundOf = null;
     }
@@ -219,6 +221,30 @@ public abstract class LairPiece extends BuiltPiece {
     /** From this block down to solid ground, so that nothing stands in the air on a slope. */
     protected final void foot(WorldGenLevel level, BoundingBox chunk, Block block, int x, int y, int z) {
         fillColumnDown(level, block.defaultBlockState(), x, y, z, chunk);
+    }
+
+    /**
+     * Sand and gravel with nothing below them would come down as soon as somebody touches them. The land has such places over its caves,
+     * too. The lowest block of them becomes rock, everywhere in the piece.
+     */
+    private void holdUp(WorldGenLevel level) {
+        BoundingBox box = getBoundingBox();
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = groundOf.minX(); x <= groundOf.maxX(); x++) {
+            for (int z = groundOf.minZ(); z <= groundOf.maxZ(); z++) {
+                boolean isLoose = FallingBlock.isFree(level.getBlockState(pos.set(x, box.minY() - 1, z)));
+                for (int y = box.minY(); y <= box.maxY(); y++) {
+                    BlockState state = level.getBlockState(pos.set(x, y, z));
+                    if (isLoose && state.getBlock() instanceof FallingBlock) {
+                        Block rock = state.is(Blocks.SAND) ? Blocks.SANDSTONE : state.is(Blocks.RED_SAND) ? Blocks.RED_SANDSTONE : Blocks.ANDESITE;
+                        level.setBlock(pos, rock.defaultBlockState(), Block.UPDATE_CLIENTS);
+                        isLoose = false;
+                    } else {
+                        isLoose = FallingBlock.isFree(state);
+                    }
+                }
+            }
+        }
     }
 
     /** The skin of a {@link #cavern}. Build those of all rooms that touch first, and hollow them out afterwards. */

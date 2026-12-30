@@ -42,6 +42,7 @@ import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -130,6 +131,10 @@ public final class LairTests {
 
         PlaceTests.nothingFloats(helper, level, name, lair.land);
         lavaStaysIn(helper, level, name, lair.land);
+        for (BlockPos pos : blocks(lair.land)) {
+            helper.assertFalse(level.getBlockState(pos).getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below())),
+                    name + level.getBlockState(pos) + " would fall at " + pos);
+        }
         BlockPos entrance = Lairs.entrance(lair.start());
         BlockPos home = lair.home();
         for (BlockPos pos : BlockPos.betweenClosed(home.offset(-2, 0, -2), home.offset(2, 2, 2))) {
@@ -176,6 +181,32 @@ public final class LairTests {
                             }
                         }
                     }
+                    lair.keepLoaded(false);
+                })
+                .thenSucceed();
+    }
+
+    /** Sand with a cave below it is as common in a desert as sand with none. Neither may come down when the lair is there. */
+    @GameTest(maxTicks = 1200)
+    public void noSandFallsWhereADesertLairIs(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Built lair = new Built(level, Lairs.designs(BeastGroup.DESERT).getFirst(), new BlockPos(54005, GROUND, 5), Direction.EAST);
+        helper.startSequence()
+                .thenExecute(() -> lair.keepLoaded(true))
+                .thenWaitUntil(() -> Fixtures.assertInTime(helper, lair.isLoaded(), "The land isn't there yet"))
+                .thenExecute(() -> {
+                    for (BlockPos pos : blocks(lair.land)) {
+                        int deep = GROUND - pos.getY();
+                        boolean isCave = deep > 4 && deep < 9 && Math.floorMod(pos.getX() + pos.getZ(), 20) < 10;
+                        level.setBlock(pos, (deep <= 0 || isCave ? Blocks.AIR : Blocks.SAND).defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                    lair.build(List.of(lair.land));
+                    BoundingBox box = lair.pieces.getFirst().getBoundingBox();
+                    for (BlockPos pos : blocks(box)) {
+                        helper.assertFalse(level.getBlockState(pos).getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below())),
+                                level.getBlockState(pos) + " would fall at " + pos.subtract(lair.door));
+                    }
+                    lair.land();
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
