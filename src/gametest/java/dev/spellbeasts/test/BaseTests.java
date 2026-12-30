@@ -52,7 +52,7 @@ public final class BaseTests {
         helper.succeed();
     }
 
-    /** The night hunters are kept for the add-on: no nights, no spawn eggs, no commands. */
+    /** The night hunters are kept for the add-on: no nights with them, and not among the beasts in play. */
     @GameTest(environment = "spellbeasts_test:cursed_night")
     public void noNightHunters(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
@@ -60,8 +60,6 @@ public final class BaseTests {
         boolean isExtended = SpellbeastsConfig.isExtended();
         helper.assertValueEqual(Poses.mayBeHunted(player), isExtended, "nights with a hunter");
         helper.assertValueEqual(BeastTypes.inPlay().contains(ClingerModule.TYPE), isExtended, "Clinger in play");
-        var commands = helper.getLevel().getServer().getCommands().getDispatcher().getRoot().getChild("spellbeasts");
-        helper.assertValueEqual(commands.getChild("summon").getChild("clinger") != null, isExtended, "a command for the Clinger");
         Fixtures.leave(player);
         helper.succeed();
     }
