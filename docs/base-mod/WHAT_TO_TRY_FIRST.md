@@ -17,6 +17,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **Fragments:** find Binder camps, or buy them from librarians. Librarians no longer sell enchanted books.
 - **Rune:** four fragments in your crafting grid.
 - **On your gear:** anvil, item and rune, always 5 levels. A rune lasts three wins.
+- **Or on a book:** anvil, one book and a rune, same price. The next win makes it an enchanted book, which you can put on gear later. Another rune and the right beast raise it by one, up to the normal maximum. Leave your good gear at home if you like, but die with a runed book on you and it becomes a cursed book.
 - **Map, lair, beast.** Each beast gives its own enchantments, and the map table shows which live where.
 
 | Land | Item for the map | Land | Item for the map |
@@ -32,7 +33,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **The Keymaster** in his hold: `/locate structure spellbeasts:keymaster_hold`. Camps: `/locate structure spellbeasts:binder_camp`.
 - **Dying to a beast** curses you: you are slower, have two hearts fewer or get hungry twice as fast. Beating one of its kind lifts it.
 - **Dying to a Binder or the Keymaster** curses something you wear or have in your hotbar: Binding on armor, Vanishing on anything else. Beating any Binder lifts it.
-- Either way, every rune you carry loses a use.
+- Either way, every rune you carry loses a use, and books with a rune become cursed books.
 - **The Ender Dragon and the Wither** fight in new ways, and raise every enchantment on your runed items.
 - **Every beast has one trick** that makes it easier. None is needed. Try what feels sensible: water on fire, a wall in front of something that charges.
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.

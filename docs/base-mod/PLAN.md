@@ -27,6 +27,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - Each win levels at most **4** runed items: the held item and worn armor first, then the hotbar, then the rest of the inventory.
 - A rune lasts **3 wins**, then needs replacing. No rune, no enchantment.
 - Vanilla maximum levels and vanilla clashes apply. Sharpness and Smite can't share a sword; the item keeps what it has.
+- **Books** (moth, 30 December 2026) take a rune too, one book at a time, and it lasts **1 win**. A plain book becomes an enchanted book with one enchantment of that beast. An enchanted book can take another rune until its enchantment is at the maximum, and only a beast that gives this very enchantment raises it. A book counts as one of the 4 items, and a rare beast gives it 2 levels as well (my picks).
 - A grindstone takes the enchantments but leaves the rune (my pick).
 
 ## Groups, beasts and enchantments
@@ -73,6 +74,8 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 
 ## Dying to a beast
 Your things stay at the lair, every rune you carry loses one use, and you are cursed with a lasting bad effect: Heavy Limbs (slower), Thin Blood (two hearts fewer) or Hollow Gut (hungry twice as fast). Any beast can leave any of them. Milk doesn't remove it. Beating the same kind of beast lifts it (my pick).
+
+**Books with a rune** become cursed books, whether a beast or a Binder kills you (moth, 30 December 2026): Binding or Vanishing by chance, next to the enchantment they already had. This stays on the book for good (my pick). The one curse on your gear from a Binder comes on top.
 
 **Dying to a Binder or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Binder lifts it (my pick).
 
