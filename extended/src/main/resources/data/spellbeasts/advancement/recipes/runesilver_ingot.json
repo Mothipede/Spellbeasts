@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_it": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "spellbeasts:runesilver_ingot"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "spellbeasts:runesilver_sword",
+      "spellbeasts:runesilver_spear",
+      "spellbeasts:runesilver_axe",
+      "spellbeasts:runesilver_pickaxe",
+      "spellbeasts:runesilver_shovel",
+      "spellbeasts:runesilver_hoe",
+      "spellbeasts:runesilver_helmet",
+      "spellbeasts:runesilver_chestplate",
+      "spellbeasts:runesilver_leggings",
+      "spellbeasts:runesilver_boots",
+      "spellbeasts:runesilver_block",
+      "spellbeasts:temper"
+    ]
+  }
+}

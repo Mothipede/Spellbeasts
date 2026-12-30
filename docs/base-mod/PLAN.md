@@ -89,7 +89,7 @@ Your things stay at the lair, every rune you carry loses one use, and you are cu
 Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConfig`.
 
 ## Saved for the add-on, "Spellbeasts Extended"
-**Never delete any of this.** It is switched off in the base mod and stays in the code: the night hunters (Clinger, Gone Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
+**Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Gone Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
 
 ## Done means
-Everything above is in the game. The automatic tests pass. Every beast, lair and building has been looked at in pictures from the running game. One jar, and a short guide on what to try first.
+Everything above is in the game. The automatic tests pass. Every beast, lair and building has been looked at in pictures from the running game. One jar for each of the two mods, and a short guide on what to try first.

@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_it": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "spellbeasts:raw_runesilver",
+              "spellbeasts:runesilver_ore"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "spellbeasts:runesilver_ingot_from_smelting",
+      "spellbeasts:runesilver_ingot_from_blasting"
+    ]
+  }
+}

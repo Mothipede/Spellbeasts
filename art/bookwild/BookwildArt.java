@@ -14,7 +14,7 @@ import kit.Ramp;
  * {@code build/art/bookwild_sheet.png}, where all blocks and items can be looked at together.
  */
 public final class BookwildArt {
-    private static final Path TEXTURES = Path.of("src/main/resources/assets/spellbeasts/textures");
+    private static final Path TEXTURES = Path.of("extended/src/main/resources/assets/spellbeasts/textures");
 
     private static final Ramp PAPER = Ramp.of("#A89D86", "#C6BCA6", "#DCD4C1", "#EAE4D5", "#F4F0E5", "#FBF9F2");
     private static final Ramp WOOD = Ramp.of("#24150F", "#372219", "#4A2E20", "#5B3A28", "#6C4731", "#7E563B");

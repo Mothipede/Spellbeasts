@@ -7,7 +7,7 @@ import java.util.Map;
 /** Pictures for the beast journal: the open book, and a small painted head of every creature, taken from its model. */
 final class Journal {
     /** The folder of its sprites, below the textures. */
-    static final String FOLDER = "gui/sprites/journal";
+    static final String FOLDER = "textures/gui/sprites/journal/";
     /** Side of a head picture. Five of them fit across a page, 24 pixels apart. */
     private static final int HEAD = 22;
     /** Each pixel of a head is the mean of this many samples each way, which gives the soft look of paint. */

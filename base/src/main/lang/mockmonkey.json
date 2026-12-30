@@ -1,0 +1,15 @@
+{
+  "entity.spellbeasts.mockmonkey": "Mockmonkey",
+  "entity.spellbeasts.mockmonkey_stone": "Thrown Stone",
+  "subtitles.spellbeasts.beast.mockmonkey.ambient": "Mockmonkey barks",
+  "subtitles.spellbeasts.beast.mockmonkey.hurt": "Mockmonkey hurts",
+  "subtitles.spellbeasts.beast.mockmonkey.death": "Mockmonkey dies",
+  "subtitles.spellbeasts.beast.mockmonkey.chatter": "Mockmonkey is about to attack",
+  "subtitles.spellbeasts.beast.mockmonkey.scream": "Mockmonkey screams",
+  "subtitles.spellbeasts.beast.mockmonkey.slam": "Fists hit the ground",
+  "subtitles.spellbeasts.beast.mockmonkey.claws": "Claws slash",
+  "subtitles.spellbeasts.beast.mockmonkey.rustle": "Mockmonkey hops",
+  "subtitles.spellbeasts.beast.mockmonkey.throw": "Mockmonkey throws",
+  "subtitles.spellbeasts.beast.mockmonkey.crack": "Stone breaks",
+  "subtitles.spellbeasts.beast.mockmonkey.catch": "Mockmonkey catches an arrow"
+}

@@ -10,11 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import javax.imageio.ImageIO;
+import kit.Mods;
 import kit.Render;
 
 /** Makes the creatures' sounds, see art/README.md. Every file comes out the same on each run, so git shows only what was changed. */
 public final class Main {
-    private static final Path SOUNDS = Path.of("src/main/resources/assets/spellbeasts/sounds"), PREVIEW = Path.of("build/art/voices");
+    private static final Path PREVIEW = Path.of("build/art/voices");
     /** See {@link Vorbis#encode}. At 8 the coding noise lies 19 decibels below the sound at the bottom and 11 at the top. */
     private static final double QUALITY = 8;
 
@@ -50,7 +51,7 @@ public final class Main {
         for (int i = 0; i < takes; i++) {
             float[] sound = recipe.apply(new Take(name, i)).finish(loudness);
             byte[] file = Vorbis.encode(sound, Sound.RATE, QUALITY);
-            Path path = SOUNDS.resolve(name + (takes > 1 ? i + 1 : "") + ".ogg");
+            Path path = Mods.asset("sounds/" + name + (takes > 1 ? i + 1 : "") + ".ogg");
             try {
                 Files.createDirectories(path.getParent());
                 Files.write(path, file);

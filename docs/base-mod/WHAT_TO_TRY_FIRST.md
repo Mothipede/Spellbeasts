@@ -7,7 +7,7 @@
 2. Type `/spellbeasts summon emberwolf` and fight it. Win, and an enchantment on up to four of your runed items goes up by one. The chat says which.
 3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: more to them, more attacks that use it, and two levels for a win.
 4. Put the enchanting table down. It makes maps now: an empty map, lapis, and one item from the land you want (cactus for the desert, for example). Hold the map and follow the coloured pawprints to a lair.
-5. Beat what lives there. While it is alive you can't dig through the walls.
+5. Beat what lives there. While it is alive you can't dig through the walls. The chest stays locked until then too, and the win has to be yours: if mostly lava, TNT or a pet killed the beast, you get nothing and a new one comes.
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
 
@@ -39,7 +39,7 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **A small extra** is waiting after your first win. Put it on a shelf and touch it.
 
 ## If something is too much
-Close the game and open `config/spellbeasts.json`. Every change has its own switch there. The old catching of beasts is all still in the mod, switched off, for the add-on: `"extended": true` brings it back.
+Close the game and open `config/spellbeasts.json`. Every change has its own switch there. The old catching of beasts is a mod of its own now, Spellbeasts Extended. Put its jar next to this one to have it back.
 
 ## What to tell me
 Which fights are too easy or too hard in diamond gear, which sounds are annoying, and which lairs look wrong. Those three are what I couldn't judge myself: I have looked at pictures of everything and the tests play the fights, but nobody has played it yet.

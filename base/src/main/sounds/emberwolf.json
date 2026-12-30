@@ -1,0 +1,10 @@
+{
+  "beast.emberwolf.ambient": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.ambient", "sounds": ["spellbeasts:emberwolf/ambient1", "spellbeasts:emberwolf/ambient2", "spellbeasts:emberwolf/ambient3", "spellbeasts:emberwolf/ambient4"]},
+  "beast.emberwolf.hurt": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.hurt", "sounds": ["spellbeasts:emberwolf/hurt1", "spellbeasts:emberwolf/hurt2", "spellbeasts:emberwolf/hurt3"]},
+  "beast.emberwolf.death": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.death", "sounds": ["spellbeasts:emberwolf/death1", "spellbeasts:emberwolf/death2"]},
+  "beast.emberwolf.growl": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.growl", "sounds": ["spellbeasts:emberwolf/growl1", "spellbeasts:emberwolf/growl2"]},
+  "beast.emberwolf.snap": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.snap", "sounds": ["spellbeasts:emberwolf/snap1", "spellbeasts:emberwolf/snap2"]},
+  "beast.emberwolf.howl": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.howl", "sounds": ["spellbeasts:emberwolf/howl1", "spellbeasts:emberwolf/howl2"]},
+  "beast.emberwolf.yelp": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.yelp", "sounds": ["spellbeasts:emberwolf/yelp1", "spellbeasts:emberwolf/yelp2", "spellbeasts:emberwolf/yelp3"]},
+  "beast.emberwolf.flare": {"subtitle": "subtitles.spellbeasts.beast.emberwolf.flare", "sounds": [{"name": "minecraft:item.firecharge.use", "type": "event", "pitch": 0.8, "volume": 0.6}]}
+}

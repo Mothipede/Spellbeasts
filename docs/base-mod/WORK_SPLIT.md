@@ -5,13 +5,13 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 ## For everyone
 - **Start from** `claude/project-thread-vrbnh9`, not from `main`. Push to your own branch. **Don't open a pull request.** Say when a branch is ready, and the core thread merges it into `claude/project-thread-vrbnh9`.
 - **Pushing to GitHub works** since 22:12 UTC. Push to your own branch after every step that compiles, and fetch `claude/project-thread-vrbnh9` for news now and then. Only if a push is refused: `git bundle create /tmp/<piece>.bundle origin/main..HEAD`, copied to `/mnt/project-files/git/<piece>.bundle`.
-- `. docs/base-mod/setup.sh` prepares the container. Then `sh ./gradlew assemble`, `sh ./gradlew runGameTest -Ptests=<name>`, `sh ./gradlew runClientGameTest -Pbeast=<id>` (pictures in `build/pictures`). Where the docs say `art\run.ps1 X`: `javac -d build/art/classes $(find art/kit art/beasts art/voices -name '*.java') && java -cp build/art/classes kit.Main X`.
+- `. docs/base-mod/setup.sh` prepares the container. Then `sh ./gradlew assemble`, `sh ./gradlew :base:runGameTest -Ptests=<name>`, `sh ./gradlew :base:runClientGameTest -Pbeast=<id>` (pictures in `base/build/pictures`). Where the docs say `art\run.ps1 X`: `javac -d build/art/classes $(find art/kit art/beasts art/voices -name '*.java') && java -cp build/art/classes kit.Main X`.
 - Edit only the files your piece owns. If you need a change in shared code, make it a small commit of its own and name it when you hand over.
-- Text goes in a new `src/main/lang/<piece>.json`, sounds in `src/main/sounds/<piece>.json`. Files are merged by the build; a key may only be in one of them. Put a new beast's journal texts there as well, not in `journal.json`.
+- Text goes in a new `base/src/main/lang/<piece>.json`, sounds in `base/src/main/sounds/<piece>.json`. Files are merged by the build; a key may only be in one of them. A new beast's journal texts go in `extended/src/main/lang/<piece>.json`.
 - New modules: one line at the end of the list in `Modules` and `ClientModules`. Git keeps both sides there.
 - Settings exist already in `SpellbeastsConfig`; use the one for your piece, don't add more without need.
 - After a failed test run, run only the failed tests again (`-Ptests=<name>`). The full run takes about 3.5 minutes. At the start of this work one test fails: `place_tests_broken_wagon` (a block floats). It belongs to piece 4.
-- Never delete original features. Switch them off or leave them; the core thread parks what goes to the add-on.
+- Never delete original features. What the base mod no longer has is in `extended/`.
 - Commit and push after every step that compiles. Containers are not kept.
 - Done: tests for your piece pass, you have **looked at** the pictures, and the branch is pushed. Say what you did not check.
 
@@ -22,8 +22,8 @@ Read `PLAN.md` first. Then `docs/ADDING_A_BEAST.md` for the code rules, `docs/FI
 - **Rare looks:** model parts named `rare_1` to `rare_24` are only drawn on a rare one. `<id>_rare.png` and `<id>_rare_glow.png` replace its textures if they exist.
 
 - **Runes** (`dev.spellbeasts.rune`): `RuneItems.FRAGMENT` and `RuneItems.RUNE` (`spellbeasts:rune_fragment`, `spellbeasts:rune`; four fragments make a rune), `Rewards.win(player, beastType, levels)` (called by itself when a player beats a beast), `Rewards.raiseAll(player, levels)`, `Runes.loseUse(player)`.
-- **`SpellbeastsConfig.isExtended()`**: false in the base mod. Everything for the add-on asks it: hunts, heat, essence, books, journal, hammers, big bosses, Bookwild, bait and sleep. Data files can have `"fabric:load_conditions": [{"condition": "spellbeasts:extended"}]`.
-- **Tests run with it on**, so that the old ones still pass. What only happens in the base mod goes in a class of tests that starts with `if (SpellbeastsConfig.isExtended()) { helper.succeed(); return; }`; name it `Base<Something>Tests` and run it with `-Pbase`.
+- **Two mods:** `base/` is the base mod. `extended/` is Spellbeasts Extended, built on it: hunts, heat, essence, books, journal, hammers, big bosses, Bookwild, bait and sleep. The base mod never names anything of Extended. Where Extended has to join in, the base mod has a hook, like `BeastExtra`, `BinderModule.KEYMASTERS` or `Fighter.TRICK_WORKED`.
+- **Tests:** `:base:runGameTest` runs the tests of the base mod alone, `:extended:runGameTest` those of both together. What only the base mod by itself does goes in a class named `Base<Something>Tests` that asks `Fixtures.isAlone()`.
 - In the base mod every beast notices players within 24 blocks at least, whatever `noticesWithin` says.
 - `group.beastsIn(biome)`: the beasts a lair in this biome can hold. The Gravemare is in the Nether's soul sand valleys too.
 

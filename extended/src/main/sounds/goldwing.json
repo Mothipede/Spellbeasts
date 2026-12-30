@@ -1,0 +1,3 @@
+{
+  "power.goldwing": {"subtitle": "subtitles.spellbeasts.power.goldwing", "sounds": [{"name": "minecraft:entity.experience_orb.pickup", "type": "event", "pitch": 1, "volume": 0.6}]}
+}

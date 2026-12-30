@@ -1,0 +1,9 @@
+{
+  "parent": "spellbeasts:something_out_there",
+  "display": {
+    "icon": {"id": "minecraft:campfire"},
+    "title": {"translate": "advancements.spellbeasts.red_hot.title"},
+    "description": {"translate": "advancements.spellbeasts.red_hot.description"}
+  },
+  "criteria": {"done": {"trigger": "spellbeasts:deed", "conditions": {"deed": "heated"}}}
+}

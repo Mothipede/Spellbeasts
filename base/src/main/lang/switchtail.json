@@ -1,0 +1,13 @@
+{
+  "entity.spellbeasts.switchtail": "Switchtail",
+  "entity.spellbeasts.tail_ring": "Tail Ring",
+  "subtitles.spellbeasts.beast.switchtail.ambient": "Switchtail mews",
+  "subtitles.spellbeasts.beast.switchtail.hurt": "Switchtail hurts",
+  "subtitles.spellbeasts.beast.switchtail.death": "Switchtail dies",
+  "subtitles.spellbeasts.beast.switchtail.attack": "Switchtail screeches",
+  "subtitles.spellbeasts.beast.switchtail.crack": "A tail cracks",
+  "subtitles.spellbeasts.beast.switchtail.tremble": "Switchtail trembles",
+  "subtitles.spellbeasts.beast.switchtail.trade": "Two trade places",
+  "subtitles.spellbeasts.beast.switchtail.ring_ready": "A ring lights up",
+  "subtitles.spellbeasts.beast.switchtail.ring_snap": "A ring snaps shut"
+}

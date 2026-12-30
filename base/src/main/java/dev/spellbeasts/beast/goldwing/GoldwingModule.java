@@ -1,0 +1,65 @@
+package dev.spellbeasts.beast.goldwing;
+
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastGroup;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModBlocks;
+import dev.spellbeasts.util.ModEntities;
+import dev.spellbeasts.util.ModSounds;
+import java.util.Set;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+
+/** The Goldwing: a magpie that steals, with its nest and its feathers. */
+public final class GoldwingModule {
+    static final int GOLD = 0xF5C63C;
+
+    static final SoundEvent RATTLE = ModSounds.register("beast.goldwing.rattle");
+    static final SoundEvent WINGS = ModSounds.register("beast.goldwing.wings");
+    static final SoundEvent GLINT = ModSounds.register("beast.goldwing.glint");
+    static final SoundEvent STEAL = ModSounds.register("beast.goldwing.steal");
+    static final SoundEvent FEATHERS = ModSounds.register("beast.goldwing.feathers");
+    /** Of a rare one, when it spins. */
+    static final SoundEvent BLADES = ModSounds.register("beast.goldwing.blades");
+    static final SoundEvent NEST = ModSounds.register("beast.goldwing.nest");
+    static final SoundEvent HURT = ModSounds.register("beast.goldwing.hurt");
+    static final SoundEvent DEATH = ModSounds.register("beast.goldwing.death");
+
+    public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
+            .size(1.1F, 1.5F).health(95).speed(3)
+            .sounds(RATTLE, HURT, DEATH)
+            .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
+            .color(GOLD)
+            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
+            .rareAttacks(Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL).rareScale(1.5F)
+            .register();
+
+    public static final EntityType<GoldFeather> FEATHER = ModEntities.fleeting("gold_feather", GoldFeather::new, 0.3F, 0.3F, 4, 10);
+
+    public static final Block NEST_BLOCK = ModBlocks.register("goldwing_nest", GoldwingNest::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.WOOD).strength(0.4F).sound(BlockSoundSets.AZALEA_LEAVES).noOcclusion().ignitedByLava()
+            .pushReaction(PushReaction.IMMOVEABLE));
+    static final BlockEntityType<GoldwingNestEntity> NEST_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
+            Spellbeasts.id("goldwing_nest"), new BlockEntityType<>(GoldwingNestEntity::new, Set.of(NEST_BLOCK)));
+    public static final Item NEST_ITEM = ModItems.register("goldwing_nest", properties -> new BlockItem(NEST_BLOCK, properties),
+            new Item.Properties().useBlockDescriptionPrefix());
+
+    private GoldwingModule() {
+    }
+
+    /** Loading this class has already registered everything. */
+    public static void register() {
+    }
+}

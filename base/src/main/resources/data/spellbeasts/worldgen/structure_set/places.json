@@ -1,0 +1,10 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread", "salt": 318846027, "spacing": 32, "separation": 12,
+    "exclusion_zone": {"other_set": "minecraft:villages", "chunk_count": 8}
+  },
+  "structures": [
+    {"structure": "spellbeasts:hunters_hide", "weight": 1},
+    {"structure": "spellbeasts:broken_wagon", "weight": 1}
+  ]
+}

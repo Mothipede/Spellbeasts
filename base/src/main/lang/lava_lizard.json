@@ -1,0 +1,18 @@
+{
+  "entity.spellbeasts.lava_lizard": "Slagmaw",
+  "entity.spellbeasts.lava_lizard_glob": "Molten Rock",
+  "subtitles.spellbeasts.beast.lava_lizard.ambient": "Slagmaw simmers",
+  "subtitles.spellbeasts.beast.lava_lizard.hurt": "Slagmaw hurts",
+  "subtitles.spellbeasts.beast.lava_lizard.death": "Slagmaw dies",
+  "subtitles.spellbeasts.beast.lava_lizard.hiss": "Slagmaw is about to attack",
+  "subtitles.spellbeasts.beast.lava_lizard.snap": "Slagmaw snaps",
+  "subtitles.spellbeasts.beast.lava_lizard.lash": "Slagmaw lashes out",
+  "subtitles.spellbeasts.beast.lava_lizard.gargle": "Molten rock gurgles",
+  "subtitles.spellbeasts.beast.lava_lizard.spit": "Slagmaw spits",
+  "subtitles.spellbeasts.beast.lava_lizard.splat": "Molten rock bursts",
+  "subtitles.spellbeasts.beast.lava_lizard.inhale": "Slagmaw breathes in",
+  "subtitles.spellbeasts.beast.lava_lizard.roar": "Slagmaw breathes fire",
+  "subtitles.spellbeasts.beast.lava_lizard.choke": "Slagmaw chokes on its fire",
+  "subtitles.spellbeasts.beast.lava_lizard.slam": "Slagmaw slams the ground",
+  "subtitles.spellbeasts.beast.lava_lizard.erupt": "The ground erupts"
+}

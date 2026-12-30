@@ -1,0 +1,3 @@
+{
+  "power.leadtoad": {"subtitle": "subtitles.spellbeasts.power.leadtoad", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.7}]}
+}
