@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -21,13 +22,13 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.StructureManager;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -45,8 +46,8 @@ public final class LairKeeper {
     private static final int NEAR = 24;
     /** As far as the beast may have run from its lair. If it isn't loaded within this, it is gone. */
     private static final int STRAY = 32;
-    /** A beast that dies with nobody this near had an accident, and comes back. */
-    private static final double WITNESS = 64;
+    /** How long a lair is empty after its beast died without a fight, in ticks. */
+    private static final int REST = 200;
 
     static void register() {
         ServerTickEvents.END_LEVEL_TICK.register(level -> {
@@ -62,8 +63,7 @@ public final class LairKeeper {
         });
         ServerLivingEntityEvents.AFTER_DEATH.register((dead, source) -> {
             if (dead instanceof BeastEntity beast && beast.level() instanceof ServerLevel level) {
-                leave(level, beast, beast.getKillCredit() instanceof ServerPlayer
-                        || level.getNearestPlayer(beast.getX(), beast.getY(), beast.getZ(), WITNESS, false) != null);
+                leave(level, beast, beast.winner() != null);
             }
         });
         // Caught in a book, for example. In Peaceful it is only gone for a while.
@@ -115,7 +115,7 @@ public final class LairKeeper {
         LairStructure lair = (LairStructure) start.getStructure();
         LairStates states = LairStates.of(level);
         LairStates.State state = states.getOrCreate(lair.group(), start.getChunkPos());
-        if (state.isBeaten() || state.beast() != null && level.getEntity(state.beast()) != null) {
+        if (state.isBeaten() || state.isResting(level.getGameTime()) || state.beast() != null && level.getEntity(state.beast()) != null) {
             return;
         }
         LairPiece room = start.getPieces().stream().filter(piece -> piece instanceof LairPiece part && part.home() != null)
@@ -168,8 +168,21 @@ public final class LairKeeper {
     private static void leave(ServerLevel level, BeastEntity beast, boolean beaten) {
         LairStates states = LairStates.of(level);
         LairStates.State state = states.homeOf(beast.getUUID());
-        if (state != null && beaten) {
+        if (state == null) {
+            return;
+        }
+        // The rest of its pack has to be beaten too. What isn't saved is only a trick of its own.
+        BeastEntity mate = level.getEntitiesOfClass(BeastEntity.class, beast.getBoundingBox().inflate(STRAY),
+                other -> other != beast && other.isAlive() && other.beastType() == beast.beastType() && other.shouldBeSaved())
+                .stream().min(Comparator.comparingDouble(beast::distanceToSqr)).orElse(null);
+        if (mate != null) {
+            states.moveIn(state, mate.getUUID(), state.kind(), state.isRare());
+        } else if (beaten) {
             states.beaten(state);
+        } else if (beast.isDeadOrDying()) {
+            state.restUntil(level.getGameTime() + REST);
+            level.players().stream().filter(player -> player.distanceTo(beast) < STRAY)
+                    .forEach(player -> player.sendSystemMessage(Component.translatable("message.spellbeasts.lair.unfair")));
         }
     }
 
@@ -196,12 +209,21 @@ public final class LairKeeper {
 
     // Walls
 
-    /** Whether this block is a wall of a lair whose beast lives. Chests, webs and what players have placed are none. */
+    /** Whether this is the chest of a lair whose beast lives. Then it neither opens nor breaks, and nothing is in it yet. */
+    public static boolean isShut(RandomizableContainer chest) {
+        return chest.getLootTable() != null && isLivedIn(chest.getLevel(), chest.getBlockPos());
+    }
+
+    /** Whether this block is a wall or the chest of a lair whose beast lives. Webs and what players have placed are none. */
     private static boolean holds(Level level, BlockPos pos, BlockState state) {
-        if (!SpellbeastsConfig.get().lairWallsHold || state.getCollisionShape(level, pos).isEmpty()
-                || level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity) {
-            return false;
+        if (level.getBlockEntity(pos) instanceof RandomizableContainer chest) {
+            return isShut(chest);
         }
+        return SpellbeastsConfig.get().lairWallsHold && !state.getCollisionShape(level, pos).isEmpty() && isLivedIn(level, pos);
+    }
+
+    /** Whether the beast of the lair here lives, and no player has put this block there. */
+    private static boolean isLivedIn(Level level, BlockPos pos) {
         StructureStart start = Lairs.at(level, pos);
         if (start == null) {
             return false;

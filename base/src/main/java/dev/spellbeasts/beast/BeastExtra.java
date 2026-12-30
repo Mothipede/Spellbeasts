@@ -131,7 +131,7 @@ public class BeastExtra {
     protected void onDeath(ServerLevel level, DamageSource source) {
         // The last of a pack: what it carries goes to nobody else.
         if (beast.holdsPower() && !beast.onPowerLeaves(level, false)
-                && beast.getKillCredit() instanceof ServerPlayer winner && winner.level() == level) {
+                && beast.winner() instanceof ServerPlayer winner) {
             Rewards.beaten(winner, beast);
         }
     }
