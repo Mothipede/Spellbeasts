@@ -94,7 +94,7 @@ Every beast has two skins, A and B, with the same shape and movements. Which one
 | Emberwolf | charred black | rust brown | blue fire, on black or on ash | x1.2 |
 | Razorback | brown | grey | black or dark red, red eyes, nine swords | x1.15 (the swords don't grow) |
 | Goldwing | black and white | black and grey | black or dark brown, long gold blades in wings and tail | x1.5 |
-| Stormheron | storm blue with a comb of quills | black as night | the tall shape of Long Thunder, covered in sparking quills | x1.35 |
+| Stormheron | storm blue with a comb of quills | black as night | the tall shape of Long Thunder, with long sparking quills on head and neck | x1.35 |
 | Anvilback | iron | bronze | charred and glowing inside, a helmet, spikes, a hammer in its crown | x1.15 |
 | Quarrymole | dark brown | clay brown | black or slate blue, a miner's cap with a light, shovels in its back | x1.25 |
 | Hushmoth | ash grey | bark brown | black or ash, the hems of its wings on fire | x1.35 |
@@ -201,7 +201,7 @@ It takes one gem or ingot from your inventory, 2 from level III. Then it flies t
 
 **Look:** a heron, 0.9 x 2.4, all legs and neck. Body 8x8x13, neck in three pieces 3x6x3, head 4x4x6, beak 1x1x10, a comb of quills down its head, neck and back, legs 2x17x2, wings 3.5 across when open. Slate `#4B5F78` `#6A829C`, belly `#D9E4EA`, beak `#E3B23C`, crest glow `#6FC7F2`.
 Sparks climb its quills before each bolt, and leave them for the sky when it falls.
-**A rare one** has the shape of Long Thunder: tall, with long sparking quills all over its head, neck and back. They catch a charge when it calls. What is left goes into the ground where a dive ends.
+**A rare one** has the shape of Long Thunder: tall, with long sparking quills on its head and neck. They catch a charge when it calls. What is left goes into the ground where a dive ends.
 **Sound:** call `item.trident.thunder` (0.6, quiet) under `block.beacon.activate` (1.8).
 **Lives in** rivers, beaches, swamps, mangroves. Night, and any time in rain.
 **Health** 115. **Speed** 3.4. Stays 10 to 14 away.
