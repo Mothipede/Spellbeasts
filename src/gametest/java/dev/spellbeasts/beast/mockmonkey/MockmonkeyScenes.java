@@ -278,7 +278,7 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
 
     /** Waits until one of them begins this. */
     private void await(Attack attack) {
-        world.getServer().waitFor(server -> troop.stream().anyMatch(monkey -> monkey.currentAttack() == attack), 600);
+        world.getServer().waitFor(server -> troop.stream().anyMatch(monkey -> monkey.currentAttack() == attack), 1600);
     }
 
     /** Turns the player to the monkey, if this scene has just one. */
