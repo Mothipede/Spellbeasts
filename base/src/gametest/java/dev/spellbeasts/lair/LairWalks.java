@@ -1,7 +1,6 @@
 package dev.spellbeasts.lair;
 
 import dev.spellbeasts.beast.BeastGroup;
-import dev.spellbeasts.lair.DesertHalls.Look;
 import dev.spellbeasts.test.Gallery;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -23,20 +22,18 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.Nullable;
 
 /**
- * Walks through the drafts, each in a normal world that has made its lair by itself, from where one first sees it to the chest:
+ * Walks through lairs, each in a normal world that has made its lair by itself, from where one first sees it to the chest:
  * {@code -Pbeast=lair_walks:burrow}. The frames end up in {@code build/pictures/walk_<name>}.
  */
 public final class LairWalks implements FabricClientGameTest {
     /**
-     * @param look a hall to put in the place of the one that is there, or null
      * @param way  the eyes of whoever walks, in the coordinates of the piece
      * @param end  what they look at last
      * @param cut  where the rock ends in the picture of the lair cut open: from which z on, up to which x
      */
-    private record Walk(String name, BeastGroup group, String biome, Class<? extends LairPiece> piece, @Nullable Look look, double[][] way, double[] end, int[]... cut) {
+    private record Walk(String name, BeastGroup group, String biome, Class<? extends LairPiece> piece, double[][] way, double[] end, int[]... cut) {
     }
 
     private static final double[][] DESERT = {{-14, 6, -46}, {-3, 3, -20}, {6, 1.6, -2}, {12, 1.6, 8}, {19, 1.6, 15}, {20, 0.6, 19}, {20, -4.4, 24}, {20, -11.2, 31}, {21, -11.4, 33.5},
@@ -46,15 +43,13 @@ public final class LairWalks implements FabricClientGameTest {
 
     private static List<Walk> walks() {
         List<Walk> walks = new ArrayList<>();
-        for (Look look : Look.values()) {
-            walks.add(new Walk("hall_" + look.name().toLowerCase(Locale.ROOT), BeastGroup.DESERT, "desert", DesertLair.Piece.class, look, DESERT, new double[] {20, -11, 66}, new int[] {-99, 20}, new int[] {36, 26}));
-        }
-        walks.add(new Walk("burrow", BeastGroup.CAVES, "", BurrowLair.Piece.class, null, new double[][] {{24, 2.6, 2}, {22, 1.8, 10}, {22, 1.6, 18}, {22, 1.6, 26}, {15.3, -0.4, 32},
+        walks.add(new Walk("desert", BeastGroup.DESERT, "desert", DesertLair.Piece.class, DESERT, new double[] {20, -11, 66}, new int[] {-99, 20}, new int[] {36, 26}, new int[] {41, 20}));
+        walks.add(new Walk("burrow", BeastGroup.CAVES, "", BurrowLair.Piece.class, new double[][] {{24, 2.6, 2}, {22, 1.8, 10}, {22, 1.6, 18}, {22, 1.6, 26}, {15.3, -0.4, 32},
                 {15.3, -2.4, 37}, {20, -4.4, 43}, {22, -4.4, 53}}, new double[] {22, -5.5, 70}, new int[] {-99, 22}, new int[] {27, 16}, new int[] {42, 22}));
-        walks.add(new Walk("library", BeastGroup.CAVES, "", LibraryLair.Piece.class, null, new double[][] {{23, 2.6, 2}, {20, 1.8, 10}, {20, 1.6, 25}, {20, -6.2, 33}, {21, -6.4, 35.5},
+        walks.add(new Walk("library", BeastGroup.CAVES, "", LibraryLair.Piece.class, new double[][] {{23, 2.6, 2}, {20, 1.8, 10}, {20, 1.6, 25}, {20, -6.2, 33}, {21, -6.4, 35.5},
                 {26, -6.4, 36}, {27, -6.4, 40}, {26, -6.4, 45}, {20, -6.4, 54}}, new double[] {20, -5, 69}, new int[] {-99, 20}, new int[] {34, 27}, new int[] {42, 20}));
         // Heights above 20 count from the surface: the sea is not equally deep everywhere.
-        walks.add(new Walk("sunken", BeastGroup.WATER, "deep_ocean", SunkenLair.Piece.class, null, new double[][] {{0, 103, -26}, {12, 102, -8}, {20, 99, 4}, {27, 17, 16}, {27, 12, 25}, {27, 4, 27},
+        walks.add(new Walk("sunken", BeastGroup.WATER, "deep_ocean", SunkenLair.Piece.class, new double[][] {{0, 103, -26}, {12, 102, -8}, {20, 99, 4}, {27, 17, 16}, {27, 12, 25}, {27, 4, 27},
                 {27, -4, 26}, {27, -6, 23}}, new double[] {27, -7, 47}, new int[] {-99, 27}));
         return walks;
     }
@@ -101,11 +96,6 @@ public final class LairWalks implements FabricClientGameTest {
         List<Vec3> eyes = world.getServer().computeOnServer(server -> {
             ServerLevel level = server.overworld();
             piece.getBoundingBox().inflatedBy(48).intersectingChunks().forEach(chunk -> level.getChunk(chunk.x(), chunk.z()));
-            if (walk.look != null) {
-                DesertHalls hall = DesertHalls.in(piece, walk.look);
-                BlockPos at = piece.entrance();
-                hall.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), BoundingBox.infinite(), ChunkPos.containing(at), at);
-            }
             // No beast, no guards: only the building.
             level.getEntitiesOfClass(net.minecraft.world.entity.Mob.class, net.minecraft.world.phys.AABB.of(piece.getBoundingBox().inflatedBy(20))).forEach(net.minecraft.world.entity.Entity::discard);
             return eyes(level, piece, walk);
@@ -133,7 +123,7 @@ public final class LairWalks implements FabricClientGameTest {
                     for (int y = -34; y <= 50; y++) {
                         BlockPos pos = piece.inWorld(new BlockPos(x, y, z));
                         // The skeleton stays whole.
-                        if (walk.look == null || y < 0 || !piece.getBoundingBox().isInside(pos) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.SAND)) {
+                        if (walk.group != BeastGroup.DESERT || y < 0 || !piece.getBoundingBox().isInside(pos) || level.getBlockState(pos).is(net.minecraft.tags.BlockTags.SAND)) {
                             level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 2 | 16);
                         }
                     }
@@ -181,7 +171,9 @@ public final class LairWalks implements FabricClientGameTest {
                 double part = (i - eyes.size() + 1) / (double) TURN;
                 double turned = 360 * part * part * (3 - 2 * part);
                 yaw += (Mth.wrapDegrees(wantedYaw + turned - yaw)) * 0.5;
-                pitch += ((part > 0.85 ? wantedPitch : -8) - pitch) * 0.1;
+                // Up through the glass as well, where there is some.
+                boolean isUp = walk.group == BeastGroup.DESERT && part > 0.3 && part < 0.7;
+                pitch += ((part > 0.85 ? wantedPitch : isUp ? -65 : -8) - pitch) * 0.1;
             }
             if (i % 24 == 0) {
                 // The server has to come along, or it wouldn't send the land.
