@@ -269,7 +269,7 @@ public final class RockBeetleTests {
         BeastEntity beetle = helper.spawn(RockBeetleModule.TYPE.entity(), START);
         beetle.setBeastLevel(3);
         beetle.setRare(rare);
-        helper.assertValueEqual(beetle.getMaxHealth(), rare ? 165F : 110F, "health");
+        helper.assertValueEqual(beetle.getMaxHealth(), rare ? 255F : 170F, "health");
         beetle.setPersistenceRequired();
         beetle.setTarget(player);
         Set<String> rareOnes = RockBeetleModule.TYPE.rareAttacks().stream().map(Attack::name).collect(Collectors.toSet());

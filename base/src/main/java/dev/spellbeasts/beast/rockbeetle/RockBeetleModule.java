@@ -33,7 +33,7 @@ public final class RockBeetleModule {
     static final SoundEvent SHATTER = sound("shatter");
 
     public static final BeastType<RockBeetle> TYPE = BeastType.builder("rock_beetle", RockBeetle::new)
-            .size(1.6F, 1.2F).health(110).speed(2.8F)
+            .size(1.6F, 1.2F).health(170).speed(2.8F)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.8))
             .color(0xE0523A)

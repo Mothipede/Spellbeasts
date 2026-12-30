@@ -94,8 +94,6 @@ public class RockBeetle extends BeastEntity {
     private boolean hasLanded;
     /** What it has in its mouth. */
     private BlockState mouthful = Blocks.COBBLED_DEEPSLATE.defaultBlockState();
-    private @Nullable Attack lastRare;
-    private boolean lastWasRare;
 
     public RockBeetle(EntityType<? extends RockBeetle> type, Level level) {
         super(type, level);
@@ -109,41 +107,32 @@ public class RockBeetle extends BeastEntity {
 
     // Choosing
 
+    /**
+     * Whoever is near is heaved over its back, and it rushes after them. It rather eats when nobody stands at its mouth, but
+     * it has to do so sometimes. Of what only a rare one can do, the crystals are for those who crowd it, the ceiling and
+     * the three rushes for those who don't, and never two of them in a row.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         // A look at the target costs little, but not in every tick.
-        if (distance > SPEW.reach() || tickCount % 2 != 0 || !hasLineOfSight(target)) {
+        if (distance > ROCKFALL.reach() || tickCount % 2 != 0 || !hasLineOfSight(target)) {
             return null;
         }
-        Attack next = isRare() && !lastWasRare ? pickRare(distance) : null;
-        lastWasRare = next != null;
-        if (next == null) {
-            next = pickCommon(distance);
-        } else {
-            lastRare = next;
-        }
+        boolean isNear = distance < BITE.reach() + getBbWidth() / 2;
+        boolean isHungry = tickCount >= noMealBefore && attacksSinceMeal >= HUNGRY_AFTER && onGround();
+        boolean canDoMore = isRare() && lastAttack() != null && !RARE.contains(lastAttack());
+        Attack next = choose()
+                .add(isNear, BITE, 3)
+                .add(isHungry && distance <= SPEW.reach(), SPEW, isNear ? 1.5 * (attacksSinceMeal - 1) : 5)
+                .add(distance >= RUSH_FROM && distance <= RUSH.reach() + 1, RUSH, 4)
+                .add(canDoMore && distance < 5 && !isBare(), SHATTER, isCrowded() ? 8 : 3)
+                .add(canDoMore && distance >= RUSH_FROM && distance <= RAMPAGE.reach(), RAMPAGE, 5)
+                .add(canDoMore, ROCKFALL, isNear ? 1 : isKeptAway() ? 7 : 4)
+                .pick();
         if (next != null) {
             attacksSinceMeal = next == SPEW ? 0 : attacksSinceMeal + 1;
         }
         return next;
-    }
-
-    private @Nullable Attack pickCommon(double distance) {
-        boolean isHungry = tickCount >= noMealBefore && attacksSinceMeal >= HUNGRY_AFTER;
-        if (isHungry && onGround()) {
-            return SPEW;
-        }
-        if (distance < BITE.reach() + getBbWidth() / 2) {
-            return BITE;
-        }
-        return distance >= RUSH_FROM && distance <= RUSH.reach() + 1 ? RUSH : null;
-    }
-
-    /** Never the same one twice in a row, and the crystals only if it has any, at someone who is near enough for them. */
-    private @Nullable Attack pickRare(double distance) {
-        List<Attack> fitting = RARE.stream().filter(attack -> attack != lastRare
-                && (attack == SHATTER ? distance < 5 && !isBare() : attack != RAMPAGE || distance >= RUSH_FROM && distance <= RAMPAGE.reach())).toList();
-        return fitting.isEmpty() ? null : fitting.get(random.nextInt(fitting.size()));
     }
 
     @Override
