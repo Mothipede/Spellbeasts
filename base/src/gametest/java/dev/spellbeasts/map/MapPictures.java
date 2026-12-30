@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -79,20 +80,19 @@ public final class MapPictures implements FabricClientGameTest {
         });
         mouse(-20, -20);
         sheet.shoot("table, empty");
-        mouse(66 + 8, 14 + 17 + 8);
-        sheet.shoot("table, pointing at a place");
-        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.CACTUS, 5), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 2)));
+        over(MapTableMenu.PLACE);
+        sheet.shoot("table, pointing at an empty slot");
+        put(Map.of(MapTableMenu.PLACE, new ItemStack(Items.BONE, 5), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 2)));
         mouse(-20, -20);
         sheet.shoot("table, something is missing");
         put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI, 9)));
-        mouse(110, 60);
+        over(MapTableMenu.RESULT);
         sheet.shoot("table, ready");
         context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         context.waitTicks(5);
-        mouse(16, 56);
-        sheet.shoot("table, the map");
+        sheet.shoot("table, the map in hand");
         boolean isMade = world.getServer().computeOnServer(server ->
-                LairMapItem.groupOf(player(server).containerMenu.getSlot(MapTableMenu.MAP).getItem()) == BeastGroup.DESERT);
+                LairMapItem.groupOf(player(server).containerMenu.getCarried()) == BeastGroup.DESERT);
         if (!isMade) {
             throw new AssertionError("The click made no map");
         }
@@ -169,6 +169,11 @@ public final class MapPictures implements FabricClientGameTest {
     private void put(Map<Integer, ItemStack> stacks) {
         world.getServer().runOnServer(server -> stacks.forEach((slot, stack) -> player(server).containerMenu.getSlot(slot).set(stack)));
         context.waitTicks(10);
+    }
+
+    private void over(int slot) {
+        Slot at = world.getServer().computeOnServer(server -> player(server).containerMenu.getSlot(slot));
+        mouse(at.x + 8, at.y + 8);
     }
 
     /** Moves the mouse to this place, counted from the corner of the open screen as in the game's own code. */

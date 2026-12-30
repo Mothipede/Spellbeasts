@@ -11,24 +11,37 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import org.jspecify.annotations.Nullable;
 
-/** What an enchanting table does instead of enchanting: a blank map, lapis and something from the place you want make a map to a lair. */
+/** What an enchanting table does instead of enchanting: a blank map, lapis and something that stands for a land make a map to a lair there. */
 public final class MapTableMenu extends AbstractContainerMenu {
     public static final int MAP = 0;
     public static final int LAPIS = 1;
-    /** The slot for the item from the place. */
+    /** The slot for the thing that stands for a land. */
     public static final int PLACE = 2;
+    /** Where the finished map is taken from. */
+    public static final int RESULT = 3;
     private static final int INPUTS = 3;
+    private static final int OWN_SLOTS = 4;
     public static final int LAPIS_COST = 3;
 
-    private final Container inputs = new SimpleContainer(INPUTS);
+    private final Container inputs = new SimpleContainer(INPUTS) {
+        @Override
+        public void setChanged() {
+            super.setChanged();
+            slotsChanged(this);
+        }
+    };
+    private final ResultContainer result = new ResultContainer();
     private final ContainerLevelAccess access;
+    private final Player player;
+    /** When it last made its sound, because a shift-click makes several maps at once. */
+    private long lastSound;
 
     /** On the client. */
     MapTableMenu(int containerId, Inventory inventory) {
@@ -38,29 +51,42 @@ public final class MapTableMenu extends AbstractContainerMenu {
     public MapTableMenu(int containerId, Inventory inventory, ContainerLevelAccess access) {
         super(MapsModule.MAP_TABLE, containerId);
         this.access = access;
-        // One blank map at a time, because the finished map takes its place.
-        addSlot(new InputSlot(MAP, 8, 1, Spellbeasts.id("container/slot/map")) {
+        player = inventory.player;
+        // Around the book: lapis on its left, the thing on its right, the map below, and the finished one next to that.
+        addSlot(new InputSlot(MAP, 80, 51, Spellbeasts.id("container/slot/map")) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.MAP);
             }
         });
-        addSlot(new InputSlot(LAPIS, 26, Item.DEFAULT_MAX_STACK_SIZE, Identifier.withDefaultNamespace("container/slot/lapis_lazuli")) {
+        addSlot(new InputSlot(LAPIS, 40, 22, Identifier.withDefaultNamespace("container/slot/lapis_lazuli")) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return stack.is(Items.LAPIS_LAZULI);
             }
         });
-        addSlot(new InputSlot(PLACE, 44, Item.DEFAULT_MAX_STACK_SIZE, null) {
+        addSlot(new InputSlot(PLACE, 120, 22, null) {
             @Override
             public boolean mayPlace(ItemStack stack) {
                 return groupFor(stack) != null;
             }
         });
+        addSlot(new Slot(result, 0, 145, 51, Slot.Section.RESULT) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return false;
+            }
+
+            @Override
+            public void onTake(Player taker, ItemStack stack) {
+                pay(taker);
+                super.onTake(taker, stack);
+            }
+        });
         addStandardInventorySlots(inventory, 8, 84);
     }
 
-    /** The place that this item comes from, or null if it doesn't stand for any. */
+    /** The land that this item stands for, or null if it doesn't stand for any. */
     public static @Nullable BeastGroup groupFor(ItemStack stack) {
         for (BeastGroup group : BeastGroup.values()) {
             if (stack.is(group.mapItem())) {
@@ -70,31 +96,38 @@ public final class MapTableMenu extends AbstractContainerMenu {
         return null;
     }
 
-    /** The place whose item lies in the table. */
+    /** The land whose item lies in the table. */
     public @Nullable BeastGroup group() {
         return groupFor(inputs.getItem(PLACE));
     }
 
-    /** Whether everything for a map is there. */
-    public boolean isReady(Player player) {
-        return inputs.getItem(MAP).is(Items.MAP) && group() != null
-                && (inputs.getItem(LAPIS).getCount() >= LAPIS_COST || player.hasInfiniteMaterials());
+    public boolean hasLapis() {
+        return inputs.getItem(LAPIS).getCount() >= LAPIS_COST || player.hasInfiniteMaterials();
     }
 
-    /** The only button makes the map. */
+    /** Lays the finished map out as soon as everything is there. Only on the server, which then tells the client. */
     @Override
-    public boolean clickMenuButton(Player player, int button) {
-        if (button != 0 || !isReady(player)) {
-            return false;
-        }
+    public void slotsChanged(Container container) {
+        super.slotsChanged(container);
         access.execute((level, pos) -> {
-            ItemStack map = LairMapItem.of(group());
-            inputs.getItem(LAPIS).consume(LAPIS_COST, player);
-            inputs.getItem(PLACE).consume(1, player);
-            inputs.setItem(MAP, map);
-            level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1, level.getRandom().nextFloat() * 0.1F + 0.9F);
+            BeastGroup group = group();
+            boolean isReady = group != null && hasLapis() && inputs.getItem(MAP).is(Items.MAP);
+            result.setItem(0, isReady ? LairMapItem.of(group) : ItemStack.EMPTY);
+            broadcastChanges();
         });
-        return true;
+    }
+
+    private void pay(Player taker) {
+        inputs.getItem(MAP).consume(1, taker);
+        inputs.getItem(LAPIS).consume(LAPIS_COST, taker);
+        inputs.getItem(PLACE).consume(1, taker);
+        inputs.setChanged();
+        access.execute((level, pos) -> {
+            if (lastSound != level.getGameTime()) {
+                lastSound = level.getGameTime();
+                level.playSound(null, pos, SoundEvents.ENCHANTMENT_TABLE_USE, SoundSource.BLOCKS, 1, level.getRandom().nextFloat() * 0.1F + 0.9F);
+            }
+        });
     }
 
     @Override
@@ -103,7 +136,7 @@ public final class MapTableMenu extends AbstractContainerMenu {
         ItemStack stack = slot.getItem();
         ItemStack before = stack.copy();
         // Each input only takes its own kind, so the game finds the right one.
-        if (stack.isEmpty() || !(index < INPUTS ? moveItemStackTo(stack, INPUTS, slots.size(), true) : moveItemStackTo(stack, 0, INPUTS, false))) {
+        if (stack.isEmpty() || !(index < OWN_SLOTS ? moveItemStackTo(stack, OWN_SLOTS, slots.size(), true) : moveItemStackTo(stack, 0, INPUTS, false))) {
             return ItemStack.EMPTY;
         }
         if (stack.isEmpty()) {
@@ -115,6 +148,12 @@ public final class MapTableMenu extends AbstractContainerMenu {
         return before;
     }
 
+    /** A double click on a map doesn't collect the finished one. */
+    @Override
+    public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+        return slot.container != result && super.canTakeItemForPickAll(stack, slot);
+    }
+
     @Override
     public boolean stillValid(Player player) {
         return stillValid(access, player, Blocks.ENCHANTING_TABLE);
@@ -123,23 +162,18 @@ public final class MapTableMenu extends AbstractContainerMenu {
     @Override
     public void removed(Player player) {
         super.removed(player);
+        // The map that wasn't taken isn't paid for.
+        result.removeItemNoUpdate(0);
         access.execute((level, pos) -> clearContainer(player, inputs));
     }
 
-    /** One of the three in a row under the book. */
+    /** One of the three things that a map is made of. */
     private abstract class InputSlot extends Slot {
-        private final int most;
         private final @Nullable Identifier icon;
 
-        private InputSlot(int index, int x, int most, @Nullable Identifier icon) {
-            super(inputs, index, x, 48, Slot.Section.INPUT);
-            this.most = most;
+        private InputSlot(int index, int x, int y, @Nullable Identifier icon) {
+            super(inputs, index, x, y, Slot.Section.INPUT);
             this.icon = icon;
-        }
-
-        @Override
-        public int getMaxStackSize() {
-            return most;
         }
 
         @Override

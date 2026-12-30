@@ -30,6 +30,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.EnchantmentMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -56,18 +57,62 @@ public final class MapTests {
         MapTableMenu menu = open(helper, player);
         menu.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP));
         menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, 2));
-        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(Items.CACTUS, 2));
-        helper.assertFalse(menu.clickMenuButton(player, 0), "Two lapis are not enough");
+        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(Items.BONE, 2));
+        helper.assertFalse(menu.getSlot(MapTableMenu.RESULT).hasItem(), "Two lapis are not enough");
         menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, 5));
-        helper.assertTrue(menu.clickMenuButton(player, 0), "Everything is there");
-        ItemStack map = menu.getSlot(MapTableMenu.MAP).getItem();
-        helper.assertTrue(LairMapItem.groupOf(map) == BeastGroup.DESERT, "Cactus should make a desert map, got " + map);
+        ItemStack shown = menu.getSlot(MapTableMenu.RESULT).getItem();
+        helper.assertTrue(LairMapItem.groupOf(shown) == BeastGroup.DESERT, "A bone should make a map of the dry lands, got " + shown);
+        menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(LairMapItem.groupOf(menu.getCarried()) == BeastGroup.DESERT, "The click took " + menu.getCarried());
+        helper.assertFalse(menu.getSlot(MapTableMenu.MAP).hasItem(), "The empty map is used up");
         helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 2, "lapis left");
-        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 1, "cactus left");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 1, "bones left");
         helper.assertValueEqual(player.experienceLevel, 0, "experience");
-        helper.assertFalse(menu.clickMenuButton(player, 0), "The finished map isn't a blank one");
+        helper.assertFalse(menu.getSlot(MapTableMenu.RESULT).hasItem(), "Nothing is left to make a second one of");
         player.closeContainer();
-        helper.assertTrue(player.getInventory().contains(stack -> LairMapItem.groupOf(stack) != null), "Closing gives the map back");
+        helper.assertValueEqual(maps(player), 1, "maps after closing");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** A finished map that isn't taken costs nothing, and is gone as soon as something is missing. */
+    @GameTest
+    public void aMapThatIsNotTakenIsNotMade(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MapTableMenu menu = open(helper, player);
+        fill(menu, 1, 3, 1);
+        helper.assertTrue(menu.getSlot(MapTableMenu.RESULT).hasItem(), "Everything is there");
+        menu.clicked(MapTableMenu.PLACE, 0, ContainerInput.PICKUP, player);
+        helper.assertFalse(menu.getSlot(MapTableMenu.RESULT).hasItem(), "The kelp was taken out again");
+        menu.clicked(MapTableMenu.PLACE, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(menu.getSlot(MapTableMenu.RESULT).hasItem(), "The kelp is back");
+        player.closeContainer();
+        helper.assertValueEqual(maps(player), 0, "finished maps");
+        helper.assertValueEqual(player.getInventory().countItem(Items.MAP), 1, "empty maps given back");
+        helper.assertValueEqual(player.getInventory().countItem(Items.LAPIS_LAZULI), 3, "lapis given back");
+        helper.assertValueEqual(player.getInventory().countItem(Items.KELP), 1, "kelp given back");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** A shift-click makes as many as there is lapis for, and a full inventory takes none and pays for none. */
+    @GameTest
+    public void aShiftClickMakesThemAll(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        MapTableMenu menu = open(helper, player);
+        fill(menu, 5, 7, 4);
+        for (int slot = 0; slot < 36; slot++) {
+            player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertValueEqual(maps(player), 0, "maps in a full inventory");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 7, "lapis with a full inventory");
+        player.getInventory().clearContent();
+        menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertValueEqual(maps(player), 2, "maps for seven lapis");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.MAP).getItem().getCount(), 3, "empty maps left");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 1, "lapis left");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 2, "kelp left");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -99,10 +144,9 @@ public final class MapTests {
         MapTableMenu menu = open(helper, player);
         // The hotbar is the last row.
         for (int slot = 0; slot < 4; slot++) {
-            menu.quickMoveStack(player, 3 + 27 + slot);
+            menu.quickMoveStack(player, MapTableMenu.RESULT + 1 + 27 + slot);
         }
-        helper.assertValueEqual(menu.getSlot(MapTableMenu.MAP).getItem().getCount(), 1, "maps in the table");
-        helper.assertValueEqual(player.getInventory().getItem(0).getCount(), 2, "maps kept");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.MAP).getItem().getCount(), 3, "maps in the table");
         helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 9, "lapis in the table");
         helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 4, "kelp in the table");
         helper.assertValueEqual(player.getInventory().countItem(Items.DIRT), 4, "dirt");
@@ -304,6 +348,21 @@ public final class MapTests {
         helper.setBlock(TABLE, Blocks.ENCHANTING_TABLE);
         player.openMenu(helper.getBlockState(TABLE).getMenuProvider(helper.getLevel(), helper.absolutePos(TABLE)));
         return (MapTableMenu) player.containerMenu;
+    }
+
+    private static void fill(MapTableMenu menu, int maps, int lapis, int kelp) {
+        menu.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP, maps));
+        menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, lapis));
+        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(Items.KELP, kelp));
+    }
+
+    /** How many finished maps the player has. */
+    private static int maps(ServerPlayer player) {
+        int maps = 0;
+        for (ItemStack stack : player.getInventory()) {
+            maps += LairMapItem.groupOf(stack) == null ? 0 : stack.getCount();
+        }
+        return maps;
     }
 
     private static Holder<Structure> lair(ServerLevel level) {

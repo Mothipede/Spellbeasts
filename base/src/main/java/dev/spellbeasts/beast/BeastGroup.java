@@ -18,16 +18,16 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 /** The kinds of land that beasts have their lairs in. Each has its own map, trail colour and lair. */
 public enum BeastGroup implements StringRepresentable {
     WATER("water", 0x3FA7D6, () -> Items.KELP),
-    PLAINS("plains", 0xE8C547, () -> Items.WHEAT),
-    FOREST("forest", 0x4C9A2A, () -> Items.OAK_SAPLING),
-    SWAMP("swamp", 0x7A8F3C, () -> Items.LILY_PAD),
+    PLAINS("plains", 0xE8C547, () -> Items.WHEAT_SEEDS),
+    FOREST("forest", 0x4C9A2A, () -> Items.LEAF_LITTER),
+    SWAMP("swamp", 0x7A8F3C, () -> Items.BROWN_MUSHROOM),
     SNOW("snow", 0xD6F1FF, () -> Items.SNOWBALL),
-    MOUNTAIN("mountain", 0xA9A9B8, () -> Items.GRAVEL),
-    DESERT("desert", 0xE07B39, () -> Items.CACTUS),
-    JUNGLE("jungle", 0x1FBF75, () -> Items.COCOA_BEANS),
-    CAVES("caves", 0xC77B58, () -> Items.RAW_COPPER),
-    DEEP_CAVES("deep_caves", 0x6A5ACD, () -> Items.COBBLED_DEEPSLATE),
-    NETHER("nether", 0xD62828, () -> Items.NETHERRACK);
+    MOUNTAIN("mountain", 0xA9A9B8, () -> Items.FEATHER),
+    DESERT("desert", 0xE07B39, () -> Items.BONE),
+    JUNGLE("jungle", 0x1FBF75, () -> Items.STICK),
+    CAVES("caves", 0xC77B58, () -> Items.STRING),
+    DEEP_CAVES("deep_caves", 0x6A5ACD, () -> Items.FERMENTED_SPIDER_EYE),
+    NETHER("nether", 0xD62828, () -> Items.GLOWSTONE_DUST);
 
     public static final Codec<BeastGroup> CODEC = StringRepresentable.fromEnum(BeastGroup::values);
 
@@ -46,7 +46,10 @@ public enum BeastGroup implements StringRepresentable {
         return color;
     }
 
-    /** What goes into the enchanting table for a map to one of its lairs. */
+    /**
+     * What goes into the enchanting table for a map to one of its lairs. Natural things that stand for the land, and that one gets
+     * without going there first.
+     */
     public Item mapItem() {
         return mapItem.get();
     }

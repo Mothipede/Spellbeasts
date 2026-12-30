@@ -18,7 +18,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 
 ## The loop
 1. **Get a rune.** Raid Binder camps for rune fragments and craft them into a rune. Put it on an item at the anvil for a small XP price that never goes up and doesn't depend on the item's enchantments: 5 levels (my pick).
-2. **Make a map.** At the enchanting table: a blank map, some lapis and one item from the place you want. No XP. This replaces normal table enchanting.
+2. **Make a map.** At the enchanting table: a blank map, three lapis and one natural thing that stands for the land you want. No XP. This replaces normal table enchanting. The map is named after the whole land, for example "Dry Lands Map". The table and the maps never tell which beasts live there or what they give, and neither do they list which thing stands for which land: that is for finding out, and later for the bestiary (moth, 30 December 2026).
 3. **Follow it.** Holding the map shows a trail in the group's colour to the closest lair. A map works once.
 4. **Beat the beast.** One random enchantment from that beast's list goes up 1 level on your runed items. It skips anything you can't use or have maxed.
 5. **Do it again.** A beaten lair stays empty.
@@ -31,19 +31,21 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - A grindstone takes the enchantments but leaves the rune (my pick).
 
 ## Groups, beasts and enchantments
-| Group (`BeastGroup`) | Map item (my pick) | Beasts and what they give |
+The map items are natural things that you find without going to that land first: no blocks, no ores, nothing new added to the game. String for the caves is a first pick that moth isn't sure about; it is one line in `BeastGroup`.
+
+| Group (`BeastGroup`) | Map item (settled with moth, 30 December 2026) | Beasts and what they give |
 |---|---|---|
 | Water: oceans, rivers, beaches | kelp | Riptail: Impaling, Aqua Affinity, Depth Strider. Stormheron: Channeling, Lure, Luck of the Sea. **New squid**: Riptide, Loyalty, Respiration |
-| Plains and savanna | wheat | Rattlequill: Thorns, Sweeping Edge. Razorback: Sharpness, Lunge |
-| Forests: all kinds, cherry, pale garden | oak sapling | **New owl**: Protection. Stag (was Mending Stag): Power, Punch, Infinity |
-| Swamps, mangroves, mushroom islands | lily pad | Gravemare: Smite. **New newt**, which grows its tail back: Mending |
-| Snow and taiga | snowball | Rimehare: Frost Walker. **Ice bear** (design of the boss Slow Winter): Knockback. **New penguin**: either of the two |
-| Mountains and meadows | gravel | Goldwing: Fortune, Looting. Kitefox: Feather Falling, Wind Burst |
-| Desert and badlands | cactus | Anvilback: Unbreaking, Blast Protection. **New scorpion**: Breach |
-| Jungles | cocoa beans | Mockmonkey: Multishot. **Switchtail** (art exists, no fight): Quick Charge, Projectile Protection. **New dart frog**: Piercing |
-| Upper caves | raw copper | Hushmoth: Silk Touch. Quarrymole: Swift Sneak |
-| Deep caves | cobbled deepslate | Leadtoad: Density. **New spider**: Bane of Arthropods. **New rock-eating beetle**: Efficiency. **Shriekwing, a bat**: Sweeping Edge |
-| Nether | netherrack | Emberwolf: Fire Aspect, Flame. Gravemare, in soul sand valleys: Soul Speed. **New lava lizard**: Fire Protection |
+| Grasslands: plains and savanna | wheat seeds | Rattlequill: Thorns, Sweeping Edge. Razorback: Sharpness, Lunge |
+| Forests: all kinds, cherry, pale garden | leaf litter | **New owl**: Protection. Stag (was Mending Stag): Power, Punch, Infinity |
+| Wetlands: swamps, mangroves, mushroom islands | brown mushroom | Gravemare: Smite. **New newt**, which grows its tail back: Mending |
+| Cold Lands: snow and taiga | snowball | Rimehare: Frost Walker. **Ice bear** (design of the boss Slow Winter): Knockback. **New penguin**: either of the two |
+| Highlands: mountains and meadows | feather | Goldwing: Fortune, Looting. Kitefox: Feather Falling, Wind Burst |
+| Dry Lands: desert and badlands | bone | Anvilback: Unbreaking, Blast Protection. **New scorpion**: Breach |
+| Jungles | stick | Mockmonkey: Multishot. **Switchtail** (art exists, no fight): Quick Charge, Projectile Protection. **New dart frog**: Piercing |
+| Caves: the upper ones | string | Hushmoth: Silk Touch. Quarrymole: Swift Sneak |
+| Deep Caves | fermented spider eye | Leadtoad: Density. **New spider**: Bane of Arthropods. **New rock-eating beetle**: Efficiency. **Shriekwing, a bat**: Sweeping Edge |
+| Nether | glowstone dust | Emberwolf: Fire Aspect, Flame. Gravemare, in soul sand valleys: Soul Speed. **New lava lizard**: Fire Protection |
 
 The End has no beast, so everything can be earned before the Ender Dragon. That is 26 beasts: 15 finished, the Switchtail, and 10 new ones. The squid can reuse the design of the boss Father Fathom.
 

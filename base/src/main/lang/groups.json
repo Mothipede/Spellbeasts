@@ -1,13 +1,13 @@
 {
   "group.spellbeasts.water": "Water",
-  "group.spellbeasts.plains": "Plains",
-  "group.spellbeasts.forest": "Forest",
-  "group.spellbeasts.swamp": "Swamp",
-  "group.spellbeasts.snow": "Snow",
-  "group.spellbeasts.mountain": "Mountain",
-  "group.spellbeasts.desert": "Desert",
-  "group.spellbeasts.jungle": "Jungle",
-  "group.spellbeasts.caves": "Cave",
-  "group.spellbeasts.deep_caves": "Deep Cave",
+  "group.spellbeasts.plains": "Grasslands",
+  "group.spellbeasts.forest": "Forests",
+  "group.spellbeasts.swamp": "Wetlands",
+  "group.spellbeasts.snow": "Cold Lands",
+  "group.spellbeasts.mountain": "Highlands",
+  "group.spellbeasts.desert": "Dry Lands",
+  "group.spellbeasts.jungle": "Jungles",
+  "group.spellbeasts.caves": "Caves",
+  "group.spellbeasts.deep_caves": "Deep Caves",
   "group.spellbeasts.nether": "Nether"
 }

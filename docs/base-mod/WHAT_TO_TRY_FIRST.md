@@ -6,7 +6,7 @@
 1. Type `/spellbeasts kit`. You get diamond gear with runes on it, an enchanting table, empty maps, lapis, and the item for every kind of land.
 2. Type `/spellbeasts summon emberwolf` and fight it. Win, and an enchantment on up to four of your runed items goes up by one. The chat says which.
 3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: more to them, more attacks that use it, and two levels for a win.
-4. Put the enchanting table down. It makes maps now: an empty map, lapis, and one item from the land you want (cactus for the desert, for example). Hold the map and follow the coloured pawprints to a lair.
+4. Put the enchanting table down. It makes maps now: an empty map, three lapis, and something natural that stands for the land you want (a bone for the dry lands, for example). Take the finished map from the slot on the right. Hold the map and follow the coloured pawprints to a lair.
 5. Beat what lives there. While it is alive you can't dig through the walls. The chest stays locked until then too, and the win has to be yours: if mostly lava, TNT or a pet killed the beast, you get nothing and a new one comes.
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
@@ -18,16 +18,16 @@ Every beast has two skins. `/spellbeasts compare bat` puts them side by side, us
 - **Rune:** four fragments in your crafting grid.
 - **On your gear:** anvil, item and rune, always 5 levels. A rune lasts three wins.
 - **Or on a book:** anvil, one book and a rune, same price. The next win makes it an enchanted book, which you can put on gear later. Another rune and the right beast raise it by one, up to the normal maximum. Leave your good gear at home if you like, but die with a runed book on you and it becomes a cursed book.
-- **Map, lair, beast.** Each beast gives its own enchantments, and the map table shows which live where.
+- **Map, lair, beast.** Each beast gives its own enchantments. Which ones, and what lives where, is for you to find out. For now, these things make the maps:
 
 | Land | Item for the map | Land | Item for the map |
 |---|---|---|---|
-| Water | Kelp | Plains | Wheat |
-| Forest | Oak sapling | Swamp | Lily pad |
-| Snow | Snowball | Mountain | Gravel |
-| Desert | Cactus | Jungle | Cocoa beans |
-| Cave | Raw copper | Deep Cave | Cobbled deepslate |
-| Nether | Netherrack |  |  |
+| Water | Kelp | Grasslands | Wheat seeds |
+| Forests | Leaf litter | Wetlands | Brown mushroom |
+| Cold Lands | Snowball | Highlands | Feather |
+| Dry Lands | Bone | Jungles | Stick |
+| Caves | String | Deep Caves | Fermented spider eye |
+| Nether | Glowstone dust |  |  |
 
 ## Also worth finding
 - **The Keymaster** in his hold: `/locate structure spellbeasts:keymaster_hold`. Camps: `/locate structure spellbeasts:binder_camp`.
