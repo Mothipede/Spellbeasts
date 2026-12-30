@@ -102,7 +102,6 @@ public final class Scorpion extends BeastEntity {
     private static final ParticleOptions VENOM_DROP_B = new DustParticleOptions(0xF2B436, 1.6F);
 
     private long nextBurrowAt;
-    private long nextVenomAt;
     /** The tick of {@link #BURROW} at which the straight cut past its target ends. */
     private int cutEnds;
     /** Whether the pincers have just caught somebody, so that the stab comes at once. */
@@ -118,42 +117,36 @@ public final class Scorpion extends BeastEntity {
 
     // Choosing
 
+    /**
+     * It grips, and stabs who it holds. From farther away it comes under the ground, and that is also how it gets rid of
+     * whoever crowds it. A rare one whirls round at those, and spits at who keeps away.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        long now = level().getGameTime();
-        if (distance >= BURROW_FROM && now >= nextBurrowAt && tickCount % 10 == 0 && canBurrow() && canReach(target)) {
-            return BURROW;
-        }
-        if (!hasLineOfSight(target)) {
-            return null;
-        }
-        if (isRare() && distance >= VENOM_FROM && distance < VENOM.reach() && now >= nextVenomAt) {
-            return VENOM;
-        }
         double gap = distance - getBbWidth() / 2;
         if (holds) {
             holds = false;
             // Whoever has got away meanwhile isn't stabbed at.
-            if (gap < STING_WITHIN) {
+            if (gap < STING_WITHIN && hasLineOfSight(target)) {
                 return stab();
             }
         }
-        if (isRare() && gap < WHIRL.reach() - 0.5 && (isBehind(target) || getRandom().nextInt(4) == 0)) {
-            return WHIRL;
-        }
-        if (gap < SNIP.reach()) {
-            return getRandom().nextInt(3) == 0 ? stab() : SNIP;
-        }
-        return gap < STING_WITHIN ? stab() : null;
+        boolean sees = hasLineOfSight(target);
+        boolean isGone = distance >= BURROW_FROM;
+        boolean canDig = (isGone || isCrowded()) && level().getGameTime() >= nextBurrowAt && tickCount % 10 == 0 && canBurrow() && canReach(target);
+        Attack next = choose()
+                .add(sees && gap < SNIP.reach(), SNIP, 3)
+                .add(sees && gap < STING_WITHIN, STING, 1.5)
+                .add(canDig, BURROW, isGone ? 6 : 4)
+                .add(sees && isRare() && gap < WHIRL.reach() - 0.5, WHIRL, isAtItsBack(target) || isCrowded() ? 7 : 1)
+                .add(sees && isRare() && distance >= VENOM_FROM && distance < VENOM.reach() && hasRested(VENOM, VENOM_PAUSE), VENOM, isKeptAway() ? 7 : 4)
+                .pick();
+        return next == STING ? stab() : next;
     }
 
     private Attack stab() {
         secondSting = false;
         return isRare() && getRandom().nextBoolean() ? TWIN_STING : STING;
-    }
-
-    private boolean isBehind(LivingEntity target) {
-        return target.position().subtract(position()).dot(Vec3.directionFromRotation(0, yBodyRot)) < 0;
     }
 
     /** It needs dry ground to dig in. From a book it stays where its owner can see it. */
@@ -316,7 +309,6 @@ public final class Scorpion extends BeastEntity {
     /** A spray that runs forward from the stingers, and hurts everyone it reaches. */
     private void tickVenom(ServerLevel level, int tick) {
         if (tick == 0) {
-            nextVenomAt = level.getGameTime() + VENOM.length() + VENOM_PAUSE;
             playSound(ScorpionModule.RATTLE);
         }
         if (tick < VENOM.windUp()) {
