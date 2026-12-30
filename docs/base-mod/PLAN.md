@@ -18,7 +18,16 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 
 ## The loop
 1. **Get a rune.** Raid Binder camps for rune fragments and craft them into a rune. Put it on an item at the anvil for a small XP price that never goes up and doesn't depend on the item's enchantments: 5 levels (my pick).
-2. **Make a map.** At the enchanting table: a blank map, three lapis and one natural thing that stands for the land you want. No XP. This replaces normal table enchanting. The map is named after the whole land, for example "Dry Lands Map". The table and the maps never tell which beasts live there or what they give, and neither do they list which thing stands for which land: that is for finding out, and later for the bestiary (moth, 30 December 2026).
+2. **Make a map.** At the enchanting table: a blank map, three lapis and two of the natural thing that stands for the land you want. No XP. This replaces normal table enchanting. The map is named after the whole land, for example "Dry Lands Map". The table and the maps never tell which beasts live there or what they give, and neither do they list which thing stands for which land: that is for finding out, and later for the bestiary (moth, 30 December 2026). Bookshelves around the table make it better (moth, 30 December 2026), and its title and the maps say how good:
+
+   | Table | Bookshelves (my split of the 15 that the game counts) | A map finds lairs up to (my pick) | It takes |
+   |---|---|---|---|
+   | Weak | 0 to 4 | 1,000 blocks away | 3 lapis, 2 items |
+   | Medium | 5 to 9 | 3,000 blocks away | 3 lapis, 2 items |
+   | Strong | 10 to 14 | 10,000 blocks away | 3 lapis, 2 items |
+   | Max | 15 or more | 10,000 blocks away, a Strong map | 1 lapis, 1 item |
+
+   A map that finds nothing is kept, and looks again once you are a quarter of its reach away. Maps from chests look 10,000 blocks far.
 3. **Follow it.** Holding the map shows a trail in the group's colour to the closest lair. A map works once.
 4. **Beat the beast.** One random enchantment from that beast's list goes up 1 level on your runed items. It skips anything you can't use or have maxed.
 5. **Do it again.** A beaten lair stays empty.

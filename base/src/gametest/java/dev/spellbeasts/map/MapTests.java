@@ -37,6 +37,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
@@ -57,11 +58,11 @@ public final class MapTests {
         MapTableMenu menu = open(helper, player);
         menu.getSlot(MapTableMenu.MAP).set(new ItemStack(Items.MAP));
         menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, 2));
-        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(Items.BONE, 2));
+        menu.getSlot(MapTableMenu.PLACE).set(new ItemStack(Items.BONE, 3));
         helper.assertFalse(menu.getSlot(MapTableMenu.RESULT).hasItem(), "Two lapis are not enough");
         menu.getSlot(MapTableMenu.LAPIS).set(new ItemStack(Items.LAPIS_LAZULI, 5));
         ItemStack shown = menu.getSlot(MapTableMenu.RESULT).getItem();
-        helper.assertTrue(LairMapItem.groupOf(shown) == BeastGroup.DESERT, "A bone should make a map of the dry lands, got " + shown);
+        helper.assertTrue(ItemStack.matches(shown, LairMapItem.of(BeastGroup.DESERT, MapStrength.WEAK)), "A bone should make one weak map of the dry lands, got " + shown);
         menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.PICKUP, player);
         helper.assertTrue(LairMapItem.groupOf(menu.getCarried()) == BeastGroup.DESERT, "The click took " + menu.getCarried());
         helper.assertFalse(menu.getSlot(MapTableMenu.MAP).hasItem(), "The empty map is used up");
@@ -80,7 +81,7 @@ public final class MapTests {
     public void aMapThatIsNotTakenIsNotMade(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         MapTableMenu menu = open(helper, player);
-        fill(menu, 1, 3, 1);
+        fill(menu, 1, 3, 2);
         helper.assertTrue(menu.getSlot(MapTableMenu.RESULT).hasItem(), "Everything is there");
         menu.clicked(MapTableMenu.PLACE, 0, ContainerInput.PICKUP, player);
         helper.assertFalse(menu.getSlot(MapTableMenu.RESULT).hasItem(), "The kelp was taken out again");
@@ -90,7 +91,7 @@ public final class MapTests {
         helper.assertValueEqual(maps(player), 0, "finished maps");
         helper.assertValueEqual(player.getInventory().countItem(Items.MAP), 1, "empty maps given back");
         helper.assertValueEqual(player.getInventory().countItem(Items.LAPIS_LAZULI), 3, "lapis given back");
-        helper.assertValueEqual(player.getInventory().countItem(Items.KELP), 1, "kelp given back");
+        helper.assertValueEqual(player.getInventory().countItem(Items.KELP), 2, "kelp given back");
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -100,7 +101,7 @@ public final class MapTests {
     public void aShiftClickMakesThemAll(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         MapTableMenu menu = open(helper, player);
-        fill(menu, 5, 7, 4);
+        fill(menu, 5, 7, 5);
         for (int slot = 0; slot < 36; slot++) {
             player.getInventory().setItem(slot, new ItemStack(Items.DIRT, 64));
         }
@@ -112,7 +113,37 @@ public final class MapTests {
         helper.assertValueEqual(maps(player), 2, "maps for seven lapis");
         helper.assertValueEqual(menu.getSlot(MapTableMenu.MAP).getItem().getCount(), 3, "empty maps left");
         helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), 1, "lapis left");
-        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 2, "kelp left");
+        helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), 1, "kelp left");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    /** Bookshelves make better maps, and with all of them a map takes less. */
+    @GameTest
+    public void bookshelvesMakeBetterMaps(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        Map<Integer, MapStrength> expected = Map.of(0, MapStrength.WEAK, 4, MapStrength.WEAK, 5, MapStrength.MEDIUM, 9, MapStrength.MEDIUM,
+                10, MapStrength.STRONG, 14, MapStrength.STRONG, 15, MapStrength.STRONG, 17, MapStrength.STRONG);
+        for (int shelves = 0; shelves <= 17; shelves++) {
+            if (shelves > 0) {
+                helper.setBlock(TABLE.offset(EnchantingTableBlock.BOOKSHELF_OFFSETS.get(shelves - 1)), Blocks.BOOKSHELF);
+            }
+            if (!expected.containsKey(shelves)) {
+                continue;
+            }
+            boolean isMax = shelves >= MapStrength.ALL_SHELVES;
+            MapTableMenu menu = open(helper, player);
+            fill(menu, 1, 1, 1);
+            helper.assertValueEqual(menu.getSlot(MapTableMenu.RESULT).hasItem(), isMax, "one lapis and one kelp are enough with " + shelves + " bookshelves");
+            fill(menu, 1, 3, 2);
+            ItemStack made = menu.getSlot(MapTableMenu.RESULT).getItem();
+            helper.assertTrue(ItemStack.matches(made, LairMapItem.of(BeastGroup.WATER, expected.get(shelves))), shelves + " bookshelves made " + made);
+            menu.clicked(MapTableMenu.RESULT, 0, ContainerInput.PICKUP, player);
+            helper.assertValueEqual(menu.getSlot(MapTableMenu.LAPIS).getItem().getCount(), isMax ? 2 : 0, "lapis left with " + shelves + " bookshelves");
+            helper.assertValueEqual(menu.getSlot(MapTableMenu.PLACE).getItem().getCount(), isMax ? 1 : 0, "kelp left with " + shelves + " bookshelves");
+            player.closeContainer();
+            player.getInventory().clearContent();
+        }
         Fixtures.leave(player);
         helper.succeed();
     }
@@ -188,7 +219,7 @@ public final class MapTests {
         chunks.forEach(chunk -> put(level, lair, chunk, chunk.getBlockAt(8, 5, 8)));
         Set<ChunkPos> beaten = new HashSet<>();
         for (ChunkPos expected : chunks) {
-            LairSearch search = new LairSearch(level, from, HolderSet.direct(lair), start -> !beaten.contains(start.getChunkPos()));
+            LairSearch search = new LairSearch(level, from, LairSearch.FARTHEST, HolderSet.direct(lair), start -> !beaten.contains(start.getChunkPos()));
             helper.assertFalse(search.isDone(), "There is something to look through");
             for (int step = 0; step < 100_000 && !search.isDone(); step++) {
                 search.step(0);
@@ -196,6 +227,26 @@ public final class MapTests {
             helper.assertTrue(search.isDone() && search.nearest() != null, "Found nothing");
             helper.assertValueEqual(search.nearest().getChunkPos(), expected, "the closest that isn't beaten");
             beaten.add(expected);
+        }
+        helper.succeed();
+    }
+
+    /** A lair two squares away is too far for a weak map. */
+    @GameTest
+    public void aWeakMapDoesNotLookFar(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Holder<Structure> lair = lair(level);
+        RandomSpreadStructurePlacement spread = (RandomSpreadStructurePlacement) level.getChunkSource().getGeneratorState().getPlacementsForStructure(lair).getFirst();
+        BlockPos from = new BlockPos(800_000, 5, 800_000);
+        ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
+                (from.getX() >> 4) + 3 * spread.spacing(), from.getZ() >> 4);
+        put(level, lair, chunk, chunk.getBlockAt(8, 5, 8));
+        for (MapStrength strength : MapStrength.values()) {
+            LairSearch search = new LairSearch(level, from, strength.range(), HolderSet.direct(lair), start -> true);
+            for (int step = 0; step < 100_000 && !search.isDone(); step++) {
+                search.step(0);
+            }
+            helper.assertTrue(search.isDone() && (search.nearest() == null) == (strength == MapStrength.WEAK), strength + " found " + search.nearest());
         }
         helper.succeed();
     }
@@ -211,7 +262,7 @@ public final class MapTests {
         ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
                 (player.getBlockX() >> 4) + spread.spacing(), player.getBlockZ() >> 4);
         put(level, lair, chunk, chunk.getBlockAt(8, 5, 8));
-        player.setItemInHand(InteractionHand.MAIN_HAND, LairMapItem.of(BeastGroup.SNOW));
+        player.setItemInHand(InteractionHand.MAIN_HAND, LairMapItem.of(BeastGroup.SNOW, MapStrength.STRONG));
         helper.startSequence().thenWaitUntil(() -> {
             LairTarget target = player.getMainHandItem().get(MapsModule.TARGET);
             helper.assertTrue(target != null, "Still looking");

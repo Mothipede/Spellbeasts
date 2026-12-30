@@ -18,6 +18,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EnchantingTableBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -76,6 +77,10 @@ public final class MapPictures implements FabricClientGameTest {
             ServerPlayer player = player(server);
             BlockPos table = player.blockPosition().above(3);
             player.level().setBlockAndUpdate(table, Blocks.ENCHANTING_TABLE.defaultBlockState());
+            // Not all bookshelves yet.
+            for (BlockPos offset : EnchantingTableBlock.BOOKSHELF_OFFSETS.subList(0, 14)) {
+                player.level().setBlockAndUpdate(table.offset(offset), Blocks.BOOKSHELF.defaultBlockState());
+            }
             player.openMenu(player.level().getBlockState(table).getMenuProvider(player.level(), table));
         });
         mouse(-20, -20);
@@ -96,6 +101,16 @@ public final class MapPictures implements FabricClientGameTest {
         if (!isMade) {
             throw new AssertionError("The click made no map");
         }
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = player(server);
+            BlockPos table = player.blockPosition().above(3);
+            player.level().setBlockAndUpdate(table.offset(EnchantingTableBlock.BOOKSHELF_OFFSETS.get(14)), Blocks.BOOKSHELF.defaultBlockState());
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+            player.openMenu(player.level().getBlockState(table).getMenuProvider(player.level(), table));
+        });
+        put(Map.of(MapTableMenu.MAP, new ItemStack(Items.MAP), MapTableMenu.PLACE, new ItemStack(Items.BONE), MapTableMenu.LAPIS, new ItemStack(Items.LAPIS_LAZULI)));
+        mouse(-20, -20);
+        sheet.shoot("table, all bookshelves");
         context.setScreen(() -> null);
         world.getServer().runOnServer(server -> {
             ServerPlayer player = player(server);

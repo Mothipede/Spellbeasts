@@ -18,6 +18,8 @@ import net.minecraft.world.item.Item;
 public final class MapsModule {
     /** Whose lairs a map leads to. */
     static final DataComponentType<BeastGroup> GROUP = component("map_group", BeastGroup.CODEC);
+    /** How far it looks. Maps that weren't made at a table have none and look as far as the best. */
+    static final DataComponentType<MapStrength> STRENGTH = component("map_strength", MapStrength.CODEC);
     /** The one lair, from the moment somebody holds the map for the first time. */
     static final DataComponentType<LairTarget> TARGET = component("map_target", LairTarget.CODEC);
 

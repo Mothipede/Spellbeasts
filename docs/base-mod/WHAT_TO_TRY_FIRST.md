@@ -3,10 +3,10 @@
 **Install:** Minecraft 26.4.1 with Fabric Loader and Fabric API. Put `spellbeasts-0.1.0.jar` in the `mods` folder. Make a new world: lairs, camps and holds only appear in land that hasn't been visited yet. Turn cheats on, so that the commands below work.
 
 ## The quick look (15 minutes)
-1. Type `/spellbeasts kit`. You get diamond gear with runes on it, an enchanting table, empty maps, lapis, and the item for every kind of land.
+1. Type `/spellbeasts kit`. You get diamond gear with runes on it, an enchanting table with all its bookshelves, empty maps, lapis, and the item for every kind of land.
 2. Type `/spellbeasts summon emberwolf` and fight it. Win, and an enchantment on up to four of your runed items goes up by one. The chat says which.
 3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: more to them, more attacks that use it, and two levels for a win.
-4. Put the enchanting table down. It makes maps now: an empty map, three lapis, and something natural that stands for the land you want (a bone for the dry lands, for example). Take the finished map from the slot on the right. Hold the map and follow the coloured pawprints to a lair.
+4. Put the enchanting table down. It makes maps now: an empty map, three lapis, and two of something natural that stands for the land you want (bones for the dry lands, for example). Bookshelves around it take it from Weak to Medium, Strong and Max. Better maps find lairs farther away, and at Max a map takes only one lapis and one item. Take the finished map from the slot on the right. Hold the map and follow the coloured pawprints to a lair.
 5. Beat what lives there. While it is alive you can't dig through the walls. The chest stays locked until then too, and the win has to be yours: if mostly lava, TNT or a pet killed the beast, you get nothing and a new one comes.
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
