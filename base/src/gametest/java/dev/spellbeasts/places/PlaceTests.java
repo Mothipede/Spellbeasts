@@ -176,7 +176,7 @@ public final class PlaceTests {
 
     private static boolean isThing(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return !state.isAir() && !state.liquid();
+        return !state.isAir() && !state.liquid() && !state.is(Blocks.LIGHT);
     }
 
     private static RandomizableContainerBlockEntity store(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {

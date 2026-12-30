@@ -232,7 +232,7 @@ public final class HoldPiece extends SitePiece {
     }
 
     private void chandelier(WorldGenLevel level, BoundingBox chunk) {
-        fill(level, chunk, Blocks.IRON_CHAIN, M, 10, HALL, M, 12, HALL);
+        fill(level, chunk, Blocks.IRON_CHAIN, M, 10, HALL, M, 13, HALL);
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
                 double out = Math.hypot(x, z);
