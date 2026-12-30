@@ -67,6 +67,8 @@ public final class Riptail extends BeastEntity {
     private static final double SPIN_SPEED = 0.58;
     /** How far it turns after its target while it spins. A sidestep is still faster. */
     private static final float SPIN_TURNS = 3;
+    /** Its aim is fixed this many ticks before it rolls. Longer than {@link #AIM_LOCK}, because the roll still turns after its target. */
+    private static final int SPIN_LOCK = 8;
     /** How long it lies on dry land after a roll that has hit nobody. */
     static final int STRANDED = 60;
     /** A roll that ends in the air may still come down on land for so many ticks. */
@@ -242,7 +244,7 @@ public final class Riptail extends BeastEntity {
     /** Turns to where the target will be in so many ticks if it goes on like this. */
     private void aimAhead(int tick, Attack attack, double speed) {
         LivingEntity target = getTarget();
-        if (target != null && tick < attack.windUp() - AIM_LOCK) {
+        if (target != null && tick < attack.windUp() - (attack == SPIN ? SPIN_LOCK : AIM_LOCK)) {
             double wait = attack.windUp() - tick + distanceTo(target) / speed;
             turnAim(target.position().add(target.getKnownMovement().multiply(1, 0, 1).scale(wait)), 30);
         }
