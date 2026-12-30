@@ -131,30 +131,29 @@ final class DeepCavesLair extends LairDesign {
         /** Highest over the gate, and broken down to the left. */
         private static int top(int x) {
             int side = x - C;
-            return side < -8 ? 3 : side < -6 ? 5 : side < -4 ? 8 : side <= 5 ? 10 : side <= 8 ? 9 : 7;
+            return side < -8 ? 4 : side < -7 ? 6 : Math.abs(side) <= 5 ? 10 : 8;
         }
 
         private void wall(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 11; x <= C + 11; x++) {
-                int top = top(x) - chance(x, 1, GATE, 2);
-                mix(level, chunk, FOOT, x, -2, GATE - 1, x, 1, GATE + 2);
-                mix(level, chunk, TILES, x, 2, GATE - 1, x, top, GATE + 2);
+                int top = top(x);
+                fill(level, chunk, Blocks.DEEPSLATE_BRICKS, x, -2, GATE - 1, x, 1, GATE + 2);
+                fill(level, chunk, Blocks.DEEPSLATE_TILES, x, 2, GATE - 1, x, top, GATE + 2);
                 boolean isPilaster = Math.abs(x - C) == 7 || Math.abs(x - C) == 10;
                 if (isPilaster) {
-                    mix(level, chunk, BRICKS, x, -1, GATE - 2, x, top - 1, GATE - 2);
-                    put(level, chunk, CHISELED, x, 2, GATE - 2);
+                    fill(level, chunk, SMOOTH, x, -1, GATE - 2, x, top - 1, GATE - 2);
+                    put(level, chunk, PALE_CHISELED, x, 2, GATE - 2);
+                    put(level, chunk, PALE, x, top - 1, GATE - 2);
                     stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, x, top, GATE - 2);
                     stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, x, 0, GATE - 3);
                 } else if (x - C > -7 && x - C < 11) {
                     // A cornice under the edge.
                     stair(level, chunk, STAIR, AHEAD, Half.TOP, x, top - 1, GATE - 2);
                 }
-                if (chance(x, 3, GATE, 3) > 0) {
-                    put(level, chunk, Blocks.DEEPSLATE_TILE_SLAB, x, top + 1, GATE - 1);
-                }
+                put(level, chunk, Blocks.DEEPSLATE_TILE_SLAB, x, top + 1, GATE - 1);
             }
-            // A crack that runs from the gate up to the left, and another one low on the right.
-            int[][] crack = {{-5, 5}, {-5, 6}, {-6, 6}, {-6, 7}, {6, 1}, {6, 2}, {8, 3}, {8, 4}, {9, 4}, {9, 5}};
+            // A crack that runs from the gate up to the left, where the wall has come down.
+            int[][] crack = {{-5, 5}, {-5, 6}, {-6, 6}, {-6, 7}};
             for (int[] at : crack) {
                 put(level, chunk, Blocks.AIR, C + at[0], at[1], GATE - 1);
                 put(level, chunk, Blocks.CONCRETE.black(), C + at[0], at[1], GATE);
