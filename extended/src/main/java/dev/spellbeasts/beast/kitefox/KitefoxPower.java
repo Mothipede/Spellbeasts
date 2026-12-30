@@ -143,7 +143,7 @@ public final class KitefoxPower extends BeastPower {
         return switch (family) {
             case MELEE -> new Object[] {BOUNCE.text(level)};
             case RANGED -> new Object[] {PUNCH.text(level)};
-            case TOOLS -> new Object[] {percent(DIGGING, level)};
+            case TOOLS -> new Object[] {DIGGING.percent(level)};
             case GUARD -> new Object[] {THROWN_UP.text(level)};
             case ARMOUR -> new Object[] {SHOT_SECONDS.text(level)};
         };
@@ -151,10 +151,6 @@ public final class KitefoxPower extends BeastPower {
 
     @Override
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
-        return slot == EquipmentSlot.FEET ? new Object[] {percent(SOFT_LANDING, level)} : null;
-    }
-
-    private static int percent(ByLevel table, int level) {
-        return Math.round(table.at(level) * 100);
+        return slot == EquipmentSlot.FEET ? new Object[] {SOFT_LANDING.percent(level)} : null;
     }
 }

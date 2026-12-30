@@ -1,5 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
 import java.util.List;
@@ -208,7 +209,7 @@ public final class DragonAttacks {
             boolean isReached = Math.abs(out.horizontalDistance() - radius) <= GUST_SPEED && Math.abs(out.y) < GUST_HEIGHT;
             if (isReached && player.onGround() && struck.add(player)
                     && player.hurtServer(level, dragon.damageSources().mobAttack(dragon), GUST_DAMAGE)) {
-                VanillaBosses.toss(player, out, 1);
+                Targets.tossSafely(player, out, 1);
             }
         }
         return radius < GUST_TO;

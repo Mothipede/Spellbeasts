@@ -215,24 +215,20 @@ public final class HushmothPower extends BeastPower {
     @Override
     protected Object[] numbers(Family family, int level) {
         return switch (family) {
-            case MELEE, RANGED -> new Object[] {percent(SNEAK_ATTACK, level)};
-            case TOOLS -> new Object[] {percent(FREE_OF_DURABILITY, level)};
+            case MELEE, RANGED -> new Object[] {SNEAK_ATTACK.percent(level)};
+            case TOOLS -> new Object[] {FREE_OF_DURABILITY.percent(level)};
             case GUARD -> new Object[] {FORGET_SECONDS.text(level)};
-            case ARMOUR -> new Object[] {percent(NOTICED_LATER, level)};
+            case ARMOUR -> new Object[] {NOTICED_LATER.percent(level)};
         };
     }
 
     @Override
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
         return switch (slot) {
-            case LEGS -> new Object[] {percent(SWIFT_SNEAK, level)};
-            case FEET -> new Object[] {percent(SOFT_LANDING, level)};
+            case LEGS -> new Object[] {SWIFT_SNEAK.percent(level)};
+            case FEET -> new Object[] {SOFT_LANDING.percent(level)};
             default -> null;
         };
-    }
-
-    private static int percent(ByLevel table, int level) {
-        return Math.round(table.at(level) * 100);
     }
 
     /** From a book it hides its owner: every 4 seconds the nearest hostile mob forgets them. */

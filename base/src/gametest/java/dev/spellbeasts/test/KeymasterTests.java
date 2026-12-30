@@ -5,18 +5,12 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.power.Targets;
 import java.util.List;
-import java.util.Set;
-import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
-import net.minecraft.core.UUIDUtil;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 import static dev.spellbeasts.test.BinderTests.binder;

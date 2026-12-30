@@ -14,8 +14,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 /** What Extended adds to {@link CampTests}. */
 public final class CampExtendedTests {
     private static final BlockPos HALL = new BlockPos(24008, 80, 8);

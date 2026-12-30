@@ -1,5 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
+import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.HashSet;
 import java.util.List;
@@ -138,7 +139,7 @@ public final class WitherAttacks {
         breakBlocks(level);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, wither.getBoundingBox().inflate(0.6), this::isPrey)) {
             if (struck.add(victim) && victim.hurtServer(level, wither.damageSources().mobAttack(wither), DASH_DAMAGE)) {
-                VanillaBosses.toss(victim, aim, 0.8);
+                Targets.tossSafely(victim, aim, 0.8);
             }
         }
         return tick < DASH_WIND_UP + DASH_TICKS;

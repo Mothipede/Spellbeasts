@@ -2,13 +2,11 @@ package dev.spellbeasts.vanillaboss;
 
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.power.Targets;
-import dev.spellbeasts.util.Abyss;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 
 /** What the Ender Dragon and the Wither have in common. */
@@ -31,13 +29,6 @@ public final class VanillaBosses {
     static boolean isInside(LivingEntity entity, Vec3 middle, double radius) {
         Vec3 to = entity.position().subtract(middle);
         return to.horizontalDistance() < radius && to.y > -1 && to.y < 2;
-    }
-
-    /** Throws a creature, but never a player into lava or the void. */
-    static void toss(LivingEntity victim, Vec3 direction, double speed) {
-        if (!(victim instanceof Player && Abyss.isOnTheWay(victim.level(), victim.position(), direction, speed * Targets.THROW_LENGTH))) {
-            Targets.toss(victim, direction, speed);
-        }
     }
 
     private VanillaBosses() {

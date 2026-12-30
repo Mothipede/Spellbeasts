@@ -1,14 +1,5 @@
 package dev.spellbeasts.test;
 
-import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.power.Targets;
-import java.util.HashSet;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.phys.Vec3;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Hunts;

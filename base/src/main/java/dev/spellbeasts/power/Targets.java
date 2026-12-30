@@ -2,6 +2,7 @@ package dev.spellbeasts.power;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.util.Abyss;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
@@ -64,6 +65,13 @@ public final class Targets {
         if (left > 0) {
             Vec3 flat = direction.multiply(1, 0, 1).normalize().scale(left);
             fling(creature, new Vec3(flat.x, Math.min(0.4, left / 2), flat.z));
+        }
+    }
+
+    /** Like {@link #toss}, but never a player who could fall into lava or the void on the way. The blow itself has to do then. */
+    public static void tossSafely(LivingEntity creature, Vec3 direction, double speed) {
+        if (!(creature instanceof Player && Abyss.isOnTheWay(creature.level(), creature.position(), direction, speed * THROW_LENGTH))) {
+            toss(creature, direction, speed);
         }
     }
 

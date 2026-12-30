@@ -2,7 +2,6 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.power.Targets;
-import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.ModSounds;
 import dev.spellbeasts.util.WarningParticles;
@@ -123,6 +122,7 @@ public abstract class Fighter extends Monster {
     private boolean byChance;
     /** Everyone the current strike has hit already. */
     private final Set<Entity> struck = new HashSet<>();
+
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
     }
@@ -457,14 +457,9 @@ public abstract class Fighter extends Monster {
     protected void onStrike(LivingEntity victim, Attack attack) {
     }
 
-    /**
-     * Throws or pulls a creature like {@link Targets#toss}, but never a player who could fall into lava or the void on the
-     * way. The blow itself has to do then.
-     */
+    /** Throws or pulls a creature, see {@link Targets#tossSafely}. */
     protected final void toss(LivingEntity victim, Vec3 direction, double speed) {
-        if (!(victim instanceof Player && Abyss.isOnTheWay(level(), victim.position(), direction, speed * Targets.THROW_LENGTH))) {
-            Targets.toss(victim, direction, speed);
-        }
+        Targets.tossSafely(victim, direction, speed);
     }
 
     /** Lets an attack with several blows hit the same creature again. */

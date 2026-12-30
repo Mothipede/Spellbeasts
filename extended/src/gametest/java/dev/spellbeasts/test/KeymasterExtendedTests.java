@@ -1,11 +1,9 @@
 package dev.spellbeasts.test;
 
-import dev.spellbeasts.power.Targets;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import dev.spellbeasts.beast.BeastEntity;
@@ -47,7 +45,6 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-import static dev.spellbeasts.test.BinderTests.binder;
 import static dev.spellbeasts.test.BinderTests.hit;
 import static dev.spellbeasts.test.Fixtures.MIDDLE;
 

@@ -5,7 +5,6 @@ import kit.Creature;
 import kit.Model.Face;
 import kit.Pattern;
 import kit.Ramp;
-import kit.Rare;
 import kit.Tex;
 
 /**
@@ -85,7 +84,6 @@ public final class Dartfrog implements Creature {
         if (blot > skin.black) return BLACK.at(p.tone() + (blot < skin.black + 0.03 ? 0.3 : 0));
         return skin.back.at(p.tone() + 0.06 + (blot < 0.34 ? 0.2 : 0) + (p.up > 0.5 && Pattern.hash(p.fx, p.fy, 8) > 0.93 ? 0.3 : 0));
     }
-
 
     /** Dark with paler drops, lighter where the muscle bulges, and the colour of the back running down onto the thighs. */
     private static int limb(Tex.Px p, Skin skin) {

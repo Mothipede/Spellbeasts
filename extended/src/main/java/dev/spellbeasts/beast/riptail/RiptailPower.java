@@ -171,7 +171,7 @@ public final class RiptailPower extends BeastPower {
         return switch (family) {
             case MELEE -> new Object[] {IMPALING.text(level)};
             case RANGED -> new Object[] {UNDER_WATER.text(level), IMPALING.text(level)};
-            case TOOLS -> new Object[] {percent(DIGGING, level)};
+            case TOOLS -> new Object[] {DIGGING.percent(level)};
             case GUARD -> new Object[] {WAVE_THROW.text(level)};
             case ARMOUR -> new Object[] {Math.round(LUNGS * (1 + BREATH.at(level)))};
         };
@@ -180,13 +180,9 @@ public final class RiptailPower extends BeastPower {
     @Override
     protected Object @Nullable [] pieceNumbers(EquipmentSlot slot, int level) {
         return switch (slot) {
-            case HEAD -> new Object[] {percent(DIGGING, level)};
-            case FEET -> new Object[] {percent(STRIDING, level)};
+            case HEAD -> new Object[] {DIGGING.percent(level)};
+            case FEET -> new Object[] {STRIDING.percent(level)};
             default -> null;
         };
-    }
-
-    private static int percent(ByLevel table, int level) {
-        return Math.round(table.at(level) * 100);
     }
 }

@@ -17,7 +17,7 @@ import net.minecraft.world.item.Rarity;
 
 /** The rune, the pieces it is made of, and the mark it leaves on an item. */
 public final class RuneItems {
-    /** Nine or so wins over Binders make a few of these. */
+    /** Binders drop it. Several make a rune. */
     public static final Item FRAGMENT = ModItems.register("rune_fragment", Item::new, new Item.Properties());
     public static final Item RUNE = ModItems.register("rune", Item::new, new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON));
 
