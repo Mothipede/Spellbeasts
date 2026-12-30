@@ -264,11 +264,31 @@ public final class DartfrogTests {
         Poses.attack(frog, TONGUE);
         helper.onEachTick(() -> {
             follow(player, frog);
-            boolean isFree = frog.currentAttack() == KICK && Poses.attackTicks(frog) > 5;
+            boolean isFree = frog.currentAttack() == KICK && Poses.attackTicks(frog) > 7;
             legs.walkTo(isFree ? helper.absoluteVec(AT.add(6, 0, 1)) : player.position(), 0, false);
         });
         helper.runAfterDelay(TONGUE.windUp() + 45, () -> {
             assertLost(helper, player, 4);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void whoOnlyBacksOffIsKicked(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 6));
+        Legs legs = new Legs(player);
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        player.setAbsorptionAmount(10);
+        helper.onEachTick(() -> {
+            follow(player, frog);
+            boolean isFree = frog.currentAttack() == KICK && Poses.attackTicks(frog) > 7;
+            legs.walkTo(isFree ? helper.absoluteVec(AT.add(0, 0, 12)) : player.position(), 0, false);
+        });
+        helper.runAfterDelay(TONGUE.windUp() + 45, () -> {
+            helper.assertTrue(player.getHealth() < 10, "Straight back is still in its reach: " + player.getHealth());
             Fixtures.leave(player);
             helper.succeed();
         });

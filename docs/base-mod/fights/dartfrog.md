@@ -8,7 +8,7 @@
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Tongue (3.5 to 9 blocks) | 14/20/12 | 10, a thin line to where you are running | 4, and it hauls you in | Crouches, mouth wide open | Step aside or turn. A shield: the tongue sticks to it and pulls the frog off its feet, open 30 t. Hit it while it hauls you: it lets go |
-| Kick (after the tongue, or within 2.4) | 12/3/19 | 2.8, 60 degrees | **20**, throws you 10 blocks | Drops back on its rump, hind legs drawn up | You are held for 6 t. Then run to the side at once, or raise a shield |
+| Kick (after the tongue, or within 2.4) | 12/3/19 | 2.8, 60 degrees | **20**, throws you 10 blocks | Drops back on its rump, hind legs drawn up | You are held for 8 t. Then run to the side at once, or raise a shield. Straight back is too slow |
 | Darts | 16/21/10 | 18, through shields and everyone | 8 each, poison | The glands swell, and the dart shows between its lips before each shot | Turn after each one |
 | Leap | 14/18/12 | 10 | 11, poison | Sinks between its knees | Step aside |
 | Lash (within 4) | 12/5/19 | 4, 140 degrees | 9, poison | Head turned to one side, tongue ready | Step back. Then it springs away |
