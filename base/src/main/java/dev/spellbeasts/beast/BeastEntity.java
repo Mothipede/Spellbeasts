@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -623,6 +624,7 @@ public abstract class BeastEntity extends Fighter {
         output.putBoolean("PackInDen", hasPackInDen);
         output.putFloat("FoughtDamage", foughtDamage);
         output.putFloat("OtherDamage", otherDamage);
+        output.storeNullable("FoughtBy", UUIDUtil.CODEC, foughtBy);
         extra.save(output);
     }
 
@@ -638,6 +640,7 @@ public abstract class BeastEntity extends Fighter {
         hasPackInDen = input.getBooleanOr("PackInDen", false);
         foughtDamage = input.getFloatOr("FoughtDamage", 0);
         otherDamage = input.getFloatOr("OtherDamage", 0);
+        foughtBy = input.read("FoughtBy", UUIDUtil.CODEC).orElse(null);
         extra.read(input);
     }
 }
