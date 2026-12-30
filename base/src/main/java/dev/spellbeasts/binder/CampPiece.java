@@ -294,6 +294,7 @@ public final class CampPiece extends SitePiece {
     /** Two bent timbers that cross at the top, like the bow of a ship, and a lamp between them. */
     private void gate(WorldGenLevel level, BoundingBox chunk) {
         timbers(chunk, logs(level, chunk, Blocks.DARK_OAK_LOG));
+        smooth(level, chunk, new int[] {M - 7, 1, 1, M + 7, 12, 7}, covered(this::timbers), Blocks.DARK_OAK_STAIRS);
         fill(level, chunk, Blocks.WOOL.red(), M - 1, 8, M - (int) BANK, M + 1, 8, M - (int) BANK);
         hang(level, chunk, M, 5, M - (int) BANK, 2);
     }
