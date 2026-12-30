@@ -152,10 +152,11 @@ public final class FortressTests {
         helper.runAfterDelay(SETTLING, () -> {
             assertNothing(helper, wrongPeople(wild, fortress, pieces));
             Keymaster keymaster = in(wild, start.getBoundingBox(), Keymaster.class).getFirst();
-            keymaster.hurtServer(wild, wild.damageSources().genericKill(), Float.MAX_VALUE);
+            // First, because only somebody in the same world can beat him.
+            player.teleportTo(wild, arena.lectern().getX() + 0.5, arena.lectern().getY(), arena.lectern().getZ() + 2.5, Set.of(), 180, 0, true);
+            keymaster.hurtServer(wild, Fixtures.deadlyBlow(player), Float.MAX_VALUE);
             ItemStack key = in(wild, start.getBoundingBox(), ItemEntity.class).stream().map(ItemEntity::getItem)
                     .filter(stack -> stack.is(boss.key())).findFirst().orElseThrow(() -> helper.assertionException("He dropped no key"));
-            player.teleportTo(wild, arena.lectern().getX() + 0.5, arena.lectern().getY(), arena.lectern().getZ() + 2.5, Set.of(), 180, 0, true);
             player.setItemInHand(InteractionHand.MAIN_HAND, key);
             player.gameMode.useItemOn(player, wild, key, InteractionHand.MAIN_HAND,
                     new BlockHitResult(Vec3.atCenterOf(arena.lectern()), Direction.UP, arena.lectern(), false));

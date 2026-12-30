@@ -1,0 +1,91 @@
+{
+  "parent": "spellbeasts:book",
+  "criteria": {
+    "book_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "components": {
+              "minecraft:item_name": {
+                "translate": "book.spellbeasts.archivists.1.title"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "book_2": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "components": {
+              "minecraft:item_name": {
+                "translate": "book.spellbeasts.archivists.2.title"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "book_3": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "components": {
+              "minecraft:item_name": {
+                "translate": "book.spellbeasts.archivists.3.title"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "book_4": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:written_book",
+            "components": {
+              "minecraft:item_name": {
+                "translate": "book.spellbeasts.archivists.4.title"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "book_1"
+    ],
+    [
+      "book_2"
+    ],
+    [
+      "book_3"
+    ],
+    [
+      "book_4"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.all_books.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.all_books.description"
+    },
+    "icon": {
+      "id": "minecraft:chiseled_bookshelf"
+    },
+    "frame": "goal"
+  }
+}

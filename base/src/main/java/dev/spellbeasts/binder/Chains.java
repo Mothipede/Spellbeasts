@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
  */
 public record Chains(int count, long until) {
     /** With this many a Catcher takes a beast. */
-    static final int FULL = 3;
+    public static final int FULL = 3;
     private static final int LAST = 200;
 
     private static final StreamCodec<ByteBuf, Chains> STREAM_CODEC = StreamCodec.composite(
@@ -37,7 +37,7 @@ public record Chains(int count, long until) {
     }
 
     /** Sets the number, and starts the time again. */
-    static void set(ServerPlayer player, int count) {
+    public static void set(ServerPlayer player, int count) {
         player.setAttached(TYPE, count <= 0 ? null : new Chains(count, player.level().getGameTime() + LAST));
     }
 }

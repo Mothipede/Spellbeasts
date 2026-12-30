@@ -1,0 +1,37 @@
+{
+  "parent": "spellbeasts:map",
+  "criteria": {
+    "trophy": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "trophy"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.beast.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.beast.description"
+    },
+    "icon": {
+      "id": "spellbeasts:trophy",
+      "components": {
+        "spellbeasts:trophy": {
+          "beast": "spellbeasts:razorback",
+          "rare": false
+        }
+      }
+    }
+  }
+}

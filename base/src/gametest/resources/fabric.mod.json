@@ -45,6 +45,8 @@
       "dev.spellbeasts.test.SoundFilesTest",
       "dev.spellbeasts.test.StormheronScenes",
       "dev.spellbeasts.test.TrophyPictures",
+      "dev.spellbeasts.binder.ArchivistPictures",
+      "dev.spellbeasts.rune.RuneStonePictures",
       "dev.spellbeasts.test.WebSpiderScenes",
       "dev.spellbeasts.vanillaboss.VanillaBossScenes"
     ]

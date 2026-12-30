@@ -4,8 +4,11 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.binder.BinderCommands;
 import dev.spellbeasts.binder.BinderModule;
+import dev.spellbeasts.binder.CampPiece;
+import dev.spellbeasts.binder.HoldPiece;
 import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
+import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.places.PlaceTests;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
@@ -21,9 +24,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -112,14 +117,22 @@ public final class HoldTests {
         });
     }
 
-    @GameTest
-    public void dropsARuneAndTheKey(GameTestHelper helper) {
+    @GameTest(maxTicks = 100)
+    public void dropsARuneAndTheKeyOnlyAfterAFight(GameTestHelper helper) {
         Keymaster keymaster = keymaster(helper, MIDDLE);
-        keymaster.hurtServer(helper.getLevel(), helper.getLevel().damageSources().genericKill(), 10000);
-        helper.assertValueEqual(Fixtures.count(helper, RuneItems.RUNE), 1, "runes");
-        helper.assertValueEqual(Fixtures.count(helper, BinderModule.CAGE_KEY), 1, "keys");
-        helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1)).forEach(ItemEntity::discard);
-        helper.succeed();
+        keymaster.hurtServer(helper.getLevel(), helper.getLevel().damageSources().lava(), 10000);
+        helper.assertTrue(keymaster.isAlive() && keymaster.getHealth() == keymaster.getMaxHealth(), "Lava is no way to beat him");
+        helper.assertValueEqual(Fixtures.count(helper, RuneItems.RUNE), 0, "runes after lava");
+        // For a moment nothing hurts him again.
+        helper.runAfterDelay(25, () -> {
+            ServerPlayer player = Fixtures.player(helper, MIDDLE);
+            keymaster.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 10000);
+            Fixtures.leave(player);
+            helper.assertValueEqual(Fixtures.count(helper, RuneItems.RUNE), 1, "runes");
+            helper.assertValueEqual(Fixtures.count(helper, BinderModule.CAGE_KEY), 1, "keys");
+            helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(1)).forEach(ItemEntity::discard);
+            helper.succeed();
+        });
     }
 
     @GameTest(maxTicks = 300)
@@ -130,9 +143,15 @@ public final class HoldTests {
         AABB around = new AABB(HOLD).inflate(40);
         helper.runAfterDelay(LOADING, () -> {
             ground(level, HOLD);
+            for (Direction ahead : Direction.Plane.HORIZONTAL) {
+                HoldPiece piece = new HoldPiece(HOLD, ahead);
+                asNew(level, piece);
+                PlaceTests.stairsJoin(helper, level, "hold " + ahead + ": ", piece.getBoundingBox());
+                level.getEntities((Entity) null, around).forEach(Entity::discard);
+                ground(level, HOLD);
+            }
             BinderCommands.buildHold(level, HOLD, Direction.SOUTH);
             PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 43));
-            PlaceTests.stairsJoin(helper, level, "hold: ", box(HOLD, 43));
             List<Keymaster> masters = level.getEntitiesOfClass(Keymaster.class, around);
             helper.assertTrue(masters.size() == 1, "One Keymaster should keep it, not " + masters);
             // Out of the way, or the beast would go for him.
@@ -175,11 +194,18 @@ public final class HoldTests {
                 ground(level, CAMPS);
                 BinderCommands.buildCamp(level, CAMPS, Direction.from2DDataValue(look), look, look % 2 == 0);
                 PlaceTests.nothingFloats(helper, level, "camp " + look + ": ", box(CAMPS, 39));
+                ground(level, CAMPS);
+                asNew(level, new CampPiece(CAMPS, Direction.from2DDataValue(look), look, false));
                 PlaceTests.stairsJoin(helper, level, "camp " + look + ": ", box(CAMPS, 39));
             }
             CampTests.clear(level, CAMPS);
             helper.succeed();
         });
+    }
+
+    private static void asNew(ServerLevel level, StructurePiece piece) {
+        piece.postProcess(LairTests.asWhenNew(level), level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(),
+                piece.getBoundingBox(), ChunkPos.containing(piece.getBoundingBox().getCenter()), piece.getBoundingBox().getCenter());
     }
 
     private static BoundingBox box(BlockPos corner, int size) {

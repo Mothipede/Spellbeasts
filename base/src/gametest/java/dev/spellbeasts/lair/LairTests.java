@@ -666,7 +666,7 @@ public final class LairTests {
     }
 
     /** Here blocks that stand side by side are fitted to each other at once. A new world leaves them as they were placed, and so does this. */
-    private static WorldGenLevel asWhenNew(ServerLevel level) {
+    public static WorldGenLevel asWhenNew(ServerLevel level) {
         return (WorldGenLevel) Proxy.newProxyInstance(WorldGenLevel.class.getClassLoader(), new Class<?>[] {WorldGenLevel.class}, (proxy, method, args) -> {
             if (method.getName().equals("setBlock")) {
                 args[2] = (int) args[2] | Block.UPDATE_KNOWN_SHAPE;

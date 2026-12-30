@@ -1,14 +1,12 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.lair.Tents;
+import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * A Binders' camp, round, behind a bank of earth with leaning stakes. About the fire stand the big tent where they write down what
@@ -44,7 +41,6 @@ public final class CampPiece extends SitePiece {
     private static final int TENT = 6;
     /** How far the Binders walk from the fire. */
     private static final int STAY_WITHIN = 18;
-    private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/binder_camp"));
 
     /** Which way each thing is from the fire, in degrees from ahead to the right. One comes in at 180. */
     private record Plan(int archive, int tower, int cage, int tent, int secondTent, int hooks, int stone) {
@@ -56,7 +52,6 @@ public final class CampPiece extends SitePiece {
             new Plan(75, 8, -78, -34, -122, 130, -152),
             new Plan(-35, 78, 30, 122, -88, -130, 153)};
     private static final List<DyeColor> TENTS = List.of(DyeColor.GRAY, DyeColor.BROWN, DyeColor.LIGHT_GRAY, DyeColor.BLACK);
-    private static final Mix STONE = Mix.of(Blocks.TUFF, Blocks.COBBLED_DEEPSLATE, Blocks.ANDESITE);
 
     /** Whether a rare beast sits in the cage. Otherwise it stands open. */
     private final boolean hasCaptive;
@@ -109,6 +104,10 @@ public final class CampPiece extends SitePiece {
         stone(level, chunk, at(plan.stone));
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {
+                if (Math.hypot(x - at(plan.archive).x, z - at(plan.archive).z) < 3.8) {
+                    put(level, chunk, Blocks.SPRUCE_PLANKS, x, -1, z);
+                    continue;
+                }
                 boolean isWay = z < M && Math.abs(x - M) < 1.5 + 2 * noise(x, z, 4, 4);
                 if (isHere(chunk, x, z) && (isWay || fromFire(x, z) < BANK - 1.5)) {
                     tread(level, chunk, x, z);
@@ -149,11 +148,10 @@ public final class CampPiece extends SitePiece {
         return new Spot((int) Math.round(M + YARD * x), (int) Math.round(M + YARD * z), Math.atan2(-toFire.getStepX(), toFire.getStepZ()), toFire);
     }
 
-    /** Mended with other cloth here and there, and with the Binders' red along the rim and at the pole. */
+    /** One colour for each layout, with the Binders' red along the rim and at the pole. */
     private void cloth(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, Tents.Shape shape) {
-        DyeColor main = TENTS.get(look % LOOKS);
-        Tents.build(this, level, chunk, x, y, z, shape, (out, angle, atX, up, atZ) -> shape.wall() + shape.peak() != TENT && out > 0.92 && up >= shape.wall() || out < 0.2 ? DyeColor.RED
-                : chance(atX, up, atZ, 9) == 0 ? DyeColor.BROWN : main);
+        Tents.build(this, level, chunk, x, y, z, shape, (out, angle, atX, up, atZ) -> shape.peak() != TENT && out > 0.92 && up >= shape.wall() || out < 0.2 ? DyeColor.RED
+                : TENTS.get(look % LOOKS));
     }
 
     /** The big tent. Here they write down what they have caught, and here is what they have taken. */
@@ -167,11 +165,14 @@ public final class CampPiece extends SitePiece {
             fill(level, chunk, Blocks.BOOKSHELF, x, 0, z, x, right == 0 ? 2 : 1, z);
         }
         candles(level, chunk, Blocks.CANDLE, at.x(3, 1), 2, at.z(3, 1), 3);
-        loot(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), LOOT, at.x(0.5, 3), 0, at.z(0.5, 3));
+        loot(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), BinderLoot.CAMP, at.x(0.5, 3), 0, at.z(0.5, 3));
         put(level, chunk, Blocks.CARTOGRAPHY_TABLE, at.x(0.5, -3), 0, at.z(0.5, -3));
         put(level, chunk, Blocks.DECORATED_POT, at.x(-1.4, -2.7), 0, at.z(-1.4, -2.7));
-        // The place to the right of the lectern, at.x(1, 2) and at.z(1, 2), stays free for the stone on which runes are made.
-        book(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ(), at.toFire);
+        if (look % 2 == 0) {
+            // They make runes themselves.
+            put(level, chunk, RuneItems.STONE, at.x(1, 2), 0, at.z(1, 2));
+        }
+        loreBook(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ(), at.toFire);
         hang(level, chunk, at.x, 4, at.z);
     }
 
@@ -203,20 +204,22 @@ public final class CampPiece extends SitePiece {
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
                 double out = Math.hypot(x, z);
-                if (out > 3.2) {
+                if (out > 3.7) {
                     continue;
                 }
                 put(level, chunk, out < 2.9 ? Blocks.SPRUCE_PLANKS : Blocks.DARK_OAK_PLANKS, at.x + x, floor, at.z + z);
                 if (out > 2.9) {
-                    Direction in = Math.abs(x) > Math.abs(z) ? x < 0 ? Direction.EAST : Direction.WEST : z < 0 ? AHEAD : BACK;
-                    board(level, chunk, Blocks.DARK_OAK_TRAPDOOR, in, at.x + x, floor + 1, at.z + z);
+                    rail(level, chunk, Blocks.DARK_OAK_FENCE, (atX, atZ) -> {
+                        double there = Math.hypot(atX - at.x, atZ - at.z);
+                        return there > 2.8 && there < 3.7;
+                    }, at.x + x, floor + 1, at.z + z);
                 }
             }
         }
         for (int y = 0; y <= floor; y++) {
             put(level, chunk, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, at.toFire), at.x + at.stepX(), y, at.z + at.stepZ());
         }
-        cloth(level, chunk, at.x, floor + 4, at.z, new Tents.Shape(3.2, 0, 3.5, 1.2, Double.NaN));
+        cloth(level, chunk, at.x, floor + 4, at.z, new Tents.Shape(3.7, 0, 3.5, 1.2, Double.NaN));
         hang(level, chunk, at.x - 1, floor + 4, at.z);
         put(level, chunk, Blocks.TARGET, at.x - at.stepX(), floor + 1, at.z - at.stepZ());
         int mast = floor + 4 + 4;
@@ -253,13 +256,17 @@ public final class CampPiece extends SitePiece {
         put(level, chunk, Blocks.CARVED_PUMPKIN, at.x - 1, 2, at.z + 2);
     }
 
-    /** It leans, and candles burn at its foot. */
+    /** Upright, with a round top and carvings down the middle. Candles burn at its foot. */
     private void stone(WorldGenLevel level, BoundingBox chunk, Spot at) {
-        limb(chunk, stones(level, chunk, STONE), new double[] {at.x, -1, at.z, 1.3}, new double[] {at.x, 2, at.z, 1.1},
-                new double[] {at.x + 0.6, 5, at.z, 0.6});
-        put(level, chunk, Blocks.CHISELED_TUFF_BRICKS, at.x + at.stepX(), 2, at.z + at.stepZ());
-        put(level, chunk, Blocks.CHISELED_TUFF, at.x + at.stepX(), 1, at.z + at.stepZ());
-        candles(level, chunk, Blocks.DYED_CANDLE.red(), at.x + 2 * at.stepX(), 0, at.z + 2 * at.stepZ(), 3);
+        for (Direction side : new Direction[] {at.toFire.getClockWise(), at.toFire.getCounterClockWise()}) {
+            int x = at.x + side.getStepX();
+            int z = at.z - side.getStepZ();
+            fill(level, chunk, Blocks.POLISHED_TUFF, x, 0, z, x, 3, z);
+            stair(level, chunk, Blocks.POLISHED_TUFF_STAIRS, side.getOpposite(), Half.BOTTOM, x, 4, z);
+            candles(level, chunk, Blocks.DYED_CANDLE.red(), x + at.stepX(), 0, z + at.stepZ(), 3);
+        }
+        fill(level, chunk, Blocks.POLISHED_TUFF, at.x, 0, at.z, at.x, 4, at.z);
+        fill(level, chunk, Blocks.CHISELED_TUFF_BRICKS, at.x, 1, at.z, at.x, 3, at.z);
     }
 
     // Round about
@@ -274,33 +281,37 @@ public final class CampPiece extends SitePiece {
             if (Math.abs(degrees - 180) < 24 || chance(footX, 5, footZ, 6) == 0) {
                 continue;
             }
-            Block log = chance(footX, 7, footZ, 4) == 0 ? Blocks.STRIPPED_SPRUCE_LOG : Blocks.SPRUCE_LOG;
             // One step out, to the side that it is on.
             int tipX = footX + (Math.abs(x) >= Math.abs(z) ? (int) Math.signum(x) : 0);
             int tipZ = footZ + (Math.abs(x) >= Math.abs(z) ? 0 : (int) Math.signum(z));
             int top = 3 + chance(footX, 6, footZ, 2);
-            fill(level, chunk, log, footX, -1, footZ, footX, 2, footZ);
-            fill(level, chunk, log, tipX, 2, tipZ, tipX, top, tipZ);
+            fill(level, chunk, Blocks.SPRUCE_LOG, footX, -1, footZ, footX, 2, footZ);
+            fill(level, chunk, Blocks.SPRUCE_LOG, tipX, 2, tipZ, tipX, top, tipZ);
             put(level, chunk, Blocks.SPRUCE_FENCE, tipX, top + 1, tipZ);
         }
     }
 
     /** Two bent timbers that cross at the top, like the bow of a ship, and a lamp between them. */
     private void gate(WorldGenLevel level, BoundingBox chunk) {
-        double z = M - BANK;
-        for (int side : new int[] {-1, 1}) {
-            limb(chunk, logs(level, chunk, Blocks.DARK_OAK_LOG), new double[] {M + 4 * side, -1, z, 1}, new double[] {M + 4.6 * side, 2, z, 1},
-                    new double[] {M + 3.4 * side, 5, z, 1}, new double[] {M, 8, z, 0.7}, new double[] {M - 2.4 * side, 10, z, 0.6});
-        }
+        timbers(chunk, logs(level, chunk, Blocks.DARK_OAK_LOG));
+        smooth(level, chunk, new int[] {M - 7, 1, 1, M + 7, 12, 7}, covered(this::timbers), Blocks.DARK_OAK_STAIRS);
         fill(level, chunk, Blocks.WOOL.red(), M - 1, 8, M - (int) BANK, M + 1, 8, M - (int) BANK);
         hang(level, chunk, M, 5, M - (int) BANK, 2);
+    }
+
+    private void timbers(BoundingBox chunk, Paint paint) {
+        double z = M - BANK;
+        for (int side : new int[] {-1, 1}) {
+            limb(chunk, paint, new double[] {M + 4 * side, -1, z, 1}, new double[] {M + 4.6 * side, 2, z, 1},
+                    new double[] {M + 3.4 * side, 5, z, 1}, new double[] {M, 8, z, 0.7}, new double[] {M - 2.4 * side, 10, z, 0.6});
+        }
     }
 
     /** A pot over it, and logs to sit on. */
     private void fire(WorldGenLevel level, BoundingBox chunk) {
         for (int x = M - 1; x <= M + 1; x++) {
             for (int z = M - 1; z <= M + 1; z++) {
-                put(level, chunk, x == M && z == M ? Blocks.CAMPFIRE : chance(x, 0, z, 2) == 0 ? Blocks.COBBLESTONE_SLAB : Blocks.ANDESITE_SLAB, x, 0, z);
+                put(level, chunk, x == M && z == M ? Blocks.CAMPFIRE : Blocks.COBBLESTONE_SLAB, x, 0, z);
             }
         }
         limb(chunk, logs(level, chunk, Blocks.STRIPPED_SPRUCE_LOG), new double[] {M - 2, 0, M, 0.6}, new double[] {M - 2, 2, M, 0.6}, new double[] {M, 4, M, 0.6},

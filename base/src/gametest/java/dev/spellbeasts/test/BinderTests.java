@@ -36,6 +36,10 @@ public final class BinderTests {
         binder.setYRot(0);
         binder.setYHeadRot(0);
         binder.setYBodyRot(0);
+        if (!binder.hasHome()) {
+            // One of his own, or he would help those in the tests next to this one.
+            binder.setHomeTo(binder.blockPosition(), 16);
+        }
         return binder;
     }
 
@@ -67,6 +71,24 @@ public final class BinderTests {
             hit(player, catcher);
             helper.assertValueEqual(Chains.on(player), 0, "chains after hitting back");
             helper.assertTrue(Fixtures.trickWorked(catcher), "That is the trick");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 100)
+    public void thirdChainThrowsAwayWhatThePlayerHolds(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Catcher catcher = binder(helper, BinderModule.CATCHER, MIDDLE.add(0, 0, -1));
+        ServerPlayer player = Fixtures.player(helper, MIDDLE.add(0, 0, 1));
+        Fixtures.hold(player, Items.DIAMOND_SWORD);
+        Chains.set(player, Chains.FULL - 1);
+        catcher.setTarget(player);
+        Poses.attack(catcher, Catcher.SLAP);
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(player.getMainHandItem().isEmpty(), "The sword should be gone");
+            helper.assertTrue(player.hasEffect(MobEffects.SLOWNESS) && player.hasEffect(MobEffects.WEAKNESS), "The player should be slow and weak");
+            helper.assertValueEqual(Fixtures.count(helper, Items.DIAMOND_SWORD), 1, "swords on the floor");
             Fixtures.leave(player);
             helper.succeed();
         });

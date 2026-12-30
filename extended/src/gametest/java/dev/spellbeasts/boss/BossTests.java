@@ -583,15 +583,17 @@ public final class BossTests {
 
     @GameTest
     public void keymasterHasItsKey(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
         for (BossType<?> type : List.of(OldCinderModule.TYPE, LongThunderModule.TYPE, GrandmotherShellModule.TYPE, TheQuietOneModule.TYPE,
                 FatherFathomModule.TYPE, NineSwordsModule.TYPE, SlowWinterModule.TYPE)) {
             Keymaster keymaster = BinderModule.KEYMASTER.create(helper.getLevel(), EntitySpawnReason.COMMAND);
             keymaster.snapTo(helper.absoluteVec(Fixtures.MIDDLE));
             ((FortressKeymaster) keymaster).setFortress(Fortress.valueOf(type.id().getPath().toUpperCase(Locale.ROOT)));
             helper.getLevel().addFreshEntity(keymaster);
-            keymaster.kill(helper.getLevel());
+            keymaster.hurtServer(helper.getLevel(), Fixtures.deadlyBlow(player), Float.MAX_VALUE);
             helper.assertValueEqual(Fixtures.count(helper, type.key()), 1, "keys of " + type.id());
         }
+        Fixtures.leave(player);
         helper.succeed();
     }
 

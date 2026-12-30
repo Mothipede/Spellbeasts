@@ -24,7 +24,7 @@ public final class BinderGallery implements FabricClientGameTest {
         }
         exhibits.add(new Exhibit("hold", HoldPiece.SIZE, 0, corner -> new HoldPiece(corner, Direction.SOUTH), List.of(
                 new int[] {21, 3, -14, 21, 9, 8}, new int[] {-4, 20, -10, 21, 6, 21}, new int[] {48, 22, 48, 21, 5, 23},
-                new int[] {21, 3, 13, 21, 5, 32}, new int[] {21, 5, 24, 21, 4, 32}, new int[] {21, 3, 26, 21, 6, 8}, new int[] {27, 3, 19, 10, 4, 25})));
+                new int[] {21, 3, 13, 21, 5, 32}, new int[] {21, 5, 24, 21, 4, 32}, new int[] {21, 2, 23, 30, 13, 30}, new int[] {21, 3, 26, 21, 6, 8}, new int[] {27, 3, 19, 10, 4, 25})));
         Gallery.show(context, "binder_gallery", exhibits);
     }
 }

@@ -4,7 +4,10 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.lair.LandPiece;
+import dev.spellbeasts.lair.Rooms;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +33,8 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
  * ground that it makes for itself. Towards its edge that runs out into the land as it was.
  */
 abstract class SitePiece extends LandPiece {
+    /** How many different books lie on their lecterns. */
+    private static final int LORE_BOOKS = 4;
     private static final int BELOW = 10;
     private static final int ABOVE = 28;
     private static final List<BeastGroup> LAND = List.of(BeastGroup.PLAINS, BeastGroup.FOREST, BeastGroup.SWAMP, BeastGroup.SNOW,
@@ -103,9 +108,24 @@ abstract class SitePiece extends LandPiece {
         if (y == ELSEWHERE) {
             return;
         }
-        double patch = noise(x, z, 5, 2) + 0.03 * chance(x, 3, z, 5);
         // A path under a block would turn into dirt.
-        put(level, chunk, patch < 0.2 ? Blocks.GRAVEL : patch > 0.72 || getBlock(level, x, y, z, chunk).isSolid() ? Blocks.PACKED_MUD : Blocks.DIRT_PATH, x, y - 1, z);
+        put(level, chunk, noise(x, z, 5, 2) > 0.62 || getBlock(level, x, y, z, chunk).isSolid() ? Blocks.PACKED_MUD : Blocks.DIRT_PATH, x, y - 1, z);
+    }
+
+    // Bent timbers and horns
+
+    /** All places that these limbs fill, also those in other chunks. */
+    static Rooms.Covered covered(BiConsumer<BoundingBox, Paint> limbs) {
+        Set<BlockPos> places = new HashSet<>();
+        limbs.accept(BoundingBox.infinite(), (x, y, z, along) -> places.add(new BlockPos(x, y, z)));
+        return (x, y, z) -> places.contains(new BlockPos(x, y, z));
+    }
+
+    /** Rounds off the steps of such limbs, above and below. */
+    final void smooth(WorldGenLevel level, BoundingBox chunk, int[] box, Rooms.Covered limbs, Block stairs) {
+        Rooms.Room around = (x, y, z) -> limbs.at(x, y, z) ? 1 : 0;
+        Rooms.soften(this, level, chunk, box, around, limbs, stairs, Half.BOTTOM);
+        Rooms.soften(this, level, chunk, box, around, limbs, stairs, Half.TOP);
     }
 
     // The cage
@@ -160,14 +180,21 @@ abstract class SitePiece extends LandPiece {
         return choice.get(random.nextInt(choice.size()));
     }
 
-    /** A book that says where the Binders come from. @param facing towards the reader */
-    final void book(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, Direction facing) {
+    /**
+     * A lectern, which has one of the {@link #LORE_BOOKS} in every second place. They say who the Archivists are and what they
+     * want with the beasts. Call it once in each place.
+     *
+     * @param facing where whoever reads it stands, in the coordinates of the piece
+     */
+    final void loreBook(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, Direction facing) {
+        put(level, chunk, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing), x, y, z);
         BlockPos pos = world(x, y, z);
-        if (chunk.isInside(pos)) {
+        int book = chance(x, y, z, LORE_BOOKS * 2) + 1;
+        if (book <= LORE_BOOKS && chunk.isInside(pos)) {
+            String key = "book.spellbeasts.archivists." + book;
             // The piece knows how to turn it, and the book needs to be told.
-            put(level, chunk, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing), x, y, z);
-            lectern(level, pos, level.getBlockState(pos).getValue(LecternBlock.FACING),
-                    Component.translatable("book.spellbeasts.binders_ledger.title"), Component.translatable("book.spellbeasts.binders_ledger.text"));
+            lectern(level, pos, level.getBlockState(pos).getValue(LecternBlock.FACING), Component.translatable(key + ".title"),
+                    Component.translatable(key + ".1"), Component.translatable(key + ".2"), Component.translatable(key + ".3"));
         }
     }
 }
