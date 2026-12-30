@@ -133,6 +133,7 @@ final class LibraryLair extends LairDesign {
             front(level, chunk);
             yard(level, chunk);
             chandelier(level, chunk);
+            lightAbove(level, chunk);
             traces(level, chunk);
         }
 
@@ -340,6 +341,21 @@ final class LibraryLair extends LairDesign {
             }
         }
 
+        /** So that one sees the books upstairs and the sky. */
+        private void lightAbove(WorldGenLevel level, BoundingBox chunk) {
+            for (int step = 0; step < 12; step++) {
+                double angle = Math.toRadians(30 * step + 15);
+                int x = C + (int) Math.round(12 * Math.cos(angle));
+                int z = MIDDLE + (int) Math.round(12 * Math.sin(angle));
+                if (isGallery(x, z) && !isRail(x, z) && !isWayOut(x, GALLERY, z)) {
+                    light(level, chunk, 11, x, FLOOR + GALLERY, z);
+                }
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                light(level, chunk, 10, C + 6 * side.getStepX(), FLOOR + DOME + 5, MIDDLE + 6 * side.getStepZ());
+            }
+        }
+
         private void light(WorldGenLevel level, BoundingBox chunk, int bright, int x, int y, int z) {
             put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, bright), x, y, z);
         }
@@ -430,7 +446,7 @@ final class LibraryLair extends LairDesign {
                 for (int y = -1; y <= top; y++) {
                     if (side > 2 || y > 4 || y < 0) {
                         mix(level, chunk, y < 2 ? FOOT : OLD_WALL, C + x, y, GATE - 1);
-                        mix(level, chunk, OLD_WALL, C + x, y, GATE);
+                        mix(level, chunk, WALL, C + x, y, GATE);
                     }
                 }
                 // Slabs and stairs along the slope of the gable.
