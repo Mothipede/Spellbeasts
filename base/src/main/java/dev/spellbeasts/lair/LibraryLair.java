@@ -204,7 +204,7 @@ final class LibraryLair extends LairDesign {
                 }
             }
             Rooms.soften(this, level, chunk, new int[] {C - 14, FLOOR + DOME, MIDDLE - 14, C + 14, FLOOR + DOME + 6, MIDDLE + 14},
-                    (x, y, z) -> isInside(x, y - FLOOR, z) ? 0 : 1, Blocks.DEEPSLATE_TILE_STAIRS);
+                    (x, y, z) -> isInside(x, y - FLOOR, z) ? 0 : 1, (x, y, z) -> false, Blocks.DEEPSLATE_TILE_STAIRS, Blocks.DEEPSLATE_TILES);
         }
 
         /** Parquet with a border of stone, and a carpet that the moth has been at. It lies in the floor, so that nobody trips. */
