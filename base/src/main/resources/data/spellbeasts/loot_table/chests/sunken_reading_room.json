@@ -111,12 +111,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "water",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    4171734
-                  ]
-                }
+                "spellbeasts:map_group": "water"
               }
             }
           ]

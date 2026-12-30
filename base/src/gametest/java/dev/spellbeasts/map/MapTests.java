@@ -16,6 +16,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -30,10 +31,13 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
+import net.minecraft.world.inventory.CartographyTableMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
@@ -43,6 +47,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import net.minecraft.world.phys.Vec3;
 
 /** Maps to lairs. {@code spellbeasts_test:test_lair} stands in for a real lair and belongs to the snow, of which the test world has none. */
@@ -251,7 +256,7 @@ public final class MapTests {
         helper.succeed();
     }
 
-    /** The whole way: a new map is held, finds a lair, and shows prints. */
+    /** The whole way: a new map is held, finds a lair, and shows a trail. */
     @GameTest(maxTicks = 2000)
     public void aHeldMapLooksForALair(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -267,7 +272,9 @@ public final class MapTests {
             LairTarget target = player.getMainHandItem().get(MapsModule.TARGET);
             helper.assertTrue(target != null, "Still looking");
             helper.assertValueEqual(target.chunk(), chunk, "the lair");
-        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.prints(player).isEmpty(), "No prints")).thenExecute(() -> {
+            MapItemSavedData land = MapItem.getSavedData(player.getMainHandItem(), level);
+            helper.assertTrue(land != null && land.scale == 3, "It shows no land, or too little: " + land);
+        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.runes(player).isEmpty(), "No runes")).thenExecute(() -> {
             helper.assertTrue(said(player, "map.spellbeasts.distance"), "Nobody said how far it is");
             Fixtures.leave(player);
         }).thenSucceed();
@@ -289,9 +296,9 @@ public final class MapTests {
     // The trail
 
     @GameTest(maxTicks = 200)
-    public void printsLeadToTheLair(GameTestHelper helper) {
+    public void runesLeadToTheLair(GameTestHelper helper) {
         Fixtures.floor(helper);
-        // A step up on the way, which the prints climb.
+        // A step up on the way, which the runes climb.
         helper.setBlock(4, 2, 7, Blocks.STONE);
         ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 1.5));
         BlockPos end = helper.absolutePos(new BlockPos(4, 2, 60));
@@ -301,35 +308,35 @@ public final class MapTests {
         map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, ChunkPos.containing(end), end));
         player.setItemInHand(InteractionHand.MAIN_HAND, map);
         helper.startSequence().thenWaitUntil(() -> {
-            List<ClientboundLevelParticlesPacket> prints = printsOnTheWay(helper, player);
-            helper.assertFalse(prints.isEmpty(), "No prints");
-            for (ClientboundLevelParticlesPacket print : prints) {
-                Vec3 at = helper.relativeVec(new Vec3(print.x(), print.y(), print.z()));
-                ColorParticleOption look = (ColorParticleOption) print.particle();
+            List<ClientboundLevelParticlesPacket> runes = runesOnTheWay(helper, player);
+            helper.assertFalse(runes.isEmpty(), "No runes");
+            for (ClientboundLevelParticlesPacket rune : runes) {
+                Vec3 at = helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z()));
+                ColorParticleOption look = (ColorParticleOption) rune.particle();
                 helper.assertValueEqual(ARGB.colorFromFloat(1, look.getRed(), look.getGreen(), look.getBlue()), ARGB.opaque(BeastGroup.SNOW.color()), "colour");
-                helper.assertTrue(at.z > 4, "A print too close, at " + at);
+                helper.assertTrue(at.z > 4, "A rune too close, at " + at);
                 if (at.z > 7 && at.z < 8) {
-                    helper.assertTrue(Math.abs(at.y - 3.02) < 0.01, "It should lie on the step, not at " + at.y);
+                    helper.assertTrue(Math.abs(at.y - 3 - TrailRunes.HEIGHT) < 0.01, "It should stand on the step, not at " + at.y);
                 }
             }
         }).thenExecute(() -> {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.getInventory().setItem(20, map);
-        }).thenExecuteAfter(25, () -> Fixtures.prints(player)).thenExecuteAfter(45, () -> {
-            helper.assertTrue(printsOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
+        }).thenExecuteAfter(25, () -> Fixtures.runes(player)).thenExecuteAfter(45, () -> {
+            helper.assertTrue(runesOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
             Fixtures.leave(player);
         }).thenSucceed();
     }
 
-    /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their prints. */
-    private static List<ClientboundLevelParticlesPacket> printsOnTheWay(GameTestHelper helper, ServerPlayer player) {
-        return Fixtures.prints(player).stream().filter(print -> print.zDist() > 0.99
-                && Math.abs(helper.relativeVec(new Vec3(print.x(), print.y(), print.z())).x - 4.5) < 0.5).toList();
+    /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their runes. */
+    private static List<ClientboundLevelParticlesPacket> runesOnTheWay(GameTestHelper helper, ServerPlayer player) {
+        return Fixtures.runes(player).stream().filter(rune -> rune.zDist() > 0.99
+                && Math.abs(helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z())).x - 4.5) < 0.5).toList();
     }
 
-    /** Used up on arrival, even in the backpack. A map to another place stays. */
+    /** On arrival, even in the backpack, only a normal map of the land is left. A map to another place stays. */
     @GameTest(maxTicks = 200)
-    public void theMapIsUsedUpAtTheLair(GameTestHelper helper) {
+    public void theMapLosesItsMagicAtTheLair(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerLevel level = helper.getLevel();
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
@@ -338,11 +345,14 @@ public final class MapTests {
         put(level, lair(level), chunk, lair);
         ItemStack map = LairMapItem.of(BeastGroup.SNOW);
         map.set(MapsModule.TARGET, new LairTarget(level.dimension(), LAIR, chunk, lair));
+        LairMapItem.draw(level, player, map);
         player.getInventory().setItem(20, map);
         player.getInventory().setItem(21, LairMapItem.of(BeastGroup.SNOW));
         helper.succeedWhen(() -> {
-            helper.assertTrue(player.getInventory().getItem(20).isEmpty(), "Still there");
-            helper.assertFalse(player.getInventory().getItem(21).isEmpty(), "The other one is gone too");
+            ItemStack left = player.getInventory().getItem(20);
+            helper.assertTrue(left.is(Items.FILLED_MAP) && !left.hasFoil() && LairMapItem.groupOf(left) == null, "Still magic: " + left);
+            helper.assertValueEqual(left.get(DataComponents.MAP_ID), map.get(DataComponents.MAP_ID), "the land on it");
+            helper.assertTrue(LairMapItem.groupOf(player.getInventory().getItem(21)) == BeastGroup.SNOW, "The other one has lost it too");
             helper.assertTrue(said(player, "map.spellbeasts.arrived"), "Not a word");
             level.getChunk(chunk.x(), chunk.z()).setAllStarts(Map.of());
             Fixtures.leave(player);
@@ -364,6 +374,19 @@ public final class MapTests {
             helper.assertFalse(player.getInventory().getItem(20).has(MapsModule.TARGET), "It still leads to nothing");
             Fixtures.leave(player);
         });
+    }
+
+    /** A copy from the cartography table would be a second lair for a sheet of paper. */
+    @GameTest
+    public void lairMapsAreNotCopied(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack map = LairMapItem.of(BeastGroup.SNOW);
+        LairMapItem.draw(helper.getLevel(), player, map);
+        Slot slot = new CartographyTableMenu(1, player.getInventory()).getSlot(CartographyTableMenu.MAP_SLOT);
+        helper.assertFalse(slot.mayPlace(map), "It takes a lair map");
+        helper.assertTrue(slot.mayPlace(LairMapItem.withoutMagic(map)), "It takes no normal map any more");
+        Fixtures.leave(player);
+        helper.succeed();
     }
 
     // Librarians

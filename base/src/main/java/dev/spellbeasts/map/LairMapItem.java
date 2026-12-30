@@ -1,19 +1,24 @@
 package dev.spellbeasts.map;
 
 import dev.spellbeasts.beast.BeastGroup;
-import dev.spellbeasts.item.ModItems;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import org.jspecify.annotations.Nullable;
 
-/** A map to one lair. Whoever holds it sees the trail; see {@link MapTrail}. */
-public final class LairMapItem extends Item {
+/**
+ * A map to one lair: the game's own map of the land around the place where it was held for the first time, but enchanted. Whoever
+ * holds it sees the trail; see {@link MapTrail}. The lair isn't marked on it.
+ */
+public final class LairMapItem extends MapItem {
     LairMapItem(Properties properties) {
         super(properties);
     }
@@ -21,7 +26,6 @@ public final class LairMapItem extends Item {
     public static ItemStack of(BeastGroup group) {
         ItemStack stack = new ItemStack(MapsModule.LAIR_MAP);
         stack.set(MapsModule.GROUP, group);
-        stack.set(DataComponents.CUSTOM_MODEL_DATA, ModItems.tint(group.color()));
         return stack;
     }
 
@@ -40,6 +44,24 @@ public final class LairMapItem extends Item {
     static int range(ItemStack stack) {
         MapStrength strength = strengthOf(stack);
         return strength == null ? LairSearch.FARTHEST : strength.range();
+    }
+
+    /** Gives it the land around the player, if it has none yet. A better map shows more. */
+    static void draw(ServerLevel level, Player player, ItemStack stack) {
+        if (!stack.has(DataComponents.MAP_ID)) {
+            MapStrength strength = strengthOf(stack);
+            applyNewSavedData(level, stack, player.getBlockX(), player.getBlockZ(), (strength == null ? MapStrength.STRONG : strength).mapScale(), true, false);
+        }
+    }
+
+    /** What is left of it at the lair: the map of the land, without the magic. */
+    static ItemStack withoutMagic(ItemStack stack) {
+        if (!stack.has(DataComponents.MAP_ID)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack map = new ItemStack(Items.FILLED_MAP);
+        map.set(DataComponents.MAP_ID, stack.get(DataComponents.MAP_ID));
+        return map;
     }
 
     /** The lairs it leads to, or null if this is no such map. */
