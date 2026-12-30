@@ -261,7 +261,7 @@ final class DesertLair extends LairDesign {
             // Someone came this far.
             skullOn(level, chunk, C + 9, FLOOR, 60, 11);
             put(level, chunk, Blocks.COBWEB, C - 8, CEILING - 3, 43);
-            for (int[] at : new int[][] {{-7, 47}, {7, 47}, {-7, 57}, {7, 57}}) {
+            for (int[] at : new int[][] {{-7, 47}, {7, 47}, {-7, 57}, {7, 57}, {0, 53}}) {
                 hang(level, chunk, C + at[0], HALL.ceiling(C + at[0], at[1]) - 2, at[1]);
                 put(level, chunk, Blocks.IRON_CHAIN, C + at[0], HALL.ceiling(C + at[0], at[1]) - 1, at[1]);
             }

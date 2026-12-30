@@ -23,6 +23,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -120,6 +121,7 @@ public final class LairTests {
         whole.forEach((pos, state) -> helper.assertValueEqual(connected(level, pos), state, name + "built in chunks, at " + pos));
 
         nothingFloats(helper, level, name, lair.land);
+        lavaStaysIn(helper, level, name, lair.land);
         BlockPos entrance = Lairs.entrance(lair.start());
         BlockPos home = lair.home();
         for (BlockPos pos : BlockPos.betweenClosed(home.offset(-2, 0, -2), home.offset(2, 2, 2))) {
@@ -397,6 +399,8 @@ public final class LairTests {
             player.clearFire();
             player.setAirSupply(player.getMaxAirSupply());
             player.snapTo(stand.x, stand.y, stand.z);
+            // It starts out at random, and in play it always follows the eyes. A Hushmoth goes by it to find what is behind somebody.
+            player.setYHeadRot(player.getYRot());
             player.setOnGround(true);
             if (hits >= HITS || ++ticks > LONGEST) {
                 String name = lair.design.id() + (rare ? " rare " : " ") + types.get(next).id().getPath();
@@ -514,6 +518,17 @@ public final class LairTests {
                         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunk,
                                 ChunkPos.containing(chunk.getCenter()), door);
                     }
+                }
+            }
+        }
+    }
+
+    /** Where lava stands beside nothing, or over it, it runs out as soon as somebody comes near. */
+    private static void lavaStaysIn(GameTestHelper helper, ServerLevel level, String name, BoundingBox land) {
+        for (BlockPos pos : blocks(land)) {
+            if (level.getFluidState(pos).is(FluidTags.LAVA)) {
+                for (Direction side : Direction.values()) {
+                    helper.assertFalse(side != Direction.UP && level.getBlockState(pos.relative(side)).isAir(), name + "lava runs out at " + pos + ", " + side);
                 }
             }
         }

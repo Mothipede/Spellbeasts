@@ -183,9 +183,7 @@ final class PlainsLair extends LairDesign {
             mix(level, chunk, stone.slab, x, -4, z + 1, x + 1, height / 2, z + 1);
             mix(level, chunk, stone.slab, lean > 0 ? x + 1 : x, height, z);
             stair(level, chunk, stone.stairs, lean > 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, lean > 0 ? x : x + 1, height, z);
-            if (isHere(chunk, x, z + 1)) {
-                put(level, chunk, stone.half, x + chance(x, 32, z, 2), height / 2 + 1, z + 1);
-            }
+            put(level, chunk, stone.half, x + chance(x, 32, z, 2), height / 2 + 1, z + 1);
         }
 
         // The front
@@ -290,7 +288,7 @@ final class PlainsLair extends LairDesign {
                     }
                 }
             }
-            for (int[] at : new int[][] {{-6, -5}, {6, -5}, {-6, 5}, {6, 5}}) {
+            for (int[] at : new int[][] {{-6, -5}, {6, -5}, {-6, 5}, {6, 5}, {0, 2}}) {
                 int x = C + at[0];
                 int z = D + 33 + at[1];
                 hang(level, chunk, x, FLOOR + 6, z, HALL.ceiling(x, z) - FLOOR - 7);
