@@ -9,10 +9,11 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -27,14 +28,16 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The trail that a held map shows: pawprints in the colour of its place, over the ground and straight towards the lair. When a map
+ * The trail that a held map shows: glowing runes in the colour of its place, over the ground and straight towards the lair. When a map
  * is held for the first time it looks for the closest lair that isn't beaten, and stays with that one. It loses its magic
  * when its owner gets there, in the hand or not.
  */
 final class MapTrail {
-    private static final double STEP = 1.6;
-    /** The first print is this far from the player. */
+    private static final double STEP = 1.2;
+    /** The first rune is this far from the player. */
     private static final double BEGINS_AT = 3;
+    /** So close to the lair the trail grows uneasy: the runes tremble, the ground smokes and something can be heard. */
+    private static final double DREAD = 100;
     private static final double SEEN_WITHIN = 24;
     /** So far from the straight line it is laid anew from where the player is now. */
     private static final double ASTRAY = 8;
@@ -138,7 +141,7 @@ final class MapTrail {
         });
     }
 
-    /** Shows the prints near the player. */
+    /** Shows the runes near the player. */
     private static void lead(ServerLevel level, ServerPlayer player, BeastGroup group, LairTarget target, Trail trail) {
         Vec3 way = Vec3.atBottomCenterOf(target.at()).subtract(player.position());
         double distance = way.horizontalDistance();
@@ -152,7 +155,7 @@ final class MapTrail {
             player.sendOverlayMessage(Component.translatable(deeper > 0 ? "map.spellbeasts.below" : "map.spellbeasts.above", Math.abs(deeper)));
         }
 
-        // The prints keep their places while the player walks along them, so they are counted from a fixed start.
+        // The runes keep their places while the player walks along them, so they are counted from a fixed start.
         Vec3 end = Vec3.atBottomCenterOf(target.at());
         if (trail.from == null || distanceFromLine(trail.from, end, player.position()) > ASTRAY) {
             trail.from = player.position();
@@ -162,6 +165,12 @@ final class MapTrail {
         double along = player.position().subtract(trail.from).dot(ahead);
         double height = groundBelow(level, player);
         long second = level.getGameTime() / 20;
+        double danger = Math.clamp(1 - distance / DREAD, 0, 1);
+        if (danger > 0 && second % 4 == 0) {
+            // Only for the one with the map, louder and deeper with every step.
+            player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(MapsModule.NEAR_SOUND), SoundSource.PLAYERS,
+                    player.getX(), player.getY(), player.getZ(), (float) (0.3 + 0.7 * danger), (float) (1 - 0.4 * danger), level.getRandom().nextLong()));
+        }
         for (int i = (int) Math.ceil((along + BEGINS_AT) / STEP); i * STEP < Math.min(along + SEEN_WITHIN, line.length()); i++) {
             Vec3 at = trail.from.add(ahead.scale(i * STEP));
             // Never waits for land that isn't there yet.
@@ -171,9 +180,7 @@ final class MapTrail {
             Vec3 ground = ground(level, at.x, height, at.z, !player.isUnderWater());
             if (ground != null) {
                 height = ground.y;
-                Pawprints.show(level, ground, ahead, i, second, group.color());
-                // The way is long and leads through high grass, so it also hangs in the air.
-                level.sendParticles(new DustParticleOptions(group.color(), 0.8F), ground.x, ground.y + 0.7, ground.z, 2, 0.3, 0.2, 0.3, 0);
+                TrailRunes.show(level, ground, ahead, danger, i, second, group.color());
             }
         }
     }

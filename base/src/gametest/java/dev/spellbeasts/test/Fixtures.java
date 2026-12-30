@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.map.Pawprints;
+import dev.spellbeasts.map.TrailRunes;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.concurrent.locks.LockSupport;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -71,8 +73,16 @@ public final class Fixtures {
 
     /** The pawprints shown to the player since the last call, from the player to the beast. */
     public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
-        return take(player, ClientboundLevelParticlesPacket.class).stream()
-                .filter(packet -> packet.particle().getType() == Pawprints.PAWPRINT).toList();
+        return particles(player, Pawprints.PAWPRINT);
+    }
+
+    /** The runes of a map shown to the player since the last call, from the player to the lair. */
+    public static List<ClientboundLevelParticlesPacket> runes(ServerPlayer player) {
+        return particles(player, TrailRunes.RUNE);
+    }
+
+    private static List<ClientboundLevelParticlesPacket> particles(ServerPlayer player, ParticleType<?> kind) {
+        return take(player, ClientboundLevelParticlesPacket.class).stream().filter(packet -> packet.particle().getType() == kind).toList();
     }
 
     /** The packets of this kind sent to the player since the last call. Forgets all the others. */

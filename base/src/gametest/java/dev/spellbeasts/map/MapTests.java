@@ -274,7 +274,7 @@ public final class MapTests {
             helper.assertValueEqual(target.chunk(), chunk, "the lair");
             MapItemSavedData land = MapItem.getSavedData(player.getMainHandItem(), level);
             helper.assertTrue(land != null && land.scale == 3, "It shows no land, or too little: " + land);
-        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.prints(player).isEmpty(), "No runes")).thenExecute(() -> {
+        }).thenWaitUntil(() -> helper.assertFalse(Fixtures.runes(player).isEmpty(), "No runes")).thenExecute(() -> {
             helper.assertTrue(said(player, "map.spellbeasts.distance"), "Nobody said how far it is");
             Fixtures.leave(player);
         }).thenSucceed();
@@ -316,13 +316,13 @@ public final class MapTests {
                 helper.assertValueEqual(ARGB.colorFromFloat(1, look.getRed(), look.getGreen(), look.getBlue()), ARGB.opaque(BeastGroup.SNOW.color()), "colour");
                 helper.assertTrue(at.z > 4, "A rune too close, at " + at);
                 if (at.z > 7 && at.z < 8) {
-                    helper.assertTrue(Math.abs(at.y - 3.02) < 0.01, "It should stand on the step, not at " + at.y);
+                    helper.assertTrue(Math.abs(at.y - 3 - TrailRunes.HEIGHT) < 0.01, "It should stand on the step, not at " + at.y);
                 }
             }
         }).thenExecute(() -> {
             player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
             player.getInventory().setItem(20, map);
-        }).thenExecuteAfter(25, () -> Fixtures.prints(player)).thenExecuteAfter(45, () -> {
+        }).thenExecuteAfter(25, () -> Fixtures.runes(player)).thenExecuteAfter(45, () -> {
             helper.assertTrue(runesOnTheWay(helper, player).isEmpty(), "The trail stays although the map is put away");
             Fixtures.leave(player);
         }).thenSucceed();
@@ -330,7 +330,7 @@ public final class MapTests {
 
     /** Those that lead straight ahead from the player. In the tests next to this one others may be on their way, and everybody sees their runes. */
     private static List<ClientboundLevelParticlesPacket> runesOnTheWay(GameTestHelper helper, ServerPlayer player) {
-        return Fixtures.prints(player).stream().filter(rune -> rune.zDist() > 0.99
+        return Fixtures.runes(player).stream().filter(rune -> rune.zDist() > 0.99
                 && Math.abs(helper.relativeVec(new Vec3(rune.x(), rune.y(), rune.z())).x - 4.5) < 0.5).toList();
     }
 

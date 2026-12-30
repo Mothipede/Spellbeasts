@@ -23,5 +23,6 @@
   "container.spellbeasts.map_table.map": "Add an empty map",
   "container.spellbeasts.map_table.lapis": "Add %s lapis lazuli",
   "subtitles.spellbeasts.map.trail": "A trail appears",
+  "subtitles.spellbeasts.map.near": "Something is near",
   "subtitles.spellbeasts.map.arrive": "A map loses its magic"
 }
