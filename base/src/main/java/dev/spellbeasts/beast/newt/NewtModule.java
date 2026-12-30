@@ -28,7 +28,7 @@ public final class NewtModule {
     static final SoundEvent REGROW = sound("regrow");
 
     public static final BeastType<Newt> TYPE = BeastType.builder("newt", Newt::new)
-            .size(1.4F, 1.1F).health(110).speed(3.6F)
+            .size(1.4F, 1.1F).health(150).speed(3.6F)
             .sounds(AMBIENT, HURT, DEATH)
             // At home in the water: it swims as fast as it walks.
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.5))

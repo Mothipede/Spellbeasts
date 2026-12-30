@@ -40,7 +40,7 @@ public class Newt extends BeastEntity {
 
     // The tail
     /** The part of its health that the tail can take. Two blows with a diamond sword at level III. */
-    private static final float TAIL_HEALTH = 0.1F;
+    private static final float TAIL_HEALTH = 0.075F;
     /** From how far behind a blow meets the tail, as the cosine of the angle to where it looks. */
     private static final double BEHIND = -0.35;
     private static final int OPEN = 60;
@@ -86,11 +86,7 @@ public class Newt extends BeastEntity {
     // None of this is saved: whoever comes back later finds it with its tail.
     private int ticksWithoutTail;
     private float tailWounds;
-    private @Nullable Attack lastAttack;
     private int slidesInRow;
-    private long nextArchAt;
-    private long nextFlailAt;
-    private long nextCastAt;
 
     public Newt(EntityType<? extends Newt> type, Level level) {
         super(type, level);
@@ -104,46 +100,33 @@ public class Newt extends BeastEntity {
 
     // Choosing
 
+    /**
+     * It snaps at what is in front of it, and sweeps its tail at whoever goes for that. Whoever sticks to it gets the poison out
+     * of its skin, or the three tails of a rare one, and has to give it room. It slides at those farther away, and a rare one
+     * throws. The big ones around its body never open a fight and never follow each other. Without its tail it can only bite,
+     * slide and burst with poison.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        Attack next = pick(target, distance);
+        boolean isAfterSmallOne = lastAttack() == SNAP || lastAttack() == SWEEP || lastAttack() == SLIDE;
+        boolean canDoMore = isRare() && hasTail();
+        Attack next = choose()
+                .add(distance <= SNAP.reach() + getBbWidth() / 2, SNAP, 3)
+                .add(hasTail() && distance <= SWEEP.reach(), SWEEP, isBehind(target.position()) ? 9 : 2)
+                .add(isAfterSmallOne && distance <= ARCH_WITHIN && hasRested(ARCH, isCrowded() ? ARCH_PAUSE / 2 : ARCH_PAUSE), ARCH, isCrowded() ? 7 : 2)
+                .add(distance >= SLIDE_FROM && distance <= SLIDE.reach() && canSlideTo(target), SLIDE, 4)
+                .add(canDoMore && isAfterSmallOne && distance <= FLAIL_WITHIN && hasRested(FLAIL, FLAIL_PAUSE), FLAIL, 5)
+                // From far away it may come at any time, or one would hardly ever see it.
+                .add(canDoMore && (isAfterSmallOne || distance > FLAIL_WITHIN) && distance >= CAST_FROM && distance <= CAST.reach()
+                        && hasRested(CAST, CAST_PAUSE), CAST, isKeptAway() ? 8 : 4)
+                .pick();
         if (next != null) {
-            lastAttack = next;
             slidesInRow = 0;
         }
         return next;
-    }
-
-    /** The big ones around its body never open a fight and never follow each other. Without its tail it can only bite, slide and burst with poison. */
-    private @Nullable Attack pick(LivingEntity target, double distance) {
-        long now = level().getGameTime();
-        boolean isAfterSmallOne = lastAttack == SNAP || lastAttack == SWEEP || lastAttack == SLIDE;
-        if (isRare() && hasTail()) {
-            if (isAfterSmallOne && now >= nextFlailAt && distance <= FLAIL_WITHIN) {
-                nextFlailAt = now + FLAIL_PAUSE;
-                return FLAIL;
-            }
-            // From far away it may come at any time, or one would hardly ever see it.
-            if ((isAfterSmallOne || distance > FLAIL_WITHIN) && now >= nextCastAt && distance >= CAST_FROM && distance <= CAST.reach()) {
-                nextCastAt = now + CAST_PAUSE;
-                return CAST;
-            }
-        }
-        if (isAfterSmallOne && now >= nextArchAt && distance <= ARCH_WITHIN) {
-            nextArchAt = now + ARCH_PAUSE;
-            return ARCH;
-        }
-        // Whoever goes for its tail meets it.
-        if (hasTail() && distance <= SWEEP.reach() && (lastAttack == SNAP || isBehind(target.position()))) {
-            return SWEEP;
-        }
-        if (distance <= SNAP.reach() + getBbWidth() / 2) {
-            return SNAP;
-        }
-        return distance >= SLIDE_FROM && distance <= SLIDE.reach() && canSlideTo(target) ? SLIDE : null;
     }
 
     /** It slides along the ground, so neither up a wall nor into lava. */
