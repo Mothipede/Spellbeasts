@@ -2,6 +2,7 @@ package dev.spellbeasts.test.bookwild;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastTypes;
@@ -13,7 +14,7 @@ import dev.spellbeasts.bookwild.Doorways;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.test.Fixtures;
 import java.io.IOException;
-import java.io.InputStreamReader;
+import java.io.Reader;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,6 +25,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.gametest.framework.GameTestSequence;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -427,14 +429,15 @@ public class BookwildWorldTests {
     /** The test server can't read dimensions from data packs, so its world preset repeats ours. They must not drift apart. */
     @GameTest
     public void testServerUsesTheRealDimension(GameTestHelper helper) throws IOException {
-        JsonObject real = read("/data/spellbeasts/dimension/bookwild.json");
-        JsonObject preset = read("/data/minecraft/worldgen/world_preset/flat_all_dimensions.json");
+        JsonObject real = read(helper, Spellbeasts.id("dimension/bookwild.json"));
+        JsonObject preset = read(helper, Identifier.withDefaultNamespace("worldgen/world_preset/flat_all_dimensions.json"));
         helper.assertTrue(preset.getAsJsonObject("dimensions").getAsJsonObject("spellbeasts:bookwild").equals(real), "copy dimension/bookwild.json into the preset");
         helper.succeed();
     }
 
-    private static JsonObject read(String path) throws IOException {
-        try (InputStreamReader reader = new InputStreamReader(BookwildWorldTests.class.getResourceAsStream(path))) {
+    /** As the game reads it: the base mod's tests have a world without the Bookwild, and the one from here wins. */
+    private static JsonObject read(GameTestHelper helper, Identifier file) throws IOException {
+        try (Reader reader = helper.getLevel().getServer().getResourceManager().openAsReader(file)) {
             return JsonParser.parseReader(reader).getAsJsonObject();
         }
     }
