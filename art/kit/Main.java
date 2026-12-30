@@ -12,7 +12,7 @@ import javax.imageio.ImageIO;
 
 /**
  * Runs the kit from the project folder. See art/README.md.
- * {@code Main <beast>} paints, writes the Java and draws the preview sheets;
+ * {@code Main <beast>} paints and draws the preview sheets;
  * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet;
  * {@code Main voices} makes the sounds, which take a minute and so are not part of "all".
  */
@@ -97,10 +97,6 @@ public final class Main {
         }
         BufferedImage head = Journal.head(c, looks.get(c.looks().getFirst()).getFirst());
         if (head != null && c.folder().equals(c.id())) save(head, JOURNAL.resolve(c.id() + ".png"));
-        Path java = Path.of("src/client/java").resolve(m.pkg.replace('.', '/'));
-        Files.createDirectories(java);
-        if (!m.borrowed) Files.writeString(java.resolve(m.className + "Shape.java"), JavaGen.shape(m));
-        Files.writeString(java.resolve(m.className + "Animations.java"), JavaGen.animations(m));
         return new Ready(c, m, looks);
     }
 

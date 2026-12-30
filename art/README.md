@@ -1,6 +1,6 @@
 # Art
 
-Every creature is one text file and one small painter class. The kit turns them into textures, Java for the game, and preview pictures. It needs a JDK 25 and nothing else.
+Every creature is one text file and one small painter class. The kit turns them into textures and preview pictures, and the build uses it to write their Java for the game. It needs a JDK 25 and nothing else.
 
 | Where | What |
 |---|---|
@@ -14,7 +14,7 @@ Every creature is one text file and one small painter class. The kit turns them 
 
 ## Run it
 ```
-art\run.ps1 Emberwolf              paint, write the Java, draw the previews
+art\run.ps1 Emberwolf              paint, draw the previews
 art\run.ps1 Emberwolf lunge snap   the same, but only these animations on the frame sheet, larger
 art\run.ps1 Emberwolf lunge:12-20    eight frames between two ticks
 art\run.ps1 Emberwolf lunge from=-40   seen from 40 degrees to its right
@@ -26,12 +26,13 @@ art\run.ps1 voices emberwolf/howl  only sounds with this in their name
 ```
 It writes:
 - `src/main/resources/assets/spellbeasts/textures/entity/<id>/*.png`
-- `src/client/java/.../<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...). Never edit these by hand.
 - `src/main/resources/assets/spellbeasts/textures/item/*.png`, `block/` and `particle/` from `art/items.icons`, and `build/art/items.png` to look at.
 - `src/main/resources/assets/spellbeasts/textures/gui/sprites/journal/`: `<id>.png`, a painted head made from the model (or what `head()` names in the painter), the open book, and the small pictures from `art/items.icons`.
 - `build/art/<id>_views.png`, `_anims.png`, `_textures.png` and `_warnings.png` to look at. They are not committed. The last one shows every wind-up from 10 blocks away as a black shape and at night: if two look alike, rework one.
 
 It prints `FLICKER` for faces that would fight for the same place (z-fighting). A finished creature prints none.
+
+The build itself writes `<Name>Shape.java` (`createLayer()`) and `<Name>Animations.java` (`WALK`, `LUNGE` ...) from every model file, into `build/generated/models`. They are not in the repository, so a change in a model is in the game after the next build.
 
 ## The model file
 Pixels, 16 to a block. **y points up, the ground is 0, the creature looks towards -z, its left is +x.** Pivots and boxes are absolute, as if no part were turned. Turns are the game's own, in degrees: `rx+` tips a nose down and swings a foot back, `ry+` turns the face to its right, `rz+` swings a foot to its right (and a head to its left).

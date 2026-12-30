@@ -92,7 +92,7 @@ It gets a page by itself. Its three texts are in `src/main/lang/journal.json`: `
 ```
 art\run.ps1 <Name>
 ```
-writes the textures and the generated `<Name>Shape` and `<Name>Animations`. Never edit those two by hand. In the renderer, the numbers of `Gait` are the `stride` and `duty` of the model's `step` lines, so that feet don't slide. Files: `<id>.png`, and `<id>_glow.png` or `<id>_glow_0.png` to `_3.png` for what glows. For other looks override `skin(state)` and `glow(state)`. For lights that go on while it uses them, let `flare(state)` name them: `"saw"` stands for `<id>_saw_glow.png`, and for `<id>_b_saw_glow.png`, `<id>_rare_saw_glow.png` and `<id>_rare_b_saw_glow.png`.
+writes the textures. The build writes `<Name>Shape` and `<Name>Animations` from the model file by itself. In the renderer, the numbers of `Gait` are the `stride` and `duty` of the model's `step` lines, so that feet don't slide. Files: `<id>.png`, and `<id>_glow.png` or `<id>_glow_0.png` to `_3.png` for what glows. For other looks override `skin(state)` and `glow(state)`. For lights that go on while it uses them, let `flare(state)` name them: `"saw"` stands for `<id>_saw_glow.png`, and for `<id>_b_saw_glow.png`, `<id>_rare_saw_glow.png` and `<id>_rare_b_saw_glow.png`.
 
 **Skins and size:** every beast needs four: `<id>`, `<id>_b`, `<id>_rare` and `<id>_rare_b`. The game picks A or B by chance. A rare one must look dangerous and unlike the usual one at first sight: darker, with parts that it fights with. `.rareScale(1.3F)` in the module makes it bigger, `.scale(...)` makes all of them bigger.
 

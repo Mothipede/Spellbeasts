@@ -133,6 +133,30 @@ registerMixins(sourceSets.main, 'dev.spellbeasts.mixin', 'spellbeasts.mixins.jso
 // Its own config, because a dedicated server doesn't have the classes these change.
 registerMixins(sourceSets.client, 'dev.spellbeasts.mixin.client', 'spellbeasts.client.mixins.json')
 
+// The shapes and movements of the creatures are written by art/kit from art/models, and never by hand.
+def compileKit = tasks.register('compileKit', JavaCompile) {
+    description = 'Compiles the part of art/kit that turns models into Java'
+    source 'art/kit/Code.java'
+    options.sourcepath = files('art')
+    // Without these a change in one of its other files would go unnoticed.
+    inputs.files(fileTree('art/kit')).withPathSensitivity(PathSensitivity.RELATIVE)
+    classpath = files()
+    destinationDirectory = layout.buildDirectory.dir('art/code')
+}
+def modelCode = tasks.register('modelCode', JavaExec) {
+    group = 'build'
+    description = 'Writes <Name>Shape and <Name>Animations for every file in art/models'
+    def models = file('art/models'), code = layout.buildDirectory.dir('generated/models').get().asFile
+    inputs.dir(models).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(code)
+    classpath = files(compileKit)
+    mainClass = 'kit.Code'
+    args models, code
+    // Nothing may stay of a model that is gone.
+    doFirst { code.deleteDir() }
+}
+sourceSets.client.java.srcDir(modelCode)
+
 processResources {
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand 'version': project.version }
