@@ -83,21 +83,37 @@ public final class Rooms {
         }
     }
 
-    /** Rounds off the steps of a dome: upside-down stairs wherever its roof meets a side, each against the rock behind and above it. */
-    public static void soften(LairPiece piece, WorldGenLevel level, BoundingBox chunk, int[] box, Room room, Block stairs) {
-        soften(piece, level, chunk, box, room, stairs, Half.TOP);
+    public interface Covered {
+        boolean at(int x, int y, int z);
+    }
+
+    /**
+     * Rounds off the steps of a dome: upside-down stairs wherever its roof meets a side, each against the rock behind and above it.
+     *
+     * @param covered where something else is built below the roof. No stair counts on a neighbour there
+     */
+    public static void soften(LairPiece piece, WorldGenLevel level, BoundingBox chunk, int[] box, Room room, Covered covered, Block stairs) {
+        soften(piece, level, chunk, box, room, covered, stairs, Half.TOP);
     }
 
     /** @param half BOTTOM for a dome seen from outside. The room is then everything around it, and the stairs stand on the dome */
-    public static void soften(LairPiece piece, WorldGenLevel level, BoundingBox chunk, int[] box, Room room, Block stairs, Half half) {
-        int up = half == Half.TOP ? 1 : -1;
+    public static void soften(LairPiece piece, WorldGenLevel level, BoundingBox chunk, int[] box, Room room, Covered covered, Block stairs, Half half) {
+        if (half == Half.BOTTOM) {
+            // The same upside down.
+            soften(piece, level, chunk, new int[] {box[0], -box[4], box[2], box[3], -box[1], box[5]}, (x, y, z) -> room.away(x, -y, z), (x, y, z) -> covered.at(x, -y, z), stairs, half, -1);
+        } else {
+            soften(piece, level, chunk, box, room, covered, stairs, half, 1);
+        }
+    }
+
+    private static void soften(LairPiece piece, WorldGenLevel level, BoundingBox chunk, int[] box, Room room, Covered covered, Block stairs, Half half, int up) {
         for (int x = box[0]; x <= box[3]; x++) {
             for (int z = box[2]; z <= box[5]; z++) {
                 for (int y = box[1]; y <= box[4] && piece.isHere(chunk, x, z); y++) {
-                    Direction facing = softens(room, x, y, z, up);
+                    Direction facing = softens(room, covered, x, y, z);
                     if (facing != null) {
                         piece.put(level, chunk, stairs.defaultBlockState().setValue(StairBlock.FACING, facing).setValue(StairBlock.HALF, half)
-                                .setValue(StairBlock.SHAPE, shape(room, facing, x, y, z, up)), x, y, z);
+                                .setValue(StairBlock.SHAPE, shape(room, covered, facing, x, y, z)), x, up * y, z);
                     }
                 }
             }
@@ -105,22 +121,44 @@ public final class Rooms {
     }
 
     /** The side on which the stair at this place is high, or null if there is none. */
-    private static @Nullable Direction softens(Room room, int x, int y, int z, int up) {
-        if (!room.isOpen(x, y, z) || room.isOpen(x, y + up, z)) {
+    private static @Nullable Direction softens(Room room, Covered covered, int x, int y, int z) {
+        if (!room.isOpen(x, y, z) || room.isOpen(x, y + 1, z) || covered.at(x, y, z)) {
             return null;
         }
+        Direction found = null;
         for (Direction side : Direction.Plane.HORIZONTAL) {
-            if (isClosed(room, x, y, z, side) && !isClosed(room, x, y, z, side.getOpposite()) && !isClosed(room, x, y, z, side.getCounterClockWise())) {
-                return side;
+            if (isStep(room, x, y, z, side)) {
+                Direction other = corner(room, side, x, y, z);
+                int besideX = x - side.getStepX();
+                int besideZ = z + side.getStepZ();
+                if (other == null || room.isOpen(besideX, y, besideZ) && !room.isOpen(besideX, y + 1, besideZ) && !covered.at(besideX, y, besideZ)
+                        && isStep(room, besideX, y, besideZ, other)) {
+                    // In a corner this is the side from which the game bends it around by itself.
+                    return side;
+                }
+                found = side;
             }
         }
-        return null;
+        return found;
     }
 
-    /** What the game itself makes of a stair with these neighbours, or it would change as soon as somebody touches one of them. */
-    private static StairsShape shape(Room room, Direction facing, int x, int y, int z, int up) {
-        Direction front = softens(room, x - facing.getStepX(), y, z + facing.getStepZ(), up);
-        if (front == null || front.getAxis() == facing.getAxis() || softens(room, x + front.getStepX(), y, z - front.getStepZ(), up) == facing) {
+    /** The second side of a corner, left or right of the first, or null if it is none. */
+    private static @Nullable Direction corner(Room room, Direction side, int x, int y, int z) {
+        return isStep(room, x, y, z, side.getClockWise()) ? side.getClockWise() : isStep(room, x, y, z, side.getCounterClockWise()) ? side.getCounterClockWise() : null;
+    }
+
+    private static boolean isStep(Room room, int x, int y, int z, Direction side) {
+        return isClosed(room, x, y, z, side) && !isClosed(room, x, y, z, side.getOpposite());
+    }
+
+    /** In a corner always the whole corner, or there would be a hole. Otherwise what the game makes of a stair with these neighbours. */
+    private static StairsShape shape(Room room, Covered covered, Direction facing, int x, int y, int z) {
+        Direction corner = corner(room, facing, x, y, z);
+        if (corner != null) {
+            return corner == facing.getCounterClockWise() ? StairsShape.INNER_LEFT : StairsShape.INNER_RIGHT;
+        }
+        Direction front = softens(room, covered, x - facing.getStepX(), y, z + facing.getStepZ());
+        if (front == null || front.getAxis() == facing.getAxis() || softens(room, covered, x + front.getStepX(), y, z - front.getStepZ()) == facing) {
             return StairsShape.STRAIGHT;
         }
         return front == facing.getCounterClockWise() ? StairsShape.INNER_LEFT : StairsShape.INNER_RIGHT;

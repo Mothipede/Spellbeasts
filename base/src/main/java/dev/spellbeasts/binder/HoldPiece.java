@@ -72,8 +72,8 @@ public final class HoldPiece extends SitePiece {
         land(level, chunk);
         front(level, chunk);
         Rooms.carve(this, level, chunk, AROUND, ROOM, THICK, Blocks.AIR.defaultBlockState(), (x, y, z) -> wall(level, chunk, x, y, z));
-        Rooms.soften(this, level, chunk, AROUND, ROOM, Blocks.RED_NETHER_BRICK_STAIRS);
-        Rooms.soften(this, level, chunk, AROUND, OUTSIDE, Blocks.DEEPSLATE_TILE_STAIRS, Half.BOTTOM);
+        Rooms.soften(this, level, chunk, AROUND, ROOM, (x, y, z) -> false, Blocks.RED_NETHER_BRICK_STAIRS);
+        Rooms.soften(this, level, chunk, AROUND, OUTSIDE, (x, y, z) -> false, Blocks.DEEPSLATE_TILE_STAIRS, Half.BOTTOM);
         horns(level, chunk);
         gate(level, chunk);
         court(level, chunk);
