@@ -103,9 +103,8 @@ abstract class SitePiece extends LandPiece {
         if (y == ELSEWHERE) {
             return;
         }
-        double patch = noise(x, z, 5, 2) + 0.03 * chance(x, 3, z, 5);
         // A path under a block would turn into dirt.
-        put(level, chunk, patch < 0.2 ? Blocks.GRAVEL : patch > 0.72 || getBlock(level, x, y, z, chunk).isSolid() ? Blocks.PACKED_MUD : Blocks.DIRT_PATH, x, y - 1, z);
+        put(level, chunk, noise(x, z, 5, 2) > 0.62 || getBlock(level, x, y, z, chunk).isSolid() ? Blocks.PACKED_MUD : Blocks.DIRT_PATH, x, y - 1, z);
     }
 
     // The cage
