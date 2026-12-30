@@ -1,5 +1,13 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.power.Targets;
+import java.util.Set;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
@@ -524,6 +532,28 @@ public final class KeymasterExtendedTests {
         keymaster.keepHold();
         helper.assertTrue(keymaster instanceof FortressKeymaster master && master.fortress() == null, "He should have no fortress");
         keymaster.discard();
+        helper.succeed();
+    }
+
+    /** Each of them gets a key when he dies, even if the world was closed in between. */
+    @GameTest
+    public void remembersEveryoneWhoFought(GameTestHelper helper) {
+        Keymaster keymaster = KeymasterTests.keymaster(helper, MIDDLE.add(0, 0, -2));
+        ServerPlayer first = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
+        ServerPlayer second = Fixtures.player(helper, MIDDLE.add(1, 0, 2));
+        ServerPlayer watches = Fixtures.player(helper, MIDDLE.add(2, 0, 2));
+        hit(first, keymaster);
+        // The game lets nobody be hurt twice within half a second, unless it hurts more.
+        KeymasterTests.beat(second, keymaster);
+        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
+        keymaster.saveWithoutId(saved);
+        List<UUID> fighters = TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult())
+                .read("Fighters", UUIDUtil.CODEC.listOf()).orElseThrow();
+        helper.assertValueEqual(Set.copyOf(fighters), Set.of(first.getUUID(), second.getUUID()), "those who get a key");
+        keymaster.kill(helper.getLevel());
+        helper.assertTrue(Fixtures.has(first, "wheres_the_fire") && Fixtures.has(second, "wheres_the_fire"), "Advancement for both");
+        helper.assertFalse(Fixtures.has(watches, "wheres_the_fire"), "Watching is no fight");
+        List.of(first, second, watches).forEach(Fixtures::leave);
         helper.succeed();
     }
 }

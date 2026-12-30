@@ -504,37 +504,12 @@ public final class LeadtoadTests {
         });
     }
 
-    @GameTest(maxTicks = 100, skyAccess = true)
-    public void itHurriesWhenItsTargetIsFar(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(7.5, 2, 7.5));
-        BeastEntity toad = spawnAgainst(helper, player, 1);
-        double[] fastest = {0};
-        Vec3[] before = {toad.position()};
-        helper.onEachTick(() -> {
-            fastest[0] = Math.max(fastest[0], toad.position().subtract(before[0]).horizontalDistance());
-            before[0] = toad.position();
-            if (toad.distanceTo(player) < 7) {
-                // 4.6 blocks a second: a player walks 4.3 and sprints 5.6.
-                helper.assertTrue(fastest[0] > 4.3 / 20 && fastest[0] < 5.6 / 20, "Its speed was " + fastest[0] * 20);
-                toad.discard();
-                Fixtures.leave(player);
-                helper.succeed();
-            }
-        });
-    }
-
     /** A toad with a will of its own in the corner, about 10 blocks from the one opposite. */
-    private static BeastEntity spawnAgainst(GameTestHelper helper, ServerPlayer player, int level) {
+    static BeastEntity spawnAgainst(GameTestHelper helper, ServerPlayer player, int level) {
         BeastEntity toad = helper.spawn(LeadtoadModule.TYPE.entity(), new Vec3(0.5, 2, 0.5));
         toad.setBeastLevel(level);
         toad.setTarget(player);
         return toad;
-    }
-
-    @GameTest(maxTicks = 700, skyAccess = true)
-    public void belowLevelThreeItNeverHopsHigh(GameTestHelper helper) {
-        assertNoHighHop(helper, 2);
     }
 
     @GameTest(maxTicks = 700)
@@ -547,7 +522,7 @@ public final class LeadtoadTests {
         assertNoHighHop(helper, 3);
     }
 
-    private static void assertNoHighHop(GameTestHelper helper, int level) {
+    static void assertNoHighHop(GameTestHelper helper, int level) {
         Set<Attack> seen = new HashSet<>();
         ServerPlayer player = watch(helper, level, seen);
         helper.runAfterDelay(600, () -> {

@@ -46,6 +46,8 @@ public final class RareGoldwingTests {
         ServerPlayer still = Fixtures.player(helper, new Vec3(4.5, 2, 6.5));
         ServerPlayer between = Fixtures.player(helper, new Vec3(4.5, 2, 6.5));
         Goldwing bird = rare(helper, new Vec3(4.5, 2, 0.5));
+        // Not the other one, who is as near.
+        helper.onEachTick(() -> bird.setTarget(still));
         bird.setTarget(still);
         between.snapTo(still.position().subtract(bird.position()).yRot((float) Math.toRadians(-9)).add(bird.position()));
         Poses.attack(bird, STORM);

@@ -1,5 +1,15 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.power.Targets;
+import java.util.HashSet;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.phys.Vec3;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Hunts;
 import dev.spellbeasts.beast.leadtoad.Leadtoad;
@@ -108,5 +118,30 @@ public final class LeadtoadExtendedTests {
             }
             wasWindingUp[0] = toad.isWindingUp();
         });
+    }
+
+    @GameTest(maxTicks = 100, skyAccess = true)
+    public void itHurriesWhenItsTargetIsFar(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(7.5, 2, 7.5));
+        BeastEntity toad = LeadtoadTests.spawnAgainst(helper, player, 1);
+        double[] fastest = {0};
+        Vec3[] before = {toad.position()};
+        helper.onEachTick(() -> {
+            fastest[0] = Math.max(fastest[0], toad.position().subtract(before[0]).horizontalDistance());
+            before[0] = toad.position();
+            if (toad.distanceTo(player) < 7) {
+                // 4.6 blocks a second: a player walks 4.3 and sprints 5.6.
+                helper.assertTrue(fastest[0] > 4.3 / 20 && fastest[0] < 5.6 / 20, "Its speed was " + fastest[0] * 20);
+                toad.discard();
+                Fixtures.leave(player);
+                helper.succeed();
+            }
+        });
+    }
+
+    @GameTest(maxTicks = 700, skyAccess = true)
+    public void belowLevelThreeItNeverHopsHigh(GameTestHelper helper) {
+        LeadtoadTests.assertNoHighHop(helper, 2);
     }
 }

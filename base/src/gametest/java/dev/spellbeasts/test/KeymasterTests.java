@@ -76,26 +76,9 @@ public final class KeymasterTests {
         helper.succeed();
     }
 
-    /** Each of them gets a key when he dies, even if the world was closed in between. */
-    @GameTest
-    public void remembersEveryoneWhoFought(GameTestHelper helper) {
-        Keymaster keymaster = keymaster(helper, MIDDLE.add(0, 0, -2));
-        ServerPlayer first = Fixtures.player(helper, MIDDLE.add(0, 0, 2));
-        ServerPlayer second = Fixtures.player(helper, MIDDLE.add(1, 0, 2));
-        ServerPlayer watches = Fixtures.player(helper, MIDDLE.add(2, 0, 2));
-        hit(first, keymaster);
-        // The game lets nobody be hurt twice within half a second, unless it hurts more.
-        beat(second, keymaster);
-        TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
-        keymaster.saveWithoutId(saved);
-        List<UUID> fighters = TagValueInput.create(ProblemReporter.DISCARDING, helper.getLevel().registryAccess(), saved.buildResult())
-                .read("Fighters", UUIDUtil.CODEC.listOf()).orElseThrow();
-        helper.assertValueEqual(Set.copyOf(fighters), Set.of(first.getUUID(), second.getUUID()), "those who get a key");
-        keymaster.kill(helper.getLevel());
-        helper.assertTrue(Fixtures.has(first, "wheres_the_fire") && Fixtures.has(second, "wheres_the_fire"), "Advancement for both");
-        helper.assertFalse(Fixtures.has(watches, "wheres_the_fire"), "Watching is no fight");
-        List.of(first, second, watches).forEach(Fixtures::leave);
-        helper.succeed();
+    /** In a hold he hits harder than in a fortress. */
+    private static float damage(float inFortress) {
+        return Fixtures.isAlone() ? inFortress * 1.5F : inFortress;
     }
 
     @GameTest(maxTicks = 100)
@@ -107,7 +90,7 @@ public final class KeymasterTests {
         keymaster.setTarget(stays);
         Poses.attack(keymaster, Keymaster.KEY_FAN);
         helper.runAfterDelay(Keymaster.KEY_FAN.windUp() + 12, () -> {
-            helper.assertValueEqual(stays.getMaxHealth() - stays.getHealth(), 6F, "damage");
+            helper.assertValueEqual(stays.getMaxHealth() - stays.getHealth(), damage(6), "damage");
             helper.assertValueEqual(between.getHealth(), between.getMaxHealth(), "health between two keys");
             keymaster.discard();
             Fixtures.leave(stays);
@@ -130,7 +113,7 @@ public final class KeymasterTests {
             jumps.setPos(jumps.position().add(0, 1, 0));
         });
         helper.runAfterDelay(Keymaster.CHAIN_SWEEP.windUp() + 8, () -> {
-            helper.assertValueEqual(stands.getMaxHealth() - stands.getHealth(), 8F, "damage");
+            helper.assertValueEqual(stands.getMaxHealth() - stands.getHealth(), damage(8), "damage");
             helper.assertValueEqual(jumps.getHealth(), jumps.getMaxHealth(), "health of the one who jumped");
             keymaster.discard();
             Fixtures.leave(stands);
