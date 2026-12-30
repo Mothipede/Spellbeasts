@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FallingBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -82,6 +83,28 @@ public final class LairTests {
                     set.structures().stream().anyMatch(entry -> entry.structure().value() == structure)), "Nothing places " + name);
             helper.assertTrue(registries.lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(structure).is(design.group().lairs()), "No map finds " + name);
             helper.assertFalse(design.beasts().isEmpty(), "No beast for " + name);
+        }
+        helper.succeed();
+    }
+
+    /** A map is used up at the way in and in the beast's room, but not somewhere on top of the lair or behind it. */
+    @GameTest
+    public void mapsLeadAllTheWayIn(GameTestHelper helper) {
+        for (LairDesign design : Lairs.all()) {
+            for (Direction ahead : Direction.Plane.HORIZONTAL) {
+                Built lair = new Built(helper.getLevel(), design, new BlockPos(0, GROUND, 0), ahead);
+                StructureStart start = lair.start();
+                String name = design.group() + " looking " + ahead + ": ";
+                BlockPos entrance = Lairs.entrance(start);
+                helper.assertTrue(Lairs.hasReached(start, entrance), name + "not there at the way in");
+                for (BlockPos place : lair.arena()) {
+                    helper.assertTrue(Lairs.hasReached(start, place), name + "not there in the beast's room at " + place);
+                }
+                start.getBoundingBox().forAllCorners(corner -> {
+                    BlockPos onLand = corner.atY(entrance.getY());
+                    helper.assertTrue(onLand.closerThan(entrance, 12) || !Lairs.hasReached(start, onLand), name + "there already at " + onLand.subtract(entrance));
+                });
+            }
         }
         helper.succeed();
     }
@@ -640,10 +663,10 @@ public final class LairTests {
         return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
     }
 
-    /** Fences and bars join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
+    /** Fences, bars and the corners of stairs join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
     private static BlockState connected(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof CrossCollisionBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
+        return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof StairBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {
