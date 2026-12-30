@@ -54,7 +54,7 @@ public final class SpellbeastsConfig {
     public int rareLairOneIn = 20;
     /** Whether the walls of a lair can't be mined while its beast lives. */
     public boolean lairWallsHold = true;
-    /** Whether a player who is killed by a beast is cursed and their runes lose a use. */
+    /** Whether a player who is killed by a beast or a Binder is cursed and their runes lose a use. */
     public boolean deathCurse = true;
     /** Whether the Keymaster and his hold can be found. */
     public boolean keymaster = true;

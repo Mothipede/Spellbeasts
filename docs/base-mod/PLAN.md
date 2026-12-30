@@ -72,7 +72,9 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
 
 ## Dying to a beast
-Your things stay at the lair. All your runes lose one use. You are cursed: one armor piece gets Curse of Binding, and you get a lasting bad effect. Milk doesn't remove it. Beating the same kind of beast lifts both (my pick). The three effects are Heavy Limbs (slower), Thin Blood (two hearts fewer) and Hollow Gut (hungry twice as fast), and any beast can leave any of them.
+Your things stay at the lair, every rune you carry loses one use, and you are cursed with a lasting bad effect: Heavy Limbs (slower), Thin Blood (two hearts fewer) or Hollow Gut (hungry twice as fast). Any beast can leave any of them. Milk doesn't remove it. Beating the same kind of beast lifts it (my pick).
+
+**Dying to a Binder or the Keymaster** (moth, 30 December 2026): every rune you carry loses one use here too, and one item you wore or had in your hotbar gets a normal curse of the game: Binding on armor, Vanishing on anything else. Vanishing only counts from the next death on (my pick). Beating any Binder lifts it (my pick).
 
 **Night hunters:** the Clinger, the Gone Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
 

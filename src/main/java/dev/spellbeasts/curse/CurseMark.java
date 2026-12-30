@@ -10,24 +10,20 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.Identifier;
 
 /**
- * On a piece of armour that got its Curse of Binding from a beast, so that this one, and none that was there before, goes
- * away when the curse is lifted.
+ * On an item that the Binders cursed, so that this Curse of Binding or Vanishing, and none that was there before, goes away
+ * when the curse is lifted.
  *
  * @param owner the player who was killed
  * @param curse the id of the {@link DeathCurse.Curse}
- * @param beast the kind of beast that did it
  */
-public record CurseMark(UUID owner, UUID curse, Identifier beast) {
+public record CurseMark(UUID owner, UUID curse) {
     private static final Codec<CurseMark> CODEC = RecordCodecBuilder.create(fields -> fields.group(
             UUIDUtil.CODEC.fieldOf("owner").forGetter(CurseMark::owner),
-            UUIDUtil.CODEC.fieldOf("curse").forGetter(CurseMark::curse),
-            Identifier.CODEC.fieldOf("beast").forGetter(CurseMark::beast)).apply(fields, CurseMark::new));
+            UUIDUtil.CODEC.fieldOf("curse").forGetter(CurseMark::curse)).apply(fields, CurseMark::new));
     private static final StreamCodec<RegistryFriendlyByteBuf, CurseMark> STREAM_CODEC = StreamCodec.composite(
-            UUIDUtil.STREAM_CODEC, CurseMark::owner, UUIDUtil.STREAM_CODEC, CurseMark::curse,
-            Identifier.STREAM_CODEC, CurseMark::beast, CurseMark::new);
+            UUIDUtil.STREAM_CODEC, CurseMark::owner, UUIDUtil.STREAM_CODEC, CurseMark::curse, CurseMark::new);
 
     public static final DataComponentType<CurseMark> COMPONENT = Registry.register(BuiltInRegistries.DATA_COMPONENT_TYPE,
             Spellbeasts.id("curse_mark"), DataComponentType.<CurseMark>builder().persistent(CODEC).networkSynchronized(STREAM_CODEC).build());
