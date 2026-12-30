@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.stream.Stream;
 import net.minecraft.client.model.geom.ModelPart;
@@ -17,15 +16,10 @@ import net.minecraft.util.Mth;
 
 /** Draws the Switchtail. The rings of its tail light up as it comes closer to a trade, and the barbs of a rare one stand out when it uses them. */
 final class SwitchtailRenderer extends BeastRenderer<Switchtail, SwitchtailRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            SwitchtailAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(SwitchtailAnimations.ALL,
             new Gait(SwitchtailAnimations.WALK, 9, 0.56F),
             // With these numbers it takes its 12 ticks at full speed.
-            new Gait(SwitchtailAnimations.RUN, 25, 0.5F),
-            SwitchtailAnimations.OPEN,
-            SwitchtailAnimations.DEATH,
-            Map.of("snare", SwitchtailAnimations.SNARE, "swap", SwitchtailAnimations.SWAP, "scratch", SwitchtailAnimations.SCRATCH,
-                    "cage", SwitchtailAnimations.CAGE, "lash", SwitchtailAnimations.LASH, "juggle", SwitchtailAnimations.JUGGLE));
+            new Gait(SwitchtailAnimations.RUN, 25, 0.5F));
 
     SwitchtailRenderer(EntityRendererProvider.Context context) {
         super(context, SwitchtailModule.TYPE,

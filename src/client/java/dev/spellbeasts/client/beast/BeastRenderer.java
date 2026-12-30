@@ -81,6 +81,11 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
         addLayer(new GlowLayer(this));
     }
 
+    /** How much this one is flying now, 0 to 1. For those that walk and fly. */
+    protected float flight(T fighter, float partialTicks) {
+        return 0;
+    }
+
     /** Whether there is a texture with the name of the beast and this ending. */
     private boolean has(EntityRendererProvider.Context context, String ending) {
         return context.getResourceManager().getResource(texture(id.getPath() + ending)).isPresent();
@@ -175,6 +180,9 @@ public abstract class BeastRenderer<T extends Fighter, S extends BeastRenderStat
             state.sleeping = beast.sleeping.getFactor(partialTicks);
         }
         state.action.copyFrom(fighter.actionAnimation);
+        state.flight = flight(fighter, partialTicks);
+        // No steps in the air.
+        state.walkAnimationSpeed *= 1 - state.flight;
     }
 
     @Override

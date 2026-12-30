@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.IntStream;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,17 +15,7 @@ import net.minecraft.util.Mth;
 
 /** Puts the shape, animations and textures of Nine Swords together, with those hilts that are still in its hide. */
 final class NineSwordsRenderer extends BeastRenderer<NineSwords, NineSwordsRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            NineSwordsAnimations.IDLE,
-            new Gait(NineSwordsAnimations.WALK, 14, 0.5F),
-            null,
-            NineSwordsAnimations.OPEN,
-            NineSwordsAnimations.DEATH,
-            Map.of("phase", NineSwordsAnimations.PHASE, "horn_left", NineSwordsAnimations.HORN_LEFT,
-                    "horn_right", NineSwordsAnimations.HORN_RIGHT, "horn_high", NineSwordsAnimations.HORN_HIGH,
-                    "gallop", NineSwordsAnimations.GALLOP, "gallop_back", NineSwordsAnimations.GALLOP_BACK,
-                    "wallow_left", NineSwordsAnimations.WALLOW_LEFT, "wallow_right", NineSwordsAnimations.WALLOW_RIGHT,
-                    "clod_rain", NineSwordsAnimations.CLOD_RAIN, "old_iron", NineSwordsAnimations.OLD_IRON));
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(NineSwordsAnimations.ALL, new Gait(NineSwordsAnimations.WALK, 14, 0.5F));
 
     /** What only this boss has to show. */
     static final class State extends BeastRenderState {

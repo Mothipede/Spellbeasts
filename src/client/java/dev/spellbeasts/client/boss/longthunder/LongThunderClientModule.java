@@ -1,20 +1,16 @@
 package dev.spellbeasts.client.boss.longthunder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.boss.longthunder.LongThunderModule;
-import net.fabricmc.fabric.api.client.rendering.v1.ModelLayerRegistry;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import dev.spellbeasts.client.Shown;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.renderer.entity.EntityRenderers;
 
 /** Shows Long Thunder and its ball lightning. */
 public final class LongThunderClientModule {
-    static final ModelLayerLocation LAYER = new ModelLayerLocation(Spellbeasts.id("long_thunder"), "main");
+    static final ModelLayerLocation LAYER = Shown.layer("long_thunder", LongThunderShape::createLayer);
 
     public static void register() {
-        ModelLayerRegistry.registerModelLayer(LAYER, LongThunderShape::createLayer);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, LongThunderModule.TYPE.entity(), LongThunderRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, LongThunderModule.BALL, BallLightningRenderer::new);
+        Shown.entity(LongThunderModule.TYPE.entity(), LongThunderRenderer::new);
+        Shown.entity(LongThunderModule.BALL, BallLightningRenderer::new);
     }
 
     private LongThunderClientModule() {

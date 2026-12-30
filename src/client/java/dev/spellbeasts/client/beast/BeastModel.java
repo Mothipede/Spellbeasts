@@ -26,6 +26,8 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     private final @Nullable Cycle run;
     private final KeyframeAnimation open;
     private final KeyframeAnimation death;
+    /** For those that walk and fly: played in the air when it does nothing else. Null if it has no such movement. */
+    private final @Nullable KeyframeAnimation fly;
     private final Map<String, KeyframeAnimation> attacks;
     private final @Nullable KeyframeAnimation eat;
     private final @Nullable KeyframeAnimation sleep;
@@ -41,6 +43,7 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         run = animations.run() == null ? null : new Cycle(root, animations.run());
         open = animations.open().bake(root);
         death = animations.death().bake(root);
+        fly = animations.attacks().containsKey("fly") ? animations.attacks().get("fly").bake(root) : null;
         attacks = animations.attacks().entrySet().stream()
                 .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().bake(root)));
         eat = animations.eat() == null ? null : animations.eat().bake(root);
@@ -85,6 +88,9 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
             attacks.get(state.attack).apply(state.action, state.ageInTicks);
         } else {
             move(state);
+            if (fly != null && state.flight > 0) {
+                fly.apply((long) (state.ageInTicks * 50), state.flight);
+            }
         }
     }
 

@@ -3,7 +3,6 @@ package dev.spellbeasts.client.beast.mendingstag;
 import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastModel;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -21,11 +20,7 @@ final class MendingStagModel extends BeastModel<MendingStagRenderState> {
                 new BeastAnimations.Gait(MendingStagAnimations.RUN, 17, 0.3F),
                 MendingStagAnimations.OPEN,
                 MendingStagAnimations.DEATH,
-                Map.of("antler_toss", MendingStagAnimations.ANTLER_TOSS,
-                        "vault_kick", MendingStagAnimations.VAULT_KICK,
-                        "tilt", MendingStagAnimations.TILT,
-                        "roar", MendingStagAnimations.ROAR,
-                        "whirl", MendingStagAnimations.WHIRL),
+                MendingStagAnimations.ALL,
                 MendingStagAnimations.GRAZE, MendingStagAnimations.SLEEP), "neck");
         graze = MendingStagAnimations.GRAZE.bake(root);
         Function<String, ModelPart> parts = root.createPartLookup();

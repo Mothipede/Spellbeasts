@@ -1,14 +1,13 @@
 package dev.spellbeasts.client.boss;
 
 import dev.spellbeasts.boss.BossModule;
-import net.minecraft.client.core.registries.BuiltInClientRegistries;
-import net.minecraft.client.renderer.entity.EntityRenderers;
+import dev.spellbeasts.client.Shown;
 
 /** Shows the marks on the floor that all bosses share. */
 public final class BossClientModule {
     public static void register() {
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BossModule.LINE, FloorLineRenderer::new);
-        EntityRenderers.register(BuiltInClientRegistries.ENTITY_RENDERER, BossModule.RING, FloorRingRenderer::new);
+        Shown.entity(BossModule.LINE, FloorLineRenderer::new);
+        Shown.entity(BossModule.RING, FloorRingRenderer::new);
     }
 
     private BossClientModule() {

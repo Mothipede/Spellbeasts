@@ -4,13 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.hushmoth.Hushmoth;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
-import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastAnimations;
+import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import dev.spellbeasts.client.beast.FlareLayer;
-import java.util.Map;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -23,17 +22,9 @@ import org.jspecify.annotations.Nullable;
 
 /** Puts the Hushmoth's shape, animations and textures together, and shows how it falls to dust. */
 final class HushmothRenderer extends BeastRenderer<Hushmoth, HushmothRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            HushmothAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(HushmothAnimations.ALL,
             // One beat of the wings carries it 2 blocks, so it beats faster the faster it flies.
-            new Gait(HushmothAnimations.FLY, 32, 1),
-            null,
-            HushmothAnimations.OPEN,
-            HushmothAnimations.DEATH,
-            Map.of("dust_kiss", HushmothAnimations.DUST_KISS, "scale_cloud", HushmothAnimations.SCALE_CLOUD, "needle", HushmothAnimations.NEEDLE,
-                    "gale", HushmothAnimations.GALE, "brood", HushmothAnimations.BROOD, "mirage", HushmothAnimations.MIRAGE,
-                    "circle", HushmothAnimations.CIRCLE),
-            HushmothAnimations.EAT, null);
+            new Gait(HushmothAnimations.FLY, 32, 1));
 
     HushmothRenderer(EntityRendererProvider.Context context) {
         super(context, HushmothModule.TYPE, new Model(context.bakeLayer(HushmothClientModule.LAYER)), 0.4F);

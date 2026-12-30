@@ -8,7 +8,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -16,16 +15,9 @@ import net.minecraft.util.Mth;
 
 /** Draws the Dartfrog. Its throat lights up while it is full, its tongue is as long as it has to be, and a rare one has claws of bone. */
 final class DartfrogRenderer extends BeastRenderer<Dartfrog, DartfrogRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            DartfrogAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(DartfrogAnimations.ALL,
             // It hops, so no foot slides over the ground. These numbers make one hop 3 blocks long.
-            new Gait(DartfrogAnimations.WALK, 24, 0.5F),
-            null,
-            DartfrogAnimations.OPEN,
-            DartfrogAnimations.DEATH,
-            Map.of("darts", DartfrogAnimations.DARTS, "leap", DartfrogAnimations.LEAP, "lash", DartfrogAnimations.LASH,
-                    "barrage", DartfrogAnimations.BARRAGE, "claws", DartfrogAnimations.CLAWS, "spines", DartfrogAnimations.SPINES,
-                    "tongue", DartfrogAnimations.TONGUE, "kick", DartfrogAnimations.KICK));
+            new Gait(DartfrogAnimations.WALK, 24, 0.5F));
 
     DartfrogRenderer(EntityRendererProvider.Context context) {
         super(context, DartfrogModule.TYPE, new Model(context.bakeLayer(DartfrogClientModule.LAYER)), 0.6F);

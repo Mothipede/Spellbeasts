@@ -8,21 +8,13 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Stream;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws the Rattlequill with as many rows of quills as it has left. */
 final class RattlequillRenderer extends BeastRenderer<Rattlequill, RattlequillRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            RattlequillAnimations.IDLE,
-            new Gait(RattlequillAnimations.WALK, 6, 0.6F),
-            null,
-            RattlequillAnimations.OPEN,
-            RattlequillAnimations.DEATH,
-            Map.of("volley", RattlequillAnimations.VOLLEY, "rain", RattlequillAnimations.RAIN, "rush", RattlequillAnimations.RUSH,
-                    "recall", RattlequillAnimations.RECALL, "burst", RattlequillAnimations.BURST, "lances", RattlequillAnimations.LANCES));
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(RattlequillAnimations.ALL, new Gait(RattlequillAnimations.WALK, 6, 0.6F));
 
     RattlequillRenderer(EntityRendererProvider.Context context) {
         super(context, RattlequillModule.TYPE, new Model(context.bakeLayer(RattlequillClientModule.LAYER)), 0.55F);

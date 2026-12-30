@@ -6,32 +6,20 @@ import dev.spellbeasts.client.beast.BeastAnimations;
 import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
-import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
+import dev.spellbeasts.client.beast.PlainBeastRenderer;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Draws the Spearbill. */
-final class PenguinRenderer extends BeastRenderer<Penguin, BeastRenderState> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            PenguinAnimations.IDLE,
+final class PenguinRenderer extends PlainBeastRenderer<Penguin> {
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(PenguinAnimations.ALL,
             new Gait(PenguinAnimations.WALK, 7, 0.55F),
             // It has no step lines, because it lies on its belly. With these numbers a stroke takes about 14 ticks.
-            new Gait(PenguinAnimations.GLIDE, 32, 0.5F),
-            PenguinAnimations.OPEN,
-            PenguinAnimations.DEATH,
-            Map.of("slide", PenguinAnimations.SLIDE, "plunge", PenguinAnimations.PLUNGE, "jabs", PenguinAnimations.JABS,
-                    "slap", PenguinAnimations.SLAP, "rebound", PenguinAnimations.REBOUND, "rift", PenguinAnimations.RIFT,
-                    "bray", PenguinAnimations.BRAY));
+            new Gait(PenguinAnimations.GLIDE, 32, 0.5F));
 
     PenguinRenderer(EntityRendererProvider.Context context) {
         super(context, PenguinModule.TYPE, new Model(context.bakeLayer(PenguinClientModule.LAYER)), 0.5F);
-    }
-
-    @Override
-    public BeastRenderState createRenderState() {
-        return new BeastRenderState();
     }
 
     /** Spins over the ground before it lies there. */

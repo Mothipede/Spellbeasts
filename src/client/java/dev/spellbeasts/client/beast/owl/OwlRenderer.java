@@ -10,9 +10,6 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
-import net.minecraft.client.animation.KeyframeAnimation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -23,15 +20,7 @@ import net.minecraft.resources.Identifier;
 
 /** Draws the Dreadowl on foot and in flight. */
 final class OwlRenderer extends BeastRenderer<Owl, OwlRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            OwlAnimations.IDLE,
-            new Gait(OwlAnimations.WALK, 11, 0.6F),
-            null,
-            OwlAnimations.OPEN,
-            OwlAnimations.DEATH,
-            Map.of("swoop", OwlAnimations.SWOOP, "talons", OwlAnimations.TALONS, "gust", OwlAnimations.GUST,
-                    "snatch", OwlAnimations.SNATCH, "stare", OwlAnimations.STARE,
-                    "carry", OwlAnimations.CARRY));
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(OwlAnimations.ALL, new Gait(OwlAnimations.WALK, 11, 0.6F));
 
     /** Its eyes flare up this many ticks before it strikes: just when its aim is fixed. */
     private static final int FLARE_BEFORE = 6;
@@ -39,7 +28,7 @@ final class OwlRenderer extends BeastRenderer<Owl, OwlRenderer.State> {
     private static final int WINGS_SPREAD = 10;
 
     OwlRenderer(EntityRendererProvider.Context context) {
-        super(context, OwlModule.TYPE, new Model(context.bakeLayer(OwlClientModule.LAYER)), 0.55F);
+        super(context, OwlModule.TYPE, new BeastModel<>(context.bakeLayer(OwlClientModule.LAYER), ANIMATIONS, "head"), 0.55F);
         addLayer(new FlareLayer(this));
     }
 
@@ -49,42 +38,25 @@ final class OwlRenderer extends BeastRenderer<Owl, OwlRenderer.State> {
     }
 
     @Override
+    protected float flight(Owl owl, float partialTicks) {
+        return owl.flight(partialTicks);
+    }
+
+    @Override
     public void extractRenderState(Owl owl, State state, float partialTicks) {
         super.extractRenderState(owl, state, partialTicks);
-        state.flight = owl.flight(partialTicks);
         Attack attack = owl.shownAttack();
         float tick = attack == null ? 0 : owl.actionAnimation.getTimeInMillis(state.ageInTicks) / 50F;
         boolean isDive = attack != null && (attack.name().equals("swoop") || attack.name().equals("snatch"));
         boolean isStare = attack != null && attack.name().equals("stare");
         state.flares = (isDive || isStare) && tick >= attack.windUp() - FLARE_BEFORE && tick < attack.windUp() + attack.active();
         state.wingsShine = isStare && tick >= WINGS_SPREAD && tick < attack.windUp() + attack.active();
-        // No steps in the air.
-        state.walkAnimationSpeed *= 1 - state.flight;
     }
 
     /** With how much it is flying, and what lights up. */
     static final class State extends BeastRenderState {
-        private float flight;
         private boolean flares;
         private boolean wingsShine;
-    }
-
-    /** Sails on spread wings when it is in the air and does nothing else. */
-    private static final class Model extends BeastModel<State> {
-        private final KeyframeAnimation fly;
-
-        private Model(ModelPart root) {
-            super(root, ANIMATIONS, "head");
-            fly = OwlAnimations.FLY.bake(root);
-        }
-
-        @Override
-        public void setupAnim(State state) {
-            super.setupAnim(state);
-            if (state.attack == null && !state.isOpen && state.deathTime == 0) {
-                fly.apply((long) (state.ageInTicks * 50), state.flight);
-            }
-        }
     }
 
     /**

@@ -7,20 +7,15 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import org.jspecify.annotations.Nullable;
 
 /** Draws the Gone Cat, and nothing of it but its eyes while it is unseen. */
 final class GoneCatRenderer extends BeastRenderer<GoneCat, GoneCatRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            GoneCatAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(GoneCatAnimations.ALL,
             new Gait(GoneCatAnimations.WALK, 12, 0.58F),
-            new Gait(GoneCatAnimations.RUN, 13, 0.32F),
-            GoneCatAnimations.OPEN,
-            GoneCatAnimations.DEATH,
-            Map.of("pounce", GoneCatAnimations.POUNCE, "rake", GoneCatAnimations.RAKE));
+            new Gait(GoneCatAnimations.RUN, 13, 0.32F));
     private static final float SHADOW = 0.35F;
 
     GoneCatRenderer(EntityRendererProvider.Context context) {

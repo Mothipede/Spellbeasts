@@ -9,7 +9,6 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import dev.spellbeasts.client.beast.FlareLayer;
-import java.util.Map;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.Identifier;
@@ -17,15 +16,7 @@ import net.minecraft.util.Mth;
 
 /** Puts the Anvilback's shape, animations and textures together, and rolls it onto its back and up again. */
 final class AnvilbackRenderer extends BeastRenderer<Anvilback, AnvilbackRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            AnvilbackAnimations.IDLE,
-            new Gait(AnvilbackAnimations.WALK, 8, 0.7F),
-            null,
-            AnvilbackAnimations.OPEN,
-            AnvilbackAnimations.DEATH,
-            Map.of("stamp", AnvilbackAnimations.STAMP, "butt", AnvilbackAnimations.BUTT, "boulder", AnvilbackAnimations.BOULDER,
-                    "spin", AnvilbackAnimations.SPIN, "quake", AnvilbackAnimations.QUAKE, "rockslide", AnvilbackAnimations.ROCKSLIDE),
-            AnvilbackAnimations.EAT, AnvilbackAnimations.SLEEP);
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(AnvilbackAnimations.ALL, new Gait(AnvilbackAnimations.WALK, 8, 0.7F));
 
     private static final Identifier HOT = Spellbeasts.id("textures/entity/anvilback/anvilback_rare_hot.png");
     private static final Identifier HOT_B = Spellbeasts.id("textures/entity/anvilback/anvilback_rare_b_hot.png");

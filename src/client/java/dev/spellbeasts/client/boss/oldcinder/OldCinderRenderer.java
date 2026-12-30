@@ -7,20 +7,13 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
-import java.util.Map;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 /** Puts Old Cinder's shape, animations and textures together. Its mane burns hotter with every phase, and not at all when wet. */
 final class OldCinderRenderer extends BeastRenderer<OldCinder, OldCinderRenderer.State> {
-    private static final BeastAnimations ANIMATIONS = new BeastAnimations(
-            OldCinderAnimations.IDLE,
+    private static final BeastAnimations ANIMATIONS = BeastAnimations.of(OldCinderAnimations.ALL,
             new Gait(OldCinderAnimations.WALK, 21, 0.56F),
-            new Gait(OldCinderAnimations.RUN, 25, 0.36F),
-            OldCinderAnimations.OPEN,
-            OldCinderAnimations.DEATH,
-            Map.of("phase", OldCinderAnimations.PHASE, "lunge", OldCinderAnimations.LUNGE, "swipe", OldCinderAnimations.SWIPE,
-                    "tail", OldCinderAnimations.TAIL, "breath", OldCinderAnimations.BREATH, "howl", OldCinderAnimations.HOWL,
-                    "wildfire", OldCinderAnimations.WILDFIRE));
+            new Gait(OldCinderAnimations.RUN, 25, 0.36F));
 
     /** What only this boss has to show. */
     static final class State extends BeastRenderState {
