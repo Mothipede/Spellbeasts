@@ -23,6 +23,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
 
 /** Runes: how they get on an item, what a win does with them, and how they wear away. */
@@ -40,6 +41,12 @@ public final class RuneTests {
     private static ItemStack runed(Item item) {
         ItemStack stack = new ItemStack(item);
         Runes.apply(stack);
+        return stack;
+    }
+
+    private static ItemStack book(GameTestHelper helper, ResourceKey<Enchantment> key, int level) {
+        ItemStack stack = new ItemStack(Items.ENCHANTED_BOOK);
+        stack.enchant(holder(helper, key), level);
         return stack;
     }
 
@@ -74,12 +81,18 @@ public final class RuneTests {
     }
 
     @GameTest
-    public void aRuneOnlyGoesOnGear(GameTestHelper helper) {
+    public void aRuneOnlyGoesOnGearAndBooks(GameTestHelper helper) {
         helper.assertTrue(Runes.canHold(new ItemStack(Items.DIAMOND_SWORD)), "sword");
         helper.assertTrue(Runes.canHold(new ItemStack(Items.ELYTRA)), "elytra");
         helper.assertTrue(Runes.canHold(new ItemStack(Items.FISHING_ROD)), "rod");
         helper.assertFalse(Runes.canHold(new ItemStack(Items.DIRT)), "dirt");
-        helper.assertFalse(Runes.canHold(new ItemStack(Items.BOOK)), "book");
+        helper.assertTrue(Runes.canHold(new ItemStack(Items.BOOK)), "book");
+        helper.assertFalse(Runes.canHold(new ItemStack(Items.BOOK, 2)), "The anvil would use up both books");
+        helper.assertTrue(Runes.canHold(book(helper, Enchantments.PROTECTION, 3)), "Protection III can still rise");
+        helper.assertFalse(Runes.canHold(book(helper, Enchantments.PROTECTION, 4)), "Protection IV can't");
+        helper.assertTrue(Runes.onAnvil(runed(Items.BOOK), new ItemStack(RuneItems.RUNE)).isEmpty(), "One rune for each book");
+        helper.assertFalse(ItemStack.isSameItemSameComponents(runed(Items.BOOK), new ItemStack(Items.BOOK)), "It isn't a plain book");
+        helper.assertValueEqual(runed(Items.BOOK).getMaxStackSize(), 1, "books with a rune in a stack");
         helper.assertTrue(Runes.onAnvil(runed(Items.BOW), new ItemStack(RuneItems.RUNE)).isEmpty(), "A fresh rune can't be put on again");
         helper.succeed();
     }
@@ -156,6 +169,52 @@ public final class RuneTests {
         }
         helper.assertFalse(last.isEnchanted(), "The fifth gets nothing");
         helper.assertValueEqual(Runes.uses(last), 3, "uses of the fifth");
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void aWinMakesABookWithOneEnchantmentThatOnlyItsBeastCanRaise(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        player.getInventory().setItem(9, runed(Items.BOOK));
+        player.getInventory().setItem(10, new ItemStack(Items.BOOK, 5));
+        helper.assertTrue(Rewards.win(player, MARE, 1), "won");
+        ItemStack book = player.getInventory().getItem(9);
+        helper.assertTrue(ItemStack.matches(book, book(helper, Enchantments.SMITE, 1)), "An ordinary book with Smite I, not " + book.getComponents());
+        helper.assertTrue(player.getInventory().getItem(10).is(Items.BOOK), "Books without a rune stay plain");
+        helper.assertFalse(Rewards.win(player, MARE, 1), "The rune is used up");
+        Runes.apply(book);
+        helper.assertFalse(Rewards.win(player, AnvilbackModule.TYPE, 1), "Nothing else goes on it");
+        helper.assertValueEqual(Runes.uses(book), 1, "uses after the wrong beast");
+        Rewards.win(player, MARE, 1);
+        helper.assertTrue(ItemStack.matches(book, book(helper, Enchantments.SMITE, 2)), "Smite II, not " + book.getComponents());
+        Fixtures.leave(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void dyingCursesEveryBookWithARune(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        ItemStack protection = book(helper, Enchantments.PROTECTION, 3);
+        Runes.apply(protection);
+        player.getInventory().setItem(0, runed(Items.BOOK));
+        player.getInventory().setItem(20, protection);
+        player.getInventory().setItem(21, new ItemStack(Items.BOOK));
+        ItemStack sword = runed(Items.DIAMOND_SWORD);
+        player.getInventory().setItem(1, sword);
+        helper.assertValueEqual(Runes.loseUse(player), 3, "runes");
+        for (int slot : new int[] {0, 20}) {
+            ItemStack book = player.getInventory().getItem(slot);
+            helper.assertTrue(book.is(Items.ENCHANTED_BOOK) && !Runes.isRuned(book), "A used up book in slot " + slot);
+            var on = EnchantmentHelper.getEnchantmentsForCrafting(book);
+            helper.assertValueEqual(on.getLevel(holder(helper, Enchantments.BINDING_CURSE))
+                    + on.getLevel(holder(helper, Enchantments.VANISHING_CURSE)), 1, "curses in slot " + slot);
+        }
+        helper.assertValueEqual(EnchantmentHelper.getEnchantmentsForCrafting(protection).getLevel(holder(helper, Enchantments.PROTECTION)), 3,
+                "Protection is kept");
+        helper.assertTrue(player.getInventory().getItem(21).is(Items.BOOK), "The one without a rune stays plain");
+        helper.assertFalse(sword.isEnchanted(), "Gear only loses a use here");
+        helper.assertValueEqual(Runes.uses(sword), 2, "uses of the sword");
         Fixtures.leave(player);
         helper.succeed();
     }

@@ -37,10 +37,15 @@ public final class BaseCurseTests {
             item.discard();
         }
         ServerPlayer again = player;
+        ItemStack runedBook = new ItemStack(Items.BOOK);
+        Runes.apply(runedBook);
+        again.getInventory().setItem(21, runedBook);
         again.hurtServer(again.level(), boar.damageSources().mobAttack(boar), 100);
         ItemStack found = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2)).stream()
                 .map(ItemEntity::getItem).filter(stack -> stack.is(Items.DIAMOND_SWORD)).findFirst().orElseThrow();
         helper.assertValueEqual(Runes.uses(found), Runes.USES - 1, "uses after dying to a beast");
+        helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2)).stream()
+                .anyMatch(item -> item.getItem().is(Items.ENCHANTED_BOOK) && !Runes.isRuned(item.getItem())), "The book lies there, cursed");
         player = DeathCurseTests.respawn(again, () -> { }, helper);
         helper.assertValueEqual(DeathCurse.of(player).size(), 1, "curses");
         player.getInventory().setSelectedItem(found.copy());
