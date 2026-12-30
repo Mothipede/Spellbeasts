@@ -459,8 +459,7 @@ final class SnowLair extends LairDesign {
                     }
                 }
             }
-            Tents.build(this, level, chunk, x, 0, z, new Tents.Shape(4, 0, 7, 1.15, Math.PI / 2), (out, angle, atX, up, atZ) ->
-                    !isGreen && out < 0.1 + 0.4 * noise(atX, atZ, 3, 95) ? DyeColor.WHITE : chance(atX, up, atZ, 9) == 0 ? DyeColor.LIGHT_GRAY : DyeColor.BROWN);
+            Tents.build(this, level, chunk, x, 0, z, new Tents.Shape(4, 0, 7, 1.15, Math.PI / 2), (out, angle, atX, up, atZ) -> !isGreen && out < 0.35 ? DyeColor.WHITE : DyeColor.BROWN);
             // Its pole, and what one of them slept on.
             put(level, chunk, Blocks.SPRUCE_FENCE, x, 7, z);
             put(level, chunk, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true), x, 4, z);
