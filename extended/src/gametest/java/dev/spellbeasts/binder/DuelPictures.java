@@ -92,6 +92,7 @@ public final class DuelPictures implements FabricClientGameTest {
 
     /** Leaves the world while the beast is neither in the sword nor beaten. */
     private TestWorldSave stopInADuel() {
+        startTurnkey();
         context.waitTicks(FortressKeymaster.TURNKEY.windUp() + 5);
         check(beastsOfThePlayer(), List.of(), "while the Keymaster has the beast");
         return world.getWorldSave();

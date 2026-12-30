@@ -102,6 +102,9 @@ public final class BinderPictures implements FabricClientGameTest {
     }
 
     private void chains() {
+        // They are drawn over the food bar, which only someone in Survival has.
+        command("gamemode survival @a");
+        hud(true);
         look(STAGE.add(0, 0, 7), 180, 5);
         world.getServer().runOnServer(server -> Chains.set(server.getPlayerList().getPlayers().getFirst(), 2));
         context.waitTicks(5);
