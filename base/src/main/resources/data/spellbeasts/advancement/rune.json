@@ -1,0 +1,31 @@
+{
+  "parent": "spellbeasts:root",
+  "criteria": {
+    "rune": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:rune"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rune"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.rune.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.rune.description"
+    },
+    "icon": {
+      "id": "spellbeasts:rune"
+    }
+  }
+}

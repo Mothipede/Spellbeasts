@@ -5,6 +5,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.Runes;
@@ -263,7 +264,7 @@ public final class DeathCurse {
     }
 
     private static void onBeaten(LivingEntity loser, Identifier kind, DamageSource source) {
-        ServerPlayer winner = loser instanceof BeastEntity beast ? beast.winner() : source.getEntity() instanceof ServerPlayer player ? player
+        ServerPlayer winner = loser instanceof Fighter fighter ? fighter.winner() : source.getEntity() instanceof ServerPlayer player ? player
                 : loser.getKillCredit() instanceof ServerPlayer player ? player : null;
         if (winner == null || !(loser.level() instanceof ServerLevel level)) {
             return;

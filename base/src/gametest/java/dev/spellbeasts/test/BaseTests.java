@@ -40,7 +40,7 @@ public final class BaseTests {
         if (Fixtures.isAlone()) {
             var ours = helper.getLevel().getServer().getRecipeManager().getRecipes().stream()
                     .map(recipe -> recipe.id().identifier()).filter(id -> id.getNamespace().equals("spellbeasts")).map(Object::toString).toList();
-            helper.assertValueEqual(ours, java.util.List.of("spellbeasts:rune"), "recipes");
+            helper.assertValueEqual(ours, java.util.List.of("spellbeasts:rune_stone"), "recipes");
         }
         helper.succeed();
     }
