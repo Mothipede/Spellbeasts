@@ -4,9 +4,12 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.FighterSounds;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.RandomizableContainer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -23,18 +26,36 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * What all Binders share: whom they fight, how strong they are, and how they sound. They hunt players and beasts alike.
+ * What all Binders share: whom they fight, how strong they are, and how they sound. Players know them as the Archivists. They
+ * hunt beasts, but leave players alone until one of them is hit. Then all of the same camp are after whoever did it, up to a
+ * certain distance from their home.
  *
  * <p>In Peaceful they stay, because one of them may have a player's beast, but the game lets nobody attack a player there.
  */
 public abstract class Binder extends Fighter {
     private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.AMBIENT, BinderSounds.HURT, BinderSounds.DEATH);
-    /** How close someone may come before a Binder attacks, in blocks. */
+    /** How close a beast may come before a Binder attacks, in blocks. */
     private static final double NOTICE_RANGE = 20;
+    /** How far from his home he follows somebody. */
+    private static final int FOLLOWS = 40;
+    /** How far away the others hear that one of them was hit. */
+    private static final int HEARS = 48;
+
+    /** What they lock up. */
+    private static final Set<ResourceKey<LootTable>> STORES = Set.of(BinderLoot.CAMP, BinderLoot.HOLD);
+    /** How far from their stores their home can be. */
+    private static final int STORES_WITHIN = 24;
+
+    /** Whether he attacks every player he sees, for places that mean to keep everyone out. */
+    private boolean isOnGuard;
 
     protected Binder(EntityType<? extends Binder> type, Level level) {
         super(type, level);
@@ -52,9 +73,15 @@ public abstract class Binder extends Fighter {
             protected boolean canAttack(@Nullable LivingEntity target, TargetingConditions conditions) {
                 return target != null && conditions.test(getServerLevel(mob), mob, target);
             }
+
+            /** He gives up once he is too far from home. */
+            @Override
+            public boolean canContinueToUse() {
+                return (!hasHome() || getHomePosition().closerThan(blockPosition(), FOLLOWS)) && super.canContinueToUse();
+            }
         });
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> target.closerThan(this, NOTICE_RANGE)).setUnseenMemoryTicks(REMEMBERS));
+                (target, level) -> isOnGuard && target.closerThan(this, NOTICE_RANGE)).setUnseenMemoryTicks(REMEMBERS));
         // The game never picks a caged beast: those can't be hurt, and so don't count as enemies.
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, BeastEntity.class, true,
                 (target, level) -> target.closerThan(this, NOTICE_RANGE)));
@@ -69,6 +96,36 @@ public abstract class Binder extends Fighter {
             setBeastLevel(level.getLevel().dimension() == Level.OVERWORLD ? Math.min(wild, 3) : Math.clamp(wild, 3, 5));
         }
         return super.finalizeSpawn(level, difficulty, reason, group);
+    }
+
+    /** Makes him attack every player he sees. */
+    public final void standGuard() {
+        isOnGuard = true;
+    }
+
+    /** Whoever hits one of them has all of them to deal with. */
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        boolean hurt = super.hurtServer(level, source, damage);
+        if (hurt && source.getEntity() instanceof LivingEntity attacker && !(attacker instanceof Binder)) {
+            for (Binder other : level.getEntitiesOfClass(Binder.class, getBoundingBox().inflate(HEARS), this::sharesHome)) {
+                other.setLastHurtByMob(attacker);
+            }
+        }
+        return hurt;
+    }
+
+    /** Whether this belongs to a camp or a hold with someone left to guard it. Nobody has opened it yet, or it has no loot table. */
+    public static boolean areGuarding(RandomizableContainer chest) {
+        ResourceKey<LootTable> loot = chest.getLootTable();
+        BlockPos pos = chest.getBlockPos();
+        return loot != null && STORES.contains(loot) && chest.getLevel() instanceof ServerLevel level
+                && !level.getEntitiesOfClass(Binder.class, new AABB(pos).inflate(FOLLOWS + STORES_WITHIN),
+                        binder -> binder.isAlive() && binder.hasHome() && binder.getHomePosition().closerThan(pos, STORES_WITHIN)).isEmpty();
+    }
+
+    private boolean sharesHome(Binder other) {
+        return other != this && other.isAlive() && other.getHomePosition().equals(getHomePosition());
     }
 
     @Override
@@ -107,6 +164,20 @@ public abstract class Binder extends Fighter {
     protected void playStepSound(BlockPos pos, BlockState state) {
         super.playStepSound(pos, state);
         playSound(BinderSounds.STEP, 0.25F, 1);
+    }
+
+    // Saving
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putBoolean("OnGuard", isOnGuard);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        isOnGuard = input.getBooleanOr("OnGuard", false);
     }
 
     @Override
