@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -165,6 +166,16 @@ public final class PlaceTests {
         }
     }
 
+    /** Every stair has the shape that the game would give it here. Otherwise it leaves a hole, and turns as soon as somebody touches a block beside it. */
+    public static void stairsJoin(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
+        for (BlockPos pos : blocks(around)) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof StairBlock) {
+                helper.assertValueEqual(state, Block.updateFromNeighbourShapes(state, level, pos), name + "the stair at " + pos.immutable());
+            }
+        }
+    }
+
     private static boolean holdsChain(ServerLevel level, BlockPos pos, Direction.Axis axis) {
         BlockState state = level.getBlockState(pos);
         return state.getBlock() instanceof ChainBlock ? state.getValue(ChainBlock.AXIS) == axis : isThing(level, pos);
@@ -176,7 +187,7 @@ public final class PlaceTests {
 
     private static boolean isThing(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return !state.isAir() && !state.liquid();
+        return !state.isAir() && !state.liquid() && !state.is(Blocks.LIGHT);
     }
 
     private static RandomizableContainerBlockEntity store(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {

@@ -78,7 +78,7 @@ public final class CampTests {
     }
 
     private static List<BlockPos> find(ServerLevel level, BlockPos corner, Predicate<BlockState> what) {
-        return BlockPos.betweenClosedStream(corner, corner.offset(24, 14, 24)).filter(pos -> what.test(level.getBlockState(pos)))
+        return BlockPos.betweenClosedStream(corner, corner.offset(38, 20, 38)).filter(pos -> what.test(level.getBlockState(pos)))
                 .map(BlockPos::immutable).toList();
     }
 
@@ -88,10 +88,10 @@ public final class CampTests {
         load(level, CAMP, true);
         ServerPlayer opener = Fixtures.player(helper, MIDDLE);
         helper.runAfterDelay(LOADING, () -> {
-            BlockPos end = CAMP.offset(24, -1, 24);
+            BlockPos end = CAMP.offset(38, -1, 38);
             fill(level, CAMP.below(2), end, Blocks.DIRT);
             BinderCommands.buildCamp(level, CAMP, Direction.SOUTH, 0, true);
-            for (BlockPos pos : BlockPos.betweenClosed(CAMP.offset(4, -1, 4), end.offset(-4, 0, -4))) {
+            for (BlockPos pos : BlockPos.betweenClosed(CAMP.offset(10, -1, 10), end.offset(-10, 0, -10))) {
                 helper.assertFalse(level.getBlockState(pos).is(BlockTags.SUPPORTS_VEGETATION), "A tree could grow in the camp at " + pos);
             }
             helper.assertValueEqual(at(level, CAMP, Catcher.class).size(), 2, "Catchers");

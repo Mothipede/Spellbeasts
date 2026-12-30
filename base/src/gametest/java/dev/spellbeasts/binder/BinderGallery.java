@@ -19,12 +19,12 @@ public final class BinderGallery implements FabricClientGameTest {
         for (int look = 0; look < CampPiece.LOOKS; look++) {
             int chosen = look;
             exhibits.add(new Exhibit("camp " + look, CampPiece.SIZE, 0, corner -> new CampPiece(corner, Direction.SOUTH, chosen, chosen != 1), List.of(
-                    new int[] {-6, 16, -7, 12, 1, 13}, new int[] {12, 2, -7, 12, 3, 12},
-                    new int[] {31, 14, 31, 12, 1, 11}, new int[] {12, 2, 9, 12, 2, 22})));
+                    new int[] {-2, 20, -5, 19, 0, 19}, new int[] {19, 2, -5, 19, 4, 19},
+                    new int[] {41, 16, 41, 19, 1, 18}, new int[] {19, 34, 18, 19, 0, 19}, new int[] {19, 6, 23, 29, 0, 14}, new int[] {19, 6, 16, 9, 0, 26}, new int[] {19, 1, 24, 19, 1, 32})));
         }
         exhibits.add(new Exhibit("hold", HoldPiece.SIZE, 0, corner -> new HoldPiece(corner, Direction.SOUTH), List.of(
-                new int[] {15, 2, -9, 15, 7, 8}, new int[] {-7, 15, -8, 15, 5, 14}, new int[] {38, 16, 38, 15, 5, 15},
-                new int[] {15, 3, 7, 15, 4, 28}, new int[] {15, 4, 20, 15, 3, 27}, new int[] {10, 3, 24, 20, 5, 8})));
+                new int[] {21, 3, -14, 21, 9, 8}, new int[] {-4, 20, -10, 21, 6, 21}, new int[] {48, 22, 48, 21, 5, 23},
+                new int[] {21, 3, 13, 21, 5, 32}, new int[] {21, 5, 24, 21, 4, 32}, new int[] {21, 3, 26, 21, 6, 8}, new int[] {27, 3, 19, 10, 4, 25})));
         Gallery.show(context, "binder_gallery", exhibits);
     }
 }

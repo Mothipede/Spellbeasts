@@ -217,9 +217,8 @@ final class WagonPiece extends PlacePiece {
             }
         }
         int middle = (WEST + EAST) / 2;
-        BlockState spine = Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
         for (int z = FRONT + 2; z < SIZE - 1; z++) {
-            drop(level, chunk, spine, middle, z);
+            drop(level, chunk, Blocks.CALCITE.defaultBlockState(), middle, z);
             // Ribs, sunk in on one side.
             drop(level, chunk, Blocks.CALCITE_SLAB.defaultBlockState(), middle + 1, z);
         }
