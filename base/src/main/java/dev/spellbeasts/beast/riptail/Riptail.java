@@ -122,7 +122,6 @@ public final class Riptail extends BeastEntity {
     private int returnTicks;
     /** Whether its current attack has hit anyone, or a shield. */
     private boolean hasHit;
-    private @Nullable Attack lastAttack;
     /** The height at which the spin began. */
     private double spinFrom;
     /** Where the wave began. */
@@ -162,48 +161,34 @@ public final class Riptail extends BeastEntity {
 
     // Choosing
 
+    /**
+     * Whoever comes to the water's edge is slapped away or bitten, those farther off get its stone. A rare one spins the water
+     * under those who stay close, and goes wild at those who don't.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         boolean sees = getSensing().hasLineOfSight(target);
         if (thief != null) {
             return sees && distance < SPIN.reach() ? begin(SPIN) : null;
         }
-        List<Attack> usable = new ArrayList<>();
-        if (distance < TAIL_RANGE) {
-            usable.add(SLAP);
-            if (!isHelper()) {
-                usable.add(BITE);
-            }
-        }
+        boolean isNear = distance < TAIL_RANGE;
         boolean returns = returnTicks > 0 && swimsTo != null && !isInWater();
-        if (isFetching() || huntTicks > 0 || returns) {
-            // It has other things in mind than to keep its distance.
-            return usable.isEmpty() ? null : begin(usable.get(getRandom().nextInt(usable.size())));
-        }
-        if (hasStone() && sees && distance < SKIP.reach()) {
-            usable.add(SKIP);
-        }
-        if (!isHelper() && sees) {
-            if (distance < SPIN.reach()) {
-                usable.add(SPIN);
-            }
-            if (beastLevel() >= WAVE_LEVEL && distance >= TAIL_RANGE && distance < WAVE_RANGE) {
-                usable.add(SLAP);
-            }
-            if (isRare() && distance < FRENZY.reach()) {
-                usable.add(FRENZY);
-                usable.add(MAELSTROM);
-            }
-        }
-        if (usable.size() > 1) {
-            // Never the same twice in a row while there is something else to do.
-            usable.remove(lastAttack);
-        }
-        return usable.isEmpty() ? null : begin(usable.get(getRandom().nextInt(usable.size())));
+        // Otherwise it has other things in mind than to keep its distance.
+        boolean isFree = sees && !isFetching() && huntTicks <= 0 && !returns;
+        boolean canDoMore = isFree && !isHelper();
+        boolean makesWave = canDoMore && !isNear && beastLevel() >= WAVE_LEVEL && distance < WAVE_RANGE;
+        Attack next = choose()
+                .add(isNear || makesWave, SLAP, isCrowded() ? 6 : 3)
+                .add(isNear && !isHelper(), BITE, 3)
+                .add(isFree && hasStone() && distance < SKIP.reach(), SKIP, isNear ? 1 : 4)
+                .add(canDoMore && distance < SPIN.reach(), SPIN, 3)
+                .add(canDoMore && isRare() && distance < FRENZY.reach(), FRENZY, isNear ? 2 : 4)
+                .add(canDoMore && isRare() && distance < MAELSTROM.reach(), MAELSTROM, isCrowded() ? 6 : 3)
+                .pick();
+        return next == null ? null : begin(next);
     }
 
     private Attack begin(Attack attack) {
-        lastAttack = attack;
         huntTicks = !isHelper() && getRandom().nextBoolean() ? HUNTS : 0;
         returnTicks = isHelper() || huntTicks > 0 ? 0 : RETURNS;
         return attack;
