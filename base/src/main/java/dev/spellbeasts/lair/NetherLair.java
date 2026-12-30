@@ -83,6 +83,9 @@ final class NetherLair extends LairDesign {
         private static final Mix FOOT = Mix.of(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.BASALT, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
         private static final Mix WALL = Mix.of(Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_NETHER_BRICKS);
         private static final Mix PAVING = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS, Blocks.BLACKSTONE, Blocks.SMOOTH_BASALT);
+        /** In the hall. Whoever lives here keeps it whole, but for the soul sand. */
+        private static final Mix HALL_FLOOR = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS);
+        private static final Mix HALL_WALL = Mix.of(Blocks.POLISHED_BLACKSTONE_BRICKS);
         private static final Mix TONGUE = Mix.of(Blocks.RED_NETHER_BRICKS, Blocks.NETHER_BRICKS, Blocks.CRACKED_NETHER_BRICKS);
         private static final Block SMOOTH = Blocks.POLISHED_BLACKSTONE;
         private static final Block CHISELED = Blocks.CHISELED_POLISHED_BLACKSTONE;
@@ -124,7 +127,7 @@ final class NetherLair extends LairDesign {
             lump(level, chunk, LAND[land], C - 9, -1, GATE + 3, C + 9, 15, GATE + 5);
             lump(level, chunk, LAND[land], TURN - 2, FLOOR - 2, THROAT, C + 6, 6, FRONT_WALL);
             lump(level, chunk, LAND[land], C - 17, FLOOR - 2, FRONT_WALL, C + 17, CEILING + 2, HALL_END + 3);
-            HALL.shell(this, level, chunk, WALL, 2, null);
+            HALL.shell(this, level, chunk, Mix.of(Blocks.NETHER_BRICKS), 2, null);
             path(level, chunk);
             face(level, chunk);
             horns(level, chunk);
@@ -324,20 +327,20 @@ final class NetherLair extends LairDesign {
                     if (x >= C - 2 + FLOOR) {
                         stair(level, chunk, STAIR, Direction.EAST, Half.BOTTOM, x, -step, z);
                     } else {
-                        mix(level, chunk, PAVING, x, FLOOR - 1, z);
+                        ground(level, chunk, HALL_FLOOR, x, FLOOR - 1, z);
                     }
                 }
             }
             hang(level, chunk, Blocks.LANTERN, TURN, 1, THROAT);
             // Into the hall.
             generateAirBox(level, chunk, TURN, FLOOR, THROAT + 4, TURN + 3, FLOOR + 4, FRONT_WALL + 5);
-            mix(level, chunk, PAVING, TURN, FLOOR - 1, THROAT + 4, TURN + 3, FLOOR - 1, FRONT_WALL + 5);
+            mix(level, chunk, HALL_FLOOR, TURN, FLOOR - 1, THROAT + 4, TURN + 3, FLOOR - 1, FRONT_WALL + 5);
         }
 
         // The hall
 
         private void hall(WorldGenLevel level, BoundingBox chunk) {
-            HALL.hollow(this, level, chunk, PAVING, Blocks.NETHER_BRICK_SLAB);
+            HALL.hollow(this, level, chunk, HALL_FLOOR, Blocks.NETHER_BRICK_SLAB);
             for (int x = C - 14; x <= C + 14; x++) {
                 for (int z = HALL.z() - 15; z < THRONE; z++) {
                     if (isHere(chunk, x, z) && HALL.isIn(x, z)) {
@@ -347,22 +350,22 @@ final class NetherLair extends LairDesign {
             }
         }
 
-        /** A worn strip of red down the middle, and soul sand that has come through the paving. */
+        /** A strip of red down the middle, and soul sand that has come through the paving. */
         private void floor(WorldGenLevel level, BoundingBox chunk, int x, int z) {
             for (int[] island : new int[][] {{-5, 46, 3}, {7, 51, 3}, {-8, 58, 3}, {4, 60, 2}}) {
-                double away = Math.hypot(x - C - island[0], z - island[1]) + 0.5 * chance(x, 1, z, 3);
+                double away = Math.hypot(x - C - island[0], z - island[1]) + 1.6 * noise(x, z, 3, 3, 1);
                 if (away <= island[2]) {
                     put(level, chunk, away < island[2] - 1.6 ? Blocks.SOUL_SAND : Blocks.SOUL_SOIL, x, FLOOR - 1, z);
                     return;
                 }
             }
             int side = Math.abs(x - C);
-            if (side <= 1 && chance(x, 2, z, 6) > 0) {
-                mix(level, chunk, TONGUE, x, FLOOR - 1, z);
+            if (side <= 1) {
+                put(level, chunk, Blocks.RED_NETHER_BRICKS, x, FLOOR - 1, z);
             } else if (side == 2) {
-                put(level, chunk, chance(x, 3, z, 4) == 0 ? Blocks.CRACKED_POLISHED_BLACKSTONE_BRICKS : SMOOTH, x, FLOOR - 1, z);
+                put(level, chunk, SMOOTH, x, FLOOR - 1, z);
             } else {
-                mix(level, chunk, PAVING, x, FLOOR - 1, z);
+                ground(level, chunk, HALL_FLOOR, x, FLOOR - 1, z);
             }
         }
 
@@ -370,7 +373,7 @@ final class NetherLair extends LairDesign {
         private void walls(WorldGenLevel level, BoundingBox chunk) {
             HALL.rim(this, level, chunk, (x, z, out) -> {
                 double middle = HALL.fromRib(x, z, 12, 0);
-                mix(level, chunk, FACE, x, FLOOR, z, x, FLOOR + 6, z);
+                mix(level, chunk, HALL_WALL, x, FLOOR, z, x, FLOOR + 6, z);
                 put(level, chunk, middle < 2.6 ? CHISELED : SMOOTH, x, FLOOR, z);
                 fill(level, chunk, Blocks.IRON_BARS, x, FLOOR + 1, z, x, windowTop(x, z), z);
             });
@@ -424,9 +427,9 @@ final class NetherLair extends LairDesign {
         private void throne(WorldGenLevel level, BoundingBox chunk) {
             int y = HALL.sill();
             int back = THRONE + 3;
-            HALL.sill(this, level, chunk, FACE, SMOOTH.defaultBlockState(), STAIR);
-            mix(level, chunk, TONGUE, C - 1, y - 1, THRONE + 1, C + 1, y - 1, back);
-            mix(level, chunk, FACE, C - 2, y, back, C + 2, y + 5, back);
+            HALL.sill(this, level, chunk, HALL_WALL, SMOOTH.defaultBlockState(), STAIR);
+            fill(level, chunk, Blocks.RED_NETHER_BRICKS, C - 1, y - 1, THRONE + 1, C + 1, y - 1, back);
+            mix(level, chunk, HALL_WALL, C - 2, y, back, C + 2, y + 5, back);
             for (int side : new int[] {-1, 1}) {
                 put(level, chunk, TOOTH, C + side, y + 1, back);
                 put(level, chunk, Blocks.SHROOMLIGHT, C + side, y + 2, back);

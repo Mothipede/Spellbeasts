@@ -75,11 +75,11 @@ final class WaterLair extends LairDesign {
         private static final LairPiece.Mix DEEP = LairPiece.Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.COBBLESTONE);
         /** Where the waves wash over it. */
         private static final LairPiece.Mix WASHED = LairPiece.Mix.of(Blocks.TUFF, Blocks.MOSSY_COBBLESTONE, Blocks.COBBLESTONE, Blocks.PRISMARINE);
-        private static final LairPiece.Mix LOWER = LairPiece.Mix.of(Blocks.TUFF, Blocks.ANDESITE, Blocks.COBBLED_DEEPSLATE);
+        private static final LairPiece.Mix LOWER = LairPiece.Mix.of(Blocks.TUFF, Blocks.ANDESITE);
         private static final LairPiece.Mix UPPER = LairPiece.Mix.of(Blocks.ANDESITE, Blocks.STONE, Blocks.TUFF);
         private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.GRAVEL, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE, Blocks.GRAVEL);
         private static final LairPiece.Mix REEF = LairPiece.Mix.of(Blocks.TUBE_CORAL_BLOCK, Blocks.BRAIN_CORAL_BLOCK, Blocks.FIRE_CORAL_BLOCK, Blocks.HORN_CORAL_BLOCK, Blocks.PRISMARINE);
-        private static final LairPiece.Mix WORN = LairPiece.Mix.of(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE, Blocks.DARK_PRISMARINE);
+        private static final LairPiece.Mix WORN = LairPiece.Mix.of(Blocks.PRISMARINE_BRICKS, Blocks.PRISMARINE);
         private static final LairPiece.Mix PLANKS = LairPiece.Mix.of(Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS, Blocks.SPRUCE_PLANKS, Blocks.MUD);
 
         static final int DEEPEST = 44;

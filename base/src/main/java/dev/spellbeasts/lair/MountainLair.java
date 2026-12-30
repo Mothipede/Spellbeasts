@@ -100,6 +100,9 @@ final class MountainLair extends LairDesign {
                 {6, 31, 85, 9, 4, 11, 0.4}, {33, 27, 100, 5, 3, 8, -0.5}, {15, 41, 80, 8, 3.2, 23, 0.35}};
 
         private static final Mix ROCK = Mix.of(Blocks.STONE, Blocks.COBBLESTONE, Blocks.ANDESITE, Blocks.TUFF, Blocks.COBBLESTONE);
+        /** Inside, where no weather gets at it. */
+        private static final Mix CAVE_ROCK = Mix.of(Blocks.STONE, Blocks.ANDESITE);
+        private static final Mix CAVE_FLOOR = Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.GRAVEL);
         private static final Mix LIGHT = Mix.of(Blocks.POLISHED_ANDESITE, Blocks.POLISHED_DIORITE, Blocks.ANDESITE);
         private static final Mix STEPS = Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.COBBLESTONE, Blocks.MOSSY_STONE_BRICKS);
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.PACKED_MUD, Blocks.GRAVEL);
@@ -194,11 +197,11 @@ final class MountainLair extends LairDesign {
             crag(level, chunk);
             trail(level, chunk, TRODDEN, TRAIL);
             wayShell(level, chunk, ROCK, THROAT, 2);
-            CAVE.shell(this, level, chunk, ROCK, 2, this::top);
+            CAVE.shell(this, level, chunk, CAVE_ROCK, 2, this::top);
             face(level, chunk);
             wayHollow(level, chunk, STEPS, Blocks.STONE_BRICK_SLAB, STAIRS, null);
             wayHollow(level, chunk, STEPS, Blocks.STONE_BRICK_SLAB, THROAT, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Y));
-            CAVE.hollow(this, level, chunk, ROCK, null);
+            CAVE.hollow(this, level, chunk, CAVE_ROCK, null);
             gash(level, chunk);
             cave(level, chunk);
             stairs(level, chunk);
@@ -331,15 +334,19 @@ final class MountainLair extends LairDesign {
                     }
                     // What has come down under the gash was trodden into the floor.
                     double heap = 5.5 - 0.75 * Math.hypot(x - HX - 12, (z - HZ - 5) * 0.8) + noise(x, z, 2, 8) * 1.4;
-                    mix(level, chunk, heap > 0 || noise(x, z, 5, 7) <= 0.5 ? ROCK : TRODDEN, x, FLOOR - 1, z);
-                    if (heap >= 1 && chance(x, 63, z, 3) == 0) {
+                    if (heap > 0) {
+                        put(level, chunk, Blocks.COBBLESTONE, x, FLOOR - 1, z);
+                    } else {
+                        ground(level, chunk, CAVE_FLOOR, x, FLOOR - 1, z);
+                    }
+                    if (heap >= 2) {
                         put(level, chunk, kind == Kind.SNOW ? Blocks.SNOW : Blocks.MOSS_CARPET, x, FLOOR, z);
                     }
                     // Stones that hang from the ceiling, away from the light.
                     int kinds = chance(x, 64, z, 14);
                     int ceiling = x < HX + 2 && kinds < 2 ? ceiling(level, chunk, x, FLOOR + 1, z, 12) : ELSEWHERE;
                     if (ceiling > FLOOR + 6) {
-                        mix(level, chunk, ROCK, x, ceiling - 1, z);
+                        mix(level, chunk, CAVE_ROCK, x, ceiling - 1, z);
                         if (kinds == 0) {
                             put(level, chunk, Blocks.POINTED_DRIPSTONE.defaultBlockState().setValue(PointedDripstoneBlock.TIP_DIRECTION, Direction.DOWN), x, ceiling - 2, z);
                         }
@@ -360,9 +367,9 @@ final class MountainLair extends LairDesign {
                 int y = FLOOR + 6;
                 if (isHere(chunk, x, z) && isFree(level, chunk, x, y, z)) {
                     put(level, chunk, log(Blocks.IRON_CHAIN, Direction.Axis.X), x, y, z);
-                    if (Math.floorMod(x, 3) == 0) {
-                        int length = 1 + chance(x, 65, z, 2);
-                        fill(level, chunk, chance(x, 66, z, 3) == 0 ? Blocks.WOOL.white() : Blocks.WOOL.orange(), x, y - length, z, x, y - 1, z);
+                    if ((x - HX) % 3 == 0) {
+                        boolean isLong = (x - HX) % 2 == 0;
+                        fill(level, chunk, isLong ? Blocks.WOOL.orange() : Blocks.WOOL.white(), x, y - (isLong ? 2 : 1), z, x, y - 1, z);
                     }
                 }
             }
@@ -380,15 +387,15 @@ final class MountainLair extends LairDesign {
         private void throne(WorldGenLevel level, BoundingBox chunk) {
             int y = CAVE.sill();
             int z0 = THRONE + 1;
-            CAVE.sill(this, level, chunk, STEPS, Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.STONE_BRICK_STAIRS);
-            mix(level, chunk, LIGHT, HX - 1, y, z0 + 1, HX + 1, y + 3, z0 + 1);
+            CAVE.sill(this, level, chunk, Mix.of(Blocks.STONE_BRICKS), Blocks.POLISHED_ANDESITE.defaultBlockState(), Blocks.STONE_BRICK_STAIRS);
+            fill(level, chunk, Blocks.POLISHED_ANDESITE, HX - 1, y, z0 + 1, HX + 1, y + 3, z0 + 1);
             put(level, chunk, Blocks.CHISELED_STONE_BRICKS, HX, y + 3, z0 + 1);
             put(level, chunk, Blocks.POLISHED_ANDESITE_SLAB, HX - 1, y + 4, z0 + 1);
             put(level, chunk, Blocks.POLISHED_ANDESITE_SLAB, HX, y, z0);
             put(level, chunk, skull(1), HX, y, THRONE);
             for (int side : new int[] {-1, 1}) {
                 stair(level, chunk, Blocks.POLISHED_ANDESITE_STAIRS, side < 0 ? Direction.WEST : Direction.EAST, Half.BOTTOM, HX + side, y, z0);
-                mix(level, chunk, STEPS, HX + side * 3, y, z0, HX + side * 3, y, z0);
+                put(level, chunk, Blocks.STONE_BRICKS, HX + side * 3, y, z0);
                 candles(level, chunk, Blocks.DYED_CANDLE.orange(), HX + side * 3, y + 1, z0, 3);
             }
         }

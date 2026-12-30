@@ -237,12 +237,27 @@ final class DesertLair extends LairDesign {
             }
         }
 
+        /** The landing and the way from there to the hall. */
+        private static boolean isWay(int x, int z) {
+            return x <= RIGHT - 2 && (x >= C - 2 && z >= LANDING && z <= FRONT - 4 || x >= RIGHT - 6 && z > FRONT - 4 && z <= FRONT + 4);
+        }
+
         /** The stairs end at a wall with a picture of what lived here. The way on is to the right, and then left. */
         private void landing(WorldGenLevel level, BoundingBox chunk) {
             generateAirBox(level, chunk, C - 2, FLOOR, LANDING, RIGHT - 2, FLOOR + 3, FRONT - 4);
             generateAirBox(level, chunk, RIGHT - 6, FLOOR, FRONT - 3, RIGHT - 2, FLOOR + 3, FRONT + 4);
             floor(level, chunk, C - 2, LANDING, RIGHT - 2, FRONT - 4);
             floor(level, chunk, RIGHT - 6, FRONT - 3, RIGHT - 2, FRONT + 4);
+            // A foot and a band along all walls, which goes on from the one beside the stairs.
+            for (int x = C - 3; x <= RIGHT - 1; x++) {
+                for (int z = LANDING - 1; z <= FRONT; z++) {
+                    boolean isBeside = !isWay(x, z) && (isWay(x - 1, z) || isWay(x + 1, z) || isWay(x, z - 1) || isWay(x, z + 1));
+                    if (isBeside && (z >= LANDING || Math.abs(x - C) > 2)) {
+                        put(level, chunk, stone.cut, x, FLOOR, z);
+                        put(level, chunk, (x + z) % 4 == 0 ? stone.chiseled : stone.cut, x, FLOOR + 2, z);
+                    }
+                }
+            }
             int wall = FRONT - 3;
             for (int x = C - 2; x <= C + 2; x++) {
                 put(level, chunk, Math.abs(x - C) == 2 ? stone.cut : stone.chiseled, x, FLOOR + 1, wall);

@@ -365,9 +365,9 @@ final class DeepCavesLair extends LairDesign {
                 put(level, chunk, CHISELED, x, FLOOR - 1, z);
             } else if (out > 2.4 && out <= 3.4) {
                 boolean isLight = Math.abs(x - C) == Math.abs(z - MIDDLE);
-                put(level, chunk, isLight ? Blocks.SEA_LANTERN : chance(x, 1, z, 4) == 0 ? Blocks.CALCITE : Blocks.AMETHYST_BLOCK, x, FLOOR - 1, z);
+                put(level, chunk, isLight ? Blocks.SEA_LANTERN : Blocks.AMETHYST_BLOCK, x, FLOOR - 1, z);
             } else if (out > 7.5 && out <= 8.5 || beside < 0.5 && out > 3.4) {
-                put(level, chunk, chance(x, 2, z, 5) == 0 ? Blocks.CRACKED_DEEPSLATE_TILES : SMOOTH, x, FLOOR - 1, z);
+                put(level, chunk, SMOOTH, x, FLOOR - 1, z);
             } else {
                 mix(level, chunk, out > 8.5 ? TRODDEN : TILES, x, FLOOR - 1, z);
             }

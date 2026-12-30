@@ -76,7 +76,9 @@ final class SwampLair extends LairDesign {
         private static final LairPiece.Mix WALL = LairPiece.Mix.of(Blocks.STONE_BRICKS);
         /** Near the ground, where it is always wet. */
         private static final LairPiece.Mix FOOT = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS);
-        private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS, Blocks.MUD_BRICKS, Blocks.PACKED_MUD, Blocks.CRACKED_STONE_BRICKS);
+        private static final LairPiece.Mix FLOOR = LairPiece.Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
+        /** Below the level of the ground, where it is damp. */
+        private static final LairPiece.Mix PIT_WALL = LairPiece.Mix.of(Blocks.MOSSY_STONE_BRICKS, Blocks.STONE_BRICKS);
         private static final LairPiece.Mix BED = LairPiece.Mix.of(Blocks.MUD, Blocks.MOSSY_COBBLESTONE, Blocks.CLAY);
         private static final LairPiece.Mix TRODDEN = LairPiece.Mix.of(Blocks.PACKED_MUD, Blocks.COARSE_DIRT, Blocks.MUD, Blocks.ROOTED_DIRT, Blocks.GRAVEL);
 
@@ -209,12 +211,12 @@ final class SwampLair extends LairDesign {
                     mix(level, chunk, WALL, C + side * 11, 1, z, C + side * 11, 4, z);
                 }
             }
-            PIT.shell(this, level, chunk, FOOT, 2, (x, z) -> Math.abs(x - C) > 12 ? 0 : 1);
+            PIT.shell(this, level, chunk, PIT_WALL, 2, (x, z) -> Math.abs(x - C) > 12 ? 0 : 1);
             generateAirBox(level, chunk, C - 10, 0, NAVE, C + 10, 4, NAVE_END);
             mix(level, chunk, FLOOR, C - 10, -1, NAVE, C + 10, -1, NAVE_END);
             PIT.hollow(this, level, chunk, FLOOR, null);
             PIT.rim(this, level, chunk, (x, z, out) -> {
-                mix(level, chunk, FOOT, x, FLOOR_Y, z, x, -2, z);
+                mix(level, chunk, PIT_WALL, x, FLOOR_Y, z, x, -2, z);
                 put(level, chunk, PIT.fromRib(x, z, 16, 0.5) < 0.6 ? Blocks.CHISELED_TUFF_BRICKS : Blocks.POLISHED_TUFF, x, FLOOR_Y + 2, z);
                 put(level, chunk, Blocks.POLISHED_TUFF, x, -1, z);
             });
@@ -519,14 +521,14 @@ final class SwampLair extends LairDesign {
                     }
                     if (isWet(x, z)) {
                         // Water between roots that one walks on. In open water a Gravemare would swim on the spot.
-                        put(level, chunk, chance(x, 64, z, 4) == 0 ? Blocks.MUD.defaultBlockState()
+                        put(level, chunk, noise(x, z, 3, 64) > 0.65 ? Blocks.MUD.defaultBlockState()
                                 : Blocks.MANGROVE_ROOTS.defaultBlockState().setValue(BlockStateProperties.WATERLOGGED, true), x, FLOOR_Y - 1, z);
                         mix(level, chunk, BED, x, FLOOR_Y - 2, z);
-                        if (chance(x, 61, z, 7) == 0 && !isWet(x + 1, z)) {
+                        if (noise(x, z, 4, 61) > 0.7) {
                             put(level, chunk, Blocks.MOSS_CARPET, x, FLOOR_Y, z);
                         }
                     } else if (Math.abs(x - C) > 7 && chance(x, 62, z, 9) == 0) {
-                        put(level, chunk, chance(x, 63, z, 2) == 0 ? Blocks.MOSS_CARPET : Blocks.BROWN_MUSHROOM, x, FLOOR_Y, z);
+                        put(level, chunk, Blocks.BROWN_MUSHROOM, x, FLOOR_Y, z);
                     }
                 }
             }
@@ -544,9 +546,9 @@ final class SwampLair extends LairDesign {
                     }
                 }
             }
-            // What came down has sunk into the mud, and only moss shows where it was.
+            // What came down has sunk into the mud, and lies level with the floor.
             for (int[] at : new int[][] {{4, 10}, {5, 10}, {4, 11}, {3, 9}, {-9, 17}, {-8, 18}, {-9, 18}, {-8, 17}}) {
-                put(level, chunk, chance(at[0], 67, at[1], 3) == 0 ? Blocks.MOSSY_COBBLESTONE : Blocks.MOSS_BLOCK, C + at[0], FLOOR_Y - 1, NAVE + at[1]);
+                put(level, chunk, Blocks.MOSSY_COBBLESTONE, C + at[0], FLOOR_Y - 1, NAVE + at[1]);
             }
             // Benches still stand in the corners, for a service without a congregation.
             for (int z : new int[] {NAVE + 1, NAVE_END - 1}) {

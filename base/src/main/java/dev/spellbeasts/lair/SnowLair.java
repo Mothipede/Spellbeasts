@@ -262,7 +262,7 @@ final class SnowLair extends LairDesign {
                         }
                     }
                     if (off < width(x, z, 0) && z >= DOOR) {
-                        mix(level, chunk, SNOWY, x, bottom - 1, z);
+                        put(level, chunk, Blocks.SNOW_BLOCK, x, bottom - 1, z);
                         // Snow lies against the next step, and makes it lower.
                         if (z > DOOR && z < ROOFED && bottom(z - 1) > bottom) {
                             put(level, chunk, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 4), x, bottom, z);
@@ -279,7 +279,7 @@ final class SnowLair extends LairDesign {
         // The cave
 
         private void cave(WorldGenLevel level, BoundingBox chunk) {
-            ROOM.hollow(this, level, chunk, SNOWY, null);
+            ROOM.hollow(this, level, chunk, LairPiece.Mix.of(Blocks.SNOW_BLOCK), null);
             // Meltwater has cut a shaft, and daylight falls through it onto the pool. Snow comes in too.
             for (int x = C - 6; x <= C + 6; x++) {
                 for (int z = CAVE - 6; z <= CAVE + 6; z++) {
