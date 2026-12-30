@@ -77,6 +77,8 @@ public final class HoldPiece extends SitePiece {
         Rooms.soften(this, level, chunk, LOW, OUTSIDE, outside, STAIR, Half.BOTTOM);
         Rooms.soften(this, level, chunk, HIGH, OUTSIDE, outside, Blocks.DEEPSLATE_TILE_STAIRS, Half.BOTTOM);
         horns(chunk, stones(level, chunk, HORN));
+        // Their tips, above the dome.
+        smooth(level, chunk, new int[] {0, 18, 0, SIZE - 1, 24, SIZE - 1}, outside, Blocks.POLISHED_BLACKSTONE_STAIRS);
         gate(level, chunk);
         court(level, chunk);
         pillars(chunk, stones(level, chunk, HORN));
