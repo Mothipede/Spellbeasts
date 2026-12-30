@@ -1,6 +1,6 @@
 package dev.spellbeasts.boss.grandmothershell;
 
-import dev.spellbeasts.boss.ArenaPlan;
+import dev.spellbeasts.boss.RoundArenaPlan;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Block;
@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
 /** A round sandstone hall, 29 across and 8 high, with three bronze plates in the floor. Each has a kerb round it to climb from. */
-final class GrandmotherShellArena extends ArenaPlan {
+final class GrandmotherShellArena extends RoundArenaPlan {
     /** The middles of the plates, 8 from the middle of the hall. The place where she wakes, opposite the door, is free. */
     static final List<BlockPos> PLATES = List.of(new BlockPos(0, 0, 8), new BlockPos(7, 0, -4), new BlockPos(-7, 0, -4));
 
@@ -19,11 +19,6 @@ final class GrandmotherShellArena extends ArenaPlan {
 
     GrandmotherShellArena() {
         super(RADIUS, HEIGHT);
-    }
-
-    @Override
-    protected boolean covers(double x, double z) {
-        return x * x + z * z <= (RADIUS + 0.5) * (RADIUS + 0.5);
     }
 
     @Override

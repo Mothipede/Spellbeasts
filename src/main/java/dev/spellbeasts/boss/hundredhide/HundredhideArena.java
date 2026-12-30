@@ -1,7 +1,7 @@
 package dev.spellbeasts.boss.hundredhide;
 
 import dev.spellbeasts.bookwild.BookwildBlocks;
-import dev.spellbeasts.boss.ArenaPlan;
+import dev.spellbeasts.boss.RoundArenaPlan;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.Blocks;
@@ -12,7 +12,7 @@ import org.jspecify.annotations.Nullable;
  * A round sheet of paper under the open sky, 33 across with its rim. Flat and pale, so that every mark shows. The only cover
  * is the lectern with its four stands; four pools of ink lie between the middle and the rim.
  */
-final class HundredhideArena extends ArenaPlan {
+final class HundredhideArena extends RoundArenaPlan {
     static final int RADIUS = 15;
     /** The heron is 3.4 tall, and the wolf leaps a block high. */
     private static final int HEIGHT = 8;
@@ -28,11 +28,6 @@ final class HundredhideArena extends ArenaPlan {
 
     HundredhideArena() {
         super(RADIUS, HEIGHT);
-    }
-
-    @Override
-    protected boolean covers(double x, double z) {
-        return x * x + z * z <= (RADIUS + 0.5) * (RADIUS + 0.5);
     }
 
     @Override

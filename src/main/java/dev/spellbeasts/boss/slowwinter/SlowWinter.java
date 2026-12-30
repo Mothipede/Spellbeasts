@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss.slowwinter;
 
 import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.IceShards;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.boss.MarkLook;
@@ -8,11 +9,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.Heating;
 import dev.spellbeasts.power.Weapon;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -21,11 +18,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -79,28 +72,9 @@ public final class SlowWinter extends Boss {
     /** For someone who stands still it rises this many blocks behind them. */
     private static final double KERB_BEHIND = 3;
 
-    // Shards
-    private static final int FANS = 3;
-    private static final int FAN_EVERY = 10;
-    private static final int SHARDS = 11;
-    private static final float BETWEEN_SHARDS = 16.5F;
-    private static final double SHARD_SPEED = 0.6;
-    /** They fly this high over the floor. */
-    private static final double SHARD_HEIGHT = 1;
-
-    private static final ParticleOptions FROST = new DustParticleOptions(0xEAF9FE, 1.6F);
-    private static final ParticleOptions ICE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState());
-
-    /** One piece of ice in the air. */
-    private record Shard(Vec3 from, Vec3 way, int thrownAt) {
-        private Vec3 at(int tick) {
-            return from.add(way.scale(SHARD_SPEED * (tick - thrownAt)));
-        }
-    }
-
     /** Null before its first tick and after its end. */
     private @Nullable Fires fires;
-    private final List<Shard> shards = new ArrayList<>();
+    private final IceShards shards = new IceShards(this, SHAKE, this::startFan);
     /** Whether this phase still has to begin with what is new in it. */
     private boolean isNewPhase;
     private boolean wasOpen;
@@ -129,7 +103,7 @@ public final class SlowWinter extends Boss {
         boolean isHurt = super.hurtServer(level, source, damage);
         if (isHurt && isHotBlow && isAlive() && open(OPEN)) {
             playSound(SlowWinterModule.ICE_BREAKS, 3, 0.7F);
-            level.sendParticles(ICE, getX(), getY(0.7), getZ(), 80, 0.8, 0.5, 0.8, 0.1);
+            level.sendParticles(IceShards.ICE, getX(), getY(0.7), getZ(), 80, 0.8, 0.5, 0.8, 0.1);
             level.sendParticles(ParticleTypes.CLOUD, getX(), getY(0.7), getZ(), 30, 0.8, 0.5, 0.8, 0.05);
         }
         return isHurt;
@@ -363,55 +337,13 @@ public final class SlowWinter extends Boss {
 
     private void tickShake(ServerLevel level, int tick) {
         if (tick == 0) {
-            shards.clear();
             playSound(SlowWinterModule.COAT_GROWS, 2, 0.8F);
         }
-        int since = tick - SHAKE.windUp();
-        if (since >= 0 && since % FAN_EVERY == 0 && since / FAN_EVERY < FANS) {
-            throwFan(tick, since / FAN_EVERY);
-        }
-        if (shards.isEmpty()) {
-            return;
-        }
-        List<LivingEntity> victims = level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SHAKE.reach() + 1), this::mayStrike);
-        for (Iterator<Shard> flying = shards.iterator(); flying.hasNext();) {
-            Shard shard = flying.next();
-            Vec3 before = shard.at(tick);
-            Vec3 now = shard.at(tick + 1);
-            if (now.distanceTo(shard.from) > SHAKE.reach() || hits(level, before, now, victims)) {
-                flying.remove();
-            } else {
-                level.sendParticles(FROST, true, false, now.x, now.y, now.z, 2, 0.05, 0.05, 0.05, 0);
-                level.sendParticles(ICE, now.x, now.y, now.z, 1, 0, 0, 0, 0);
-            }
-        }
+        shards.tick(level, tick);
     }
 
-    /** Every second fan is turned by half a gap, so that it flies through the gaps of the one before. */
-    private void throwFan(int tick, int fan) {
+    private void startFan(ServerLevel level, int fan) {
         playSound(SlowWinterModule.SHARDS, 2, 1 + 0.1F * fan);
-        // The next fan can hurt someone again who was hit by the last.
-        nextStrike();
-        double middle = (SHARDS - 1) / 2.0 + (fan % 2 == 0 ? 0 : 0.5);
-        for (int i = 0; i < SHARDS; i++) {
-            Vec3 way = aim().yRot((float) (i - middle) * BETWEEN_SHARDS * Mth.DEG_TO_RAD);
-            shards.add(new Shard(position().add(0, SHARD_HEIGHT, 0), way, tick));
-        }
-    }
-
-    /** Whether a shard ends on this part of its way, at a wall or at somebody. */
-    private boolean hits(ServerLevel level, Vec3 from, Vec3 to, List<LivingEntity> victims) {
-        if (level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) {
-            return true;
-        }
-        for (LivingEntity victim : victims) {
-            AABB body = victim.getBoundingBox().inflate(0.15);
-            if (body.contains(from) || body.clip(from, to).isPresent()) {
-                strike(victim, SHAKE);
-                return true;
-            }
-        }
-        return false;
     }
 
     // The end

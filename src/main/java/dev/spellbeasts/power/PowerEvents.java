@@ -1,5 +1,6 @@
 package dev.spellbeasts.power;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;

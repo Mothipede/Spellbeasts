@@ -1,6 +1,6 @@
 package dev.spellbeasts.boss.nineswords;
 
-import dev.spellbeasts.boss.ArenaPlan;
+import dev.spellbeasts.boss.RoundArenaPlan;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -10,7 +10,7 @@ import org.jspecify.annotations.Nullable;
  * A round den under old trees, 27 across and 7 high: trodden earth between roots as thick as a wall. There is nothing in it
  * to use or to hide behind.
  */
-final class NineSwordsArena extends ArenaPlan {
+final class NineSwordsArena extends RoundArenaPlan {
     static final int RADIUS = 13;
     private static final int HEIGHT = 7;
     /** Trunks that stand in the wall, all the way round. */
@@ -18,11 +18,6 @@ final class NineSwordsArena extends ArenaPlan {
 
     NineSwordsArena() {
         super(RADIUS, HEIGHT);
-    }
-
-    @Override
-    protected boolean covers(double x, double z) {
-        return x * x + z * z <= (RADIUS + 0.5) * (RADIUS + 0.5);
     }
 
     @Override
