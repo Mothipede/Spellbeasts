@@ -5,11 +5,13 @@
 ## The quick look (15 minutes)
 1. Type `/spellbeasts kit`. You get diamond gear with runes on it, an enchanting table, empty maps, lapis, and the item for every kind of land.
 2. Type `/spellbeasts summon emberwolf` and fight it. Win, and an enchantment on up to four of your runed items goes up by one. The chat says which.
-3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: a scarier look, more attacks, and two levels for a win.
+3. Type `/spellbeasts rare emberwolf`. Rare ones are about one in twenty: more to them, more attacks that use it, and two levels for a win.
 4. Put the enchanting table down. It makes maps now: an empty map, lapis, and one item from the land you want (cactus for the desert, for example). Hold the map and follow the coloured pawprints to a lair.
 5. Beat what lives there. While it is alive you can't dig through the walls.
 
-After that, swap `emberwolf` for any other name the command suggests.
+After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
+
+Every beast has two skins. `/spellbeasts compare bat` puts them side by side, and the skin picker page has pictures of all of them. The game shows A until you pick.
 
 ## The real way, from an empty world
 - **Fragments:** find Binder camps, or buy them from librarians. Librarians no longer sell enchanted books.
