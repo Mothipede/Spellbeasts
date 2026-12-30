@@ -87,7 +87,7 @@ final class SnowLair extends LairDesign {
                 {C - 13, 39, 40, 0.35, 15, 8.5, 3.4}, {C + 14, 41, 150, 0.4, 14, 8, 3.4}, {C - 3, 68, 90, 0.25, 9, 9, 3}, {C + 19, 35, 0, 0.5, 7, 5, 2.6},
                 {C - 17, 29, 180, 0.5, 8, 5, 2.6}};
         /** Where the hunters had their tent and their fire: from and to. */
-        private static final int[] CAMP = {C - 18, 2, C - 7, 9};
+        private static final int[] CAMP = {C - 17, 4, C - 7, 8};
         private static final double[][] WAY = {{C - 5, 1}, {C - 3, 8}, {C, DOOR}};
 
         private static final Layout LAYOUT = new Layout(C, C, 21, 26, DOOR, LENGTH - DOOR,
@@ -140,10 +140,13 @@ final class SnowLair extends LairDesign {
                         continue;
                     }
                     Block turf = !isGreen ? Blocks.SNOW_BLOCK : noise(x, z, 5, 80) > 0.55 ? Blocks.PODZOL : Blocks.GRASS_BLOCK;
-                    double edge = Math.min(Math.min(x, 2 * C - x), Math.min(z, LENGTH - z)) - 7 * noise(x, z, 6, 81);
+                    int inside = Math.min(Math.min(x, 2 * C - x), Math.min(z, LENGTH - z));
+                    double edge = inside - 7 * noise(x, z, 6, 81);
                     double way = fromLine(WAY, x, z);
-                    double yard = Math.min(way - 2.5, away(x, z, CAMP[0], CAMP[1], CAMP[2], CAMP[3]));
-                    int highest = Math.max(0, (int) Math.round(yard * 0.7));
+                    double camp = away(x, z, CAMP[0], CAMP[1], CAMP[2], CAMP[3]);
+                    double yard = Math.min(way - 2.5, camp * (0.4 + 1.2 * noise(x, z, 6, 78)));
+                    // At its edges it is as high as the land around, or the cut would be seen as a straight step.
+                    int highest = Math.max(camp > 0 ? ground - inside : 0, Math.max(0, (int) Math.round(yard * 0.7)));
                     // At sea it may be an iceberg, and its top would be left hanging in the air. There one only gets a way through.
                     boolean isBerg = ground > 12;
                     for (int y = highest; y < (isBerg ? yard < 1 ? 5 : 0 : ground); y++) {
