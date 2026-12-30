@@ -129,17 +129,17 @@ public final class LairKeeper {
         if (!loaded.intersectingChunks().allMatch(chunk -> level.areEntitiesLoaded(chunk.pack()))) {
             return;
         }
-        moveIn(level, lair, states, state, home, room.homeRadius());
+        moveIn(level, lair, states, state, home, room);
     }
 
-    private static void moveIn(ServerLevel level, LairStructure lair, LairStates states, LairStates.State state, BlockPos home, int radius) {
+    private static void moveIn(ServerLevel level, LairStructure lair, LairStates states, LairStates.State state, BlockPos home, LairPiece room) {
         RandomSource random = level.getRandom();
         BeastType<?> type = state.kind() == null ? null : BeastTypes.get(state.kind());
         boolean rare = state.isRare();
         if (type == null) {
             // Some of the Nether only live in the soul sand valley.
             List<BeastType<?>> local = lair.group().beastsIn(level.getBiome(home));
-            List<BeastType<?>> beasts = Lairs.designs(lair.group()).stream().flatMap(design -> design.beasts().stream()).distinct()
+            List<BeastType<?>> beasts = Lairs.designOf(lair.group(), room).beasts().stream()
                     .filter(local::contains).toList();
             if (beasts.isEmpty()) {
                 return;
@@ -156,7 +156,7 @@ public final class LairKeeper {
         // Like packmates, so that its pack only comes when the fight begins.
         beast.finalizeSpawn(level, level.getCurrentDifficultyAt(home), EntitySpawnReason.REINFORCEMENT, null);
         beast.setRare(rare);
-        beast.liveInDen(home, radius);
+        beast.liveInDen(home, room.homeRadius());
         beast.setPersistenceRequired();
         if (level.addFreshEntity(beast)) {
             states.moveIn(state, beast.getUUID(), type.id(), rare);

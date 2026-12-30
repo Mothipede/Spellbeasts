@@ -48,6 +48,9 @@ public final class Lairs {
         add(new WaterLair());
         add(new SwampLair());
         add(new SnowLair());
+        add(new BurrowLair());
+        add(new LibraryLair());
+        add(new SunkenLair());
     }
 
     private static void add(LairDesign design) {
@@ -57,6 +60,11 @@ public final class Lairs {
     /** All kinds of lairs of this group. */
     static List<LairDesign> designs(BeastGroup group) {
         return DESIGNS.getOrDefault(group, List.of());
+    }
+
+    /** The kind of lair that this piece belongs to. Pieces are classes inside of their design. */
+    static LairDesign designOf(BeastGroup group, LairPiece piece) {
+        return designs(group).stream().filter(design -> design.getClass() == piece.getClass().getEnclosingClass()).findFirst().orElseThrow();
     }
 
     /** All kinds of lairs there are. */

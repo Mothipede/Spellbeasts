@@ -486,14 +486,16 @@ public final class LairTests {
             level.getEntitiesOfClass(Entity.class, AABB.of(land), entity -> !(entity instanceof ServerPlayer)).forEach(Entity::discard);
             boolean isBelow = isUnderground();
             boolean isSea = design.group() == BeastGroup.WATER;
+            // The door of this one is on the bed.
+            int deep = design instanceof SunkenLair ? SunkenLair.Piece.SHALLOWEST : 0;
             Direction right = LairPiece.right(ahead);
             for (BlockPos pos : blocks(land)) {
                 BlockPos from = pos.subtract(door);
                 int in = from.getX() * ahead.getStepX() + from.getZ() * ahead.getStepZ();
                 int across = from.getX() * right.getStepX() + from.getZ() * right.getStepZ();
                 boolean isRock = isBelow ? from.getY() < 0 || in >= 0 || from.getY() > 9 || Math.abs(across) > 14
-                        : from.getY() < (isSea ? -12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
-                Block block = isRock ? Blocks.STONE : isSea && from.getY() < 0 ? Blocks.WATER : Blocks.AIR;
+                        : from.getY() < (isSea ? Math.min(deep, 1) * 12 - 12 : Math.clamp(Math.floorDiv(across, 9), -2, 2));
+                Block block = isRock ? Blocks.STONE : isSea && from.getY() < deep ? Blocks.WATER : Blocks.AIR;
                 level.setBlock(pos, block.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
