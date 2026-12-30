@@ -27,8 +27,8 @@ import org.jspecify.annotations.Nullable;
  * <p>It goes outwards in square rings. Every step of a ring is one square of the structure set, in which there is one lair at most.
  */
 final class LairSearch {
-    /** How far away a lair may be, in blocks. */
-    private static final int FARTHEST = 10000;
+    /** How far away a lair may be at most, in blocks. */
+    static final int FARTHEST = 10000;
 
     /** Where in a chunk the biome is asked for, and how far above or below the sea. */
     private static final int[][] SPOTS = {{8, 8}, {0, 0}, {15, 0}, {0, 15}, {15, 15}};
@@ -36,6 +36,7 @@ final class LairSearch {
 
     private final ServerLevel level;
     private final BlockPos from;
+    private final int range;
     /** The biomes that land will have, whether it is there already or not. */
     private final NoiseBiomeResolver biomes;
     private final Predicate<StructureStart> wanted;
@@ -48,9 +49,10 @@ final class LairSearch {
     private double nearestDistance = Double.MAX_VALUE;
 
     /** Only knows lairs that are spread at random, as nearly everything in the game is. Strongholds aren't. */
-    LairSearch(ServerLevel level, BlockPos from, HolderSet<Structure> lairs, Predicate<StructureStart> wanted) {
+    LairSearch(ServerLevel level, BlockPos from, int range, HolderSet<Structure> lairs, Predicate<StructureStart> wanted) {
         this.level = level;
         this.from = from;
+        this.range = range;
         biomes = level.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(level.getChunkSource().randomState());
         this.wanted = wanted;
         Map<RandomSpreadStructurePlacement, List<Holder<Structure>>> found = new LinkedHashMap<>();
@@ -74,6 +76,11 @@ final class LairSearch {
         return nearest;
     }
 
+    /** Whether it is worth looking again from here, after nothing was found. */
+    boolean isFarFrom(BlockPos pos) {
+        return Math.hypot(pos.getX() - from.getX(), pos.getZ() - from.getZ()) > range / 4.0;
+    }
+
     /** Goes on for about so long. Always looks at one square at least, or a slow server would never find anything. */
     void step(long nanos) {
         long end = System.nanoTime() + nanos;
@@ -84,7 +91,7 @@ final class LairSearch {
             RandomSpreadStructurePlacement spread = sets.getFirst().getKey();
             // A lair lies anywhere in its square, so one of the next ring can still be closer than one of this ring.
             double closestPossible = (ring - 1) * spread.spacing() * 16.0;
-            if (closestPossible > Math.min(nearestDistance, FARTHEST)) {
+            if (closestPossible > Math.min(nearestDistance, range)) {
                 sets.removeFirst();
                 ring = 0;
                 square = 0;
@@ -116,7 +123,7 @@ final class LairSearch {
         ChunkPos chunk = spread.getPotentialStructureChunk(level.getChunkSource().getGeneratorState().getLevelSeed(),
                 (from.getX() >> 4) + x * spread.spacing(), (from.getZ() >> 4) + z * spread.spacing());
         double distance = Math.hypot(chunk.getMiddleBlockX() - from.getX(), chunk.getMiddleBlockZ() - from.getZ());
-        if (distance >= Math.min(nearestDistance, FARTHEST)) {
+        if (distance >= Math.min(nearestDistance, range)) {
             return;
         }
         for (Holder<Structure> lair : lairs) {

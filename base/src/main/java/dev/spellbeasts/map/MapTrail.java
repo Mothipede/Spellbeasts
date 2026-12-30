@@ -79,8 +79,8 @@ final class MapTrail {
         BeastGroup group = LairMapItem.groupOf(map);
         Trail trail = player.getAttached(TRAIL);
         // Another map, or the same one in another dimension.
-        if (trail == null || trail.group != group || trail.level != level) {
-            trail = new Trail(level, group);
+        if (trail == null || trail.group != group || trail.range != LairMapItem.range(map) || trail.level != level) {
+            trail = new Trail(level, group, LairMapItem.range(map));
             player.setAttached(TRAIL, trail);
         }
         LairTarget target = map.get(MapsModule.TARGET);
@@ -105,10 +105,14 @@ final class MapTrail {
 
     /** Starts the search for a lair, or takes what it has found. */
     private static void search(ServerLevel level, ServerPlayer player, ItemStack map, Trail trail) {
+        if (trail.hasLairs && trail.search != null && trail.search.isDone() && trail.search.nearest() == null && trail.search.isFarFrom(player.blockPosition())) {
+            trail.search = null;
+            trail.hasSpoken = false;
+        }
         if (trail.search == null) {
             HolderSet<Structure> lairs = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(trail.group.lairs())
                     .<HolderSet<Structure>>map(tag -> tag).orElse(HolderSet.empty());
-            trail.search = new LairSearch(level, player.blockPosition(), lairs, start -> !Lairs.isBeaten(level, start) && !hasMapTo(player, start));
+            trail.search = new LairSearch(level, player.blockPosition(), trail.range, lairs, start -> !Lairs.isBeaten(level, start) && !hasMapTo(player, start));
             trail.hasLairs = !trail.search.isDone();
         }
         if (!trail.search.isDone()) {
@@ -118,8 +122,9 @@ final class MapTrail {
         }
         StructureStart found = trail.search.nearest();
         if (found == null) {
-            // The finished search stays, so that it isn't done again until the map is put away and taken out.
-            trail.sayOnce(player, Component.translatable(trail.hasLairs ? "map.spellbeasts.none" : "map.spellbeasts.wrong_dimension", trail.group.displayName()));
+            // The finished search stays, so that it isn't done again until the player is somewhere else.
+            trail.sayOnce(player, trail.hasLairs ? Component.translatable("map.spellbeasts.none", trail.group.displayName(), trail.range)
+                    : Component.translatable("map.spellbeasts.wrong_dimension", trail.group.displayName()));
             return;
         }
         trail.search = null;
@@ -258,6 +263,7 @@ final class MapTrail {
     private static final class Trail {
         private final ServerLevel level;
         private final BeastGroup group;
+        private final int range;
         /** While it looks for a lair, and afterwards if there was none. */
         private @Nullable LairSearch search;
         /** Whether there is any chance to find a lair in this dimension. */
@@ -266,9 +272,10 @@ final class MapTrail {
         private @Nullable Vec3 from;
         private boolean hasSpoken;
 
-        private Trail(ServerLevel level, BeastGroup group) {
+        private Trail(ServerLevel level, BeastGroup group, int range) {
             this.level = level;
             this.group = group;
+            this.range = range;
         }
 
         private void sayOnce(ServerPlayer player, Component message) {

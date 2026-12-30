@@ -116,10 +116,11 @@ final class MapTableScreen extends AbstractContainerScreen<MapTableMenu> {
     private @Nullable Component hint(int slot) {
         return switch (slot) {
             case MapTableMenu.MAP -> Component.translatable("container.spellbeasts.map_table.map");
-            case MapTableMenu.LAPIS -> Component.translatable("container.spellbeasts.map_table.lapis", MapTableMenu.LAPIS_COST);
-            case MapTableMenu.PLACE -> Component.translatable("container.spellbeasts.map_table.place");
+            case MapTableMenu.LAPIS -> Component.translatable("container.spellbeasts.map_table.lapis", menu.lapisCost());
+            case MapTableMenu.PLACE -> menu.placeCost() == 1 ? Component.translatable("container.spellbeasts.map_table.place")
+                    : Component.translatable("container.spellbeasts.map_table.place.more", menu.placeCost());
             // The first thing that is missing.
-            case MapTableMenu.RESULT -> menu.group() == null ? hint(MapTableMenu.PLACE)
+            case MapTableMenu.RESULT -> !menu.hasPlace() ? hint(MapTableMenu.PLACE)
                     : !menu.hasLapis() ? hint(MapTableMenu.LAPIS) : !menu.getSlot(MapTableMenu.MAP).hasItem() ? hint(MapTableMenu.MAP) : null;
             default -> null;
         };

@@ -25,6 +25,23 @@ public final class LairMapItem extends Item {
         return stack;
     }
 
+    /** As an enchanting table makes them. */
+    public static ItemStack of(BeastGroup group, MapStrength strength) {
+        ItemStack stack = of(group);
+        stack.set(MapsModule.STRENGTH, strength);
+        return stack;
+    }
+
+    public static @Nullable MapStrength strengthOf(ItemStack stack) {
+        return stack.get(MapsModule.STRENGTH);
+    }
+
+    /** How far away a lair may be for this map to find it, in blocks. */
+    static int range(ItemStack stack) {
+        MapStrength strength = strengthOf(stack);
+        return strength == null ? LairSearch.FARTHEST : strength.range();
+    }
+
     /** The lairs it leads to, or null if this is no such map. */
     public static @Nullable BeastGroup groupOf(ItemStack stack) {
         return stack.get(MapsModule.GROUP);
@@ -33,11 +50,17 @@ public final class LairMapItem extends Item {
     @Override
     public Component getName(ItemStack stack) {
         BeastGroup group = groupOf(stack);
-        return group == null ? super.getName(stack) : Component.translatable("item.spellbeasts.lair_map.of", group.displayName());
+        if (group == null) {
+            return super.getName(stack);
+        }
+        Component name = Component.translatable("item.spellbeasts.lair_map.of", group.displayName());
+        MapStrength strength = strengthOf(stack);
+        return strength == null ? name : Component.translatable("item.spellbeasts.lair_map.strength", name, strength.displayName());
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines, TooltipFlag flag) {
         lines.accept(Component.translatable("spellbeasts.tooltip.lair_map").withStyle(ChatFormatting.GRAY));
+        lines.accept(Component.translatable("spellbeasts.tooltip.lair_map.range", range(stack)).withStyle(ChatFormatting.GRAY));
     }
 }

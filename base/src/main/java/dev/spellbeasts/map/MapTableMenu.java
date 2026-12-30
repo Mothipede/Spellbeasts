@@ -11,6 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -28,7 +29,6 @@ public final class MapTableMenu extends AbstractContainerMenu {
     public static final int RESULT = 3;
     private static final int INPUTS = 3;
     private static final int OWN_SLOTS = 4;
-    public static final int LAPIS_COST = 3;
 
     private final Container inputs = new SimpleContainer(INPUTS) {
         @Override
@@ -40,17 +40,26 @@ public final class MapTableMenu extends AbstractContainerMenu {
     private final ResultContainer result = new ResultContainer();
     private final ContainerLevelAccess access;
     private final Player player;
+    /** Of the maps it makes. Only known on the server. */
+    private final MapStrength strength;
+    /** How much lapis and how many of the thing one map takes, which the client is told. */
+    private final DataSlot lapisCost = addDataSlot(DataSlot.standalone());
+    private final DataSlot placeCost = addDataSlot(DataSlot.standalone());
     /** When it last made its sound, because a shift-click makes several maps at once. */
     private long lastSound;
 
     /** On the client. */
     MapTableMenu(int containerId, Inventory inventory) {
-        this(containerId, inventory, ContainerLevelAccess.NULL);
+        this(containerId, inventory, ContainerLevelAccess.NULL, 0);
     }
 
-    public MapTableMenu(int containerId, Inventory inventory, ContainerLevelAccess access) {
+    public MapTableMenu(int containerId, Inventory inventory, ContainerLevelAccess access, int shelves) {
         super(MapsModule.MAP_TABLE, containerId);
         this.access = access;
+        strength = MapStrength.of(shelves);
+        boolean isMax = shelves >= MapStrength.ALL_SHELVES;
+        lapisCost.set(isMax ? 1 : 3);
+        placeCost.set(isMax ? 1 : 2);
         player = inventory.player;
         // Around the book: lapis on its left, the thing on its right, the map below, and the finished one next to that.
         addSlot(new InputSlot(MAP, 80, 51, Spellbeasts.id("container/slot/map")) {
@@ -101,8 +110,21 @@ public final class MapTableMenu extends AbstractContainerMenu {
         return groupFor(inputs.getItem(PLACE));
     }
 
+    public int lapisCost() {
+        return lapisCost.get();
+    }
+
+    public int placeCost() {
+        return placeCost.get();
+    }
+
     public boolean hasLapis() {
-        return inputs.getItem(LAPIS).getCount() >= LAPIS_COST || player.hasInfiniteMaterials();
+        return inputs.getItem(LAPIS).getCount() >= lapisCost() || player.hasInfiniteMaterials();
+    }
+
+    /** Whether there are enough of the thing that stands for a land. */
+    public boolean hasPlace() {
+        return group() != null && (inputs.getItem(PLACE).getCount() >= placeCost() || player.hasInfiniteMaterials());
     }
 
     /** Lays the finished map out as soon as everything is there. Only on the server, which then tells the client. */
@@ -110,17 +132,16 @@ public final class MapTableMenu extends AbstractContainerMenu {
     public void slotsChanged(Container container) {
         super.slotsChanged(container);
         access.execute((level, pos) -> {
-            BeastGroup group = group();
-            boolean isReady = group != null && hasLapis() && inputs.getItem(MAP).is(Items.MAP);
-            result.setItem(0, isReady ? LairMapItem.of(group) : ItemStack.EMPTY);
+            boolean isReady = hasPlace() && hasLapis() && inputs.getItem(MAP).is(Items.MAP);
+            result.setItem(0, isReady ? LairMapItem.of(group(), strength) : ItemStack.EMPTY);
             broadcastChanges();
         });
     }
 
     private void pay(Player taker) {
         inputs.getItem(MAP).consume(1, taker);
-        inputs.getItem(LAPIS).consume(LAPIS_COST, taker);
-        inputs.getItem(PLACE).consume(1, taker);
+        inputs.getItem(LAPIS).consume(lapisCost(), taker);
+        inputs.getItem(PLACE).consume(placeCost(), taker);
         inputs.setChanged();
         access.execute((level, pos) -> {
             if (lastSound != level.getGameTime()) {
