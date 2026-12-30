@@ -23,12 +23,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.SignBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.levelgen.FlatLevelSource;
 import net.minecraft.world.level.levelgen.flat.FlatLayerInfo;
 import net.minecraft.world.level.levelgen.flat.FlatLevelGeneratorSettings;
@@ -90,6 +93,7 @@ public final class BuildersWorld implements FabricClientGameTest {
             }
             look(context, world, new BlockPos(0, LAND, 0), new BlockPos(0, LAND + 1, -5));
             sheet.shoot("start");
+            tryASign(world, sites.getFirst());
             world.getServer().runCommand("tp @p 0 1 0 180 0");
             context.waitTicks(20);
             save = world.getWorldSave().getSaveDirectory();
@@ -168,9 +172,21 @@ public final class BuildersWorld implements FabricClientGameTest {
             world.getServer().runCommand("setblock %d %d %d minecraft:stone_bricks".formatted(x, y, z - 1));
             world.getServer().runCommand("setblock %d %d %d minecraft:stone_bricks".formatted(x, LAND, z - 1));
         }
-        world.getServer().runCommand(String.format(Locale.ROOT, "setblock %d %d %d minecraft:oak_wall_sign[facing=south]{is_waxed:1b,front_text:{messages:["
+        world.getServer().runCommand(String.format(Locale.ROOT, "setblock %d %d %d minecraft:oak_wall_sign[facing=south]{is_waxed:1b,allow_op_features:1b,front_text:{messages:["
                 + "{text:\"\"},{text:\"%s\",click_event:{action:\"run_command\",command:\"%s\"}},{text:\"%s\"},{text:\"(right-click)\"}]}}",
                 x, y, z, first, command, second.replace("'", "\\u0027")));
+    }
+
+    private static void tryASign(TestSingleplayerContext world, Site site) {
+        BlockPos at = world.getServer().computeOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            BlockPos sign = new BlockPos(-6, LAND + 1, -5);
+            ((SignBlockEntity) server.overworld().getBlockEntity(sign)).executeClickCommandsIfPresent(server.overworld(), player, sign, SignTextSlot.FRONT);
+            return player.blockPosition();
+        });
+        if (!at.closerThan(site.in, 8)) {
+            throw new AssertionError("The sign to the " + site.name + " leads to " + at);
+        }
     }
 
     private static void look(ClientGameTestContext context, TestSingleplayerContext world, BlockPos from, BlockPos to) {
