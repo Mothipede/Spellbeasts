@@ -9,7 +9,7 @@ import kit.Tex;
 
 /**
  * Heron the colour of rain clouds. Blue light sits in the tips of its quills, and fills them down to the neck while it calls.
- * The charge never sits still: beads of light run out along the quills and down the neck, and on a rare one along every burn.
+ * The charge never sits still: a bead of light runs out along the quills. A rare one has a whole comb of them, as Long Thunder has.
  * The second skin has the chestnut neck of a goliath heron.
  */
 public final class Stormheron implements Creature {
@@ -24,10 +24,13 @@ public final class Stormheron implements Creature {
         Ramp.of("#4A2114", "#66301C", "#824127", "#9C5535", "#B46B47"), Ramp.of("#A08C7C", "#C4B3A2", "#E2D7C8", "#F5EFE4"),
         Ramp.of("#33323A", "#4B4B55", "#686872", "#8B8B94"), Ramp.of("#26262C", "#37373F", "#4A4A54", "#5F5F6A"));
 
-    private static final Ramp CHAR = Ramp.of("#0C0E13", "#151920", "#20262F", "#2D3540", "#3D4753");
-    private static final Ramp ASH = Ramp.of("#353B42", "#555D65", "#7A848C", "#A0AAB1");
-    private static final Ramp BLEACHED = Ramp.of("#7E8186", "#9DA0A4", "#BCBEC0", "#D6D7D6", "#EBEBE8");
-    private static final Ramp COPPER = Ramp.of("#3F5A4C", "#5C8A73", "#A0623F", "#C98058");
+    private static final Ramp STORM_DARK = Ramp.of("#10141D", "#19202D", "#232C3D", "#2E3A4F");
+    private static final Ramp SPARK = Ramp.of("#1F4E6E", "#2F7BA8", "#6FC7F2", "#B4E6FF", "#F2FCFF");
+    /** The rare ones: the storm colours of Long Thunder, and a night-black one. */
+    private static final Colours STORM = new Colours(Ramp.of("#1F2837", "#2E3A4F", "#3A495F", "#465872", "#587089", "#6B82A0"), STORM_DARK, Ramp.of("#1F2837", "#2E3A4F", "#3A495F", "#465872", "#587089"),
+        Ramp.of("#71808F", "#94A5B3", "#B0C1CD", "#C9D8E2", "#E6EFF4"), Ramp.of("#6E5020", "#A67B28", "#D9A62E", "#EFCB69"), Ramp.of("#2F2E2A", "#45433A", "#5E5B4C", "#7B7761"));
+    private static final Colours NIGHT = new Colours(Ramp.blend(6, "#07080B", "#14171D", "#2B313B"), Ramp.blend(4, "#050608", "#1B1F27"), Ramp.blend(6, "#07080B", "#14171D", "#2B313B"),
+        Ramp.blend(5, "#1B1F27", "#343B47", "#566070"), Ramp.of("#26262C", "#3A3A42", "#50505A", "#6A6A75"), Ramp.of("#17171B", "#26262C", "#34343C", "#45454E"));
 
     /** Set at the start of each painting. */
     private Colours c;
@@ -43,12 +46,12 @@ public final class Stormheron implements Creature {
     }
 
     @Override public List<String> hidden(Look look) {
-        return look.name().startsWith("rare") ? List.of() : List.of("rod_*", "knob_*", "quill_top", "quill_far_*");
+        return look.name().startsWith("rare") ? List.of() : List.of("comb_*", "mane");
     }
 
     @Override public void paint(Tex t, Look look, int frame) {
         boolean second = look.base().endsWith("_b"), rare = look.name().startsWith("rare"), calling = look.name().endsWith("calling");
-        c = second ? GOLIATH : GREY;
+        c = rare ? second ? NIGHT : STORM : second ? GOLIATH : GREY;
         t.fill("*", p -> p.box.plane() ? 0 : c.slate.at(p.tone() + 0.18 * Pattern.scales(p.u, p.v, 3, 3)));
         // Pale below and in front.
         t.fill("torso,breast,rump", p -> p.face == Face.BOTTOM || p.side() && p.fy >= p.fh - (p.box.name.equals("breast") ? 6 : 2) - (p.fx % 3 == 1 ? 1 : 0)
@@ -60,36 +63,24 @@ public final class Stormheron implements Creature {
         neckAndHead(t, asleep);
         legs(t);
         crest(t, calling, asleep, frame);
-        t.fill("rod_*,knob_*", p -> COPPER.at(p.tone() + 0.3 * Pattern.patches(p.x, p.y, p.z, 2.5, 6)));
-        if (rare) burn(t, second, calling, frame);
+        if (rare) comb(t, calling, frame);
+        t.fringe("mane:left", c.neck, true, 0.6);
     }
 
     /**
-     * A rare one has been struck by its own bolts more often than anyone can count: its feathers are charred, or in the second
-     * skin bleached, with burns that branch like the bolts. Its rods catch the charge when it calls, and then the light runs
-     * from them through all the branches. At rest a few beads of it still run.
+     * The comb of a rare one is Long Thunder's: at rest the tips glow and sparks climb the quills, each in its own time. While it
+     * calls every quill is lit and crackles, and the light runs down its back and wings.
      */
-    private static void burn(Tex t, boolean bleached, boolean calling, int frame) {
-        t.fill("torso,rump,breast,wing_arm_l,hand_l,thigh_l,drumstick_l,tail,neck_*", p -> {
-            boolean pale = p.box.name.equals("breast") || p.box.name.startsWith("neck") && p.face == Face.FRONT;
-            return (bleached ? BLEACHED : pale ? ASH : CHAR).at(p.tone() + 0.06 + 0.2 * Pattern.scales(p.u, p.v, 3, 3));
+    private static void comb(Tex t, boolean calling, int frame) {
+        t.fill("comb_*", p -> p.back > p.box.d - 3 ? SPARK.at(p.back > p.box.d - 2 ? 0.6 : 0.3) : STORM_DARK.at(p.back % 4 == 3 ? 0.2 : 0.55));
+        t.light("comb_*", p -> {
+            int number = Integer.parseInt(p.box.name.substring(5)), length = p.box.d;
+            boolean hot = Pattern.hash(p.back / 2, number, 50 + frame) > 0.72;
+            if (calling) return SPARK.at(hot ? 1 : 0.4 + 0.25 * p.back / length);
+            if (p.back > length - 3) return SPARK.at(Pattern.hash(number, frame, 51) > 0.7 ? 1 : 0.5);
+            return Math.floorMod(number * 3 + frame, 4) < 2 && p.back / 2 == Math.floorMod(number + 2 * frame, 4) + 1 ? SPARK.at(0.8) : 0;
         });
-        t.fringe("plume:left", bleached ? BLEACHED : ASH, true, 0.5);
-        String branches = "torso,rump,breast,neck_*,thigh_l,wing_arm_l";
-        t.fill(branches, p -> branch(p) == 0 ? Tex.KEEP : bleached ? CHAR.at(branch(p) > 1 ? 0.1 : 0.7) : Ramp.hex(branch(p) > 1 ? "#4C7F9C" : "#2E4C60"));
-        t.light(branches, p -> branch(p) == 0 ? 0 : branch(p) == 1 ? calling ? Ramp.hex("#2F7FB0") : 0 : switch (Math.floorMod(along(p) + p.box.name.charAt(0) - 2 * frame, 8)) {
-            case 0 -> Ramp.hex("#DDF5FF");
-            case 7 -> Ramp.hex("#6FC7F2");
-            case 6 -> Ramp.hex("#2F7FB0");
-            default -> Ramp.hex(calling ? "#A9E4FF" : "#1D4C6A");
-        });
-        // The charge climbs the rods, and the knobs crackle: never two of them alike.
-        t.light("rod_*", p -> Math.floorMod(p.fy + frame, 4) == 0 ? Ramp.hex("#C4EDFF") : calling && p.fy % 2 == 0 ? Ramp.hex("#4FA6D6") : 0);
-        t.light("knob_*", p -> {
-            boolean bright = Math.floorMod(p.box.name.charAt(5) + frame, 4) < 2;
-            if (calling) return Ramp.hex(bright ? "#DDF5FF" : p.up > 0.5 ? "#8AD6FF" : "#4FA6D6");
-            return !bright ? 0 : p.up > 0.5 ? Ramp.hex("#C4EDFF") : p.side() && p.fy == 0 ? Ramp.hex("#4FA6D6") : 0;
-        });
+        if (calling) t.light("torso,rump,wing_arm_l", p -> branch(p) < 2 ? 0 : SPARK.at(Math.floorMod(along(p) + p.box.name.charAt(0) - 2 * frame, 8) < 2 ? 0.9 : 0.35));
     }
 
     private static int along(Tex.Px p) { return p.side() ? p.fy : p.back; }
@@ -125,7 +116,7 @@ public final class Stormheron implements Creature {
         });
         t.fill("skull", p -> p.up < -0.5 || p.side() && p.fy >= 2 ? c.pale.at(p.tone() + 0.25) : c.pale.at(p.tone() + 0.35));
         t.fill("cap", p -> c.dark.at(p.tone()));
-        t.pens("k", "#161C27", "w", "#F1F6F8", "e", asleep ? "#5A718C" : "#6FC7F2/#8AD6FF", "y", c == GOLIATH ? "#8B8B94" : "#BB8C2C");
+        t.pens("k", "#161C27", "w", "#F1F6F8", "e", asleep ? "#5A718C" : "#6FC7F2/#8AD6FF", "y", c == GOLIATH || c == NIGHT ? "#8B8B94" : "#BB8C2C");
         t.flanks("skull", 0, 0, "kkkkkk", "ekkkkk", "yww.kk");
         t.stamp("skull", Face.FRONT, 0, 0, "kkkk", "e..e", "y..y");
         t.fill("beak,beak_base", p -> c.beak.at(p.z < -17 ? 0.1 : p.tone() + 0.42 - (p.side() && p.fy == p.fh - 1 ? 0.15 : 0)));
@@ -145,6 +136,6 @@ public final class Stormheron implements Creature {
             return;
         }
         t.light("quill*", p -> Math.floorMod((int) Math.floor(p.z) - frame, 4) == 0 ? Ramp.hex("#DDF5FF") : p.z > 1 ? Ramp.hex("#6FC7F2") : p.z > 0 ? Ramp.hex("#2C6E98") : calling ? Ramp.hex("#5BB4E2") : 0);
-        t.light("neck_*:front", p -> (p.fx == 0 || p.fx == p.fw - 1) && p.v % 4 < 2 ? Math.floorMod(p.v / 4 - frame, 4) == 0 ? Ramp.hex(calling ? "#DDF5FF" : "#4FA6D6") : calling ? Ramp.hex("#4FA6D6") : 0 : 0);
+        t.light("neck_*:front", p -> (p.fx == 0 || p.fx == p.fw - 1) && p.v % 4 < 2 ? Math.floorMod(p.v / 4 - frame, 4) == 0 ? calling ? Ramp.hex("#DDF5FF") : 0 : calling ? Ramp.hex("#4FA6D6") : 0 : 0);
     }
 }

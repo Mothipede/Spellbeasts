@@ -43,7 +43,7 @@ public final class Choose {
         new Beast("Anvilback", SAND, "anvilback|B|rare|rare B", "stamp", "quake", ", hot", 1.15),
         new Beast("Scorpion", SAND, "usual|B|rare|rare B", "sting", "twin_sting", ", venom", 1.25),
         new Beast("Riptail", SEA, "riptail|riptail_b|riptail_rare|riptail_rare_b", "bite", "maelstrom", "_saw", 1.4),
-        new Beast("Stormheron", SEA, "stormheron|b|rare|rare b", "call", "call_cage", " calling", 1.2),
+        new Beast("Stormheron", SEA, "stormheron|b|rare|rare b", "call", "call_cage", " calling", 1.35),
         new Beast("Squid", DEPTHS, "squid|squid_b|squid_rare|squid_rare_b", "dart", "dart", "_hood", 1.3),
         new Beast("Gravemare", SWAMP, "usual|b|rare|rare_b", "rear", "grave_fire", "_flare", 1.1),
         new Beast("Newt", SWAMP, "usual|b|rare|rare_b", "snap", "flail", "_mend", 1.25),
@@ -115,7 +115,8 @@ public final class Choose {
 
     /** One animation as pictures, one for every two ticks, with the player beside it: film Painter anim look size. Names after that are boxes to leave out. */
     private static void film(List<String> what, Path out) throws Exception {
-        Beast b = BEASTS.stream().filter(k -> k.painter.equals(what.getFirst())).findFirst().orElseThrow();
+        Beast b = BEASTS.stream().filter(k -> k.painter.equals(what.getFirst())).findFirst()
+            .orElse(new Beast(what.getFirst(), SEA, "", "", "", "", 1));
         Creature c = (Creature) Class.forName("beasts." + b.painter).getDeclaredConstructor().newInstance();
         Model m = Model.load(Path.of("art/models/" + c.id() + ".model"));
         Creature.Look look = look(c, what.get(2), "");
@@ -132,7 +133,7 @@ public final class Choose {
         Anim a = m.anims.get(what.get(1));
         Render.place = b.place;
         for (int i = 0; i * 2 < a.length; i++) {
-            Render v = new Render(640, 480, 2, new Render.Camera(40, 10, 10.5, 900, new double[] {0.5, 1.6, 0}), false, Main.bounds(m)[0] * 0.6 * size);
+            Render v = new Render(640, 480, 2, new Render.Camera(40, 8, 12, 900, new double[] {0.5, 2, 0}), false, Main.bounds(m)[0] * 0.6 * size);
             v.size = size;
             v.player(2.7, -0.4);
             v.model(glows.get(i * 2 / 3 % glows.size()), a.at(i * 2), hidden);
