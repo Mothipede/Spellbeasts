@@ -1,7 +1,6 @@
 package dev.spellbeasts.vanillaboss;
 
 import dev.spellbeasts.config.SpellbeastsConfig;
-import dev.spellbeasts.power.Targets;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
