@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -56,6 +57,22 @@ public abstract class BuiltPiece extends StructurePiece {
 
     @Override
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
+    }
+
+    /**
+     * Two of the four directions mirror a piece. For stairs that face along x the game then forgets that a corner to the left is
+     * now one to the right, so this swaps them.
+     */
+    @Override
+    protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox chunk) {
+        boolean isWrong = getMirror() != Mirror.NONE && state.getBlock() instanceof StairBlock && state.getValue(StairBlock.FACING).getAxis() == Direction.Axis.X;
+        super.placeBlock(level, isWrong ? state.setValue(StairBlock.SHAPE, switch (state.getValue(StairBlock.SHAPE)) {
+            case INNER_LEFT -> StairsShape.INNER_RIGHT;
+            case INNER_RIGHT -> StairsShape.INNER_LEFT;
+            case OUTER_LEFT -> StairsShape.OUTER_RIGHT;
+            case OUTER_RIGHT -> StairsShape.OUTER_LEFT;
+            case STRAIGHT -> StairsShape.STRAIGHT;
+        }) : state, x, y, z, chunk);
     }
 
     protected final void fill(WorldGenLevel level, BoundingBox chunk, Block block, int x0, int y0, int z0, int x1, int y1, int z1) {
