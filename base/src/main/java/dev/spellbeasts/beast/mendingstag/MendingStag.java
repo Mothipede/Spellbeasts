@@ -109,8 +109,6 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
 
     /** Game time until which a hind that can heal is known to be near. The hinds keep pushing it on. */
     private long guardedUntil;
-    /** Whether the next attack at close range is the vault and not the toss. */
-    private boolean vaultNext;
     private double vaultSpeed;
     /** How many tilts of this run are still to come after the current one. */
     private int tiltsLeft;
@@ -126,7 +124,6 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private int closeLeft;
     /** A rare one: whether it has just roared, and how many attacks at close range since its last whirl. */
     private boolean hasRoared;
-    private int sinceWhirl;
     /** Whether its brambles have just caught somebody, whom it now tosses. */
     private boolean hasCaught;
 
@@ -242,14 +239,15 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             hasCaught = false;
             // Whoever has torn loose by then has to deal with the vault, if there is one.
             if (seesTarget && distance < TOSS.reach() + 1) {
-                vaultNext = true;
                 return TOSS;
             }
         }
         if (tiltsLeft > 0 && seesTarget) {
             return TILT;
         }
-        if (isAlone() && seesTarget && distance >= (closeLeft > 0 ? FAR : 4) && distance < TILT.reach()) {
+        // Who gives it no room, or stands in a corner, gets it from up close in the end.
+        double runUp = closeLeft > 0 ? FAR : closeLeft > -CLOSE_ATTACKS ? 4 : 2;
+        if (isAlone() && seesTarget && distance >= runUp && distance < TILT.reach()) {
             // The roar comes once before a run, and holds people where the tilts will find them.
             hasRoared = isRare() && !hasRoared && distance < ROAR.reach();
             return hasRoared ? ROAR : TILT;
@@ -263,13 +261,11 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             return null;
         }
         closeLeft--;
-        if (isRare() && ++sinceWhirl > CLOSE_ATTACKS) {
-            sinceWhirl = 0;
-            return WHIRL;
-        }
-        // Close by, the two take turns.
-        vaultNext = !vaultNext;
-        return vaultNext || !canVault ? TOSS : VAULT;
+        return choose()
+                .add(true, TOSS, 3)
+                .add(canVault, VAULT, isCrowded() ? 5 : 3)
+                .add(isRare() && lastAttack() != null, WHIRL, isCrowded() || isAtItsBack(target) ? 8 : 4)
+                .pick();
     }
 
     /** Whether nothing would stop it from jumping over someone. */
