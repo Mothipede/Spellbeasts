@@ -32,6 +32,7 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -166,14 +167,27 @@ public final class PlaceTests {
         }
     }
 
-    /** Every stair has the shape that the game would give it here. Otherwise it leaves a hole, and turns as soon as somebody touches a block beside it. */
+    /**
+     * Every stair has the shape that the game would give it here. Otherwise it leaves a hole, and turns as soon as somebody touches a
+     * block beside it. Only the corner of a wall may be filled where the game wouldn't: with something solid on both of its sides.
+     */
     public static void stairsJoin(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
         for (BlockPos pos : blocks(around)) {
             BlockState state = level.getBlockState(pos);
             if (state.getBlock() instanceof StairBlock) {
-                helper.assertValueEqual(state, Block.updateFromNeighbourShapes(state, level, pos), name + "the stair at " + pos.immutable());
+                StairsShape shape = state.getValue(StairBlock.SHAPE);
+                Direction facing = state.getValue(StairBlock.FACING);
+                boolean isCorner = shape == StairsShape.INNER_LEFT && isWhole(level, pos, facing) && isWhole(level, pos, facing.getCounterClockWise())
+                        || shape == StairsShape.INNER_RIGHT && isWhole(level, pos, facing) && isWhole(level, pos, facing.getClockWise());
+                if (!isCorner) {
+                    helper.assertValueEqual(state, Block.updateFromNeighbourShapes(state, level, pos), name + "the stair at " + pos.immutable());
+                }
             }
         }
+    }
+
+    private static boolean isWhole(ServerLevel level, BlockPos pos, Direction side) {
+        return level.getBlockState(pos.relative(side)).isFaceSturdy(level, pos.relative(side), side.getOpposite());
     }
 
     private static boolean holdsChain(ServerLevel level, BlockPos pos, Direction.Axis axis) {

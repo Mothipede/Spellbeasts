@@ -16,7 +16,9 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
 import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
@@ -495,8 +497,7 @@ final class MountainLair extends LairDesign {
                 for (int x = x0 - 1 + ring; x <= x1 + 1 - ring; x++) {
                     for (int z = z0 - 1 + ring; z <= z1 + 1 - ring; z++) {
                         boolean isEdge = x == x0 - 1 + ring || x == x1 + 1 - ring || z == z0 - 1 + ring || z == z1 + 1 - ring;
-                        double broken = Math.hypot(x - x1 - 1, z - z1 - 1) + 1.5 * noise(x, z, 2, 10);
-                        if (!isEdge || broken < 6 - ring * 0.5) {
+                        if (!isEdge || isBroken(x - x1, z - z1, noise(x, z, 2, 10), ring)) {
                             continue;
                         }
                         Direction up = z == z0 - 1 + ring ? AHEAD : z == z1 + 1 - ring ? BACK : x == x0 - 1 + ring ? Direction.EAST : Direction.WEST;
@@ -504,7 +505,12 @@ final class MountainLair extends LairDesign {
                         if (ring == 4) {
                             put(level, chunk, Blocks.DARK_OAK_PLANKS, x, y, z);
                         } else {
-                            stair(level, chunk, chance(x, 72, z, 4) == 0 ? Blocks.SPRUCE_STAIRS : Blocks.DARK_OAK_STAIRS, up, Half.BOTTOM, x, y, z);
+                            // Around the corner, if the roof goes on there.
+                            int next = up == AHEAD ? z + 1 : z - 1;
+                            boolean isLeft = x == x0 - 1 + ring;
+                            boolean isCorner = up.getAxis() == Direction.Axis.Z && (isLeft || x == x1 + 1 - ring) && !isBroken(x - x1, next - z1, noise(x, next, 2, 10), ring);
+                            put(level, chunk, (chance(x, 72, z, 4) == 0 ? Blocks.SPRUCE_STAIRS : Blocks.DARK_OAK_STAIRS).defaultBlockState().setValue(StairBlock.FACING, up)
+                                    .setValue(StairBlock.SHAPE, !isCorner ? StairsShape.STRAIGHT : isLeft == (up == AHEAD) ? StairsShape.OUTER_RIGHT : StairsShape.OUTER_LEFT), x, y, z);
                             if (y < floor + 4 + ring) {
                                 put(level, chunk, Blocks.DARK_OAK_SLAB, x, y + 1, z);
                             }
@@ -522,6 +528,11 @@ final class MountainLair extends LairDesign {
             for (int[] rag : new int[][] {{1, 10}, {1, 9}, {2, 10}, {2, 9}, {3, 9}, {3, 8}, {4, 9}}) {
                 put(level, chunk, Blocks.WOOL.orange(), x0 + rag[0], floor + rag[1], z0);
             }
+        }
+
+        /** Whether a piece of the roof of the watchtower is gone, so far from the post that broke. */
+        private static boolean isBroken(int x, int z, double noise, int ring) {
+            return Math.hypot(x - 1, z - 1) + 1.5 * noise < 6 - ring * 0.5;
         }
 
         private void camp(WorldGenLevel level, BoundingBox chunk) {

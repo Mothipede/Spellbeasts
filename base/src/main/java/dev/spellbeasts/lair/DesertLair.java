@@ -291,7 +291,7 @@ final class DesertLair extends LairDesign {
                 put(level, chunk, HALL.fromRib(x, z, 12, 0) < 0.6 ? copper() : stone.chiseled, x, FLOOR + 3, z);
             });
             Rooms.soften(this, level, chunk, new int[] {C - 13, FLOOR + HALL.wall() - 1, HALL.z() - 13, C + 13, FLOOR + HALL.height(), HALL.z() + 13},
-                    (x, y, z) -> HALL.isIn(x, z) && y < HALL.ceiling(x, z) ? 0 : 1, (x, y, z) -> y >= lowest(x, z), stone.dome, stone.smooth);
+                    (x, y, z) -> HALL.isIn(x, z) && y < HALL.ceiling(x, z) ? 0 : 1, (x, y, z) -> y >= lowest(x, z), stone.dome);
             altar(level, chunk);
             for (int[] at : new int[][] {{0, 0}, {-7, -5}, {7, -5}, {-7, 5}, {7, 5}}) {
                 put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 11), C + at[0], FLOOR, HALL.z() + at[1]);
