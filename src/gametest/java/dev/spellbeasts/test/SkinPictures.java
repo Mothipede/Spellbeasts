@@ -3,6 +3,7 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.beast.bat.BatModule;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
 import java.util.List;
@@ -42,6 +43,7 @@ public final class SkinPictures implements FabricClientGameTest {
             command("fill -8 -60 -8 8 -52 8 minecraft:air");
             command("gamemode spectator @a");
             world.getConnection().waitForChunksRender();
+            take(BatModule.TYPE, "shriek", "echo", 3.2, 0.8);
             take(HushmothModule.TYPE, "dust_kiss", "gale", 2.5, 0.75);
             take(QuarrymoleModule.TYPE, "rake", "fissure", 3.1, 0.5);
         }
