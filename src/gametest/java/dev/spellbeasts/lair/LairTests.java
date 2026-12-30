@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
@@ -303,6 +304,16 @@ public final class LairTests {
     /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. Only with {@code -Pbase}. */
     @GameTest(maxTicks = 8000)
     public void everyBeastCanFightInItsLair(GameTestHelper helper) {
+        everyBeastFights(helper, false, 70007);
+    }
+
+    /** Rare ones are larger, and still have to get at somebody in there. */
+    @GameTest(maxTicks = 8000)
+    public void everyRareBeastCanFightInItsLair(GameTestHelper helper) {
+        everyBeastFights(helper, true, 90007);
+    }
+
+    private static void everyBeastFights(GameTestHelper helper, boolean rare, int x) {
         if (SpellbeastsConfig.isExtended()) {
             // With the add-on they sleep by day, or have other things on their mind.
             helper.succeed();
@@ -311,7 +322,7 @@ public final class LairTests {
         List<Bout> bouts = new ArrayList<>();
         int number = 0;
         for (LairDesign design : Lairs.all()) {
-            bouts.add(new Bout(helper.getLevel(), design, new BlockPos(70007 + 400 * number++, GROUND, 5)));
+            bouts.add(new Bout(helper.getLevel(), design, new BlockPos(x + 400 * number++, GROUND, 5), rare));
         }
         helper.onEachTick(() -> bouts.forEach(Bout::tick));
         helper.succeedWhen(() -> {
@@ -328,6 +339,7 @@ public final class LairTests {
 
         private final Built lair;
         private final List<BeastType<?>> types;
+        private final boolean rare;
         private final List<String> failures = new ArrayList<>();
         private ServerPlayer player;
         private Vec3 stand;
@@ -336,7 +348,8 @@ public final class LairTests {
         private int ticks;
         private int hits;
 
-        Bout(ServerLevel level, LairDesign design, BlockPos door) {
+        Bout(ServerLevel level, LairDesign design, BlockPos door, boolean rare) {
+            this.rare = rare;
             lair = new Built(level, design, door, Direction.SOUTH);
             types = new ArrayList<>(design.beasts());
             lair.keepLoaded(true);
@@ -354,6 +367,8 @@ public final class LairTests {
                         .min(Comparator.comparingDouble(pos -> Math.abs(Math.sqrt(pos.distSqr(home)) - 6))).orElse(home);
                 stand = Vec3.atBottomCenterOf(place);
                 player = Fixtures.player(lair.level, stand, new GameProfile(UUID.randomUUID(), "bout"));
+                // As much as armour would save: a single blow of a rare one can kill without it, and the dead can't be hit again.
+                player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(60);
             }
             if (beast == null) {
                 if (next == types.size()) {
@@ -362,6 +377,7 @@ public final class LairTests {
                 beast = types.get(next).entity().create(lair.level, EntitySpawnReason.COMMAND);
                 beast.snapTo(Vec3.atBottomCenterOf(lair.home()), 0, 0);
                 beast.setBeastLevel(3);
+                beast.setRare(rare);
                 beast.setPersistenceRequired();
                 beast.setHomeTo(lair.home(), 24);
                 lair.level.addFreshEntity(beast);
@@ -379,7 +395,7 @@ public final class LairTests {
             player.snapTo(stand.x, stand.y, stand.z);
             player.setOnGround(true);
             if (hits >= HITS || ++ticks > LONGEST) {
-                String name = lair.design.id() + " " + types.get(next).id().getPath();
+                String name = lair.design.id() + (rare ? " rare " : " ") + types.get(next).id().getPath();
                 LoggerFactory.getLogger("bout").info("BOUT {}: {} hits in {} ticks", name, hits, ticks);
                 if (hits < HITS) {
                     failures.add(name + " hit " + hits + " times, now at " + beast.position().subtract(stand));
