@@ -62,8 +62,13 @@ final class SunkenLair extends LairDesign {
     }
 
     @Override
+    protected boolean isPickedFirst() {
+        return true;
+    }
+
+    @Override
     protected int tries() {
-        return 8;
+        return 24;
     }
 
     @Override

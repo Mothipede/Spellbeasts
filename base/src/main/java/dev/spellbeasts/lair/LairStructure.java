@@ -6,6 +6,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastGroup;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -56,6 +57,7 @@ public final class LairStructure extends Structure {
         RandomSource random = context.random();
         List<LairDesign> designs = new ArrayList<>(Lairs.designs(group));
         Util.shuffle(designs, random);
+        designs.sort(Comparator.comparing(design -> !design.isPickedFirst()));
         for (LairDesign design : designs) {
             for (int i = 0; i < design.tries(); i++) {
                 int reach = design.reach();
