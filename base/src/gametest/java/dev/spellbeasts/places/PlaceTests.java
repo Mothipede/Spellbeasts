@@ -25,6 +25,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.LanternBlock;
@@ -161,6 +162,16 @@ public final class PlaceTests {
                     helper.assertTrue(end == Direction.DOWN || end.getAxis() != state.getValue(ChainBlock.AXIS) || holdsChain(level, pos.relative(end), end.getAxis()),
                             name + "the chain at " + pos + " ends in the air, " + end);
                 }
+            }
+        }
+    }
+
+    /** Every stair has the shape that the game would give it here. Otherwise it leaves a hole, and turns as soon as somebody touches a block beside it. */
+    public static void stairsJoin(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
+        for (BlockPos pos : blocks(around)) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof StairBlock) {
+                helper.assertValueEqual(state, Block.updateFromNeighbourShapes(state, level, pos), name + "the stair at " + pos.immutable());
             }
         }
     }

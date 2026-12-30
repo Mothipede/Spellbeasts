@@ -132,6 +132,7 @@ public final class HoldTests {
             ground(level, HOLD);
             BinderCommands.buildHold(level, HOLD, Direction.SOUTH);
             PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 43));
+            PlaceTests.stairsJoin(helper, level, "hold: ", box(HOLD, 43));
             List<Keymaster> masters = level.getEntitiesOfClass(Keymaster.class, around);
             helper.assertTrue(masters.size() == 1, "One Keymaster should keep it, not " + masters);
             // Out of the way, or the beast would go for him.
@@ -174,6 +175,7 @@ public final class HoldTests {
                 ground(level, CAMPS);
                 BinderCommands.buildCamp(level, CAMPS, Direction.from2DDataValue(look), look, look % 2 == 0);
                 PlaceTests.nothingFloats(helper, level, "camp " + look + ": ", box(CAMPS, 39));
+                PlaceTests.stairsJoin(helper, level, "camp " + look + ": ", box(CAMPS, 39));
             }
             CampTests.clear(level, CAMPS);
             helper.succeed();
