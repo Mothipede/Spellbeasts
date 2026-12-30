@@ -169,6 +169,8 @@ runGameTest {
     doFirst { world.deleteDir() }
     // "-Ptests=mockmonkey" runs only the tests of MockmonkeyTests, "-Ptests=mockmonkey_tests_the_arrow*" only some of them.
     providers.gradleProperty('tests').getOrNull()?.with { jvmArgs "-Dfabric-api.gametest.filter=spellbeasts_test*:${it.contains('_tests') ? it : it + '_tests*'}" }
+    // "-Pfights" lets FightReportTests write its report, which takes a few minutes.
+    if (providers.gradleProperty('fights').isPresent()) { jvmArgs '-Dspellbeasts.fights=true' }
 }
 
 // Pictures end up in build/pictures. "-Pbeast=emberwolf" takes only those of one beast.
