@@ -128,6 +128,13 @@ public final class LairTests {
         for (BlockPos pos : BlockPos.betweenClosed(home.offset(-2, 0, -2), home.offset(2, 2, 2))) {
             helper.assertTrue(isOpen(level, pos), name + "no room for a beast at " + pos);
         }
+        // Something one block high is all that may stand on the floor of the room in which one fights.
+        for (BlockPos pos : lair.arena()) {
+            for (int up = 1; up <= 3; up++) {
+                BlockPos over = pos.above(up);
+                helper.assertTrue(isOpen(level, over), name + "one can hide from the beast behind " + level.getBlockState(over) + " at " + over);
+            }
+        }
         Set<BlockPos> reached = walk(level, lair.land, entrance);
         helper.assertTrue(reached.contains(home), name + "no way from " + entrance + " to the beast at " + home + ", only " + reached.size() + " places");
         List<BlockPos> stores = BlockPos.betweenClosedStream(lair.land).map(BlockPos::immutable)
@@ -452,6 +459,11 @@ public final class LairTests {
 
         BlockPos home() {
             return pieces.stream().filter(piece -> piece.home() != null).map(piece -> piece.inWorld(piece.home())).findFirst().orElseThrow();
+        }
+
+        /** Every place on the floor of the room in which one fights. */
+        List<BlockPos> arena() {
+            return pieces.stream().filter(piece -> piece.home() != null).flatMap(piece -> piece.arena().places().map(piece::inWorld)).toList();
         }
 
         List<BeastEntity> beasts() {

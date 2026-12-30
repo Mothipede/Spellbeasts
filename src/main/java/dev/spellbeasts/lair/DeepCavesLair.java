@@ -35,7 +35,7 @@ final class DeepCavesLair extends LairDesign {
     protected OptionalInt height(Site site) {
         OptionalInt floor = site.caveFloor(0, 0, site.bottom() + 4 + Piece.BELOW, -1 - Piece.ABOVE, 5);
         // Where the Warden is, nobody should have to fight something else as well.
-        return floor.isPresent() && site.leadsIntoRock(floor.getAsInt(), Piece.GATE - Piece.DOOR, 14, Piece.LENGTH - Piece.DOOR)
+        return floor.isPresent() && site.leadsIntoRock(floor.getAsInt(), Piece.GATE - Piece.DOOR, 17, Piece.LENGTH - Piece.DOOR)
                 && !site.biome(0, floor.getAsInt(), Piece.MIDDLE - Piece.DOOR).is(Biomes.DEEP_DARK) && !site.biome(0, floor.getAsInt(), 0).is(Biomes.DEEP_DARK)
                 ? floor : OptionalInt.empty();
     }
@@ -55,25 +55,27 @@ final class DeepCavesLair extends LairDesign {
         static final int BELOW = 12;
         static final int ABOVE = 14;
         /** The middle, across. */
-        private static final int C = 21;
+        private static final int C = 24;
         static final int DOOR = 11;
         static final int GATE = 23;
-        static final int LENGTH = 74;
+        static final int LENGTH = 80;
         /** The middle of the shaft, ahead. */
-        static final int MIDDLE = 51;
+        static final int MIDDLE = 54;
         /** The height of one's feet at the bottom of the shaft. */
         private static final int FLOOR = -9;
         private static final int GATE_HEIGHT = 3;
         /** From the middle to the wall of the shaft, to the back of the pillars, and to the back of the gallery. */
-        private static final double SHAFT = 12.5;
-        private static final double PILLARS = 13.6;
-        private static final double GALLERY = 16.5;
+        private static final double SHAFT = 15.5;
+        private static final double PILLARS = 16.6;
+        private static final double GALLERY = 19.5;
         /** Degrees from one pillar to the next. The way in lies between two of them. */
         private static final double BAY = 22.5;
         /** The balcony reaches this far to both sides, in degrees, and the stairs need so many to get down. */
         private static final double BALCONY = 17;
         private static final double STAIRS = 105;
-        private static final double INNER_EDGE = 9.8;
+        private static final double INNER_EDGE = 12.8;
+        /** All around it, where there are no stairs, the wall begins with a sill. */
+        private static final Arena ROOM = new Arena(C, FLOOR, MIDDLE, 12.5, 12.5, 8, 13);
 
         private static final Hollow FRONT = new Hollow(C, 17, 15, 12, 12, GATE);
 
@@ -91,7 +93,7 @@ final class DeepCavesLair extends LairDesign {
         private static final Block PALE_CHISELED = Blocks.CHISELED_TUFF_BRICKS;
 
         private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
-                new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, MIDDLE + 3), 13);
+                new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, MIDDLE), 14);
 
         Piece(BlockPos door, Direction ahead) {
             super(PIECE, LAYOUT, door, ahead);
@@ -102,10 +104,15 @@ final class DeepCavesLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return ROOM;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             hollow(level, chunk, ROCK, FRONT, BELOW);
-            lump(level, chunk, ROCK, C - 6, -1, GATE + 3, C + 6, 6, MIDDLE - 17);
-            lump(level, chunk, ROCK, C - 4, FLOOR - 1, MIDDLE + 14, C + 4, FLOOR + 7, LENGTH - 4);
+            lump(level, chunk, ROCK, C - 6, -1, GATE + 3, C + 6, 6, MIDDLE - 20);
+            lump(level, chunk, ROCK, C - 4, FLOOR - 1, MIDDLE + 17, C + 4, FLOOR + 7, LENGTH - 4);
             way(level, chunk, FRONT, TRODDEN, C + 1, 4, C, GATE - 1, 5);
             wall(level, chunk);
             gate(level, chunk);
@@ -264,8 +271,8 @@ final class DeepCavesLair extends LairDesign {
             }
             figure(level, chunk, C, 0, near + 2);
             // Through to the balcony.
-            generateAirBox(level, chunk, C - 2, 0, far, C + 2, 3, MIDDLE - 13);
-            mix(level, chunk, TRODDEN, C - 2, -1, far, C + 2, -1, MIDDLE - 13);
+            generateAirBox(level, chunk, C - 2, 0, far, C + 2, 3, MIDDLE - 16);
+            mix(level, chunk, TRODDEN, C - 2, -1, far, C + 2, -1, MIDDLE - 16);
             put(level, chunk, Blocks.COBWEB, C - 5, 4, near);
             put(level, chunk, Blocks.DECORATED_POT, C + 5, 0, far - 1);
             put(level, chunk, Blocks.DECORATED_POT, C + 5, 0, far - 2);
@@ -302,7 +309,7 @@ final class DeepCavesLair extends LairDesign {
         }
 
         private static int dome(double out) {
-            return 5 + (int) Math.round(4 * Math.sqrt(Math.max(0, 1 - out * out / 169)));
+            return 5 + (int) Math.round(4 * Math.sqrt(Math.max(0, 1 - out * out / 256)));
         }
 
         /**
@@ -324,8 +331,8 @@ final class DeepCavesLair extends LairDesign {
         }
 
         private void shaft(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C - 19; x <= C + 19; x++) {
-                for (int z = MIDDLE - 19; z <= MIDDLE + 19; z++) {
+            for (int x = C - 22; x <= C + 22; x++) {
+                for (int z = MIDDLE - 22; z <= MIDDLE + 22; z++) {
                     double out = Math.hypot(x - C, z - MIDDLE);
                     if (out > GALLERY + 2 || !isHere(chunk, x, z)) {
                         continue;
@@ -368,12 +375,7 @@ final class DeepCavesLair extends LairDesign {
             double stairs = stairs(angle, out);
             if (stairs > 0) {
                 int full = (int) stairs;
-                if (Math.abs(angle) <= BALCONY || angle < 0) {
-                    mix(level, chunk, BRICKS, x, FLOOR, z, x, FLOOR + full - 1, z);
-                } else {
-                    // The broken one hangs on the wall, thinner towards its end.
-                    mix(level, chunk, BRICKS, x, FLOOR + Math.min(full - 1, (int) (Math.abs(angle) - BALCONY) / 4), z, x, FLOOR + full - 1, z);
-                }
+                mix(level, chunk, BRICKS, x, FLOOR, z, x, FLOOR + full - 1, z);
                 if (stairs > full) {
                     put(level, chunk, Blocks.DEEPSLATE_BRICK_SLAB, x, FLOOR + full, z);
                 } else {
@@ -386,29 +388,36 @@ final class DeepCavesLair extends LairDesign {
                         put(level, chunk, Blocks.POLISHED_DEEPSLATE_SLAB, x, 0, z);
                     }
                 }
-            } else if (out > 11.6 && beside < 0.9) {
-                // Pilasters, up to the foot of the pillars.
-                mix(level, chunk, BRICKS, x, FLOOR, z, x, -2, z);
-                put(level, chunk, PALE_CHISELED, x, FLOOR + 3, z);
-                put(level, chunk, PALE, x, FLOOR, z);
-                put(level, chunk, PALE, x, -2, z);
+            } else if (out >= INNER_EDGE) {
+                // The sill is part of the wall, and the pilasters on it go up to the foot of the pillars.
+                boolean isPilaster = beside < 0.9;
+                mix(level, chunk, BRICKS, x, FLOOR, z, x, FLOOR + 1, z);
+                put(level, chunk, SMOOTH, x, FLOOR + 2, z);
+                if (isPilaster) {
+                    put(level, chunk, PALE_CHISELED, x, FLOOR + 1, z);
+                    if (out > SHAFT - 0.9) {
+                        mix(level, chunk, BRICKS, x, FLOOR + 3, z, x, -2, z);
+                        put(level, chunk, PALE, x, FLOOR + 3, z);
+                        put(level, chunk, PALE, x, -2, z);
+                    }
+                }
             }
         }
 
-        /** The wall below the gallery, with a niche between every two pillars. */
+        /** The wall below the gallery, with a niche over the sill between every two pillars. */
         private void lower(WorldGenLevel level, BoundingBox chunk, int x, int z, double out, double beside) {
             mix(level, chunk, FOOT, x, FLOOR - 2, z, x, FLOOR + 1, z);
             mix(level, chunk, BRICKS, x, FLOOR + 2, z, x, -2, z);
             boolean isApse = Math.abs(x - C) <= 3 && z > MIDDLE;
-            if (out <= 14.6 && !isApse) {
+            if (out <= PILLARS + 1 && !isApse) {
                 if (beside > 1.4) {
-                    generateAirBox(level, chunk, x, FLOOR, z, x, FLOOR + (beside > 2 ? 4 : 3), z);
+                    generateAirBox(level, chunk, x, FLOOR + 3, z, x, FLOOR + (beside > 2 ? 6 : 5), z);
                 }
-            } else if (out <= 15.7 && beside > 1.4) {
-                put(level, chunk, SMOOTH, x, FLOOR + 1, z);
+            } else if (out <= PILLARS + 2.1 && beside > 1.4) {
+                put(level, chunk, SMOOTH, x, FLOOR + 3, z);
                 // A light in the back of every other niche.
                 boolean isLit = Math.floorMod(Math.round(angle(x, z) / BAY), 2) == 0;
-                put(level, chunk, beside > 2.2 ? isLit ? Blocks.SEA_LANTERN : CHISELED : SMOOTH, x, FLOOR + 2, z);
+                put(level, chunk, beside > 2.2 ? isLit ? Blocks.SEA_LANTERN : CHISELED : SMOOTH, x, FLOOR + 4, z);
             }
             if (out <= PILLARS && beside > 1.4) {
                 put(level, chunk, SMOOTH, x, -2, z);
@@ -454,7 +463,7 @@ final class DeepCavesLair extends LairDesign {
             mix(level, chunk, TRODDEN, x, -1, z);
             generateAirBox(level, chunk, x, 0, z, x, 3, z);
             mix(level, chunk, TILES, x, 4, z, x, 6, z);
-            if (isFallen(angle) && out < 14.6 && chance(x, 8, z, 3) > 0) {
+            if (isFallen(angle) && out < PILLARS + 1 && chance(x, 8, z, 3) > 0) {
                 put(level, chunk, Blocks.AIR, x, -1, z);
                 put(level, chunk, Blocks.AIR, x, -2, z);
             }
@@ -462,55 +471,44 @@ final class DeepCavesLair extends LairDesign {
 
         /** Opposite the way in, down in the wall: the one that all this was built for, and what was given to it. */
         private void apse(WorldGenLevel level, BoundingBox chunk) {
-            int near = MIDDLE + 12;
-            int far = MIDDLE + 18;
-            mix(level, chunk, TILES, C - 4, FLOOR - 1, MIDDLE + 14, C + 4, FLOOR + 7, far + 2);
-            generateAirBox(level, chunk, C - 2, FLOOR, near, C + 2, FLOOR + 5, far);
-            for (int y : new int[] {FLOOR + 5}) {
-                for (int z = near + 1; z <= far; z++) {
-                    stair(level, chunk, STAIR, Direction.WEST, Half.TOP, C - 2, y, z);
-                    stair(level, chunk, STAIR, Direction.EAST, Half.TOP, C + 2, y, z);
-                }
+            int near = MIDDLE + 13;
+            int far = MIDDLE + 19;
+            int y = FLOOR + 3;
+            mix(level, chunk, TILES, C - 4, FLOOR - 1, MIDDLE + 17, C + 4, FLOOR + 7, far + 2);
+            generateAirBox(level, chunk, C - 2, y, near, C + 2, y + 4, far);
+            mix(level, chunk, TRODDEN, C - 2, y - 1, near + 1, C + 2, y - 1, far);
+            for (int z = near + 1; z <= far; z++) {
+                stair(level, chunk, STAIR, Direction.WEST, Half.TOP, C - 2, y + 4, z);
+                stair(level, chunk, STAIR, Direction.EAST, Half.TOP, C + 2, y + 4, z);
             }
-            // The front of it stands out of the wall.
             for (int side : new int[] {-3, 3}) {
-                fill(level, chunk, PALE, C + side, FLOOR, near - 1, C + side, FLOOR + 5, near + 2);
-                put(level, chunk, PALE_CHISELED, C + side, FLOOR + 2, near - 1);
-                put(level, chunk, Blocks.SOUL_LANTERN, C + side, FLOOR + 6, near - 1);
+                fill(level, chunk, PALE, C + side, y, near + 2, C + side, y + 3, near + 3);
+                put(level, chunk, PALE_CHISELED, C + side, y + 1, near + 2);
             }
-            fill(level, chunk, PALE, C - 3, FLOOR + 6, near, C + 3, FLOOR + 6, near + 2);
-            put(level, chunk, Blocks.AMETHYST_BLOCK, C, FLOOR + 6, near);
-            mix(level, chunk, TRODDEN, C - 2, FLOOR - 1, near, C + 2, FLOOR - 1, far);
-            fill(level, chunk, SMOOTH, C - 2, FLOOR, near + 3, C + 2, FLOOR, far);
-            for (int x = C - 2; x <= C + 2; x++) {
-                stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, x, FLOOR, near + 2);
-            }
-            fill(level, chunk, CHISELED, C - 1, FLOOR + 1, far, C + 1, FLOOR + 1, far);
-            figure(level, chunk, C, FLOOR + 1, far);
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR + 1, far - 1);
+            fill(level, chunk, PALE, C - 3, y + 4, near + 2, C + 3, y + 4, near + 2);
+            put(level, chunk, Blocks.AMETHYST_BLOCK, C, y + 4, near + 2);
+            figure(level, chunk, C, y, far);
             for (int side : new int[] {-2, 2}) {
-                candles(level, chunk, Blocks.CANDLE, C + side, FLOOR + 1, far - 1, 4);
-                candles(level, chunk, Blocks.CANDLE, C + side, FLOOR + 1, far - 3, 2);
-                put(level, chunk, Blocks.DECORATED_POT, C + side, FLOOR + 1, far);
+                candles(level, chunk, Blocks.CANDLE, C + side, y, far - 1, 4);
+                candles(level, chunk, Blocks.CANDLE, C + side, y, far - 3, 2);
+                put(level, chunk, Blocks.DECORATED_POT, C + side, y, far);
             }
+            // What was given to it lies in the front of the sill. Under a whole block one couldn't open it.
+            stair(level, chunk, STAIR, AHEAD, Half.TOP, C, FLOOR + 1, near);
+            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR, near);
         }
 
         /** What came down with the gallery. */
         private void rubble(WorldGenLevel level, BoundingBox chunk) {
-            for (int x = C + 5; x <= C + 15; x++) {
-                for (int z = MIDDLE - 4; z <= MIDDLE + 12; z++) {
+            for (int x = C + 5; x <= C + 18; x++) {
+                for (int z = MIDDLE - 6; z <= MIDDLE + 15; z++) {
                     double out = Math.hypot(x - C, z - MIDDLE);
-                    double angle = angle(x, z);
-                    if (out <= 14.6) {
-                        double height = 6.4 - 0.85 * (14.6 - out) - Math.abs(angle - 113) * 0.13 + 0.4 * chance(x, 9, z, 3);
-                        pile(level, chunk, x, FLOOR, z, height);
+                    if (out >= INNER_EDGE + 0.8 && out <= PILLARS + 1) {
+                        double height = 4.6 - 0.85 * (PILLARS + 1 - out) - Math.abs(angle(x, z) - 113) * 0.13 + 0.4 * chance(x, 9, z, 3);
+                        pile(level, chunk, x, FLOOR + 3, z, height);
                     }
                 }
             }
-            // Drums of a pillar.
-            beam(level, chunk, Blocks.POLISHED_BASALT, Direction.Axis.X, C + 4, FLOOR, MIDDLE + 5, C + 6, FLOOR, MIDDLE + 5);
-            put(level, chunk, SMOOTH, C + 5, FLOOR, MIDDLE + 8);
-            put(level, chunk, Blocks.POLISHED_DEEPSLATE_SLAB, C + 3, FLOOR, MIDDLE + 7);
         }
 
         /** One cold light, in a cage on four chains. */
@@ -525,11 +523,11 @@ final class DeepCavesLair extends LairDesign {
             for (int pillar = 0; pillar < 16; pillar++) {
                 double angle = Math.toRadians((pillar + 0.5) * BAY);
                 double degrees = pillar < 8 ? (pillar + 0.5) * BAY : (pillar + 0.5) * BAY - 360;
-                int x = C + (int) Math.round(11 * Math.sin(angle));
-                int z = MIDDLE - (int) Math.round(11 * Math.cos(angle));
-                if (pillar % 2 == 0 && stairs(degrees, 11) == 0 && !isFallen(degrees)) {
+                int x = C + (int) Math.round(14 * Math.sin(angle));
+                int z = MIDDLE - (int) Math.round(14 * Math.cos(angle));
+                if (pillar % 2 == 0 && stairs(degrees, 14) == 0 && !isFallen(degrees)) {
                     put(level, chunk, PALE, x, FLOOR + 5, z);
-                    put(level, chunk, PALE, C + (int) Math.round(12 * Math.sin(angle)), FLOOR + 5, MIDDLE - (int) Math.round(12 * Math.cos(angle)));
+                    put(level, chunk, PALE, C + (int) Math.round(15 * Math.sin(angle)), FLOOR + 5, MIDDLE - (int) Math.round(15 * Math.cos(angle)));
                     hang(level, chunk, Blocks.SOUL_LANTERN, x, FLOOR + 4, z);
                 }
                 if (pillar % 2 == 0) {
@@ -538,7 +536,7 @@ final class DeepCavesLair extends LairDesign {
                 }
                 double middle = Math.toRadians(pillar * BAY);
                 if (pillar % 3 == 2 && !isFallen(pillar * BAY)) {
-                    hang(level, chunk, Blocks.SOUL_LANTERN, C + (int) Math.round(13 * Math.sin(middle)), 3, MIDDLE - (int) Math.round(13 * Math.cos(middle)));
+                    hang(level, chunk, Blocks.SOUL_LANTERN, C + (int) Math.round(16 * Math.sin(middle)), 3, MIDDLE - (int) Math.round(16 * Math.cos(middle)));
                 }
             }
             BlockState slab = Blocks.POLISHED_DEEPSLATE_SLAB.defaultBlockState().setValue(BlockStateProperties.SLAB_TYPE, SlabType.TOP);
@@ -562,28 +560,27 @@ final class DeepCavesLair extends LairDesign {
         private void traces(WorldGenLevel level, BoundingBox chunk) {
             for (int bay = -7; bay <= 7; bay++) {
                 double angle = Math.toRadians(bay * BAY);
-                int x = C + (int) Math.round(14 * Math.sin(angle));
-                int z = MIDDLE - (int) Math.round(14 * Math.cos(angle));
+                int x = C + (int) Math.round(17 * Math.sin(angle));
+                int z = MIDDLE - (int) Math.round(17 * Math.cos(angle));
                 // Those in the stairs and under the rubble are full.
                 if (bay == 0 || bay < 0 && bay > -6 || bay == 5 || bay == 4) {
                     continue;
                 }
                 if (bay % 3 == 0) {
-                    candles(level, chunk, Blocks.CANDLE, x, FLOOR, z, 3);
+                    candles(level, chunk, Blocks.CANDLE, x, FLOOR + 3, z, 3);
                 } else if (bay % 3 == 1 || bay % 3 == -2) {
-                    put(level, chunk, skull(Blocks.SKELETON_SKULL, chance(x, 1, z, 16)), x, FLOOR, z);
-                    put(level, chunk, Blocks.COBWEB, x, FLOOR + 3, z);
+                    put(level, chunk, skull(Blocks.SKELETON_SKULL, chance(x, 1, z, 16)), x, FLOOR + 3, z);
+                    put(level, chunk, Blocks.COBWEB, x, FLOOR + 5, z);
                 } else {
-                    put(level, chunk, Blocks.DECORATED_POT, x, FLOOR, z);
+                    put(level, chunk, Blocks.DECORATED_POT, x, FLOOR + 3, z);
                 }
             }
-            for (int[] at : new int[][] {{-15, 0}, {11, -11}, {-10, 11}, {4, 15}, {15, -4}}) {
+            for (int[] at : new int[][] {{-18, 0}, {13, -13}, {-13, 13}, {5, 18}, {18, -5}}) {
                 put(level, chunk, Blocks.COBWEB, C + at[0], 3, MIDDLE + at[1]);
             }
-            for (int[] at : new int[][] {{-15, -3}, {10, 11}}) {
+            for (int[] at : new int[][] {{-18, -4}, {12, 14}}) {
                 put(level, chunk, Blocks.SOUL_LANTERN, C + at[0], 0, MIDDLE + at[1]);
             }
-            put(level, chunk, Blocks.DECORATED_POT, C - 6, FLOOR, MIDDLE + 7);
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 11), C - 5, FLOOR, MIDDLE + 6);
         }
     }

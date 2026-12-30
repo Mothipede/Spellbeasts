@@ -167,7 +167,9 @@ public final class Owl extends BeastEntity {
             land();
         } else if (tickCount % 10 == 0) {
             Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize();
-            Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.8F : -0.8F).scale(CIRCLE));
+            // Along a wall its circle may never bring it in sight of someone in a corner.
+            double circle = getSensing().hasLineOfSight(target) ? CIRCLE : 1;
+            Vec3 next = target.position().add(out.yRot(getId() % 2 == 0 ? 0.8F : -0.8F).scale(circle));
             getNavigation().moveTo(next.x, target.getY() + headroom(target), next.z, 1);
         }
     }

@@ -16,7 +16,6 @@ import net.minecraft.world.level.block.BannerBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CampfireBlock;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
@@ -79,9 +78,8 @@ final class SnowLair extends LairDesign {
         /** From here on it has a roof. */
         private static final int ROOFED = 38;
         private static final int CAVE = 56;
-        private static final double ACROSS = 13.5;
-        private static final double IN = 12.5;
-        private static final double UP = 11;
+        private static final int SLED = CAVE + 11;
+        private static final Arena ROOM = new Arena(C, FLOOR, CAVE, 14, 14, 5, 11, SLED);
 
         /** Slabs: where they stand, which way they lean, in degrees from the right to ahead, how far for each block up, how high, wide and thick they are. */
         private static final double[][] SLABS = {
@@ -93,7 +91,7 @@ final class SnowLair extends LairDesign {
         private static final double[][] WAY = {{C - 5, 1}, {C - 3, 8}, {C, DOOR}};
 
         private static final Layout LAYOUT = new Layout(C, C, 21, 26, DOOR, LENGTH - DOOR,
-                new BlockPos(C, 0, DOOR - 2), new BlockPos(C, FLOOR, CAVE), 14);
+                new BlockPos(C, 0, DOOR - 2), new BlockPos(C, FLOOR, CAVE - 1), 15);
 
         private final boolean isGreen;
 
@@ -111,6 +109,11 @@ final class SnowLair extends LairDesign {
         protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
             super.addAdditionalSaveData(context, tag);
             tag.putBoolean("Green", isGreen);
+        }
+
+        @Override
+        Arena arena() {
+            return ROOM;
         }
 
         @Override
@@ -265,7 +268,7 @@ final class SnowLair extends LairDesign {
                     }
                 }
             }
-            shell(level, chunk, OLD_ICE, C, FLOOR, CAVE, ACROSS, UP, IN, 3);
+            ROOM.shell(this, level, chunk, OLD_ICE, 3, null);
         }
 
         private void crevasse(WorldGenLevel level, BoundingBox chunk) {
@@ -301,14 +304,7 @@ final class SnowLair extends LairDesign {
         // The cave
 
         private void cave(WorldGenLevel level, BoundingBox chunk) {
-            hollow(level, chunk, C, FLOOR, CAVE, ACROSS, UP, IN);
-            for (int x = C - 14; x <= C + 14; x++) {
-                for (int z = CAVE - 13; z <= CAVE + 13; z++) {
-                    if (Math.hypot((x - C) / ACROSS, (z - CAVE) / IN) <= 1) {
-                        mix(level, chunk, SNOWY, x, FLOOR - 1, z);
-                    }
-                }
-            }
+            ROOM.hollow(this, level, chunk, SNOWY, null);
             // Meltwater has cut a shaft, and daylight falls through it onto the pool. Snow comes in too.
             for (int x = C - 6; x <= C + 6; x++) {
                 for (int z = CAVE - 6; z <= CAVE + 6; z++) {
@@ -364,12 +360,11 @@ final class SnowLair extends LairDesign {
             }
         }
 
-        /** Pillars of ice from floor to ceiling along the walls, and points that hang down between them. */
+        /** Huge ones round the walls, so high up that one walks under them, and small ones between them. */
         private void icicles(WorldGenLevel level, BoundingBox chunk) {
             for (int[] at : new int[][] {{-10, -4, 2}, {10, -5, 2}, {-9, 6, 2}, {10, 5, 2}, {-4, 10, 1}, {5, 10, 1}}) {
-                for (int up = -1; up <= 10; up++) {
-                    // Thin in the middle, where the drop from above met the one from below.
-                    double radius = at[2] * (0.55 + 0.9 * Math.abs(up - 4.5) / 6);
+                for (int up = 4; up <= 10; up++) {
+                    double radius = at[2] * (0.2 + 0.2 * (up - 4));
                     int half = Mth.ceil(radius);
                     for (int x = -half; x <= half; x++) {
                         for (int z = -half; z <= half; z++) {
@@ -385,13 +380,13 @@ final class SnowLair extends LairDesign {
                     if (chance(x, 92, z, 13) != 0 || !isHere(chunk, x, z)) {
                         continue;
                     }
-                    double flat = Mth.square((x - C) / ACROSS) + Mth.square((z - CAVE) / IN);
-                    if (flat > 0.85 || flat < 0.17) {
+                    double out = ROOM.out(x, z);
+                    if (out > 0.92 || out < 0.41) {
                         continue;
                     }
-                    int ceiling = FLOOR + (int) Math.floor(UP * Math.sqrt(1 - flat)) + 1;
+                    int ceiling = ROOM.ceiling(x, z);
                     int length = 1 + chance(x, 93, z, 3);
-                    for (int y = ceiling; y >= Math.max(ceiling - length, FLOOR + 4); y--) {
+                    for (int y = ceiling; y >= Math.max(ceiling - length, FLOOR + 5); y--) {
                         put(level, chunk, y > ceiling - length ? Blocks.PACKED_ICE.defaultBlockState()
                                 : Blocks.ICE_CRYSTAL.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.DOWN), x, y, z);
                     }
@@ -401,26 +396,25 @@ final class SnowLair extends LairDesign {
 
         /** At the far end stands the sled of the hunters, with everything on it. Whatever pulled it is gone. */
         private void hoard(WorldGenLevel level, BoundingBox chunk) {
-            int z = CAVE + 9;
-            mix(level, chunk, ICE, C - 3, FLOOR - 1, z - 1, C + 3, FLOOR - 1, z + 1);
-            generateAirBox(level, chunk, C - 3, FLOOR, z - 1, C + 3, FLOOR + 3, z + 1);
+            int y = ROOM.sill();
+            int z = SLED + 2;
+            ROOM.sill(this, level, chunk, OLD_ICE, Blocks.PACKED_ICE_BRICKS.defaultBlockState(), Blocks.SPRUCE_STAIRS);
             for (int x = C - 2; x <= C + 2; x++) {
-                put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), x, FLOOR, z);
-                put(level, chunk, Blocks.SPRUCE_SLAB, x, FLOOR, z + 1);
+                put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), x, y, z);
+                put(level, chunk, Blocks.SPRUCE_SLAB, x, y, z - 1);
             }
-            stair(level, chunk, Blocks.SPRUCE_STAIRS, Direction.WEST, Half.TOP, C + 3, FLOOR, z);
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR + 1, z);
-            put(level, chunk, Blocks.BARREL, C + 1, FLOOR + 1, z);
-            put(level, chunk, Blocks.WOOL.brown(), C - 1, FLOOR + 1, z);
-            put(level, chunk, Blocks.SOUL_LANTERN, C + 1, FLOOR + 2, z);
-            put(level, chunk, Blocks.CARPET.white(), C - 1, FLOOR + 2, z);
-            skull(level, chunk, C - 2, FLOOR + 1, z, 7);
-            for (int[] at : new int[][] {{-8, -8}, {8, -8}, {-12, 1}, {12, 0}, {-7, 9}, {8, 8}}) {
-                put(level, chunk, Blocks.PACKED_ICE_BRICKS, C + at[0], FLOOR, CAVE + at[1]);
-                put(level, chunk, Blocks.SOUL_LANTERN, C + at[0], FLOOR + 1, CAVE + at[1]);
+            stair(level, chunk, Blocks.SPRUCE_STAIRS, Direction.WEST, Half.TOP, C + 3, y, z);
+            put(level, chunk, Blocks.BARREL, C + 1, y + 1, z);
+            put(level, chunk, Blocks.WOOL.brown(), C - 1, y + 1, z);
+            put(level, chunk, Blocks.SOUL_LANTERN, C + 1, y + 2, z);
+            put(level, chunk, Blocks.CARPET.white(), C - 1, y + 2, z);
+            skull(level, chunk, C - 2, y + 1, z, 7);
+            for (int[] at : new int[][] {{-8, -7}, {8, -7}, {-11, 1}, {11, 0}, {-8, 8}, {8, 8}}) {
+                int x = C + at[0];
+                int top = ROOM.ceiling(x, CAVE + at[1]);
+                hang(level, chunk, Blocks.SOUL_LANTERN, x, FLOOR + 5, CAVE + at[1]);
+                fill(level, chunk, Blocks.IRON_CHAIN, x, FLOOR + 6, CAVE + at[1], x, top - 1, CAVE + at[1]);
             }
-            put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.Z), C - 9, FLOOR, CAVE + 1);
-            put(level, chunk, log(Blocks.STRIPPED_SPRUCE_LOG, Direction.Axis.X), C + 9, FLOOR, CAVE - 1);
             skull(level, chunk, C + 9, FLOOR, CAVE + 1, 13);
         }
 

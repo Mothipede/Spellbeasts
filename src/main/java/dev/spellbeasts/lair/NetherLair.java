@@ -13,7 +13,6 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -62,13 +61,15 @@ final class NetherLair extends LairDesign {
         static final int LENGTH = 72;
         /** The way turns to the left here and goes down. */
         private static final int THROAT = 30;
-        private static final int HALL = 37;
-        private static final int HALL_END = 65;
-        private static final int HALF = 13;
+        /** The wall at the end of the corridor. */
+        private static final int FRONT_WALL = 36;
+        private static final int HALL_END = 66;
         /** The height of one's feet in the hall. */
         private static final int FLOOR = -4;
         /** The highest free block. */
         private static final int CEILING = 7;
+        private static final int THRONE = 62;
+        private static final Arena HALL = new Arena(C, FLOOR, 51, 14, 15, 7, 11, THRONE);
         /** The left end of the corridor, across. */
         private static final int TURN = C - 11;
 
@@ -91,7 +92,7 @@ final class NetherLair extends LairDesign {
 
         /** 0 for netherrack, 1 for the valleys of soul sand and 2 for basalt. */
         private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
-                new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, 53), 15);
+                new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, 50), 15);
 
         private final int land;
 
@@ -112,11 +113,17 @@ final class NetherLair extends LairDesign {
         }
 
         @Override
+        Arena arena() {
+            return HALL;
+        }
+
+        @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             hollow(level, chunk, LAND[land], FRONT, BELOW);
             lump(level, chunk, LAND[land], C - 9, -1, GATE + 3, C + 9, 15, GATE + 5);
-            lump(level, chunk, LAND[land], TURN - 2, FLOOR - 2, THROAT, C + 6, 6, HALL - 1);
-            lump(level, chunk, LAND[land], C - HALF - 4, FLOOR - 2, HALL - 1, C + HALF + 4, CEILING + 2, HALL_END + 4);
+            lump(level, chunk, LAND[land], TURN - 2, FLOOR - 2, THROAT, C + 6, 6, FRONT_WALL);
+            lump(level, chunk, LAND[land], C - 17, FLOOR - 2, FRONT_WALL, C + 17, CEILING + 2, HALL_END + 3);
+            HALL.shell(this, level, chunk, WALL, 2, null);
             path(level, chunk);
             face(level, chunk);
             horns(level, chunk);
@@ -125,7 +132,6 @@ final class NetherLair extends LairDesign {
             hall(level, chunk);
             walls(level, chunk);
             vault(level, chunk);
-            columns(level, chunk);
             throne(level, chunk);
             traces(level, chunk);
         }
@@ -311,7 +317,7 @@ final class NetherLair extends LairDesign {
 
         private void throat(WorldGenLevel level, BoundingBox chunk) {
             mix(level, chunk, FACE, C - 4, -2, GATE + 3, C + 4, 5, THROAT + 5);
-            mix(level, chunk, FACE, TURN - 1, FLOOR - 1, THROAT - 1, C + 4, 5, HALL - 1);
+            mix(level, chunk, FACE, TURN - 1, FLOOR - 1, THROAT - 1, C + 4, 5, FRONT_WALL);
             generateAirBox(level, chunk, C - 2, 0, GATE, C + 2, 4, THROAT + 3);
             mix(level, chunk, TONGUE, C - 1, -1, GATE, C + 1, -1, THROAT + 1);
             // Ribs along it.
@@ -344,29 +350,17 @@ final class NetherLair extends LairDesign {
             }
             hang(level, chunk, Blocks.LANTERN, TURN, 1, THROAT);
             // Into the hall.
-            generateAirBox(level, chunk, TURN, FLOOR, THROAT + 4, TURN + 3, FLOOR + 4, HALL - 1);
-            mix(level, chunk, PAVING, TURN, FLOOR - 1, THROAT + 4, TURN + 3, FLOOR - 1, HALL - 1);
+            generateAirBox(level, chunk, TURN, FLOOR, THROAT + 4, TURN + 3, FLOOR + 4, FRONT_WALL + 5);
+            mix(level, chunk, PAVING, TURN, FLOOR - 1, THROAT + 4, TURN + 3, FLOOR - 1, FRONT_WALL + 5);
         }
 
         // The hall
 
         private void hall(WorldGenLevel level, BoundingBox chunk) {
-            int left = C - HALF;
-            int right = C + HALF;
-            for (int x = left - 4; x <= right + 4; x++) {
-                for (int z = HALL - 1; z <= HALL_END + 4; z++) {
-                    if (!isHere(chunk, x, z)) {
-                        continue;
-                    }
-                    boolean isInside = x >= left && x <= right && z >= HALL && z <= HALL_END;
-                    if (z == HALL - 1 && x >= TURN && x <= TURN + 3) {
-                        mix(level, chunk, WALL, x, FLOOR + 5, z, x, CEILING + 2, z);
-                        continue;
-                    }
-                    mix(level, chunk, WALL, x, FLOOR - 2, z, x, isInside ? FLOOR - 1 : CEILING + 2, z);
-                    if (isInside) {
-                        generateAirBox(level, chunk, x, FLOOR, z, x, CEILING, z);
-                        mix(level, chunk, WALL, x, CEILING + 1, z, x, CEILING + 2, z);
+            HALL.hollow(this, level, chunk, PAVING, Blocks.NETHER_BRICK_SLAB);
+            for (int x = C - 14; x <= C + 14; x++) {
+                for (int z = HALL.z() - 15; z < THRONE; z++) {
+                    if (isHere(chunk, x, z) && HALL.isIn(x, z)) {
                         floor(level, chunk, x, z);
                     }
                 }
@@ -392,83 +386,47 @@ final class NetherLair extends LairDesign {
             }
         }
 
-        /** Between every two pilasters of the long walls a window, with lava behind it. */
+        /** Between every two ribs a window in the wall, with lava behind it. */
         private void walls(WorldGenLevel level, BoundingBox chunk) {
-            for (int side : new int[] {-1, 1}) {
-                int wall = C + side * (HALF + 1);
-                Direction out = side < 0 ? Direction.WEST : Direction.EAST;
-                for (int z = HALL; z <= HALL_END; z++) {
-                    int along = (z - HALL + 2) % 6;
-                    if (along == 0) {
-                        continue;
-                    }
-                    if (along == 2 || along == 5 || along == 1) {
-                        // The edges of the window and the pilaster.
-                        mix(level, chunk, FACE, wall, FLOOR, z, wall, CEILING, z);
-                    }
-                }
-                for (int middle = HALL + 5; middle < HALL_END; middle += 6) {
-                    for (int z = middle - 1; z <= middle + 1; z++) {
-                        for (int y = FLOOR + 1; y <= FLOOR + 5; y++) {
-                            if (y == FLOOR + 5 && z != middle) {
-                                continue;
-                            }
-                            put(level, chunk, Blocks.IRON_BARS, wall, y, z);
-                            put(level, chunk, Blocks.LAVA, wall + side, y, z);
+            HALL.rim(this, level, chunk, (x, z, out) -> {
+                double middle = HALL.fromRib(x, z, 12, 0);
+                mix(level, chunk, FACE, x, FLOOR, z, x, FLOOR + 6, z);
+                put(level, chunk, middle < 2.6 ? CHISELED : SMOOTH, x, FLOOR, z);
+                fill(level, chunk, Blocks.IRON_BARS, x, FLOOR + 1, z, x, windowTop(x, z), z);
+            });
+            // Each column on its own, because the bars in front of it may be in the next chunk.
+            for (int x = C - 17; x <= C + 17; x++) {
+                for (int z = HALL.z() - 17; z < THRONE; z++) {
+                    for (Direction side : Direction.Plane.HORIZONTAL) {
+                        // In a piece north is ahead.
+                        int frontX = x - side.getStepX();
+                        int frontZ = z + side.getStepZ();
+                        if (isHere(chunk, x, z) && HALL.isRim(frontX, frontZ) && HALL.outwards(frontX, frontZ) == side) {
+                            fill(level, chunk, Blocks.LAVA, x, FLOOR + 1, z, x, windowTop(frontX, frontZ), z);
                         }
-                        put(level, chunk, CHISELED, wall, FLOOR, z);
                     }
-                    for (int z : new int[] {middle - 2, middle + 2}) {
-                        fill(level, chunk, SMOOTH, wall, FLOOR, z, wall, FLOOR + 5, z);
-                    }
-                    put(level, chunk, CHISELED, wall, FLOOR + 6, middle);
-                }
-                for (int z = HALL + 2; z < HALL_END; z += 6) {
-                    // Pilasters.
-                    int x = wall - side;
-                    beam(level, chunk, COLUMN, Direction.Axis.Y, x, FLOOR, z, x, CEILING - 1, z);
-                    put(level, chunk, SMOOTH, x, FLOOR, z);
-                    put(level, chunk, CHISELED, x, FLOOR + 3, z);
-                    stair(level, chunk, STAIR, out, Half.BOTTOM, x - side, FLOOR, z);
                 }
             }
-            // The wall with the way in has two windows and a row of pillars as well.
-            for (int middle : new int[] {C - 2, C + 7}) {
-                for (int x = middle - 1; x <= middle + 1; x++) {
-                    for (int y = FLOOR + 1; y <= (x == middle ? FLOOR + 5 : FLOOR + 4); y++) {
-                        put(level, chunk, Blocks.IRON_BARS, x, y, HALL - 1);
-                        put(level, chunk, Blocks.LAVA, x, y, HALL - 2);
-                    }
-                    put(level, chunk, CHISELED, x, FLOOR, HALL - 1);
-                }
-                for (int x : new int[] {middle - 3, middle + 3}) {
-                    beam(level, chunk, COLUMN, Direction.Axis.Y, x, FLOOR, HALL, x, CEILING - 1, HALL);
-                    put(level, chunk, SMOOTH, x, FLOOR, HALL);
-                    put(level, chunk, CHISELED, x, FLOOR + 3, HALL);
-                }
-            }
-            ledge(level, chunk, Blocks.NETHER_BRICK_STAIRS, Half.TOP, true, CEILING, C - HALF, HALL, C + HALF, HALL_END);
         }
 
-        /** Ribs from wall to wall over the pilasters, with chains between them. */
+        /** The highest bar in this column of the wall, or the floor if there is no window. */
+        private static int windowTop(int x, int z) {
+            Direction side = HALL.outwards(x, z);
+            double middle = HALL.fromRib(x, z, 12, 0);
+            boolean isWindow = middle < 1.6 && z < THRONE - 1 && !(z < HALL.z() && x < C - 4 && side == BACK)
+                    && !HALL.isIn(x + side.getStepX(), z - side.getStepZ()) && !HALL.isRim(x + side.getStepX(), z - side.getStepZ());
+            return !isWindow ? FLOOR : middle < 0.6 ? FLOOR + 5 : FLOOR + 4;
+        }
+
+        /** Ribs that run together in the middle, with chains between them. */
         private void vault(WorldGenLevel level, BoundingBox chunk) {
-            for (int z = HALL + 2; z < HALL_END; z += 6) {
-                for (int x = C - HALF; x <= C + HALF; x++) {
-                    put(level, chunk, along(COLUMN, Direction.Axis.X), x, CEILING, z);
-                }
-                for (int side : new int[] {-1, 1}) {
-                    Direction out = side < 0 ? Direction.WEST : Direction.EAST;
-                    fill(level, chunk, SMOOTH, C + side * (HALF - 1), CEILING - 1, z, C + side * (HALF - 1), CEILING - 1, z);
-                    stair(level, chunk, STAIR, out, Half.TOP, C + side * (HALF - 1), CEILING - 2, z);
-                    stair(level, chunk, STAIR, out, Half.TOP, C + side * (HALF - 2), CEILING - 1, z);
-                }
-            }
-            for (int[] at : new int[][] {{5, 45, 4}, {-5, 57, 4}, {-10, 51, 2}, {2, 51, 2}, {-5, 45, 4}, {5, 57, 4}, {9, 39, 4}}) {
+            HALL.ribs(this, level, chunk, COLUMN.defaultBlockState(), STAIR, 12, 0.5, 5);
+            for (int[] at : new int[][] {{5, 45, 2}, {-5, 57, 2}, {-9, 51, 2}, {2, 51, 2}, {-5, 45, 2}, {5, 57, 2}, {9, 51, 2}}) {
                 chain(level, chunk, C + at[0], CEILING - 1, CEILING - at[2], at[1]);
             }
             // Fire baskets, and one with somebody in it.
-            for (int[] at : new int[][] {{5, 45}, {-5, 57}, {-5, 45}, {5, 57}, {9, 39}}) {
-                int y = CEILING - 5;
+            for (int[] at : new int[][] {{5, 45}, {-5, 57}, {-5, 45}, {5, 57}, {9, 51}}) {
+                int y = CEILING - 3;
                 put(level, chunk, SMOOTH, C + at[0], y, at[1]);
                 for (Direction side : Direction.Plane.HORIZONTAL) {
                     int x = C + at[0] + side.getStepX();
@@ -482,71 +440,32 @@ final class NetherLair extends LairDesign {
             }
         }
 
-        private void columns(WorldGenLevel level, BoundingBox chunk) {
-            for (int[] at : new int[][] {{-8, 45, 11}, {8, 45, 2}, {-8, 57, 1}, {8, 57, 11}}) {
-                int x = C + at[0];
-                int z = at[1];
-                boolean isWhole = at[2] > 10;
-                beam(level, chunk, COLUMN, Direction.Axis.Y, x, FLOOR, z, x, isWhole ? CEILING : FLOOR + at[2], z);
-                ledge(level, chunk, STAIR, Half.BOTTOM, false, FLOOR, x - 1, z - 1, x + 1, z + 1);
-                if (isWhole) {
-                    put(level, chunk, CHISELED, x, FLOOR + 3, z);
-                    ledge(level, chunk, STAIR, Half.TOP, false, CEILING - 1, x - 1, z - 1, x + 1, z + 1);
-                } else {
-                    put(level, chunk, Blocks.POLISHED_BLACKSTONE_SLAB, x, FLOOR + at[2] + 1, z);
-                }
-            }
-            // The upper half of the one on the right, where it fell.
-            beam(level, chunk, COLUMN, Direction.Axis.Z, C + 9, FLOOR, 48, C + 9, FLOOR, 50);
-            beam(level, chunk, COLUMN, Direction.Axis.X, C - 11, FLOOR, 55, C - 10, FLOOR, 55);
-        }
-
-        /** Two steps up, under a smaller face with the same horns, with fire on both sides. */
+        /** In the wall at the back, under a smaller face with the same horns, with fire on both sides. */
         private void throne(WorldGenLevel level, BoundingBox chunk) {
-            int front = HALL_END - 4;
-            fill(level, chunk, SMOOTH, C - 6, FLOOR, front + 1, C + 6, FLOOR, HALL_END);
-            for (int x = C - 6; x <= C + 6; x++) {
-                stair(level, chunk, STAIR, AHEAD, Half.BOTTOM, x, FLOOR, front);
-            }
-            mix(level, chunk, TONGUE, C - 1, FLOOR, front + 1, C + 1, FLOOR, HALL_END);
-            // Lava runs down behind bars on both sides of the seat.
+            int y = HALL.sill();
+            int back = THRONE + 3;
+            HALL.sill(this, level, chunk, FACE, SMOOTH.defaultBlockState(), STAIR);
+            mix(level, chunk, TONGUE, C - 1, y - 1, THRONE + 1, C + 1, y - 1, back);
+            mix(level, chunk, FACE, C - 2, y, back, C + 2, y + 5, back);
             for (int side : new int[] {-1, 1}) {
-                for (int across = 4; across <= 5; across++) {
-                    for (int y = FLOOR + 1; y <= FLOOR + 6; y++) {
-                        put(level, chunk, Blocks.IRON_BARS, C + side * across, y, HALL_END + 1);
-                        put(level, chunk, Blocks.LAVA, C + side * across, y, HALL_END + 2);
-                    }
-                }
-                for (int across : new int[] {3, 6}) {
-                    beam(level, chunk, COLUMN, Direction.Axis.Y, C + side * across, FLOOR + 1, HALL_END, C + side * across, CEILING - 1, HALL_END);
-                    put(level, chunk, CHISELED, C + side * across, FLOOR + 1, HALL_END);
-                }
-                // A fire bowl.
-                fire(level, chunk, SPIKE, false, C + side * 5, FLOOR + 1, front + 1);
-            }
-            mix(level, chunk, FACE, C - 2, FLOOR + 1, HALL_END, C + 2, CEILING - 1, HALL_END);
-            for (int side : new int[] {-1, 1}) {
-                put(level, chunk, Blocks.SHROOMLIGHT, C + side, FLOOR + 5, HALL_END);
-                stair(level, chunk, STAIR, AHEAD, Half.TOP, C + side, FLOOR + 6, HALL_END - 1);
-                stair(level, chunk, STAIR, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 2, FLOOR + 6, HALL_END - 1);
-                put(level, chunk, along(COLUMN, Direction.Axis.X), C + side * 3, FLOOR + 7, HALL_END - 1);
-                put(level, chunk, along(COLUMN, Direction.Axis.X), C + side * 4, FLOOR + 7, HALL_END - 1);
-                put(level, chunk, along(COLUMN, Direction.Axis.Y), C + side * 5, FLOOR + 8, HALL_END - 1);
-                put(level, chunk, along(COLUMN, Direction.Axis.Y), C + side * 5, FLOOR + 9, HALL_END - 1);
-                put(level, chunk, TOOTH, C + side, FLOOR + 3, HALL_END);
+                put(level, chunk, TOOTH, C + side, y + 1, back);
+                put(level, chunk, Blocks.SHROOMLIGHT, C + side, y + 2, back);
+                stair(level, chunk, STAIR, AHEAD, Half.TOP, C + side, y + 3, back - 1);
+                stair(level, chunk, STAIR, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 2, y + 3, back - 1);
+                put(level, chunk, along(COLUMN, Direction.Axis.X), C + side * 3, y + 4, back - 1);
+                put(level, chunk, along(COLUMN, Direction.Axis.X), C + side * 4, y + 4, back - 1);
                 // The arms of the seat.
-                stair(level, chunk, Blocks.NETHER_BRICK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 2, FLOOR + 1, HALL_END - 1);
+                stair(level, chunk, Blocks.NETHER_BRICK_STAIRS, side < 0 ? Direction.EAST : Direction.WEST, Half.BOTTOM, C + side * 2, y, back - 1);
+                fire(level, chunk, SPIKE, false, C + side * 6, y, THRONE + 1);
             }
-            put(level, chunk, SMOOTH, C, FLOOR + 6, HALL_END - 1);
-            put(level, chunk, SMOOTH, C, FLOOR + 5, HALL_END - 1);
-            put(level, chunk, Blocks.CONCRETE.black(), C, FLOOR + 3, HALL_END);
-            loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), Lairs.LOOT, C, FLOOR + 1, HALL_END - 1);
+            put(level, chunk, SMOOTH, C, y + 3, back - 1);
+            put(level, chunk, SMOOTH, C, y + 2, back - 1);
+            put(level, chunk, Blocks.CONCRETE.black(), C, y + 1, back);
+            stair(level, chunk, Blocks.NETHER_BRICK_STAIRS, AHEAD, Half.BOTTOM, C, y, back - 1);
         }
 
         private void traces(WorldGenLevel level, BoundingBox chunk) {
             put(level, chunk, skull(Blocks.SKELETON_SKULL, 6), C + 11, FLOOR, 60);
-            put(level, chunk, Blocks.POLISHED_BLACKSTONE_BRICK_SLAB, C + 10, FLOOR, 47);
-            put(level, chunk, Blocks.BLACKSTONE_SLAB, C - 6, FLOOR, 41);
         }
     }
 }

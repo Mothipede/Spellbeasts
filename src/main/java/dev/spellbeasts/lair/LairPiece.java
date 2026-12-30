@@ -108,6 +108,9 @@ public abstract class LairPiece extends BuiltPiece {
         return layout.homeRadius;
     }
 
+    /** The room in which one fights the beast. Nothing in it may be in the way of its attacks. */
+    abstract Arena arena();
+
     /** From the coordinates of the piece to those of the world. */
     final BlockPos inWorld(BlockPos pos) {
         return world(pos.getX(), pos.getY(), pos.getZ());

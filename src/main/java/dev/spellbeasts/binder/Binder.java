@@ -54,7 +54,7 @@ public abstract class Binder extends Fighter {
             }
         });
         targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true,
-                (target, level) -> target.closerThan(this, NOTICE_RANGE)));
+                (target, level) -> target.closerThan(this, NOTICE_RANGE)).setUnseenMemoryTicks(REMEMBERS));
         // The game never picks a caged beast: those can't be hurt, and so don't count as enemies.
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, BeastEntity.class, true,
                 (target, level) -> target.closerThan(this, NOTICE_RANGE)));
