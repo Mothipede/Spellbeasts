@@ -29,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -54,6 +55,10 @@ import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.levelgen.structure.pieces.PiecesContainer;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -331,6 +336,23 @@ public final class LairTests {
                     lair.keepLoaded(false);
                 })
                 .thenSucceed();
+    }
+
+    /** One kind of apple in each, and much gold only with an ordinary one. */
+    @GameTest
+    public void theChestHasOneAppleAndSomeGold(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        LootTable table = level.getServer().reloadableRegistries().getLootTable(Lairs.LOOT);
+        LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.ORIGIN, Vec3.ZERO).create(LootContextParamSets.CHEST);
+        for (int seed = 1; seed <= 500; seed++) {
+            SimpleContainer chest = new SimpleContainer(27);
+            table.fill(chest, params, seed);
+            int golden = chest.countItem(Items.GOLDEN_APPLE) + chest.countItem(Items.ENCHANTED_GOLDEN_APPLE);
+            int gold = chest.countItem(Items.GOLD_INGOT);
+            helper.assertValueEqual(golden + chest.countItem(Items.APPLE), 1, "apples in chest " + seed);
+            helper.assertTrue(gold >= 1 && gold <= (golden == 1 ? 2 : 7), gold + " gold in chest " + seed);
+        }
+        helper.succeed();
     }
 
     private static RandomizableContainerBlockEntity chest(Built lair) {
