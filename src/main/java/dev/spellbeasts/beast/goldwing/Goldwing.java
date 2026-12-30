@@ -7,6 +7,7 @@ import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +19,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -75,7 +77,11 @@ public final class Goldwing extends BeastEntity {
     private static final int DIVE_TICKS = 7;
     private static final double FASTEST_DIVE = 1.6;
     private static final double CIRCLE = 6;
+    /** Flies this high above its target if branches are in its way further up. */
+    private static final double LOW = 3;
     private static final int CIRCLE_TICKS = 50;
+    /** After this long without a free way it dives all the same. */
+    private static final int DIVES_ANYWAY = 160;
     /** From higher above its target than this it comes down before anything else. */
     private static final double HIGHEST = 9;
     /** How long it tries to get to a place from where it can throw. */
@@ -225,7 +231,22 @@ public final class Goldwing extends BeastEntity {
         if (!canFly() || wantsToThrow(target)) {
             return onGround() && distance > 4 && distance < FEATHERS.reach() - 1 ? rareTurn() ? STORM : FEATHERS : null;
         }
-        return waited >= CIRCLE_TICKS && distance < 13 ? rareTurn() ? REAP : SWOOP : null;
+        if (waited < CIRCLE_TICKS || distance >= 13) {
+            return null;
+        }
+        Attack dive = rareTurn() ? REAP : SWOOP;
+        return waited >= DIVES_ANYWAY || hasRoomToDive(position(), target) ? dive : null;
+    }
+
+    /** Whether its whole body fits through on a dive from there. Otherwise it would only bump into a branch, so it circles on. */
+    private boolean hasRoomToDive(Vec3 from, LivingEntity target) {
+        // Where they will be when it gets there, and it rises by half a block before.
+        Vec3 to = ahead(target, SWOOP.windUp() + DIVE_TICKS).add(0, target.getBbHeight() * 0.5, 0);
+        Vec3 start = from.add(0, 0.5, 0);
+        Vec3 way = to.subtract(start);
+        int steps = Mth.ceil(way.length() * 2);
+        return IntStream.rangeClosed(0, steps)
+                .allMatch(i -> level().noCollision(this, getDimensions(getPose()).makeBoundingBox(start.add(way.scale((double) i / steps)))));
     }
 
     private boolean rareTurn() {
@@ -281,10 +302,17 @@ public final class Goldwing extends BeastEntity {
         }
     }
 
-    /** The next place on its circle round the target. Between walls the circle is smaller. */
+    /** The next place on its circle round the target. Between walls the circle is smaller, and under branches it is lower. */
     private Vec3 placeInTheAir(LivingEntity target) {
         Vec3 out = position().subtract(target.position()).multiply(1, 0, 1).normalize().yRot(getId() % 2 == 0 ? 0.9F : -0.9F);
-        Vec3 over = target.position().add(0, headroom(target), 0);
+        double height = headroom(target);
+        Vec3 high = onCircle(target, out, height);
+        Vec3 low = onCircle(target, out, Math.min(height, LOW));
+        return !hasRoomToDive(high, target) && hasRoomToDive(low, target) ? low : high;
+    }
+
+    private Vec3 onCircle(LivingEntity target, Vec3 out, double height) {
+        Vec3 over = target.position().add(0, height, 0);
         Vec3 wall = clip(over, over.add(out.scale(CIRCLE + getBbWidth())));
         return wall.subtract(out.scale(getBbWidth()));
     }
