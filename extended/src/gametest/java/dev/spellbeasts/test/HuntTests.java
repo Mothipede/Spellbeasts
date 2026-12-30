@@ -543,9 +543,10 @@ public final class HuntTests {
         void assertReady() {
             helper.assertFalse(level.isRaining(), "Still raining");
             int edge = chunks * 16 - 1;
-            for (BlockPos corner : List.of(at(-edge, -edge), at(-edge, edge), at(edge, -edge), at(edge, edge), at(0, 0))) {
-                Fixtures.assertInTime(helper, level.isPositionEntityTicking(corner), "Not loaded yet");
-            }
+            // Every chunk, because a hunt looks for its spot only once.
+            boolean isLoaded = ChunkPos.rangeClosed(ChunkPos.containing(at(-edge, -edge)), ChunkPos.containing(at(edge, edge)))
+                    .allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()));
+            Fixtures.assertInTime(helper, isLoaded, "Not loaded yet");
         }
 
         /** The block on the ground, this far from the middle. */
