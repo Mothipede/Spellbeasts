@@ -282,7 +282,8 @@ public final class ScorpionTests {
         choices(helper, false);
     }
 
-    @GameTest(maxTicks = 1300)
+    /** Chance picks among them, so this waits until it has used every one. */
+    @GameTest(maxTicks = 5000)
     public void aRareOneUsesThemAll(GameTestHelper helper) {
         choices(helper, true);
     }
@@ -306,13 +307,16 @@ public final class ScorpionTests {
                 used.add(beast.currentAttack());
             }
         });
+        if (rare) {
+            helper.succeedWhen(() -> {
+                helper.assertTrue(used.containsAll(ScorpionModule.TYPE.attacks()), "It should use all it has: " + used);
+                Fixtures.leave(player);
+            });
+            return;
+        }
         helper.runAtTickTime(1250, () -> {
             helper.assertTrue(used.contains(Scorpion.SNIP) && used.contains(Scorpion.STING), "It should use its pincers and its stinger: " + used);
-            if (rare) {
-                helper.assertTrue(used.containsAll(rareOnes), "It should use all it has: " + used);
-            } else {
-                helper.assertTrue(rareOnes.stream().noneMatch(used::contains), "It isn't rare: " + used);
-            }
+            helper.assertTrue(rareOnes.stream().noneMatch(used::contains), "It isn't rare: " + used);
             Fixtures.leave(player);
             helper.succeed();
         });
