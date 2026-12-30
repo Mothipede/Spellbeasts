@@ -172,16 +172,18 @@ public final class Razorback extends BeastEntity {
         // With its swords deep in it only runs, and neither whirls nor throws itself down again.
         boolean isSpecial = isRare() && wantsRareAttack && !isHelper() && !hasSwordsDriven();
         if (!isHelper() && hasLineOfSight(target)) {
-            if (isSpecial && distance < CLOSE) {
-                return SWORD_SPIN;
-            }
-            if (isSpecial && distance < QUAKE_RANGE && onGround()) {
-                return QUAKE;
+            Attack special = choose()
+                    .add(isSpecial && distance < CLOSE, SWORD_SPIN, isCrowded() ? 6 : 3)
+                    .add(isSpecial && distance < QUAKE_RANGE && onGround(), QUAKE, 3)
+                    .pick();
+            if (special != null) {
+                return special;
             }
             Vec3 to = target.position().subtract(position());
             Vec3 ahead = Vec3.directionFromRotation(0, yBodyRot);
             boolean isInFront = to.dot(ahead) > 0.3 * distance;
-            if (!isInFront && distance < BESIDE) {
+            // It throws itself down on whoever stands beside it, and also turns its side to those who won't leave its tusks.
+            if (distance < BESIDE && (!isInFront || isCrowded() && lastAttack() == SWEEP)) {
                 return to.dot(ahead.yRot(Mth.HALF_PI)) > 0 ? WALLOW_LEFT : WALLOW_RIGHT;
             }
             if (isInFront && distance < CLOSE) {
