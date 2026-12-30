@@ -325,6 +325,13 @@ public final class Hushmoth extends BeastEntity {
      * @param seen whether somebody still stares at it. Who has looked away in time is spared the needle
      */
     private @Nullable Attack outburst(boolean seen) {
+        if (seen && getTarget() == null && level() instanceof ServerLevel level) {
+            // It may have lost sight of whoever it hunted. Whoever stares at it now gets the answer.
+            level.players().stream()
+                    .filter(player -> isWatcher(player) && !player.isCreative() && canAttack(player) && sees(level, player, centre()))
+                    .min(Comparator.comparingDouble(this::distanceToSqr))
+                    .ifPresent(this::setTarget);
+        }
         LivingEntity target = getTarget();
         boolean canHit = seen && target != null && distanceTo(target) < NEEDLE.reach() && hasLineOfSight(target);
         int turn = outbursts++;

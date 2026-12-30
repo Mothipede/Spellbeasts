@@ -490,6 +490,32 @@ public final class HushmothTests {
         answersInTurn(helper, true, List.of("gale", "scale_cloud", "brood", "needle"));
     }
 
+    /** Whoever stares it free gets the answer, even if it had just forgotten whom it was hunting. */
+    @GameTest(maxTicks = 900)
+    public void itAnswersWhoeverStares(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = behind(helper, player, false);
+        List<String> answers = new ArrayList<>();
+        helper.onEachTick(() -> {
+            player.setHealth(20);
+            Vec3 at = helper.absoluteVec(PLAYER);
+            Vec3 to = moth.position().subtract(at);
+            player.snapTo(at.x, at.y, at.z, 0, 0);
+            turn(player, (float) Math.toDegrees(Math.atan2(-to.x, to.z)) + (moth.isDust() ? 180 : 0));
+            if (moth.isOpen()) {
+                moth.setTarget(null);
+            }
+            String now = moth.currentAttack() == null ? null : moth.currentAttack().name();
+            if (now != null && !now.equals("dust_kiss") && !answers.contains(now)) {
+                answers.add(now);
+            }
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(answers.contains("needle"), "Only " + answers);
+            Fixtures.leave(player);
+        });
+    }
+
     private static void answersInTurn(GameTestHelper helper, boolean rare, List<String> expected) {
         ServerPlayer player = room(helper);
         Hushmoth moth = behind(helper, player, rare);
