@@ -172,7 +172,8 @@ public final class MapPictures implements FabricClientGameTest {
             int x = (int) Math.floor(at.x);
             int z = (int) Math.floor(at.z);
             player.level().getChunk(x >> 4, z >> 4);
-            int y = player.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+            // The way in can be under a roof.
+            int y = share == 1 ? target(server).at().getY() : player.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
             float yaw = (float) Math.toDegrees(Math.atan2(start.x - end.x, end.z - start.z));
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(),
                     String.format(Locale.ROOT, "tp @p %.1f %d %.1f %.1f 20", x + 0.5, y, z + 0.5, yaw));
