@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import java.util.List;
 import java.util.function.Supplier;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -77,6 +78,12 @@ public enum BeastGroup implements StringRepresentable {
     /** Those that can live in one of its lairs in this biome: some of the Nether only like the soul sand. */
     public List<BeastType<?>> beastsIn(Holder<Biome> biome) {
         return beasts().stream().filter(type -> !isVisitor(type) || biome.is(Biomes.SOUL_SAND_VALLEY)).toList();
+    }
+
+    /** The beasts that have their lairs in this biome, above the ground and out of the water. */
+    public static List<BeastType<?>> onLandIn(Holder<Biome> biome) {
+        return Stream.of(PLAINS, FOREST, SWAMP, SNOW, MOUNTAIN, DESERT, JUNGLE).filter(group -> biome.is(group.biomes()))
+                .<BeastType<?>>flatMap(group -> group.beastsIn(biome).stream()).toList();
     }
 
     /** Whether it belongs to another group, but lives in the Nether too. */

@@ -3,6 +3,7 @@ package dev.spellbeasts.places;
 import dev.spellbeasts.beast.Fighter;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -182,13 +183,13 @@ public abstract class BuiltPiece extends StructurePiece {
         }
     }
 
-    /** Places a lectern with a book of one page on it. */
-    public static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, Component title, Component text) {
+    /** Places a lectern with a book on it. */
+    public static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, Component title, Component... pages) {
         level.setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing).setValue(LecternBlock.HAS_BOOK, true), Block.UPDATE_CLIENTS);
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
             ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
             book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0,
-                List.of(Filterable.passThrough(text)), true));
+                Stream.of(pages).map(Filterable::passThrough).toList(), true));
             // A book's own title can't be translated, so the item name carries it.
             book.set(DataComponents.ITEM_NAME, title);
             lectern.setBook(book);
