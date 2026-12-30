@@ -39,7 +39,8 @@ public final class HushmothModule {
             .color(0xA79BC9)
             .gives(BeastGroup.CAVES, Enchantments.SILK_TOUCH)
             .power(new HushmothPower())
-            .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD)
+            .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD,
+                    Hushmoth.MIRAGE, Hushmoth.CIRCLE)
             .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD)
             .underground()
             .spawns((level, pos, hunter) -> !isDeepInTheDark(level, pos))

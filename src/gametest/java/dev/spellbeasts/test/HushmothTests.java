@@ -371,8 +371,10 @@ public final class HushmothTests {
         ServerPlayer player = room(helper);
         Poses.attack(behind(helper, player, true), attack("gale"));
         helper.runAfterDelay(26, () -> {
-            helper.assertTrue(Math.abs(player.getHealth() - (20 - 11 * 1.15F)) < 0.01F, "health after the gale: " + player.getHealth());
-            helper.assertTrue(player.hasEffect(MobEffects.DARKNESS), "It should take the light away");
+            // The fire may have taken another point by now.
+            float lost = 20 - player.getHealth() - 11 * 1.15F;
+            helper.assertTrue(lost > -0.01F && lost < 1.01F, "health after the gale: " + player.getHealth());
+            helper.assertTrue(player.isOnFire(), "Its embers should burn");
             finish(helper, player);
         });
     }
@@ -397,10 +399,90 @@ public final class HushmothTests {
         });
     }
 
-    /** It answers in turn: first the cloud, then the needle, and a rare one has an answer of its own every other time. */
+    // The mirage
+
+    /** Lets it make a mirage. After 16 ticks the ring is there. */
+    private static Hushmoth mirage(GameTestHelper helper, ServerPlayer player, boolean rare) {
+        player.setNoGravity(true);
+        Hushmoth moth = behind(helper, player, rare);
+        Poses.attack(moth, attack("mirage"));
+        return moth;
+    }
+
+    private static void strike(GameTestHelper helper, ServerPlayer player, Hushmoth moth) {
+        moth.hurtServer(helper.getLevel(), player.damageSources().playerAttack(player), 4);
+    }
+
+    @GameTest(maxTicks = 80)
+    public void strikingTheRealOneEndsTheMirage(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = mirage(helper, player, false);
+        helper.runAfterDelay(30, () -> {
+            helper.assertValueEqual(falseMoths(helper).size(), 3, "images");
+            helper.assertTrue(falseMoths(helper).stream().allMatch(Hushmoth::isImage), "They look like the real one");
+            strike(helper, player, moth);
+        });
+        helper.runAfterDelay(34, () -> {
+            helper.assertValueEqual(falseMoths(helper).size(), 0, "images without the real one");
+            float before = moth.getHealth();
+            moth.damageCooldownTime = 0;
+            strike(helper, player, moth);
+            helper.assertTrue(Math.abs(before - moth.getHealth() - 8) < 0.01F, "It should take double damage while it sags");
+        });
+        helper.runAfterDelay(58, () -> {
+            helper.assertTrue(moth.isDust(), "It should be gone by now");
+            helper.assertValueEqual(player.getHealth(), 20F, "health of whoever found the real one");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 80)
+    public void strikingAnImageOnlyBlinds(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = mirage(helper, player, false);
+        helper.runAfterDelay(30, () -> {
+            strike(helper, player, falseMoths(helper).getFirst());
+            helper.assertTrue(player.hasEffect(MobEffects.DARKNESS), "It should burst in the face");
+            helper.assertValueEqual(falseMoths(helper).size(), 2, "images left");
+            helper.assertValueEqual(moth.getHealth(), moth.getMaxHealth(), "health of the real one");
+            finish(helper, player);
+        });
+    }
+
+    @GameTest(maxTicks = 120)
+    public void onlyTheRealNeedleHurts(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Hushmoth moth = mirage(helper, player, false);
+        // All four shoot at tick 60 and 14 more. The real one is held back, so what comes is dust.
+        helper.runAfterDelay(66, () -> {
+            helper.assertTrue(falseMoths(helper).stream().allMatch(image -> image.currentAttack() == attack("needle")), "All should take aim");
+            Vec3 away = helper.absoluteVec(new Vec3(1.5, 5, 1.5));
+            moth.setNoAi(true);
+            moth.snapTo(away.x, away.y, away.z);
+        });
+        helper.runAfterDelay(100, () -> {
+            helper.assertValueEqual(player.getHealth(), 20F, "health after three needles of dust");
+            helper.assertValueEqual(falseMoths(helper).size(), 0, "images afterwards");
+            finish(helper, player);
+        });
+    }
+
+    /** Whoever stands still in the ring to the end is hit by the real one, wherever it is in it. */
+    @GameTest(maxTicks = 120)
+    public void theMirageEndsWithARealNeedle(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        mirage(helper, player, false);
+        helper.runAfterDelay(72, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before the needles"));
+        helper.runAfterDelay(100, () -> {
+            helper.assertValueEqual(player.getHealth(), 6F, "health after the real needle");
+            finish(helper, player);
+        });
+    }
+
+    /** It answers in turn: first the cloud, then the needle, then a mirage, and a rare one has an answer of its own every other time. */
     @GameTest(maxTicks = 900)
     public void itAnswersInTurn(GameTestHelper helper) {
-        answersInTurn(helper, false, List.of("scale_cloud", "needle", "scale_cloud"));
+        answersInTurn(helper, false, List.of("scale_cloud", "needle", "mirage"));
     }
 
     @GameTest(maxTicks = 900)

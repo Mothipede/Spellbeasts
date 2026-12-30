@@ -2,8 +2,11 @@ package dev.spellbeasts.beast.mockmonkey;
 
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -15,7 +18,7 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
-/** The stone a Mockmonkey throws. It breaks on whatever it hits and leaves nothing behind. */
+/** The stone a Mockmonkey throws, or an old arrow out of the back of a rare one. It breaks on whatever it hits and leaves nothing behind. */
 public final class MonkeyStone extends ThrowableProjectile {
     /** Of a stone and of an arrow that a monkey throws back, in blocks a tick. */
     static final double GRAVITY = 0.05;
@@ -25,17 +28,24 @@ public final class MonkeyStone extends ThrowableProjectile {
     /** Even from close by it can be seen coming, and there is time to stop. */
     private static final int SHORTEST_FLIGHT = 12;
 
+    private static final EntityDataAccessor<Boolean> DATA_ARROW = SynchedEntityData.defineId(MonkeyStone.class, EntityDataSerializers.BOOLEAN);
+
     public MonkeyStone(EntityType<? extends MonkeyStone> type, Level level) {
         super(type, level);
     }
 
     /** Throws one from this hand so that it comes down at this place. */
-    static void fling(ServerLevel level, Mockmonkey monkey, Vec3 hand, Vec3 at) {
+    static void fling(ServerLevel level, Mockmonkey monkey, Vec3 hand, Vec3 at, boolean isArrow) {
         MonkeyStone stone = new MonkeyStone(MockmonkeyModule.STONE, level);
         stone.setOwner(monkey);
+        stone.entityData.set(DATA_ARROW, isArrow);
         stone.setPos(hand);
         stone.setDeltaMovement(throwTo(at.subtract(hand), true));
         level.addFreshEntity(stone);
+    }
+
+    public boolean isArrow() {
+        return entityData.get(DATA_ARROW);
     }
 
     /** How long something thrown this far is in the air. */
@@ -100,8 +110,8 @@ public final class MonkeyStone extends ThrowableProjectile {
     protected void onHit(HitResult hit) {
         super.onHit(hit);
         if (level() instanceof ServerLevel level) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.MOSSY_COBBLESTONE.defaultBlockState()), getX(), getY(0.5), getZ(), 12, 0.1, 0.1, 0.1, 0.08);
-            playSound(MockmonkeyModule.CRACK, 1, 0.9F + random.nextFloat() * 0.2F);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, (isArrow() ? Blocks.OAK_PLANKS : Blocks.MOSSY_COBBLESTONE).defaultBlockState()), getX(), getY(0.5), getZ(), 12, 0.1, 0.1, 0.1, 0.08);
+            playSound(isArrow() ? SoundEvents.ARROW_HIT : MockmonkeyModule.CRACK, 1, 0.9F + random.nextFloat() * 0.2F);
             discard();
         }
     }
@@ -113,5 +123,6 @@ public final class MonkeyStone extends ThrowableProjectile {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_ARROW, false);
     }
 }

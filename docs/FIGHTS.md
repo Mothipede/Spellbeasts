@@ -205,7 +205,7 @@ Bolts need open sky. Under a roof it comes in with the spear, also as a helper. 
 ### Quarrymole
 **It comes out of the wall. Read the cracks, bring a lantern.**
 
-**Look:** a fat mole, 1.0 x 0.9, 1.4 long, with digging claws and a pink star nose. Body 15x13x18, head 9x8x8, eight nose fingers 1x1x2, front paws 8x2x7 with four claws 2x1x5. Fur `#3B322F` `#4F4440` `#695B54`, nose `#D98C8C`, claws `#D8D3C4` with a faint ore glint `#7FD6C2`.
+**Look:** a fat mole, 1.0 x 0.9, 1.4 long, with digging claws and a pink star nose. Body 15x13x18, head 9x8x8, ten nose fingers, front paws 7x2x6 with four spades up to 10 long that end in pale points. Fur `#322A28` `#463B38` `#5F524C`, claws `#DAD4C2`. Copper ore has stuck in its fur and on its claws: dull `#2F7468` while it is quiet, bright `#8FEBD6` when it strikes or is struck, the way redstone lights up. Second skin: clay brown with raw copper.
 **Sound:** digging `block.stone.break` (0.7), sniff `entity.sniffer.sniffing` (1.5).
 **Lives** below y 45, near a player who mined 24 stone blocks in the last 3 minutes. Any time. You hear scratching for 5 s before it first attacks.
 **Health** 115. **Speed** 3.0 in the open.
@@ -215,14 +215,14 @@ It moves inside natural stone and dirt **without changing a block**: it is simpl
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Burst | 20/8/40 | Out of a wall, floor or ceiling 2 to 5 away, leaps 4. If you have no room to dodge, from just beyond its reach | 16 | Cracks and dust on that spot, a rumble | Get out of its line, then hit it |
-| Rake (twice) | 12/4/8 | 2.5 | 11 | A paw lifts high | Step back |
+| Rake (twice) | 12/4/8 | 2.5 | 11 | A paw lifts high, then sparks where the claws scrape the stone | Step back |
 | Mound run (you are away from walls) | 24/30/20 | 12 in a line on natural ground | 15, throws you up | A hump of earth comes at you | Step aside |
-| Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Rears up with both paws, then the ground cracks 8 t before it bursts | Stand between two lines |
-| Upheaval (rare, instead of every second digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives, dust runs to you, and a round patch cracks for 20 t | Walk off the patch |
+| Fissure (rare, within 9, every 8 s) | 22/28/18 | Three lines, 40 degrees apart, 11 long | 14, throws you up | Reaches over its shoulders and tears two picks out of its back, then drives them into the ground, which cracks 8 t before it bursts | Stand between two lines |
+| Upheaval (rare, instead of every second digging in) | 16/40/22 | Follows you below the ground for 20 t, then radius 2.2 | 16, throws you up | It dives until only the shafts in its back cut through the ground like fins, they run to you, and a round patch cracks for 20 t | Walk off the patch |
 
 It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and fights on foot where it finds no rock to burst out of.
 
-**Rare:** old and scarred, with miners' picks in its back, redstone grown through its fur, and red claws and eyes.
+**Rare:** old and scarred, with miners' picks in its back, which it fights with and which rattle when it is hit, and veins of redstone in its fur that light up like its copper. Second skin: grizzled grey, gold and copper picks.
 
 **Trick: light in its face.** While it is out, look at it from within 6 blocks holding a lantern or another full light (level 15) in either hand for 10 t. A torch in the hand is not enough. Or have one placed where it comes out (block light 13). It covers its eyes: **open 60 t**.
 **Low health:** three spots crack at once. Only the real one rumbles. **Extras:** raw iron, raw gold.
@@ -230,7 +230,7 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 ### Hushmoth
 **It is only there when you aren't looking. Look, strike, and get out of the way.**
 
-**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. Its own eyes glow a little.
+**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack. Second skin: a real death's-head, bark brown above and ochre below.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** the lairs of the upper caves.
 **Health** 100. **Speed** 5.3, flying: it catches a walking player, and only just not a sprinting one.
@@ -240,13 +240,14 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 | Dust kiss | 20/3/16 | 2.5, only from behind | 18, Darkness 2 s | Silence, then two heartbeats | **Turn round** |
 | Scale cloud (as it tears loose, from III) | 14/40/0 | Radius 2.5 | 5 every 20 t | Wings tremble, dust pours off | Step out |
 | Needle (as it tears loose while you still stare) | 14/8/12 | 7.5 at 0.9 b/t, to where you are running | 14 | Wings fold back, the tongue points at you | Step aside, then hit it before it is dust |
-| Gale (**rare**) | 18/6/18 | 7, 80 degrees | 11, throws you back, Darkness 3 s | Three slow beats, wings wide | Get out from in front of it |
+| Mirage (as it tears loose, from III, within 10) | 16, then 44 in the ring | It and three images of dust fly round you at 3.4, and the ring follows you at 0.1 b/t. Then all four shoot at you with the needle | 14 from the real one, Darkness 1 s from an image | It spins in a whirl of its dust | **Find the one that dust falls from** (the others are a little thin and throw no shadow) and strike it: the images fall apart, and it sags for 22 t and takes double damage. An image that you strike bursts in your face: Darkness 1.5 s |
+| Gale (**rare**) | 18/6/18 | 7, 80 degrees | 11, throws you back, burns 3 s | Three slow beats, embers flare up, then the wings and the tails behind them crack forward | Get out from in front of it |
 | Brood (**rare**) | 20/2/14 | - | - | Wraps itself in its wings | Two false moths fly out, and theirs bite for a third: strike them |
 
-**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **36 t** or until it has lost a third of its health. Then it answers, first with the cloud, the next time with the needle, and so on; a rare one puts an answer of its own before each of these. Then it falls to dust and comes back after 50 t. Who looks away early is spared the needle.
+**Trick: look at it.** It always goes for the spot behind you. The moment a player within 24 has it in view (35 degrees, clear line), it freezes in the air: **open**, for as long as you look, up to **36 t** or until it has lost a third of its health. Then it answers, first with the cloud, the next time with the needle, then with a mirage, and so on; a rare one puts an answer of its own before each of these. Then it falls to dust and comes back after 50 t. Who looks away early is spared the needle.
 With several players it goes for someone nobody is covering.
 **Low health:** it leaves two false moths behind (1 HP). Their eye spots are shut. **Extras:** string, glow berries.
-**The rare one** is black, its rings and the skull on its back burn red, and two torn streamers trail behind it.
+**The rare one** has flown into too many flames: black with soot, the hems of its wings and the two burnt tails of its lower wings still smoulder. What falls from it is embers, so its cloud burns for 2 s, and the images of its mirage hurt for a third. Second skin: burnt to pale ash, with a dark skull.
 
 ### Stag
 **A duel. It rides at you three times, and a raised shield catches its antlers.**
@@ -710,7 +711,7 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ### Mockmonkey
 **Three mandrills copy everything you do, and come down for you. Use that.**
 
-**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle with fangs in a mask like a skull, blood red down the nose, long arms with claws and a whip of a tail. Fur `#1B1617` `#292122` `#3A2E2C`, mask `#DDD2BD`, red `#AE2B25`, eyes `#E8542A`. The mane glows when it copies you.
+**Look:** a gaunt mandrill, 0.9 x 1.0, with huge maned shoulders, a dog's muzzle, long arms with claws and a whip of a tail. Skin A is coloured like a real one: olive brown, a red nose between blue ridges, a golden beard. Skin B is nearly black with a pale mask. The mane stands on end before every attack, and glows when it copies you.
 **Sound:** hoarse barks, a rising growl before each attack, a scream when you didn't fool it.
 **Lives in** jungle lairs, day and night. Always three, on leaves or logs 3 to 7 above you if there are any. Whoever has the only perch hops on the spot, and without trees they hop on any block.
 **Health** 44 each. **Speed** 5.5.
@@ -721,21 +722,22 @@ Shortly after you, each one sneaks when you sneak and jumps when you jump. They 
 |---|---|---|---|---|---|
 | Stone | 14/30/12 | 20, in an arc, to where you are running | 8 | Arm goes back | Turn or stop when it is in the air |
 | Three at once (every 10 s, from level III) | 20/30/20 | 20, on you and 1.8 to both sides | 8 | All rear up with a stone in each hand | Go forwards or back |
-| Pounce (one of them every 4.5 s) | 14/10/20 | 3 to 11, to where you are running | 12, throws you | Draws itself together, teeth bare | Step aside, or raise a shield: that throws it on its back, open 40 t |
+| Pounce (one of them every 4.5 s) | 14/10/20 | 3 to 11, to where you are running | 12, throws you | Draws itself together, teeth bare, and bites as it lands | Step aside, or raise a shield: that throws it on its back, open 40 t |
+| Swing (instead of two pounces in three, under leaves or a roof) | 14/20/18 | 12, through where you are running and up on the other side | 11, throws you far along | Tears a liana loose and leans back into it | Turn off to the side. Or stand your ground and **hit it as it comes**: it loses its hold, open 50 t. A shield does it too, 40 t |
 | Rake (on the ground) | 12/3/12 | 2.4, 110 degrees | 9 | One arm goes out wide | Step back |
 | Drop (you stand under it) | 14/10/24 | Straight down | 13 | Hangs by its tail, looks down | Step away, then hit it |
-| Barrage (**rare**) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Rears up, a stone in each hand | Turn with each one |
+| Barrage (**rare**, with three arrows or more in its back) | 20/30/16 | 20, three in a row, each to where you are running by then | 7 each | Reaches over its shoulder and tears an arrow out of its own back for each throw | Turn with each one. Count the arrows that are left |
 | Slam (**rare**) | 20/12/24 | Like the pounce, and 3.5 all round where it lands | 14, throws you up | Both fists over its head | Get well away |
 | Frenzy (**rare**, on the ground) | 14/24/16 | 2.6, three blows with a step after each | 8 each | One arm out wide, screaming teeth | Walk round it or back off |
 
-After a pounce it fights on the ground for 5 s, then climbs again. That is the time to hit it.
+In the trees it swings from one to the next on a liana as well. After a pounce or a swing it fights on the ground for 5 s, then climbs again. That is the time to hit it.
 
 Each of them catches one arrow in its life, the first that comes while it has its hands free: not in an attack, a hop or while it is open. It throws it back for at most 20 damage. It stays the one you shot, so you can pick it up.
 
 **Trick: jump at the right moment.** One that has just landed has to catch itself for 24 t. Jump then and it jumps too, misses the branch and falls to the ground, or into the water: **open 70 t**. Jump at any other time and it lands again, beats the ground and screams. Only your first jump in 30 t counts, so holding the key does nothing.
 **The win is in the last one standing.** The others leave nothing but cocoa and melon.
 **Low health:** the last one throws all three stones itself and hops more often. **Extras:** cocoa beans, melon slices.
-**A rare troop** is rare altogether: grey manes, pale eyes, old arrows in their backs, and a cord with three small skulls round the neck.
+**A rare troop** is rare altogether: grey manes, pale eyes, and four old arrows in their backs, which they throw. Another works its way out of the fur every 6 s, and each one that you hit them with stays in there too.
 
 ### Gravemare
 **It rides at where you will be. When it rests, get on.**

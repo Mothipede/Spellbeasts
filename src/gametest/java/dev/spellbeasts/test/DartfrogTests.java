@@ -6,6 +6,8 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.dartfrog.Dart;
+import dev.spellbeasts.boss.Legs;
+import net.minecraft.core.BlockPos;
 import dev.spellbeasts.beast.dartfrog.Dartfrog;
 import dev.spellbeasts.beast.dartfrog.DartfrogModule;
 import java.util.HashSet;
@@ -17,6 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -30,6 +33,13 @@ public final class DartfrogTests {
     private static final Attack BARRAGE = DartfrogModule.TYPE.attacks().get(3);
     private static final Attack CLAWS = DartfrogModule.TYPE.attacks().get(4);
     private static final Attack SPINES = DartfrogModule.TYPE.attacks().get(5);
+
+    private static final Attack TONGUE = DartfrogModule.TYPE.attacks().get(6);
+    private static final Attack KICK = DartfrogModule.TYPE.attacks().get(7);
+
+    /** 24 x 8 x 24 blocks of air. */
+    private static final String ARENA = "spellbeasts_test:arena";
+    private static final Vec3 AT = new Vec3(12, 2, 4);
 
     /** Leaves room ahead of it. */
     private static final Vec3 START = new Vec3(4, 2, 1);
@@ -186,6 +196,164 @@ public final class DartfrogTests {
         });
     }
 
+    // Tongue and kick
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void theTongueHaulsInAndThenItKicks(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 8));
+        Legs legs = new Legs(player);
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        double[] nearest = {8};
+        double[] thrown = {0};
+        helper.onEachTick(() -> {
+            thrown[0] = frog.currentAttack() == KICK ? Math.max(thrown[0], player.getDeltaMovement().z) : 0;
+            follow(player, frog);
+            legs.walkTo(player.position(), 0, false);
+            nearest[0] = Math.min(nearest[0], player.distanceTo(frog));
+        });
+        helper.runAfterDelay(TONGUE.windUp() + 1, () -> assertLost(helper, player, 0));
+        helper.runAfterDelay(TONGUE.windUp() + 7, () -> assertLost(helper, player, 4));
+        helper.runAfterDelay(TONGUE.windUp() + 18, () -> {
+            helper.assertTrue(frog.currentAttack() == KICK, "It should be about to kick, not " + frog.currentAttack());
+            // Or the kick would kill.
+            player.setHealth(player.getMaxHealth());
+            player.setAbsorptionAmount(10);
+        });
+        helper.onEachTick(() -> {
+            if (frog.currentAttack() != KICK || Poses.attackTicks(frog) < KICK.windUp() + 5) {
+                return;
+            }
+            helper.assertTrue(thrown[0] > 1, "The kick should throw the player far, not at " + thrown[0]);
+            helper.assertTrue(nearest[0] < 2.2, "It hauled the player only to " + nearest[0]);
+            helper.assertTrue(player.getHealth() < 11, "The kick should hurt: " + player.getHealth());
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** From the moment its aim is fixed, at a walk. */
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aStepAsideDodgesTheTongue(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 7));
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        int[] ticks = {0};
+        helper.onEachTick(() -> {
+            if (++ticks[0] > TONGUE.windUp() - 6 && ticks[0] < TONGUE.windUp() + 8) {
+                player.setPos(player.position().add(4.3 / 20, 0, 0));
+            }
+        });
+        helper.runAfterDelay(TONGUE.length(), () -> {
+            assertLost(helper, player, 0);
+            helper.assertTrue(frog.currentAttack() != KICK, "There is nobody to kick");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Hauled in, the player runs off to the side as soon as the tongue lets go. */
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void whoIsQuickGetsAwayFromTheKick(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 6));
+        Legs legs = new Legs(player);
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        helper.onEachTick(() -> {
+            follow(player, frog);
+            boolean isFree = frog.currentAttack() == KICK && Poses.attackTicks(frog) > 7;
+            legs.walkTo(isFree ? helper.absoluteVec(AT.add(6, 0, 1)) : player.position(), 0, false);
+        });
+        helper.runAfterDelay(TONGUE.windUp() + 45, () -> {
+            assertLost(helper, player, 4);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void whoOnlyBacksOffIsKicked(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 6));
+        Legs legs = new Legs(player);
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        player.setAbsorptionAmount(10);
+        helper.onEachTick(() -> {
+            follow(player, frog);
+            boolean isFree = frog.currentAttack() == KICK && Poses.attackTicks(frog) > 7;
+            legs.walkTo(isFree ? helper.absoluteVec(AT.add(0, 0, 12)) : player.position(), 0, false);
+        });
+        helper.runAfterDelay(TONGUE.windUp() + 45, () -> {
+            helper.assertTrue(player.getHealth() < 10, "Straight back is still in its reach: " + player.getHealth());
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aBlowOnTheWayInFreesThePlayer(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 8));
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        helper.runAfterDelay(TONGUE.windUp() + 8, () -> {
+            helper.assertTrue(frog.currentAttack() == TONGUE, "It should hold the player");
+            hit(player, frog, 1);
+            helper.assertTrue(frog.currentAttack() == null && !frog.isOpen(), "It should let go");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
+    public void aShieldPullsTheFrogOffItsFeet(GameTestHelper helper) {
+        Dartfrog frog = hunter(helper);
+        ServerPlayer player = Fixtures.player(helper, AT.add(0, 0, 6));
+        player.setYRot(180);
+        player.setYHeadRot(180);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.MAIN_HAND);
+        helper.onEachTick(() -> Fixtures.tick(player, 1));
+        frog.setTarget(player);
+        Poses.attack(frog, TONGUE);
+        helper.runAfterDelay(TONGUE.windUp() + 8, () -> {
+            helper.assertTrue(frog.isOpen(), "It should lie there");
+            assertLost(helper, player, 0);
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** In between its attacks it never sits still. */
+    @GameTest(structure = ARENA, maxTicks = 200)
+    public void itHopsRoundItsTarget(GameTestHelper helper) {
+        floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(12, 2, 12));
+        BeastEntity frog = helper.spawn(DartfrogModule.TYPE.entity(), new Vec3(12, 2, 6));
+        frog.setBeastLevel(3);
+        frog.setTarget(player);
+        double[] way = {0};
+        int[] free = {0};
+        Vec3[] before = {frog.position()};
+        helper.onEachTick(() -> {
+            player.setHealth(player.getMaxHealth());
+            if (frog.currentAttack() == null) {
+                free[0]++;
+                way[0] += frog.position().subtract(before[0]).horizontalDistance();
+            }
+            before[0] = frog.position();
+        });
+        helper.runAfterDelay(190, () -> {
+            helper.assertTrue(way[0] / free[0] > 0.08, "It moved only " + way[0] + " blocks in " + free[0] + " ticks");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest
     public void poisonDoesNothingToIt(GameTestHelper helper) {
         Dartfrog frog = frog(helper, MIDDLE);
@@ -235,12 +403,12 @@ public final class DartfrogTests {
     // Its own choice
 
     @GameTest(maxTicks = 2400, skyAccess = true)
-    public void anOrdinaryOneUsesItsFourAttacks(GameTestHelper helper) {
-        watch(helper, false, Set.of(DARTS, LEAP, LASH, BARRAGE));
+    public void anOrdinaryOneUsesItsSixAttacks(GameTestHelper helper) {
+        watch(helper, false, Set.of(DARTS, LEAP, LASH, BARRAGE, TONGUE, KICK));
     }
 
     @GameTest(maxTicks = 3600, skyAccess = true)
-    public void aRareOneUsesAllSix(GameTestHelper helper) {
+    public void aRareOneUsesAllEight(GameTestHelper helper) {
         watch(helper, true, Set.copyOf(DartfrogModule.TYPE.attacks()));
     }
 
@@ -248,7 +416,7 @@ public final class DartfrogTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void itHitsWhoOnlyRunsAbout(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, DartfrogModule.TYPE);
-        rates.measure(() -> rates.assertFair("darts", "leap"));
+        rates.measure(() -> rates.assertFair("darts", "leap", "tongue"));
     }
 
     /** Lets it fight someone who can't die and changes places, until it has used all of these and nothing else. */
@@ -263,7 +431,9 @@ public final class DartfrogTests {
         int[] ticks = {0};
         helper.onEachTick(() -> {
             player.setHealth(player.getMaxHealth());
-            if (++ticks[0] % 100 == 0) {
+            follow(player, frog);
+            player.setDeltaMovement(Vec3.ZERO);
+            if (++ticks[0] % 100 == 0 && frog.currentAttack() != TONGUE) {
                 // The corner farthest from it, or the middle.
                 Vec3 at = helper.relativeVec(frog.position());
                 Vec3 to = ticks[0] % 200 == 0 ? MIDDLE : new Vec3(at.x > 4 ? 1 : 7, 2, at.z > 4 ? 1 : 7);
@@ -284,8 +454,22 @@ public final class DartfrogTests {
 
     // Helpers
 
+    private static void floor(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 23, 1, 23).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+    }
+
+    /** At {@link #AT} in the arena, looking along positive z, and without a will of its own. */
+    private static Dartfrog hunter(GameTestHelper helper) {
+        floor(helper);
+        return puppet(helper, AT);
+    }
+
     private static Dartfrog frog(GameTestHelper helper, Vec3 at) {
         Fixtures.floor(helper);
+        return puppet(helper, at);
+    }
+
+    private static Dartfrog puppet(GameTestHelper helper, Vec3 at) {
         // Without goals it carries out what it is told, and nothing else.
         Dartfrog frog = new Dartfrog(DartfrogModule.TYPE.entity(), helper.getLevel()) {
             @Override
@@ -298,6 +482,13 @@ public final class DartfrogTests {
         frog.setYBodyRot(0);
         helper.getLevel().addFreshEntity(frog);
         return frog;
+    }
+
+    /** Goes where the tongue pulls. A real client does that by itself. */
+    private static void follow(ServerPlayer player, BeastEntity frog) {
+        if (frog.currentAttack() == TONGUE || frog.currentAttack() == null) {
+            player.move(MoverType.SELF, player.getDeltaMovement());
+        }
     }
 
     private static void hit(ServerPlayer player, LivingEntity frog, float damage) {

@@ -8,6 +8,7 @@
   "beast.dart_frog.leap": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.leap", "sounds": ["spellbeasts:dart_frog/leap1", "spellbeasts:dart_frog/leap2"]},
   "beast.dart_frog.land": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.land", "sounds": [{"name": "minecraft:entity.frog.step", "type": "event", "pitch": 0.5, "volume": 2.0}]},
   "beast.dart_frog.lash": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.lash", "sounds": ["spellbeasts:dart_frog/lash1", "spellbeasts:dart_frog/lash2"]},
+  "beast.dart_frog.kick": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.kick", "sounds": [{"name": "minecraft:entity.goat.ram_impact", "type": "event", "pitch": 0.7, "volume": 1.6}]},
   "beast.dart_frog.swell": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.swell", "sounds": ["spellbeasts:dart_frog/swell"]},
   "beast.dart_frog.burst": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.burst", "sounds": ["spellbeasts:dart_frog/burst"]},
   "beast.dart_frog.bones": {"subtitle": "subtitles.spellbeasts.beast.dart_frog.bones", "sounds": ["spellbeasts:dart_frog/bones1", "spellbeasts:dart_frog/bones2"]}

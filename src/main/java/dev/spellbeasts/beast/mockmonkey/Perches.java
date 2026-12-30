@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.mockmonkey;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.DoubleFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
@@ -55,16 +56,43 @@ final class Perches {
         return from.lerp(to, progress).add(0, 4 * height * progress * (1 - progress), 0);
     }
 
+    /** The same on a liana: over the edge, down through the middle and up again. */
+    static Vec3 onVine(Vec3 from, Vec3 to, double progress) {
+        double wave = Math.sin(2 * Math.PI * progress);
+        return from.lerp(to, progress).add(0, 0.9 * wave * wave, 0);
+    }
+
     /** Whether nothing but leaves is in the way of this leap. */
     static boolean canLeap(Level level, Vec3 from, Vec3 to) {
-        int steps = Mth.ceil(from.distanceTo(to) * 2) + 2;
+        return isClear(level, progress -> onLeap(from, to, progress), from.distanceTo(to));
+    }
+
+    /** Whether nothing but leaves is on this way, which is about this long. */
+    static boolean isClear(Level level, DoubleFunction<Vec3> way, double length) {
+        int steps = Mth.ceil(length * 2) + 2;
         for (int i = 1; i < steps; i++) {
-            Vec3 feet = onLeap(from, to, (double) i / steps);
-            if (isInTheWay(level, BlockPos.containing(feet)) || isInTheWay(level, BlockPos.containing(feet.add(0, 0.7, 0)))) {
+            if (!isOpenAt(level, way.apply((double) i / steps))) {
                 return false;
             }
         }
         return true;
+    }
+
+    /** Whether a monkey can be at this place on its way, leaves or not. */
+    static boolean isOpenAt(Level level, Vec3 feet) {
+        return !isInTheWay(level, BlockPos.containing(feet)) && !isInTheWay(level, BlockPos.containing(feet.add(0, 0.7, 0)));
+    }
+
+    /** Whether a liana of this length over this place would hang from something: branches, or a roof of any kind. */
+    static boolean hasHold(Level level, Vec3 below, double length) {
+        BlockPos from = BlockPos.containing(below.x, below.y + Math.min(4, length - 1), below.z);
+        for (BlockPos pos : BlockPos.betweenClosed(from.offset(-1, 0, -1), from.offset(1, Mth.ceil(length), 1))) {
+            BlockState state = level.getBlockState(pos);
+            if (state.is(BlockTags.LEAVES) || state.isCollisionShapeFullBlock(level, pos)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isInTheWay(Level level, BlockPos pos) {

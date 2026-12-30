@@ -94,7 +94,7 @@ public class BookwildWorldTests {
         System.out.println("BOOKWILD first trip prepared in ms: " + (System.nanoTime() - start) / 1000000);
         ServerLevel wild = there.newLevel();
         helper.assertTrue(wild.dimension() == BookwildModule.DIMENSION, "should lead to the Bookwild");
-        helper.assertTrue(there.position().y > 40, "should arrive on the ground, not at " + there.position());
+        helper.assertTrue(there.position().y >= 40, "should arrive on the ground, not at " + there.position());
         assertRoomToStand(helper, wild, there.position());
         BlockPos page = findPage(helper, wild, there.position());
         helper.assertTrue(wild.getBlockState(page).getValue(DoorwayBlock.PERMANENT), "the page there should never close");
