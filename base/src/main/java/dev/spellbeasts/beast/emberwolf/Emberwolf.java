@@ -126,8 +126,6 @@ public final class Emberwolf extends BeastEntity {
     private long busyUntil;
     private long nextHowl;
     private long nextRareAttack;
-    /** So that it uses its two rare attacks in turns. */
-    private boolean harriesNext;
 
     /** A flame that its tail has left on the ground. The wolf remembers it, so no block changes, and it goes out with the wolf. */
     private record Flame(Vec3 at, long until) {
@@ -336,8 +334,7 @@ public final class Emberwolf extends BeastEntity {
             return LUNGE;
         }
         if (isRare() && !isSoaked() && now >= nextRareAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)) {
-            harriesNext = !harriesNext;
-            return harriesNext ? HARRY : ENCIRCLE;
+            return choose().add(true, HARRY, isKeptAway() ? 6 : 3).add(true, ENCIRCLE, isCrowded() ? 6 : 3).pick();
         }
         if (distance < SNAP.reach()) {
             return SNAP;
@@ -347,6 +344,10 @@ public final class Emberwolf extends BeastEntity {
         }
         if (isLeader() && now >= nextHowl && answering().size() == 2) {
             return HOWL;
+        }
+        if (isBusy(target)) {
+            // Nobody eats in the middle of a pack.
+            return LUNGE;
         }
         // Chance decides whose turn it is. A wolf that the prey is looking at goes sooner, so most lunges can be seen coming.
         Vec3 fromTarget = position().subtract(target.position()).normalize();
