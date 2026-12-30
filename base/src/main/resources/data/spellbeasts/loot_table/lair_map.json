@@ -12,12 +12,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "plains",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    15254855
-                  ]
-                }
+                "spellbeasts:map_group": "plains"
               }
             }
           ]
@@ -30,12 +25,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "forest",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    5020202
-                  ]
-                }
+                "spellbeasts:map_group": "forest"
               }
             }
           ]
@@ -48,12 +38,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "snow",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    14086655
-                  ]
-                }
+                "spellbeasts:map_group": "snow"
               }
             }
           ]
@@ -66,12 +51,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "mountain",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    11119032
-                  ]
-                }
+                "spellbeasts:map_group": "mountain"
               }
             }
           ]
@@ -84,12 +64,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "swamp",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    8032060
-                  ]
-                }
+                "spellbeasts:map_group": "swamp"
               }
             }
           ]
@@ -102,12 +77,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "desert",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    14711609
-                  ]
-                }
+                "spellbeasts:map_group": "desert"
               }
             }
           ]
@@ -120,12 +90,7 @@
             {
               "type": "minecraft:set_components",
               "components": {
-                "spellbeasts:map_group": "jungle",
-                "minecraft:custom_model_data": {
-                  "colors": [
-                    2080629
-                  ]
-                }
+                "spellbeasts:map_group": "jungle"
               }
             }
           ]

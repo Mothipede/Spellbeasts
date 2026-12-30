@@ -198,7 +198,7 @@ public final class PlaceTests {
     }
 
     private static void hasMap(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {
-        // Exactly as the game makes them elsewhere, or it would show the wrong colour.
+        // Exactly as the game makes them elsewhere.
         helper.assertTrue(store(helper, level, name, piece).hasAnyMatching(stack -> LairMapItem.groupOf(stack) != null
                 && ItemStack.isSameItemSameComponents(stack, LairMapItem.of(LairMapItem.groupOf(stack)))), name + "no map to a lair");
     }

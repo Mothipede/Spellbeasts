@@ -24,8 +24,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The enchanting table that makes maps, and the trail of one of them in a normal world, from the first step until the map is used
- * up. {@code gradlew runClientGameTest -Pbeast=maps} writes {@code build/pictures/maps.png}.
+ * The enchanting table that makes maps, and the trail of one of them in a normal world, from the first step until the map has
+ * lost its magic. {@code gradlew runClientGameTest -Pbeast=maps} writes {@code build/pictures/maps.png}.
  */
 public final class MapPictures implements FabricClientGameTest {
     /** The size of the table's screen. */
@@ -145,8 +145,8 @@ public final class MapPictures implements FabricClientGameTest {
             if (percent == 30) {
                 world.getServer().runCommand("time set 18000");
             }
-            if (world.getServer().computeOnServer(server -> player(server).getMainHandItem().isEmpty())) {
-                throw new AssertionError("The map was used up after " + percent + "% of the way");
+            if (world.getServer().computeOnServer(server -> LairMapItem.groupOf(player(server).getMainHandItem()) == null)) {
+                throw new AssertionError("The map lost its magic after " + percent + "% of the way");
             }
             context.waitTicks(65);
             sheet.shoot(group.getSerializedName() + " trail, " + percent + "% of the way" + (percent == 30 ? ", midnight" : ""));
@@ -155,8 +155,8 @@ public final class MapPictures implements FabricClientGameTest {
         walkTo(1);
         context.waitTicks(25);
         sheet.shoot(group.getSerializedName() + ", arrived");
-        if (world.getServer().computeOnServer(server -> !player(server).getMainHandItem().isEmpty())) {
-            throw new AssertionError("The map wasn't used up at the lair");
+        if (world.getServer().computeOnServer(server -> !player(server).getMainHandItem().is(Items.FILLED_MAP))) {
+            throw new AssertionError("The map didn't become a normal one at the lair");
         }
     }
 

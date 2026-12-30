@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -29,8 +28,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * The trail that a held map shows: pawprints in the colour of its place, over the ground and straight towards the lair. When a map
- * is held for the first time it looks for the closest lair that isn't beaten, and stays with that one. It is used up when its
- * owner gets there, in the hand or not.
+ * is held for the first time it looks for the closest lair that isn't beaten, and stays with that one. It loses its magic
+ * when its owner gets there, in the hand or not.
  */
 final class MapTrail {
     private static final double STEP = 1.6;
@@ -74,6 +73,7 @@ final class MapTrail {
             player.removeAttached(TRAIL);
             return;
         }
+        LairMapItem.draw(level, player, map);
         BeastGroup group = LairMapItem.groupOf(map);
         Trail trail = player.getAttached(TRAIL);
         // Another map, or the same one in another dimension.
@@ -220,7 +220,7 @@ final class MapTrail {
                 && (!state.getCollisionShape(level, pos).isEmpty() || isOnWater && !state.getFluidState().isEmpty());
     }
 
-    /** Looks through everything the player carries, so that nobody saves a map by putting it away in front of the lair. */
+    /** Looks through everything the player carries, so that nobody saves its magic by putting it away in front of the lair. */
     private static void useUpWhereItLeads(ServerLevel level, ServerPlayer player) {
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -236,7 +236,7 @@ final class MapTrail {
             Structure structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getValue(target.structure());
             StructureStart lair = structure == null ? null : chunk.getStartForStructure(structure);
             if (lair != null && Lairs.hasReached(lair, player.blockPosition())) {
-                arrive(level, player, map);
+                arrive(level, player, slot);
             } else if (lair == null || Lairs.isBeaten(level, lair)) {
                 // Somebody else was faster, or the lair is gone. The map looks for another one.
                 map.remove(MapsModule.TARGET);
@@ -245,9 +245,10 @@ final class MapTrail {
         }
     }
 
-    private static void arrive(ServerLevel level, ServerPlayer player, ItemStack map) {
-        level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, map.getItem()), player.getX(), player.getY(0.6), player.getZ(), 12, 0.2, 0.2, 0.2, 0.05);
-        map.shrink(1);
+    private static void arrive(ServerLevel level, ServerPlayer player, int slot) {
+        Inventory inventory = player.getInventory();
+        inventory.setItem(slot, LairMapItem.withoutMagic(inventory.getItem(slot)));
+        level.sendParticles(ParticleTypes.ENCHANT, player.getX(), player.getY(0.6), player.getZ(), 20, 0.3, 0.3, 0.3, 0.5);
         level.playSound(null, player.blockPosition(), MapsModule.ARRIVE_SOUND, SoundSource.PLAYERS, 1, 1);
         player.sendOverlayMessage(Component.translatable("map.spellbeasts.arrived"));
     }

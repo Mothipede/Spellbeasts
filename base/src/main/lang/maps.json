@@ -12,7 +12,7 @@
   "map.spellbeasts.distance": "%s: a lair about %s blocks away",
   "map.spellbeasts.below": "The lair is %s blocks below you",
   "map.spellbeasts.above": "The lair is %s blocks above you",
-  "map.spellbeasts.arrived": "You have found the lair. The map falls apart",
+  "map.spellbeasts.arrived": "You have found the lair. The magic leaves the map",
   "map.spellbeasts.none": "%s: no lair within %s blocks. Look somewhere else",
   "map.spellbeasts.wrong_dimension": "%s: no lair in this dimension",
   "map.spellbeasts.elsewhere": "The lair on this map is in another dimension",
@@ -23,5 +23,5 @@
   "container.spellbeasts.map_table.map": "Add an empty map",
   "container.spellbeasts.map_table.lapis": "Add %s lapis lazuli",
   "subtitles.spellbeasts.map.trail": "A trail appears",
-  "subtitles.spellbeasts.map.arrive": "A map falls apart"
+  "subtitles.spellbeasts.map.arrive": "A map loses its magic"
 }
