@@ -6,10 +6,13 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
+import dev.spellbeasts.client.beast.BeastModel;
+import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -27,8 +30,7 @@ import org.jspecify.annotations.Nullable;
  * Takes pictures of every beast and Binder, from all sides, by night, and in the middle of each attack. Needs nothing
  * from the mobs: it goes through the registry. Writes one sheet for each to {@code build/pictures/<id>.png}.
  *
- * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one, and {@code -Pbeast=items} only the items.
- * Several names go with commas.
+ * <p>{@code gradlew runClientGameTest -Pbeast=emberwolf} takes only that one. Several names go with commas.
  */
 public final class Pictures implements FabricClientGameTest {
     private static final int WIDTH = 480;
@@ -53,9 +55,6 @@ public final class Pictures implements FabricClientGameTest {
                         type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof Fighter)) {
                     new Session(context, world, type, name).run();
                 }
-            }
-            if (only.isEmpty() || only.contains("items")) {
-                ItemPictures.take(context, world);
             }
         }
     }
@@ -129,10 +128,10 @@ public final class Pictures implements FabricClientGameTest {
             }
             pose("open", mob -> mob.open(200), 15);
             if (beastType != null) {
-                if (beastType.bait() != null) {
+                if (hasModel(BeastModel::canEat)) {
                     pose("eating", Poses::eat, 30);
                 }
-                if (beastType.sleeps()) {
+                if (hasModel(BeastModel::canSleep)) {
                     pose("asleep", Poses::sleep, 30);
                 }
                 pose("after a splash of water", mob -> ((BeastEntity) mob).onSplash(new PotionContents(Potions.WATER)), 5);
@@ -170,6 +169,12 @@ public final class Pictures implements FabricClientGameTest {
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.1f %.1f",
                     eye.x, eye.y - 1.62, eye.z, 180 - around, up));
             context.waitTicks(6);
+        }
+
+        /** Whether this is true of the model of the mob. */
+        private boolean hasModel(Predicate<BeastModel<?>> condition) {
+            return context.computeOnClient(client -> client.getEntityRenderDispatcher().getRenderer(client.level.getEntity(mobId))
+                    instanceof BeastRenderer<?, ?> renderer && condition.test(renderer.getModel()));
         }
 
         /** Shows it doing something, as many ticks in. */

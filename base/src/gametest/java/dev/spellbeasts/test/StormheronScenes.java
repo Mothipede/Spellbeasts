@@ -8,22 +8,18 @@ import dev.spellbeasts.lightning.BoltRing;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 /**
  * Pictures of the Stormheron's rings where they are hardest to see, as a player who stands behind the target sees them.
- * A cow is the target. The last picture shows its sparks in a mined wall. Written to {@code build/pictures/stormheron_scenes.png}.
+ * A cow is the target. Written to {@code build/pictures/stormheron_scenes.png}.
  */
 public final class StormheronScenes implements FabricClientGameTest {
     private ClientGameTestContext context;
@@ -91,9 +87,6 @@ public final class StormheronScenes implements FabricClientGameTest {
             camera = "3.5 -60 3.5 facing 0.5 -58 0.5";
             scene("under water", "call");
             command("fill -6 -60 -6 6 -58 6 air");
-            command("fill -4 -61 -4 4 -61 4 stone");
-            oreSparks();
-            command("fill -4 -60 -4 4 -57 4 air");
             command("fill -4 -61 -9 4 -61 4 grass_block");
             command("fill -4 -60 -9 4 -60 4 short_grass");
             command("gamemode spectator @a");
@@ -102,24 +95,6 @@ public final class StormheronScenes implements FabricClientGameTest {
             inside("night");
         }
         sheet.save();
-    }
-
-    /** Mines an ore out of a wall. Another one is hidden behind the stone to the right of it, so the sparks belong on the right. */
-    private void oreSparks() {
-        command("fill -4 -60 -3 4 -57 0 stone");
-        command("setblock 0 -59 0 iron_ore");
-        command("setblock 2 -59 -1 iron_ore");
-        command("gamemode survival @a");
-        // Aimed from the feet, so this is as far below the ore as the feet are below the eyes.
-        command("tp @p -0.6 -60 2.8 facing 0.5 -60.12 0.5");
-        context.waitTicks(20);
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-            player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_PICKAXE, StormheronModule.TYPE, 3));
-            player.gameMode.destroyBlock(new BlockPos(0, -59, 0));
-        });
-        context.waitTicks(12);
-        sheet.shoot("ore sparks");
     }
 
     /** A rare one from nearer by, so many ticks into its attack. */

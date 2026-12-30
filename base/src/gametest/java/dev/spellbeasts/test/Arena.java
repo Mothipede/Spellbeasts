@@ -64,7 +64,7 @@ final class Arena {
      * @param most how many of the item one of them drops at most without looting
      */
     static void checkDrops(GameTestHelper helper, ServerPlayer player, BeastType<?> type, Item item, int most) {
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD);
         BeastEntity beast = Fixtures.beast(helper, type, 1, CENTRE.add(3, 0, 0));
         double plain = dropped(helper, player, beast, item);
         helper.assertTrue(Math.abs(plain - most / 2.0) < 0.25 * most, plain + " pieces of " + item + " on average");

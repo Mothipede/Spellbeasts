@@ -2,7 +2,6 @@ package dev.spellbeasts.beast.mockmonkey;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.test.Sheet;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,9 +11,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -22,7 +19,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Pictures of what the shared ones can't show, seen by the player: the hop, the wobble and the fall after a real jump,
- * the drop, the leap and the swing at the player, the arrows out of the back of a rare one, three stones at once, the caught arrow, the thrown sword after a real click, and the ghost shots. Written to
+ * the drop, the leap and the swing at the player, the arrows out of the back of a rare one, three stones at once and the caught arrow. Written to
  * {@code build/pictures/mockmonkey_scenes.png}.
  */
 public final class MockmonkeyScenes implements FabricClientGameTest {
@@ -63,9 +60,6 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
             three();
             look(40);
             arrow();
-            look(70);
-            thrownSword();
-            ghosts();
         }
         sheet.save();
     }
@@ -199,40 +193,6 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
         clear();
     }
 
-    /** With the real keys, so that this also tests what the client sends. */
-    private void thrownSword() {
-        stand("0.5 -60 -4.5 0 5");
-        give(Fixtures.with(Items.IRON_SWORD, MockmonkeyModule.TYPE, 7));
-        command("summon cow 0.5 -60 6 {NoAI:1b,Health:10f}");
-        context.getInput().holdKey(options -> options.keyShift);
-        context.waitTicks(30);
-        context.getInput().pressKey(options -> options.keyAttack);
-        shots("thrown sword", 3, 6, 10, 20, 27);
-        context.getInput().releaseKey(options -> options.keyShift);
-        boolean thrown = world.getServer().computeOnServer(server -> {
-            ServerPlayer player = player(server);
-            return player.getCooldowns().isOnCooldown(player.getMainHandItem());
-        });
-        if (!thrown) {
-            throw new AssertionError("The click didn't throw the sword");
-        }
-        clear();
-    }
-
-    private void ghosts() {
-        stand("0.5 -60 -4.5 0 -5");
-        give(Fixtures.with(Items.BOW, MockmonkeyModule.TYPE, 7));
-        context.waitTicks(20);
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = player(server);
-            // Slower than a real shot, to have them in the picture.
-            Projectile.spawnProjectile(new Arrow(player.level(), player, new ItemStack(Items.ARROW), player.getMainHandItem()), player.level(),
-                    new ItemStack(Items.ARROW), shot -> shot.shootFromRotation(player, player.getXRot(), player.getYRot(), 0, 1, 0));
-        });
-        shots("ghost shots", 3, 6);
-        clear();
-    }
-
     // Help
 
     private void trees() {
@@ -252,10 +212,6 @@ public final class MockmonkeyScenes implements FabricClientGameTest {
     private void stand(String at) {
         command("tp @p " + at);
         context.waitTicks(10);
-    }
-
-    private void give(ItemStack stack) {
-        world.getServer().runOnServer(server -> player(server).setItemInHand(InteractionHand.MAIN_HAND, stack));
     }
 
     /** Monkeys of level III that are after the player. */

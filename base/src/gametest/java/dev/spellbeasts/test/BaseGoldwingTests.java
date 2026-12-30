@@ -4,7 +4,6 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.Goldwing;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -17,7 +16,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
-/** The Goldwing as it guards a lair: it fights everybody, needs no nest, and doesn't run off with its loot. Only with {@code -Pbase}. */
+/** The Goldwing as it guards a lair: it fights everybody, needs no nest, and doesn't run off with its loot. Only counts without an add-on. */
 public final class BaseGoldwingTests {
     /** What it does only to someone next to it. */
     private static final Set<String> CLOSE = Set.of("peck", "whirl");
@@ -35,7 +34,7 @@ public final class BaseGoldwingTests {
 
     @GameTest(maxTicks = 140, structure = HitRates.GROUND)
     public void divesThreeTimesButStealsOnce(GameTestHelper helper) {
-        if (SpellbeastsConfig.isExtended()) {
+        if (!Fixtures.isAlone()) {
             helper.succeed();
             return;
         }
@@ -58,7 +57,7 @@ public final class BaseGoldwingTests {
 
     /** Until it has used every attack it has, and, if there is something to steal, has it in its beak. */
     private static void fight(GameTestHelper helper, boolean isRare, ItemStack pocket) {
-        if (SpellbeastsConfig.isExtended()) {
+        if (!Fixtures.isAlone()) {
             helper.succeed();
             return;
         }

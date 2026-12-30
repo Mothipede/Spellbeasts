@@ -13,7 +13,6 @@ import dev.spellbeasts.beast.switchtail.TailRing;
 import dev.spellbeasts.binder.KeyTrap;
 import dev.spellbeasts.binder.Keymaster;
 import dev.spellbeasts.binder.Scribe;
-import dev.spellbeasts.boss.Runner;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;

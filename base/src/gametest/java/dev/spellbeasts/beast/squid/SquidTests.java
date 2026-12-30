@@ -2,8 +2,8 @@ package dev.spellbeasts.beast.squid;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;

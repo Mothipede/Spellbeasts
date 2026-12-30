@@ -2,8 +2,6 @@ package dev.spellbeasts.beast.quarrymole;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -18,10 +16,7 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -41,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 /** The Quarrymole's fight: where it comes out, when it hits, and what light does to it. */
 public final class QuarrymoleTests {
     /** So much health that a player lives through a whole fight without doing anything. */
-    private static final double TOUGH = 1000;
+    static final double TOUGH = 1000;
     /** Where {@link #burstingMole} comes out of the far wall of {@link #cave}. */
     private static final BlockPos EXIT = new BlockPos(3, 2, 6);
 
@@ -607,21 +602,6 @@ public final class QuarrymoleTests {
         helper.succeed();
     }
 
-    // What it leaves behind
-
-    @GameTest
-    public void leavesEssenceOrFillsTheHotTool(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
-        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 3, Fixtures.MIDDLE));
-        helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "essence");
-        ItemStack hot = Fixtures.hold(player, Items.IRON_PICKAXE, true);
-        Fixtures.kill(player, Fixtures.beast(helper, QuarrymoleModule.TYPE, 2, Fixtures.MIDDLE));
-        helper.assertValueEqual(BeastItems.level(hot, QuarrymoleModule.TYPE.id()), 2, "level in the hot pickaxe");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     @GameTest
     public void dropsRawMetal(GameTestHelper helper) {
         checkDrops(helper, new ItemStack(Items.IRON_SWORD), 0);
@@ -669,95 +649,15 @@ public final class QuarrymoleTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 100)
-    public void comesUpAgainWithNobodyToFight(GameTestHelper helper) {
-        rock(helper, Blocks.STONE);
-        carve(helper, 2, 2, 2, 5, 4, 5);
-        ServerPlayer player = Fixtures.player(helper, new Vec3(4.5, 2, 4.5));
-        // A helper, because a wild one would hear the players in the tests next door.
-        Quarrymole mole = helperMole(helper, player, new Vec3(3.5, 2, 3.5));
-        mole.hide();
-        helper.succeedWhen(() -> {
-            helper.assertTrue(!mole.isHidden() && mole.currentAttack() == null, "It should stand in the cave again");
-            mole.discard();
-            Fixtures.leave(player);
-        });
-    }
-
-    @GameTest
-    public void twentyFourStonesCallIt(GameTestHelper helper) {
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        Fixtures.hold(player, Items.IRON_PICKAXE, false);
-        BlockPos pos = Fixtures.middleBlock().east();
-        for (int i = 0; i < MinedStone.ENOUGH; i++) {
-            helper.assertFalse(MinedStone.hasMinedEnough(player), "Too soon, after " + i);
-            helper.setBlock(pos, Blocks.OAK_PLANKS);
-            player.gameMode.destroyBlock(helper.absolutePos(pos));
-            helper.setBlock(pos, Blocks.DEEPSLATE);
-            player.gameMode.destroyBlock(helper.absolutePos(pos));
-        }
-        helper.assertTrue(MinedStone.hasMinedEnough(player), "24 blocks of stone are enough");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    // Helping
-
-    @GameTest(maxTicks = 160)
-    public void helperBurstsUnderItsTargetAndHoldsIt(GameTestHelper helper) {
-        rock(helper, Blocks.OAK_PLANKS);
-        carve(helper, 1, 2, 1, 6, 5, 6);
-        ServerPlayer player = tough(helper, new Vec3(2, 2, 2));
-        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(5.5, 2, 5.5));
-        Quarrymole mole = helperMole(helper, player, new Vec3(3.5, 2, 2.5));
-        player.setLastHurtMob(husk);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It never hit the husk");
-            helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS), "It should hold the husk");
-            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of its owner");
-            mole.discard();
-            Fixtures.leave(player);
-        });
-    }
-
-    @GameTest(maxTicks = 500)
-    public void helperBurstsEveryFiveSeconds(GameTestHelper helper) {
-        rock(helper, Blocks.OAK_PLANKS);
-        carve(helper, 1, 2, 1, 6, 5, 6);
-        ServerPlayer player = tough(helper, new Vec3(2, 2, 2));
-        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new Vec3(4.5, 2, 4.5));
-        husk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
-        husk.setHealth((float) TOUGH);
-        Quarrymole mole = helperMole(helper, player, new Vec3(3.5, 2, 2.5));
-        player.setLastHurtMob(husk);
-        List<Integer> hits = new ArrayList<>();
-        float[] health = {husk.getHealth()};
-        helper.onEachTick(() -> {
-            if (husk.getHealth() < health[0]) {
-                hits.add((int) helper.getTick());
-            }
-            health[0] = husk.getHealth();
-        });
-        helper.succeedWhen(() -> {
-            helper.assertTrue(hits.size() == 3, "Hits so far: " + hits);
-            for (int i = 1; i < 3; i++) {
-                int pause = hits.get(i) - hits.get(i - 1);
-                helper.assertTrue(pause >= 90 && pause <= 125, "Hits at " + hits);
-            }
-            mole.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     // Setting the scene
 
     /** Fills the whole test with one block. */
-    private static void rock(GameTestHelper helper, Block block) {
+    static void rock(GameTestHelper helper, Block block) {
         fill(helper, 0, 0, 0, 7, 7, 7, block);
     }
 
     /** Fills this part of the test with air. */
-    private static void carve(GameTestHelper helper, int x1, int y1, int z1, int x2, int y2, int z2) {
+    static void carve(GameTestHelper helper, int x1, int y1, int z1, int x2, int y2, int z2) {
         fill(helper, x1, y1, z1, x2, y2, z2, Blocks.AIR);
     }
 
@@ -784,7 +684,7 @@ public final class QuarrymoleTests {
     }
 
     /** A level III mole with its own will. */
-    private static Quarrymole mole(GameTestHelper helper, Vec3 at) {
+    static Quarrymole mole(GameTestHelper helper, Vec3 at) {
         BeastEntity mole = helper.spawn(QuarrymoleModule.TYPE.entity(), at);
         mole.setBeastLevel(3);
         return (Quarrymole) mole;
@@ -799,17 +699,8 @@ public final class QuarrymoleTests {
         return mole;
     }
 
-    /** A level III mole from the player's book. */
-    private static Quarrymole helperMole(GameTestHelper helper, ServerPlayer player, Vec3 at) {
-        Quarrymole mole = QuarrymoleModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
-        mole.snapTo(helper.absoluteVec(at));
-        mole.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(mole);
-        return mole;
-    }
-
     /** A player who can take any number of hits. */
-    private static ServerPlayer tough(GameTestHelper helper, Vec3 at) {
+    static ServerPlayer tough(GameTestHelper helper, Vec3 at) {
         ServerPlayer player = Fixtures.player(helper, at);
         player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(TOUGH);
         player.setHealth((float) TOUGH);

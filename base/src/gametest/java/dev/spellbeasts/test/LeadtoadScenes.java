@@ -12,16 +12,14 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 
 /**
- * Pictures of what the shared ones can't show, because there the beast doesn't act: its attacks on a villager, being batted
- * away, and enemies in a pile. In a cave of the Nether, with its own light and fog. Writes
+ * Pictures of what the shared ones can't show, because there the beast doesn't act: its attacks on a villager, and being batted
+ * away. In a cave of the Nether, with its own light and fog. Writes
  * {@code build/pictures/leadtoad_scenes.png}, one row for each scene.
  */
 public final class LeadtoadScenes implements FabricClientGameTest {
@@ -82,17 +80,6 @@ public final class LeadtoadScenes implements FabricClientGameTest {
                     toad.hurtServer(player.level(), player.damageSources().playerAttack(player), 4);
                 });
             }, 17, 22, 28, 50);
-            scene("pile", "0.5 62 8 facing 0.5 60.5 0.5", toad -> {
-                ServerPlayer player = toad.level().getServer().getPlayerList().getPlayers().getFirst();
-                player.setItemInHand(InteractionHand.MAIN_HAND, Fixtures.with(Items.IRON_SWORD, LeadtoadModule.TYPE, 3));
-                Mob middle = husk(player.level(), 0.5, 0.5);
-                husk(player.level(), 3.7, 0.5);
-                husk(player.level(), -2.7, 1.5);
-                husk(player.level(), 0.5, -2.7);
-                toad.getTarget().discard();
-                toad.discard();
-                Later.run(10, () -> middle.hurtServer(player.level(), player.damageSources().playerAttack(player), 1));
-            }, 9, 13, 18, 30);
             dragged(attacks.get(3));
         }
         sheet.save();
@@ -114,15 +101,6 @@ public final class LeadtoadScenes implements FabricClientGameTest {
     /** In the Nether. */
     private void command(String command) {
         world.getServer().runCommand("execute in minecraft:the_nether run " + command);
-    }
-
-    /** An enemy that stands where it is. */
-    private static Mob husk(ServerLevel level, double x, double z) {
-        Mob husk = EntityTypes.HUSK.create(level, EntitySpawnReason.COMMAND);
-        husk.removeFreeWill();
-        husk.snapTo(x, Y, z, 0, 0);
-        level.addFreshEntity(husk);
-        return husk;
     }
 
     /**

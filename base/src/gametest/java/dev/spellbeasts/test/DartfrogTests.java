@@ -1,18 +1,15 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.dartfrog.Dart;
-import dev.spellbeasts.boss.Legs;
-import net.minecraft.core.BlockPos;
 import dev.spellbeasts.beast.dartfrog.Dartfrog;
 import dev.spellbeasts.beast.dartfrog.DartfrogModule;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -24,6 +21,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Dartfrog's fight. Unless a test says otherwise it looks along positive z and has no will of its own. */
 public final class DartfrogTests {

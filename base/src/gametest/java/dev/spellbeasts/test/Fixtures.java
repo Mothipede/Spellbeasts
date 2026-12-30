@@ -4,14 +4,15 @@ import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.Tracks;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.map.Pawprints;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.locks.LockSupport;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
@@ -71,7 +72,7 @@ public final class Fixtures {
     /** The pawprints shown to the player since the last call, from the player to the beast. */
     public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
         return take(player, ClientboundLevelParticlesPacket.class).stream()
-                .filter(packet -> packet.particle().getType() == Tracks.PAWPRINT).toList();
+                .filter(packet -> packet.particle().getType() == Pawprints.PAWPRINT).toList();
     }
 
     /** The packets of this kind sent to the player since the last call. Forgets all the others. */
@@ -117,12 +118,9 @@ public final class Fixtures {
         return player.getAdvancements().getOrStartProgress(holder).isDone();
     }
 
-    /** Gives the player this item, hot or cold. */
-    public static ItemStack hold(ServerPlayer player, Item item, boolean hot) {
+    /** Gives the player this item. */
+    public static ItemStack hold(ServerPlayer player, Item item) {
         ItemStack stack = new ItemStack(item);
-        if (hot) {
-            BeastItems.heat(stack, player.level());
-        }
         player.setItemInHand(InteractionHand.MAIN_HAND, stack);
         return stack;
     }
@@ -146,10 +144,14 @@ public final class Fixtures {
                 .mapToInt(entity -> entity.getItem().getCount()).sum();
     }
 
-    public static ItemStack with(Item item, BeastType<?> type, int level) {
-        ItemStack stack = new ItemStack(item);
-        BeastItems.put(stack, new BoundBeast(type, level));
-        return stack;
+    /** Whether the trick against it has worked at least once. */
+    public static boolean trickWorked(Fighter fighter) {
+        return TestMod.TRICKED.contains(fighter);
+    }
+
+    /** Whether no other mod adds to Spellbeasts. Some tests describe what only the base mod by itself does. */
+    public static boolean isAlone() {
+        return FabricLoader.getInstance().getEntrypointContainers("spellbeasts", ModInitializer.class).isEmpty();
     }
 
     public static BlockPos middleBlock() {

@@ -1,8 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.BinderTests.binder;
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.binder.BinderCommands;
@@ -30,6 +27,9 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+
+import static dev.spellbeasts.test.BinderTests.binder;
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Keymaster in his own hold: his ring of keys, what he drops, and the cage that only his key opens. */
 public final class HoldTests {
@@ -133,7 +133,7 @@ public final class HoldTests {
             BinderCommands.buildHold(level, HOLD, Direction.SOUTH);
             PlaceTests.nothingFloats(helper, level, "hold: ", box(HOLD, 31));
             List<Keymaster> masters = level.getEntitiesOfClass(Keymaster.class, around);
-            helper.assertTrue(masters.size() == 1 && masters.getFirst().fortress() == null, "One Keymaster should keep it, not " + masters);
+            helper.assertTrue(masters.size() == 1, "One Keymaster should keep it, not " + masters);
             // Out of the way, or the beast would go for him.
             masters.getFirst().discard();
             BeastEntity captive = level.getEntitiesOfClass(BeastEntity.class, around).getFirst();

@@ -4,8 +4,6 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.lavalizard.LavaLizard;
 import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
-import dev.spellbeasts.journal.Journal;
-import dev.spellbeasts.journal.Page;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -117,7 +115,7 @@ public final class LavaLizardTests {
             lookAt(player, throat(lizard));
             hit(helper, player, lizard);
             helper.assertTrue(lizard.isOpen(), "It should choke");
-            helper.assertTrue(Journal.of(player).page(LavaLizardModule.TYPE.id()).has(Page.Note.TRICK), "The journal should know the trick");
+            helper.assertTrue(Fixtures.trickWorked(lizard), "That is the trick");
         });
         helper.runAfterDelay(80, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "No fire came out");

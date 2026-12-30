@@ -1,29 +1,19 @@
 package dev.spellbeasts.beast.gravemare;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.boss.Legs;
-import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import dev.spellbeasts.test.RareFights;
-import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
@@ -33,12 +23,12 @@ import org.slf4j.LoggerFactory;
 public final class GravemareTests {
     private static final Logger LOGGER = LoggerFactory.getLogger("Gravemare");
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
-    private static final Vec3 CENTRE = new Vec3(12, 2, 12);
+    static final Vec3 CENTRE = new Vec3(12, 2, 12);
     private static final Vec3 START = new Vec3(12, 2, 3);
     /** Beside the horse, near enough to touch it and too near for a pass. */
-    private static final Vec3 BESIDE = new Vec3(12, 2, 9);
+    static final Vec3 BESIDE = new Vec3(12, 2, 9);
     private static final Input LEFT = new Input(false, false, true, false, false, false, false);
     private static final Input RIGHT = new Input(false, false, false, true, false, false, false);
 
@@ -279,27 +269,6 @@ public final class GravemareTests {
         });
     }
 
-    /** The game would save it with its rider, and then there would be two. */
-    @GameTest(structure = ARENA, maxTicks = 600)
-    public void nobodyRidesABorrowedOne(GameTestHelper helper) {
-        ServerPlayer player = arena(helper, BESIDE);
-        Gravemare mare = mare(helper, player, CENTRE, 3);
-        mare.pullOut(new BoundBeast(GravemareModule.TYPE, 3), 1);
-        int[] rested = {0};
-        helper.onEachTick(() -> {
-            player.setHealth(player.getMaxHealth());
-            touch(player, mare);
-            helper.assertFalse(player.isPassenger(), "Nobody should get on");
-            boolean rears = mare.currentAttack() == Gravemare.REAR;
-            rested[0] += rears ? 1 : 0;
-            if (!rears && rested[0] > Gravemare.REAR.windUp() + Gravemare.REAR.active()) {
-                // It has hung its head and got up again.
-                Fixtures.leave(player);
-                helper.succeed();
-            }
-        });
-    }
-
     /** One block of water is no safe place. */
     @GameTest(structure = ARENA, maxTicks = 200)
     public void ridesThroughShallowWater(GameTestHelper helper) {
@@ -377,25 +346,6 @@ public final class GravemareTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 200)
-    public void asAHelperItKicksYourTargetAndCarriesNobody(GameTestHelper helper) {
-        ServerPlayer player = arena(helper, CENTRE);
-        Zombie husk = helper.spawn(EntityTypes.HUSK, CENTRE.add(0, 0, 4));
-        husk.setTarget(player);
-        Gravemare mare = GravemareModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        mare.snapTo(player.position().add(1, 0, 0));
-        mare.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(mare);
-        player.setLastHurtByMob(husk);
-        helper.succeedWhen(() -> {
-            touch(player, mare);
-            helper.assertFalse(player.isPassenger(), "A helper doesn't carry anybody");
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It hasn't kicked yet");
-            mare.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     @GameTest
     public void isUndeadAndLeavesBones(GameTestHelper helper) {
         Fixtures.floor(helper);
@@ -409,38 +359,14 @@ public final class GravemareTests {
         helper.succeed();
     }
 
-    @GameTest(environment = "spellbeasts_test:night")
-    public void comesToThePlainsAtNight(GameTestHelper helper) {
-        assertComes(helper, true);
-    }
-
-    /** The test world stands still in the morning. */
-    @GameTest
-    public void staysAwayByDay(GameTestHelper helper) {
-        assertComes(helper, false);
-    }
-
-    // Helpers
-
-    private static void assertComes(GameTestHelper helper, boolean isNight) {
-        for (ResourceKey<Biome> key : List.of(Biomes.PLAINS, Biomes.SAVANNA, Biomes.DARK_FOREST, Biomes.SWAMP)) {
-            Holder<Biome> biome = helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
-            helper.assertTrue(biome.is(GravemareModule.TYPE.biomes()), "Missing in " + key.identifier());
-        }
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        helper.assertValueEqual(GravemareModule.TYPE.spawns().fits(helper.getLevel(), player.blockPosition(), player), isNight, "comes now");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     /** A floor with a player on it. */
-    private static ServerPlayer arena(GameTestHelper helper, Vec3 at) {
+    static ServerPlayer arena(GameTestHelper helper, Vec3 at) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         return Fixtures.player(helper, at);
     }
 
     /** One that begins its fight with this player at once. */
-    private static Gravemare mare(GameTestHelper helper, ServerPlayer player, Vec3 at, int level) {
+    static Gravemare mare(GameTestHelper helper, ServerPlayer player, Vec3 at, int level) {
         Gravemare mare = helper.spawn(GravemareModule.TYPE.entity(), at);
         mare.setBeastLevel(level);
         mare.setTarget(player);
@@ -455,7 +381,7 @@ public final class GravemareTests {
         player.setOnGround(legs.isStanding());
     }
 
-    private static void touch(ServerPlayer player, Gravemare mare) {
+    static void touch(ServerPlayer player, Gravemare mare) {
         player.interactOn(mare, InteractionHand.MAIN_HAND, Vec3.ZERO);
     }
 

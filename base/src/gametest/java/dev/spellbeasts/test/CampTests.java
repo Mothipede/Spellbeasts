@@ -1,7 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTypes;
@@ -10,11 +8,7 @@ import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.binder.BinderCommands;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Catcher;
-import dev.spellbeasts.binder.Fortress;
 import dev.spellbeasts.binder.Guard;
-import dev.spellbeasts.binder.KeyHallPiece;
-import dev.spellbeasts.binder.Keymaster;
-import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -53,14 +47,15 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
 /**
  * The Binders' camp, the Key Hall, how their people answer archers, and what they drop. All but the drops happen far away from
  * the other tests.
  */
 public final class CampTests {
     private static final BlockPos CAMP = new BlockPos(20001, 80, 1);
-    private static final BlockPos HALL = new BlockPos(24008, 80, 8);
-    private static final int LOADING = 20;
+    static final int LOADING = 20;
     private static final TagKey<Item> TREASURE = TagKey.create(Registries.ITEM, Spellbeasts.id("binder_treasure"));
 
     /** Keeps the chunks around a building awake. */
@@ -73,7 +68,7 @@ public final class CampTests {
         }
     }
 
-    private static <T extends Entity> List<T> at(ServerLevel level, BlockPos pos, Class<T> type) {
+    static <T extends Entity> List<T> at(ServerLevel level, BlockPos pos, Class<T> type) {
         return level.getEntitiesOfClass(type, new AABB(pos).inflate(36));
     }
 
@@ -292,39 +287,14 @@ public final class CampTests {
         helper.succeed();
     }
 
-    @GameTest(maxTicks = 200)
-    public void keyHallIsOpenOnBothSidesAndHasOneKeymaster(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        load(level, HALL, true);
-        helper.runAfterDelay(LOADING, () -> {
-            BinderCommands.buildHall(level, Fortress.THE_QUIET_ONE, HALL, Direction.SOUTH);
-            List<Keymaster> keymasters = at(level, HALL, Keymaster.class);
-            helper.assertValueEqual(keymasters.size(), 1, "Keymasters");
-            helper.assertValueEqual(keymasters.getFirst().fortress(), Fortress.THE_QUIET_ONE, "fortress");
-            helper.assertValueEqual(keymasters.getFirst().getMaxHealth(), 140F, "health");
-            for (BlockPos way : List.of(HALL, KeyHallPiece.wayOut(HALL, Direction.SOUTH))) {
-                for (BlockPos pos : BlockPos.betweenClosed(way.offset(-1, 0, 0), way.offset(1, 3, 0))) {
-                    // Only the arch at the top may round off the corners.
-                    boolean isCorner = pos.getY() == way.getY() + 3 && pos.getX() != way.getX();
-                    helper.assertTrue(level.isEmptyBlock(pos) || isCorner && level.getBlockState(pos).is(BlockTags.STAIRS),
-                            "Something is in the way at " + pos.immutable());
-                }
-                helper.assertFalse(level.isEmptyBlock(way.offset(2, 0, 0)) || level.isEmptyBlock(way.offset(-2, 0, 0))
-                        || level.isEmptyBlock(way.above(4)) || level.isEmptyBlock(way.below()), "The way should have a frame");
-            }
-            clear(level, HALL);
-            helper.succeed();
-        });
-    }
-
     // Drops
 
-    private static DamageSource kill(GameTestHelper helper) {
+    static DamageSource kill(GameTestHelper helper) {
         return helper.getLevel().damageSources().genericKill();
     }
 
     /** Kills many of them and checks how often this item dropped. */
-    private static void drops(GameTestHelper helper, EntityType<? extends Binder> type, DamageSource source, Item item, int least, int most) {
+    static void drops(GameTestHelper helper, EntityType<? extends Binder> type, DamageSource source, Item item, int least, int most) {
         Fixtures.floor(helper);
         for (int i = 0; i < 40; i++) {
             helper.spawn(type, MIDDLE).hurtServer(helper.getLevel(), source, 10000);
@@ -345,7 +315,7 @@ public final class CampTests {
     @GameTest
     public void lootingGivesMoreChains(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD);
         sword.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOOTING), 3);
         // Up to 3 more each, 100 in all on average.
         drops(helper, BinderModule.CATCHER, player.damageSources().playerAttack(player), Items.IRON_CHAIN, 70, 200);
@@ -367,10 +337,5 @@ public final class CampTests {
     public void bindersDropRuneFragments(GameTestHelper helper) {
         // 0 or 1 each.
         drops(helper, BinderModule.SCRIBE, kill(helper), RuneItems.FRAGMENT, 8, 32);
-    }
-
-    @GameTest
-    public void keymastersDropAChainedBook(GameTestHelper helper) {
-        drops(helper, BinderModule.KEYMASTER, kill(helper), ModItems.CHAINED_BOOK, 40, 40);
     }
 }

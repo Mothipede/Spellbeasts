@@ -2,8 +2,8 @@ package dev.spellbeasts.beast.kitefox;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import dev.spellbeasts.test.RareFights;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,10 +11,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.monster.zombie.Husk;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
@@ -22,9 +19,9 @@ import net.minecraft.world.phys.Vec3;
 /** The Kitefox's fight. It decides everything itself, and the player only does what a real one can. */
 public final class KitefoxTests {
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
-    private static final Vec3 CENTRE = new Vec3(12, 2, 12);
+    static final Vec3 CENTRE = new Vec3(12, 2, 12);
     private static final Vec3 START = new Vec3(12, 2, 5);
     /** As far as a sword reaches. */
     private static final double REACH = 3;
@@ -208,25 +205,6 @@ public final class KitefoxTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 200)
-    public void asAHelperItThrowsYourTargetUp(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Husk husk = helper.spawn(EntityTypes.HUSK, CENTRE.add(0, 0, 5));
-        husk.setTarget(player);
-        Kitefox fox = KitefoxModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        fox.snapTo(player.position().add(1, 0, 0));
-        fox.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(fox);
-        player.setLastHurtByMob(husk);
-        double floor = husk.getY();
-        helper.succeedWhen(() -> {
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It hasn't dived yet");
-            helper.assertTrue(husk.getY() > floor + 1.5, "The husk isn't in the air");
-            fox.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     @GameTest
     public void leavesWindCharges(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
@@ -241,12 +219,12 @@ public final class KitefoxTests {
     }
 
     /** A stone floor all over the arena, and a player in the middle of it. */
-    private static ServerPlayer arena(GameTestHelper helper) {
+    static ServerPlayer arena(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         return Fixtures.player(helper, CENTRE);
     }
 
-    private static Kitefox fox(GameTestHelper helper, ServerPlayer player, int level) {
+    static Kitefox fox(GameTestHelper helper, ServerPlayer player, int level) {
         Kitefox fox = helper.spawn(KitefoxModule.TYPE.entity(), START);
         fox.setBeastLevel(level);
         fox.setTarget(player);

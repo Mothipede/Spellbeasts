@@ -1,11 +1,6 @@
 package dev.spellbeasts.beast;
 
-import dev.spellbeasts.item.BoundBeast;
-import java.util.List;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
-import org.jspecify.annotations.Nullable;
 
 /** Lets the tests start what only a fighter itself may start in the game. */
 public final class Poses {
@@ -33,16 +28,6 @@ public final class Poses {
         beast.onAppear((ServerLevel) beast.level());
     }
 
-    /** Catches it as a chained book does. Null if it can't be caught. */
-    public static @Nullable ItemStack catchInBook(BeastEntity beast) {
-        return beast.catchInBook();
-    }
-
-    /** Lays its tracks for this player. */
-    public static void tracks(BeastEntity beast, ServerPlayer hunter) {
-        Tracks.lay(beast, hunter);
-    }
-
     /** Whether it has its head down at its bait right now. */
     public static boolean isEating(BeastEntity beast) {
         return beast.calm() == Calm.EATING;
@@ -56,21 +41,6 @@ public final class Poses {
     /** Shows it asleep, at any time of day. It should have no AI. */
     public static void sleep(Fighter fighter) {
         ((BeastEntity) fighter).setCalm(Calm.ASLEEP);
-    }
-
-    /** The beasts that got away from this player and will come back, as strong as they will be then. */
-    public static List<BoundBeast> oldFoes(ServerPlayer player) {
-        return OldFoes.of(player);
-    }
-
-    /** What happens to a beast that has just appeared for this player: it may be one of their old foes. */
-    public static void appearFor(BeastEntity beast, ServerPlayer player) {
-        OldFoes.mayBe(beast, player);
-    }
-
-    /** Whether a night hunter may come for this player tonight. */
-    public static boolean mayBeHunted(ServerPlayer player) {
-        return CursedNight.isDue(player);
     }
 
     private Poses() {

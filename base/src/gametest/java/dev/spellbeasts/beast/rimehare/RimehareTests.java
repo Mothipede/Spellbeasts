@@ -3,29 +3,21 @@ package dev.spellbeasts.beast.rimehare;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
-import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import dev.spellbeasts.test.RareFights;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SnowLayerBlock;
@@ -34,9 +26,9 @@ import net.minecraft.world.phys.Vec3;
 /** The Rimehare's fight. It has its own will: it lays its track by itself, and the tests only step in. */
 public final class RimehareTests {
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
-    private static final Vec3 CENTRE = new Vec3(12, 2, 12);
+    static final Vec3 CENTRE = new Vec3(12, 2, 12);
     private static final Vec3 START = new Vec3(12, 2, 6);
     /** More than enough for one track and the race. */
     private static final int ONE_RUN = 200;
@@ -587,25 +579,6 @@ public final class RimehareTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 100)
-    public void asAHelperItSlowsYourTarget(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Zombie husk = helper.spawn(EntityTypes.HUSK, CENTRE.add(0, 0, 4));
-        husk.setTarget(player);
-        Rimehare hare = RimehareModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        hare.snapTo(player.position().add(1, 0, 0));
-        hare.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(hare);
-        player.setLastHurtByMob(husk);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(husk.hasEffect(MobEffects.SLOWNESS), "The husk isn't slow yet");
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It hasn't kicked yet");
-            helper.assertTrue(plates(helper).isEmpty(), "A helper lays no ice");
-            hare.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     @GameTest
     public void leavesHideAndSnowballs(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
@@ -619,33 +592,16 @@ public final class RimehareTests {
         helper.succeed();
     }
 
-    /** The test world stands still in the morning, so by day is what it can ask here. */
-    @GameTest
-    public void livesOnSnowAndByDayOnlyInIceCaves(GameTestHelper helper) {
-        for (ResourceKey<Biome> key : List.of(Biomes.SNOWY_PLAINS, Biomes.FROZEN_RIVER, Biomes.DEEP_FROZEN_OCEAN, Biomes.ICE_CAVES)) {
-            helper.assertTrue(biome(helper, key).is(RimehareModule.TYPE.biomes()), "Missing in " + key.identifier());
-        }
-        helper.assertFalse(biome(helper, Biomes.PLAINS).is(RimehareModule.TYPE.biomes()), "In the plains");
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        BlockPos pos = player.blockPosition();
-        helper.setBiome(Biomes.SNOWY_PLAINS);
-        helper.assertFalse(RimehareModule.TYPE.spawns().fits(helper.getLevel(), pos, player), "By day on the surface");
-        helper.setBiome(Biomes.ICE_CAVES);
-        helper.assertTrue(RimehareModule.TYPE.spawns().fits(helper.getLevel(), pos, player), "By day in an ice cave");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     // Helpers
 
     /** A floor with a player in the middle. */
-    private static ServerPlayer arena(GameTestHelper helper) {
+    static ServerPlayer arena(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         return Fixtures.player(helper, CENTRE);
     }
 
     /** One that begins its fight with this player at once. */
-    private static Rimehare hare(GameTestHelper helper, ServerPlayer player, Vec3 at, int level) {
+    static Rimehare hare(GameTestHelper helper, ServerPlayer player, Vec3 at, int level) {
         Rimehare hare = helper.spawn(RimehareModule.TYPE.entity(), at);
         hare.setBeastLevel(level);
         hare.setTarget(player);
@@ -657,7 +613,7 @@ public final class RimehareTests {
     }
 
     /** All that are still there, in the order in which they were laid. */
-    private static List<RimePlate> plates(GameTestHelper helper) {
+    static List<RimePlate> plates(GameTestHelper helper) {
         return helper.getEntities(RimehareModule.PLATE).stream().sorted(Comparator.comparingInt(RimePlate::getId)).toList();
     }
 
@@ -698,9 +654,5 @@ public final class RimehareTests {
                 action.run();
             }
         });
-    }
-
-    private static Holder<Biome> biome(GameTestHelper helper, ResourceKey<Biome> key) {
-        return helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
     }
 }

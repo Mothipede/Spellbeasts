@@ -1,7 +1,5 @@
 package dev.spellbeasts.beast.scorpion;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.Poses;
@@ -25,6 +23,8 @@ import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Dunesting's stabs, its way under the ground, the water that floods it out, and what only the rare one does. */
 public final class ScorpionTests {
@@ -334,7 +334,7 @@ public final class ScorpionTests {
     @GameTest
     public void itLeavesEyesAndPoisonedArrows(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.hold(player, Items.IRON_SWORD);
         Fixtures.kill(player, Fixtures.beast(helper, ScorpionModule.TYPE, 3, MIDDLE.add(1, 0, 0)));
         int eyes = Fixtures.count(helper, Items.SPIDER_EYE);
         int arrows = Fixtures.count(helper, Items.TIPPED_ARROW);

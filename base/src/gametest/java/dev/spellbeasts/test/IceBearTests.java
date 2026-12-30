@@ -1,7 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.icebear.IceBear;
@@ -22,6 +20,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
 /** The Icemaul's coat of ice, what melts it, and each of its attacks. */
 public final class IceBearTests {
     /** Where its slides start. It looks to the south. */
@@ -34,13 +34,13 @@ public final class IceBearTests {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE.add(2, 0, 0));
         IceBear bear = (IceBear) Fixtures.beast(helper, IceBearModule.TYPE, 3, MIDDLE);
-        Fixtures.hold(player, Items.DIAMOND_SWORD, false);
+        Fixtures.hold(player, Items.DIAMOND_SWORD);
         loses(helper, player, bear, 6, "of 10 through the ice");
         helper.assertFalse(bear.isBare() || bear.isOpen(), "A cold sword does nothing to the ice");
-        Fixtures.hold(player, Items.TORCH, false);
+        Fixtures.hold(player, Items.TORCH);
         loses(helper, player, bear, 6, "of the blow that melts the ice");
         helper.assertTrue(bear.isBare() && bear.isOpen(), "A torch melts it");
-        Fixtures.hold(player, Items.DIAMOND_SWORD, false);
+        Fixtures.hold(player, Items.DIAMOND_SWORD);
         loses(helper, player, bear, 20, "of 10 while it is open");
         helper.runAtTickTime(70, () -> {
             helper.assertTrue(bear.isBare() && !bear.isOpen(), "It stands again, but without its ice");
@@ -206,7 +206,7 @@ public final class IceBearTests {
     public void withItsIceThrownNothingProtectsIt(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(0.5, 2, 0.5));
-        Fixtures.hold(player, Items.DIAMOND_SWORD, false);
+        Fixtures.hold(player, Items.DIAMOND_SWORD);
         IceBear bear = attack(helper, "shake", MIDDLE, true);
         helper.runAtTickTime(30, () -> loses(helper, player, bear, 6, "of 10 while it still has ice"));
         helper.runAtTickTime(50, () -> {
@@ -260,7 +260,7 @@ public final class IceBearTests {
     @GameTest
     public void aKillLeavesFishAndIce(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.hold(player, Items.IRON_SWORD);
         Fixtures.kill(player, Fixtures.beast(helper, IceBearModule.TYPE, 3, MIDDLE.add(1, 0, 0)));
         for (Item item : new Item[] {Items.COD, Items.PACKED_ICE}) {
             int count = Fixtures.count(helper, item);

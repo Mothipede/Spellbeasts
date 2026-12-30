@@ -6,10 +6,10 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.spellbeasts.lair.LairStructure;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
+import java.util.TreeMap;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -114,7 +114,7 @@ public final class PlaceStructure extends Structure {
      * @param inLake whether it stands in water, or in any other liquid
      */
     record Kind(String name, Maker maker, boolean inLake) {
-        private static final Map<String, Kind> ALL = new HashMap<>();
+        static final Map<String, Kind> ALL = new TreeMap<>();
         static final Codec<Kind> CODEC = Codec.STRING.comapFlatMap(name -> ALL.containsKey(name) ? DataResult.success(ALL.get(name))
                 : DataResult.error(() -> "No such place: " + name), Kind::name);
 

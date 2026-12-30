@@ -1,7 +1,5 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Poses;
@@ -23,6 +21,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
+
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
 
 /** The Gritbeetle's attacks, those of the rare one, and how it chokes. */
 public final class RockBeetleTests {
@@ -302,7 +302,7 @@ public final class RockBeetleTests {
     @GameTest
     public void itLeavesRedstoneAndIron(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.hold(player, Items.IRON_SWORD);
         Fixtures.kill(player, Fixtures.beast(helper, RockBeetleModule.TYPE, 3, MIDDLE.add(1, 0, 0)));
         int redstone = Fixtures.count(helper, Items.REDSTONE);
         int iron = Fixtures.count(helper, Items.RAW_IRON);

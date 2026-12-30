@@ -2,9 +2,9 @@ package dev.spellbeasts.beast.riptail;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.power.Wet;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -16,7 +16,6 @@ import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -32,7 +31,7 @@ import net.minecraft.world.phys.Vec3;
 /** The Riptail's fight, on a bank beside water that is two blocks deep. */
 public final class RiptailTests {
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
     /** The first row of the bank. */
     private static final int BANK = 12;
@@ -443,26 +442,6 @@ public final class RiptailTests {
         });
     }
 
-    // Everything else
-
-    @GameTest(structure = ARENA, maxTicks = 200)
-    public void asAHelperItSoaksYourTarget(GameTestHelper helper) {
-        ServerPlayer player = shore(helper);
-        Zombie husk = helper.spawn(EntityTypes.HUSK, new Vec3(12, 3, 21));
-        husk.setTarget(player);
-        Riptail riptail = RiptailModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        riptail.snapTo(player.position().add(1, 0, 0));
-        riptail.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(riptail);
-        player.setLastHurtByMob(husk);
-        helper.succeedWhen(() -> {
-            player.setHealth(20);
-            helper.assertTrue(Wet.isWet(husk) && husk.getHealth() < husk.getMaxHealth(), "The stone hasn't hit it yet");
-            riptail.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     @GameTest
     public void leavesSalmonAndPrismarine(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
@@ -496,13 +475,13 @@ public final class RiptailTests {
     }
 
     /** The same with a player on the bank. */
-    private static ServerPlayer shore(GameTestHelper helper) {
+    static ServerPlayer shore(GameTestHelper helper) {
         shoreline(helper);
         return Fixtures.player(helper, ON_THE_BANK);
     }
 
     /** One in the water that begins its fight with this player at once. */
-    private static Riptail riptail(GameTestHelper helper, ServerPlayer player, int level) {
+    static Riptail riptail(GameTestHelper helper, ServerPlayer player, int level) {
         Riptail riptail = helper.spawn(RiptailModule.TYPE.entity(), IN_THE_WATER);
         riptail.setBeastLevel(level);
         riptail.setTarget(player);

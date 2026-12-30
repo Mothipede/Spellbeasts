@@ -1,12 +1,10 @@
 package dev.spellbeasts.lair;
 
 import com.mojang.authlib.GameProfile;
-import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -16,7 +14,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.TreeSet;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -308,7 +305,7 @@ public final class LairTests {
                 .thenSucceed();
     }
 
-    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. Only with {@code -Pbase}. */
+    /** Some beasts need a run-up, some height or bare rock. Each has to find a way to hit someone who stands in its room. Only counts without an add-on. */
     @GameTest(maxTicks = 8000)
     public void everyBeastCanFightInItsLair(GameTestHelper helper) {
         everyBeastFights(helper, false, 70007);
@@ -321,8 +318,8 @@ public final class LairTests {
     }
 
     private static void everyBeastFights(GameTestHelper helper, boolean rare, int x) {
-        if (SpellbeastsConfig.isExtended()) {
-            // With the add-on they sleep by day, or have other things on their mind.
+        if (!Fixtures.isAlone()) {
+            // With an add-on they sleep by day, or have other things on their mind.
             helper.succeed();
             return;
         }

@@ -4,10 +4,6 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.ModItems;
-import dev.spellbeasts.journal.Journal;
-import dev.spellbeasts.journal.Page;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -40,7 +36,7 @@ import net.minecraft.world.phys.Vec3;
 /** The Emberwolf's fight, as its sheet in {@code docs/FIGHTS.md} describes it. */
 public final class EmberwolfTests {
     /** 24 x 8 x 24 blocks of air: enough for a pack to run round a player. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
     private static final Vec3 CENTRE = new Vec3(12, 2, 12);
 
@@ -118,7 +114,7 @@ public final class EmberwolfTests {
         helper.runAfterDelay(85, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health behind the shield");
             helper.assertTrue(Math.abs(openTicks[0] - 30) <= 1, "Open for " + openTicks[0] + " ticks and not 30");
-            helper.assertFalse(Journal.of(player).page(EmberwolfModule.TYPE.id()).has(Page.Note.TRICK), "A shield isn't its trick");
+            helper.assertFalse(Fixtures.trickWorked(wolf), "A shield isn't its trick");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -441,25 +437,6 @@ public final class EmberwolfTests {
     }
 
     @GameTest(structure = ARENA)
-    public void aColdKillPassesThePowerOn(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
-        List<Emberwolf> pack = pack(helper, 3);
-        for (int left = 3; left > 0; left--) {
-            Fixtures.kill(player, leader(pack));
-            pack.removeIf(wolf -> !wolf.isAlive());
-            helper.assertValueEqual(pack.size(), left, "wolves left");
-            helper.assertValueEqual(leader(pack).getMaxHealth(), 70F, "health a leader can have");
-            helper.assertTrue(leader(pack).getHealth() < 42.01F, "The new leader isn't healed");
-            helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence while the power lives on");
-        }
-        Fixtures.kill(player, leader(pack));
-        helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "The last one leaves essence");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
-    @GameTest(structure = ARENA)
     public void thePowerAlsoSurvivesAnAccident(GameTestHelper helper) {
         floor(helper);
         List<Emberwolf> pack = pack(helper, 2);
@@ -469,59 +446,10 @@ public final class EmberwolfTests {
         helper.succeed();
     }
 
-    @GameTest(structure = ARENA, maxTicks = 60)
-    public void aHotKillSendsTheRestRunning(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
-        List<Emberwolf> pack = pack(helper, 2);
-        Emberwolf leader = pack.getFirst();
-        leader.setTarget(player);
-        // Close to the player, so that there is room to run.
-        List<Emberwolf> others = pack.subList(1, pack.size());
-        others.forEach(wolf -> wolf.snapTo(player.getX() + 2, player.getY(), player.getZ()));
-        Fixtures.kill(player, leader);
-        helper.assertValueEqual(BeastItems.level(sword, EmberwolfModule.TYPE.id()), 2, "level in the sword");
-        helper.runAfterDelay(45, () -> {
-            for (Emberwolf wolf : others) {
-                helper.assertTrue(wolf.isSoaked() && !wolf.isLeader() && wolf.getTarget() == null, "It should have given up");
-                helper.assertFalse(wolf.shouldBeSaved(), "It is as good as gone");
-                helper.assertTrue(wolf.distanceTo(player) > 5, "It ran only " + wolf.distanceTo(player) + " blocks away");
-            }
-            Fixtures.leave(player);
-            helper.succeed();
-        });
-    }
-
-    @GameTest(structure = ARENA)
-    public void aBookCatchesOnlyTheLeader(GameTestHelper helper) {
-        floor(helper);
-        List<Emberwolf> pack = pack(helper, 2);
-        // Weak enough for a book.
-        pack.forEach(wolf -> wolf.setHealth(1));
-        Emberwolf mate = pack.getLast();
-        helper.assertTrue(Poses.catchInBook(mate) == null && mate.isAlive(), "A packmate has nothing for a book");
-        helper.assertTrue(Poses.catchInBook(leader(pack)) != null, "The leader fits");
-        helper.assertTrue(mate.isSoaked() && !mate.isLeader() && !mate.shouldBeSaved(), "The others should run");
-        helper.succeed();
-    }
-
-    @GameTest(structure = ARENA)
-    public void aPackmateHoldsNoPower(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
-        List<Emberwolf> pack = pack(helper, 2);
-        Fixtures.kill(player, pack.getLast());
-        helper.assertFalse(BeastItems.hasBeasts(sword), "Only the leader goes into the sword");
-        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence");
-        helper.assertTrue(leader(pack).isAlive() && !leader(pack).isSoaked(), "The others fight on");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     @GameTest(structure = ARENA)
     public void aPackSurvivesSaving(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.hold(player, Items.IRON_SWORD);
         List<Emberwolf> pack = pack(helper, 1);
         TagValueOutput saved = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, helper.getLevel().registryAccess());
         pack.getLast().saveWithoutId(saved);
@@ -541,7 +469,7 @@ public final class EmberwolfTests {
     @GameTest(structure = ARENA)
     public void leavesCoalAndMoreWithLooting(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, false);
+        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD);
         killMany(helper, player);
         int plain = Fixtures.count(helper, Items.COAL);
         helper.assertTrue(plain > 20 && plain < 60, "About 40 pieces of coal, not " + plain);
@@ -627,12 +555,12 @@ public final class EmberwolfTests {
     }
 
     /** A floor with a player in the middle who looks south. */
-    private static ServerPlayer arena(GameTestHelper helper) {
+    static ServerPlayer arena(GameTestHelper helper) {
         floor(helper);
         return Fixtures.player(helper, CENTRE);
     }
 
-    private static void floor(GameTestHelper helper) {
+    static void floor(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
     }
 
@@ -642,7 +570,7 @@ public final class EmberwolfTests {
     }
 
     /** One wolf that looks at the player and has them as its prey. It won't attack by itself for 3 seconds. */
-    private static Emberwolf wolf(GameTestHelper helper, ServerPlayer player, Vec3 at) {
+    static Emberwolf wolf(GameTestHelper helper, ServerPlayer player, Vec3 at) {
         Emberwolf wolf = helper.spawn(EmberwolfModule.TYPE.entity(), at);
         wolf.setBeastLevel(3);
         wolf.setYRot(0);
@@ -652,7 +580,7 @@ public final class EmberwolfTests {
     }
 
     /** A pack that has just appeared. The leader comes first. */
-    private static List<Emberwolf> pack(GameTestHelper helper, int level) {
+    static List<Emberwolf> pack(GameTestHelper helper, int level) {
         Emberwolf leader = helper.spawn(EmberwolfModule.TYPE.entity(), new Vec3(4, 2, 12));
         leader.setBeastLevel(level);
         Poses.appear(leader);
@@ -661,7 +589,7 @@ public final class EmberwolfTests {
         return pack;
     }
 
-    private static Emberwolf leader(List<Emberwolf> pack) {
+    static Emberwolf leader(List<Emberwolf> pack) {
         return pack.stream().filter(Emberwolf::isLeader).findFirst().orElseThrow();
     }
 

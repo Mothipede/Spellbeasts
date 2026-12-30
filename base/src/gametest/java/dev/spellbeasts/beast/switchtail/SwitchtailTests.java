@@ -2,9 +2,8 @@ package dev.spellbeasts.beast.switchtail;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.boss.Legs;
-import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -287,16 +286,6 @@ public final class SwitchtailTests {
             helper.assertFalse(beast.currentAttack() == Switchtail.SWAP && beast.isWindingUp(), "But not a third time");
             done(helper, player, beast);
         });
-    }
-
-    @GameTest
-    public void itLeavesEssence(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        Fixtures.kill(player, Fixtures.beast(helper, SwitchtailModule.TYPE, 3, Fixtures.MIDDLE.add(1, 0, 0)));
-        helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "Too little essence");
-        Fixtures.leave(player);
-        helper.succeed();
     }
 
     // Helpers

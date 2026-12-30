@@ -3,8 +3,8 @@ package dev.spellbeasts.beast.penguin;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.boss.Legs;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Legs;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -12,9 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
@@ -23,9 +20,9 @@ import net.minecraft.world.phys.Vec3;
 /** The Spearbill's fight. Most tests start one attack and see what comes of it. */
 public final class PenguinTests {
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
-    private static final Vec3 CENTRE = new Vec3(12, 2, 12);
+    static final Vec3 CENTRE = new Vec3(12, 2, 12);
     private static final Vec3 START = new Vec3(12, 2, 4);
 
     // The slide
@@ -323,38 +320,21 @@ public final class PenguinTests {
         done(helper, player);
     }
 
-    @GameTest(structure = ARENA, maxTicks = 160)
-    public void asAHelperItFightsYourTarget(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Zombie husk = helper.spawn(EntityTypes.HUSK, CENTRE.add(0, 0, 6));
-        husk.setTarget(player);
-        Penguin penguin = PenguinModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        penguin.snapTo(player.position().add(1, 0, 0));
-        penguin.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(penguin);
-        player.setLastHurtByMob(husk);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It hasn't hurt the husk yet");
-            penguin.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     // Helpers
 
     /** A floor with a player in the middle. */
-    private static ServerPlayer arena(GameTestHelper helper) {
+    static ServerPlayer arena(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         return Fixtures.player(helper, CENTRE);
     }
 
     /** One that begins with this attack, looking at the player. Null for none. */
-    private static Penguin penguin(GameTestHelper helper, ServerPlayer player, Vec3 at, Attack attack) {
+    static Penguin penguin(GameTestHelper helper, ServerPlayer player, Vec3 at, Attack attack) {
         return penguin(helper, player, at, attack, helper.relativeVec(player.position()));
     }
 
     /** The same for one that looks somewhere else, and has no target if that isn't where the player is. */
-    private static Penguin penguin(GameTestHelper helper, ServerPlayer player, Vec3 at, Attack attack, Vec3 facing) {
+    static Penguin penguin(GameTestHelper helper, ServerPlayer player, Vec3 at, Attack attack, Vec3 facing) {
         Penguin penguin = helper.spawn(PenguinModule.TYPE.entity(), at);
         penguin.setBeastLevel(3);
         Vec3 way = helper.absoluteVec(facing).subtract(penguin.position());

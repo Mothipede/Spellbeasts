@@ -2,7 +2,6 @@ package dev.spellbeasts.curse;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.test.Fixtures;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -17,13 +16,13 @@ public final class BaseCurseTests {
     /** Every rune loses one use, also on what lies on the ground now, and a win lifts the curse and still gives its reward. */
     @GameTest
     public void deathCostsAUseAndAWinLiftsTheCurse(GameTestHelper helper) {
-        if (SpellbeastsConfig.isExtended()) {
+        if (!Fixtures.isAlone()) {
             helper.succeed();
             return;
         }
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        ItemStack sword = Fixtures.hold(player, Items.DIAMOND_SWORD, false);
+        ItemStack sword = Fixtures.hold(player, Items.DIAMOND_SWORD);
         Runes.apply(sword);
         ItemStack axe = new ItemStack(Items.DIAMOND_AXE);
         Runes.apply(axe);

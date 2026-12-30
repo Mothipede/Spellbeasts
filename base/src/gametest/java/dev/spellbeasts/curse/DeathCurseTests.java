@@ -4,21 +4,15 @@ import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
-import dev.spellbeasts.beast.clinger.ClingerModule;
-import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
-import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
-import dev.spellbeasts.beast.gonecat.GoneCatModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Scribe;
 import dev.spellbeasts.config.SpellbeastsConfig;
-import dev.spellbeasts.journal.JournalItem;
 import dev.spellbeasts.rune.Runes;
 import dev.spellbeasts.test.Fixtures;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.IntStream;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
@@ -30,7 +24,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -140,48 +133,6 @@ public final class DeathCurseTests {
         });
     }
 
-    /** Each hunter leaves its own, with its numbers, and a win over any of them will do. */
-    @GameTest
-    public void theNightHuntersLeaveTheirOwn(GameTestHelper helper) {
-        double speed = 0;
-        for (BeastType<?> hunter : List.of(ClingerModule.TYPE, GoneCatModule.TYPE, GluttonHoundModule.TYPE)) {
-            ServerPlayer player = victim(helper);
-            speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
-            player = dieBy(helper, hunter, player);
-            Affliction affliction = DeathCurse.of(player).getFirst().affliction().orElseThrow();
-            helper.assertValueEqual(affliction.getSerializedName(), hunter.id().getPath(), "affliction");
-            helper.assertTrue(DeathCurse.isByKin(player), "The next hunter should come sooner");
-            boolean isClinger = affliction == Affliction.CLINGER;
-            helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * (isClinger ? 0.85 : 1)) < 0.001, "speed");
-            helper.assertValueEqual(player.getMaxHealth(), affliction == Affliction.GONE_CAT ? 16F : 20F, "most health");
-            helper.assertValueEqual(DeathCurse.exhaustion(player, 1), affliction == Affliction.GLUTTON_HOUND ? 2F : 1F, "hunger");
-            Fixtures.kill(player, Fixtures.beast(helper, GoneCatModule.TYPE, 1, Fixtures.MIDDLE));
-            helper.assertTrue(DeathCurse.of(player).isEmpty(), "Any hunter should lift it");
-            helper.assertValueEqual(player.getMaxHealth(), 20F, "most health afterwards");
-            clear(helper);
-            Fixtures.leave(player);
-        }
-        helper.succeed();
-    }
-
-    /** Once for each kind, and no more than there are afflictions. */
-    @GameTest
-    public void cursesDontPileUp(GameTestHelper helper) {
-        ServerPlayer player = victim(helper);
-        int[] sizes = new int[5];
-        List<BeastType<?>> killers = List.of(RazorbackModule.TYPE, RazorbackModule.TYPE, RiptailModule.TYPE, ClingerModule.TYPE, EmberwolfModule.TYPE);
-        for (int i = 0; i < sizes.length; i++) {
-            player = dieBy(helper, killers.get(i), player);
-            sizes[i] = DeathCurse.of(player).size();
-        }
-        helper.assertTrue(sizes[0] == 1 && sizes[1] == 1 && sizes[2] == 2 && sizes[3] <= 3 && sizes[4] == 3,
-                "Curses after each death: " + IntStream.of(sizes).boxed().toList());
-        helper.assertValueEqual(DeathCurse.of(player).stream().map(DeathCurse.Curse::affliction).distinct().count(), 3L, "afflictions");
-        Fixtures.run(player, "spellbeasts uncurse");
-        helper.assertTrue(DeathCurse.of(player).isEmpty() && player.getActiveEffects().isEmpty(), "An operator can lift them all");
-        done(helper, player);
-    }
-
     /** A pack isn't beaten while one with its power is left. Friends in the fight share the win. */
     @GameTest
     public void aPackMustBeBeaten(GameTestHelper helper) {
@@ -214,17 +165,17 @@ public final class DeathCurseTests {
         done(helper, player);
     }
 
-    private static ServerPlayer victim(GameTestHelper helper) {
+    static ServerPlayer victim(GameTestHelper helper) {
         Fixtures.floor(helper);
         return Fixtures.player(helper, Fixtures.MIDDLE, new GameProfile(UUID.randomUUID(), "victim"));
     }
 
-    private static ServerPlayer dieBy(GameTestHelper helper, BeastType<?> type, ServerPlayer player) {
+    static ServerPlayer dieBy(GameTestHelper helper, BeastType<?> type, ServerPlayer player) {
         return dieBy(helper, type.entity(), player);
     }
 
     /** By a blow that kills through armour, but doesn't wear it out. */
-    private static ServerPlayer dieBy(GameTestHelper helper, EntityType<? extends Fighter> type, ServerPlayer player) {
+    static ServerPlayer dieBy(GameTestHelper helper, EntityType<? extends Fighter> type, ServerPlayer player) {
         Fighter killer = helper.spawn(type, Fixtures.MIDDLE);
         ServerPlayer next = respawn(player, () -> player.hurtServer(player.level(), killer.damageSources().mobAttack(killer), 100), helper);
         killer.discard();
@@ -257,8 +208,8 @@ public final class DeathCurseTests {
 
     private static List<ItemStack> lying(GameTestHelper helper) {
         return helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2)).stream()
-                // Not the journal, which every player starts with.
-                .map(ItemEntity::getItem).filter(stack -> !stack.is(JournalItem.JOURNAL)).toList();
+                // Only gear. Another mod may give every player something to start with.
+                .map(ItemEntity::getItem).filter(ItemStack::isDamageableItem).toList();
     }
 
     private static ItemStack find(GameTestHelper helper, Item item) {
@@ -273,11 +224,11 @@ public final class DeathCurseTests {
         return stack.getEnchantments().getLevel(enchantment(helper, key)) > 0;
     }
 
-    private static void clear(GameTestHelper helper) {
+    static void clear(GameTestHelper helper) {
         helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2)).forEach(ItemEntity::discard);
     }
 
-    private static void done(GameTestHelper helper, ServerPlayer player) {
+    static void done(GameTestHelper helper, ServerPlayer player) {
         clear(helper);
         Fixtures.leave(player);
         helper.succeed();

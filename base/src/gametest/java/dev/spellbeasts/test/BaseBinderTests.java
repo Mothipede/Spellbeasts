@@ -1,12 +1,8 @@
 package dev.spellbeasts.test;
 
-import static dev.spellbeasts.test.Fixtures.MIDDLE;
-
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.Keymaster;
-import dev.spellbeasts.config.SpellbeastsConfig;
-import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.ArrayList;
 import java.util.List;
@@ -22,16 +18,17 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 
-/** The Binders in the game as players get it: {@code gradlew runGameTest -Pbase}. */
+import static dev.spellbeasts.test.Fixtures.MIDDLE;
+
+/** The Binders and their chests in the base mod by itself. Passes at once with an add-on. */
 public final class BaseBinderTests {
     private static final int CHESTS = 60;
 
     /** An egg or a command makes the one with the ring of keys, because there are no fortresses. */
     @GameTest
     public void everyKeymasterKeepsAHold(GameTestHelper helper) {
-        if (!SpellbeastsConfig.isExtended()) {
+        if (Fixtures.isAlone()) {
             Keymaster keymaster = BinderTests.binder(helper, BinderModule.KEYMASTER, MIDDLE);
-            helper.assertTrue(keymaster.fortress() == null, "He should have no fortress");
             helper.assertValueEqual(keymaster.getMaxHealth(), 240F, "health");
             keymaster.discard();
         }
@@ -39,12 +36,11 @@ public final class BaseBinderTests {
     }
 
     @GameTest
-    public void chestsHoldFragmentsAndNothingOfTheAddOn(GameTestHelper helper) {
-        if (!SpellbeastsConfig.isExtended()) {
+    public void chestsHoldFragments(GameTestHelper helper) {
+        if (Fixtures.isAlone()) {
             for (String place : List.of("binder_camp", "keymaster_hold", "broken_wagon", "hunters_hide", "sunken_reading_room")) {
                 List<ItemStack> found = open(helper, Spellbeasts.id("chests/" + place));
                 helper.assertTrue(count(found) > 0, place + " never has a fragment");
-                helper.assertTrue(found.stream().noneMatch(stack -> stack.is(ModItems.CHAINED_BOOK)), place + " has a chained book");
             }
             int inDungeons = count(open(helper, BuiltInLootTables.SIMPLE_DUNGEON.identifier()));
             // One chest in five, one or two each.

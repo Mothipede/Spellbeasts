@@ -1,32 +1,25 @@
 package dev.spellbeasts.beast.rattlequill;
 
 import dev.spellbeasts.beast.Attack;
-import dev.spellbeasts.boss.Runner;
 import dev.spellbeasts.test.Fixtures;
+import dev.spellbeasts.test.Runner;
 import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The Rattlequill's fight. It has its own will, and the players walk on their own feet. */
 public final class RattlequillTests {
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
-    private static final Vec3 CENTRE = new Vec3(12, 2, 13);
+    static final Vec3 CENTRE = new Vec3(12, 2, 13);
     private static final Vec3 START = new Vec3(12, 2, 6);
 
     // Shooting
@@ -279,25 +272,6 @@ public final class RattlequillTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 200)
-    public void asAHelperItShootsYourTargetAndLeavesNoQuills(GameTestHelper helper) {
-        ServerPlayer player = arena(helper, CENTRE);
-        Zombie husk = helper.spawn(EntityTypes.HUSK, CENTRE.add(0, 0, 7));
-        husk.setTarget(player);
-        Rattlequill beast = RattlequillModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.COMMAND);
-        beast.snapTo(player.position().add(1, 0, 0));
-        beast.startHelping(player, 3, 400);
-        helper.getLevel().addFreshEntity(beast);
-        player.setLastHurtByMob(husk);
-        helper.onEachTick(() -> helper.assertTrue(quills(helper).stream().noneMatch(RattlequillSpine::isStanding), "A helper's quill stands"));
-        helper.succeedWhen(() -> {
-            helper.assertTrue(husk.getHealth() < husk.getMaxHealth(), "It hasn't hit yet");
-            helper.assertValueEqual(beast.rows(), Rattlequill.ROWS, "rows of quills");
-            beast.discard();
-            Fixtures.leave(player);
-        });
-    }
-
     @GameTest
     public void leavesArrowsAndFlowers(GameTestHelper helper) {
         ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
@@ -311,24 +285,10 @@ public final class RattlequillTests {
         helper.succeed();
     }
 
-    /** The test world stands still in the morning, so by day is all it can ask here. */
-    @GameTest
-    public void livesInDryLandsAndThinJunglesButNotByDay(GameTestHelper helper) {
-        for (ResourceKey<Biome> key : List.of(Biomes.SAVANNA, Biomes.WOODED_BADLANDS, Biomes.SPARSE_JUNGLE, Biomes.BAMBOO_JUNGLE)) {
-            helper.assertTrue(livesIn(helper, key), "Missing in " + key.identifier());
-        }
-        helper.assertFalse(livesIn(helper, Biomes.PLAINS), "In the plains");
-        ServerPlayer player = Fixtures.player(helper, Fixtures.MIDDLE);
-        helper.setBiome(Biomes.SAVANNA);
-        helper.assertFalse(RattlequillModule.TYPE.spawns().fits(helper.getLevel(), player.blockPosition(), player), "By day");
-        Fixtures.leave(player);
-        helper.succeed();
-    }
-
     // Helpers
 
     /** A floor with a player on it. */
-    private static ServerPlayer arena(GameTestHelper helper, Vec3 at) {
+    static ServerPlayer arena(GameTestHelper helper, Vec3 at) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
         return Fixtures.player(helper, at);
     }
@@ -341,16 +301,12 @@ public final class RattlequillTests {
         return beast;
     }
 
-    private static List<RattlequillSpine> quills(GameTestHelper helper) {
+    static List<RattlequillSpine> quills(GameTestHelper helper) {
         return helper.getEntities(RattlequillModule.SPINE);
     }
 
     private static void heal(LivingEntity creature) {
         creature.setHealth(creature.getMaxHealth());
         creature.damageCooldownTime = 0;
-    }
-
-    private static boolean livesIn(GameTestHelper helper, ResourceKey<Biome> key) {
-        return helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key).is(RattlequillModule.TYPE.biomes());
     }
 }

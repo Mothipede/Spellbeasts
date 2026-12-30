@@ -5,7 +5,6 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.goldwing.Goldwing;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
-import dev.spellbeasts.item.BoundBeast;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -55,7 +54,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class GoldwingTests {
     private static final Vec3 PLAYER = new Vec3(4.5, 2, 6.5);
-    private static final Vec3 IN_THE_AIR = new Vec3(4.5, 6, 1.5);
+    static final Vec3 IN_THE_AIR = new Vec3(4.5, 6, 1.5);
     private static final BlockPos NEST = new BlockPos(6, 3, 2);
     private static final int POCKET = 20;
 
@@ -220,22 +219,6 @@ public final class GoldwingTests {
         bird.setTarget(player);
         helper.assertTrue(bird.getTarget() == null, "It attacks a creative player");
         finish(helper, player, bird);
-    }
-
-    /** One that the Keymaster has pulled out of an item fights, but it isn't saved, so it must not hold anyone's things. */
-    @GameTest(maxTicks = 60)
-    public void aBorrowedBirdFightsButNeverSteals(GameTestHelper helper) {
-        Fixtures.floor(helper);
-        ServerPlayer player = rich(helper, Items.DIAMOND, 5);
-        Goldwing bird = bird(helper, 3, IN_THE_AIR);
-        bird.pullOut(new BoundBeast(GoldwingModule.TYPE, 3), 1);
-        helper.assertTrue(bird.canAttack(player), "It should fight");
-        begin(bird, player, "swoop");
-        helper.runAfterDelay(35, () -> {
-            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The dive should have hurt");
-            helper.assertValueEqual(player.getInventory().countItem(Items.DIAMOND), 5, "diamonds left");
-            finish(helper, player, bird);
-        });
     }
 
     @GameTest
@@ -620,14 +603,14 @@ public final class GoldwingTests {
     // Helpers
 
     /** A player with this in the pocket, who can be robbed. */
-    private static ServerPlayer rich(GameTestHelper helper, Item item, int count) {
+    static ServerPlayer rich(GameTestHelper helper, Item item, int count) {
         ServerPlayer player = Fixtures.player(helper, PLAYER);
         player.getInventory().setItem(POCKET, new ItemStack(item, count));
         return player;
     }
 
     /** A bird with all its wits that has no nest and won't look for one. */
-    private static Goldwing bird(GameTestHelper helper, int level, Vec3 at) {
+    static Goldwing bird(GameTestHelper helper, int level, Vec3 at) {
         Goldwing bird = birdWithNest(helper, null);
         bird.setBeastLevel(level);
         bird.snapTo(helper.absoluteVec(at));
@@ -672,7 +655,7 @@ public final class GoldwingTests {
         return helper.getBlockEntity(NEST, BaseContainerBlockEntity.class);
     }
 
-    private static void begin(Goldwing bird, ServerPlayer target, String name) {
+    static void begin(Goldwing bird, ServerPlayer target, String name) {
         Attack attack = GoldwingModule.TYPE.attacks().stream().filter(one -> one.name().equals(name)).findFirst().orElseThrow();
         bird.setTarget(target);
         bird.setYBodyRot(0);
@@ -707,7 +690,7 @@ public final class GoldwingTests {
         return found;
     }
 
-    private static void finish(GameTestHelper helper, ServerPlayer player, Goldwing... birds) {
+    static void finish(GameTestHelper helper, ServerPlayer player, Goldwing... birds) {
         for (Goldwing bird : birds) {
             bird.discard();
         }

@@ -1,6 +1,6 @@
 package dev.spellbeasts.curse;
 
-import dev.spellbeasts.beast.clinger.ClingerModule;
+import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.test.Sheet;
@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** What a cursed player sees: the effects, the cursed items, and a night on which they are hunted. */
+/** What a cursed player sees: the effects and the cursed items. */
 public final class CursePictures implements FabricClientGameTest {
     // The size of the window, because the interface is laid out for it.
     private static final int WIDTH = 854;
@@ -44,7 +44,7 @@ public final class CursePictures implements FabricClientGameTest {
             }
             world.getServer().runOnServer(server -> {
                 ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
-                DeathCurse.curse(player, ClingerModule.TYPE);
+                DeathCurse.curse(player, EmberwolfModule.TYPE);
                 DeathCurse.curse(player, RiptailModule.TYPE);
                 DeathCurse.curse(player, RazorbackModule.TYPE);
                 player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
@@ -61,10 +61,6 @@ public final class CursePictures implements FabricClientGameTest {
             point(context, HOTBAR_Y);
             sheet.shoot("sword, by a Binder");
             context.setScreen(() -> null);
-            world.getServer().runCommand("execute as @p run spellbeasts cursednight");
-            // Until the sky has its full colour, but before the hunter gets here.
-            context.waitTicks(110);
-            sheet.shoot("a night on which they are hunted");
         }
         sheet.save();
     }

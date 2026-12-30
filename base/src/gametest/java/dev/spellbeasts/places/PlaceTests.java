@@ -2,7 +2,6 @@ package dev.spellbeasts.places;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.Catcher;
@@ -43,30 +42,41 @@ public final class PlaceTests {
 
     @GameTest(maxTicks = 2000)
     public void huntersHide(GameTestHelper helper) {
-        everyLook(helper, Kind.HUNTERS_HIDE, 40000);
-    }
-
-    @GameTest(maxTicks = 2000)
-    public void beastDen(GameTestHelper helper) {
-        everyLook(helper, Kind.BEAST_DEN, 41000);
+        everyLook(helper, "hunters_hide", 40000, (level, name, piece) -> {
+            hasOneBook(helper, level, name + "notes", piece);
+            hasMap(helper, level, name, piece);
+            int top = 0;
+            while (level.getBlockState(piece.world(6, top, 1)).is(Blocks.LADDER)) {
+                top++;
+            }
+            // At its end one gets in between the rails.
+            helper.assertTrue(top > 4 && level.isEmptyBlock(piece.world(6, top, 2)) && level.isEmptyBlock(piece.world(6, top + 1, 2)),
+                    name + "the ladder leads nowhere, only " + top + " up");
+        });
     }
 
     @GameTest(maxTicks = 2000)
     public void brokenWagon(GameTestHelper helper) {
-        everyLook(helper, Kind.BROKEN_WAGON, 42000);
-    }
-
-    @GameTest(maxTicks = 2000)
-    public void drownedReadingRoom(GameTestHelper helper) {
-        everyLook(helper, Kind.DROWNED_READING_ROOM, 43000);
+        everyLook(helper, "broken_wagon", 42000, (level, name, piece) ->
+                helper.assertValueEqual(entities(level, piece.getBoundingBox().inflatedBy(4), Catcher.class).size(), 1, name + "Catchers"));
     }
 
     @GameTest(maxTicks = 2000)
     public void sunkenReadingRoom(GameTestHelper helper) {
-        everyLook(helper, Kind.SUNKEN_READING_ROOM, 44000);
+        everyLook(helper, "sunken_reading_room", 44000, (level, name, piece) -> {
+            hasOneBook(helper, level, name + "books on a lectern", piece);
+            hasMap(helper, level, name, piece);
+        });
     }
 
-    private static void everyLook(GameTestHelper helper, Kind kind, int x) {
+    /** What only this kind of place has. */
+    interface Check {
+        void check(ServerLevel level, String name, PlacePiece piece);
+    }
+
+    /** @param place its name in {@link Kind} */
+    static void everyLook(GameTestHelper helper, String place, int x, Check check) {
+        Kind kind = Kind.ALL.get(place);
         ServerLevel level = helper.getLevel();
         BlockPos corner = new BlockPos(x + 1, GROUND, 1);
         BoundingBox around = new BoundingBox(corner.getX(), GROUND - 12, corner.getZ(), corner.getX() + PlacePiece.SIZE - 1, GROUND + 24,
@@ -78,14 +88,15 @@ public final class PlaceTests {
                 .thenExecute(() -> {
                     for (int look = 0; look < PlacePiece.LOOKS; look++) {
                         // Each look the other way round, so that all four directions are tried as well.
-                        PlacePiece piece = kind.maker.make(corner, Direction.from2DDataValue(look), look);
-                        String name = kind.getSerializedName() + " " + look + ": ";
-                        Map<BlockPos, BlockState> before = land(level, around, kind.isInLake());
+                        PlacePiece piece = kind.maker().make(corner, Direction.from2DDataValue(look), look);
+                        String name = place + " " + look + ": ";
+                        Map<BlockPos, BlockState> before = land(level, around, kind.inLake());
                         piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), around,
                                 ChunkPos.containing(corner), corner);
                         staysInside(helper, level, name, piece, before);
                         nothingFloats(helper, level, name, around);
-                        holdsWhatItShould(helper, level, name, kind, piece);
+                        check.check(level, name, piece);
+                        hasOneStore(helper, level, name, piece);
                         var context = StructurePieceSerializationContext.fromLevel(level);
                         var saved = piece.createTag(context);
                         helper.assertValueEqual(piece.getType().load(context, saved).createTag(context), saved, name + "after a restart");
@@ -151,50 +162,37 @@ public final class PlaceTests {
         return !state.isAir() && !state.liquid();
     }
 
-    private static void holdsWhatItShould(GameTestHelper helper, ServerLevel level, String name, Kind kind, PlacePiece piece) {
-        BoundingBox box = piece.getBoundingBox().inflatedBy(4);
-        List<BlockPos> stores = BlockPos.betweenClosedStream(box).map(BlockPos::immutable)
+    private static RandomizableContainerBlockEntity store(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {
+        List<BlockPos> stores = BlockPos.betweenClosedStream(piece.getBoundingBox().inflatedBy(4)).map(BlockPos::immutable)
                 .filter(pos -> level.getBlockEntity(pos) instanceof RandomizableContainerBlockEntity).toList();
         helper.assertValueEqual(stores.size(), 1, name + "stores");
         RandomizableContainerBlockEntity store = (RandomizableContainerBlockEntity) level.getBlockEntity(stores.getFirst());
         store.unpackLootTable(null);
-        if (kind == Kind.HUNTERS_HIDE || kind == Kind.SUNKEN_READING_ROOM) {
-            // Exactly as the game makes them elsewhere, or it would show the wrong colour.
-            helper.assertTrue(store.hasAnyMatching(stack -> LairMapItem.groupOf(stack) != null
-                    && ItemStack.isSameItemSameComponents(stack, LairMapItem.of(LairMapItem.groupOf(stack)))), name + "no map to a lair");
-        }
+        return store;
+    }
+
+    private static void hasOneStore(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {
+        RandomizableContainerBlockEntity store = store(helper, level, name, piece);
         int stacks = 0;
         for (int slot = 0; slot < store.getContainerSize(); slot++) {
             stacks += store.getItem(slot).isEmpty() ? 0 : 1;
         }
         helper.assertTrue(stacks >= 4, name + "only " + stacks + " stacks");
-        long books = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockEntity(pos) instanceof LecternBlockEntity lectern && lectern.hasBook()).count();
-        List<BeastEntity> beasts = entities(level, box, BeastEntity.class);
-        switch (kind) {
-            case HUNTERS_HIDE -> {
-                helper.assertValueEqual(books, 1L, name + "notes");
-                int top = 0;
-                while (level.getBlockState(piece.world(6, top, 1)).is(Blocks.LADDER)) {
-                    top++;
-                }
-                // At its end one gets in between the rails.
-                helper.assertTrue(top > 4 && level.isEmptyBlock(piece.world(6, top, 2)) && level.isEmptyBlock(piece.world(6, top + 1, 2)),
-                        name + "the ladder leads nowhere, only " + top + " up");
-            }
-            case BEAST_DEN -> {
-                helper.assertTrue(beasts.size() == 1 && beasts.getFirst().isPersistenceRequired() && beasts.getFirst().hasHome(), name + "at home are " + beasts);
-                for (int z = 2; z <= 8; z++) {
-                    for (int y = 0; y < 3; y++) {
-                        helper.assertTrue(level.isEmptyBlock(piece.world(6, y, z)), name + "something bars the den at " + piece.world(6, y, z));
-                    }
-                }
-            }
-            case BROKEN_WAGON -> helper.assertValueEqual(entities(level, box, Catcher.class).size(), 1, name + "Catchers");
-            case DROWNED_READING_ROOM, SUNKEN_READING_ROOM -> helper.assertValueEqual(books, 1L, name + "books on a lectern");
-        }
     }
 
-    private static <T extends Entity> List<T> entities(ServerLevel level, BoundingBox box, Class<T> type) {
+    private static void hasMap(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {
+        // Exactly as the game makes them elsewhere, or it would show the wrong colour.
+        helper.assertTrue(store(helper, level, name, piece).hasAnyMatching(stack -> LairMapItem.groupOf(stack) != null
+                && ItemStack.isSameItemSameComponents(stack, LairMapItem.of(LairMapItem.groupOf(stack)))), name + "no map to a lair");
+    }
+
+    static void hasOneBook(GameTestHelper helper, ServerLevel level, String what, PlacePiece piece) {
+        long books = BlockPos.betweenClosedStream(piece.getBoundingBox().inflatedBy(4))
+                .filter(pos -> level.getBlockEntity(pos) instanceof LecternBlockEntity lectern && lectern.hasBook()).count();
+        helper.assertValueEqual(books, 1L, what);
+    }
+
+    static <T extends Entity> List<T> entities(ServerLevel level, BoundingBox box, Class<T> type) {
         return level.getEntitiesOfClass(type, AABB.of(box));
     }
 
@@ -218,17 +216,13 @@ public final class PlaceTests {
     public void dataFitsTheCode(GameTestHelper helper) {
         var registries = helper.getLevel().registryAccess();
         var sets = registries.lookupOrThrow(Registries.STRUCTURE_SET);
-        for (Kind kind : Kind.values()) {
-            String name = kind.getSerializedName();
+        for (String name : Kind.ALL.keySet()) {
             var structure = registries.lookupOrThrow(Registries.STRUCTURE).getValue(Spellbeasts.id(name));
             helper.assertTrue(structure instanceof PlaceStructure && structure.biomes().size() > 0, name + " is missing or has no biomes");
             var set = sets.stream().filter(candidate -> candidate.structures().stream().anyMatch(entry -> entry.structure().value() == structure))
                     .findFirst().orElseThrow(() -> helper.assertionException("Nothing places " + name));
             // Otherwise two neighbours could look the same.
             helper.assertValueEqual(((PlaceStructure) structure).cell(), ((RandomSpreadStructurePlacement) set.placement()).spacing(), "cell of " + name);
-            if (kind == Kind.BEAST_DEN) {
-                structure.biomes().forEach(biome -> helper.assertFalse(BeastTypes.onLandIn(biome).isEmpty(), "No beast lives in " + biome));
-            }
         }
         helper.succeed();
     }

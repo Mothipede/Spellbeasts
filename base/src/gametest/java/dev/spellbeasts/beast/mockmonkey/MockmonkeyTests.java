@@ -2,8 +2,6 @@ package dev.spellbeasts.beast.mockmonkey;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
-import dev.spellbeasts.item.BeastItems;
-import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.test.Fixtures;
 import dev.spellbeasts.util.Later;
 import java.util.ArrayList;
@@ -15,15 +13,11 @@ import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
@@ -37,9 +31,9 @@ import net.minecraft.world.phys.Vec3;
 /** The Mockmonkey's fight, as its sheet in {@code docs/FIGHTS.md} describes it. */
 public final class MockmonkeyTests {
     /** 24 x 8 x 24 blocks of air. */
-    private static final String ARENA = "spellbeasts_test:arena";
+    static final String ARENA = "spellbeasts_test:arena";
     private static final int SIZE = 24;
-    private static final Vec3 CENTRE = new Vec3(12.5, 2, 12.5);
+    static final Vec3 CENTRE = new Vec3(12.5, 2, 12.5);
     /** Where a monkey sits on a perch made by {@link #perch}: 4 above the player. */
     private static final int HIGH = 6;
 
@@ -675,68 +669,6 @@ public final class MockmonkeyTests {
         helper.succeed();
     }
 
-    @GameTest(structure = ARENA)
-    public void theyOnlyLiveWhereThreePerchesAre(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        BlockPos ground = helper.absolutePos(BlockPos.containing(CENTRE));
-        perch(helper, 8, 8);
-        perch(helper, 16, 8);
-        // Too low, and too far away.
-        helper.setBlock(14, 3, 14, Blocks.OAK_LOG);
-        perch(helper, 23, 23);
-        helper.assertFalse(MockmonkeyModule.TYPE.spawns().fits(helper.getLevel(), ground, player), "Two perches aren't enough");
-        perch(helper, 12, 16);
-        helper.assertTrue(MockmonkeyModule.TYPE.spawns().fits(helper.getLevel(), ground, player), "Three are");
-        done(helper, player);
-    }
-
-    @GameTest(structure = ARENA)
-    public void onlyTheLastOneHasThePower(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        ItemStack sword = Fixtures.hold(player, Items.IRON_SWORD, true);
-        List<Mockmonkey> troop = troop(helper, 3);
-        for (int i = 0; i < 2; i++) {
-            helper.assertTrue(troop.stream().noneMatch(Mockmonkey::holdsPower), "Nobody holds it yet");
-            Fixtures.kill(player, troop.get(i));
-            helper.assertFalse(BeastItems.hasBeasts(sword), "Nothing to take yet");
-            helper.assertValueEqual(Fixtures.messages(player).size(), i + 1, "explanations");
-        }
-        Fixtures.kill(player, troop.get(2));
-        helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), MockmonkeyModule.TYPE.id()), 3, "level in the sword");
-        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence");
-        done(helper, player);
-    }
-
-    /** One of them has the power wherever it is. The player learns why the other two gave nothing. */
-    @GameTest(structure = ARENA)
-    public void farFromItsTroopItSaysWhyItGivesNothing(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Fixtures.hold(player, Items.IRON_SWORD, true);
-        List<Mockmonkey> troop = troop(helper, 3);
-        for (int i = 0; i < 3; i++) {
-            troop.get(i).setNoAi(true);
-            troop.get(i).setPos(troop.get(i).position().add(0, 40 * i, 0));
-        }
-        troop.forEach(monkey -> Fixtures.kill(player, monkey));
-        Component reason = Component.translatable("spellbeasts.mockmonkey.not_the_last");
-        helper.assertValueEqual(Fixtures.messages(player).stream().filter(reason::equals).count(), 2L, "explanations");
-        helper.assertValueEqual(BeastItems.level(player.getMainHandItem(), MockmonkeyModule.TYPE.id()), 3, "level in the sword");
-        done(helper, player);
-    }
-
-    @GameTest(structure = ARENA)
-    public void aTroopLeavesEssenceOnce(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
-        List<Mockmonkey> troop = troop(helper, 3);
-        Fixtures.kill(player, troop.get(0));
-        Fixtures.kill(player, troop.get(1));
-        helper.assertValueEqual(Fixtures.count(helper, ModItems.BEAST_ESSENCE), 0, "essence from the first two");
-        Fixtures.kill(player, troop.get(2));
-        helper.assertTrue(Fixtures.count(helper, ModItems.BEAST_ESSENCE) >= 4, "The last one should leave it");
-        done(helper, player);
-    }
-
     /** Somebody might lead them so far apart that each is the last one where it is. */
     @GameTest(structure = ARENA)
     public void aTroopHasOnePowerHoweverFarApart(GameTestHelper helper) {
@@ -762,18 +694,6 @@ public final class MockmonkeyTests {
     }
 
     @GameTest(structure = ARENA)
-    public void aBookTakesOnlyTheLastOne(GameTestHelper helper) {
-        floor(helper);
-        List<Mockmonkey> troop = troop(helper, 2);
-        troop.forEach(monkey -> monkey.setHealth(1));
-        helper.assertTrue(Poses.catchInBook(troop.get(0)) == null, "There are two more");
-        troop.get(1).kill(helper.getLevel());
-        troop.get(2).kill(helper.getLevel());
-        helper.assertTrue(Poses.catchInBook(troop.get(0)) != null, "Now it is the last one");
-        helper.succeed();
-    }
-
-    @GameTest(structure = ARENA)
     public void angerOneAndAllCome(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         List<Mockmonkey> troop = troop(helper, 2);
@@ -785,7 +705,7 @@ public final class MockmonkeyTests {
     @GameTest(structure = ARENA)
     public void theyLeaveCocoaAndMelons(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
-        Fixtures.hold(player, Items.IRON_SWORD, false);
+        Fixtures.hold(player, Items.IRON_SWORD);
         for (int i = 0; i < 40; i++) {
             Fixtures.kill(player, Fixtures.beast(helper, MockmonkeyModule.TYPE, 1, CENTRE.add(3, 0, 0)));
         }
@@ -797,55 +717,22 @@ public final class MockmonkeyTests {
         done(helper, player);
     }
 
-    // The helper
-
-    @GameTest(structure = ARENA, maxTicks = 140)
-    public void aHelperPeltsTheTargetAndNobodyElse(GameTestHelper helper) {
-        ServerPlayer player = arena(helper);
-        Wolf pet = helper.spawnWithNoFreeWill(EntityTypes.WOLF, new BlockPos(12, 2, 10));
-        pet.tame(player);
-        Mob husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, new BlockPos(12, 2, 8));
-        Mockmonkey monkey = MockmonkeyModule.TYPE.entity().create(helper.getLevel(), EntitySpawnReason.MOB_SUMMONED);
-        monkey.startHelping(player, 1, 1000);
-        // The pet stands between them.
-        Vec3 at = helper.absoluteVec(new Vec3(12.5, 2, 14.5));
-        monkey.snapTo(at.x, at.y, at.z, 180, 0);
-        helper.getLevel().addFreshEntity(monkey);
-        player.setLastHurtMob(husk);
-        List<Long> throwsAt = new ArrayList<>();
-        helper.onEachTick(() -> {
-            husk.setHealth(husk.getMaxHealth());
-            if (helper.getEntities(MockmonkeyModule.STONE).stream().anyMatch(stone -> stone.tickCount == 1)) {
-                throwsAt.add(helper.getTick());
-            }
-        });
-        helper.runAfterDelay(120, () -> {
-            helper.assertTrue(throwsAt.size() >= 3, "It threw only " + throwsAt.size() + " times");
-            long pause = throwsAt.get(2) - throwsAt.get(1);
-            helper.assertTrue(Math.abs(pause - 30) <= 2, "It should throw every 30 ticks, not " + pause);
-            helper.assertTrue(husk.getLastHurtByPlayer() == player, "The husk should have been hit in the player's name");
-            helper.assertValueEqual(pet.getHealth(), pet.getMaxHealth(), "health of the pet");
-            helper.assertValueEqual(player.getHealth(), 20F, "health of its owner");
-            done(helper, player);
-        });
-    }
-
     // Help
 
     /** A floor with a player in the middle. */
-    private static ServerPlayer arena(GameTestHelper helper) {
+    static ServerPlayer arena(GameTestHelper helper) {
         floor(helper);
         ServerPlayer player = Fixtures.player(helper, CENTRE);
         player.setOnGround(true);
         return player;
     }
 
-    private static void floor(GameTestHelper helper) {
+    static void floor(GameTestHelper helper) {
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 1, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
     }
 
     /** Hangs one log in the air. Returns where a monkey sits on it. */
-    private static Vec3 perch(GameTestHelper helper, int x, int z) {
+    static Vec3 perch(GameTestHelper helper, int x, int z) {
         helper.setBlock(x, HIGH - 1, z, Blocks.JUNGLE_LOG);
         return new Vec3(x + 0.5, HIGH, z + 0.5);
     }
@@ -861,7 +748,7 @@ public final class MockmonkeyTests {
     }
 
     /** One monkey of level III that is after the player. */
-    private static Mockmonkey monkey(GameTestHelper helper, ServerPlayer player, Vec3 at) {
+    static Mockmonkey monkey(GameTestHelper helper, ServerPlayer player, Vec3 at) {
         Mockmonkey monkey = helper.spawn(MockmonkeyModule.TYPE.entity(), at);
         monkey.setBeastLevel(3);
         monkey.setTarget(player);
@@ -875,7 +762,7 @@ public final class MockmonkeyTests {
     }
 
     /** Three that have just appeared. */
-    private static List<Mockmonkey> troop(GameTestHelper helper, int level) {
+    static List<Mockmonkey> troop(GameTestHelper helper, int level) {
         Mockmonkey first = helper.spawn(MockmonkeyModule.TYPE.entity(), CENTRE);
         first.setBeastLevel(level);
         Poses.appear(first);
@@ -914,7 +801,7 @@ public final class MockmonkeyTests {
         return arrow;
     }
 
-    private static void done(GameTestHelper helper, ServerPlayer player) {
+    static void done(GameTestHelper helper, ServerPlayer player) {
         Fixtures.leave(player);
         helper.succeed();
     }

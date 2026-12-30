@@ -3,30 +3,21 @@ package dev.spellbeasts.test;
 import dev.spellbeasts.beast.rimehare.RimePlate;
 import dev.spellbeasts.beast.rimehare.Rimehare;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
-import dev.spellbeasts.power.PowerEvents;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.cow.Cow;
-import net.minecraft.world.entity.monster.zombie.Husk;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.arrow.Arrow;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /**
- * Pictures of the Rimehare's fight as it really goes, with a cow as the target, and of its power on water and on a husk.
+ * Pictures of the Rimehare's fight as it really goes, with a cow as the target.
  * Written to {@code build/pictures/rimehare_scenes.png}.
  */
 public final class RimehareScenes implements FabricClientGameTest {
@@ -62,9 +53,6 @@ public final class RimehareScenes implements FabricClientGameTest {
             command("fill -14 -60 -14 14 -60 14 snow[layers=2]");
             track("night, low health", 24);
             star("night");
-            command("fill -14 -60 -14 14 -60 14 air");
-            command("time set noon");
-            power();
         }
         sheet.save();
     }
@@ -147,47 +135,6 @@ public final class RimehareScenes implements FabricClientGameTest {
         context.waitTicks(30);
     }
 
-    private void power() {
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = player(server);
-            player.setItemSlot(EquipmentSlot.FEET, Fixtures.with(Items.IRON_BOOTS, RimehareModule.TYPE, 5));
-            // The husk must not end the scene.
-            player.setPermanentlyInvulnerable(true);
-        });
-        command("gamemode survival @a");
-        command("tp @p 0.5 -60 0.5");
-        // The game asks the armour only every 10 ticks, and not at all in Spectator mode.
-        context.waitTicks(15);
-        command("fill -10 -61 -10 10 -61 10 water");
-        // A block up, so that the water is frozen before the player is in it.
-        command("tp @p 0.5 -59 0.5 20 20");
-        context.waitTicks(30);
-        sheet.shoot("on the water, after 1.5 s");
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = player(server);
-            Arrow arrow = new Arrow(player.level(), player, new ItemStack(Items.ARROW), Fixtures.with(Items.BOW, RimehareModule.TYPE, 5));
-            Projectile.spawnProjectile(arrow, player.level(), new ItemStack(Items.ARROW), shot -> {
-                shot.snapTo(-2.5, -56, 7.5);
-                shot.setDeltaMovement(0, -1, 0);
-            });
-        });
-        context.waitTicks(15);
-        sheet.shoot("a raft");
-        world.getServer().runOnServer(server -> {
-            ServerPlayer player = player(server);
-            Husk husk = EntityTypes.HUSK.create(player.level(), EntitySpawnReason.COMMAND);
-            husk.snapTo(-1, -60, 4.5, 160, 0);
-            husk.setTarget(player);
-            player.level().addFreshEntity(husk);
-            PowerEvents.onGuard(player, Fixtures.with(Items.SHIELD, RimehareModule.TYPE, 5), husk);
-        });
-        // Level V: 1.5 seconds.
-        context.waitTicks(5);
-        sheet.shoot("a frozen husk");
-        context.waitTicks(20);
-        sheet.shoot("a frozen husk, a second later");
-    }
-
     /** Waits until this is true of the one hare there is. Fails if that never happens. */
     private void waitUntil(Predicate<Rimehare> condition) {
         for (int i = 0; i < PATIENCE; i++) {
@@ -208,10 +155,6 @@ public final class RimehareScenes implements FabricClientGameTest {
     private static List<? extends RimePlate> plates(ServerLevel level) {
         return level.getEntities(RimehareModule.PLATE, plate -> !plate.isShattered()).stream()
                 .sorted(Comparator.comparingInt(RimePlate::getId)).toList();
-    }
-
-    private static ServerPlayer player(MinecraftServer server) {
-        return server.getPlayerList().getPlayers().getFirst();
     }
 
     private void command(String command) {
