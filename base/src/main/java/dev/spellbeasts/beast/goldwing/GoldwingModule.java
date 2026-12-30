@@ -38,7 +38,7 @@ public final class GoldwingModule {
     static final SoundEvent DEATH = ModSounds.register("beast.goldwing.death");
 
     public static final BeastType<Goldwing> TYPE = BeastType.builder("goldwing", Goldwing::new)
-            .size(1.1F, 1.5F).health(95).speed(3)
+            .size(1.1F, 1.5F).health(130).speed(3)
             .sounds(RATTLE, HURT, DEATH)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .color(GOLD)

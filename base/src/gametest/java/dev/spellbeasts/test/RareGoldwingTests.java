@@ -79,7 +79,7 @@ public final class RareGoldwingTests {
     @GameTest
     public void isTougher(GameTestHelper helper) {
         BeastEntity bird = Fixtures.beast(helper, GoldwingModule.TYPE, 3, MIDDLE);
-        helper.assertValueEqual(bird.getMaxHealth(), 95F, "health");
+        helper.assertValueEqual(bird.getMaxHealth(), 130F, "health");
         bird.setRare(true);
         helper.assertValueEqual(bird.getMaxHealth(), 142.5F, "health of a rare one");
         helper.succeed();

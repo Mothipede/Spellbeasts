@@ -128,8 +128,6 @@ public final class Goldwing extends BeastEntity {
     private int waited;
     /** Whether it wants to throw feathers from its nest next, instead of diving. Takes turns. */
     private boolean feathersNext = true;
-    /** A rare one: how many attacks it has made. After two that all of them can do come two that only it can. */
-    private int turns;
     /** Where it flies in a straight line, because it found no other way there. */
     private @Nullable Vec3 straightTo;
     /** Whether it holds its height without a place to go. */
@@ -214,26 +212,33 @@ public final class Goldwing extends BeastEntity {
 
     // Attacks
 
+    /**
+     * Whoever reaches it on the ground gets the beak, or the whirl of a rare one if they stay there. From its nest it throws
+     * feathers, and from the air it dives once it has the room.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (isHelper()) {
             return null;
         }
-        if (onGround() && distance < PECK.reach() + getBbWidth()) {
-            return rareTurn() ? WHIRL : PECK;
-        }
-        if (!hasLineOfSight(target)) {
+        boolean isNear = onGround() && distance < PECK.reach() + getBbWidth();
+        if (!isNear && !hasLineOfSight(target)) {
             return null;
         }
         // With a broken wing it can still throw.
-        if (!canFly() || wantsToThrow(target)) {
-            return onGround() && distance > 4 && distance < FEATHERS.reach() - 1 ? rareTurn() ? STORM : FEATHERS : null;
-        }
-        if (waited < CIRCLE_TICKS || distance >= 13) {
-            return null;
-        }
-        Attack dive = rareTurn() ? REAP : SWOOP;
-        return waited >= DIVES_ANYWAY || hasRoomToDive(position(), target) ? dive : null;
+        boolean throwsNow = !canFly() || wantsToThrow(target);
+        boolean canThrow = !isNear && throwsNow && onGround() && distance > 4 && distance < FEATHERS.reach() - 1;
+        boolean canDive = !isNear && !throwsNow && waited >= CIRCLE_TICKS && distance < 13
+                && (waited >= DIVES_ANYWAY || hasRoomToDive(position(), target));
+        boolean canDoMore = isRare() && lastAttack() != null;
+        return choose()
+                .add(isNear, PECK, 3)
+                .add(isNear && canDoMore, WHIRL, isCrowded() ? 8 : 3)
+                .add(canThrow, FEATHERS, 3)
+                .add(canThrow && canDoMore, STORM, 4)
+                .add(canDive, SWOOP, 3)
+                .add(canDive && canDoMore, REAP, 4)
+                .pick();
     }
 
     /** Whether its whole body fits through on a dive from there. Otherwise it would only bump into a branch, so it circles on. */
@@ -245,10 +250,6 @@ public final class Goldwing extends BeastEntity {
         int steps = Mth.ceil(way.length() * 2);
         return IntStream.rangeClosed(0, steps)
                 .allMatch(i -> level().noCollision(this, getDimensions(getPose()).makeBoundingBox(start.add(way.scale((double) i / steps)))));
-    }
-
-    private boolean rareTurn() {
-        return isRare() && turns % 4 >= 2;
     }
 
     /**
@@ -326,7 +327,6 @@ public final class Goldwing extends BeastEntity {
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (tick == 0) {
             waited = 0;
-            turns++;
             feathersNext = attack != FEATHERS && attack != STORM;
             stealing = attack == SWOOP || attack == REAP;
         }
