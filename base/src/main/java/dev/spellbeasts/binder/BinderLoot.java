@@ -25,6 +25,8 @@ final class BinderLoot {
             BuiltInLootTables.STRONGHOLD_LIBRARY, BuiltInLootTables.STRONGHOLD_CORRIDOR, BuiltInLootTables.DESERT_PYRAMID, BuiltInLootTables.JUNGLE_TEMPLE,
             BuiltInLootTables.WOODLAND_MANSION, BuiltInLootTables.PILLAGER_OUTPOST, BuiltInLootTables.ANCIENT_CITY, BuiltInLootTables.SHIPWRECK_TREASURE,
             BuiltInLootTables.RUINED_PORTAL, BuiltInLootTables.TRIAL_CHAMBERS_REWARD);
+    static final ResourceKey<LootTable> CAMP = table("chests/binder_camp");
+    static final ResourceKey<LootTable> HOLD = table("chests/keymaster_hold");
     /** For each table the one that is rolled as well. */
     private static final Map<ResourceKey<LootTable>, ResourceKey<LootTable>> FRAGMENTS = new HashMap<>();
 
@@ -32,8 +34,8 @@ final class BinderLoot {
         for (String binder : List.of("binder_catcher", "binder_warden", "binder_scribe")) {
             FRAGMENTS.put(table("entities/" + binder), table("rune_fragments/binder"));
         }
-        FRAGMENTS.put(table("chests/binder_camp"), table("rune_fragments/camp"));
-        FRAGMENTS.put(table("chests/keymaster_hold"), table("rune_fragments/camp"));
+        FRAGMENTS.put(CAMP, table("rune_fragments/camp"));
+        FRAGMENTS.put(HOLD, table("rune_fragments/camp"));
         for (String place : List.of("broken_wagon", "hunters_hide", "sunken_reading_room")) {
             FRAGMENTS.put(table("chests/" + place), table("rune_fragments/small_place"));
         }

@@ -19,6 +19,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.storage.TagValueInput;
@@ -163,7 +164,8 @@ public final class BinderExtendedTests {
         catcher.setTarget(player);
         slapThrice(helper, catcher);
         helper.runAfterDelay(THIRD_SLAP_DONE, () -> {
-            helper.assertTrue(BeastItems.hasBeasts(sword), "The Elder stays");
+            ItemStack thrown = helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(4)).getFirst().getItem();
+            helper.assertTrue(player.getMainHandItem().isEmpty() && BeastItems.hasBeasts(thrown), "He throws the sword away, and the Elder stays in it");
             helper.assertTrue(player.hasEffect(MobEffects.WEAKNESS), "He should be weak instead");
             helper.assertValueEqual(Chains.on(player), 0, "chains after the third");
             Fixtures.leave(player);

@@ -4,6 +4,7 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
+import dev.spellbeasts.binder.Binder;
 import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -33,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Looks after the lairs around the players: puts the beast in when somebody comes near, brings it back if it got lost without a
@@ -77,7 +79,7 @@ public final class LairKeeper {
                 return true;
             }
             if (player instanceof ServerPlayer serverPlayer) {
-                serverPlayer.sendOverlayMessage(Component.translatable("message.spellbeasts.lair.holds"));
+                sayItHolds(serverPlayer, blockEntity);
             }
             return false;
         });
@@ -209,9 +211,18 @@ public final class LairKeeper {
 
     // Walls
 
-    /** Whether this is the chest of a lair whose beast lives. Then it neither opens nor breaks, and nothing is in it yet. */
+    /**
+     * Whether this is the chest of a lair whose beast lives, or of a camp with Binders in it. Then it neither opens nor breaks,
+     * and nothing is in it yet.
+     */
     public static boolean isShut(RandomizableContainer chest) {
-        return chest.getLootTable() != null && isLivedIn(chest.getLevel(), chest.getBlockPos());
+        return chest.getLootTable() != null && (isLivedIn(chest.getLevel(), chest.getBlockPos()) || Binder.areGuarding(chest));
+    }
+
+    /** Tells a player why they can't get at this block. */
+    public static void sayItHolds(ServerPlayer player, @Nullable Object block) {
+        boolean isBinders = block instanceof RandomizableContainer chest && Binder.areGuarding(chest);
+        player.sendOverlayMessage(Component.translatable(isBinders ? "message.spellbeasts.binder.holds" : "message.spellbeasts.lair.holds"));
     }
 
     /** Whether this block is a wall or the chest of a lair whose beast lives. Webs and what players have placed are none. */

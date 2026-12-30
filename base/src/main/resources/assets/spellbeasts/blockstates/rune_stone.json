@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "spellbeasts:block/rune_stone"
+    },
+    "lit=true": {
+      "model": "spellbeasts:block/rune_stone_lit"
+    }
+  }
+}

@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
@@ -368,12 +367,7 @@ public final class CampPiece extends SitePiece {
         at.put(Blocks.CARTOGRAPHY_TABLE, 1, 0, 3);
         at.put(Blocks.LOOM, 5, 0, 4);
         at.fill(Blocks.CARPET.pick(DyeColor.RED), 2, 0, 2, 4, 0, 3);
-        BlockPos book = at.world(3, 0, 4);
-        if (at.chunk.isInside(book)) {
-            Direction toFire = at.isTurned ? getOrientation() : getOrientation().getOpposite();
-            lectern(at.level, book, toFire, Component.translatable("book.spellbeasts.binders_ledger.title"),
-                    Component.translatable("book.spellbeasts.binders_ledger.text"));
-        }
+        loreBook(at.level, at.chunk, at.x + 3, 0, at.z(4), at.isTurned ? getOrientation() : getOrientation().getOpposite());
     }
 
     /** A frame with chains and hooks, an anvil for them, and a straw figure to throw at. */

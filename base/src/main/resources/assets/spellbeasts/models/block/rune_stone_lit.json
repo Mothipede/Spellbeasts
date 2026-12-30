@@ -1,0 +1,7 @@
+{
+  "parent": "spellbeasts:block/rune_stone",
+  "textures": {
+    "side": "spellbeasts:block/rune_stone_side_lit",
+    "top": "spellbeasts:block/rune_stone_top_lit"
+  }
+}

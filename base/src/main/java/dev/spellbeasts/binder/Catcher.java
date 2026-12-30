@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.Attack;
 import java.util.List;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -9,11 +10,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** Puts chains on a player, and at the third the player's arms are weak for a while. */
+/** Puts chains on a player. At the third he snatches what the player holds and throws it behind him, for them to come and get. */
 public class Catcher extends Binder {
     public static final Attack SLAP = new Attack("slap", 14, 4, 16, 2.5F, 4);
     public static final Attack CHAIN_THROW = new Attack("chain_throw", 20, 10, 20, 16, 2.5F);
@@ -21,6 +24,8 @@ public class Catcher extends Binder {
 
     /** Blocks a tick that he steps into his slap, because whoever moves is out of his reach by the time it lands. */
     private static final double SLAP_STEP = 0.7;
+    /** Any closer and he stands in the player's face, where neither can see what he does. */
+    private static final double SLAP_STOP = 2;
     /** Fast enough to catch up with someone who runs from him. */
     private static final double HOOK_SPEED = 1.8;
     private static final double THROW_FROM = 6;
@@ -32,6 +37,9 @@ public class Catcher extends Binder {
     /** How long he keeps away after an attack before he darts in again. */
     private static final int DART_OUT = 25;
     private static final int WEAKNESS = 200;
+    private static final int SLOWNESS = 100;
+    /** Throws what he has snatched about 5 blocks far. */
+    private static final double SNATCH_THROW = 0.4;
     private int untilThrow;
     private int dartOut;
 
@@ -72,7 +80,9 @@ public class Catcher extends Binder {
             if (SLAP.isActive(tick)) {
                 // Narrow, because he comes along: whoever backs off or turns round in time gets away.
                 strikeInFront(SLAP, 70);
-                dash(SLAP_STEP);
+                // He slides on for about twice as far as he steps.
+                double room = getTarget() == null ? SLAP_STEP : (distanceTo(getTarget()) - SLAP_STOP) / 2;
+                dash(Math.clamp(room, 0, SLAP_STEP));
             }
         } else if (tick < CHAIN_THROW.windUp()) {
             if (tick % 5 == 0) {
@@ -105,6 +115,21 @@ public class Catcher extends Binder {
     /** The third chain is on. */
     protected void rob(ServerPlayer player) {
         player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS), this);
+        player.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, SLOWNESS, 1), this);
+        ItemStack held = player.getMainHandItem();
+        if (held.isEmpty()) {
+            return;
+        }
+        player.sendOverlayMessage(Component.translatable("spellbeasts.binder.snatched", held.getHoverName()));
+        ItemEntity snatched = new ItemEntity(level(), getX(), getEyeY(), getZ(), held.copyAndClear());
+        snatched.setDeltaMovement(position().subtract(player.position()).multiply(1, 0, 1).normalize().scale(SNATCH_THROW).add(0, 0.3, 0));
+        snatched.setPickUpDelay(20);
+        // Nobody should lose their sword for good, to fire, time or somebody else.
+        snatched.setTarget(player.getUUID());
+        snatched.setUnlimitedLifetime();
+        snatched.setPermanentlyInvulnerable(true);
+        level().addFreshEntity(snatched);
+        playSound(BinderSounds.THROW, 1, 0.8F);
     }
 
     /** Each hit that a player lands on him takes a chain off. */
