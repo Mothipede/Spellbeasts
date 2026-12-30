@@ -107,8 +107,6 @@ public class Anvilback extends BeastEntity {
     private final GroundRing ring = new GroundRing(this, STAMP);
     private final List<GroundRing> quake = List.of(new GroundRing(this, QUAKE), new GroundRing(this, QUAKE, QUAKE_EVERY),
             new GroundRing(this, QUAKE, 2 * QUAKE_EVERY));
-    /** A rare one: how many attacks it has made. After two that all of them can do come two that only it can. */
-    private int turns;
 
     // Client: how far it has rolled onto its back, 0 to 1, now and a tick ago.
     private float rolled;
@@ -116,7 +114,7 @@ public class Anvilback extends BeastEntity {
     /** Client: how many ticks its shell still rings from the last blow on it. */
     private float ringing;
     /** How many blows of this quake have landed. */
-    private int blows;
+    private int pounded;
 
     public Anvilback(EntityType<? extends Anvilback> type, Level level) {
         super(type, level);
@@ -124,29 +122,28 @@ public class Anvilback extends BeastEntity {
 
     // Attacks
 
+    /**
+     * Whoever stands close gets the plough or the stamp. The stamp shows its belly, so it is also what one waits for there.
+     * From afar it shoves stones, and a rare one spins across to whoever stays away. What only that one can do takes long, so
+     * never two of those in a row.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (distance <= STAMP_WITHIN && level().getGameTime() >= nextStampAt) {
-            return rareTurn() ? QUAKE : STAMP;
-        }
-        if (distance < BUTT_WITHIN && isInFront(target.position().subtract(position()))) {
-            return BUTT;
-        }
-        if (distance < BOULDER_FROM || distance >= BOULDER.reach() || !hasLineOfSight(target)) {
-            return null;
-        }
-        return !rareTurn() ? BOULDER : turns % 4 == 2 ? SPIN : ROCKSLIDE;
-    }
-
-    private boolean rareTurn() {
-        return isRare() && turns % 4 >= 2;
+        boolean isClose = distance <= STAMP_WITHIN && level().getGameTime() >= nextStampAt;
+        boolean isFar = distance >= BOULDER_FROM && distance < BOULDER.reach() && hasLineOfSight(target);
+        boolean canDoMore = isRare() && lastAttack() != null && !beastType().rareAttacks().contains(lastAttack());
+        return choose()
+                .add(distance < BUTT_WITHIN && isInFront(target.position().subtract(position())), BUTT, 3)
+                .add(isClose, STAMP, isCrowded() ? 5 : 3)
+                .add(isClose && canDoMore, QUAKE, isCrowded() ? 6 : 3)
+                .add(isFar, BOULDER, 3)
+                .add(isFar && canDoMore, ROCKSLIDE, 4)
+                .add(isFar && canDoMore, SPIN, isKeptAway() ? 7 : 3)
+                .pick();
     }
 
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
-        if (tick == 0) {
-            turns++;
-        }
         if (attack == STAMP) {
             tickStamp(level, tick);
         } else if (attack == QUAKE) {
@@ -208,10 +205,10 @@ public class Anvilback extends BeastEntity {
             // Whoever one ring has hit can be hit by the next.
             nextStrike();
             playSound(AnvilbackModule.SLAM);
-            blows = ticks / QUAKE_EVERY + 1;
+            pounded = ticks / QUAKE_EVERY + 1;
             // Embers from under the hammer.
-            playSound(AnvilbackModule.HAMMER, 0.6F, 0.6F + 0.15F * blows);
-            level.sendParticles(ParticleTypes.LAVA, getX(), getY(1), getZ(), 4 * blows, 0.2, 0, 0.2, 0);
+            playSound(AnvilbackModule.HAMMER, 0.6F, 0.6F + 0.15F * pounded);
+            level.sendParticles(ParticleTypes.LAVA, getX(), getY(1), getZ(), 4 * pounded, 0.2, 0, 0.2, 0);
         } else if (tick == QUAKE.length() - 1) {
             nextStampAt = level.getGameTime() + STAMP_PAUSE;
         }
@@ -265,7 +262,7 @@ public class Anvilback extends BeastEntity {
 
     @Override
     protected float damageOf(Attack attack) {
-        return super.damageOf(attack) * (attack == QUAKE ? 1 + HARDER * (blows - 1) : 1);
+        return super.damageOf(attack) * (attack == QUAKE ? 1 + HARDER * (pounded - 1) : 1);
     }
 
     /** One stone, or three side by side. */
