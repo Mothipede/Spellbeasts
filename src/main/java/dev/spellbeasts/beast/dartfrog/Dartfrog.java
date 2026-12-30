@@ -91,8 +91,8 @@ public class Dartfrog extends BeastEntity {
     private static final double HAUL_SPEED = 0.9;
     /** Whoever is hauled in ends up so far from its middle. */
     private static final double HAULED_TO = 1.7;
-    /** The tongue still holds for the first ticks of the kick. After that there is just time to jump aside or raise a shield. */
-    private static final int HELD = 6;
+    /** The tongue still holds for the first ticks of the kick. After that there is just time to run aside or raise a shield, but not to back off. */
+    private static final int HELD = 8;
     /** A shield that the tongue sticks to drags the frog off its feet. */
     static final int YANKED = 30;
 
@@ -204,7 +204,8 @@ public class Dartfrog extends BeastEntity {
         }
         boolean canLeap = distance >= LEAP_FROM && distance <= LEAP.reach() && lastAttack != LEAP
                 && !Abyss.isBelow(level(), target.position());
-        if (canLeap && (lastAttack == DARTS || lastAttack == TONGUE || getRandom().nextBoolean())) {
+        // After its darts it always follows, after its tongue mostly.
+        if (canLeap && (lastAttack == DARTS || getRandom().nextInt(6) < (lastAttack == TONGUE ? 4 : 3))) {
             return LEAP;
         }
         return distance <= DARTS.reach() ? DARTS : null;
