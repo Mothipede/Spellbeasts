@@ -12,7 +12,7 @@ Two Fabric mods for Minecraft 26.4.1, made from one project:
 - **Beasts in every kind of land**, each with its own places, enchantments and one trick that beats it, and a rare, stronger version
 - **Lairs** to find with maps from the enchanting table
 - **Runes**, which let your gear and your books learn from a win
-- **Binders**, who camp in the wild, and the Keymaster in his hold
+- **Archivists**, who camp in the wild, and the Keymaster in his hold
 - **Curses** for those who lose
 - **New fights** with the Ender Dragon and the Wither
 
@@ -27,7 +27,7 @@ Heat your sword at a campfire, track a burning wolf through the night, and land 
 - **Pairs**: some beasts do more together in one item
 - **Beast books**: catch a weak beast in a chained book and let it fight beside you
 - **Cursed nights**: three curses with a gift and a catch
-- **Binders**, who camp in the wild and steal beasts from your weapon
+- **Archivists**, who camp in the wild and steal beasts from your weapon
 - **The Bookwild**, a world of giant bookcases, paper trees and ink, with its own metal
 - **Five bosses** in fortresses there. Their hammers improve anvils, smithing tables, enchanting tables and grindstones for the whole world
 - **Small places to discover**: hides, dens, broken wagons and drowned reading rooms

@@ -2,6 +2,7 @@ package dev.spellbeasts.places;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.Catcher;
@@ -19,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -266,6 +268,30 @@ public final class PlaceTests {
             // Otherwise two neighbours could look the same.
             helper.assertValueEqual(((PlaceStructure) structure).cell(), ((RandomSpreadStructurePlacement) set.placement()).spacing(), "cell of " + name);
         }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyLoreBookHasItsText(GameTestHelper helper) {
+        for (int book = 1; book <= 4; book++) {
+            for (String part : List.of("title", "1", "2", "3")) {
+                String key = "book.spellbeasts.archivists." + book + "." + part;
+                helper.assertTrue(Language.getInstance().has(key), key + " is missing");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Whatever lives around a hide, its hunter has seen the tracks. */
+    @GameTest
+    public void theHunterKnowsEveryBeastOnLand(GameTestHelper helper) {
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements().flatMap(biome -> BeastGroup.onLandIn(biome).stream())
+                .distinct().forEach(beast -> {
+                    for (String part : List.of(".signs", ".hint")) {
+                        String key = "journal.spellbeasts." + beast.id().getPath() + part;
+                        helper.assertTrue(Language.getInstance().has(key), key + " is missing");
+                    }
+                });
         helper.succeed();
     }
 

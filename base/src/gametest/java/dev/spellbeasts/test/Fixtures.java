@@ -27,6 +27,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -136,6 +137,11 @@ public final class Fixtures {
     /** Kills it with a blow from the player's main hand. */
     public static void kill(ServerPlayer player, BeastEntity beast) {
         beast.hurtServer(player.level(), player.damageSources().playerAttack(player), 10000);
+    }
+
+    /** A player's own blow that kills whatever it hits, however well it is protected. */
+    public static DamageSource deadlyBlow(ServerPlayer player) {
+        return new DamageSource(player.damageSources().genericKill().typeHolder(), player);
     }
 
     public static int count(GameTestHelper helper, Item item) {

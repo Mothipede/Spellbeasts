@@ -1,8 +1,7 @@
 {
   "item.spellbeasts.camp_map": "Driver's Map to a Camp",
   "book.spellbeasts.hunters_notes.title": "Hunter's Notes",
-  "book.spellbeasts.hunters_notes.text": "%s\n\n%s\n\n%s\n\nI have marked a lair around here on the map in the barrel. I'm not going in there again.",
-  "book.spellbeasts.binders_ledger.title": "Scribe's Ledger",
+  "book.spellbeasts.hunters_notes.text": "%s\n\n%s\n\nI have marked a lair on the map in the barrel. I'm not going in there again.",
   "book.spellbeasts.drowned_room.title": "Last Entry",
   "book.spellbeasts.sunken_room.text": "The water is over the third shelf now. The map to where the river beasts sleep was on the desk, so it is down there with the rest, right under the lamp.\n\nI can't swim. You go."
 }

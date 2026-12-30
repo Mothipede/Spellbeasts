@@ -1,14 +1,12 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.lair.Tents;
+import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,7 +21,6 @@ import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * A Binders' camp, round, behind a bank of earth with leaning stakes. About the fire stand the big tent where they write down what
@@ -44,7 +41,6 @@ public final class CampPiece extends SitePiece {
     private static final int TENT = 6;
     /** How far the Binders walk from the fire. */
     private static final int STAY_WITHIN = 18;
-    private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/binder_camp"));
 
     /** Which way each thing is from the fire, in degrees from ahead to the right. One comes in at 180. */
     private record Plan(int archive, int tower, int cage, int tent, int secondTent, int hooks, int stone) {
@@ -169,11 +165,14 @@ public final class CampPiece extends SitePiece {
             fill(level, chunk, Blocks.BOOKSHELF, x, 0, z, x, right == 0 ? 2 : 1, z);
         }
         candles(level, chunk, Blocks.CANDLE, at.x(3, 1), 2, at.z(3, 1), 3);
-        loot(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), LOOT, at.x(0.5, 3), 0, at.z(0.5, 3));
+        loot(level, chunk, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, Direction.UP), BinderLoot.CAMP, at.x(0.5, 3), 0, at.z(0.5, 3));
         put(level, chunk, Blocks.CARTOGRAPHY_TABLE, at.x(0.5, -3), 0, at.z(0.5, -3));
         put(level, chunk, Blocks.DECORATED_POT, at.x(-1.4, -2.7), 0, at.z(-1.4, -2.7));
-        // The place to the right of the lectern, at.x(1, 2) and at.z(1, 2), stays free for the stone on which runes are made.
-        book(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ(), at.toFire);
+        if (look % 2 == 0) {
+            // They make runes themselves.
+            put(level, chunk, RuneItems.STONE, at.x(1, 2), 0, at.z(1, 2));
+        }
+        loreBook(level, chunk, at.x - at.stepX(), 0, at.z - at.stepZ(), at.toFire);
         hang(level, chunk, at.x, 4, at.z);
     }
 
@@ -294,13 +293,17 @@ public final class CampPiece extends SitePiece {
 
     /** Two bent timbers that cross at the top, like the bow of a ship, and a lamp between them. */
     private void gate(WorldGenLevel level, BoundingBox chunk) {
-        double z = M - BANK;
-        for (int side : new int[] {-1, 1}) {
-            limb(chunk, logs(level, chunk, Blocks.DARK_OAK_LOG), new double[] {M + 4 * side, -1, z, 1}, new double[] {M + 4.6 * side, 2, z, 1},
-                    new double[] {M + 3.4 * side, 5, z, 1}, new double[] {M, 8, z, 0.7}, new double[] {M - 2.4 * side, 10, z, 0.6});
-        }
+        timbers(chunk, logs(level, chunk, Blocks.DARK_OAK_LOG));
         fill(level, chunk, Blocks.WOOL.red(), M - 1, 8, M - (int) BANK, M + 1, 8, M - (int) BANK);
         hang(level, chunk, M, 5, M - (int) BANK, 2);
+    }
+
+    private void timbers(BoundingBox chunk, Paint paint) {
+        double z = M - BANK;
+        for (int side : new int[] {-1, 1}) {
+            limb(chunk, paint, new double[] {M + 4 * side, -1, z, 1}, new double[] {M + 4.6 * side, 2, z, 1},
+                    new double[] {M + 3.4 * side, 5, z, 1}, new double[] {M, 8, z, 0.7}, new double[] {M - 2.4 * side, 10, z, 0.6});
+        }
     }
 
     /** A pot over it, and logs to sit on. */

@@ -1,17 +1,11 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.lair.Rooms;
 import dev.spellbeasts.lair.Rooms.Room;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -23,7 +17,6 @@ import net.minecraft.world.level.block.WallBannerBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * The Keymaster's hold: a black dome in the grip of eight horns, like a crown. One goes in through a keyhole that glows red, into
@@ -58,7 +51,6 @@ public final class HoldPiece extends SitePiece {
     private static final Mix HORN = Mix.of(Blocks.POLISHED_BLACKSTONE);
     private static final Block STAIR = Blocks.POLISHED_BLACKSTONE_BRICK_STAIRS;
     private static final Block RED = Blocks.STAINED_GLASS.pick(DyeColor.RED);
-    private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/keymaster_hold"));
 
     public HoldPiece(BlockPos corner, Direction ahead) {
         super(BinderModule.HOLD_PIECE, corner, SIZE, ahead, 0);
@@ -119,13 +111,6 @@ public final class HoldPiece extends SitePiece {
             off = Math.min(off, Math.abs(angle - horn));
         }
         return Math.toRadians(off) * Math.hypot(x - M, z - HALL);
-    }
-
-    /** All places that these limbs fill, also those in other chunks. */
-    private static Rooms.Covered covered(BiConsumer<BoundingBox, Paint> limbs) {
-        Set<BlockPos> places = new HashSet<>();
-        limbs.accept(BoundingBox.infinite(), (x, y, z, along) -> places.add(new BlockPos(x, y, z)));
-        return (x, y, z) -> places.contains(new BlockPos(x, y, z));
     }
 
     private static double[] round(int side, int degrees, double radius, double y, double thick) {
@@ -291,7 +276,7 @@ public final class HoldPiece extends SitePiece {
 
     /** Beside the cage: what he keeps, and what he makes his keys with. And the book that he writes in. */
     private void things(WorldGenLevel level, BoundingBox chunk) {
-        loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), LOOT, M - 6, 1, CAGE);
+        loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, BACK), BinderLoot.HOLD, M - 6, 1, CAGE);
         put(level, chunk, Blocks.DECORATED_POT, M - 7, 1, CAGE);
         put(level, chunk, Blocks.DECORATED_POT, M - 8, 1, CAGE - 1);
         put(level, chunk, Blocks.ANVIL, M + 6, 1, CAGE);
@@ -300,6 +285,6 @@ public final class HoldPiece extends SitePiece {
         for (int z = HALL - 1; z <= HALL + 1; z++) {
             fill(level, chunk, Blocks.BOOKSHELF, M - 12, 1, z, M - 12, 2, z);
         }
-        book(level, chunk, M - 10, 1, HALL, Direction.EAST);
+        loreBook(level, chunk, M - 10, 1, HALL, Direction.EAST);
     }
 }
