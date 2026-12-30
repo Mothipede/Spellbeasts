@@ -72,7 +72,7 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
 
 ## Dying to a beast
-Your things stay at the lair. All your runes lose one use. You are cursed: one armor piece gets Curse of Binding, and you get a lasting bad effect after the Clinger, the Gone Cat or the Glutton Hound. Milk doesn't remove it. Beating the same kind of beast lifts both (my pick). The three effects keep the names of the night hunters, but any beast can leave any of them.
+Your things stay at the lair. All your runes lose one use. You are cursed: one armor piece gets Curse of Binding, and you get a lasting bad effect. Milk doesn't remove it. Beating the same kind of beast lifts both (my pick). The three effects are Heavy Limbs (slower), Thin Blood (two hearts fewer) and Hollow Gut (hungry twice as fast), and any beast can leave any of them.
 
 **Night hunters:** the Clinger, the Gone Cat and the Glutton Hound are for the add-on (moth, 30 December 2026). The base mod has no nights with them, no spawn eggs and no commands for them.
 
