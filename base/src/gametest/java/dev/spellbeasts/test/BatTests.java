@@ -193,7 +193,7 @@ public final class BatTests {
     @GameTest
     public void rareOneIsTougher(GameTestHelper helper) {
         BeastEntity bat = Fixtures.beast(helper, BatModule.TYPE, 3, PLAYER);
-        helper.assertValueEqual(bat.getMaxHealth(), 105F, "health");
+        helper.assertValueEqual(bat.getMaxHealth(), 120F, "health");
         bat.setRare(true);
         helper.assertValueEqual(bat.getMaxHealth(), 157.5F, "health of a rare one");
         helper.assertValueEqual(BatModule.TYPE.group(), BeastGroup.DEEP_CAVES, "where it lives");

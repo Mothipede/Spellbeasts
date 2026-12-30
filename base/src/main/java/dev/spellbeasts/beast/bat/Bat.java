@@ -67,13 +67,12 @@ public final class Bat extends BeastEntity {
     private static final int DEAFENED = 60;
     private static final int SLOWED = 40;
     private static final double CLAP_THROW = 0.95;
+    /** A rare one does each of its own two attacks at most this often, in ticks. */
+    private static final int RARE_PAUSE = 180;
 
     private static final ParticleOptions SOUND = new DustParticleOptions(0xFFD9A8, 1);
     private static final ParticleOptions RARE_SOUND = new DustParticleOptions(0x6FF0E4, 1);
 
-    private boolean shriekNext = true;
-    private boolean rareNext;
-    private boolean dropNext;
     /** It goes on at once: its last attack has set up the next one. */
     private boolean presses;
     /** Weak: whether it has just dived for the second time. */
@@ -113,18 +112,26 @@ public final class Bat extends BeastEntity {
 
     // What it does next
 
+    /**
+     * Whoever comes close is clapped away, and the shriek that then finds them slows them for the dive. It dives rather at
+     * those who stay near, and screams at those who keep away. A rare one drops on whoever stands there and waits.
+     */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity prey, double distance) {
         if (!hasLineOfSight(prey)) {
             return null;
         }
-        if (distance < CLAP.reach() && Math.abs(prey.getY() - getY()) < 2.5 && !presses) {
-            return CLAP;
+        if (presses) {
+            return distance < 11 ? SWOOP : null;
         }
-        if (isRare() && rareNext && distance < 11) {
-            return dropNext && headroom(prey) >= 3.5 ? DROP : ECHO;
-        }
-        return shriekNext ? distance < 12 ? SHRIEK : null : distance < 11 ? SWOOP : null;
+        boolean canDoMore = isRare() && lastAttack() != null && distance < 11;
+        return choose()
+                .add(distance < CLAP.reach() && Math.abs(prey.getY() - getY()) < 2.5, CLAP, isCrowded() ? 8 : 4)
+                .add(distance < 12, SHRIEK, lastAttack() == CLAP ? 9 : distance > 5 ? 4 : 2)
+                .add(distance < 11, SWOOP, distance > 5 ? 2 : 3)
+                .add(canDoMore && hasRested(ECHO, RARE_PAUSE), ECHO, isKeptAway() ? 7 : 4)
+                .add(canDoMore && hasRested(DROP, RARE_PAUSE) && headroom(prey) >= 3.5, DROP, isCrowded() ? 7 : 4)
+                .pick();
     }
 
     @Override
@@ -196,13 +203,6 @@ public final class Bat extends BeastEntity {
     /** Hangs in the air and draws breath. The aim is fixed when its ears are widest, and then the sound runs along that line. */
     private void tickScreams(ServerLevel level, Attack attack, int tick) {
         if (tick == 0) {
-            if (attack == SHRIEK) {
-                shriekNext = false;
-                rareNext = true;
-            } else {
-                rareNext = false;
-                dropNext = true;
-            }
             playSound(BatModule.BREATH, 1.6F, attack == ECHO ? 0.8F : 1);
         }
         hover();
@@ -302,7 +302,6 @@ public final class Bat extends BeastEntity {
     private void tickSwoop(ServerLevel level, int tick) {
         int windUp = SWOOP.windUp();
         if (tick == 0) {
-            shriekNext = true;
             playSound(BatModule.CHATTER, 1.5F, 1);
         }
         if (tick < windUp) {
@@ -337,7 +336,6 @@ public final class Bat extends BeastEntity {
             if (divedTwice) {
                 // Badly hurt, it turns round and comes again at once.
                 presses = true;
-                shriekNext = false;
             }
         }
     }
@@ -353,9 +351,6 @@ public final class Bat extends BeastEntity {
         if (CLAP.isActive(tick)) {
             strikeInFront(CLAP, 130);
         }
-        if (tick == CLAP.length() - 1) {
-            shriekNext = true;
-        }
     }
 
     /** Climbs until it is over its prey, marks the place, and falls on it with both hooks. They stick in the ground for a while. */
@@ -363,8 +358,6 @@ public final class Bat extends BeastEntity {
         int windUp = DROP.windUp();
         LivingEntity prey = getTarget();
         if (tick == 0) {
-            rareNext = false;
-            dropNext = false;
             playSound(BatModule.CHATTER, 1.5F, 0.7F);
         }
         if (tick < windUp - AIM_LOCK) {
