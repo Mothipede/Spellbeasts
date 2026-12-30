@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LecternBlock;
 import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -91,7 +92,7 @@ public abstract class BuiltPiece extends StructurePiece {
                 for (int z = z0; z <= z1; z++) {
                     BlockPos pos = getWorldPos(x, y, z);
                     boolean isPatch = roll(Math.floorDiv(pos.getX(), 3), Math.floorDiv(pos.getY(), 2), Math.floorDiv(pos.getZ(), 3), 5) < 2;
-                    boolean isWorn = roll(pos.getX(), pos.getY(), pos.getZ(), 20) < (isPatch ? 11 : 1);
+                    boolean isWorn = !worn.isEmpty() && roll(pos.getX(), pos.getY(), pos.getZ(), 20) < (isPatch ? 11 : 1);
                     put(level, chunk, isWorn ? worn.get(roll(pos.getZ(), pos.getY(), pos.getX(), worn.size())) : main, x, y, z);
                 }
             }
@@ -121,6 +122,25 @@ public abstract class BuiltPiece extends StructurePiece {
     /** A board upright against a wall, for shutters, boxes and tables. @param facing away from the wall */
     protected final void board(WorldGenLevel level, BoundingBox chunk, Block trapdoor, Direction facing, int x, int y, int z) {
         placeBlock(level, trapdoor.defaultBlockState().setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.OPEN, true), x, y, z, chunk);
+    }
+
+    /** Where something stands, or any other question about a column of the piece. */
+    public interface Spot {
+        boolean at(int x, int z);
+    }
+
+    /**
+     * One post of a railing, joined to its neighbours as the game would. Railings that turn or run round something need fences: a
+     * trapdoor covers one side of its block only and leaves a gap at every corner.
+     *
+     * @param joins the rest of the railing, and the walls and posts that it ends at
+     */
+    protected final void rail(WorldGenLevel level, BoundingBox chunk, Block fence, Spot joins, int x, int y, int z) {
+        BlockState state = fence.defaultBlockState();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), joins.at(x + side.getStepX(), z - side.getStepZ()));
+        }
+        placeBlock(level, state, x, y, z, chunk);
     }
 
     /**

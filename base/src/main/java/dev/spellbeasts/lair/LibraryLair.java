@@ -3,6 +3,7 @@ package dev.spellbeasts.lair;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.hushmoth.HushmothModule;
+import java.util.Arrays;
 import java.util.List;
 import java.util.OptionalInt;
 import net.minecraft.core.BlockPos;
@@ -84,15 +85,27 @@ final class LibraryLair extends LairDesign {
 
         private static final Hollow FRONT = new Hollow(C, 18, 12, 12, 12, GATE);
         private static final Mix STONE = Mix.of(Blocks.STONE, Blocks.ANDESITE, Blocks.STONE, Blocks.TUFF);
-        private static final Mix WALL = Mix.of(Blocks.TUFF_BRICKS, Blocks.POLISHED_TUFF, Blocks.TUFF, Blocks.CRACKED_STONE_BRICKS);
-        private static final Mix FOOT = Mix.of(Blocks.POLISHED_TUFF, Blocks.TUFF, Blocks.MOSSY_COBBLESTONE);
-        private static final Mix PAVING = Mix.of(Blocks.STONE_BRICKS, Blocks.CRACKED_STONE_BRICKS, Blocks.TUFF_BRICKS, Blocks.POLISHED_ANDESITE);
-        private static final Mix SKY = Mix.of(Blocks.DYED_TERRACOTTA.cyan(), Blocks.DYED_TERRACOTTA.blue(), Blocks.DYED_TERRACOTTA.cyan(), Blocks.TUFF_BRICKS);
-        private static final Mix PARQUET = Mix.of(Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_PLANKS);
+        /** Indoors nothing is worn: every line there runs all the way round, the same on both sides. */
+        private static final Mix WALL = Mix.of(Blocks.TUFF_BRICKS);
+        private static final Mix PAVING = Mix.of(Blocks.POLISHED_TUFF);
+        /** Outside, damp and age. */
+        private static final Mix OLD_WALL = Mix.of(Blocks.TUFF_BRICKS, Blocks.TUFF);
+        private static final Mix FOOT = Mix.of(Blocks.POLISHED_TUFF, Blocks.TUFF);
         private static final Mix TRODDEN = Mix.of(Blocks.GRAVEL, Blocks.COBBLESTONE, Blocks.STONE_BRICKS, Blocks.TUFF);
         private static final Block POST = Blocks.STRIPPED_DARK_OAK_LOG;
         private static final Block STAIR = Blocks.TUFF_BRICK_STAIRS;
         private static final Block SHELF_STAIR = Blocks.DARK_OAK_STAIRS;
+        /** The posts that stand on the gallery and carry the roof, from the middle. All sides are alike. */
+        private static final int[][] POSTS = {{13, 0}, {11, 7}, {7, 11}, {0, 13}, {-7, 11}, {-11, 7}, {-13, 0}, {-11, -7}, {-7, -11}, {0, -13}, {7, -11}, {11, -7}};
+        /** The moth in the carpet. */
+        private static final String[] CARPET = {
+                "...X...X...",
+                "XXX.XBX.XXX",
+                "XXOXXBXXOXX",
+                ".XXXXBXXXX.",
+                "..XXXBXXX..",
+                ".XXOXBXOXX.",
+                "..XX.B.XX.."};
 
         private static final Layout LAYOUT = new Layout(C, C, BELOW, ABOVE, DOOR, LENGTH - DOOR,
                 new BlockPos(C, 0, DOOR), new BlockPos(C, FLOOR, MIDDLE), 14);
@@ -197,26 +210,40 @@ final class LibraryLair extends LairDesign {
                     }
                 }
             }
-            // Not only those in this chunk, because their brackets reach into the next one.
-            for (int x = C - 14; x <= C + 14; x++) {
-                for (int z = MIDDLE - 14; z <= MIDDLE + 14; z++) {
-                    post(level, chunk, x, z);
+            for (int[] at : POSTS) {
+                if (!isWayOut(C + at[0], GALLERY, MIDDLE + at[1])) {
+                    fill(level, chunk, POST, C + at[0], FLOOR + GALLERY, MIDDLE + at[1], C + at[0], FLOOR + DOME - 1, MIDDLE + at[1]);
                 }
             }
+            // One edge of wood all the way round under the gallery, which it carries, and one under the roof.
+            Rooms.soften(this, level, chunk, new int[] {C - 14, FLOOR + GALLERY - 2, MIDDLE - 14, C + 14, FLOOR + GALLERY - 2, MIDDLE + 14},
+                    (x, y, z) -> isWayOut(x, y - FLOOR, z) || isInside(x, y - FLOOR, z) && y < FLOOR + GALLERY - 1 ? 0 : 1, (x, y, z) -> false, SHELF_STAIR);
+            Rooms.soften(this, level, chunk, new int[] {C - 14, FLOOR + DOME - 1, MIDDLE - 14, C + 14, FLOOR + DOME - 1, MIDDLE + 14},
+                    (x, y, z) -> isInside(x, y - FLOOR, z) && y < FLOOR + DOME ? 0 : 1, (x, y, z) -> isPost(x, z), SHELF_STAIR);
             Rooms.soften(this, level, chunk, new int[] {C - 14, FLOOR + DOME, MIDDLE - 14, C + 14, FLOOR + DOME + 6, MIDDLE + 14},
-                    (x, y, z) -> isInside(x, y - FLOOR, z) ? 0 : 1, Blocks.DEEPSLATE_TILE_STAIRS);
+                    (x, y, z) -> isInside(x, y - FLOOR, z) ? 0 : 1, (x, y, z) -> false, Blocks.DEEPSLATE_TILE_STAIRS);
         }
 
-        /** Parquet with a border of stone, and a carpet that the moth has been at. It lies in the floor, so that nobody trips. */
+        private static boolean isPost(int x, int z) {
+            return Arrays.stream(POSTS).anyMatch(at -> x == C + at[0] && z == MIDDLE + at[1]);
+        }
+
+        /** Whether the way in or the place of the librarian opens here. */
+        private static boolean isWayOut(int x, int up, int z) {
+            return isPassage(x, z) && up <= 4 || Math.hypot(x - C, z - APSE) <= apse(up);
+        }
+
+        /** Parquet in line with the posts, and a round carpet with a moth in it. It lies in the floor, so that nobody trips. */
         private void floor(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, double out) {
-            if (out < 7.4 && noise(x, z, 3, 3, 51) + 0.12 * chance(x, 52, z, 3) < 0.93) {
-                put(level, chunk, out > 6.4 || out > 3.3 && out < 4.2 ? Blocks.WOOL.gray() : out < 1.5 ? Blocks.WOOL.lightGray() : Blocks.WOOL.purple(), x, y, z);
-            } else if (out > 11.4) {
-                mix(level, chunk, PAVING, x, y, z);
+            if (out <= 7.4) {
+                int row = 3 - (z - MIDDLE);
+                int i = x - C + 5;
+                char sign = row >= 0 && row < CARPET.length && i >= 0 && i < 11 ? CARPET[row].charAt(i) : '.';
+                put(level, chunk, sign == 'X' ? Blocks.WOOL.lightGray() : sign != '.' || out > 6.4 ? Blocks.WOOL.gray() : Blocks.WOOL.purple(), x, y, z);
             } else if (out > 10.4) {
-                put(level, chunk, Blocks.POLISHED_TUFF, x, y, z);
+                mix(level, chunk, PAVING, x, y, z);
             } else {
-                mix(level, chunk, PARQUET, x, y, z);
+                put(level, chunk, out > 9.4 || fromPost(x, z) < 0.6 ? Blocks.DARK_OAK_PLANKS : Blocks.SPRUCE_PLANKS, x, y, z);
             }
         }
 
@@ -226,10 +253,10 @@ final class LibraryLair extends LairDesign {
                 put(level, chunk, Blocks.DARK_OAK_PLANKS, x, y, z);
             } else if (out <= 3.2) {
                 put(level, chunk, Blocks.POLISHED_TUFF, x, y, z);
-            } else if (chance(x, y, z, 13) == 0) {
+            } else if (chance(C + Math.abs(x - C), y, MIDDLE + Math.abs(z - MIDDLE), 13) == 0) {
                 put(level, chunk, Blocks.CALCITE, x, y, z);
             } else {
-                mix(level, chunk, SKY, x, y, z);
+                put(level, chunk, Blocks.DYED_TERRACOTTA.blue(), x, y, z);
             }
         }
 
@@ -237,69 +264,53 @@ final class LibraryLair extends LairDesign {
             int y = FLOOR + up;
             boolean isPost = fromPost(x, z) < 0.75;
             boolean isBoard = up == 0 || up == GALLERY - 1 || up == GALLERY || up == DOME - 1;
-            // One case has fallen in, and the rock shows behind it.
-            boolean isGone = x < C - 9 && z > MIDDLE + 2 && z < MIDDLE + 9 && up > 1 && up < 5 && chance(x, y, z, 3) > 0;
             if (isPost) {
                 put(level, chunk, up == 0 ? Blocks.POLISHED_TUFF : POST, x, y, z);
             } else if (isBoard) {
                 put(level, chunk, up == 0 ? Blocks.POLISHED_TUFF : Blocks.DARK_OAK_PLANKS, x, y, z);
-            } else if (isGone) {
-                mix(level, chunk, STONE, x, y, z);
             } else {
                 put(level, chunk, books(x, y, z, in), x, y, z);
             }
         }
 
-        /** Some full, some half eaten. Only the picture of books: the game finds none in it. */
+        /** The moth has emptied two places, and fewer books are missing further away from them. Only the picture of books: the game finds none in it. */
         private BlockState books(int x, int y, int z, Direction in) {
             BlockState state = Blocks.CHISELED_BOOKSHELF.defaultBlockState().setValue(ChiseledBookShelfBlock.FACING, in);
-            int full = 35 + (int) (75 * noise(x + 2 * y, z + y, 4, 4, 53));
+            double eaten = Math.min(Math.hypot(Math.hypot(x - C + 12, y - FLOOR - 2), z - MIDDLE - 6), Math.hypot(Math.hypot(x - C - 13, y - FLOOR - 9), z - MIDDLE + 4) + 0.5);
+            int full = (int) (96 * Math.clamp((eaten - 2) / 4, 0, 1));
             for (int slot = 0; slot < 6; slot++) {
                 state = state.setValue(ChiseledBookShelfBlock.SLOT_OCCUPIED_PROPERTIES.get(slot), chance(x + 31 * slot, y, z, 100) < full);
             }
             return state;
         }
 
-        private static Direction towards(int x, int z) {
-            return Math.abs(x - C) > Math.abs(z - MIDDLE) ? x < C ? Direction.EAST : Direction.WEST : z < MIDDLE ? AHEAD : BACK;
+        private static boolean isGallery(int x, int z) {
+            double out = Math.hypot(x - C, z - MIDDLE);
+            return out <= RADIUS && out > RADIUS - 2;
         }
 
-        /** Two blocks wide, on brackets at every post, with a low rail. Part of it has broken off. There is no way up any more. */
-        private void gallery(WorldGenLevel level, BoundingBox chunk, int x, int z) {
-            double out = Math.hypot(x - C, z - MIDDLE);
-            if (out > RADIUS || out <= RADIUS - 2) {
-                return;
+        /** The inner edge of the gallery, also across corners, so that the railing has no gap. */
+        private static boolean isRail(int x, int z) {
+            if (!isGallery(x, z) || isWayOut(x, GALLERY, z)) {
+                return false;
             }
-            int y = FLOOR + GALLERY;
-            boolean isBroken = x > C + 4 && z > MIDDLE + 5 && z < MIDDLE + 11;
-            boolean isEdge = out <= RADIUS - 1;
-            if (!isBroken || !isEdge) {
-                put(level, chunk, Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), x, y - 1, z);
-            }
-            Direction towards = towards(x, z);
-            if (!isBroken && isEdge) {
-                // An upright board on the inner side.
-                board(level, chunk, Blocks.DARK_OAK_TRAPDOOR, towards.getOpposite(), x, y, z);
-            }
-        }
-
-        /** Post and brackets under the gallery and the roof: each touches the wall behind it and what it carries. */
-        private void post(WorldGenLevel level, BoundingBox chunk, int x, int z) {
-            double out = Math.hypot(x - C, z - MIDDLE);
-            if (out > RADIUS || out <= RADIUS - 1 || fromPost(x, z) >= 0.75) {
-                return;
-            }
-            int y = FLOOR + GALLERY;
-            Direction towards = towards(x, z);
-            // Only above everybody's heads, or one could hide behind it. Below, the wall shows the same wood.
-            for (int up = GALLERY - 2; up < DOME; up++) {
-                if (up != GALLERY - 1) {
-                    put(level, chunk, POST, x, FLOOR + up, z);
+            for (int side = 0; side < 9; side++) {
+                if (Math.hypot(x + side % 3 - 1 - C, z + side / 3 - 1 - MIDDLE) <= RADIUS - 2) {
+                    return true;
                 }
             }
-            put(level, chunk, Blocks.DARK_OAK_PLANKS, x, y - 1, z);
-            stair(level, chunk, SHELF_STAIR, towards.getOpposite(), Half.TOP, x + towards.getStepX(), y - 2, z - towards.getStepZ());
-            stair(level, chunk, SHELF_STAIR, towards.getOpposite(), Half.TOP, x + towards.getStepX(), FLOOR + DOME - 1, z - towards.getStepZ());
+            return false;
+        }
+
+        /** Two blocks wide, with a railing. There is no way up any more. */
+        private void gallery(WorldGenLevel level, BoundingBox chunk, int x, int z) {
+            if (isGallery(x, z)) {
+                put(level, chunk, Blocks.DARK_OAK_SLAB.defaultBlockState().setValue(SlabBlock.TYPE, SlabType.TOP), x, FLOOR + GALLERY - 1, z);
+            }
+            if (isRail(x, z)) {
+                rail(level, chunk, Blocks.DARK_OAK_FENCE, (atX, atZ) -> isRail(atX, atZ) || isPost(atX, atZ) || !isInside(atX, GALLERY, atZ) && !isWayOut(atX, GALLERY, atZ),
+                        x, FLOOR + GALLERY, z);
+            }
         }
 
         private void chandelier(WorldGenLevel level, BoundingBox chunk) {
@@ -311,7 +322,7 @@ final class LibraryLair extends LairDesign {
                     if (out > 2.4 && out < 3.5) {
                         put(level, chunk, Blocks.DARK_OAK_PLANKS, C + x, y, MIDDLE + z);
                         if ((x + z) % 2 == 0) {
-                            candles(level, chunk, Blocks.CANDLE, C + x, y + 1, MIDDLE + z, 2 + chance(x, 54, z, 3));
+                            candles(level, chunk, Blocks.CANDLE, C + x, y + 1, MIDDLE + z, 3);
                         }
                     } else if (out <= 2.4 && (x == 0 || z == 0)) {
                         put(level, chunk, along(POST, x == 0 ? Direction.Axis.Z : Direction.Axis.X), C + x, y, MIDDLE + z);
@@ -345,6 +356,11 @@ final class LibraryLair extends LairDesign {
             }
             mix(level, chunk, WALL, C - 4, FLOOR - 2, LANDING - 1, C + 11, FLOOR + 6, LANDING + 7);
             generateAirBox(level, chunk, C - 2, 0, GATE - 1, C + 2, 4, GATE + 2);
+            for (int side : new int[] {-3, 3}) {
+                for (int step = -1; step <= steps; step++) {
+                    put(level, chunk, Blocks.POLISHED_TUFF, C + side, -Math.max(0, step), GATE + 2 + step);
+                }
+            }
             for (int step = 1; step <= steps; step++) {
                 int z = GATE + 2 + step;
                 generateAirBox(level, chunk, C - 2, -step, z, C + 2, 4 - step, z);
@@ -362,12 +378,24 @@ final class LibraryLair extends LairDesign {
             }
         }
 
+        private static boolean isPassage(int x, int z) {
+            return x <= C + 9 && (x >= C - 2 && z >= LANDING && z <= LANDING + 4 || x >= C + 5 && z > LANDING + 4 && z <= MIDDLE - 9);
+        }
+
         private void doorway(WorldGenLevel level, BoundingBox chunk) {
             int right = C + 9;
             generateAirBox(level, chunk, C - 2, FLOOR, LANDING, right, FLOOR + 4, LANDING + 4);
             generateAirBox(level, chunk, C + 5, FLOOR, LANDING + 4, right, FLOOR + 4, MIDDLE - 9);
             mix(level, chunk, PAVING, C - 2, FLOOR - 1, LANDING, right, FLOOR - 1, LANDING + 4);
             mix(level, chunk, PAVING, C + 5, FLOOR - 1, LANDING + 4, right, FLOOR - 1, MIDDLE - 10);
+            for (int x = C - 3; x <= right + 1; x++) {
+                for (int z = LANDING - 1; z < MIDDLE - 9; z++) {
+                    boolean isFoot = !isPassage(x, z) && (isPassage(x - 1, z) || isPassage(x + 1, z) || isPassage(x, z - 1) || isPassage(x, z + 1));
+                    if (isFoot && !isInside(x, 0, z) && (z >= LANDING || Math.abs(x - C) > 2)) {
+                        put(level, chunk, Blocks.POLISHED_TUFF, x, FLOOR, z);
+                    }
+                }
+            }
             hang(level, chunk, Blocks.LANTERN, C + 7, FLOOR + 4, LANDING + 3);
             hang(level, chunk, Blocks.LANTERN, C, FLOOR + 4, LANDING + 3);
             for (int x = C - 2; x <= C + 2; x++) {
@@ -401,8 +429,8 @@ final class LibraryLair extends LairDesign {
                 int top = side <= 8 ? 12 - Math.max(0, side - 2) / 2 : 5;
                 for (int y = -1; y <= top; y++) {
                     if (side > 2 || y > 4 || y < 0) {
-                        mix(level, chunk, y < 2 ? FOOT : WALL, C + x, y, GATE - 1);
-                        mix(level, chunk, WALL, C + x, y, GATE);
+                        mix(level, chunk, y < 2 ? FOOT : OLD_WALL, C + x, y, GATE - 1);
+                        mix(level, chunk, OLD_WALL, C + x, y, GATE);
                     }
                 }
                 // Slabs and stairs along the slope of the gable.
@@ -458,6 +486,11 @@ final class LibraryLair extends LairDesign {
 
         // Its place
 
+        /** How far the place of the librarian reaches at this height above the floor. */
+        private static double apse(int up) {
+            return up <= 5 ? 4.4 : 4.4 * Math.sqrt(Math.max(0, 1 - Math.pow((up - 5) / 3.6, 2)));
+        }
+
         /** Opposite the door: the desk of the librarian, and over it the cocoon that the moth came out of. */
         private void apse(WorldGenLevel level, BoundingBox chunk) {
             for (int x = C - 8; x <= C + 8; x++) {
@@ -467,11 +500,14 @@ final class LibraryLair extends LairDesign {
                         continue;
                     }
                     for (int up = -1 - SHELL; up <= 9 + SHELL; up++) {
-                        double wide = up <= 5 ? 4.4 : 4.4 * Math.sqrt(Math.max(0, 1 - Math.pow((up - 5) / 3.6, 2)));
-                        if (up >= 0 && out <= wide) {
+                        if (up >= 0 && out <= apse(up)) {
                             put(level, chunk, Blocks.AIR, x, FLOOR + up, z);
                         } else if (!isInside(x, Math.max(0, up), z) || up < 0) {
-                            mix(level, chunk, up < 0 ? PAVING : WALL, x, FLOOR + up, z);
+                            if (up == 0 || up == GALLERY - 1) {
+                                put(level, chunk, up == 0 ? Blocks.POLISHED_TUFF : Blocks.CHISELED_TUFF_BRICKS, x, FLOOR + up, z);
+                            } else {
+                                mix(level, chunk, up < 0 ? PAVING : WALL, x, FLOOR + up, z);
+                            }
                         }
                     }
                 }
@@ -500,27 +536,14 @@ final class LibraryLair extends LairDesign {
             light(level, chunk, 10, C, FLOOR + 3, APSE + 1);
         }
 
+        /** Candles in front of the posts, never in the way, and webs where the shelves are empty. */
         private void traces(WorldGenLevel level, BoundingBox chunk) {
-            for (int step = 0; step < 60; step++) {
-                // Dust, webs and candles at the foot of the shelves, never in the way.
-                double angle = Math.toRadians(step * 6);
-                int x = C + (int) Math.round(12.4 * Math.cos(angle));
-                int z = MIDDLE + (int) Math.round(12.4 * Math.sin(angle));
-                if (!isInside(x, 0, z) || !isFree(level, chunk, x, FLOOR, z) || x > C + 3 && x < C + 11 && z < MIDDLE - 7 || Math.abs(x - C) < 5 && z > MIDDLE) {
-                    continue;
-                }
-                int kind = chance(x, 55, z, 12);
-                if (kind == 0) {
-                    candles(level, chunk, Blocks.CANDLE, x, FLOOR, z, 3);
-                } else if (kind == 1) {
-                    put(level, chunk, Blocks.COBWEB, x, FLOOR, z);
-                } else if (kind == 2) {
-                    put(level, chunk, Blocks.SPRUCE_SLAB, x, FLOOR, z);
-                }
-                if (chance(x, 56, z, 7) == 0) {
-                    candles(level, chunk, Blocks.CANDLE, x, FLOOR + GALLERY, z, 3);
+            for (int[] at : POSTS) {
+                if (at[0] != 0 && !isWayOut(C + at[0], 0, MIDDLE + at[1])) {
+                    candles(level, chunk, Blocks.CANDLE, C + at[0], FLOOR, MIDDLE + at[1], 3);
                 }
             }
+            put(level, chunk, Blocks.COBWEB, C - 12, FLOOR, MIDDLE + 5);
         }
     }
 }

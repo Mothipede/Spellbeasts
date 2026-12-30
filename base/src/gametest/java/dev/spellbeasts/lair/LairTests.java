@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.places.PlaceTests;
 import dev.spellbeasts.map.MapsModule;
 import dev.spellbeasts.test.Fixtures;
+import java.lang.reflect.Proxy;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -36,6 +37,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
+import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSource;
 import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterLists;
@@ -43,7 +45,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
 import net.minecraft.world.level.block.FallingBlock;
-import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.NoiseBasedChunkGenerator;
@@ -153,6 +154,7 @@ public final class LairTests {
         whole.forEach((pos, state) -> helper.assertValueEqual(connected(level, pos), state, name + "built in chunks, at " + pos));
 
         PlaceTests.nothingFloats(helper, level, name, lair.land);
+        PlaceTests.stairsJoin(helper, level, name, lair.land);
         lavaStaysIn(helper, level, name, lair.land);
         for (BlockPos pos : blocks(lair.land)) {
             helper.assertFalse(level.getBlockState(pos).getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below())),
@@ -640,7 +642,7 @@ public final class LairTests {
             for (BoundingBox chunk : chunks) {
                 for (LairPiece piece : pieces) {
                     if (piece.getBoundingBox().intersects(chunk)) {
-                        piece.postProcess(level, level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunk,
+                        piece.postProcess(asWhenNew(level), level.structureManager(), level.getChunkSource().getGenerator(), level.getRandom(), chunk,
                                 ChunkPos.containing(chunk.getCenter()), door);
                     }
                 }
@@ -663,10 +665,20 @@ public final class LairTests {
         return BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ());
     }
 
-    /** Fences, bars and the corners of stairs join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
+    /** Here blocks that stand side by side are fitted to each other at once. A new world leaves them as they were placed, and so does this. */
+    private static WorldGenLevel asWhenNew(ServerLevel level) {
+        return (WorldGenLevel) Proxy.newProxyInstance(WorldGenLevel.class.getClassLoader(), new Class<?>[] {WorldGenLevel.class}, (proxy, method, args) -> {
+            if (method.getName().equals("setBlock")) {
+                args[2] = (int) args[2] | Block.UPDATE_KNOWN_SHAPE;
+            }
+            return method.invoke(level, args);
+        });
+    }
+
+    /** Fences and bars join up with what stands beside them. Here that depends on which was built first, in a new world it doesn't. */
     private static BlockState connected(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof CrossCollisionBlock || state.getBlock() instanceof StairBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
+        return state.getBlock() instanceof CrossCollisionBlock ? Block.updateFromNeighbourShapes(state, level, pos) : state;
     }
 
     private static boolean isOpen(ServerLevel level, BlockPos pos) {

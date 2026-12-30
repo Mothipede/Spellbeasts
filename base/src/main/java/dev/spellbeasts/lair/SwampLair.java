@@ -469,7 +469,7 @@ final class SwampLair extends LairDesign {
             candles(level, chunk, C - 1, 1, SCREEN - 1, 4);
             // Benches, thrown on a heap.
             for (int i = 0; i < 3; i++) {
-                stair(level, chunk, look.roofStairs, i == 1 ? AHEAD : Direction.WEST, i == 2 ? Half.TOP : Half.BOTTOM, C - 8 + i, i == 2 ? 1 : 0, SCREEN - 1);
+                stair(level, chunk, look.roofStairs, i == 1 ? Direction.EAST : Direction.WEST, i == 2 ? Half.TOP : Half.BOTTOM, C - 8 + i, i == 2 ? 1 : 0, SCREEN - 1);
             }
             put(level, chunk, look.plank, C - 6, 0, SCREEN - 1);
             put(level, chunk, Blocks.COBWEB, C - 10, 3, SCREEN - 1);
