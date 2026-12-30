@@ -363,7 +363,7 @@ public final class FortressTests {
     @GameTest(maxTicks = 200)
     public void piecesStayInTheChunkTheyAreGiven(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
-        BlockPos door = new BlockPos(36004, 100, 4);
+        BlockPos door = new BlockPos(37012, 100, 4);
         ChunkPos chunk = ChunkPos.containing(door);
         BoundingBox around = new BoundingBox(chunk.getMinBlockX() - 16, 60, chunk.getMinBlockZ() - 16, chunk.getMaxBlockX() + 16, 125, chunk.getMaxBlockZ() + 16);
         load(level, around, true);

@@ -33,6 +33,7 @@ public final class MapsModule {
     }
 
     public static void register() {
+        Pawprints.register();
         MapTrail.register();
         CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
             for (BeastGroup group : BeastGroup.values()) {

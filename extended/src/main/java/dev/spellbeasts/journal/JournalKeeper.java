@@ -73,6 +73,7 @@ public final class JournalKeeper {
         JournalItem.register();
         ServerLivingEntityEvents.AFTER_DAMAGE.register((victim, source, base, taken, blocked) -> afterBlow(victim, source, taken > 0));
         ServerLivingEntityEvents.AFTER_DEATH.register(JournalKeeper::afterDeath);
+        Fighter.TRICK_WORKED.register(JournalKeeper::trickWorked);
         Tracks.PRINT_FOUND.register(JournalKeeper::printFound);
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 == 0) {

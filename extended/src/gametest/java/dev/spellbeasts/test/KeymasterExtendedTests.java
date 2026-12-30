@@ -516,10 +516,12 @@ public final class KeymasterExtendedTests {
         });
     }
 
-    /** An egg, a command or a hold makes the one with the ring of keys. */
+    /** A hold makes the one with the ring of keys. An egg or a command gives him a fortress. */
     @GameTest
     public void withoutAFortressHeKeepsAHold(GameTestHelper helper) {
         Keymaster keymaster = KeymasterTests.keymaster(helper, MIDDLE);
+        helper.assertTrue(keymaster instanceof FortressKeymaster master && master.fortress() != null, "He should have a fortress");
+        keymaster.keepHold();
         helper.assertTrue(keymaster instanceof FortressKeymaster master && master.fortress() == null, "He should have no fortress");
         keymaster.discard();
         helper.succeed();
