@@ -260,7 +260,9 @@ public final class MapTests {
         Fixtures.floor(helper);
         ServerPlayer player = Fixtures.player(helper, MIDDLE);
         ItemStack map = LairMapItem.of(BeastGroup.SNOW);
-        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, player.chunkPosition(), player.blockPosition()));
+        // The next chunk, because the test above may have put its lair into this one, right beside the player.
+        ChunkPos here = player.chunkPosition();
+        map.set(MapsModule.TARGET, new LairTarget(helper.getLevel().dimension(), LAIR, new ChunkPos(here.x() + 1, here.z() + 1), player.blockPosition()));
         player.getInventory().setItem(20, map);
         helper.succeedWhen(() -> {
             helper.assertFalse(player.getInventory().getItem(20).isEmpty(), "The map is used up");
