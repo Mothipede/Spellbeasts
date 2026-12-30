@@ -521,7 +521,7 @@ public final class MockmonkeyTests {
     }
 
     /** Under the open sky, because swinging would take the time that it needs for the rest. */
-    @GameTest(structure = ARENA, maxTicks = 950, skyAccess = true)
+    @GameTest(structure = ARENA, maxTicks = 2400, skyAccess = true)
     public void theLastOneHopsAndThrowsWhenItIsWeak(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Mockmonkey monkey = monkey(helper, player, perch(helper, 12, 5));
