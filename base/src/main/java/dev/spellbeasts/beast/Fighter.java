@@ -12,6 +12,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
@@ -23,11 +24,14 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AnimationState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -47,6 +51,7 @@ import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -101,6 +106,8 @@ public abstract class Fighter extends Monster {
     private static final int KEEPS_AWAY_AFTER = 60;
     private static final double SEES_EATING = 10;
     private static final int RETREAT_AFTER_SECONDS = 5;
+    /** Of all the health it lost, the part that players have to take with blows of their own for a win. */
+    private static final float FAIR_SHARE = 0.75F;
     public static final int BURN_CREDIT = 15 * 20;
     protected static final Identifier MANY_PLAYERS = Spellbeasts.id("many_players");
 
@@ -148,6 +155,13 @@ public abstract class Fighter extends Monster {
     private boolean byChance;
     /** Everyone the current strike has hit already. */
     private final Set<Entity> struck = new HashSet<>();
+    /** The health that players took with blows of their own, and all that it lost otherwise. */
+    private float foughtDamage;
+    private float otherDamage;
+    /** Whether the last blow was a player's own, and whose the last one of those was. */
+    private boolean wasFought;
+    private @Nullable UUID foughtBy;
+
     protected Fighter(EntityType<? extends Fighter> entityType, Level level) {
         super(entityType, level);
     }
@@ -624,6 +638,63 @@ public abstract class Fighter extends Monster {
         return responsible;
     }
 
+    // Being beaten
+
+    @Override
+    protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
+        if (getHealth() >= getMaxHealth()) {
+            // It has healed, so what was done to it before no longer matters.
+            foughtDamage = 0;
+            otherDamage = 0;
+        }
+        float before = getHealth();
+        super.actuallyHurt(level, source, damageTaken(source, amount));
+        count(source, before - getHealth());
+        if (source.isDirect() && source.getEntity() != null && source.getEntity() == getTarget() && !isOpen()
+                && ++blows == PATIENCE && isImpatient()) {
+            rest = Math.min(rest, STARTLED);
+        }
+    }
+
+    /** Remembers whether this was a blow of a player's own. Lava, traps, explosions and pets are none, whoever set them up. */
+    private void count(DamageSource source, float lost) {
+        if (source.getEntity() == this) {
+            return;
+        }
+        // What a blow leaves behind goes on hurting for a while, and no longer says whose it was.
+        boolean goesOn = source.is(DamageTypes.ON_FIRE) || source.is(DamageTypes.MAGIC) || source.is(DamageTypes.WITHER)
+                || source.is(DamageTypes.LIGHTNING_BOLT);
+        if (!goesOn) {
+            wasFought = source.getEntity() instanceof Player
+                    && (!source.is(DamageTypeTags.IS_EXPLOSION) || source.getDirectEntity() instanceof Projectile);
+            if (wasFought) {
+                foughtBy = source.getEntity().getUUID();
+            }
+        }
+        if (wasFought) {
+            foughtDamage += lost;
+        } else {
+            otherDamage += lost;
+        }
+    }
+
+    /** The player who beat it, once it is dead. Null if too much of its health was lost to anything but the blows of players. */
+    public final @Nullable ServerPlayer winner() {
+        return foughtBy != null && foughtDamage >= FAIR_SHARE * (foughtDamage + otherDamage)
+                && level().getPlayerByUUID(foughtBy) instanceof ServerPlayer player ? player : null;
+    }
+
+    /** What died without a fight leaves nothing, or lava would win every lair and every camp. */
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return super.shouldDropLoot(level) && winner() != null;
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return super.shouldDropExperience() && winner() != null;
+    }
+
     // Open
 
     /**
@@ -701,15 +772,6 @@ public abstract class Fighter extends Monster {
      */
     protected float damageTaken(DamageSource source, float amount) {
         return isOpen() ? amount * 2 : amount;
-    }
-
-    @Override
-    protected void actuallyHurt(ServerLevel level, DamageSource source, float amount) {
-        super.actuallyHurt(level, source, damageTaken(source, amount));
-        if (source.isDirect() && source.getEntity() != null && source.getEntity() == getTarget() && !isOpen()
-                && ++blows == PATIENCE && isImpatient()) {
-            rest = Math.min(rest, STARTLED);
-        }
     }
 
     // Animation
@@ -929,12 +991,16 @@ public abstract class Fighter extends Monster {
         super.addAdditionalSaveData(output);
         output.putInt("BeastLevel", beastLevel());
         output.putBoolean("SecondSkin", showsSecondSkin());
+        output.putFloat("FoughtDamage", foughtDamage);
+        output.putFloat("OtherDamage", otherDamage);
     }
 
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         setSecondSkin(input.getBooleanOr("SecondSkin", false));
+        foughtDamage = input.getFloatOr("FoughtDamage", 0);
+        otherDamage = input.getFloatOr("OtherDamage", 0);
         // Health and size were saved with the attributes, so only the number itself is missing.
         input.getInt("BeastLevel").ifPresent(saved -> {
             // Commands can write any number here, but the tables end at the highest level.

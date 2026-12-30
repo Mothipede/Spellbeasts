@@ -1,0 +1,35 @@
+{
+  "parent": "spellbeasts:camp",
+  "criteria": {
+    "hold": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "spellbeasts:keymaster_hold"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hold"
+    ]
+  ],
+  "display": {
+    "title": {
+      "translate": "advancements.spellbeasts.hold.title"
+    },
+    "description": {
+      "translate": "advancements.spellbeasts.hold.description"
+    },
+    "icon": {
+      "id": "minecraft:polished_blackstone_bricks"
+    }
+  }
+}

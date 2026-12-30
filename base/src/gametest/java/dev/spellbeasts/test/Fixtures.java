@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.map.Pawprints;
+import dev.spellbeasts.map.TrailRunes;
 import io.netty.channel.embedded.EmbeddedChannel;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +15,7 @@ import java.util.concurrent.locks.LockSupport;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
@@ -27,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -71,8 +74,16 @@ public final class Fixtures {
 
     /** The pawprints shown to the player since the last call, from the player to the beast. */
     public static List<ClientboundLevelParticlesPacket> prints(ServerPlayer player) {
-        return take(player, ClientboundLevelParticlesPacket.class).stream()
-                .filter(packet -> packet.particle().getType() == Pawprints.PAWPRINT).toList();
+        return particles(player, Pawprints.PAWPRINT);
+    }
+
+    /** The runes of a map shown to the player since the last call, from the player to the lair. */
+    public static List<ClientboundLevelParticlesPacket> runes(ServerPlayer player) {
+        return particles(player, TrailRunes.RUNE);
+    }
+
+    private static List<ClientboundLevelParticlesPacket> particles(ServerPlayer player, ParticleType<?> kind) {
+        return take(player, ClientboundLevelParticlesPacket.class).stream().filter(packet -> packet.particle().getType() == kind).toList();
     }
 
     /** The packets of this kind sent to the player since the last call. Forgets all the others. */
@@ -136,6 +147,11 @@ public final class Fixtures {
     /** Kills it with a blow from the player's main hand. */
     public static void kill(ServerPlayer player, BeastEntity beast) {
         beast.hurtServer(player.level(), player.damageSources().playerAttack(player), 10000);
+    }
+
+    /** A player's own blow that kills whatever it hits, however well it is protected. */
+    public static DamageSource deadlyBlow(ServerPlayer player) {
+        return new DamageSource(player.damageSources().genericKill().typeHolder(), player);
     }
 
     public static int count(GameTestHelper helper, Item item) {

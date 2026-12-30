@@ -3,6 +3,7 @@ package dev.spellbeasts.places;
 import dev.spellbeasts.beast.Fighter;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -22,6 +23,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CandleBlock;
 import net.minecraft.world.level.block.LecternBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.PipeBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
@@ -58,6 +61,22 @@ public abstract class BuiltPiece extends StructurePiece {
     protected void addAdditionalSaveData(StructurePieceSerializationContext context, CompoundTag tag) {
     }
 
+    /**
+     * Two of the four directions mirror a piece. For stairs that face along x the game then forgets that a corner to the left is
+     * now one to the right, so this swaps them.
+     */
+    @Override
+    protected void placeBlock(WorldGenLevel level, BlockState state, int x, int y, int z, BoundingBox chunk) {
+        boolean isWrong = getMirror() != Mirror.NONE && state.getBlock() instanceof StairBlock && state.getValue(StairBlock.FACING).getAxis() == Direction.Axis.X;
+        super.placeBlock(level, isWrong ? state.setValue(StairBlock.SHAPE, switch (state.getValue(StairBlock.SHAPE)) {
+            case INNER_LEFT -> StairsShape.INNER_RIGHT;
+            case INNER_RIGHT -> StairsShape.INNER_LEFT;
+            case OUTER_LEFT -> StairsShape.OUTER_RIGHT;
+            case OUTER_RIGHT -> StairsShape.OUTER_LEFT;
+            case STRAIGHT -> StairsShape.STRAIGHT;
+        }) : state, x, y, z, chunk);
+    }
+
     protected final void fill(WorldGenLevel level, BoundingBox chunk, Block block, int x0, int y0, int z0, int x1, int y1, int z1) {
         BlockState state = block.defaultBlockState();
         generateBox(level, chunk, x0, y0, z0, x1, y1, z1, state, state, false);
@@ -74,7 +93,7 @@ public abstract class BuiltPiece extends StructurePiece {
                 for (int z = z0; z <= z1; z++) {
                     BlockPos pos = getWorldPos(x, y, z);
                     boolean isPatch = roll(Math.floorDiv(pos.getX(), 3), Math.floorDiv(pos.getY(), 2), Math.floorDiv(pos.getZ(), 3), 5) < 2;
-                    boolean isWorn = roll(pos.getX(), pos.getY(), pos.getZ(), 20) < (isPatch ? 11 : 1);
+                    boolean isWorn = !worn.isEmpty() && roll(pos.getX(), pos.getY(), pos.getZ(), 20) < (isPatch ? 11 : 1);
                     put(level, chunk, isWorn ? worn.get(roll(pos.getZ(), pos.getY(), pos.getX(), worn.size())) : main, x, y, z);
                 }
             }
@@ -104,6 +123,25 @@ public abstract class BuiltPiece extends StructurePiece {
     /** A board upright against a wall, for shutters, boxes and tables. @param facing away from the wall */
     protected final void board(WorldGenLevel level, BoundingBox chunk, Block trapdoor, Direction facing, int x, int y, int z) {
         placeBlock(level, trapdoor.defaultBlockState().setValue(TrapDoorBlock.FACING, facing).setValue(TrapDoorBlock.OPEN, true), x, y, z, chunk);
+    }
+
+    /** Where something stands, or any other question about a column of the piece. */
+    public interface Spot {
+        boolean at(int x, int z);
+    }
+
+    /**
+     * One post of a railing, joined to its neighbours as the game would. Railings that turn or run round something need fences: a
+     * trapdoor covers one side of its block only and leaves a gap at every corner.
+     *
+     * @param joins the rest of the railing, and the walls and posts that it ends at
+     */
+    protected final void rail(WorldGenLevel level, BoundingBox chunk, Block fence, Spot joins, int x, int y, int z) {
+        BlockState state = fence.defaultBlockState();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            state = state.setValue(PipeBlock.PROPERTY_BY_DIRECTION.get(side), joins.at(x + side.getStepX(), z - side.getStepZ()));
+        }
+        placeBlock(level, state, x, y, z, chunk);
     }
 
     /**
@@ -182,13 +220,13 @@ public abstract class BuiltPiece extends StructurePiece {
         }
     }
 
-    /** Places a lectern with a book of one page on it. */
-    public static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, Component title, Component text) {
+    /** Places a lectern with a book on it. */
+    public static void lectern(WorldGenLevel level, BlockPos pos, Direction facing, Component title, Component... pages) {
         level.setBlock(pos, Blocks.LECTERN.defaultBlockState().setValue(LecternBlock.FACING, facing).setValue(LecternBlock.HAS_BOOK, true), Block.UPDATE_CLIENTS);
         if (level.getBlockEntity(pos) instanceof LecternBlockEntity lectern) {
             ItemStack book = new ItemStack(Items.WRITTEN_BOOK);
             book.set(DataComponents.WRITTEN_BOOK_CONTENT, new WrittenBookContent(Filterable.passThrough(""), "", 0,
-                List.of(Filterable.passThrough(text)), true));
+                Stream.of(pages).map(Filterable::passThrough).toList(), true));
             // A book's own title can't be translated, so the item name carries it.
             book.set(DataComponents.ITEM_NAME, title);
             lectern.setBook(book);

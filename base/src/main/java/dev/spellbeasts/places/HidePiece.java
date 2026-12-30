@@ -1,7 +1,7 @@
 package dev.spellbeasts.places;
 
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
-import dev.spellbeasts.beast.BeastTypes;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,7 +86,7 @@ final class HidePiece extends PlacePiece {
             }
         }
         drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState(), MIDDLE + 1, 11);
-        drop(level, chunk, Blocks.BONE_BLOCK.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.X), MIDDLE - 1, 12);
+        drop(level, chunk, Blocks.CALCITE_SLAB.defaultBlockState(), MIDDLE - 1, 12);
         // A straw figure to practise on from above.
         drop(level, chunk, Blocks.HAY_BLOCK.defaultBlockState(), 10, 11);
         drop(level, chunk, Blocks.TARGET.defaultBlockState(), 10, 11);
@@ -285,13 +285,14 @@ final class HidePiece extends PlacePiece {
         placeBlock(level, bed.setValue(BedBlock.PART, BedPart.HEAD), EAST - 1, y, REAR + 1, chunk);
         placeBlock(level, bed.setValue(BedBlock.PART, BedPart.FOOT), EAST - 1, y, REAR + 2, chunk);
         // Only from data that is there already, because the world is still being made.
-        List<BeastType<?>> local = BeastTypes.onLandIn(level.getBiome(world(MIDDLE, 0, MIDDLE)));
+        List<BeastType<?>> local = BeastGroup.onLandIn(level.getBiome(world(MIDDLE, 0, MIDDLE)));
         BlockPos desk = world(EAST - 1, y, FRONT - 1);
         if (!local.isEmpty() && chunk.isInside(desk)) {
             BeastType<?> beast = local.get(random.nextInt(local.size()));
+            // Its tracks, but not its name. Finding out which beast that is belongs to the hunt.
             String notes = "journal.spellbeasts." + beast.id().getPath();
             lectern(level, desk, getOrientation().getOpposite(), Component.translatable("book.spellbeasts.hunters_notes.title"),
-                    Component.translatable("book.spellbeasts.hunters_notes.text", beast.displayName(),
+                    Component.translatable("book.spellbeasts.hunters_notes.text",
                             Component.translatable(notes + ".signs"), Component.translatable(notes + ".hint")));
         }
     }

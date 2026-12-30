@@ -2,6 +2,7 @@ package dev.spellbeasts.places;
 
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.binder.Catcher;
@@ -19,18 +20,21 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.locale.Language;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.entity.LecternBlockEntity;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSerializationContext;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
@@ -165,6 +169,29 @@ public final class PlaceTests {
         }
     }
 
+    /**
+     * Every stair has the shape that the game would give it here. Otherwise it leaves a hole, and turns as soon as somebody touches a
+     * block beside it. Only the corner of a wall may be filled where the game wouldn't: with something solid on both of its sides.
+     */
+    public static void stairsJoin(GameTestHelper helper, ServerLevel level, String name, BoundingBox around) {
+        for (BlockPos pos : blocks(around)) {
+            BlockState state = level.getBlockState(pos);
+            if (state.getBlock() instanceof StairBlock) {
+                StairsShape shape = state.getValue(StairBlock.SHAPE);
+                Direction facing = state.getValue(StairBlock.FACING);
+                boolean isCorner = shape == StairsShape.INNER_LEFT && isWhole(level, pos, facing) && isWhole(level, pos, facing.getCounterClockWise())
+                        || shape == StairsShape.INNER_RIGHT && isWhole(level, pos, facing) && isWhole(level, pos, facing.getClockWise());
+                if (!isCorner) {
+                    helper.assertValueEqual(state, Block.updateFromNeighbourShapes(state, level, pos), name + "the stair at " + pos.immutable());
+                }
+            }
+        }
+    }
+
+    private static boolean isWhole(ServerLevel level, BlockPos pos, Direction side) {
+        return level.getBlockState(pos.relative(side)).isFaceSturdy(level, pos.relative(side), side.getOpposite());
+    }
+
     private static boolean holdsChain(ServerLevel level, BlockPos pos, Direction.Axis axis) {
         BlockState state = level.getBlockState(pos);
         return state.getBlock() instanceof ChainBlock ? state.getValue(ChainBlock.AXIS) == axis : isThing(level, pos);
@@ -176,7 +203,7 @@ public final class PlaceTests {
 
     private static boolean isThing(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
-        return !state.isAir() && !state.liquid();
+        return !state.isAir() && !state.liquid() && !state.is(Blocks.LIGHT);
     }
 
     private static RandomizableContainerBlockEntity store(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {
@@ -198,7 +225,7 @@ public final class PlaceTests {
     }
 
     private static void hasMap(GameTestHelper helper, ServerLevel level, String name, PlacePiece piece) {
-        // Exactly as the game makes them elsewhere, or it would show the wrong colour.
+        // Exactly as the game makes them elsewhere.
         helper.assertTrue(store(helper, level, name, piece).hasAnyMatching(stack -> LairMapItem.groupOf(stack) != null
                 && ItemStack.isSameItemSameComponents(stack, LairMapItem.of(LairMapItem.groupOf(stack)))), name + "no map to a lair");
     }
@@ -241,6 +268,30 @@ public final class PlaceTests {
             // Otherwise two neighbours could look the same.
             helper.assertValueEqual(((PlaceStructure) structure).cell(), ((RandomSpreadStructurePlacement) set.placement()).spacing(), "cell of " + name);
         }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void everyLoreBookHasItsText(GameTestHelper helper) {
+        for (int book = 1; book <= 4; book++) {
+            for (String part : List.of("title", "1", "2", "3")) {
+                String key = "book.spellbeasts.archivists." + book + "." + part;
+                helper.assertTrue(Language.getInstance().has(key), key + " is missing");
+            }
+        }
+        helper.succeed();
+    }
+
+    /** Whatever lives around a hide, its hunter has seen the tracks. */
+    @GameTest
+    public void theHunterKnowsEveryBeastOnLand(GameTestHelper helper) {
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.BIOME).listElements().flatMap(biome -> BeastGroup.onLandIn(biome).stream())
+                .distinct().forEach(beast -> {
+                    for (String part : List.of(".signs", ".hint")) {
+                        String key = "journal.spellbeasts." + beast.id().getPath() + part;
+                        helper.assertTrue(Language.getInstance().has(key), key + " is missing");
+                    }
+                });
         helper.succeed();
     }
 

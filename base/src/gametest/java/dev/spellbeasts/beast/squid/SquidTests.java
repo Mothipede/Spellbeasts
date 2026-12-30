@@ -235,8 +235,10 @@ public final class SquidTests {
     @GameTest(structure = ARENA, maxTicks = 160)
     public void aRareOneGraspsAndThenCrushes(GameTestHelper helper) {
         ServerPlayer player = onLand(helper, 3);
-        Squid squid = squid(helper, player, true);
+        Squid squid = squid(helper, null, true);
+        // Before the fight, which gives it more for every other player around, those of the next test included.
         helper.assertValueEqual(squid.getMaxHealth(), HEALTH * 1.5F, "health of a rare one");
+        squid.setTarget(player);
         Poses.attack(squid, Squid.GRASP);
         float[] lost = {0, 0};
         // The crush alone would kill someone without armour.

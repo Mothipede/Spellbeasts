@@ -54,6 +54,11 @@ public enum MapStrength implements StringRepresentable {
         return range;
     }
 
+    /** How much land it shows, as the game counts it: 256, 512 or 1024 blocks across. */
+    byte mapScale() {
+        return (byte) (ordinal() + 1);
+    }
+
     /** {@code map_strength.spellbeasts.<name>} */
     public Component displayName() {
         return Component.translatable("map_strength.spellbeasts." + name);

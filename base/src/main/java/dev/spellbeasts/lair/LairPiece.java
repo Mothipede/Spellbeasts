@@ -58,7 +58,7 @@ public abstract class LairPiece extends BuiltPiece {
      * @param home       where the beast waits, or null if it is in another piece. At the height of its feet
      * @param homeRadius how far from there the beast goes, in blocks. Its room should lie within
      */
-    protected record Layout(int left, int right, int below, int above, int before, int behind,
+    public record Layout(int left, int right, int below, int above, int before, int behind,
                             BlockPos entrance, @Nullable BlockPos home, int homeRadius) {
     }
 
@@ -110,8 +110,10 @@ public abstract class LairPiece extends BuiltPiece {
         return layout.homeRadius;
     }
 
-    /** The room in which one fights the beast. Nothing in it may be in the way of its attacks. */
-    abstract Arena arena();
+    /** The room in which one fights the beast. Nothing in it may be in the way of its attacks. Null for places of others that are built in the same way. */
+    Arena arena() {
+        return null;
+    }
 
     /** From the coordinates of the piece to those of the world. */
     final BlockPos inWorld(BlockPos pos) {
@@ -167,6 +169,7 @@ public abstract class LairPiece extends BuiltPiece {
     }
 
     /** What walls are made of: mostly the first block, and the worn ones in patches. */
+    /** What a wall is made of. With one block alone it is in good condition, which is the rule for rooms that somebody built. */
     public record Mix(Block main, List<Block> worn) {
         public static Mix of(Block main, Block... worn) {
             return new Mix(main, List.of(worn));
@@ -188,6 +191,12 @@ public abstract class LairPiece extends BuiltPiece {
                 }
             }
         }
+    }
+
+    /** A floor on which the worn blocks lie in large patches, the later ones of the mix in the middle of each. */
+    protected final void ground(WorldGenLevel level, BoundingBox chunk, Mix mix, int x, int y, int z) {
+        double worn = (noise(x, z, 5, 5, 97) - 0.6) / 0.4 * mix.worn.size();
+        put(level, chunk, worn <= 0 ? mix.main : mix.worn.get(Math.min(mix.worn.size() - 1, (int) worn)), x, y, z);
     }
 
     protected final void put(WorldGenLevel level, BoundingBox chunk, BlockState state, int x, int y, int z) {

@@ -78,7 +78,7 @@ public final class CampTests {
     }
 
     private static List<BlockPos> find(ServerLevel level, BlockPos corner, Predicate<BlockState> what) {
-        return BlockPos.betweenClosedStream(corner, corner.offset(24, 14, 24)).filter(pos -> what.test(level.getBlockState(pos)))
+        return BlockPos.betweenClosedStream(corner, corner.offset(38, 20, 38)).filter(pos -> what.test(level.getBlockState(pos)))
                 .map(BlockPos::immutable).toList();
     }
 
@@ -88,10 +88,10 @@ public final class CampTests {
         load(level, CAMP, true);
         ServerPlayer opener = Fixtures.player(helper, MIDDLE);
         helper.runAfterDelay(LOADING, () -> {
-            BlockPos end = CAMP.offset(24, -1, 24);
+            BlockPos end = CAMP.offset(38, -1, 38);
             fill(level, CAMP.below(2), end, Blocks.DIRT);
             BinderCommands.buildCamp(level, CAMP, Direction.SOUTH, 0, true);
-            for (BlockPos pos : BlockPos.betweenClosed(CAMP.offset(4, -1, 4), end.offset(-4, 0, -4))) {
+            for (BlockPos pos : BlockPos.betweenClosed(CAMP.offset(10, -1, 10), end.offset(-10, 0, -10))) {
                 helper.assertFalse(level.getBlockState(pos).is(BlockTags.SUPPORTS_VEGETATION), "A tree could grow in the camp at " + pos);
             }
             helper.assertValueEqual(at(level, CAMP, Catcher.class).size(), 2, "Catchers");
@@ -107,6 +107,13 @@ public final class CampTests {
             BlockPos barrel = find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst();
             BarrelBlockEntity stores = (BarrelBlockEntity) level.getBlockEntity(barrel);
             stores.unpackLootTable(null);
+            helper.assertTrue(stores.getLootTable() != null && !stores.canOpen(opener), "It should be locked as long as they live");
+        });
+        helper.runAfterDelay(LOADING + 95, () -> {
+            at(level, CAMP, Binder.class).forEach(Entity::discard);
+            BarrelBlockEntity stores = (BarrelBlockEntity) level.getBlockEntity(find(level, CAMP, state -> state.is(Blocks.BARREL)).getFirst());
+            helper.assertTrue(stores.canOpen(opener), "With nobody left it should open");
+            stores.unpackLootTable(null);
             int stacks = 0;
             int treasure = 0;
             for (int slot = 0; slot < stores.getContainerSize(); slot++) {
@@ -117,6 +124,10 @@ public final class CampTests {
             helper.assertTrue(stacks >= 4, "Only " + stacks + " stacks in the barrel");
             helper.assertTrue(treasure >= 1, "No treasure in the barrel");
             helper.assertTrue(stores.hasAnyMatching(stack -> stack.is(RuneItems.FRAGMENT)), "No rune fragments in the barrel");
+            helper.assertTrue(find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).isEmpty(), "That side should be down");
+            Fixtures.leave(opener);
+            clear(level, CAMP);
+            helper.succeed();
         });
         helper.runAfterDelay(LOADING + 25, () -> {
             BeastEntity beast = at(level, CAMP, BeastEntity.class).getFirst();
@@ -145,12 +156,6 @@ public final class CampTests {
                 helper.assertTrue(beast.getTarget() instanceof Binder, "It should go for the Binders first, not for " + beast.getTarget());
             });
         }
-        helper.runAfterDelay(LOADING + 95, () -> {
-            helper.assertTrue(find(level, CAMP, state -> state.getBlock() instanceof DoorBlock).isEmpty(), "That side should be down");
-            Fixtures.leave(opener);
-            clear(level, CAMP);
-            helper.succeed();
-        });
     }
 
     private static void fill(ServerLevel level, BlockPos from, BlockPos to, Block block) {
@@ -289,12 +294,14 @@ public final class CampTests {
 
     // Drops
 
-    static DamageSource kill(GameTestHelper helper) {
-        return helper.getLevel().damageSources().genericKill();
+    /** A player kills many of them. Checks how often this item dropped. */
+    static void drops(GameTestHelper helper, EntityType<? extends Binder> type, Item item, int least, int most) {
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        drops(helper, type, player.damageSources().playerAttack(player), item, least, most);
+        Fixtures.leave(player);
     }
 
-    /** Kills many of them and checks how often this item dropped. */
-    static void drops(GameTestHelper helper, EntityType<? extends Binder> type, DamageSource source, Item item, int least, int most) {
+    private static void drops(GameTestHelper helper, EntityType<? extends Binder> type, DamageSource source, Item item, int least, int most) {
         Fixtures.floor(helper);
         for (int i = 0; i < 40; i++) {
             helper.spawn(type, MIDDLE).hurtServer(helper.getLevel(), source, 10000);
@@ -309,7 +316,7 @@ public final class CampTests {
     @GameTest
     public void catchersDropChains(GameTestHelper helper) {
         // 0 to 2 each.
-        drops(helper, BinderModule.CATCHER, kill(helper), Items.IRON_CHAIN, 20, 60);
+        drops(helper, BinderModule.CATCHER, Items.IRON_CHAIN, 20, 60);
     }
 
     @GameTest
@@ -325,17 +332,63 @@ public final class CampTests {
     @GameTest
     public void guardsDropIron(GameTestHelper helper) {
         // 0 or 1 each.
-        drops(helper, BinderModule.GUARD, kill(helper), Items.IRON_INGOT, 8, 32);
+        drops(helper, BinderModule.GUARD, Items.IRON_INGOT, 8, 32);
     }
 
     @GameTest
     public void scribesDropInk(GameTestHelper helper) {
-        drops(helper, BinderModule.SCRIBE, kill(helper), Items.INK_SAC, 20, 60);
+        drops(helper, BinderModule.SCRIBE, Items.INK_SAC, 20, 60);
     }
 
     @GameTest
     public void bindersDropRuneFragments(GameTestHelper helper) {
-        // 0 or 1 each.
-        drops(helper, BinderModule.SCRIBE, kill(helper), RuneItems.FRAGMENT, 8, 32);
+        // 1 or 2 each.
+        drops(helper, BinderModule.SCRIBE, RuneItems.FRAGMENT, 45, 75);
+    }
+
+    @GameTest
+    public void bindersDropNothingWithoutAFight(GameTestHelper helper) {
+        drops(helper, BinderModule.CATCHER, helper.getLevel().damageSources().lava(), RuneItems.FRAGMENT, 0, 0);
+    }
+
+    /** They leave everyone alone, but whoever hits one has the whole camp to deal with. */
+    @GameTest(maxTicks = 200)
+    public void bindersOnlyFightWhoeverHitsOne(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos camp = new BlockPos(38008, 80, 8);
+        load(level, camp, true);
+        ServerPlayer player = Fixtures.player(helper, MIDDLE);
+        List<Binder> binders = new ArrayList<>();
+        helper.runAfterDelay(LOADING, () -> {
+            fill(level, camp.offset(-8, -1, -8), camp.offset(8, -1, 8), Blocks.STONE);
+            for (EntityType<? extends Binder> type : List.of(BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE)) {
+                Binder binder = type.create(level, EntitySpawnReason.STRUCTURE);
+                binder.setBeastLevel(3);
+                binder.snapTo(Vec3.atBottomCenterOf(camp.offset(binders.size() * 3 - 3, 0, 0)), 0, 0);
+                binder.setHomeTo(camp, 18);
+                level.addFreshEntity(binder);
+                binders.add(binder);
+            }
+            player.snapTo(Vec3.atBottomCenterOf(camp.south(4)), 180, 0);
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 1000, 4));
+        });
+        helper.runAfterDelay(LOADING + 60, () -> {
+            binders.forEach(binder -> helper.assertTrue(binder.getTarget() == null, binder + " should leave the player alone"));
+            BinderTests.hit(player, binders.getFirst());
+        });
+        helper.runAfterDelay(LOADING + 75, () -> {
+            binders.forEach(binder -> helper.assertTrue(binder.getTarget() == player, binder + " should help"));
+            // Further from home than they go, however near the player is.
+            fill(level, camp.offset(-8, -1, 42), camp.offset(8, -1, 50), Blocks.STONE);
+            binders.forEach(binder -> binder.snapTo(Vec3.atBottomCenterOf(camp.south(43)), 0, 0));
+            player.snapTo(Vec3.atBottomCenterOf(camp.south(47)), 180, 0);
+        });
+        helper.runAfterDelay(LOADING + 85, () -> {
+            binders.forEach(binder -> helper.assertTrue(binder.getTarget() == null, binder + " should give up so far from home"));
+            Fixtures.leave(player);
+            binders.forEach(Entity::discard);
+            clear(level, camp);
+            helper.succeed();
+        });
     }
 }
