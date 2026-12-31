@@ -8,6 +8,7 @@ import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.rune.Runes;
+import dev.spellbeasts.runesilver.EnchantmentStats;
 import dev.spellbeasts.runesilver.LastLevel;
 import dev.spellbeasts.runesilver.Runesilver;
 import java.util.List;
@@ -20,6 +21,7 @@ import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -160,6 +162,40 @@ public final class RunesilverTests {
         ItemStack netherite = with(helper, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 6);
         helper.assertValueEqual(EnchantmentHelper.modifyDamage(helper.getLevel(), netherite, husk, husk.damageSources().generic(), 8), 11.5F,
                 "Sharpness VI on netherite, by the game's count");
+        helper.succeed();
+    }
+
+    /** The number that the tooltip starts with. */
+    private static double stat(GameTestHelper helper, ItemStack stack, ResourceKey<Enchantment> key) {
+        var text = EnchantmentStats.describe(stack, holder(helper, key), level(helper, stack, key));
+        return Double.parseDouble((String) ((TranslatableContents) text.getContents()).getArgs()[0]);
+    }
+
+    @GameTest
+    public void tooltipsTellTheRealNumbers(GameTestHelper helper) {
+        LivingEntity husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, MIDDLE);
+        var sources = husk.damageSources();
+        for (int level = 1; level <= 7; level++) {
+            for (Item item : List.of(BookwildItems.RUNESILVER_SWORD, Items.NETHERITE_SWORD)) {
+                for (var key : List.of(Enchantments.SHARPNESS, Enchantments.SMITE)) {
+                    ItemStack sword = with(helper, item, key, level);
+                    helper.assertValueEqual(stat(helper, sword, key),
+                            (double) EnchantmentHelper.modifyDamage(helper.getLevel(), sword, husk, sources.generic(), 0), key + " " + level + " on " + item);
+                }
+            }
+            for (Item item : List.of(BookwildItems.RUNESILVER_BOOTS, Items.NETHERITE_BOOTS)) {
+                var against = Map.of(Enchantments.PROTECTION, sources.magic(), Enchantments.FIRE_PROTECTION, sources.lava(),
+                        Enchantments.FEATHER_FALLING, sources.fall());
+                for (var one : against.entrySet()) {
+                    ItemStack boots = with(helper, item, one.getKey(), level);
+                    husk.setItemSlot(EquipmentSlot.FEET, boots);
+                    double blocks = 4 * EnchantmentHelper.getDamageProtection(helper.getLevel(), husk, one.getValue());
+                    helper.assertTrue(Math.abs(stat(helper, boots, one.getKey()) - blocks) < 0.01, one.getKey() + " " + level + " on " + item + " blocks " + blocks);
+                }
+            }
+        }
+        helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).listElements().filter(one -> one.key().identifier().getNamespace().equals("minecraft"))
+                .forEach(one -> helper.assertTrue(EnchantmentStats.describe(new ItemStack(Items.DIAMOND_SWORD), one, 1) != null, "no stats for " + one.key()));
         helper.succeed();
     }
 

@@ -58,13 +58,23 @@ public final class OwnValues {
     }
 
     private static float value(ServerLevel level, ItemStack stack, ResourceKey<Enchantment> key, float[] values) {
-        if (!Runesilver.isGear(stack)) {
-            return 0;
-        }
         // A data pack may have taken it out of the game.
-        Holder<Enchantment> enchantment = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).orElse(null);
-        int past = enchantment == null ? 0 : stack.getEnchantments().getLevel(enchantment) - enchantment.value().getMaxLevel();
-        return past <= 0 ? 0 : values[Math.min(past, values.length) - 1];
+        return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(key).map(enchantment -> value(stack, enchantment, values)).orElse(0F);
+    }
+
+    private static float value(ItemStack stack, Holder<Enchantment> enchantment, float[] values) {
+        int past = stack.getEnchantments().getLevel(enchantment) - enchantment.value().getMaxLevel();
+        return past <= 0 || !Runesilver.isGear(stack) ? 0 : values[Math.min(past, values.length) - 1];
+    }
+
+    /** What is added to the damage of this Sharpness, for tooltips. */
+    static float sharpnessDamage(ItemStack stack, Holder<Enchantment> sharpness) {
+        return value(stack, sharpness, SHARPNESS);
+    }
+
+    /** What is added to the points of this Protection, for tooltips. */
+    static float protectionPoints(ItemStack stack, Holder<Enchantment> protection) {
+        return value(stack, protection, PROTECTION);
     }
 
     private OwnValues() {
