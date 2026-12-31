@@ -5,19 +5,16 @@ import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.binder.BinderModule;
-import dev.spellbeasts.config.SpellbeastsConfig;
 import java.util.HashSet;
 import java.util.Set;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -81,18 +78,15 @@ public final class BeastTests {
     }
 
     @GameTest
-    public void theNetherCountsEightfoldAndTheEndIsStrong(GameTestHelper helper) {
-        MinecraftServer server = helper.getLevel().getServer();
-        BlockPos spawn = server.overworld().getRespawnData().pos();
-        // Three levels' worth of distance in the Overworld, seen from the Nether.
-        int away = 3 * SpellbeastsConfig.get().blocksPerLevel / 8 + 1;
-        BlockPos far = new BlockPos(spawn.getX() / 8 + away, 64, spawn.getZ() / 8);
-        // The level is partly chance.
-        for (int i = 0; i < 50; i++) {
-            int nether = BeastEntity.wildLevel(server.getLevel(Level.NETHER), far);
-            helper.assertTrue(nether >= 4, "Expected at least level IV far out in the Nether, got " + nether);
-            int end = BeastEntity.wildLevel(server.getLevel(Level.END), BlockPos.ZERO);
-            helper.assertTrue(end >= 3 && end <= 5, "Expected level III to V in the End, got " + end);
+    public void aWildOneIsAsStrongEverywhere(GameTestHelper helper) {
+        for (ServerLevel level : helper.getLevel().getServer().getAllLevels()) {
+            for (int away : new int[] {0, 20000}) {
+                BeastEntity beast = EmberwolfModule.TYPE.entity().create(level, EntitySpawnReason.NATURAL);
+                beast.setPos(away, 64, away);
+                beast.finalizeSpawn(level, level.getCurrentDifficultyAt(BlockPos.ZERO), EntitySpawnReason.REINFORCEMENT, null);
+                helper.assertValueEqual(beast.beastLevel(), Fighter.WILD_LEVEL, "level in " + level.dimension().identifier());
+                beast.discard();
+            }
         }
         helper.succeed();
     }

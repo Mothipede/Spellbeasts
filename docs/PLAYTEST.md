@@ -68,7 +68,7 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots. Boots are special for three more beasts: a Kitefox in them takes most of the harm out of a fall, a Hushmoth some of it, and a Gravemare makes you fast on soul sand. A Rattlequill in any armour pricks whoever hits you, and in a chestplate or elytra it also takes harm out of arrows.
 
-Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the Bookwild they are level III to V.
+Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 Some beasts also do one thing more in one kind of item. The tooltip has a line of its own for it, and it adds to the vanilla enchantment:
 
@@ -275,7 +275,7 @@ To meet one at once: `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bon
 
 Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of red wax below.
 
-- **In:** a portal. Put four key blocks round an empty block, one on each side, turn a key in each of them, and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Bookwild is 16 blocks at home.
+- **In:** a portal. Put four key blocks round an empty block, one on each side, turn a gate key in each of them (one key does all four and is never used up; it is made of four fragments, one from each Keymaster of a hold), and throw a splash bottle of dragon's breath into the middle. The Ender Dragon has to be beaten first. Then drop into the hole. One block in the Bookwild is 128 blocks at home, so 16 in the Nether.
 - **Out:** through the portal at the other end, which builds itself.
 - **The altar:** in the Black Lakes. Six shapeshifters wait in the arenas, and each leaves a piece. With all six on the stands, the altar opens the way to the colosseum and to The Founder.
 - **From start to end in half an hour:** see [TRY_EXTENDED.md](TRY_EXTENDED.md).
@@ -429,7 +429,5 @@ Bold ones are warnings or tell you that something has changed. Please ask yourse
 | `heatSeconds` | 300 | How long an item stays hot |
 | `breakoutOnDeath` | true | The strongest beast breaks out when you die. With `keepInventory` it never does |
 | `spawnRate` | 1.0 | How often beasts come. 2 is twice as often, 0 is never |
-| `blocksPerLevel` | 1200 | Blocks from spawn for each level more, three levels at most |
-| `maxWildLevel` | 5 | The highest level of wild beasts, 1 to 7 |
 | `hints` | true | Short hints over the hotbar for new players |
 | `weakEnchantingTables` | true | Tables offer nothing above level II until a hammer improves them |

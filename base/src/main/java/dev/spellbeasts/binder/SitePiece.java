@@ -3,6 +3,7 @@ package dev.spellbeasts.binder;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastGroup;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.lair.LandPiece;
 import dev.spellbeasts.lair.Rooms;
 import java.util.HashSet;
@@ -181,10 +182,10 @@ abstract class SitePiece extends LandPiece {
     }
 
     /** Puts a rare beast from around here into a {@link #cage}. */
-    final void captive(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, int beastLevel, BiConsumer<BeastEntity, BlockPos> shut) {
+    final void captive(WorldGenLevel level, BoundingBox chunk, int x, int y, int z, BiConsumer<BeastEntity, BlockPos> shut) {
         BlockPos middle = world(x, y + 1, z);
         if (chunk.isInside(middle)) {
-            settle(level, chunk, local(level.getBiome(middle), RandomSource.create(level.getSeed() ^ middle.asLong())).entity(), beastLevel, x, y + 1, z, captive -> {
+            settle(level, chunk, local(level.getBiome(middle), RandomSource.create(level.getSeed() ^ middle.asLong())).entity(), Fighter.WILD_LEVEL, x, y + 1, z, captive -> {
                 captive.setRare(true);
                 shut.accept(captive, middle);
             });

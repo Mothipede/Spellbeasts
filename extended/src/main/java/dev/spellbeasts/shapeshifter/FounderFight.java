@@ -1,5 +1,6 @@
 package dev.spellbeasts.shapeshifter;
 
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.colosseum.ColosseumModule;
 import dev.spellbeasts.colosseum.Islands;
 import dev.spellbeasts.gate.ColosseumWay;
@@ -43,7 +44,7 @@ final class FounderFight {
             return;
         }
         Founder founder = ShapeshifterModule.FOUNDER.entity().create(level, EntitySpawnReason.EVENT);
-        founder.setBeastLevel(ShapeshifterModule.LEVEL);
+        founder.setBeastLevel(Fighter.WILD_LEVEL);
         // Looks at the gate.
         founder.snapTo(ColosseumModule.MIDDLE, 0, 0);
         founder.setYBodyRot(0);

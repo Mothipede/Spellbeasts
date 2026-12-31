@@ -1,6 +1,6 @@
 package dev.spellbeasts.places;
 
-import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.binder.BinderModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -85,8 +85,7 @@ final class WagonPiece extends PlacePiece {
         } else if (look == OLD) {
             overgrow(level, chunk);
         }
-        int beastLevel = Math.min(3, BeastEntity.wildLevel(level, world(1, 0, 6)));
-        settle(level, chunk, BinderModule.CATCHER, beastLevel, 2, surface(level, chunk, 2, 7), 7,
+        settle(level, chunk, BinderModule.CATCHER, Fighter.WILD_LEVEL, 2, surface(level, chunk, 2, 7), 7,
                 binder -> binder.setHomeTo(world(6, 0, 6), STAY_WITHIN));
     }
 

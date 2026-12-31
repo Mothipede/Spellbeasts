@@ -15,7 +15,26 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: beasts of the first nights in Extended (I), old foes, shapes and the kin of Elders.
+
+### How hard they are
+moth's ladder (1 January 2027). The number is for the whole fight: health, damage, speed, size and how hard it is to get out of the way all count.
+
+| | |
+|---|---|
+| 1 | every spell beast, and a camp of Archivists together |
+| 1.5 | rare spell beasts |
+| 2 | the Keymaster |
+| 2.5 | spell bosses |
+| 3 | super rare spell bosses: the same attacks, only stronger |
+| 3.5 to 4 | shapeshifters |
+| 5 | The Founder, for somebody in the best gear |
+
+`FightReportTests` measures it: a careless and a careful player with a sword and one with a bow, all in diamond without enchantments, fight each of them again and again. What counts is how much health a win costs them, two thirds for the better weapon and one third for the other. The number goes by the square root of that, so a 2 has twice the health and also hits twice as hard. Chance moves it by up to 0.3 from one run to the next.
+
+    ./gradlew :base:runGameTest -Ptests=fight_report -Pfights=2400 -Pof=ice_bear,cinder
+
+After any change to an attack, measure again and set `health` in the module of the beast until it fits. If it would need far more health than suits its size, use `strength` too, which multiplies all its damage.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
@@ -39,14 +58,14 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 |---|---|---|---|
 | Anvilback | 200 | stamp; rare: quake | boulder; rare: spin, rockslide |
 | Bat | 120 | clap, and then the shriek for the dive; rare: drop | shriek; rare: echo |
-| Dartfrog | 120 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
+| Dartfrog | 100 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
 | Emberwolf | 70 | rare: encircle | rare: harry |
 | Goldwing | 130 | rare: whirl | feathers; rare: storm, reap |
 | Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
 | Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
 | Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
-| Kitefox | 150 | whirl, updraft | gust and dive; rare: razor |
-| Lava lizard | 150 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
+| Kitefox | 120 | whirl, updraft | gust and dive; rare: razor |
+| Lava lizard | 110 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
 | Stag | 170 | vault; rare: whirl | tilt; rare: roar |
 | Mockmonkey | 44 | rare: frenzy | stones, swing; rare: barrage, slam |
@@ -55,18 +74,18 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Penguin | 115 | slap, and it slides after you; rare: bray | slide, plunge; rare: rift |
 | Quarrymole | 115 | digs in sooner; rare: fissure | mound run; rare: upheaval |
 | Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
-| Razorback | 140 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
+| Razorback | 180 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
 | Rimehare | 150 | rare: thorns | the track; rare: frenzy |
-| Riptail | 140 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
+| Riptail | 170 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
 | Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
-| Stormheron (spell boss) | 250 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
-| Nine Swords (spell boss) | 260, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
-| Thousandshard (spell boss) | 250 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
-| Old Cinder (spell boss) | 260 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
-| The Quiet One (spell boss) | 200, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
-| Grandmother Shell (spell boss) | 270, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
+| Stormheron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
+| Nine Swords (spell boss) | 290, takes 0.7 of the damage | three hooks with its horns, the last one tears a furrow of swords open; rolls over, which drives swords up beside it | gallop with swords shooting up out of its tracks, clods, its own blades from the ground |
+| Thousandshard (spell boss) | 360 | coils round you, or slams | dives into the ground, ploughs after you with only its crystals showing, and bites from below; volley, sings its crystals to bits |
+| Old Cinder (spell boss) | 240 | claws, or the tail for whoever stands behind it, both with rows of flames | leaps and lands in a wave of fire, whirls a burning ball on its chain twice round and slams it down, breath, wildfire that ends in an eruption, howls burning rock down |
+| The Quiet One (spell boss) | 420, and below 60 % it heals up to a quarter until somebody hits it | slams its wings down: the floor rolls away in a ring of small moths | swoops with two likenesses of itself (four when weak), whirlwinds that lift you, a wall of ten eyes that shoot one after another, turns into a swarm and comes to kiss you |
+| Grandmother Shell (spell boss) | 380, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back with two rings of stone | charge between slabs of earth, stamps waves through the floor (three when weak) or rows of standing stones, throws the five stones that hang round her |
 | Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
@@ -564,7 +583,7 @@ Only curse beasts roam the Bookwild: the three night hunters above and the three
 ## 4. The Binders
 
 People in iron masks who want every beast in a book. Player-sized, long coat, chain belt, a flat mask with one slit. Coat `#2E2A33` `#433D4A`, trim `#8A2F2F`, mask `#6C7074` `#9BA1A5`, slit glow `#F2D27A`. One model, three sets of gear. **Sound:** `entity.vindicator.ambient` (0.6), `block.chain.step`.
-They fight wild beasts too. They come from camps, fortresses and the Bookwild, level I to III in the normal world and III to V in the Bookwild.
+They fight wild beasts too. They come from camps, fortresses and the Bookwild, always level III.
 
 **Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages and ravines.
 Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage, even with the door open.
@@ -829,10 +848,10 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ### Shapeshifters (`shapeshifter`)
 
 One waits in the middle of every open arena of the Bookwild. The groups of lands, their pieces and their islands are in
-`Lands.java`, the numbers at the top of `Shapeshifter.java`. They are first guesses.
+`Lands.java`, the numbers at the top of `Shapeshifter.java`.
 
 * Wakes when a player comes within 20 blocks on the arena floor. An arena takes lands that this player hasn't won yet.
-* Turns into real beasts of its lands, one after another: level IV, 60% of their health, 25% more damage, rare from the third on.
+* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage, rare from the third on.
 * A beaten shape costs it a fifth of its health and leaves it open for five seconds. Hits count double then, so three or four shapes are usually enough.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
 
@@ -840,8 +859,8 @@ One waits in the middle of every open arena of the Bookwild. The groups of lands
 
 The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around him).
 
-* Wakes when a player steps over the inner ring. Everything hits twice as hard as a wild one, because it is made for runesilver.
-* Turns into the six spell bosses in the order of `Lands`: level VI, 60% of their health. The island of the shape follows its
+* Wakes when a player steps over the inner ring. Everything hits 2.3 times as hard as a wild one, because it is made for the best gear there is.
+* Turns into the six spell bosses in the order of `Lands`: 90% of their health. The island of the shape follows its
   health, so it breaks open in the last tenth and blows up at the end.
 * Then he fights as himself: a fan of cuts, a sweep with a wave behind it, falling stones, and a slam with two rings of waves.
   Whoever keeps more than ten blocks away finds him right in front of them.

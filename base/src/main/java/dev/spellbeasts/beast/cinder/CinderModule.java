@@ -29,7 +29,7 @@ public final class CinderModule {
     public static final SoundEvent CRASH = ModSounds.register("beast.cinder.crash");
 
     public static final BeastType<Cinder> TYPE = BeastType.builder("cinder", Cinder::new)
-            .size(2, 2.2F).health(260).speed(5).fireImmune()
+            .size(2, 2.2F).health(240).speed(5).fireImmune()
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE05A1C)

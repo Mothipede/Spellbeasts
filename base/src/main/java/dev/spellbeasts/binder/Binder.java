@@ -87,13 +87,11 @@ public abstract class Binder extends Fighter {
                 (target, level) -> target.closerThan(this, NOTICE_RANGE)));
     }
 
-    /** I to III in the normal world, III to V elsewhere. */
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
                                                   EntitySpawnReason reason, @Nullable SpawnGroupData group) {
         if (hasNoLevel()) {
-            int wild = BeastEntity.wildLevel(level, blockPosition());
-            setBeastLevel(level.getLevel().dimension() == Level.OVERWORLD ? Math.min(wild, 3) : Math.clamp(wild, 3, 5));
+            setBeastLevel(WILD_LEVEL);
         }
         return super.finalizeSpawn(level, difficulty, reason, group);
     }

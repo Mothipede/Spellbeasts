@@ -6,6 +6,7 @@ import dev.spellbeasts.Spellbeasts;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.resources.ResourceKey;
@@ -72,13 +73,31 @@ final class GateLinks extends SavedData {
 
     /** The portal of this dimension that is nearest to this column, no matter how high it is. */
     @Nullable BlockPos nearest(ResourceKey<Level> dimension, BlockPos column, double within) {
-        BlockPos best = null;
+        Link found = nearest(dimension, column, within, link -> true);
+        return found == null ? null : found.portal.pos();
+    }
+
+    /** The same, but only one that nobody comes out of yet. */
+    @Nullable BlockPos nearestUnused(ResourceKey<Level> dimension, BlockPos column, double within) {
+        Link found = nearest(dimension, column, within, link -> links.stream()
+            .noneMatch(from -> from.portal.dimension() != dimension && from.other.filter(link.portal.pos()::equals).isPresent()));
+        return found == null ? null : found.portal.pos();
+    }
+
+    /** Where the nearest portal of this dimension leads that leads anywhere. */
+    @Nullable BlockPos exitOfNeighbour(ResourceKey<Level> dimension, BlockPos column, double within) {
+        Link found = nearest(dimension, column, within, link -> link.other.isPresent());
+        return found == null ? null : found.other.orElseThrow();
+    }
+
+    private @Nullable Link nearest(ResourceKey<Level> dimension, BlockPos column, double within, Predicate<Link> counts) {
+        Link best = null;
         double closest = within * within;
         for (Link link : links) {
             BlockPos pos = link.portal.pos();
             double away = pos.distSqr(column.atY(pos.getY()));
-            if (link.portal.dimension() == dimension && away <= closest) {
-                best = pos;
+            if (link.portal.dimension() == dimension && away <= closest && counts.test(link)) {
+                best = link;
                 closest = away;
             }
         }

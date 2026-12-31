@@ -1,6 +1,7 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.lair.Tents;
 import dev.spellbeasts.rune.RuneItems;
 import java.util.List;
@@ -12,7 +13,6 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.BedBlock;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LadderBlock;
@@ -233,7 +233,7 @@ public final class CampPiece extends SitePiece {
         cage(level, chunk, at.x, 0, at.z, at.toFire, Blocks.SPRUCE_PLANKS, Blocks.DARK_OAK_STAIRS, Blocks.STRIPPED_DARK_OAK_LOG,
                 Blocks.SPRUCE_DOOR.defaultBlockState().setValue(DoorBlock.OPEN, !hasCaptive), hasCaptive);
         if (hasCaptive) {
-            captive(level, chunk, at.x, 0, at.z, beastLevel(level), BeastEntity::shutIn);
+            captive(level, chunk, at.x, 0, at.z, BeastEntity::shutIn);
         } else {
             // It has been gone for a while, or hasn't been caught yet.
             put(level, chunk, Blocks.HAY_BLOCK, at.x + 1, 1, at.z + 1);
@@ -334,11 +334,6 @@ public final class CampPiece extends SitePiece {
     }
 
     private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int z) {
-        settle(level, chunk, type, beastLevel(level), x, 0, z, binder -> binder.setHomeTo(world(M, 0, M), STAY_WITHIN));
-    }
-
-    /** Not below II, because people come here with good gear. */
-    private int beastLevel(WorldGenLevel level) {
-        return Math.clamp(BeastEntity.wildLevel(level, world(M, 0, M)), 2, 3);
+        settle(level, chunk, type, Fighter.WILD_LEVEL, x, 0, z, binder -> binder.setHomeTo(world(M, 0, M), STAY_WITHIN));
     }
 }

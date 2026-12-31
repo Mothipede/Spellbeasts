@@ -1,7 +1,7 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
 import dev.spellbeasts.lair.Rooms.Room;
@@ -184,7 +184,7 @@ abstract class ArchivistRuin extends SitePiece {
      * @param homeZ the room in the middle that they stay around, ahead
      */
     final void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int y, int z, int homeZ) {
-        settle(level, chunk, type, BeastEntity.wildLevel(level, world(x, y, z)), x, y, z, binder -> {
+        settle(level, chunk, type, Fighter.WILD_LEVEL, x, y, z, binder -> {
             binder.setHomeTo(world(M, y, homeZ), STAY_WITHIN);
             binder.standGuard();
         });

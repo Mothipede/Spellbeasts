@@ -1,7 +1,7 @@
 package dev.spellbeasts.binder;
 
 import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.boss.BossType;
 import java.util.List;
 import java.util.Locale;
@@ -353,7 +353,7 @@ final class RoomPiece extends FortressPiece {
     }
 
     private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int z) {
-        settle(level, chunk, type, BeastEntity.wildLevel(level, world(x, FLOOR + 1, z)), x, FLOOR + 1, z,
+        settle(level, chunk, type, Fighter.WILD_LEVEL, x, FLOOR + 1, z,
                 binder -> {
                     binder.setHomeTo(world(MIDDLE, FLOOR + 1, MIDDLE), STAY_WITHIN);
                     binder.standGuard();

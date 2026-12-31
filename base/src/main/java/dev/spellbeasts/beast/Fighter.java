@@ -76,6 +76,8 @@ import org.jspecify.annotations.Nullable;
 public abstract class Fighter extends Monster {
     public static final int MIN_LEVEL = 1;
     public static final int MAX_LEVEL = 7;
+    /** Everything in the wild has this one, wherever it is: no beast is harder than another because of the place. */
+    public static final int WILD_LEVEL = 3;
     /** Told when somebody has solved its trick. */
     public static final Event<Consumer<Fighter>> TRICK_WORKED = EventFactory.createArrayBacked(Consumer.class,
             listeners -> fighter -> List.of(listeners).forEach(listener -> listener.accept(fighter)));

@@ -24,7 +24,7 @@ public final class RiptailModule {
     static final SoundEvent SNARL = sound("snarl");
 
     public static final BeastType<Riptail> TYPE = BeastType.builder("riptail", Riptail::new)
-            .size(1.1F, 1).health(140).speed(4.2F)
+            .size(1.1F, 1).health(170).speed(4.2F)
             .sounds(AMBIENT, HURT, DEATH)
             .color(0x2F9E9A)
             .attacks(Riptail.SKIP, Riptail.SPIN, Riptail.SLAP, Riptail.BITE, Riptail.FRENZY, Riptail.MAELSTROM, Riptail.WHIRLPOOL)

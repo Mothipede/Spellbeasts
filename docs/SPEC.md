@@ -24,7 +24,7 @@ Fabric, Minecraft 26.4.1, Mojang's own names (the game is no longer obfuscated),
 5. **Feed it.** Essence of its kind raises its level, up to V.
 6. **Lose it.** If you die, your strongest beast breaks out and stands over your dropped gear, wild again, at its full level. Kill it with a hot item to get it back. If you die in the void, it comes back to you in a beast book when you respawn. When an item breaks, its beasts break out in the same way: the strongest first, the next one when you have killed or caught it (not on a mob or in a dispenser: there they are lost).
 
-**Levels.** Beasts come at level I to V by distance from spawn and local difficulty; Elders' kin go to VII. Higher level means tougher and a stronger power.
+**Levels.** Wild beasts are always level III; Elders' kin go to VII. Higher level means tougher and a stronger power.
 **Capacity.** Wood, stone, copper, gold, iron and vanilla armour hold 1 beast; diamond tools and weapons, bow, crossbow, trident and mace 2; netherite tools and weapons 3; everything of runesilver 5. Vanilla enchantments still work alongside.
 **Enchanting table.** With config `weakEnchantingTables` (default true) tables offer nothing above level II. Books, loot and villagers stay as they are.
 

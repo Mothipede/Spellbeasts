@@ -37,6 +37,7 @@ import org.jspecify.annotations.Nullable;
  * @param givesInNether the same for its lairs in the Nether, if it has any there besides those of its group
  * @param prize        what a win over an ordinary one is worth
  * @param rareAttacks  those of {@code attacks} that only a rare one has
+ * @param strength     what all its damage is multiplied with, to put it in its place on the ladder of docs/FIGHTS.md
  * @param scale        how much larger it is than its model file and {@link Builder#size} say
  * @param rareScale    how much larger again a rare one is
  */
@@ -44,7 +45,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
                                                List<Attack> attacks, @Nullable BeastGroup group,
                                                @Nullable BeastGroup alsoIn, Set<BeastGroup> bossOf,
                                                List<ResourceKey<Enchantment>> gives, List<ResourceKey<Enchantment>> givesInNether,
-                                               Prize prize, List<Attack> rareAttacks, float scale, float rareScale, Item spawnEgg) {
+                                               Prize prize, List<Attack> rareAttacks, float strength, float scale, float rareScale, Item spawnEgg) {
 
     /** The biomes it lives in: {@code data/spellbeasts/tags/worldgen/biome/spawns/<id>.json}. */
     public TagKey<Biome> biomes() {
@@ -105,6 +106,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
         private List<ResourceKey<Enchantment>> givesInNether = List.of();
         private Prize prize = Prize.ORDINARY;
         private List<Attack> rareAttacks = List.of();
+        private float strength = 1;
         private float scale = 1;
         private float rareScale = 1;
 
@@ -207,6 +209,11 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             return this;
         }
 
+        public Builder<T> strength(float strength) {
+            this.strength = strength;
+            return this;
+        }
+
         public Builder<T> rareScale(float rareScale) {
             this.rareScale = rareScale;
             return this;
@@ -222,7 +229,7 @@ public record BeastType<T extends BeastEntity>(Identifier id, EntityType<T> enti
             EntityType<T> entity = ModEntities.register(id, entityBuilder);
             FabricDefaultAttributeRegistry.register(entity, attributes);
 
-            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, alsoIn, bossOf, gives, givesInNether, prize, rareAttacks, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
+            BeastType<T> type = new BeastType<>(id, entity, sounds, color, attacks, group, alsoIn, bossOf, gives, givesInNether, prize, rareAttacks, strength, scale, rareScale, ModItems.spawnEgg(id.getPath(), entity, color));
             BeastTypes.add(type);
             return type;
         }

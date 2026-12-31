@@ -21,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The portal to the Bookwild: four {@link KeyBlock}s around an empty middle. With a key in each, a splash of Dragon's Breath in the
+ * The portal to the Bookwild: four {@link KeyBlock}s around an empty middle. Once a key has turned in each, a splash of Dragon's Breath in the
  * middle opens it, once the Ender Dragon has been beaten. Where it leads is in {@link GateTravel}.
  */
 public final class Gate {
@@ -40,7 +40,7 @@ public final class Gate {
         return state.is(GateModule.KEY_BLOCK) && state.getValue(KeyBlock.LOCK) == lock;
     }
 
-    /** The middle between this key block and three others that have their keys too, or null. */
+    /** The middle between this key block and three others that are unlocked too, or null. */
     static @Nullable BlockPos middleBeside(BlockGetter level, BlockPos keyBlock) {
         return Direction.Plane.HORIZONTAL.stream().map(keyBlock::relative).filter(middle -> isReady(level, middle)).findFirst().orElse(null);
     }
@@ -49,7 +49,7 @@ public final class Gate {
         return level.getBlockState(middle).canBeReplaced() && isRing(level, middle, Lock.TURNED);
     }
 
-    /** How many key blocks near this one have a key, itself included. */
+    /** How many key blocks near this one are unlocked, itself included. */
     static int turnedAround(BlockGetter level, BlockPos keyBlock) {
         return Math.min(4, (int) BlockPos.betweenClosedStream(keyBlock.offset(-2, 0, -2), keyBlock.offset(2, 0, 2))
             .filter(pos -> isLock(level.getBlockState(pos), Lock.TURNED)).count());
@@ -57,7 +57,7 @@ public final class Gate {
 
     // Opening it
 
-    /** With the fourth key the ground trembles, and a line in the chat hints at what is missing. */
+    /** With the fourth lock the ground trembles, and a line in the chat hints at what is missing. */
     static void onKeyTurned(ServerLevel level, BlockPos keyBlock) {
         BlockPos middle = middleBeside(level, keyBlock);
         if (middle == null) {
@@ -97,7 +97,7 @@ public final class Gate {
         return end == null || end.getDragonFight() == null || end.getDragonFight().hasPreviouslyKilledDragon();
     }
 
-    /** Fills the middle and uses up the keys. The four key blocks must stand there already. */
+    /** Fills the middle. The four key blocks must stand there already. */
     public static void open(ServerLevel level, BlockPos middle) {
         fill(level, middle);
         GateLinks.of(level.getServer()).add(level.dimension(), middle);

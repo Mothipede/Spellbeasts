@@ -124,7 +124,7 @@ public final class ColosseumWay {
         for (BlockPos pos : BlockPos.withinManhattan(altar.above(), 5)) {
             boolean isOverHole = BlockPos.betweenClosedStream(pos.offset(-1, -2, -1), pos.offset(1, 0, 1)).anyMatch(near -> level.getBlockState(near).is(GateModule.COLOSSEUM_WAY));
             Vec3 spot = isOverHole ? null : DismountHelper.findSafeDismountLocation(EntityTypes.PLAYER, level, pos, true);
-            if (spot != null) {
+            if (spot != null && level.getWorldBorder().isWithinBounds(spot)) {
                 return spot;
             }
         }

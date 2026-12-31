@@ -12,6 +12,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
@@ -19,13 +20,15 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Where a {@link Gate} leads. It works like a portal to the Nether, but one block in the Bookwild counts for more at home:
- * {@link ExtendedConfig#bookwildScale}. The other end appears by itself unless there is a portal near enough already.
+ * {@link ExtendedConfig#bookwildRatio}. The other end appears by itself unless there is a portal near enough already.
  */
-final class GateTravel {
-    /** In the Bookwild a portal this near is used instead of a new one. More than {@link #SEARCH}, or neighbours could miss each other's. */
-    private static final int SHARE_THERE = 32;
-    /** The same at home, in blocks of the Bookwild. */
-    private static final int SHARE_HERE = 16;
+public final class GateTravel {
+    /** Portals nearer to each other than this share the one on the other side. In blocks of the Bookwild, so at home it is much more. */
+    private static final int SHARE_WITHIN = 8;
+    /** Between two portals that appear by themselves, so that none is built into another. */
+    private static final int APART = 8;
+    /** How far inside the world border one comes out. */
+    private static final int FROM_BORDER = 24;
     /** How far from the exact place to look for level ground. */
     private static final int SEARCH = 16;
 
@@ -39,21 +42,33 @@ final class GateTravel {
     }
 
     /** The place on the other side that belongs to this one, height aside. */
-    static BlockPos scaled(ServerLevel from, ServerLevel to, BlockPos pos) {
-        double scale = ExtendedConfig.get().bookwildScale;
-        double factor = to.dimension() == BookwildModule.DIMENSION ? 1 / scale : scale;
-        return to.getWorldBorder().clampToBounds(pos.getX() * factor, 64, pos.getZ() * factor);
+    public static BlockPos scaled(ServerLevel from, ServerLevel to, BlockPos pos) {
+        double ratio = ExtendedConfig.get().bookwildRatio;
+        double factor = to.dimension() == BookwildModule.DIMENSION ? 1 / ratio : ratio;
+        WorldBorder border = to.getWorldBorder();
+        return BlockPos.containing(inside(pos.getX() * factor, border.getMinX(), border.getMaxX()), 64, inside(pos.getZ() * factor, border.getMinZ(), border.getMaxZ()));
     }
 
-    private static double shareWithin(ServerLevel level) {
-        return level.dimension() == BookwildModule.DIMENSION ? SHARE_THERE : SHARE_HERE * ExtendedConfig.get().bookwildScale;
+    /** Somebody may have made a border smaller. What would come out behind it comes out at its edge. */
+    private static double inside(double wanted, double min, double max) {
+        double edge = Math.min(FROM_BORDER, (max - min) / 2);
+        return Math.clamp(wanted, min + edge, max - edge);
     }
 
     /** The portal that this one leads to if it still stands, as far as anyone knows. */
     private static @Nullable BlockPos knownExit(ServerLevel from, ServerLevel to, BlockPos portal) {
         GateLinks links = GateLinks.of(from.getServer());
         BlockPos other = links.other(GlobalPos.of(from.dimension(), portal));
-        return other != null ? other : links.nearest(to.dimension(), scaled(from, to, portal), shareWithin(to));
+        if (other != null) {
+            return other;
+        }
+        double within = SHARE_WITHIN * ExtendedConfig.get().bookwildRatio;
+        if (to.dimension() != BookwildModule.DIMENSION) {
+            return links.nearest(to.dimension(), scaled(from, to, portal), within);
+        }
+        // Not simply the nearest exit there: it may stand beside its exact place, and then belong to a portal far away from this one.
+        BlockPos shared = links.exitOfNeighbour(from.dimension(), portal, within);
+        return shared != null ? shared : links.nearestUnused(to.dimension(), scaled(from, to, portal), SHARE_WITHIN);
     }
 
     /**
@@ -91,13 +106,13 @@ final class GateTravel {
     private static @Nullable BlockPos ownWayBack(ServerLevel from, ServerLevel to, Entity entity, BlockPos portal) {
         GlobalPos entry = Doorways.lastEntry(entity);
         return entry != null && entry.dimension() == to.dimension() && portal.equals(GateLinks.of(from.getServer()).other(entry))
-            && isPortal(to, entry.pos()) ? entry.pos() : null;
+            && isUsable(to, entry.pos()) ? entry.pos() : null;
     }
 
     private static BlockPos findOrBuildExit(ServerLevel from, ServerLevel to, GlobalPos here) {
         GateLinks links = GateLinks.of(from.getServer());
         BlockPos exit = knownExit(from, to, here.pos());
-        while (exit != null && !isPortal(to, exit)) {
+        while (exit != null && !isUsable(to, exit)) {
             links.remove(to.dimension(), exit);
             exit = knownExit(from, to, here.pos());
         }
@@ -110,25 +125,35 @@ final class GateTravel {
         return exit;
     }
 
-    private static boolean isPortal(ServerLevel level, BlockPos pos) {
-        return level.getBlockState(pos).is(GateModule.PORTAL);
+    /** Whether it still stands, and inside the world border. */
+    private static boolean isUsable(ServerLevel level, BlockPos pos) {
+        return level.getWorldBorder().getDistanceToBorder(pos.getX() + 0.5, pos.getZ() + 0.5) > 2 && level.getBlockState(pos).is(GateModule.PORTAL);
     }
 
     /** Level, dry ground for the other end. If there is none it stands on whatever is highest, on a floor of its own. */
     private static BlockPos chooseSite(ServerLevel level, BlockPos wanted) {
+        GateLinks links = GateLinks.of(level.getServer());
+        BlockPos free = null;
         for (BlockPos column : BlockPos.spiralAround(wanted, SEARCH, Direction.EAST, Direction.SOUTH)) {
+            if (!level.getWorldBorder().isWithinBounds(column) || links.nearest(level.dimension(), column, APART) != null) {
+                continue;
+            }
+            if (free == null) {
+                free = column.immutable();
+            }
             BlockPos ground = surface(level, column);
             boolean isLevel = BlockPos.betweenClosedStream(ground.offset(-2, 0, -2), ground.offset(2, 0, 2)).allMatch(pos -> {
                 BlockPos top = surface(level, pos);
                 return Math.abs(top.getY() - ground.getY()) <= 1 && level.getBlockState(top.below()).getFluidState().isEmpty()
                     && level.getBlockState(top.below()).isFaceSturdy(level, top.below(), Direction.UP);
             });
-            if (isLevel && level.getWorldBorder().isWithinBounds(ground)) {
+            if (isLevel) {
                 return ground;
             }
         }
-        int highest = BlockPos.betweenClosedStream(wanted.offset(-2, 0, -2), wanted.offset(2, 0, 2)).mapToInt(pos -> surface(level, pos).getY()).max().orElseThrow();
-        return wanted.atY(highest + 1);
+        BlockPos column = free == null ? wanted : free;
+        int highest = BlockPos.betweenClosedStream(column.offset(-2, 0, -2), column.offset(2, 0, 2)).mapToInt(pos -> surface(level, pos).getY()).max().orElseThrow();
+        return column.atY(highest + 1);
     }
 
     /** The block above the ground. Asks the chunk, because the level answers with the bottom of the world while nobody is near. */
@@ -141,7 +166,7 @@ final class GateTravel {
         for (BlockPos pos : BlockPos.withinManhattan(portal, 4)) {
             boolean isInside = Math.abs(pos.getX() - portal.getX()) <= 1 && Math.abs(pos.getZ() - portal.getZ()) <= 1;
             Vec3 spot = isInside ? null : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
-            if (spot != null) {
+            if (spot != null && level.getWorldBorder().isWithinBounds(spot)) {
                 return spot;
             }
         }
