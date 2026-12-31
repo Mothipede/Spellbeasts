@@ -113,7 +113,6 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - Every building gets a rework. See `BUILDING_STYLE.md`.
 - Lairs are part of the land and fit their biome. No boxes or cylinders that stick out of the ground. A proper entrance and a way in. The walls can't be mined while the beast lives (my pick).
 - Every biome of some size must be able to hold a lair of its group.
-- **Distances fit how common the land is.** Dry Lands are rare and seldom level enough, so their lairs are tried closer together. Cold Lands take nearly any ground and had the most lairs on land, so theirs are further apart. Each beast stays in its own lands.
 - **Archivist camps** are common, hold a chest with rune fragments, and sometimes a caged rare beast. A few fragments lie in chests of vanilla structures.
 - **The Keymaster** is the rare boss of the Archivists. He drops a full rune and the key to a locked cage with a rare beast. His ring of keys is his main attack here; the old one is saved for the add-on.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
