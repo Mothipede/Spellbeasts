@@ -28,16 +28,17 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Runs past its target and leaves a track of {@link RimePlate ice}, thumps three times, and races back along the same line.
- * Where the ice is broken by then, it goes head over heels and lies open. Where its target has only stepped off the ice, it
- * leaps after them. Up close it kicks, and then stands up and boxes. A rare one also gores with its antlers of ice in three leaps,
- * which get stuck in any wall, and drives them into the ground, where they come up as a star of thorns.
+ * Lays a track of {@link RimePlate ice} up to its target, round them and under their feet, and hops off. Three thumps, and all of
+ * the ice shatters under whoever still stands on it. Where the ice is broken by then, the blow comes back at the hare, and it goes head over
+ * heels and lies open. After whoever has only stepped off the ice it leaps. Up close it kicks, and then stands up and boxes. A rare one also
+ * gores with its antlers of ice in three leaps, which get stuck in any wall, and drives them into the ground, where they come up as a star of
+ * thorns.
  */
 public final class Rimehare extends BeastEntity {
-    static final Attack TRACK = new Attack("track", 24, 50, 20, 24, 14);
+    /** The reach is that of one plate. */
+    static final Attack TRACK = new Attack("track", 22, 4, 20, 0.7F, 14);
     static final Attack KICK = new Attack("kick", 12, 3, 12, 2, 11);
-    static final Attack BLOOM = new Attack("bloom", 24, 8, 12, 1, 12);
-    /** Out of the race, at whoever has left the ice. Often from close by, so there has to be more time to step aside than usual. */
+    /** At whoever has left the ice in time. Often from close by, so there has to be more time to step aside than usual. */
     static final Attack LEAP = new Attack("leap", 16, 9, 14, 8, 12);
     /** After a kick, at whoever has stepped back from it. It hops along on its hind legs, so one step more isn't enough. */
     static final Attack BOX = new Attack("box", 12, 8, 10, 3, 9);
@@ -49,7 +50,7 @@ public final class Rimehare extends BeastEntity {
 
     // The track. Speeds are blocks a tick, angles degrees.
 
-    static final int MOST_PLATES = 24;
+    static final int MOST_PLATES = 26;
     /** With fewer it isn't worth the run: it gives up and tries again elsewhere. */
     private static final int FEWEST_PLATES = 6;
     /** From the middle of one plate to the next, in blocks. */
@@ -57,18 +58,17 @@ public final class Rimehare extends BeastEntity {
     /** The same across the edge of a step, where there is no room for its body on either side. */
     private static final double STEP_SPACING = 1.5;
     private static final double LAY_SPEED = 0.35;
-    private static final double RACE_SPEED = 0.7;
     private static final double LAY_RANGE = 11;
-    /** At low health the track has a loop in it, which leaves less ice for the way there. */
-    private static final double LOOP_RANGE = 8;
     /** It sets off this far to one side of its target and then bends back towards it. */
     private static final float START_ANGLE = 40;
-    /** It aims this far beside its target: near enough to run over whoever just stands there. */
-    private static final double BESIDE = 0.6;
+    /** It runs up to a place this far beside its target, and from there round them. */
+    private static final double BESIDE = 1.2;
     private static final float BEND = 15;
-    private static final float SHARP_BEND = 30;
-    /** So many plates follow after it has passed its target for the last time. */
-    private static final int RUN_OUT = 6;
+    /** With this it gets right round its target in {@link #ROUND} plates. */
+    private static final float SHARP_BEND = 45;
+    private static final int ROUND = 8;
+    /** So many follow after that, straight to the feet of its target. */
+    private static final int INWARDS = 2;
     /** Where it looks for ground if there is none straight ahead. */
     private static final float[] DETOURS = {0, 30, -30, 60, -60};
     /** It needs 3 ticks from plate to plate. After this many something is in its way. */
@@ -76,18 +76,14 @@ public final class Rimehare extends BeastEntity {
 
     private static final double LEAP_SPEED = LEAP.reach() / LEAP.active();
     private static final double LEAP_RISE = 0.3;
-    /** Nearer to the line of the track than this, the race itself hits its target. */
-    private static final double OFF_THE_ICE = 0.8;
-    /** It runs past so many plates before it may leap, so that there always is a race to see first. */
-    private static final int PLATES_BEFORE_LEAP = 4;
+    /** It hops off the ice for so many ticks, this fast and high. */
+    private static final int HOP = 7;
+    private static final double HOP_SPEED = 0.5;
+    private static final double HOP_RISE = 0.4;
 
     /** When its foot comes down in the animation. */
-    private static final List<Integer> THUMPS = List.of(5, 12, 19);
+    private static final List<Integer> THUMPS = List.of(8, 13, 18);
     private static final int TUMBLED = 70;
-
-    private static final int BLOOM_LEVEL = 3;
-    private static final int BLOOM_INTERVAL = 240;
-    private static final int BLOOM_PLATES = 4;
 
     private static final double KICK_RANGE = 2.4;
     private static final double BOX_RANGE = 3.6;
@@ -125,18 +121,15 @@ public final class Rimehare extends BeastEntity {
     private float heading;
     /** On which side it goes past its target: 1 or -1. Changes with every track. */
     private int side = 1;
-    /** How often it still has to pass its target. */
-    private int passesLeft;
     private boolean isApproaching;
     private int platesSincePass;
     private long layAgainAt;
 
-    /** Whether the track is ready for the race. */
+    /** Whether the track is laid, so that it can shatter. */
     private boolean isTrackReady;
-    /** The plate it is racing to, as its place in the track. */
-    private int racingTo;
+    /** Where it hops to, off the ice. */
+    private Vec3 hop = Vec3.ZERO;
 
-    private long bloomAgainAt;
     /** How often it has kicked or boxed since its last track. */
     private int upCloseSinceTrack;
 
@@ -170,9 +163,6 @@ public final class Rimehare extends BeastEntity {
             upCloseSinceTrack = 0;
             return TRACK;
         }
-        if (canBloom(target)) {
-            return BLOOM;
-        }
         boolean sees = getSensing().hasLineOfSight(target);
         boolean isNear = upCloseSinceTrack < UP_CLOSE_BEFORE_TRACK;
         boolean canDoMore = isRare() && onGround() && sees && lastAttack() != null && level().getGameTime() >= rareAgainAt;
@@ -187,7 +177,7 @@ public final class Rimehare extends BeastEntity {
         } else if (next != null) {
             rareAgainAt = level().getGameTime() + RARE_INTERVAL;
             leapsLeft = FRENZY_LEAPS;
-        } else if (distance < (isWeak() ? LOOP_RANGE : LAY_RANGE) && onGround() && level().getGameTime() >= layAgainAt && sees) {
+        } else if (distance < LAY_RANGE && onGround() && level().getGameTime() >= layAgainAt && sees) {
             startTrack(target);
         }
         return next;
@@ -196,12 +186,6 @@ public final class Rimehare extends BeastEntity {
     @Override
     protected int restAfter(Attack attack) {
         return REST;
-    }
-
-    private boolean canBloom(LivingEntity target) {
-        return beastLevel() >= BLOOM_LEVEL && level().getGameTime() >= bloomAgainAt
-                && track.stream().filter(RimePlate::isWhole).count() >= BLOOM_PLATES
-                && track.stream().anyMatch(plate -> plate.isWhole() && plate.distanceTo(target) < 1.5);
     }
 
     @Override
@@ -218,8 +202,6 @@ public final class Rimehare extends BeastEntity {
             tickFrenzy(level, tick);
         } else if (attack == THORNS) {
             tickThorns(level, tick);
-        } else {
-            tickBloom(level, tick);
         }
     }
 
@@ -255,7 +237,6 @@ public final class Rimehare extends BeastEntity {
         getNavigation().stop();
         side = -side;
         heading = yawOf(target.position().subtract(position())) + side * START_ANGLE;
-        passesLeft = isWeak() ? 2 : 1;
         isApproaching = true;
         platesSincePass = 0;
         isLaying = true;
@@ -266,7 +247,6 @@ public final class Rimehare extends BeastEntity {
     /** One tick of its run. It moves by itself and not on a path, or it would cut the corners. */
     private void layTrack(ServerLevel level, LivingEntity target) {
         if (horizontalCollision || ++ticksToSpot > STUCK_AFTER) {
-            // The way back would end here too.
             giveUpTrack();
             return;
         }
@@ -317,31 +297,24 @@ public final class Rimehare extends BeastEntity {
     }
 
     /**
-     * Turns the track for its next plate: in a curve towards its target, past it, and round behind it. At low health it
-     * turns back there and passes once more, across the ice it has just laid.
+     * Turns the track for its next plate: in a curve up to its target, once round them, and then under their feet.
      *
      * @param toTarget from the last plate
      * @return whether there should be a next plate
      */
     private boolean steer(Vec3 toTarget) {
-        platesSincePass++;
+        float toItsMiddle = yawOf(toTarget);
         if (isApproaching && toTarget.dot(Vec3.directionFromRotation(0, heading)) <= 0) {
             isApproaching = false;
-            passesLeft--;
             platesSincePass = 0;
         }
-        float toItsMiddle = yawOf(toTarget);
         if (isApproaching) {
             Vec3 beside = toTarget.add(Vec3.directionFromRotation(0, toItsMiddle + 90 * side).scale(BESIDE));
             turnTowards(yawOf(beside), BEND);
-        } else if (passesLeft == 0) {
-            heading -= side * BEND;
-            return platesSincePass <= RUN_OUT;
-        } else if (platesSincePass >= 3) {
-            turnTowards(toItsMiddle, SHARP_BEND);
-            isApproaching = Mth.degreesDifferenceAbs(heading, toItsMiddle) < 45;
+            return true;
         }
-        return true;
+        turnTowards(toItsMiddle, platesSincePass < ROUND ? SHARP_BEND : 180);
+        return platesSincePass++ < ROUND + INWARDS;
     }
 
     private void turnTowards(float yaw, float most) {
@@ -413,25 +386,63 @@ public final class Rimehare extends BeastEntity {
         setDeltaMovement(motion.x, onGround() ? -motion.length() : getDeltaMovement().y, motion.z);
     }
 
-    // The race
+    // The ice shatters
 
     private void tickTrack(ServerLevel level, int tick) {
+        if (tick == 0) {
+            hop = wayOffTheIce();
+            playSound(RimehareModule.KICK, 1, 1.2F);
+            setDeltaMovement(hop.x, HOP_RISE, hop.z);
+        } else if (tick < HOP) {
+            setDeltaMovement(hop.x, getDeltaMovement().y, hop.z);
+        } else if (tick < TRACK.windUp()) {
+            moveAlongGround(Vec3.ZERO);
+        }
         int thump = THUMPS.indexOf(tick);
         if (thump == 0) {
             mendTrack(level);
-            racingTo = track.size() - 1;
         }
         if (thump >= 0) {
             playSound(RimehareModule.THUMP, 1.5F, 1 + thump * 0.15F);
             WarningParticles.send(level, ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(), 8, 0.3, 0.05, 0.3, 0.05);
         }
         if (tick < TRACK.windUp()) {
-            face(track.get(track.size() - 2).position().subtract(track.getLast().position()));
             lightTrack(tick);
-        } else if (TRACK.isActive(tick)) {
-            race(level);
-        } else if (tick == TRACK.windUp() + TRACK.active()) {
-            track.forEach(plate -> plate.setLit(false));
+        } else if (tick == TRACK.windUp()) {
+            if (track.stream().allMatch(RimePlate::isWhole)) {
+                shatterTrack(level);
+            } else {
+                tumble();
+            }
+        }
+    }
+
+    /** Away from its target, or as near to that as there is ground to land on. */
+    private Vec3 wayOffTheIce() {
+        LivingEntity target = getTarget();
+        float away = target == null ? getYRot() + 180 : yawOf(position().subtract(target.position()));
+        for (float detour : DETOURS) {
+            Vec3 way = Vec3.directionFromRotation(0, away + detour);
+            if (groundAt(position().add(way.scale(HOP * HOP_SPEED))) != null) {
+                return way.scale(HOP_SPEED);
+            }
+        }
+        return Vec3.ZERO;
+    }
+
+    /** All of it at once. Whoever got off in time has the hare after them. */
+    private void shatterTrack(ServerLevel level) {
+        boolean hit = false;
+        for (RimePlate plate : track) {
+            hit |= strikeAround(plate.position(), TRACK.reach(), TRACK);
+            level.sendParticles(THORN, plate.getX(), plate.getY() + 0.3, plate.getZ(), 8, 0.3, 0.2, 0.3, 0.1);
+        }
+        playSound(RimehareModule.BREAK_PLATE, 2, 0.7F);
+        dropTrack();
+        LivingEntity target = getTarget();
+        if (!hit && target != null && distanceTo(target) < LEAP.reach() && hasLineOfSight(target)
+                && !Abyss.isOnTheWay(level(), position(), flatTo(target.position()).normalize(), LEAP.reach())) {
+            startAttack(LEAP);
         }
     }
 
@@ -457,83 +468,7 @@ public final class Rimehare extends BeastEntity {
         }
     }
 
-    private void race(ServerLevel level) {
-        if (tickCount % 4 == 0) {
-            playSound(RimehareModule.RUN, 1, 1);
-        }
-        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.1))) {
-            strike(victim, TRACK);
-        }
-        if (leavesTheIce(getTarget())) {
-            track.forEach(plate -> plate.setLit(false));
-            startAttack(LEAP);
-            return;
-        }
-        // Along the plates, round every bend, as far as it gets in this tick.
-        Vec3 way = Vec3.ZERO;
-        double left = RACE_SPEED;
-        while (racingTo >= 0 && left > 0) {
-            RimePlate plate = track.get(racingTo);
-            if (!plate.isWhole()) {
-                tumble();
-                return;
-            }
-            Vec3 toPlate = flatTo(plate.position()).subtract(way);
-            double length = toPlate.length();
-            if (length > left) {
-                way = way.add(toPlate.scale(left / length));
-                left = 0;
-            } else {
-                way = way.add(toPlate);
-                left -= length;
-                racingTo--;
-            }
-        }
-        if (way.lengthSqr() > 0) {
-            face(way);
-        }
-        moveAlongGround(way);
-        if (racingTo < 0) {
-            endEarly();
-        } else if (horizontalCollision) {
-            // It has run along here before, so somebody has put this in its way. That is as good as a gap.
-            tumble();
-        }
-    }
-
-    /**
-     * Whether it leaps at its target now: from the place on the track where it comes nearest to someone who isn't on the
-     * ice any more.
-     */
-    private boolean leavesTheIce(@Nullable LivingEntity target) {
-        // Never with a gap ahead: whoever has cut the ice has earned the fall.
-        if (target == null || racingTo < 0 || racingTo > track.size() - PLATES_BEFORE_LEAP || !hasLineOfSight(target)
-                || !track.subList(0, racingTo + 1).stream().allMatch(RimePlate::isWhole)) {
-            return false;
-        }
-        Vec3 way = flatTo(target.position());
-        // After the last plate it comes no nearer, so there it leaps after whoever has run off beyond the ice.
-        boolean comesNearer = racingTo > 0
-                && track.get(racingTo - 1).position().subtract(target.position()).horizontalDistance() < way.length();
-        return way.length() < LEAP.reach() && !comesNearer && !isOnTheIce(target.position())
-                && !Abyss.isOnTheWay(level(), position(), way.normalize(), LEAP.reach());
-    }
-
-    /** Whether the race goes over this place, on a plate or between two. */
-    private boolean isOnTheIce(Vec3 place) {
-        for (int i = 1; i < track.size(); i++) {
-            Vec3 from = track.get(i - 1).position();
-            Vec3 along = track.get(i).position().subtract(from).multiply(1, 0, 1);
-            Vec3 to = place.subtract(from).multiply(1, 0, 1);
-            double share = Math.clamp(to.dot(along) / along.lengthSqr(), 0, 1);
-            if (to.distanceTo(along.scale(share)) < OFF_THE_ICE) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /** Digs its feet in, turns to its target and springs. It lands off the ice, so the race is over. */
+    /** Digs its feet in, turns to its target and springs. */
     private void tickLeap(ServerLevel level, int tick) {
         if (tick < LEAP.windUp()) {
             moveAlongGround(Vec3.ZERO);
@@ -559,10 +494,9 @@ public final class Rimehare extends BeastEntity {
         return attack == LEAP ? AIM_LOCK + distance / LEAP_SPEED : attack == FRENZY ? AIM_LOCK + distance / FRENZY_SPEED : 0;
     }
 
-    /** Head over heels. The rest of the ice stays where it is. */
+    /** Head over heels. The ice breaks without hurting anybody. */
     private void tumble() {
-        track.forEach(plate -> plate.setLit(false));
-        moveAlongGround(getDeltaMovement().scale(0.5));
+        dropTrack();
         playSound(RimehareModule.HURT, 1.5F, 0.8F);
         if (!open(TUMBLED)) {
             // It was open a moment ago. The run is over all the same.
@@ -710,27 +644,6 @@ public final class Rimehare extends BeastEntity {
         // A helper keeps the monster near, or its player would have to run after it.
         if (attack == KICK && !isHelper()) {
             toss(victim, aim(), 0.9);
-        }
-    }
-
-    private void tickBloom(ServerLevel level, int tick) {
-        if (tick == 0) {
-            bloomAgainAt = level.getGameTime() + BLOOM_INTERVAL;
-            playSound(RimehareModule.HUM, 1.5F, 1);
-            track.stream().filter(RimePlate::isWhole).forEach(plate -> {
-                plate.renew();
-                plate.setLit(true);
-            });
-        } else if (tick == BLOOM.windUp()) {
-            playSound(RimehareModule.BLOOM, 1.5F, 1);
-            track.stream().filter(RimePlate::isWhole).forEach(plate -> {
-                strikeAround(plate.position(), BLOOM.reach(), BLOOM);
-                plate.growThorns();
-                level.sendParticles(ParticleTypes.SNOWFLAKE, plate.getX(), plate.getY(0.5), plate.getZ(), 10, 0.4, 0.5, 0.4, 0.02);
-            });
-        } else if (tick == BLOOM.windUp() + BLOOM.active()) {
-            // The frost has used up the ice.
-            dropTrack();
         }
     }
 

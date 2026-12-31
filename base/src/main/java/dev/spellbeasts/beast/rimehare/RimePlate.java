@@ -55,7 +55,7 @@ public final class RimePlate extends Fleeting {
         return plate;
     }
 
-    /** Whether the hare can still run on it. */
+    /** Whether it isn't broken yet. */
     boolean isWhole() {
         return isAlive() && !isShattered();
     }

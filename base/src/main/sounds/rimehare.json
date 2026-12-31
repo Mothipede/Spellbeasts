@@ -3,7 +3,6 @@
   "beast.rimehare.hurt": {"subtitle": "subtitles.spellbeasts.beast.rimehare.hurt", "sounds": ["spellbeasts:rimehare/hurt1", "spellbeasts:rimehare/hurt2", "spellbeasts:rimehare/hurt3"]},
   "beast.rimehare.death": {"subtitle": "subtitles.spellbeasts.beast.rimehare.death", "sounds": ["spellbeasts:rimehare/death1", "spellbeasts:rimehare/death2"]},
   "beast.rimehare.thump": {"subtitle": "subtitles.spellbeasts.beast.rimehare.thump", "sounds": [{"name": "minecraft:block.brittle_ice.crack", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.rimehare.run": {"subtitle": "subtitles.spellbeasts.beast.rimehare.run", "sounds": [{"name": "minecraft:block.ice.ambient", "type": "event", "pitch": 1.5, "volume": 1}]},
   "beast.rimehare.kick": {"subtitle": "subtitles.spellbeasts.beast.rimehare.kick", "sounds": ["spellbeasts:rimehare/kick1", "spellbeasts:rimehare/kick2"]},
   "beast.rimehare.box": {"subtitle": "subtitles.spellbeasts.beast.rimehare.box", "sounds": ["spellbeasts:rimehare/box1", "spellbeasts:rimehare/box2"]},
   "beast.rimehare.snarl": {"subtitle": "subtitles.spellbeasts.beast.rimehare.snarl", "sounds": ["spellbeasts:rimehare/snarl1", "spellbeasts:rimehare/snarl2"]},
