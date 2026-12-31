@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import dev.spellbeasts.config.ExtendedConfig;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -66,6 +67,8 @@ public class BookwildWorldTests {
     }
 
     private static void useOnShelf(GameTestHelper helper, ServerPlayer player, Item item) {
+        // The old way in, off unless somebody turns it on.
+        ExtendedConfig.get().bookshelfDoorways = true;
         ItemStack book = Fixtures.hold(player, item);
         BlockPos shelf = helper.absolutePos(GAP.east());
         player.gameMode.useItemOn(player, helper.getLevel(), book, InteractionHand.MAIN_HAND,

@@ -17,6 +17,8 @@ public final class RuinBlocks {
     public static final Block SMOOTH_BLACK_STONE = ModBlocks.register("smooth_black_stone", Block::new, black());
     public static final Block BLACK_BRICK_STAIRS = ModBlocks.register("black_brick_stairs", p -> new StairBlock(BLACK_BRICKS.defaultBlockState(), p), black());
     public static final Block BLACK_BRICK_SLAB = ModBlocks.register("black_brick_slab", SlabBlock::new, black());
+    /** For the rings in the observatory. */
+    public static final Block BRASS = ModBlocks.register("brass", Block::new, black().mapColor(MapColor.GOLD).sound(BlockSoundSets.COPPER));
 
     // The people before them used these. The runes they carved still glow.
     public static final Block PALE_STONE = ModBlocks.register("pale_stone", Block::new, pale());
@@ -24,7 +26,7 @@ public final class RuinBlocks {
     public static final Block OLD_RUNE = ModBlocks.register("old_rune", Block::new, pale().mapColor(MapColor.COLOR_RED).lightLevel(state -> 9).emissiveRendering(state -> true));
 
     static final List<Block> WITH_ITEMS = List.of(BLACK_BRICKS, CRACKED_BLACK_BRICKS, SMOOTH_BLACK_STONE, BLACK_BRICK_STAIRS, BLACK_BRICK_SLAB,
-        PALE_STONE, PALE_STONE_STAIRS, OLD_RUNE);
+        PALE_STONE, PALE_STONE_STAIRS, OLD_RUNE, BRASS);
 
     private RuinBlocks() {
     }

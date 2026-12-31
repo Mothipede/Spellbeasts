@@ -3,20 +3,21 @@ package dev.spellbeasts.test.bookwild;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.places.BuiltPiece;
-import java.util.Objects;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderSet;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.Vec3;
 
 /** A ruin with its dungeon, and an open arena, as the generator puts them into the Bookwild. Only with "-Pbeast=ruins". */
@@ -38,6 +39,32 @@ public class RuinPictures implements FabricClientGameTest {
         new Shot("beds", new double[] {15.5, -20, 19}, new double[] {5, -20.8, 19}),
         new Shot("vault", new double[] {44.5, -20, 19}, new double[] {55, -20.8, 19}),
     };
+    private static final Shot[] OBSERVATORY = {
+        new Shot("front", new double[] {24, 3, -5}, new double[] {30, 13, 20}),
+        new Shot("struck_side", new double[] {66, 17, 2}, new double[] {31, 10, 29}),
+        new Shot("above", new double[] {58, 42, 2}, new double[] {30, 6, 30}),
+        new Shot("inside", new double[] {28.5, 2, 17}, new double[] {33, 11, 34}),
+        new Shot("hatch", new double[] {26, 4.5, 35}, new double[] {31, -1, 38.5}),
+        new Shot("shaft", new double[] {33, -4.3, 34.3}, new double[] {28, -20, 27}),
+        new Shot("way_down", new double[] {24.5, -8, 27}, new double[] {36, -14, 32}),
+        new Shot("shaft_from_below", new double[] {27, -20, 32}, new double[] {33, -10, 26}),
+        new Shot("cell", new double[] {33, -10.5, 25}, new double[] {40, -14.5, 21}),
+        new Shot("wardens", new double[] {30, -19.5, 18}, new double[] {30, -20.5, 8}),
+    };
+    private static final Shot[] KEEP = {
+        new Shot("front", new double[] {24, 2.2, 5}, new double[] {33, 11, 20}),
+        new Shot("struck_side", new double[] {68, 20, -4}, new double[] {31, 8, 30}),
+        new Shot("claw_side", new double[] {-10, 14, 14}, new double[] {30, 10, 32}),
+        new Shot("above", new double[] {56, 44, -2}, new double[] {30, 4, 31}),
+        new Shot("inside", new double[] {30, 2, 17}, new double[] {29, 7, 40}),
+        new Shot("gallery", new double[] {21, 9.7, 40}, new double[] {33, 2, 20}),
+        new Shot("hatch", new double[] {29, 3, 35}, new double[] {30.5, 0, 42}),
+        new Shot("crypt", new double[] {30, -18, 33}, new double[] {30, -17, 8}),
+        new Shot("grave", new double[] {31, -18.7, 18}, new double[] {23, -20.5, 14.5}),
+        new Shot("stone", new double[] {33, -18.7, 15}, new double[] {30, -16, 6}),
+        new Shot("table", new double[] {18.5, -18.8, 21}, new double[] {8, -20.5, 21}),
+        new Shot("beds", new double[] {41.5, -18.8, 21}, new double[] {52, -20.5, 21}),
+    };
     private static final Shot[] ARENA = {
         new Shot("front", new double[] {38, 4, -8}, new double[] {43, 7, 20}),
         new Shot("gate", new double[] {43, 1.7, 5}, new double[] {43, -3, 30}),
@@ -46,6 +73,10 @@ public class RuinPictures implements FabricClientGameTest {
         new Shot("seats", new double[] {17, 1.7, 47}, new double[] {52, -3, 40}),
     };
 
+    private static final Shot[] ARENA_IN_SPIRES = {
+        new Shot("above", new double[] {-10, 46, -4}, new double[] {43, -5, 43}),
+        new Shot("floor", new double[] {30, -5.3, 33}, new double[] {56, 1, 56}),
+    };
     private static final Shot[] FROM_ABOVE = {
         new Shot("above", new double[] {60, 34, 6}, new double[] {31, 6, 30}),
         new Shot("front", new double[] {33, 2.2, -3}, new double[] {30, 9, 12}),
@@ -67,16 +98,19 @@ public class RuinPictures implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
-            shoot(context, world, "archivist_ruin", BookwildModule.GOLDEN_PLAINS, "ruin", RUIN);
-            shoot(context, world, "archivist_ruin", BookwildModule.PAPER_FOREST, "ruin_in_forest", FROM_ABOVE);
-            shoot(context, world, "open_arena", BookwildModule.GOLDEN_PLAINS, "arena", ARENA);
+            shoot(context, world, "archivist_ruin", "ChapelRuin", BookwildModule.GOLDEN_PLAINS, "ruin", RUIN);
+            shoot(context, world, "archivist_ruin", "ChapelRuin", BookwildModule.PAPER_FOREST, "ruin_in_forest", FROM_ABOVE);
+            shoot(context, world, "archivist_ruin", "ObservatoryRuin", BookwildModule.GOLDEN_PLAINS, "observatory", OBSERVATORY);
+            shoot(context, world, "archivist_ruin", "KeepRuin", BookwildModule.PAPER_FOREST, "keep", KEEP);
+            shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.GOLDEN_PLAINS, "arena", ARENA);
+            shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
         }
     }
 
-    private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String structure, ResourceKey<Biome> biome, String name, Shot[] shots) {
+    private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String structure, String kind, ResourceKey<Biome> biome, String name, Shot[] shots) {
         double[][] views = world.getServer().computeOnServer(server -> {
             ServerLevel level = server.getLevel(BookwildModule.DIMENSION);
-            BuiltPiece piece = find(level, structure, biome);
+            BuiltPiece piece = find(level, structure, kind, biome);
             double[][] all = new double[shots.length][];
             for (int i = 0; i < shots.length; i++) {
                 Vec3 eye = inWorld(piece, shots[i].eye);
@@ -92,23 +126,24 @@ public class RuinPictures implements FabricClientGameTest {
             return all;
         });
         for (int i = 0; i < shots.length; i++) {
+            // One in a fortress near by would show the bar of his health.
+            world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=spellbeasts:keymaster]");
             BookwildPictures.look(world, views[i][0], views[i][1], views[i][2], (float) views[i][3], (float) views[i][4]);
             BookwildPictures.shoot(context, world, name + "_" + shots[i].name);
         }
     }
 
-    /** The nearest one that stands in this biome. */
-    private static BuiltPiece find(ServerLevel level, String name, ResourceKey<Biome> biome) {
+    /** The nearest one of this kind that stands in this biome. @param kind the name of its class */
+    private static BuiltPiece find(ServerLevel level, String name, String kind, ResourceKey<Biome> biome) {
         var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(name)));
-        for (int i = 0; i < 40; i++) {
-            BlockPos from = new BlockPos((i % 7 - 3) * 500, 0, (i / 7 - 3) * 500);
-            BlockPos at = level.findNearestMapStructure(HolderSet.direct(structure), from, 20, false);
-            if (at != null) {
-                var start = Objects.requireNonNull(level.getChunk(at.getX() >> 4, at.getZ() >> 4, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value()));
-                if (level.getBiome(start.getBoundingBox().getCenter()).is(biome)) {
-                    System.out.println("RUINS " + name + " " + start.getBoundingBox());
-                    return (BuiltPiece) start.getPieces().getFirst();
-                }
+        var placement = (RandomSpreadStructurePlacement) level.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Spellbeasts.id("wild_sites"))).value().placement();
+        for (BlockPos step : BlockPos.spiralAround(BlockPos.ZERO, 24, Direction.EAST, Direction.SOUTH)) {
+            ChunkPos chunk = placement.getPotentialStructureChunk(level.getSeed(), step.getX() * placement.spacing(), step.getZ() * placement.spacing());
+            var start = level.getChunk(chunk.x(), chunk.z(), ChunkStatus.STRUCTURE_STARTS).getStartForStructure(structure.value());
+            if (start != null && start.getPieces().getFirst().getClass().getSimpleName().equals(kind) && level.getBiome(start.getBoundingBox().getCenter()).is(biome)) {
+                System.out.println("RUINS " + kind + " " + start.getBoundingBox());
+                return (BuiltPiece) start.getPieces().getFirst();
             }
         }
         throw new AssertionError("No " + name + " in " + biome.identifier());

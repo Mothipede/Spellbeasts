@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "spellbeasts:pressed_paper",
+  "result": {
+    "id": "spellbeasts:smooth_black_stone",
+    "count": 1
+  }
+}

@@ -27,7 +27,8 @@ import org.jspecify.annotations.Nullable;
 
 /** The open middle of a {@link Gate}. One drops into it from above. */
 public final class PortalBlock extends Block implements Portal {
-    private static final VoxelShape SHAPE = Block.column(16, 6, 12);
+    /** Down to the ground, because small things lie there while the other side isn't ready. */
+    private static final VoxelShape SHAPE = Block.column(16, 0, 12);
 
     PortalBlock(BlockBehaviour.Properties properties) {
         super(properties);
