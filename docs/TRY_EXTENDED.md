@@ -9,7 +9,7 @@ You need **both** jars, and a **new world** with cheats on. Start in creative, b
 1. **The portal.** `/spellbeasts portal` gives you four key blocks, four keys and the splash bottle. Place the key blocks on the four sides of an empty block, so that they make a plus with a hole in it. Turn a key in each, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
 2. **The Bookwild.** `/spellbeasts bookwild red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
 3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
-4. **A ruin.** `/spellbeasts bookwild ruin`. There are three kinds, each with a dungeon below.
+4. **A ruin.** `/spellbeasts bookwild ruin`. There are four kinds, each with a dungeon below.
 5. **A shapeshifter.** `/spellbeasts bookwild arena`, then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter green` brings a chosen one, also `dry`, `water`, `caves`, `highlands` or `nether`.
 6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you there. Put a piece on each stand and drop into the hole.
 7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.

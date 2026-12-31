@@ -65,6 +65,19 @@ public class RuinPictures implements FabricClientGameTest {
         new Shot("table", new double[] {18.5, -18.8, 21}, new double[] {8, -20.5, 21}),
         new Shot("beds", new double[] {41.5, -18.8, 21}, new double[] {52, -20.5, 21}),
     };
+    private static final Shot[] HAMLET = {
+        new Shot("front", new double[] {31, 5, -3}, new double[] {30, 7, 25}),
+        new Shot("above", new double[] {4, 32, -4}, new double[] {31, 2, 29}),
+        new Shot("other_side", new double[] {2, 22, 56}, new double[] {32, 3, 30}),
+        new Shot("square", new double[] {39, 2.2, 19}, new double[] {22, 7, 39}),
+        new Shot("trodden", new double[] {33, 7, 10}, new double[] {47, 2, 20}),
+        new Shot("well", new double[] {33.5, 4.5, 23}, new double[] {30, -2, 27.4}),
+        new Shot("hall", new double[] {30, 2, 37.5}, new double[] {30, 1.5, 49}),
+        new Shot("cellar", new double[] {30, -10, 37}, new double[] {30, -10.5, 26}),
+        new Shot("fire", new double[] {35.5, -9.5, 32}, new double[] {27, -10.5, 24}),
+        new Shot("beds", new double[] {20, -11, 27}, new double[] {11, -12, 27}),
+        new Shot("store", new double[] {40, -11, 27}, new double[] {49, -12, 27}),
+    };
     private static final Shot[] ARENA = {
         new Shot("front", new double[] {38, 4, -8}, new double[] {43, 7, 20}),
         new Shot("gate", new double[] {43, 1.7, 5}, new double[] {43, -3, 30}),
@@ -102,6 +115,7 @@ public class RuinPictures implements FabricClientGameTest {
             shoot(context, world, "archivist_ruin", "ChapelRuin", BookwildModule.PAPER_FOREST, "ruin_in_forest", FROM_ABOVE);
             shoot(context, world, "archivist_ruin", "ObservatoryRuin", BookwildModule.GOLDEN_PLAINS, "observatory", OBSERVATORY);
             shoot(context, world, "archivist_ruin", "KeepRuin", BookwildModule.PAPER_FOREST, "keep", KEEP);
+            shoot(context, world, "archivist_ruin", "HamletRuin", BookwildModule.GOLDEN_PLAINS, "hamlet", HAMLET);
             shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.GOLDEN_PLAINS, "arena", ARENA);
             shoot(context, world, "open_arena", "WildArenaPiece", BookwildModule.BLACK_SPIRES, "arena_in_spires", ARENA_IN_SPIRES);
         }

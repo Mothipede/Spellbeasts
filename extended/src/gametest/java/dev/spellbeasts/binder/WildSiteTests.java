@@ -45,23 +45,29 @@ public final class WildSiteTests {
 
     @GameTest(maxTicks = 400)
     public void chapelLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
-        checkDungeon(helper, RUIN, new ChapelRuin(RUIN, Direction.EAST), -22, 12);
+        checkDungeon(helper, RUIN, new ChapelRuin(RUIN, Direction.EAST), -22, 12, 3, 6);
     }
 
     @GameTest(maxTicks = 400)
     public void observatoryLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
         BlockPos corner = RUIN.offset(0, 0, 600);
-        checkDungeon(helper, corner, new ObservatoryRuin(corner, Direction.NORTH), -22, 8);
+        checkDungeon(helper, corner, new ObservatoryRuin(corner, Direction.NORTH), -22, 8, 3, 6);
     }
 
     @GameTest(maxTicks = 400)
     public void keepLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
         BlockPos corner = RUIN.offset(0, 0, 900);
-        checkDungeon(helper, corner, new KeepRuin(corner, Direction.SOUTH), -21, 12);
+        checkDungeon(helper, corner, new KeepRuin(corner, Direction.SOUTH), -21, 12, 3, 6);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void hamletLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
+        BlockPos corner = RUIN.offset(0, 0, 1200);
+        checkDungeon(helper, corner, new HamletRuin(corner, Direction.WEST), -13, 21, 2, 4);
     }
 
     /** @param y with z the place of its innermost room */
-    private static void checkDungeon(GameTestHelper helper, BlockPos corner, ArchivistRuin ruin, int y, int z) {
+    private static void checkDungeon(GameTestHelper helper, BlockPos corner, ArchivistRuin ruin, int y, int z, int chestCount, int peopleCount) {
         onLevelEarth(helper, corner, ArchivistRuin.SIZE, level -> {
             BoundingBox box = build(level, ruin);
             BlockPos gate = ruin.world(RUIN_MIDDLE, 0, 3);
@@ -70,7 +76,7 @@ public final class WildSiteTests {
             Set<BlockPos> in = LairTests.walk(level, box, gate);
             List<BlockPos> chests = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockState(pos).getBlock() instanceof ChestBlock)
                     .map(BlockPos::immutable).toList();
-            helper.assertValueEqual(chests.size(), 3, "chests");
+            helper.assertValueEqual(chests.size(), chestCount, "chests");
             for (BlockPos chest : chests) {
                 helper.assertTrue(BlockPos.betweenClosedStream(chest.offset(-2, -1, -2), chest.offset(2, 0, 2)).anyMatch(in::contains), "Nobody gets to the chest at " + chest);
             }
@@ -78,7 +84,7 @@ public final class WildSiteTests {
             helper.assertTrue(LairTests.walk(level, box, archive).contains(gate), "One should get from the innermost room back up to the gate");
 
             List<Binder> people = level.getEntitiesOfClass(Binder.class, AABB.of(box));
-            helper.assertValueEqual(people.size(), 6, "Archivists");
+            helper.assertValueEqual(people.size(), peopleCount, "Archivists");
             for (Binder binder : people) {
                 helper.assertTrue(binder.getY() < corner.getY() - 5, "They should hide below, not at " + binder.position());
                 helper.assertTrue(in.contains(binder.blockPosition()), "Nobody gets to the Archivist at " + binder.position());
@@ -165,7 +171,7 @@ public final class WildSiteTests {
             helper.assertTrue(found.containsKey(name), "No " + name);
         }
 
-        // All of them have the ladder in the middle, and a room at this height in front of it.
+        // Anywhere below a ruin counts as its dungeon.
         BlockPos room = ((ArchivistRuin) ruin.getPieces().getFirst()).world(RUIN_MIDDLE, -20, 14);
         wild.getChunk(ruin.getChunkPos().x(), ruin.getChunkPos().z()).setStartForStructure(ruin.getStructure(), ruin);
         wild.getChunk(room).addReferenceForStructure(ruin.getStructure(), ruin.getChunkPos().pack());

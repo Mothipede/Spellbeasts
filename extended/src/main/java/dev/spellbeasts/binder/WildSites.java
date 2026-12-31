@@ -15,6 +15,7 @@ public final class WildSites {
     static final StructurePieceType CHAPEL = piece("wild_ruin", ChapelRuin::new);
     static final StructurePieceType OBSERVATORY = piece("wild_observatory", ObservatoryRuin::new);
     static final StructurePieceType KEEP = piece("wild_keep", KeepRuin::new);
+    static final StructurePieceType HAMLET = piece("wild_hamlet", HamletRuin::new);
     static final StructurePieceType ARENA = piece("wild_arena", WildArenaPiece::new);
     static final StructurePieceType ALTAR = piece("altar", AltarPiece::new);
 
