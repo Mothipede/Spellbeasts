@@ -8,6 +8,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AnimationState;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +69,11 @@ public final class RimePlate extends Fleeting {
     /** Whether something is about to happen on it. Works on both sides. */
     public boolean isLit() {
         return entityData.get(DATA_LIT);
+    }
+
+    /** Whether somebody slides on one. Works on both sides, because players move themselves. */
+    public static boolean isUnder(Entity entity) {
+        return !entity.level().getEntitiesOfClass(RimePlate.class, entity.getBoundingBox(), plate -> !plate.isShattered()).isEmpty();
     }
 
     void setLit(boolean lit) {

@@ -248,6 +248,33 @@ public final class RimehareTests {
         });
     }
 
+    @GameTest(maxTicks = 40)
+    public void playersSlideOnIt(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        Rimehare hare = still(helper, new Vec3(1, 2, 1), 3);
+        ServerPlayer sliding = Fixtures.player(helper, new Vec3(3, 2, 3));
+        ServerPlayer walking = Fixtures.player(helper, new Vec3(3, 2, 6));
+        for (int x = 2; x < 8; x++) {
+            RimePlate.lay(helper.getLevel(), hare, helper.absoluteVec(new Vec3(x, 2, 3)), 0);
+        }
+        Vec3 push = helper.absoluteVec(new Vec3(0.3, 0, 0)).subtract(helper.absoluteVec(Vec3.ZERO));
+        for (ServerPlayer each : List.of(sliding, walking)) {
+            helper.runAfterDelay(3, () -> each.setDeltaMovement(push));
+            // What a client does with its own player.
+            helper.onEachTick(() -> each.travel(Vec3.ZERO));
+        }
+        Vec3 from = sliding.position();
+        Vec3 fromHere = walking.position();
+        helper.runAfterDelay(20, () -> {
+            double slid = sliding.position().distanceTo(from);
+            double walked = walking.position().distanceTo(fromHere);
+            helper.assertTrue(slid > 1.2 && slid > 2 * walked, "It slid " + slid + ", and beside the ice " + walked);
+            Fixtures.leave(sliding);
+            Fixtures.leave(walking);
+            helper.succeed();
+        });
+    }
+
     @GameTest(structure = ARENA, maxTicks = ONE_RUN)
     public void theTrackStaysOutOfTheWater(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
