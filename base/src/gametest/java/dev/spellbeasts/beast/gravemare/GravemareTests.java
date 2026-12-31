@@ -41,7 +41,7 @@ public final class GravemareTests {
         Gravemare mare = mare(helper, player, START, 3);
         Legs legs = new Legs(player);
         Attack[] before = {null};
-        // Of the passes and of the stamps.
+        // Of the passes, and of the stamps and fires.
         int[] attacks = {0, 0};
         int[] hits = {0, 0};
         helper.onEachTick(() -> {
@@ -57,9 +57,9 @@ public final class GravemareTests {
             }
             // Not in the middle of an attack that may still hit.
             if (helper.getTick() > 1400 && now == null) {
-                String result = hits[0] + " of " + attacks[0] + " passes and " + hits[1] + " of " + attacks[1] + " stamps hit";
+                String result = hits[0] + " of " + attacks[0] + " passes and " + hits[1] + " of " + attacks[1] + " stamps and fires hit";
                 LOGGER.info("Running in circles: {}", result);
-                helper.assertTrue(attacks[0] >= 5 && (hits[0] + hits[1]) * 10 >= (attacks[0] + attacks[1]) * 3, result);
+                helper.assertTrue(attacks[0] >= 4 && (hits[0] + hits[1]) * 10 >= (attacks[0] + attacks[1]) * 3, result);
                 Fixtures.leave(player);
                 helper.succeed();
             }
@@ -174,6 +174,27 @@ public final class GravemareTests {
                 Fixtures.leave(always);
                 helper.succeed();
             }
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void ghostsComeFromBothSidesAfterAPass(GameTestHelper helper) {
+        ServerPlayer player = arena(helper, CENTRE);
+        Gravemare mare = mare(helper, player, START, 3);
+        mare.setRare(true);
+        Poses.attack(mare, Gravemare.GHOSTS);
+        int[] ghosts = {0};
+        helper.onEachTick(() -> {
+            if (player.getHealth() < 20) {
+                ghosts[0]++;
+                player.setHealth(20);
+                player.damageCooldownTime = 0;
+            }
+        });
+        helper.runAfterDelay(80, () -> {
+            helper.assertValueEqual(ghosts[0], 3, "hits by the mare and two ghosts");
+            Fixtures.leave(player);
+            helper.succeed();
         });
     }
 

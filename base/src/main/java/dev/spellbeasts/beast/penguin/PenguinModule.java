@@ -29,8 +29,9 @@ public final class PenguinModule {
             .attributes(more -> more.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.SAFE_FALL_DISTANCE, 10)
                     .add(Attributes.KNOCKBACK_RESISTANCE, 0.4))
             .color(0xF6B73C)
-            .attacks(Penguin.SLIDE, Penguin.PLUNGE, Penguin.JABS, Penguin.SLAP, Penguin.REBOUND, Penguin.RIFT, Penguin.BRAY)
-            .rareAttacks(Penguin.REBOUND, Penguin.RIFT, Penguin.BRAY).rareScale(1.2F)
+            .attacks(Penguin.SLIDE, Penguin.PLUNGE, Penguin.JABS, Penguin.SLAP, Penguin.REBOUND, Penguin.RIFT, Penguin.BRAY,
+                    Penguin.TWIRL, Penguin.HUNT)
+            .rareAttacks(Penguin.REBOUND, Penguin.BRAY, Penguin.HUNT).rareScale(1.2F)
             .gives(BeastGroup.SNOW, Enchantments.FROST_WALKER, Enchantments.KNOCKBACK, Enchantments.LURE).alsoIn(BeastGroup.WATER)
             .register();
 

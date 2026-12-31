@@ -1,5 +1,7 @@
 package dev.spellbeasts.beast.hushmoth;
 
+import dev.spellbeasts.beast.GroundMark;
+import java.util.ArrayList;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.util.WarningParticles;
@@ -59,8 +61,10 @@ public final class Hushmoth extends BeastEntity {
      * time to find the real one. The recovery is only for one that was struck: it sags.
      */
     static final Attack CIRCLE = new Attack("circle", 44, 0, 22, 0, 0);
-    /** Rare: a beat of its smouldering wings that throws back everyone before it and sets them on fire. */
+    /** A beat of its wings that throws back everyone before it. Those of a rare one smoulder, and set them on fire. */
     static final Attack GALE = new Attack("gale", 18, 6, 18, 7, 11);
+    /** It beats its wings high up, and clouds of scales come down where its target will be. */
+    static final Attack SCALE_RAIN = new Attack("scale_rain", 20, 42, 12, 14, 9);
     /** Rare: lets two false moths out of its wings. Theirs bite. */
     static final Attack BROOD = new Attack("brood", 20, 2, 14, 0, 0);
 
@@ -95,6 +99,14 @@ public final class Hushmoth extends BeastEntity {
     private static final double TO_ITS_PLACE = 0.5;
     /** An image that is struck bursts in the face of whoever stands this near. */
     private static final double IN_THE_FACE = 4;
+
+    // Scale rain
+    private static final int FALLS = 4;
+    private static final int FALLS_EVERY = 9;
+    /** From the mark on the ground until the scales are down. */
+    private static final int FALLS_IN = 14;
+    private static final double FALL_RADIUS = 1.6;
+    private static final double FALLS_FROM = 4;
 
     private static final int GALE_BURNS = 3;
     private static final int CLOUD_BURNS = 2;
@@ -148,6 +160,8 @@ public final class Hushmoth extends BeastEntity {
     private boolean leftFalseMoths;
     /** Where its needle points, up and down too. */
     private Vec3 needleWay = Vec3.ZERO;
+    /** Where the scales of {@link #SCALE_RAIN} come down, one after the other. */
+    private final List<Vec3> falls = new ArrayList<>();
     /** The middle of the ring of a mirage, and its own place in it in degrees. */
     private Vec3 ring = Vec3.ZERO;
     private float ringAngle;
@@ -336,8 +350,9 @@ public final class Hushmoth extends BeastEntity {
                 .add(canHit && (lastAttack() != null || !leavesCloud), NEEDLE, 4)
                 .add(leavesCloud, SCALE_CLOUD, canHit ? 3 : 2)
                 .add(canCircle && lastAttack() != null && lastAttack() != NEEDLE, MIRAGE, 4)
-                .add(isRare() && canHit && lastAttack() != null, GALE, 5)
-                .add(isRare() && lastAttack() != null, BROOD, 3)
+                .add(canHit && lastAttack() != null, GALE, 4)
+                .add(leavesCloud && target != null && lastAttack() != null && distanceTo(target) < SCALE_RAIN.reach(), SCALE_RAIN, 4)
+                .add(isRare() && lastAttack() != null, BROOD, 4)
                 .pick();
     }
 
@@ -602,6 +617,8 @@ public final class Hushmoth extends BeastEntity {
             tickNeedle(level, target, tick);
         } else if (attack == GALE) {
             tickGale(level, tick);
+        } else if (attack == SCALE_RAIN) {
+            tickRain(level, target, tick);
         } else if (attack == MIRAGE) {
             tickMirage(level, tick);
         } else if (attack == CIRCLE) {
@@ -621,7 +638,7 @@ public final class Hushmoth extends BeastEntity {
         } else if (target != null) {
             tickKiss(target, tick);
         }
-        boolean isAnswer = attack == NEEDLE || attack == GALE || attack == BROOD || attack == CIRCLE;
+        boolean isAnswer = attack == NEEDLE || attack == GALE || attack == SCALE_RAIN || attack == BROOD || attack == CIRCLE;
         // Not if it has just gone on to another one.
         if (isAnswer && currentAttack() == attack && tick == attack.length() - 1) {
             if (isImage()) {
@@ -753,6 +770,36 @@ public final class Hushmoth extends BeastEntity {
         }
     }
 
+    /** Each mark lies where its target will be if it just goes on, so whoever turns at every mark stays clean. */
+    private void tickRain(ServerLevel level, @Nullable LivingEntity target, int tick) {
+        setDeltaMovement(Vec3.ZERO);
+        WarningParticles.send(level, dust(), getX(), getY(1), getZ(), 3, 0.6, 0.2, 0.6, 0.02);
+        int since = tick - SCALE_RAIN.windUp();
+        if (tick == 0) {
+            falls.clear();
+        }
+        if (since >= 0 && since % FALLS_EVERY == 0 && falls.size() < FALLS && target != null) {
+            playSound(HushmothModule.GALE, 1, 1.2F);
+            Vec3 at = ahead(target, FALLS_IN);
+            falls.add(at);
+            GroundMark.place(this, SCALE_RAIN, GroundMark.Style.DUST, at, (float) FALL_RADIUS, FALLS_IN);
+        }
+        for (int i = 0; i < falls.size(); i++) {
+            Vec3 at = falls.get(i);
+            int age = since - i * FALLS_EVERY;
+            if (age <= FALLS_IN) {
+                double height = FALLS_FROM * (1 - (double) age / FALLS_IN);
+                WarningParticles.send(level, dust(), at.x, at.y + height, at.z, 10, FALL_RADIUS * 0.4, 0.3, FALL_RADIUS * 0.4, 0);
+            }
+            if (age == FALLS_IN) {
+                level.playSound(null, at.x, at.y, at.z, HushmothModule.BURST, getSoundSource(), 1, 1.2F);
+                WarningParticles.send(level, dust(), at.x, at.y + 0.3, at.z, 40, FALL_RADIUS * 0.5, 0.2, FALL_RADIUS * 0.5, 0.02);
+                nextStrike();
+                strikeAround(at, FALL_RADIUS, SCALE_RAIN);
+            }
+        }
+    }
+
     private void tickGale(ServerLevel level, int tick) {
         setDeltaMovement(Vec3.ZERO);
         if (tick == 4 || tick == 11) {
@@ -766,7 +813,7 @@ public final class Hushmoth extends BeastEntity {
                 Vec3 way = aim().yRot(side).add(0, Mth.randomBetween(getRandom(), -0.1F, 0.15F), 0);
                 Vec3 at = middle.add(way.scale(getRandom().nextDouble() * GALE.reach() * 0.7));
                 // With a count of 0 the spread is the way it flies.
-                WarningParticles.send(level, i % 2 == 0 ? ParticleTypes.FLAME : EMBERS, at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.25);
+                WarningParticles.send(level, i % 2 == 0 && isRare() ? ParticleTypes.FLAME : dust(), at.x, at.y, at.z, 0, way.x, way.y, way.z, 0.25);
             }
         }
         if (GALE.isActive(tick)) {
@@ -778,7 +825,9 @@ public final class Hushmoth extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (attack == GALE) {
             toss(victim, aim(), 1);
-            victim.igniteForSeconds(GALE_BURNS);
+            if (isRare()) {
+                victim.igniteForSeconds(GALE_BURNS);
+            }
         } else if (attack == SCALE_CLOUD && isRare()) {
             victim.igniteForSeconds(CLOUD_BURNS);
         }

@@ -34,8 +34,8 @@ public final class HushmothModule {
             .color(0xA79BC9)
             .gives(BeastGroup.CAVES, Enchantments.SILK_TOUCH)
             .attacks(Hushmoth.DUST_KISS, Hushmoth.SCALE_CLOUD, Hushmoth.NEEDLE, Hushmoth.GALE, Hushmoth.BROOD,
-                    Hushmoth.MIRAGE, Hushmoth.CIRCLE)
-            .rareAttacks(Hushmoth.GALE, Hushmoth.BROOD).rareScale(1.35F)
+                    Hushmoth.MIRAGE, Hushmoth.CIRCLE, Hushmoth.SCALE_RAIN)
+            .rareAttacks(Hushmoth.BROOD).rareScale(1.35F)
             .register();
 
     /** Loading this class has already registered everything. */

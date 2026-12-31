@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.quarrymole;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
@@ -55,8 +56,10 @@ public final class Quarrymole extends BeastEntity {
     /** Going into the ground and coming out of it are no attacks, but they are shown and interrupted like one. */
     static final Attack DIG_IN = new Attack("dig_in", 16, 0, 0, 0, 0);
     static final Attack DIG_OUT = new Attack("dig_out", 20, 0, 0, 0, 0);
-    /** Rare: it splits the ground in three lines that run away from it. There is room between them. */
+    /** It splits the ground in three lines that run away from it. There is room between them. */
     static final Attack FISSURE = new Attack("fissure", 22, 28, 18, 10, 14);
+    /** Both paws on the ground, and a ring runs out from them. */
+    static final Attack POUND = new Attack("pound", 18, 14, 18, 7, 10);
     /** Rare: it dives under its target and throws up all the ground there. The reach is the radius of that. */
     static final Attack UPHEAVAL = new Attack("upheaval", 16, 40, 22, 2.2F, 16);
 
@@ -95,6 +98,8 @@ public final class Quarrymole extends BeastEntity {
     static final double LEAP = LEAP_SPEED * BURST.active();
     static final double TOUCH = 0.3;
     private static final double MOUND_SPEED = 0.4;
+    private static final int POUND_PAUSE = 7 * 20;
+    private static final double POUND_WITHIN = 4.5;
     // Fissure
     private static final int FISSURE_PAUSE = 8 * 20;
     private static final double FISSURE_WITHIN = 9;
@@ -139,10 +144,11 @@ public final class Quarrymole extends BeastEntity {
     private int ticksWithoutTarget;
     private int digsAt;
     private int shineTicks;
-    /** Ground that a rare one has cracked and that hasn't burst yet, by the tick of the attack in which it does. */
+    /** Ground that it has cracked and that hasn't burst yet, by the tick of the attack in which it does. */
     private final List<Crack> cracks = new ArrayList<>();
     /** How many of these the current attack has made. */
     private int cracksMade;
+    private final GroundRing poundRing = new GroundRing(this, POUND);
     /** The ground above it while it dives. */
     private @Nullable BlockPos above;
 
@@ -220,6 +226,9 @@ public final class Quarrymole extends BeastEntity {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (level().isClientSide()) {
+            poundRing.show();
+        }
         if (level() instanceof ServerLevel level && isAlive() && isEffectiveAi() && isHidden() && currentAttack() == null) {
             tickHidden(level);
         }
@@ -493,7 +502,7 @@ public final class Quarrymole extends BeastEntity {
     /**
      * Cracks are kept by the id of whoever makes them, usually a player. These can't be anyone's.
      *
-     * @param number 0 to 2 for the spots of a burst, and from there on for the ground that a rare one cracks
+     * @param number 0 to 2 for the spots of a burst, and from there on for the ground that it cracks
      */
     private int crackId(int number) {
         return -1 - getId() * MOST_CRACKS - number;
@@ -545,7 +554,8 @@ public final class Quarrymole extends BeastEntity {
                 .add(distance < RAKE.reach(), RAKE, 3)
                 // Whoever won't leave it alone loses sight of it a little sooner.
                 .add(canDig && isCrowded() && tickCount >= digsAt - STAYS_OUT / 3, DIG_IN, 6)
-                .add(isRare() && canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 6)
+                .add(canDig && distance <= FISSURE_WITHIN && hasRested(FISSURE, FISSURE_PAUSE), FISSURE, 5)
+                .add(onGround() && distance <= POUND_WITHIN && hasRested(POUND, POUND_PAUSE), POUND, isCrowded() ? 6 : 3)
                 .add(distance > 4 && distance <= MOUND_RUN.reach() && hasEarthUpTo(target), MOUND_RUN, 3)
                 .pick();
     }
@@ -610,6 +620,8 @@ public final class Quarrymole extends BeastEntity {
             tickFissure(level, tick);
         } else if (attack == UPHEAVAL) {
             tickUpheaval(level, tick);
+        } else if (attack == POUND) {
+            tickPound(level, tick);
         } else {
             tickRake(attack, tick);
         }
@@ -653,9 +665,19 @@ public final class Quarrymole extends BeastEntity {
         }
     }
 
-    // What only a rare one does
+    private void tickPound(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(QuarrymoleModule.SCRATCH, 1.2F, 0.7F);
+        } else if (tick == POUND.windUp()) {
+            playSound(QuarrymoleModule.RUMBLE, 1.5F, 1.3F);
+            strikeSparks(level, position().add(aim().scale(1.2)), 16);
+        }
+        poundRing.tick(level, tick);
+    }
 
-    /** It drives two of the shovels from its back into the ground, and three lines of cracks run out from there. Each piece of them bursts soon after. */
+    // What it does to the ground
+
+    /** It drives both paws into the ground, a rare one two of the shovels from its back, and three lines of cracks run out from there. Each piece of them bursts soon after. */
     private void tickFissure(ServerLevel level, int tick) {
         int run = tick - FISSURE.windUp();
         if (tick == 0) {
@@ -663,7 +685,6 @@ public final class Quarrymole extends BeastEntity {
             playSound(QuarrymoleModule.RUMBLE, 1.5F, 0.8F);
         }
         if (run == 0) {
-            // The shovels go in.
             playSound(QuarrymoleModule.RAKE, 1.5F, 0.7F);
             strikeSparks(level, position().add(aim().scale(1.2)), 24);
         }

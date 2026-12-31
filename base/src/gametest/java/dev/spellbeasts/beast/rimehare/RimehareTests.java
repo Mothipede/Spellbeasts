@@ -415,6 +415,27 @@ public final class RimehareTests {
         RareFights.assertUsesAll(helper, RimehareModule.TYPE, false, 1600);
     }
 
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void itKicksThreePlatesOfIce(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Rimehare hare = hare(helper, player, START, 3);
+        hare.setRare(true);
+        Poses.attack(hare, Rimehare.VOLLEY);
+        int[] hits = {0};
+        helper.onEachTick(() -> {
+            if (player.getHealth() < 20) {
+                hits[0]++;
+                player.setHealth(20);
+                player.damageCooldownTime = 0;
+            }
+        });
+        helper.runAfterDelay(Rimehare.VOLLEY.length() + 5, () -> {
+            helper.assertValueEqual(hits[0], 3, "plates that hit one who stands still");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest(structure = ARENA, maxTicks = 1200)
     public void theFrenzyIsThreeLeaps(GameTestHelper helper) {
         ServerPlayer player = arena(helper);

@@ -15,6 +15,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.phys.Vec3;
 
 /** The Shriekwing's fight: a scream that comes back opens it, and what only a rare one does. */
@@ -100,6 +102,19 @@ public final class BatTests {
         });
     }
 
+    /** Whoever stands in it is hit once, and whoever goes round it isn't. */
+    @GameTest(maxTicks = 80)
+    public void theWailFillsWhatIsInFrontOfIt(GameTestHelper helper) {
+        ServerPlayer player = player(helper, PLAYER);
+        Bat bat = begin(helper, BAT, player, "wail", false);
+        LivingEntity beside = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(2, 2, 1.5));
+        helper.runAfterDelay(50, () -> {
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The wail should have hurt");
+            helper.assertValueEqual(beside.getHealth(), beside.getMaxHealth(), "health of the one beside it");
+            finish(helper, bat, player);
+        });
+    }
+
     // The rare one
 
     @GameTest(maxTicks = 90)
@@ -147,12 +162,12 @@ public final class BatTests {
     /** Lets both fight by themselves for a while. Each must use all it has, and the ordinary one nothing else. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
     public void ordinaryOneFights(GameTestHelper helper) {
-        fight(helper, false, Set.of("shriek", "swoop"));
+        fight(helper, false, Set.of("shriek", "swoop", "echo", "wail"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = 6000, skyAccess = true)
     public void rareOneUsesAllItsAttacks(GameTestHelper helper) {
-        fight(helper, true, Set.of("shriek", "swoop", "echo", "drop"));
+        fight(helper, true, Set.of("shriek", "swoop", "echo", "wail", "drop"));
     }
 
     private static void fight(GameTestHelper helper, boolean rare, Set<String> expected) {
@@ -174,7 +189,7 @@ public final class BatTests {
             if (bat.currentAttack() != null) {
                 seen.add(bat.currentAttack().name());
             }
-            helper.assertFalse(!rare && (seen.contains("echo") || seen.contains("drop")), "It isn't rare, but uses " + seen);
+            helper.assertFalse(!rare && seen.contains("drop"), "It isn't rare, but uses " + seen);
         });
         helper.runAfterDelay(rare ? 5000 : 1500, () -> {
             // Whether it claps depends on how close its dives end.

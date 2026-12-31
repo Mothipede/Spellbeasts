@@ -199,6 +199,18 @@ public final class OwlTests {
         });
     }
 
+    @GameTest(maxTicks = 60)
+    public void whoeverWalksOutOfTheStareIsSafe(GameTestHelper helper) {
+        ServerPlayer player = player(helper, PLAYER);
+        player.snapTo(player.getX(), player.getY(), player.getZ(), 180, 0);
+        Owl owl = begin(helper, new Vec3(4.5, 2, 1.5), player, "stare", true);
+        helper.runAfterDelay(14, () -> player.snapTo(player.getX() + 2.5, player.getY(), player.getZ(), 150, 0));
+        helper.runAfterDelay(33, () -> {
+            helper.assertFalse(player.hasEffect(MobEffects.BLINDNESS), "It blinds one beside its cone of light");
+            finish(helper, owl, player);
+        });
+    }
+
     /** Lets both fight by themselves for a while. Each must use all it has, and the ordinary one nothing else. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
     public void ordinaryOneFightsInTheAirAndOnFoot(GameTestHelper helper) {

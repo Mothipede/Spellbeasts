@@ -501,6 +501,11 @@ public abstract class Fighter extends Monster {
         targetPace = targetPace.lerp(now, PACE_NEWEST);
     }
 
+    /** The yaw of a flat direction. */
+    protected static float yawOf(Vec3 way) {
+        return (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
+    }
+
     /** How far it turns in a tick while it aims, in degrees. */
     protected float turnSpeed() {
         return 20;

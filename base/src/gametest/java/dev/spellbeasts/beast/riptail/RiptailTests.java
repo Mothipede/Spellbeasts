@@ -129,10 +129,10 @@ public final class RiptailTests {
     public void aRollThatMissesOnLandStrandsIt(GameTestHelper helper) {
         ServerPlayer player = shore(helper);
         Riptail riptail = riptail(helper, player, 3);
-        riptail.snapTo(helper.absoluteVec(new Vec3(4, 3, 18)));
-        player.snapTo(helper.absoluteVec(new Vec3(10, 3, 18)));
+        riptail.snapTo(helper.absoluteVec(new Vec3(2, 3, 14)));
+        player.snapTo(helper.absoluteVec(new Vec3(9, 3, 14)));
         Poses.attack(riptail, Riptail.SPIN);
-        helper.runAfterDelay(Riptail.SPIN.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(10, 3, 22))));
+        helper.runAfterDelay(Riptail.SPIN.windUp() - 2, () -> player.snapTo(helper.absoluteVec(new Vec3(6, 3, 18))));
         helper.runAfterDelay(Riptail.SPIN.windUp() + 10, () -> helper.assertFalse(riptail.isOpen(), "It should still roll"));
         helper.runAfterDelay(Riptail.SPIN.windUp() + Riptail.SPIN.active() + 6, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health beside the roll");

@@ -29,8 +29,9 @@ public final class ScorpionModule {
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 0.7).add(Attributes.ARMOR, 6))
             .color(0xC98A3C)
-            .attacks(Scorpion.SNIP, Scorpion.STING, Scorpion.BURROW, Scorpion.ERUPT, Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL)
-            .rareAttacks(Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL).rareScale(1.25F)
+            .attacks(Scorpion.SNIP, Scorpion.STING, Scorpion.BURROW, Scorpion.ERUPT, Scorpion.TWIN_STING, Scorpion.VENOM, Scorpion.WHIRL,
+                    Scorpion.TRAIL)
+            .rareAttacks(Scorpion.TWIN_STING, Scorpion.TRAIL).rareScale(1.25F)
             .gives(BeastGroup.DESERT, Enchantments.BREACH)
             .register();
 

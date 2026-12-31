@@ -30,8 +30,8 @@ public final class GravemareModule {
             .sounds(AMBIENT, HURT, DEATH)
             .color(0x52D6D0)
             .attacks(Gravemare.PASS, Gravemare.REAR, Gravemare.KICK, Gravemare.BUCK_LEFT, Gravemare.BUCK_RIGHT,
-                    Gravemare.TRIPLE, Gravemare.GRAVE_FIRE)
-            .rareAttacks(Gravemare.TRIPLE, Gravemare.GRAVE_FIRE).rareScale(1.1F)
+                    Gravemare.TRIPLE, Gravemare.GRAVE_FIRE, Gravemare.GHOSTS)
+            .rareAttacks(Gravemare.TRIPLE, Gravemare.GHOSTS).rareScale(1.1F)
             .gives(BeastGroup.SWAMP, Enchantments.SMITE).givesInNether(Enchantments.SOUL_SPEED)
             .register();
 

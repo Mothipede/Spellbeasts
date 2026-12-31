@@ -264,6 +264,27 @@ public final class ScorpionTests {
         });
     }
 
+    /** The stinger comes up where its target has been: that is under whoever stands still, and behind whoever walks on. */
+    @GameTest(maxTicks = 120)
+    public void theStingerFollowsTracks(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer player = Fixtures.player(helper, new Vec3(1, 2, 7));
+        attack(helper, Scorpion.TRAIL, true).setTarget(player);
+        helper.onEachTick(() -> {
+            if (helper.getTick() < 45) {
+                // On and on, with 0.2 blocks a tick.
+                Vec3 at = helper.absoluteVec(new Vec3(1 + Math.max(0, helper.getTick() - 16) * 0.2, 2, 7));
+                player.snapTo(at.x, at.y, at.z, 0, 0);
+            }
+        });
+        helper.runAtTickTime(44, () -> helper.assertValueEqual(player.getHealth(), 20F, "health while it walks on"));
+        helper.runAtTickTime(80, () -> {
+            helper.assertTrue(player.getHealth() < 20, "Standing still should have hurt");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 40)
     public void theWhirlHitsAllRound(GameTestHelper helper) {
         Fixtures.floor(helper);
