@@ -29,6 +29,8 @@ public final class SpellbeastsConfig implements ConfigFile.Settings {
     public boolean keymaster = true;
     /** The first win over each kind of beast, and over each rare one, leaves a small one for the shelf. */
     public boolean trophies = true;
+    /** Whether a tame wolf stops, stares and growls when it smells a lair that nobody has beaten. */
+    public boolean dogsSmellLairs = true;
     /** Whether the Ender Dragon and the Wither are stronger, fight in new ways and raise enchantments. */
     public boolean strongerDragon = true;
     public boolean strongerWither = true;

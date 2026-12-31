@@ -85,6 +85,8 @@ Dangerous, not cute. moth's favourite is the boss Nine Swords.
 - **The Keymaster** is the rare boss of the Archivists. He drops a full rune and the key to a locked cage with a rare beast. His ring of keys is his main attack here; the old one is saved for the add-on.
 - Librarians sell rune fragments at normal book price, and no enchanted books. Enchanted books in chests stay a rare treat.
 
+**Dogs smell lairs** (Claude's small surprise, 31 December 2026). A tame wolf that walks with its owner stops within 48 blocks of a lair nobody has beaten, stares at the way in and growls. It doesn't say which beast lives there. A sitting one keeps quiet. `dogsSmellLairs` turns it off.
+
 ## The Archivists (moth, 30 December 2026, 22:18)
 The players know them as Archivists. In the code and in ids they are still `binder`.
 - **Who they are:** something between villagers and pillagers. They take what they want, record it, save it and study it, with craft that came from another dimension.
