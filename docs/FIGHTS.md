@@ -17,6 +17,25 @@ Timings, speeds and ranges are the same at every level: learn a beast once. Easy
 
 **Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: beasts of the first nights in Extended (I), old foes, shapes and the kin of Elders.
 
+### How hard they are
+moth's ladder (1 January 2027). The number is for the whole fight: health, damage, speed, size and how hard it is to get out of the way all count.
+
+| | |
+|---|---|
+| 1 | every spell beast, and a camp of Archivists together |
+| 1.5 | rare spell beasts |
+| 2 | the Keymaster |
+| 2.5 | spell bosses |
+| 3 | super rare spell bosses: the same attacks, only stronger |
+| 3.5 to 4 | shapeshifters |
+| 5 | The Founder, for somebody in the best gear |
+
+`FightReportTests` measures it: a careless and a careful player with a sword and one with a bow, all in diamond without enchantments, fight each of them again and again. What counts is how much health a win costs them, two thirds for the better weapon and one third for the other. The number goes by the square root of that, so a 2 has twice the health and also hits twice as hard. Chance moves it by up to 0.3 from one run to the next.
+
+    ./gradlew :base:runGameTest -Ptests=fight_report -Pfights=2400 -Pof=ice_bear,cinder
+
+After any change to an attack, measure again and set `health` in the module of the beast until it fits. If it would need far more health than suits its size, use `strength` too, which multiplies all its damage.
+
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
 - The aim stops following you for the **last 6 t** of every wind-up. After that, stepping aside always works.
@@ -829,10 +848,10 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 ### Shapeshifters (`shapeshifter`)
 
 One waits in the middle of every open arena of the Bookwild. The groups of lands, their pieces and their islands are in
-`Lands.java`, the numbers at the top of `Shapeshifter.java`. They are first guesses.
+`Lands.java`, the numbers at the top of `Shapeshifter.java`.
 
 * Wakes when a player comes within 20 blocks on the arena floor. An arena takes lands that this player hasn't won yet.
-* Turns into real beasts of its lands, one after another: level IV, 60% of their health, 25% more damage, rare from the third on.
+* Turns into real beasts of its lands, one after another: 20% more health, 60% more damage, rare from the third on.
 * A beaten shape costs it a fifth of its health and leaves it open for five seconds. Hits count double then, so three or four shapes are usually enough.
 * Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
 
@@ -840,8 +859,8 @@ One waits in the middle of every open arena of the Bookwild. The groups of lands
 
 The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around him).
 
-* Wakes when a player steps over the inner ring. Everything hits twice as hard as a wild one, because it is made for runesilver.
-* Turns into the six spell bosses in the order of `Lands`: level VI, 60% of their health. The island of the shape follows its
+* Wakes when a player steps over the inner ring. Everything hits 2.3 times as hard as a wild one, because it is made for the best gear there is.
+* Turns into the six spell bosses in the order of `Lands`: 90% of their health. The island of the shape follows its
   health, so it breaks open in the last tenth and blows up at the end.
 * Then he fights as himself: a fan of cuts, a sweep with a wave behind it, falling stones, and a slam with two rings of waves.
   Whoever keeps more than ten blocks away finds him right in front of them.

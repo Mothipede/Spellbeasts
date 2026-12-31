@@ -33,13 +33,11 @@ public final class Founder extends Shapeshifter {
     static final Attack RAIN = new Attack("rain", 50, 20, 0, 24, 14);
     static final Attack SLAM = new Attack("slam", 30, 14, 16, 16, 16);
 
-    // How hard the fight is. The numbers are first guesses, made to be changed.
-    /** The level of the spell bosses he turns into. */
-    private static final int SHAPE_LEVEL = 6;
-    /** Their health, compared with a wild one of that level: together they are as long a fight as two or three of those. */
-    private static final float SHAPE_HEALTH = 0.6F;
-    /** How hard everything hits, compared with a wild one: made for runesilver with levels past the maximum. */
-    private static final float DAMAGE = 2;
+    // How hard the fight is: 5 on the ladder of docs/FIGHTS.md for somebody in the best gear, and far too much in diamond.
+    /** The health of the spell bosses he turns into, compared with wild ones. */
+    private static final float SHAPE_HEALTH = 0.9F;
+    /** How hard everything hits, his own attacks too. */
+    private static final float DAMAGE = 2.3F;
 
     private static final int CUT_FLIES = 14;
     private static final int STONE_EVERY = 8;
@@ -60,11 +58,6 @@ public final class Founder extends Shapeshifter {
     @Override
     protected List<BeastType<?>> chooseShapes() {
         return Arrays.stream(Lands.values()).<BeastType<?>>map(Lands::spellBoss).toList();
-    }
-
-    @Override
-    protected int shapeLevel() {
-        return SHAPE_LEVEL;
     }
 
     @Override

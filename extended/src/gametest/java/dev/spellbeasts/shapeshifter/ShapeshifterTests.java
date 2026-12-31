@@ -2,6 +2,7 @@ package dev.spellbeasts.shapeshifter;
 
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.runesilver.LastLevel;
 import dev.spellbeasts.test.Fixtures;
 import java.util.ArrayList;
@@ -33,7 +34,7 @@ public final class ShapeshifterTests {
 
     private static <T extends Shapeshifter> T place(GameTestHelper helper, BeastType<T> type) {
         T one = helper.spawn(type.entity(), MIDDLE);
-        one.setBeastLevel(ShapeshifterModule.LEVEL);
+        one.setBeastLevel(Fighter.WILD_LEVEL);
         return one;
     }
 

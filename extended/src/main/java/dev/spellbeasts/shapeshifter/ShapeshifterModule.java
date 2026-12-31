@@ -4,6 +4,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModSounds;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -28,17 +29,14 @@ public final class ShapeshifterModule {
     static final SoundEvent SWEEP = ModSounds.register("shapeshifter.sweep");
     static final SoundEvent CRASH = ModSounds.register("shapeshifter.crash");
 
-    /** The level of both. Their own health is in the lines below, for level III. */
-    public static final int LEVEL = 4;
-
     public static final BeastType<Shapeshifter> SHAPESHIFTER = BeastType.builder("shapeshifter", Shapeshifter::new)
-            .size(0.8F, 2.5F).health(450).speed(3)
+            .size(0.8F, 2.5F).health(1000).speed(3)
             .sounds(null, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE9E2D6)
             .register();
     public static final BeastType<Founder> FOUNDER = BeastType.builder("founder", Founder::new)
-            .size(0.8F, 2.5F).health(420).speed(4.5F).scale(1.5F).fireImmune()
+            .size(0.8F, 2.5F).health(500).speed(4.5F).scale(1.5F).fireImmune()
             .sounds(null, HURT, DEATH)
             .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xF0AE2C)
@@ -76,7 +74,7 @@ public final class ShapeshifterModule {
         if (near == null) {
             near = SHAPESHIFTER.entity().create(level, EntitySpawnReason.COMMAND);
             Vec3 at = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(8));
-            near.setBeastLevel(LEVEL);
+            near.setBeastLevel(Fighter.WILD_LEVEL);
             near.snapTo(at.x, at.y, at.z, player.getYRot() + 180, 0);
             level.addFreshEntity(near);
         }
