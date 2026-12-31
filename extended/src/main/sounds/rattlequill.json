@@ -1,3 +1,4 @@
 {
-  "power.rattlequill": {"subtitle": "subtitles.spellbeasts.power.rattlequill", "sounds": [{"name": "minecraft:enchant.thorns.hit", "type": "event", "pitch": 1, "volume": 1}]}
+  "power.rattlequill": {"subtitle": "subtitles.spellbeasts.power.rattlequill", "sounds": [{"name": "minecraft:block.bamboo.break", "type": "event", "pitch": 1.056, "volume": 0.7}, {"name": "minecraft:block.bamboo.break", "type": "event", "pitch": 1.1, "volume": 0.7}, {"name": "minecraft:block.bamboo.break", "type": "event", "pitch": 1.144, "volume": 0.7}],
+    "layers": [{"name": "minecraft:entity.player.attack.weak", "pitch": 0.8, "volume": 0.5}]}
 }

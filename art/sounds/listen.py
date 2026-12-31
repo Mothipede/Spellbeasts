@@ -2,7 +2,7 @@
 
   python3 art/sounds/listen.py get                       fetches the game's own sounds from Mojang (90 MB, once)
   python3 art/sounds/listen.py out.wav "beast.open" "wait 0.5" "beast.razorback.thud volume=1.5 pitch=0.8 ground=sand"
-  python3 art/sounds/listen.py film base/build/pictures clip_razorback out.mp4    a filmed fight with its sounds
+  python3 art/sounds/listen.py film base/build/run/clientGameTest/screenshots clip_razorback out.mp4    a filmed fight with its sounds
   python3 art/sounds/listen.py measure                   a line of numbers for every sound event
 
 The game's sounds belong to Mojang: they stay in build/ and never go into the repository or the jar.
@@ -125,7 +125,8 @@ def film(pictures, clip, out, *how):
     last word it takes our sounds as they are now, so that a sound can be changed without filming again.
     """
     track, rnd = np.zeros((int(RATE * len(glob.glob(f"{pictures}/{clip}_[0-9]*.png")) / 10), 2)), random.Random(5)
-    for line in open(f"{pictures}/{clip}.sounds"):
+    log = f"{pictures}/{clip}.sounds"
+    for line in open(log if os.path.exists(log) else f"{ROOT}/base/build/pictures/{clip}.sounds"):
         tick, event, file, pitch, volume, asked_pitch, asked_volume, reach, *spots = line.split()
         x, y, z, ex, ey, ez, turn = map(float, spots)
         away = np.array([x - ex, y - ey, z - ez]); far = np.linalg.norm(away)
@@ -144,14 +145,16 @@ def film(pictures, clip, out, *how):
                     "-pix_fmt", "yuv420p", "-r", "20", "-c:a", "aac", "-b:a", "320k", "-shortest", out], check=True)
     os.remove(out + ".wav")
 
+def measured(event): return numbers(play(event, rnd=random.Random(1)))
+
 def main(args):
     if args[0] == "film": return film(*args[1:])
     if args[0] == "get": return get()
     if args[0] == "measure":
         print(f"{'event':44} sec  peak loud  hit  middle  <150 <600 <3k  >3k")
-        for event in sorted(ours()):
-            if args[1:] and not re.search(args[1], event): continue
-            n = numbers(play(event, rnd=random.Random(1)))
+        events = [e for e in sorted(ours()) if not args[1:] or re.search(args[1], e)]
+        with concurrent.futures.ProcessPoolExecutor() as pool: all = list(pool.map(measured, events, chunksize=4))
+        for event, n in zip(events, all):
             print(f"{event:44} {n[0]:4.1f} {n[1]:4.2f} {n[2]:5.1f} {n[3]:4.0f} {n[4]:6.0f}   " + " ".join(f"{100 * x:3.0f}%" for x in n[5:]))
         return
     track, at, rnd = np.zeros(1), 0, random.Random(7)

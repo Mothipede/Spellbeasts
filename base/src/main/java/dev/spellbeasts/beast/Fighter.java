@@ -744,12 +744,27 @@ public abstract class Fighter extends Monster {
      * its own voice. The bigger it is, the deeper all of that.
      */
     protected final void stagger() {
-        float size = (float) Math.cbrt(getBbWidth() * getBbWidth() * getBbHeight());
+        float size = bulk();
         float pitch = Math.clamp(1.35F - 0.27F * size, 0.8F, 1.25F);
         playSound(ModSounds.BEAST_OPEN, 1.3F, pitch);
         SoundEvent voice = getHurtSound(damageSources().generic());
         if (voice != null) {
             playSound(voice, 1.3F, GROAN * getVoicePitch());
+        }
+    }
+
+    /** How wide it would be as a cube, in blocks. */
+    private float bulk() {
+        return (float) Math.cbrt(getBbWidth() * getBbWidth() * getBbHeight());
+    }
+
+    /** The block it walks on, and the weight on its feet if it is big. */
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        super.playStepSound(pos, state);
+        float size = bulk();
+        if (size > 1) {
+            playSound(ModSounds.BEAST_STEP, 0.4F * (size - 0.7F), Math.clamp(1.4F - 0.28F * size, 0.8F, 1.2F));
         }
     }
 

@@ -1,4 +1,6 @@
 {
-  "arena.shut": {"subtitle": "subtitles.spellbeasts.arena.shut", "sounds": [{"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "arena.open": {"subtitle": "subtitles.spellbeasts.arena.open", "sounds": [{"name": "minecraft:block.iron_door.open", "type": "event", "pitch": 0.6, "volume": 1}]}
+  "arena.shut": {"subtitle": "subtitles.spellbeasts.arena.shut", "sounds": [{"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.48}, {"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.5}, {"name": "minecraft:block.iron_door.close", "type": "event", "pitch": 0.52}],
+    "layers": [{"name": "minecraft:entity.iron_golem.damage", "pitch": 0.5, "volume": 0.5}, {"name": "minecraft:block.netherite_block.fall", "pitch": 0.5, "volume": 0.8, "after": 1}, {"name": "minecraft:block.chain.break", "pitch": 0.6, "volume": 0.7, "after": 5}]},
+  "arena.open": {"subtitle": "subtitles.spellbeasts.arena.open", "sounds": [{"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.576, "volume": 0.8}, {"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.6, "volume": 0.8}, {"name": "minecraft:block.chain.break", "type": "event", "pitch": 0.624, "volume": 0.8}],
+    "layers": [{"name": "minecraft:block.iron_door.open", "pitch": 0.5, "after": 5}, {"name": "minecraft:block.grindstone.use", "pitch": 0.5, "volume": 0.25, "after": 6}]}
 }
