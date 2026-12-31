@@ -26,8 +26,9 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. Whoever gets round it is under the ridge
- * of blades on its back when it throws itself down. A rare one also charges several times in a row, whirls round with the razors that
- * are stuck in it, and throws itself onto them: that drives them deeper, and for a while it hardly rests.
+ * of blades on its back when it throws itself down. It also charges several times in a row, and shakes the ground by falling on its
+ * back. That drives the razors which are stuck in a rare one deeper, and for a while it hardly rests. And a rare one spins across the
+ * ground on them like a top, until it hits a wall.
  */
 public final class Razorback extends BeastEntity {
     static final Attack CHARGE = new Attack("charge", 30, 28, 24, 16, 18);
@@ -36,16 +37,15 @@ public final class Razorback extends BeastEntity {
     static final Attack WALLOW_LEFT = new Attack("wallow_left", 16, 4, 26, 2.2F, 13);
     static final Attack WALLOW_RIGHT = new Attack("wallow_right", 16, 4, 26, 2.2F, 13);
 
-    // Only a rare one.
     /** A short charge, up to {@link #RUNS} times in a row and each with a new aim, until one hits somebody or a wall. */
     static final Attack RAMPAGE = new Attack("rampage", 16, 20, 8, 16, 14);
     /**
      * Throws itself flat on its back, onto its razors. The shock runs along the ground, and whoever jumps it isn't hurt and finds it
-     * belly up. But the razors go in deeper, see {@link #hasRazorsDriven}.
+     * belly up. But the razors of a rare one go in deeper, see {@link #hasRazorsDriven}.
      */
     static final Attack QUAKE = new Attack("quake", 20, 14, 26, 8, 12);
-    /** Hits all round. The answer is to step back. */
-    static final Attack RAZOR_SPIN = new Attack("razor_spin", 14, 10, 16, 2.6F, 14);
+    /** Only a rare one: spins on its back after its target like a top. Lead it into a wall, and it lies there. */
+    static final Attack RAZOR_SPIN = new Attack("razor_spin", 20, 50, 24, 9, 13);
 
     static final SoundEvent GRUNT = ModSounds.register("beast.razorback.attack");
     static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
@@ -86,6 +86,10 @@ public final class Razorback extends BeastEntity {
     /** A rare one shakes the ground when its target is this near, but not near enough for its tusks. */
     private static final double QUAKE_RANGE = 5.5;
     private static final double CLOSE = 3.2;
+    private static final double TOP_SPEED = 0.34;
+    /** Degrees a tick: too little for whoever turns round it. */
+    private static final float TOP_TURNS = 4;
+    private static final double TOP_RADIUS = 1.5;
     /** The same for its back, when they aren't in front of it. */
     private static final double BESIDE = 2.8;
     private static final int REST = 30;
@@ -115,8 +119,8 @@ public final class Razorback extends BeastEntity {
     private boolean secondCharge;
     /** How many runs of its rampage are still to come. */
     private int runsLeft;
-    /** Whether a rare one does next what only a rare one can. Drawn anew with each attack. */
-    private boolean wantsRareAttack = true;
+    /** Whether it does something else next than the usual charge. Drawn anew with each attack. */
+    private boolean wantsSpecial;
     private final GroundRing ring = new GroundRing(this, QUAKE);
 
     public Razorback(EntityType<? extends Razorback> type, Level level) {
@@ -170,10 +174,10 @@ public final class Razorback extends BeastEntity {
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         // With its razors deep in it only runs, and neither whirls nor throws itself down again.
-        boolean isSpecial = isRare() && wantsRareAttack && !isHelper() && !hasRazorsDriven();
+        boolean isSpecial = (wantsSpecial || isRare() && lastAttack() == null) && !isHelper() && !hasRazorsDriven();
         if (!isHelper() && hasLineOfSight(target)) {
             Attack special = choose()
-                    .add(isSpecial && distance < CLOSE, RAZOR_SPIN, isCrowded() ? 6 : 3)
+                    .add(isSpecial && isRare() && distance < QUAKE_RANGE, RAZOR_SPIN, 3)
                     .add(isSpecial && distance < QUAKE_RANGE && onGround(), QUAKE, 3)
                     .pick();
             if (special != null) {
@@ -268,7 +272,7 @@ public final class Razorback extends BeastEntity {
     @Override
     protected void tickAttack(ServerLevel level, Attack attack, int tick) {
         if (tick == 0) {
-            wantsRareAttack = getRandom().nextBoolean();
+            wantsSpecial = getRandom().nextBoolean();
         }
         if (isCharge(attack)) {
             tickCharge(level, attack, tick);
@@ -281,16 +285,11 @@ public final class Razorback extends BeastEntity {
             if (tick == QUAKE.windUp()) {
                 playSound(QUAKES, 1.2F, 1);
                 kickUpDust(level, 30);
-                driveRazors(true);
+                driveRazors(isRare());
             }
             ring.tick(level, tick);
         } else if (attack == RAZOR_SPIN) {
-            if (tick == 0 || tick == RAZOR_SPIN.windUp()) {
-                playSound(RAZORS, 1.2F, tick == 0 ? 0.9F : 1.1F);
-            }
-            if (attack.isActive(tick)) {
-                strikeAround(position(), attack.reach() + getBbWidth() / 2, attack);
-            }
+            tickTop(level, tick);
         } else if (isWallow(attack)) {
             if (tick == attack.windUp() + 1) {
                 // Now it lies on the ground.
@@ -305,6 +304,44 @@ public final class Razorback extends BeastEntity {
                 dash(LUNGE);
             }
             strikeInFront(attack, 100);
+        }
+    }
+
+    private void tickTop(ServerLevel level, int tick) {
+        int since = tick - RAZOR_SPIN.windUp();
+        if (tick == 0 || since >= 0 && RAZOR_SPIN.isActive(tick) && since % 8 == 0) {
+            playSound(RAZORS, 1.2F, 0.9F + 0.03F * (since % 16));
+        }
+        if (!RAZOR_SPIN.isActive(tick)) {
+            if (since > 0) {
+                stopRunning();
+            }
+            return;
+        }
+        LivingEntity target = getTarget();
+        if (target != null) {
+            turnAim(target.position(), TOP_TURNS);
+        }
+        if (since == RAZOR_SPIN.active() / 2) {
+            nextStrike();
+        }
+        strikeAround(position(), TOP_RADIUS, RAZOR_SPIN);
+        if (tick % 2 == 0) {
+            kickUpDust(level, 6);
+        }
+        Wall wall = findWall(aim(), TOP_SPEED);
+        if (wall != null) {
+            stopRunning();
+            if (openByChance(STUCK)) {
+                playSound(CRASH, 1, 1.2F);
+            } else {
+                endEarly();
+            }
+        } else if (isEdgeAhead(TOP_SPEED, 0, DEEPEST_DROP)) {
+            stopRunning();
+            endEarly();
+        } else {
+            dash(TOP_SPEED);
         }
     }
 
@@ -402,6 +439,8 @@ public final class Razorback extends BeastEntity {
     protected void onStrike(LivingEntity victim, Attack attack) {
         if (isCharge(attack)) {
             toss(victim, aim(), THROW);
+        } else if (attack == RAZOR_SPIN) {
+            toss(victim, victim.position().subtract(position()), 0.6);
         } else if (isWallow(attack)) {
             toss(victim, aim(), 0.4);
         }

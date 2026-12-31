@@ -42,7 +42,7 @@ public final class LavaLizardModule {
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 0.7))
             .color(0xE8531F)
             .gives(BeastGroup.NETHER, Enchantments.FIRE_PROTECTION)
-            .attacks(LavaLizard.BITE, LavaLizard.TAIL, LavaLizard.SPIT, LavaLizard.FURNACE, LavaLizard.POUNCE, LavaLizard.ERUPTION)
+            .attacks(LavaLizard.BITE, LavaLizard.TAIL, LavaLizard.SPIT, LavaLizard.FURNACE, LavaLizard.POUNCE, LavaLizard.ERUPTION, LavaLizard.CRUST)
             .rareAttacks(LavaLizard.POUNCE, LavaLizard.ERUPTION).rareScale(1.35F)
             .register();
 

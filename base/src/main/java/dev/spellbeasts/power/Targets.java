@@ -89,6 +89,23 @@ public final class Targets {
         }
     }
 
+    /** Draws a creature towards this place, every tick a little. It can still walk against it. */
+    public static void draw(LivingEntity creature, Vec3 to, double speed) {
+        Vec3 way = to.subtract(creature.position()).multiply(1, 0, 1);
+        double share = shareOfThrow(creature);
+        if (share <= 0 || way.length() < 0.5 || creature instanceof Player player && player.getAbilities().flying) {
+            return;
+        }
+        Vec3 motion = creature.getDeltaMovement();
+        if (creature instanceof Player player) {
+            // Only its own game knows the speed of a player, so this is what is left of its last step. The numbers are the game's.
+            Vec3 step = player.getKnownMovement();
+            double slides = player.onGround() ? 0.546 : 0.91;
+            motion = new Vec3(step.x * slides, player.onGround() ? 0 : (step.y - 0.08) * 0.98, step.z * slides);
+        }
+        fling(creature, motion.add(way.normalize().scale(speed * share)));
+    }
+
     /** The upward speed that carries this creature about this many blocks high. */
     public static double speedUp(LivingEntity creature, double height) {
         return Math.sqrt(2 * creature.getAttributeValue(Attributes.GRAVITY) * height);

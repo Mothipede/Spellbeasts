@@ -13,7 +13,7 @@ public final class RazorbackModule {
             .gives(BeastGroup.PLAINS, Enchantments.SHARPNESS, Enchantments.LUNGE)
             .attacks(Razorback.CHARGE, Razorback.SWEEP, Razorback.WALLOW_LEFT, Razorback.WALLOW_RIGHT,
                     Razorback.RAMPAGE, Razorback.QUAKE, Razorback.RAZOR_SPIN)
-            .rareAttacks(Razorback.RAMPAGE, Razorback.QUAKE, Razorback.RAZOR_SPIN).rareScale(1.15F)
+            .rareAttacks(Razorback.RAZOR_SPIN).rareScale(1.15F)
             .register();
 
     /** Loads this class, which registers the beast. */

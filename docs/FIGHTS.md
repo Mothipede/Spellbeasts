@@ -46,7 +46,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
 | Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
 | Kitefox | 150 | whirl, updraft | gust and dive; rare: razor |
-| Lava lizard | 150 | tail, which throws you to where its fire reaches | furnace, spit; rare: pounce, eruption |
+| Lava lizard | 150 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
 | Stag | 170 | vault; rare: whirl | tilt; rare: roar |
 | Mockmonkey | 44 | rare: frenzy | stones, swing; rare: barrage, slam |
@@ -55,9 +55,9 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Penguin | 115 | slap, and it slides after you; rare: bray | slide, plunge; rare: rift |
 | Quarrymole | 115 | digs in sooner; rare: fissure | mound run; rare: upheaval |
 | Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
-| Razorback | 140 | throws itself on its side; rare: sword spin | charge; rare: rampage, quake |
+| Razorback | 140 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
 | Rimehare | 150 | rare: thorns | the track; rare: frenzy |
-| Riptail | 140 | slap; rare: maelstrom | stone, spin, wave; rare: frenzy |
+| Riptail | 140 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
 | Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
 | Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
