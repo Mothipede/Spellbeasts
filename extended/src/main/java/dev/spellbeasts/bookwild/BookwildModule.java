@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
  * The Bookwild: its blocks, items and terrain features. The portal that leads there is in {@code dev.spellbeasts.gate}.
  *
  * <p>The shape of the land, the biomes and the ores are plain data in {@code data/spellbeasts}. Code only does what data
- * can't: the caves ({@link CaveFeature}) and the small sights ({@link SmallFindFeature}).
+ * can't: the caves ({@link CaveFeature}), the landmarks ({@link LandmarkFeature}) and the small sights ({@link SmallFindFeature}).
  *
  * <p>For features that build on it:
  * <ul>
@@ -65,6 +65,7 @@ public final class BookwildModule {
         BookwildItems.register();
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("caves"), CaveFeature.CODEC);
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("small_find"), SmallFindFeature.CODEC);
+        Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("landmark"), LandmarkFeature.CODEC);
         Doorways.register();
         // Joins the core's /spellbeasts, which has the same permission.
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(

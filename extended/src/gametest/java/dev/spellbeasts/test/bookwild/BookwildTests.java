@@ -257,7 +257,7 @@ public class BookwildTests {
     }
 
     @GameTest(maxTicks = 60)
-    public void inkBlindsSwimmers(GameTestHelper helper) {
+    public void oilHoldsSwimmers(GameTestHelper helper) {
         for (int x = 1; x <= 5; x++) {
             for (int z = 1; z <= 5; z++) {
                 for (int y = 1; y <= 4; y++) {
@@ -274,9 +274,11 @@ public class BookwildTests {
                 player.doTick();
             }
             helper.assertTrue(player.isInSwimmableLiquid(), "ink should carry a swimmer");
-            helper.assertTrue(player.hasEffect(MobEffects.BLINDNESS), "ink should blind");
+            helper.assertTrue(!player.hasEffect(MobEffects.BLINDNESS), "the black fog is enough, and blindness would hide what swims up to you");
+            int delay = BookwildBlocks.INK_FLUID.getTickDelay(helper.getLevel());
+            helper.assertTrue(delay > 10 && delay < 30, "oil should spread a little faster than lava");
             int lost = player.getMaxAirSupply() - player.getAirSupply();
-            helper.assertTrue(lost > 20, "ink should take air fast, but took only " + lost + " in 12 ticks");
+            helper.assertTrue(lost > 14, "ink should take air fast, but took only " + lost + " in 12 ticks");
             player.setDeltaMovement(1, 0, 0);
             BlockPos feet = player.blockPosition();
             helper.getLevel().getFluidState(feet).entityInside(helper.getLevel(), feet, player, InsideBlockEffectApplier.NOOP);

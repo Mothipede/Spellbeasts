@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "spellbeasts:white_ice_spike",
+    "spellbeasts:white_ice_spike",
+    "spellbeasts:white_ice_spike",
+    "spellbeasts:white_ice_spike"
+  ],
+  "result": {
+    "id": "spellbeasts:white_ice"
+  }
+}

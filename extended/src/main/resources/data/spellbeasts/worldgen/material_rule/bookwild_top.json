@@ -64,7 +64,7 @@
           "invert": {
             "type": "minecraft:y_above",
             "anchor": {
-              "absolute": 42
+              "absolute": 41
             },
             "surface_depth_multiplier": 0,
             "add_stone_depth": false
@@ -72,7 +72,7 @@
         },
         "then_run": {
           "type": "minecraft:block",
-          "result_state": "spellbeasts:pressed_paper"
+          "result_state": "minecraft:mud"
         }
       }
     },

@@ -401,6 +401,7 @@ public class BookwildWorldTests {
             System.out.println("BOOKWILD percent of land on seed " + seed + ": " + shares);
             helper.assertTrue(shares.size() == 5, "a biome is missing on seed " + seed + ": " + shares);
         }
+        helper.assertTrue(!wild.canHaveWeather() && helper.getLevel().canHaveWeather(), "only the Bookwild should be without weather");
         System.out.println("BOOKWILD ms per chunk: " + BookwildSurvey.generate(wild, -12, -12, 24));
         BookwildSurvey land = BookwildSurvey.of(wild, -12, -12, 24);
         System.out.println("BOOKWILD biomes " + land.biomes);
@@ -418,7 +419,8 @@ public class BookwildWorldTests {
         helper.assertTrue(land.longestDullWalk < 260, "nothing to see for " + land.longestDullWalk + " blocks");
         for (String block : new String[] {"runesilver_ore", "chest", "barrel",
             "lectern", "paper_log", "page_leaves", "page_grass", "wax_bloom", "inkcap", "quill_reed", "ink", "black_log", "crimson_leaves",
-            "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap"}) {
+            "golden_leaves", "crimson_moss", "crimson_strands", "white_strands", "golden_strands", "red_lily_pad", "ember_bloom", "tall_crimson_fern", "bramble", "poison_cap",
+            "red_terracotta", "bone_block", "black_spike", "white_ice", "white_ice_spike", "snow", "lava", "magma_block", "mud", "red_mushroom_block"}) {
             helper.assertTrue(land.count(block) > 0, "no " + block + " anywhere");
         }
         helper.assertTrue(land.count("crimson_leaves") * 5 > land.biomes.getOrDefault("paper_forest", 0), "the forest has too few trees");
