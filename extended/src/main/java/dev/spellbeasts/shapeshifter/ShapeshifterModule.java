@@ -1,0 +1,89 @@
+package dev.spellbeasts.shapeshifter;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.BeastTraits;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.item.ModItems;
+import dev.spellbeasts.util.ModSounds;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.minecraft.commands.CommandPermissionLevels;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.phys.Vec3;
+
+/** The shapeshifters in the arenas of the Bookwild, and the boss of the bosses. */
+public final class ShapeshifterModule {
+    static final SoundEvent WAKES = ModSounds.register("shapeshifter.wakes");
+    static final SoundEvent VOICE = ModSounds.register("shapeshifter.voice");
+    static final SoundEvent HURT = ModSounds.register("shapeshifter.hurt");
+    static final SoundEvent DEATH = ModSounds.register("shapeshifter.death");
+    static final SoundEvent CUT = ModSounds.register("shapeshifter.cut");
+    static final SoundEvent SWEEP = ModSounds.register("shapeshifter.sweep");
+    static final SoundEvent CRASH = ModSounds.register("shapeshifter.crash");
+
+    /** The level of both. Their own health is in the lines below, for level III. */
+    public static final int LEVEL = 4;
+
+    public static final BeastType<Shapeshifter> SHAPESHIFTER = BeastType.builder("shapeshifter", Shapeshifter::new)
+            .size(0.8F, 2.5F).health(450).speed(3)
+            .sounds(null, HURT, DEATH)
+            .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
+            .color(0xE9E2D6)
+            .register();
+    public static final BeastType<Founder> FOUNDER = BeastType.builder("founder", Founder::new)
+            .size(0.8F, 2.5F).health(420).speed(4.5F).scale(1.5F).fireImmune()
+            .sounds(null, HURT, DEATH)
+            .attributes(more -> more.add(Attributes.KNOCKBACK_RESISTANCE, 1))
+            .color(0xF0AE2C)
+            .attacks(Founder.CUTS, Founder.SWEEP, Founder.RAIN, Founder.SLAM)
+            .register();
+
+    public static void register() {
+        WonLands.register();
+        FounderFight.register();
+        // They belong to the Bookwild like its curse beasts: no power to catch, and no hunt brings them.
+        BeastTraits.add(SHAPESHIFTER, traits -> traits.curse().onlyInBookwild());
+        BeastTraits.add(FOUNDER, traits -> traits.curse().onlyInBookwild());
+        CreativeModeTabEvents.modifyOutputEvent(ModItems.TAB).register(output -> {
+            for (Lands lands : Lands.values()) {
+                output.accept(lands.piece());
+            }
+        });
+        CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> {
+            var one = Commands.literal("shapeshifter");
+            for (Lands lands : Lands.values()) {
+                one.then(Commands.literal(lands.getSerializedName()).executes(context -> call(context.getSource(), lands)));
+            }
+            dispatcher.register(Commands.literal(Spellbeasts.MOD_ID).requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS)).then(one));
+        });
+    }
+
+    /**
+     * {@code /spellbeasts shapeshifter <lands>}: the one that waits near the player gets these lands. If there is none, a new one
+     * comes, a little way in front.
+     */
+    private static int call(CommandSourceStack source, Lands lands) throws CommandSyntaxException {
+        ServerPlayer player = source.getPlayerOrException();
+        ServerLevel level = player.level();
+        Shapeshifter near = level.getEntities(SHAPESHIFTER.entity(), player.getBoundingBox().inflate(80), Shapeshifter::isWaiting).stream().findFirst().orElse(null);
+        if (near == null) {
+            near = SHAPESHIFTER.entity().create(level, EntitySpawnReason.COMMAND);
+            Vec3 at = player.position().add(Vec3.directionFromRotation(0, player.getYRot()).scale(8));
+            near.setBeastLevel(LEVEL);
+            near.snapTo(at.x, at.y, at.z, player.getYRot() + 180, 0);
+            level.addFreshEntity(near);
+        }
+        near.setLands(lands);
+        return 1;
+    }
+
+    private ShapeshifterModule() {
+    }
+}

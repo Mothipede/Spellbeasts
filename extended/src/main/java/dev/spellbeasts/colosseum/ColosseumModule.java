@@ -19,6 +19,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -34,6 +35,11 @@ public final class ColosseumModule {
     public static final Vec3 MIDDLE = new Vec3(0.5, FLOOR, 0.5);
     public static final Vec3 ENTRANCE = new Vec3(0.5, FLOOR, 75.5);
     public static final double WAKING_DISTANCE = Ground.WAKING_RING;
+
+    /** What the arena is paved with here, to put it back after something else was in its place. */
+    public static BlockState floorAt(int x, int z) {
+        return Ground.at(x, -1, z).defaultBlockState();
+    }
 
     public static void register() {
         Registry.register(BuiltInRegistries.FEATURE_TYPE, Spellbeasts.id("colosseum"), ColosseumFeature.CODEC);

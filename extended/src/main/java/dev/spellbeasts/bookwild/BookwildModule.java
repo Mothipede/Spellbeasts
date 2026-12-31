@@ -23,7 +23,7 @@ import net.minecraft.world.level.portal.TeleportTransition;
 import org.jspecify.annotations.Nullable;
 
 /**
- * The Bookwild: its blocks, items, terrain features and the page that leads there.
+ * The Bookwild: its blocks, items and terrain features. The portal that leads there is in {@code dev.spellbeasts.gate}.
  *
  * <p>The shape of the land, the biomes and the ores are plain data in {@code data/spellbeasts}. Code only does what data
  * can't: the caves ({@link CaveFeature}) and the small sights ({@link SmallFindFeature}).

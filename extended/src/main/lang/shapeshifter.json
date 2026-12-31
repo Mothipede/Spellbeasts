@@ -1,0 +1,23 @@
+{
+  "lands.spellbeasts.green": "Green Lands",
+  "item.spellbeasts.altar_piece_green": "Altar Piece of the Green Lands",
+  "lands.spellbeasts.dry": "Harsh Lands",
+  "item.spellbeasts.altar_piece_dry": "Altar Piece of the Harsh Lands",
+  "lands.spellbeasts.water": "Waters",
+  "item.spellbeasts.altar_piece_water": "Altar Piece of the Waters",
+  "lands.spellbeasts.caves": "Depths",
+  "item.spellbeasts.altar_piece_caves": "Altar Piece of the Depths",
+  "lands.spellbeasts.highlands": "Highlands",
+  "item.spellbeasts.altar_piece_highlands": "Altar Piece of the Highlands",
+  "lands.spellbeasts.nether": "Nether",
+  "item.spellbeasts.altar_piece_nether": "Altar Piece of the Nether",
+  "entity.spellbeasts.shapeshifter": "Shapeshifter",
+  "entity.spellbeasts.founder": "The Founder",
+  "subtitles.spellbeasts.shapeshifter.wakes": "A shapeshifter wakes",
+  "subtitles.spellbeasts.shapeshifter.voice": "A deep voice speaks",
+  "subtitles.spellbeasts.shapeshifter.hurt": "Shapeshifter hurts",
+  "subtitles.spellbeasts.shapeshifter.death": "Shapeshifter falls",
+  "subtitles.spellbeasts.shapeshifter.cut": "A cut flies",
+  "subtitles.spellbeasts.shapeshifter.sweep": "A heavy chain swings",
+  "subtitles.spellbeasts.shapeshifter.crash": "The floor heaves"
+}

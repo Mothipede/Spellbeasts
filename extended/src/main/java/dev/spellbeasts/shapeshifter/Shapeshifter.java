@@ -1,0 +1,452 @@
+package dev.spellbeasts.shapeshifter;
+
+import dev.spellbeasts.beast.Attack;
+import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.beast.ExtendedBeast;
+import dev.spellbeasts.beast.SpellBoss;
+import dev.spellbeasts.boss.Burst;
+import dev.spellbeasts.util.ExtendedSounds;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Somebody who turns into beasts. It waits in the middle of its arena until a player comes near. Then real beasts fight in its
+ * place, one after another, while it can't be seen or hurt itself.
+ *
+ * <p>One in an open arena of the Bookwild turns into the beasts of its {@link Lands}. Each beaten shape costs it a part of its
+ * health, and leaves it dazed for a moment: hit it then, and the fight is over sooner. {@link Founder} does it differently.
+ */
+public class Shapeshifter extends SpellBoss {
+    // How hard the fight is. The numbers are first guesses, made to be changed.
+    /** The level of the beasts it turns into, 1 to 7. */
+    private static final int SHAPE_LEVEL = 4;
+    /** How much health they have, compared with a wild one of that level, and how hard they hit. */
+    private static final float SHAPE_HEALTH = 0.6F;
+    private static final float SHAPE_DAMAGE = 1.25F;
+    /** From this shape on they are the rare ones, counted from 0. */
+    private static final int RARE_FROM = 2;
+    /** A beaten shape costs it one of so many parts of its health. So there are never more shapes than this. */
+    private static final int PARTS = 5;
+    private static final int DAZED_FOR = 100;
+
+    private static final double WAKES_WITHIN = 20;
+    /** Whoever still stands on the steps above the arena only looks. */
+    private static final double SAME_FLOOR = 2.5;
+    private static final double NOTICES_WITHIN = 48;
+
+    /** Ticks between two shapes, while the old one is gone and the new one isn't there yet. */
+    private static final int CHANGES_FOR = 30;
+    /** So long after the last player has died or left, it goes back to its place and is unhurt again. */
+    private static final int GIVES_UP_AFTER = 100;
+
+    private static final EntityDataAccessor<Integer> DATA_LANDS = SynchedEntityData.defineId(Shapeshifter.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_STATE = SynchedEntityData.defineId(Shapeshifter.class, EntityDataSerializers.INT);
+    private static final int NO_LANDS = -1;
+
+    /** What it does right now. Clients are sent the number. */
+    protected enum State {
+        /** Nobody has come yet. */
+        WAITING,
+        /** Between two shapes, about to turn into the next one. */
+        CHANGING,
+        /** A beast fights in its place. */
+        SHAPED,
+        /** It lies open, as itself. */
+        DAZED,
+        /** It fights as itself. Only the boss of the bosses does. */
+        ITSELF
+    }
+
+    /** Where it waits, and the middle of the place that it fights in. */
+    private @Nullable Vec3 middle;
+    private @Nullable BeastEntity shape;
+    private List<BeastType<?>> shapes = List.of();
+    /** How many shapes have been beaten in this fight. */
+    private int beaten;
+    private int inState;
+    private int aloneFor;
+
+    protected Shapeshifter(EntityType<? extends Shapeshifter> type, Level level) {
+        super(type, level);
+        setNoAi(true);
+        setPersistenceRequired();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_LANDS, NO_LANDS);
+        builder.define(DATA_STATE, State.WAITING.ordinal());
+    }
+
+    /** Its lands, or null as long as nobody has come near it. Works on both sides. */
+    public final @Nullable Lands lands() {
+        int number = entityData.get(DATA_LANDS);
+        return number == NO_LANDS ? null : Lands.values()[number];
+    }
+
+    public final void setLands(Lands lands) {
+        entityData.set(DATA_LANDS, lands.ordinal());
+    }
+
+    protected final State state() {
+        return State.values()[entityData.get(DATA_STATE)];
+    }
+
+    /** Whether nobody has woken it yet. Works on both sides. */
+    public final boolean isWaiting() {
+        return state() == State.WAITING;
+    }
+
+    protected final void enter(State state) {
+        entityData.set(DATA_STATE, state.ordinal());
+        inState = 0;
+        setInvisible(state == State.SHAPED || state == State.CHANGING);
+        setNoAi(state != State.ITSELF);
+    }
+
+    /** The beast that fights in its place right now, or null. */
+    public final @Nullable BeastEntity shape() {
+        return shape;
+    }
+
+    protected final int beaten() {
+        return beaten;
+    }
+
+    // What is different for the boss of the bosses
+
+    /** What it turns into in this fight, in this order, and then again from the beginning. */
+    protected List<BeastType<?>> chooseShapes() {
+        List<BeastType<?>> all = new ArrayList<>(lands().beasts());
+        Collections.shuffle(all, new java.util.Random(random.nextLong()));
+        return all;
+    }
+
+    protected int shapeLevel() {
+        return SHAPE_LEVEL;
+    }
+
+    /** Asked by {@link ExtendedBeast} for the beast in its place. */
+    public float shapeHealth() {
+        return SHAPE_HEALTH;
+    }
+
+    public float shapeDamage() {
+        return SHAPE_DAMAGE;
+    }
+
+    protected boolean isRareShape(int number) {
+        return number >= RARE_FROM;
+    }
+
+    protected double wakesWithin() {
+        return WAKES_WITHIN;
+    }
+
+    /** How far from the middle a player still belongs to the fight, and how far a shape may go. */
+    protected double fightsWithin() {
+        return 40;
+    }
+
+    protected double shapesStayWithin() {
+        return 30;
+    }
+
+    /** While it waits, about twice a second. */
+    protected void lookAround(ServerLevel level) {
+        if (level.getNearestPlayer(this, NOTICES_WITHIN) instanceof ServerPlayer player && (lands() == null || WonLands.of(player).contains(lands()))) {
+            Lands next = WonLands.nextFor(player, random);
+            if (next != lands()) {
+                setLands(next);
+            }
+        }
+    }
+
+    /** The health that is left to the shape, 1 to 0. Every tick, and once more when it is beaten. */
+    protected void onShapeHealth(ServerLevel level, BeastEntity shape, float left) {
+    }
+
+    /** The fight is off, and it waits for the next one. */
+    protected void onReset(ServerLevel level) {
+    }
+
+    /** A shape has been beaten and is gone. */
+    protected void afterShape(ServerLevel level) {
+        setHealth(Math.max(1, getHealth() - getMaxHealth() / PARTS));
+        enter(State.DAZED);
+        open(DAZED_FOR);
+    }
+
+    /** It has been beaten itself. */
+    protected void onWin(ServerLevel level, List<ServerPlayer> winners) {
+        ItemEntity piece = spawnAtLocation(level, new ItemStack(lands().piece()));
+        if (piece != null) {
+            piece.setGlowingTag(true);
+            piece.setUnlimitedLifetime();
+        }
+        winners.forEach(player -> WonLands.add(player, lands()));
+    }
+
+    // The fight
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!(level() instanceof ServerLevel level) || !isAlive()) {
+            return;
+        }
+        if (middle == null) {
+            middle = position();
+        }
+        inState++;
+        if (isWaiting()) {
+            if (tickCount % 10 == 0) {
+                lookAround(level);
+                if (level.getDifficulty() != Difficulty.PEACEFUL && lands() != null && fighters(level).stream().anyMatch(this::wakesFor)) {
+                    wake(level);
+                }
+            }
+            return;
+        }
+        List<ServerPlayer> fighters = fighters(level);
+        aloneFor = fighters.isEmpty() ? aloneFor + 1 : 0;
+        if (aloneFor > GIVES_UP_AFTER || level.getDifficulty() == Difficulty.PEACEFUL) {
+            reset(level);
+            return;
+        }
+        switch (state()) {
+            case CHANGING -> {
+                glitter(level, 6);
+                if (inState >= CHANGES_FOR) {
+                    takeShape(level, fighters);
+                }
+            }
+            case SHAPED -> tickShaped(level, fighters);
+            case DAZED -> {
+                if (inState >= DAZED_FOR) {
+                    change(level);
+                }
+            }
+            default -> {
+                if (position().distanceTo(middle) > shapesStayWithin()) {
+                    teleportTo(middle.x, middle.y, middle.z);
+                }
+            }
+        }
+    }
+
+    private boolean wakesFor(ServerPlayer player) {
+        return player.position().subtract(middle).horizontalDistance() < wakesWithin() && Math.abs(player.getY() - middle.y) < SAME_FLOOR;
+    }
+
+    /** Everyone who can fight here. */
+    protected final List<ServerPlayer> fighters(ServerLevel level) {
+        return level.getPlayers(player -> player.isAlive() && !player.isSpectator() && !player.isCreative() && player.position().distanceTo(middle) < fightsWithin());
+    }
+
+    private void wake(ServerLevel level) {
+        shapes = chooseShapes();
+        beaten = 0;
+        aloneFor = 0;
+        playSound(ShapeshifterModule.WAKES, 3, 0.6F);
+        change(level);
+    }
+
+    /** It folds away, and the next shape comes. */
+    protected final void change(ServerLevel level) {
+        close();
+        enter(State.CHANGING);
+        setPos(middle);
+        glitter(level, 80);
+        playSound(ExtendedSounds.RETURN, 2, 0.7F);
+    }
+
+    private void takeShape(ServerLevel level, List<ServerPlayer> fighters) {
+        BeastEntity next = shapes.get(beaten % shapes.size()).entity().create(level, EntitySpawnReason.MOB_SUMMONED);
+        // First of all, because its health and its strength depend on it.
+        ExtendedBeast.of(next).standFor(this);
+        next.setBeastLevel(shapeLevel());
+        next.setRare(isRareShape(beaten));
+        next.setSecondSkin(random.nextBoolean());
+        next.snapTo(middle.x, middle.y, middle.z, getYRot(), 0);
+        next.setHomeTo(blockPosition(), (int) shapesStayWithin());
+        shape = next;
+        enter(State.SHAPED);
+        level.addFreshEntity(next);
+        next.setTarget(nearest(fighters, next));
+        glitter(level, 120);
+        Burst.show(this, middle, 3);
+        playSound(ExtendedSounds.PULL, 2, 0.7F);
+    }
+
+    private static @Nullable LivingEntity nearest(List<ServerPlayer> fighters, BeastEntity to) {
+        return fighters.stream().min(java.util.Comparator.comparingDouble(to::distanceToSqr)).orElse(null);
+    }
+
+    private void tickShaped(ServerLevel level, List<ServerPlayer> fighters) {
+        if (shape == null || shape.isRemoved()) {
+            // Something else than a player took it out of the world. Then the same one comes again.
+            shape = null;
+            change(level);
+            return;
+        }
+        Vec3 out = shape.position().subtract(middle);
+        if (out.horizontalDistance() > shapesStayWithin() || out.y < -12) {
+            glitter(level, 40);
+            shape.teleportTo(middle.x, middle.y, middle.z);
+            shape.setDeltaMovement(Vec3.ZERO);
+        }
+        setPos(shape.position());
+        if (shape.getTarget() == null && !fighters.isEmpty()) {
+            shape.setTarget(nearest(fighters, shape));
+        }
+        // Its name stays over the fight as long as it has somebody to fight.
+        setTarget(showsBarWhileShaped() ? shape.getTarget() : null);
+        onShapeHealth(level, shape, shape.getHealth() / shape.getMaxHealth());
+    }
+
+    protected boolean showsBarWhileShaped() {
+        return true;
+    }
+
+    /** Told by {@link ExtendedBeast} when the beast in its place has lost all its health. It is taken out of the world after this. */
+    public final void onShapeBeaten(BeastEntity which) {
+        if (which != shape || !(level() instanceof ServerLevel level) || !isAlive()) {
+            return;
+        }
+        shape = null;
+        beaten++;
+        Vec3 at = which.position();
+        // Never in the air or in a wall.
+        setPos(which.onGround() && !which.isInWall() ? at : middle);
+        glitter(level, 120);
+        onShapeHealth(level, which, 0);
+        afterShape(level);
+    }
+
+    private void reset(ServerLevel level) {
+        dropShape();
+        close();
+        stopAttack();
+        setTarget(null);
+        setPos(middle);
+        setHealth(getMaxHealth());
+        enter(State.WAITING);
+        onReset(level);
+    }
+
+    private void dropShape() {
+        if (shape != null) {
+            BeastEntity gone = shape;
+            shape = null;
+            gone.discard();
+        }
+    }
+
+    /** What flies about while it changes, in the colour of its lands. */
+    private void glitter(ServerLevel level, int count) {
+        double y = getY() + 1.2;
+        level.sendParticles(ParticleTypes.ENCHANT, getX(), y, getZ(), count, 0.8, 1, 0.8, 1);
+        level.sendParticles(new DustParticleOptions(lands() == null ? 0xF0AE2C : lands().color(), 1.6F), getX(), y, getZ(), count / 2, 0.6, 0.8, 0.6, 0);
+    }
+
+    // It fights through others
+
+    @Override
+    protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
+        return null;
+    }
+
+    @Override
+    protected void tickAttack(ServerLevel level, Attack attack, int tick) {
+    }
+
+    @Override
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        boolean isSafe = state() != State.DAZED && state() != State.ITSELF;
+        return super.isInvulnerableTo(level, source) || isSafe && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+    }
+
+    /** So that blows and arrows go through it to the beast in its place. */
+    @Override
+    public boolean isPickable() {
+        return !isInvisible() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    /** Nobody catches it, and it gives no enchantment. What it leaves is in {@link #onWin}. */
+    @Override
+    public boolean holdsPower() {
+        return false;
+    }
+
+    /** It never leaves its arena, in Peaceful either. */
+    @Override
+    public void checkDespawn() {
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        if (level() instanceof ServerLevel level && !dead && !isRemoved()) {
+            dropShape();
+            setInvisible(false);
+            if (middle != null && !isWaiting()) {
+                onWin(level, fighters(level));
+            }
+        }
+        super.die(source);
+    }
+
+    @Override
+    public void onRemoval(RemovalReason reason) {
+        super.onRemoval(reason);
+        if (!level().isClientSide()) {
+            dropShape();
+        }
+    }
+
+    // Saving. A fight that is left is over, so only where it waits and for which lands matters.
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.storeNullable("Lands", Lands.CODEC, lands());
+        output.storeNullable("Middle", Vec3.CODEC, middle);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        input.read("Lands", Lands.CODEC).ifPresent(this::setLands);
+        middle = input.read("Middle", Vec3.CODEC).orElse(null);
+        enter(State.WAITING);
+        setHealth(getMaxHealth());
+    }
+}

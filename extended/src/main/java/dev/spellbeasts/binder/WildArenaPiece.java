@@ -2,6 +2,7 @@ package dev.spellbeasts.binder;
 
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
+import dev.spellbeasts.shapeshifter.ShapeshifterModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -102,6 +103,7 @@ final class WildArenaPiece extends SitePiece {
         }
         trail(level, chunk, Mix.of(BookwildBlocks.PRESSED_PAPER, RuinBlocks.PALE_STONE),
                 new Way(2.6, 3, new double[] {C - 3, 0, 0}, new double[] {C, 0, 6}, new double[] {C, 0, C - RIM - 1}));
+        settle(level, chunk, ShapeshifterModule.SHAPESHIFTER.entity(), ShapeshifterModule.LEVEL, C, -DEPTH, C, shapeshifter -> { });
     }
 
     private void column(WorldGenLevel level, BoundingBox chunk, int x, int z) {

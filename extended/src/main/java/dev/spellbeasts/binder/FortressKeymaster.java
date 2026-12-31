@@ -4,6 +4,7 @@ import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.ExtendedBeast;
 import dev.spellbeasts.beast.LostBeasts;
+import dev.spellbeasts.gate.GateModule;
 import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.journal.Deed;
@@ -368,6 +369,8 @@ public final class FortressKeymaster extends Keymaster {
     protected void dropKey(ServerLevel level, int shares) {
         if (fortress() == null) {
             super.dropKey(level, shares);
+            // One of four that the first portal to the Bookwild takes.
+            dropForGood(level, GateModule.GATE_KEY, 1);
         } else {
             dropForGood(level, fortress().key(), shares);
         }

@@ -824,6 +824,28 @@ It folds from one shape into the next in 40 t. The new shape is there from the 1
 
 ---
 
+### Shapeshifters (`shapeshifter`)
+
+One waits in the middle of every open arena of the Bookwild. The groups of lands, their pieces and their islands are in
+`Lands.java`, the numbers at the top of `Shapeshifter.java`. They are first guesses.
+
+* Wakes when a player comes within 20 blocks on the arena floor. An arena takes lands that this player hasn't won yet.
+* Turns into real beasts of its lands, one after another: level IV, 60% of their health, 25% more damage, rare from the third on.
+* A beaten shape costs it a fifth of its health and leaves it open for five seconds. Hits count double then, so three or four shapes are usually enough.
+* Leaves the piece of its lands for the altar and nothing else. Five seconds after the last player died or left, it waits again, unhurt.
+
+### The Founder (`founder`)
+
+The boss of the bosses, in the middle of the colosseum (`Founder.java`, and `FounderFight.java` for the colosseum around him).
+
+* Wakes when a player steps over the inner ring. Everything hits twice as hard as a wild one, because it is made for runesilver.
+* Turns into the six spell bosses in the order of `Lands`: level VI, 60% of their health. The island of the shape follows its
+  health, so it breaks open in the last tenth and blows up at the end.
+* Then he fights as himself: a fan of cuts, a sweep with a wave behind it, falling stones, and a slam with two rings of waves.
+  Whoever keeps more than ten blocks away finds him right in front of them.
+* Everybody in the colosseum gets the last level and runesilver's max potential the first time. The way back opens.
+* To fight him again, go out and come in once more. He sits there again, the islands are back, and there is no second reward.
+
 ## 7. Game tests
 
 1. No wind-up under 12 t, read from the attack data.

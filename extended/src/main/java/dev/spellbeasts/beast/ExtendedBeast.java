@@ -6,6 +6,7 @@ import dev.spellbeasts.item.BeastItems;
 import dev.spellbeasts.item.BoundBeast;
 import dev.spellbeasts.power.PowerDamage;
 import dev.spellbeasts.power.Weapon;
+import dev.spellbeasts.shapeshifter.Shapeshifter;
 import dev.spellbeasts.util.ByLevel;
 import dev.spellbeasts.util.Daytime;
 import java.util.List;
@@ -57,6 +58,8 @@ public final class ExtendedBeast extends BeastExtra {
     private int helperTicks;
     /** The mark of the item that the Keymaster has pulled it out of, or 0. */
     private long pulledFrom;
+    /** The shapeshifter that has turned into it, or null. */
+    private @Nullable Shapeshifter shapeOf;
 
     public ExtendedBeast(BeastEntity beast) {
         super(beast);
@@ -281,6 +284,11 @@ public final class ExtendedBeast extends BeastExtra {
             vanish();
             return true;
         }
+        if (shapeOf != null) {
+            shapeOf.onShapeBeaten(beast);
+            vanish();
+            return true;
+        }
         return false;
     }
 
@@ -319,6 +327,14 @@ public final class ExtendedBeast extends BeastExtra {
         pulledFrom = mark;
     }
 
+    /**
+     * Makes this one of the shapes of a shapeshifter. It exists only for that fight, and leaves nothing. Called before it gets its
+     * level.
+     */
+    public void standFor(Shapeshifter shapeshifter) {
+        shapeOf = shapeshifter;
+    }
+
     @Override
     protected float damageBy(DamageSource source, float damage) {
         if (pulledFrom == 0) {
@@ -333,7 +349,7 @@ public final class ExtendedBeast extends BeastExtra {
      */
     @Override
     protected boolean isBorrowed() {
-        return owner != null || pulledFrom != 0;
+        return owner != null || pulledFrom != 0 || shapeOf != null;
     }
 
     // Helping from a book
@@ -356,12 +372,12 @@ public final class ExtendedBeast extends BeastExtra {
 
     @Override
     protected float maxHealthAt(int beastLevel, float usual) {
-        return owner != null ? HELPER_HEALTH.at(beastLevel) : usual;
+        return owner != null ? HELPER_HEALTH.at(beastLevel) : shapeOf != null ? usual * shapeOf.shapeHealth() : usual;
     }
 
     @Override
     protected float damageOf(float usual) {
-        return owner != null ? HELPER_DAMAGE.at(beast.beastLevel()) : usual;
+        return owner != null ? HELPER_DAMAGE.at(beast.beastLevel()) : shapeOf != null ? usual * shapeOf.shapeDamage() : usual;
     }
 
     @Override
