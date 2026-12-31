@@ -26,7 +26,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Charges in a straight line, and gets its tusks stuck in any solid block that is in the way. Whoever gets round it is under the ridge
- * of blades on its back when it throws itself down. A rare one also charges several times in a row, whirls round with the swords that
+ * of blades on its back when it throws itself down. A rare one also charges several times in a row, whirls round with the razors that
  * are stuck in it, and throws itself onto them: that drives them deeper, and for a while it hardly rests.
  */
 public final class Razorback extends BeastEntity {
@@ -40,12 +40,12 @@ public final class Razorback extends BeastEntity {
     /** A short charge, up to {@link #RUNS} times in a row and each with a new aim, until one hits somebody or a wall. */
     static final Attack RAMPAGE = new Attack("rampage", 16, 20, 8, 16, 14);
     /**
-     * Throws itself flat on its back, onto its swords. The shock runs along the ground, and whoever jumps it isn't hurt and finds it
-     * belly up. But the swords go in deeper, see {@link #hasSwordsDriven}.
+     * Throws itself flat on its back, onto its razors. The shock runs along the ground, and whoever jumps it isn't hurt and finds it
+     * belly up. But the razors go in deeper, see {@link #hasRazorsDriven}.
      */
     static final Attack QUAKE = new Attack("quake", 20, 14, 26, 8, 12);
     /** Hits all round. The answer is to step back. */
-    static final Attack SWORD_SPIN = new Attack("sword_spin", 14, 10, 16, 2.6F, 14);
+    static final Attack RAZOR_SPIN = new Attack("razor_spin", 14, 10, 16, 2.6F, 14);
 
     static final SoundEvent GRUNT = ModSounds.register("beast.razorback.attack");
     static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
@@ -53,7 +53,7 @@ public final class Razorback extends BeastEntity {
     static final SoundEvent DEATH = ModSounds.register("beast.razorback.death");
     private static final SoundEvent SCRAPE = ModSounds.register("beast.razorback.scrape");
     private static final SoundEvent ANGRY = ModSounds.register("beast.razorback.charge");
-    private static final SoundEvent SWORDS = ModSounds.register("beast.razorback.swords");
+    private static final SoundEvent RAZORS = ModSounds.register("beast.razorback.razors");
     private static final SoundEvent THUD = ModSounds.register("beast.razorback.thud");
     private static final SoundEvent QUAKES = ModSounds.register("beast.razorback.quake");
     private static final SoundEvent CRASH = ModSounds.register("beast.razorback.crash");
@@ -89,7 +89,7 @@ public final class Razorback extends BeastEntity {
     /** The same for its back, when they aren't in front of it. */
     private static final double BESIDE = 2.8;
     private static final int REST = 30;
-    /** For so long the swords stay deep, unless a wall jolts them loose, and it rests this short between its attacks. */
+    /** For so long the razors stay deep, unless a wall jolts them loose, and it rests this short between its attacks. */
     private static final int DRIVEN = 200;
     private static final int DRIVEN_REST = 10;
     /** It lies on its back for so many ticks after it has come down, and takes this much more there. */
@@ -104,9 +104,9 @@ public final class Razorback extends BeastEntity {
 
     private static final EntityDataAccessor<Boolean> DATA_DRIVEN = SynchedEntityData.defineId(Razorback.class, EntityDataSerializers.BOOLEAN);
 
-    /** Client: how deep its swords are, 1 driven in and less than 0 flung out, and the same a tick ago. */
-    private float swordDepth;
-    private float lastSwordDepth;
+    /** Client: how deep its razors are, 1 driven in and less than 0 flung out, and the same a tick ago. */
+    private float razorDepth;
+    private float lastRazorDepth;
     private int drivenFor;
 
     private Vec3 chargeStart = Vec3.ZERO;
@@ -129,33 +129,33 @@ public final class Razorback extends BeastEntity {
         builder.define(DATA_DRIVEN, false);
     }
 
-    // The swords of a rare one
+    // The razors of a rare one
 
-    /** Whether it has just driven its swords in deeper. Until they work loose again it hardly rests. Works on both sides. */
-    public boolean hasSwordsDriven() {
+    /** Whether it has just driven its razors in deeper. Until they work loose again it hardly rests. Works on both sides. */
+    public boolean hasRazorsDriven() {
         return entityData.get(DATA_DRIVEN);
     }
 
-    private void driveSwords(boolean driven) {
-        if (driven != hasSwordsDriven()) {
+    private void driveRazors(boolean driven) {
+        if (driven != hasRazorsDriven()) {
             entityData.set(DATA_DRIVEN, driven);
-            playSound(SWORDS, 1.2F, driven ? 0.7F : 1.2F);
+            playSound(RAZORS, 1.2F, driven ? 0.7F : 1.2F);
         }
         drivenFor = driven ? DRIVEN : 0;
     }
 
-    /** Client: how deep its swords are, 1 driven in, 0 as usual, and less while they swing out in its whirl. */
-    public float swordDepth(float partialTicks) {
-        return Mth.lerp(partialTicks, lastSwordDepth, swordDepth);
+    /** Client: how deep its razors are, 1 driven in, 0 as usual, and less while they swing out in its whirl. */
+    public float razorDepth(float partialTicks) {
+        return Mth.lerp(partialTicks, lastRazorDepth, razorDepth);
     }
 
-    private void moveSwords() {
-        boolean swings = shownAttack() == SWORD_SPIN && SWORD_SPIN.isActive(attackTicks());
-        lastSwordDepth = swordDepth;
-        swordDepth = Mth.lerp(0.5F, swordDepth, hasSwordsDriven() ? 1 : swings ? -0.7F : 0);
+    private void moveRazors() {
+        boolean swings = shownAttack() == RAZOR_SPIN && RAZOR_SPIN.isActive(attackTicks());
+        lastRazorDepth = razorDepth;
+        razorDepth = Mth.lerp(0.5F, razorDepth, hasRazorsDriven() ? 1 : swings ? -0.7F : 0);
     }
 
-    /** Whether it lies on its back after it has thrown itself onto its swords. */
+    /** Whether it lies on its back after it has thrown itself onto its razors. */
     private boolean isBellyUp() {
         return currentAttack() == QUAKE && attackTicks() >= QUAKE.windUp() && attackTicks() < QUAKE.windUp() + BELLY_UP;
     }
@@ -169,11 +169,11 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        // With its swords deep in it only runs, and neither whirls nor throws itself down again.
-        boolean isSpecial = isRare() && wantsRareAttack && !isHelper() && !hasSwordsDriven();
+        // With its razors deep in it only runs, and neither whirls nor throws itself down again.
+        boolean isSpecial = isRare() && wantsRareAttack && !isHelper() && !hasRazorsDriven();
         if (!isHelper() && hasLineOfSight(target)) {
             Attack special = choose()
-                    .add(isSpecial && distance < CLOSE, SWORD_SPIN, isCrowded() ? 6 : 3)
+                    .add(isSpecial && distance < CLOSE, RAZOR_SPIN, isCrowded() ? 6 : 3)
                     .add(isSpecial && distance < QUAKE_RANGE && onGround(), QUAKE, 3)
                     .pick();
             if (special != null) {
@@ -192,7 +192,7 @@ public final class Razorback extends BeastEntity {
         }
         // Finding out whether there is a way to the target takes the game some work, so it isn't done every tick.
         if (tickCount % 10 == 0 && canCharge(target) && canReach(target)) {
-            if (isSpecial || hasSwordsDriven()) {
+            if (isSpecial || hasRazorsDriven()) {
                 runsLeft = RUNS - 1;
                 return RAMPAGE;
             }
@@ -229,7 +229,7 @@ public final class Razorback extends BeastEntity {
 
     @Override
     protected int restAfter(Attack attack) {
-        return isHelper() ? HELPER_REST : hasSwordsDriven() ? DRIVEN_REST : REST;
+        return isHelper() ? HELPER_REST : hasRazorsDriven() ? DRIVEN_REST : REST;
     }
 
     private static boolean isWallow(Attack attack) {
@@ -281,12 +281,12 @@ public final class Razorback extends BeastEntity {
             if (tick == QUAKE.windUp()) {
                 playSound(QUAKES, 1.2F, 1);
                 kickUpDust(level, 30);
-                driveSwords(true);
+                driveRazors(true);
             }
             ring.tick(level, tick);
-        } else if (attack == SWORD_SPIN) {
-            if (tick == 0 || tick == SWORD_SPIN.windUp()) {
-                playSound(SWORDS, 1.2F, tick == 0 ? 0.9F : 1.1F);
+        } else if (attack == RAZOR_SPIN) {
+            if (tick == 0 || tick == RAZOR_SPIN.windUp()) {
+                playSound(RAZORS, 1.2F, tick == 0 ? 0.9F : 1.1F);
             }
             if (attack.isActive(tick)) {
                 strikeAround(position(), attack.reach() + getBbWidth() / 2, attack);
@@ -414,7 +414,7 @@ public final class Razorback extends BeastEntity {
         // A helper is never stuck: that would only punish its owner.
         if (hasForce && !isHelper() && open(STUCK)) {
             playSound(CRASH, 1, 1);
-            driveSwords(false);
+            driveRazors(false);
             Vec3 tusks = position().add(aim().scale(getBbWidth() / 2 + SNOUT));
             level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, level.getBlockState(wall)),
                     tusks.x, getY(0.4), tusks.z, 30, 0.3, 0.3, 0.3, 0.1);
@@ -492,10 +492,10 @@ public final class Razorback extends BeastEntity {
         super.aiStep();
         if (level().isClientSide()) {
             ring.show();
-            moveSwords();
+            moveRazors();
         } else if (drivenFor > 0) {
             if (--drivenFor == 0) {
-                driveSwords(false);
+                driveRazors(false);
             } else if (drivenFor % 8 == 0 && level() instanceof ServerLevel level) {
                 // It snorts.
                 Vec3 snout = position().add(Vec3.directionFromRotation(0, yBodyRot).scale(getBbWidth() / 2 + SNOUT + 0.2));

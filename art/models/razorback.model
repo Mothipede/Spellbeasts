@@ -1,5 +1,5 @@
 # Razorback: a wild boar that is all shoulder. Its head hangs lower than its back and a saw of steel-edged bristle runs down its spine.
-# A rare one is so old that nine people have left their swords in it: the parts rare_1 to rare_9, three kinds of sword.
+# A rare one is so old that its bristle has grown into razors: a huge one in the middle of its back, and one on the edge of each side.
 model razorback
 class Razorback dev.spellbeasts.client.beast.razorback
 texture 128 128
@@ -59,51 +59,18 @@ part whole 0 0 0
         box ear_l 2.4 16.5 -10 3 4 1
         box ear_tip_l 2.9 20.5 -10 2 2 1 grow=-0.05
       mirror ear_l
-    part rare_1 4.5 20.6 -5 -25 20 30
-      box rare_1_blade 3.5 18.6 -5.5 2 7 1
-      box rare_1_guard 2 25.6 -6 5 1 2
-      box rare_1_grip 4 26.6 -5.5 1 3 1
-      box rare_1_pommel 3.5 29.6 -6 2 2 2
-    part rare_2 -4.5 20.6 -3 -8 -15 -34
-      box rare_2_blade -5.5 18.6 -3.5 2 6 1
-      box rare_2_guard -7 24.6 -4 5 1 2
-      box rare_2_grip -5 25.6 -3.5 1 3 1
-      box rare_2_pommel -5.5 28.6 -4 2 2 2
-    part rare_3 7 15.5 -3.5 -18 30 72
-      box rare_3_blade 6 13.5 -4 2 5 1
-      box rare_3_guard 4.5 18.5 -4.5 5 1 2
-      box rare_3_grip 6.5 19.5 -4 1 3 1
-      box rare_3_pommel 6 22.5 -4.5 2 2 2
-    part rare_4 -7 16.5 -6 16 -20 -64
-      box rare_4_blade -8 14.5 -6.5 2 7 1 like=rare_1_blade
-      box rare_4_guard -9.5 21.5 -7 5 1 2 like=rare_1_guard
-      box rare_4_grip -7.5 22.5 -6.5 1 3 1 like=rare_1_grip
-      box rare_4_pommel -8 25.5 -7 2 2 2 like=rare_1_pommel
-    part rare_5 4 19.2 3 -42 -20 26
-      box rare_5_blade 3 17.2 2.5 2 6 1 like=rare_2_blade
-      box rare_5_guard 1.5 23.2 2 5 1 2 like=rare_2_guard
-      box rare_5_grip 3.5 24.2 2.5 1 3 1 like=rare_2_grip
-      box rare_5_pommel 3 27.2 2 2 2 2 like=rare_2_pommel
-    part rare_6 -4 18.6 5 -52 10 -28
-      box rare_6_blade -5 16.6 4.5 2 5 1 like=rare_3_blade
-      box rare_6_guard -6.5 21.6 4 5 1 2 like=rare_3_guard
-      box rare_6_grip -4.5 22.6 4.5 1 3 1 like=rare_3_grip
-      box rare_6_pommel -5 25.6 4 2 2 2 like=rare_3_pommel
-    part rare_7 5.2 14 7 -30 -25 74
-      box rare_7_blade 4.2 12 6.5 2 7 1 like=rare_1_blade
-      box rare_7_guard 2.7 19 6 5 1 2 like=rare_1_guard
-      box rare_7_grip 4.7 20 6.5 1 3 1 like=rare_1_grip
-      box rare_7_pommel 4.2 23 6 2 2 2 like=rare_1_pommel
-    part rare_8 -5.2 14.5 8 -44 20 -70
-      box rare_8_blade -6.2 12.5 7.5 2 6 1 like=rare_2_blade
-      box rare_8_guard -7.7 18.5 7 5 1 2 like=rare_2_guard
-      box rare_8_grip -5.7 19.5 7.5 1 3 1 like=rare_2_grip
-      box rare_8_pommel -6.2 22.5 7 2 2 2 like=rare_2_pommel
-    part rare_9 2.6 17.6 10 -62 0 14
-      box rare_9_blade 1.6 15.6 9.5 2 5 1 like=rare_3_blade
-      box rare_9_guard 0.1 20.6 9 5 1 2 like=rare_3_guard
-      box rare_9_grip 2.1 21.6 9.5 1 3 1 like=rare_3_grip
-      box rare_9_pommel 1.6 24.6 9 2 2 2 like=rare_3_pommel
+    part rare_1 0 20 -1 -20 0 0
+      box razor_1 -1.5 18 -5 3 7 9
+      box razor_1_mid -1 25 -2 2 4 6
+      box razor_1_tip -0.5 28.8 1.5 1 4 3
+    part rare_2 5.5 18.5 -2 -14 0 38
+      box razor_2 4.5 16.5 -5.5 2 6 8
+      box razor_2_mid 4.5 22.5 -3 2 4 5 grow=-0.1
+      box razor_2_tip 5.0 26.3 -0.5 1 4 2
+    part rare_3 -5.5 18.5 -2 -14 0 -38
+      box razor_3 -6.5 16.5 -5.5 2 6 8 like=razor_2
+      box razor_3_mid -6.5 22.5 -3 2 4 5 grow=-0.1 like=razor_2_mid
+      box razor_3_tip -6.0 26.3 -0.5 1 4 2 like=razor_2_tip
     part tail 0 16.5 12.6 10 0 0
       box tail -0.5 10.5 12.5 1 6 1
       box tail_tuft 0 7.5 11.5 0 4 3
@@ -218,7 +185,9 @@ anim charge 82 marks=30,28,24
   blade_1 rot 4:0,0,0 10:14,0,0 58:14,0,0 74:0,0,0
   blade_1 scale 4:1,1,1 10:1.1,1.4,1.1 58:1.1,1.4,1.1 74:1,1,1
   blade_2 rot 4:0,0,0 10:18,0,0 58:18,0,0 74:0,0,0
+  rare_1 rot 4:0,0,0 10:18,0,0 58:18,0,0 74:0,0,0
   blade_2 scale 4:1,1,1 10:1.1,1.4,1.1 58:1.1,1.4,1.1 74:1,1,1
+  rare_1 scale 4:1,1,1 10:1.05,1.12,1.05 58:1.05,1.12,1.05 74:1,1,1
   blade_3 rot 4:0,0,0 10:22,0,0 58:22,0,0 74:0,0,0
   blade_3 scale 4:1,1,1 10:1.1,1.4,1.1 58:1.1,1.4,1.1 74:1,1,1
   blade_4 rot 4:0,0,0 10:26,0,0 58:26,0,0 74:0,0,0
@@ -253,7 +222,9 @@ anim wallow_left 46 marks=16,4,26
   blade_1 rot 0:0,0,0 6:14,0,0 24:14,0,0 40:0,0,0
   blade_1 scale 0:1,1,1 6:1.1,1.4,1.1 24:1.1,1.4,1.1 40:1,1,1
   blade_2 rot 0:0,0,0 6:18,0,0 24:18,0,0 40:0,0,0
+  rare_1 rot 0:0,0,0 6:18,0,0 24:18,0,0 40:0,0,0
   blade_2 scale 0:1,1,1 6:1.1,1.4,1.1 24:1.1,1.4,1.1 40:1,1,1
+  rare_1 scale 0:1,1,1 6:1.05,1.12,1.05 24:1.05,1.12,1.05 40:1,1,1
   blade_3 rot 0:0,0,0 6:22,0,0 24:22,0,0 40:0,0,0
   blade_3 scale 0:1,1,1 6:1.1,1.4,1.1 24:1.1,1.4,1.1 40:1,1,1
   blade_4 rot 0:0,0,0 6:26,0,0 24:26,0,0 40:0,0,0
@@ -278,7 +249,9 @@ anim wallow_right 46 marks=16,4,26
   blade_1 rot 0:0,0,0 6:14,0,0 24:14,0,0 40:0,0,0
   blade_1 scale 0:1,1,1 6:1.1,1.4,1.1 24:1.1,1.4,1.1 40:1,1,1
   blade_2 rot 0:0,0,0 6:18,0,0 24:18,0,0 40:0,0,0
+  rare_1 rot 0:0,0,0 6:18,0,0 24:18,0,0 40:0,0,0
   blade_2 scale 0:1,1,1 6:1.1,1.4,1.1 24:1.1,1.4,1.1 40:1,1,1
+  rare_1 scale 0:1,1,1 6:1.05,1.12,1.05 24:1.05,1.12,1.05 40:1,1,1
   blade_3 rot 0:0,0,0 6:22,0,0 24:22,0,0 40:0,0,0
   blade_3 scale 0:1,1,1 6:1.1,1.4,1.1 24:1.1,1.4,1.1 40:1,1,1
   blade_4 rot 0:0,0,0 6:26,0,0 24:26,0,0 40:0,0,0
@@ -304,24 +277,24 @@ anim rampage 44 marks=16,20,8 look=rare
   blade_1 rot 1:0,0,0 7:14,0,0 36:14,0,0 42:0,0,0
   blade_1 scale 1:1,1,1 7:1.1,1.4,1.1 36:1.1,1.4,1.1 42:1,1,1
   blade_2 rot 1:0,0,0 7:18,0,0 36:18,0,0 42:0,0,0
+  rare_1 rot 1:0,0,0 7:18,0,0 36:18,0,0 42:0,0,0
   blade_2 scale 1:1,1,1 7:1.1,1.4,1.1 36:1.1,1.4,1.1 42:1,1,1
+  rare_1 scale 1:1,1,1 7:1.05,1.12,1.05 36:1.05,1.12,1.05 42:1,1,1
   blade_3 rot 1:0,0,0 7:22,0,0 36:22,0,0 42:0,0,0
   blade_3 scale 1:1,1,1 7:1.1,1.4,1.1 36:1.1,1.4,1.1 42:1,1,1
   blade_4 rot 1:0,0,0 7:26,0,0 36:26,0,0 42:0,0,0
   blade_4 scale 1:1,1,1 7:1.1,1.4,1.1 36:1.1,1.4,1.1 42:1,1,1
   blade_5 rot 1:0,0,0 7:30,0,0 36:30,0,0 42:0,0,0
   blade_5 scale 1:1,1,1 7:1.1,1.4,1.1 36:1.1,1.4,1.1 42:1,1,1
-  rare_1,rare_5,rare_9 wave rot 7,0,6 from=17 to=36 times=5
-  rare_2,rare_6 wave rot 7,0,-6 from=17 to=36 times=5 phase=0.3
-  rare_3,rare_7 wave rot 0,5,9 from=17 to=36 times=5 phase=0.5
-  rare_4,rare_8 wave rot 0,-5,-9 from=17 to=36 times=5 phase=0.7
+  rare_2 wave rot 7,0,6 from=17 to=36 times=5
+  rare_3 wave rot 7,0,-6 from=17 to=36 times=5 phase=0.3
   foot front_r path 0:0,0,0 3:0,4,-6 5:0,0,-6/l 9:0,0,5 13:0,0,3 15:0,1,0 16:0,0,0
   foot front_r step stride=12 lift=3 duty=0.35 times=2.5 phase=0 from=16 to=37
   foot front_l step stride=12 lift=3 duty=0.35 times=2.5 phase=0.12 from=16 to=37
   foot back_l step stride=12 lift=3 duty=0.35 times=2.5 phase=0.5 from=16 to=37
   foot back_r step stride=12 lift=3 duty=0.35 times=2.5 phase=0.62 from=16 to=37
 
-# Only a rare one: rears up, throws itself over and comes down flat on its back, on all nine swords. It bounces on them and drives them in, see
+# Only a rare one: rears up, throws itself over and comes down flat on its back, on its razors. It bounces on them and drives them in, see
 # the model class, and the shock runs out along the ground. Belly up, it kicks until it has rolled back onto its feet.
 anim quake 60 marks=20,14,26 look=rare
   whole pos 0:0,0,0 4:0,-1.6,1 11:0,6,3 14:0,8,3 17:-11,23,1 20:0,17.5,0/l 23:0,23,0 26:0,18,0/l 30:0,20,0 40:0,19.5,0 45:9,14,0 50:9,5,0 55:1,0,0 60:0,0,0
@@ -330,8 +303,8 @@ anim quake 60 marks=20,14,26 look=rare
   jaw rot 0:0,0,0 9:24,0,0 18:26,0,0 21:4,0,0/l 24:22,0,0 40:16,0,0 60:0,0,0
   ear_l,ear_r rot 0:0,0,0 10:-26,0,0 45:-20,0,0 60:0,0,0
   tail rot 0:0,0,0 12:-20,0,0 20:50,0,0/l 26:60,0,20 33:50,0,-20 40:50,0,20 60:0,0,0
-  rare_1,rare_5,rare_9 wave rot 6,0,6 from=2 to=18 times=5
-  rare_2,rare_6 wave rot 6,0,-6 from=2 to=18 times=5 phase=0.3
+  rare_2 wave rot 6,0,6 from=2 to=18 times=5
+  rare_3 wave rot 6,0,-6 from=2 to=18 times=5 phase=0.3
   foreleg_l rot 0:0,0,0 4:-8,0,0 11:-50,0,0 16:-40,0,-8 20:20,0,-10/l 24:-30,0,-10 29:24,0,-10 34:-26,0,-8 40:14,0,-8 48:-20,0,0 60:0,0,0
   forearm_l rot 0:0,0,0 4:14,0,0 11:70,0,0 20:20,0,0/l 24:60,0,0 29:16,0,0 34:56,0,0 40:30,0,0 48:40,0,0 60:0,0,0
   foreleg_r rot 0:0,0,0 4:-8,0,0 11:-44,0,0 16:-50,0,8 20:-16,0,10/l 24:24,0,10 29:-28,0,10 34:20,0,8 40:-24,0,8 48:-10,0,0 60:0,0,0
@@ -341,16 +314,13 @@ anim quake 60 marks=20,14,26 look=rare
   haunch_r rot 0:0,0,0 4:-8,0,0 11:26,0,0 15:36,0,0 20:20,0,8/l 24:-24,0,8 29:20,0,8 34:-22,0,8 40:16,0,6 48:-10,0,0 60:0,0,0
   shank_r rot 0:0,0,0 4:14,0,0 11:4,0,0 15:-20,0,0 20:10,0,0/l 40:20,0,0 48:20,0,0 60:0,0,0
 
-# Only a rare one: winds itself up like a spring, then whirls round twice with all nine swords flung out level: they are what hits.
-anim sword_spin 40 marks=14,10,16 look=rare
+# Only a rare one: winds itself up like a spring, then whirls round twice with the razors on its sides flung out level: they are what hits.
+anim razor_spin 40 marks=14,10,16 look=rare
   whole pos 0:0,0,0 14:0,0,0 16:0,1.5,0 22:0,1.5,0 25:0,0,0/l 40:0,0,0
   whole rot 0:0,0,0 10:0,48,0 14:0,54,0 24:0,-720,0/l 27:0,-732,0 32:0,-720,0 40:0,-720,0
   body rot 0:0,0,0 10:0,8,-10 14:0,8,-12 16:0,0,14 24:0,0,12 30:0,0,-4 40:0,0,0
   head rot 0:0,0,0 10:10,26,0 14:12,30,0 16:0,-24,0 24:0,-20,0 30:16,8,0 40:0,0,0
   jaw rot 0:0,0,0 10:10,0,0 16:22,0,0 24:22,0,0 40:0,0,0
   tail rot 0:0,0,0 10:10,0,0 16:80,0,0 24:80,0,0 40:0,0,0
-  rare_1,rare_5 rot 0:0,0,0 12:0,0,-16 16:0,0,44 24:0,0,44 30:0,0,-8 34:0,0,5 40:0,0,0
-  rare_9 rot 0:0,0,0 12:0,0,-10 16:0,0,58 24:0,0,58 30:0,0,-8 34:0,0,5 40:0,0,0
-  rare_2,rare_6 rot 0:0,0,0 12:0,0,16 16:0,0,-44 24:0,0,-44 30:0,0,8 34:0,0,-5 40:0,0,0
-  rare_3,rare_7 rot 0:0,0,0 12:0,0,-20 16:0,0,16 24:0,0,16 32:0,0,-6 40:0,0,0
-  rare_4,rare_8 rot 0:0,0,0 12:0,0,20 16:0,0,-16 24:0,0,-16 32:0,0,6 40:0,0,0
+  rare_2 rot 0:0,0,0 12:0,0,-16 16:0,0,48 24:0,0,48 30:0,0,-8 34:0,0,5 40:0,0,0
+  rare_3 rot 0:0,0,0 12:0,0,16 16:0,0,-48 24:0,0,-48 30:0,0,8 34:0,0,-5 40:0,0,0

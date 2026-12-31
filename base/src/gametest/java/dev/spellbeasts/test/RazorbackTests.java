@@ -363,18 +363,18 @@ public final class RazorbackTests {
         });
     }
 
-    /** Whoever jumps the shock finds it on its back. The swords it has landed on stay deep until a wall jolts them loose. */
+    /** Whoever jumps the shock finds it on its back. The razors it has landed on stay deep until a wall jolts them loose. */
     @GameTest(maxTicks = 170)
-    public void itDrivesItsSwordsInAndAWallJoltsThemLoose(GameTestHelper helper) {
+    public void itDrivesItsRazorsInAndAWallJoltsThemLoose(GameTestHelper helper) {
         Fixtures.floor(helper);
         wall(helper, 7, 2, 3, Blocks.STONE);
         Razorback boar = (Razorback) attack(helper, "quake", START);
         boar.setRare(true);
         float full = boar.getHealth();
         DamageSource blow = helper.getLevel().damageSources().generic();
-        helper.runAtTickTime(18, () -> helper.assertFalse(boar.hasSwordsDriven(), "It hasn't landed on them yet"));
+        helper.runAtTickTime(18, () -> helper.assertFalse(boar.hasRazorsDriven(), "It hasn't landed on them yet"));
         helper.runAtTickTime(30, () -> {
-            helper.assertTrue(boar.hasSwordsDriven(), "It should have driven them in");
+            helper.assertTrue(boar.hasRazorsDriven(), "It should have driven them in");
             boar.hurtServer(helper.getLevel(), blow, 10);
             helper.assertValueEqual(boar.getHealth(), full - 15, "health after a blow of 10 to its belly");
         });
@@ -387,30 +387,30 @@ public final class RazorbackTests {
         });
         helper.runAtTickTime(115, () -> {
             helper.assertTrue(boar.isOpen(), "It should be stuck");
-            helper.assertFalse(boar.hasSwordsDriven(), "The wall should have jolted its swords loose");
+            helper.assertFalse(boar.hasRazorsDriven(), "The wall should have jolted its razors loose");
             helper.succeed();
         });
     }
 
     @GameTest(maxTicks = 260)
-    public void theSwordsWorkLooseByThemselves(GameTestHelper helper) {
+    public void theRazorsWorkLooseByThemselves(GameTestHelper helper) {
         Fixtures.floor(helper);
         Razorback boar = (Razorback) attack(helper, "quake", MIDDLE);
         boar.setRare(true);
-        helper.runAtTickTime(210, () -> helper.assertTrue(boar.hasSwordsDriven(), "They should still be deep"));
+        helper.runAtTickTime(210, () -> helper.assertTrue(boar.hasRazorsDriven(), "They should still be deep"));
         helper.runAtTickTime(235, () -> {
-            helper.assertFalse(boar.hasSwordsDriven(), "They should be loose again");
+            helper.assertFalse(boar.hasRazorsDriven(), "They should be loose again");
             helper.succeed();
         });
     }
 
     @GameTest(maxTicks = 50)
-    public void theSwordsHitAllRoundButNotFar(GameTestHelper helper) {
+    public void theRazorsHitAllRoundButNotFar(GameTestHelper helper) {
         Fixtures.floor(helper);
         LivingEntity ahead = toughCow(helper, MIDDLE.add(0, 0, 2));
         LivingEntity behind = toughCow(helper, MIDDLE.add(0, 0, -2));
         LivingEntity away = toughCow(helper, MIDDLE.add(2.9, 0, 2.9));
-        attack(helper, "sword_spin", MIDDLE);
+        attack(helper, "razor_spin", MIDDLE);
         helper.runAtTickTime(13, () -> helper.assertValueEqual(ahead.getHealth(), 40F, "health during the wind-up"));
         helper.runAtTickTime(30, () -> {
             helper.assertValueEqual(ahead.getHealth(), 26F, "health of the one ahead");

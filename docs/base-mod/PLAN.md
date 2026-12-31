@@ -67,7 +67,7 @@ The End has no beast, so everything can be earned before the Ender Dragon. That 
 - Beasts live only in lairs and Archivist cages. They no longer roam at night.
 
 ## Rare versions
-About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with nine old swords stuck in it is the example moth gave. Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels**.
+About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords in Extended). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels**.
 
 ## Looks
 Dangerous, not cute. moth's favourite is the boss Nine Swords.
