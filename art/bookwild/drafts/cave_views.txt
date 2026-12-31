@@ -1,0 +1,12 @@
+binding a 56 22 23 0 0
+binding b 56 40 60 180 18
+binding c 54 14 60 5 -22
+binding close1 0 0 0 0 0
+burnt b 56 32 64 180 12
+burnt c 60 14 60 20 -12
+burnt d 58 13 40 -25 -8
+burnt close1 0 0 0 0 0
+wax a 40 30 12 -10 12
+wax c 68 34 105 180 15
+wax d 82 19 84 125 -8
+wax close1 0 0 0 0 0
