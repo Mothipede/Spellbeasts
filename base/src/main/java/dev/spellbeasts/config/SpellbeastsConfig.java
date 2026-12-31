@@ -6,10 +6,6 @@ import dev.spellbeasts.Spellbeasts;
 public final class SpellbeastsConfig implements ConfigFile.Settings {
     private static SpellbeastsConfig instance = new SpellbeastsConfig();
 
-    /** Blocks from the world spawn for each extra beast level (at most three levels). */
-    public int blocksPerLevel = 1200;
-    /** Highest level at which wild beasts appear, in every dimension (1 to 7). */
-    public int maxWildLevel = 5;
     // Each of these turns one change off, for packs that want something else there.
     /** Whether a win over a beast raises an enchantment on items with a rune, and anvils put runes on items. */
     public boolean runes = true;
@@ -47,8 +43,6 @@ public final class SpellbeastsConfig implements ConfigFile.Settings {
 
     @Override
     public void clamp() {
-        blocksPerLevel = Math.max(blocksPerLevel, 1);
-        maxWildLevel = Math.clamp(maxWildLevel, 1, 7);
         runeCost = Math.clamp(runeCost, 1, 39);
         spellBossAfterAtMost = Math.max(spellBossAfterAtMost, 0);
         rareLairOneIn = Math.max(rareLairOneIn, 0);

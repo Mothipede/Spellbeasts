@@ -365,17 +365,6 @@ public class BookwildWorldTests {
             .thenSucceed();
     }
 
-    /** Wild beasts there are level III to V, even right at the start. */
-    @GameTest
-    public void beastsThereAreStrong(GameTestHelper helper) {
-        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
-        for (int i = 0; i < 50; i++) {
-            int level = BeastEntity.wildLevel(wild, BlockPos.ZERO);
-            helper.assertTrue(level >= 3 && level <= 5, "level " + level + " in the Bookwild");
-        }
-        helper.succeed();
-    }
-
     private static void assertRoomToStand(GameTestHelper helper, ServerLevel level, Vec3 spot) {
         BlockPos feet = BlockPos.containing(spot.add(0, 0.1, 0));
         helper.assertTrue(level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()

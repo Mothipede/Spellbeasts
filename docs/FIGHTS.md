@@ -15,7 +15,7 @@ Health and damage on the sheets are for **level III**, in HP, on Normal, before 
 
 Timings, speeds and ranges are the same at every level: learn a beast once. Easy and Hard scale as for vanilla mobs.
 
-**Level of a wild beast:** `1 + min(3, distance from spawn / 1200) + 1.5 x clamped local difficulty + random(-0.5 to 0.5)`, rounded, I to V. A block in the Nether counts as 8. In the Bookwild III to V. VI and VII only in fortresses.
+**Level of a wild beast:** always III, wherever it is (moth, 1 January 2027: all of them should be about equally hard). The other levels are for what isn't wild: beasts of the first nights in Extended (I), old foes, shapes and the kin of Elders.
 
 ### Attacks
 - **Timing** is wind-up / active / recovery in ticks (20 t = 1 s). No wind-up is under 12 t.
@@ -562,7 +562,7 @@ Only curse beasts roam the Bookwild: the three night hunters above and the three
 ## 4. The Binders
 
 People in iron masks who want every beast in a book. Player-sized, long coat, chain belt, a flat mask with one slit. Coat `#2E2A33` `#433D4A`, trim `#8A2F2F`, mask `#6C7074` `#9BA1A5`, slit glow `#F2D27A`. One model, three sets of gear. **Sound:** `entity.vindicator.ambient` (0.6), `block.chain.step`.
-They fight wild beasts too. They come from camps, fortresses and the Bookwild, level I to III in the normal world and III to V in the Bookwild.
+They fight wild beasts too. They come from camps, fortresses and the Bookwild, always level III.
 
 **Camp:** two tents, a campfire, a barrel, a 3x3x3 cage with a beast in it, and a Catcher and a Guard, with a Scribe from level II. Open the cage and the beast goes for the Binders first. Camps are part of new terrain only, on dry and nearly level ground, and keep away from villages and ravines.
 Whoever shoots at them from far away has them coming. In Peaceful they stay where they are and fight nobody, and the beast stays in its cage, even with the door open.

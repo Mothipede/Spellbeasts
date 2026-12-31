@@ -21,7 +21,7 @@ public final class StormheronModule {
     static final SoundEvent WING_BEAT_SOUND = ModSounds.register("power.stormheron.wing_beat");
 
     public static final BeastType<Stormheron> TYPE = BeastType.builder("stormheron", Stormheron::new)
-            .size(1.2F, 3.2F).health(250).speed(3.4F)
+            .size(1.2F, 3.2F).health(250).strength(1.15F).speed(3.4F)
             .sounds(AMBIENT_SOUND, HURT_SOUND, DEATH_SOUND)
             // Wading doesn't slow it down.
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.7))

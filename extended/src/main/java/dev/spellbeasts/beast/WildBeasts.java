@@ -33,7 +33,6 @@ import dev.spellbeasts.beast.riptail.RiptailModule;
 import dev.spellbeasts.beast.riptail.RiptailPower;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.stormheron.StormheronPower;
-import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.util.Daytime;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -47,7 +46,6 @@ public final class WildBeasts {
     private static final int MOLE_HIGHEST = 45;
 
     public static void register() {
-        BeastEntity.STRONG_LANDS.add(BookwildModule.DIMENSION);
         EmberwolfPower.register();
         RimeharePower.registerEvents();
         MockmonkeyPower.register();

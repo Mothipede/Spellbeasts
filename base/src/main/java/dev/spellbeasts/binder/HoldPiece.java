@@ -14,7 +14,6 @@ import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.TripWireHookBlock;
 import net.minecraft.world.level.block.WallBannerBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
@@ -87,7 +86,7 @@ public final class HoldPiece extends SitePiece {
         things(level, chunk);
         cage(level, chunk, M, 1, CAGE, BACK, Blocks.POLISHED_BLACKSTONE, Blocks.POLISHED_BLACKSTONE_STAIRS, Blocks.CHISELED_POLISHED_BLACKSTONE,
                 Blocks.IRON_DOOR.defaultBlockState(), true);
-        captive(level, chunk, M, 1, CAGE, Math.clamp(BeastEntity.wildLevel(level, world(M, 2, CAGE)), 3, 4), BeastEntity::lockIn);
+        captive(level, chunk, M, 1, CAGE, BeastEntity::lockIn);
         settle(level, chunk, BinderModule.KEYMASTER, Keymaster.LEVEL, M, 1, HALL, Keymaster::keepHold);
     }
 

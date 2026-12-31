@@ -8,6 +8,7 @@ import dev.spellbeasts.beast.Fighter;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.anvilback.AnvilbackModule;
 import dev.spellbeasts.beast.bat.BatModule;
+import dev.spellbeasts.beast.cinder.CinderModule;
 import dev.spellbeasts.beast.dartfrog.DartfrogModule;
 import dev.spellbeasts.beast.emberwolf.EmberwolfModule;
 import dev.spellbeasts.beast.goldwing.GoldwingModule;
@@ -19,10 +20,13 @@ import dev.spellbeasts.beast.lavalizard.LavaLizardModule;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.beast.mendingstag.MendingStagModule;
 import dev.spellbeasts.beast.mockmonkey.MockmonkeyModule;
+import dev.spellbeasts.beast.mothershell.MotherShellModule;
 import dev.spellbeasts.beast.newt.NewtModule;
+import dev.spellbeasts.beast.nineblades.NineBladesModule;
 import dev.spellbeasts.beast.owl.OwlModule;
 import dev.spellbeasts.beast.penguin.PenguinModule;
 import dev.spellbeasts.beast.quarrymole.QuarrymoleModule;
+import dev.spellbeasts.beast.quietone.QuietOneModule;
 import dev.spellbeasts.beast.rattlequill.RattlequillModule;
 import dev.spellbeasts.beast.razorback.RazorbackModule;
 import dev.spellbeasts.beast.rimehare.RimehareModule;
@@ -32,21 +36,26 @@ import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import dev.spellbeasts.beast.squid.SquidModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
+import dev.spellbeasts.beast.thousandshard.ThousandshardModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.binder.BinderModule;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -57,8 +66,11 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -67,7 +79,8 @@ import org.jspecify.annotations.Nullable;
 /**
  * Shows how each creature chooses its attacks, and how hard it is. Three players in diamond armour fight it in turn: one who
  * sticks to it and only hits, one who stays far away and shoots, and one who heeds its warnings and hits it in between. The
- * log tells for each how often it chose which attack, from how far away, and who would have won.
+ * log tells for each how often it chose which attack, from how far away, and who would have won. The line {@code DIFFICULTY}
+ * puts all of that into the one number of the ladder in {@code docs/FIGHTS.md}.
  *
  * <p>It proves nothing by itself and takes a while, so it only runs when asked: {@code gradlew :base:runGameTest
  * -Ptests=fight_report -Pfights}.
@@ -76,15 +89,23 @@ public final class FightReportTests {
     /** How the player fights. */
     private enum Style { HUGS, SHOOTS, HEEDS }
 
-    private static final int AT_MOST = 20000;
+    private static final int AT_MOST = 200000;
     /** For each way of fighting it, usual and rare. */
-    private static final int TICKS = 2400;
+    private static final int TICKS = Integer.getInteger("spellbeasts.fights", 0);
+    /** Only these creatures, with commas between them, or null for all. */
+    private static final @Nullable String ONLY = System.getProperty("spellbeasts.fights.of");
+    private static final boolean BEST_GEAR = "best".equals(System.getProperty("spellbeasts.fights.gear"));
     private static final int SIZE = 44;
     private static final Vec3 MIDDLE = new Vec3(22, 4, 22);
     private static final double RADIUS = 19;
     private static final double ARM = 3;
     private static final double SHOOTS_FROM = 11;
     private static final int SHOT_EVERY = 25;
+    /**
+     * How often a player dies on the way to one win over an ordinary beast, on average. That is a 1 on the ladder. The number
+     * goes by the square root, so a 2 has twice the health and also hits twice as hard.
+     */
+    private static final double DEATHS_FOR_ONE = 1 / 3.0;
     /** What the player sees is this many ticks old. */
     private static final int LATE = 7;
 
@@ -222,43 +243,76 @@ public final class FightReportTests {
     public void webSpider(GameTestHelper helper) {
         report(helper, WebSpiderModule.TYPE);
     }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
+    public void cinder(GameTestHelper helper) {
+        report(helper, CinderModule.TYPE);
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
+    public void motherShell(GameTestHelper helper) {
+        report(helper, MotherShellModule.TYPE);
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
+    public void nineBlades(GameTestHelper helper) {
+        report(helper, NineBladesModule.TYPE);
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
+    public void quietOne(GameTestHelper helper) {
+        report(helper, QuietOneModule.TYPE);
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
+    public void thousandshard(GameTestHelper helper) {
+        report(helper, ThousandshardModule.TYPE);
+    }
+
     @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
     public void catcher(GameTestHelper helper) {
-        report(helper, BinderModule.CATCHER, false);
+        report(helper, List.of(BinderModule.CATCHER), false);
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
     public void guard(GameTestHelper helper) {
-        report(helper, BinderModule.GUARD, false);
+        report(helper, List.of(BinderModule.GUARD), false);
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
     public void scribe(GameTestHelper helper) {
-        report(helper, BinderModule.SCRIBE, false);
+        report(helper, List.of(BinderModule.SCRIBE), false);
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
     public void keymaster(GameTestHelper helper) {
-        report(helper, BinderModule.KEYMASTER, false);
+        report(helper, List.of(BinderModule.KEYMASTER), false);
+    }
+
+    /** Those of a camp, all at once. */
+    @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
+    public void camp(GameTestHelper helper) {
+        report(helper, List.of(BinderModule.CATCHER, BinderModule.CATCHER, BinderModule.GUARD, BinderModule.SCRIBE), false);
     }
 
     private static void report(GameTestHelper helper, BeastType<?> type) {
-        report(helper, type.entity(), true);
+        report(helper, List.of(type.entity()), true);
     }
 
-    private static void report(GameTestHelper helper, EntityType<? extends Fighter> type, boolean hasRare) {
-        if (!Boolean.getBoolean("spellbeasts.fights")) {
+    private static void report(GameTestHelper helper, List<EntityType<? extends Fighter>> kinds, boolean hasRare) {
+        if (TICKS == 0 || ONLY != null && !List.of(ONLY.split(",")).contains(nameOf(kinds))) {
             helper.succeed();
             return;
         }
         List<Fight> fights = new ArrayList<>();
         for (Style style : Style.values()) {
-            fights.add(new Fight(helper, type, style, false));
+            fights.add(new Fight(helper, kinds, style, false));
             if (hasRare) {
-                fights.add(new Fight(helper, type, style, true));
+                fights.add(new Fight(helper, kinds, style, true));
             }
         }
         BlockPos.betweenClosed(0, 1, 0, SIZE - 1, 3, SIZE - 1).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        List<Fight> over = new ArrayList<>();
         int[] ticks = {0};
         helper.onEachTick(() -> {
             if (fights.isEmpty()) {
@@ -271,13 +325,33 @@ public final class FightReportTests {
             fight.tick();
             if (++ticks[0] == TICKS) {
                 fight.end();
-                fights.removeFirst();
+                over.add(fights.removeFirst());
                 ticks[0] = 0;
                 if (fights.isEmpty()) {
+                    logDifficulty(over, false);
+                    if (hasRare) {
+                        logDifficulty(over, true);
+                    }
                     helper.succeed();
                 }
             }
         });
+    }
+
+    /** With a sword half the players heed its warnings. Everyone takes the better weapon for it, sword or bow, but not always. */
+    private static void logDifficulty(List<Fight> fights, boolean isRare) {
+        Map<Style, Double> deaths = new EnumMap<>(Style.class);
+        fights.stream().filter(fight -> fight.isRare == isRare).forEach(fight -> deaths.put(fight.style, fight.deathsForAWin()));
+        double sword = (deaths.get(Style.HUGS) + deaths.get(Style.HEEDS)) / 2;
+        double bow = deaths.get(Style.SHOOTS);
+        double usual = (2 * Math.min(sword, bow) + Math.max(sword, bow)) / 3;
+        Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "DIFFICULTY %s%s %.2f (deaths for a win: careless sword %.2f, careful sword %.2f, bow %.2f)",
+                fights.getFirst().name(), isRare ? "*" : "", Math.sqrt(usual / DEATHS_FOR_ONE),
+                deaths.get(Style.HUGS), deaths.get(Style.HEEDS), bow));
+    }
+
+    private static String nameOf(List<EntityType<? extends Fighter>> kinds) {
+        return kinds.stream().map(kind -> BuiltInRegistries.ENTITY_TYPE.getKey(kind).getPath()).collect(Collectors.joining("+"));
     }
 
     /** One moment of an attack as the player sees it. */
@@ -288,13 +362,15 @@ public final class FightReportTests {
     private static final class Tally {
         private int tries;
         private int hits;
+        private float hurt;
         private double distance;
     }
 
     /** One player against as many of them as it takes to fill the time. */
     private static final class Fight {
         private final GameTestHelper helper;
-        private final EntityType<? extends Fighter> type;
+        /** All that come at once. */
+        private final List<EntityType<? extends Fighter>> kinds;
         private final Style style;
         private final boolean isRare;
         private final Map<String, Tally> tallies = new TreeMap<>();
@@ -311,12 +387,15 @@ public final class FightReportTests {
         private int lastBegan;
         private int longestLull;
         private int kills;
+        /** The health of all of them when they came, and how much of the last ones was gone at the end. */
+        private float healthAtFirst;
+        private float lastProgress;
         private float hurt;
         private @Nullable String last;
 
-        private Fight(GameTestHelper helper, EntityType<? extends Fighter> type, Style style, boolean isRare) {
+        private Fight(GameTestHelper helper, List<EntityType<? extends Fighter>> kinds, Style style, boolean isRare) {
             this.helper = helper;
-            this.type = type;
+            this.kinds = kinds;
             this.style = style;
             this.isRare = isRare;
         }
@@ -326,28 +405,50 @@ public final class FightReportTests {
             legs = new Legs(player);
             player.getAttribute(Attributes.MAX_HEALTH).setBaseValue(200);
             player.setHealth(200);
-            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
-            player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.DIAMOND_CHESTPLATE));
-            player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.DIAMOND_LEGGINGS));
-            player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.DIAMOND_BOOTS));
-            player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.DIAMOND_SWORD));
+            wear(EquipmentSlot.HEAD, Items.DIAMOND_HELMET, Items.NETHERITE_HELMET, Enchantments.PROTECTION, 4);
+            wear(EquipmentSlot.CHEST, Items.DIAMOND_CHESTPLATE, Items.NETHERITE_CHESTPLATE, Enchantments.PROTECTION, 4);
+            wear(EquipmentSlot.LEGS, Items.DIAMOND_LEGGINGS, Items.NETHERITE_LEGGINGS, Enchantments.PROTECTION, 4);
+            wear(EquipmentSlot.FEET, Items.DIAMOND_BOOTS, Items.NETHERITE_BOOTS, Enchantments.PROTECTION, 4);
+            wear(EquipmentSlot.MAINHAND, Items.DIAMOND_SWORD, Items.NETHERITE_SWORD, Enchantments.SHARPNESS, 5);
             spawn();
         }
 
+        private void wear(EquipmentSlot slot, Item usual, Item best, ResourceKey<Enchantment> enchantment, int level) {
+            ItemStack stack = new ItemStack(BEST_GEAR ? best : usual);
+            if (BEST_GEAR) {
+                stack.enchant(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment), level);
+            }
+            player.setItemSlot(slot, stack);
+        }
+
+        private double deathsForAWin() {
+            return hurt / 20 / Math.max(0.1, kills + lastProgress);
+        }
+
         private void end() {
+            float left = (float) creatures().stream().mapToDouble(Fighter::getHealth).sum();
+            lastProgress = Math.max(0, 1 - left / healthAtFirst);
             creatures().forEach(Entity::discard);
             Fixtures.leave(player);
             int tries = tallies.values().stream().mapToInt(tally -> tally.tries).sum();
             int same = followers.entrySet().stream().mapToInt(from -> from.getValue().getOrDefault(from.getKey(), 0)).sum();
             int likely = followers.values().stream().mapToInt(next -> next.values().stream().mapToInt(Integer::intValue).max().orElse(0)).sum();
             StringBuilder attacks = new StringBuilder();
-            tallies.forEach((name, tally) -> attacks.append(String.format(Locale.ROOT, " %s %d/%d@%.1f", name, tally.hits, tally.tries, tally.distance / tally.tries)));
+            tallies.forEach((name, tally) -> attacks.append(String.format(Locale.ROOT, " %s %d/%d@%.1f=%.1f", name, tally.hits, tally.tries, tally.distance / tally.tries, tally.hurt / tally.tries)));
             Spellbeasts.LOGGER.info(String.format(Locale.ROOT, "FIGHT %s%s %s: beaten %d, deaths %.1f, attacks %d, lull %.1f s, same again %d %%, foreseeable %d %% |%s",
-                    BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath(), isRare ? "*" : "", style, kills, hurt / 20, tries, longestLull / 20.0,
+                    name(), isRare ? "*" : "", style, kills, hurt / 20, tries, longestLull / 20.0,
                     100 * same / Math.max(1, tries - 1), 100 * likely / Math.max(1, tries - 1), attacks));
         }
 
+        private String name() {
+            return nameOf(kinds);
+        }
+
         private void spawn() {
+            kinds.forEach(this::spawn);
+        }
+
+        private void spawn(EntityType<? extends Fighter> type) {
             ServerLevel level = helper.getLevel();
             Fighter creature = type.create(level, EntitySpawnReason.COMMAND);
             Vec3 at = helper.absoluteVec(MIDDLE.add(player.getX() > helper.absoluteVec(MIDDLE).x ? -8 : 8, 0, 0));
@@ -363,7 +464,7 @@ public final class FightReportTests {
 
         private List<Fighter> creatures() {
             AABB ground = helper.getBounds().inflate(4, 30, 4);
-            return helper.getLevel().getEntitiesOfClass(Fighter.class, ground, creature -> creature.getType() == type && creature.isAlive());
+            return helper.getLevel().getEntitiesOfClass(Fighter.class, ground, creature -> kinds.contains(creature.getType()) && creature.isAlive());
         }
 
         private void tick() {
@@ -375,11 +476,16 @@ public final class FightReportTests {
                 spawn();
                 return;
             }
+            // The others of a pack come a moment later.
+            healthAtFirst = Math.max(healthAtFirst, (float) creatures.stream().mapToDouble(Fighter::getHealth).sum());
             creatures.forEach(this::watch);
             if (player.getHealth() < player.getMaxHealth()) {
-                hurt += player.getMaxHealth() - player.getHealth();
+                float lost = player.getMaxHealth() - player.getHealth();
+                hurt += lost;
                 if (player.getLastDamageSource() != null && player.getLastDamageSource().getEntity() instanceof Fighter by && doing.containsKey(by)) {
-                    tallies.get(doing.get(by).name()).hits++;
+                    Tally tally = tallies.get(doing.get(by).name());
+                    tally.hits++;
+                    tally.hurt += lost;
                 }
                 player.setHealth(player.getMaxHealth());
             }

@@ -1,10 +1,9 @@
 package dev.spellbeasts.places;
 
-import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
-import dev.spellbeasts.item.BoundBeast;
+import dev.spellbeasts.beast.Fighter;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
@@ -102,8 +101,7 @@ final class DenPiece extends PlacePiece {
         plants(level, chunk, rock);
         traces(level, chunk, random, SIGNS.getOrDefault(beast.id().getPath(), List.of(Blocks.BONE_BLOCK)));
         loot(level, chunk, random, Blocks.BARREL.defaultBlockState().setValue(BarrelBlock.FACING, BACK), Places.loot("beast_den"), MIDDLE + 2, 0, 9);
-        int beastLevel = Math.min(BoundBeast.MAX_LEVEL, BeastEntity.wildLevel(level, world(MIDDLE, 0, 2)) + 1);
-        settle(level, chunk, beast.entity(), beastLevel, MIDDLE, 0, 2,
+        settle(level, chunk, beast.entity(), Fighter.WILD_LEVEL, MIDDLE, 0, 2,
                 owner -> owner.liveInDen(world(MIDDLE, 0, 4), STAY_WITHIN));
     }
 

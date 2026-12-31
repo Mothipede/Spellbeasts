@@ -43,7 +43,7 @@ public final class NineBladesModule {
             ModEntities.<OldBlade>fleeting(OldBlade::new, 0.4F, 1.2F, 8, 1).fireImmune());
 
     public static final BeastType<NineBlades> TYPE = BeastType.builder("nine_blades", NineBlades::new)
-            .size(1.8F, 1.8F).health(260).speed(4.8F)
+            .size(1.8F, 1.8F).health(290).strength(1.1F).speed(4.8F)
             .sounds(GRUNT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xB8693A)

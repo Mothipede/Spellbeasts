@@ -68,7 +68,7 @@ More commands: `/spellbeasts heat` heats the item in your hand. `/spellbeasts un
 
 Each Mockmonkey catches one arrow and throws it back. With a Leadtoad in your boots or other armour, sneak in the air to drop fast and land unhurt. With a Rimehare in it you walk on water, and an arrow shot into water makes a raft of ice. A Riptail gives longer breath in any armour, digging under water in a helmet and faster wading in boots. Boots are special for three more beasts: a Kitefox in them takes most of the harm out of a fall, a Hushmoth some of it, and a Gravemare makes you fast on soul sand. A Rattlequill in any armour pricks whoever hits you, and in a chestplate or elytra it also takes harm out of arrows.
 
-Wild beasts are stronger far from spawn: about one level for every 1200 blocks. In the Nether every block counts eight times. In the Bookwild they are level III to V.
+Every wild beast is as strong as the others of its kind, wherever you meet it.
 
 Some beasts also do one thing more in one kind of item. The tooltip has a line of its own for it, and it adds to the vanilla enchantment:
 
@@ -429,7 +429,5 @@ Bold ones are warnings or tell you that something has changed. Please ask yourse
 | `heatSeconds` | 300 | How long an item stays hot |
 | `breakoutOnDeath` | true | The strongest beast breaks out when you die. With `keepInventory` it never does |
 | `spawnRate` | 1.0 | How often beasts come. 2 is twice as often, 0 is never |
-| `blocksPerLevel` | 1200 | Blocks from spawn for each level more, three levels at most |
-| `maxWildLevel` | 5 | The highest level of wild beasts, 1 to 7 |
 | `hints` | true | Short hints over the hotbar for new players |
 | `weakEnchantingTables` | true | Tables offer nothing above level II until a hammer improves them |
