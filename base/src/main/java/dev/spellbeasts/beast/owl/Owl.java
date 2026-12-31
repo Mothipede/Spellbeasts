@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 public final class Owl extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 16, 13);
     static final Attack TALONS = new Attack("talons", 12, 6, 14, 2.5F, 9);
-    static final Attack SHOUT = new Attack("shout", 18, 6, 18, 5, 6);
+    public static final Attack SHOUT = new Attack("shout", 18, 6, 18, 5, 6);
     static final Attack SNATCH = new Attack("snatch", 28, 14, 24, 16, 9);
     /** Its damage goes through armour. */
     static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 5);
@@ -84,11 +84,6 @@ public final class Owl extends BeastEntity {
     private static final int SPREAD = 12;
     private static final int GOLD = 0xFFC94A;
     /** One wave of sound: rings that start at its beak and get wider on the way. */
-    private static final int WAVE_EVERY = 3;
-    private static final int WAVE_POINTS = 18;
-    private static final double WAVE_WIDTH = 2;
-    private static final int WAVE_TICKS = 9;
-    private static final int PALE = 0xEAF4F8;
     /** From the middle of its body to the eye on a spread wing. */
     private static final double TO_WING_EYE = 1.2;
 
@@ -215,7 +210,7 @@ public final class Owl extends BeastEntity {
         } else if (attack == TALONS) {
             tickTalons(tick);
         } else if (attack == SHOUT) {
-            tickShout(level, tick);
+            tickShout(tick);
         } else {
             tickStare(level, tick);
         }
@@ -369,28 +364,13 @@ public final class Owl extends BeastEntity {
         }
     }
 
-    /** Shouts at whoever is in front of it, and one sees the sound coming. */
-    private void tickShout(ServerLevel level, int tick) {
+    /** Shouts at whoever is in front of it, and its renderer shows the sound. */
+    private void tickShout(int tick) {
         if (tick == SHOUT.windUp()) {
             playSound(OwlModule.HOOT, 1, 0.75F);
         }
         if (SHOUT.isActive(tick)) {
             strikeInFront(SHOUT, 100);
-            if ((tick - SHOUT.windUp()) % WAVE_EVERY == 0) {
-                sendWave(level);
-            }
-        }
-    }
-
-    private void sendWave(ServerLevel level) {
-        Vec3 beak = getEyePosition().add(aim().scale(0.6));
-        Vec3 aside = aim().yRot((float) Math.PI / 2);
-        for (int i = 0; i < WAVE_POINTS; i++) {
-            double angle = 2 * Math.PI * i / WAVE_POINTS;
-            Vec3 out = aside.scale(Math.cos(angle)).add(0, Math.sin(angle), 0);
-            Vec3 end = beak.add(aim().scale(SHOUT.reach())).add(out.scale(WAVE_WIDTH));
-            Vec3 from = beak.add(out.scale(0.2));
-            WarningParticles.send(level, new TrailParticleOption(end, PALE, WAVE_TICKS), from.x, from.y, from.z, 1, 0, 0, 0, 0);
         }
     }
 

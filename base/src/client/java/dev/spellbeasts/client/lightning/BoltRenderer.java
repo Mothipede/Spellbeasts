@@ -20,7 +20,7 @@ import net.minecraft.util.Mth;
  * viewer. It flashes thick, then thins out and breaks up. The picture comes from {@code art/kit/Marks}.
  */
 final class BoltRenderer extends EntityRenderer<Lightning.Bolt, EntityRenderState> {
-    private static final RenderType BOLT = RenderTypes.entityCutout(Spellbeasts.id("textures/entity/ground_mark/bolt_from_above.png"));
+    private static final RenderType BOLT = RenderTypes.entityCutout(Spellbeasts.id("textures/entity/marks/bolt_from_above.png"));
     /** The picture holds three stages beside each other, and an empty quarter. */
     private static final int STAGES = 4;
     private static final int TICKS_A_STAGE = 3;

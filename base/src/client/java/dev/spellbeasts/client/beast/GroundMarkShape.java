@@ -57,7 +57,7 @@ public final class GroundMarkShape {
     private float[][] ground = {};
 
     private static Identifier texture(GroundMark.Style style) {
-        return Spellbeasts.id("textures/entity/ground_mark/" + style.name().toLowerCase(Locale.ROOT) + ".png");
+        return Spellbeasts.id("textures/entity/marks/" + style.name().toLowerCase(Locale.ROOT) + ".png");
     }
 
     /**

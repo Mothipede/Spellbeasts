@@ -18,8 +18,9 @@ final class Marks {
             new Style("frost", Ramp.of("#2A4B66", "#6FA9CC", "#B5E0F2", "#FFFFFF"), 53)};
 
     static void all() {
-        for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/ground_mark/" + style.name + ".png"));
-        Main.save(fromAbove(STYLES[0]), Mods.asset("textures/entity/ground_mark/bolt_from_above.png"));
+        for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/marks/" + style.name + ".png"));
+        Main.save(fromAbove(STYLES[0]), Mods.asset("textures/entity/marks/bolt_from_above.png"));
+        Main.save(shout(), Mods.asset("textures/entity/marks/shout.png"));
     }
 
     private static BufferedImage paint(Style s) {
@@ -50,6 +51,18 @@ final class Marks {
         // Ink lies in blots with a shine on them, the others crack.
         if (s.name.equals("ink")) return near < 1.3 ? 3 : near < 3.4 ? 1 : near < 4.3 ? 0 : -1;
         return next - near < 1.1 ? 3 : next - near < 2.4 ? 1 : -1;
+    }
+
+    /** Six rings of sound, each wider than the one before and more broken, 64 x 64 pixels each. */
+    private static BufferedImage shout() {
+        Ramp pale = Ramp.of("#5B7182", "#A6BECC", "#F2FAFD");
+        BufferedImage img = new BufferedImage(6 * 2 * TILE, 2 * TILE, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < 6; i++) for (int x = 0; x < 2 * TILE; x++) for (int y = 0; y < 2 * TILE; y++) {
+            double across = x + 0.5 - TILE, up = y + 0.5 - TILE, inwards = 6 + 5 * i - Math.hypot(across, up);
+            boolean isGap = Pattern.hash((int) ((Math.atan2(up, across) + Math.PI) * 24 / (2 * Math.PI)), i, 5) < 0.09 * (i - 1);
+            if (inwards >= 0 && inwards < 3 && !isGap) img.setRGB(i * 2 * TILE + x, y, pale.step(inwards < 1 ? 0 : inwards < 2 ? 2 : 1));
+        }
+        return img;
     }
 
     /**
