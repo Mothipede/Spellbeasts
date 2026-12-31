@@ -75,7 +75,11 @@ public final class ThousandshardTests {
             beast.hurtServer(level, level.damageSources().generic(), 10);
             helper.assertValueEqual(beast.getHealth(), health, "health under the ground");
         });
-        helper.runAtTickTime(54, () -> {
+        helper.runAtTickTime(36, () -> {
+            float gone = beast.distanceTo(golem);
+            helper.assertTrue(gone > 1.5 && gone < 11, "It should be on its way under the ground, not " + gone + " away");
+        });
+        helper.runAtTickTime(76, () -> {
             helper.assertTrue(beast.distanceTo(golem) < 3, "It should be where its prey is, not " + beast.distanceTo(golem) + " away");
             helper.assertTrue(golem.getHealth() < golem.getMaxHealth(), "It should have hit it");
             helper.succeed();

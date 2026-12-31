@@ -38,7 +38,7 @@ public final class Thousandshard extends SpellBoss {
     static final Attack SLAM = new Attack("slam", 20, 4, 22, 10, 10);
     static final Attack COIL = new Attack("coil", 14, 8, 18, 3.2F, 8);
     /** It stays under the ground until the blow. */
-    static final Attack BURROW = new Attack("burrow", 44, 6, 24, 2, 11);
+    static final Attack BURROW = new Attack("burrow", 66, 6, 24, 2, 11);
     // These two hit by their own marks, wherever they are, so they have no reach.
     static final Attack VOLLEY = new Attack("volley", 24, 20, 16, 0, 7);
     static final Attack SING = new Attack("sing", 26, 4, 16, 0, 9);
@@ -63,9 +63,11 @@ public final class Thousandshard extends SpellBoss {
     private static final double SPROUTS_EVERY = 2.2;
 
     // Burrow
-    /** Ticks after which nothing of it can be seen any more, and before the blow in which its mark stands still. */
-    private static final int UNDER_AT = 18;
-    private static final int STANDS_STILL = 14;
+    /** From then on only its crystals can be seen, and from then on nothing any more: it is right under its mark. */
+    private static final int UNDER_AT = 14;
+    private static final int GOES_DEEP = 52;
+    /** In blocks a tick, faster than anyone runs. Close to its target it slows down to this part of the way. */
+    private static final double PLOUGHS = 0.42;
     private static final double FOLLOWS = 0.35;
     private static final float ERUPTION = 2.2F;
 
@@ -132,7 +134,7 @@ public final class Thousandshard extends SpellBoss {
     }
 
     /** Works on both sides. */
-    boolean isUnderground() {
+    public boolean isUnderground() {
         return shownAttack() == BURROW && attackTicks() >= UNDER_AT && attackTicks() < BURROW.windUp();
     }
 
@@ -207,7 +209,7 @@ public final class Thousandshard extends SpellBoss {
     @Override
     protected float turnSpeed() {
         Attack attack = currentAttack();
-        return attack == COIL || attack == SING || attack == BURROW ? 0 : 14;
+        return attack == COIL || attack == SING || attack == BURROW && (attackTicks() < UNDER_AT || attackTicks() >= GOES_DEEP) ? 0 : 14;
     }
 
     @Override
@@ -274,7 +276,7 @@ public final class Thousandshard extends SpellBoss {
             }
         } else if (tick == SLAM.windUp() + 2) {
             playSound(ThousandshardModule.SLAM_SOUND, 2, 1);
-            kickUpDust(level, 30);
+            kickUpDust(level, position(), 30);
             for (FloorLine line : lines) {
                 Vec3 along = Vec3.directionFromRotation(0, line.getYRot());
                 for (double at = 1; at < line.length(); at += SPROUTS_EVERY) {
@@ -301,33 +303,69 @@ public final class Thousandshard extends SpellBoss {
         }
     }
 
-    /** Dives, follows its target under the ground, and comes up where its mark has stopped. */
+    /** Dives in head first, ploughs after its target with only its crystals out of the ground, goes deep, and bursts out where it stopped. */
     private void tickBurrow(ServerLevel level, int tick) {
         LivingEntity target = getTarget();
         if (tick == 8) {
             playSound(ThousandshardModule.DIG, 2, 1);
-        } else if (tick == UNDER_AT) {
-            if (target == null) {
-                stopAttack();
-                return;
-            }
+        } else if (tick == UNDER_AT && target == null) {
+            stopAttack();
+            return;
+        } else if (tick == GOES_DEEP) {
             marks.clear();
             marks.add(GroundMark.place(this, BURROW, GroundMark.Style.CRYSTAL, position(), ERUPTION, BURROW.windUp() - tick));
-            marks.getFirst().fillFor(STANDS_STILL);
+            marks.getFirst().fillFor(BURROW.windUp() - tick);
+            playSound(ThousandshardModule.RATTLE, 1.2F, 0.7F);
         } else if (tick == BURROW.windUp()) {
             playSound(ThousandshardModule.ERUPT, 2, 1);
-            kickUpDust(level, 60);
+            playSound(ThousandshardModule.SNAP, 2, 1);
+            throwUpGround(level);
             strikeAround(position(), ERUPTION, BURROW);
             marks.forEach(GroundMark::discard);
         }
-        if (tick > 6 && tick < UNDER_AT || tick > UNDER_AT && tick < BURROW.windUp() && tick % 3 == 0) {
-            kickUpDust(level, 12);
+        if (tick >= UNDER_AT && tick < GOES_DEEP) {
+            if (target != null) {
+                plough(level, target.position());
+            }
+            if (tick % 9 == 0) {
+                playSound(ThousandshardModule.DIG, 1, 1.2F);
+            }
+            // The ground breaks up along its whole back, not only at its head.
+            kickUpDust(level, position(), 10);
+            for (int i = 0; i < PIECES && tick > UNDER_AT + 3 * i; i++) {
+                kickUpDust(level, trail.end(i).with(Direction.Axis.Y, getY()), 3);
+            }
+        } else if (tick > 6 && tick < BURROW.windUp()) {
+            kickUpDust(level, position(), 12);
         }
-        if (tick > UNDER_AT && tick < BURROW.windUp() - STANDS_STILL && target != null) {
-            Vec3 place = floor(position().lerp(target.position(), FOLLOWS));
-            if (level.noCollision(this, getBoundingBox().move(place.subtract(position())).deflate(0.2, 0, 0.2).move(0, 0.1, 0))) {
+    }
+
+    /** One tick of the way under the ground. It slides along walls instead of stopping at them. */
+    private void plough(ServerLevel level, Vec3 to) {
+        Vec3 way = to.subtract(position()).multiply(1, 0, 1);
+        if (way.length() < 0.2) {
+            return;
+        }
+        Vec3 step = way.scale(Math.min(PLOUGHS / way.length(), FOLLOWS));
+        for (Vec3 next : List.of(step, new Vec3(step.x, 0, 0), new Vec3(0, 0, step.z))) {
+            Vec3 place = floor(position().add(next));
+            AABB room = getBoundingBox().move(place.subtract(position())).deflate(0.2, 0, 0.2).move(0, 0.1, 0);
+            if (Math.abs(place.y - getY()) < 2.1 && level.noBlockCollision(this, room)) {
                 setPos(place);
-                marks.getFirst().setPos(place);
+                return;
+            }
+        }
+    }
+
+    /** The ground it breaks through flies up in a ring round it. */
+    private void throwUpGround(ServerLevel level) {
+        kickUpDust(level, position(), 60);
+        BlockState ground = getBlockStateOn();
+        if (!ground.isAir()) {
+            for (int i = 0; i < 40; i++) {
+                Vec3 out = Vec3.directionFromRotation(0, i * 9);
+                level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX() + out.x * ERUPTION, getY() + 0.2, getZ() + out.z * ERUPTION,
+                        0, out.x * 0.3, 1.2, out.z * 0.3, 0.6);
             }
         }
     }
@@ -391,19 +429,20 @@ public final class Thousandshard extends SpellBoss {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == BITE) {
+        if (attack == BITE || attack == BURROW) {
             victim.addEffect(new MobEffectInstance(MobEffects.POISON, POISON), this);
-        } else if (attack == BURROW) {
+        }
+        if (attack == BURROW) {
             toss(victim, new Vec3(0, 1, 0), 0.9);
         } else if (attack == COIL) {
             toss(victim, victim.position().subtract(position()), 0.9);
         }
     }
 
-    private void kickUpDust(ServerLevel level, int amount) {
+    private void kickUpDust(ServerLevel level, Vec3 at, int amount) {
         BlockState ground = getBlockStateOn();
         if (!ground.isAir()) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), getX(), getY() + 0.1, getZ(), amount, 0.8, 0.1, 0.8, 0.1);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, amount, 0.8, 0.1, 0.8, 0.1);
         }
     }
 }
