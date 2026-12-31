@@ -83,7 +83,6 @@ public final class Owl extends BeastEntity {
     /** By this tick of the stare its wings are spread. */
     private static final int SPREAD = 12;
     private static final int GOLD = 0xFFC94A;
-    /** One wave of sound: rings that start at its beak and get wider on the way. */
     /** From the middle of its body to the eye on a spread wing. */
     private static final double TO_WING_EYE = 1.2;
 
