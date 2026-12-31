@@ -30,6 +30,7 @@ final class ThousandshardRenderer extends BeastRenderer<Thousandshard, Thousands
         /** How far each piece is turned away from the one before it, in degrees. */
         private final float[] bends = new float[PIECES];
         private boolean isBare;
+        private boolean isUnderground;
     }
 
     ThousandshardRenderer(EntityRendererProvider.Context context) {
@@ -51,6 +52,13 @@ final class ThousandshardRenderer extends BeastRenderer<Thousandshard, Thousands
             ahead = yaw;
         }
         state.isBare = beast.isBare();
+        state.isUnderground = beast.isUnderground();
+    }
+
+    /** Nothing in the ground throws one on it. */
+    @Override
+    protected float getShadowRadius(State state) {
+        return state.isUnderground ? 0 : super.getShadowRadius(state);
     }
 
     @Override
@@ -59,12 +67,14 @@ final class ThousandshardRenderer extends BeastRenderer<Thousandshard, Thousands
     }
 
     private static final class Model extends BeastModel<State> {
+        private final ModelPart middle;
         private final List<ModelPart> pieces;
         private final List<ModelPart> crystals;
 
         private Model(ModelPart root) {
             super(root, ANIMATIONS, "head");
             var find = root.createPartLookup();
+            middle = find.apply("seg_4");
             pieces = IntStream.range(FIRST, FIRST + PIECES).mapToObj(i -> find.apply("seg_" + i)).toList();
             crystals = IntStream.range(0, BODY * MOST_CRYSTALS).mapToObj(i -> find.apply("crystal_" + i / MOST_CRYSTALS + "_" + i % MOST_CRYSTALS))
                     .filter(Objects::nonNull).toList();
@@ -74,8 +84,11 @@ final class ThousandshardRenderer extends BeastRenderer<Thousandshard, Thousands
         public void setupAnim(State state) {
             super.setupAnim(state);
             if (state.deathTime == 0) {
+                // A piece that hangs on one that points up or down can't bend sideways without breaking off.
+                float down = middle.xRot;
                 for (int i = 0; i < PIECES; i++) {
-                    pieces.get(i).yRot += state.bends[i] * Mth.DEG_TO_RAD;
+                    pieces.get(i).yRot += state.bends[i] * Mth.DEG_TO_RAD * Math.max(0, Mth.cos(down));
+                    down += pieces.get(i).xRot;
                 }
             }
             crystals.forEach(crystal -> crystal.visible = !state.isBare);

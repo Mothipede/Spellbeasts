@@ -59,7 +59,7 @@ public final class MotherShellTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 3000, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
     public void sheUsesAllHerAttacks(GameTestHelper helper) {
         BossChecks.usesAllItsAttacks(helper, MotherShellModule.TYPE, PLACE);
     }

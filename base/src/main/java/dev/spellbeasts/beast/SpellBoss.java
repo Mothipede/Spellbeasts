@@ -1,8 +1,11 @@
 package dev.spellbeasts.beast;
 
 import dev.spellbeasts.boss.Burst;
+import dev.spellbeasts.boss.Show;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,6 +15,8 @@ import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +46,12 @@ public abstract class SpellBoss extends BeastEntity {
     private float turned;
     private float turnedBefore;
     public final BinaryAnimator blaze = new BinaryAnimator(BLAZES_UP);
+
+    /** What is still to come out of an attack, also after it has ended. */
+    private final List<Planned> planned = new ArrayList<>();
+
+    private record Planned(int at, Runnable what) {
+    }
 
     protected SpellBoss(EntityType<? extends SpellBoss> type, Level level) {
         super(type, level);
@@ -72,6 +83,9 @@ public abstract class SpellBoss extends BeastEntity {
             showOff(currentAttack(), attackTicks() - currentAttack().windUp());
         }
         if (level() instanceof ServerLevel level && isAlive()) {
+            List<Planned> due = planned.stream().filter(next -> next.at <= tickCount).toList();
+            planned.removeAll(due);
+            due.forEach(next -> next.what.run());
             alone = getTarget() == null ? alone + 1 : 0;
             bar.setColor(isRare() ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.PURPLE);
             bar.setProgress(getHealth() / getMaxHealth());
@@ -96,6 +110,51 @@ public abstract class SpellBoss extends BeastEntity {
 
     private boolean sees(ServerPlayer player) {
         return player.level() == level() && player.distanceTo(this) < SEEN_FROM;
+    }
+
+    /** Does this so many ticks from now, unless it is dead by then. */
+    protected final void later(int ticks, Runnable what) {
+        planned.add(new Planned(tickCount + ticks, what));
+    }
+
+    /**
+     * A wave that runs along the floor and has to be jumped.
+     *
+     * @param degrees how wide it is to each side of the yaw, 180 for all round
+     * @param life    ticks until it is as far as it gets
+     */
+    protected final Show wave(Vec3 at, float yaw, double degrees, double size, int life, Attack attack) {
+        return Show.of(this, Show.Kind.WAVE, floor(at), yaw, life).size(size).wide(degrees).hits(victim -> {
+            if (hasLineOfSight(victim)) {
+                strike(victim, attack, strikeSource());
+            }
+        });
+    }
+
+    /** The yaw of a flat direction. */
+    protected static float yawOf(Vec3 way) {
+        return (float) Math.toDegrees(Mth.atan2(-way.x, way.z));
+    }
+
+    /** What comes up out of the floor here: what the floor is made of, or gold, white and black for a super rare one. */
+    protected final BlockState ground(Vec3 at) {
+        if (isRare()) {
+            return List.of(Blocks.GOLD_BLOCK, Blocks.QUARTZ_BLOCK, Blocks.POLISHED_BLACKSTONE).get(random.nextInt(3)).defaultBlockState();
+        }
+        BlockState state = level().getBlockState(BlockPos.containing(floor(at).subtract(0, 0.1, 0)));
+        return state.isAir() ? Blocks.STONE.defaultBlockState() : state;
+    }
+
+    /** One stone that shoots up out of the ground and leans this way. */
+    protected final void spike(Vec3 at, float yaw, double height, int life) {
+        Show.of(this, Show.Kind.SPIKE, floor(at), yaw, life).size(height).wide(18 + random.nextFloat() * 14).block(ground(at)).appear();
+    }
+
+    /** Where something that falls onto this place comes from, seen from there: under the ceiling, if there is one. */
+    protected final Vec3 above(Vec3 at, Vec3 from) {
+        Vec3 start = at.add(0, 0.5, 0);
+        BlockHitResult hit = level().clip(new ClipContext(start, start.add(from), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getLocation().subtract(at).scale(hit.getType() == HitResult.Type.MISS ? 1 : 0.9);
     }
 
     /** The floor under this place, or this place if there is none near it. */
