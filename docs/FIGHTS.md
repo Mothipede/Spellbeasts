@@ -314,7 +314,7 @@ It stays out for 60 t, then digs back in (16 t). In its own lair it comes up and
 ### Hushmoth
 **It is only there when you aren't looking. Look, strike, and get out of the way.**
 
-**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, two hooked forelegs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack.
+**Look:** an ash-grey death's-head moth, 0.8 x 1.0, wings 2.6 across, with an eye spot on each upper wing, a pale skull in the hair of its back, thin hairy legs and a tongue like a needle. Dust `#5C5566` `#787182` `#9790A1`, spots `#2A2438` ringed `#A79BC9`. They glimmer, and flare up when it strikes or is caught. Dust falls from its wings all the time and pours off them in an attack.
 **Sound:** none of its own. The closer it is behind you, the quieter cave sounds and music get, from 16 blocks down to 15 % at 3. The subtitle says "Silence" and the screen edge pales, so you don't need to hear it.
 **Lives in** the lairs of the upper caves.
 **Health** 100. **Speed** 5.3, flying: it catches a walking player, and only just not a sprinting one.
