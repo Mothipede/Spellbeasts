@@ -1,0 +1,50 @@
+# Extended from start to end
+
+A rough version to walk through and then change. About half an hour.
+
+You need **both** jars, and a **new world** with cheats on. Start in creative, because you can only open the portal by hand in survival after the Ender Dragon has been beaten.
+
+## Steps
+
+1. **The portal.** `/spellbeasts portal` gives you four key blocks, four keys and the splash bottle. Place the key blocks on the four sides of an empty block, so that they make a plus with a hole in it. Turn a key in each, throw the bottle into the hole and drop in. In a hurry: `/spellbeasts portal open`.
+2. **The Bookwild.** `/spellbeasts bookwild red_forest` takes you there. The other places are `white_grove`, `black_spires`, `black_lakes`, `golden_plains` and `caves`.
+3. **A curse beast.** `/gamemode survival`, then `/spellbeasts kit` for armor and weapons. `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
+4. **A ruin.** `/spellbeasts bookwild ruin`. There are three kinds, each with a dungeon below.
+5. **A shapeshifter.** `/spellbeasts bookwild arena`, then walk to the middle, in survival. Beat a shape, and hit the shapeshifter while it kneels. It leaves a piece for the altar. `/spellbeasts shapeshifter green` brings a chosen one, also `dry`, `water`, `caves`, `highlands` or `nether`.
+6. **The altar.** `/spellbeasts altar pieces` gives all six pieces, and `/spellbeasts altar` takes you there. Put a piece on each stand and drop into the hole.
+7. **The Founder.** You are in the colosseum now. Walk through the gate and over the inner ring. `/spellbeasts colosseum` takes you straight there, and to fight again, leave and come back.
+8. **Max potential.** Wear runesilver when you win. Everything with a rune gets three levels, and runesilver goes two past the normal maximum. Hold H over an item to see what its enchantments do. `/spellbeasts last_level` gives the same without the fight.
+9. **Home.** Drop into the hole in the middle of the arena, then `/spellbeasts bookwild`. Stuck in the colosseum? `/spellbeasts way_back`.
+
+## What was picked for you
+
+Tell Claude what to change.
+
+**The portal**
+- One block in the Bookwild is 16 blocks at home.
+- Keys are used up. Every Keymaster drops one, and more can be made from runesilver.
+- The dragon leaves four bottles of her breath.
+- The old way in, a page between two bookshelves, is switched off.
+
+**The Bookwild**
+- In the caves the spores warn you after 1 minute and hurt after 1.5 minutes. A lit candle clears the air for a while.
+- Only curse beasts roam. Their curse stays until you beat any curse beast.
+- The five old boss fortresses and Hundredhide's arena still stand there too.
+
+**Shapeshifters**
+- Their beasts are level IV with 60 % of the health, and rare from the third on.
+- A beaten shape costs the shapeshifter a fifth of its health and leaves it open for 5 seconds.
+- An arena gives you a land you haven't won yet.
+
+**The Founder and the colosseum**
+- His name, his black and gold clothes, and four attacks of his own.
+- He hits twice as hard as a wild beast.
+- It is always sunset. Nobody can build or break anything there outside creative.
+- Each island stands for one part of the world, and it falls apart as he loses that shape. `/spellbeasts colosseum explosion tnt` switches to a more ordinary explosion, and `explosion own` back.
+- If you die there, your things wait at the entrance.
+
+## Not checked yet
+
+- Nobody has fought the shapeshifters or The Founder by hand, so how hard they are is a guess.
+- Nobody has listened to the new sounds.
+- It hasn't been tried with shaders.
