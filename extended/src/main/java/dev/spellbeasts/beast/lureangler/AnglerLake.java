@@ -26,6 +26,8 @@ final class AnglerLake {
     /** Between two groups. */
     private static final double APART = 24;
     private static final int GROUP_RADIUS = 4;
+    /** Blocks under the one at the surface. */
+    private static final int HIDES = 2;
 
     /** Calls the rest of the lake to one that has just appeared. On dry land it is alone with its own group. */
     static void fill(ServerLevel level, LureAngler first) {
@@ -34,10 +36,15 @@ final class AnglerLake {
         while (!isWater(level, middle) && middle.getY() > first.getY() - 3) {
             middle = middle.below();
         }
-        addGroup(level, first, middle, sizeOfGroup(random) - 1);
         if (!isWater(level, middle)) {
+            addGroup(level, first, middle, sizeOfGroup(random) - 1);
             return;
         }
+        // It came at the surface, and all of them start where nobody sees them.
+        if (isDeepEnough(level, middle.above())) {
+            first.snapTo(first.getX(), middle.getY() - HIDES, first.getZ(), first.getYRot(), 0);
+        }
+        addGroup(level, first, middle, sizeOfGroup(random) - 1);
         List<BlockPos> water = openWater(level, middle);
         List<BlockPos> groups = new ArrayList<>(List.of(middle));
         for (int more = groupsFor(water.size()) - 1; more > 0; more--) {
@@ -60,9 +67,9 @@ final class AnglerLake {
         return measured >= ROOM_FOR_MORE[1] ? MOST_GROUPS : measured >= ROOM_FOR_MORE[0] ? 2 : 1;
     }
 
-    /** Whether an angler has room to swim under this place on the surface. */
+    /** Whether an angler can hide under this place on the surface. */
     static boolean isDeepEnough(ServerLevel level, BlockPos above) {
-        return isWater(level, above.below()) && isWater(level, above.below(2));
+        return isWater(level, above.below()) && isWater(level, above.below(2)) && isWater(level, above.below(3));
     }
 
     /** Places at the height of this one where the water is deep enough, in the part of the lake that is loaded. */
@@ -84,7 +91,8 @@ final class AnglerLake {
         for (int i = 0; i < size; i++) {
             BlockPos beside = middle.offset(random.nextInt(2 * GROUP_RADIUS + 1) - GROUP_RADIUS, 0, random.nextInt(2 * GROUP_RADIUS + 1) - GROUP_RADIUS);
             // Where there is no room, they start in the same place and push each other apart.
-            Vec3 place = Vec3.atBottomCenterOf(isWater(level, beside) ? beside : middle);
+            BlockPos start = isWater(level, beside) ? beside : middle;
+            Vec3 place = Vec3.atBottomCenterOf(isDeepEnough(level, start.above()) ? start.below(HIDES) : start);
             LureAngler mate = LureAnglerModule.TYPE.entity().create(level, EntitySpawnReason.REINFORCEMENT);
             mate.snapTo(place.x, place.y, place.z, random.nextFloat() * 360, 0);
             mate.setBeastLevel(first.beastLevel());
