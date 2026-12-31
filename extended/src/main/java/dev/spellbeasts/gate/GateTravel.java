@@ -22,8 +22,10 @@ import org.jspecify.annotations.Nullable;
  * {@link ExtendedConfig#bookwildScale}. The other end appears by itself unless there is a portal near enough already.
  */
 final class GateTravel {
-    /** In the Bookwild a portal this near is used instead of a new one. At home it is that many times the scale. */
-    private static final int SHARE_WITHIN = 16;
+    /** In the Bookwild a portal this near is used instead of a new one. More than {@link #SEARCH}, or neighbours could miss each other's. */
+    private static final int SHARE_THERE = 32;
+    /** The same at home, in blocks of the Bookwild. */
+    private static final int SHARE_HERE = 16;
     /** How far from the exact place to look for level ground. */
     private static final int SEARCH = 16;
 
@@ -44,7 +46,7 @@ final class GateTravel {
     }
 
     private static double shareWithin(ServerLevel level) {
-        return level.dimension() == BookwildModule.DIMENSION ? SHARE_WITHIN : SHARE_WITHIN * ExtendedConfig.get().bookwildScale;
+        return level.dimension() == BookwildModule.DIMENSION ? SHARE_THERE : SHARE_HERE * ExtendedConfig.get().bookwildScale;
     }
 
     /** The portal that this one leads to if it still stands, as far as anyone knows. */
