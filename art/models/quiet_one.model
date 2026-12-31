@@ -81,7 +81,7 @@ part whole 0 11 0
     mirror lower_l
 
 # Behind its crown, like the rays round a saint.
-halo head antenna 9 0 21 -8 -80 7
+halo head antenna 8 0 31 3 -60 5
 
 # Hangs in the air on slow, soundless beats; every other beat is a glide.
 anim idle 60 loop

@@ -30,8 +30,8 @@ final class Halo {
             case "shard" -> List.of(new Bit("shard", 0, 1, 3, 3, 8), new Bit("point", 0, 9, 2, 2, 3), new Bit("tip", 0, 12, 1, 1, 2),
                 new Bit("spur", 1.2, 0.1, 1, -30, 2, 2, 5), new Bit("tip", 4, 0.1, 5.4, -30, 1, 1, 2), new Bit("spur", -1.2, -0.1, 1, 30, 2, 2, 3), new Bit("tip", -2.9, -0.1, 3.6, 30, 1, 1, 2));
             // One of its own antennae: a stem, and straight teeth across it that are longest in the middle.
-            case "antenna" -> List.of(new Bit("stem", 0.15, 0, 1, 1, 14), new Bit("barb", 0, 2, 3, 1, 1), new Bit("barb", 0, 4, 5, 1, 1), new Bit("barb", 0, 6, 7, 1, 1), new Bit("barb", 0, 8, 7, 1, 1),
-                new Bit("barb", 0, 10, 5, 1, 1), new Bit("barb", 0, 12, 3, 1, 1));
+            case "antenna" -> List.of(new Bit("stem", 0.15, 0, 1, 1, 12), new Bit("barb", 0, 2, 3, 1, 1), new Bit("barb", 0, 4, 5, 1, 1), new Bit("barb", 0, 6, 7, 1, 1), new Bit("barb", 0, 8, 5, 1, 1),
+                new Bit("barb", 0, 10, 3, 1, 1));
             // A broad tongue that leans over at its end, and a small one beside it.
             case "flame" -> List.of(new Bit("heart", 0, 1, 6, 2, 3), new Bit("base", 0.6, 0.1, 4, 0, 5, 2, 2), new Bit("lick", 1.1, 0, 6, 0, 3, 2, 3), new Bit("lick", 1.4, 0.1, 8.6, 24, 2, 1, 3),
                 new Bit("spark", 0, 0, 11.4, 30, 1, 1, 3), new Bit("lick", -2.6, 0.1, 3.6, 14, 2, 1, 3), new Bit("spark", -3.5, 0, 6.6, 0, 1, 1, 2));
