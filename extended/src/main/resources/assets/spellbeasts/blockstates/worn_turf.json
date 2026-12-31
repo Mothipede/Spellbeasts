@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/worn_turf"
+      },
+      {
+        "model": "spellbeasts:block/worn_turf",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/worn_turf",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/worn_turf",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,182 @@
+{
+  "type": "minecraft:tree",
+  "ignore_vines": true,
+  "decorators": [
+    {
+      "type": "minecraft:place_on_ground",
+      "block_state_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "north",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "east",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "south",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "1"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "2"
+              }
+            },
+            "weight": 1
+          },
+          {
+            "data": {
+              "id": "spellbeasts:loose_pages",
+              "properties": {
+                "facing": "west",
+                "segment_amount": "3"
+              }
+            },
+            "weight": 1
+          }
+        ]
+      },
+      "height": 2,
+      "radius": 4,
+      "tries": 12
+    },
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "id": "spellbeasts:bookmark_ribbon"
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.05,
+      "required_empty_blocks": 2
+    }
+  ],
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "upper_size": 2
+  },
+  "below_trunk_provider": {
+    "id": "spellbeasts:paper_soil"
+  },
+  "trunk_provider": {
+    "id": "spellbeasts:ink_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "foliage_provider": {
+    "id": "spellbeasts:page_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "trunk_placer": {
+    "type": "minecraft:forking_trunk_placer",
+    "base_height": 6,
+    "height_rand_a": 3,
+    "height_rand_b": 2
+  },
+  "foliage_placer": {
+    "type": "minecraft:acacia_foliage_placer",
+    "offset": 0,
+    "radius": 2
+  }
+}

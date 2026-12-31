@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "spellbeasts:page_leaf_trees",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.68,
+      "feature": {
+        "feature": "spellbeasts:rubric_leaf_trees",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.625,
+      "feature": {
+        "feature": "spellbeasts:gilt_leaf_trees",
+        "placement": []
+      }
+    }
+  ]
+}

@@ -7,10 +7,9 @@
   },
   "carvers": [],
   "attributes": {
-    "minecraft:visual/sky_color": "#e9e6dd",
-    "minecraft:visual/fog_color": "#f8f5ec",
+    "minecraft:visual/sky_color": "#c4a888",
+    "minecraft:visual/fog_color": "#dcc39c",
     "minecraft:visual/fog_end_distance": 130.0,
-    "minecraft:visual/sky_light_color": "#ffffff",
     "minecraft:visual/cloud_color": "#00ffffff",
     "minecraft:audio/ambient_sounds": {
       "additions": {

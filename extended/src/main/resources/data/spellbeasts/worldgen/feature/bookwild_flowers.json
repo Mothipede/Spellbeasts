@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "spellbeasts:wax_bloom"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "spellbeasts:page_lily"
+        },
+        "weight": 3
+      },
+      {
+        "data": {
+          "id": "spellbeasts:gilt_bell"
+        },
+        "weight": 2
+      }
+    ]
+  }
+}

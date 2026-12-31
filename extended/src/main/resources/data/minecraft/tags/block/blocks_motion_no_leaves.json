@@ -17,6 +17,8 @@
     "spellbeasts:water_tank",
     "spellbeasts:scale_plate",
     "spellbeasts:ink_pool",
-    "spellbeasts:key_stand"
+    "spellbeasts:key_stand",
+    "spellbeasts:worn_turf",
+    "spellbeasts:ink_log"
   ]
 }

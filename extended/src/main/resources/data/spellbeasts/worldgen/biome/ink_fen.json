@@ -7,10 +7,9 @@
   },
   "carvers": [],
   "attributes": {
-    "minecraft:visual/sky_color": "#5a5f78",
-    "minecraft:visual/fog_color": "#928da2",
+    "minecraft:visual/sky_color": "#6b5450",
+    "minecraft:visual/fog_color": "#94776a",
     "minecraft:visual/fog_end_distance": 150.0,
-    "minecraft:visual/sky_light_color": "#e6dcec",
     "minecraft:visual/ambient_particles": {
       "modifier": "append",
       "argument": [
@@ -60,6 +59,8 @@
     [
       "spellbeasts:fen_trees",
       "spellbeasts:quill_reeds",
+      "spellbeasts:bookwild_grass",
+      "spellbeasts:scattered_pages",
       "spellbeasts:inkcaps_dense"
     ]
   ]

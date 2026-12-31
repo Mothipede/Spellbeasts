@@ -37,7 +37,9 @@
         "min_delay": 12000,
         "max_delay": 24000
       }
-    }
+    },
+    "minecraft:visual/sky_color": "#a5806c",
+    "minecraft:visual/fog_color": "#d9a06c"
   },
   "features": [
     [],
@@ -54,8 +56,11 @@
     [],
     [
       "spellbeasts:forest_trees",
-      "spellbeasts:wax_blooms",
-      "spellbeasts:patch_page_grass",
+      "spellbeasts:forest_bushes",
+      "spellbeasts:bookwild_flowers",
+      "spellbeasts:bookwild_lilies",
+      "spellbeasts:bookwild_grass",
+      "spellbeasts:scattered_pages",
       "spellbeasts:inkcaps"
     ]
   ]

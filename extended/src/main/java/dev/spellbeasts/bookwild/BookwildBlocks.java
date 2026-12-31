@@ -17,6 +17,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.LeafLitterBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -88,6 +89,20 @@ public final class BookwildBlocks {
     public static final Block INKCAP = ModBlocks.register("inkcap", PaperPlantBlock::new, plant().lightLevel(state -> 6));
     public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
+    // The colours of the land: trees with ink-black trunks, crimson and golden leaves, and what grows and lies under them.
+    public static final Block INK_LOG = ModBlocks.register("ink_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block RUBRIC_LEAVES = leaves("rubric_leaves", MapColor.COLOR_RED);
+    public static final Block GILT_LEAVES = leaves("gilt_leaves", MapColor.GOLD);
+    public static final Block WORN_TURF = ModBlocks.register("worn_turf", Block::new, paper().mapColor(MapColor.COLOR_BROWN).strength(0.5F));
+    public static final Block TALL_PAGE_GRASS = ModBlocks.register("tall_page_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block RUBRIC_FERN = ModBlocks.register("rubric_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block PAGE_LILY = ModBlocks.register("page_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block GILT_BELL = ModBlocks.register("gilt_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block BOOKMARK_RIBBON = ModBlocks.register("bookmark_ribbon", BookmarkRibbonBlock::new, plant().sound(BlockSoundSets.WOOL));
+    public static final Block LOOSE_PAGES = ModBlocks.register("loose_pages", LeafLitterBlock::new, plant().replaceable());
+    public static final Block RUBRIC_LITTER = ModBlocks.register("rubric_litter", LeafLitterBlock::new, plant().replaceable());
+    public static final Block GILT_LITTER = ModBlocks.register("gilt_litter", LeafLitterBlock::new, plant().replaceable());
+
     public static final Block RUNESILVER_ORE = ModBlocks.register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).requiresCorrectToolForDrops().strength(4.0F, 6.0F).sound(BlockSoundSets.WOOD));
     public static final Block RUNESILVER_BLOCK = ModBlocks.register("runesilver_block", Block::new,
@@ -116,6 +131,12 @@ public final class BookwildBlocks {
     private static Block book(String colour, MapColor mapColor) {
         return ModBlocks.register(colour + "_book", BookBlock::new, BlockBehaviour.Properties.of()
             .mapColor(mapColor).strength(1.0F).sound(BlockSoundSets.CHISELED_BOOKSHELF).ignitedByLava());
+    }
+
+    private static Block leaves(String name, MapColor colour) {
+        return ModBlocks.register(name, p -> new UntintedParticleLeavesBlock(0.01F, BookwildModule.PAGE_SCRAP, Optional.empty(), p),
+            paper().mapColor(colour).strength(0.2F).randomTicks().sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion()
+                .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.POPPED));
     }
 
     private static BlockBehaviour.Properties wood() {
