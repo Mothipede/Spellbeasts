@@ -34,6 +34,8 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     private final ModelPart whole;
     private final @Nullable ModelPart lookPart;
     private final List<ModelPart> rareParts;
+    /** The halo of a super rare spell boss. It turns. Null for all others. */
+    private final @Nullable ModelPart halo;
 
     /** @param lookPart the part that turns to look at things, usually {@code neck} or {@code head}; null for none */
     public BeastModel(ModelPart root, BeastAnimations animations, @Nullable String lookPart) {
@@ -51,6 +53,7 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
         whole = root.getChild("whole");
         rareParts = IntStream.rangeClosed(1, MOST_RARE_PARTS).mapToObj(i -> root.createPartLookup().apply("rare_" + i))
                 .filter(Objects::nonNull).toList();
+        halo = root.createPartLookup().apply("halo");
         this.lookPart = lookPart == null ? null : root.createPartLookup().apply(lookPart);
     }
 
@@ -81,6 +84,9 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
     public void setupAnim(S state) {
         super.setupAnim(state);
         rareParts.forEach(part -> part.visible = state.isRare);
+        if (halo != null) {
+            state.aura.turn(halo);
+        }
         if (state.deathTime > 0) {
             death.apply((long) (state.deathTime * 50), 1);
         } else if (state.isOpen) {

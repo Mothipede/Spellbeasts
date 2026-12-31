@@ -8,6 +8,7 @@ public final class FloorMarksClientModule {
     public static void register() {
         Shown.entity(FloorMarks.LINE, FloorLineRenderer::new);
         Shown.entity(FloorMarks.RING, FloorRingRenderer::new);
+        Shown.entity(FloorMarks.BURST, BurstRenderer::new);
     }
 
     private FloorMarksClientModule() {

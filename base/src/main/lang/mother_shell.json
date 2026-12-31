@@ -1,0 +1,16 @@
+{
+  "entity.spellbeasts.mother_shell": "Grandmother Shell",
+  "subtitles.spellbeasts.beast.mother_shell.ambient": "Grandmother Shell breathes",
+  "subtitles.spellbeasts.beast.mother_shell.hurt": "Grandmother Shell hurts",
+  "subtitles.spellbeasts.beast.mother_shell.death": "Grandmother Shell dies",
+  "subtitles.spellbeasts.beast.mother_shell.voice": "Grandmother Shell bellows",
+  "subtitles.spellbeasts.beast.mother_shell.swing": "Something heavy swings",
+  "subtitles.spellbeasts.beast.mother_shell.stamp": "A great foot comes down",
+  "subtitles.spellbeasts.beast.mother_shell.ploughs": "Tusks plough the ground",
+  "subtitles.spellbeasts.beast.mother_shell.stuck": "Tusks get stuck",
+  "subtitles.spellbeasts.beast.mother_shell.pull": "Tusks strain in the ground",
+  "subtitles.spellbeasts.beast.mother_shell.crack": "A shell cracks",
+  "subtitles.spellbeasts.beast.mother_shell.clang": "A blow glances off a shell",
+  "subtitles.spellbeasts.beast.mother_shell.shake": "A shell trembles",
+  "subtitles.spellbeasts.beast.mother_shell.heave": "A shell heaves up"
+}

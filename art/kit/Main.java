@@ -52,10 +52,12 @@ public final class Main {
             save(Render.grid(columns, tiles, captions), Path.of("art/contact_sheet.png"));
             items();
             Marks.all();
+            Auras.all();
         } else if (args[0].equals("items")) {
             items();
         } else if (args[0].equals("marks")) {
             Marks.all();
+            Auras.all();
         } else if (args[0].equals("choose")) {
             Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
@@ -87,6 +89,7 @@ public final class Main {
             for (int i = 0; i < look.frames(); i++) {
                 Tex t = new Tex(m);
                 c.paint(t, look, i);
+                if (m.parts.containsKey("halo") && look.name().startsWith("rare")) Halo.paint(t);
                 t.finish();
                 frames.add(t);
                 if (look.glow() != null) save(t.image(t.glow), Mods.asset(folder + look.glow() + (look.frames() > 1 ? "_" + i : "") + ".png"));

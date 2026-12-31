@@ -61,6 +61,10 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
 | Stormheron (spell boss) | 250 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
 | Nine Swords (spell boss) | 260, takes 0.7 of the damage | horns, or rolls over onto whoever stands beside it | gallop, clods, its own blades from the ground |
+| Thousandshard (spell boss) | 250 | coils round you, or slams | burrows and comes up under you, volley, sings its crystals to bits |
+| Old Cinder (spell boss) | 260 | claws, or the tail for whoever stands behind it | leaps, throws its chain, breath, wildfire |
+| The Quiet One (spell boss) | 230 | reaps with its front legs | swoop, gale, opens its eyes, hides and comes to kiss you |
+| Grandmother Shell (spell boss) | 270, her shell lets 45 % through except from the front | sweeps with her tusks, tail behind, throws you off her back | charge, stamp, throws stones |
 | Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |

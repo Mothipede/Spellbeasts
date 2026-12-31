@@ -30,7 +30,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A plinth with a small beast on it, which shows one of its attacks when it is touched. */
-final class TrophyBlock extends BaseEntityBlock {
+class TrophyBlock extends BaseEntityBlock {
     static final IntegerProperty ROTATION = BlockStateProperties.ROTATION_16;
     /** The plinth of a rare one is gilded. */
     static final BooleanProperty RARE = BooleanProperty.create("rare");
@@ -78,10 +78,43 @@ final class TrophyBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TrophyBlockEntity here && here.trophy() != null) {
             level.blockEvent(pos, this, TrophyBlockEntity.ACT, level.getRandom().nextInt(256));
-            // Its own voice, but that of something the size of a hand.
-            here.trophy().voice().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, 0.5F, 1.6F));
+            here.trophy().voice().ifPresent(sound -> level.playSound(null, pos, sound, SoundSource.BLOCKS, loud(), pitch()));
         }
         return InteractionResult.SUCCESS;
+    }
+
+    /** Its own voice, but that of something the size of a hand. */
+    protected float pitch() {
+        return 1.6F;
+    }
+
+    protected float loud() {
+        return 0.5F;
+    }
+
+    /** The great one of a super rare spell boss: a whole block, and the beast on it as large as a dog, with most of its voice. */
+    static final class Great extends TrophyBlock {
+        private static final VoxelShape WHOLE = Block.column(16, 0, 15);
+
+        Great(Properties properties) {
+            super(properties);
+            registerDefaultState(defaultBlockState().setValue(RARE, true));
+        }
+
+        @Override
+        protected float pitch() {
+            return 1.15F;
+        }
+
+        @Override
+        protected float loud() {
+            return 0.8F;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return WHOLE;
+        }
     }
 
     /** The loot table gives an empty one, or nothing after an explosion. */
@@ -89,7 +122,7 @@ final class TrophyBlock extends BaseEntityBlock {
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
         Trophy trophy = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof TrophyBlockEntity here ? here.trophy() : null;
         List<ItemStack> drops = super.getDrops(state, params);
-        return trophy == null ? drops : drops.stream().map(stack -> stack.is(Trophies.ITEM) ? Trophies.of(trophy) : stack).toList();
+        return trophy == null ? drops : drops.stream().map(stack -> stack.is(asItem()) ? Trophies.of(trophy) : stack).toList();
     }
 
     @Override

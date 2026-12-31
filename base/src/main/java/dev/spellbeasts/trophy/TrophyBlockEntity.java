@@ -2,6 +2,7 @@ package dev.spellbeasts.trophy;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.SpellBoss;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
@@ -11,17 +12,23 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Remembers the beast of a trophy. On the client it also has a small one that is only looked at: it is never part of the world. */
 public final class TrophyBlockEntity extends BlockEntity {
     static final int ACT = 1;
+    /** Blocks. */
+    private static final double SEES = 8;
+    private static final float NECK = 45;
 
     private @Nullable Trophy trophy;
     private @Nullable BeastEntity figure;
@@ -73,9 +80,34 @@ public final class TrophyBlockEntity extends BlockEntity {
             return;
         }
         beast.tickCount++;
+        if (beast instanceof SpellBoss boss) {
+            boss.turnHalo();
+        }
+        if (trophy.isGreat()) {
+            watch(beast);
+        }
         if (acting > 0 && --acting == 0) {
             beast.showAttack(null);
         }
+    }
+
+    /** It looks at whoever is near, as far as its neck turns. */
+    private void watch(BeastEntity beast) {
+        Vec3 eyes = Vec3.atCenterOf(worldPosition).add(0, 1.2, 0);
+        Player player = level.getNearestPlayer(eyes.x, eyes.y, eyes.z, SEES, false);
+        float yaw = 0;
+        float pitch = 0;
+        if (player != null) {
+            Vec3 way = player.getEyePosition().subtract(eyes);
+            yaw = Mth.wrapDegrees((float) Math.toDegrees(Mth.atan2(-way.x, way.z)) - yRot());
+            // Whoever stands behind it is out of its sight.
+            yaw = Math.abs(yaw) > 130 ? 0 : Math.clamp(yaw, -NECK, NECK);
+            pitch = Math.clamp((float) Math.toDegrees(-Mth.atan2(way.y, way.horizontalDistance())), -20, 20);
+        }
+        beast.yHeadRotO = beast.getYHeadRot();
+        beast.xRotO = beast.getXRot();
+        beast.setYHeadRot(Mth.lerp(0.15F, beast.getYHeadRot(), yaw));
+        beast.setXRot(Mth.lerp(0.15F, beast.getXRot(), pitch));
     }
 
     @Override

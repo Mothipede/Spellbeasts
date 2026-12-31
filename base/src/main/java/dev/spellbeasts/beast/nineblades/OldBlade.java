@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.nineblades;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.util.Fleeting;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -31,6 +32,7 @@ public final class OldBlade extends Fleeting {
     }
 
     private static final EntityDataAccessor<Integer> DATA_POSE = SynchedEntityData.defineId(OldBlade.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> DATA_GOLDEN = SynchedEntityData.defineId(OldBlade.class, EntityDataSerializers.BOOLEAN);
     private static final int ARC_TICKS = 14;
     private static final double ARC_HEIGHT = 2.5;
     /** How high it flies when it is called, about at the hip of a player. */
@@ -54,6 +56,7 @@ public final class OldBlade extends Fleeting {
         OldBlade blade = new OldBlade(NineBladesModule.BLADE, bull.level());
         blade.bull = bull;
         blade.call = call;
+        blade.entityData.set(DATA_GOLDEN, SpellBoss.isGodly(bull));
         blade.home = home;
         blade.snapTo(from, bull.getRandom().nextFloat() * 360, 0);
         blade.goHome();
@@ -63,6 +66,11 @@ public final class OldBlade extends Fleeting {
 
     public Vec3 home() {
         return home;
+    }
+
+    /** Out of a super rare bull. Works on both sides. */
+    public boolean isGolden() {
+        return entityData.get(DATA_GOLDEN);
     }
 
     /** Works on both sides. */
@@ -137,5 +145,6 @@ public final class OldBlade extends Fleeting {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_POSE, Pose.SPINNING.ordinal());
+        builder.define(DATA_GOLDEN, false);
     }
 }

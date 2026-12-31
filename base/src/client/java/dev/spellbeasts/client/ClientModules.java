@@ -2,6 +2,7 @@ package dev.spellbeasts.client;
 
 import dev.spellbeasts.client.beast.anvilback.AnvilbackClientModule;
 import dev.spellbeasts.client.beast.bat.BatClientModule;
+import dev.spellbeasts.client.beast.cinder.CinderClientModule;
 import dev.spellbeasts.client.beast.dartfrog.DartfrogClientModule;
 import dev.spellbeasts.client.beast.emberwolf.EmberwolfClientModule;
 import dev.spellbeasts.client.beast.goldwing.GoldwingClientModule;
@@ -13,11 +14,13 @@ import dev.spellbeasts.client.beast.lavalizard.LavaLizardClientModule;
 import dev.spellbeasts.client.beast.leadtoad.LeadtoadClientModule;
 import dev.spellbeasts.client.beast.mendingstag.MendingStagClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.MockmonkeyClientModule;
+import dev.spellbeasts.client.beast.mothershell.MotherShellClientModule;
 import dev.spellbeasts.client.beast.newt.NewtClientModule;
 import dev.spellbeasts.client.beast.nineblades.NineBladesClientModule;
 import dev.spellbeasts.client.beast.owl.OwlClientModule;
 import dev.spellbeasts.client.beast.penguin.PenguinClientModule;
 import dev.spellbeasts.client.beast.quarrymole.QuarrymoleClientModule;
+import dev.spellbeasts.client.beast.quietone.QuietOneClientModule;
 import dev.spellbeasts.client.beast.rattlequill.RattlequillClientModule;
 import dev.spellbeasts.client.beast.razorback.RazorbackClientModule;
 import dev.spellbeasts.client.beast.rimehare.RimehareClientModule;
@@ -27,6 +30,7 @@ import dev.spellbeasts.client.beast.scorpion.ScorpionClientModule;
 import dev.spellbeasts.client.beast.squid.SquidClientModule;
 import dev.spellbeasts.client.beast.stormheron.StormheronClientModule;
 import dev.spellbeasts.client.beast.switchtail.SwitchtailClientModule;
+import dev.spellbeasts.client.beast.thousandshard.ThousandshardClientModule;
 import dev.spellbeasts.client.beast.webspider.WebSpiderClientModule;
 import dev.spellbeasts.client.bestiary.BestiaryClientModule;
 import dev.spellbeasts.client.binder.BinderClientModule;
@@ -74,6 +78,10 @@ final class ClientModules {
             TrophyClientModule::register,
             FloorMarksClientModule::register,
             NineBladesClientModule::register,
+            ThousandshardClientModule::register,
+            MotherShellClientModule::register,
+            QuietOneClientModule::register,
+            CinderClientModule::register,
             BestiaryClientModule::register,
             RuneStoneRenderer::register,
     };

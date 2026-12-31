@@ -1,6 +1,7 @@
 package dev.spellbeasts.boss;
 
 import dev.spellbeasts.beast.Fighter;
+import dev.spellbeasts.beast.SpellBoss;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -32,7 +33,7 @@ public final class FloorLine extends ArenaThing {
         FloorLine line = new FloorLine(FloorMarks.LINE, owner.level());
         line.entityData.set(DATA_HALF_WIDTH, halfWidth);
         line.entityData.set(DATA_LIFE, life);
-        line.entityData.set(DATA_LOOK, look.ordinal());
+        line.entityData.set(DATA_LOOK, (SpellBoss.isGodly(owner) ? MarkLook.GOLD : look).ordinal());
         line.place(from, to);
         line.appear(owner);
         return line;

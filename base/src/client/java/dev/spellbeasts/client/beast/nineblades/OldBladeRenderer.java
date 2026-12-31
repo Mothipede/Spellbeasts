@@ -12,10 +12,13 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
 
 /** Draws a blade in the ground, or on its way through the room. */
 final class OldBladeRenderer extends ThingRenderer<OldBlade, OldBladeRenderer.State> {
     private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/old_blade/old_blade.png");
+    private static final Identifier GOLD = Spellbeasts.id("textures/entity/old_blade/old_blade_gold.png");
+    private static final Identifier GOLD_GLOW = Spellbeasts.id("textures/entity/old_blade/old_blade_gold_glow.png");
     /** The middle of the blade, in blocks above its point. While it flies point first, that is at the height of the entity. */
     private static final float MIDDLE = 9 / 16F;
 
@@ -28,6 +31,7 @@ final class OldBladeRenderer extends ThingRenderer<OldBlade, OldBladeRenderer.St
     static final class State extends EntityRenderState {
         private OldBlade.Pose pose = OldBlade.Pose.STUCK;
         private float yaw;
+        private boolean isGolden;
     }
 
     @Override
@@ -39,6 +43,7 @@ final class OldBladeRenderer extends ThingRenderer<OldBlade, OldBladeRenderer.St
     public void extractRenderState(OldBlade blade, State state, float partialTicks) {
         super.extractRenderState(blade, state, partialTicks);
         state.pose = blade.pose();
+        state.isGolden = blade.isGolden();
         state.yaw = blade.getYRot(partialTicks);
     }
 
@@ -52,7 +57,12 @@ final class OldBladeRenderer extends ThingRenderer<OldBlade, OldBladeRenderer.St
 
     @Override
     protected Identifier skin(State state) {
-        return TEXTURE;
+        return state.isGolden ? GOLD : TEXTURE;
+    }
+
+    @Override
+    protected @Nullable Identifier glow(State state) {
+        return state.isGolden ? GOLD_GLOW : null;
     }
 
     /** One movement for each of its poses. */

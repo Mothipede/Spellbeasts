@@ -64,6 +64,134 @@
           }
         ]
       }
+    },
+    "thousandshard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:thousandshard",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "thousandshard_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:thousandshard",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cinder": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:cinder",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "cinder_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:cinder",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "quiet_one": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:quiet_one",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "quiet_one_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:quiet_one",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mother_shell": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:mother_shell",
+                "rare": false
+              }
+            }
+          }
+        ]
+      }
+    },
+    "mother_shell_rare": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:mother_shell",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
@@ -71,7 +199,15 @@
       "stormheron",
       "stormheron_rare",
       "nine_blades",
-      "nine_blades_rare"
+      "nine_blades_rare",
+      "thousandshard",
+      "thousandshard_rare",
+      "cinder",
+      "cinder_rare",
+      "quiet_one",
+      "quiet_one_rare",
+      "mother_shell",
+      "mother_shell_rare"
     ]
   ],
   "display": {

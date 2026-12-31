@@ -1,6 +1,10 @@
 {
   "block.spellbeasts.trophy": "Beast Trophy",
+  "block.spellbeasts.boss_trophy": "Golden Trophy",
   "spellbeasts.trophy.of": "%s Trophy",
   "spellbeasts.trophy.rare": "Rare %s Trophy",
+  "spellbeasts.trophy.great": "Golden %s Trophy",
+  "spellbeasts.trophy.win": "Won by %s on day %s",
+  "spellbeasts.trophy.day": "Day %s",
   "spellbeasts.trophy.won": "Your first: %s"
 }
