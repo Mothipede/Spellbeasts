@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.Vec3;
@@ -98,6 +99,29 @@ public final class OwlTests {
         });
     }
 
+    @GameTest(maxTicks = 100)
+    public void whoeverHitsItUnderItsWingsGetsTheClaws(GameTestHelper helper) {
+        ServerPlayer player = player(helper, PLAYER);
+        Owl owl = begin(helper, ON_THE_GROUND, player, "mantle", false);
+        DamageSource blow = helper.getLevel().damageSources().playerAttack(player);
+        float full = owl.getHealth();
+        helper.runAfterDelay(20, () -> {
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of one who only looks at it");
+            owl.hurtServer(helper.getLevel(), blow, 8);
+            helper.assertValueEqual(owl.getHealth(), full - 2, "health of the owl under its wings");
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "Its claws should have hurt");
+        });
+        helper.runAfterDelay(54, () -> {
+            float left = owl.getHealth();
+            player.setHealth(player.getMaxHealth());
+            owl.damageCooldownTime = 0;
+            owl.hurtServer(helper.getLevel(), blow, 8);
+            helper.assertValueEqual(owl.getHealth(), left - 8, "health of the owl after it has opened them");
+            helper.assertValueEqual(player.getHealth(), player.getMaxHealth(), "health of one who waited");
+            finish(helper, owl, player);
+        });
+    }
+
     // The rare one
 
     /** Up by the shoulders, and then the fall. */
@@ -178,12 +202,12 @@ public final class OwlTests {
     /** Lets both fight by themselves for a while. Each must use all it has, and the ordinary one nothing else. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
     public void ordinaryOneFightsInTheAirAndOnFoot(GameTestHelper helper) {
-        fight(helper, false, Set.of("swoop", "talons", "shout"));
+        fight(helper, false, Set.of("swoop", "talons", "shout", "passes", "mantle"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = 6000, skyAccess = true)
     public void rareOneUsesAllItsAttacks(GameTestHelper helper) {
-        fight(helper, true, Set.of("swoop", "talons", "shout", "snatch", "stare", "carry"));
+        fight(helper, true, Set.of("swoop", "talons", "shout", "snatch", "stare", "carry", "passes", "mantle"));
     }
 
     private static void fight(GameTestHelper helper, boolean rare, Set<String> expected) {
@@ -209,7 +233,7 @@ public final class OwlTests {
             }
             helper.assertTrue(expected.containsAll(seen), "It isn't rare, but uses " + seen);
         });
-        helper.runAfterDelay(rare ? 5000 : 1800, () -> {
+        helper.runAfterDelay(rare ? 5000 : 2800, () -> {
             helper.assertValueEqual(seen, expected, "attacks");
             helper.assertTrue(flew[0], "It never flew");
             finish(helper, owl, player);

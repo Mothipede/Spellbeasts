@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.rockbeetle;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.Abyss;
 import java.util.List;
@@ -16,6 +17,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -27,8 +29,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Heaves whoever it bites over its back, as stag beetles do, rushes at its target on short wings, and every now and then tears a
- * mouthful out of the floor, chews it and spits it. A blow in the face while it chews makes it choke. The rare one also brings
- * down the ceiling with its fists, rushes three times in a row and bursts the crystals on its back. New ones only grow out of a
+ * mouthful out of the floor, chews it and spits it. A blow in the face while it chews makes it choke. It brings down the ceiling
+ * with its fists, and shoves a heap of stone at people that no arrow gets through. The rare one also rushes three times in a row and bursts the crystals on its back. New ones only grow out of a
  * meal, so whoever makes it choke keeps it bare.
  */
 public class RockBeetle extends BeastEntity {
@@ -36,10 +38,12 @@ public class RockBeetle extends BeastEntity {
     static final Attack SPEW = new Attack("spew", 34, 10, 20, 12, 10);
     static final Attack RUSH = new Attack("rush", 18, 10, 20, 8, 12);
     static final Attack ROCKFALL = new Attack("rockfall", 24, 40, 20, 14, 10);
+    /** Its own: digs its jaws into the ground and shoves a heap of it ahead. */
+    static final Attack BULLDOZE = new Attack("bulldoze", 20, 40, 20, 12, 12);
     /** Three rushes of 10 ticks with 12 between them. */
     static final Attack RAMPAGE = new Attack("rampage", 20, 54, 26, 10, 12);
     static final Attack SHATTER = new Attack("shatter", 26, 3, 25, 8, 11);
-    private static final List<Attack> RARE = List.of(ROCKFALL, RAMPAGE, SHATTER);
+    private static final List<Attack> RARE = List.of(RAMPAGE, SHATTER);
 
     /** The mouth is full from here on, until it spits. */
     static final int MOUTHFUL = 8;
@@ -74,6 +78,15 @@ public class RockBeetle extends BeastEntity {
     private static final double HIGHEST_CEILING = 10;
     /** Around this much of its target the ceiling comes down as well. */
     private static final double SCATTER = 5;
+
+    private static final int BULLDOZE_INTERVAL = 200;
+    /** A sprinting player is faster. */
+    private static final double SHOVE_SPEED = 0.24;
+    /** Degrees a tick: whoever runs round it is soon out of its way. */
+    private static final float SHOVE_TURN = 2;
+    private static final double HEAP_AHEAD = 1.5;
+    private static final double HEAP_RADIUS = 1.3;
+    private static final int RAMMED = 40;
 
     private static final int REST = 30;
     private static final int REST_WHEN_WEAK = 16;
@@ -127,7 +140,8 @@ public class RockBeetle extends BeastEntity {
                 .add(distance >= RUSH_FROM && distance <= RUSH.reach() + 1, RUSH, 4)
                 .add(canDoMore && distance < 5 && !isBare(), SHATTER, isCrowded() ? 8 : 3)
                 .add(canDoMore && distance >= RUSH_FROM && distance <= RAMPAGE.reach(), RAMPAGE, 5)
-                .add(canDoMore, ROCKFALL, isNear ? 1 : isKeptAway() ? 7 : 4)
+                .add(lastAttack() != null && lastAttack() != ROCKFALL, ROCKFALL, isNear ? 1 : isKeptAway() ? 7 : 3)
+                .add(distance >= RUSH_FROM && hasRested(BULLDOZE, BULLDOZE_INTERVAL), BULLDOZE, 5)
                 .pick();
         if (next != null) {
             attacksSinceMeal = next == SPEW ? 0 : attacksSinceMeal + 1;
@@ -166,6 +180,8 @@ public class RockBeetle extends BeastEntity {
                 playSound(RockBeetleModule.SNAP, 1, 0.9F);
             }
             stopAfter(tick == RUSH.windUp() + RUSH.active());
+        } else if (attack == BULLDOZE) {
+            tickBulldoze(level, tick);
         } else if (attack == RAMPAGE) {
             tickRampage(level, tick);
         } else if (attack == ROCKFALL) {
@@ -269,6 +285,44 @@ public class RockBeetle extends BeastEntity {
     private void stopAfter(boolean isOver) {
         if (isOver) {
             setDeltaMovement(0, getDeltaMovement().y, 0);
+        }
+    }
+
+    /** The heap is what the ground is made of. If it ends up against a wall, the beetle runs into its own stones. */
+    private void tickBulldoze(ServerLevel level, int tick) {
+        if (tick == 5) {
+            mouthful = BeetleStone.lookOf(level, getBlockPosBelowThatAffectsMyMovement());
+            playSound(RockBeetleModule.TEAR, 1.2F, 0.7F);
+            crumbs(level, 25);
+        }
+        if (!BULLDOZE.isActive(tick)) {
+            stopAfter(tick == BULLDOZE.windUp() + BULLDOZE.active());
+            return;
+        }
+        LivingEntity target = getTarget();
+        if (target != null) {
+            turnAim(target.position(), SHOVE_TURN);
+        }
+        Vec3 heap = position().add(aim().scale(HEAP_AHEAD));
+        if (tick % 2 == 0 && onGround()) {
+            for (int i = -1; i <= 1; i++) {
+                Vec3 at = heap.add(aim().yRot(Mth.HALF_PI).scale(i * 0.75)).add(aim().scale(i == 0 ? 0.3 : 0));
+                Show.of(this, Show.Kind.SPIKE, at, random.nextInt(360), 9).size(1.5 + random.nextFloat() * 0.4).wide(random.nextInt(20)).block(mouthful).appear();
+            }
+        }
+        if (tick % 5 == 0) {
+            playSound(RockBeetleModule.POUND, 0.8F, 0.6F);
+            crumbs(level, 10);
+        }
+        strikeAround(heap, HEAP_RADIUS, BULLDOZE);
+        boolean isRammed = horizontalCollision && getDeltaMovement().horizontalDistance() < SHOVE_SPEED / 2;
+        if (isRammed && openByChance(RAMMED)) {
+            playSound(RockBeetleModule.CHOKE, 1.2F, 1);
+        } else if (isRammed || Abyss.isBelow(level, heap.add(aim()))) {
+            stopAfter(true);
+            endEarly();
+        } else {
+            dash(SHOVE_SPEED);
         }
     }
 
@@ -380,7 +434,7 @@ public class RockBeetle extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == RUSH || attack == RAMPAGE) {
+        if (attack == RUSH || attack == RAMPAGE || attack == BULLDOZE) {
             toss(victim, aim(), THROW);
         } else if (attack == BITE) {
             // Not into lava behind it either: then it only goes up and comes down again.
@@ -391,9 +445,14 @@ public class RockBeetle extends BeastEntity {
 
     // The trick
 
-    /** Hit in the face with its mouth full, it swallows the wrong way. */
+    /** Hit in the face with its mouth full, it swallows the wrong way. No arrow gets through the heap that it shoves. */
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float damage) {
+        if (currentAttack() == BULLDOZE && BULLDOZE.isActive(attackTicks()) && source.getDirectEntity() instanceof Projectile && isInTheFace(source)) {
+            // It is stuck in the heap.
+            playSound(RockBeetleModule.POUND, 0.6F, 1.4F);
+            return false;
+        }
         boolean chews = currentAttack() == SPEW && hasMouthFull(attackTicks());
         boolean isHurt = super.hurtServer(level, source, damage);
         if (isHurt && chews && isInTheFace(source) && open(CHOKES)) {

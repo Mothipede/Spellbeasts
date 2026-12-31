@@ -316,7 +316,7 @@ public final class RazorbackTests {
         });
     }
 
-    // What only a rare one does
+    // Three runs, the fall on its back, and what only a rare one does
 
     /** It misses every time, because the player is high above it whenever it runs. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 250)
@@ -404,18 +404,20 @@ public final class RazorbackTests {
         });
     }
 
-    @GameTest(maxTicks = 50)
-    public void theRazorsHitAllRoundButNotFar(GameTestHelper helper) {
-        Fixtures.floor(helper);
+    /** Like a top, right through whoever is in its way, until a wall stops it. */
+    @GameTest(maxTicks = 100)
+    public void itSpinsUntilItHitsAWall(GameTestHelper helper) {
+        wall(helper, 7, 2, 3, Blocks.STONE);
         LivingEntity ahead = toughCow(helper, MIDDLE.add(0, 0, 2));
-        LivingEntity behind = toughCow(helper, MIDDLE.add(0, 0, -2));
-        LivingEntity away = toughCow(helper, MIDDLE.add(2.9, 0, 2.9));
-        attack(helper, "razor_spin", MIDDLE);
-        helper.runAtTickTime(13, () -> helper.assertValueEqual(ahead.getHealth(), 40F, "health during the wind-up"));
-        helper.runAtTickTime(30, () -> {
-            helper.assertValueEqual(ahead.getHealth(), 26F, "health of the one ahead");
-            helper.assertValueEqual(behind.getHealth(), 26F, "health of the one behind");
-            helper.assertValueEqual(away.getHealth(), 40F, "health of the one that stepped back");
+        LivingEntity beside = toughCow(helper, MIDDLE.add(3.5, 0, 0));
+        BeastEntity boar = attack(helper, "razor_spin", MIDDLE);
+        int[] openedAt = {0};
+        helper.onEachTick(() -> openedAt[0] = openedAt[0] == 0 && boar.isOpen() ? (int) helper.getTick() : openedAt[0]);
+        helper.runAtTickTime(19, () -> helper.assertValueEqual(ahead.getHealth(), 40F, "health during the wind-up"));
+        helper.runAtTickTime(65, () -> {
+            helper.assertTrue(ahead.getHealth() < 40, "It should have hit the one ahead");
+            helper.assertValueEqual(beside.getHealth(), 40F, "health of the one that stands aside");
+            helper.assertTrue(openedAt[0] > 20, "The wall should have opened it");
             helper.succeed();
         });
     }

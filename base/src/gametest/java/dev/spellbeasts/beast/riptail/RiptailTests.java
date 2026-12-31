@@ -399,6 +399,30 @@ public final class RiptailTests {
         });
     }
 
+    /** Whoever stands at the edge ends up in the middle, where it hurts. */
+    @GameTest(structure = ARENA, maxTicks = 120)
+    public void theWhirlpoolDrawsToItsMiddle(GameTestHelper helper) {
+        BlockPos.betweenClosed(0, 1, 0, 23, 1, 23).forEach(pos -> helper.setBlock(pos, Blocks.STONE));
+        Vec3 middle = new Vec3(12, 2, 12);
+        ServerPlayer player = Fixtures.player(helper, middle);
+        Riptail riptail = helper.spawn(RiptailModule.TYPE.entity(), middle.add(0, 0, -5));
+        riptail.setBeastLevel(3);
+        riptail.setTarget(player);
+        Cow cow = helper.spawnWithNoFreeWill(EntityTypes.COW, middle.add(4.5, 0, 0));
+        Poses.attack(riptail, Riptail.WHIRLPOOL);
+        helper.runAfterDelay(Riptail.WHIRLPOOL.windUp() - 1, () -> helper.assertValueEqual(player.getHealth(), 20F, "health in the wind-up"));
+        helper.runAfterDelay(Riptail.WHIRLPOOL.windUp() + 2, () -> {
+            helper.assertTrue(player.getHealth() < 20, "It should hurt in the middle");
+            player.setHealth(20);
+        });
+        helper.runAfterDelay(Riptail.WHIRLPOOL.windUp() + 50, () -> {
+            double away = helper.relativeVec(cow.position()).subtract(middle).horizontalDistance();
+            helper.assertTrue(!cow.isAlive() || away < 3, "It should have drawn the cow in, not left it " + away + " away");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest
     public void aRareOneIsTougherAndOnlyItKnowsTheRareAttacks(GameTestHelper helper) {
         Riptail riptail = helper.spawnWithNoFreeWill(RiptailModule.TYPE.entity(), Fixtures.MIDDLE);

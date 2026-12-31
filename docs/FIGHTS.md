@@ -65,19 +65,19 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
 | Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
 | Kitefox | 120 | whirl, updraft | gust and dive; rare: razor |
-| Lava lizard | 150 | tail, which throws you to where its fire reaches | furnace, spit; rare: pounce, eruption |
+| Lava lizard | 110 | tail, which throws you to where its fire reaches; a hard crust that bursts off | furnace, three globs; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
 | Stag | 170 | vault; rare: whirl | tilt; rare: roar |
 | Mockmonkey | 44 | rare: frenzy | stones, swing; rare: barrage, slam |
 | Newt | 150 | arch, sweep; rare: flail | slide; rare: cast |
-| Owl | 125 | shout, and then it takes off | swoop; rare: stare, snatch |
+| Owl | 125 | hides under its wings, and whoever hits it gets the claws; shout, and then it takes off | swoop, or three of them; rare: stare, snatch |
 | Penguin | 115 | slap, and it slides after you; rare: bray | slide, plunge; rare: rift |
 | Quarrymole | 115 | digs in sooner; rare: fissure | mound run; rare: upheaval |
 | Rattlequill | 120 | rush; rare: burst | volley, rain; rare: lances |
-| Razorback | 140 | throws itself on its side; rare: sword spin | charge; rare: rampage, quake |
+| Razorback | 180 | throws itself on its side, quake; rare: spins after you like a top | charge, three in a row |
 | Rimehare | 150 | rare: thorns | the track; rare: frenzy |
-| Riptail | 140 | slap; rare: maelstrom | stone, spin, wave; rare: frenzy |
-| Rock beetle | 170 | bite; rare: shatter | rush, spew; rare: rockfall, rampage |
+| Riptail | 170 | slap, two rings of water; rare: whirlpool | stone, spin, wave, three rolls |
+| Rock beetle | 170 | bite; rare: shatter | rush, spew, rockfall, a heap of stone that it shoves; rare: rampage |
 | Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
 | Stormheron (spell boss) | 300 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |

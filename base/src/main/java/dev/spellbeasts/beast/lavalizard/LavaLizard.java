@@ -7,6 +7,7 @@ import dev.spellbeasts.util.WarningParticles;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -19,6 +20,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -36,6 +38,11 @@ public class LavaLizard extends BeastEntity {
     static final Attack SPIT = new Attack("spit", 16, 6, 14, 18, 10);
     /** Its damage is that of each of the {@link #BLASTS}. */
     static final Attack FURNACE = new Attack("furnace", 30, 33, 16, 7, 6);
+    /**
+     * Its own: lies down and lets the lava on its back go hard and thick. Hardly a blow gets through, until the crust cracks and
+     * bursts off to all sides. What is under it is soft for a while.
+     */
+    static final Attack CRUST = new Attack("crust", 22, 56, 22, 4, 13);
     // Only a rare one has these two.
     static final Attack POUNCE = new Attack("pounce", 16, 16, 16, 10, 14);
     /**
@@ -57,7 +64,7 @@ public class LavaLizard extends BeastEntity {
     private static final double SPIT_FROM = 5;
     private static final int SPIT_PAUSE = 4 * 20;
     /** How far the outer two of three globs fly from the middle one, in degrees. */
-    private static final float SPREAD = 20;
+    private static final float SPREAD = 30;
     private static final double SPLASH = 1.6;
 
     private static final double FURNACE_FROM = 6;
@@ -73,6 +80,15 @@ public class LavaLizard extends BeastEntity {
     private static final int THROAT_SWELLS = 6;
     private static final double LONGEST_BLOW = 6;
     private static final int OPEN = 80;
+
+    private static final int CRUST_PAUSE = 13 * 20;
+    /** From so far away it lets its crust grow. */
+    private static final double CRUST_FROM = 6;
+    private static final float THROUGH_CRUST = 0.15F;
+    /** Ticks before it bursts in which it cracks, and small flames show how far the pieces fly. */
+    private static final int CRACKS = 24;
+    static final int SOFT = 5 * 20;
+    private static final float SOFT_SKIN = 1.5F;
 
     private static final double POUNCE_FROM = 3.5;
     /** Blocks a tick. */
@@ -110,6 +126,8 @@ public class LavaLizard extends BeastEntity {
     /** Where the glob it is about to spit comes down. */
     private @Nullable Vec3 spitAt;
     private boolean landed;
+    /** How long its skin is still soft where the crust was. */
+    private int softFor;
 
     public LavaLizard(EntityType<? extends LavaLizard> type, Level level) {
         super(type, level);
@@ -152,6 +170,7 @@ public class LavaLizard extends BeastEntity {
                 .add(distance < TAIL_FROM && (isBehind || isCrowded()), TAIL, isBehind ? 9 : 5)
                 .add(isAfterSmallOne && distance <= FURNACE_FROM && hasRested(FURNACE, FURNACE_PAUSE), FURNACE, distance < BITE_FROM ? 1 : 6)
                 .add(distance >= SPIT_FROM && distance <= SPIT.reach() && hasRested(SPIT, SPIT_PAUSE), SPIT, 4)
+                .add(isAfterSmallOne && distance <= CRUST_FROM && hasRested(CRUST, CRUST_PAUSE), CRUST, isCrowded() ? 8 : 3)
                 .add(canDoMore && distance >= POUNCE_FROM && distance <= POUNCE.reach() && hasRested(POUNCE, RARE_PAUSE), POUNCE, isKeptAway() ? 8 : 5)
                 .add(canDoMore && distance <= ERUPTION.reach() && hasRested(ERUPTION, RARE_PAUSE), ERUPTION, distance < BITE_FROM ? 2 : 4)
                 .pick();
@@ -207,6 +226,8 @@ public class LavaLizard extends BeastEntity {
             tickSpit(level, tick);
         } else if (attack == FURNACE) {
             tickFurnace(tick);
+        } else if (attack == CRUST) {
+            tickCrust(level, tick);
         } else if (attack == POUNCE) {
             tickPounce(level, tick);
         } else {
@@ -227,9 +248,10 @@ public class LavaLizard extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == TAIL) {
+        if (attack == TAIL || attack == CRUST) {
             toss(victim, victim.position().subtract(position()), 0.9);
-        } else {
+        }
+        if (attack != TAIL) {
             victim.igniteForSeconds(SCORCH_SECONDS);
         }
     }
@@ -246,8 +268,7 @@ public class LavaLizard extends BeastEntity {
             playSound(LavaLizardModule.SPIT, 1.5F, getVoicePitch());
             Vec3 mouth = position().add(aim().scale(1.5 * getScale())).add(0, 0.8 * getScale(), 0);
             MoltenGlob.spit(level, this, mouth, spitAt);
-            if (isWeak() && !isHelper()) {
-                // Wounded, it cares less where it goes.
+            if (!isHelper()) {
                 Vec3 way = spitAt.subtract(position());
                 MoltenGlob.spit(level, this, mouth, position().add(way.yRot(SPREAD * Mth.DEG_TO_RAD)));
                 MoltenGlob.spit(level, this, mouth, position().add(way.yRot(-SPREAD * Mth.DEG_TO_RAD)));
@@ -285,6 +306,33 @@ public class LavaLizard extends BeastEntity {
             nextStrike();
         }
         strikeInFront(FURNACE, FURNACE_ANGLE);
+    }
+
+    private void tickCrust(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(LavaLizardModule.HISS, 1.5F, getVoicePitch() * 0.6F);
+        } else if (tick == CRUST.windUp()) {
+            playSound(LavaLizardModule.SLAM, 1.5F, 0.6F);
+        }
+        int left = CRUST.windUp() + CRUST.active() - 1 - tick;
+        if (left > 0 && left <= CRACKS && left % 4 == 0) {
+            playSound(LavaLizardModule.SNAP, 1.2F, 1.6F - 0.03F * left);
+            ring(level, position(), CRUST.reach(), 20);
+        } else if (left == 0) {
+            playSound(LavaLizardModule.ERUPT, 1.5F, 1.1F);
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BASALT.defaultBlockState()), getX(), getY(0.7), getZ(),
+                    120, 0.6, 0.2, 0.8, 0.5);
+            level.sendParticles(ParticleTypes.LAVA, getX(), getY(0.7), getZ(), 30, 0.5, 0.1, 0.7, 0);
+            strikeAround(position(), CRUST.reach(), CRUST);
+            softFor = SOFT;
+        }
+    }
+
+    /** Hard while the crust is on it, and soft where it was. */
+    @Override
+    protected float damageTaken(DamageSource source, float amount) {
+        boolean isHard = currentAttack() == CRUST && CRUST.isActive(attackTicks());
+        return super.damageTaken(source, isHard ? amount * THROUGH_CRUST : softFor > 0 ? amount * SOFT_SKIN : amount);
     }
 
     private void tickPounce(ServerLevel level, int tick) {
@@ -457,6 +505,9 @@ public class LavaLizard extends BeastEntity {
         }
         if (level() instanceof ServerLevel level) {
             tickPatches(level);
+            if (softFor > 0 && --softFor % 4 == 0) {
+                level.sendParticles(ParticleTypes.FALLING_LAVA, getX(), getY(0.8), getZ(), 3, 0.5, 0.1, 0.6, 0);
+            }
         } else if (shownAttack() == FURNACE) {
             showFurnace(attackTicks());
         } else if (random.nextInt(6) == 0) {

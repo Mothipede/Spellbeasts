@@ -258,3 +258,22 @@ anim maelstrom 72 marks=20,36,16
   tail_2 rot 0:0,0,0 15:44,0,0 18:30,0,0 20:0,0,0/l 31:44,0,0 32:30,0,0 34:0,0,0/l 72:0,0,0
   tail_3 rot 0:0,0,0 15:44,0,0 18:20,0,0 20:-6,0,0/l 31:44,0,0 32:20,0,0 34:-6,0,0/l 72:0,0,0
   foot front_l,front_r,back_l,back_r stay
+
+# Rare. Round and round as fast as it can, leaning into the turn, with the tail dragging along the inside.
+anim whirlpool 100 marks=20,64,16
+  whole rot 0:0,0,0 14:0,0,22 84:0,0,26 100:0,0,0
+  whole wave pos 0,1.2,0 times=20
+  chest wave rot 5,0,4 times=10
+  body wave rot 0,8,0 times=10
+  neck rot 0:0,0,0 12:14,16,0 84:14,16,0 100:0,0,0
+  head rot 0:0,0,0 12:-10,10,0 84:-10,10,0 100:0,0,0
+  jaw rot 0:0,0,0 12:22,0,0 84:26,0,0 100:0,0,0
+  hackles,hackles_neck scale 0:1,1,1 12:1,2.2,1 84:1,2.2,1 100:1,1,1
+  saw_2,saw_3 scale 0:1,1,1 14:1.7,1,1 84:1.7,1,1 100:1,1,1
+  tail rot 0:0,0,0 14:10,26,0 84:10,26,0 100:0,0,0
+  tail_2 rot 0:0,0,0 14:0,24,0 84:0,24,0 100:0,0,0
+  tail_3 rot 0:0,0,0 14:0,20,0 84:0,20,0 100:0,0,0
+  arm_l wave rot 38,0,0 times=10
+  arm_r wave rot 38,0,0 times=10 phase=0.45
+  thigh_l wave rot 34,0,0 times=10 phase=0.55
+  thigh_r wave rot 34,0,0 times=10 phase=0.05
