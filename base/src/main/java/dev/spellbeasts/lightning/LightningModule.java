@@ -1,6 +1,7 @@
 package dev.spellbeasts.lightning;
 
 import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.util.ModEntities;
 import dev.spellbeasts.util.ModSounds;
 import net.minecraft.core.registries.Registries;
@@ -18,9 +19,9 @@ public final class LightningModule {
     /** See {@link Lightning#damage}. In the tag for damage that shields don't stop, because it comes from above. */
     static final ResourceKey<DamageType> BOLT_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("bolt"));
 
-    // Sent every tick, so that a ring that follows someone moves without jerks.
-    public static final EntityType<BoltRing> RING = ModEntities.register(Spellbeasts.id("bolt_ring"),
-            ModEntities.<BoltRing>fleeting(BoltRing::new, 0.1F, 0.1F, 4, 1).fireImmune());
+    /** Also for those who mark the ground without lightning. Sent every tick, so that one that follows someone moves smoothly. */
+    public static final EntityType<GroundMark> MARK = ModEntities.register(Spellbeasts.id("ground_mark"),
+            ModEntities.<GroundMark>fleeting(GroundMark::new, 0.1F, 0.1F, 4, 1).fireImmune());
     // As far to see as the vanilla one.
     public static final EntityType<Lightning.Bolt> BOLT = ModEntities.register(Spellbeasts.id("bolt"),
             ModEntities.<Lightning.Bolt>fleeting(Lightning.Bolt::new, 0, 0, 16, Integer.MAX_VALUE).fireImmune());

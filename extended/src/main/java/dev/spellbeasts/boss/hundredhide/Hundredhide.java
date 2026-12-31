@@ -8,7 +8,7 @@ import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.item.Essence;
-import dev.spellbeasts.lightning.BoltRing;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
 import java.util.ArrayList;
@@ -137,7 +137,7 @@ public final class Hundredhide extends Boss {
     private final GroundRing ring = new GroundRing(this, PAGE_STAMP);
     private final GroundRing secondRing = new GroundRing(this, PAGE_STAMP, SECOND_RING_AFTER);
     private final List<InkMark> marks = new ArrayList<>();
-    private final List<BoltRing> rings = new ArrayList<>();
+    private final List<GroundMark> rings = new ArrayList<>();
     private final List<Quill> quills = new ArrayList<>();
     /** How long it has had this shape. */
     private int inShape;
@@ -628,10 +628,10 @@ public final class Hundredhide extends Boss {
                     stopAttack();
                     return;
                 }
-                rings.add(BoltRing.place(this, INK_BOLT, ringAt(target, i), RING_RADIUS, left));
-            } else if (left > BoltRing.FILL && left < INK_BOLT.windUp() && target != null) {
+                rings.add(GroundMark.place(this, INK_BOLT, GroundMark.Style.BOLT, ringAt(target, i), RING_RADIUS, left));
+            } else if (left > GroundMark.FILL && left < INK_BOLT.windUp() && target != null) {
                 rings.get(i).setPos(ringAt(target, i));
-            } else if (left == BoltRing.FILL) {
+            } else if (left == GroundMark.FILL) {
                 rings.get(i).playSound(LightningModule.RING_SOUND, 1.5F, 1);
             } else if (left == 0) {
                 fall(level, rings.get(i));
@@ -640,11 +640,11 @@ public final class Hundredhide extends Boss {
     }
 
     private Vec3 ringAt(LivingEntity target, int index) {
-        return index == 1 ? aheadInside(target, BoltRing.FILL) : inside(target.position());
+        return index == 1 ? aheadInside(target, GroundMark.FILL) : inside(target.position());
     }
 
     /** One bolt. If a quill stands in the ring, it takes all of it and hands it back. */
-    private void fall(ServerLevel level, BoltRing ring) {
+    private void fall(ServerLevel level, GroundMark ring) {
         Lightning.strike(level, ring.position());
         for (Quill quill : quills) {
             if (quill.isStuck() && !quill.isRemoved() && quill.position().subtract(ring.position()).horizontalDistance() < QUILL_CATCHES) {
@@ -661,7 +661,7 @@ public final class Hundredhide extends Boss {
         for (LivingEntity victim : victims(level)) {
             // Counted from the middle of the body, as the ring shows it.
             if (victim.position().subtract(ring.position()).horizontalDistance() < RING_RADIUS) {
-                strike(victim, INK_BOLT, ring.damage());
+                strike(victim, INK_BOLT, Lightning.damage(ring, this));
             }
         }
         ring.discard();

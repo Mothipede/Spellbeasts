@@ -2,6 +2,7 @@ package dev.spellbeasts.beast.squid;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.GroundRing;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
@@ -431,16 +432,15 @@ public final class Squid extends BeastEntity {
         }
         int next = drops.size();
         if (target != null && next < DROPS && tick >= landsAt(next) - DROP_FALLS) {
-            drops.add(floorUnder(ahead(target, DROP_FALLS)));
+            Vec3 at = floorUnder(ahead(target, DROP_FALLS));
+            drops.add(at);
+            GroundMark.place(this, INK_RAIN, GroundMark.Style.INK, at, (float) DROP_RADIUS, landsAt(next) - tick);
             playSound(SquidModule.JET, 1, 1.5F);
         }
         for (int i = 0; i < drops.size(); i++) {
             Vec3 at = drops.get(i);
             int left = landsAt(i) - tick;
             if (left > 0) {
-                if (left % 3 == 0) {
-                    showCircle(level, at, DROP_RADIUS, 14);
-                }
                 level.sendParticles(INK, true, false, at.x, at.y + 6.0 * left / DROP_FALLS, at.z, 6, 0.25, 0.25, 0.25, 0);
             } else if (left == 0) {
                 nextStrike();

@@ -1,6 +1,7 @@
 package dev.spellbeasts.client.beast.leadtoad;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.beast.leadtoad.Leadtoad;
 import dev.spellbeasts.beast.leadtoad.LeadtoadModule;
 import dev.spellbeasts.client.beast.BeastAnimations;
@@ -8,8 +9,11 @@ import dev.spellbeasts.client.beast.BeastAnimations.Gait;
 import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
+import dev.spellbeasts.client.beast.GroundMarkShape;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -37,6 +41,23 @@ final class LeadtoadRenderer extends BeastRenderer<Leadtoad, LeadtoadRenderer.St
     public void extractRenderState(Leadtoad toad, State state, float partialTicks) {
         super.extractRenderState(toad, state, partialTicks);
         state.blazes = toad.blazes();
+        double height = toad.shadowHeight();
+        state.markHeight = Double.isNaN(height) ? Float.NaN : (float) (height - state.y);
+        if (!Double.isNaN(height)) {
+            state.mark.extract(toad.level(), GroundMark.Style.LEAD, state.x, height, state.z, Leadtoad.HIGH_HOP_RADIUS,
+                    toad.landingFilled(partialTicks), state.ageInTicks);
+        }
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        super.submit(state, poseStack, collector, camera);
+        if (!Float.isNaN(state.markHeight)) {
+            poseStack.pushPose();
+            poseStack.translate(0, state.markHeight, 0);
+            state.mark.submit(poseStack, collector);
+            poseStack.popPose();
+        }
     }
 
     @Override
@@ -82,8 +103,11 @@ final class LeadtoadRenderer extends BeastRenderer<Leadtoad, LeadtoadRenderer.St
         return Double.isNaN(height) ? box : box.inflate(Leadtoad.HIGH_HOP_RADIUS, 0, Leadtoad.HIGH_HOP_RADIUS).setMinY(height);
     }
 
-    /** Adds whether the metal in it blazes up. */
+    /** Adds whether the metal in it blazes up, and the mark far below it during a high hop. */
     static final class State extends BeastRenderState {
         private boolean blazes;
+        private final GroundMarkShape mark = new GroundMarkShape();
+        /** Seen from the toad. Not a number when there is none. */
+        private float markHeight = Float.NaN;
     }
 }

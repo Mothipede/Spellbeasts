@@ -5,7 +5,7 @@ import dev.spellbeasts.boss.Arena;
 import dev.spellbeasts.boss.Boss;
 import dev.spellbeasts.boss.FloorLine;
 import dev.spellbeasts.boss.MarkLook;
-import dev.spellbeasts.lightning.BoltRing;
+import dev.spellbeasts.beast.GroundMark;
 import dev.spellbeasts.lightning.Lightning;
 import dev.spellbeasts.lightning.LightningModule;
 import dev.spellbeasts.util.WarningParticles;
@@ -101,7 +101,7 @@ public final class LongThunder extends Boss {
     private final Song song = new Song(this);
     /** What it has done since its last song. */
     private final Set<Attack> used = new HashSet<>();
-    private final List<BoltRing> rings = new ArrayList<>();
+    private final List<GroundMark> rings = new ArrayList<>();
     private final List<FloorLine> lines = new ArrayList<>();
     private final List<BallLightning> balls = new ArrayList<>();
     /** Where the dive began and where it ends, both on the floor. */
@@ -400,21 +400,21 @@ public final class LongThunder extends Boss {
             playSound(LongThunderModule.CALL, 2, 1);
             rings.clear();
             for (int i = 0; i < 3; i++) {
-                rings.add(BoltRing.place(this, VOLLEY, ringAt(target, i), RING_RADIUS, VOLLEY.windUp()));
+                rings.add(GroundMark.place(this, VOLLEY, GroundMark.Style.BOLT, ringAt(target, i), RING_RADIUS, VOLLEY.windUp()));
             }
-        } else if (tick < VOLLEY.windUp() - BoltRing.FILL && target != null) {
+        } else if (tick < VOLLEY.windUp() - GroundMark.FILL && target != null) {
             for (int i = 0; i < 3; i++) {
                 rings.get(i).setPos(ringAt(target, i));
             }
-        } else if (tick == VOLLEY.windUp() - BoltRing.FILL) {
+        } else if (tick == VOLLEY.windUp() - GroundMark.FILL) {
             rings.get(1).playSound(LightningModule.RING_SOUND, 1.5F, 1);
         } else if (tick == VOLLEY.windUp()) {
-            for (BoltRing ring : rings) {
+            for (GroundMark ring : rings) {
                 Lightning.strike(level, ring.position());
                 for (LivingEntity victim : victims(level)) {
                     // Counted from the middle of the body, as the ring shows it.
                     if (victim.position().subtract(ring.position()).horizontalDistance() < RING_RADIUS) {
-                        strike(victim, VOLLEY, ring.damage());
+                        strike(victim, VOLLEY, Lightning.damage(ring, this));
                     }
                 }
                 ring.discard();
