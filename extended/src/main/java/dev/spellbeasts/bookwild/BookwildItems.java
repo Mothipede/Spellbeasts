@@ -15,7 +15,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.entity.LivingEntity;
@@ -41,8 +40,11 @@ public final class BookwildItems {
     /** Runesilver ingots, for repairs. */
     private static final TagKey<Item> RUNESILVER_REPAIRS = TagKey.create(Registries.ITEM, Spellbeasts.id("runesilver_repairs"));
 
+    /** Runesilver mines all that netherite does, its own ore too. */
+    private static final TagKey<Block> INCORRECT_FOR_RUNESILVER = TagKey.create(Registries.BLOCK, Spellbeasts.id("incorrect_for_runesilver_tool"));
+
     // Between diamond (1561, 8, 3, 10) and netherite (2031, 9, 4, 15), but takes enchanting better than both.
-    private static final ToolMaterial TOOLS = new ToolMaterial(BlockTags.INCORRECT_FOR_DIAMOND_TOOL, 1800, 8.5F, 3.5F, 18, RUNESILVER_REPAIRS);
+    private static final ToolMaterial TOOLS = new ToolMaterial(INCORRECT_FOR_RUNESILVER, 1800, 8.5F, 3.5F, 18, RUNESILVER_REPAIRS);
 
     // Diamond's protection, with toughness and knockback resistance half way to netherite's.
     private static final ArmorMaterial ARMOUR = new ArmorMaterial(35,

@@ -81,3 +81,12 @@ def oak(r, seed):
             p[cx, y] = r[1] if k in (0, n - 1) else r[0]; p[(cx + 1) % 16, y] = r[4]
             if (k + x) % 5 < 2: p[(cx - 1) % 16, y] = r[2]
     return im
+def uneven(im):
+    """How much of a grid you'd see if this tile covered a whole wall: big light and dark spots, and rows or columns that stand out."""
+    a = [[sum(im.getpixel((x, y))[:3]) / 3 for x in range(16)] for y in range(16)]; mean = sum(map(sum, a)) / 256
+    rows = sum((sum(r) / 16 - mean) ** 2 for r in a); cols = sum((sum(r[x] for r in a) / 16 - mean) ** 2 for x in range(16))
+    soft = [[sum(a[(y + j) % 16][(x + i) % 16] for j in range(5) for i in range(5)) / 25 - mean for x in range(16)] for y in range(16)]
+    return (rows + cols) / 8 + sum(v * v for r in soft for v in r) / 64
+def even(make, n, tries=600):
+    """The n most even tiles out of many. make(seed) paints one. Let the blockstate pick one of them at random for each block."""
+    return [make(s) for _, s in sorted((uneven(make(s)), s) for s in range(tries))[:n]]

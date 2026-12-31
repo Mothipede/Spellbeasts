@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
-/** Something thin that hangs from a ceiling in a string of any length, or stands on the ground: wax and creepers in the caves. */
+/** Something thin that hangs from a ceiling in a string of any length, or stands on the ground: the creepers in the caves. */
 public class HangingBlock extends Block {
     public static final BooleanProperty HANGING = BlockStateProperties.HANGING;
     /** The last one of the string. */

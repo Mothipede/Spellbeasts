@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pointed_dripstone",
+  "textures": {
+    "cross": "spellbeasts:block/red_spike_up_1"
+  }
+}

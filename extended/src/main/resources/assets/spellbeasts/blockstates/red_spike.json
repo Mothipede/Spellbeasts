@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "hanging=true,thick=0": {
+      "model": "spellbeasts:block/red_spike_down_0"
+    },
+    "hanging=false,thick=0": {
+      "model": "spellbeasts:block/red_spike_up_0"
+    },
+    "hanging=true,thick=1": {
+      "model": "spellbeasts:block/red_spike_down_1"
+    },
+    "hanging=false,thick=1": {
+      "model": "spellbeasts:block/red_spike_up_1"
+    },
+    "hanging=true,thick=2": {
+      "model": "spellbeasts:block/red_spike_down_2"
+    },
+    "hanging=false,thick=2": {
+      "model": "spellbeasts:block/red_spike_up_2"
+    }
+  }
+}
