@@ -1,7 +1,9 @@
 package dev.spellbeasts.bookwild;
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.spellbeasts.Spellbeasts;
+import java.util.Locale;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 import net.minecraft.commands.CommandPermissionLevels;
@@ -66,7 +68,25 @@ public final class BookwildModule {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) -> dispatcher.register(
                 Commands.literal(Spellbeasts.MOD_ID)
                         .requires(Commands.hasPermission(CommandPermissionLevels.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("bookwild").executes(context -> travel(context.getSource())))));
+                        .then(tour())));
+    }
+
+    /** {@code /spellbeasts bookwild}, and {@code /spellbeasts bookwild red_forest} for every place in {@link BookwildTour}. */
+    private static LiteralArgumentBuilder<CommandSourceStack> tour() {
+        LiteralArgumentBuilder<CommandSourceStack> command = Commands.literal("bookwild").executes(context -> travel(context.getSource()));
+        for (BookwildTour stop : BookwildTour.values()) {
+            command.then(Commands.literal(stop.name().toLowerCase(Locale.ROOT)).executes(context -> {
+                ServerPlayer player = context.getSource().getPlayerOrException();
+                if (player.level().dimension() == DIMENSION) {
+                    stop.visit(player);
+                } else {
+                    // By the usual way first, so that there is a way home.
+                    enter(player, () -> stop.visit(player));
+                }
+                return 1;
+            }));
+        }
+        return command;
     }
 
     /** {@code /spellbeasts bookwild}: goes there without bookshelves, or back home if used there. */
@@ -77,13 +97,19 @@ public final class BookwildModule {
             move(player, Doorways.leave(level, player, player.blockPosition()));
             return 1;
         }
+        enter(player, () -> { });
+        return 1;
+    }
+
+    private static void enter(ServerPlayer player, Runnable then) {
+        ServerLevel level = player.level();
         // Without a page there was no time yet to make the land, so the player waits here until it is ready.
         Doorways.prepareArrival(level, player.blockPosition()).thenRunAsync(() -> {
             if (player.level() == level && !player.hasDisconnected()) {
                 move(player, Doorways.enter(level, player, player.blockPosition()));
+                then.run();
             }
         }, level.getServer());
-        return 1;
     }
 
     private static void move(ServerPlayer player, @Nullable TeleportTransition trip) {

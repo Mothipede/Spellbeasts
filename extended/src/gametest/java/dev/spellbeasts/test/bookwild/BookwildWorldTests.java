@@ -421,6 +421,32 @@ public class BookwildWorldTests {
         helper.succeed();
     }
 
+    /** {@code /spellbeasts bookwild <place>} for every place, from home and from one to the next. */
+    @GameTest(maxTicks = 2400)
+    public void theTourGoesEverywhere(GameTestHelper helper) {
+        ServerPlayer player = Fixtures.player(helper, new Vec3(3.5, 2, 3.5));
+        Map<String, String> biomes = Map.of("red_forest", "paper_forest", "white_grove", "blank_page", "black_spires", "black_spires",
+            "black_lakes", "ink_fen", "golden_plains", "golden_plains");
+        GameTestSequence tour = helper.startSequence();
+        for (String place : List.of("red_forest", "white_grove", "black_spires", "black_lakes", "golden_plains", "caves")) {
+            Vec3[] before = new Vec3[1];
+            tour.thenExecute(() -> {
+                before[0] = player.position();
+                Fixtures.run(player, "spellbeasts bookwild " + place);
+            }).thenWaitUntil(() -> {
+                helper.assertTrue(player.level().dimension() == BookwildModule.DIMENSION && !player.position().equals(before[0]), "still on the way to " + place);
+                System.out.println("TOUR " + place + " " + player.position() + " " + player.getYRot());
+                assertRoomToStand(helper, player.level(), player.position());
+                if (place.equals("caves")) {
+                    helper.assertTrue(player.getY() < 36 && player.level().getBlockState(player.blockPosition()).is(Blocks.CAVE_AIR), "not in a cave but at " + player.position());
+                } else {
+                    helper.assertTrue(player.level().getBiome(player.blockPosition()).is(Spellbeasts.id(biomes.get(place))), place + " is another biome");
+                }
+            });
+        }
+        tour.thenExecute(() -> Fixtures.leave(player)).thenSucceed();
+    }
+
     /** The test server can't read dimensions from data packs, so its world preset repeats ours. They must not drift apart. */
     @GameTest
     public void testServerUsesTheRealDimension(GameTestHelper helper) throws IOException {
