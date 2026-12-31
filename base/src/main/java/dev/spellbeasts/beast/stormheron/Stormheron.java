@@ -127,20 +127,19 @@ public final class Stormheron extends BeastEntity {
             return canCall ? CALL : distance < SPEAR.reach() && hasLineOfSight(target) ? SPEAR : null;
         }
         boolean isNear = distance < SPEAR.reach() && hasLineOfSight(target);
-        isSlam = isNear && canCall && isCrowded() && !isSlam && canCallOn(this);
-        if (isSlam) {
-            return CALL;
-        }
         // Nobody can wade out of the first steps of these in time.
         boolean isOnLand = canCall && !isNear && calls > 0 && !target.isInWater();
-        return choose()
+        Attack next = choose()
                 .add(isNear, SPEAR, 3)
-                .add(canCall && !isNear, CALL, 3)
+                // Once it has used its beak, whoever is still there gets the thunder.
+                .add(canCall && (!isNear || canCallOn(this)), CALL, !isNear ? 3 : isCrowded() || lastAttack() == SPEAR ? 6 : 1)
                 .add(isOnLand && (isRare() || beastLevel() >= THREE_STEPS_FROM_LEVEL), THREE_STEPS, 3)
                 .add(isOnLand && isRare(), CAGE, 4)
                 .add(canCall && !isNear && calls > 0 && isRare(), MARCH, isKeptAway() ? 6 : 4)
                 .add(isRare() && calls > 0 && lastAttack() != DIVE && distance > DIVE_NEAREST && distance < DIVE.reach() && hasLineOfSight(target), DIVE, 5)
                 .pick();
+        isSlam = isNear && next == CALL;
+        return next;
     }
 
     /** The first ring of the march shows long before the bolt falls, and from then on the row must not turn. */

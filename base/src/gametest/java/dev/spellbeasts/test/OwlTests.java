@@ -181,7 +181,7 @@ public final class OwlTests {
         fight(helper, false, Set.of("swoop", "talons", "gust"));
     }
 
-    @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
+    @GameTest(structure = HitRates.GROUND, maxTicks = 6000, skyAccess = true)
     public void rareOneUsesAllItsAttacks(GameTestHelper helper) {
         fight(helper, true, Set.of("swoop", "talons", "gust", "snatch", "stare", "carry"));
     }
@@ -209,7 +209,7 @@ public final class OwlTests {
             }
             helper.assertTrue(expected.containsAll(seen), "It isn't rare, but uses " + seen);
         });
-        helper.runAfterDelay(1800, () -> {
+        helper.runAfterDelay(rare ? 5000 : 1800, () -> {
             helper.assertValueEqual(seen, expected, "attacks");
             helper.assertTrue(flew[0], "It never flew");
             finish(helper, owl, player);

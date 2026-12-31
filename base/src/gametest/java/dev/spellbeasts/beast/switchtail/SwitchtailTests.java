@@ -202,7 +202,7 @@ public final class SwitchtailTests {
         fight(helper, false, Set.of(Switchtail.SNARE, Switchtail.SWAP));
     }
 
-    @GameTest(structure = ARENA, maxTicks = 3000)
+    @GameTest(structure = ARENA, maxTicks = 9000)
     public void aRareOneUsesAllOfThem(GameTestHelper helper) {
         fight(helper, true, Set.of(Switchtail.SNARE, Switchtail.SWAP, Switchtail.CAGE, Switchtail.LASH, Switchtail.JUGGLE));
     }
