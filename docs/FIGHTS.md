@@ -451,7 +451,7 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 **Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### The death curse
-**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). A curse beast leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks; for a night hunter's, any night hunter will do. One curse for each kind, three at most.
+**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). A curse beast leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks; for a curse beast's, any curse beast will do. One curse for each kind, three at most.
 
 **By a Binder or the Keymaster.** Also a use of every rune, and one item that was worn or in the hotbar gets a curse of the game: Binding if it can be worn, otherwise Vanishing. It takes hold once the player has the item back, so Vanishing costs it only at the next death. Every such death curses one more item. Beating any Binder lifts it from all of them, even from what lay somewhere else.
 
@@ -512,7 +512,7 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
 
 ## The curse beasts of the Bookwild
-Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" below, so it lasts until you beat any curse beast.
+Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" above, so it lasts until you beat any curse beast.
 
 ### Grudge Goat
 **It rises to scare you. Scare it first.**
