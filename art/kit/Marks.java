@@ -4,7 +4,7 @@ import java.awt.image.BufferedImage;
 
 /**
  * The marks on the ground where a blow is about to come down: 128 x 128 pixels, drawn in the look of the spider's web. On top
- * four tiles of 32: the inside, the rim, the rim while it moves, the dark edge. Below them two rows of spikes, low and high.
+ * four tiles of 32: the inside, the rim, the rim while it moves, the dark edge. Below them two rows of spikes, low and high, and a shadow.
  */
 final class Marks {
     private static final int SIZE = 128, TILE = 32;
@@ -27,6 +27,11 @@ final class Marks {
         BufferedImage img = new BufferedImage(SIZE, SIZE, BufferedImage.TYPE_INT_ARGB);
         for (int x = 0; x < TILE; x++) for (int y = 0; y < TILE; y++) {
             int inside = inside(s, x, y);
+            if (s.name.equals("lead") && (x + y) % 2 == 0) {
+                // It falls from high above, so its mark lies in its shadow.
+                img.setRGB(x, SIZE - TILE + y, s.ramp.step(0));
+                inside = Math.max(inside, 0);
+            }
             if (inside >= 0) img.setRGB(x, y, s.ramp.step(inside));
             // Clusters of two pixels, light and lighter, never loose noise.
             int rim = Pattern.hash(x / 2, y / 2, s.seed) < 0.35 ? 3 : 2;

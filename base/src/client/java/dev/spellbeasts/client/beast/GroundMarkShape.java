@@ -36,6 +36,8 @@ public final class GroundMarkShape {
     private static final int RIM_TILE = 1;
     private static final int LOOSE_RIM_TILE = 2;
     private static final int EDGE_TILE = 3;
+    /** The shadow of something above it, below everything else in the picture. */
+    private static final int SHADOW_TILE = 4;
     private static final int LOW_SPIKES = 32;
     private static final int HIGH_SPIKES = 64;
     private static final int SPIKES_CHANGE_EVERY = 3;
@@ -45,6 +47,7 @@ public final class GroundMarkShape {
     private static final float LIFT = 0.03F;
 
     private Identifier texture = texture(GroundMark.Style.BOLT);
+    private boolean hasShadow;
     private float filled;
     private int frame;
     private int radius;
@@ -68,6 +71,7 @@ public final class GroundMarkShape {
      */
     public void extract(Level level, GroundMark.Style style, double x, double y, double z, float blocks, float filled, float age) {
         texture = texture(style);
+        hasShadow = style == GroundMark.Style.LEAD;
         this.filled = Math.min(filled, 1);
         frame = (int) age / SPIKES_CHANGE_EVERY;
         radius = Math.round(blocks * PIXELS);
@@ -122,6 +126,9 @@ public final class GroundMarkShape {
             both(pose, buffer, row, rim, edge, EDGE_TILE);
             both(pose, buffer, row, inside, rim, filled < 0 ? LOOSE_RIM_TILE : RIM_TILE);
             run(pose, buffer, row, -fill, fill, FILL_TILE);
+            if (hasShadow) {
+                both(pose, buffer, row, fill, inside, SHADOW_TILE);
+            }
         }
         spikes(pose, buffer);
     }
@@ -148,8 +155,8 @@ public final class GroundMarkShape {
                 float right = offsetX + (end - middleX) / (float) PIXELS;
                 float back = offsetZ + row / (float) PIXELS;
                 float front = back + 1F / PIXELS;
-                float u = tile * TILE + Math.floorMod(x, TILE);
-                float v = Math.floorMod(z, TILE);
+                float u = (tile == SHADOW_TILE ? 0 : tile * TILE) + Math.floorMod(x, TILE);
+                float v = (tile == SHADOW_TILE ? SIZE - TILE : 0) + Math.floorMod(z, TILE);
                 vertex(pose, buffer, left, y, back, u, v);
                 vertex(pose, buffer, left, y, front, u, v + 1);
                 vertex(pose, buffer, right, y, front, u + end - x, v + 1);
