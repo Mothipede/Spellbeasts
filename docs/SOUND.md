@@ -1,0 +1,40 @@
+# Sound
+
+moth is an audiophile. A sound must say what really happens there, with its weight.
+
+## Rules
+1. **What moves, what it is made of, what it hits.** Before you pick a sound, name these three. No chimes, dings, note blocks, amethyst, beacon, experience or enchanting sounds, unless a bell or glass is really there.
+2. **The game's own recordings**, lower or higher and several at once. No files of our own, no synthetic voices. Never copy the game's files into the repository: they are Mojang's.
+3. **A heavy moment has three parts:** a low body (`entity.ravager.step`, `item.mace.smash_ground`), something in the middle that lets you hear it on small speakers too (`entity.goat.ram_impact`, the ground, stone, ice, chains), and what comes after, 2 to 15 ticks later (debris, a second foot, breath).
+4. **A small moment is one quiet sound.** Not everything needs layers.
+5. **The wind-up is quieter and lower than the blow**, so that there is room for it.
+6. **A voice is the nearest real animal**, moved to the size of the body: down to 0.5 for a boss. Mix in a second one so that you don't hear "a cow".
+7. A player hears a step, a shot or a hit hundreds of times: at least two takes, or an event that has several.
+
+## Write it down
+`<mod>/src/main/sounds/<id>.json`, one event for each moment. Every event needs a subtitle in `lang`.
+```json
+"beast.razorback.crash": {"subtitle": "subtitles.spellbeasts.beast.razorback.crash",
+    "sounds": [{"name": "minecraft:entity.goat.ram_impact", "type": "event", "pitch": 0.49}, {"name": "minecraft:entity.goat.ram_impact", "type": "event", "pitch": 0.51}],
+    "layers": [{"name": "minecraft:item.mace.smash_ground", "pitch": 0.7, "volume": 0.8}, {"name": "ground", "pitch": 0.5},
+               {"name": "ground", "pitch": 0.7, "volume": 0.7, "after": 7}]}
+```
+- `sounds` is the game's own list: it plays **one** of them. `"type": "event"` is needed there.
+- `layers` is ours (`SoundLayers`): **all** of them play as well, `after` that many ticks. They have no subtitle and are always names of events, without `type`.
+- `"ground"` is the sound of breaking the block below: sand in the desert, stone in a cave. Only as a layer. Grass and sand are quiet, so they often come two or three times.
+- Pitch in the code, in `sounds` and in the event itself are multiplied, then kept between 0.5 and 2. So don't go below 0.5.
+- A volume above 1 in the code only means that it is heard farther away: 16 blocks times the volume. It makes nothing louder.
+- Only the client plays layers. Without them the first sound is still there, so put the most important one into `sounds`.
+- A tuned sound, such as the notes of a song, has one pitch and no layers that ring.
+
+## Listen and measure
+```
+python3 art/sounds/listen.py get                                       the game's sounds, once, 90 MB, into build/
+python3 art/sounds/listen.py out.wav "beast.open" "wait 0.5" "beast.razorback.crash volume=1.5 ground=sand"
+python3 art/sounds/listen.py measure razorback                         length, peak, loudness, share of low and high tones
+gradlew :base:runClientGameTest -Pbeast=clip_razorback                 films a fight; +open behind the name makes it stagger
+python3 art/sounds/listen.py film base/build/run/clientGameTest/screenshots clip_razorback out.mp4      the film with every sound that the game played
+```
+Add `now` to the last one to hear the same fight with the sounds as they are now, without filming again. The next run overwrites the pictures and `base/build/pictures/<clip>.sounds`: copy both into one folder to keep them.
+
+A loud blow measures about -8 to -13 dB with a peak below 1, a voice -15 to -22, something small -25. Numbers find what is too quiet, too long or clipping. They don't tell whether it is good, so let moth listen.

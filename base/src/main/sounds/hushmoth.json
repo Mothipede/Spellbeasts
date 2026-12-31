@@ -1,9 +1,14 @@
 {
-  "beast.hushmoth.heartbeat": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.heartbeat", "sounds": ["spellbeasts:hushmoth/heartbeat"]},
-  "beast.hushmoth.burst": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.burst", "sounds": ["spellbeasts:hushmoth/burst1", "spellbeasts:hushmoth/burst2"]},
-  "beast.hushmoth.needle": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.needle", "sounds": ["spellbeasts:hushmoth/needle1", "spellbeasts:hushmoth/needle2"]},
-  "beast.hushmoth.gale": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.gale", "sounds": ["spellbeasts:hushmoth/gale1", "spellbeasts:hushmoth/gale2"]},
-  "beast.hushmoth.hurt": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.hurt", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 1.3, "volume": 0.9}]},
-  "beast.hushmoth.death": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.death", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.hushmoth.heartbeat": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.heartbeat", "sounds": [{"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.912}, {"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.95}, {"name": "minecraft:entity.warden.heartbeat", "type": "event", "pitch": 0.988}]},
+  "beast.hushmoth.burst": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.burst", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.624}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.65}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.676}],
+    "layers": [{"name": "minecraft:block.sand.fall", "pitch": 0.7, "volume": 0.9}, {"name": "minecraft:entity.phantom.flap", "pitch": 1}, {"name": "minecraft:block.suspicious_sand.break", "pitch": 0.7, "volume": 0.5, "after": 2}]},
+  "beast.hushmoth.needle": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.needle", "sounds": [{"name": "minecraft:entity.phantom.flap", "type": "event", "pitch": 1.152}, {"name": "minecraft:entity.phantom.flap", "type": "event", "pitch": 1.2}, {"name": "minecraft:entity.phantom.flap", "type": "event", "pitch": 1.248}],
+    "layers": [{"name": "minecraft:entity.player.attack.sweep", "pitch": 1.25, "volume": 0.45}]},
+  "beast.hushmoth.gale": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.gale", "sounds": [{"name": "minecraft:entity.ender_dragon.flap", "type": "event", "pitch": 0.672, "volume": 0.9}, {"name": "minecraft:entity.ender_dragon.flap", "type": "event", "pitch": 0.7, "volume": 0.9}, {"name": "minecraft:entity.ender_dragon.flap", "type": "event", "pitch": 0.728, "volume": 0.9}],
+    "layers": [{"name": "minecraft:entity.phantom.flap", "pitch": 0.7}, {"name": "minecraft:entity.breeze.shoot", "pitch": 0.65, "volume": 0.25}]},
+  "beast.hushmoth.hurt": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.hurt", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 1.056}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 1.1}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 1.144}],
+    "layers": [{"name": "minecraft:entity.spider.hurt", "pitch": 0.65, "volume": 0.5}, {"name": "minecraft:entity.parrot.fly", "pitch": 0.8}]},
+  "beast.hushmoth.death": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.death", "sounds": [{"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.672}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.7}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.728}],
+    "layers": [{"name": "minecraft:entity.spider.death", "pitch": 0.7, "volume": 0.8}, {"name": "minecraft:entity.phantom.flap", "pitch": 0.8, "after": 3}, {"name": "minecraft:block.suspicious_sand.break", "pitch": 0.7, "volume": 0.6, "after": 8}, {"name": "minecraft:block.sand.fall", "pitch": 0.6, "after": 14}]},
   "beast.hushmoth.silence": {"subtitle": "subtitles.spellbeasts.beast.hushmoth.silence", "sounds": [{"name": "minecraft:block.wool.step", "type": "event", "volume": 0.001}]}
 }

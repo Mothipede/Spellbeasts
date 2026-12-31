@@ -14,6 +14,7 @@ public final class ModSounds {
     /** A beast goes into the item that killed it. */
     public static final SoundEvent BEAST_BIND = register("beast.bind");
     /** A trick has worked: the beast is open and takes double damage. */
+    public static final SoundEvent BEAST_STEP = register("beast.step");
     public static final SoundEvent BEAST_OPEN = register("beast.open");
 
     /** @param path for example {@code "beast.emberwolf.howl"}, the same as the key in the sounds file */

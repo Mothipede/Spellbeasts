@@ -1,6 +1,10 @@
 {
-  "beast.gone_cat.hiss": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hiss", "sounds": ["spellbeasts:gone_cat/hiss1", "spellbeasts:gone_cat/hiss2"]},
-  "beast.gone_cat.hurt": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hurt", "sounds": ["spellbeasts:gone_cat/hurt1", "spellbeasts:gone_cat/hurt2", "spellbeasts:gone_cat/hurt3"]},
-  "beast.gone_cat.death": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.death", "sounds": ["spellbeasts:gone_cat/death1", "spellbeasts:gone_cat/death2"]},
-  "power.gone_cat.hide": {"subtitle": "subtitles.spellbeasts.power.gone_cat.hide", "sounds": ["spellbeasts:gone_cat/hide1", "spellbeasts:gone_cat/hide2"]}
+  "beast.gone_cat.hiss": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hiss", "sounds": [{"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.672}, {"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.7}, {"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.728}],
+    "layers": [{"name": "minecraft:entity.breeze.idle_air", "pitch": 0.6, "volume": 0.3}]},
+  "beast.gone_cat.hurt": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.hurt", "sounds": [{"name": "minecraft:entity.cat.hurt", "type": "event", "pitch": 0.637, "volume": 0.9}, {"name": "minecraft:entity.cat.hurt", "type": "event", "pitch": 0.663, "volume": 0.9}, {"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.784, "volume": 0.8}, {"name": "minecraft:entity.cat.hiss", "type": "event", "pitch": 0.816, "volume": 0.8}],
+    "layers": [{"name": "minecraft:entity.phantom.hurt", "pitch": 0.7, "volume": 0.2}]},
+  "beast.gone_cat.death": {"subtitle": "subtitles.spellbeasts.beast.gone_cat.death", "sounds": [{"name": "minecraft:entity.cat.death", "type": "event", "pitch": 0.595}, {"name": "minecraft:entity.cat.death", "type": "event", "pitch": 0.62}, {"name": "minecraft:entity.cat.death", "type": "event", "pitch": 0.645}],
+    "layers": [{"name": "minecraft:entity.cat.stray_ambient", "pitch": 0.5, "volume": 0.4, "after": 8}, {"name": "minecraft:particle.soul_escape", "pitch": 0.6, "volume": 0.6, "after": 14}, {"name": "ground", "pitch": 0.7, "volume": 0.8, "after": 16}]},
+  "power.gone_cat.hide": {"subtitle": "subtitles.spellbeasts.power.gone_cat.hide", "sounds": [{"name": "minecraft:item.armor.equip_elytra", "type": "event", "pitch": 0.672, "volume": 0.7}, {"name": "minecraft:item.armor.equip_elytra", "type": "event", "pitch": 0.7, "volume": 0.7}, {"name": "minecraft:item.armor.equip_elytra", "type": "event", "pitch": 0.728, "volume": 0.7}],
+    "layers": [{"name": "minecraft:particle.soul_escape", "pitch": 0.7, "volume": 0.8}]}
 }

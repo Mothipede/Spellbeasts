@@ -664,7 +664,7 @@ public final class Quarrymole extends BeastEntity {
         }
         if (run == 0) {
             // The shovels go in.
-            playSound(SoundEvents.ANVIL_LAND, 0.6F, 0.6F);
+            playSound(QuarrymoleModule.RAKE, 1.5F, 0.7F);
             strikeSparks(level, position().add(aim().scale(1.2)), 24);
         }
         if (run >= 0 && run < FISSURE.active() - CRACKS_FOR) {

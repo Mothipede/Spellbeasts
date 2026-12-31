@@ -1,7 +1,12 @@
 {
-  "beast.clinger.step": {"subtitle": "subtitles.spellbeasts.beast.clinger.step", "sounds": ["spellbeasts:clinger/step1", "spellbeasts:clinger/step2", "spellbeasts:clinger/step3"]},
-  "beast.clinger.creak": {"subtitle": "subtitles.spellbeasts.beast.clinger.creak", "sounds": [{"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.6, "volume": 1}]},
-  "beast.clinger.hurt": {"subtitle": "subtitles.spellbeasts.beast.clinger.hurt", "sounds": ["spellbeasts:clinger/hurt1", "spellbeasts:clinger/hurt2", "spellbeasts:clinger/hurt3"]},
-  "beast.clinger.death": {"subtitle": "subtitles.spellbeasts.beast.clinger.death", "sounds": ["spellbeasts:clinger/death1", "spellbeasts:clinger/death2"]},
-  "power.clinger.grip": {"subtitle": "subtitles.spellbeasts.power.clinger.grip", "sounds": [{"name": "minecraft:block.honey_block.slide", "type": "event", "pitch": 0.8, "volume": 0.8}]}
+  "beast.clinger.step": {"subtitle": "subtitles.spellbeasts.beast.clinger.step", "sounds": [{"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.735, "volume": 0.4}, {"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.765, "volume": 0.4}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.588, "volume": 0.7}, {"name": "minecraft:block.wool.break", "type": "event", "pitch": 0.612, "volume": 0.7}],
+    "layers": [{"name": "minecraft:entity.spider.step", "pitch": 0.6, "volume": 0.5}]},
+  "beast.clinger.creak": {"subtitle": "subtitles.spellbeasts.beast.clinger.creak", "sounds": [{"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.528}, {"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.55}, {"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.572}],
+    "layers": [{"name": "minecraft:entity.camel.saddle", "pitch": 0.6, "volume": 0.5}]},
+  "beast.clinger.hurt": {"subtitle": "subtitles.spellbeasts.beast.clinger.hurt", "sounds": [{"name": "minecraft:entity.creaking.sway", "type": "event", "pitch": 0.686, "volume": 0.7}, {"name": "minecraft:entity.creaking.sway", "type": "event", "pitch": 0.714, "volume": 0.7}, {"name": "minecraft:entity.spider.hurt", "type": "event", "pitch": 0.539, "volume": 0.8}, {"name": "minecraft:entity.spider.hurt", "type": "event", "pitch": 0.561, "volume": 0.8}],
+    "layers": [{"name": "minecraft:item.armor.equip_leather", "pitch": 0.65, "volume": 0.9}]},
+  "beast.clinger.death": {"subtitle": "subtitles.spellbeasts.beast.clinger.death", "sounds": [{"name": "minecraft:entity.spider.death", "type": "event", "pitch": 0.528}, {"name": "minecraft:entity.spider.death", "type": "event", "pitch": 0.55}, {"name": "minecraft:entity.spider.death", "type": "event", "pitch": 0.572}],
+    "layers": [{"name": "minecraft:item.armor.equip_leather", "pitch": 0.5, "after": 4}, {"name": "minecraft:entity.camel.saddle", "pitch": 0.5, "volume": 0.6, "after": 10}, {"name": "minecraft:block.wool.fall", "pitch": 0.5, "after": 16}]},
+  "power.clinger.grip": {"subtitle": "subtitles.spellbeasts.power.clinger.grip", "sounds": [{"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.576, "volume": 0.9}, {"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.6, "volume": 0.9}, {"name": "minecraft:item.armor.equip_leather", "type": "event", "pitch": 0.624, "volume": 0.9}],
+    "layers": [{"name": "minecraft:block.honey_block.slide", "pitch": 0.7, "volume": 0.6}]}
 }

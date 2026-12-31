@@ -1,3 +1,4 @@
 {
-  "power.goldwing": {"subtitle": "subtitles.spellbeasts.power.goldwing", "sounds": [{"name": "minecraft:entity.experience_orb.pickup", "type": "event", "pitch": 1, "volume": 0.6}]}
+  "power.goldwing": {"subtitle": "subtitles.spellbeasts.power.goldwing", "sounds": [{"name": "minecraft:item.armor.equip_gold", "type": "event", "pitch": 1.056}, {"name": "minecraft:item.armor.equip_gold", "type": "event", "pitch": 1.1}, {"name": "minecraft:item.armor.equip_gold", "type": "event", "pitch": 1.144}],
+    "layers": [{"name": "minecraft:item.armor.equip_gold", "pitch": 1.3, "volume": 0.8, "after": 1}, {"name": "minecraft:block.chain.fall", "pitch": 1.6, "volume": 0.8, "after": 2}]}
 }

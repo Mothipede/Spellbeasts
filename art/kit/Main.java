@@ -13,8 +13,7 @@ import javax.imageio.ImageIO;
 /**
  * Runs the kit from the project folder. See art/README.md.
  * {@code Main <beast>} paints and draws the preview sheets;
- * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet;
- * {@code Main voices} makes the sounds, which take a minute and so are not part of "all".
+ * {@code Main items} makes the item icons; {@code Main all} does everything and the contact sheet.
  */
 public final class Main {
     private static final Path PREVIEW = Path.of("build/art");
@@ -59,8 +58,6 @@ public final class Main {
             Marks.all();
         } else if (args[0].equals("choose")) {
             Choose.main(java.util.Arrays.copyOfRange(args, 1, args.length));
-        } else if (args[0].equals("voices")) {
-            voices.Main.main(java.util.Arrays.copyOfRange(args, 1, args.length));
         } else {
             List<String> rest = new ArrayList<>(List.of(args).subList(1, args.length));
             Ready r = make(args[0]);
