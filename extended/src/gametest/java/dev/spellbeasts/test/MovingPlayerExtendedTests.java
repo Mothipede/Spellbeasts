@@ -1,12 +1,15 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
+import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 
-/** The night hunters against a player who walks past. */
+/** The curse beasts against a player who walks past. */
 public final class MovingPlayerExtendedTests {
     // The curses
 
@@ -33,5 +36,23 @@ public final class MovingPlayerExtendedTests {
     public void gluttonHound(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, GluttonHoundModule.TYPE);
         rates.measure(() -> rates.assertFair("gulp", "belly_flop"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void grudgeGoat(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, GrudgeGoatModule.TYPE);
+        rates.measure(() -> rates.assertFair("ram"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void paleAdder(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, PaleAdderModule.TYPE);
+        rates.measure(() -> rates.assertFair("strike", "dart"));
+    }
+
+    @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
+    public void boneVulture(GameTestHelper helper) {
+        HitRates rates = new HitRates(helper, BoneVultureModule.TYPE);
+        rates.measure(() -> rates.assertFair("swoop"));
     }
 }

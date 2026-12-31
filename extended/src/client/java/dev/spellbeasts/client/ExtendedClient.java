@@ -1,11 +1,14 @@
 package dev.spellbeasts.client;
 
 import dev.spellbeasts.beast.ThrownChainedBook;
+import dev.spellbeasts.client.beast.bonevulture.BoneVultureClientModule;
 import dev.spellbeasts.client.beast.clinger.ClingerClientModule;
 import dev.spellbeasts.client.beast.emberwolf.WarmAirClient;
 import dev.spellbeasts.client.beast.gluttonhound.GluttonHoundClientModule;
 import dev.spellbeasts.client.beast.gonecat.GoneCatClientModule;
+import dev.spellbeasts.client.beast.grudgegoat.GrudgeGoatClientModule;
 import dev.spellbeasts.client.beast.mockmonkey.ThrowingClient;
+import dev.spellbeasts.client.beast.paleadder.PaleAdderClientModule;
 import dev.spellbeasts.client.bookwild.BookwildClientModule;
 import dev.spellbeasts.client.boss.fatherfathom.FatherFathomClientModule;
 import dev.spellbeasts.client.boss.grandmothershell.GrandmotherShellClientModule;
@@ -43,6 +46,9 @@ public final class ExtendedClient implements ClientModInitializer {
         GoneCatClientModule.register();
         ClingerClientModule.register();
         GluttonHoundClientModule.register();
+        GrudgeGoatClientModule.register();
+        PaleAdderClientModule.register();
+        BoneVultureClientModule.register();
         BookwildClientModule.register();
         CursedSky.register();
     }

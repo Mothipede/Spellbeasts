@@ -49,7 +49,7 @@ import org.jspecify.annotations.Nullable;
 public final class Hunts {
     private static final int INTERVAL = 3 * 60 * 20;
     private static final double CHANCE = 0.35;
-    /** How much likelier a hunt is in the Bookwild. People go there for the beasts. */
+    /** How much likelier a hunt is in the Bookwild. Nobody goes there for a quiet walk. */
     private static final int BOOKWILD_CHANCE = 2;
     /** Higher, because it is the only roll of the night for a player who goes to bed at once. */
     private static final double CHANCE_AT_DUSK = 0.5;
@@ -197,6 +197,8 @@ public final class Hunts {
                 continue;
             }
             List<BeastType<?>> fitting = types.stream().filter(type -> BeastTraits.of(type).spawns() != null
+                    // Nothing but curses roams the Bookwild. The other beasts there have their dens and arenas.
+                    && (!isBookwild(level) || BeastTraits.of(type).curse())
                     && (livesAnywhere(level) || isAtHome(type, inCave, level.getBiome(pos)))
                     && level.getBiome(pos).is(type.biomes())
                     && (BeastTraits.of(type).swims() || !isWater(level, pos.below()))

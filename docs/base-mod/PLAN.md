@@ -150,5 +150,7 @@ Every change to vanilla has an on/off setting for mod packs, in `SpellbeastsConf
 ## Saved for the add-on, "Spellbeasts Extended"
 **Never delete any of this.** It is a mod of its own, in `extended/`: the night hunters (Clinger, Gone Cat, Glutton Hound), the beast dens, the Bookwild, runesilver gear and armor that goes past maximum levels and mixes clashing enchantments, the big bosses with their fortresses and hammers, the Keymaster's current fight, beasts that help from a book, powers, pairs, heated weapons and essence, End enchantments. The original mod is also saved in full in the project files, `original-spellbeasts/`.
 
+**Roaming curse beasts** (moth, 31 December 2026): only curse beasts roam the Bookwild. Three new ones join the night hunters there: the Grudge Goat, the Pale Adder and the Bone Vulture. Their curses are on the player, like a potion effect that can't be removed, and never on gear. My picks: their names and curses, that the main attack leaves the curse, that beating any curse beast lifts it, and that nobody can catch them.
+
 ## Done means
 Everything above is in the game. The automatic tests pass. Every beast, lair and building has been looked at in pictures from the running game. One jar for each of the two mods, and a short guide on what to try first.

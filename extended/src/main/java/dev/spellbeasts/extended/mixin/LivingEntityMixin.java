@@ -8,6 +8,7 @@ import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.hushmoth.Forgetting;
 import dev.spellbeasts.beast.hushmoth.HushmothPower;
+import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.power.PowerTargets;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -87,6 +89,12 @@ abstract class LivingEntityMixin {
         if (isGolemAndHelper || Forgetting.hasForgotten((LivingEntity) (Object) this, target)) {
             info.setReturnValue(false);
         }
+    }
+
+    /** Whoever an adder has bitten heals badly. */
+    @ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+    private float spellbeasts$openWounds(float amount) {
+        return PaleAdderModule.healing((LivingEntity) (Object) this, amount);
     }
 
     /** Mobs notice a player with a Hushmoth in the armour later. */

@@ -1,0 +1,15 @@
+{
+  "entity.spellbeasts.bone_vulture": "Bone Vulture",
+  "entity.spellbeasts.great_bone": "Great Bone",
+  "effect.spellbeasts.curse_of_the_bone_vulture": "Brittle Bones",
+  "spellbeasts.death_curse.bone_vulture": "falls hurt you twice as much",
+  "subtitles.spellbeasts.beast.bone_vulture.cry": "Bone Vulture cries",
+  "subtitles.spellbeasts.beast.bone_vulture.wings": "Great wings beat",
+  "subtitles.spellbeasts.beast.bone_vulture.swoop": "Bone Vulture swoops",
+  "subtitles.spellbeasts.beast.bone_vulture.peck": "Bone Vulture pecks",
+  "subtitles.spellbeasts.beast.bone_vulture.lets_go": "Bone Vulture lets go of a bone",
+  "subtitles.spellbeasts.beast.bone_vulture.bone_lands": "A great bone hits the ground",
+  "subtitles.spellbeasts.beast.bone_vulture.bone_taken": "A great bone is taken",
+  "subtitles.spellbeasts.beast.bone_vulture.hurt": "Bone Vulture hurts",
+  "subtitles.spellbeasts.beast.bone_vulture.death": "Bone Vulture dies"
+}

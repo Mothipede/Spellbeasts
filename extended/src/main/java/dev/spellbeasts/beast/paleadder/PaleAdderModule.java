@@ -1,0 +1,48 @@
+package dev.spellbeasts.beast.paleadder;
+
+import dev.spellbeasts.beast.BeastTraits;
+import dev.spellbeasts.beast.BeastType;
+import dev.spellbeasts.curse.Affliction;
+import dev.spellbeasts.util.ModSounds;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.entity.LivingEntity;
+
+/** The Pale Adder: a curse beast of the Bookwild whose bite doesn't close. */
+public final class PaleAdderModule {
+    static final int RED = 0xA3222B;
+
+    static final SoundEvent HISS = ModSounds.register("beast.pale_adder.hiss");
+    static final SoundEvent STRIKE = ModSounds.register("beast.pale_adder.strike");
+    static final SoundEvent BITE = ModSounds.register("beast.pale_adder.bite");
+    static final SoundEvent SWEEP = ModSounds.register("beast.pale_adder.sweep");
+    static final SoundEvent SLITHER = ModSounds.register("beast.pale_adder.slither");
+    /** Somebody has landed on its head. */
+    static final SoundEvent PINNED = ModSounds.register("beast.pale_adder.pinned");
+    static final SoundEvent HURT = ModSounds.register("beast.pale_adder.hurt");
+    static final SoundEvent DEATH = ModSounds.register("beast.pale_adder.death");
+
+    public static final BeastType<PaleAdder> TYPE = BeastType.builder("pale_adder", PaleAdder::new)
+            .size(1.4F, 0.9F).health(100).speed(3.3F)
+            .sounds(HISS, HURT, DEATH)
+            .color(RED)
+            .attacks(PaleAdder.STRIKE, PaleAdder.SWEEP, PaleAdder.DART)
+            .register();
+
+    /** Open wounds: see {@link #healing}. */
+    public static final Affliction CURSE = Affliction.leftOnlyBy(TYPE.id(), RED, (effect, id) -> { });
+
+    private static final float HEALS = 0.5F;
+
+    /** How much of this healing gets through to somebody. */
+    public static float healing(LivingEntity creature, float amount) {
+        return creature.hasEffect(CURSE.effect()) ? amount * HEALS : amount;
+    }
+
+    /** Loads this class, which registers the beast. */
+    public static void register() {
+        BeastTraits.add(TYPE, curse -> curse.curse().onlyInBookwild().spawns((level, pos, hunter) -> true));
+    }
+
+    private PaleAdderModule() {
+    }
+}
