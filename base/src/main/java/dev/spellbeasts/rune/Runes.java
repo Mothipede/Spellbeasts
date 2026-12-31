@@ -94,11 +94,11 @@ public final class Runes {
         return runed.size();
     }
 
-    /** All items with a rune that the player carries: in the hands and worn first, then the hotbar, then the rest. */
+    /** All items with a rune that the player carries: in the hands first, then worn, then the hotbar, then the rest. */
     static List<ItemStack> carried(ServerPlayer player) {
         List<ItemStack> stacks = new ArrayList<>();
         stacks.add(player.getMainHandItem());
-        for (EquipmentSlot slot : List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.OFFHAND)) {
+        for (EquipmentSlot slot : List.of(EquipmentSlot.OFFHAND, EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET)) {
             stacks.add(player.getItemBySlot(slot));
         }
         Inventory inventory = player.getInventory();

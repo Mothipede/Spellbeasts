@@ -1,5 +1,6 @@
 package dev.spellbeasts.test;
 
+import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.Poses;
 import dev.spellbeasts.beast.emberwolf.Emberwolf;
@@ -283,7 +284,7 @@ public final class EmberwolfTests {
         leader(pack).setRare(true);
         leader(pack).kill(helper.getLevel());
         List<Emberwolf> left = pack.stream().filter(Emberwolf::isAlive).toList();
-        helper.assertValueEqual(left.stream().filter(wolf -> wolf.worth() == 2).count(), 1L, "wolves worth two levels");
+        helper.assertValueEqual(left.stream().filter(BeastEntity::countsAsRare).count(), 1L, "wolves worth as much as a rare one");
         helper.assertTrue(left.stream().noneMatch(Emberwolf::isRare), "The others stay ordinary");
         helper.succeed();
     }

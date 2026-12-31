@@ -2,6 +2,7 @@ package dev.spellbeasts.beast;
 
 import dev.spellbeasts.config.SpellbeastsConfig;
 import dev.spellbeasts.power.Targets;
+import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.Daytime;
 import dev.spellbeasts.util.Later;
@@ -152,14 +153,18 @@ public abstract class BeastEntity extends Fighter {
         return entityData.get(DATA_RARE);
     }
 
-    /** How many levels a win over it gives. */
-    public final int worth() {
-        return isRare() || heirOfRare ? 2 : 1;
+    /** Whether a win over it counts as one over a rare beast. */
+    public final boolean countsAsRare() {
+        return isRare() || heirOfRare;
+    }
+
+    public final Prize prize() {
+        return countsAsRare() ? Prize.RARE : beastType().prize();
     }
 
     /** The last of a pack stands for all of it: killing the rare one first must not cost the winner anything. */
     protected final void passWorthTo(BeastEntity heir) {
-        heir.heirOfRare |= worth() > 1;
+        heir.heirOfRare |= countsAsRare();
     }
 
     /** Makes it rare, or not, with full health and the size that goes with it. For when it comes into the world. */

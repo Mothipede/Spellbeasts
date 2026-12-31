@@ -36,7 +36,8 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 5. **Do it again.** A beaten lair stays empty.
 
 ## Runes and levels
-- Each win levels at most **4** runed items: the held item and worn armor first, then the hotbar, then the rest of the inventory.
+- An ordinary beast gives **1 level on up to 4** runed items, a rare one **2 levels on up to 2** (moth, 31 December 2026). In this order: in the hands, worn, hotbar, rest of the inventory. Only items that can take the enchantment count.
+- Every beast can set its own (`BeastType.Builder.prize`). The spell bosses give **2 levels on up to 4** (moth said so for Stormheron).
 - A rune lasts **3 wins**, then needs replacing. No rune, no enchantment.
 - Vanilla maximum levels and vanilla clashes apply. Sharpness and Smite can't share a sword; the item keeps what it has.
 - **Books** (moth, 30 December 2026) take a rune too, one book at a time, and it lasts **1 win**. A plain book becomes an enchanted book with one enchantment of that beast. An enchanted book can take another rune until its enchantment is at the maximum, and only a beast that gives this very enchantment raises it. A book counts as one of the 4 items, and a rare beast gives it 2 levels as well (my picks).
@@ -68,7 +69,7 @@ The End has no beast, so everything can be earned before the Ender Dragon. That 
 - Beasts live only in lairs and Archivist cages. They no longer roam at night.
 
 ## Rare versions
-About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords in Extended). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels**.
+About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords in Extended). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
 
 ## Looks
 Dangerous, not cute. moth's favourite is the boss Nine Swords.
