@@ -24,6 +24,8 @@ public final class HornSnail extends BeastEntity {
     /** In its shell, with the horn going round. */
     static final Attack WHIRL = new Attack("whirl", 18, 40, 30, 1.6F, 11);
 
+    /** It throws itself forward behind its horn by this much a tick. */
+    private static final double GORE_STEP = 0.35;
     private static final double WHIRLS_WITHIN = 9;
     private static final double WHIRL_SPEED = 0.24;
     /** How far it turns after its target in a tick while it whirls, in degrees. */
@@ -74,6 +76,9 @@ public final class HornSnail extends BeastEntity {
             playSound(attack == GORE ? HornSnailModule.GORE : HornSnailModule.BITE, 1.2F, 1);
         }
         if (attack.isActive(tick)) {
+            if (attack == GORE) {
+                dash(GORE_STEP);
+            }
             strikeInFront(attack, attack == GORE ? 45 : 80);
         }
     }

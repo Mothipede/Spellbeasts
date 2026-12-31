@@ -74,6 +74,6 @@ public final class MovingPlayerExtendedTests {
     @GameTest(structure = HitRates.GROUND, maxTicks = HitRates.AT_MOST, skyAccess = true)
     public void hornSnail(GameTestHelper helper) {
         HitRates rates = new HitRates(helper, HornSnailModule.TYPE);
-        rates.measure(() -> rates.assertFair("gore"));
+        rates.measure(() -> rates.assertFair("gore", "whirl"));
     }
 }

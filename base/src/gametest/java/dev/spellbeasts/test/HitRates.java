@@ -87,8 +87,8 @@ final class HitRates {
 
     /** The Rimehare leaps when its ice has missed. The two are one try, or each track would count twice. */
     private static final String FOLLOW_UP = "leap";
-    /** What a Clinger does once its leap or drop has hit. That is no try of its own. */
-    private static final String HOLD = "cling";
+    /** What a beast does once its leap has brought it onto a back. That is no try of its own. */
+    private static final Set<String> HOLDS = Set.of("cling", "drink");
 
     /** How often an attack began, and how often it hurt the player. */
     static final class Count {
@@ -161,7 +161,7 @@ final class HitRates {
     HitRates(GameTestHelper helper, EntityType<? extends Fighter> type, List<Attack> attacks) {
         this.helper = helper;
         this.type = type;
-        attacks.stream().filter(attack -> attack.damage() > 0 && !attack.name().equals(HOLD)).forEach(harmful::add);
+        attacks.stream().filter(attack -> attack.damage() > 0 && !HOLDS.contains(attack.name())).forEach(harmful::add);
         for (Attack attack : attacks) {
             if (harmful.contains(attack)) {
                 counts.put(attack.name(), Stream.generate(Count::new).limit(HEEDS + 1).toList());
@@ -461,7 +461,7 @@ final class HitRates {
     /** Notes when a new attack begins. The same one can follow itself without a pause, but its wind-up comes back. */
     private void watch(Fighter beast) {
         Doing now = doing.computeIfAbsent(beast, key -> new Doing());
-        if (beast.currentAttack() != null && beast.currentAttack().name().equals(HOLD)) {
+        if (beast.currentAttack() != null && HOLDS.contains(beast.currentAttack().name())) {
             // The hit is counted now, for the attack that brought it here. The player shakes it off at once.
             countHit(beast);
             Poses.idle(beast);

@@ -621,7 +621,7 @@ The seven below stay out of the cursed nights, and nobody can catch them, becaus
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
 | Bite | 12/4/14 | 1.7 | 9 | Stretches up | Step back |
-| Gore | 20/5/26 | 2.6, 45 degrees | 17, throws you | Tips the horn back, it creaks | Sidestep |
+| Gore | 20/5/26 | 2.6, 45 degrees, and comes 1.75 forward | 17, throws you | Tips the horn back, it creaks | Sidestep |
 | Whirl (within 9, every 8 s) | 18/40/30 | 1.6 all round, 0.24 b/t, turns after you | 11, throws you | Pulls itself into its shell | Walk away. Nothing hurts it now |
 
 **Trick: hit its eyes.** For 24 t after the whirl it is dizzy. Hit it then: **open 90 t**. **Extras:** bone meal.
