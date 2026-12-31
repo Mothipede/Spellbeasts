@@ -134,7 +134,7 @@ anim ram 54 marks=18,12,24
   foot back_l path 0:0,0,0 54:0,0,0 from=18 to=30 times=2 stride=12 lift=4 phase=0.65 duty=0.4
 
 # Rises on its hind legs, forelegs tucked in, stands there tall and swaying, and comes down horns first.
-anim rear 44 marks=20,4,20
+anim rear 44 marks=20,12,12
   whole pos 0:0,0,0 5:0,-1.2,1 13:0,5.5,-1 17:0,6,-1 20:0,6.4,-1 23:0,-1.6,-3/l 28:0,-1.2,-2 36:0,0,0 44:0,0,0
   whole rot 0:0,0,0 5:5,0,0 13:-50,0,0 17:-54,2,0 20:-57,0,0 23:12,0,0/l 28:8,0,0 36:0,0,0 44:0,0,0
   neck rot 0:0,0,0 5:-6,0,0 13:30,0,0 17:40,0,0 20:44,0,0 23:44,0,0/l 28:40,0,0 38:0,0,0 44:0,0,0
@@ -160,3 +160,16 @@ anim kick 29 marks=12,3,14
   thigh_l,thigh_r rot 0:0,0,0 8:-24,0,0 12:-34,0,0 14:66,0,0/l 18:40,0,0 25:0,0,0 29:0,0,0
   shank_l,shank_r rot 0:0,0,0 8:30,0,0 12:44,0,0 14:-20,0,0/l 18:10,0,0 25:0,0,0 29:0,0,0
   hock_l,hock_r rot 0:0,0,0 12:-10,0,0 14:40,0,0/l 25:0,0,0 29:0,0,0
+
+# Scoops somebody up with its horns, looks up after them, and butts them again at 42, just before they are down.
+anim juggle 72 marks=18,34,20
+  whole pos 0:0,0,0 10:0,-1.6,2.5 18:0,-2,3 21:0,1.5,-2/l 26:0,0,0 36:0,0,0 40:0,-1.6,2 43:0,2,-3/l 48:0,0,-1 58:0,0,0 72:0,0,0
+  whole rot 0:0,0,0 10:7,0,0 18:9,0,0 21:-16,0,0/l 27:0,0,0 36:0,0,0 40:8,0,0 43:-18,0,0/l 50:0,0,0 72:0,0,0
+  neck rot 0:0,0,0 10:44,0,0 18:52,0,0 21:-34,0,0/l 26:-30,0,0 34:-34,0,0 40:40,0,0 43:-36,0,0/l 50:-10,0,0 60:0,0,0 72:0,0,0
+  head rot 0:0,0,0 10:20,0,0 18:24,0,0 21:-20,0,0/l 26:-22,0,0 34:-24,0,8 40:18,0,0 43:-20,0,0/l 54:0,10,0 58:0,-10,0 62:0,10,0 72:0,0,0
+  jaw rot 0:0,0,0 26:0,0,0 29:16,0,0 32:0,0,0 35:16,0,0 38:0,0,0 52:0,0,0 55:16,0,0 58:0,0,0 61:16,0,0 64:0,0,0 72:0,0,0
+  tail rot 0:0,0,0 21:-30,0,0 24:-30,20,0 27:-30,-20,0 30:-30,20,0 33:-30,-20,0 40:0,0,0 72:0,0,0
+  foot front_r path 0:0,0,0 72:0,0,0 from=22 to=42 times=3 stride=9 lift=3 phase=0 duty=0.5
+  foot front_l path 0:0,0,0 72:0,0,0 from=22 to=42 times=3 stride=9 lift=3 phase=0.5 duty=0.5
+  foot back_r path 0:0,0,0 72:0,0,0 from=22 to=42 times=3 stride=9 lift=3 phase=0.5 duty=0.5
+  foot back_l path 0:0,0,0 72:0,0,0 from=22 to=42 times=3 stride=9 lift=3 phase=0 duty=0.5

@@ -2,10 +2,12 @@ package dev.spellbeasts.beast.graverat;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,22 +17,36 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * A big mangy rat with three tails that have grown into one knot. It runs at people with its teeth in front, and swings the knot at
- * whoever crowds it.
+ * A big mangy rat with three tails that have grown into one knot. It runs at people with its teeth in front, up to three times in a row.
+ * Its own attack is the knot: it comes undone, the three tails come down in three lanes, and then they snap together again.
  *
  * <p><b>Its trick is its own teeth.</b> It can't turn once it runs. Whoever steps aside in front of a wall lets it bite into the wall, and
  * there it is stuck.
  */
 public final class GraveRat extends BeastEntity {
-    static final Attack GNAW = new Attack("gnaw", 16, 14, 22, 0.3F, 13);
+    /** Three runs, or fewer if one of them gets somebody. Between two of them it turns round. */
+    static final Attack GNAW = new Attack("gnaw", 16, 57, 22, 0.3F, 10);
     static final Attack NIP = new Attack("nip", 12, 4, 12, 1.8F, 8);
-    /** The knot, all the way round. */
-    static final Attack FLAIL = new Attack("flail", 14, 6, 18, 2.4F, 11);
+    /** With its back to its target. */
+    static final Attack KNOT = new Attack("knot", 18, 18, 20, 3.6F, 13);
 
     private static final double GNAWS_FROM = 3;
     private static final double GNAWS_WITHIN = 10;
     private static final double RUN_SPEED = 0.7;
     private static final int DEEPEST_DROP = 3;
+    /** Ticks. */
+    private static final int RUNS_FOR = 11;
+    private static final int TURNS_FOR = 12;
+    private static final int RUN_AND_TURN = RUNS_FOR + TURNS_FOR;
+
+    /** Degrees between two of its tails as they come down, and how wide each of them hits. */
+    private static final float BETWEEN_TAILS = 42;
+    private static final float TAIL_WIDTH = 20;
+    /** So many ticks each blow of the tails lasts, and so long after the first one they snap together. */
+    private static final int LASHES_FOR = 3;
+    private static final int SNAPS_AFTER = 14;
+    private static final double KNOTS_WITHIN = 3.4;
+
     /** It comes this much nearer with each bite. */
     private static final double NIP_STEP = 0.3;
     private static final int STUCK = 80;
@@ -40,7 +56,7 @@ public final class GraveRat extends BeastEntity {
         super(type, level);
     }
 
-    /** It nips at whoever is close, swings its tails when that isn't enough, and runs at whoever is farther away. */
+    /** It nips at whoever is close, unties its tails when that isn't enough, and runs at whoever is farther away. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
@@ -49,9 +65,14 @@ public final class GraveRat extends BeastEntity {
         double beside = distance - getBbWidth() / 2;
         return choose()
                 .add(beside < NIP.reach() && !isAtItsBack(target), NIP, 4)
-                .add(beside < FLAIL.reach(), FLAIL, isCrowded() || isAtItsBack(target) ? 7 : 1.5)
+                .add(beside < KNOTS_WITHIN, KNOT, isCrowded() || isAtItsBack(target) ? 7 : 2)
                 .add(distance > GNAWS_FROM && distance < GNAWS_WITHIN, GNAW, isKeptAway() ? 7 : 5)
                 .pick();
+    }
+
+    @Override
+    protected float facing(Attack attack) {
+        return attack == KNOT ? 180 : 0;
     }
 
     @Override
@@ -72,16 +93,49 @@ public final class GraveRat extends BeastEntity {
                 strikeInFront(NIP, 80);
             }
         } else {
-            if (tick == FLAIL.windUp()) {
-                playSound(GraveRatModule.WHIP, 1.2F, 1);
-            }
-            if (FLAIL.isActive(tick)) {
-                strikeAround(position(), FLAIL.reach() + getBbWidth() / 2, FLAIL);
-            }
+            tickKnot(level, tick);
         }
     }
 
-    /** Straight ahead with its mouth open, until something is between its teeth. */
+    /** Three lanes with room between them, and then everything between the outer two. */
+    private void tickKnot(ServerLevel level, int tick) {
+        int ticks = tick - KNOT.windUp();
+        if (tick == 0) {
+            playSound(GraveRatModule.SQUEAL, 1.1F, 1.2F);
+        } else if (ticks == 0 || ticks == SNAPS_AFTER) {
+            playSound(GraveRatModule.WHIP, 1.3F, ticks == 0 ? 1 : 0.8F);
+        }
+        if (ticks < 0 && tick >= KNOT.windUp() - AIM_LOCK || ticks == 0) {
+            for (int tail = -1; tail <= 1; tail++) {
+                showLane(level, lane(tail), ticks == 0);
+            }
+        }
+        if (ticks >= 0 && ticks < LASHES_FOR) {
+            for (int tail = -1; tail <= 1; tail++) {
+                strikeToward(lane(tail), KNOT, TAIL_WIDTH);
+            }
+        } else if (ticks >= SNAPS_AFTER && KNOT.isActive(tick)) {
+            strikeInFront(KNOT, 2 * BETWEEN_TAILS + TAIL_WIDTH);
+        }
+    }
+
+    /** Where one of its tails comes down: -1, 0 or 1. */
+    private Vec3 lane(int tail) {
+        return aim().yRot(tail * BETWEEN_TAILS * Mth.DEG_TO_RAD);
+    }
+
+    private void showLane(ServerLevel level, Vec3 lane, boolean isHit) {
+        BlockState ground = getBlockStateOn();
+        if (ground.isAir()) {
+            return;
+        }
+        for (double far = 1; far <= KNOT.reach(); far += 0.6) {
+            Vec3 at = position().add(lane.scale(far));
+            WarningParticles.send(level, new BlockParticleOption(ParticleTypes.BLOCK, ground), at.x, at.y + 0.1, at.z, isHit ? 5 : 1, 0.1, 0.05, 0.1, 0.05);
+        }
+    }
+
+    /** Straight ahead with its mouth open, until something is between its teeth. If it finds nobody, it turns round and runs again. */
     private void tickGnaw(ServerLevel level, int tick) {
         if (tick == 0) {
             playSound(GraveRatModule.SQUEAL, 1.3F, 0.8F);
@@ -91,7 +145,15 @@ public final class GraveRat extends BeastEntity {
         if (!GNAW.isActive(tick)) {
             return;
         }
-        if (horizontalCollision && tick > GNAW.windUp() + 1) {
+        int ofThisRun = (tick - GNAW.windUp()) % RUN_AND_TURN;
+        if (ofThisRun >= RUNS_FOR) {
+            turnForNextRun(ofThisRun - RUNS_FOR);
+            return;
+        }
+        if (ofThisRun == 0 && tick > GNAW.windUp()) {
+            playSound(GraveRatModule.SCURRY, 1.2F, 1.1F);
+        }
+        if (horizontalCollision && ofThisRun > 1) {
             bitesWall(level);
             return;
         }
@@ -103,6 +165,18 @@ public final class GraveRat extends BeastEntity {
         dash(RUN_SPEED);
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(GNAW.reach(), 0.2, GNAW.reach()))) {
             strike(victim, GNAW);
+        }
+    }
+
+    /** Its aim is fixed as long before each run as before the first. */
+    private void turnForNextRun(int tick) {
+        setDeltaMovement(getDeltaMovement().multiply(0.4, 1, 0.4));
+        LivingEntity target = getTarget();
+        if (tick == 0) {
+            playSound(GraveRatModule.SQUEAL, 1.1F, 1);
+        }
+        if (target != null && tick < TURNS_FOR - AIM_LOCK) {
+            turnAim(aimedPlace(GNAW, target), 40);
         }
     }
 
@@ -126,8 +200,8 @@ public final class GraveRat extends BeastEntity {
             playSound(GraveRatModule.BITE, 1.2F, 0.8F);
             setDeltaMovement(0, getDeltaMovement().y, 0);
             endEarly();
-        } else if (attack == FLAIL) {
-            toss(victim, victim.position().subtract(position()), 0.6);
+        } else if (attack == KNOT) {
+            toss(victim, aim(), 0.7);
         }
     }
 

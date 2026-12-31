@@ -26,6 +26,7 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 public final class GoneCatTests {
     private static final Attack POUNCE = Arena.attack(GoneCatModule.TYPE, "pounce");
     private static final Attack RAKE = Arena.attack(GoneCatModule.TYPE, "rake");
+    private static final Attack HISS = Arena.attack(GoneCatModule.TYPE, "hiss");
 
     // The fight
 
@@ -115,6 +116,26 @@ public final class GoneCatTests {
         helper.runAfterDelay(RAKE.length() - 1, () -> {
             helper.assertValueEqual(player.getHealth(), 11F, "health after the rake");
             Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Its smoke hurts whoever stays in front of it, and then the cat is gone. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 100)
+    public void hissesSmokeAndVanishesInIt(GameTestHelper helper) {
+        ServerPlayer before = Arena.enter(helper);
+        ServerPlayer beside = Fixtures.player(helper, CENTRE.add(3, 0, -3));
+        GoneCat cat = Arena.hunter(helper, GoneCatModule.TYPE, before, CENTRE.add(0, 0, -3));
+        Poses.attack(cat, HISS);
+        helper.runAfterDelay(HISS.windUp() + HISS.active() - 1, () -> {
+            helper.assertTrue(before.getHealth() < 20, "The smoke should hurt");
+            helper.assertValueEqual(beside.getHealth(), 20F, "health beside the smoke");
+            helper.assertFalse(cat.isUnseen(), "It can be seen while it hisses");
+        });
+        helper.runAfterDelay(HISS.length() + 3, () -> {
+            helper.assertTrue(cat.isUnseen(), "It should have vanished");
+            Fixtures.leave(before);
+            Fixtures.leave(beside);
             helper.succeed();
         });
     }

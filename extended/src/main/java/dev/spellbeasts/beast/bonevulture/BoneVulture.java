@@ -5,6 +5,8 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.WingControl;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
+import java.util.HashMap;
+import java.util.Map;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -29,10 +31,12 @@ import org.jspecify.annotations.Nullable;
  * straight down to get it back, and thinks of nothing else.
  */
 public final class BoneVulture extends BeastEntity {
-    static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 0.4F, 10);
+    static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 0.4F, 7);
     /** Lets a {@link GreatBone} fall. The reach is that of the bone where it lands. */
-    static final Attack DROP = new Attack("drop", 24, 2, 22, 1.7F, 15);
-    static final Attack PECK = new Attack("peck", 12, 3, 12, 1.8F, 10);
+    static final Attack DROP = new Attack("drop", 24, 2, 22, 1.7F, 13);
+    /** Five small ones that it shakes out of its feathers, one after another. */
+    static final Attack BONES = new Attack("bones", 20, 45, 20, 1.3F, 10);
+    static final Attack PECK = new Attack("peck", 12, 3, 12, 1.8F, 9);
 
     /** Blocks a tick, about as fast as a sprinting player. */
     private static final double FLIGHT_SPEED = 5.6 / 20;
@@ -45,7 +49,7 @@ public final class BoneVulture extends BeastEntity {
     private static final double SWOOP_SPEED = 1;
     private static final double SWOOPS_WITHIN = 14;
     /** Blocks. Enough for the fall to hurt, and more so with its curse. */
-    private static final double THROWS_UP = 6;
+    private static final double THROWS_UP = 5;
 
     private static final double DROPS_FROM = 7;
     /** Under a roof lower than this it keeps its bone. */
@@ -54,6 +58,13 @@ public final class BoneVulture extends BeastEntity {
     /** Its aim is fixed this many ticks before it lets go, and it takes the bone some more to fall. */
     private static final int DROP_LOCK = 4;
     private static final int BONE_FALLS_FOR = 9;
+
+    private static final int BONES_EVERY = 9;
+    /** For so many ticks a ring shows where the next one lands. */
+    private static final int BONE_SHOWS_FOR = 18;
+    private static final double BONES_FALL_FROM = 6;
+    /** Every other one doesn't fall on its target but this far beside it. */
+    private static final double BESIDE = 2.4;
 
     private static final double GREEDY_SPEED = 0.8;
     /** After so long it comes down wherever it is, if something is in its way. */
@@ -65,6 +76,8 @@ public final class BoneVulture extends BeastEntity {
     private Vec3 way = Vec3.ZERO;
     /** Whether it is still on its way down in a swoop. */
     private boolean swooping;
+    /** Where its small bones are about to land, and in which tick of the attack. */
+    private final Map<Vec3, Integer> boneFalls = new HashMap<>();
     /** Where somebody has taken its bone, or null. */
     private @Nullable Vec3 bonePlace;
     private int greedyTicks;
@@ -98,6 +111,7 @@ public final class BoneVulture extends BeastEntity {
                 .add(isBeside, PECK, 6)
                 .add(!isBeside && distance < SWOOPS_WITHIN, SWOOP, 3)
                 .add(!isBeside && distance < SWOOPS_WITHIN && headroom(target) >= NEEDS_ABOVE && hasRested(DROP, DROP_PAUSE), DROP, 4)
+                .add(!isBeside && distance < SWOOPS_WITHIN && headroom(target) >= NEEDS_ABOVE && hasRested(BONES, DROP_PAUSE), BONES, 4)
                 .pick();
     }
 
@@ -147,6 +161,8 @@ public final class BoneVulture extends BeastEntity {
             tickSwoop(level, tick);
         } else if (attack == DROP) {
             tickDrop(level, tick);
+        } else if (attack == BONES) {
+            tickBones(level, tick);
         } else if (attack.isActive(tick)) {
             if (tick == attack.windUp()) {
                 playSound(BoneVultureModule.PECK, 1, 1);
@@ -204,16 +220,54 @@ public final class BoneVulture extends BeastEntity {
             setDeltaMovement(getDeltaMovement().scale(0.3));
         }
         if (tick >= DROP.windUp() - DROP_LOCK && tick < DROP.windUp()) {
-            Vec3 ground = clip(position(), position().subtract(0, 3 * DROPS_FROM, 0));
-            for (int i = 0; i < 16; i++) {
-                double angle = i * Math.PI / 8;
-                WarningParticles.send(level, ParticleTypes.CRIT, ground.x + Math.cos(angle) * DROP.reach(), ground.y + 0.1,
-                        ground.z + Math.sin(angle) * DROP.reach(), 1, 0, 0, 0, 0);
-            }
+            showRing(level, clip(position(), position().subtract(0, 3 * DROPS_FROM, 0)), DROP.reach());
         } else if (tick == DROP.windUp()) {
-            level.addFreshEntity(new GreatBone(level, this, position()));
+            level.addFreshEntity(new GreatBone(level, this, position(), false));
             playSound(BoneVultureModule.LETS_GO, 1.2F, 1);
         }
+    }
+
+    /** The ground where a bone is about to land. */
+    private static void showRing(ServerLevel level, Vec3 ground, double radius) {
+        for (int i = 0; i < 16; i++) {
+            double angle = i * Math.PI / 8;
+            WarningParticles.send(level, ParticleTypes.CRIT, ground.x + Math.cos(angle) * radius, ground.y + 0.1,
+                    ground.z + Math.sin(angle) * radius, 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** Hovers and lets small bones rain: one where its target is going, one beside it, and so on. */
+    private void tickBones(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
+        if (tick == 0) {
+            boneFalls.clear();
+            playSound(BoneVultureModule.CRY, 1.6F, 0.8F);
+        }
+        setDeltaMovement(getDeltaMovement().multiply(0.7, 0, 0.7).add(0, tick < 10 ? 0.06 : 0, 0));
+        int ticks = tick - BONES.windUp() + BONE_SHOWS_FOR;
+        if (target != null && ticks >= 0 && ticks % BONES_EVERY == 0 && ticks / BONES_EVERY < 5) {
+            int bone = ticks / BONES_EVERY;
+            // The one in the middle is for those who have just stopped or turned round.
+            Vec3 place = bone == 2 ? target.position() : ahead(target, BONE_SHOWS_FOR);
+            if (bone % 2 == 1) {
+                place = place.add(Vec3.directionFromRotation(0, random.nextFloat() * 360).scale(BESIDE));
+            }
+            boneFalls.put(clip(place.add(0, 1, 0), place.subtract(0, DROPS_FROM, 0)), tick + BONE_SHOWS_FOR);
+        }
+        boneFalls.forEach((place, lands) -> {
+            if (tick < lands && tick % 3 == 0) {
+                showRing(level, place, BONES.reach());
+            }
+            if (tick == lands - BONE_FALLS_FOR) {
+                level.addFreshEntity(new GreatBone(level, this, clip(place.add(0, 0.2, 0), place.add(0, BONES_FALL_FROM, 0)), true));
+                playSound(BoneVultureModule.LETS_GO, 0.8F, 1.4F);
+            }
+        });
+    }
+
+    /** Called by a small bone as it hits the ground. */
+    void smallBoneLands(GreatBone bone) {
+        strikeAround(bone.position(), BONES.reach(), BONES);
     }
 
     /** Called by its bone as that hits the ground. */
@@ -267,7 +321,7 @@ public final class BoneVulture extends BeastEntity {
         if (attack == SWOOP) {
             return attackTicks() < SWOOP.windUp() + SWOOP.active();
         }
-        return bonePlace != null || attack == DROP || attack == null && getNavigation().isInProgress();
+        return bonePlace != null || attack == DROP || attack == BONES || attack == null && getNavigation().isInProgress();
     }
 
     @Override

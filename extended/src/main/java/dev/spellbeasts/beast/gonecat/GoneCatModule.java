@@ -32,7 +32,7 @@ public final class GoneCatModule {
             .size(0.65F, 0.85F).health(75).speed(3.2F)
             .sounds(null, HURT, DEATH)
             .color(BLACK)
-            .attacks(GoneCat.POUNCE, GoneCat.RAKE)
+            .attacks(GoneCat.POUNCE, GoneCat.RAKE, GoneCat.HISS)
             .register();
 
     /** Bad luck: see {@link BadLuck}. */

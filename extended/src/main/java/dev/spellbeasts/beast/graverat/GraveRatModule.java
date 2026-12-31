@@ -24,7 +24,7 @@ public final class GraveRatModule {
             .size(0.8F, 0.8F).health(85).speed(4.2F)
             .sounds(SQUEAL, HURT, DEATH)
             .color(BROWN)
-            .attacks(GraveRat.GNAW, GraveRat.NIP, GraveRat.FLAIL)
+            .attacks(GraveRat.GNAW, GraveRat.NIP, GraveRat.KNOT)
             .register();
 
     /** Rat stink: see {@link #noticed}. */

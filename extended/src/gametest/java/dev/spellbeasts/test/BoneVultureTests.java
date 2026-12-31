@@ -18,6 +18,7 @@ import static dev.spellbeasts.test.Arena.CENTRE;
 public final class BoneVultureTests {
     private static final Attack SWOOP = Arena.attack(BoneVultureModule.TYPE, "swoop");
     private static final Attack DROP = Arena.attack(BoneVultureModule.TYPE, "drop");
+    private static final Attack BONES = Arena.attack(BoneVultureModule.TYPE, "bones");
     private static final Attack PECK = Arena.attack(BoneVultureModule.TYPE, "peck");
 
     /** The swoop throws people up, and leaves them with brittle bones. */
@@ -29,8 +30,8 @@ public final class BoneVultureTests {
         double[] fastest = new double[1];
         helper.onEachTick(() -> fastest[0] = Math.max(fastest[0], player.getDeltaMovement().y));
         helper.runAfterDelay(SWOOP.windUp() + SWOOP.active() + 21, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the swoop");
-            helper.assertTrue(fastest[0] > 0.8, "It should throw high: " + fastest[0]);
+            helper.assertValueEqual(player.getHealth(), 13F, "health after the swoop");
+            helper.assertTrue(fastest[0] > 0.75, "It should throw high: " + fastest[0]);
             helper.assertTrue(player.hasEffect(BoneVultureModule.CURSE.effect()), "It should leave its curse");
             helper.assertValueEqual(player.getAttributeValue(Attributes.FALL_DAMAGE_MULTIPLIER), 2.0, "falls");
             Fixtures.leave(player);
@@ -82,7 +83,23 @@ public final class BoneVultureTests {
         BoneVulture vulture = Arena.hunter(helper, BoneVultureModule.TYPE, player, CENTRE.add(0, 5, -2));
         Poses.attack(vulture, DROP);
         helper.runAfterDelay(DROP.windUp() + 20, () -> {
-            helper.assertValueEqual(player.getHealth(), 5F, "health of the one who stayed");
+            helper.assertValueEqual(player.getHealth(), 7F, "health of the one who stayed");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    /** Small bones rain where people stand. Nobody can take those. */
+    @GameTest(structure = Arena.STRUCTURE, maxTicks = 120, skyAccess = true)
+    public void bonesRainOnWhoStandsStill(GameTestHelper helper) {
+        ServerPlayer player = Arena.enter(helper);
+        BoneVulture vulture = Arena.hunter(helper, BoneVultureModule.TYPE, player, CENTRE.add(0, 4, -6));
+        Poses.attack(vulture, BONES);
+        long start = helper.getTick();
+        helper.onEachTick(() -> helper.assertTrue(player.getHealth() == 20 || helper.getTick() - start >= BONES.windUp() - 2, "It hit too soon"));
+        helper.runAfterDelay(BONES.windUp() + BONES.active() + 4, () -> {
+            helper.assertValueEqual(player.getHealth(), 10F, "health of the one who stayed");
+            helper.assertTrue(helper.getLevel().getEntitiesOfClass(GreatBone.class, helper.getBounds()).isEmpty(), "Small bones break");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -94,7 +111,7 @@ public final class BoneVultureTests {
         BoneVulture vulture = Arena.hunter(helper, BoneVultureModule.TYPE, player, CENTRE.add(0, 0, -2));
         Poses.attack(vulture, PECK);
         helper.runAfterDelay(PECK.length() - 1, () -> {
-            helper.assertValueEqual(player.getHealth(), 10F, "health after the peck");
+            helper.assertValueEqual(player.getHealth(), 11F, "health after the peck");
             Fixtures.leave(player);
             helper.succeed();
         });
