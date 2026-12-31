@@ -55,6 +55,7 @@ public final class BoneVulture extends BeastEntity {
     private static final int DROP_PAUSE = 120;
     /** Its aim is fixed this many ticks before it lets go, and it takes the bone some more to fall. */
     private static final int DROP_LOCK = 4;
+    private static final int BONE_FALLS_FOR = 9;
 
     private static final double GREEDY_SPEED = 0.8;
     /** After so long it comes down wherever it is, if something is in its way. */
@@ -198,8 +199,9 @@ public final class BoneVulture extends BeastEntity {
             playSound(BoneVultureModule.WINGS, 1.5F, 0.8F);
         }
         if (tick < DROP.windUp() - DROP_LOCK && target != null) {
-            Vec3 to = target.position().add(0, headroom(target), 0).subtract(position());
-            setDeltaMovement(to.normalize().scale(Math.min(0.6, to.length() * 0.3)));
+            // Over the place where they will be if they just keep going.
+            Vec3 to = ahead(target, DROP.windUp() - tick + BONE_FALLS_FOR).add(0, headroom(target), 0).subtract(position());
+            setDeltaMovement(to.normalize().scale(Math.min(0.75, to.length() * 0.35)));
         } else {
             setDeltaMovement(getDeltaMovement().scale(0.3));
         }

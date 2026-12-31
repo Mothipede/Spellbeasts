@@ -451,7 +451,7 @@ A stone lost in lava or the void is back after 60 t. It is part of the otter, no
 **Cursed night** (only with the add-on): once a player has beaten 3 beasts, a night can be cursed: 20 %, at most every 3rd, or 50 % and any night for a player whom a night hunter has cursed. It begins together with the night of the beasts. Then the horizon turns green-black, a bell rings three times and the action bar says "Something is following you". One curse of level III or higher appears 24 to 40 blocks away and hunts that player, and nobody else, until sunrise. Sleeping through the night ends it, and so does the death of the curse or of the player. If the player logs out or leaves the Overworld, the curse is gone at once, and one comes again if they return in the same night.
 
 ### The death curse
-**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). A night hunter leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks; for a night hunter's, any night hunter will do. One curse for each kind, three at most.
+**By a beast.** Whoever is killed by one loses a use of every rune they carry and suffers one of these: 15 % slower (Heavy Limbs), two hearts fewer (Thin Blood), or hungry twice as fast (Hollow Gut). A curse beast leaves its own, the others any that is free. Milk and death don't end it. Beating the same kind lifts it, for everyone within 32 blocks; for a night hunter's, any night hunter will do. One curse for each kind, three at most.
 
 **By a Binder or the Keymaster.** Also a use of every rune, and one item that was worn or in the hotbar gets a curse of the game: Binding if it can be worn, otherwise Vanishing. It takes hold once the player has the item back, so Vanishing costs it only at the next death. Every such death curses one more item. Beating any Binder lifts it from all of them, even from what lay somewhere else.
 
@@ -510,6 +510,52 @@ Each meal is one piece and heals it 6 %. Food lying within 10 blocks comes befor
 
 **Trick: spoiled food.** Rotten flesh, spider eyes, poisonous potatoes, pufferfish or raw chicken make it sick, whether you throw it, it inhales it, or it bites it from your hotbar: **open 100 t**. For 200 t afterwards it won't pick spoiled food off the ground.
 **Low health:** it goes for any food first and ignores you for a moment. **Extras:** bones.
+
+## The curse beasts of the Bookwild
+Only curse beasts roam the Bookwild: the three night hunters above and the three below, which live nowhere else. They stay out of the cursed nights. Nobody can catch them, because all they have to give is a curse. **They leave it with a blow, not only with a death:** the attack marked "curse" does it. It is the same curse as in "The death curse" below, so it lasts until you beat any curse beast.
+
+### Grudge Goat
+**It rises to scare you. Scare it first.**
+
+**Look:** an old billy, 1.1 x 1.7, with a skirt of long hair and ribbed horns that sweep back over its neck. Coal black with bone horns, or ash white with black horns; gold eyes.
+**Health** 115. **Speed** 3.5. **Curse: Numb Hands**, 20 % slower to hit and to mine.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Ram (2.5 to 11 away) | 18/12/24 | 8.4 in a line, 0.7 b/t | 14, throws you, **curse** | Head down, a hoof paws the ground twice | Sidestep |
+| Rear (within 5) | 20/4/20 | 2.4, and comes 1.8 forward | 17 | Bleats and rises on its hind legs | Step back, or run at it |
+| Kick (at who stands behind it) | 12/3/14 | 2.2 behind it | 9 | Looks back over its shoulder | Don't stay behind it |
+
+**Trick: run at it.** Sprint straight at it while it stands on its hind legs, from 4.5 blocks or nearer: it goes stiff and falls over, **open 80 t**. Walking isn't enough. **Extras:** leather.
+
+### Pale Adder
+**It reaches farther than you think, and then it lies there.**
+
+**Look:** a viper as long as three players, with a flat head and a horn on its nose. Bone white with a red zigzag, or black with a gold one.
+**Health** 100. **Speed** 3.3. **Curse: Open Wounds**, everything heals you half as much.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Strike | 16/5/30 | 3.2, 50 degrees | 12, **curse** | Its neck draws back into a tight S, mouth open | Sidestep, then jump on its head |
+| Sweep (more often if you crowd it) | 14/6/16 | 2.6 all round, close over the ground | 9 | Lifts its tail and winds it up | Jump over it |
+| Dart (4.5 to 11 away) | 18/14/22 | 10.5 in a line, 0.75 b/t | 11 | Presses itself flat, coils gathered | Sidestep |
+
+**Trick: jump on its head.** After a strike that hit nobody its head lies flat on the ground for 30 t. Land on it: **open 80 t**. **Extras:** spider eyes.
+
+### Bone Vulture
+**It wants its bone back.**
+
+**Look:** a bearded vulture, 1.2 x 1.4, hunched, with a red ring round its eye. Rust red breast and white head, or black with a gold breast.
+**Health** 90. It circles 5 above you and 6 away, at 5.6 b/s. **Curse: Brittle Bones**, falls hurt you twice as much.
+
+| Attack | Timing | Reach | Damage | You see | You do |
+|---|---|---|---|---|---|
+| Swoop | 20/12/30 | A straight line, 1 b/t | 10, throws you 6 up, **curse** | Hangs in the air with its claws open | Sidestep. It sits on the ground afterwards |
+| Drop (every 6 s, with 4 blocks of air above you) | 24/2/22 | 1.7 round the place where the bone lands, about 9 t later | 15 | Climbs above you with a great bone. A ring marks the place | Walk out of the ring |
+| Peck (on the ground) | 12/3/12 | 1.8 | 10 | Stretches up, wings half open | Step back |
+
+**Trick: take the bone.** It lies there for 160 t. Walk over it, and the vulture comes straight down for it: **open 90 t**.
+**Low health:** it can't get higher than a sword reaches. **Extras:** bones.
 
 ---
 

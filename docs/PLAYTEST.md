@@ -261,6 +261,16 @@ You can catch a curse like any beast. It has a gift and a catch.
 
 To meet one at once: `/spellbeasts summon clinger`, `gone_cat` or `glutton_hound`.
 
+**Three more roam the Bookwild,** and nothing roams there but these six. The three new ones can't be caught. Their main attack leaves a curse on you that shows up like a potion effect. It never runs out, and neither milk nor dying ends it. Beat any curse beast to lift it.
+
+| Beast | Its curse | Its trick |
+|---|---|---|
+| **Grudge Goat** | Numb Hands: you hit and mine slower | Sprint at it while it stands on its hind legs |
+| **Pale Adder** | Open Wounds: everything heals you half as much | Let it miss, then jump on its head |
+| **Bone Vulture** | Brittle Bones: falls hurt you twice as much | Take the bone it drops |
+
+To meet one at once: `/spellbeasts summon grudge_goat 3`, `pale_adder 3` or `bone_vulture 3`. `/spellbeasts uncurse` lifts every curse.
+
 ### The Bookwild
 
 Another world: a red forest, a white grove, black spires, golden plains and lakes of black oil, with caves of red wax below.
@@ -379,7 +389,7 @@ Every sound is made of the game's own recordings, lower or higher and several at
 | Kitefox | `beast.kitefox.` ambient, hurt, death, gust, land, **inhale**, **fold**, **whirl**, razor; `power.kitefox` |
 | Riptail | `beast.riptail.` ambient, hurt, death, beg, **tap** |
 | Gravemare | `beast.gravemare.` ambient, hurt, death, gallop, kick, stamp, **neigh**, **snort**, **held** |
-| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale** |
+| Curses | `beast.clinger.` step, hurt, death; `beast.gone_cat.` **hiss**, hurt, death; `power.gone_cat.hide`; `beast.glutton_hound.` belly, bite, hurt, death, **inhale**; `beast.grudge_goat.` bleat, huff, slam, faint, hurt, death; `beast.pale_adder.` **hiss**, strike, pinned, hurt, death; `beast.bone_vulture.` **cry**, swoop, bone_lands, hurt, death |
 | Old Cinder | `boss.old_cinder.` ambient, hurt, death, **growl**, **roar**, **inhale**, **howl** |
 | Long Thunder | `boss.long_thunder.` croak, hurt, death, flap, gust, **call**, **screech**, **inhale**, **charge**; `power.long_thunder.leap` |
 | Grandmother Shell | `boss.grandmother_shell.` ambient, hurt, death, step, **voice** |

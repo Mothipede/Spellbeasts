@@ -53,8 +53,10 @@ public final class PaleAdder extends BeastEntity {
             return null;
         }
         double beside = distance - getBbWidth() / 2;
+        // Who is just running past is less worth its best attack.
+        boolean willBeNear = position().distanceTo(ahead(target, STRIKE.windUp())) < STRIKE.reach() + 1;
         return choose()
-                .add(beside < STRIKE.reach(), STRIKE, 4)
+                .add(beside < STRIKE.reach(), STRIKE, willBeNear ? 5 : 3)
                 .add(beside < SWEEP.reach(), SWEEP, isCrowded() || isAtItsBack(target) ? 7 : 1.5)
                 .add(distance > DARTS_FROM && distance < DARTS_WITHIN, DART, isKeptAway() ? 6 : 3)
                 .pick();
@@ -85,7 +87,7 @@ public final class PaleAdder extends BeastEntity {
             playSound(PaleAdderModule.STRIKE, 1.2F, 1);
         }
         if (STRIKE.isActive(tick)) {
-            strikeInFront(STRIKE, 40);
+            strikeInFront(STRIKE, 50);
         } else if (tick >= STRIKE.windUp() + STRIKE.active() && !hasBitten && isHeadJumpedOn(level)) {
             playSound(PaleAdderModule.PINNED, 1.3F, 1);
             open(PINNED);

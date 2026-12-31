@@ -35,7 +35,7 @@ public final class GrudgeGoat extends BeastEntity {
     /** Farther than its horns reach, because it rises to scare people as much as to hit them. */
     private static final double REARS_WITHIN = 5;
     /** Blocks a tick that it comes forward as its horns come down. */
-    private static final double REAR_STEP = 0.3;
+    private static final double REAR_STEP = 0.45;
 
     /** From this tick of {@link #REAR} on it stands high enough to fall over. */
     private static final int FRIGHTENED_FROM = 5;
