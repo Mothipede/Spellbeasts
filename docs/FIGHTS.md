@@ -239,7 +239,7 @@ The ridge stands up like the hackles of any angry boar: before a charge, while i
 
 | Attack | Timing | Reach | Damage | You see | You do |
 |---|---|---|---|---|---|
-| Rampage (all) | 16/20/8 | 16 at 0.9 b/t, up to three runs, each bends after you 3 degrees a tick | 14 | One scrape | Step aside each time, best with a wall behind you |
+| Rampage (all) | 16/20/8 | 16 at 0.9 b/t, up to three runs, each bends after you 1.5 degrees a tick | 14 | One scrape | Step aside each time, best with a wall behind you |
 | Spin like a top | 20/50/24 | 1.5 round it, after you at 0.34 b/t, turns 4 degrees a tick | 8, twice | On its back, the swords fly out level | Lead it into a wall: it lies there |
 | Quake (all, up to 5.5) | 20/14/26 | 8, a ring along the ground | 12 | Rears up and throws itself on its back, onto the swords | Jump the ring, then run in: for 24 t it is belly up and takes x1.5 |
 

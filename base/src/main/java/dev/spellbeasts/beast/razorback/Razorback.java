@@ -63,7 +63,7 @@ public final class Razorback extends BeastEntity {
     /** Its runs are shorter, so they have to be faster to catch anyone. */
     private static final double RAMPAGE_SPEED = 0.9;
     /** How far these runs bend after their target, in degrees a tick. */
-    private static final float RAMPAGE_TURNS = 3;
+    private static final float RAMPAGE_TURNS = 1.5F;
     /** It looks for walls in steps this long, so that the tusks always end up equally deep in the block. */
     private static final double LOOK = 0.1;
     /** How far a shoulder may brush against something without stopping the charge. */
