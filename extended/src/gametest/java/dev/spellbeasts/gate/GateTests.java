@@ -25,6 +25,7 @@ import net.minecraft.world.item.crafting.BrewingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -69,7 +70,7 @@ public class GateTests {
         helper.assertTrue(!isTold(player, "portal.keys_set"), "the hint came too early");
         use(helper, player, GateModule.GATE_KEY, locks.get(3));
         helper.assertTrue(isTold(player, "portal.keys_set"), "no hint");
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "the key should be in the lock");
+        helper.assertTrue(player.getMainHandItem().is(GateModule.GATE_KEY), "the key should still be there");
         splash(helper, player);
         // The dragon of the test world is alive.
         helper.runAfterDelay(70, () -> {
@@ -89,14 +90,13 @@ public class GateTests {
         });
     }
 
-    /** Only until the portal opens. Or every portal that appears by itself would be four free keys. */
     @GameTest
-    public void aBrokenLockGivesItsKeyBack(GameTestHelper helper) {
+    public void aBrokenLockDropsNoKey(GameTestHelper helper) {
         for (Lock lock : Lock.values()) {
             helper.setBlock(MIDDLE, GateModule.KEY_BLOCK.defaultBlockState().setValue(KeyBlock.LOCK, lock));
             List<ItemStack> drops = Block.getDrops(helper.getBlockState(MIDDLE), helper.getLevel(), helper.absolutePos(MIDDLE), null, null, new ItemStack(Items.IRON_PICKAXE));
             helper.assertTrue(drops.stream().anyMatch(stack -> stack.is(GateModule.KEY_BLOCK_ITEM)), lock + " drops no key block");
-            helper.assertValueEqual(drops.stream().anyMatch(stack -> stack.is(GateModule.GATE_KEY)), lock == Lock.TURNED, "a key from " + lock);
+            helper.assertValueEqual(drops.size(), 1, "drops of " + lock);
         }
         helper.succeed();
     }
@@ -109,15 +109,17 @@ public class GateTests {
         helper.succeed();
     }
 
-    /** One block there is 16 here, the other end stands on the ground, and one comes back to the portal one went in by. */
+    /** One block there is 128 here, the other end stands on the ground, and one comes back to the portal one went in by. */
     @GameTest(maxTicks = 1200)
     public void thereAndBackAgain(GameTestHelper helper) {
         ServerLevel home = helper.getLevel();
         ServerLevel wild = home.getServer().getLevel(BookwildModule.DIMENSION);
         BlockPos first = helper.absolutePos(MIDDLE).offset(4000, 30, 0);
-        BlockPos second = first.offset(100, 0, 0);
-        BlockPos far = first.offset(1600, 0, 0);
-        List.of(first, second, far).forEach(pos -> Gate.build(home, pos));
+        BlockPos second = first.offset(900, 0, 0);
+        BlockPos far = first.offset(12800, 0, 0);
+        // Close enough there for its exact place to be beside the first exit, but it needs one of its own.
+        BlockPos next = first.offset(-1100, 0, 0);
+        List.of(first, second, far, next).forEach(pos -> Gate.build(home, pos));
         helper.succeedWhen(() -> {
             Fixtures.assertInTime(helper, GateTravel.prepare(home, first) & GateTravel.prepare(home, far), "the land never got ready");
             ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
@@ -128,19 +130,66 @@ public class GateTests {
             TeleportTransition back = GateTravel.travel(wild, player, secondExit);
             helper.assertTrue(back.newLevel() == home && back.position().distanceTo(Vec3.atCenterOf(second)) < 6, "came home at " + back.position());
             BlockPos farExit = go(helper, player, home, far);
-            helper.assertTrue(Math.abs(farExit.getX() - firstExit.getX() - 100) <= 32, "1600 blocks should be 100, not " + (farExit.getX() - firstExit.getX()));
+            helper.assertTrue(Math.abs(farExit.getX() - firstExit.getX() - 100) <= 32, "12800 blocks should be 100, not " + (farExit.getX() - firstExit.getX()));
 
-            // A new one there, 50 blocks on, comes out 800 blocks further here.
+            BlockPos nextExit = go(helper, player, home, next);
+            helper.assertTrue(!nextExit.equals(firstExit) && Math.hypot(nextExit.getX() - firstExit.getX(), nextExit.getZ() - firstExit.getZ()) >= 8, "two exits in one place");
+            // In by one and out by the other's exit: that is how one travels.
+            helper.assertValueEqual(go(helper, player, wild, firstExit), first, "exit at home");
+            go(helper, player, home, first);
+            helper.assertValueEqual(go(helper, player, wild, nextExit), next, "exit at home of the next one");
+
+            // A new one there, 50 blocks on, comes out 6400 blocks further here.
             BlockPos built = firstExit.offset(50, 60, 0);
             Gate.build(wild, built);
             BlockPos scaled = GateTravel.scaled(wild, home, built);
-            helper.assertTrue(Math.abs(scaled.getX() - built.getX() * 16) <= 16, "scaled to " + scaled);
-            helper.assertTrue(go(helper, player, wild, built).distManhattan(scaled) < 32 + 400, "a portal built there leads elsewhere");
+            helper.assertTrue(Math.abs(scaled.getX() - built.getX() * 128) <= 128, "scaled to " + scaled);
+            helper.assertTrue(go(helper, player, wild, built).distManhattan(scaled) < 32 + 200, "a portal built there leads elsewhere");
 
             // Broken at the other end: it makes a new one.
             wild.setBlockAndUpdate(farExit, Blocks.AIR.defaultBlockState());
             BlockPos again = go(helper, player, home, far);
             helper.assertTrue(wild.getBlockState(again).is(GateModule.PORTAL), "no new exit");
+            Fixtures.leave(player);
+        });
+    }
+
+    /** The Bookwild ends where the Overworld does, and no trip ends behind a border, also when somebody made it smaller. All in one tick, because other tests are there too. */
+    @GameTest(maxTicks = 1200)
+    public void nobodyComesOutBehindTheBorder(GameTestHelper helper) {
+        ServerLevel home = helper.getLevel();
+        ServerLevel wild = home.getServer().getLevel(BookwildModule.DIMENSION);
+        WorldBorder here = home.getWorldBorder(), there = wild.getWorldBorder();
+        double size = here.getSize(), x = here.getCenterX(), z = here.getCenterZ();
+        BlockPos portal = helper.absolutePos(MIDDLE).offset(0, 30, 6000);
+        Gate.build(home, portal);
+        // Its place at home is behind the small border, in the Bookwild it is within.
+        BlockPos outer = new BlockPos(1900, 100, 1900);
+        wild.getChunk(outer);
+        Gate.build(wild, outer);
+        helper.succeedWhen(() -> {
+            Fixtures.assertInTime(helper, GateTravel.prepare(home, portal), "the land never got ready");
+            ServerPlayer player = Fixtures.player(helper, new Vec3(4, 2, 4));
+            WildBorder.follow(home.getServer());
+            helper.assertTrue(Math.abs(there.getSize() * 128 - here.getSize()) < 1 && there.getSize() > 100000, "the border there is " + there.getSize());
+            for (double edge : new double[] {there.getMinX(), there.getMaxX()}) {
+                BlockPos out = GateTravel.scaled(wild, home, BlockPos.containing(edge, 60, edge));
+                helper.assertTrue(here.isWithinBounds(out), "leads behind the border, to " + out);
+            }
+            go(helper, player, home, portal);
+            try {
+                here.setCenter(0, 0);
+                here.setSize(1000);
+                WildBorder.follow(home.getServer());
+                helper.assertValueEqual(there.getSize(), WildBorder.SMALLEST, "the smallest Bookwild");
+                // By an exit whose place is out there, and by the page or portal one came in by.
+                BlockPos exit = go(helper, player, wild, outer);
+                helper.assertTrue(here.isWithinBounds(exit), "came out behind the border, at " + exit);
+            } finally {
+                here.setCenter(x, z);
+                here.setSize(size);
+                WildBorder.follow(home.getServer());
+            }
             Fixtures.leave(player);
         });
     }
@@ -153,6 +202,7 @@ public class GateTests {
         if (to.dimension() == BookwildModule.DIMENSION) {
             helper.assertValueEqual(Doorways.lastEntry(player).pos(), portal, "the way home");
         }
+        helper.assertTrue(to.getWorldBorder().isWithinBounds(trip.position()), "arrived behind the border at " + trip.position());
         return BlockPos.betweenClosedStream(BlockPos.containing(trip.position()).offset(-5, -4, -5), BlockPos.containing(trip.position()).offset(5, 4, 5))
             .filter(pos -> to.getBlockState(pos).is(GateModule.PORTAL)).map(BlockPos::immutable).findFirst()
             .orElseThrow(() -> helper.assertionException("no portal near " + trip.position()));

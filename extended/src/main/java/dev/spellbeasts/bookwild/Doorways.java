@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.gate.GateModule;
+import dev.spellbeasts.gate.GateTravel;
 import dev.spellbeasts.item.ExtendedItems;
 import dev.spellbeasts.journal.Deed;
 import dev.spellbeasts.places.BuiltPiece;
@@ -205,7 +206,7 @@ public final class Doorways {
         GlobalPos outside = GlobalPos.of(from.dimension(), foot);
         DoorwayLinks links = DoorwayLinks.of(from.getServer());
         DoorwayLinks.Link link = links.from(outside).orElse(null);
-        if (link == null) {
+        if (link == null || !wild.getWorldBorder().isWithinBounds(link.wild())) {
             link = chooseArrival(wild, outside, links);
             links.add(link);
         }
@@ -287,7 +288,7 @@ public final class Doorways {
             BlockState there = level.getBlockState(pos);
             Vec3 spot = there.is(BookwildBlocks.DOORWAY) || there.is(GateModule.PORTAL) ? null
                 : DismountHelper.findSafeDismountLocation(entity.getType(), level, pos, true);
-            if (spot != null) {
+            if (spot != null && level.getWorldBorder().isWithinBounds(spot)) {
                 return spot;
             }
         }
@@ -300,8 +301,8 @@ public final class Doorways {
 
     /** The spires nearest to the same place outside. If there are none, any place will do. Needs no chunks. */
     private static Spires nearestSpires(ServerLevel wild, BlockPos outside) {
-        // Each dimension has its own world border.
-        BlockPos start = wild.getWorldBorder().clampToBounds(outside).atY(48);
+        // As a portal at this place would lead.
+        BlockPos start = GateTravel.scaled(wild.getServer().overworld(), wild, outside).atY(48);
         Pair<BlockPos, Holder<Biome>> found = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.BLACK_SPIRES), start, SPIRE_SEARCH, 32, 64);
         if (found == null || !wild.getWorldBorder().isWithinBounds(found.getFirst())) {
             return new Spires(start, Direction.NORTH);

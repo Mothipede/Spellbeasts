@@ -27,9 +27,9 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class KeyBlock extends Block {
     public enum Lock implements StringRepresentable {
         EMPTY,
-        /** A key has turned in it. Whoever breaks the block gets the key back. */
+        /** Somebody has turned their key in it. */
         TURNED,
-        /** The portal beside it is open, and the key is used up. */
+        /** The portal beside it is open. */
         OPEN;
 
         @Override
@@ -57,7 +57,7 @@ public final class KeyBlock extends Block {
             return super.useItemOn(stack, state, world, pos, user, hand, hit);
         }
         if (world instanceof ServerLevel level && user instanceof ServerPlayer player) {
-            stack.consume(1, player);
+            // The key stays with the player: one is enough for every portal.
             level.setBlockAndUpdate(pos, state.setValue(LOCK, Lock.TURNED));
             level.playSound(null, pos, GateModule.KEY_TURNS, SoundSource.BLOCKS, 1, 1);
             Gate.onKeyTurned(level, pos);
@@ -74,7 +74,7 @@ public final class KeyBlock extends Block {
         }
     }
 
-    /** Once the portal is gone, the key in it is too. */
+    /** Once the portal is gone, it is locked again. */
     @Override
     protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess ticks, BlockPos pos, Direction direction,
                                      BlockPos neighbourPos, BlockState neighbour, RandomSource random) {
