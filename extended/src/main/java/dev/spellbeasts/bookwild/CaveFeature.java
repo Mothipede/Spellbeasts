@@ -34,6 +34,8 @@ public class CaveFeature implements Feature {
     private static final int POOL = 9;
     /** One chunk in so many looks for a place for ore. Most have no cave wall, and get none. */
     private static final int ORE_CHUNKS = 3;
+    /** Every square of so many blocks has one big stalactite or stalagmite, or none. */
+    private static final int CONES = 11;
     /** A way in never opens lower than this, or the lakes would run into it. */
     private static final int DRY_LAND = 45;
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
@@ -172,6 +174,9 @@ public class CaveFeature implements Feature {
         while (free < 14 && level.getBlockState(pos.set(x, y - free, z)).is(Blocks.CAVE_AIR)) {
             free++;
         }
+        if (cone(level, pos, seed, x, y, z, free, true)) {
+            return;
+        }
         if (wax > 0.10) {
             level.setBlock(pos.set(x, y + 1, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
             // Thick wax hangs lower where there is more of it.
@@ -181,8 +186,10 @@ public class CaveFeature implements Feature {
                 level.setBlock(pos.set(x, y - i, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
             if (roll < 0.22 && free > 4) {
-                hang(level, pos, CaveBlocks.WAX_SPIKE, x, y - Math.max(thick, 0), z, roll < 0.10 ? 2 : 1);
+                spike(level, pos, CaveBlocks.RED_SPIKE, x, y - Math.max(thick, 0), z, roll < 0.05 ? 3 : roll < 0.12 ? 2 : 1, true);
             }
+        } else if (roll > 0.94 && noise(seed + 16, x / 7.0, 0, z / 7.0) > 0 && free > 4) {
+            spike(level, pos, CaveBlocks.BLACK_SPIKE, x, y, z, 1 + (int) ((roll - 0.94) * 50), true);
         } else if (roll < 0.10 && noise(seed + 14, x / 8.0, 0, z / 8.0) > 0 && free > 4) {
             hang(level, pos, CaveBlocks.CRIMSON_VINE, x, y, z, Math.min(free - 3, 1 + (int) (random(seed + 21, x, y, z) * 8)));
         }
@@ -199,6 +206,9 @@ public class CaveFeature implements Feature {
             for (int i = y + 1; i < POOL; i++) {
                 level.setBlock(pos.set(x, i, z), BookwildBlocks.INK.defaultBlockState(), Block.UPDATE_CLIENTS);
             }
+            return;
+        }
+        if (!outside && cone(level, pos, seed, x, y + 1, z, room, false)) {
             return;
         }
         double roll = random(seed + 22, x, y, z);
@@ -218,8 +228,8 @@ public class CaveFeature implements Feature {
                 plant = roll < 0.7 ? candles(roll < 0.15 ? Blocks.CANDLE : Blocks.DYED_CANDLE.red(), 2 + (int) (random(seed + 23, x, y, z) * 3)) : null;
             } else if (roll < 0.02) {
                 plant = candles(Blocks.DYED_CANDLE.red(), 3);
-            } else if (roll < 0.06) {
-                plant = CaveBlocks.WAX_SPIKE.defaultBlockState().setValue(HangingBlock.HANGING, false);
+            } else if (roll < 0.09 && room > 4) {
+                spike(level, pos, CaveBlocks.RED_SPIKE, x, y + 1, z, roll < 0.04 ? 2 : 1, false);
             }
         } else if (moss > -0.04) {
             level.setBlock(pos.set(x, y, z), BookwildBlocks.CRIMSON_MOSS.defaultBlockState(), Block.UPDATE_CLIENTS);
@@ -230,13 +240,62 @@ public class CaveFeature implements Feature {
         } else if (roll < 0.028 && !outside) {
             plant = candles(Blocks.DYED_CANDLE.red(), 2 + (int) (roll * 107));
         }
+        if (plant == null && !outside && room > 4 && wax <= 0.10 && roll > 0.5 && roll < 0.55 && noise(seed + 16, x / 7.0, 0, z / 7.0) > 0) {
+            spike(level, pos, CaveBlocks.BLACK_SPIKE, x, y + 1, z, 1 + (int) ((roll - 0.5) * 50), false);
+        }
         if (plant != null) {
             level.setBlock(pos.set(x, y + 1, z), plant, Block.UPDATE_CLIENTS);
         }
     }
 
+    /**
+     * The big stalactites and stalagmites, wide at the rock and ending in a point. One under a ceiling often has one on the floor
+     * below it. {@code y} is the first open block, {@code free} how far it is to the other side.
+     */
+    private static boolean cone(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, int free, boolean hanging) {
+        if (free < 8) {
+            return false;
+        }
+        int cellX = Math.floorDiv(x, CONES), cellZ = Math.floorDiv(z, CONES);
+        for (int i = cellX - 1; i <= cellX + 1; i++) {
+            for (int j = cellZ - 1; j <= cellZ + 1; j++) {
+                if (random(seed + 24, i, 0, j) > 0.5 || random(seed + (hanging ? 25 : 26), i, 0, j) > 0.75) {
+                    continue;
+                }
+                double size = random(seed + 27, i, 0, j);
+                double far = Math.hypot(x - (i + random(seed + 28, i, 0, j)) * CONES, z - (j + random(seed + 29, i, 0, j)) * CONES) / (1.7 + 2 * size);
+                if (far >= 1) {
+                    continue;
+                }
+                boolean red = random(seed + 35, i, 0, j) < 0.5;
+                // Ragged at the sides, and never so long that it closes the way.
+                int length = (int) (Math.min(5 + 8 * size, free * 0.42) * Math.pow(1 - far, 1.3) + 1.2 * random(seed + 36, x, 0, z)), step = hanging ? -1 : 1;
+                Block rock = red ? CaveBlocks.RED_WAX : BookwildBlocks.PRESSED_PAPER;
+                level.setBlock(pos.set(x, y - step, z), rock.defaultBlockState(), Block.UPDATE_CLIENTS);
+                for (int k = 0; k < length; k++) {
+                    level.setBlock(pos.set(x, y + k * step, z), rock.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                int point = far < 0.35 ? 3 : random(seed + 37, x, 0, z) < 0.45 ? 1 + (int) (2 * random(seed + 38, x, 0, z)) : 0;
+                spike(level, pos, red ? CaveBlocks.RED_SPIKE : CaveBlocks.BLACK_SPIKE, x, y + length * step, z, point, hanging);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** {@code y} is the end at the rock. */
+    private static void spike(WorldGenLevel level, BlockPos.MutableBlockPos pos, Block block, int x, int y, int z, int length, boolean hanging) {
+        for (int i = 0; i < length; i++) {
+            if (!level.getBlockState(pos.set(x, hanging ? y - i : y + i, z)).is(Blocks.CAVE_AIR)) {
+                return;
+            }
+            level.setBlock(pos, block.defaultBlockState().setValue(SpikeBlock.HANGING, hanging).setValue(SpikeBlock.THICK, Math.min(length - 1 - i, 2)), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** They aren't lit. A player who lights one has clean air for a while, see {@link CaveSpores}. */
     private static BlockState candles(Block kind, int count) {
-        return kind.defaultBlockState().setValue(CandleBlock.CANDLES, Math.clamp(count, 1, 4)).setValue(CandleBlock.LIT, true);
+        return kind.defaultBlockState().setValue(CandleBlock.CANDLES, Math.clamp(count, 1, 4));
     }
 
     /** One round hall. {@code turn} is the direction in which its way out climbs. */

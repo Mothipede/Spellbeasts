@@ -4,7 +4,9 @@ import com.mojang.authlib.GameProfile;
 import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildItems;
 import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.bookwild.CaveBlocks;
 import dev.spellbeasts.bookwild.CaveSpores;
+import dev.spellbeasts.bookwild.SpikeBlock;
 import dev.spellbeasts.test.Fixtures;
 import java.util.UUID;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -93,11 +95,25 @@ public class CaveTests {
     }
 
     @GameTest
+    public void spikesGetThickerAndFallWithTheirRoot(GameTestHelper helper) {
+        BlockPos root = new BlockPos(1, 1, 1);
+        helper.setBlock(root.below(), Blocks.STONE);
+        for (int i = 0; i < 3; i++) {
+            helper.setBlock(root.above(i), CaveBlocks.RED_SPIKE.defaultBlockState().setValue(SpikeBlock.HANGING, false));
+        }
+        helper.assertBlockProperty(root, SpikeBlock.THICK, 2);
+        helper.assertBlockProperty(root.above(), SpikeBlock.THICK, 1);
+        helper.assertBlockProperty(root.above(2), SpikeBlock.THICK, 0);
+        helper.setBlock(root.below(), Blocks.AIR);
+        helper.succeedWhen(() -> helper.assertBlockPresent(Blocks.AIR, root.above(2)));
+    }
+
+    @GameTest
     public void oreIsAsHardAsObsidian(GameTestHelper helper) {
         BlockState ore = BookwildBlocks.RUNESILVER_ORE.defaultBlockState();
         helper.assertTrue(ore.getDestroySpeed(helper.getLevel(), BlockPos.ZERO) == Blocks.OBSIDIAN.defaultBlockState().getDestroySpeed(helper.getLevel(), BlockPos.ZERO), "hardness");
-        helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(ore), "iron should not be enough");
-        helper.assertTrue(new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(ore), "diamond should do");
+        helper.assertFalse(new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(ore), "diamond should not be enough");
+        helper.assertTrue(new ItemStack(Items.NETHERITE_PICKAXE).isCorrectToolForDrops(ore), "netherite should do");
         helper.assertTrue(new ItemStack(BookwildItems.RUNESILVER_PICKAXE).isCorrectToolForDrops(ore), "runesilver should mine its own ore");
         helper.succeed();
     }

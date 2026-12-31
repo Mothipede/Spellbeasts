@@ -9,7 +9,7 @@ def wj(path, obj):
 # ---------- textures ----------
 gold, mossy, earth = turf(GOLD, 3), moss(MOSS, 5), soil(SOIL, 4)
 save(gold, 'paper_turf_top'); save(side(gold, earth, GOLD, 2, SOIL[0]), 'paper_turf_side'); save(earth, 'paper_soil')
-save(mossy, 'crimson_moss_top'); save(side(mossy, earth, MOSS, 7, SOIL[0]), 'crimson_moss_side'); save(rock(ROCK, 8), 'pressed_paper')
+save(mossy, 'crimson_moss_top'); save(side(mossy, earth, MOSS, 7, SOIL[0]), 'crimson_moss_side')  # caves.py paints the rock
 save(leaves(CRIMSON, 6), 'crimson_leaves'); save(leaves(GILT, 12), 'golden_leaves'); save(leaves(WHITE, 9, .22), 'page_leaves')
 save(bark(BLACK, 2), 'black_log_side'); save(oak([hx('#A0927F'), hx('#B8AB97'), *ramp('#CFC4B1 #DED4C3 #EAE2D3')], 5), 'paper_log_side')
 def rings(edge, r, core):

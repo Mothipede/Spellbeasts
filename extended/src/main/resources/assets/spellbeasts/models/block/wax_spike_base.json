@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cross",
-  "textures": {
-    "cross": "spellbeasts:block/wax_spike_base"
-  }
-}

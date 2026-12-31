@@ -158,7 +158,7 @@ public class BookwildTests {
 
     @GameTest
     public void blocksDropWhatTheyShould(GameTestHelper helper) {
-        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
         for (Block block : BuiltInRegistries.BLOCK) {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
             // These drop nothing, or only by chance or with shears.
@@ -174,8 +174,8 @@ public class BookwildTests {
         }
         helper.assertTrue(drops(helper, BookwildBlocks.PAGE_LEAVES, new ItemStack(Items.SHEARS)).getFirst().is(BookwildBlocks.PAGE_LEAVES.asItem()), "shears should take page leaves");
         BlockState ore = BookwildBlocks.RUNESILVER_ORE.defaultBlockState();
-        helper.assertTrue(pickaxe.isCorrectToolForDrops(ore), "diamond should mine runesilver");
-        helper.assertFalse(new ItemStack(Items.IRON_PICKAXE).isCorrectToolForDrops(ore), "iron should not mine runesilver");
+        helper.assertTrue(pickaxe.isCorrectToolForDrops(ore), "netherite should mine runesilver");
+        helper.assertFalse(new ItemStack(Items.DIAMOND_PICKAXE).isCorrectToolForDrops(ore), "diamond should not mine runesilver");
         helper.assertTrue(new ItemStack(BookwildItems.RUNESILVER_PICKAXE).isCorrectToolForDrops(Blocks.OBSIDIAN.defaultBlockState()), "runesilver should mine obsidian");
         // Counts and enchantments, because a loot table with a wrong key loads without a word and just drops the wrong thing.
         var enchantments = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);

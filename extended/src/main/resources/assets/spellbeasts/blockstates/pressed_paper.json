@@ -1,7 +1,30 @@
 {
   "variants": {
-    "": {
-      "model": "spellbeasts:block/pressed_paper"
-    }
+    "": [
+      {
+        "model": "spellbeasts:block/pressed_paper"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_1"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_2"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_3"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_4"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_5"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_6"
+      },
+      {
+        "model": "spellbeasts:block/pressed_paper_7"
+      }
+    ]
   }
 }
