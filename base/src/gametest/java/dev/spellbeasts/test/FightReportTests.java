@@ -108,6 +108,10 @@ public final class FightReportTests {
     private static final double DEATHS_FOR_ONE = 1 / 3.0;
     /** What the player sees is this many ticks old. */
     private static final int LATE = 7;
+    /** Their aim follows a moving creature this many ticks late and is off by so many degrees, so small and quick ones are hard to hit. */
+    private static final int AIM_LATE = 3;
+    private static final float AIM_OFF = 5;
+    private static final float BOW_OFF = 1.5F;
 
     @GameTest(structure = HitRates.GROUND, maxTicks = AT_MOST, skyAccess = true)
     public void anvilback(GameTestHelper helper) {
@@ -379,6 +383,8 @@ public final class FightReportTests {
         private final Map<Fighter, Attack> doing = new HashMap<>();
         private final Map<Fighter, Boolean> wasWindingUp = new HashMap<>();
         private final Map<Fighter, Deque<Seen>> seen = new HashMap<>();
+        /** Where the middle of each one was in the last ticks, oldest first. */
+        private final Map<Fighter, Deque<Vec3>> middles = new HashMap<>();
         private ServerPlayer player;
         private Legs legs;
         private int ticks;
@@ -479,6 +485,13 @@ public final class FightReportTests {
             // The others of a pack come a moment later.
             healthAtFirst = Math.max(healthAtFirst, (float) creatures.stream().mapToDouble(Fighter::getHealth).sum());
             creatures.forEach(this::watch);
+            for (Fighter creature : creatures) {
+                Deque<Vec3> last = middles.computeIfAbsent(creature, key -> new ArrayDeque<>());
+                last.addLast(creature.getBoundingBox().getCenter());
+                if (last.size() > AIM_LATE + 1) {
+                    last.removeFirst();
+                }
+            }
             if (player.getHealth() < player.getMaxHealth()) {
                 float lost = player.getMaxHealth() - player.getHealth();
                 hurt += lost;
@@ -526,13 +539,23 @@ public final class FightReportTests {
                     arrow.setOwner(player);
                     arrow.setPos(player.getEyePosition());
                     Vec3 to = foe.getBoundingBox().getCenter().subtract(player.getEyePosition());
-                    arrow.shoot(to.x, to.y + to.horizontalDistance() * 0.03, to.z, 3, 0);
+                    Vec3 way = unsteady(to.add(0, to.horizontalDistance() * 0.03, 0), BOW_OFF);
+                    arrow.shoot(way.x, way.y, way.z, 3, 0);
                     helper.getLevel().addFreshEntity(arrow);
                 }
             } else if (foe.getBoundingBox().distanceToSqr(player.getEyePosition()) < ARM * ARM && player.getAttackStrengthScale(0) >= 1) {
-                player.attack(foe);
+                Vec3 eyes = player.getEyePosition();
+                Vec3 blow = unsteady(middles.get(foe).getFirst().subtract(eyes), AIM_OFF).normalize().scale(ARM);
+                if (foe.getBoundingBox().contains(eyes) || foe.getBoundingBox().clip(eyes, eyes.add(blow)).isPresent()) {
+                    player.attack(foe);
+                }
                 player.resetAttackStrengthTicker();
             }
+        }
+
+        private Vec3 unsteady(Vec3 way, float degrees) {
+            float off = degrees * Mth.DEG_TO_RAD;
+            return way.yRot((float) player.getRandom().nextGaussian() * off).add(0, player.getRandom().nextGaussian() * off * way.length(), 0);
         }
 
         /** Out of the line it faces, or straight back from a blow all round, once the player has noticed. */
