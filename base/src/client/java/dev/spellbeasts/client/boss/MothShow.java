@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.nineblades.BladeCarrier;
 import dev.spellbeasts.boss.Show;
 import java.util.ArrayList;
 import java.util.List;
@@ -16,7 +17,7 @@ import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The eyes, blades of light and small moths of The Quiet One. Its picture is drawn by {@code art/kit/Shows.java}. */
+/** The eyes and small moths of The Quiet One, and the blades of light that it and Nine Swords send out. Its picture is drawn by {@code art/kit/Shows.java}. */
 final class MothShow {
     private static final Identifier PICTURE = Spellbeasts.id("textures/entity/show.png");
     private static final RenderType SOLID = RenderTypes.entityCutoutCull(PICTURE);
@@ -39,11 +40,12 @@ final class MothShow {
     }
 
     static Look look(Show show, float age) {
+        boolean isSteel = show.owner() instanceof BladeCarrier;
         int skin = show.owner() instanceof BeastEntity beast ? beast.isRare() ? 2 : beast.showsSecondSkin() ? 1 : 0 : 0;
         List<Quad> quads = new ArrayList<>();
         switch (show.kind()) {
             case EYE -> eye(show, age, skin, quads);
-            case SLASH -> slash(show, age, skin, quads);
+            case SLASH -> slash(show, age, isSteel && skin < 2 ? 0 : skin * 48, isSteel && skin < 2 ? 112 : 96, quads);
             case SWARM -> swarm(show, age, skin, quads);
             default -> whirl(show, age, skin, quads);
         }
@@ -58,13 +60,13 @@ final class MothShow {
         quads.add(new Quad(new Vec3(0, drifts, 0), right, new Vec3(0, show.size() / 3, 0), frame * 48, skin * 32, 48, 32));
     }
 
-    private static void slash(Show show, float age, int skin, List<Quad> quads) {
+    private static void slash(Show show, float age, int left, int top, List<Quad> quads) {
         Vec3 way = show.way();
         Vec3 middle = way.scale(show.size() * Math.min(1, age / show.life())).add(0, 0.7, 0);
         Vec3 right = Vec3.directionFromRotation(0, show.getYRot() + 90).scale(show.wide() * 1.2);
         // One lies flat, and one stands on edge in it, so that it can be seen from everywhere.
-        quads.add(new Quad(middle, right, way.scale(show.wide() * 0.5), skin * 48, 96, 48, 16));
-        quads.add(new Quad(middle.add(0, 0.25, 0), new Vec3(0, show.wide() * 0.75, 0), way.scale(show.wide() * 0.5), skin * 48, 96, 48, 16));
+        quads.add(new Quad(middle, right, way.scale(show.wide() * 0.5), left, top, 48, 16));
+        quads.add(new Quad(middle.add(0, 0.25, 0), new Vec3(0, show.wide() * 0.75, 0), way.scale(show.wide() * 0.5), left, top, 48, 16));
     }
 
     /** In a long cloud from where it comes from. The first are there when the last set off. */

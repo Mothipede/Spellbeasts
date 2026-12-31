@@ -4,7 +4,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.SpellBoss;
 import dev.spellbeasts.boss.Show;
+import dev.spellbeasts.client.ThingRenderer;
+import dev.spellbeasts.client.beast.nineblades.NineBladesClientModule;
+import dev.spellbeasts.client.beast.nineblades.OldBladeRenderer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,11 +62,16 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
     private static final RenderType FLAMES = RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS);
     private static final SpriteId SOUL_FIRE = Sheets.BLOCKS_MAPPER.defaultNamespaceApply("soul_fire_0");
 
+    /** How much of the old blade in its model file sticks out, in blocks. The hilt stays in the ground. */
+    private static final float BLADE = 13 / 16F;
+
     private final BlockModelResolver models;
+    private final ThingRenderer.Model<State> bladeModel;
 
     ShowRenderer(EntityRendererProvider.Context context) {
         super(context);
         models = context.getBlockModelResolver();
+        bladeModel = new ThingRenderer.Model<>(context.bakeLayer(NineBladesClientModule.BLADE_LAYER), root -> state -> { });
     }
 
     /** One block of it: its middle, and how it is turned, in degrees. */
@@ -80,6 +89,12 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
         private final Map<BlockState, BlockModelRenderState> blocks = new HashMap<>();
         MothShow.@Nullable Look moths;
         private @Nullable EntityRenderState echo;
+        /** How large the blade is, or 0 for none, how far it is out of the ground, and how it leans. */
+        private float blade;
+        private float bladeOut;
+        private float bladeYaw;
+        private float bladeLean;
+        private boolean isGolden;
         private Vec3 echoAt = Vec3.ZERO;
     }
 
@@ -101,10 +116,12 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
         state.blocks.clear();
         state.moths = null;
         state.echo = null;
+        state.blade = 0;
         float age = state.ageInTicks;
         switch (show.kind()) {
             case WAVE -> wave(show, state, age);
             case SPIKE -> spike(show, state, age);
+            case BLADE -> blade(show, state, age);
             case FALL -> fall(show, state, age);
             case HOVER -> hover(show, state, age);
             case CHAIN -> chain(show, state, age);
@@ -198,6 +215,27 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
             Vec3 at = up.scale((i + 0.5) * height - (1 - risen) * (show.size() + 0.3));
             add(state, show.block(), at, show.getYRot() + (chance(show.getId(), i) - 0.5F) * 24, show.wide(), 0, width, height * 1.03F);
         }
+    }
+
+    private static void blade(Show show, State state, float age) {
+        state.blade = show.size();
+        state.bladeOut = risen(age, show.life());
+        state.bladeYaw = show.getYRot();
+        state.bladeLean = show.wide();
+        state.isGolden = show.owner() instanceof SpellBoss boss && boss.isRare();
+    }
+
+    private void drawBlade(State state, PoseStack pose, SubmitNodeCollector collector) {
+        float scale = state.blade / BLADE;
+        pose.pushPose();
+        pose.rotateDegrees(Axis.YP, -state.bladeYaw);
+        pose.rotateDegrees(Axis.XP, state.bladeLean);
+        pose.translate(0, state.blade * (state.bladeOut - 1), 0);
+        // Point up, the other way round than any other model.
+        pose.scale(-scale, scale, -scale);
+        pose.translate(0, BLADE - 1.501F, 0);
+        collector.submitModel(bladeModel, state, pose, state.isGolden ? OldBladeRenderer.GOLD : OldBladeRenderer.TEXTURE, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
+        pose.popPose();
     }
 
     /** A lump of a few blocks grown together. Fire trails behind one that burns. */
@@ -302,6 +340,9 @@ final class ShowRenderer extends EntityRenderer<Show, ShowRenderer.State> {
         if (!state.flames.isEmpty()) {
             Vec3 right = Vec3.directionFromRotation(0, camera.yRot + 90);
             collector.submitCustomGeometry(pose, FLAMES, (last, buffer) -> state.flames.forEach(flame -> draw(flame, right, last, buffer)));
+        }
+        if (state.blade > 0) {
+            drawBlade(state, pose, collector);
         }
         if (state.moths != null) {
             MothShow.draw(state.moths, state.lightCoords, pose, collector);

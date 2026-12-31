@@ -34,6 +34,8 @@ public final class Show extends Fleeting {
         WAVE,
         /** Shoots up out of the ground, {@code size} blocks high, leaning {@code wide} degrees the way it looks, and sinks in the end. */
         SPIKE,
+        /** As a spike, but one great old blade, point first. */
+        BLADE,
         /** Flies in a bow from {@code from} and arrives at the end of its life, {@code size} blocks large. */
         FALL,
         /** Hangs in the air, {@code size} blocks large, after it has come up out of the ground {@code from} there. */

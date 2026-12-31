@@ -4,7 +4,8 @@ import java.awt.image.BufferedImage;
 
 /**
  * What The Quiet One fills the room with, in one picture of 256 x 128 pixels: an eye that opens in five pictures of 48 x 32, one row
- * for each of its looks, then for each look a crescent of 48 x 16, and behind these a wing of 8 x 8 for the small moths.
+ * for each of its looks, then for each look a crescent of 48 x 16, and behind these a wing of 8 x 8 for the small moths. In the last
+ * row is the crescent of steel of Nine Swords.
  */
 final class Shows {
     private static final int EYE_WIDTH = 48, EYE_HEIGHT = 32, FRAMES = 5;
@@ -26,6 +27,8 @@ final class Shows {
             for (int x = 0; x < 48; x++) for (int y = 0; y < 16; y++) set(img, look * 48 + x, 96 + y, crescent(LOOKS[look], x + 0.5 - 24, y + 0.5));
             for (int x = 0; x < 8; x++) for (int y = 0; y < 8; y++) set(img, 144 + look * 8 + x, 96 + y, wing(LOOKS[look], x, y));
         }
+        int[] steel = {Ramp.hex("#2A201C"), Ramp.hex("#B4552E"), Ramp.hex("#A9B0B4"), Ramp.hex("#F4F6F4")};
+        for (int x = 0; x < 48; x++) for (int y = 0; y < 16; y++) set(img, x, 112 + y, crescent(steel, x + 0.5 - 24, y + 0.5));
         Main.save(img, Mods.asset("textures/entity/show.png"));
     }
 
