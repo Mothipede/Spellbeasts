@@ -40,7 +40,7 @@ public final class LairPictures implements FabricClientGameTest {
             BeastGroup.SNOW, List.of("snowy_plains", "old_growth_pine_taiga", "frozen_ocean"));
     /** More to look at than what every lair shows: from and to in the coordinates of the first piece. */
     private static final Map<BeastGroup, int[][]> VIEWS = new java.util.EnumMap<>(Map.of(
-            BeastGroup.DESERT, new int[][] {{13, 5, -8, 20, 1, 5}, {20, 2, -3, 20, 1, 6}, {20, 3, 15, 20, -3, 24}, {60, 16, 20, 20, 3, 46}, {-10, 9, 80, 20, 3, 50}, {31, 5, 36, 18, 3, 58},
+            BeastGroup.DESERT, new int[][] {{20, 62, 38, 20, 0, 40}, {38, 5, 6, 14, 1, 40}, {2, 7, 60, 22, 0, 45}, {13, 5, -8, 20, 1, 5}, {20, 2, -3, 20, 1, 6}, {20, 3, 15, 20, -3, 24}, {60, 16, 20, 20, 3, 46}, {-10, 9, 80, 20, 3, 50}, {31, 5, 36, 18, 3, 58},
                     {38, 7, 92, 18, 2, 66}, {19, -11, 33, 27, -12, 34}, {26, -11, 38, 18, -8, 56}, {20, -11, 42, 20, -4, 60}, {20, -11, 50, 20, 6, 57}, {29, -10, 60, 8, -7, 48}},
             BeastGroup.PLAINS, new int[][] {{26, 2, 21, 26, 1, 30}, {25, 0, 28, 18, -5, 36}, {18, -5, 41, 26, -4, 56}, {26, -4, 45, 27, -2, 62}, {32, -3, 64, 18, -5, 46},
                     {18, -5, 54, 15, -6, 54}, {2, 8, 44, 27, 10, 58}},
