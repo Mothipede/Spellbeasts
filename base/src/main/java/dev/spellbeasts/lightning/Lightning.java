@@ -48,7 +48,7 @@ public final class Lightning {
     }
 
     /**
-     * It does nothing at all: even a "visual only" vanilla bolt scrapes the rust off copper
+     * Drawn like a vanilla bolt, but it does nothing at all: even a "visual only" vanilla bolt scrapes the rust off copper
      * and sets off lightning rods. On the client it doesn't flicker or light up the whole sky, because several can fall
      * in a second.
      */
