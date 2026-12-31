@@ -33,6 +33,8 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 - **Behind it:** the attacks that reach there weigh more.
 - Wind-ups never get shorter, and a trick always opens it. Bosses keep their phases and don't get impatient.
 
+**Every beast's set:** one plain hit or charge, two of the common types (breath, fan of shots, shock ring, spin, burst, rain, three in a row, haul) and one attack that is its own. A rare one has a second one of its own. Attacks of the same kind are about as hard on every beast.
+
 | Beast | Health | You won't leave it alone | You keep away |
 |---|---|---|---|
 | Anvilback | 200 | stamp; rare: quake | boulder; rare: spin, rockslide |
@@ -42,7 +44,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Goldwing | 130 | rare: whirl | feathers; rare: storm, reap |
 | Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
 | Hushmoth | 100 | needle, mirage; rare: gale | scale cloud; rare: brood |
-| Ice bear | 120 | breath; rare: slam | slide; rare: shake |
+| Ice bear | 120 | slam, breath | ice wall behind you, and then a slide; rare: right through the wall |
 | Kitefox | 150 | whirl; rare: downburst | gust and dive; rare: razor |
 | Lava lizard | 150 | tail, which throws you to where its fire reaches | furnace, spit; rare: pounce, eruption |
 | Leadtoad | 160 | heavy instead of the hop that opens it; rare: lash, quake | high hop, tongue |
