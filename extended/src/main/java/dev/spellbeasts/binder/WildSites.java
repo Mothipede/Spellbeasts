@@ -10,7 +10,9 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 public final class WildSites {
     static final StructureType<WildSiteStructure> SITE = Registry.register(BuiltInRegistries.STRUCTURE_TYPE, Spellbeasts.id("wild_site"),
             () -> WildSiteStructure.CODEC);
-    static final StructurePieceType RUIN = piece("wild_ruin", RuinPiece::new);
+    static final StructurePieceType CHAPEL = piece("wild_ruin", ChapelRuin::new);
+    static final StructurePieceType OBSERVATORY = piece("wild_observatory", ObservatoryRuin::new);
+    static final StructurePieceType KEEP = piece("wild_keep", KeepRuin::new);
     static final StructurePieceType ARENA = piece("wild_arena", WildArenaPiece::new);
 
     private static StructurePieceType piece(String path, StructurePieceType.ContextlessType type) {

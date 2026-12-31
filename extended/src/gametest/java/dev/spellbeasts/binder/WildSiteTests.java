@@ -1,21 +1,38 @@
 package dev.spellbeasts.binder;
 
+import com.mojang.authlib.GameProfile;
+import dev.spellbeasts.Spellbeasts;
+import dev.spellbeasts.bookwild.BookwildModule;
+import dev.spellbeasts.bookwild.CaveSpores;
 import dev.spellbeasts.lair.LairTests;
 import dev.spellbeasts.places.PlaceTests;
+import dev.spellbeasts.test.Fixtures;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.RandomState;
+import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** The ruins with their dungeons and the open arenas of the Bookwild, each built on level earth. */
 public final class WildSiteTests {
@@ -23,16 +40,32 @@ public final class WildSiteTests {
     private static final BlockPos ARENA = new BlockPos(48001, 80, 1);
     /** Ticks until the land is loaded. */
     private static final int LOADING = 20;
-    private static final int RUIN_MIDDLE = RuinPiece.SIZE / 2;
+    private static final int RUIN_MIDDLE = ArchivistRuin.SIZE / 2;
     private static final int ARENA_MIDDLE = WildArenaPiece.SIZE / 2;
 
     @GameTest(maxTicks = 400)
-    public void dungeonHasItsPeopleAndAWayInAndOut(GameTestHelper helper) {
-        onLevelEarth(helper, RUIN, RuinPiece.SIZE, level -> {
-            RuinPiece ruin = new RuinPiece(RUIN, Direction.EAST);
+    public void chapelLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
+        checkDungeon(helper, RUIN, new ChapelRuin(RUIN, Direction.EAST), -22, 12);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void observatoryLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
+        BlockPos corner = RUIN.offset(0, 0, 600);
+        checkDungeon(helper, corner, new ObservatoryRuin(corner, Direction.NORTH), -22, 8);
+    }
+
+    @GameTest(maxTicks = 400)
+    public void keepLeadsToItsPeopleAndOutAgain(GameTestHelper helper) {
+        BlockPos corner = RUIN.offset(0, 0, 900);
+        checkDungeon(helper, corner, new KeepRuin(corner, Direction.SOUTH), -21, 12);
+    }
+
+    /** @param y with z the place of its innermost room */
+    private static void checkDungeon(GameTestHelper helper, BlockPos corner, ArchivistRuin ruin, int y, int z) {
+        onLevelEarth(helper, corner, ArchivistRuin.SIZE, level -> {
             BoundingBox box = build(level, ruin);
             BlockPos gate = ruin.world(RUIN_MIDDLE, 0, 3);
-            BlockPos archive = ruin.world(RUIN_MIDDLE, -22, 12);
+            BlockPos archive = ruin.world(RUIN_MIDDLE, y, z);
 
             Set<BlockPos> in = LairTests.walk(level, box, gate);
             List<BlockPos> chests = BlockPos.betweenClosedStream(box).filter(pos -> level.getBlockState(pos).getBlock() instanceof ChestBlock)
@@ -41,13 +74,13 @@ public final class WildSiteTests {
             for (BlockPos chest : chests) {
                 helper.assertTrue(BlockPos.betweenClosedStream(chest.offset(-2, -1, -2), chest.offset(2, 0, 2)).anyMatch(in::contains), "Nobody gets to the chest at " + chest);
             }
-            helper.assertTrue(in.contains(archive), "One should get from the gate down to the archive");
-            helper.assertTrue(LairTests.walk(level, box, archive).contains(gate), "One should get from the archive back up to the gate");
+            helper.assertTrue(in.contains(archive), "One should get from the gate down to the innermost room");
+            helper.assertTrue(LairTests.walk(level, box, archive).contains(gate), "One should get from the innermost room back up to the gate");
 
             List<Binder> people = level.getEntitiesOfClass(Binder.class, AABB.of(box));
             helper.assertValueEqual(people.size(), 6, "Archivists");
             for (Binder binder : people) {
-                helper.assertTrue(binder.getY() < RUIN.getY() - 10, "They should hide below, not at " + binder.position());
+                helper.assertTrue(binder.getY() < corner.getY() - 5, "They should hide below, not at " + binder.position());
                 helper.assertTrue(in.contains(binder.blockPosition()), "Nobody gets to the Archivist at " + binder.position());
             }
         });
@@ -80,14 +113,76 @@ public final class WildSiteTests {
     }
 
     @GameTest(maxTicks = 600)
-    public void stairsOfTheRuinJoinInEveryDirection(GameTestHelper helper) {
+    public void stairsOfAllRuinsJoinInEveryDirection(GameTestHelper helper) {
         BlockPos corner = RUIN.offset(0, 0, 300);
-        onLevelEarth(helper, corner, RuinPiece.SIZE, level -> {
+        onLevelEarth(helper, corner, ArchivistRuin.SIZE, level -> {
             for (Direction ahead : Direction.Plane.HORIZONTAL) {
-                PlaceTests.stairsJoin(helper, level, "ruin " + ahead + ": ", build(level, new RuinPiece(corner, ahead)));
-                ground(level, corner, RuinPiece.SIZE);
+                for (var kind : ArchivistRuin.KINDS) {
+                    ArchivistRuin ruin = kind.apply(corner, ahead);
+                    PlaceTests.stairsJoin(helper, level, ruin.getClass().getSimpleName() + " " + ahead + ": ", build(level, ruin));
+                    ground(level, corner, ArchivistRuin.SIZE);
+                }
             }
         });
+    }
+
+    /** Counts what would fit where in a wide area, and takes a breath in one of the real dungeons. */
+    @GameTest(maxTicks = 1200)
+    public void everyPartHasAnArenaAndNoDungeonHasSpores(GameTestHelper helper) {
+        ServerLevel wild = helper.getLevel().getServer().getLevel(BookwildModule.DIMENSION);
+        var structures = wild.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        var placement = (RandomSpreadStructurePlacement) wild.registryAccess().lookupOrThrow(Registries.STRUCTURE_SET)
+                .getOrThrow(ResourceKey.create(Registries.STRUCTURE_SET, Spellbeasts.id("wild_sites"))).value().placement();
+        Map<String, Integer> found = new TreeMap<>();
+        ChunkGenerator generator = wild.getChunkSource().getGenerator();
+        RandomState random = wild.getChunkSource().randomState();
+        StructureStart ruin = null;
+        for (int x = -9; x <= 9; x++) {
+            for (int z = -9; z <= 9; z++) {
+                ChunkPos chunk = placement.getPotentialStructureChunk(wild.getSeed(), x * placement.spacing(), z * placement.spacing());
+                for (String name : List.of("archivist_ruin", "open_arena")) {
+                    var structure = structures.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id(name)));
+                    // A test world has no structures of its own.
+                    StructureStart start = structure.value().generate(structure, wild.dimension(), wild.registryAccess(), generator, generator.getBiomeSource(),
+                            random.createClimateSampler(SamplerContext.EMPTY_UNCACHED), random, wild.getStructureTemplateManager(), wild.getSeed(), chunk, wild, structure.value().biomes()::contains);
+                    if (start != null) {
+                        BlockPos middle = start.getBoundingBox().getCenter();
+                        found.merge(start.getPieces().getFirst().getClass().getSimpleName(), 1, Integer::sum);
+                        found.merge(name + " in " + wild.getBiome(middle).unwrapKey().orElseThrow().identifier().getPath(), 1, Integer::sum);
+                        if (start.getPieces().getFirst() instanceof ArchivistRuin) {
+                            ruin = start;
+                        }
+                    }
+                }
+            }
+        }
+        System.out.println("WILD SITES that fit in 361 places: " + found);
+        for (var part : List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.INK_FEN, BookwildModule.BLACK_SPIRES, BookwildModule.GOLDEN_PLAINS)) {
+            helper.assertTrue(found.containsKey("open_arena in " + part.identifier().getPath()), "No arena in " + part.identifier());
+        }
+        for (var kind : ArchivistRuin.KINDS) {
+            String name = kind.apply(BlockPos.ZERO, Direction.NORTH).getClass().getSimpleName();
+            helper.assertTrue(found.containsKey(name), "No " + name);
+        }
+
+        // All of them have the ladder in the middle, and a room at this height in front of it.
+        BlockPos room = ((ArchivistRuin) ruin.getPieces().getFirst()).world(RUIN_MIDDLE, -20, 14);
+        wild.getChunk(ruin.getChunkPos().x(), ruin.getChunkPos().z()).setStartForStructure(ruin.getStructure(), ruin);
+        wild.getChunk(room).addReferenceForStructure(ruin.getStructure(), ruin.getChunkPos().pack());
+        BlockPos.betweenClosed(room, room.above(2)).forEach(pos -> wild.setBlockAndUpdate(pos, Blocks.AIR.defaultBlockState()));
+        ServerPlayer player = Fixtures.player(wild, Vec3.atBottomCenterOf(room), new GameProfile(UUID.randomUUID(), "delver"));
+        for (int i = 0; i < 20; i++) {
+            CaveSpores.second(wild, player);
+        }
+        int inside = CaveSpores.breathed(player);
+        player.snapTo(room.getX(), 12, room.getZ() + 70);
+        wild.getChunk(player.blockPosition());
+        CaveSpores.second(wild, player);
+        int outside = CaveSpores.breathed(player);
+        Fixtures.leave(player);
+        helper.assertValueEqual(inside, 0, "seconds of spores in the dungeon");
+        helper.assertValueEqual(outside, 1, "seconds of spores in the rock beside it");
+        helper.succeed();
     }
 
     private static void onLevelEarth(GameTestHelper helper, BlockPos corner, int size, Consumer<ServerLevel> test) {

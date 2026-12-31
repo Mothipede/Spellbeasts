@@ -1,34 +1,20 @@
 package dev.spellbeasts.binder;
 
-import dev.spellbeasts.Spellbeasts;
-import dev.spellbeasts.beast.BeastEntity;
-import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.RuinBlocks;
 import dev.spellbeasts.lair.Rooms;
 import dev.spellbeasts.lair.Rooms.Room;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
-import net.minecraft.world.level.block.LadderBlock;
-import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.LecternBlock;
-import net.minecraft.world.level.block.LightBlock;
 import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
-import net.minecraft.world.level.storage.loot.LootTable;
 
 /**
  * A hall of the Archivists that something huge has torn open, and the dungeon below it where they hide now. A red carpet leads
@@ -37,10 +23,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
  * <p>Below are a guard room at the foot of the ladder, a stair, and the round archive. A stone with an old rune hangs in chains in
  * its middle. The beds are on one side of it and the vault on the other.
  */
-final class RuinPiece extends SitePiece {
-    static final int SIZE = 61;
-    private static final int M = SIZE / 2;
-
+final class ChapelRuin extends ArchivistRuin {
     // Above the ground
     /** The walls of the hall, from the front to the tower. */
     private static final int WIDE = 8;
@@ -75,30 +58,19 @@ final class RuinPiece extends SitePiece {
     /** How far round the pillars of the archive stand, in degrees from ahead on both sides. */
     private static final int[] PILLARS = {22, 67, 113, 158};
 
-    private static final Mix WALL = Mix.of(RuinBlocks.BLACK_BRICKS);
-    private static final Mix TORN = Mix.of(RuinBlocks.BLACK_BRICKS, RuinBlocks.CRACKED_BLACK_BRICKS);
-    private static final Mix SMOOTH = Mix.of(RuinBlocks.SMOOTH_BLACK_STONE);
-    private static final Block STEPS = RuinBlocks.BLACK_BRICK_STAIRS;
     private static final Block RED = Blocks.STAINED_GLASS.pick(DyeColor.RED);
-    private static final ResourceKey<LootTable> LOOT = ResourceKey.create(Registries.LOOT_TABLE, Spellbeasts.id("chests/fortress"));
-    private static final int STAY_WITHIN = 14;
 
-    RuinPiece(BlockPos corner, Direction ahead) {
-        super(WildSites.RUIN, corner, SIZE, 26, 36, ahead, 0);
+    ChapelRuin(BlockPos corner, Direction ahead) {
+        super(WildSites.CHAPEL, corner, ahead);
     }
 
-    RuinPiece(CompoundTag tag) {
-        super(WildSites.RUIN, SIZE, 26, 36, tag);
+    ChapelRuin(CompoundTag tag) {
+        super(WildSites.CHAPEL, tag);
     }
 
     @Override
     double fromYard(int x, int z) {
         return Math.min(away(x, z, M - WIDE - 3, FRONT - 6, M + WIDE + 3, BACK_WALL), Math.hypot(x - M, z - TOWER) - TOWER_OUT - 2);
-    }
-
-    @Override
-    Block soil(Block turf) {
-        return BookwildBlocks.PAPER_SOIL;
     }
 
     @Override
@@ -118,16 +90,14 @@ final class RuinPiece extends SitePiece {
         for (int x = 0; x < SIZE; x++) {
             for (int z = 0; z < SIZE; z++) {
                 if (isHere(chunk, x, z)) {
-                    rubble(level, chunk, x, z);
+                    rubble(level, chunk, x, z, (x - M - 9) * 0.9, (z - STRUCK_Z - 1) * 0.62);
                 }
             }
         }
-        gate(level, chunk);
+        gate(level, chunk, FRONT, this::left);
         fallen(chunk, stones(level, chunk, SMOOTH));
-        hatch(level, chunk);
-        // No soil, or a tree could grow in front of the gate.
-        trail(level, chunk, Mix.of(BookwildBlocks.PRESSED_PAPER, RuinBlocks.BLACK_BRICKS),
-                new Way(1.8, 3, new double[] {M - 5, 0, 0}, new double[] {M - 2, 0, 4}, new double[] {M, 0, FRONT - 1}));
+        hatch(level, chunk, HATCH, GUARD_FLOOR);
+        wayToGate(level, chunk, FRONT);
     }
 
     // The ruin
@@ -156,11 +126,7 @@ final class RuinPiece extends SitePiece {
 
     private void ground(WorldGenLevel level, BoundingBox chunk, int x, int z) {
         boolean isTower = fromTower(x, z) <= TOWER_IN;
-        boolean isCourt = z < FRONT && z >= 1 && Math.abs(x - M) <= WIDE + 1 && (Math.abs(x - M) <= 3 || noise(x, z, 4, 14) + 0.06 * z > 0.5);
-        if (isCourt) {
-            // Paving in front of the gate, more and more broken the further out.
-            put(level, chunk, RuinBlocks.BLACK_BRICKS, x, top(x, z) - 1, z);
-        }
+        court(level, chunk, x, z, FRONT);
         if (!isTower && !isInHall(x, z) || isOvergrown(x, z)) {
             return;
         }
@@ -256,65 +222,6 @@ final class RuinPiece extends SitePiece {
         limb(chunk, paint, new double[] {M + 13, 0.5, 30, 1.6}, new double[] {M + 17, 1, 34, 1.4}, new double[] {M + 19, 0.8, 39, 1.1}, new double[] {M + 18, 1.5, 43, 0.6});
     }
 
-    /** What came down, in heaps on both sides of the broken wall. */
-    private void rubble(WorldGenLevel level, BoundingBox chunk, int x, int z) {
-        double from = Math.hypot((x - M - 9) * 0.9, (z - STRUCK_Z - 1) * 0.62);
-        double high = 3.4 * Math.exp(-from * from / 22) + 2.4 * (noise(x, z, 3, 12) - 0.62);
-        int y = top(x, z);
-        if (high < 0.35 || Math.abs(x - M) <= 2 || from > 8 || y == ELSEWHERE) {
-            return;
-        }
-        int full = (int) high;
-        for (int up = 0; up < full; up++) {
-            if (isFree(level, chunk, x, y + up, z)) {
-                mix(level, chunk, TORN, x, y + up, z);
-            }
-        }
-        if (high - full > 0.5 && isFree(level, chunk, x, y + full, z)) {
-            put(level, chunk, RuinBlocks.BLACK_BRICK_SLAB, x, y + full, z);
-        }
-    }
-
-    /** A keyhole, as at the hold: round above, with a slot that gets wider towards the ground. */
-    private static double fromKeyhole(int x, int y) {
-        int across = Math.abs(x - M);
-        return Math.min(Math.hypot(across, y - 7) - 2.7, Math.max(across - 1 - 0.3 * Math.max(0, 5 - y), y - 6));
-    }
-
-    private void gate(WorldGenLevel level, BoundingBox chunk) {
-        for (int x = M - 5; x <= M + 5; x++) {
-            for (int y = 0; y <= 11; y++) {
-                double away = fromKeyhole(x, y);
-                if (away <= 0) {
-                    put(level, chunk, Blocks.AIR, x, y, FRONT);
-                } else if (away <= 1 && y <= left(x, FRONT)) {
-                    put(level, chunk, RuinBlocks.SMOOTH_BLACK_STONE, x, y, FRONT);
-                }
-            }
-        }
-    }
-
-    // The way down
-
-    private void hatch(WorldGenLevel level, BoundingBox chunk) {
-        fill(level, chunk, RuinBlocks.SMOOTH_BLACK_STONE, M - 2, -1, HATCH - 1, M + 2, -1, HATCH + 1);
-        fill(level, chunk, Blocks.WOOL.red(), M - 1, -1, HATCH - 1, M + 1, -1, HATCH - 1);
-        for (int x = M - 1; x <= M + 1; x++) {
-            // One of them was left open.
-            put(level, chunk, Blocks.DARK_OAK_TRAPDOOR.defaultBlockState().setValue(TrapDoorBlock.FACING, BACK).setValue(TrapDoorBlock.HALF, Half.TOP)
-                    .setValue(TrapDoorBlock.OPEN, x == M), x, -1, HATCH);
-            for (int y = GUARD_FLOOR; y <= -2; y++) {
-                put(level, chunk, Blocks.LADDER.defaultBlockState().setValue(LadderBlock.FACING, BACK), x, y, HATCH);
-            }
-        }
-        // Somebody lights it every day.
-        put(level, chunk, Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, false), M + 2, 0, HATCH + 1);
-    }
-
-    private static Room box(double x0, double z0, double x1, double z1, int y0, int y1) {
-        return (x, y, z) -> Math.max(Math.max(y0 - y, y - y1), Math.max(Math.max(x0 - x, x - x1), Math.max(z0 - z, z - z1)));
-    }
-
     // The dungeon
 
     /** The lowest free block. It falls from the guard room to the archive. */
@@ -338,12 +245,12 @@ final class RuinPiece extends SitePiece {
         archive(level, chunk);
         beds(level, chunk);
         vault(level, chunk);
-        binder(level, chunk, BinderModule.GUARD, M - 2, GUARD_FLOOR, TOWER - 2);
-        binder(level, chunk, BinderModule.SCRIBE, M, DEEP, ARCHIVE - 8);
-        binder(level, chunk, BinderModule.CATCHER, M + 6, DEEP, ARCHIVE + 4);
-        binder(level, chunk, BinderModule.GUARD, M - 6, DEEP, ARCHIVE + 4);
-        binder(level, chunk, BinderModule.GUARD, BEDS + 1, DEEP, ARCHIVE);
-        binder(level, chunk, BinderModule.CATCHER, VAULT - 1, DEEP, ARCHIVE);
+        binder(level, chunk, BinderModule.GUARD, M - 2, GUARD_FLOOR, TOWER - 2, ARCHIVE);
+        binder(level, chunk, BinderModule.SCRIBE, M, DEEP, ARCHIVE - 8, ARCHIVE);
+        binder(level, chunk, BinderModule.CATCHER, M + 6, DEEP, ARCHIVE + 4, ARCHIVE);
+        binder(level, chunk, BinderModule.GUARD, M - 6, DEEP, ARCHIVE + 4, ARCHIVE);
+        binder(level, chunk, BinderModule.GUARD, BEDS + 1, DEEP, ARCHIVE, ARCHIVE);
+        binder(level, chunk, BinderModule.CATCHER, VAULT - 1, DEEP, ARCHIVE, ARCHIVE);
     }
 
     private void wall(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
@@ -399,12 +306,6 @@ final class RuinPiece extends SitePiece {
         }
     }
 
-    private void light(WorldGenLevel level, BoundingBox chunk, int x, int y, int z) {
-        if (isFree(level, chunk, x, y, z)) {
-            put(level, chunk, Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15), x, y, z);
-        }
-    }
-
     private void guardRoom(WorldGenLevel level, BoundingBox chunk) {
         for (int side : new int[] {-1, 1}) {
             hang(level, chunk, M + 3 * side, GUARD_FLOOR + 4, TOWER, 1);
@@ -417,14 +318,7 @@ final class RuinPiece extends SitePiece {
     private void archive(WorldGenLevel level, BoundingBox chunk) {
         ledge(level, chunk, STEPS, Half.BOTTOM, false, DEEP, M - 4, ARCHIVE - 2, M + 4, ARCHIVE + 2);
         fill(level, chunk, RuinBlocks.SMOOTH_BLACK_STONE, M - 3, DEEP, ARCHIVE - 1, M + 3, DEEP, ARCHIVE + 1);
-        for (int side = -3; side <= 3; side++) {
-            // Its lower end broke off slantwise.
-            for (int up = side > 1 ? 1 : 0; up <= 8; up++) {
-                for (int deep = -1; deep <= 1; deep++) {
-                    put(level, chunk, deep != 0 && OldRunes.isCarved(0, side, up - 1) ? RuinBlocks.OLD_RUNE : RuinBlocks.PALE_STONE, M + side, DEEP + 2 + up, ARCHIVE + deep);
-                }
-            }
-        }
+        runeStone(level, chunk, 0, M, DEEP + 2, ARCHIVE, true);
         for (int side : new int[] {-2, 2}) {
             fill(level, chunk, Blocks.IRON_CHAIN, M + side, DEEP + 11, ARCHIVE, M + side, DEEP + 12, ARCHIVE);
         }
@@ -445,9 +339,7 @@ final class RuinPiece extends SitePiece {
     private void beds(WorldGenLevel level, BoundingBox chunk) {
         for (int end : new int[] {-1, 1}) {
             for (int x : new int[] {BEDS - 2, BEDS, BEDS + 2}) {
-                BlockState bed = Blocks.BED.red().defaultBlockState().setValue(BedBlock.FACING, end > 0 ? AHEAD : BACK);
-                put(level, chunk, bed.setValue(BedBlock.PART, BedPart.FOOT), x, DEEP, ARCHIVE + 4 * end);
-                put(level, chunk, bed.setValue(BedBlock.PART, BedPart.HEAD), x, DEEP, ARCHIVE + 5 * end);
+                bed(level, chunk, end > 0 ? AHEAD : BACK, x, DEEP, ARCHIVE + 4 * end);
             }
             for (int x : new int[] {BEDS - 1, BEDS + 1}) {
                 put(level, chunk, Blocks.BARREL, x, DEEP, ARCHIVE + 5 * end);
@@ -489,12 +381,5 @@ final class RuinPiece extends SitePiece {
         }
         loot(level, chunk, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, Direction.WEST), LOOT, VAULT + 5, DEEP + 1, ARCHIVE);
         hang(level, chunk, VAULT, DEEP + 4, ARCHIVE, 3);
-    }
-
-    private void binder(WorldGenLevel level, BoundingBox chunk, EntityType<? extends Binder> type, int x, int y, int z) {
-        settle(level, chunk, type, BeastEntity.wildLevel(level, world(x, y, z)), x, y, z, binder -> {
-            binder.setHomeTo(world(M, DEEP, ARCHIVE), STAY_WITHIN + 8);
-            binder.standGuard();
-        });
     }
 }
