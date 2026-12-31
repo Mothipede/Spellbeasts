@@ -59,7 +59,8 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Rock beetle | 170 | bite; rare: shatter | rush, spew; rare: rockfall, rampage |
 | Scorpion | 125 | burrow; rare: whirl | burrow; rare: venom |
 | Squid | 140 | whirl; rare: grasp | jet, dart; rare: ink rain |
-| Stormheron | 115 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps; rare: cage, march, dive |
+| Stormheron (spell boss) | 250 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps, cage, march, dive |
+| Nine Swords (spell boss) | 260, takes 0.7 of the damage | horns, or rolls over onto whoever stands beside it | gallop, clods, its own blades from the ground |
 | Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
 | Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
@@ -137,7 +138,8 @@ Every beast has two skins, A and B, with the same shape and movements. Which one
 | Emberwolf | charred black | rust brown | blue fire, on black or on ash | x1.2 |
 | Razorback | brown | grey | black or dark red, red eyes, three razors | x1.15 |
 | Goldwing | black and white | black and grey | black or dark brown, long gold blades in wings and tail | x1.5 |
-| Stormheron | storm blue with a comb of quills | black as night | the tall shape of Long Thunder, with long sparking quills on head and neck | x1.35 |
+| Stormheron | the tall shape of Long Thunder, storm blue with long sparking quills | black as night | white, with black and gold flight feathers | x1.15 |
+| Nine Swords | dark brown | red brown | white, with golden swords and black horns | x1.15 |
 | Anvilback | iron | bronze | charred and glowing inside, a helmet, spikes, a hammer in its crown | x1.15 |
 | Quarrymole | dark brown | clay brown | black or slate blue, a miner's cap with a light, shovels in its back | x1.25 |
 | Hushmoth | ash grey | bark brown | black or ash, the hems of its wings on fire | x1.35 |

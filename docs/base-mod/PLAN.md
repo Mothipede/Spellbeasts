@@ -50,6 +50,7 @@ moth wanted a simple one before the playtest. A book in the game's own book scre
 - Your first find gives you the book. You can also make it from a book and a bone. It belongs to the player, so losing it or dying costs nothing.
 - **Sharing:** use the book on another player. It only adds what they were missing.
 - It lists every beast that has a land, so new ones get a page by themselves. They need a `journal.spellbeasts.<id>.signs` line in `base/src/main/lang/journal.json`.
+- **Spell bosses** have a chapter of their own, Legends. Their name and a big framed picture show from the start, because moth wants the player to know that such creatures exist. Lands and enchantments stay hidden like for the others.
 - My picks: the hidden name, the recipe, the texts.
 
 ## Groups, beasts and enchantments
@@ -57,7 +58,7 @@ The map items are natural things that you find without going to that land first:
 
 | Group (`BeastGroup`) | Map item (settled with moth, 30 December 2026) | Beasts and what they give |
 |---|---|---|
-| Water: oceans, rivers, beaches | kelp | Riptail: Impaling, Aqua Affinity, Depth Strider. Stormheron: Channeling, Lure, Luck of the Sea. **New squid**: Riptide, Loyalty, Respiration |
+| Water: oceans, rivers, beaches | kelp | Riptail: Impaling, Aqua Affinity, Depth Strider, Luck of the Sea. Squid: Riptide, Loyalty, Respiration, Channeling. Penguin, from the Cold Lands: Lure |
 | Grasslands: plains and savanna | wheat seeds | Rattlequill: Thorns, Sweeping Edge. Razorback: Sharpness, Lunge |
 | Forests: all kinds, cherry, pale garden | leaf litter | **New owl**: Protection. Stag (was Mending Stag): Power, Punch, Infinity |
 | Wetlands: swamps, mangroves, mushroom islands | brown mushroom | Gravemare: Smite. **New newt**, which grows its tail back: Mending |
@@ -71,6 +72,22 @@ The map items are natural things that you find without going to that land first:
 
 The End has no beast, so everything can be earned before the Ender Dragon. That is 26 beasts: 15 finished, the Switchtail, and 10 new ones. The squid can reuse the design of the boss Father Fathom.
 
+## Spell bosses (moth, 31 December 2026)
+Found like any other beast, but rarer than the rare ones. A win gives **2 levels on up to 4 items**.
+
+| Boss | Its lands | Gives | State |
+|---|---|---|---|
+| Stormheron | water, wetlands, mountains | Fortune, Looting, Feather Falling | in the mod |
+| Nine Swords (`nine_blades`) | grasslands, meadows, cold lands | Sharpness, Sweeping Edge, Thorns | in the mod |
+| Grandmother Shell | dry lands, jungles, forests | Protection, Unbreaking, Power | new look drawn, waits for moth |
+| The Quiet One | upper caves | Efficiency, Swift Sneak, Silk Touch | new look drawn, waits for moth |
+| Crystal centipede, no name yet | deep caves | Efficiency, Density, Bane of Arthropods | first look drawn, waits for moth |
+| Old Cinder | Nether | Fire Protection, Fire Aspect, Soul Speed | new look drawn, waits for moth |
+
+- **How often:** each beaten lair makes one likelier in every lair that nobody has been to. On average there are 27 lairs from one boss to the next, never more than 40 (`spellBossAfterAtMost` in the config). My numbers.
+- **Super rare version:** 1 boss in 20. White and gold, the same attacks, only stronger. It gives a trophy of its own (drawn, waits for moth).
+- The Stormheron of before is gone as an ordinary beast. What was its rare version is the boss.
+
 ## Fights
 - Always hostile, and they attack on sight. They are not pets and not Pokémon.
 - Balanced for **diamond** gear. A very good player can manage in iron. If in doubt, too strong rather than too weak.
@@ -78,7 +95,7 @@ The End has no beast, so everything can be earned before the Ender Dragon. That 
 - Beasts live only in lairs and Archivist cages. They no longer roam at night.
 
 ## Rare versions
-About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords in Extended). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
+About 1 lair in 20. **Still clearly the same animal**, but scarier: a Razorback with one huge razor on its back and one on each side (moth kept the nine swords for the boss Nine Swords). Never swap in another animal. 2 or 3 extra attacks, half as much health again, slightly more damage, and a win gives **2 levels on up to 2 items**.
 
 ## Looks
 Dangerous, not cute. moth's favourite is the boss Nine Swords.

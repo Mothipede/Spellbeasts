@@ -11,6 +11,8 @@
 
 After that, swap `emberwolf` for any other name the command suggests. `bat` is your bat. `dart_frog` pulls you in with its tongue and kicks you away.
 
+**Spell bosses:** `/spellbeasts summon stormheron` and `/spellbeasts summon nine_blades` (Nine Swords). They move into ordinary lairs now and then, rarer than the rare beasts, and a win gives two levels on up to four items. `/spellbeasts rare stormheron` shows the super rare white one.
+
 Every beast has two skins. `/spellbeasts compare bat` puts them side by side, usual and rare. Which one you meet is chance. The Archivists and the Keymaster have two as well.
 
 ## The real way, from an empty world
