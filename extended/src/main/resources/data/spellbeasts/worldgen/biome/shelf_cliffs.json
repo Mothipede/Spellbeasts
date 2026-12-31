@@ -3,12 +3,12 @@
   "downfall": 0.0,
   "has_precipitation": false,
   "effects": {
-    "water_color": "#1a1420"
+    "water_color": "#1d1513"
   },
   "carvers": [],
   "attributes": {
-    "minecraft:visual/sky_color": "#7d86a0",
-    "minecraft:visual/fog_color": "#dfc194",
+    "minecraft:visual/sky_color": "#957a6b",
+    "minecraft:visual/fog_color": "#cf9f72",
     "minecraft:visual/fog_end_distance": 220.0,
     "minecraft:visual/ambient_particles": {
       "modifier": "append",
@@ -52,7 +52,9 @@
     [
       "spellbeasts:bookcases"
     ],
-    [],
+    [
+      "spellbeasts:caves"
+    ],
     [],
     [],
     [
@@ -68,8 +70,8 @@
     [],
     [
       "spellbeasts:cliff_trees",
-      "spellbeasts:patch_page_grass",
-      "spellbeasts:inkcaps"
+      "spellbeasts:red_flowers",
+      "spellbeasts:golden_grass"
     ]
   ]
 }

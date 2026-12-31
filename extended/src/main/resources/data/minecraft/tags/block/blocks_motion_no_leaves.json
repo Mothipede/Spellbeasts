@@ -1,5 +1,6 @@
 {
   "values": [
+    "spellbeasts:red_wax",
     "spellbeasts:crimson_book",
     "spellbeasts:navy_book",
     "spellbeasts:moss_book",
@@ -17,6 +18,8 @@
     "spellbeasts:water_tank",
     "spellbeasts:scale_plate",
     "spellbeasts:ink_pool",
-    "spellbeasts:key_stand"
+    "spellbeasts:key_stand",
+    "spellbeasts:crimson_moss",
+    "spellbeasts:black_log"
   ]
 }

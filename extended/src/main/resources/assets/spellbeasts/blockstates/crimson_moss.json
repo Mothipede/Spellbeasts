@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "spellbeasts:block/crimson_moss"
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss",
+        "y": 90
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss",
+        "y": 180
+      },
+      {
+        "model": "spellbeasts:block/crimson_moss",
+        "y": 270
+      }
+    ]
+  }
+}

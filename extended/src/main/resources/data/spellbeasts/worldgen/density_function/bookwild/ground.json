@@ -27,9 +27,9 @@
           "left": {
             "type": "minecraft:add",
             "left": "spellbeasts:bookwild/mood",
-            "right": -0.21
+            "right": -0.1
           },
-          "right": 17.0
+          "right": 14.0
         }
       },
       "first": {
@@ -68,7 +68,7 @@
           }
         }
       },
-      "second": 54.0
+      "second": "spellbeasts:bookwild/far_land"
     },
     "second": {
       "type": "minecraft:add",

@@ -28,26 +28,17 @@
       "type": "minecraft:condition",
       "if_true": {
         "type": "minecraft:biome",
-        "biome_is": "spellbeasts:blank_page"
+        "biome_is": "spellbeasts:black_spires"
       },
       "then_run": {
         "type": "minecraft:condition",
         "if_true": {
-          "type": "minecraft:y_above",
-          "anchor": {
-            "absolute": 42
-          },
-          "surface_depth_multiplier": 0,
-          "add_stone_depth": false
+          "type": "minecraft:not",
+          "invert": "minecraft:on_floor"
         },
         "then_run": {
           "type": "minecraft:block",
-          "result_state": {
-            "id": "spellbeasts:page_block",
-            "properties": {
-              "axis": "y"
-            }
-          }
+          "result_state": "spellbeasts:pressed_paper"
         }
       }
     },
@@ -69,7 +60,7 @@
           },
           {
             "type": "minecraft:block",
-            "result_state": "minecraft:mud"
+            "result_state": "spellbeasts:pressed_paper"
           }
         ]
       }
@@ -95,7 +86,7 @@
           },
           {
             "type": "minecraft:block",
-            "result_state": "minecraft:mud"
+            "result_state": "spellbeasts:pressed_paper"
           }
         ]
       }

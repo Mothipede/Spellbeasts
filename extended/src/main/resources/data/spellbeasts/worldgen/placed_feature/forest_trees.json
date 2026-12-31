@@ -1,11 +1,9 @@
 {
-  "feature": "spellbeasts:paper_trees",
+  "feature": "spellbeasts:red_forest_trees",
   "placement": [
     {
-      "type": "minecraft:noise_based_count",
-      "noise_to_count_ratio": 10,
-      "noise_factor": 60.0,
-      "noise_offset": 0.4
+      "type": "minecraft:count",
+      "count": 6
     },
     {
       "type": "minecraft:in_square"

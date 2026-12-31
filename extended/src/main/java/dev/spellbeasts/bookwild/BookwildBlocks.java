@@ -17,6 +17,7 @@ import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.LeafLitterBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SaplingBlock;
@@ -88,6 +89,18 @@ public final class BookwildBlocks {
     public static final Block INKCAP = ModBlocks.register("inkcap", PaperPlantBlock::new, plant().lightLevel(state -> 6));
     public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
+    // The land's own trees and plants. They have nothing to do with books.
+    public static final Block BLACK_LOG = ModBlocks.register("black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED);
+    public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD);
+    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", Block::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F));
+    public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block WHITE_LILY = ModBlocks.register("white_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block GOLDEN_BELL = ModBlocks.register("golden_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block CRIMSON_LITTER = ModBlocks.register("crimson_litter", LeafLitterBlock::new, plant().replaceable());
+
     public static final Block RUNESILVER_ORE = ModBlocks.register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).requiresCorrectToolForDrops().strength(4.0F, 6.0F).sound(BlockSoundSets.WOOD));
     public static final Block RUNESILVER_BLOCK = ModBlocks.register("runesilver_block", Block::new,
@@ -116,6 +129,12 @@ public final class BookwildBlocks {
     private static Block book(String colour, MapColor mapColor) {
         return ModBlocks.register(colour + "_book", BookBlock::new, BlockBehaviour.Properties.of()
             .mapColor(mapColor).strength(1.0F).sound(BlockSoundSets.CHISELED_BOOKSHELF).ignitedByLava());
+    }
+
+    private static Block leaves(String name, MapColor colour) {
+        return ModBlocks.register(name, p -> new UntintedParticleLeavesBlock(0.01F, BookwildModule.PAGE_SCRAP, Optional.empty(), p),
+            paper().mapColor(colour).strength(0.2F).randomTicks().sound(BlockSoundSets.CHERRY_LEAVES).noOcclusion()
+                .isSuffocating((state, level, pos) -> false).isRedstoneConductor((state, level, pos) -> false).pushReaction(PushReaction.POPPED));
     }
 
     private static BlockBehaviour.Properties wood() {

@@ -3,21 +3,10 @@
   "downfall": 0.0,
   "has_precipitation": false,
   "effects": {
-    "water_color": "#1a1420"
+    "water_color": "#1d1513"
   },
   "carvers": [],
   "attributes": {
-    "minecraft:visual/ambient_particles": {
-      "modifier": "append",
-      "argument": [
-        {
-          "particle": {
-            "type": "spellbeasts:page_scrap"
-          },
-          "probability": 0.0015
-        }
-      ]
-    },
     "minecraft:audio/ambient_sounds": {
       "loop": "spellbeasts:ambient.bookwild.forest",
       "additions": {
@@ -37,15 +26,18 @@
         "min_delay": 12000,
         "max_delay": 24000
       }
-    }
+    },
+    "minecraft:visual/sky_color": "#b58d74",
+    "minecraft:visual/fog_color": "#dbad80"
   },
   "features": [
     [],
-    [],
+    [
+      "spellbeasts:caves"
+    ],
     [],
     [],
     [
-      "spellbeasts:forest_finds",
       "spellbeasts:way_out"
     ],
     [],
@@ -54,9 +46,9 @@
     [],
     [
       "spellbeasts:forest_trees",
-      "spellbeasts:wax_blooms",
-      "spellbeasts:patch_page_grass",
-      "spellbeasts:inkcaps"
+      "spellbeasts:red_flowers",
+      "spellbeasts:forest_ferns",
+      "spellbeasts:golden_grass"
     ]
   ]
 }

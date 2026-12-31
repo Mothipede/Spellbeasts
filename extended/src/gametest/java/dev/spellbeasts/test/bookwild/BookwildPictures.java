@@ -46,7 +46,7 @@ public class BookwildPictures implements FabricClientGameTest {
     /** Side of the square of chunks that is timed on each seed. */
     private static final int SIDE = 14;
     private static final int SPOTS_PER_BIOME = 3;
-    private static final int RENDER_DISTANCE = 10;
+    static final int RENDER_DISTANCE = 10;
     /** Length of the flight over new land. */
     private static final int JOURNEY = 320;
 
@@ -274,12 +274,12 @@ public class BookwildPictures implements FabricClientGameTest {
     }
 
     /** Puts the camera at a spot in the Bookwild. */
-    private static void look(TestSingleplayerContext world, double x, double y, double z, float yaw, float pitch) {
+    static void look(TestSingleplayerContext world, double x, double y, double z, float yaw, float pitch) {
         world.getServer().runCommand("gamemode spectator @p");
         world.getServer().runCommand(String.format(Locale.ROOT, "execute in spellbeasts:bookwild run tp @p %.2f %.2f %.2f %.1f %.1f", x, y, z, yaw, pitch));
     }
 
-    private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
+    static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name) {
         // Only after the client has moved, or it would count the chunks of the place before.
         world.getConnection().waitForClientboundPackets();
         context.waitFor(BookwildPictures::hasLandInView, 20 * 90);
@@ -305,11 +305,11 @@ public class BookwildPictures implements FabricClientGameTest {
         return true;
     }
 
-    private record View(double x, double y, double z, float yaw) {
+    record View(double x, double y, double z, float yaw) {
     }
 
     /** A place on the ground in this biome with nothing close in front of it. In the cliffs, one that looks at a bookcase. */
-    private static View findView(ServerLevel level, ResourceKey<Biome> biome, int index) {
+    static View findView(ServerLevel level, ResourceKey<Biome> biome, int index) {
         BlockPos start = new BlockPos(index * 700 - 300, 48, index * 450);
         Pair<BlockPos, Holder<Biome>> found = level.findClosestBiome3d(b -> b.is(biome), start, 2000, 32, 64);
         BlockPos centre = found == null ? start : found.getFirst();

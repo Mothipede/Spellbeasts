@@ -1,0 +1,264 @@
+package dev.spellbeasts.bookwild;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.WorldGenLevel;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CandleBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.feature.Feature;
+
+/**
+ * The caves of the Bookwild: one level of round halls just under the land, joined by wide passages, with slopes that lead down
+ * from the open. They are for wandering through, not for digging, so nothing lies deeper than {@link #FLOOR}.
+ *
+ * <p>Every cell of {@link #CELL} blocks has one hall, joined to those of the next cells. That is worked out from the world seed
+ * and the place alone, and each chunk changes only its own blocks, so it doesn't matter in which order chunks are made.
+ *
+ * <p>Terrain can't do this: the world fills every hole below its sea level with ink.
+ */
+public class CaveFeature implements Feature {
+    public static final MapCodec<CaveFeature> CODEC = MapCodec.unit(new CaveFeature());
+
+    private static final int CELL = 96;
+    private static final int FLOOR = 8;
+    /** Rock that always stays between a cave and the land or the ink above it. */
+    private static final int ROOF = 6;
+    /** A way in never opens lower than this, or the lakes would run into it. */
+    private static final int DRY_LAND = 45;
+    private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
+
+    @Override
+    public MapCodec<CaveFeature> codec() {
+        return CODEC;
+    }
+
+    @Override
+    public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
+        int seed = Long.hashCode(level.getSeed());
+        Hall[][] halls = new Hall[4][4];
+        int cellX = Math.floorDiv(origin.getX(), CELL) - 1, cellZ = Math.floorDiv(origin.getZ(), CELL) - 1;
+        for (int i = 0; i < 4; i++) {
+            for (int j = 0; j < 4; j++) {
+                halls[i][j] = Hall.of(seed, cellX + i, cellZ + j);
+            }
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = origin.getX(); x < origin.getX() + 16; x++) {
+            for (int z = origin.getZ(); z < origin.getZ() + 16; z++) {
+                int land = level.getHeight(Heightmap.Types.OCEAN_FLOOR_WG, x, z);
+                column(level, pos, seed, halls, x, z, land);
+            }
+        }
+        return true;
+    }
+
+    private static void column(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, Hall[][] halls, int x, int z, int land) {
+        // Bent a little, so that no passage is straight and no hall is a circle.
+        double bentX = x + 15 * noise(seed, x / 29.0, 0, z / 29.0) + 5 * noise(seed + 1, x / 9.0, 0, z / 9.0);
+        double bentZ = z + 15 * noise(seed + 2, x / 29.0, 0, z / 29.0) + 5 * noise(seed + 3, x / 9.0, 0, z / 9.0);
+        double room = 0;
+        double slope = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 3; j++) {
+                Hall hall = halls[i][j];
+                double far = Math.hypot(bentX - hall.x, bentZ - hall.z);
+                room = Math.max(room, dome(far / hall.wide) * hall.tall);
+                room = Math.max(room, dome(toLine(bentX, bentZ, hall, halls[i + 1][j]) / 6.5) * 8);
+                room = Math.max(room, dome(toLine(bentX, bentZ, hall, halls[i][j + 1]) / 6.5) * 8);
+            }
+        }
+        for (Hall[] row : halls) {
+            for (Hall hall : row) {
+                slope = Math.max(slope, hall.way(bentX, bentZ));
+            }
+        }
+        double low = FLOOR + 5 + 9 * noise(seed + 4, x / 34.0, 0, z / 34.0);
+        double middle = low + 4;
+        int bottom = Mth.floor(middle - Math.min(room * 0.45, 7)), top = Mth.floor(middle + room * 0.75);
+        bottom = Math.max(bottom, FLOOR - 2);
+        top = Math.min(top, land - ROOF);
+        double pillar = room > 11 ? noise(seed + 5, x / 9.0, 0, z / 9.0) : 0;
+        if (room >= 1.5 && top - bottom >= 3) {
+            for (int y = bottom; y < top; y++) {
+                // Pillars of rock in the wide halls, thin in the middle and wide at both ends.
+                double up = 2.0 * (y - bottom) / (top - bottom) - 1;
+                if (pillar > 0.39 - 0.14 * up * up) {
+                    continue;
+                }
+                // Lumps on the walls and the ceiling.
+                double bump = 3.2 * noise(seed + 6, x / 6.0, y / 6.0, z / 6.0) + 6 * noise(seed + 7, x / 13.0, y / 11.0, z / 13.0);
+                if (y < bottom + 1 || top - y > bump && room > 1.5 + Math.max(0, bump) * 0.3) {
+                    dig(level, pos.set(x, y, z));
+                }
+            }
+        }
+        // The way in: a slope from the open to the hall.
+        if (slope > 0 && land > DRY_LAND && !level.getBiome(pos.set(x, land, z)).is(BookwildModule.SHELF_CLIFFS)) {
+            double height = slope;
+            int foot = Mth.floor(height);
+            double wide = 5.5 + 2 * noise(seed + 8, x / 8.0, 0, z / 8.0);
+            for (int y = Math.max(foot, 4); y < Math.min(land + 1, height + wide); y++) {
+                dig(level, pos.set(x, y, z));
+            }
+        }
+        dress(level, pos, seed, x, z, land);
+    }
+
+    private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.is(BookwildBlocks.PRESSED_PAPER) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS)) {
+            level.setBlock(pos, AIR, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    /** Goes down one column and puts moss, wax and plants on every floor and ceiling in it. */
+    private static void dress(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int z, int land) {
+        double wax = noise(seed + 9, x / 26.0, 0, z / 26.0) + 0.35 * noise(seed + 10, x / 6.0, 0, z / 6.0);
+        double moss = noise(seed + 11, x / 21.0, 0, z / 21.0) + 0.35 * noise(seed + 12, x / 5.0, 0, z / 5.0);
+        int ceiling = -1;
+        boolean above = false;
+        for (int y = Math.min(land + 1, 60); y > 2; y--) {
+            boolean here = level.getBlockState(pos.set(x, y, z)).is(Blocks.CAVE_AIR);
+            if (here && !above) {
+                ceiling = y;
+                if (y < land - 1) {
+                    ceiling(level, pos, seed, x, y, z, wax);
+                }
+            } else if (!here && above && ceiling - y >= 2) {
+                floor(level, pos, seed, x, y, z, ceiling - y, wax, moss, ceiling >= land - 1);
+            }
+            above = here;
+        }
+    }
+
+    private static void ceiling(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, double wax) {
+        if (level.getBlockState(pos.set(x, y + 1, z)).is(BookwildBlocks.SHELF_PLANKS)) {
+            return;
+        }
+        double roll = random(seed + 20, x, y, z);
+        int free = 0;
+        while (free < 14 && level.getBlockState(pos.set(x, y - free, z)).is(Blocks.CAVE_AIR)) {
+            free++;
+        }
+        if (wax > 0.10) {
+            level.setBlock(pos.set(x, y + 1, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
+            // Thick wax hangs lower where there is more of it.
+            int thick = (int) (Math.max(0, noise(seed + 13, x / 3.5, 0, z / 3.5) - 0.12) * 26 * Math.min(1, (wax - 0.10) * 6));
+            thick = Math.min(thick, free - 5);
+            for (int i = 0; i < thick; i++) {
+                level.setBlock(pos.set(x, y - i, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            if (roll < 0.22 && free > 4) {
+                hang(level, pos, CaveBlocks.WAX_SPIKE, x, y - Math.max(thick, 0), z, roll < 0.10 ? 2 : 1);
+            }
+        } else if (roll < 0.10 && noise(seed + 14, x / 8.0, 0, z / 8.0) > 0 && free > 4) {
+            hang(level, pos, CaveBlocks.CRIMSON_VINE, x, y, z, Math.min(free - 3, 1 + (int) (random(seed + 21, x, y, z) * 8)));
+        }
+    }
+
+    private static void hang(WorldGenLevel level, BlockPos.MutableBlockPos pos, Block block, int x, int y, int z, int length) {
+        for (int i = 0; i < length; i++) {
+            level.setBlock(pos.set(x, y - i, z), block.defaultBlockState().setValue(HangingBlock.TIP, i == length - 1), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static void floor(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, int room, double wax, double moss, boolean outside) {
+        double roll = random(seed + 22, x, y, z);
+        BlockState plant = null;
+        if (wax > 0.10 && !outside) {
+            if (wax > 0.16) {
+                level.setBlock(pos.set(x, y, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            // Candles grow where wax dripped for long, in groups and on stumps.
+            double group = noise(seed + 15, x / 3.0, 0, z / 3.0);
+            if (group > 0.17 && room > 5) {
+                int stump = (int) ((group - 0.17) * 16);
+                for (int i = 1; i <= stump; i++) {
+                    level.setBlock(pos.set(x, y + i, z), CaveBlocks.RED_WAX.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+                y += stump;
+                plant = roll < 0.7 ? candles(roll < 0.15 ? Blocks.CANDLE : Blocks.DYED_CANDLE.red(), 2 + (int) (random(seed + 23, x, y, z) * 3)) : null;
+            } else if (roll < 0.02) {
+                plant = candles(Blocks.DYED_CANDLE.red(), 3);
+            } else if (roll < 0.06) {
+                plant = CaveBlocks.WAX_SPIKE.defaultBlockState().setValue(HangingBlock.HANGING, false);
+            }
+        } else if (moss > -0.04) {
+            level.setBlock(pos.set(x, y, z), BookwildBlocks.CRIMSON_MOSS.defaultBlockState(), Block.UPDATE_CLIENTS);
+            plant = roll < 0.13 ? BookwildBlocks.CRIMSON_GRASS.defaultBlockState() : roll < 0.16 ? BookwildBlocks.CRIMSON_FERN.defaultBlockState()
+                : roll < 0.17 ? BookwildBlocks.WHITE_LILY.defaultBlockState() : roll > 0.98 ? BookwildBlocks.INKCAP.defaultBlockState() : null;
+        } else if (roll < 0.028 && !outside) {
+            plant = candles(Blocks.DYED_CANDLE.red(), 2 + (int) (roll * 107));
+        }
+        if (plant != null) {
+            level.setBlock(pos.set(x, y + 1, z), plant, Block.UPDATE_CLIENTS);
+        }
+    }
+
+    private static BlockState candles(Block kind, int count) {
+        return kind.defaultBlockState().setValue(CandleBlock.CANDLES, Math.clamp(count, 1, 4)).setValue(CandleBlock.LIT, true);
+    }
+
+    /** One round hall. {@code turn} is the direction in which its way out climbs. */
+    private record Hall(double x, double z, double wide, double tall, double turn, boolean hasWay) {
+        /** Blocks a way out climbs for each block it goes along. */
+        private static final double CLIMB = 0.62;
+        private static final int LONG = 100;
+
+        static Hall of(int seed, int cellX, int cellZ) {
+            double size = random(seed + 32, cellX, 0, cellZ);
+            return new Hall((cellX + 0.25 + 0.5 * random(seed + 30, cellX, 0, cellZ)) * CELL, (cellZ + 0.25 + 0.5 * random(seed + 31, cellX, 0, cellZ)) * CELL,
+                15 + 13 * size, 14 + 12 * size, random(seed + 33, cellX, 0, cellZ) * Math.PI * 2, random(seed + 34, cellX, 0, cellZ) < 0.85);
+        }
+
+        /** How high the floor of the way out is at this place, or below 0 beside it. */
+        double way(double px, double pz) {
+            if (!hasWay) {
+                return -1;
+            }
+            double along = (px - x) * Math.cos(turn) + (pz - z) * Math.sin(turn), beside = Math.abs((pz - z) * Math.cos(turn) - (px - x) * Math.sin(turn));
+            // Round at the sides, like a trodden path.
+            return along < 0 || along > LONG || beside > 4.5 ? -1 : FLOOR + 3 + along * CLIMB + beside * beside * 0.09;
+        }
+    }
+
+    /** 1 in the middle, 0 from the edge on, with steep sides like a dome. */
+    private static double dome(double far) {
+        return far >= 1 ? 0 : Math.sqrt(1 - far * far);
+    }
+
+    private static double toLine(double x, double z, Hall a, Hall b) {
+        double dx = b.x - a.x, dz = b.z - a.z, t = Math.clamp(((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz), 0, 1);
+        return Math.hypot(x - a.x - t * dx, z - a.z - t * dz);
+    }
+
+    /** From 0 to 1, always the same for the same place. */
+    private static double random(int seed, int x, int y, int z) {
+        int h = seed * 1274126177 ^ x * 374761393 + y * 668265263 + z * 1103515245;
+        h = (h ^ h >>> 13) * 1274126177;
+        h = (h ^ h >>> 15) * 668265263;
+        return ((h ^ h >>> 16) & 0xFFFF) / 65536.0;
+    }
+
+    private static double smooth(double t) {
+        return t * t * (3 - 2 * t);
+    }
+
+    /** Smooth noise from -0.5 to 0.5. */
+    private static double noise(int seed, double x, double y, double z) {
+        int x0 = Mth.floor(x), y0 = Mth.floor(y), z0 = Mth.floor(z);
+        double tx = smooth(x - x0), ty = smooth(y - y0), tz = smooth(z - z0);
+        double low = Mth.lerp2(tx, tz, random(seed, x0, y0, z0), random(seed, x0 + 1, y0, z0), random(seed, x0, y0, z0 + 1), random(seed, x0 + 1, y0, z0 + 1));
+        if (ty == 0) {
+            return low - 0.5;
+        }
+        double high = Mth.lerp2(tx, tz, random(seed, x0, y0 + 1, z0), random(seed, x0 + 1, y0 + 1, z0), random(seed, x0, y0 + 1, z0 + 1), random(seed, x0 + 1, y0 + 1, z0 + 1));
+        return Mth.lerp(ty, low, high) - 0.5;
+    }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "spellbeasts:white_tree_big",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.75,
+      "feature": {
+        "feature": "spellbeasts:white_tree_grand",
+        "placement": []
+      }
+    }
+  ]
+}

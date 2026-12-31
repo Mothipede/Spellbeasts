@@ -5,7 +5,7 @@
   "name": "Spellbeasts Extended tests",
   "environment": "*",
   "entrypoints": {
-    "main": ["dev.spellbeasts.test.ExtendedTestMod", "dev.spellbeasts.test.bookwild.CaveDrafts"],
+    "main": ["dev.spellbeasts.test.ExtendedTestMod"],
     "fabric-gametest": [$tests],
     "fabric-client-gametest": [
       "dev.spellbeasts.binder.DuelPictures",
@@ -21,8 +21,9 @@
       "dev.spellbeasts.test.NightHunterScenes",
       "dev.spellbeasts.test.PowerScenes",
       "dev.spellbeasts.test.TrackPictures",
-      "dev.spellbeasts.test.bookwild.BookwildPictures",
-      "dev.spellbeasts.test.bookwild.CavePictures"
+      "dev.spellbeasts.test.bookwild.BookwildLooks",
+      "dev.spellbeasts.test.bookwild.CavePictures",
+      "dev.spellbeasts.test.bookwild.BookwildPictures"
     ]
   },
   "depends": {
