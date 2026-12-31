@@ -202,7 +202,7 @@ public final class Journey implements FabricClientGameTest {
         context.waitTicks(100);
         server.runOnServer(running -> {
             ServerPlayer player = player(running);
-            check(player.getInventory().getItem(1).isEmpty(), "The map is used up at the entrance");
+            check(player.getInventory().getItem(1).is(Items.FILLED_MAP), "At the entrance the map is a normal map of the land");
             check(beasts(player).size() >= 1, "Something lives in the lair");
             Spellbeasts.LOGGER.info("JOURNEY met {}", beasts(player));
             player.getInventory().setSelectedSlot(0);
