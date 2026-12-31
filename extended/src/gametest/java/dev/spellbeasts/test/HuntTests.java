@@ -107,7 +107,8 @@ public final class HuntTests {
         // Checked at the end, so that a failure can't leave the clock or the settings changed for the other tests.
         List<String> found = new ArrayList<>();
         Runnable night = () -> Fixtures.run(player, "time set " + (DUSK - 3));
-        GameTestSequence sequence = helper.startSequence().thenWaitUntil(() -> {
+        // The hunts have to see the day first. Until then it may still be the night of the test before.
+        GameTestSequence sequence = helper.startSequence().thenIdle(2).thenWaitUntil(() -> {
             field.assertReady();
             helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
         }).thenExecute(() -> {
