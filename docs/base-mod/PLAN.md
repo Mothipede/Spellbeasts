@@ -14,6 +14,7 @@ Beasts replace enchanting. You make a map, find a lair, beat the beast inside, a
 - **It fights like the animal it is** (moth, 23:17). A bull rams, a horse kicks, an otter spins through the water, a monkey swings, a frog hops and shoots its tongue. Both the attack and the way it moves come from the real animal, and it is clever about it.
 - **Fun, smart, and a high skill gap** (moth, 23:18). Attacks lead into each other: the frog's tongue pulls you in, and then it kicks you away hard, so the tongue is what you dodge. Whoever reads the beast well should barely be hit.
 - **Check both ways:** every attack visibly comes from the part that the model shows, and every striking part shows up in an attack.
+- **Base game first** (moth, 31 December 2026). Effects use what the game already has: its lightning, its ink, its particles. Something of our own only where a fight needs it, like the marks on the ground, and then as pixel art like the web spider's web, never as a smooth glow.
 - **Two skins, by chance.** Model and movements stay the same, only the painting differs a little. The first keeps its names, the second is `<id>_b.png` with `<id>_b_glow(_0..3).png`, and `<id>_rare_b.png` with `<id>_rare_b_glow(_0..3).png` (more `Look`s in the painter of the beast). `/spellbeasts compare <id>` puts all four side by side in the game; which one a wild beast wears is chance, and it is saved. `runClientGameTest -Pbeast=<id>` takes pictures of both.
 
 ## The loop
