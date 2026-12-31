@@ -28,6 +28,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -150,18 +151,25 @@ public class CurseBeastPictures implements FabricClientGameTest {
         });
         context.waitTicks(60);
         BookwildPictures.shoot(context, world, "curse_beasts_black_lakes");
-        // Now from inside the oil, right beside somebody who has fallen in.
+        // Now from inside the oil, with one right in front of the face and two more a little farther away.
         world.getServer().runOnServer(server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             ServerLevel level = player.level();
-            LivingEntity angler = level.getEntities(LureAnglerModule.TYPE.entity(), Entity::isAlive).getFirst();
-            LivingEntity victim = EntityTypes.MANNEQUIN.spawn(level, angler.blockPosition().above(), EntitySpawnReason.COMMAND);
-            level.getEntities(LureAnglerModule.TYPE.entity(), Entity::isAlive).forEach(each -> each.setTarget(victim));
-            player.teleportTo(level, victim.getX(), victim.getY() - 0.8, victim.getZ() - 2.5, Set.of(), 0, 0, true);
+            List<? extends LivingEntity> anglers = level.getEntities(LureAnglerModule.TYPE.entity(), Entity::isAlive);
+            LivingEntity first = anglers.getFirst();
+            player.teleportTo(level, first.getX(), first.getY() - 1, first.getZ(), Set.of(), 0, 0, true);
+            double[][] places = {{0.2, 1.8}, {-1.4, 2.3}, {1.6, 2.6}};
+            for (int i = 0; i < places.length; i++) {
+                Mob angler = (Mob) anglers.get(i);
+                angler.setNoAi(true);
+                angler.snapTo(player.getX() + places[i][0], player.getY() + 0.9, player.getZ() + places[i][1], 180, 0);
+                angler.setYBodyRot(180);
+                angler.setYHeadRot(180);
+            }
         });
         // Spectators see right through the oil.
         world.getServer().runCommand("gamemode creative @a");
-        context.waitTicks(40);
+        context.waitTicks(10);
         context.takeScreenshot("bookwild_curse_beasts_in_the_oil");
         world.getServer().runCommand("gamemode spectator @a");
         world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
