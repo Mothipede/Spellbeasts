@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class GroundMark extends Fleeting {
     /** What it is drawn with. The names are those of the pictures. */
-    public enum Style { BOLT, LEAD, INK, FROST, GOLD }
+    public enum Style { BOLT, LEAD, INK, FROST, GOLD, CRYSTAL }
 
     /**
      * It fills up during its last ticks, this many unless {@link #fillFor} was called. A mark for a player must stand still

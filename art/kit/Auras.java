@@ -26,7 +26,10 @@ final class Auras {
             ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", ".kpwgk.", "..kwk..", "..kwk..", "...k..."}, 9, 17, false,
             new String[][] {{"ab.", "bcb", ".ba"}, {".b", "ca"}, {"bc"}, {"a"}}, "#6E3A22", "#B8693A", "#FFB45A"),
         new Style("stormheron", new String[] {".kgpwwwpgk...", "..kgpwwpgk...", "...kgpwwpgk..", "....kgwwwpkk.", "....kkpwwpgk.", ".....kgpwwpgk", "....kgwwpgk..", "..kgpwwgk....", ".kpwwpk......", "..kgwwpk.....", "...kgwwpk....", "....kgwwpk...", ".....kgpwpk..", ".......kpwpk.", ".....kgwwgk..", "....kpwpk....", "..kkwwkk.....", "...kgwgk.....", "....kwwk.....", "....kgwgk....", ".....kppk....", ".....kkwkk...", ".....kgwk....", ".....kppk....", ".....kpk....."}, 8, 14, true,
-            new String[][] {{"..b", ".bc", "cc.", ".cb", "b.."}, {"b.", "cc", ".b"}, {".c", "b."}, {"c"}}, "#2E6A9A", "#6FC7F2", "#F2FCFF")};
+            new String[][] {{"..b", ".bc", "cc.", ".cb", "b.."}, {"b.", "cc", ".b"}, {".c", "b."}, {"c"}}, "#2E6A9A", "#6FC7F2", "#F2FCFF"),
+        new Style("thousandshard", new String[] {"...kkk...", "..kgpgk..", ".kgpwgdk.", ".kgpwgdk.", ".kgpwgdk.", ".kgpwgdk.", ".kgpwgdk.", "kggpwgddk", ".kgpwgdk.", ".kgpwgdk.",
+            "..kgwdk..", "..kgwdk..", "..kpwgk..", "..kpwgk..", "...kwk...", "...kwk...", "....k...."}, 11, 21, false,
+            new String[][] {{".c.", "cbc", "bba", ".a."}, {"c.", "bb", ".a"}, {"c", "b"}, {"b"}}, "#4A2FA8", "#A77BFF", "#F3E9FF")};
 
     static void all() {
         for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/aura/" + style.name + ".png"));

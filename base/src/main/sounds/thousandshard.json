@@ -1,0 +1,16 @@
+{
+  "beast.thousandshard.hiss": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.hiss", "sounds": [{"name": "minecraft:entity.spider.ambient", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.thousandshard.hurt": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.hurt", "sounds": [{"name": "minecraft:entity.spider.hurt", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.thousandshard.death": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.death", "sounds": [{"name": "minecraft:entity.ravager.death", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.thousandshard.rattle": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.rattle", "sounds": [{"name": "minecraft:entity.silverfish.ambient", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.thousandshard.snap": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.snap", "sounds": [{"name": "minecraft:entity.evoker_fangs.attack", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.thousandshard.slam": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.slam", "sounds": [{"name": "minecraft:item.mace.smash_ground", "type": "event", "pitch": 0.8, "volume": 1}]},
+  "beast.thousandshard.whip": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.whip", "sounds": [{"name": "minecraft:entity.player.attack.sweep", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.thousandshard.dig": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.dig", "sounds": [{"name": "minecraft:block.rooted_dirt.break", "type": "event", "pitch": 0.5, "volume": 1}]},
+  "beast.thousandshard.erupt": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.erupt", "sounds": [{"name": "minecraft:entity.warden.emerge", "type": "event", "pitch": 1.6, "volume": 1}]},
+  "beast.thousandshard.chime": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.chime", "sounds": [{"name": "minecraft:block.amethyst_block.chime", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.thousandshard.shoot": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.shoot", "sounds": [{"name": "minecraft:block.amethyst_cluster.break", "type": "event", "pitch": 0.6, "volume": 1}]},
+  "beast.thousandshard.land": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.land", "sounds": [{"name": "minecraft:block.amethyst_cluster.place", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.thousandshard.sing": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.sing", "sounds": [{"name": "minecraft:block.amethyst_block.resonate", "type": "event", "pitch": 0.7, "volume": 1}]},
+  "beast.thousandshard.shatter": {"subtitle": "subtitles.spellbeasts.beast.thousandshard.shatter", "sounds": [{"name": "minecraft:block.amethyst_cluster.break", "type": "event", "pitch": 0.9, "volume": 1}]}
+}

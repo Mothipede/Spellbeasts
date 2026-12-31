@@ -10,7 +10,11 @@ import net.minecraft.util.BinaryAnimator;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * One of the few creatures that hardly anyone has ever seen. It lives in a lair and fights like any other beast, but it is far
@@ -87,6 +91,19 @@ public abstract class SpellBoss extends BeastEntity {
 
     private boolean sees(ServerPlayer player) {
         return player.level() == level() && player.distanceTo(this) < SEEN_FROM;
+    }
+
+    /** The floor under this place, or this place if there is none near it. */
+    protected final Vec3 floor(Vec3 at) {
+        BlockHitResult hit = level().clip(new ClipContext(at.add(0, 1.5, 0), at.subtract(0, 6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        return hit.getType() == HitResult.Type.MISS ? at : hit.getLocation();
+    }
+
+    /** So far along the ground from here, or to the wall in between. */
+    protected final Vec3 wayTo(Vec3 from, Vec3 way, double length) {
+        Vec3 start = from.add(0, 1.2, 0);
+        return level().clip(new ClipContext(start, start.add(way.scale(length)), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
+                .getLocation().subtract(0, 1.2, 0);
     }
 
     @Override

@@ -10,7 +10,9 @@ public enum MarkLook {
     /** The way of something cold. A strong blue, because ice alone is lost on a grey floor. */
     FROST(0xFFF4FCFF, 0xD00E2A3C, 0xA03FA9E6),
     /** Whatever a super rare spell boss strikes with. */
-    GOLD(0xFFFFFDF2, 0xE016121A, 0xB0F0AE2C);
+    GOLD(0xFFFFFDF2, 0xE016121A, 0xB0F0AE2C),
+    /** What grows out of the rock in the deep. */
+    CRYSTAL(0xFFF3E9FF, 0xD01C1050, 0xA08A5CF0);
 
     public final int border;
     public final int edge;

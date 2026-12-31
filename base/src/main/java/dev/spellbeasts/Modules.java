@@ -27,6 +27,7 @@ import dev.spellbeasts.beast.scorpion.ScorpionModule;
 import dev.spellbeasts.beast.squid.SquidModule;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.switchtail.SwitchtailModule;
+import dev.spellbeasts.beast.thousandshard.ThousandshardModule;
 import dev.spellbeasts.beast.webspider.WebSpiderModule;
 import dev.spellbeasts.bestiary.Bestiary;
 import dev.spellbeasts.binder.BinderModule;
@@ -82,6 +83,7 @@ final class Modules {
             Trophies::register,
             FloorMarks::register,
             NineBladesModule::register,
+            ThousandshardModule::register,
             Bestiary::register,
     };
 

@@ -32,12 +32,29 @@
           }
         ]
       }
+    },
+    "thousandshard": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "spellbeasts:trophy",
+            "components": {
+              "spellbeasts:trophy": {
+                "beast": "spellbeasts:thousandshard",
+                "rare": true
+              }
+            }
+          }
+        ]
+      }
     }
   },
   "requirements": [
     [
       "stormheron",
-      "nine_blades"
+      "nine_blades",
+      "thousandshard"
     ]
   ],
   "display": {
