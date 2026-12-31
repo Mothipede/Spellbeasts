@@ -91,6 +91,8 @@ public abstract class Fighter extends Monster {
     private static final double FURTHEST_AHEAD = 10;
     /** How much the newest tick counts for {@link #targetPace}. It has forgotten a change of direction after about 5 ticks. */
     private static final double PACE_NEWEST = 0.4;
+    /** How much deeper than its usual cry of pain it groans when it loses its footing. */
+    private static final float GROAN = 0.8F;
     private static final int OPEN_IMMUNITY = 60;
 
     // What it notices about its target
@@ -730,11 +732,25 @@ public abstract class Fighter extends Monster {
         getNavigation().stop();
         openTicks = ticks;
         play(CODE_OPEN);
-        playSound(ModSounds.BEAST_OPEN, 1, 1);
+        stagger();
         if (!byChance) {
             trickWorked();
         }
         return true;
+    }
+
+    /**
+     * What it sounds like when it loses its footing: its weight comes down on the ground, its feet stumble, and it groans in
+     * its own voice. The bigger it is, the deeper all of that.
+     */
+    protected final void stagger() {
+        float size = (float) Math.cbrt(getBbWidth() * getBbWidth() * getBbHeight());
+        float pitch = Math.clamp(1.35F - 0.27F * size, 0.8F, 1.25F);
+        playSound(ModSounds.BEAST_OPEN, 1.3F, pitch);
+        SoundEvent voice = getHurtSound(damageSources().generic());
+        if (voice != null) {
+            playSound(voice, 1.3F, GROAN * getVoicePitch());
+        }
     }
 
     /** The same as {@link #open}, for a mistake that isn't the trick, like running into a shield. {@link #TRICK_WORKED} stays silent. */

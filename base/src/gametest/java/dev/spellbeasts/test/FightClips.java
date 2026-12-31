@@ -46,6 +46,10 @@ public final class FightClips implements FabricClientGameTest {
     private static final int LEAVES = 130;
     private static final int COMES_BACK = 230;
     private static final int TICKS = 320;
+    /** With {@code clip_newt+open} it loses its footing at this moment, however the fight goes, so that one can hear it. */
+    private static final String OPENS = "+open";
+    private static final int OPENS_AT = 100;
+    private static final int OPEN_FOR = 60;
     private static final double FAR = 11;
     /** Those at home in the water are filmed in a pool with walls of glass. */
     private static final List<String> SWIMMERS = List.of("squid", "riptail");
@@ -85,7 +89,9 @@ public final class FightClips implements FabricClientGameTest {
             }
             world.getServer().runCommand("gamemode spectator @a");
             world.getServer().runCommand("time set 6000");
-            for (String name : only) {
+            for (String asked : only) {
+                boolean opens = asked.endsWith(OPENS);
+                String name = asked.replace(OPENS, "");
                 boolean isPool = SWIMMERS.contains(name);
                 world.getServer().runCommand("fill -17 -60 -17 17 -46 17 " + (isPool ? "glass" : "air"));
                 if (isPool) {
@@ -97,9 +103,9 @@ public final class FightClips implements FabricClientGameTest {
                 }
                 context.waitTicks(20);
                 EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Spellbeasts.id(name));
-                film(context, world, type, name, false);
+                film(context, world, type, name, false, opens);
                 if (world.getServer().computeOnServer(server -> type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof BeastEntity)) {
-                    film(context, world, type, name + "_rare", true);
+                    film(context, world, type, name + "_rare", true, opens);
                 }
             }
         }
@@ -126,16 +132,23 @@ public final class FightClips implements FabricClientGameTest {
                 world.getServer().runCommand(String.format(Locale.ROOT, "tp @p[gamemode=spectator] %.3f %.3f %.3f", corner.x, corner.y, corner.z));
                 context.waitTicks(20);
                 world.getConnection().waitForChunksRender(true, 20 * 60);
-                film(context, world, BuiltInRegistries.ENTITY_TYPE.getValue(Spellbeasts.id(parts[0])), parts[0] + "_" + parts[1], false);
+                film(context, world, BuiltInRegistries.ENTITY_TYPE.getValue(Spellbeasts.id(parts[0])), parts[0] + "_" + parts[1], false, false);
             }
         }
     }
 
-    private void film(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name, boolean isRare) {
+    private void film(ClientGameTestContext context, TestSingleplayerContext world, EntityType<?> type, String name, boolean isRare, boolean opens) {
         world.getServer().runOnServer(server -> begin(server.overworld(), type, isRare));
+        SoundLog sounds = new SoundLog(context);
         for (int tick = 0; tick < TICKS; tick++) {
             int now = tick;
-            world.getServer().runOnServer(server -> fight(now));
+            sounds.tick(tick);
+            world.getServer().runOnServer(server -> {
+                fight(now);
+                if (opens && now == OPENS_AT) {
+                    foe.open(OPEN_FOR);
+                }
+            });
             // Along with them, and further off the further they are from each other.
             world.getServer().runCommand(String.format(Locale.ROOT, "tp @p[gamemode=spectator] %.3f %.3f %.3f facing %.3f %.3f %.3f",
                     camera().x, camera().y, camera().z, seen.x, seen.y, seen.z));
@@ -144,6 +157,7 @@ public final class FightClips implements FabricClientGameTest {
                 context.takeScreenshot(TestScreenshotOptions.of(String.format(Locale.ROOT, CLIP + "%s_%03d", name, tick / 2)).withSize(480, 270).disableCounterPrefix());
             }
         }
+        sounds.save(context, CLIP + name);
         world.getServer().runOnServer(server -> Fixtures.leave(player));
         world.getServer().runCommand("kill @e[type=!player]");
         context.waitTicks(30);
