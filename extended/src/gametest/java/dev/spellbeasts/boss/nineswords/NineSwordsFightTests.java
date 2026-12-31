@@ -24,8 +24,10 @@ public final class NineSwordsFightTests {
 
     private static void fight(GameTestHelper helper, boolean isWellEquipped) {
         Puller hunter = new Puller(helper, isWellEquipped);
-        hunter.fight(Set.of(NineSwords.HORN_LEFT, NineSwords.HORN_RIGHT, NineSwords.HORN_HIGH, NineSwords.CLOD_RAIN, NineSwords.GALLOP,
-                NineSwords.OLD_IRON), () -> { });
+        // A good sword can end the fight before it has used its horns.
+        hunter.fight(isWellEquipped ? Set.of(NineSwords.CLOD_RAIN, NineSwords.GALLOP, NineSwords.OLD_IRON)
+                : Set.of(NineSwords.HORN_LEFT, NineSwords.HORN_RIGHT, NineSwords.HORN_HIGH, NineSwords.CLOD_RAIN, NineSwords.GALLOP,
+                        NineSwords.OLD_IRON), () -> { });
     }
 
     /** Stays close, and pulls every blade as soon as it is loose. */

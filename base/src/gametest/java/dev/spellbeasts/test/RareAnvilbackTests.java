@@ -143,8 +143,9 @@ public final class RareAnvilbackTests {
         Set<Attack> used = new HashSet<>();
         helper.onEachTick(() -> {
             player.setHealth(player.getMaxHealth());
-            boolean near = helper.getTick() % 500 > 250;
             BeastEntity beast = helper.getTick() / 100 % 2 == 0 ? rare : ordinary;
+            // It only quakes when someone is near, and needs them far away for the other two.
+            boolean near = beast == rare ? !used.contains(QUAKE) : helper.getTick() % 500 > 250;
             player.snapTo(beast.position().add(0, 0, beast.getZ() > helper.absoluteVec(new Vec3(0, 0, 22)).z ? near ? -2.5 : -9 : near ? 2.5 : 9));
             rare.setTarget(player);
             ordinary.setTarget(player);
