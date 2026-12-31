@@ -16,6 +16,7 @@ import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.ExtendedLoot;
 import dev.spellbeasts.binder.FortressKeymaster;
 import dev.spellbeasts.binder.Fortresses;
+import dev.spellbeasts.binder.WildSites;
 import dev.spellbeasts.binder.RobbingCatcher;
 import dev.spellbeasts.bookwild.BookwildModule;
 import dev.spellbeasts.boss.BossModule;
@@ -82,6 +83,7 @@ public final class SpellbeastsExtended implements ModInitializer {
         BossModule.register();
         BookwildModule.register();
         Fortresses.register();
+        WildSites.register();
         ExtendedPlaces.register();
         GoneCatModule.register();
         ClingerModule.register();

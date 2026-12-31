@@ -1,0 +1,7 @@
+{
+  "type": "spellbeasts:wild_site",
+  "site": "ruin",
+  "biomes": "#spellbeasts:has_structure/archivist_ruin",
+  "spawn_overrides": {},
+  "step": "underground_decoration"
+}

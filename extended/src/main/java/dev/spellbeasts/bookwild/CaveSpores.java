@@ -17,8 +17,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.level.block.AbstractCandleBlock;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -28,6 +30,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class CaveSpores {
     public static final ResourceKey<DamageType> DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, Spellbeasts.id("cave_spores"));
+
+    private static final ResourceKey<Structure> ARCHIVIST_RUIN = ResourceKey.create(Registries.STRUCTURE, Spellbeasts.id("archivist_ruin"));
 
     /** Seconds in the spores until the first damage. */
     public static final int HARMLESS = 90;
@@ -116,7 +120,14 @@ public final class CaveSpores {
     }
 
     private static boolean isInSpores(ServerLevel level, BlockPos head) {
-        return head.getY() <= HIGHEST && head.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ()) - UNDER_THE_LAND;
+        return head.getY() <= HIGHEST && head.getY() < level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, head.getX(), head.getZ()) - UNDER_THE_LAND
+            && !isInDungeon(level, head);
+    }
+
+    /** The Archivists keep the spores out of their dungeons. A cave right beside one is as bad as any other. */
+    private static boolean isInDungeon(ServerLevel level, BlockPos head) {
+        return !level.getBlockState(head).is(Blocks.CAVE_AIR)
+            && level.structureManager().getStructureWithPieceAt(head, structure -> structure.is(ARCHIVIST_RUIN)) != null;
     }
 
     private static @Nullable BlockPos burningCandle(ServerLevel level, BlockPos head) {

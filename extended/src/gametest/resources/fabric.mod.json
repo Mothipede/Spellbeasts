@@ -23,6 +23,7 @@
       "dev.spellbeasts.test.TrackPictures",
       "dev.spellbeasts.test.bookwild.BookwildLooks",
       "dev.spellbeasts.test.bookwild.CavePictures",
+      "dev.spellbeasts.test.bookwild.RuinPictures",
       "dev.spellbeasts.test.bookwild.BookwildPictures"
     ]
   },
