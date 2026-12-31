@@ -321,6 +321,12 @@ public final class Thousandshard extends SpellBoss {
             playSound(ThousandshardModule.SNAP, 2, 1);
             throwUpGround(level);
             strikeAround(position(), ERUPTION, BURROW);
+            // The floor bursts open round it, and what is left rolls away. Only the mark hurts.
+            for (int i = 0; i < 9; i++) {
+                Vec3 out = Vec3.directionFromRotation(0, i * 40);
+                spike(position().add(out.scale(ERUPTION)), i * 40, 1.4 + random.nextFloat() * 1.2, 30);
+            }
+            wave(position(), 0, 180, ERUPTION + 2.5, 8, BURROW).hits(null).appear();
             marks.forEach(GroundMark::discard);
         }
         if (tick >= UNDER_AT && tick < GOES_DEEP) {

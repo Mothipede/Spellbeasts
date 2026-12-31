@@ -25,6 +25,8 @@ public final class CinderModule {
     public static final SoundEvent INHALE = ModSounds.register("beast.cinder.inhale");
     public static final SoundEvent BREATH_SOUND = ModSounds.register("beast.cinder.breath");
     public static final SoundEvent CLAWS = ModSounds.register("beast.cinder.claws");
+    public static final SoundEvent HOWL_SOUND = ModSounds.register("beast.cinder.howl");
+    public static final SoundEvent CRASH = ModSounds.register("beast.cinder.crash");
 
     public static final BeastType<Cinder> TYPE = BeastType.builder("cinder", Cinder::new)
             .size(2, 2.2F).health(260).speed(5).fireImmune()
@@ -32,7 +34,7 @@ public final class CinderModule {
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0xE05A1C)
             .bossOf(Set.of(BeastGroup.NETHER), List.of(Enchantments.FIRE_PROTECTION, Enchantments.FIRE_ASPECT, Enchantments.SOUL_SPEED))
-            .attacks(Cinder.LUNGE, Cinder.SWIPE, Cinder.TAIL, Cinder.CHAIN, Cinder.BREATH, Cinder.WILDFIRE)
+            .attacks(Cinder.LUNGE, Cinder.SWIPE, Cinder.TAIL, Cinder.CHAIN, Cinder.BREATH, Cinder.WILDFIRE, Cinder.HOWL)
             .rareScale(1.15F)
             .register();
 

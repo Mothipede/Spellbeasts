@@ -56,7 +56,7 @@ public final class JavaGen {
     }
 
     /** Java allows only so much in the part of a class that sets its constants. From this many keys on each movement gets a method. */
-    private static final int MOST_KEYS = 4500;
+    private static final int MOST_KEYS = 3800;
 
     /** The class that holds the movements: {@code <Name>Animations.WALK} and so on. */
     public static String animations(Model m) {
