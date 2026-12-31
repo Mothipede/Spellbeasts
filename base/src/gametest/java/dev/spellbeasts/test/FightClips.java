@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -45,6 +46,8 @@ public final class FightClips implements FabricClientGameTest {
     /** Those at home in the water are filmed in a pool with walls of glass. */
     private static final List<String> SWIMMERS = List.of("squid", "riptail");
     private static final double SWIM = 0.2;
+    /** Above the floor. */
+    private static final double SWIMS_AT = 3;
     private static final double ARM = 3;
 
     private ServerPlayer player;
@@ -71,11 +74,15 @@ public final class FightClips implements FabricClientGameTest {
             world.getServer().runCommand("time set 6000");
             for (String name : only) {
                 boolean isPool = SWIMMERS.contains(name);
-                world.getServer().runCommand("fill -17 -60 -17 17 -53 17 " + (isPool ? "glass" : "air"));
+                world.getServer().runCommand("fill -17 -60 -17 17 -46 17 " + (isPool ? "glass" : "air"));
                 if (isPool) {
-                    world.getServer().runCommand("fill -16 -60 -16 16 -53 16 water");
+                    world.getServer().runCommand("fill -16 -60 -16 16 -46 16 water");
                     world.getServer().runCommand("effect give @p[gamemode=spectator] conduit_power infinite 0 true");
+                } else {
+                    // Water and glass have turned the grass to earth.
+                    world.getServer().runCommand("fill -17 -61 -17 17 -61 17 grass_block");
                 }
+                context.waitTicks(20);
                 EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Spellbeasts.id(name));
                 film(context, world, type, name, false);
                 if (world.getServer().computeOnServer(server -> type.create(server.overworld(), EntitySpawnReason.COMMAND) instanceof BeastEntity)) {
@@ -148,7 +155,8 @@ public final class FightClips implements FabricClientGameTest {
         legs.drift();
         goal = fromMiddle.length() > FAR ? MIDDLE.add(fromMiddle.normalize().scale(FAR)) : goal;
         if (player.isInWater()) {
-            Vec3 stroke = goal.add(0, isAway ? 3 : 0.5, 0).subtract(player.position());
+            Vec3 stroke = goal.with(Direction.Axis.Y, MIDDLE.y + SWIMS_AT).subtract(player.position());
+            player.setSprinting(isAway);
             player.move(MoverType.SELF, stroke.length() < SWIM ? stroke : stroke.normalize().scale(SWIM));
             player.setAirSupply(player.getMaxAirSupply());
         } else {

@@ -19,6 +19,7 @@ final class Marks {
 
     static void all() {
         for (Style style : STYLES) Main.save(paint(style), Mods.asset("textures/entity/ground_mark/" + style.name + ".png"));
+        Main.save(fromAbove(STYLES[0]), Mods.asset("textures/entity/ground_mark/bolt_from_above.png"));
     }
 
     private static BufferedImage paint(Style s) {
@@ -49,6 +50,39 @@ final class Marks {
         // Ink lies in blots with a shine on them, the others crack.
         if (s.name.equals("ink")) return near < 1.3 ? 3 : near < 3.4 ? 1 : near < 4.3 ? 0 : -1;
         return next - near < 1.1 ? 3 : next - near < 2.4 ? 1 : -1;
+    }
+
+    /**
+     * A piece of a bolt in three stages: thick, thin, broken. 32 x 64 pixels each. It begins and ends in the middle, so that any
+     * piece fits on any other.
+     */
+    private static BufferedImage fromAbove(Style s) {
+        BufferedImage img = new BufferedImage(4 * TILE, 2 * TILE, BufferedImage.TYPE_INT_ARGB);
+        int[] turns = {16, 21, 12, 19, 8, 17, 24, 16};
+        int[][] branches = {{12, 1}, {37, -1}};
+        for (int stage = 0; stage < 3; stage++) {
+            for (int y = 0; y < 2 * TILE; y++) {
+                int step = y * 7 / 64;
+                double along = y * 7 / 64.0 - step;
+                // Long slants with sudden kinks, in steps of whole pixels.
+                bolt(img, s, stage, (int) Math.round(turns[step] + (turns[step + 1] - turns[step]) * along), y, stage == 0 ? 2 : 1);
+            }
+            for (int[] branch : branches) for (int i = 0; stage < 2 && i < 12; i++) {
+                int step = branch[0] * 7 / 64, from = (int) Math.round(turns[step] + (turns[step + 1] - turns[step]) * (branch[0] * 7 / 64.0 - step));
+                bolt(img, s, stage, from + branch[1] * (i * 2 / 3 + i / 8 * 2), branch[0] + i, 0);
+            }
+        }
+        return img;
+    }
+
+    /** One row of a bolt: white in the middle, blue at the sides. The last stage has gaps. */
+    private static void bolt(BufferedImage img, Style s, int stage, int middle, int y, int half) {
+        if (stage == 2 && Pattern.hash(y / 5, 3, s.seed) < 0.5) return;
+        for (int d = -half - 1; d <= half; d++) {
+            int x = Math.clamp(middle + d, 0, TILE - 1);
+            boolean isEdge = d == -half - 1 || d == half;
+            if (half > 0 || (img.getRGB(stage * TILE + x, y) >>> 24) == 0) img.setRGB(stage * TILE + x, y, s.ramp.step(isEdge ? half == 0 ? 2 : 1 : 3));
+        }
     }
 
     /** Tongues, each lighter towards its tip. They stand on the lowest line. */

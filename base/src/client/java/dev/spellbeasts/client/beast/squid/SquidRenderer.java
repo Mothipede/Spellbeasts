@@ -8,6 +8,7 @@ import dev.spellbeasts.client.beast.BeastModel;
 import dev.spellbeasts.client.beast.BeastRenderState;
 import dev.spellbeasts.client.beast.BeastRenderer;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.animation.KeyframeAnimation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -20,6 +21,8 @@ final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
     /** Which of its lights go on in which attack: those on the part that it is about to strike with. */
     private static final Map<String, String> FLARES = Map.of("lash", "club", "bite", "club", "jet", "hood", "dart", "hood", "ink_rain", "hood",
             "whirl", "arms", "grasp", "arms", "crush", "arms");
+    /** In these it has six arms free to swim with. */
+    private static final Set<String> SWIMS_ON = Set.of("lash", "bite", "jet", "ink_rain");
     /** How much further than its arms the tentacle reaches, in blocks. */
     private static final double TENTACLE = 5;
 
@@ -57,19 +60,26 @@ final class SquidRenderer extends BeastRenderer<Squid, SquidRenderer.State> {
     /** Swims where the water is deep. */
     private static final class Model extends BeastModel<State> {
         private final KeyframeAnimation swim;
+        private final KeyframeAnimation paddle;
 
         private Model(ModelPart root) {
             super(root, ANIMATIONS, "body");
             swim = SquidAnimations.SWIM.bake(root);
+            paddle = SquidAnimations.PADDLE.bake(root);
         }
 
         @Override
         public void setupAnim(State state) {
             super.setupAnim(state);
-            if (state.isAfloat && state.deathTime == 0 && !state.isOpen && state.attack == null) {
+            if (!state.isAfloat || state.deathTime > 0 || state.isOpen) {
+                return;
+            }
+            if (state.attack == null) {
                 // Instead of standing or walking, which has been applied already.
                 resetPose();
                 swim.apply((long) (state.ageInTicks * 50), 1);
+            } else if (SWIMS_ON.contains(state.attack)) {
+                paddle.apply((long) (state.ageInTicks * 50), 1);
             }
         }
     }
