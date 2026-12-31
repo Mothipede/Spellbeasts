@@ -74,6 +74,7 @@ public final class Main {
     private static void items() throws IOException {
         save(Journal.book(false), Mods.asset(Journal.FOLDER + "book.png"));
         save(Journal.book(true), Mods.asset(Journal.FOLDER + "book_gold.png"));
+        save(Journal.book(false).getSubimage(146, 0, 146, 180), Mods.asset("textures/gui/bestiary.png"));
         for (String file : new String[] {"items", "mod", "curse"}) save(Icons.make(Path.of("art/" + file + ".icons")), PREVIEW.resolve(file + ".png"));
     }
 
