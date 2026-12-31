@@ -26,10 +26,10 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceSeriali
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
 /**
- * Slabs of ice stand up out of the land like the claws of something that wants to get out. Between them a crevasse goes down in a
+ * Huge spikes of ice have burst out of the land in all directions. Between them a crevasse goes down in a
  * bend, past the camp of hunters who froze there, to a cave with a frozen pool. Under the ice of the pool lies a skeleton.
  *
- * <p>In a green taiga the slabs are of rock with ice in the cracks, and at sea it all lies in a floe.
+ * <p>In a green taiga the spikes are of rock with ice in the cracks, and at sea it all lies in a floe.
  */
 final class SnowLair extends LairDesign {
     private static final StructurePieceType PIECE = Lairs.piece("lair_snow", Piece::new);
@@ -84,10 +84,16 @@ final class SnowLair extends LairDesign {
         private static final int SLED = CAVE + 11;
         private static final Arena ROOM = new Arena(C, FLOOR, CAVE, 14, 14, 5, 11, SLED);
 
-        /** Claws: where they come out of the ground, which way they bend, in degrees from the right to ahead, how high, far and thick they are. */
-        private static final double[][] CLAWS = {
-                {C - 10, 21, 10, 15, 8, 2.7}, {C + 15, 21, 170, 15, 8, 2.7}, {C - 8, 30, 5, 21, 11, 3.4}, {C + 19, 30, 175, 21, 11, 3.4},
-                {C - 10, 40, 0, 17, 10, 3}, {C + 18, 40, 180, 17, 10, 3}};
+        /**
+         * Spikes: where they come out of the ground, which way they lean, in degrees from the right to ahead, how steep they are, in
+         * degrees too, how long and how thick. The first two stand at the way in and lean away from it.
+         */
+        private static final double[][] SPIKES = {
+                {C - 8, 19, 215, 62, 21, 2.9}, {C + 9, 19, -40, 55, 19, 2.7},
+                {C - 6, 29, 165, 48, 23, 3.4}, {C + 15, 28, 40, 70, 25, 3.5}, {C - 6, 37, 15, 62, 28, 3.4}, {C + 15, 39, 130, 55, 25, 3.2},
+                {C - 9, 25, 190, 25, 13, 2.2}, {C + 11, 34, -5, 28, 13, 2.2}, {C - 10, 42, 135, 38, 18, 2.6}, {C + 6, 46, 80, 40, 17, 2.4},
+                {C + 15, 22, -50, 40, 13, 1.8}, {C - 12, 34, 200, 70, 13, 1.9}, {C + 9, 43, 30, 78, 15, 2},
+                {C - 13, 20, 170, 50, 9, 1.4}, {C - 3, 49, 100, 65, 10, 1.6}};
         /** Where the hunters had their tent and their fire: from and to. */
         private static final int[] CAMP = {C - 20, 1, C - 6, 11};
         private static final double[][] WAY = {{C - 5, 1}, {C - 3, 8}, {C, DOOR}};
@@ -121,7 +127,7 @@ final class SnowLair extends LairDesign {
         @Override
         protected void build(WorldGenLevel level, BoundingBox chunk) {
             floe(level, chunk);
-            claws(level, chunk);
+            spikes(level, chunk);
             skins(level, chunk);
             crevasse(level, chunk);
             cave(level, chunk);
@@ -133,7 +139,7 @@ final class SnowLair extends LairDesign {
             banners(level, chunk);
         }
 
-        /** Over water a sheet of ice, thicker towards the middle. On land heaps of snow round the slabs, and level ground at the camp. */
+        /** Over water a sheet of ice, thicker towards the middle. On land heaps of snow round the spikes, and level ground at the camp. */
         private void floe(WorldGenLevel level, BoundingBox chunk) {
             for (int x = 0; x <= 2 * C; x++) {
                 for (int z = 0; z <= LENGTH; z++) {
@@ -184,34 +190,38 @@ final class SnowLair extends LairDesign {
             }
         }
 
-        /** They reach over the crevasse from both sides. Old, dark ice at the root, lighter further up, and snow along the back. */
-        private void claws(WorldGenLevel level, BoundingBox chunk) {
-            LairPiece.Mix[] ice = {LairPiece.Mix.of(Blocks.BLUE_ICE), LairPiece.Mix.of(Blocks.PACKED_ICE), LairPiece.Mix.of(Blocks.SNOW_BLOCK)};
-            LairPiece.Mix[] rock = {LairPiece.Mix.of(Blocks.TUFF), LairPiece.Mix.of(Blocks.STONE), LairPiece.Mix.of(Blocks.PACKED_ICE)};
-            LairPiece.Mix back = LairPiece.Mix.of(isGreen ? Blocks.MOSS_BLOCK : Blocks.SNOW_BLOCK);
-            for (double[] claw : CLAWS) {
-                double cos = Math.cos(Math.toRadians(claw[2]));
-                double sin = Math.sin(Math.toRadians(claw[2]));
-                for (boolean isBack : new boolean[] {true, false}) {
-                    for (int step = -20; step <= 100; step++) {
-                        double part = step / 100.0;
-                        double turn = Math.max(0, part) * Math.PI * 0.62;
-                        double out = claw[4] * (1 - Math.cos(turn)) / 1.37;
-                        double up = part < 0 ? 35 * part : claw[3] * Math.sin(turn);
-                        double thick = claw[5] * Math.pow(1 - 0.99 * Math.max(0, part), 0.8) + 0.4;
-                        if (isBack && part > 0.3 && part < 0.85) {
-                            double off = 0.35 * thick + 0.4;
-                            out -= off * Math.cos(turn);
-                            up += off * Math.sin(turn);
-                            thick *= 0.75;
-                        } else if (isBack) {
-                            continue;
+        /** Straight ones with flat sides, that burst out of the ground in all directions. Old, dark ice at the root and snow on what faces up. */
+        private void spikes(WorldGenLevel level, BoundingBox chunk) {
+            Block[] ice = isGreen ? new Block[] {Blocks.TUFF, Blocks.STONE, Blocks.PACKED_ICE, Blocks.MOSS_BLOCK}
+                    : new Block[] {Blocks.BLUE_ICE, Blocks.PACKED_ICE, Blocks.PACKED_ICE, Blocks.SNOW_BLOCK};
+            for (double[] spike : SPIKES) {
+                double lean = Math.toRadians(spike[2]);
+                double flat = Math.cos(Math.toRadians(spike[3]));
+                int reach = Mth.ceil(spike[4] * flat + spike[5]) + 1;
+                for (int x = (int) spike[0] - reach; x <= spike[0] + reach; x++) {
+                    for (int z = (int) spike[1] - reach; z <= spike[1] + reach; z++) {
+                        for (int y = -7; isHere(chunk, x, z) && y <= spike[4]; y++) {
+                            double part = along(spike, lean, x, y, z);
+                            if (part < 1) {
+                                boolean isTop = part > 0.12 && flat > 0.45 && along(spike, lean, x, y + 1, z) >= 1;
+                                put(level, chunk, ice[isTop ? 3 : part < 0.25 ? 0 : part < 0.8 ? 1 : 2], x, y, z);
+                            }
                         }
-                        LairPiece.Mix mix = isBack ? back : (isGreen ? rock : ice)[part < 0.22 ? 0 : part < 0.88 ? 1 : 2];
-                        ball(level, chunk, mix, claw[0] + cos * out, up, claw[1] + sin * out, thick);
                     }
                 }
             }
+        }
+
+        /** How far up a spike this place is, from 0 at the ground to 1 at the tip, or 1 if it is outside. It has six sides, and narrows to its tip. */
+        private static double along(double[] spike, double lean, double x, double y, double z) {
+            double flat = Math.cos(Math.toRadians(spike[3]));
+            double steep = Math.sin(Math.toRadians(spike[3]));
+            double out = (x - spike[0]) * Math.cos(lean) + (z - spike[1]) * Math.sin(lean);
+            double part = (out * flat + y * steep) / spike[4];
+            double across = Math.abs((z - spike[1]) * Math.cos(lean) - (x - spike[0]) * Math.sin(lean));
+            double over = Math.abs(y * flat - out * steep);
+            double thick = spike[5] * Math.min(1, (1 - part) * 2.3) + 0.3;
+            return part > 1 || part < -0.3 || Math.max(across, across / 2 + over * 0.87) > thick ? 1 : Math.max(0, part);
         }
 
         // The crevasse
