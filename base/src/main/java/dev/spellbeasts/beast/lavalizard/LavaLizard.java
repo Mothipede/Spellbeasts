@@ -49,7 +49,7 @@ public class LavaLizard extends BeastEntity {
      * Two press-ups, as lizards threaten each other, and then the columns on its back shoot up and come down where fire
      * marks the ground. Its damage is that of each.
      */
-    static final Attack ERUPTION = new Attack("eruption", 22, 64, 14, 20, 12);
+    static final Attack ERUPTION = new Attack("eruption", 22, 64, 14, 20, 9);
 
     /** It is a big beast, so it leaves less time than others. */
     private static final int WILD_REST = 24;

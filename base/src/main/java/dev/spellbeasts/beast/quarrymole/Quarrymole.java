@@ -61,7 +61,7 @@ public final class Quarrymole extends BeastEntity {
     /** Both paws on the ground, and a ring runs out from them. */
     static final Attack POUND = new Attack("pound", 18, 14, 18, 7, 10);
     /** Rare: it dives under its target and throws up all the ground there. The reach is the radius of that. */
-    static final Attack UPHEAVAL = new Attack("upheaval", 16, 40, 22, 2.2F, 16);
+    static final Attack UPHEAVAL = new Attack("upheaval", 16, 40, 22, 2.2F, 12);
 
     /** At one time, by one mole: the three spots of a burst, and three for each tick of a fissure. */
     private static final int MOST_CRACKS = 3 + 3 * FISSURE.active();
@@ -98,6 +98,8 @@ public final class Quarrymole extends BeastEntity {
     static final double LEAP = LEAP_SPEED * BURST.active();
     static final double TOUCH = 0.3;
     private static final double MOUND_SPEED = 0.4;
+    /** How far the mound bends after its target, in degrees a tick. */
+    private static final float MOUND_TURNS = 3;
     private static final int POUND_PAUSE = 7 * 20;
     private static final double POUND_WITHIN = 4.5;
     // Fissure
@@ -657,6 +659,7 @@ public final class Quarrymole extends BeastEntity {
         if (tick < MOUND_RUN.windUp()) {
             digEarth(level, tick);
         } else if (MOUND_RUN.isActive(tick) && BurstSpot.groundNear(level, position().add(aim().scale(0.9))) != null) {
+            bendAfterTarget(MOUND_TURNS);
             dash(MOUND_SPEED);
             digEarth(level, tick);
             for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(0.2))) {

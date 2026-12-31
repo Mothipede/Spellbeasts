@@ -32,11 +32,11 @@ import org.jspecify.annotations.Nullable;
 public final class Penguin extends BeastEntity {
     static final Attack SLIDE = new Attack("slide", 20, 26, 16, 16, 13);
     static final Attack PLUNGE = new Attack("plunge", 18, 18, 24, 11, 12);
-    static final Attack JABS = new Attack("jabs", 14, 24, 14, 3.2F, 7);
+    static final Attack JABS = new Attack("jabs", 14, 24, 14, 3.2F, 5);
     static final Attack SLAP = new Attack("slap", 13, 4, 15, 2.6F, 8);
     static final Attack RIFT = new Attack("rift", 20, 16, 20, 12, 11);
     /** On its belly, round and round with its flippers out, after its target. */
-    static final Attack TWIRL = new Attack("twirl", 16, 32, 18, 2, 9);
+    static final Attack TWIRL = new Attack("twirl", 16, 32, 18, 2, 7);
     // Only a rare one has these.
     static final Attack REBOUND = new Attack("rebound", 14, 24, 16, 18, 11);
     /** One crack that turns after its target. Whoever leads it back to the penguin makes it fall into its own crack. */

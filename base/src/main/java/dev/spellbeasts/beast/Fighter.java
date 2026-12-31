@@ -519,6 +519,14 @@ public abstract class Fighter extends Monster {
         aimYaw = Mth.approachDegrees(aimYaw, (float) Math.toDegrees(Mth.atan2(-to.x, to.z)), degrees);
     }
 
+    /** Lets a run bend after its target, by a few degrees a tick. That catches whoever walks to and fro, but not who steps aside late. */
+    protected final void bendAfterTarget(float degrees) {
+        LivingEntity target = getTarget();
+        if (target != null) {
+            turnAim(target.position(), degrees);
+        }
+    }
+
     /** How far the body is turned away from the aim in this attack, in degrees: 180 for a kick with the hind legs. */
     protected float facing(Attack attack) {
         return 0;

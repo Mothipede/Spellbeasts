@@ -56,7 +56,7 @@ import org.jspecify.annotations.Nullable;
 public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     static final Attack TOSS = new Attack("antler_toss", 16, 4, 18, 3, 12);
     static final Attack VAULT = new Attack("vault_kick", 14, 14, 16, 4, 14);
-    static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 16);
+    static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 13);
     static final Attack WHIRL = new Attack("whirl", 18, 8, 18, 3.6F, 14);
     static final Attack STAMP = new Attack("stamp", 18, 14, 18, 7, 9);
     // Only a rare one has these.
@@ -86,7 +86,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private static final int CLOSE_ATTACKS = 2;
     /** It tilts again before that only at somebody who stays this far away. */
     private static final double FAR = 8;
-    private static final double TILT_SPEED = 0.65;
+    private static final double TILT_SPEED = 0.7;
+    /** How far a tilt bends after its target, in degrees a tick. */
+    private static final float TILT_TURNS = 2.5F;
     /** A raised shield catches its antlers in a tilt and opens it for this long. */
     static final int LOCKED = 60;
     /** The toss tears a shield aside for as long as an axe does. */
@@ -474,6 +476,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             stopAttack();
             return;
         }
+        bendAfterTarget(TILT_TURNS);
         dash(TILT_SPEED);
         if (tick % 4 == 0 && onGround()) {
             tearGround(level, position().subtract(aim().scale(0.6)), 8, 0.2);

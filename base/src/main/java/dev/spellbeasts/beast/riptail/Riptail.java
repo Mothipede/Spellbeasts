@@ -43,9 +43,9 @@ public final class Riptail extends BeastEntity {
     /** Two bites, one after the other. */
     static final Attack BITE = new Attack("bite", 12, 10, 12, 2.4F, 8);
     /** Three rolls without a pause. */
-    static final Attack FRENZY = new Attack("frenzy", 18, 55, 24, 9, 12);
+    static final Attack FRENZY = new Attack("frenzy", 18, 55, 24, 9, 7);
     /** The tail comes down twice, and each time a wave runs out in a ring. */
-    static final Attack MAELSTROM = new Attack("maelstrom", 20, 36, 16, 9, 11);
+    static final Attack MAELSTROM = new Attack("maelstrom", 20, 36, 16, 9, 7);
 
     /** Rare: races round and round its target, and the water between draws everyone to the middle. Its damage is that of each turn. */
     static final Attack WHIRLPOOL = new Attack("whirlpool", 20, 64, 16, 7, 6);
@@ -339,9 +339,7 @@ public final class Riptail extends BeastEntity {
         if (tick < SPIN.windUp()) {
             showRing(level, tick, SPIN);
         } else if (SPIN.isActive(tick)) {
-            if (getTarget() != null) {
-                turnAim(getTarget().position(), SPIN_TURNS);
-            }
+            bendAfterTarget(SPIN_TURNS);
             roll(level, SPIN, SPIN_SPEED, tick == SPIN.windUp());
         } else {
             strandIfMissed(tick, SPIN);

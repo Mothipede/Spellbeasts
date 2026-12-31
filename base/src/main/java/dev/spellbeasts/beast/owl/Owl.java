@@ -46,12 +46,12 @@ public final class Owl extends BeastEntity {
     static final Attack TALONS = new Attack("talons", 12, 6, 14, 2.5F, 9);
     public static final Attack SHOUT = new Attack("shout", 18, 6, 18, 5, 6);
     /** The swoop three times over, from side to side, without landing. */
-    static final Attack PASSES = new Attack("passes", 22, 64, 24, 16, 10);
+    static final Attack PASSES = new Attack("passes", 22, 64, 24, 16, 8);
     /** Its own: hides under its wings. Whoever hits it then gets its claws, and it hardly feels the blow. */
-    static final Attack MANTLE = new Attack("mantle", 14, 36, 24, 3, 9);
+    static final Attack MANTLE = new Attack("mantle", 14, 36, 24, 3, 8);
     static final Attack SNATCH = new Attack("snatch", 28, 14, 24, 16, 9);
     /** Its damage goes through armour. */
-    static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 5);
+    static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 4);
     /** What follows a snatch that has caught somebody. It climbs in the wind-up, and what hurts is the fall. */
     static final Attack CARRY = new Attack("carry", 26, 4, 14, 0, 0);
 
@@ -99,7 +99,7 @@ public final class Owl extends BeastEntity {
     /** By this tick of the stare its wings are spread. */
     private static final int SPREAD = 12;
     /** Half the angle of the cone in which its stare blinds, in degrees. */
-    private static final float GLARE = 15;
+    private static final float GLARE = 10;
     private static final int GOLD = 0xFFC94A;
     /** From the middle of its body to the eye on a spread wing. */
     private static final double TO_WING_EYE = 1.2;

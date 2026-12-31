@@ -40,9 +40,9 @@ public final class Gravemare extends BeastEntity {
     static final Attack BUCK_RIGHT = new Attack("buck_right", 18, 5, 17, 0, 9);
     static final Attack GRAVE_FIRE = new Attack("grave_fire", 20, 50, 14, 16, 10);
     // Only a rare one has these.
-    static final Attack TRIPLE = new Attack("triple_stamp", 26, 44, 30, 9, 11);
+    static final Attack TRIPLE = new Attack("triple_stamp", 26, 44, 30, 9, 7);
     /** A pass, and two horses of soul fire that come from both sides after it. */
-    static final Attack GHOSTS = new Attack("ghosts", 20, 28, 16, 16, 10);
+    static final Attack GHOSTS = new Attack("ghosts", 20, 28, 16, 16, 8);
 
     private static final int REST = 24;
 

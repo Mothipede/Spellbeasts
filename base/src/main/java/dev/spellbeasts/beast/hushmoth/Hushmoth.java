@@ -64,7 +64,7 @@ public final class Hushmoth extends BeastEntity {
     /** A beat of its wings that throws back everyone before it. Those of a rare one smoulder, and set them on fire. */
     static final Attack GALE = new Attack("gale", 18, 6, 18, 7, 11);
     /** It beats its wings high up, and clouds of scales come down where its target will be. */
-    static final Attack SCALE_RAIN = new Attack("scale_rain", 20, 42, 12, 14, 9);
+    static final Attack SCALE_RAIN = new Attack("scale_rain", 20, 42, 12, 14, 7);
     /** Rare: lets two false moths out of its wings. Theirs bite. */
     static final Attack BROOD = new Attack("brood", 20, 2, 14, 0, 0);
 

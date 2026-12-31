@@ -38,14 +38,14 @@ public final class Razorback extends BeastEntity {
     static final Attack WALLOW_RIGHT = new Attack("wallow_right", 16, 4, 26, 2.2F, 13);
 
     /** A short charge, up to {@link #RUNS} times in a row and each bending after its target, until one hits somebody or a wall. */
-    static final Attack RAMPAGE = new Attack("rampage", 16, 26, 8, 16, 14);
+    static final Attack RAMPAGE = new Attack("rampage", 16, 20, 8, 16, 14);
     /**
      * Throws itself flat on its back, onto its razors. The shock runs along the ground, and whoever jumps it isn't hurt and finds it
      * belly up. But the razors of a rare one go in deeper, see {@link #hasRazorsDriven}.
      */
     static final Attack QUAKE = new Attack("quake", 20, 14, 26, 8, 12);
     /** Only a rare one: spins on its back after its target like a top. Lead it into a wall, and it lies there. */
-    static final Attack RAZOR_SPIN = new Attack("razor_spin", 20, 50, 24, 9, 13);
+    static final Attack RAZOR_SPIN = new Attack("razor_spin", 20, 50, 24, 9, 8);
 
     static final SoundEvent GRUNT = ModSounds.register("beast.razorback.attack");
     static final SoundEvent AMBIENT = ModSounds.register("beast.razorback.ambient");
@@ -61,8 +61,8 @@ public final class Razorback extends BeastEntity {
     /** Blocks a tick. */
     private static final double SPEED = 0.6;
     /** Its runs are shorter, so they have to be faster to catch anyone. */
-    private static final double RAMPAGE_SPEED = 0.8;
-    /** How far these runs bend after their target, in degrees a tick. That catches who walks to and fro, but not who steps aside late. */
+    private static final double RAMPAGE_SPEED = 0.9;
+    /** How far these runs bend after their target, in degrees a tick. */
     private static final float RAMPAGE_TURNS = 3;
     /** It looks for walls in steps this long, so that the tusks always end up equally deep in the block. */
     private static final double LOOK = 0.1;
@@ -369,8 +369,8 @@ public final class Razorback extends BeastEntity {
                 chargeStart = position();
                 chargeHit = false;
             }
-            if (attack == RAMPAGE && getTarget() != null) {
-                turnAim(getTarget().position(), RAMPAGE_TURNS);
+            if (attack == RAMPAGE) {
+                bendAfterTarget(RAMPAGE_TURNS);
             }
             boolean goesOn = run(level, attack, tick);
             if (!isOpen() && (!goesOn || tick == attack.windUp() + attack.active() - 1)) {

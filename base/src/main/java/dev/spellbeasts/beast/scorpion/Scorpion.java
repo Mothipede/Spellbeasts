@@ -45,9 +45,9 @@ public final class Scorpion extends BeastEntity {
     static final Attack VENOM = new Attack("venom", 20, 10, 16, 10, 6);
     static final Attack WHIRL = new Attack("whirl", 14, 6, 22, 2.6F, 8);
     // Only the rare one has these.
-    static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 8);
+    static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 5);
     /** Its stinger works its way under the ground and comes up again and again, everywhere its target has just been. */
-    static final Attack TRAIL = new Attack("trail", 18, 50, 20, 14, 8);
+    static final Attack TRAIL = new Attack("trail", 18, 50, 20, 14, 7);
 
     /** In degrees. A stab is narrow: one step aside is enough. */
     private static final float SNIP_WIDTH = 100;
