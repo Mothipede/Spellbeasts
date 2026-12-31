@@ -1,25 +1,22 @@
 package dev.spellbeasts.test.bookwild;
 
+import dev.spellbeasts.bookwild.BookwildModule;
 import java.util.List;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 
-/** The same few views of the Bookwild every time, to compare how its land looks from one version to the next. Only with "-Pbeast=bookwild_looks". */
+/** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks". */
 public class BookwildLooks implements FabricClientGameTest {
-    /** Name, place, and where the camera looks. */
-    private record Spot(String name, double x, double y, double z, float yaw, float pitch) {
-    }
-
-    private static final List<Spot> SPOTS = List.of(
-        new Spot("forest", 328.5, 58, 378.5, 225, 14),
-        new Spot("forest_above", 320.5, 78, 386.5, 225, 25),
-        new Spot("cliffs", -235.5, 46.3, 8.5, 0, 2),
-        new Spot("fen", -283.5, 46.3, -7.5, 180, 2),
-        new Spot("fen_above", -283.5, 78, -7.5, 180, 25),
-        new Spot("blank_page", -347.5, 78, 0.5, 0, 25),
-        new Spot("ground", -227.5, 47.8, 6.5, 45, 24));
+    private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN, BookwildModule.SHELF_CLIFFS);
 
     @Override
     public void runTest(ClientGameTestContext context) {
@@ -29,6 +26,7 @@ public class BookwildLooks implements FabricClientGameTest {
         context.runOnClient(client -> {
             client.options.renderDistance().set(BookwildPictures.RENDER_DISTANCE);
             client.options.simulationDistance().set(5);
+            client.options.vignette().set(false);
             client.gui.hud.toggle();
         });
         try (TestSingleplayerContext world = context.worldBuilder().setUseConsistentSettings(false).adjustSettings(state -> {
@@ -36,15 +34,34 @@ public class BookwildLooks implements FabricClientGameTest {
             state.setGameMode(WorldCreationUiState.SelectedGameMode.CREATIVE);
         }).create()) {
             world.getServer().runCommand("gamerule send_command_feedback false");
-            // The game darkens the edges of its first pictures, so these two are thrown away.
-            for (Spot spot : SPOTS.subList(0, 2)) {
-                BookwildPictures.look(world, spot.x, spot.y, spot.z, spot.yaw, spot.pitch);
-                BookwildPictures.shoot(context, world, "look_warm_up");
-            }
-            for (Spot spot : SPOTS) {
-                BookwildPictures.look(world, spot.x, spot.y, spot.z, spot.yaw, spot.pitch);
-                BookwildPictures.shoot(context, world, "look_" + spot.name);
+            for (ResourceKey<Biome> biome : BIOMES) {
+                BlockPos middle = world.getServer().computeOnServer(server -> middleOf(server.getLevel(BookwildModule.DIMENSION), biome));
+                for (int turn = 0; turn < 360; turn += 90) {
+                    String name = "look_" + biome.identifier().getPath() + "_" + turn;
+                    BookwildPictures.look(world, middle.getX() + 0.5, middle.getY() + (turn % 180 == 0 ? 0.5 : 24), middle.getZ() + 0.5, turn + 20, turn % 180 == 0 ? 0 : 22);
+                    BookwildPictures.shoot(context, world, name);
+                }
             }
         }
+    }
+
+    /** On the ground of the nearest place that has this biome all around it. Asks the biome source, so it makes only one chunk. */
+    private static BlockPos middleOf(ServerLevel wild, ResourceKey<Biome> biome) {
+        var exact = wild.getChunkSource().getGenerator().getBiomeSource().createUncachedResolver(wild.getChunkSource().randomState());
+        BlockPos best = BlockPos.ZERO;
+        int most = -1;
+        for (BlockPos pos : BlockPos.spiralAround(BlockPos.ZERO, 40, Direction.EAST, Direction.SOUTH)) {
+            int same = 0;
+            for (int i = 0; i < 24; i++) {
+                double angle = i * Math.PI / 4, far = 16 * (1 + i / 8);
+                int x = pos.getX() * 16 + (int) (Math.cos(angle) * far), z = pos.getZ() * 16 + (int) (Math.sin(angle) * far);
+                same += exact.getNoiseBiome(QuartPos.fromBlock(x), 12, QuartPos.fromBlock(z)).is(biome) ? 1 : 0;
+            }
+            if (same > most) {
+                most = same;
+                best = new BlockPos(pos.getX() * 16, 0, pos.getZ() * 16);
+            }
+        }
+        return best.atY(wild.getChunk(best).getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, best.getX(), best.getZ()) + 1);
     }
 }

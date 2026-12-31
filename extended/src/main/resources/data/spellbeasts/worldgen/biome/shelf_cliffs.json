@@ -3,12 +3,12 @@
   "downfall": 0.0,
   "has_precipitation": false,
   "effects": {
-    "water_color": "#1a1420"
+    "water_color": "#1d1513"
   },
   "carvers": [],
   "attributes": {
-    "minecraft:visual/sky_color": "#8f7468",
-    "minecraft:visual/fog_color": "#cf9d6c",
+    "minecraft:visual/sky_color": "#957a6b",
+    "minecraft:visual/fog_color": "#cf9f72",
     "minecraft:visual/fog_end_distance": 220.0,
     "minecraft:visual/ambient_particles": {
       "modifier": "append",
@@ -68,10 +68,8 @@
     [],
     [
       "spellbeasts:cliff_trees",
-      "spellbeasts:bookwild_flowers",
-      "spellbeasts:bookwild_grass",
-      "spellbeasts:scattered_pages",
-      "spellbeasts:inkcaps"
+      "spellbeasts:red_flowers",
+      "spellbeasts:golden_grass"
     ]
   ]
 }

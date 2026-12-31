@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:random_selector",
+  "default": {
+    "feature": "spellbeasts:crimson_tree_small",
+    "placement": []
+  },
+  "features": [
+    {
+      "chance": 0.45,
+      "feature": {
+        "feature": "spellbeasts:crimson_tree",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.5,
+      "feature": {
+        "feature": "spellbeasts:crimson_tree_big",
+        "placement": []
+      }
+    },
+    {
+      "chance": 0.35,
+      "feature": {
+        "feature": "spellbeasts:crimson_tree_flat",
+        "placement": []
+      }
+    }
+  ]
+}

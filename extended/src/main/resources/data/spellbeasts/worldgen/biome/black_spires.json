@@ -1,0 +1,50 @@
+{
+  "temperature": 0.7,
+  "downfall": 0.0,
+  "has_precipitation": false,
+  "effects": {
+    "water_color": "#1d1513"
+  },
+  "carvers": [],
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "loop": "spellbeasts:ambient.bookwild.forest",
+      "additions": {
+        "sound": "spellbeasts:ambient.bookwild.forest_additions",
+        "tick_chance": 0.006
+      },
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.cave",
+        "tick_delay": 6000
+      }
+    },
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "minecraft:music.overworld.cherry_grove",
+        "min_delay": 12000,
+        "max_delay": 24000
+      }
+    },
+    "minecraft:visual/sky_color": "#8e6153",
+    "minecraft:visual/fog_color": "#b98465"
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [],
+    [
+      "spellbeasts:way_out"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "spellbeasts:spire_trees",
+      "spellbeasts:crimson_grass"
+    ]
+  ]
+}

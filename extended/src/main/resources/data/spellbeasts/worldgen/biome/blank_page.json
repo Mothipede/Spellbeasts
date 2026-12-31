@@ -3,14 +3,13 @@
   "downfall": 0.0,
   "has_precipitation": false,
   "effects": {
-    "water_color": "#1a1420"
+    "water_color": "#1d1513"
   },
   "carvers": [],
   "attributes": {
-    "minecraft:visual/sky_color": "#c4a888",
-    "minecraft:visual/fog_color": "#dcc39c",
+    "minecraft:visual/sky_color": "#a68d83",
+    "minecraft:visual/fog_color": "#cfb3a4",
     "minecraft:visual/fog_end_distance": 130.0,
-    "minecraft:visual/cloud_color": "#00ffffff",
     "minecraft:audio/ambient_sounds": {
       "additions": {
         "sound": "spellbeasts:ambient.bookwild.blank_additions",
@@ -24,9 +23,16 @@
     [],
     [],
     [
-      "spellbeasts:drawings",
-      "spellbeasts:page_nooks",
       "spellbeasts:way_out"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [
+      "spellbeasts:white_grove_trees",
+      "spellbeasts:white_lilies",
+      "spellbeasts:crimson_grass"
     ]
   ]
 }

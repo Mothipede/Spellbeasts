@@ -89,19 +89,17 @@ public final class BookwildBlocks {
     public static final Block INKCAP = ModBlocks.register("inkcap", PaperPlantBlock::new, plant().lightLevel(state -> 6));
     public static final Block QUILL_REED = ModBlocks.register("quill_reed", DoublePlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
 
-    // The colours of the land: trees with ink-black trunks, crimson and golden leaves, and what grows and lies under them.
-    public static final Block INK_LOG = ModBlocks.register("ink_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
-    public static final Block RUBRIC_LEAVES = leaves("rubric_leaves", MapColor.COLOR_RED);
-    public static final Block GILT_LEAVES = leaves("gilt_leaves", MapColor.GOLD);
-    public static final Block WORN_TURF = ModBlocks.register("worn_turf", Block::new, paper().mapColor(MapColor.COLOR_BROWN).strength(0.5F));
-    public static final Block TALL_PAGE_GRASS = ModBlocks.register("tall_page_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block RUBRIC_FERN = ModBlocks.register("rubric_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block PAGE_LILY = ModBlocks.register("page_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block GILT_BELL = ModBlocks.register("gilt_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
-    public static final Block BOOKMARK_RIBBON = ModBlocks.register("bookmark_ribbon", BookmarkRibbonBlock::new, plant().sound(BlockSoundSets.WOOL));
-    public static final Block LOOSE_PAGES = ModBlocks.register("loose_pages", LeafLitterBlock::new, plant().replaceable());
-    public static final Block RUBRIC_LITTER = ModBlocks.register("rubric_litter", LeafLitterBlock::new, plant().replaceable());
-    public static final Block GILT_LITTER = ModBlocks.register("gilt_litter", LeafLitterBlock::new, plant().replaceable());
+    // The land's own trees and plants. They have nothing to do with books.
+    public static final Block BLACK_LOG = ModBlocks.register("black_log", RotatedPillarBlock::new, paper().mapColor(MapColor.COLOR_BLACK).strength(1.5F).sound(BlockSoundSets.CHERRY_WOOD));
+    public static final Block CRIMSON_LEAVES = leaves("crimson_leaves", MapColor.COLOR_RED);
+    public static final Block GOLDEN_LEAVES = leaves("golden_leaves", MapColor.GOLD);
+    public static final Block CRIMSON_MOSS = ModBlocks.register("crimson_moss", Block::new, paper().mapColor(MapColor.CRIMSON_NYLIUM).strength(0.5F));
+    public static final Block TALL_GOLDEN_GRASS = ModBlocks.register("tall_golden_grass", DoublePlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block CRIMSON_GRASS = ModBlocks.register("crimson_grass", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block CRIMSON_FERN = ModBlocks.register("crimson_fern", PaperPlantBlock::new, plant().replaceable().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block WHITE_LILY = ModBlocks.register("white_lily", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block GOLDEN_BELL = ModBlocks.register("golden_bell", PaperPlantBlock::new, plant().offsetType(BlockBehaviour.OffsetType.XZ));
+    public static final Block CRIMSON_LITTER = ModBlocks.register("crimson_litter", LeafLitterBlock::new, plant().replaceable());
 
     public static final Block RUNESILVER_ORE = ModBlocks.register("runesilver_ore", p -> new DropExperienceBlock(UniformInt.of(3, 7), p),
         BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).requiresCorrectToolForDrops().strength(4.0F, 6.0F).sound(BlockSoundSets.WOOD));
