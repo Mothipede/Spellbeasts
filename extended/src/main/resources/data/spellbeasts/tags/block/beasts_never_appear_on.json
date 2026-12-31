@@ -1,11 +1,6 @@
 {
   "values": [
     "spellbeasts:shelf_planks",
-    "spellbeasts:runesilver_ore",
-    "spellbeasts:crimson_book",
-    "spellbeasts:navy_book",
-    "spellbeasts:moss_book",
-    "spellbeasts:ochre_book",
-    "spellbeasts:plum_book"
+    "spellbeasts:runesilver_ore"
   ]
 }

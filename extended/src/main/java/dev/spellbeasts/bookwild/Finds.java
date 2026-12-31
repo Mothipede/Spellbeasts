@@ -17,12 +17,10 @@ import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
 
-/** Bits shared by the bookcases, the small sights and the places outside: loot containers, lecterns with something to read, lights. */
+/** Bits shared by the small sights and the places outside: loot containers, lecterns with something to read, lights. */
 public final class Finds {
     /** Barrels out in the open. */
     static final ResourceKey<LootTable> SMALL_LOOT = loot("small");
-    /** Chests in the rooms behind the books. */
-    static final ResourceKey<LootTable> ROOM_LOOT = loot("room");
     /** Chests on the bed of an ink lake: the best, because you have to feel for them. */
     static final ResourceKey<LootTable> INK_LOOT = loot("ink");
 

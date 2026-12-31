@@ -4,7 +4,7 @@
     "type": "minecraft:add",
     "left": {
       "type": "minecraft:noise",
-      "noise": "spellbeasts:bookwild/shelving",
+      "noise": "spellbeasts:bookwild/plains",
       "xz_scale": 1.0,
       "y_scale": 0.0
     },

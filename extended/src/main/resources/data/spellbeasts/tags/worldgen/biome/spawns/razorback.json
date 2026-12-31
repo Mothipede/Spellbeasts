@@ -1,1 +1,6 @@
-{"values": ["spellbeasts:paper_forest", "spellbeasts:ink_fen"]}
+{
+  "values": [
+    "spellbeasts:golden_plains",
+    "spellbeasts:paper_forest"
+  ]
+}

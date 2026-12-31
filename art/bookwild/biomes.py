@@ -1,4 +1,4 @@
-"""The five biomes. Start from the resources at commit 15ad9bb3, then python3 biomes.py <repo>: writes textures, models, worldgen, items and drops."""
+"""How the biomes were first made, from the resources at commit 15ad9bb3. Do not run it on newer files: caves, plains and items were changed by hand since. Its painters are still good for new textures."""
 import json, os, random, sys
 from pal import *
 repo = sys.argv[1]; RES = repo + '/extended/src/main/resources/'; A, D = RES + 'assets/spellbeasts/', RES + 'data/spellbeasts/'; G = D + 'worldgen/'; S_ = 'spellbeasts:'

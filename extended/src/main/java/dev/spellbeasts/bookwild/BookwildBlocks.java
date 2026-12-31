@@ -4,7 +4,6 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.util.ModBlocks;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Stream;
 import net.minecraft.core.Registry;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -68,14 +67,6 @@ public final class BookwildBlocks {
     public static final Block SHELF_PLANKS = ModBlocks.register("shelf_planks", Block::new, wood());
     public static final Block SHELF_STAIRS = ModBlocks.register("shelf_stairs", p -> new StairBlock(SHELF_PLANKS.defaultBlockState(), p), wood());
 
-    // Giant books, one block per cover colour.
-    public static final Block CRIMSON_BOOK = book("crimson", MapColor.CRIMSON_NYLIUM);
-    public static final Block NAVY_BOOK = book("navy", MapColor.COLOR_BLUE);
-    public static final Block MOSS_BOOK = book("moss", MapColor.COLOR_GREEN);
-    public static final Block OCHRE_BOOK = book("ochre", MapColor.TERRACOTTA_YELLOW);
-    public static final Block PLUM_BOOK = book("plum", MapColor.TERRACOTTA_PURPLE);
-    public static final List<Block> BOOKS = List.of(CRIMSON_BOOK, NAVY_BOOK, MOSS_BOOK, OCHRE_BOOK, PLUM_BOOK);
-
     public static final Block PAGE_BLOCK = ModBlocks.register("page_block", RotatedPillarBlock::new, paper().strength(0.6F));
     public static final Block PRESSED_PAPER = ModBlocks.register("pressed_paper", Block::new, paper().strength(1.0F));
     public static final Block PAPER_SOIL = ModBlocks.register("paper_soil", Block::new, paper().strength(0.5F));
@@ -132,12 +123,12 @@ public final class BookwildBlocks {
         .lightLevel(state -> 9).pushReaction(PushReaction.IMMOVEABLE));
 
     /** Blocks that have an item, in the order of the creative tab. */
-    static final List<Block> WITH_ITEMS = Stream.concat(BOOKS.stream(), Stream.of(
+    static final List<Block> WITH_ITEMS = List.of(
         SHELF_PLANKS, SHELF_STAIRS, PAGE_BLOCK, PRESSED_PAPER, PAPER_SOIL, PAPER_TURF, PAPER_LOG, PAGE_LEAVES,
         PAPER_SAPLING, PAGE_GRASS, WAX_BLOOM, INKCAP, QUILL_REED,
         CRIMSON_MOSS, BLACK_LOG, CRIMSON_LEAVES, GOLDEN_LEAVES, CRIMSON_SAPLING, GOLDEN_SAPLING, CRIMSON_STRANDS, WHITE_STRANDS, GOLDEN_STRANDS,
         TALL_GOLDEN_GRASS, CRIMSON_GRASS, CRIMSON_FERN, TALL_CRIMSON_FERN, WHITE_LILY, GOLDEN_BELL, EMBER_BLOOM, BRAMBLE, POISON_CAP, RED_LILY_PAD, CRIMSON_LITTER,
-        RUNESILVER_ORE, RUNESILVER_BLOCK)).toList();
+        RUNESILVER_ORE, RUNESILVER_BLOCK);
 
     /** Ink, still or flowing. */
     public static final TagKey<Fluid> INK_TAG = TagKey.create(Registries.FLUID, Spellbeasts.id("ink"));
@@ -147,11 +138,6 @@ public final class BookwildBlocks {
 
     /** Does nothing itself: calling it loads this class, and that registers the fields above. */
     static void register() {
-    }
-
-    private static Block book(String colour, MapColor mapColor) {
-        return ModBlocks.register(colour + "_book", BookBlock::new, BlockBehaviour.Properties.of()
-            .mapColor(mapColor).strength(1.0F).sound(BlockSoundSets.CHISELED_BOOKSHELF).ignitedByLava());
     }
 
     private static Block leaves(String name, MapColor colour, int falling) {

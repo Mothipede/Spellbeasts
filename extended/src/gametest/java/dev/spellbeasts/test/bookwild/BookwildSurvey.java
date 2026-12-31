@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -17,17 +16,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LadderBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.RandomState;
 
 /** Makes a square of Bookwild chunks and measures it: biomes, blocks, heights, and how far you walk without seeing anything. */
 final class BookwildSurvey {
-    /** Cases stand on this height; see {@code BookcaseFeature}. */
-    private static final int CASE_FLOOR = 47;
-    /** The surface of the lakes and of the Blank Page: the highest block, one lower than where you stand. */
-    private static final int INK_TOP = 39, PAGE_TOP = 53;
+    /** The surface of the lakes: the highest block, one lower than where you stand. */
+    private static final int INK_TOP = 39;
     /** Nothing reaches higher than this. */
     private static final int TOP = 90;
 
@@ -36,15 +32,11 @@ final class BookwildSurvey {
 
     final Map<String, Integer> biomes = new TreeMap<>();
     final Map<String, Integer> blocks = new TreeMap<>();
-    /** Paper where only shelf wood belongs: inside the plots of the bookcases. */
-    final Map<String, Integer> paperInCases = new TreeMap<>();
     /** The heights of the ground in each biome, from low to high. */
     final Map<String, List<Integer>> heights = new TreeMap<>();
-    /** Columns of the fen that are lake, and columns of the Blank Page where you stand at y 54. */
-    int lakeColumns, flatPageColumns;
-    /** Ladders that begin on the lowest ledge, and those that you reach from the ground with one step. */
-    int lowestLadders, reachableLadders;
-    /** The longest straight walk without a chest, a lectern, a page or a drawing in sight, in blocks. */
+    /** Columns of the lakes biome that are oil. */
+    int lakeColumns;
+    /** The longest straight walk without a chest, a lectern or a page in sight, in blocks. */
     int longestDullWalk;
     /** The biome in which that walk begins. */
     String dullWalkStartsIn = "";
@@ -111,7 +103,6 @@ final class BookwildSurvey {
                 int x = chunkX * 16 + px, z = chunkZ * 16 + pz;
                 LevelChunk chunk = wild.getChunk(x >> 4, z >> 4);
                 String biome = exact.getNoiseBiome(QuartPos.fromBlock(x), 12, QuartPos.fromBlock(z)).unwrapKey().orElseThrow().identifier().getPath();
-                boolean cliffPlot = biome.equals("shelf_cliffs");
                 survey.biomes.merge(biome, 1, Integer::sum);
                 int ground = 0;
                 for (int y = 0; y < TOP; y++) {
@@ -123,22 +114,13 @@ final class BookwildSurvey {
                     if (isGround(state)) {
                         ground = y;
                     }
-                    if (cliffPlot && y >= CASE_FLOOR && (state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.PRESSED_PAPER))) {
-                        survey.paperInCases.merge(state.getBlock() + " at height " + y, 1, Integer::sum);
-                    }
                     if (state.is(Blocks.CHEST) || state.is(Blocks.BARREL) || state.is(Blocks.LECTERN) || state.is(BookwildBlocks.DOORWAY)) {
                         markNear(sightNear, px, pz);
-                    }
-                    if (y == CASE_FLOOR && state.is(Blocks.LADDER)) {
-                        survey.countLadder(wild, pos.immutable(), state.getValue(LadderBlock.FACING));
                     }
                 }
                 survey.heights.computeIfAbsent(biome, b -> new ArrayList<>()).add(ground);
                 if (biome.equals("ink_fen") && chunk.getFluidState(pos.set(x, INK_TOP, z)).is(BookwildBlocks.INK_TAG)) {
                     survey.lakeColumns++;
-                }
-                if (biome.equals("blank_page") && ground == PAGE_TOP) {
-                    survey.flatPageColumns++;
                 }
             }
         }
@@ -148,24 +130,10 @@ final class BookwildSurvey {
         return survey;
     }
 
-    /** Whether you walk on this, and don't climb it. Barrels are here because drawings have one as an eye. */
+    /** Whether you walk on this, and don't climb it. */
     private static boolean isGround(BlockState state) {
         return state.is(BookwildBlocks.PAPER_TURF) || state.is(BookwildBlocks.CRIMSON_MOSS) || state.is(BookwildBlocks.PAPER_SOIL) || state.is(BookwildBlocks.PRESSED_PAPER)
-            || state.is(BookwildBlocks.PAGE_BLOCK) || state.is(Blocks.MUD) || state.is(Blocks.CONCRETE.black()) || state.is(Blocks.BARREL);
-    }
-
-    /** Looks at the ground just in front of the ledge that this ladder stands on. */
-    private void countLadder(ServerLevel wild, BlockPos ladder, Direction out) {
-        BlockPos front = ladder.relative(out);
-        // Inside a case or over ink nobody walks up to it.
-        if (!wild.isEmptyBlock(front) || !wild.getFluidState(front.atY(INK_TOP)).isEmpty()) {
-            return;
-        }
-        lowestLadders++;
-        // One block lower than the ledge is a step you can jump.
-        if (!wild.isEmptyBlock(front.below()) || !wild.isEmptyBlock(front.below(2))) {
-            reachableLadders++;
-        }
+            || state.is(BookwildBlocks.PAGE_BLOCK) || state.is(Blocks.MUD);
     }
 
     private static void markNear(boolean[][] sightNear, int px, int pz) {

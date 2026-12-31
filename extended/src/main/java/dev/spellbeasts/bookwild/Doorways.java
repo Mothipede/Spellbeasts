@@ -69,11 +69,11 @@ public final class Doorways {
     private static final int OPEN_TICKS = 30 * 20;
     /** Keeps the arrival loaded as long as a page is open, and a little longer. The game's own portal ticket is only half as long. */
     private static final TicketType ARRIVAL = new TicketType(OPEN_TICKS + 5 * 20, TicketType.FLAG_LOADING);
-    /** How far to look for shelf cliffs, so that the first thing you see is worth it. */
-    private static final int CLIFF_SEARCH = 640;
+    /** How far to look for black spires, so that the first thing you see is worth it. */
+    private static final int SPIRE_SEARCH = 640;
     /** A view this long is as good as any. */
     private static final int VIEW = 24;
-    /** The page on the other side stands this far from the edge of the cliffs. */
+    /** The page on the other side stands this far from the edge of the spires. */
     private static final int NEAREST = 12, FARTHEST = 28;
     /** A doorway whose page would stand this close to another one uses that one. */
     private static final int SHARE_WITHIN = 64;
@@ -174,8 +174,8 @@ public final class Doorways {
         }
         BlockPos arrival = DoorwayLinks.of(level.getServer()).from(GlobalPos.of(level.dimension(), foot)).map(DoorwayLinks.Link::wild)
             .orElseGet(() -> {
-                Cliffs cliffs = nearestCliffs(wild, foot);
-                return cliffs.edge().relative(cliffs.facing(), -(NEAREST + FARTHEST) / 2);
+                Spires spires = nearestSpires(wild, foot);
+                return spires.edge().relative(spires.facing(), -(NEAREST + FARTHEST) / 2);
             });
         return wild.getChunkSource().addTicketAndLoadWithRadius(ARRIVAL, ChunkPos.containing(arrival), ARRIVAL_CHUNKS);
     }
@@ -276,35 +276,35 @@ public final class Doorways {
         return null;
     }
 
-    /** A place just outside the shelf cliffs, and the direction in which they lie. */
-    private record Cliffs(BlockPos edge, Direction facing) {
+    /** A place just outside the black spires, and the direction in which they lie. */
+    private record Spires(BlockPos edge, Direction facing) {
     }
 
-    /** The cliffs nearest to the same place outside. If there are none, any place will do. Needs no chunks. */
-    private static Cliffs nearestCliffs(ServerLevel wild, BlockPos outside) {
+    /** The spires nearest to the same place outside. If there are none, any place will do. Needs no chunks. */
+    private static Spires nearestSpires(ServerLevel wild, BlockPos outside) {
         // Each dimension has its own world border.
-        BlockPos start = wild.getWorldBorder().clampToBounds(outside).atY(BookcaseFeature.BASE);
-        Pair<BlockPos, Holder<Biome>> found = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.SHELF_CLIFFS), start, CLIFF_SEARCH, 32, 64);
+        BlockPos start = wild.getWorldBorder().clampToBounds(outside).atY(48);
+        Pair<BlockPos, Holder<Biome>> found = wild.findClosestBiome3d(biome -> biome.is(BookwildModule.BLACK_SPIRES), start, SPIRE_SEARCH, 32, 64);
         if (found == null || !wild.getWorldBorder().isWithinBounds(found.getFirst())) {
-            return new Cliffs(start, Direction.NORTH);
+            return new Spires(start, Direction.NORTH);
         }
         BlockPos edge = found.getFirst();
         Direction facing = wayOutOf(wild, edge).getOpposite();
-        while (isCliff(wild, edge)) {
+        while (isSpires(wild, edge)) {
             edge = edge.relative(facing, -4);
         }
-        return new Cliffs(edge, facing);
+        return new Spires(edge, facing);
     }
 
-    /** Picks open ground just outside the nearest shelf cliffs, with the page facing them and as little as possible in the way of the view. */
+    /** Picks open ground just outside the nearest black spires, with the page facing them and as little as possible in the way of the view. */
     private static DoorwayLinks.Link chooseArrival(ServerLevel wild, GlobalPos outside, DoorwayLinks links) {
-        Cliffs cliffs = nearestCliffs(wild, outside.pos());
-        Direction facing = cliffs.facing();
+        Spires spires = nearestSpires(wild, outside.pos());
+        Direction facing = spires.facing();
         BlockPos best = null;
         int bestView = -1;
         for (int back = NEAREST; back <= FARTHEST; back += 4) {
             for (int side = -16; side <= 16; side += 4) {
-                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cliffs.edge().relative(facing, -back).relative(facing.getClockWise(), side));
+                BlockPos ground = surface(wild, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, spires.edge().relative(facing, -back).relative(facing.getClockWise(), side));
                 if (isOpenGround(wild, ground) && isOpenGround(wild, ground.relative(facing, 2)) && isFree(wild, ground, facing) && wild.getWorldBorder().isWithinBounds(ground)) {
                     int clear = clearView(wild, ground, facing);
                     if (clear > bestView) {
@@ -317,7 +317,7 @@ public final class Doorways {
         if (best == null) {
             // Nothing but ink around here: buildPermanentPage lays a floor on it.
             // On top of the highest thing there, so that nothing is lost.
-            BlockPos foot = wild.getWorldBorder().clampToBounds(cliffs.edge().relative(facing, -NEAREST));
+            BlockPos foot = wild.getWorldBorder().clampToBounds(spires.edge().relative(facing, -NEAREST));
             best = foot.atY(floorOf(foot, facing).mapToInt(column -> surface(wild, Heightmap.Types.MOTION_BLOCKING, column).getY()).max().orElseThrow());
         }
         DoorwayLinks.Link arrival = new DoorwayLinks.Link(outside, best, facing);
@@ -342,11 +342,11 @@ public final class Doorways {
         return column.atY(wild.getChunk(column).getHeight(type, column.getX(), column.getZ()) + 1);
     }
 
-    /** The compass direction in which the cliffs around {@code pos} end soonest. */
+    /** The compass direction in which the spires around {@code pos} end soonest. */
     private static Direction wayOutOf(ServerLevel wild, BlockPos pos) {
-        for (int distance = 4; distance <= CLIFF_SEARCH; distance += 4) {
+        for (int distance = 4; distance <= SPIRE_SEARCH; distance += 4) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
-                if (!isCliff(wild, pos.relative(direction, distance))) {
+                if (!isSpires(wild, pos.relative(direction, distance))) {
                     return direction;
                 }
             }
@@ -355,11 +355,11 @@ public final class Doorways {
     }
 
     /** Asks the biome source, so no chunks have to be made just to look. */
-    private static boolean isCliff(ServerLevel wild, BlockPos pos) {
-        return wild.getUncachedBiome(pos.getX(), pos.getY(), pos.getZ()).is(BookwildModule.SHELF_CLIFFS);
+    private static boolean isSpires(ServerLevel wild, BlockPos pos) {
+        return wild.getUncachedBiome(pos.getX(), pos.getY(), pos.getZ()).is(BookwildModule.BLACK_SPIRES);
     }
 
-    /** Whether this is just above the natural ground, and not in a tree, on a bookcase, in the mud or over ink. */
+    /** Whether this is just above the natural ground, and not in a tree, on a rock or over ink. */
     private static boolean isOpenGround(ServerLevel wild, BlockPos pos) {
         BlockState ground = wild.getBlockState(pos.below());
         return ground.is(BookwildBlocks.PAPER_TURF) || ground.is(BookwildBlocks.CRIMSON_MOSS);

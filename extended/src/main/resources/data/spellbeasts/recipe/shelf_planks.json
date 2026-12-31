@@ -1,17 +1,12 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "minecraft:crafting_shapeless",
   "category": "building",
-  "key": {
-    "B": "minecraft:book",
-    "P": "#minecraft:planks"
-  },
-  "pattern": [
-    "PPP",
-    "PBP",
-    "PPP"
+  "group": "planks",
+  "ingredients": [
+    "spellbeasts:black_log"
   ],
   "result": {
     "id": "spellbeasts:shelf_planks",
-    "count": 8
+    "count": 4
   }
 }

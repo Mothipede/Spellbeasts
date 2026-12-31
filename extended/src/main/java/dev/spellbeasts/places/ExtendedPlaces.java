@@ -1,10 +1,11 @@
 package dev.spellbeasts.places;
 
-import dev.spellbeasts.bookwild.BookBlock;
 import dev.spellbeasts.bookwild.BookwildBlocks;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 
@@ -17,7 +18,7 @@ public final class ExtendedPlaces {
     private static final ReadingRoomPiece.Materials PAPER = new ReadingRoomPiece.Materials(BookwildBlocks.SHELF_PLANKS, BookwildBlocks.SHELF_STAIRS,
             BookwildBlocks.PAPER_LOG, BookwildBlocks.INK, BookwildBlocks.PAGE_BLOCK, Direction.Axis.Z,
             BookwildBlocks.PAGE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true),
-            BookwildBlocks.BOOKS.stream().map(book -> book.defaultBlockState().setValue(BookBlock.FACING, Direction.UP)).toList(), "drowned");
+            List.of(Blocks.BOOKSHELF.defaultBlockState()), "drowned");
 
     public static void register() {
         PlaceStructure.Kind.add("beast_den", DenPiece::new, false);

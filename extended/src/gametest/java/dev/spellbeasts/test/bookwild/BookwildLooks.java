@@ -18,8 +18,7 @@ import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
 
 /** Four views from the middle of each biome of the Bookwild, from the ground and from above. Only with "-Pbeast=bookwild_looks", or "bookwild_plants" for the hurting plants up close. */
 public class BookwildLooks implements FabricClientGameTest {
-    private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN,
-        BookwildModule.GOLDEN_PLAINS, BookwildModule.SHELF_CLIFFS);
+    private static final List<ResourceKey<Biome>> BIOMES = List.of(BookwildModule.PAPER_FOREST, BookwildModule.BLANK_PAGE, BookwildModule.BLACK_SPIRES, BookwildModule.INK_FEN, BookwildModule.GOLDEN_PLAINS);
 
     @Override
     public void runTest(ClientGameTestContext context) {
