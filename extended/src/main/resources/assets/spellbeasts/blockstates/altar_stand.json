@@ -1,0 +1,57 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "spellbeasts:block/altar_stand"
+      }
+    },
+    {
+      "when": {
+        "piece": "1"
+      },
+      "apply": {
+        "model": "spellbeasts:block/altar_piece_green"
+      }
+    },
+    {
+      "when": {
+        "piece": "2"
+      },
+      "apply": {
+        "model": "spellbeasts:block/altar_piece_dry"
+      }
+    },
+    {
+      "when": {
+        "piece": "3"
+      },
+      "apply": {
+        "model": "spellbeasts:block/altar_piece_water"
+      }
+    },
+    {
+      "when": {
+        "piece": "4"
+      },
+      "apply": {
+        "model": "spellbeasts:block/altar_piece_caves"
+      }
+    },
+    {
+      "when": {
+        "piece": "5"
+      },
+      "apply": {
+        "model": "spellbeasts:block/altar_piece_highlands"
+      }
+    },
+    {
+      "when": {
+        "piece": "6"
+      },
+      "apply": {
+        "model": "spellbeasts:block/altar_piece_nether"
+      }
+    }
+  ]
+}

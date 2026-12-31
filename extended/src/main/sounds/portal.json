@@ -1,0 +1,156 @@
+{
+  "block.key_block.turn": {
+    "subtitle": "subtitles.spellbeasts.key_block.turn",
+    "sounds": [
+      {
+        "name": "minecraft:block.grindstone.use",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 0.5
+      }
+    ],
+    "layers": [
+      {
+        "name": "minecraft:block.vault.insert_item",
+        "pitch": 0.6,
+        "volume": 1,
+        "after": 8
+      },
+      {
+        "name": "minecraft:block.iron_door.close",
+        "pitch": 0.5,
+        "volume": 0.9,
+        "after": 14
+      }
+    ]
+  },
+  "block.key_block.hum": {
+    "subtitle": "subtitles.spellbeasts.key_block.hum",
+    "sounds": [
+      {
+        "name": "minecraft:block.beacon.ambient",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ]
+  },
+  "block.bookwild_portal.tremble": {
+    "subtitle": "subtitles.spellbeasts.bookwild_portal.tremble",
+    "sounds": [
+      {
+        "name": "minecraft:entity.lightning_bolt.thunder",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 0.6
+      }
+    ],
+    "layers": [
+      {
+        "name": "minecraft:block.gravel.break",
+        "pitch": 0.5,
+        "volume": 1,
+        "after": 6
+      },
+      {
+        "name": "minecraft:block.gravel.fall",
+        "pitch": 0.6,
+        "volume": 1,
+        "after": 16
+      },
+      {
+        "name": "minecraft:block.deepslate.break",
+        "pitch": 0.5,
+        "volume": 0.8,
+        "after": 24
+      }
+    ]
+  },
+  "block.bookwild_portal.open": {
+    "subtitle": "subtitles.spellbeasts.bookwild_portal.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ],
+    "layers": [
+      {
+        "name": "minecraft:item.mace.smash_ground_heavy",
+        "pitch": 0.5,
+        "volume": 1,
+        "after": 3
+      },
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "pitch": 0.5,
+        "volume": 0.9,
+        "after": 8
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "pitch": 0.6,
+        "volume": 1,
+        "after": 10
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "pitch": 0.75,
+        "volume": 1,
+        "after": 14
+      },
+      {
+        "name": "minecraft:item.book.page_turn",
+        "pitch": 0.55,
+        "volume": 1,
+        "after": 19
+      }
+    ]
+  },
+  "block.altar_stand.set": {
+    "subtitle": "subtitles.spellbeasts.altar_stand.set",
+    "sounds": [
+      {
+        "name": "minecraft:block.calcite.place",
+        "type": "event",
+        "pitch": 0.6,
+        "volume": 1
+      }
+    ],
+    "layers": [
+      {
+        "name": "minecraft:block.vault.insert_item",
+        "pitch": 0.5,
+        "volume": 0.8,
+        "after": 3
+      }
+    ]
+  },
+  "block.altar.open": {
+    "subtitle": "subtitles.spellbeasts.altar.open",
+    "sounds": [
+      {
+        "name": "minecraft:block.deepslate.break",
+        "type": "event",
+        "pitch": 0.5,
+        "volume": 1
+      }
+    ],
+    "layers": [
+      {
+        "name": "minecraft:item.mace.smash_ground_heavy",
+        "pitch": 0.5,
+        "volume": 1,
+        "after": 4
+      },
+      {
+        "name": "minecraft:entity.breeze.inhale",
+        "pitch": 0.5,
+        "volume": 0.7,
+        "after": 12
+      }
+    ]
+  }
+}

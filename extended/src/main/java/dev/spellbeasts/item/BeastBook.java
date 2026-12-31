@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.ExtendedBeast;
+import dev.spellbeasts.config.ExtendedConfig;
 import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.ByLevel;
 import java.util.function.Consumer;
@@ -75,7 +76,9 @@ public final class BeastBook extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, TooltipDisplay display, Consumer<Component> lines,
                                 TooltipFlag flag) {
         // First, because a book whose beast is unknown opens a page as well.
-        lines.accept(Component.translatable("spellbeasts.tooltip.book.page").withStyle(ChatFormatting.GRAY));
+        if (ExtendedConfig.get().bookshelfDoorways) {
+            lines.accept(Component.translatable("spellbeasts.tooltip.book.page").withStyle(ChatFormatting.GRAY));
+        }
         BoundBeast beast = BeastItems.beasts(stack).stream().findFirst().orElse(null);
         BeastType<?> type = beast == null ? null : beast.resolve();
         if (type == null) {

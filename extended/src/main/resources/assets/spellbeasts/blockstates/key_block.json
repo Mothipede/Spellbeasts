@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "lock=empty": {
+      "model": "spellbeasts:block/key_block_empty"
+    },
+    "lock=turned": {
+      "model": "spellbeasts:block/key_block_turned"
+    },
+    "lock=open": {
+      "model": "spellbeasts:block/key_block_open"
+    }
+  }
+}

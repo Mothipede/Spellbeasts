@@ -1,5 +1,7 @@
 {
   "values": [
-    "spellbeasts:doorway"
+    "spellbeasts:doorway",
+    "spellbeasts:bookwild_portal",
+    "spellbeasts:colosseum_way"
   ]
 }

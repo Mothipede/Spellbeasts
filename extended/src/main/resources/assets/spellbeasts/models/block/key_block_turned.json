@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "spellbeasts:block/key_block_top_turned",
+    "side": "spellbeasts:block/key_block_side_turned",
+    "bottom": "spellbeasts:block/smooth_black_stone"
+  }
+}
