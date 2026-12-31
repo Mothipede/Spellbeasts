@@ -41,7 +41,7 @@ final class Auras {
         // Deep gold that shrinks, and is almost white before it is gone. No black: that is hard on the eyes when there are many.
         fleck(img, new String[] {"..a..", "..b..", "abbba", "..b..", "..a.."}, 4 * FLOOR, FLECK, AMBER, HONEY, HONEY);
         fleck(img, new String[] {".b.", "bcb", ".b."}, 4 * FLOOR + FLECK, FLECK, HONEY, GOLD, GOLD);
-        fleck(img, new String[] {"bc", "cb"}, 4 * FLOOR + 2 * FLECK, FLECK, GOLD, PALE, PALE);
+        fleck(img, new String[] {".b.", "bcb", ".b."}, 4 * FLOOR + 2 * FLECK, FLECK, GOLD, PALE, WHITE);
         fleck(img, new String[] {"c"}, 4 * FLOOR + 3 * FLECK, FLECK, PALE, PALE, WHITE);
         return img;
     }
