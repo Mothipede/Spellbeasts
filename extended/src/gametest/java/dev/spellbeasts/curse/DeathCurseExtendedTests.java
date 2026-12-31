@@ -26,7 +26,7 @@ public final class DeathCurseExtendedTests {
             speed = player.getAttributeValue(Attributes.MOVEMENT_SPEED);
             player = DeathCurseTests.dieBy(helper, hunter, player);
             Affliction affliction = DeathCurse.of(player).getFirst().affliction().orElseThrow();
-            helper.assertValueEqual(affliction.getSerializedName(), hunter.id().getPath(), "affliction");
+            helper.assertValueEqual(affliction.name(), hunter.id().getPath(), "affliction");
             helper.assertTrue(DeathCurse.isByKin(player), "The next hunter should come sooner");
             boolean isClinger = affliction == Affliction.CLINGER;
             helper.assertTrue(Math.abs(player.getAttributeValue(Attributes.MOVEMENT_SPEED) - speed * (isClinger ? 0.85 : 1)) < 0.001, "speed");

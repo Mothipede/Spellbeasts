@@ -211,7 +211,7 @@ public final class CursedNight {
 
     private static void appear(ServerPlayer player, BlockPos pos) {
         ServerLevel level = player.level();
-        List<BeastType<?>> curses = BeastTypes.all().stream().filter(type -> BeastTraits.of(type).curse()).toList();
+        List<BeastType<?>> curses = BeastTypes.all().stream().filter(type -> BeastTraits.of(type).curse() && !BeastTraits.of(type).onlyInBookwild()).toList();
         BeastType<?> type = Util.getRandom(curses, level.getRandom());
         if (!level.noCollision(type.entity().getSpawnAABB(Vec3.atBottomCenterOf(pos)))) {
             return;

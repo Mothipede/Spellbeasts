@@ -9,9 +9,12 @@ import dev.spellbeasts.beast.LostBeasts;
 import dev.spellbeasts.beast.ThrownChainedBook;
 import dev.spellbeasts.beast.Tracks;
 import dev.spellbeasts.beast.WildBeasts;
+import dev.spellbeasts.beast.bonevulture.BoneVultureModule;
 import dev.spellbeasts.beast.clinger.ClingerModule;
 import dev.spellbeasts.beast.gluttonhound.GluttonHoundModule;
 import dev.spellbeasts.beast.gonecat.GoneCatModule;
+import dev.spellbeasts.beast.grudgegoat.GrudgeGoatModule;
+import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.binder.BinderModule;
 import dev.spellbeasts.binder.ExtendedLoot;
 import dev.spellbeasts.binder.FortressKeymaster;
@@ -86,6 +89,9 @@ public final class SpellbeastsExtended implements ModInitializer {
         GoneCatModule.register();
         ClingerModule.register();
         GluttonHoundModule.register();
+        GrudgeGoatModule.register();
+        PaleAdderModule.register();
+        BoneVultureModule.register();
         CurseRemoval.register();
         CursedNight.register();
     }

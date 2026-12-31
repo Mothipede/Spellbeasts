@@ -1,6 +1,7 @@
 package dev.spellbeasts.places;
 
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.BeastTraits;
 import dev.spellbeasts.beast.BeastType;
 import dev.spellbeasts.beast.BeastTypes;
 import dev.spellbeasts.item.BoundBeast;
@@ -83,7 +84,7 @@ final class DenPiece extends PlacePiece {
     @Override
     protected void build(WorldGenLevel level, BoundingBox chunk, RandomSource random) {
         Holder<Biome> biome = level.getBiome(world(MIDDLE, 0, MIDDLE));
-        List<BeastType<?>> local = BeastTypes.onLandIn(biome);
+        List<BeastType<?>> local = BeastTypes.onLandIn(biome).stream().filter(type -> !BeastTraits.of(type).curse()).toList();
         if (local.isEmpty()) {
             return;
         }
