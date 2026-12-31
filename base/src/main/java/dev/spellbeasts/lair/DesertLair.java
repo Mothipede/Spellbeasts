@@ -104,7 +104,7 @@ final class DesertLair extends LairDesign {
         /** The middle of each pair of ribs. */
         private static final int[] RIBS = {44, 50, 56, 62};
         /** How far along the backbone the spikes stand, and how high they are. */
-        private static final int[][] SPIKES = {{6, 4}, {12, 5}, {18, 6}, {24, 7}, {30, 8}, {36, 9}, {42, 11}, {48, 12}, {54, 12}, {60, 11}, {66, 9}, {72, 7}, {78, 5}, {83, 3}};
+        private static final int[][] SPIKES = {{8, 3}, {15, 4}, {22, 4}, {29, 5}, {36, 5}, {43, 6}, {50, 6}, {57, 6}, {64, 5}, {71, 4}, {78, 3}};
 
         private static final Layout LAYOUT = new Layout(C, C, STEPS + 4, 18, STAIRS, LENGTH - STAIRS,
                 new BlockPos(C, 0, STAIRS - 2), new BlockPos(C, FLOOR, HALL.z()), 15);
@@ -443,7 +443,7 @@ final class DesertLair extends LairDesign {
             }
         }
 
-        /** Leaning back, and thinner towards the top. They grow out of the backbone, across which they are three blocks wide at the foot. */
+        /** Leaning back, and thinner towards the top. Low, so that the backbone still reads as one line that lies flat. */
         private void spikes(WorldGenLevel level, BoundingBox chunk) {
             for (int[] spike : SPIKES) {
                 double[][] line = SPINE.points();
@@ -458,7 +458,7 @@ final class DesertLair extends LairDesign {
                 int high = spike[1];
                 for (int up = 0; up < high; up++) {
                     double part = up / (double) high;
-                    double half = 0.5 + (1 - part) * Math.min(2.2, high * 0.3);
+                    double half = 0.5 + (1 - part) * Math.min(1.5, high * 0.3);
                     double back = left + part * part * high * 0.5;
                     double midX = line[i - 1][0] + alongX / length * back;
                     double midZ = line[i - 1][2] + alongZ / length * back;
@@ -466,7 +466,7 @@ final class DesertLair extends LairDesign {
                         for (int z = Mth.floor(midZ - 3); z <= Mth.ceil(midZ + 3); z++) {
                             double along = Math.abs((x - midX) * alongX + (z - midZ) * alongZ) / length;
                             double across = Math.abs((x - midX) * alongZ - (z - midZ) * alongX) / length;
-                            if (along <= half && across <= (part < 0.5 && along < half - 0.6 ? 1.3 : 0.6)) {
+                            if (along <= half && across <= (0.6)) {
                                 bone(level, chunk, Direction.Axis.Y, x, (int) Math.round(line[i][1]) + up, z);
                             }
                         }
