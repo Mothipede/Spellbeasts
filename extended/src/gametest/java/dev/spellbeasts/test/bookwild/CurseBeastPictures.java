@@ -14,6 +14,7 @@ import dev.spellbeasts.beast.lureangler.LureAnglerModule;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.StreamSupport;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -23,10 +24,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /** The curse beasts where they roam: those of the land and those of the caves. Only with "-Pbeast=curse_beasts". */
@@ -51,6 +55,7 @@ public class CurseBeastPictures implements FabricClientGameTest {
             shoot(context, world, "golden_plains", List.of(BoneVultureModule.TYPE, PaleAdderModule.TYPE));
             shoot(context, world, "red_forest", List.of(GluttonHoundModule.TYPE, PaleAdderModule.TYPE));
             shoot(context, world, "white_grove", List.of(GoneCatModule.TYPE, GluttonHoundModule.TYPE));
+            shootAttacks(context, world);
             shootLake(context, world);
             // Or nothing could be seen but eyes.
             world.getServer().runCommand("effect give @a night_vision infinite 0 true");
@@ -74,7 +79,61 @@ public class CurseBeastPictures implements FabricClientGameTest {
         world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
     }
 
-    /** One angler calls the others, and the picture is taken from above the lake. */
+    /** An attack to look at: so far from its victim, and so many ticks after it began. */
+    private record Scene(BeastType<?> type, String attack, double distance, int... ticks) {
+    }
+
+    private static final List<Scene> SCENES = List.of(
+            new Scene(GrudgeGoatModule.TYPE, "rear", 3.5, 16, 26), new Scene(GrudgeGoatModule.TYPE, "juggle", 2.2, 14, 32),
+            new Scene(PaleAdderModule.TYPE, "spit", 6, 14, 21), new Scene(PaleAdderModule.TYPE, "swallow", 2.6, 16, 46),
+            new Scene(BoneVultureModule.TYPE, "bones", 5, 20, 40), new Scene(GoneCatModule.TYPE, "hiss", 3, 14, 36),
+            new Scene(BloatLeechModule.TYPE, "burst", 4, 22, 29), new Scene(GraveRatModule.TYPE, "knot", 3, 16, 24),
+            new Scene(GraveRatModule.TYPE, "gnaw", 5, 14), new Scene(HornSnailModule.TYPE, "slide", 6, 22, 33),
+            new Scene(GluttonHoundModule.TYPE, "inhale", 5, 40), new Scene(GluttonHoundModule.TYPE, "belly_flop", 4, 24));
+
+    /** The new attacks from the side, against somebody who just stands there. */
+    private static void shootAttacks(ClientGameTestContext context, TestSingleplayerContext world) {
+        world.getServer().runCommand("execute as @a at @s run spellbeasts bookwild golden_plains");
+        context.waitTicks(100);
+        float[] turn = {0};
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            turn[0] = moveToFlatGround(player);
+            // The high grass would hide the small ones.
+            for (BlockPos pos : BlockPos.betweenClosed(player.blockPosition().offset(-12, 0, -12), player.blockPosition().offset(12, 2, 12))) {
+                if (player.level().getBlockState(pos).getCollisionShape(player.level(), pos).isEmpty()) {
+                    player.level().setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                }
+            }
+        });
+        for (Scene scene : SCENES) {
+            world.getServer().runOnServer(server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                LivingEntity victim = EntityTypes.MANNEQUIN.spawn(player.level(), BlockPos.containing(place(player, turn[0], 5, scene.distance() / 2)), EntitySpawnReason.COMMAND);
+                victim.setYRot(turn[0] - 90);
+                victim.setYBodyRot(turn[0] - 90);
+                victim.setYHeadRot(turn[0] - 90);
+                BeastEntity beast = scene.type().entity().spawn(player.level(), BlockPos.containing(place(player, turn[0], 5, -scene.distance() / 2)), EntitySpawnReason.COMMAND);
+                beast.setTarget(victim);
+                beast.setYRot(turn[0] + 90);
+                beast.setYBodyRot(turn[0] + 90);
+                beast.setYHeadRot(turn[0] + 90);
+                Poses.attack(beast, scene.type().attacks().stream().filter(attack -> attack.name().equals(scene.attack())).findFirst().orElseThrow());
+            });
+            int waited = 0;
+            for (int tick : scene.ticks()) {
+                context.waitTicks(tick - waited);
+                waited = tick;
+                context.takeScreenshot("bookwild_curse_beasts_" + scene.type().id().getPath() + "_" + scene.attack() + "_" + tick);
+            }
+            // Not killed, or they would lie in the next picture.
+            world.getServer().runOnServer(server -> StreamSupport.stream(server.getPlayerList().getPlayers().getFirst().level().getAllEntities().spliterator(), false)
+                    .filter(entity -> !(entity instanceof ServerPlayer)).toList().forEach(Entity::discard));
+            context.waitTicks(20);
+        }
+    }
+
+    /** One angler calls the others, and the picture is taken from above the lake, where nothing gives them away. */
     private static void shootLake(ClientGameTestContext context, TestSingleplayerContext world) {
         world.getServer().runCommand("execute as @a at @s run spellbeasts bookwild black_lakes");
         context.waitTicks(100);
@@ -91,6 +150,20 @@ public class CurseBeastPictures implements FabricClientGameTest {
         });
         context.waitTicks(60);
         BookwildPictures.shoot(context, world, "curse_beasts_black_lakes");
+        // Now from inside the oil, right beside somebody who has fallen in.
+        world.getServer().runOnServer(server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            ServerLevel level = player.level();
+            LivingEntity angler = level.getEntities(LureAnglerModule.TYPE.entity(), Entity::isAlive).getFirst();
+            LivingEntity victim = EntityTypes.MANNEQUIN.spawn(level, angler.blockPosition().above(), EntitySpawnReason.COMMAND);
+            level.getEntities(LureAnglerModule.TYPE.entity(), Entity::isAlive).forEach(each -> each.setTarget(victim));
+            player.teleportTo(level, victim.getX(), victim.getY() - 0.8, victim.getZ() - 2.5, Set.of(), 0, 0, true);
+        });
+        // Spectators see right through the oil.
+        world.getServer().runCommand("gamemode creative @a");
+        context.waitTicks(40);
+        context.takeScreenshot("bookwild_curse_beasts_in_the_oil");
+        world.getServer().runCommand("gamemode spectator @a");
         world.getServer().runCommand("execute in spellbeasts:bookwild run kill @e[type=!player]");
     }
 
