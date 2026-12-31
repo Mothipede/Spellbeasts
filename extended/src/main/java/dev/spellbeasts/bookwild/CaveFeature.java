@@ -2,6 +2,7 @@ package dev.spellbeasts.bookwild;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -29,6 +30,10 @@ public class CaveFeature implements Feature {
     private static final int FLOOR = 8;
     /** Rock that always stays between a cave and the land or the ink above it. */
     private static final int ROOF = 6;
+    /** Everything open below this is full of the liquid of the black lakes. */
+    private static final int POOL = 9;
+    /** One chunk in so many looks for a place for ore. Most have no cave wall, and get none. */
+    private static final int ORE_CHUNKS = 3;
     /** A way in never opens lower than this, or the lakes would run into it. */
     private static final int DRY_LAND = 45;
     private static final BlockState AIR = Blocks.CAVE_AIR.defaultBlockState();
@@ -55,6 +60,7 @@ public class CaveFeature implements Feature {
                 column(level, pos, seed, halls, x, z, land);
             }
         }
+        ore(level, pos, random, origin);
         return true;
     }
 
@@ -81,7 +87,7 @@ public class CaveFeature implements Feature {
         double low = FLOOR + 5 + 9 * noise(seed + 4, x / 34.0, 0, z / 34.0);
         double middle = low + 4;
         int bottom = Mth.floor(middle - Math.min(room * 0.45, 7)), top = Mth.floor(middle + room * 0.75);
-        bottom = Math.max(bottom, FLOOR - 2);
+        bottom = Math.max(bottom, POOL - 4);
         top = Math.min(top, land - ROOF);
         double pillar = room > 11 ? noise(seed + 5, x / 9.0, 0, z / 9.0) : 0;
         if (room >= 1.5 && top - bottom >= 3) {
@@ -108,6 +114,29 @@ public class CaveFeature implements Feature {
             }
         }
         dress(level, pos, seed, x, z, land);
+    }
+
+    /** Now and then one or two pieces of runesilver that look out of a wall. */
+    private static void ore(WorldGenLevel level, BlockPos.MutableBlockPos pos, RandomSource random, BlockPos origin) {
+        if (random.nextInt(ORE_CHUNKS) != 0) {
+            return;
+        }
+        for (int tries = 0; tries < 60; tries++) {
+            // One block from the border, so that everything looked at is in this chunk.
+            int x = origin.getX() + 1 + random.nextInt(14), y = FLOOR + 1 + random.nextInt(22), z = origin.getZ() + 1 + random.nextInt(14);
+            if (!level.getBlockState(pos.set(x, y, z)).is(BookwildBlocks.PRESSED_PAPER)) {
+                continue;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (level.getBlockState(pos.set(x, y, z).move(side)).is(Blocks.CAVE_AIR)) {
+                    level.setBlock(pos.set(x, y, z), BookwildBlocks.RUNESILVER_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    if (random.nextBoolean() && level.getBlockState(pos.set(x, y + 1, z)).is(BookwildBlocks.PRESSED_PAPER)) {
+                        level.setBlock(pos, BookwildBlocks.RUNESILVER_ORE.defaultBlockState(), Block.UPDATE_CLIENTS);
+                    }
+                    return;
+                }
+            }
+        }
     }
 
     private static void dig(WorldGenLevel level, BlockPos.MutableBlockPos pos) {
@@ -169,6 +198,12 @@ public class CaveFeature implements Feature {
     }
 
     private static void floor(WorldGenLevel level, BlockPos.MutableBlockPos pos, int seed, int x, int y, int z, int room, double wax, double moss, boolean outside) {
+        if (y < POOL - 1) {
+            for (int i = y + 1; i < POOL; i++) {
+                level.setBlock(pos.set(x, i, z), BookwildBlocks.INK.defaultBlockState(), Block.UPDATE_CLIENTS);
+            }
+            return;
+        }
         double roll = random(seed + 22, x, y, z);
         BlockState plant = null;
         if (wax > 0.10 && !outside) {

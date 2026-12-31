@@ -38,3 +38,10 @@ wj('blockstates/red_wax', {'variants': {'': {'model': B + 'red_wax'}}})
 m = lambda n: {'model': B + n}
 wj('blockstates/wax_spike', {'variants': {'hanging=true,tip=true': m('wax_spike_tip'), 'hanging=true,tip=false': m('wax_spike_base'), 'hanging=false,tip=true': m('wax_spike_up'), 'hanging=false,tip=false': m('wax_spike_up')}})
 wj('blockstates/crimson_vine', {'variants': {'hanging=true,tip=true': m('crimson_vine_tip'), 'hanging=true,tip=false': m('crimson_vine'), 'hanging=false,tip=true': m('crimson_vine_tip'), 'hanging=false,tip=false': m('crimson_vine')}})
+# Runesilver in the cave rock. A stand-in: the real one comes with the armor.
+stone = rock(ROCK, 8); ore = stone.copy(); q = ore.load()
+O = {'k': hx('#120D0D'), 'a': hx('#7A6F70'), 'b': hx('#B9B0AE'), 'c': hx('#F2EBE6'), 'r': hx('#FF4A38'), 'd': hx('#A81E22')}
+for y, row in enumerate(['................', '..kk......kkk...', '.kcbk....kcbbk..', '.kbrak...kbrdak.', '..kadk...kkdakk.', '...kk......kk...', '................', '.....kkkk.......', '....kccbbk......', '....kbrrdak..kk.', '....kkbrdak.kcbk', '......kaakk.kbdk', '..kk...kk....kk.', '.kcbk...........', '.kbdk...........', '..kk............']):
+    for x, c in enumerate(row):
+        if c != '.': q[x, y] = O[c]
+save(ore, 'runesilver_ore')

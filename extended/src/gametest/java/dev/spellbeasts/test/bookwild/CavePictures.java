@@ -1,5 +1,6 @@
 package dev.spellbeasts.test.bookwild;
 
+import dev.spellbeasts.bookwild.BookwildBlocks;
 import dev.spellbeasts.bookwild.BookwildModule;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -20,7 +21,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** The caves under the Bookwild as the generator makes them, from where a player would stand. Only with "-Pbeast=caves". */
 public class CavePictures implements FabricClientGameTest {
-    private static final int REACH = 144;
+    private static final int REACH = 112;
 
     private record View(BlockPos feet, int yaw, double score) {
     }
@@ -55,6 +56,10 @@ public class CavePictures implements FabricClientGameTest {
 
     private static void shoot(ClientGameTestContext context, TestSingleplayerContext world, String name, View view) {
         BookwildPictures.look(world, view.feet.getX() + 0.5, view.feet.getY() + 0.1, view.feet.getZ() + 0.5, view.yaw, view.feet.getY() > 36 ? 14 : 2);
+        // The air as it looks to someone who has been there for a while.
+        for (int i = 0; i < 4 && view.feet.getY() < 36; i++) {
+            world.getServer().runCommand(String.format(java.util.Locale.ROOT, "execute in spellbeasts:bookwild run particle minecraft:crimson_spore %d %d %d 5 2.5 5 0 110 force", view.feet.getX(), view.feet.getY() + 2, view.feet.getZ()));
+        }
         BookwildPictures.shoot(context, world, name);
     }
 
@@ -107,6 +112,10 @@ public class CavePictures implements FabricClientGameTest {
                 Vec3 step = Vec3.directionFromRotation(p, yaw + a);
                 for (int t = 1; t <= 40; t++) {
                     BlockState hit = level.getBlockState(BlockPos.containing(eye.add(step.scale(t))));
+                    if (hit.is(BookwildBlocks.INK) || hit.is(BookwildBlocks.RUNESILVER_ORE) && t < 16) {
+                        // What these pictures are about.
+                        far += hit.is(BookwildBlocks.INK) ? 14 : 400;
+                    }
                     if (!hit.isAir() || t == 40) {
                         // From outside, the views that go down into the cave count most.
                         far += Math.min(t, 32) + (feet.getY() > 36 && eye.y + step.y * t < feet.getY() - 5 ? 40 : 0);

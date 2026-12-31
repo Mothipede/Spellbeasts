@@ -1,0 +1,8 @@
+{
+  "block.spellbeasts.red_wax": "Red Wax",
+  "block.spellbeasts.wax_spike": "Wax Spike",
+  "block.spellbeasts.crimson_vine": "Crimson Vine",
+  "message.spellbeasts.cave_spores": "The spores are getting thick in your throat",
+  "death.attack.spellbeasts.cave_spores": "%1$s breathed in too many spores",
+  "death.attack.spellbeasts.cave_spores.player": "%1$s breathed in too many spores while fighting %2$s"
+}
