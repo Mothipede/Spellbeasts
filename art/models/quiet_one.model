@@ -46,12 +46,11 @@ part whole 0 11 0
         part abdomen_tip 0 10.4 16.4 -12 0 0
           box abdomen_tip -3 7 16 6 6 6
           box brush -4 9.6 21 8 0 6
-    part reaper_l 6 7 -8 26 -26 -38
-      box reaper_l 4.8 -5 -9.2 3 13 3
-      part sickle_l 6 -4.4 -8 -108 0 0
-        box sickle_arm_l 5 -14 -9 2 11 2
-        box sickle_l 6 -24 -13 0 22 10
-    mirror reaper_l
+    part leg_l_1 4.8 6.6 -7 22 0 -24
+      box leg_l_1 4.3 -1.4 -7.5 1 8 1
+      part shin_l_1 4.8 -1.2 -7 40 0 0
+        box shin_l_1 4.3 -9.2 -7.4 1 8 1 grow=-0.1
+    mirror leg_l_1
     part leg_l_2 4.6 6 -2 -14 0 -22
       box leg_l_2 4.1 -2 -2.5 1 9 1
       part shin_l_2 4.6 -1.8 -2 48 0 0
@@ -85,10 +84,6 @@ halo head antenna 8 0 31 3 -60 5
 
 # Hangs in the air on slow, soundless beats; every other beat is a glide.
 anim idle 60 loop
-  reaper_l wave rot 6,0,3 times=2
-  reaper_r same reaper_l
-  sickle_l wave rot 9,0,0 times=2 phase=0.2
-  sickle_r same sickle_l
   whole wave pos 0,1.4,0 bias=0,12,0 times=2 phase=0.45
   body wave rot 3,0,1.5 bias=-30,0,0
   head wave rot 2,7,0 bias=26,0,0
@@ -159,21 +154,21 @@ anim death 40
   antenna_l,antenna_r rot 0:0,0,0 14:-20,0,0 30:40,0,0 40:36,0,0
 
 # Wraps itself up in its wings, shivers, and flings them open: the face looks at everyone at once.
-anim stare 60 marks=32,12,16
-  whole pos 0:0,12,0 12:0,8,0 28:0,9,0 32:0,14,0 50:0,11,0 60:0,12,0
-  body rot 0:-30,0,0 12:-50,0,0 28:-56,0,0 33:-46,0,0 48:-44,0,0 60:-30,0,0
-  head rot 0:26,0,0 12:44,0,0 28:52,0,0 33:20,0,0 48:26,0,0 60:26,0,0
-  wing_l rot 0:-58,0,-16 6:-34,0,-36 14:-34,64,20 28:-34,72,24 32:-30,-14,-30/l 36:-30,0,-14 48:-32,0,-12 60:-58,0,-16
+anim stare 112 marks=32,64,16
+  whole pos 0:0,12,0 12:0,8,0 28:0,9,0 32:0,14,0 48:0,17,0 64:0,15,0 80:0,17,0 96:0,14,0 112:0,12,0
+  body rot 0:-30,0,0 12:-50,0,0 28:-56,0,0 33:-46,0,0 96:-46,0,0 112:-30,0,0
+  head rot 0:26,0,0 12:44,0,0 28:52,0,0 33:20,0,0 96:24,0,0 112:26,0,0
+  wing_l rot 0:-58,0,-16 6:-34,0,-36 14:-34,64,20 28:-34,72,24 32:-30,-14,-30/l 36:-30,0,-14 50:-30,0,-20 64:-30,0,-10 80:-30,0,-20 96:-32,0,-12 112:-58,0,-16
   wing_l wave rot 0,2,2 times=7 from=14 to=28
   wing_r same wing_l
-  wingtip_l rot 0:0,0,0 6:0,0,-14 14:0,0,54 28:0,0,60 32:0,0,-20/l 37:0,0,4 48:0,0,0 60:0,0,0
+  wingtip_l rot 0:0,0,0 6:0,0,-14 14:0,0,54 28:0,0,60 32:0,0,-20/l 37:0,0,4 52:0,0,-8 66:0,0,6 82:0,0,-8 96:0,0,0 112:0,0,0
   wingtip_r same wingtip_l
-  lower_l rot 0:-18,0,2 6:-20,0,-20 14:-20,40,30 28:-20,44,34 32:-16,-10,-16/l 38:-18,0,0 60:-18,0,2
+  lower_l rot 0:-18,0,2 6:-20,0,-20 14:-20,40,30 28:-20,44,34 32:-16,-10,-16/l 38:-18,0,0 64:-18,0,-6 96:-18,0,0 112:-18,0,2
   lower_r same lower_l
-  streamer_l,streamer_r rot 0:-8,0,0 14:10,0,0 33:-36,0,0 42:6,0,0 60:-8,0,0
-  abdomen rot 0:-6,0,0 14:-36,0,0 28:-40,0,0 33:16,0,0 60:-6,0,0
-  leg_l_2,leg_l_3,leg_r_2,leg_r_3 rot 0:8,0,0 14:-20,0,0 28:-24,0,0 33:30,0,0 60:8,0,0
-  antenna_l,antenna_r rot 0:0,0,0 14:40,0,0 28:44,0,0 33:-20,0,0/l 44:4,0,0 60:0,0,0
+  streamer_l,streamer_r rot 0:-8,0,0 14:10,0,0 33:-36,0,0 42:6,0,0 64:-10,0,0 96:4,0,0 112:-8,0,0
+  abdomen rot 0:-6,0,0 14:-36,0,0 28:-40,0,0 33:16,0,0 64:4,0,0 96:8,0,0 112:-6,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 14:-20,0,0 28:-24,0,0 33:30,0,0 96:24,0,0 112:8,0,0
+  antenna_l,antenna_r rot 0:0,0,0 14:40,0,0 28:44,0,0 33:-20,0,0/l 44:4,0,0 96:0,0,0 112:0,0,0
 
 # Climbs with its wings shut above its back, tips over, and swoops with them swept behind.
 anim swoop 60 marks=22,14,24
@@ -188,7 +183,7 @@ anim swoop 60 marks=22,14,24
   lower_r same lower_l
   streamer_l,streamer_r rot 0:-8,0,0 14:16,0,0 22:20,0,0 26:-14,0,0 34:0,0,0 40:30,0,0 52:-14,0,0 60:-8,0,0
   abdomen rot 0:-6,0,0 14:-22,0,0 22:6,0,0 34:0,0,0 40:-26,0,0 60:-6,0,0
-  leg_l_2,leg_l_3,leg_r_2,leg_r_3 rot 0:8,0,0 14:-10,0,0 24:52,0,0 34:52,0,0 40:-20,0,0 60:8,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 14:-10,0,0 24:52,0,0 34:52,0,0 40:-20,0,0 60:8,0,0
   antenna_l,antenna_r rot 0:0,0,0 14:-16,0,0 24:40,0,0 34:36,0,0 41:-14,0,0 60:0,0,0
 
 # Stands up in the air behind you, wings raised high, the tongue uncurls; then the wings close round you.
@@ -206,7 +201,7 @@ anim kiss 47 marks=24,3,20
   lower_r same lower_l
   streamer_l,streamer_r rot 0:-8,0,0 24:-14,0,0 28:-40,0,0/l 38:14,0,0 47:-8,0,0
   abdomen rot 0:-6,0,0 20:10,0,0 27:-40,0,0/l 32:-34,0,0 47:-6,0,0
-  leg_l_2,leg_l_3,leg_r_2,leg_r_3 rot 0:8,0,0 18:-30,0,0 24:-34,0,0 27:-60,0,0/l 32:-50,0,0 47:8,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 18:-30,0,0 24:-34,0,0 27:-60,0,0/l 32:-50,0,0 47:8,0,0
   antenna_l,antenna_r rot 0:0,0,0 18:30,0,0 24:36,0,0 27:-20,0,0/l 47:0,0,0
 
 # Closes its wings, blurs with shivering, and bursts open: its shadows fly out of it.
@@ -223,29 +218,41 @@ anim scatter 36 marks=20,0,16
   lower_r same lower_l
   streamer_l,streamer_r rot 0:-8,0,0 18:10,0,0 22:36,0,0 36:-8,0,0
   abdomen rot 0:-6,0,0 18:-34,0,0 21:16,0,0/l 36:-6,0,0
-  leg_l_2,leg_l_3,leg_r_2,leg_r_3 rot 0:8,0,0 18:-30,0,0 21:40,0,0/l 36:8,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 18:-30,0,0 21:40,0,0/l 36:8,0,0
   antenna_l,antenna_r rot 0:0,0,0 18:40,0,0 21:-24,0,0/l 36:0,0,0
 
-# Both scythes go up and out like a mantis, then cut across each other all round it.
-anim reap 40 marks=16,6,18
-  whole pos 0:0,12,0 12:0,13,3 16:0,13,4 19:0,7,-5/l 24:0,7,-4 40:0,12,0
-  whole rot 0:0,0,0 16:0,0,0 19:0,180,0/l 22:0,360,0/l 40:0,360,0
-  body rot 0:-30,0,0 12:-48,0,0 16:-52,0,0 19:0,0,0/l 24:-4,0,0 40:-30,0,0
-  head rot 0:26,0,0 12:44,0,0 16:48,0,0 19:4,0,0/l 40:26,0,0
-  reaper_l rot 0:0,0,0 10:-60,-30,-30 16:-70,-40,-40 19:-20,40,30/l 23:-14,56,34 32:-20,0,0 40:0,0,0
-  reaper_r same reaper_l
-  sickle_l rot 0:0,0,0 10:40,0,0 16:56,0,0 19:88,0,0/l 23:92,0,0 32:20,0,0 40:0,0,0
-  sickle_r same sickle_l
-  wing_l rot 0:-58,0,-16 12:-40,0,-60 16:-38,0,-66 19:-20,-20,-6/l 24:-24,-16,0 40:-58,0,-16
+# Folds its wings round itself like a cocoon, which breathes, and opens them again.
+anim mend 94 marks=20,60,14
+  whole pos 0:0,12,0 16:0,7,0 80:0,7,0 94:0,12,0
+  whole wave pos 0,1.2,0 times=3 from=20 to=80
+  body rot 0:-30,0,0 16:-60,0,0 80:-60,0,0 94:-30,0,0
+  head rot 0:26,0,0 16:56,0,0 80:56,0,0 94:26,0,0
+  wing_l rot 0:-58,0,-16 6:-34,0,-36 16:-34,70,24 30:-34,64,20 45:-34,74,26 60:-34,64,20 80:-34,72,24 87:-34,0,-30 94:-58,0,-16
   wing_r same wing_l
-  wingtip_l rot 0:0,0,0 14:0,0,14 19:0,0,-12/l 28:0,0,8 40:0,0,0
+  wingtip_l rot 0:0,0,0 6:0,0,-14 16:0,0,58 80:0,0,58 87:0,0,-12 94:0,0,0
   wingtip_r same wingtip_l
-  lower_l rot 0:-18,0,2 14:-14,0,-44 19:-10,-20,0/l 40:-18,0,2
+  lower_l rot 0:-18,0,2 6:-20,0,-20 16:-20,44,34 80:-20,44,34 87:-20,0,-14 94:-18,0,2
   lower_r same lower_l
-  streamer_l,streamer_r rot 0:-8,0,0 16:16,0,0 20:-34,0,0 40:-8,0,0
-  abdomen rot 0:-6,0,0 16:-20,0,0 20:10,0,0 40:-6,0,0
-  leg_l_2,leg_l_3,leg_r_2,leg_r_3 rot 0:8,0,0 16:-14,0,0 20:40,0,0 40:8,0,0
-  antenna_l,antenna_r rot 0:0,0,0 16:-14,0,0 20:26,0,0 40:0,0,0
+  streamer_l,streamer_r rot 0:-8,0,0 16:14,0,0 80:14,0,0 94:-8,0,0
+  abdomen rot 0:-6,0,0 16:-40,0,0 80:-40,0,0 94:-6,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 16:-26,0,0 80:-26,0,0 94:8,0,0
+  antenna_l,antenna_r rot 0:0,0,0 16:44,0,0 80:44,0,0 94:0,0,0
+
+# Rises with its wings straight up, and slams them down so hard that it is thrown up again.
+anim beat 44 marks=18,8,18
+  whole pos 0:0,12,0 10:0,17,1 18:0,22,1 21:0,3,0/l 24:0,2,0 30:0,14,0 36:0,10,0 44:0,12,0
+  body rot 0:-30,0,0 12:-52,0,0 18:-60,0,0 21:-6,0,0/l 25:-4,0,0 33:-38,0,0 44:-30,0,0
+  head rot 0:26,0,0 12:46,0,0 18:54,0,0 21:-6,0,0/l 28:0,0,0 44:26,0,0
+  wing_l rot 0:-58,0,-16 8:-30,0,-60 14:-20,0,-80 18:-18,0,-84 21:-4,0,34/l 25:-6,0,28 32:-34,0,-30 44:-58,0,-16
+  wing_r same wing_l
+  wingtip_l rot 0:0,0,0 10:0,0,24 18:0,0,10 20:0,0,-44/l 23:0,0,30/l 32:0,0,-14 44:0,0,0
+  wingtip_r same wingtip_l
+  lower_l rot 0:-18,0,2 10:-16,0,-46 18:-14,0,-66 21:-4,0,28/l 25:-6,0,22 34:-18,0,-14 44:-18,0,2
+  lower_r same lower_l
+  streamer_l,streamer_r rot 0:-8,0,0 18:22,0,0 22:-44,0,0 32:10,0,0 44:-8,0,0
+  abdomen rot 0:-6,0,0 18:-26,0,0 21:14,0,0 44:-6,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 18:-20,0,0 21:44,0,0/l 32:10,0,0 44:8,0,0
+  antenna_l,antenna_r rot 0:0,0,0 18:-18,0,0 21:34,0,0 32:-6,0,0 44:0,0,0
 
 # Leans back with its wings drawn behind it, and then all that air comes at once.
 anim gale 48 marks=24,6,18
@@ -260,5 +267,5 @@ anim gale 48 marks=24,6,18
   lower_r same lower_l
   streamer_l,streamer_r rot 0:-8,0,0 24:-10,0,0 29:-44,0,0 40:-4,0,0 48:-8,0,0
   abdomen rot 0:-6,0,0 24:12,0,0 27:-28,0,0/l 40:-6,0,0 48:-6,0,0
-  leg_l_2,leg_l_3,leg_r_2,leg_r_3 rot 0:8,0,0 24:-16,0,0 28:30,0,0 40:6,0,0 48:8,0,0
+  leg_l_1,leg_l_2,leg_l_3,leg_r_1,leg_r_2,leg_r_3 rot 0:8,0,0 24:-16,0,0 28:30,0,0 40:6,0,0 48:8,0,0
   antenna_l,antenna_r rot 0:0,0,0 24:-20,0,0 28:30,0,0 40:4,0,0 48:0,0,0

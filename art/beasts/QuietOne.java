@@ -8,7 +8,7 @@ import kit.Ramp;
 import kit.Tex;
 
 /**
- * The first Hushmoth. Its wings carry a face with open eyes, and it has scythes for forelegs. The second skin has the brown and the
+ * The first Hushmoth. Its wings carry a face with open eyes. The second skin has the brown and the
  * yellow of a death's-head moth. A super rare one is white, with black bones, and its eyes are golden.
  */
 public final class QuietOne implements Creature {
@@ -44,7 +44,7 @@ public final class QuietOne implements Creature {
         t.fill("wingtip_l:top", p -> upper(p.fx + 22, p.back));
         t.fill("lower_l:top", p -> lower(p.fx, p.back));
         t.fill("streamer_l:top", p -> streamer(p.fx, p.back));
-        // A skull for a face, and the scythes are of the same bone.
+        // A skull for a face.
         t.fill("head", p -> c.bone.at(p.tone() + 0.25 + 0.12 * Pattern.patches(p.x, p.y, p.z, 2, 3)));
         t.pens("k", "#0B0810", "d", "#80745F");
         t.stamp("head", Face.FRONT, 0, 1, "kkk...kkk", "kkkk.kkkk", "kkkk.kkkk", "kkkk.kkkk", ".kk.k.kk.", "...kdk...", ".kdkdkdk.");
@@ -56,13 +56,6 @@ public final class QuietOne implements Creature {
         t.fill("jaw_l", p -> c.bone.at(p.tone() + 0.2 - 0.12 * p.fy));
         t.fill("ridge_*", p -> c.bone.at(p.tone() + 0.15 - (p.fx % 5 == 4 ? 0.22 : 0)));
         t.fill("crown_*", p -> c.bone.at(0.35 + 0.5 * p.tone() + 0.03 * (p.fh - p.fy)));
-        t.fill("reaper_l,sickle_arm_l", p -> c.dust.at(p.tone() + 0.1));
-        // A blade that curves forwards, sharp along its inner edge.
-        t.fill("sickle_l:left", p -> {
-            double y = p.fy / 21.0, middle = 1.5 + 7.5 * y * y, half = 3.1 * (1 - y * 0.85);
-            double off = p.back - (9 - middle);
-            return Math.abs(off) > half ? 0 : c.bone.at(off < -half + 1.2 ? 0.98 : 0.6 - 0.3 * Math.abs(off) / 3);
-        });
         t.fringe("ruff_bib:front", c.bone, true, 0.6);
         t.light("wing_l:top", p -> { double r = eye(p.fx, p.back); return r < 1 ? open(p.fx, p.back, r, true) : 0; });
     }
