@@ -60,6 +60,6 @@ public final class CinderTests {
 
     @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
-        BossChecks.usesAllItsAttacks(helper, CinderModule.TYPE, PLACE);
+        BossChecks.usesAllItsAttacks(helper, CinderModule.TYPE, new Vec3(22, 2, 22));
     }
 }

@@ -17,7 +17,8 @@ public final class QuietOneModule {
     public static final SoundEvent FLAP = ModSounds.register("beast.quiet_one.flap");
     public static final SoundEvent UNFOLD = ModSounds.register("beast.quiet_one.unfold");
     public static final SoundEvent SWOOP_SOUND = ModSounds.register("beast.quiet_one.swoop_sound");
-    public static final SoundEvent CUT = ModSounds.register("beast.quiet_one.cut");
+    public static final SoundEvent SLAM = ModSounds.register("beast.quiet_one.slam");
+    public static final SoundEvent BEAM = ModSounds.register("beast.quiet_one.beam");
     public static final SoundEvent GALE_SOUND = ModSounds.register("beast.quiet_one.gale_sound");
     public static final SoundEvent RISE = ModSounds.register("beast.quiet_one.rise");
     public static final SoundEvent EYES = ModSounds.register("beast.quiet_one.eyes");
@@ -28,12 +29,12 @@ public final class QuietOneModule {
     public static final SoundEvent BURST = ModSounds.register("beast.quiet_one.burst");
 
     public static final BeastType<QuietOne> TYPE = BeastType.builder("quiet_one", QuietOne::new)
-            .size(1.8F, 2.6F).health(230).speed(5)
+            .size(1.8F, 2.6F).health(200).speed(5)
             .sounds(AMBIENT, HURT, DEATH)
             .attributes(attributes -> attributes.add(Attributes.KNOCKBACK_RESISTANCE, 1))
             .color(0x75688E)
             .bossOf(Set.of(BeastGroup.CAVES), List.of(Enchantments.EFFICIENCY, Enchantments.SWIFT_SNEAK, Enchantments.SILK_TOUCH))
-            .attacks(QuietOne.SWOOP, QuietOne.REAP, QuietOne.GALE, QuietOne.STARE, QuietOne.KISS, QuietOne.SCATTER)
+            .attacks(QuietOne.SWOOP, QuietOne.BEAT, QuietOne.GALE, QuietOne.STARE, QuietOne.KISS, QuietOne.SCATTER, QuietOne.MEND)
             .rareScale(1.15F)
             .register();
 

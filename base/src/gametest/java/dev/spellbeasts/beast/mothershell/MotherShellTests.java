@@ -61,6 +61,6 @@ public final class MotherShellTests {
 
     @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
     public void sheUsesAllHerAttacks(GameTestHelper helper) {
-        BossChecks.usesAllItsAttacks(helper, MotherShellModule.TYPE, PLACE);
+        BossChecks.usesAllItsAttacks(helper, MotherShellModule.TYPE, new Vec3(22, 2, 22));
     }
 }

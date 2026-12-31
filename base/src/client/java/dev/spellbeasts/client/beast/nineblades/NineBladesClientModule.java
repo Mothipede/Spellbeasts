@@ -7,7 +7,7 @@ import net.minecraft.client.model.geom.ModelLayerLocation;
 /** Shows Nine Swords and the blades that have come out of it. */
 public final class NineBladesClientModule {
     static final ModelLayerLocation LAYER = Shown.layer("nine_blades", NineBladesShape::createLayer);
-    static final ModelLayerLocation BLADE_LAYER = Shown.layer("old_blade", OldBladeShape::createLayer);
+    public static final ModelLayerLocation BLADE_LAYER = Shown.layer("old_blade", OldBladeShape::createLayer);
 
     public static void register() {
         Shown.entity(NineBladesModule.TYPE.entity(), context -> new NineBladesRenderer<>(context, NineBladesModule.TYPE.attacks()));

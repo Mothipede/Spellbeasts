@@ -34,6 +34,8 @@ public final class Show extends Fleeting {
         WAVE,
         /** Shoots up out of the ground, {@code size} blocks high, leaning {@code wide} degrees the way it looks, and sinks in the end. */
         SPIKE,
+        /** As a spike, but one great old blade, point first. */
+        BLADE,
         /** Flies in a bow from {@code from} and arrives at the end of its life, {@code size} blocks large. */
         FALL,
         /** Hangs in the air, {@code size} blocks large, after it has come up out of the ground {@code from} there. */
@@ -42,14 +44,16 @@ public final class Show extends Fleeting {
         CHAIN,
         /** A whirlwind, {@code size} blocks far the way it looks, {@code wide} blocks wide. */
         TWISTER,
-        /** A blade of pale light, {@code size} blocks far the way it looks, {@code wide} blocks to each side. */
+        /** A crescent of steel, {@code size} blocks far the way it looks, {@code wide} blocks to each side. */
         SLASH,
         /** A likeness of its owner that goes {@code size} blocks the way it looks. */
         ECHO,
         /** Small moths, {@code size} of them, that fly here from {@code from}. */
         SWARM,
         /** An eye, {@code size} blocks wide, that is open after {@code wide} ticks. */
-        EYE
+        EYE,
+        /** What an eye shoots from {@code from} at this place, {@code wide} blocks thick. */
+        BEAM
     }
 
     /** As in {@link dev.spellbeasts.beast.GroundRing}: a wave hits so many ticks after it has passed under someone who didn't jump. */

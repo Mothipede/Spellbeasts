@@ -67,22 +67,45 @@ public final class QuietOneTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 80, skyAccess = true)
-    public void itsEyesHurtWhoLooksIntoThem(GameTestHelper helper) {
-        looksIntoItsEyes(helper, true);
+    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    public void itsEyesHitWhoStandsStill(GameTestHelper helper) {
+        shotAt(helper, false);
     }
 
-    @GameTest(structure = GROUND, maxTicks = 80, skyAccess = true)
-    public void whoLooksAwayIsSafeFromItsEyes(GameTestHelper helper) {
-        looksIntoItsEyes(helper, false);
+    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    public void whoStepsOutOfTheMarksIsSafeFromItsEyes(GameTestHelper helper) {
+        shotAt(helper, true);
     }
 
-    private static void looksIntoItsEyes(GameTestHelper helper, boolean looks) {
+    @GameTest(structure = GROUND, maxTicks = 140, skyAccess = true)
+    public void aBlowStopsItFromHealing(GameTestHelper helper) {
         QuietOne beast = onAField(helper);
-        ServerPlayer player = player(helper, beast, looks);
-        Poses.attack(beast, QuietOne.STARE);
+        ServerPlayer player = player(helper, beast, true);
+        beast.setHealth(50);
+        Poses.attack(beast, QuietOne.MEND);
         helper.runAtTickTime(50, () -> {
-            helper.assertValueEqual(player.getHealth() < player.getMaxHealth(), looks, "whether they are hurt");
+            float healed = beast.getHealth();
+            helper.assertTrue(healed > 60, "It should have healed, but has " + healed);
+            beast.hurtServer(helper.getLevel(), helper.getLevel().damageSources().playerAttack(player), 6);
+            helper.assertTrue(beast.currentAttack() == null && beast.getHealth() < healed, "It should have stopped");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
+    private static void shotAt(GameTestHelper helper, boolean stepsAside) {
+        QuietOne beast = onAField(helper);
+        ServerPlayer player = player(helper, beast, true);
+        Poses.attack(beast, QuietOne.STARE);
+        // Every mark lies where they stood when it appeared, for longer than they stay there.
+        Vec3 from = player.position();
+        helper.onEachTick(() -> {
+            if (stepsAside) {
+                player.snapTo(from.add(Vec3.directionFromRotation(0, helper.getTick() * 7F).scale(7)));
+            }
+        });
+        helper.runAtTickTime(QuietOne.STARE.length(), () -> {
+            helper.assertValueEqual(player.getHealth() < player.getMaxHealth(), !stepsAside, "whether they are hurt");
             Fixtures.leave(player);
             helper.succeed();
         });
@@ -90,6 +113,6 @@ public final class QuietOneTests {
 
     @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
-        BossChecks.usesAllItsAttacks(helper, QuietOneModule.TYPE, PLACE);
+        BossChecks.usesAllItsAttacks(helper, QuietOneModule.TYPE, new Vec3(22, 2, 22));
     }
 }
