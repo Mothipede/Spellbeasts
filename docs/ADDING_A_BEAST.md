@@ -111,6 +111,7 @@ Loot: write `"modifier": [{"type": "minecraft:set_count", ...}]` and `"condition
 gradlew :base:runGameTest                       server tests of the base mod
 gradlew :extended:runGameTest                   server tests of both mods together
 gradlew :base:runClientGameTest -Pbeast=<id>    pictures of one beast, about two minutes
+gradlew :base:runClientGameTest -Pbeast=clip_<id>   films a fight, as single pictures in base/build/run/clientGameTest/screenshots
 gradlew :extended:runClientGameTest             pictures of all of them, with Extended
 gradlew build                                   all of it, and the jars in base/build/libs and extended/build/libs
 ```
