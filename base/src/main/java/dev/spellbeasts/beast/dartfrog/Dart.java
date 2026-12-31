@@ -42,10 +42,15 @@ public final class Dart extends Projectile {
 
     /** Sends one off. @param way one block long @param speed in blocks a tick */
     static Dart spit(ServerLevel level, Dartfrog frog, Attack attack, Vec3 from, Vec3 way, double speed) {
+        return spit(level, frog, attack, from, way, speed, attack.reach());
+    }
+
+    /** @param far how far it flies, in blocks */
+    static Dart spit(ServerLevel level, Dartfrog frog, Attack attack, Vec3 from, Vec3 way, double speed, double far) {
         Dart dart = new Dart(DartfrogModule.DART, level);
         dart.setOwner(frog);
         dart.attack = attack;
-        dart.ticksLeft = Mth.ceil(attack.reach() / speed);
+        dart.ticksLeft = Mth.ceil(far / speed);
         dart.snapTo(from.x, from.y, from.z);
         dart.setDeltaMovement(way.scale(speed));
         // As mobs count it, with the tip ahead. The game counts arrows the other way round.
@@ -76,7 +81,14 @@ public final class Dart extends Projectile {
             setPos(to);
             return;
         }
-        if (--ticksLeft < 0 || attack == null || !(getOwner() instanceof Dartfrog frog) || !frog.isAlive()) {
+        if (attack == null || !(getOwner() instanceof Dartfrog frog) || !frog.isAlive()) {
+            discard();
+            return;
+        }
+        if (--ticksLeft < 0) {
+            if (isBone()) {
+                frog.boneSticks(position());
+            }
             discard();
             return;
         }

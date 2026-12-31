@@ -45,7 +45,7 @@ public final class DartfrogModule {
             .color(0xE2592A)
             .gives(BeastGroup.JUNGLE, Enchantments.PIERCING)
             .attacks(Dartfrog.DARTS, Dartfrog.LEAP, Dartfrog.LASH, Dartfrog.BARRAGE, Dartfrog.CLAWS, Dartfrog.SPINES,
-                    Dartfrog.TONGUE, Dartfrog.KICK)
+                    Dartfrog.TONGUE, Dartfrog.KICK, Dartfrog.BOUNCE)
             .rareAttacks(Dartfrog.CLAWS, Dartfrog.SPINES).rareScale(1.4F)
             .register();
 

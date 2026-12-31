@@ -199,6 +199,11 @@ public final class Show extends Fleeting {
         return likeness;
     }
 
+    /** Of a spike. Small ones are thinner. */
+    public float thickness() {
+        return Math.min(1, size() * size() / 4);
+    }
+
     /** Which way it goes or looks. */
     public Vec3 way() {
         return Vec3.directionFromRotation(0, getYRot());
@@ -304,6 +309,9 @@ public final class Show extends Fleeting {
             case TWISTER, SLASH, ECHO -> {
                 Vec3 middle = way().scale(size() * tickCount / life());
                 return to.distanceTo(middle) < wide() + victim.getBbWidth() / 2 && Math.abs(victim.getY() - getY()) < 2;
+            }
+            case SPIKE -> {
+                return to.length() < WIDTH * thickness() / 2 + victim.getBbWidth() / 2 && victim.getY() < getY() + size() && victim.getY(1) > getY();
             }
             default -> {
                 return false;

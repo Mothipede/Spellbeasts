@@ -39,7 +39,7 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 |---|---|---|---|
 | Anvilback | 200 | stamp; rare: quake | boulder; rare: spin, rockslide |
 | Bat | 120 | clap, and then the shriek for the dive; rare: drop | shriek; rare: echo |
-| Dartfrog | 120 | kick; rare: spines | tongue, darts and the leap after them |
+| Dartfrog | 120 | kick; from wall to wall and then at you; rare: bones that stay in the ground | tongue, darts and the leap after them |
 | Emberwolf | 70 | rare: encircle | rare: harry |
 | Goldwing | 130 | rare: whirl | feathers; rare: storm, reap |
 | Gravemare | 170 | hind kick | pass; rare: grave fire, also under runners |
