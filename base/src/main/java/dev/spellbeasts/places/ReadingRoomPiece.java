@@ -181,7 +181,7 @@ final class ReadingRoomPiece extends PlacePiece {
 
     /** The two covers slope down from the spine, with the pages under them and showing at the ends. */
     private void roof(WorldGenLevel level, BoundingBox chunk) {
-        BlockState cover = made.covers.get(look);
+        BlockState cover = made.covers.get(look % made.covers.size());
         BlockState pages = made.pages.defaultBlockState().setValue(RotatedPillarBlock.AXIS, made.lines);
         for (int x = 0; x < SIZE; x++) {
             int y = EAVES + Math.min(x, SIZE - 1 - x) / 2;
