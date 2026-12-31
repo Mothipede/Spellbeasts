@@ -10,5 +10,5 @@ public final class All {
         "Binder", "Keymaster", "OldCinder", "GrandmotherShell", "TheQuietOne", "LongThunder", "FatherFathom", "SlowWinter", "NineBlades",
         "HundredhideWolf", "HundredhideTortoise", "HundredhideHeron",
         "RockBeetle", "Newt", "NewtTail", "IceBear", "Owl", "WebSpider", "SpiderSilk", "Scorpion", "TailRing", "Dartfrog", "DartfrogDart", "MendingHind", "Squid", "Bat", "InkShot", "FlyingKey", "Quill", "OldBlade",
-        "LavaLizard", "Thousandshard", "StandingShard", "Cinder", "QuietOne", "MotherShell"};
+        "LavaLizard", "Thousandshard", "StandingShard", "Cinder", "QuietOne", "MotherShell", "BossTrophy"};
 }

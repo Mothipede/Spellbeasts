@@ -56,13 +56,18 @@ public abstract class SpellBoss extends BeastEntity {
         return Mth.lerp(partialTicks, turnedBefore, turned);
     }
 
+    /** Client: once a tick. One on a trophy does nothing else. */
+    public final void turnHalo() {
+        blaze.tick(shownAttack() != null);
+        turnedBefore = turned;
+        turned += Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
+    }
+
     @Override
     public void aiStep() {
         super.aiStep();
         if (level().isClientSide()) {
-            blaze.tick(shownAttack() != null);
-            turnedBefore = turned;
-            turned += Mth.lerp(blaze.getFactor(1), TURNS, BLAZING_TURNS);
+            turnHalo();
         } else if (isRare() && currentAttack() != null) {
             showOff(currentAttack(), attackTicks() - currentAttack().windUp());
         }

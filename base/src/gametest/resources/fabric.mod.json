@@ -49,6 +49,7 @@
       "dev.spellbeasts.test.SoundFilesTest",
       "dev.spellbeasts.test.StormheronScenes",
       "dev.spellbeasts.test.TrophyPictures",
+      "dev.spellbeasts.test.GreatTrophyPictures",
       "dev.spellbeasts.binder.ArchivistPictures",
       "dev.spellbeasts.rune.RuneStonePictures",
       "dev.spellbeasts.test.WebSpiderScenes",

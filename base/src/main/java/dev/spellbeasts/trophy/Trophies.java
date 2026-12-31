@@ -10,6 +10,7 @@ import dev.spellbeasts.item.ModItems;
 import dev.spellbeasts.util.ModBlocks;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -20,7 +21,6 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
@@ -39,16 +39,18 @@ public final class Trophies {
 
     public static final Block BLOCK = ModBlocks.register("trophy", TrophyBlock::new, BlockBehaviour.Properties.of()
             .mapColor(MapColor.DEEPSLATE).strength(1.5F, 6).sound(BlockSoundSets.POLISHED_DEEPSLATE).noOcclusion());
+    /** That of a super rare spell boss, of which hardly anyone will ever have one. */
+    public static final Block GREAT_BLOCK = ModBlocks.register("boss_trophy", TrophyBlock.Great::new, BlockBehaviour.Properties.of()
+            .mapColor(MapColor.GOLD).strength(1.5F, 6).sound(BlockSoundSets.POLISHED_DEEPSLATE).noOcclusion().lightLevel(state -> 7));
     public static final BlockEntityType<TrophyBlockEntity> BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE,
-            Spellbeasts.id("trophy"), new BlockEntityType<>(TrophyBlockEntity::new, Set.of(BLOCK)));
-    public static final Item ITEM = ModItems.register("trophy", properties -> new BlockItem(BLOCK, properties) {
-        @Override
-        public Component getName(ItemStack stack) {
-            Trophy trophy = stack.get(COMPONENT);
-            return trophy == null ? super.getName(stack) : trophy.name();
-        }
-    }, new Item.Properties().useBlockDescriptionPrefix().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
+            Spellbeasts.id("trophy"), new BlockEntityType<>(TrophyBlockEntity::new, Set.of(BLOCK, GREAT_BLOCK)));
+    public static final Item ITEM = ModItems.register("trophy", properties -> new TrophyItem(BLOCK, properties),
+            new Item.Properties().useBlockDescriptionPrefix().stacksTo(16).rarity(Rarity.UNCOMMON).fireResistant());
+    public static final Item GREAT_ITEM = ModItems.register("boss_trophy", properties -> new TrophyItem(GREAT_BLOCK, properties),
+            new Item.Properties().useBlockDescriptionPrefix().stacksTo(1).rarity(Rarity.EPIC).fireResistant());
 
+    /** Ticks. */
+    private static final int DAY = 24000;
     /** The trophies a player has had, so that there is one of each. */
     private static final AttachmentType<List<Trophy>> WON = AttachmentRegistry.create(Spellbeasts.id("trophies"),
             builder -> builder.persistent((Codec<List<Trophy>>) Trophy.CODEC.listOf()).copyOnDeath());
@@ -62,9 +64,9 @@ public final class Trophies {
     }
 
     public static ItemStack of(Trophy trophy) {
-        ItemStack stack = new ItemStack(ITEM);
+        ItemStack stack = new ItemStack(trophy.isGreat() ? GREAT_ITEM : ITEM);
         stack.set(COMPONENT, trophy);
-        if (trophy.isRare()) {
+        if (trophy.isRare() && !trophy.isGreat()) {
             stack.set(DataComponents.ITEM_MODEL, Spellbeasts.id("trophy_rare"));
         }
         return stack;
@@ -72,7 +74,7 @@ public final class Trophies {
 
     /** The plinth for this one. @param rotation 0 to 15, from south over west */
     public static BlockState state(Trophy trophy, int rotation) {
-        return BLOCK.defaultBlockState().setValue(TrophyBlock.RARE, trophy.isRare()).setValue(TrophyBlock.ROTATION, rotation);
+        return (trophy.isGreat() ? GREAT_BLOCK : BLOCK).defaultBlockState().setValue(TrophyBlock.RARE, trophy.isRare()).setValue(TrophyBlock.ROTATION, rotation);
     }
 
     /** What the item in this stack shows, or null. */
@@ -93,6 +95,10 @@ public final class Trophies {
         List<Trophy> all = new ArrayList<>(won);
         all.add(trophy);
         player.setAttached(WON, List.copyOf(all));
+        if (trophy.isGreat()) {
+            int day = (int) (player.level().getDefaultClockTime() / DAY);
+            trophy = new Trophy(trophy.beast(), true, Optional.of(new Trophy.Win(player.getScoreboardName(), day)));
+        }
         player.sendSystemMessage(Component.translatable("spellbeasts.trophy.won", trophy.name()));
         player.handleExtraItemsCreatedOnUse(of(trophy));
     }
