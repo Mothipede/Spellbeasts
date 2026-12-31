@@ -15,9 +15,9 @@ import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
 /** Draws a blade in the ground, or on its way through the room. */
-final class OldBladeRenderer extends ThingRenderer<OldBlade, OldBladeRenderer.State> {
-    private static final Identifier TEXTURE = Spellbeasts.id("textures/entity/old_blade/old_blade.png");
-    private static final Identifier GOLD = Spellbeasts.id("textures/entity/old_blade/old_blade_gold.png");
+public final class OldBladeRenderer extends ThingRenderer<OldBlade, OldBladeRenderer.State> {
+    public static final Identifier TEXTURE = Spellbeasts.id("textures/entity/old_blade/old_blade.png");
+    public static final Identifier GOLD = Spellbeasts.id("textures/entity/old_blade/old_blade_gold.png");
     private static final Identifier GOLD_GLOW = Spellbeasts.id("textures/entity/old_blade/old_blade_gold_glow.png");
     /** The middle of the blade, in blocks above its point. While it flies point first, that is at the height of the entity. */
     private static final float MIDDLE = 9 / 16F;

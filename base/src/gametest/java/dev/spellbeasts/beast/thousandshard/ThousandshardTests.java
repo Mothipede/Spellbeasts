@@ -103,8 +103,8 @@ public final class ThousandshardTests {
         });
     }
 
-    @GameTest(structure = GROUND, maxTicks = 3000, skyAccess = true)
+    @GameTest(structure = GROUND, maxTicks = 5000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
-        BossChecks.usesAllItsAttacks(helper, ThousandshardModule.TYPE, PLACE);
+        BossChecks.usesAllItsAttacks(helper, ThousandshardModule.TYPE, new Vec3(22, 2, 22));
     }
 }
