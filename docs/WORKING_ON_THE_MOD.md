@@ -31,4 +31,5 @@ Everything on GitHub is written for people who don't know what came before.
 - **Branches** say what is in them: `bookwild-caves`, `louder-razorback`. No generated names or codes.
 - **Titles and commit messages** say in plain words what changed in the game or the code: "The Razorback's razors are bigger".
 - **Pull requests** start with what changes for the player and how to try it, and then say what was tested. Leave out how the work was divided and who asked whom.
+- **Merge with a normal merge commit**, never squashed, and keep merged branches. Together they show how the mod grew.
 - **Comments** in the code explain what the code can't say itself.
