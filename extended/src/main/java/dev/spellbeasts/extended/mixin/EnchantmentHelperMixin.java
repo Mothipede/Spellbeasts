@@ -4,7 +4,10 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.spellbeasts.beast.anvilback.AnvilbackPower;
 import dev.spellbeasts.beast.clinger.Grip;
 import dev.spellbeasts.beast.quarrymole.QuarrymolePower;
+import dev.spellbeasts.runesilver.OwnValues;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -41,5 +44,17 @@ abstract class EnchantmentHelperMixin {
     @ModifyReturnValue(method = "has", at = @At("RETURN"))
     private static boolean spellbeasts$staysOn(boolean has, ItemStack item, DataComponentType<?> effect) {
         return has || effect == EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE && Grip.holds(item);
+    }
+
+    /** Sharpness past V, on runesilver. */
+    @ModifyReturnValue(method = "modifyDamage", at = @At("RETURN"))
+    private static float spellbeasts$sharpness(float damage, ServerLevel level, ItemStack weapon) {
+        return damage + OwnValues.sharpness(level, weapon);
+    }
+
+    /** Protection past IV, on runesilver. */
+    @ModifyReturnValue(method = "getDamageProtection", at = @At("RETURN"))
+    private static float spellbeasts$protection(float protection, ServerLevel level, LivingEntity wearer, DamageSource source) {
+        return protection + OwnValues.protection(level, wearer, source);
     }
 }

@@ -1,8 +1,7 @@
 {
   "item.spellbeasts.rune_fragment": "Rune Fragment",
   "item.spellbeasts.rune": "Rune",
-  "spellbeasts.rune.uses": "Rune: %s more wins",
-  "spellbeasts.rune.last": "Rune: 1 more win",
+  "spellbeasts.rune.uses": "Has a rune: %1$s/%2$s uses",
   "spellbeasts.reward.raised": "%1$s rises on: %2$s",
   "spellbeasts.reward.raised_all": "Every enchantment rises on: %s",
   "spellbeasts.reward.rune_gone": "The rune on %s has worn away",

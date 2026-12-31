@@ -3,6 +3,7 @@ package dev.spellbeasts.extended.mixin;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.spellbeasts.beast.BeastEntity;
@@ -11,6 +12,7 @@ import dev.spellbeasts.beast.hushmoth.HushmothPower;
 import dev.spellbeasts.beast.paleadder.PaleAdderModule;
 import dev.spellbeasts.power.PowerEvents;
 import dev.spellbeasts.power.PowerTargets;
+import dev.spellbeasts.runesilver.OwnValues;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
@@ -101,5 +103,13 @@ abstract class LivingEntityMixin {
     @ModifyReturnValue(method = "getVisibilityPercent", at = @At("RETURN"))
     private double spellbeasts$noticeRange(double visibility) {
         return (Object) this instanceof Player player ? visibility * HushmothPower.noticeRange(player) : visibility;
+    }
+
+    /** The game never lets enchantments block more than 80%. Runesilver with Protection past IV goes further. */
+    @WrapOperation(method = "getDamageAfterMagicAbsorb", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/world/damagesource/CombatRules;getDamageAfterMagicAbsorb(FF)F"))
+    private float spellbeasts$protectionLimit(float damage, float protection, Operation<Float> original) {
+        LivingEntity self = (LivingEntity) (Object) this;
+        return original.call(damage, protection) - (self.level() instanceof ServerLevel level ? OwnValues.blockedPastLimit(level, self, damage, protection) : 0);
     }
 }

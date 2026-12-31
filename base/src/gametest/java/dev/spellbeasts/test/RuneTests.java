@@ -10,10 +10,12 @@ import dev.spellbeasts.rune.Prize;
 import dev.spellbeasts.rune.Rewards;
 import dev.spellbeasts.rune.RuneItems;
 import dev.spellbeasts.rune.Runes;
+import java.util.Arrays;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -23,6 +25,7 @@ import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -95,6 +98,17 @@ public final class RuneTests {
         helper.assertFalse(ItemStack.isSameItemSameComponents(runed(Items.BOOK), new ItemStack(Items.BOOK)), "It isn't a plain book");
         helper.assertValueEqual(runed(Items.BOOK).getMaxStackSize(), 1, "books with a rune in a stack");
         helper.assertTrue(Runes.onAnvil(runed(Items.BOW), new ItemStack(RuneItems.RUNE)).isEmpty(), "A fresh rune can't be put on again");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void theTooltipCountsTheUses(GameTestHelper helper) {
+        for (Item item : new Item[] {Items.DIAMOND_SWORD, Items.BOOK}) {
+            Object[] uses = item == Items.BOOK ? new Object[] {1, 1} : new Object[] {3, 3};
+            helper.assertTrue(runed(item).getTooltipLines(Item.TooltipContext.of(helper.getLevel()), null, TooltipFlag.NORMAL).stream()
+                    .anyMatch(line -> line.getContents() instanceof TranslatableContents text && text.getKey().equals("spellbeasts.rune.uses")
+                            && Arrays.equals(text.getArgs(), uses)), "uses in the tooltip of " + item);
+        }
         helper.succeed();
     }
 

@@ -5,7 +5,6 @@ import dev.spellbeasts.Spellbeasts;
 import dev.spellbeasts.item.ModItems;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.function.Function;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.minecraft.core.BlockPos;
@@ -28,6 +27,7 @@ import net.minecraft.world.item.PlaceOnFluidBlockItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.UseEffects;
 import net.minecraft.world.item.equipment.ArmorMaterial;
+import net.minecraft.world.item.equipment.ArmorMaterials;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.item.equipment.EquipmentAssets;
 import net.minecraft.world.level.Level;
@@ -44,13 +44,11 @@ public final class BookwildItems {
     /** Runesilver mines all that netherite does, its own ore too. */
     private static final TagKey<Block> INCORRECT_FOR_RUNESILVER = TagKey.create(Registries.BLOCK, Spellbeasts.id("incorrect_for_runesilver_tool"));
 
-    // Between diamond (1561, 8, 3, 10) and netherite (2031, 9, 4, 15), but takes enchanting better than both.
-    private static final ToolMaterial TOOLS = new ToolMaterial(INCORRECT_FOR_RUNESILVER, 1800, 8.5F, 3.5F, 18, RUNESILVER_REPAIRS);
-
-    // Diamond's protection, with toughness and knockback resistance half way to netherite's.
-    private static final ArmorMaterial ARMOUR = new ArmorMaterial(35,
-        Map.of(ArmorType.HELMET, 3, ArmorType.CHESTPLATE, 8, ArmorType.LEGGINGS, 6, ArmorType.BOOTS, 3, ArmorType.BODY, 14),
-        18, SoundEvents.ARMOR_EQUIP_DIAMOND, 2.5F, 0.05F, RUNESILVER_REPAIRS,
+    // The metal is exactly as strong as diamond, so weaker than netherite. What makes it the best are its enchantments: see Runesilver.
+    private static final ToolMaterial TOOLS = new ToolMaterial(INCORRECT_FOR_RUNESILVER, ToolMaterial.DIAMOND.durability(),
+        ToolMaterial.DIAMOND.speed(), ToolMaterial.DIAMOND.attackDamageBonus(), 18, RUNESILVER_REPAIRS);
+    private static final ArmorMaterial ARMOUR = new ArmorMaterial(ArmorMaterials.DIAMOND.durability(), ArmorMaterials.DIAMOND.defense(),
+        18, SoundEvents.ARMOR_EQUIP_DIAMOND, ArmorMaterials.DIAMOND.toughness(), ArmorMaterials.DIAMOND.knockbackResistance(), RUNESILVER_REPAIRS,
         ResourceKey.create(EquipmentAssets.ROOT_ID, Spellbeasts.id("runesilver")));
 
     /** A bucket of ink. Vanilla asks for water itself before it lets a bucket boil away, so where it is too hot this acts like one of water. */
@@ -88,7 +86,7 @@ public final class BookwildItems {
     // Same attack numbers as the diamond tools; the material adds the rest.
     public static final Item RUNESILVER_SWORD = register("runesilver_sword", Item::new, new Item.Properties().sword(TOOLS, 3.0F, -2.4F));
     public static final Item RUNESILVER_SPEAR = register("runesilver_spear", Item::new,
-        new Item.Properties().spear(TOOLS, 1.1F, 1.1375F, 0.45F, 2.75F, 9.5F, 6.0F, 5.1F, 9.375F, 4.6F));
+        new Item.Properties().spear(TOOLS, 1.05F, 1.075F, 0.5F, 3.0F, 10.0F, 6.5F, 5.1F, 10.0F, 4.6F));
     public static final Item RUNESILVER_AXE = register("runesilver_axe", Item::new, new Item.Properties().axe(TOOLS, 5.0F, -3.0F));
     public static final Item RUNESILVER_PICKAXE = register("runesilver_pickaxe", Item::new, new Item.Properties().pickaxe(TOOLS, 1.0F, -2.8F));
     public static final Item RUNESILVER_SHOVEL = register("runesilver_shovel", Item::new, new Item.Properties().shovel(TOOLS, 1.5F, -3.0F));
