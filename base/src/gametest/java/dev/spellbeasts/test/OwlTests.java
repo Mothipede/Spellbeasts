@@ -88,11 +88,11 @@ public final class OwlTests {
     }
 
     @GameTest(maxTicks = 60)
-    public void gustThrowsBack(GameTestHelper helper) {
+    public void shoutHurtsAndThrowsBack(GameTestHelper helper) {
         ServerPlayer player = player(helper, PLAYER);
-        Owl owl = begin(helper, ON_THE_GROUND, player, "gust", false);
+        Owl owl = begin(helper, ON_THE_GROUND, player, "shout", false);
         helper.runAfterDelay(22, () -> {
-            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The gust should have hurt");
+            helper.assertTrue(player.getHealth() < player.getMaxHealth(), "The shout should have hurt");
             helper.assertTrue(player.getDeltaMovement().z > 0.5, "It should throw one away from it, not " + player.getDeltaMovement());
             finish(helper, owl, player);
         });
@@ -178,12 +178,12 @@ public final class OwlTests {
     /** Lets both fight by themselves for a while. Each must use all it has, and the ordinary one nothing else. */
     @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
     public void ordinaryOneFightsInTheAirAndOnFoot(GameTestHelper helper) {
-        fight(helper, false, Set.of("swoop", "talons", "gust"));
+        fight(helper, false, Set.of("swoop", "talons", "shout"));
     }
 
     @GameTest(structure = HitRates.GROUND, maxTicks = 6000, skyAccess = true)
     public void rareOneUsesAllItsAttacks(GameTestHelper helper) {
-        fight(helper, true, Set.of("swoop", "talons", "gust", "snatch", "stare", "carry"));
+        fight(helper, true, Set.of("swoop", "talons", "shout", "snatch", "stare", "carry"));
     }
 
     private static void fight(GameTestHelper helper, boolean rare, Set<String> expected) {

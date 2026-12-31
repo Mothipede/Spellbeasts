@@ -42,7 +42,7 @@ import org.jspecify.annotations.Nullable;
 public final class Owl extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 22, 14, 24, 16, 13);
     static final Attack TALONS = new Attack("talons", 12, 6, 14, 2.5F, 9);
-    static final Attack GUST = new Attack("gust", 18, 6, 18, 5, 6);
+    static final Attack SHOUT = new Attack("shout", 18, 6, 18, 5, 6);
     static final Attack SNATCH = new Attack("snatch", 28, 14, 24, 16, 9);
     /** Its damage goes through armour. */
     static final Attack STARE = new Attack("stare", 30, 6, 20, 16, 5);
@@ -83,6 +83,12 @@ public final class Owl extends BeastEntity {
     /** By this tick of the stare its wings are spread. */
     private static final int SPREAD = 12;
     private static final int GOLD = 0xFFC94A;
+    /** One wave of sound: rings that start at its beak and get wider on the way. */
+    private static final int WAVE_EVERY = 3;
+    private static final int WAVE_POINTS = 18;
+    private static final double WAVE_WIDTH = 2;
+    private static final int WAVE_TICKS = 9;
+    private static final int PALE = 0xEAF4F8;
     /** From the middle of its body to the eye on a spread wing. */
     private static final double TO_WING_EYE = 1.2;
 
@@ -125,7 +131,7 @@ public final class Owl extends BeastEntity {
 
     // What it does next
 
-    /** On foot it kicks at whoever is near, and blows them away if they won't leave it alone. In the air it only waits for the right moment. */
+    /** On foot it kicks at whoever is near, and shouts them away if they won't leave it alone. In the air it only waits for the right moment. */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
@@ -140,14 +146,14 @@ public final class Owl extends BeastEntity {
         }
         return choose()
                 .add(distance < TALONS.reach(), TALONS, 3)
-                .add(distance < TALONS.reach(), GUST, isCrowded() ? 9 : 1.5)
+                .add(distance < TALONS.reach(), SHOUT, isCrowded() ? 9 : 1.5)
                 .add(isRare() && stareNext && distance > 4 && distance < STARE.reach() - 2, STARE, 3)
                 .pick();
     }
 
     @Override
     protected int restAfter(Attack attack) {
-        return attack == TALONS || attack == GUST ? 16 : 24;
+        return attack == TALONS || attack == SHOUT ? 16 : 24;
     }
 
     @Override
@@ -163,7 +169,7 @@ public final class Owl extends BeastEntity {
             boolean isOutOfReach = distance > 5 && phase > SHORTEST_ON_FOOT;
             if (phase > ON_FOOT_TICKS) {
                 takeOff();
-            } else if (isOutOfReach || lastAttack() == GUST && phase > SHORTEST_ON_FOOT) {
+            } else if (isOutOfReach || lastAttack() == SHOUT && phase > SHORTEST_ON_FOOT) {
                 takeOff();
                 // It had no rest to speak of, and they have little time to eat.
                 phase = CIRCLE_TICKS / 2;
@@ -208,8 +214,8 @@ public final class Owl extends BeastEntity {
             tickCarry(tick);
         } else if (attack == TALONS) {
             tickTalons(tick);
-        } else if (attack == GUST) {
-            tickGust(level, tick);
+        } else if (attack == SHOUT) {
+            tickShout(level, tick);
         } else {
             tickStare(level, tick);
         }
@@ -363,17 +369,28 @@ public final class Owl extends BeastEntity {
         }
     }
 
-    /** Beats the air at whoever is in front of it. */
-    private void tickGust(ServerLevel level, int tick) {
-        if (tick == GUST.windUp()) {
-            playSound(OwlModule.GUST, 1.5F, 1);
-            Vec3 aim = aim();
-            for (int i = 1; i <= 4; i++) {
-                level.sendParticles(ParticleTypes.CLOUD, getX() + aim.x * i, getY(0.4), getZ() + aim.z * i, 4, 0.2 * i, 0.3, 0.2 * i, 0.05);
+    /** Shouts at whoever is in front of it, and one sees the sound coming. */
+    private void tickShout(ServerLevel level, int tick) {
+        if (tick == SHOUT.windUp()) {
+            playSound(OwlModule.HOOT, 1, 0.75F);
+        }
+        if (SHOUT.isActive(tick)) {
+            strikeInFront(SHOUT, 100);
+            if ((tick - SHOUT.windUp()) % WAVE_EVERY == 0) {
+                sendWave(level);
             }
         }
-        if (GUST.isActive(tick)) {
-            strikeInFront(GUST, 100);
+    }
+
+    private void sendWave(ServerLevel level) {
+        Vec3 beak = getEyePosition().add(aim().scale(0.6));
+        Vec3 aside = aim().yRot((float) Math.PI / 2);
+        for (int i = 0; i < WAVE_POINTS; i++) {
+            double angle = 2 * Math.PI * i / WAVE_POINTS;
+            Vec3 out = aside.scale(Math.cos(angle)).add(0, Math.sin(angle), 0);
+            Vec3 end = beak.add(aim().scale(SHOUT.reach())).add(out.scale(WAVE_WIDTH));
+            Vec3 from = beak.add(out.scale(0.2));
+            WarningParticles.send(level, new TrailParticleOption(end, PALE, WAVE_TICKS), from.x, from.y, from.z, 1, 0, 0, 0, 0);
         }
     }
 
@@ -408,7 +425,7 @@ public final class Owl extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == GUST) {
+        if (attack == SHOUT) {
             toss(victim, victim.position().subtract(position()), THROW);
         } else if (attack == SNATCH) {
             if (!(victim instanceof Player && Abyss.isBelow(level(), victim.position()))) {
