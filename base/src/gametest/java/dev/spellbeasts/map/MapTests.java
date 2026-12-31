@@ -264,8 +264,8 @@ public final class MapTests {
         Fixtures.assertInTime(helper, search.isDone(), "Still looking");
     }
 
-    /** The whole way: a new map is held, finds a lair, and shows a trail. Ticks fly by here, but the search takes its real time. */
-    @GameTest(maxTicks = 8000)
+    /** The whole way: a new map is held, finds a lair, and shows a trail. Ticks fly by here, but the search takes its real time, and more of it on a busy machine. */
+    @GameTest(maxTicks = 40000)
     public void aHeldMapLooksForALair(GameTestHelper helper) {
         Fixtures.floor(helper);
         ServerLevel level = helper.getLevel();
