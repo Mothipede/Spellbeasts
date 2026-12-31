@@ -12,6 +12,8 @@ Two Fabric mods for Minecraft 26.4.1, made from one project:
 - **Beasts in every kind of land**, each with its own places, enchantments and one trick that beats it, and a rare, stronger version
 - **Lairs** to find with maps from the enchanting table
 - **Runes**, which let your gear and your books learn from a win
+- **Six spell bosses** that hardly anyone ever sees, now and then in a lair
+- **A bestiary** that fills in with what you find out
 - **Archivists**, who camp in the wild, and the Keymaster in his hold
 - **Curses** for those who lose
 - **New fights** with the Ender Dragon and the Wither
@@ -71,4 +73,4 @@ You need Java 25. On Windows, write `gradlew` instead of `./gradlew`.
 
 Extended is built on the base mod, and the base mod knows nothing about it. What Extended needs from there is a small hook that any mod could use. A change that players of the base mod should get goes in `base/`, all else in `extended/`.
 
-To add a beast, read [docs/ADDING_A_BEAST.md](docs/ADDING_A_BEAST.md). The design is in [docs/SPEC.md](docs/SPEC.md), [docs/POWERS.md](docs/POWERS.md) and [docs/FIGHTS.md](docs/FIGHTS.md).
+To change something, start with [docs/WORKING_ON_THE_MOD.md](docs/WORKING_ON_THE_MOD.md). To add a beast, read [docs/ADDING_A_BEAST.md](docs/ADDING_A_BEAST.md). The design is in [docs/SPEC.md](docs/SPEC.md), [docs/POWERS.md](docs/POWERS.md) and [docs/FIGHTS.md](docs/FIGHTS.md).
