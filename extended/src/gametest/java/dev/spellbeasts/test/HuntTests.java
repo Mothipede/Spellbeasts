@@ -107,7 +107,7 @@ public final class HuntTests {
         // Checked at the end, so that a failure can't leave the clock or the settings changed for the other tests.
         List<String> found = new ArrayList<>();
         Runnable night = () -> Fixtures.run(player, "time set " + (DUSK - 3));
-        // The hunts have to see the day first. Until then it may still be the night of the test before.
+        field.morning(player);
         GameTestSequence sequence = helper.startSequence().thenIdle(2).thenWaitUntil(() -> {
             field.assertReady();
             helper.assertTrue(helper.getLevel().getGameTime() % 3600 < 3000, "The roll every 3 minutes would get in the way");
@@ -165,6 +165,7 @@ public final class HuntTests {
     public void tracksLeadFromThePlayerToTheBeast(GameTestHelper helper) {
         Field field = new Field(helper, 2, 7);
         ServerPlayer player = field.player(0, 0);
+        field.morning(player);
         // Beasts don't attack what can't be hurt, and that would end the tracks.
         player.setPermanentlyInvulnerable(true);
         double usualRate = ExtendedConfig.get().spawnRate;
@@ -209,6 +210,7 @@ public final class HuntTests {
         ServerPlayer player = field.player(0, 0);
         ServerPlayer friend = field.player(4, 0);
         ServerPlayer hunter = field.player(-4, 0);
+        field.morning(player);
         hunter.awardStat(ModStats.BEASTS_CAUGHT);
         List.of(player, friend, hunter).forEach(it -> it.setPermanentlyInvulnerable(true));
         double usualRate = ExtendedConfig.get().spawnRate;
@@ -548,6 +550,11 @@ public final class HuntTests {
             boolean isLoaded = ChunkPos.rangeClosed(ChunkPos.containing(at(-edge, -edge)), ChunkPos.containing(at(edge, edge)))
                     .allMatch(chunk -> level.isPositionEntityTicking(chunk.getWorldPosition()));
             Fixtures.assertInTime(helper, isLoaded, "Not loaded yet");
+        }
+
+        /** The clock may have run on into the night while the land of the test was loaded. The hunts have to see a day before the dusk. */
+        void morning(ServerPlayer player) {
+            Fixtures.run(player, "time set 1000");
         }
 
         /** The block on the ground, this far from the middle. */
