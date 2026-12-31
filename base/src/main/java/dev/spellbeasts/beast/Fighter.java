@@ -300,7 +300,7 @@ public abstract class Fighter extends Monster {
 
     /** Begins a choice among the attacks that make sense right now. */
     protected final Choice choose() {
-        return new Choice(random, lastAttack, beforeLast);
+        return new Choice(random, lastAttack, beforeLast, lastUsed.keySet());
     }
 
     /** Its last attack, also while that is still going on. Null before the first. */

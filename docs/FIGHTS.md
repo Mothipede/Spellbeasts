@@ -25,7 +25,7 @@ Timings, speeds and ranges are the same at every level: learn a beast once. Easy
 - Speeds: blocks a second (b/s) for walking, blocks a tick (b/t) for leaps and shots. You walk 4.3 b/s and sprint 5.6. For a walking mob the speed attribute is `sqrt(b/s / 43.2)`.
 
 ### Which attack
-A creature does what the moment asks for, not the next move of a list. `Fighter.choose()` holds the attacks that make sense right now, each with a weight, and picks one by chance. What it has just done counts 0.15 of its weight, the one before that 0.6. So you can tell what it wants from where you stand, but not count its attacks along.
+A creature does what the moment asks for, not the next move of a list. `Fighter.choose()` holds the attacks that make sense right now, each with a weight, and picks one by chance. What it has just done counts 0.15 of its weight, the one before that 0.6, and what it has not shown yet in this fight counts double. So you can tell what it wants from where you stand, but not count its attacks along.
 - **Every attack has a job:** get somebody off (push, throw, sweep), reach somebody (leap, charge, pull), or make the ground bad for whoever stays away (rain, lightning, thorns).
 - **Crowded:** you have been at its side for 2.5 s, or hit it three times since its last attack. Now it wants you gone, and the attacks that do that weigh two or three times as much. After the third blow it also rests only 8 t more: three hits and out.
 - **Kept away:** you have been more than 8 away for 3 s. Now it reaches for you.
@@ -62,6 +62,10 @@ A creature does what the moment asks for, not the next move of a list. `Fighter.
 | Stormheron | 115 | calls the bolt down on its own feet, ring 4 wide, throws you | call, three steps; rare: cage, march, dive |
 | Switchtail | 120 | a ring under your feet; rare: lash | rings and trades; rare: cage, juggle |
 | Web spider | 160 | rare: flurry | snare, web, pounce; rare: net, brood |
+| Catcher | 45 | slap, then he darts off | the chain, sooner at whoever eats or draws a bow |
+| Guard | 66 | shove, and the smash once there is room | smash |
+| Scribe | 36 | burn | ink shot; blot under whoever settles down |
+| Keymaster | 140 | chain sweep, or a ring of keys round you | key fan, ring of keys |
 
 ### Open
 Solving a trick makes the creature **open**: it can't act and takes **double damage** (bosses x1.5). The sign is the same for all: `crit` over its head and `entity.ravager.stunned`. It can't be opened again for 60 t afterwards.
