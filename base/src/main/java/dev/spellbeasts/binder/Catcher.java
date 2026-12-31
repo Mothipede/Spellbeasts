@@ -59,7 +59,8 @@ public class Catcher extends Binder {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        if (untilThrow <= 0 && distance >= THROW_FROM && distance <= THROW_WITHIN) {
+        // Sooner at somebody who eats or draws a bow.
+        if (untilThrow <= (isBusy(target) ? THROW_PAUSE / 2 : 0) && distance >= THROW_FROM && distance <= THROW_WITHIN) {
             untilThrow = THROW_PAUSE;
             return CHAIN_THROW;
         }

@@ -146,15 +146,19 @@ public class Keymaster extends Binder {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (setsRings() && untilShut <= 0 && distance > SHUT_FROM && distance < SHUT.reach() && hasLineOfSight(target)) {
+        boolean sees = hasLineOfSight(target);
+        boolean canShut = setsRings() && untilShut <= 0 && sees && distance < SHUT.reach() && (distance > SHUT_FROM || isCrowded());
+        Attack next = choose()
+                .add(canShut, SHUT, isKeptAway() || isCrowded() ? 6 : 4)
+                .add(distance < CHAIN_SWEEP.reach() && untilSweep <= (isCrowded() ? SWEEP_PAUSE / 2 : 0), CHAIN_SWEEP, 8)
+                .add(sees && distance < KEY_FAN.reach(), KEY_FAN, distance < SHUT_FROM ? 1 : 3)
+                .pick();
+        if (next == SHUT) {
             untilShut = SHUT_PAUSE;
-            return SHUT;
-        }
-        if (untilSweep <= 0 && distance < CHAIN_SWEEP.reach()) {
+        } else if (next == CHAIN_SWEEP) {
             untilSweep = SWEEP_PAUSE;
-            return CHAIN_SWEEP;
         }
-        return distance < KEY_FAN.reach() && hasLineOfSight(target) ? KEY_FAN : null;
+        return next;
     }
 
     /** Whether he makes the {@link KeyTrap rings} his enemy can beat him with. */

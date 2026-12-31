@@ -76,12 +76,15 @@ public final class Guard extends Binder {
 
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
-        if (untilSmash <= 0 && distance < SMASH.reach() + 1 && onGround() && hasLineOfSight(target)) {
-            untilSmash = SMASH_EVERY;
-            return SMASH;
-        }
         // Someone behind him has to be turned to first.
-        return distance < SHOVE.reach() + 1 && jammedTicks <= 0 && isInFront(target.position(), 0.5) ? SHOVE : null;
+        boolean canShove = distance < SHOVE.reach() + 1 && jammedTicks <= 0 && isInFront(target.position(), 0.5);
+        // The smash is slow. First he makes room for it.
+        boolean canSmash = untilSmash <= 0 && distance < SMASH.reach() + 1 && onGround() && hasLineOfSight(target);
+        Attack next = choose().add(canShove, SHOVE, isCrowded() ? 6 : 2).add(canSmash, SMASH, 4).pick();
+        if (next == SMASH) {
+            untilSmash = SMASH_EVERY;
+        }
+        return next;
     }
 
     @Override

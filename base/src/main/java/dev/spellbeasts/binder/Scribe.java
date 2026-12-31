@@ -89,15 +89,20 @@ public final class Scribe extends Binder {
         if (!hasLineOfSight(target)) {
             return null;
         }
-        if (untilBurn <= 0 && distance < BURN_FROM) {
+        if (distance < BURN_FROM && untilBurn <= (isCrowded() ? BURN_PAUSE / 2 : 0)) {
             untilBurn = BURN_PAUSE;
             return BURN;
         }
-        if (untilBlot <= 0 && distance < BLOT.reach() && target.onGround()) {
+        // The ink on the floor is for those who have settled down somewhere.
+        boolean canBlot = untilBlot <= 0 && distance < BLOT.reach() && target.onGround();
+        Attack next = choose()
+                .add(canBlot, BLOT, isKeptAway() ? 6 : 3)
+                .add(distance < INK_SHOT.reach(), INK_SHOT, 2)
+                .pick();
+        if (next == BLOT) {
             untilBlot = BLOT_PAUSE;
-            return BLOT;
         }
-        return distance < INK_SHOT.reach() ? INK_SHOT : null;
+        return next;
     }
 
     @Override
