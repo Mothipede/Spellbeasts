@@ -129,6 +129,7 @@ public final class Mockmonkey extends BeastEntity {
     private static final int OWN_HOP_EVERY = 80;
     /** For the last one when it is weak. A hop, its wobble and the rest take 48, and it needs some time to throw as well. */
     private static final int WEAK_HOP_EVERY = 65;
+    private static final int MOST_BLIND_HOPS = 2;
     private static final int LOOK_AGAIN = 20;
     /** From the start of one monkey's stone to that of the next. */
     private static final int TURN = 40;
@@ -189,6 +190,8 @@ public final class Mockmonkey extends BeastEntity {
     private boolean canLand;
     /** Whether no perch was in reach when it last looked, so that it has to walk. */
     private boolean isStranded;
+    /** How often in a row it has looked for a perch and found none with a view of its target. */
+    private int blindHops;
 
     // The player it copies.
 
@@ -611,7 +614,9 @@ public final class Mockmonkey extends BeastEntity {
             }
             blind = blind == null ? pos : blind;
         }
-        return sees && hasPerch ? blockPosition() : sees ? null : blind;
+        // After a few hops from one place without a view to the next it climbs down and comes for its target on foot.
+        blindHops = sees ? 0 : blindHops + 1;
+        return sees && hasPerch ? blockPosition() : sees || blindHops > MOST_BLIND_HOPS ? null : blind;
     }
 
     /** How bad a place is to throw stone from. */
