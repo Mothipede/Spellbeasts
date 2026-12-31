@@ -20,6 +20,7 @@ import dev.spellbeasts.client.boss.quietone.TheQuietOneClientModule;
 import dev.spellbeasts.client.boss.slowwinter.SlowWinterClientModule;
 import dev.spellbeasts.client.hammer.HammersClientModule;
 import dev.spellbeasts.client.journal.JournalClientModule;
+import dev.spellbeasts.client.shapeshifter.ShapeshifterClientModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -51,6 +52,7 @@ public final class ExtendedClient implements ClientModInitializer {
         PaleAdderClientModule.register();
         BoneVultureClientModule.register();
         BookwildClientModule.register();
+        ShapeshifterClientModule.register();
         CursedSky.register();
     }
 }
