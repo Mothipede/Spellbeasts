@@ -38,7 +38,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Keeps the keys of the Binders. In his own hold he guards a caged beast. He stabs his great key into the floor, and a ring of
- * keys rises where his enemy will be and snaps shut. Run at him then, and it shuts on himself.
+ * keys rises round his enemy and snaps shut. Run at him as he lifts it, and it rises round himself too.
  */
 public class Keymaster extends Binder {
     private static final FighterSounds SOUNDS = new FighterSounds(BinderSounds.KEYMASTER_AMBIENT, BinderSounds.KEYMASTER_HURT, BinderSounds.KEYMASTER_DEATH);
@@ -239,16 +239,10 @@ public class Keymaster extends Binder {
         }
     }
 
-    /** Where his target will be when the ring shuts. Whoever runs at him or past him leads it onto himself. */
+    /** Right where his target stands, on the floor below someone who jumps: they have to move. Whoever stands close to him has him in it too. */
     private Vec3 placeForRing(LivingEntity target) {
-        Vec3 place = ahead(target, KeyTrap.SHUTS_AFTER);
-        Vec3 way = target.position().subtract(position()).multiply(1, 0, 1);
-        if (place.subtract(position()).dot(way) <= 0) {
-            place = position();
-        }
-        // On the floor below someone who jumps.
-        return level().clip(new ClipContext(place.add(0, 0.5, 0), place.add(0, -4, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
-                .getLocation();
+        Vec3 feet = target.position().add(0, 0.5, 0);
+        return level().clip(new ClipContext(feet, feet.add(0, -4.5, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getLocation();
     }
 
     /** A ring shuts. It holds everyone in it for a moment, and if he is one of them, he is stuck in his own lock. */

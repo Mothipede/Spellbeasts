@@ -84,7 +84,7 @@ final class HitRates {
     private static final double QUILL_ANGLE = 20;
     private static final String VOLLEY = "volley";
 
-    /** The Rimehare's leap ends its race. The two are one try, or each race would count twice. */
+    /** The Rimehare leaps when its ice has missed. The two are one try, or each track would count twice. */
     private static final String FOLLOW_UP = "leap";
     /** What a Clinger does once its leap or drop has hit. That is no try of its own. */
     private static final String HOLD = "cling";
@@ -385,7 +385,8 @@ final class HitRates {
         return helper.getLevel().getEntitiesOfClass(KeyTrap.class, reach(), ring -> ring.tickCount > LATE && ring.distanceTo(player) < KeyTrap.RADIUS + 0.5)
                 .stream().findFirst().map(ring -> {
                     Vec3 out = player.position().subtract(ring.position()).multiply(1, 0, 1);
-                    return ring.position().add(out.normalize().scale(KeyTrap.RADIUS + 3));
+                    // From its very middle any way is as short.
+                    return ring.position().add((out.lengthSqr() < 0.01 ? new Vec3(1, 0, 0) : out.normalize()).scale(KeyTrap.RADIUS + 3));
                 }).orElse(null);
     }
 
