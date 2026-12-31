@@ -45,8 +45,9 @@ public final class MendingStagModule {
             .size(WIDTH, HEIGHT).health(170).speed(SPEED)
             .sounds(BREATHE, HURT, DEATH)
             .color(GREEN)
-            .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT, MendingStag.ROAR, MendingStag.WHIRL)
-            .rareAttacks(MendingStag.ROAR, MendingStag.WHIRL).rareScale(1.3F)
+            .attacks(MendingStag.TOSS, MendingStag.VAULT, MendingStag.TILT, MendingStag.ROAR, MendingStag.WHIRL,
+                    MendingStag.STAMP, MendingStag.BRIARS)
+            .rareAttacks(MendingStag.ROAR, MendingStag.BRIARS).rareScale(1.3F)
             .gives(BeastGroup.FOREST, Enchantments.POWER, Enchantments.PUNCH, Enchantments.INFINITY)
             .register();
 

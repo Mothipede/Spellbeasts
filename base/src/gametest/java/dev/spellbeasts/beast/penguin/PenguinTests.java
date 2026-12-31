@@ -251,6 +251,47 @@ public final class PenguinTests {
     }
 
     @GameTest(structure = ARENA, maxTicks = 80)
+    public void itSpinsAfterYouOnItsBelly(GameTestHelper helper) {
+        ServerPlayer player = arena(helper);
+        Penguin penguin = penguin(helper, player, CENTRE.add(0, 0, -5), Penguin.TWIRL);
+        whenOver(helper, penguin, () -> {
+            helper.assertTrue(player.getHealth() < 20, "It should have reached who stands still");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void theCrackHuntsYou(GameTestHelper helper) {
+        hunt(helper, false);
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 100)
+    public void theCrackOpensThePenguinIfYouLeadItBack(GameTestHelper helper) {
+        hunt(helper, true);
+    }
+
+    /** @param comesBack whether the target keeps the penguin between itself and the crack */
+    private static void hunt(GameTestHelper helper, boolean comesBack) {
+        ServerPlayer player = arena(helper);
+        Penguin penguin = penguin(helper, player, CENTRE.add(0, 0, -5), Penguin.HUNT);
+        penguin.setRare(true);
+        boolean[] wasOpen = {false};
+        helper.onEachTick(() -> {
+            wasOpen[0] |= penguin.isOpen();
+            if (comesBack && helper.getTick() > Penguin.HUNT.windUp() + 6 && !wasOpen[0]) {
+                // Always on the other side of the penguin.
+                Vec3 away = penguin.crack.vectorTo(penguin.position()).normalize().scale(4);
+                player.snapTo(penguin.position().add(away));
+            }
+        });
+        helper.runAfterDelay(Penguin.HUNT.windUp() + 65, () -> {
+            helper.assertValueEqual(wasOpen[0], comesBack, "whether it has fallen into its own crack");
+            helper.assertValueEqual(player.getHealth() == 20, comesBack, "whether the player is safe");
+            done(helper, player);
+        });
+    }
+
+    @GameTest(structure = ARENA, maxTicks = 80)
     public void theCracksReachYouAndLeaveGaps(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         ServerPlayer between = Fixtures.player(helper, START.add(new Vec3(0, 0, 9.5).yRot((float) Math.toRadians(12))));
@@ -279,7 +320,7 @@ public final class PenguinTests {
         });
     }
 
-    @GameTest(structure = ARENA, maxTicks = 1200)
+    @GameTest(structure = ARENA, maxTicks = 2600)
     public void onlyARareOneHasTheRareAttacks(GameTestHelper helper) {
         ServerPlayer player = arena(helper);
         Penguin penguin = penguin(helper, player, START, null);
@@ -292,12 +333,12 @@ public final class PenguinTests {
                 seen.add(penguin.currentAttack());
             }
         });
-        helper.runAfterDelay(560, () -> {
+        helper.runAfterDelay(1000, () -> {
             helper.assertFalse(seen.stream().anyMatch(PenguinModule.TYPE.rareAttacks()::contains), "Not a rare one, but it used " + seen);
             helper.assertTrue(seen.contains(Penguin.SLIDE) && seen.contains(Penguin.PLUNGE), "It only used " + seen);
             penguin.setRare(true);
         });
-        helper.runAfterDelay(1180, () -> {
+        helper.runAfterDelay(2500, () -> {
             helper.assertTrue(seen.containsAll(PenguinModule.TYPE.rareAttacks()), "The rare one only used " + seen);
             done(helper, player);
         });

@@ -246,3 +246,16 @@ anim cast 40 marks=18,6,16 look=rare_mend
   foot front_l,front_r,back_l,back_r stay
   crest,crest_hips,crest_head scale 0:1,0.75,1 12:1,1.3,1 18:1,1.4,1 20:1,0.8,1/l 40:1,0.75,1
   tail_2,rare_3,rare_5 scale 0:1,1,1 20:1,1,1 20.5:0,0,0/l 27:0,0,0 34:0.5,0.5,0.55 38:0.9,0.9,0.9 40:1,1,1
+
+# Gapes, and breathes out until there is nothing left in it.
+anim breath 64 marks=20,26,18 look=usual_poison
+  whole pos 0:0,0,0 12:0,-0.4,2.4 20:0,-0.4,3 22:0,0,-2/l 46:0,0,-1.6 64:0,0,0
+  chest scale 0:1,1,1 12:1.08,1.1,1 20:1.14,1.16,1 24:1,1,1/l 46:0.94,0.92,1 58:1,1,1 64:1,1,1
+  neck rot 0:0,0,0 12:-20,0,0 20:-26,0,0 22:4,0,0/l 46:2,0,0 64:0,0,0
+  neck wave rot 0,7,0 from=22 to=46 times=2
+  head rot 0:0,0,0 12:-14,0,0 20:-18,0,0 22:-4,0,0/l 46:-4,0,0 64:0,0,0
+  jaw rot 0:0,0,0 12:12,0,0 20:16,0,0 22:50,0,0/l 46:46,0,0 52:0,0,0 64:0,0,0
+  tail rot 0:0,0,0 12:6,10,0 22:0,-6,0 46:0,6,0 64:0,0,0
+  tail_2 rot 0:0,0,0 12:4,12,0 22:0,-10,0 46:0,10,0 64:0,0,0
+  foot front_l,front_r,back_l,back_r stay
+  crest,crest_hips,crest_head scale 0:1,0.75,1 12:1,1.2,1 20:1,1.35,1 24:1,1.2,1 46:1,0.8,1 64:1,0.75,1

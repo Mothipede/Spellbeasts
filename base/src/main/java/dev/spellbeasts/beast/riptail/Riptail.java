@@ -37,7 +37,7 @@ import org.jspecify.annotations.Nullable;
  */
 public final class Riptail extends BeastEntity {
     static final Attack SKIP = new Attack("skip", 18, 40, 0, 24, 12);
-    static final Attack SPIN = new Attack("spin", 16, 20, 24, 10, 15);
+    static final Attack SPIN = new Attack("spin", 16, 20, 24, 11, 15);
     /** The tail and, from level III on, the wave that it starts. The reach is that of the wave. */
     static final Attack SLAP = new Attack("slap", 12, 24, 6, 12, 9);
     /** Two bites, one after the other. */
@@ -68,7 +68,9 @@ public final class Riptail extends BeastEntity {
 
     // The other attacks. Speeds are blocks a tick, angles degrees.
 
-    private static final double SPIN_SPEED = 0.58;
+    private static final double SPIN_SPEED = 0.7;
+    /** It looks no further ahead than so many ticks after its wind-up, because hardly anyone runs straight on for longer. */
+    private static final int LOOKS_AHEAD = 8;
     /** How far it turns after its target while it spins. A sidestep is still faster. */
     private static final float SPIN_TURNS = 3;
     /** Its aim is fixed this many ticks before it rolls. Longer than {@link #AIM_LOCK}, because the roll still turns after its target. */
@@ -249,7 +251,7 @@ public final class Riptail extends BeastEntity {
     private void aimAhead(int tick, Attack attack, double speed) {
         LivingEntity target = getTarget();
         if (target != null && tick < attack.windUp() - (attack == SPIN ? SPIN_LOCK : AIM_LOCK)) {
-            double wait = attack.windUp() - tick + distanceTo(target) / speed;
+            double wait = attack.windUp() - tick + Math.min(LOOKS_AHEAD, distanceTo(target) / speed);
             turnAim(target.position().add(target.getKnownMovement().multiply(1, 0, 1).scale(wait)), 30);
         }
     }

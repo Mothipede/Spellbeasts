@@ -34,7 +34,7 @@ public final class NewtModule {
             .attributes(attributes -> attributes.add(Attributes.WATER_MOVEMENT_EFFICIENCY, 1).add(Attributes.KNOCKBACK_RESISTANCE, 0.5))
             .color(0x9BE04A)
             .gives(BeastGroup.SWAMP, Enchantments.MENDING)
-            .attacks(Newt.SNAP, Newt.SWEEP, Newt.SLIDE, Newt.ARCH, Newt.FLAIL, Newt.CAST)
+            .attacks(Newt.SNAP, Newt.SWEEP, Newt.SLIDE, Newt.ARCH, Newt.FLAIL, Newt.CAST, Newt.BREATH)
             .rareAttacks(Newt.FLAIL, Newt.CAST).rareScale(1.25F)
             .register();
 

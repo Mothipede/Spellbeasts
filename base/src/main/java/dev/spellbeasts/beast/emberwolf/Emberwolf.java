@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -58,8 +59,10 @@ public final class Emberwolf extends BeastEntity {
      * through the middle. Get out before the ring is closed, or jump over the fire.
      */
     static final Attack ENCIRCLE = new Attack("encircle", 20, 44, 18, 8, 6);
-    /** Rare: three leaps through its prey, each from where the last one ended. Then it stands and pants for a while. */
+    /** Three leaps through its prey, each from where the last one ended. Then it stands and pants for a while. */
     static final Attack HARRY = new Attack("harry", 16, 50, 30, 7, 12);
+    /** It shakes itself, and embers fly out of its coat to all sides. */
+    static final Attack SHAKE = new Attack("shake", 20, 16, 16, 4.5F, 8);
 
     /** Ticks from the start of one wolf's attack to that of the next. */
     static final int TURN = 32;
@@ -71,8 +74,11 @@ public final class Emberwolf extends BeastEntity {
     private static final int HOWL_EVERY = 14 * 20;
     private static final int FIRST_HOWL = 7 * 20;
     private static final int FLEE = 15 * 20;
-    /** Ticks between two rare attacks. */
+    /** Ticks between two of the attacks that only the wolf with the power has. A rare one uses them more often. */
+    private static final int GREAT_EVERY = 9 * 20;
     private static final int RARE_EVERY = 6 * 20;
+    /** So many ticks of the shake pass until the embers are as far away as they fly. */
+    private static final int EMBERS_FLY = 9;
 
     /** The ring it runs: how wide, how fast in blocks a tick, and how far ahead on it the wolf looks, in radians. */
     private static final double RING = 3.6;
@@ -125,7 +131,7 @@ public final class Emberwolf extends BeastEntity {
     /** Game time until which no wolf of the hunt may start another attack. */
     private long busyUntil;
     private long nextHowl;
-    private long nextRareAttack;
+    private long nextGreatAttack;
 
     /** A flame that its tail has left on the ground. The wolf remembers it, so no block changes, and it goes out with the wolf. */
     private record Flame(Vec3 at, long until) {
@@ -333,8 +339,15 @@ public final class Emberwolf extends BeastEntity {
             // Also from close by, because its fire is what it is there for.
             return LUNGE;
         }
-        if (isRare() && !isSoaked() && now >= nextRareAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)) {
-            return choose().add(true, HARRY, isKeptAway() ? 6 : 3).add(true, ENCIRCLE, isCrowded() ? 6 : 3).pick();
+        if (isLeader() && !isHelper() && !isSoaked() && now >= nextGreatAttack && distance < ENCIRCLE.reach() && hasLineOfSight(target)) {
+            Attack great = choose()
+                    .add(true, HARRY, isKeptAway() ? 6 : 3)
+                    .add(distance < SHAKE.reach() - 1, SHAKE, isCrowded() ? 8 : 4)
+                    .add(isRare(), ENCIRCLE, isCrowded() ? 6 : 4)
+                    .pick();
+            if (great != null) {
+                return great;
+            }
         }
         if (distance < SNAP.reach()) {
             return SNAP;
@@ -376,6 +389,8 @@ public final class Emberwolf extends BeastEntity {
             tickEncircle(level, tick);
         } else if (attack == HARRY) {
             tickHarry(level, tick);
+        } else if (attack == SHAKE) {
+            tickShake(level, tick);
         } else if (tick == 0) {
             busyUntil = level.getGameTime() + TURN;
             playSound(EmberwolfModule.GROWL_SOUND, 0.8F, getVoicePitch() * 1.3F);
@@ -417,17 +432,17 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
-    private void startRareAttack(ServerLevel level, Attack attack) {
+    private void startGreatAttack(ServerLevel level, Attack attack) {
         // The pack keeps out of its way.
         busyUntil = level.getGameTime() + attack.length();
-        nextRareAttack = busyUntil + RARE_EVERY;
+        nextGreatAttack = busyUntil + (isRare() ? RARE_EVERY : GREAT_EVERY);
         playSound(EmberwolfModule.GROWL_SOUND, 2, getVoicePitch() * 0.8F);
     }
 
     private void tickEncircle(ServerLevel level, int tick) {
         LivingEntity target = getTarget();
         if (tick == 0) {
-            startRareAttack(level, ENCIRCLE);
+            startGreatAttack(level, ENCIRCLE);
         } else if (tick == ENCIRCLE.windUp()) {
             // The ring stays where its prey is now.
             ringMiddle = target == null ? position().add(aim().scale(RING)) : target.position();
@@ -477,7 +492,7 @@ public final class Emberwolf extends BeastEntity {
 
     private void tickHarry(ServerLevel level, int tick) {
         if (tick == 0) {
-            startRareAttack(level, HARRY);
+            startGreatAttack(level, HARRY);
         }
         if (!HARRY.isActive(tick)) {
             return;
@@ -509,6 +524,32 @@ public final class Emberwolf extends BeastEntity {
         }
     }
 
+    /** The embers fly out in rays, and hurt whoever they reach. */
+    private void tickShake(ServerLevel level, int tick) {
+        if (tick == 0) {
+            startGreatAttack(level, SHAKE);
+        } else if (tick == SHAKE.windUp()) {
+            playSound(EmberwolfModule.FLARE_SOUND, 2, getVoicePitch() * 0.8F);
+        }
+        ParticleOptions ember = isRare() ? ParticleTypes.SOUL_FIRE_FLAME : ParticleTypes.FLAME;
+        if (tick < SHAKE.windUp()) {
+            // Its coat glows up first.
+            WarningParticles.send(level, ember, getX(), getY(0.8), getZ(), 2, 0.3, 0.2, 0.3, 0.02);
+            return;
+        }
+        int since = tick - SHAKE.windUp();
+        if (since >= EMBERS_FLY) {
+            return;
+        }
+        double out = SHAKE.reach() * (since + 1) / EMBERS_FLY;
+        for (int i = 0; i < 20; i++) {
+            Vec3 at = position().add(Vec3.directionFromRotation(0, i * 18).scale(out));
+            // In a low arc, down to the ground at the end.
+            WarningParticles.send(level, ember, at.x, getY() + 0.2 + 1.1 * (1 - out / SHAKE.reach()), at.z, 1, 0.05, 0.05, 0.05, 0.01);
+        }
+        strikeAround(position(), out, SHAKE);
+    }
+
     /** The flames that its ring has left burn whoever walks through them. */
     private void tickFlames(ServerLevel level) {
         flames.removeIf(flame -> level.getGameTime() >= flame.until());
@@ -530,7 +571,7 @@ public final class Emberwolf extends BeastEntity {
 
     @Override
     protected void onStrike(LivingEntity victim, Attack attack) {
-        if (attack == ENCIRCLE || attack == HARRY) {
+        if (attack == ENCIRCLE || attack == HARRY || attack == SHAKE) {
             victim.igniteForSeconds(4);
         }
     }

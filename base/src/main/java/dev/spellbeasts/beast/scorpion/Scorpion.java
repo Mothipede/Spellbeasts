@@ -1,5 +1,10 @@
 package dev.spellbeasts.beast.scorpion;
 
+import net.minecraft.world.level.block.Blocks;
+import dev.spellbeasts.boss.Show;
+import dev.spellbeasts.beast.GroundMark;
+import java.util.List;
+import java.util.ArrayList;
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
 import dev.spellbeasts.power.Targets;
@@ -37,10 +42,12 @@ public final class Scorpion extends BeastEntity {
     /** The way under the ground. Only the spines of a rare one hurt on it. {@link #ERUPT} follows. */
     static final Attack BURROW = new Attack("burrow", 16, 60, 1, 24, 6);
     static final Attack ERUPT = new Attack("erupt", 18, 4, 20, 2.2F, 10);
-    // Only the rare one has these.
-    static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 8);
     static final Attack VENOM = new Attack("venom", 20, 10, 16, 10, 6);
     static final Attack WHIRL = new Attack("whirl", 14, 6, 22, 2.6F, 8);
+    // Only the rare one has these.
+    static final Attack TWIN_STING = new Attack("twin_sting", 14, 14, 24, 2, 8);
+    /** Its stinger works its way under the ground and comes up again and again, everywhere its target has just been. */
+    static final Attack TRAIL = new Attack("trail", 18, 50, 20, 14, 8);
 
     /** In degrees. A stab is narrow: one step aside is enough. */
     private static final float SNIP_WIDTH = 100;
@@ -101,6 +108,16 @@ public final class Scorpion extends BeastEntity {
     /** For the second skin, whose venom is amber. */
     private static final ParticleOptions VENOM_DROP_B = new DustParticleOptions(0xF2B436, 1.6F);
 
+    /** From one place that it notes to the next, how many it notes, and how long after that the stinger comes up there. */
+    private static final int TRACK_EVERY = 8;
+    private static final int TRACKS = 5;
+    private static final int STINGS_AFTER = 16;
+    private static final double TRACK_RADIUS = 1.1;
+    private static final int STINGER_STANDS = 14;
+    private static final int TRAIL_PAUSE = 220;
+
+    /** Where its target has been during {@link #TRAIL}. */
+    private final List<Vec3> tracks = new ArrayList<>();
     private long nextBurrowAt;
     /** The tick of {@link #BURROW} at which the straight cut past its target ends. */
     private int cutEnds;
@@ -119,7 +136,7 @@ public final class Scorpion extends BeastEntity {
 
     /**
      * It grips, and stabs who it holds. From farther away it comes under the ground, and that is also how it gets rid of
-     * whoever crowds it. A rare one whirls round at those, and spits at who keeps away.
+     * whoever crowds it. It also whirls round at those, and spits at who keeps away. The stinger of a rare one follows people's tracks.
      */
     @Override
     protected @Nullable Attack pickAttack(LivingEntity target, double distance) {
@@ -138,8 +155,9 @@ public final class Scorpion extends BeastEntity {
                 .add(sees && gap < SNIP.reach(), SNIP, 3)
                 .add(sees && gap < STING_WITHIN, STING, 1.5)
                 .add(canDig, BURROW, isGone ? 6 : 4)
-                .add(sees && isRare() && gap < WHIRL.reach() - 0.5, WHIRL, isAtItsBack(target) || isCrowded() ? 7 : 1)
-                .add(sees && isRare() && distance >= VENOM_FROM && distance < VENOM.reach() && hasRested(VENOM, VENOM_PAUSE), VENOM, isKeptAway() ? 7 : 4)
+                .add(sees && lastAttack() != null && gap < WHIRL.reach() - 0.5, WHIRL, isAtItsBack(target) || isCrowded() ? 6 : 1)
+                .add(sees && distance >= VENOM_FROM && distance < VENOM.reach() && hasRested(VENOM, VENOM_PAUSE), VENOM, isKeptAway() ? 7 : 4)
+                .add(sees && isRare() && distance < TRAIL.reach() && hasRested(TRAIL, TRAIL_PAUSE), TRAIL, 4)
                 .pick();
         return next == STING ? stab() : next;
     }
@@ -185,6 +203,8 @@ public final class Scorpion extends BeastEntity {
             tickTwinSting(tick);
         } else if (attack == VENOM) {
             tickVenom(level, tick);
+        } else if (attack == TRAIL) {
+            tickTrail(level, tick);
         } else {
             tickWhirl(level, tick);
         }
@@ -338,6 +358,36 @@ public final class Scorpion extends BeastEntity {
             if (isReached && hasLineOfSight(victim)) {
                 strike(victim, VENOM, strikeSource());
             }
+        }
+    }
+
+    /** Whoever goes on is always one step ahead of it, and whoever stops or turns back isn't. */
+    private void tickTrail(ServerLevel level, int tick) {
+        if (tick == 0) {
+            tracks.clear();
+            playSound(ScorpionModule.RATTLE);
+        } else if (tick == TRAIL.windUp()) {
+            playSound(ScorpionModule.STING);
+            throwUpGround(level, 40, 0.6);
+        }
+        int since = tick - TRAIL.windUp();
+        if (since < 0) {
+            return;
+        }
+        if (since == tracks.size() * TRACK_EVERY && tracks.size() < TRACKS && getTarget() != null) {
+            Vec3 at = ahead(getTarget(), 0);
+            tracks.add(at);
+            GroundMark.place(this, TRAIL, GroundMark.Style.EARTH, at, (float) TRACK_RADIUS, STINGS_AFTER);
+        }
+        int next = since - STINGS_AFTER;
+        if (next >= 0 && next % TRACK_EVERY == 0 && next / TRACK_EVERY < tracks.size()) {
+            Vec3 at = tracks.get(next / TRACK_EVERY);
+            Show.of(this, Show.Kind.SPIKE, at, getRandom().nextInt(360), STINGER_STANDS).size(1.8).wide(16)
+                    .block(Blocks.POLISHED_BLACKSTONE.defaultBlockState()).appear();
+            level.playSound(null, at.x, at.y, at.z, ScorpionModule.STING, getSoundSource(), 1.5F, 0.8F);
+            WarningParticles.send(level, venomDrop(), at.x, at.y + 1.6, at.z, 12, 0.2, 0.3, 0.2, 0);
+            nextStrike();
+            strikeAround(at, TRACK_RADIUS, TRAIL);
         }
     }
 

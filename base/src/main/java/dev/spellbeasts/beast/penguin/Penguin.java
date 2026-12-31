@@ -7,6 +7,7 @@ import dev.spellbeasts.util.Abyss;
 import dev.spellbeasts.util.WarningParticles;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -33,9 +34,13 @@ public final class Penguin extends BeastEntity {
     static final Attack PLUNGE = new Attack("plunge", 18, 18, 24, 11, 12);
     static final Attack JABS = new Attack("jabs", 14, 24, 14, 3.2F, 7);
     static final Attack SLAP = new Attack("slap", 13, 4, 15, 2.6F, 8);
+    static final Attack RIFT = new Attack("rift", 20, 16, 20, 12, 11);
+    /** On its belly, round and round with its flippers out, after its target. */
+    static final Attack TWIRL = new Attack("twirl", 16, 32, 18, 2, 9);
     // Only a rare one has these.
     static final Attack REBOUND = new Attack("rebound", 14, 24, 16, 18, 11);
-    static final Attack RIFT = new Attack("rift", 20, 16, 20, 12, 11);
+    /** One crack that turns after its target. Whoever leads it back to the penguin makes it fall into its own crack. */
+    static final Attack HUNT = new Attack("hunt", 20, 80, 20, 14, 12);
     static final Attack BRAY = new Attack("bray", 24, 16, 20, 9, 4);
 
     private static final int BETWEEN_ATTACKS = 30;
@@ -76,12 +81,28 @@ public final class Penguin extends BeastEntity {
     private static final int STAB_EVERY = 11;
     private static final double CLOSE = 3.3;
 
-    // The rare one's
+    // On its belly like a curling stone
+
+    private static final int TWIRL_EVERY = 160;
+    private static final double TWIRL_FROM = 6;
+    /** A little slower than somebody who sprints. */
+    private static final double TWIRL_SPEED = 0.24;
+    private static final float TWIRL_TURNS = 8;
+
+    // The cracks, and the rest of what only a rare one has
 
     private static final float[] CRACKS = {-24, 0, 24};
     private static final double CRACK_WIDTH = 0.9;
     private static final int RIFT_EVERY = 160;
     private static final int BRAY_EVERY = 320;
+    private static final int HUNT_EVERY = 280;
+    /** Faster than somebody who sprints, but it turns in a wide curve. */
+    private static final double HUNT_SPEED = 0.33;
+    private static final float HUNT_TURNS = 7;
+    private static final double HUNT_RADIUS = 0.7;
+    /** After so many ticks the crack can come back to it. */
+    private static final int HUNT_LEFT_IT = 20;
+    private static final int FELL_IN = 60;
 
     private static final double CIRCLE = 8;
     private static final double GLIDE = 1.37;
@@ -96,6 +117,11 @@ public final class Penguin extends BeastEntity {
     /** Where it comes down. */
     private Vec3 landing = Vec3.ZERO;
     private boolean isDiving;
+
+    /** Where the crack that hunts is, which way it runs, and whether it still does. */
+    Vec3 crack = Vec3.ZERO;
+    private Vec3 crackWay = Vec3.ZERO;
+    private boolean isHunting;
 
     private int spinTicks;
     private int circleSide = 1;
@@ -115,7 +141,7 @@ public final class Penguin extends BeastEntity {
         return next;
     }
 
-    /** Up close it stabs, or claps whoever crowds it away and slides after them. Farther off it slides or leaps, and a rare one splits the ice. */
+    /** Up close it stabs, or claps whoever crowds it away and slides after them. Farther off it slides, leaps or splits the ice. */
     private @Nullable Attack pickFor(LivingEntity target, double distance) {
         if (!hasLineOfSight(target)) {
             return null;
@@ -134,7 +160,9 @@ public final class Penguin extends BeastEntity {
                 .add(canPlunge, PLUNGE, 2)
                 .add(canSlide, SLIDE, isKeptAway() ? 5 : 4)
                 .add(isRare() && distance < BRAY.reach() - 2 && hasRested(BRAY, BRAY_EVERY), BRAY, isCrowded() ? 5 : 3)
-                .add(isRare() && distance > 3 && distance < RIFT.reach() - 1 && onGround() && hasRested(RIFT, RIFT_EVERY), RIFT, 5)
+                .add(lastAttack() != null && distance > 3 && distance < RIFT.reach() - 1 && onGround() && hasRested(RIFT, RIFT_EVERY), RIFT, 4)
+                .add(lastAttack() != null && distance < TWIRL_FROM && onGround() && hasRested(TWIRL, TWIRL_EVERY), TWIRL, isCrowded() ? 6 : 3)
+                .add(isRare() && distance > 3 && distance < HUNT.reach() && onGround() && hasRested(HUNT, HUNT_EVERY), HUNT, 5)
                 .pick();
     }
 
@@ -197,6 +225,10 @@ public final class Penguin extends BeastEntity {
             }
         } else if (attack == RIFT) {
             tickRift(level, tick);
+        } else if (attack == TWIRL) {
+            tickTwirl(level, tick);
+        } else if (attack == HUNT) {
+            tickHunt(level, tick);
         } else {
             tickBray(level, tick);
         }
@@ -357,6 +389,61 @@ public final class Penguin extends BeastEntity {
         }
     }
 
+    private void tickTwirl(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(PenguinModule.WARN, 1.5F, getVoicePitch() * 1.2F);
+        }
+        if (!TWIRL.isActive(tick)) {
+            return;
+        }
+        if (tick == TWIRL.windUp() + TWIRL.active() / 2) {
+            nextStrike();
+        }
+        if (tick % 5 == 0) {
+            playSound(PenguinModule.SLIDE, 1, 1.3F);
+        }
+        spray(level, 5);
+        if (getTarget() != null) {
+            turnAim(getTarget().position(), TWIRL_TURNS);
+        }
+        dash(isEdgeAhead(SLIDE_SPEED, 0, DEEPEST_DROP) ? 0 : TWIRL_SPEED);
+        strikeAround(position(), TWIRL.reach(), TWIRL);
+    }
+
+    /** Its beak stays in the ice while the crack runs. */
+    private void tickHunt(ServerLevel level, int tick) {
+        int since = tick - HUNT.windUp();
+        if (since == 0) {
+            playSound(PenguinModule.LAND, 1.5F, 0.6F);
+            isHunting = true;
+            crackWay = aim();
+            crack = position().add(crackWay.scale(1.5));
+        }
+        if (!HUNT.isActive(tick) || !isHunting) {
+            return;
+        }
+        if (getTarget() != null) {
+            float turn = Mth.wrapDegrees(yawOf(getTarget().position().subtract(crack)) - yawOf(crackWay));
+            crackWay = Vec3.directionFromRotation(0, yawOf(crackWay) + Math.clamp(turn, -HUNT_TURNS, HUNT_TURNS));
+        }
+        crack = crack.add(crackWay.scale(HUNT_SPEED));
+        ParticleOptions ice = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.BLUE_ICE.defaultBlockState());
+        WarningParticles.send(level, ice, crack.x, crack.y + 0.3, crack.z, 12, 0.25, 0.35, 0.25, 0.1);
+        WarningParticles.send(level, ParticleTypes.SNOWFLAKE, crack.x, crack.y + 0.2, crack.z, 3, 0.3, 0.2, 0.3, 0.02);
+        if (since % 6 == 0) {
+            level.playSound(null, crack.x, crack.y, crack.z, PenguinModule.RIFT, getSoundSource(), 1.5F, 1 + since * 0.005F);
+        }
+        if (since > HUNT_LEFT_IT && crack.distanceTo(position()) < 1.2 * getBbWidth()) {
+            isHunting = false;
+            open(FELL_IN);
+        } else if (strikeAround(crack, HUNT_RADIUS, HUNT) || level.noCollision(AABB.ofSize(crack.subtract(0, 0.6, 0), 0.5, 0.5, 0.5))) {
+            // It has caught someone, or there is no ground to split.
+            isHunting = false;
+            level.sendParticles(ice, crack.x, crack.y + 0.5, crack.z, 50, 0.5, 0.7, 0.5, 0.2);
+            endEarly();
+        }
+    }
+
     /** A call so loud that it carries the snow with it. Behind a wall one only hears it. */
     private void tickBray(ServerLevel level, int tick) {
         if (tick != BRAY.windUp()) {
@@ -389,7 +476,9 @@ public final class Penguin extends BeastEntity {
         } else if (attack == BRAY) {
             toss(victim, away, 0.6);
             victim.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 50, 0));
-        } else if (attack == RIFT && victim.canFreeze()) {
+        } else if (attack == TWIRL) {
+            toss(victim, away, 0.6);
+        } else if ((attack == RIFT || attack == HUNT) && victim.canFreeze()) {
             victim.setTicksFrozen(Math.max(victim.getTicksFrozen(), victim.getTicksRequiredToFreeze() + 60));
         }
     }

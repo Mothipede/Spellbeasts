@@ -25,8 +25,9 @@ public final class EmberwolfModule {
             .sounds(AMBIENT_SOUND, HURT_SOUND, DEATH_SOUND)
             .color(0xFF7A1F)
             .gives(BeastGroup.NETHER, Enchantments.FIRE_ASPECT, Enchantments.FLAME)
-            .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL, Emberwolf.ENCIRCLE, Emberwolf.HARRY)
-            .rareAttacks(Emberwolf.ENCIRCLE, Emberwolf.HARRY).rareScale(1.2F)
+            .attacks(Emberwolf.LUNGE, Emberwolf.SNAP, Emberwolf.HOWL, Emberwolf.ENCIRCLE, Emberwolf.HARRY,
+                    Emberwolf.SHAKE)
+            .rareAttacks(Emberwolf.ENCIRCLE).rareScale(1.2F)
             .register();
 
     /** Loading this class has already registered everything. */

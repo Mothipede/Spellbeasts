@@ -110,8 +110,9 @@ public class LavaLizard extends BeastEntity {
     private static final int VENT_AIMS_AHEAD = 12;
     private static final double VENT_RADIUS = 1.7;
 
-    private static final int GROUND_BURNS = 6 * 20;
-    private static final float SCORCH_SECONDS = 3;
+    private static final int GROUND_BURNS = 3 * 20;
+    /** Short, so that it only hurts for as long as one stays in the fire. */
+    private static final float SCORCH_SECONDS = 1;
 
     /** A round patch of burning ground. The beast remembers it, so no block changes, and it goes out when the beast is gone. */
     private record Patch(Vec3 at, double radius, long until) {
@@ -168,7 +169,7 @@ public class LavaLizard extends BeastEntity {
         return choose()
                 .add(distance < BITE_FROM && !isBehind, BITE, 3)
                 .add(distance < TAIL_FROM && (isBehind || isCrowded()), TAIL, isBehind ? 9 : 5)
-                .add(isAfterSmallOne && distance <= FURNACE_FROM && hasRested(FURNACE, FURNACE_PAUSE), FURNACE, distance < BITE_FROM ? 1 : 6)
+                .add(isAfterSmallOne && distance <= FURNACE_FROM && hasRested(FURNACE, FURNACE_PAUSE), FURNACE, distance < BITE_FROM ? 2 : 6)
                 .add(distance >= SPIT_FROM && distance <= SPIT.reach() && hasRested(SPIT, SPIT_PAUSE), SPIT, 4)
                 .add(isAfterSmallOne && distance <= CRUST_FROM && hasRested(CRUST, CRUST_PAUSE), CRUST, isCrowded() ? 8 : 3)
                 .add(canDoMore && distance >= POUNCE_FROM && distance <= POUNCE.reach() && hasRested(POUNCE, RARE_PAUSE), POUNCE, isKeptAway() ? 8 : 5)

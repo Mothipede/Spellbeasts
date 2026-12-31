@@ -42,8 +42,9 @@ public final class GoldwingModule {
             .sounds(RATTLE, HURT, DEATH)
             .gives(BeastGroup.MOUNTAIN, Enchantments.FORTUNE, Enchantments.LOOTING)
             .color(GOLD)
-            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL)
-            .rareAttacks(Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL).rareScale(1.5F)
+            .attacks(Goldwing.SWOOP, Goldwing.FEATHERS, Goldwing.PECK, Goldwing.REAP, Goldwing.STORM, Goldwing.WHIRL,
+                    Goldwing.BOMBS)
+            .rareAttacks(Goldwing.WHIRL, Goldwing.BOMBS).rareScale(1.5F)
             .register();
 
     public static final EntityType<GoldFeather> FEATHER = ModEntities.fleeting("gold_feather", GoldFeather::new, 0.3F, 0.3F, 4, 10);

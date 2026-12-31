@@ -37,8 +37,8 @@ public final class Razorback extends BeastEntity {
     static final Attack WALLOW_LEFT = new Attack("wallow_left", 16, 4, 26, 2.2F, 13);
     static final Attack WALLOW_RIGHT = new Attack("wallow_right", 16, 4, 26, 2.2F, 13);
 
-    /** A short charge, up to {@link #RUNS} times in a row and each with a new aim, until one hits somebody or a wall. */
-    static final Attack RAMPAGE = new Attack("rampage", 16, 20, 8, 16, 14);
+    /** A short charge, up to {@link #RUNS} times in a row and each bending after its target, until one hits somebody or a wall. */
+    static final Attack RAMPAGE = new Attack("rampage", 16, 26, 8, 16, 14);
     /**
      * Throws itself flat on its back, onto its razors. The shock runs along the ground, and whoever jumps it isn't hurt and finds it
      * belly up. But the razors of a rare one go in deeper, see {@link #hasRazorsDriven}.
@@ -62,6 +62,8 @@ public final class Razorback extends BeastEntity {
     private static final double SPEED = 0.6;
     /** Its runs are shorter, so they have to be faster to catch anyone. */
     private static final double RAMPAGE_SPEED = 0.8;
+    /** How far these runs bend after their target, in degrees a tick. That catches who walks to and fro, but not who steps aside late. */
+    private static final float RAMPAGE_TURNS = 3;
     /** It looks for walls in steps this long, so that the tusks always end up equally deep in the block. */
     private static final double LOOK = 0.1;
     /** How far a shoulder may brush against something without stopping the charge. */
@@ -217,10 +219,10 @@ public final class Razorback extends BeastEntity {
                 && findWall(way, distance - (getBbWidth() + target.getBbWidth()) / 2) == null;
     }
 
-    /** Cuts off the way of whoever runs, also with its tusks. It still never leaves its line. */
+    /** Cuts off the way of whoever runs, also with its tusks. In a charge it still never leaves its line. */
     @Override
     protected double aimsAhead(Attack attack, double distance) {
-        return isCharge(attack) ? AIM_LOCK + distance / speedOf(attack) : attack == SWEEP || isWallow(attack) ? AIM_LOCK : 0;
+        return attack == CHARGE ? AIM_LOCK + distance / SPEED : attack == RAMPAGE || attack == SWEEP || isWallow(attack) ? AIM_LOCK : 0;
     }
 
     /** Not where a tree or wall is in the way, or everyone who runs about in a wood would have it stuck all the time. */
@@ -366,6 +368,9 @@ public final class Razorback extends BeastEntity {
             if (tick == attack.windUp()) {
                 chargeStart = position();
                 chargeHit = false;
+            }
+            if (attack == RAMPAGE && getTarget() != null) {
+                turnAim(getTarget().position(), RAMPAGE_TURNS);
             }
             boolean goesOn = run(level, attack, tick);
             if (!isOpen() && (!goesOn || tick == attack.windUp() + attack.active() - 1)) {

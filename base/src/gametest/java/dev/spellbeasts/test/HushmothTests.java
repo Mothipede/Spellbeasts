@@ -358,6 +358,17 @@ public final class HushmothTests {
         });
     }
 
+    @GameTest(maxTicks = 90)
+    public void itsScalesComeDownOnWhoStandsStill(GameTestHelper helper) {
+        ServerPlayer player = room(helper);
+        Poses.attack(behind(helper, player, false), attack("scale_rain"));
+        helper.runAfterDelay(30, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before the first scales are down"));
+        helper.runAfterDelay(45, () -> {
+            helper.assertTrue(player.getHealth() < 20, "The scales should have hurt");
+            finish(helper, player);
+        });
+    }
+
     @GameTest(maxTicks = 80)
     public void theFalseMothsOfARareOneBite(GameTestHelper helper) {
         ServerPlayer player = room(helper);
@@ -458,15 +469,15 @@ public final class HushmothTests {
         });
     }
 
-    /** The cloud, the needle and the mirage, and a rare one has two answers of its own. */
+    /** And a rare one has one more. */
     @GameTest(maxTicks = 3000)
     public void itKnowsAllItsAnswers(GameTestHelper helper) {
-        assertUses(helper, false, Set.of("scale_cloud", "needle", "mirage"));
+        assertUses(helper, false, Set.of("scale_cloud", "needle", "mirage", "gale", "scale_rain"));
     }
 
     @GameTest(maxTicks = 3000)
-    public void aRareOneKnowsTwoMore(GameTestHelper helper) {
-        assertUses(helper, true, Set.of("gale", "scale_cloud", "brood", "needle", "mirage"));
+    public void aRareOneKnowsOneMore(GameTestHelper helper) {
+        assertUses(helper, true, Set.of("gale", "scale_cloud", "brood", "needle", "mirage", "scale_rain"));
     }
 
     /** Whoever stares it free gets the answer, even if it had just forgotten whom it was hunting. */

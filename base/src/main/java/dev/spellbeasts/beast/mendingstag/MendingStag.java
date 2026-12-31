@@ -2,6 +2,8 @@ package dev.spellbeasts.beast.mendingstag;
 
 import dev.spellbeasts.beast.Attack;
 import dev.spellbeasts.beast.BeastEntity;
+import dev.spellbeasts.beast.GroundRing;
+import dev.spellbeasts.boss.Show;
 import dev.spellbeasts.power.Targets;
 import dev.spellbeasts.util.WarningParticles;
 import java.util.Comparator;
@@ -17,6 +19,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.BinaryAnimator;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -44,8 +47,9 @@ import org.jspecify.annotations.Nullable;
 /**
  * A stag in the rut, which takes everybody for a rival. It keeps its distance, rides three tilts through whoever faces it, and comes
  * close while it has no breath for more. Its antlers lock on a raised shield, and there it hangs; but the toss tears a
- * shield aside, and the kick comes from behind. A rare one also roars people off their feet, and has torn a bramble hedge out with its
- * antlers: it goes round in a whirl, and whoever the thorns catch is dragged in front of the antlers for the toss.
+ * shield aside, and the kick comes from behind. It stamps rings into the ground and goes round in a whirl with its antlers down. A
+ * rare one also roars people off their feet, and has torn a bramble hedge out with its antlers: whoever the thorns catch in the
+ * whirl is dragged in front of the antlers for the toss, and brambles grow out of its tracks when it runs round people.
  *
  * <p>With {@link MendingHind hinds} it doesn't tilt until a horn or a bell has scattered them. See {@link MendingStagModule#HINDS}.
  */
@@ -53,9 +57,11 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     static final Attack TOSS = new Attack("antler_toss", 16, 4, 18, 3, 12);
     static final Attack VAULT = new Attack("vault_kick", 14, 14, 16, 4, 14);
     static final Attack TILT = new Attack("tilt", 20, 24, 16, 16, 16);
+    static final Attack WHIRL = new Attack("whirl", 18, 8, 18, 3.6F, 14);
+    static final Attack STAMP = new Attack("stamp", 18, 14, 18, 7, 9);
     // Only a rare one has these.
     static final Attack ROAR = new Attack("roar", 22, 12, 16, 9, 7);
-    static final Attack WHIRL = new Attack("whirl", 18, 8, 18, 3.6F, 14);
+    static final Attack BRIARS = new Attack("briars", 16, 44, 14, 10, 9);
 
     /** How far away its hinds may be and still run from a horn that it hears. */
     private static final double HERD_RANGE = 48;
@@ -93,6 +99,13 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private static final int SNAGGED = 30;
     /** With somebody on its brambles it stops here, so soon after the whirl's last blow. */
     private static final int WHIRL_CUT_SHORT = 8;
+    private static final int STAMP_INTERVAL = 120;
+    /** It runs round its target this far away, not quite all the way: that leaves a way out. */
+    private static final double BRIAR_CIRCLE = 5;
+    private static final double BRIAR_SPEED = 0.6;
+    private static final int BRIAR_EVERY = 4;
+    private static final int BRIARS_STAND = 120;
+    private static final int BRIARS_INTERVAL = 300;
     /** The ticks of a tilt's wind-up in which a forehoof tears the ground. The last is just before the aim locks. */
     private static final List<Integer> SCRAPES = List.of(9, 15);
 
@@ -124,6 +137,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
     private int closeLeft;
     /** A rare one: whether it has just roared, and how many attacks at close range since its last whirl. */
     private boolean hasRoared;
+    private final GroundRing stampRing = new GroundRing(this, STAMP);
+    /** Whether it runs round to the left. */
+    private boolean runsLeft;
     /** Whether its brambles have just caught somebody, whom it now tosses. */
     private boolean hasCaught;
 
@@ -248,6 +264,10 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         // Who gives it no room, or stands in a corner, gets it from up close in the end.
         double runUp = closeLeft > 0 ? FAR : closeLeft > -CLOSE_ATTACKS ? 4 : 2;
         if (isAlone() && seesTarget && distance >= runUp && distance < TILT.reach()) {
+            if (isRare() && distance < BRIARS.reach() && hasRested(BRIARS, BRIARS_INTERVAL)) {
+                // With thorns all round there is less room to step out of a tilt's way.
+                return BRIARS;
+            }
             // The roar comes once before a run, and holds people where the tilts will find them.
             hasRoared = isRare() && !hasRoared && distance < ROAR.reach();
             return hasRoared ? ROAR : TILT;
@@ -264,7 +284,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         return choose()
                 .add(true, TOSS, 3)
                 .add(canVault, VAULT, isCrowded() ? 5 : 3)
-                .add(isRare() && lastAttack() != null, WHIRL, isCrowded() || isAtItsBack(target) ? 8 : 4)
+                .add(lastAttack() != null, WHIRL, isCrowded() || isAtItsBack(target) ? 8 : 4)
+                .add(onGround() && hasRested(STAMP, STAMP_INTERVAL), STAMP, 4)
                 .pick();
     }
 
@@ -283,6 +304,10 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             tickRoar(level, tick);
         } else if (attack == WHIRL) {
             tickWhirl(level, tick);
+        } else if (attack == STAMP) {
+            tickStamp(level, tick);
+        } else if (attack == BRIARS) {
+            tickBriars(level, tick);
         } else {
             tickTilt(level, tick);
         }
@@ -308,7 +333,50 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         }
     }
 
-    /** The brambles fly out all round it, as far as it hurts. */
+    /** It rears up and comes down with both forehooves. */
+    private void tickStamp(ServerLevel level, int tick) {
+        if (tick == 0) {
+            playSound(MendingStagModule.LOWER, 1.5F, 0.7F);
+        } else if (tick == STAMP.windUp()) {
+            playSound(MendingStagModule.STRIKE, 1.5F, 0.6F);
+            tearGround(level, position().add(aim()), 30, 0.4);
+        }
+        stampRing.tick(level, tick);
+    }
+
+    /** It gallops round its target, and brambles shoot up out of its tracks. They hurt whoever touches them, and one blow cuts them. */
+    private void tickBriars(ServerLevel level, int tick) {
+        LivingEntity target = getTarget();
+        if (tick == 0) {
+            runsLeft = getRandom().nextBoolean();
+            playSound(MendingStagModule.BELLOW, 1.5F, 1.2F);
+        }
+        if (target == null || tick < BRIARS.windUp() - AIM_LOCK || tick >= BRIARS.windUp() + BRIARS.active()) {
+            return;
+        }
+        Vec3 out = target.position().vectorTo(position()).multiply(1, 0, 1);
+        double tooFar = Math.clamp((out.length() - BRIAR_CIRCLE) / 2, -1, 1);
+        Vec3 round = out.normalize().yRot(runsLeft ? Mth.HALF_PI : -Mth.HALF_PI);
+        turnAim(position().add(round).subtract(out.normalize().scale(tooFar)), 30);
+        if (!BRIARS.isActive(tick)) {
+            return;
+        }
+        if (horizontalCollision && tick > BRIARS.windUp() || onGround() && isCliffAt(aim().scale(1.5))) {
+            stopAttack();
+            return;
+        }
+        dash(BRIAR_SPEED);
+        if (tick % BRIAR_EVERY == 0 && onGround()) {
+            Vec3 track = position().subtract(aim());
+            tearGround(level, track, 8, 0.2);
+            level.sendParticles(LEAVES, track.x, track.y + 0.5, track.z, 8, 0.2, 0.4, 0.2, 0);
+            Show.of(this, Show.Kind.SPIKE, track, getRandom().nextInt(360), BRIARS_STAND).size(1.3).wide(24)
+                    .block(Blocks.MANGROVE_ROOTS.defaultBlockState()).stands(1, false)
+                    .hits(victim -> strikeLate(victim, BRIARS, strikeSource())).appear();
+        }
+    }
+
+    /** Its antlers go all round it, and the brambles of a rare one fly out as far as it hurts. */
     private void tickWhirl(ServerLevel level, int tick) {
         if (tick == 0) {
             hasCaught = false;
@@ -318,6 +386,9 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         }
         if (WHIRL.isActive(tick)) {
             strikeInFront(WHIRL, 360);
+            if (!isRare()) {
+                return;
+            }
             // Leaves come off along the way of the tips.
             Vec3 out = aim().yRot((float) Math.toRadians(360.0 * (tick - WHIRL.windUp()) / WHIRL.active())).scale(WHIRL.reach());
             for (int side = -1; side <= 1; side += 2) {
@@ -431,6 +502,8 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
             Targets.lift(victim, 0.75);
         } else if (attack == ROAR) {
             toss(victim, position().vectorTo(victim.position()), 0.6);
+        } else if (attack == WHIRL && !isRare()) {
+            toss(victim, position().vectorTo(victim.position()), 0.8);
         } else if (attack == WHIRL) {
             Vec3 here = victim.position().vectorTo(position()).multiply(1, 0, 1);
             toss(victim, here, Math.max(0, here.length() - DRAGGED_TO) / Targets.THROW_LENGTH);
@@ -557,6 +630,7 @@ public final class MendingStag extends BeastEntity implements GrazeGoal.Grazer {
         super.aiStep();
         if (!(level() instanceof ServerLevel level)) {
             grazing.tick(entityData.get(DATA_GRAZING));
+            stampRing.show();
         } else if (tickCount % 10 == 0) {
             // While no hind can be reached, each of them costs a long search for a path, so it doesn't ask as often then.
             if (refuge != null || tickCount % 40 == 0) {

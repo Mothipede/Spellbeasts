@@ -121,6 +121,18 @@ public final class NewtTests {
         });
     }
 
+    @GameTest(maxTicks = 80)
+    public void itBreathesPoisonAtWhoIsInFront(GameTestHelper helper) {
+        Attack breath = NewtModule.TYPE.attacks().getLast();
+        ServerPlayer front = Fixtures.player(helper, MIDDLE.add(0, 0, 3));
+        ServerPlayer behind = Fixtures.player(helper, MIDDLE.add(0, 0, -2));
+        attack(helper, newt(helper, MIDDLE), breath, () -> {
+            helper.assertTrue(front.getHealth() < 20 && front.hasEffect(MobEffects.POISON), "It should be hurt and poisoned");
+            assertLost(helper, behind, 0);
+            done(helper, front, behind);
+        });
+    }
+
     @GameTest(maxTicks = 60)
     public void theSweepGoesAllRound(GameTestHelper helper) {
         ServerPlayer behind = Fixtures.player(helper, MIDDLE.add(0, 0, -3));

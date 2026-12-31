@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -97,6 +98,8 @@ public final class Owl extends BeastEntity {
     private static final int BLIND_TICKS = 70;
     /** By this tick of the stare its wings are spread. */
     private static final int SPREAD = 12;
+    /** Half the angle of the cone in which its stare blinds, in degrees. */
+    private static final float GLARE = 15;
     private static final int GOLD = 0xFFC94A;
     /** From the middle of its body to the eye on a spread wing. */
     private static final double TO_WING_EYE = 1.2;
@@ -148,8 +151,9 @@ public final class Owl extends BeastEntity {
         }
         if (aloft) {
             boolean canDive = phase >= CIRCLE_TICKS && distance < SWOOP.reach();
+            // Whoever it has just blinded gets the quick dive, before they can see again.
             return choose().add(canDive, SWOOP, 3)
-                    .add(canDive && lastAttack() != null && hasRested(PASSES, PASSES_INTERVAL), PASSES, 3)
+                    .add(canDive && lastAttack() != null && lastAttack() != STARE && hasRested(PASSES, PASSES_INTERVAL), PASSES, 3)
                     .add(canDive && isRare() && lastAttack() != null && lastAttack() != STARE, SNATCH, 3).pick();
         }
         if (!onGround()) {
@@ -458,12 +462,29 @@ public final class Owl extends BeastEntity {
     }
 
     /** Light runs from the eyes on its wings to its own, and they flare up. Whoever is looking at them then sees nothing else for a while. */
+    /** From the moment its wings are spread it looks straight on. */
+    @Override
+    protected float turnSpeed() {
+        return currentAttack() == STARE && attackTicks() >= SPREAD ? 0 : super.turnSpeed();
+    }
+
+    private boolean isInGlare(LivingEntity victim) {
+        return victim.position().subtract(position()).multiply(1, 0, 1).normalize().dot(aim()) > Math.cos(GLARE * Mth.DEG_TO_RAD);
+    }
+
     private void tickStare(ServerLevel level, int tick) {
         if (tick == 0) {
             stareNext = false;
             playSound(OwlModule.STARE, 2, 1);
         }
         Vec3 eyes = getEyePosition();
+        if (tick >= SPREAD && tick < STARE.windUp()) {
+            // A cone of light shows where it looks. It doesn't turn any more, so one can also walk out of that.
+            for (int side = -1; side <= 1; side++) {
+                Vec3 at = eyes.add(aim().yRot(side * GLARE * Mth.DEG_TO_RAD).scale(1 + (tick - SPREAD) % 9 * (STARE.reach() - 1) / 8));
+                WarningParticles.send(level, ParticleTypes.END_ROD, at.x, at.y - 0.6, at.z, 1, 0, 0, 0, 0);
+            }
+        }
         if (tick >= SPREAD && tick < STARE.windUp() && tick % 2 == 0) {
             Vec3 front = eyes.add(aim().scale(0.7));
             TrailParticleOption light = new TrailParticleOption(front, GOLD, 10);
@@ -478,7 +499,7 @@ public final class Owl extends BeastEntity {
         level.sendParticles(ParticleTypes.END_ROD, eyes.x, eyes.y, eyes.z, 20, 0.3, 0.2, 0.3, 0.15);
         for (Player player : level.getEntitiesOfClass(Player.class, getBoundingBox().inflate(STARE.reach()), this::mayStrike)) {
             Vec3 toEyes = eyes.subtract(player.getEyePosition());
-            if (toEyes.length() < STARE.reach() && player.getLookAngle().dot(toEyes.normalize()) > IN_VIEW && player.hasLineOfSight(this)) {
+            if (toEyes.length() < STARE.reach() && player.getLookAngle().dot(toEyes.normalize()) > IN_VIEW && isInGlare(player) && player.hasLineOfSight(this)) {
                 if (strike(player, STARE, isHelper() ? strikeSource() : damageSources().indirectMagic(this, this)) && player == getTarget()) {
                     hasBlinded = true;
                 }

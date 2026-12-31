@@ -205,6 +205,19 @@ public final class EmberwolfTests {
         });
     }
 
+    @GameTest(structure = ARENA, maxTicks = 60)
+    public void theShakeReachesWhoStaysNear(GameTestHelper helper) {
+        Attack shake = attack("shake");
+        ServerPlayer player = arena(helper);
+        Poses.attack(wolf(helper, player, new Vec3(12, 2, 8.5)), shake);
+        helper.runAfterDelay(shake.windUp() + 1, () -> helper.assertValueEqual(player.getHealth(), 20F, "health before the embers get there"));
+        helper.runAfterDelay(shake.windUp() + 12, () -> {
+            helper.assertTrue(player.getHealth() < 14 && player.isOnFire(), "The embers should have burnt it");
+            Fixtures.leave(player);
+            helper.succeed();
+        });
+    }
+
     @GameTest(structure = ARENA, maxTicks = 120)
     public void harryHitsThreeTimesWhoStandsStill(GameTestHelper helper) {
         helper.assertValueEqual(HARRY.length(), 96, "as long as its animation");

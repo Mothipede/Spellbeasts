@@ -62,12 +62,14 @@ public final class Goldwing extends BeastEntity {
     static final Attack SWOOP = new Attack("swoop", 20, 12, 30, 1, 13);
     static final Attack FEATHERS = new Attack("feathers", 16, 2, 20, 16, 10);
     static final Attack PECK = new Attack("peck", 12, 3, 10, 1.8F, 10);
-    /** Rare: three dives without a rest. */
+    /** Three dives without a rest. */
     static final Attack REAP = new Attack("reap", 20, 64, 26, 1, 12);
-    /** Rare: three fans, the second through the gaps of the others. */
+    /** Three fans, the second through the gaps of the others. */
     static final Attack STORM = new Attack("storm", 18, 26, 22, 16, 9);
     /** Rare: round on the spot, with a blade on each wing. */
     static final Attack WHIRL = new Attack("whirl", 14, 10, 18, 2.6F, 13);
+    /** Rare: it flies over its target and lets a row of blades fall, turns round and lays a second row across the first. */
+    static final Attack BOMBS = new Attack("bombs", 20, 48, 24, 13, 10);
 
     /** What it likes to steal. */
     static final TagKey<Item> LOOT = TagKey.create(Registries.ITEM, Spellbeasts.id("goldwing_loot"));
@@ -94,6 +96,12 @@ public final class Goldwing extends BeastEntity {
     private static final int REAP_CLIMBS = 15;
     private static final int STORM_EVERY = 12;
     private static final int TIMES = 3;
+    private static final int BOMBS_INTERVAL = 300;
+    /** From one row of blades to the next, and for how long it drops them. In the rest of the time it turns round. */
+    private static final int ROW_EVERY = 26;
+    private static final int ROW = 16;
+    private static final double BOMBER_SPEED = 0.8;
+    private static final double BOMBER_HEIGHT = 3.5;
     /** How long the gold on its feathers gleams before each throw. */
     private static final int GLEAMS = 9;
     /** Degrees between two of the five feathers: wide enough to stand between them from 5 blocks on. */
@@ -230,14 +238,15 @@ public final class Goldwing extends BeastEntity {
         boolean canThrow = !isNear && throwsNow && onGround() && distance > 4 && distance < FEATHERS.reach() - 1;
         boolean canDive = !isNear && !throwsNow && waited >= CIRCLE_TICKS && distance < 13
                 && (waited >= DIVES_ANYWAY || hasRoomToDive(position(), target));
-        boolean canDoMore = isRare() && lastAttack() != null;
+        boolean canDoMore = lastAttack() != null;
         return choose()
                 .add(isNear, PECK, 3)
-                .add(isNear && canDoMore, WHIRL, isCrowded() ? 8 : 3)
+                .add(isNear && canDoMore && isRare(), WHIRL, isCrowded() ? 8 : 3)
                 .add(canThrow, FEATHERS, 3)
                 .add(canThrow && canDoMore, STORM, 4)
                 .add(canDive, SWOOP, 3)
-                .add(canDive && canDoMore, REAP, 4)
+                .add(canDive && canDoMore, REAP, 3)
+                .add(canDive && canDoMore && isRare() && hasRested(BOMBS, BOMBS_INTERVAL), BOMBS, 6)
                 .pick();
     }
 
@@ -343,6 +352,8 @@ public final class Goldwing extends BeastEntity {
             }
         } else if (attack == STORM) {
             storm(level, tick);
+        } else if (attack == BOMBS) {
+            bomb(level, tick);
         } else if (attack == WHIRL) {
             if (tick == attack.windUp()) {
                 playSound(GoldwingModule.BLADES, 1, 0.8F);
@@ -364,6 +375,7 @@ public final class Goldwing extends BeastEntity {
     @Override
     protected double aimsAhead(Attack attack, double distance) {
         return attack == SWOOP || attack == REAP ? AIM_LOCK + Math.max(DIVE_TICKS, distance / FASTEST_DIVE)
+                : attack == BOMBS ? AIM_LOCK + distance / BOMBER_SPEED
                 : attack == FEATHERS || attack == STORM ? AIM_LOCK + distance / GoldFeather.SPEED : 0;
     }
 
@@ -394,6 +406,40 @@ public final class Goldwing extends BeastEntity {
             fixAim(REAP);
         } else if (ticks < REAP_EVERY - AIM_LOCK && getTarget() != null) {
             turnAim(getTarget().position(), 30);
+        }
+    }
+
+    /** Straight on over the place where its target will be. The blades fall right under it, so one step to the side is enough. */
+    private void bomb(ServerLevel level, int tick) {
+        int since = tick - BOMBS.windUp();
+        LivingEntity target = getTarget();
+        if (since < 0 || since >= BOMBS.active()) {
+            setDeltaMovement(getDeltaMovement().scale(0.7));
+            if (tick == 8) {
+                glint(level);
+            }
+            return;
+        }
+        int inRow = since % ROW_EVERY;
+        if (inRow == 0) {
+            dive = aimedAt.subtract(position()).multiply(1, 0, 1).normalize().scale(BOMBER_SPEED);
+            playSound(GoldwingModule.WINGS, 1.5F, 0.8F);
+        }
+        if (inRow < ROW && !horizontalCollision) {
+            double rise = Math.clamp(aimedAt.y + BOMBER_HEIGHT - getY(), -0.3, 0.3);
+            setDeltaMovement(dive.add(0, clip(position(), position().add(0, 2.5, 0)).y - getY() < 2 ? Math.min(rise, 0) : rise, 0));
+            level.addFreshEntity(new GoldFeather(level, this, BOMBS, position(), new Vec3(0, -1, 0), true));
+            if (inRow % 4 == 0) {
+                playSound(GoldwingModule.FEATHERS, 1, 0.8F + inRow * 0.02F);
+            }
+            return;
+        }
+        setDeltaMovement(getDeltaMovement().scale(0.6));
+        if (target != null && inRow < ROW_EVERY - AIM_LOCK) {
+            turnAim(target.position(), 30);
+        } else if (inRow == ROW_EVERY - AIM_LOCK) {
+            nextStrike();
+            fixAim(BOMBS);
         }
     }
 
@@ -466,7 +512,7 @@ public final class Goldwing extends BeastEntity {
     }
 
     /**
-     * Five feathers in a fan. In a {@link #STORM} the two beside the middle are blades, one out of each wing. The middle one
+     * Five feathers in a fan. In a {@link #STORM} of a rare one the two beside the middle are blades, one out of each wing. The middle one
      * goes where the aim was fixed, so it hits whoever stands still.
      *
      * @param turned how far the whole fan is turned to the side, in degrees
@@ -478,7 +524,7 @@ public final class Goldwing extends BeastEntity {
         for (int i = -2; i <= 2; i++) {
             double angle = Math.toRadians(i * FEATHER_SPREAD + turned);
             Vec3 way = ahead.scale(Math.cos(angle)).add(side.scale(Math.sin(angle)));
-            level.addFreshEntity(new GoldFeather(level, this, attack, from, way, attack == STORM && Math.abs(i) == 1));
+            level.addFreshEntity(new GoldFeather(level, this, attack, from, way, attack == STORM && isRare() && Math.abs(i) == 1));
         }
         playSound(GoldwingModule.FEATHERS, 1, 1);
     }
@@ -716,7 +762,7 @@ public final class Goldwing extends BeastEntity {
 
         @Override
         public void tick() {
-            mob.setNoGravity(operation == Operation.MOVE_TO || currentAttack() == SWOOP || currentAttack() == REAP || hovering && getTarget() != null);
+            mob.setNoGravity(operation == Operation.MOVE_TO || currentAttack() == SWOOP || currentAttack() == REAP || currentAttack() == BOMBS || hovering && getTarget() != null);
             super.tick();
         }
     }

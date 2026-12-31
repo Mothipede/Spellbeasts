@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -174,6 +175,23 @@ public final class GoldwingTests {
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(Projectile.class, helper.getBounds().inflate(20),
                     feather -> feather.getOwner() == bird).isEmpty(), "Feathers are left over");
             Fixtures.leave(between);
+            finish(helper, still, bird);
+        });
+    }
+
+    /** Whoever stays where the row goes is hit, and one step to the side is enough. */
+    @GameTest(maxTicks = 80)
+    public void theRowOfBladesFallsWhereItFlies(GameTestHelper helper) {
+        Fixtures.floor(helper);
+        ServerPlayer still = Fixtures.player(helper, new Vec3(4.5, 2, 5));
+        LivingEntity aside = helper.spawnWithNoFreeWill(EntityTypes.COW, new Vec3(7, 2, 5));
+        Goldwing bird = bird(helper, 3, new Vec3(4.5, 5, 0.5));
+        bird.setRare(true);
+        begin(bird, still, "bombs");
+        helper.onEachTick(() -> bird.setTarget(still));
+        helper.runAfterDelay(20 + 20, () -> {
+            helper.assertTrue(still.getHealth() < still.getMaxHealth(), "A blade should have hit");
+            helper.assertValueEqual(aside.getHealth(), aside.getMaxHealth(), "health of the one aside");
             finish(helper, still, bird);
         });
     }
