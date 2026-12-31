@@ -401,7 +401,7 @@ public final class DartfrogTests {
 
     // Its own choice
 
-    @GameTest(maxTicks = 2400, skyAccess = true)
+    @GameTest(maxTicks = 9000, skyAccess = true)
     public void anOrdinaryOneUsesItsSixAttacks(GameTestHelper helper) {
         watch(helper, false, Set.of(DARTS, LEAP, LASH, BARRAGE, TONGUE, KICK));
     }

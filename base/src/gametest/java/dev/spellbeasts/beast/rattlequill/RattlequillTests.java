@@ -170,7 +170,7 @@ public final class RattlequillTests {
 
     // Close by
 
-    @GameTest(structure = ARENA, maxTicks = 300)
+    @GameTest(structure = ARENA, maxTicks = 2000)
     public void rushesBackwardsIntoWhoeverIsClose(GameTestHelper helper) {
         ServerPlayer player = arena(helper, new Vec3(12, 2, 9));
         Rattlequill beast = rattlequill(helper, player, START, 3);

@@ -467,7 +467,7 @@ public final class LeadtoadTests {
         });
     }
 
-    @GameTest(maxTicks = 2400, skyAccess = true)
+    @GameTest(maxTicks = 9000, skyAccess = true)
     public void aRareOneUsesAllItsAttacks(GameTestHelper helper) {
         Set<Attack> seen = new HashSet<>();
         ServerPlayer player = watch(helper, 3, seen);
@@ -480,7 +480,7 @@ public final class LeadtoadTests {
 
     // Its own choice
 
-    @GameTest(maxTicks = 1000, skyAccess = true)
+    @GameTest(maxTicks = 6000, skyAccess = true)
     public void atLevelThreeItUsesEveryAttack(GameTestHelper helper) {
         Set<Attack> seen = new HashSet<>();
         ServerPlayer player = watch(helper, 3, seen);

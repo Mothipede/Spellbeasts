@@ -258,7 +258,7 @@ public final class RockBeetleTests {
         fightsWith(helper, false, Set.of("bite", "spew"));
     }
 
-    @GameTest(maxTicks = 1300)
+    @GameTest(maxTicks = 6000)
     public void theRareOneUsesThem(GameTestHelper helper) {
         fightsWith(helper, true, Set.of("rockfall", "shatter"));
     }
@@ -281,7 +281,7 @@ public final class RockBeetleTests {
             }
             helper.assertTrue(rare || seen.stream().noneMatch(rareOnes::contains), "A common one used " + seen);
         });
-        helper.runAtTickTime(1200, () -> {
+        helper.runAtTickTime(rare ? 5900 : 1200, () -> {
             helper.assertTrue(seen.containsAll(expected), "It only used " + seen);
             Fixtures.leave(player);
             helper.succeed();

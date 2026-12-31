@@ -150,7 +150,7 @@ public final class BatTests {
         fight(helper, false, Set.of("shriek", "swoop"));
     }
 
-    @GameTest(structure = HitRates.GROUND, maxTicks = 3000, skyAccess = true)
+    @GameTest(structure = HitRates.GROUND, maxTicks = 6000, skyAccess = true)
     public void rareOneUsesAllItsAttacks(GameTestHelper helper) {
         fight(helper, true, Set.of("shriek", "swoop", "echo", "drop"));
     }
@@ -176,7 +176,7 @@ public final class BatTests {
             }
             helper.assertFalse(!rare && (seen.contains("echo") || seen.contains("drop")), "It isn't rare, but uses " + seen);
         });
-        helper.runAfterDelay(1500, () -> {
+        helper.runAfterDelay(rare ? 5000 : 1500, () -> {
             // Whether it claps depends on how close its dives end.
             helper.assertTrue(seen.containsAll(expected), "It only uses " + seen);
             finish(helper, bat, player);

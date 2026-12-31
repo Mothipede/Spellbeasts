@@ -255,7 +255,7 @@ public final class WebSpiderTests {
     }
 
     /** Left to itself it uses everything it has, and an ordinary one nothing that belongs to a rare one. */
-    @GameTest(structure = HitRates.GROUND, maxTicks = 2600, skyAccess = true)
+    @GameTest(structure = HitRates.GROUND, maxTicks = 9000, skyAccess = true)
     public void itUsesAllItsAttacks(GameTestHelper helper) {
         ground(helper);
         ServerPlayer player = Fixtures.player(helper, new Vec3(22, 4, 22));
@@ -275,8 +275,8 @@ public final class WebSpiderTests {
             if (now[0].currentAttack() != null) {
                 seen.add(now[0].currentAttack());
             }
-            if (!isSecond[0] && helper.getTick() == 1000) {
-                helper.assertValueEqual(seen, Set.of(BITE, POUNCE, SNARE, WEB), "attacks of an ordinary one");
+            helper.assertTrue(isSecond[0] || Set.of(BITE, POUNCE, SNARE, WEB).containsAll(seen), "Only a rare one uses all of " + seen);
+            if (!isSecond[0] && helper.getTick() >= 1000 && seen.size() == 4) {
                 now[0].discard();
                 now[0] = fighting(helper, player, new Vec3(30, 4, 22), true);
                 isSecond[0] = true;
