@@ -35,7 +35,6 @@ public final class Hushmoth implements Creature {
     private static final Skin BURNT = new Skin(Ramp.of("#4A4441", "#6B635E", "#8E857D", "#ADA398", "#C9BFB2", "#E2DACD"),
         Ramp.of("#221D1C", "#332C2A", "#4A403C", "#655853", "#83746C", "#A39389"),
         Ramp.hex("#FFB43C"), Ramp.hex("#E8902A"), Ramp.hex("#FFE7B0"), Ramp.hex("#2B2423"));
-    private static final Ramp HOOK = Ramp.of("#120F16", "#251F2C", "#473E50", "#8F8698", "#C9C2CC");
     private static final Ramp EMBER = Ramp.of("#6B220A", "#B0400F", "#E8701C", "#FFB04A");
     private static final int SPOT = Ramp.hex("#2A2438"), DEEP = Ramp.hex("#0F0C17"), CHAR = Ramp.hex("#0C090A");
 
@@ -89,7 +88,7 @@ public final class Hushmoth implements Creature {
         t.light("eye_l", p -> glint(p) ? flares || rare ? skin.shine : skin.dim : 0);
     }
 
-    /** Soft hair on thorax and ruff, dark bands on the abdomen, and the two hooks it holds its prey with. */
+    /** Soft hair on thorax and ruff, dark bands on the abdomen, and thin hairy legs. */
     private void body(Tex t) {
         t.fill("thorax,ruff,head", p -> skin.coat.at(p.tone() + 0.06 + 0.16 * Pattern.coat(p, 0.75, 5)));
         t.fill("abdomen,abdomen_tip", p -> {
@@ -103,11 +102,8 @@ public final class Hushmoth implements Creature {
         t.fill("ruff_side_l:top,tuft:left", p -> hair(p.fy, p.fx, p.fw));
         t.fill("tongue:left", p -> p.back == 2 - p.fy / 3 ? Ramp.hex(p.fy > 3 ? "#D9CFE0" : "#3A3246") : 0);
         t.fill("legs_l:left", p -> p.back % 2 == 0 && p.fy < 4 - p.back / 4 ? skin.coat.at(0.25 - 0.05 * p.fy) : 0);
-        // Worn pale towards the points, so that they can be seen coming.
-        t.fill("hook_l,sickle_l", p -> HOOK.at(p.tone() + (p.box.name.startsWith("sickle") ? 0.09 * p.down : -0.1)));
-        t.fill("thorns_l:left", p -> p.fy % 2 == 0 && p.back == 1 || p.fy % 4 == 0 ? HOOK.at(0.75) : 0);
-        // Widest where it begins to bend, like the claw of a mantis.
-        t.fill("barb_l:left", p -> p.fy > 2 && p.back >= 5 - p.fy || p.fy % 2 == 0 && p.back == 1 ? HOOK.at(0.45 + 0.1 * p.fy) : 0);
+        t.fill("foreleg_l", p -> skin.coat.at(p.tone() - 0.1 + 0.16 * Pattern.coat(p, 0.75, 5)));
+        t.fill("shin_l", p -> skin.coat.at(p.tone() - 0.28));
         // A feather: a dark shaft with teeth on both sides, shorter towards the end.
         t.fill("antenna_l:top", p -> p.fx == 2 ? skin.coat.at(0.45) : p.back % 2 == 1 && Math.abs(p.fx - 2) <= (p.back < 3 ? 1 : 2) ? skin.coat.at(0.8) : 0);
     }

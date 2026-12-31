@@ -6,6 +6,7 @@ import dev.spellbeasts.beast.stormheron.Stormheron;
 import dev.spellbeasts.beast.stormheron.StormheronModule;
 import dev.spellbeasts.beast.GroundMark;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
 import net.minecraft.core.BlockPos;
@@ -148,15 +149,18 @@ public final class StormheronTests {
         Poses.attack(heron(helper, PERCH, player), attack("call"));
         helper.runAtTickTime(4, () -> player.snapTo(helper.absoluteVec(PREY.add(-2, 0, 0))));
         Vec3[] stopped = new Vec3[1];
+        GroundMark[] ring = new GroundMark[1];
         helper.runAtTickTime(18, () -> {
-            stopped[0] = rings(helper).getFirst().position();
+            // Its own, because a Stormheron in the test next to this one has one as well.
+            ring[0] = rings(helper).stream().min(Comparator.comparingDouble(mark -> mark.distanceToSqr(player))).orElseThrow();
+            stopped[0] = ring[0].position();
             helper.assertTrue(stopped[0].distanceTo(player.position()) < 0.2, "The ring should have followed");
             player.snapTo(helper.absoluteVec(PREY));
         });
-        helper.runAtTickTime(26, () -> helper.assertValueEqual(rings(helper).getFirst().position(), stopped[0], "place of the full ring"));
+        helper.runAtTickTime(26, () -> helper.assertValueEqual(ring[0].position(), stopped[0], "place of the full ring"));
         helper.runAtTickTime(40, () -> {
             helper.assertValueEqual(player.getHealth(), 20F, "health outside the ring");
-            helper.assertTrue(rings(helper).isEmpty(), "The ring should be gone");
+            helper.assertTrue(ring[0].isRemoved(), "The ring should be gone");
             Fixtures.leave(player);
             helper.succeed();
         });

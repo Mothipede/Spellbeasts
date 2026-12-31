@@ -79,6 +79,8 @@ public final class NineBladesTests {
             }
             // Before each attack it is beside it, or further off, or in front of it.
             if (bull.currentAttack() == null) {
+                // Back to the middle, so that it doesn't reach the tests next to this one.
+                bull.snapTo(helper.absoluteVec(new Vec3(22, 2, 22)));
                 int turn = !seen.contains(NineBlades.HORN_HIGH) ? 0 : seen.contains(NineBlades.WALLOW_LEFT) ? 90 : -90;
                 Vec3 side = Vec3.directionFromRotation(0, bull.yBodyRot + turn).scale(random.nextInt(3) > 0 ? 2.5 : 9);
                 player.snapTo(bull.position().add(side));

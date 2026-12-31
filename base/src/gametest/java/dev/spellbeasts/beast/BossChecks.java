@@ -23,8 +23,11 @@ public final class BossChecks {
         RandomSource random = RandomSource.create(3);
         helper.onEachTick(() -> {
             player.setHealth(20);
+            beast.setHealth(beast.getMaxHealth() / 2);
             beast.setTarget(player);
             if (beast.currentAttack() == null) {
+                // Back to the middle, so that it doesn't reach the tests next to this one.
+                beast.snapTo(helper.absoluteVec(place));
                 // In front of it, beside it or behind it, close or further off.
                 Vec3 side = Vec3.directionFromRotation(0, beast.yBodyRot + random.nextInt(4) * 90);
                 player.snapTo(helper.absoluteVec(place).add(side.scale(random.nextInt(10))));
