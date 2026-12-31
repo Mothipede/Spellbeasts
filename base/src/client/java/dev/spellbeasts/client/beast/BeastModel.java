@@ -87,6 +87,10 @@ public class BeastModel<S extends BeastRenderState> extends EntityModel<S> {
             open.apply(state.action, state.ageInTicks);
         } else if (state.attack != null) {
             attacks.get(state.attack).apply(state.action, state.ageInTicks);
+            if (lookPart != null) {
+                // Most attacks keep the head straight.
+                lookPart.yRot += state.yRot * Mth.DEG_TO_RAD;
+            }
         } else {
             move(state);
             if (fly != null && state.flight > 0) {
